@@ -4,9 +4,9 @@ import { faArrowRightLong as faArrowRightLongThin } from "@fortawesome/free-soli
 import "./Login.css";
 import Logo from "./Image/logo1.png";
 import LoginImg from "./Image/login-img.png";
-import { TextField, InputAdornment, IconButton } from '@mui/material';
-import { Visibility, VisibilityOff, Clear } from '@mui/icons-material';
-import PriorityHighIcon from '@mui/icons-material/PriorityHigh';
+import { TextField, InputAdornment, IconButton } from "@mui/material";
+import { Visibility, VisibilityOff, Clear } from "@mui/icons-material";
+import PriorityHighIcon from "@mui/icons-material/PriorityHigh";
 import { useNavigate } from "react-router-dom";
 
 function Login() {
@@ -17,50 +17,55 @@ function Login() {
   const [passwordError, setPasswordError] = useState("");
   const [userIDFocused, setUserIDFocused] = useState(false);
   const [passwordFocused, setPasswordFocused] = useState(false);
+  const [exclamation, setExclamation] = useState(false);
+  const [exclamationPass, setExclamationPass] = useState(false);
   const navigate = useNavigate();
 
   const handleUserIDChange = (event) => {
+    if(event.target.value){
+      setExclamation(false)
+    }
     setUserID(event.target.value);
-    setUserIDError('');
+    setUserIDError("");
   };
 
   const handlePasswordChange = (event) => {
     setPassword(event.target.value);
-    setPasswordError('');
+    setPasswordError("");
   };
 
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
   };
 
-  const [testing,setTesting]=useState(false)
   const handleLoginClick = () => {
-    if(userID){
-setUserID(userID)
+    if (!userID.length >= 0) {
+      setExclamation(true)
+    }else if(userID.length>=0){
+      setExclamation(false)
     }
-    let valid = true;
+    if (!password.length >= 0) {
+      setExclamationPass(true)
+    }
+    let valid = true; 
 
     // Clear previous errors
     setUserIDError("");
     setPasswordError("");
 
-    // Validate User ID
     if (userID === "") {
-        setUserIDError("User ID is required");
-        valid = false;
-      } else if (userID !== "admin") {
-        setUserIDError("Invalid User ID");
-        valid = false;
-      }
+      setExclamation(true);
+      valid = false;
+    } else {
+      setExclamation(false);
+    }
 
-    // Validate Password
     if (password === "") {
-        setPasswordError("Password is required");
-        valid = false;
-      } else if (password !== "admin") {
-        setPasswordError("Invalid Password");
-        valid = false;
-      }
+      setExclamationPass(true);
+      valid = false;
+    } else {
+      setExclamationPass(false);
+    }
 
     // If both User ID and Password are valid, navigate to dashboard
     if (valid) {
@@ -81,9 +86,7 @@ setUserID(userID)
             className="wrapp"
             style={{ textAlign: "center", marginTop: "-15px" }}
           >
-            {/* <label className="txt1">User ID</label> */}
             <br />
-            {/* <input type="text" className="input1"/> */}
             <TextField
               id="standard-basic"
               label="User ID"
@@ -95,7 +98,7 @@ setUserID(userID)
               onChange={handleUserIDChange}
               onFocus={() => setUserIDFocused(true)}
               onBlur={() => setUserIDFocused(false)}
-              placeholder={userIDFocused ? 'enter user id...' : 'input here'}
+              placeholder={userIDFocused}
               error={!!userIDError}
               helperText={userIDError}
               InputProps={{
@@ -104,12 +107,12 @@ setUserID(userID)
                     {userIDFocused && (
                       <IconButton
                         onMouseDown={(e) => e.preventDefault()}
-                        onClick={() => setUserID('')}
+                        onClick={() => setUserID("")}
                       >
-                        <Clear />
+                        {/* <Clear /> */}
                       </IconButton>
                     )}
-                    {userID!=="" && (
+                    {exclamation && (
                       <PriorityHighIcon color="error" />
                     )}
                   </InputAdornment>
@@ -117,9 +120,7 @@ setUserID(userID)
               }}
             />
             <br />
-            {/* <label className="txt2">Password</label> */}
             <br />
-            {/* <input type="password" className="input2"/> */}
             <TextField
               id="standard-basic"
               label="Password"
@@ -132,7 +133,7 @@ setUserID(userID)
               onChange={handlePasswordChange}
               onFocus={() => setPasswordFocused(true)}
               onBlur={() => setPasswordFocused(false)}
-              placeholder={passwordFocused ? 'enter password...' : 'input here'}
+              placeholder={passwordFocused}
               InputProps={{
                 endAdornment: (
                   <InputAdornment position="end">
@@ -142,13 +143,16 @@ setUserID(userID)
                     {passwordFocused && (
                       <IconButton
                         onMouseDown={(e) => e.preventDefault()}
-                        onClick={() => setPassword('')}
+                        onClick={() => setPassword("")}
                       >
-                        <Clear />
+                        {/* <Clear /> */}
                       </IconButton>
                     )}
-                    {password === '' && !passwordFocused && (
-                      <PriorityHighIcon color="error" style={{ marginLeft: 8 }} />
+                    {exclamationPass && (
+                      <PriorityHighIcon
+                        color="error"
+                        style={{ marginLeft: 8 }}
+                      />
                     )}
                   </InputAdornment>
                 ),
