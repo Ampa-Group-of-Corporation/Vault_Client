@@ -1,15 +1,15 @@
 import React, { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowRightLong as faArrowRightLongThin } from "@fortawesome/free-solid-svg-icons";
-import "./Login.css";
-import Logo from "./Image/logo1.png";
-import LoginImg from "./Image/login-img.png";
+import "./login.css";
+import Logo from "../assets/Images/logo1.png";
+import LoginImg from "../assets/Images/login-img.png";
 import { TextField, InputAdornment, IconButton } from "@mui/material";
-import { Visibility, VisibilityOff, Clear } from "@mui/icons-material";
+import { Visibility, VisibilityOff } from "@mui/icons-material";
 import PriorityHighIcon from "@mui/icons-material/PriorityHigh";
 import { useNavigate } from "react-router-dom";
 
-function Login() {
+const LoginScreen = () => {
   const [userID, setUserID] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -22,8 +22,8 @@ function Login() {
   const navigate = useNavigate();
 
   const handleUserIDChange = (event) => {
-    if(event.target.value){
-      setExclamation(false)
+    if (event.target.value) {
+      setExclamation(false);
     }
     setUserID(event.target.value);
     setUserIDError("");
@@ -40,14 +40,14 @@ function Login() {
 
   const handleLoginClick = () => {
     if (!userID.length >= 0) {
-      setExclamation(true)
-    }else if(userID.length>=0){
-      setExclamation(false)
+      setExclamation(true);
+    } else if (userID.length >= 0) {
+      setExclamation(false);
     }
     if (!password.length >= 0) {
-      setExclamationPass(true)
+      setExclamationPass(true);
     }
-    let valid = true; 
+    let valid = true;
 
     // Clear previous errors
     setUserIDError("");
@@ -74,7 +74,7 @@ function Login() {
   };
 
   return (
-    <div className="container">
+    <div className="container" >
       <div className="img-container">
         <img src={LoginImg} alt="login" className="login-img" />
       </div>
@@ -112,9 +112,7 @@ function Login() {
                         {/* <Clear /> */}
                       </IconButton>
                     )}
-                    {exclamation && (
-                      <PriorityHighIcon color="error" />
-                    )}
+                    {exclamation && <PriorityHighIcon color="error" />}
                   </InputAdornment>
                 ),
               }}
@@ -173,6 +171,6 @@ function Login() {
       </div>
     </div>
   );
-}
+};
 
-export default Login;
+export default LoginScreen;
