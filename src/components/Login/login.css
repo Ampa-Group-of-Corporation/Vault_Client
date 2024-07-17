@@ -1,0 +1,102 @@
+.container{
+    display: flex;
+    justify-content: center;
+    gap: 0px;
+    background: rgb(16,72,0);
+    background: linear-gradient(85deg, rgb(149 186 139) 11%, #649b54 70%, rgb(203 194 177) 100%);
+    padding: 20px;
+    height: 93vh;
+}
+.login-container {
+ background: linear-gradient(85deg, rgb(168 199 159) 11%, #dadfbc 70%, rgb(230 223 209) 100%);
+  /* background-image: radial-gradient(#D9D9D9 40%, #737373 110%); */
+  margin: 10px;
+  padding: 10px;
+  width: 370px;
+  margin-top: 45px;
+  margin-left: 0px;
+  align-items: center;
+  height: 435px;
+  border-radius: 20px 20px 80px 20px;
+  border: 1px solid #429c12;
+  box-shadow: 0px 9px 6px 0px #1B500C;
+}
+.img-container{
+    margin-right: 3rem;
+}
+.login-img{
+    width: 440px;
+    height: 320px;
+   margin-top: 9rem;
+}
+.wrapp {
+  text-align: center;
+}
+.logo-img {
+  width: 204px;
+  height: 87px;
+  margin-left: 39px;
+  border-radius: 20px;
+}
+.login-txt{
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 2px; /* Adjust the spacing between letters */
+  word-spacing: 4px; /* Adjust the spacing between words */
+  text-align: center;
+  margin-bottom: -8px;
+  font-family:'Courier New', Courier, monospace;
+}
+.box1{
+    border: 1px solid #e4f1cc;
+    /* background-color: #d7ebaf; */
+    margin: 20px;
+    padding: 20px;
+    width: 76%;
+    height: 225px;
+    border-radius: 20px 20px 25px 20px;
+    box-shadow: 0px 9px 6px 0px #9cac9f;
+}
+.txt1 {
+  margin-right: 120px;
+  color: #175a05;
+}
+.txt2 {
+  margin-right: 100px;
+  color: #175a05;
+}
+.input1 {
+  display: inline-block;
+  margin: 10px;
+  padding: 5px;
+  border: 1px solid #000;
+}
+.forgot-txt {
+  font-size: 15px;
+  margin-left: 1rem;
+  text-decoration: underline;
+  text-decoration-color: #1B500C; /* You can set the color of the underline here */
+  text-decoration-thickness: 2px; /* Adjust the thickness of the underline */
+  text-underline-offset: 2px; /* Adjust the offset of the underline */
+  line-height: 1.5;
+  letter-spacing: 2px; /* Adjust the spacing between letters */
+  word-spacing: 4px; /* Adjust the spacing between words */
+  cursor: pointer;
+}   
+.forget-container{
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    margin-top: 30px;
+}
+.right-arrow{
+    margin-left: 8px;
+    border-radius: 33px;
+   background:linear-gradient(85deg, rgb(125 176 110) 11%, #cdd3a4 70%, rgb(225 204 163) 100%);
+    /* background-color: #9cac9f; */
+    padding: 10px 10px 10px 10px;
+    width: 45px;
+    height: 40px;
+    color: #1C510D;
+    cursor: pointer;
+}
