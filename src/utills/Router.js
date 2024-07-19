@@ -1,15 +1,18 @@
-
-import React from 'react'
-import { useRoutes } from 'react-router-dom'
-import Login from '../components/Login/login'
-import DashboardLayout from '../pages/DashboardLayout'
+import React from "react";
+import { useRoutes } from "react-router-dom";
+import Login from "../components/Login/Login";
+import DashboardLayout from "../pages/DashboardLayout";
+import GroupSeries from "../pages/GroupSeries";
 
 const Router = () => {
   return useRoutes([
+    { path: "/", element: <Login /> },
+    {
+      path: "/dashboard",
+      element: <DashboardLayout />,
+      children: [{ path: "/dashboard/groupSeries", element: <GroupSeries /> }],
+    },
+  ]);
+};
 
-    {path:'/',element:<Login/>},
-    {path:'/dashboard',element:<DashboardLayout/>}
-  ])
-}
-
-export default Router
+export default Router;
