@@ -8,9 +8,9 @@ const Router = () => {
   return useRoutes([
     { path: "/", element: <Login /> },
     {
-      path: "/dashboard",
+      path: "/home",
       element: <DashboardLayout />,
-      children: [{ path: "/dashboard/groupSeries", element: <GroupSeries /> }],
+      children: [{ path: "groupSeries", element: <GroupSeries /> }],
     },
   ]);
 };
