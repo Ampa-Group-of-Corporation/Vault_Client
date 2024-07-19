@@ -1,15 +1,16 @@
 import React, { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowRightLong as faArrowRightLongThin } from "@fortawesome/free-solid-svg-icons";
-import "./Login.css";
-import Logo from "./Image/logo1.png";
-import LoginImg from "./Image/login-img.png";
+import "./login.css";
+import LoginImg1 from "../assets/Images/login-img.png";
+import LoginImg2 from "../assets/Images/login-img1.png";
 import { TextField, InputAdornment, IconButton } from "@mui/material";
-import { Visibility, VisibilityOff, Clear } from "@mui/icons-material";
+import { Visibility, VisibilityOff } from "@mui/icons-material";
 import PriorityHighIcon from "@mui/icons-material/PriorityHigh";
 import { useNavigate } from "react-router-dom";
 
-function Login() {
+
+const Login = () => {
   const [userID, setUserID] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -22,8 +23,8 @@ function Login() {
   const navigate = useNavigate();
 
   const handleUserIDChange = (event) => {
-    if(event.target.value){
-      setExclamation(false)
+    if (event.target.value) {
+      setExclamation(false);
     }
     setUserID(event.target.value);
     setUserIDError("");
@@ -40,14 +41,14 @@ function Login() {
 
   const handleLoginClick = () => {
     if (!userID.length >= 0) {
-      setExclamation(true)
-    }else if(userID.length>=0){
-      setExclamation(false)
+      setExclamation(true);
+    } else if (userID.length >= 0) {
+      setExclamation(false);
     }
     if (!password.length >= 0) {
-      setExclamationPass(true)
+      setExclamationPass(true);
     }
-    let valid = true; 
+    let valid = true;
 
     // Clear previous errors
     setUserIDError("");
@@ -69,22 +70,23 @@ function Login() {
 
     // If both User ID and Password are valid, navigate to dashboard
     if (valid) {
-      navigate("/Dashboard");
+      navigate("/main");
     }
   };
 
   return (
     <div className="container">
       <div className="img-container">
-        <img src={LoginImg} alt="login" className="login-img" />
+        <img src={LoginImg1} alt="login" className="login-img1" />
+        <img src={LoginImg2} alt="login" className="login-img2" />
       </div>
       <div className="login-container">
         <p className="login-txt">Login</p>
         <div className="box1">
-          <img src={Logo} alt="logo" className="logo-img" />
+          {/* <img src={Logo} alt="logo" className="logo-img" /> */}
           <div
             className="wrapp"
-            style={{ textAlign: "center", marginTop: "-15px" }}
+            style={{ textAlign: "center", marginTop: "37px" }}
           >
             <br />
             <TextField
@@ -93,7 +95,27 @@ function Login() {
               variant="standard"
               color="success"
               className="txt1"
-              sx={{ width: "250px" }}
+              sx={{
+                width: "250px",
+                '& .MuiInputBase-root': {
+                  color: '#c99534', // Text color
+                  fontFamily:'garet',
+                  fontWeight:'600'
+                  
+                },
+                '& .MuiInput-underline:before': {
+                  borderBottomColor: '#c99534', // Default underline color
+                },
+                '& .MuiInput-underline:hover:before': {
+                  borderBottomColor: '#c99534', // Hover underline color
+                },
+                '& .MuiInput-underline:after': {
+                  borderBottomColor: '#c99534', // Focused underline color
+                },
+              }}
+              InputLabelProps={{
+                style: { color: '#c99534',fontFamily:'garet',fontWeight:'600' }, // Label color
+              }}
               value={userID}
               onChange={handleUserIDChange}
               onFocus={() => setUserIDFocused(true)}
@@ -112,13 +134,12 @@ function Login() {
                         {/* <Clear /> */}
                       </IconButton>
                     )}
-                    {exclamation && (
-                      <PriorityHighIcon color="error" />
-                    )}
+                    {exclamation && <PriorityHighIcon color="error" fontSize="13px" />}
                   </InputAdornment>
                 ),
               }}
             />
+            <br />
             <br />
             <br />
             <TextField
@@ -127,7 +148,26 @@ function Login() {
               variant="standard"
               color="success"
               className="txt2"
-              sx={{ width: "250px" }}
+              sx={{
+                width: "250px",
+                '& .MuiInputBase-root': {
+                  color: '#c99534', // Text color
+                  fontFamily:'garet',
+                  fontWeight:'600'
+                },
+                '& .MuiInput-underline:before': {
+                  borderBottomColor: '#c99534', // Default underline color
+                },
+                '& .MuiInput-underline:hover:before': {
+                  borderBottomColor: '#c99534', // Hover underline color
+                },
+                '& .MuiInput-underline:after': {
+                  borderBottomColor: '#c99534', // Focused underline color
+                },
+              }}
+              InputLabelProps={{
+                style: { color: '#c99534',fontFamily:'garet',fontWeight:'600' }, // Label color
+              }}
               type={showPassword ? "text" : "password"}
               value={password}
               onChange={handlePasswordChange}
@@ -138,12 +178,13 @@ function Login() {
                 endAdornment: (
                   <InputAdornment position="end">
                     <IconButton onClick={togglePasswordVisibility}>
-                      {showPassword ? <VisibilityOff /> : <Visibility />}
+                      {showPassword ? <VisibilityOff sx={{ color: "#c99534" }}/> : <Visibility sx={{ color: "#c99534" }}/>}
                     </IconButton>
                     {passwordFocused && (
                       <IconButton
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={() => setPassword("")}
+                        sx={{color:"#c99534"}}
                       >
                         {/* <Clear /> */}
                       </IconButton>
@@ -151,6 +192,7 @@ function Login() {
                     {exclamationPass && (
                       <PriorityHighIcon
                         color="error"
+                        fontSize="13px"
                         style={{ marginLeft: 8 }}
                       />
                     )}
@@ -173,6 +215,6 @@ function Login() {
       </div>
     </div>
   );
-}
+};
 
 export default Login;
