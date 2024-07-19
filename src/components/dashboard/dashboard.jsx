@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from "react";
 import "./dashboard.css";
 import { Outlet } from "react-router-dom";
+import SearchComponent from "../SearchComponent";
+import NavConfig from "../../utills/NavConfig";
 
 const Dashboard = () => {
   const [currentMenuItem, setCurrentMenuItem] = useState("Dashboard");
 
-  const [isSearchActive, setIsSearchActive] = useState(false);
+  const [isSearchActive, setIsSearchActive] = useState(true);
 
   return (
     <main className={`container ${isSearchActive ? "search" : ""}`}>
@@ -20,33 +22,30 @@ const Dashboard = () => {
           <span className="name">@georgechond</span>
         </div>
         <nav className="primary">
-          {[
-            "Dashboard",
-            "Reports",
-            "Stats",
-            "Cart",
-            "Clients",
-            "Analytics",
-            "Settings",
-          ].map((item) => (
+          {NavConfig.map((item) => (
             <a
               href="#"
               key={item}
-              className={`menu-item ${
-                currentMenuItem === item ? "active" : ""
-              }`}
+              className={`menu-item 
+              `
+              // ${
+              //   currentMenuItem === item.name ? "active" : ""
+              // }
+            }
               onClick={() => setCurrentMenuItem(item)}
             >
-              <span className={`iconoir-${item.toLowerCase()}`}></span>
-              <span className="desc">{item}</span>
+              <span >{item.icon}</span>
+              {/* className={`iconoir-${item.name.toLowerCase()}`} */}
+              <span className="desc">{item.name}</span>
             </a>
           ))}
         </nav>
         <span className="expander iconoir-arrow-right"></span>
       </div>
       <div className="topbar">
+        <SearchComponent setIsActive={setIsSearchActive}/>
         <h1 className="current">{currentMenuItem}</h1>
-        <span
+        {/* <span
           className="search"
           onClick={() => setIsSearchActive(!isSearchActive)}
         >
@@ -54,7 +53,7 @@ const Dashboard = () => {
             <span className="iconoir-search"></span>
           </label>
           <input className="bar" type="text" placeholder="Search..." />
-        </span>
+        </span> */}
         <nav>
           {["Orders", "Clients", "Sections", "Products"].map((item) => (
             <a href="#" key={item} className="menu-item">
