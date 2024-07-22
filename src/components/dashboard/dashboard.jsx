@@ -3,6 +3,7 @@ import "./dashboard.css";
 import { Outlet } from "react-router-dom";
 import SearchComponent from "../SearchComponent";
 import NavConfig from "../../utills/NavConfig";
+import { Box } from "@mui/material";
 
 const Dashboard = () => {
   const [currentMenuItem, setCurrentMenuItem] = useState("Dashboard");
@@ -10,7 +11,7 @@ const Dashboard = () => {
   const [isSearchActive, setIsSearchActive] = useState(true);
 
   return (
-    <main className={`container ${isSearchActive ? "search" : ""}`}>
+    <main className={`dashboard-container ${isSearchActive ? "search" : ""}`}>
       <div className="menu">
         <div className="avatar">
           <img
@@ -26,15 +27,16 @@ const Dashboard = () => {
             <a
               href="#"
               key={item}
-              className={`menu-item 
+              className={
+                `menu-item 
               `
-              // ${
-              //   currentMenuItem === item.name ? "active" : ""
-              // }
-            }
+                // ${
+                //   currentMenuItem === item.name ? "active" : ""
+                // }
+              }
               onClick={() => setCurrentMenuItem(item)}
             >
-              <span >{item.icon}</span>
+              <span>{item.icon}</span>
               {/* className={`iconoir-${item.name.toLowerCase()}`} */}
               <span className="desc">{item.name}</span>
             </a>
@@ -43,17 +45,9 @@ const Dashboard = () => {
         <span className="expander iconoir-arrow-right"></span>
       </div>
       <div className="topbar">
-        <SearchComponent setIsActive={setIsSearchActive}/>
+        <SearchComponent setIsActive={setIsSearchActive} />
         <h1 className="current">{currentMenuItem}</h1>
-        {/* <span
-          className="search"
-          onClick={() => setIsSearchActive(!isSearchActive)}
-        >
-          <label>
-            <span className="iconoir-search"></span>
-          </label>
-          <input className="bar" type="text" placeholder="Search..." />
-        </span> */}
+
         <nav>
           {["Orders", "Clients", "Sections", "Products"].map((item) => (
             <a href="#" key={item} className="menu-item">
@@ -62,8 +56,10 @@ const Dashboard = () => {
           ))}
         </nav>
       </div>
-      <div className="dashboard">
-        <Outlet />
+      <div className="content">
+        <Box sx={{ width: "100%", height: "100vh" }}>
+          <Outlet />
+        </Box>
       </div>
     </main>
   );
