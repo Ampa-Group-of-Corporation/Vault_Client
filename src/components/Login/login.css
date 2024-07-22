@@ -1,21 +1,11 @@
-
 @font-face {
-    font-family: garet;
-    src: url("../assets/Fonts/Garet-Book.ttf");
+  font-family: garet;
+  src: url("../assets/Fonts/Garet-Book.ttf");
 }
 .container {
   display: flex;
   justify-content: center;
   gap: 0px;
-  background: rgb(16, 72, 0);
-  background: linear-gradient(
-    to right bottom,
-    #c39f5b -25%,
-    #140129,
-    #000a49,
-    #c39f5b 114%
-  );
-  padding: 20px;
   height: 100vh;
   width: 100%;
 }
@@ -27,7 +17,6 @@
     #000a49,
     #c39f5b 114%
   );
-  /* background-image: radial-gradient(#D9D9D9 40%, #737373 110%); */
   margin: 10px;
   padding: 10px;
   width: 370px;
@@ -65,18 +54,17 @@
   border-radius: 20px;
 }
 .login-txt {
-  font-family:garet;
+  font-family: garet;
   font-size: 20px;
   color: #c99534;
   font-weight: 700;
-  letter-spacing: 2px; /* Adjust the spacing between letters */
-  word-spacing: 4px; /* Adjust the spacing between words */
+  letter-spacing: 2px;
+  word-spacing: 4px;
   text-align: center;
   margin-bottom: -8px;
 }
 .box1 {
   border: 1px solid #00000073;
-  /* background-color: #d7ebaf; */
   margin: 20px;
   padding: 20px;
   width: 84%;
@@ -106,12 +94,12 @@
   color: #c99534;
   margin-left: 1rem;
   text-decoration: underline;
-  text-decoration-color: #c99534; /* You can set the color of the underline here */
-  text-decoration-thickness: 2px; /* Adjust the thickness of the underline */
-  text-underline-offset: 2px; /* Adjust the offset of the underline */
+  text-decoration-color: #c99534;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 2px;
   line-height: 1.5;
-  letter-spacing: 2px; /* Adjust the spacing between letters */
-  word-spacing: 4px; /* Adjust the spacing between words */
+  letter-spacing: 2px;
+  word-spacing: 4px;
   cursor: pointer;
   font-family: garet;
 }
@@ -130,7 +118,6 @@
     #00083c,
     #c39f5b 113%
   );
-  /* background-color: #9cac9f; */
   padding: 10px 10px 10px 10px;
   width: 45px;
   height: 40px;

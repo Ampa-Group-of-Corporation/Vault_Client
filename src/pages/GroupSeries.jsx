@@ -1,9 +1,15 @@
-import React from 'react'
+import React from "react";
+import EmptyComponent from "../components/EmptyComponent";
+import TableComponent from "../components/TableComponent";
 
 const GroupSeries = () => {
   return (
-    <div style={{color:'white'}}>GroupSeries</div>
-  )
-}
+    <div style={{ color: "white", width: "100%" }}>
+      <p>GroupSeries</p>
 
-export default GroupSeries
+      <TableComponent />
+    </div>
+  );
+};
+
+export default GroupSeries;

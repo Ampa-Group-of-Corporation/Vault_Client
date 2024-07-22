@@ -3,4 +3,12 @@
   padding: 0;
   box-sizing: border-box;
 }
-
+body{
+  background: linear-gradient(
+    to right bottom,
+    #c39f5b -25%,
+    #140129,
+    #000a49,
+    #c39f5b 114%
+  );
+}
