@@ -1,41 +1,46 @@
-import React from "react";
-import { Popover } from "antd";
-import Box from "@mui/material/Box";
-import Avatar from "@mui/material/Avatar";
-import Badge from "@mui/material/Badge";
-import NotificationsIcon from "@mui/icons-material/Notifications";
+import React, { useState } from "react";
+import { Popover, ConfigProvider } from "antd";
+import { Divider } from "@mui/material";
+import './dashboard/dashboard.css'
 
-const PopOver = () => {
-  const text = <span>Title</span>;
-  const content = (
-    <div>
-      <p>Content</p>
-      <p>Content</p>
-    </div>
-  );
+const PopOver = ({
+  isOpen,
+  setIsOpen,
+  isDisplay,
+  activeIcon,
+  content,
+  placeMent,
+}) => {
+  const { text } = content;
+  const [open, setOpen] = useState(false);
   return (
-    <div>
-      <Box sx={{ flexGrow: 0, display: "flex", gap: "25px" }}>
-        <Badge
-          badgeContent={20}
-          color="error"
-          style={{ marginTop: "10px", fontSize: "35px", cursor: "pointer" }}
-        >
-          <NotificationsIcon />
-        </Badge>
-        <Popover
-          placement="bottom"
-          title={text}
-          content={content}
-          trigger="click"
-        >
-          <Avatar
-            alt="Remy Sharp"
-            src="/static/images/avatar/2.jpg"
-            style={{ cursor: "pointer" }}
-          />
-        </Popover>
-      </Box>
+    <div >
+      <ConfigProvider>
+        <div className="demo">
+          <div
+            style={{
+              marginInlineStart: 20,
+              clear: "both",
+              whiteSpace: "nowrap",
+              cursor: "pointer",
+            }}
+          >
+      <Popover
+        placement={placeMent}
+        open={open}
+        onOpenChange={() => setOpen(!open)}
+        trigger="click"
+        title={content.map((e) => {
+          return <div style={{padding:'5px',color:"#b1d0e0"}}>
+            {e.text} <Divider  component='li'/></div>;
+        })}
+        // content={text}
+      >
+        {activeIcon}
+      </Popover>
+      </div>
+        </div>
+      </ConfigProvider>
     </div>
   );
 };

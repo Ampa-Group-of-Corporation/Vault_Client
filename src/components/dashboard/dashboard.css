@@ -57,6 +57,10 @@ html::-webkit-scrollbar-thumb {
   backdrop-filter: blur(1rem);
   border-right: solid 1px var(--c-lighter);
 }
+/* main{
+  position: relative;
+} */
+
 main .menu:hover,
 main .menu:active {
   width: 200px;
@@ -148,18 +152,18 @@ main .topbar {
   position: fixed;
   left: 0;
   top: 0;
-  width: calc(100% - 62px);
-  margin-left: 62px;
+  width: 100%;
+  margin-left: 0px;
   height: 60px;
   z-index: 1;
   background: var(--c-dark);
   border-bottom: solid 1px var(--c-lighter);
   backdrop-filter: blur(1rem);
   padding: 0 var(--o-padding);
-  display: flex;
+  /* display: flex;
   justify-content: space-between;
   gap: 10px;
-  align-items: center;
+  align-items: center; */
 }
 main .topbar .current {
   color: var(--c-elements);
@@ -244,7 +248,7 @@ main .topbar nav {
   overflow: overlay;
   white-space: nowrap;
   display: flex;
-  height: 40px;
+  /* height: 40px; */
   align-items: center;
   gap: 4px;
 }
@@ -310,17 +314,17 @@ main .topbar .profile .details .username {
 
 main   {
   width: 100%;
-  max-height: calc(100vh - 60px);
-  overflow: hidden;
-  margin-top: 60px;
-  padding: 12px 12px 20px 4.4rem;
+  /* max-height: calc(100vh - 60px); */
+  overflow-y: hidden;
+  /* margin-top: 60px; */
+  /* padding: 12px 12px 20px 4.4rem; */
   position: relative;
+  height: 100vh;
 }
 main   .content {
   overflow-y: overlay;
   max-height: 100%;
   width: 100%;
-  border-radius: var(--radius);
 }
 main   .content::-webkit-scrollbar {
   width: 6px;
@@ -339,10 +343,10 @@ main   .content  {
 
 main   .content    {
   position: relative;
-  overflow: hidden;
+  /* overflow: hidden; */
   min-height: 140px;
   flex: 1 1 200px;
-  border-radius: var(--radius);
+ /* padding:  12px 12px 20px 4.4rem */
 }
 main   .content    .title {
   font-size: 14px;
@@ -358,8 +362,7 @@ main   .content     {
   gap: 2px;
   font-size: 11px;
   color: var(--c-elements);
-  border-radius: var(--radius);
-  margin: 5px 0;
+  /* margin: 5px 0; */
 }
 main   .content     span {
   display: flex;
@@ -368,4 +371,63 @@ main   .content     span {
 main   .content      span i {
   color: #ccc;
 }
+/* .cont_1{
+  padding:  12px 12px 20px 4.4rem
+} */
 
+.signOut{
+  display: none;
+}
+
+@media screen and (min-width: 992px) {
+  .signOut{
+    display: block;
+
+  }
+}
+
+.menu{
+  display:none ;
+}
+.menu-icon{
+display: block;
+}
+/* mobile sidebar */
+.mobile_sideBar{
+  display: block;
+}
+
+/* content viewport area */
+.sidebar-content{
+  padding:  4.4rem 12px 20px 4.4px;
+
+}
+@media screen and (min-width:992px) {
+  .menu{
+    display: flex;
+  }
+  main .topbar{
+    width: calc(100% - 62px); 
+    margin-left: 62px }
+    .menu-icon{
+      display: none;
+      }
+      .mobile_sideBar{
+        display: none;
+      }
+      /* content view port  */
+      .sidebar-content{
+        padding:  4.4rem 12px 20px 4.4rem;
+      }
+}
+
+
+.ant-popover-arrow{
+  --antd-arrow-background-color:#40688290
+  /* backdrop-filter: blur(0.1rem); */
+}
+.ant-popover .ant-popover-inner{
+  background:#40688290 ;
+  border-radius: 8px;
+  backdrop-filter: blur(1rem);
+}
