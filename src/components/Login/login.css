@@ -2,125 +2,145 @@
   font-family: garet;
   src: url("../assets/Fonts/Garet-Book.ttf");
 }
-.container {
-  display: flex;
-  justify-content: center;
-  gap: 0px;
-  height: 100vh;
+/* --------glassmorphism login------- */
+
+
+  .background {
+    width: 90%; 
+    max-width: 430px; 
+    height: auto;
+    position: absolute;
+    transform: translate(-50%, -50%);
+    left: 50%;
+    top: 50%;
+  }
+
+.background .shape {
+  height: 200px;
+  width: 200px;
+  position: absolute;
+  border-radius: 50%;
+  display: none;
+}
+@media screen and (min-width: 768px)  {
+  .background .shape {
+   display: block;
+  }
+ 
+}
+  .shape:first-child{
+    background: linear-gradient(
+        #1845ad,
+        #23a2f6
+    );
+    left: -80px;
+    top: -80px;
+  }
+  .shape:last-child{
+    background: linear-gradient(
+        to right,
+        #ff512f,
+        #f09819
+    );
+    right: -60px;
+    bottom: -60px;
+  }
+
+
+form {
+  width: 90%; 
+  max-width: 400px; 
+  height: auto; 
+  padding: 20px; 
+  background-color: rgba(255, 255, 255, 0.13);
+  border-radius: 10px;
+  backdrop-filter: blur(10px);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 0 40px rgba(8, 7, 16, 0.6);
+  position: absolute;
+  transform: translate(-50%, -50%);
+  top: 50%;
+  left: 50%;
+}
+form *{
+  font-family: 'Poppins',sans-serif;
+  color: #ffffff;
+  letter-spacing: 0.5px;
+  outline: none;
+  border: none;
+}
+
+form h3{
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 42px;
+  text-align: center;
+}
+
+label{
+  display: block;
+  margin-top: 30px;
+  font-size: 16px;
+  font-weight: 500;
+}
+input{
+  display: block;
+  height: 50px;
   width: 100%;
+  background-color: rgba(255,255,255,0.07);
+  border-radius: 3px;
+  padding: 0 10px;
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 300;
 }
-.login-container {
-  background: linear-gradient(
-    to right bottom,
-    #c39f5b -25%,
-    #140129,
-    #000a49,
-    #c39f5b 114%
-  );
-  margin: 10px;
-  padding: 10px;
-  width: 370px;
-  margin-top: 45px;
-  margin-left: 0px;
-  align-items: center;
-  height: 435px;
-  border-radius: 20px 20px 80px 20px;
-  /* border: 1px solid #429c12; */
-  box-shadow: 0px 7px 9px 2px #01093d;
+::placeholder{
+  color: #e5e5e5;
 }
-.img-container {
-  display: flex;
-  gap: 0px;
-  margin-right: -4rem;
-}
-.login-img1 {
-  width: 155px;
-  height: 140px;
-  margin-top: 14rem;
-  margin-right: -23px;
-}
-.login-img2 {
-  width: 440px;
-  height: 320px;
-  margin-top: 9rem;
-}
-.wrapp {
-  text-align: center;
-}
-.logo-img {
-  width: 204px;
-  height: 87px;
-  margin-left: 22px;
-  border-radius: 20px;
-}
-.login-txt {
-  font-family: garet;
-  font-size: 20px;
-  color: #c99534;
-  font-weight: 700;
-  letter-spacing: 2px;
-  word-spacing: 4px;
-  text-align: center;
-  margin-bottom: -8px;
-}
-.box1 {
-  border: 1px solid #00000073;
-  margin: 20px;
-  padding: 20px;
-  width: 84%;
-  height: 264px;
-  border-radius: 20px 20px 25px 20px;
-  box-shadow: 9px 3px 10px 3px #232a54;
-}
-.txt1 {
-  margin-right: 120px;
-  color: #c99534;
-  font-family: garet;
-}
-.txt2 {
-  margin-right: 100px;
-  color: #c99534;
-  font-family: garet;
-}
-.input1 {
-  display: inline-block;
-  margin: 10px;
-  padding: 5px;
-  border: 1px solid #000;
-  font-family: garet;
-}
-.forgot-txt {
-  font-size: 15px;
-  color: #c99534;
-  margin-left: 1rem;
-  text-decoration: underline;
-  text-decoration-color: #c99534;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 2px;
-  line-height: 1.5;
-  letter-spacing: 2px;
-  word-spacing: 4px;
+button{
+  margin-top: 50px;
+  width: 100%;
+  background-color: #ffffff;
+  color: #080710;
+  padding: 15px 0;
+  font-size: 18px;
+  font-weight: 600;
+  border-radius: 5px;
   cursor: pointer;
-  font-family: garet;
 }
-.forget-container {
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-  margin-top: 35px;
+
+
+
+form p{
+  color: red;
+  margin-top: 30px;
 }
-.right-arrow {
-  margin-left: 8px;
-  border-radius: 33px;
-  background: linear-gradient(
-    to right bottom,
-    #c99534 -16%,
-    #00083c,
-    #c39f5b 113%
-  );
-  padding: 10px 10px 10px 10px;
-  width: 45px;
-  height: 40px;
-  color: #c99534;
-  cursor: pointer;
+
+
+@media screen and (max-width: 768px) {
+  .background {
+    width: 100%;
+    height: 100%;
+    transform: none;
+    left: 0;
+    top: 0;
+  }
+
+  form {
+    width: 100%;
+    max-width: 90%;
+    padding: 15px;
+    transform: none;
+    left: 5%;
+    top: 5%;
+    position: relative;
+  }
+}
+
+input, button {
+  width: 100%; 
+}
+
+button {
+  margin-top: 20px; 
 }

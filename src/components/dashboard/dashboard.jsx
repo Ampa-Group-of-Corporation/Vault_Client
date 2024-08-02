@@ -12,6 +12,7 @@ import BreadCrumbs from "../BreadCrumbs";
 import MenuOutlinedIcon from "@mui/icons-material/MenuOutlined";
 import SideBar from "../SideBarComponent";
 import Loader from "../loader/Loader";
+import SubmitButton from "../Buttons/SubmitButton";
 
 const Dashboard = () => {
   const [currentMenuItem, setCurrentMenuItem] = useState("Dashboard");
@@ -154,10 +155,13 @@ const Dashboard = () => {
         </Grid>
       </div>
       <div className="content">
-        <Box sx={{ width: "100%", height: "100vh" }} className="cont_1">
+        <Box 
+        sx={{ width: "100%", height: "100vh" }}
+         className="cont_1">
        
           <Box  className="sidebar-content">
-          <Loader/>
+          {/* <Loader/> */}
+          {/* <SubmitButton/> */}
             <Outlet />
           </Box>
         </Box>
