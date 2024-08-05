@@ -40,14 +40,14 @@ html::-webkit-scrollbar-thumb {
 }
 
 /* main */
- .menu {
+.menu {
   position: fixed;
   top: 0;
   left: 0;
   background-color: var(--c-darker);
   display: flex;
   flex-direction: column;
-  width: 62px;
+  width: 80px;
   height: 100%;
   justify-content: space-between;
   padding: var(--i-padding);
@@ -66,20 +66,22 @@ main .menu:active {
   width: 200px;
   border-radius: 0 var(--radius) var(--radius) 0;
 }
-main .menu .avatar {
+.dashboard-container .menu .avatar {
   display: grid;
   align-items: center;
   gap: 10px;
   margin: 10px;
   margin-left: 20px;
+  margin-top: 10px;
+  margin-bottom: 50px;
 }
-main .menu .avatar .thumb {
+.dashboard-container .menu .avatar .thumb {
   border-radius: 50%;
   width: 100%;
-  max-width: 40px;
-  margin-left: 40px;
+  max-width: 55px;
+  margin-left: 50px;
 }
-main .menu .avatar .name {
+.dashboard-container .menu .avatar .name {
   color: var(--c-elements);
   font-weight: 500;
   white-space: nowrap;
@@ -87,19 +89,20 @@ main .menu .avatar .name {
   visibility: hidden;
   transition: all 0.2s ease;
   user-select: none;
+  margin-left: 28px;
 }
-main .menu:hover .avatar .name,
+/* .dashboard-container .menu:hover .avatar .name,
 main .menu:active .avatar .name {
   opacity: 1;
   visibility: visible;
-}
-main .menu .primary {
+} */
+.dashboard-container .menu .primary {
   display: flex;
   flex-direction: column;
   gap: 4px;
   overflow: hidden;
 }
-main .menu .primary .menu-item {
+.dashboard-container .menu .primary .menu-item {
   font-weight: 400;
   text-decoration: none;
   color: var(--c-elements);
@@ -110,29 +113,30 @@ main .menu .primary .menu-item {
   border-radius: 50%;
   width: 40px;
   height: 40px;
+  transition: background 0.2s ease;
 }
-main .menu:hover .primary .menu-item,
-main .menu:active .primary .menu-item {
+.dashboard-container .menu:hover .primary .menu-item,
+.dashboard-container .menu:active .primary .menu-item {
   width: 100%;
   border-radius: var(--max-radius);
 }
-main .menu .primary .menu-item:hover {
+.dashboard-container .menu .primary .menu-item:hover {
   background: var(--c-bg-elements);
 }
-main .menu .primary .menu-item span:first-child {
+.dashboard-container .menu .primary .menu-item span:first-child {
   font-size: 21px;
 }
-main .menu .primary .menu-item .desc {
+.dashboard-container .menu .primary .menu-item .desc {
   opacity: 0;
   visibility: hidden;
   transition: all 0.2s ease;
 }
-main .menu:hover .primary .menu-item .desc,
-main .menu:active .primary .menu-item .desc {
+.dashboard-container .menu:hover .primary .menu-item .desc,
+.dashboard-container .menu:active .primary .menu-item .desc {
   opacity: 1;
   visibility: visible;
 }
-main .menu .expander {
+.dashboard-container .menu .expander {
   color: var(--c-elements);
   font-size: 24px;
   border-radius: 50%;
@@ -143,12 +147,12 @@ main .menu .expander {
   align-items: center;
   transition: all 0.2s ease;
 }
-main .menu:hover .expander,
-main .menu:active .expander {
+.dashboard-container .menu:hover .expander,
+.dashboard-container .menu:active .expander {
   transform: rotate(-180deg);
 }
 
-main .topbar {
+.dashboard-container .topbar {
   position: fixed;
   left: 0;
   top: 0;
@@ -165,13 +169,13 @@ main .topbar {
   gap: 10px;
   align-items: center; */
 }
-main .topbar .current {
+.dashboard-container .topbar .current {
   color: var(--c-elements);
   font-size: 24px;
   font-weight: 700;
   user-select: none;
 }
-main .topbar .search {
+.dashboard-container .topbar .search {
   cursor: pointer;
   color: var(--c-elements);
   border-radius: 50%;
@@ -185,16 +189,16 @@ main .topbar .search {
   position: relative;
   transition: all 0.2s ease;
 }
-main .topbar .search:hover,
-main.search .topbar .search {
+.dashboard-container .topbar .search:hover,
+.dashboard-container.search .topbar .search {
   background: var(--c-bg-elements);
 }
-main.search .topbar .search {
+.dashboard-container.search .topbar .search {
   border-radius: var(--max-radius);
   max-width: 200px;
   cursor: default;
 }
-main .topbar .search label {
+.dashboard-container .topbar .search label {
   position: absolute;
   left: 0;
   top: 0;
@@ -207,7 +211,7 @@ main .topbar .search label {
   font-size: 24px;
   cursor: inherit;
 }
-main .topbar .search .bar {
+.dashboard-container .topbar .search .bar {
   color: var(--c-elements);
   background: unset;
   width: 100%;
@@ -219,32 +223,32 @@ main .topbar .search .bar {
   visibility: hidden;
   transition: all 0.2s ease;
 }
-main.search .topbar .search .bar {
+.dashboard-container.search .topbar .search .bar {
   opacity: 1;
   visibility: visible;
   touch-action: none;
 }
-main .topbar .search .bar::-webkit-input-placeholder {
+.dashboard-container .topbar .search .bar::-webkit-input-placeholder {
   font-family: var(--font);
   color: var(--c-elements);
 }
-main .topbar .search .bar::-moz-placeholder {
+.dashboard-container .topbar .search .bar::-moz-placeholder {
   font-family: var(--font);
   color: var (--c-elements);
 }
-main .topbar .search .bar:-ms-input-placeholder {
+.dashboard-container .topbar .search .bar:-ms-input-placeholder {
   font-family: var(--font);
   color: var(--c-elements);
 }
-main .topbar .search .bar::-ms-input-placeholder {
+.dashboard-container .topbar .search .bar::-ms-input-placeholder {
   font-family: var(--font);
   color: var(--c-elements);
 }
-main .topbar .search .bar::placeholder {
+.dashboard-container .topbar .search .bar::placeholder {
   font-family: var(--font);
   color: var(--c-elements);
 }
-main .topbar nav {
+.dashboard-container .topbar nav {
   overflow: overlay;
   white-space: nowrap;
   display: flex;
@@ -252,13 +256,13 @@ main .topbar nav {
   align-items: center;
   gap: 4px;
 }
-main .topbar nav::-webkit-scrollbar {
+.dashboard-container .topbar nav::-webkit-scrollbar {
   height: 2px;
 }
-main .topbar nav::-webkit-scrollbar-thumb {
+.dashboard-container .topbar nav::-webkit-scrollbar-thumb {
   background: var(--c-bg-elements);
 }
-main .topbar nav .menu-item {
+.dashboard-container .topbar nav .menu-item {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -271,15 +275,15 @@ main .topbar nav .menu-item {
   border-radius: var(--max-radius);
   transition: all 0.2s ease;
 }
-main .topbar nav .menu-item:hover {
+.dashboard-container .topbar nav .menu-item:hover {
   background: var(--c-bg-elements);
 }
-main .topbar nav .menu-item.active {
+.dashboard-container .topbar nav .menu-item.active {
   background: var(--c-bg-elements);
   color: var(--c-elements);
 }
 
-main .topbar .profile {
+.dashboard-container .topbar .profile {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -288,31 +292,31 @@ main .topbar .profile {
   padding: 0 10px;
   border-radius: var(--max-radius);
 }
-main .topbar .profile:hover {
+.dashboard-container .topbar .profile:hover {
   background: var(--c-bg-elements);
 }
-main .topbar .profile img {
+.dashboard-container .topbar .profile img {
   max-width: 35px;
 }
-main .topbar .profile .details {
+.dashboard-container .topbar .profile .details {
   display: flex;
   align-items: flex-start;
   flex-direction: column;
   gap: 0;
 }
-main .topbar .profile .details span {
+.dashboard-container .topbar .profile .details span {
   font-size: 12px;
   font-weight: 500;
   line-height: 14px;
   color: var(--c-elements);
 }
-main .topbar .profile .details .username {
+.dashboard-container .topbar .profile .details .username {
   font-size: 14px;
   font-weight: 700;
   line-height: 20px;
 }
 
-main   {
+main {
   width: 100%;
   /* max-height: calc(100vh - 60px); */
   overflow-y: hidden;
@@ -321,19 +325,19 @@ main   {
   position: relative;
   height: 100vh;
 }
-main   .content {
+main .content {
   overflow-y: overlay;
   max-height: 100%;
   width: 100%;
 }
-main   .content::-webkit-scrollbar {
+main .content::-webkit-scrollbar {
   width: 6px;
   background: #555555;
 }
-main   .content::-webkit-scrollbar-thumb {
+main .content::-webkit-scrollbar-thumb {
   background: #151515;
 }
-main   .content  {
+main .content {
   width: 100%;
   display: flex;
   gap: var(--i-padding);
@@ -341,22 +345,22 @@ main   .content  {
   justify-content: center;
 }
 
-main   .content    {
+main .content {
   position: relative;
   /* overflow: hidden; */
   min-height: 140px;
   flex: 1 1 200px;
  /* padding:  12px 12px 20px 4.4rem */
 }
-main   .content    .title {
+main .content .title {
   font-size: 14px;
   font-weight: 700;
   margin-bottom: 10px;
 }
-main   .content    .desc {
+main .content .desc {
   font-size: 12px;
 }
-main   .content     {
+main .content {
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -364,11 +368,11 @@ main   .content     {
   color: var(--c-elements);
   /* margin: 5px 0; */
 }
-main   .content     span {
+.dashboard-container .wrapper .content .items .item .more span {
   display: flex;
   justify-content: space-between;
 }
-main   .content      span i {
+.dashboard-container .wrapper .content .items .item .more span i {
   color: #ccc;
 }
 /* .cont_1{
