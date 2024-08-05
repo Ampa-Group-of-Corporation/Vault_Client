@@ -4,3 +4,5 @@ export const font_family="Montserrat, system-ui, sans-serif"
 export const bg_color="#000A49";
 export const sample_brown="#C39F5B";
 export const font_color="#e4bb6d" //gold color
+// forms  background colors
+export const background_color="rgba(255, 255, 255, 0.13)";
