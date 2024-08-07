@@ -1,5 +1,5 @@
 :root {
-  --font: "Montserrat", system-ui, sans-serif;
+  /* --font: "Montserrat", system-ui, sans-serif; */
   --max-width: 1400px;
   --i-padding: 0.6rem;
   --o-padding: 1.6rem;
@@ -47,7 +47,7 @@ html::-webkit-scrollbar-thumb {
   background-color: var(--c-darker);
   display: flex;
   flex-direction: column;
-  width: 80px;
+  width: 75px;
   height: 100%;
   justify-content: space-between;
   padding: var(--i-padding);
@@ -67,11 +67,12 @@ main .menu:active {
   border-radius: 0 var(--radius) var(--radius) 0;
 }
 .dashboard-container .menu .avatar {
-  display: grid;
+  display: flex;
   align-items: center;
   gap: 10px;
-  margin: 10px;
-  margin-left: 20px;
+  /* margin: 10px; */
+  /* margin-left: 10px; */
+  /* width: 100px; */
   margin-top: 10px;
   margin-bottom: 50px;
 }
@@ -79,23 +80,23 @@ main .menu:active {
   border-radius: 50%;
   width: 100%;
   max-width: 55px;
-  margin-left: 50px;
+  /* margin-left: 50px; */
 }
 .dashboard-container .menu .avatar .name {
   color: var(--c-elements);
   font-weight: 500;
   white-space: nowrap;
-  opacity: 0;
-  visibility: hidden;
+  /* opacity: 0;
+  visibility: hidden; */
   transition: all 0.2s ease;
   user-select: none;
-  margin-left: 28px;
+  /* margin-left: 28px; */
 }
-/* .dashboard-container .menu:hover .avatar .name,
+.dashboard-container .menu:hover .avatar .name,
 main .menu:active .avatar .name {
   opacity: 1;
   visibility: visible;
-} */
+}
 .dashboard-container .menu .primary {
   display: flex;
   flex-direction: column;
@@ -109,9 +110,9 @@ main .menu:active .avatar .name {
   display: flex;
   gap: 8px;
   align-items: center;
-  padding-left: 10px;
-  border-radius: 50%;
-  width: 40px;
+  padding-left: 1px;
+  /* border-radius: 50%; */
+  /* width: 40px; */
   height: 40px;
   transition: background 0.2s ease;
 }
@@ -127,8 +128,8 @@ main .menu:active .avatar .name {
   font-size: 21px;
 }
 .dashboard-container .menu .primary .menu-item .desc {
-  opacity: 0;
-  visibility: hidden;
+  /* opacity: 0;
+  visibility: hidden; */
   transition: all 0.2s ease;
 }
 .dashboard-container .menu:hover .primary .menu-item .desc,
