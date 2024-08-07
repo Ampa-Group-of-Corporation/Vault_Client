@@ -7,23 +7,11 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Paper from "@mui/material/Paper";
 import { background_color, bg_color } from "../utills/style";
-import { TablePagination } from "@mui/material";
 import { Pagination } from "antd";
 import { FaAngleLeft, FaAngleRight } from "react-icons/fa";
+import Helpers from "../utills/Helpers";
 
-function createData(name, calories, fat, carbs, protein) {
-  return { name, calories, fat, carbs, protein };
-}
-
-const rows = [
-  createData("Frozen yoghurt", 159, 6.0, 24, 4.0),
-  createData("Ice cream sandwich", 237, 9.0, 37, 4.3),
-  createData("Eclair", 262, 16.0, 24, 6.0),
-  createData("Cupcake", 305, 3.7, 67, 4.3),
-  createData("Gingerbread", 356, 16.0, 49, 3.9),
-];
-
-const TableComponent = () => {
+const TableComponent = ({ heading = [], rows = [] }) => {
   const [page, setPage] = React.useState(0);
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
 
@@ -64,75 +52,34 @@ const TableComponent = () => {
           backdropFilter: "blur(10px)",
           border: " 2px solid rgba(255, 255, 255, 0.1)",
           borderRadius: "10px",
-          boxShadow: " 0 0 40px rgba(8, 7, 16, 0.6)",
+          boxShadow: " 0 0 40px rgba(8, 7, 16, h0.6)",
           maxHeight: 440,
         }}
       >
         <Table stickyHeader aria-label="sticky table">
           <TableHead>
             <TableRow>
-              <TableCell
-                sx={{
-                  color: "#e5e5e5",
-                  fontWeight: 600,
-                  borderBottom: "none",
-                  background: bg_color,
-                }}
-              >
-                Dessert (100g serving)
-              </TableCell>
-              <TableCell
-                align="center"
-                sx={{
-                  color: "#e5e5e5",
-                  fontWeight: 600,
-                  borderBottom: "none",
-                  background: bg_color,
-                }}
-              >
-                Calories
-              </TableCell>
-              <TableCell
-                align="center"
-                sx={{
-                  color: "#e5e5e5",
-                  fontWeight: 600,
-                  borderBottom: "none",
-                  background: bg_color,
-                }}
-              >
-                Fat&nbsp;(g)
-              </TableCell>
-              <TableCell
-                align="center"
-                sx={{
-                  color: "#e5e5e5",
-                  fontWeight: 600,
-                  borderBottom: "none",
-                  background: bg_color,
-                }}
-              >
-                Carbs&nbsp;(g)
-              </TableCell>
-              <TableCell
-                align="center"
-                sx={{
-                  color: "#e5e5e5",
-                  fontWeight: 600,
-                  borderBottom: "none",
-                  background: bg_color,
-                }}
-              >
-                Protein&nbsp;(g)
-              </TableCell>
+              {heading?.map((item, index) => (
+                <TableCell
+                  key={item.id}
+                  sx={{
+                    color: "#e5e5e5",
+                    fontWeight: 600,
+                    borderBottom: "none",
+                    background: bg_color,
+                  }}
+                >
+                  {item?.head}
+                </TableCell>
+              ))}
             </TableRow>
           </TableHead>
           <TableBody>
             {rows
               .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-              .map((row) => (
+              .map((row, i) => (
                 <TableRow
-                  key={row.name}
+                  key={i}
                   sx={{
                     "&:last-child td, &:last-child th": { border: 0 },
                     "&:nth-of-type(odd)": {
@@ -140,74 +87,29 @@ const TableComponent = () => {
                     },
                   }}
                 >
-                  <TableCell
-                    component="th"
-                    scope="row"
-                    sx={{
-                      color: "#e5e5e5",
-                      fontWeight: 600,
-                      borderBottom: "none",
-                    }}
-                  >
-                    {row.name}
-                  </TableCell>
-                  <TableCell
-                    align="center"
-                    sx={{
-                      color: "#e5e5e5",
-                      fontWeight: 600,
-                      borderBottom: "none",
-                    }}
-                  >
-                    {row.calories}
-                  </TableCell>
-                  <TableCell
-                    align="center"
-                    sx={{
-                      color: "#e5e5e5",
-                      fontWeight: 600,
-                      borderBottom: "none",
-                    }}
-                  >
-                    {row.fat}
-                  </TableCell>
-                  <TableCell
-                    align="center"
-                    sx={{
-                      color: "#e5e5e5",
-                      fontWeight: 600,
-                      borderBottom: "none",
-                    }}
-                  >
-                    {row.carbs}
-                  </TableCell>
-                  <TableCell
-                    align="center"
-                    sx={{
-                      color: "#e5e5e5",
-                      fontWeight: 600,
-                      borderBottom: "none",
-                    }}
-                  >
-                    {row.protein}
-                  </TableCell>
+                  {heading.map((e, i) => {
+                    return (
+                      <TableCell
+                        component="th"
+                        // align="left"
+                        scope="row"
+                        sx={{
+                          color: "#e5e5e5",
+                          fontWeight: 600,
+                          borderBottom: "none",
+                        }}
+                      >
+                        {row[Helpers.transform(e.head)]}
+                      </TableCell>
+                    );
+                  })}
                 </TableRow>
               ))}
           </TableBody>
         </Table>
-        {/* <TablePagination
-
-   rowsPerPageOptions={[10, 25, 100]}
-   component="div"
-   count={rows.length}
-   rowsPerPage={rowsPerPage}
-   page={page}
-   onPageChange={handleChangePage}
-   onRowsPerPageChange={handleChangeRowsPerPage}
- /> */}
         <div style={{ padding: "12px", float: "right" }}>
           {" "}
-          <Pagination total={100} itemRender={itemRender} style={{}} />
+          <Pagination total={100} itemRender={itemRender} />
         </div>
       </TableContainer>
     </div>
