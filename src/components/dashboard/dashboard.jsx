@@ -20,7 +20,7 @@ import MenuOutlinedIcon from "@mui/icons-material/MenuOutlined";
 import SideBar from "../SideBarComponent";
 import { width } from "@fortawesome/free-solid-svg-icons/fa0";
 // import Loader from "../loader/Loader";
-
+import primary_logo from '../assets/primary_Logo.png'
 const Dashboard = () => {
   const [currentMenuItem, setCurrentMenuItem] = useState("");
   const [openSubmenu, setOpenSubmenu] = useState([]);
@@ -58,11 +58,12 @@ const Dashboard = () => {
     color: "#b1d0e0",
     cursor: "pointer",
   };
-
+console.log("selected menu",selectedSubMenu)
   return (
     <main
       className={`dashboard-container ${isSearchActive ? "search" : ""}`}
-      style={{}}
+ 
+
     >
       {isVisible && (
         <div ref={wrapperRef}>
@@ -72,10 +73,10 @@ const Dashboard = () => {
       <div
         className="menu"
         style={{
-          borderRadius: selectedSubMenu.length ? "0 10px 10px 0" : "",
-          width: selectedSubMenu.length ? "200px" : "",
-          // color: selectedSubMenu.length ? '#ffff' : "",
-          color: menu.length ? "#fff" : "",
+          borderRadius: selectedSubMenu?.length ? "0 10px 10px 0" : "",
+          width: selectedSubMenu?.length ? "200px" : "",
+          color: menu?.length ? "#fff" : "",
+         
         }}
         
       >
@@ -83,14 +84,17 @@ const Dashboard = () => {
           <img
             className="thumb"
             src="https://avatars.githubusercontent.com/u/30212452"
-            width="60"
+            // src={primary_logo}
+          // style={{ minWidth: selectedSubMenu?.length ? "200px" : "",}}
             alt="Avatar"
           />
-          <span className="name">@georgechond</span>
+    <span className="name" style={{paddingLeft:'10px'}}>@ Gowtham</span>
         </div>
-        {NavConfig.map((item) => (
+        {NavConfig?.map((item) => (
           <div key={item.id} onClick={() => setSelectedSubMenu(item.submenu)}>
-            <nav className="primary">
+            <nav className="primary" 
+          
+            >
               <PopOver
                 placeMent={"right"}
                 content={selectedSubMenu}
@@ -102,17 +106,13 @@ const Dashboard = () => {
                     className={`menu-item ${
                       currentMenuItem === item.name ? "active" : ""
                     }`}
-                    // onClick={() => {
-                    //   handleSubmenuOpen(item);
-                    //   setOpenSubmenu(item);
-
-                    //   console.log("onclick..", openSubmenu);
-                    // }}
+              
+                    
                   >
                     <span style={{ color: "rgb(228, 187, 109" }}>
                       {item.icon}
                     </span>
-                    <span className="desc">{item.name}</span>
+                  &nbsp;  <span className="desc">{item.name}</span>
                   </Link>
                 }
               />
@@ -124,6 +124,7 @@ const Dashboard = () => {
       </div>
       <div className="topbar">
         <Grid container spacing={2} sx={{ paddingTop: "11px" }}>
+          {/* <Grid item xl={} */}
           <Grid
             item
             xl={4}
@@ -143,7 +144,7 @@ const Dashboard = () => {
               className="current"
               style={{ textAlign: "center", paddingTop: "10px" }}
             >
-              {currentMenuItem}
+              {"currentMenuItem"}
             </h1>
           </Grid>
           <Grid
@@ -156,12 +157,15 @@ const Dashboard = () => {
             sx={{ display: "flex", justifyContent: "flex-end" }}
           >
             <nav>
+              
               <div className="signOut">
+
                 <Box
                   sx={{
                     display: "flex",
                   }}
                 >
+
                   <Badge
                     badgeContent={20}
                     color={!true ? "primary" : "error"}
