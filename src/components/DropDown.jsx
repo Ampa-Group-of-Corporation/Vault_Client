@@ -63,7 +63,7 @@ function getStyles(name, personName, theme) {
   };
 }
 
-const DropDown = () => {
+const DropDown = ({isLabel,label}) => {
   const theme = useTheme();
   const [personName, setPersonName] = React.useState([]);
 
@@ -78,8 +78,12 @@ const DropDown = () => {
   };
 
   return (
+    
     <div>
+       {isLabel&&<InputLabel id="demo-multiple-chip-label" sx={{color:'#b1d0e0',fontFamily:""}}>{label}</InputLabel>}
+       
       <FormControl
+      size="small"
         sx={{
           m: 1,
           width: "100%",
@@ -94,6 +98,7 @@ const DropDown = () => {
               borderColor: "transparent",
             },
           },
+          margin:'0px'
         }}
       >
         {/* <InputLabel id="demo-multiple-chip-label">Chip</InputLabel> */}
