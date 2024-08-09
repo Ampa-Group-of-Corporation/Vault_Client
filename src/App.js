@@ -4,13 +4,19 @@ import {
   Routes,
   Route,
 } from 'react-router-dom';
-import Dashboard from './components/dashboard/dashboard';
+
+import UploadComponent from './components/UploadComponent';
+import FileUpload from './components/FileUpload';
+
 
 function App() {
   return (
     <Router>
       <Routes>
-        <Route path="/" element={<Dashboard />} />
+       
+        <Route path="/" element={<FileUpload />} />
+        <Route path="/upload" element={<UploadComponent />} />
+        
       </Routes>
     </Router>
   );
