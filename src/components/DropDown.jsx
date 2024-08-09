@@ -1,89 +1,95 @@
-import * as React from "react";
-import { useTheme } from "@mui/material/styles";
-import Box from "@mui/material/Box";
-import OutlinedInput from "@mui/material/OutlinedInput";
-import InputLabel from "@mui/material/InputLabel";
-import MenuItem from "@mui/material/MenuItem";
-import FormControl from "@mui/material/FormControl";
-import Select from "@mui/material/Select";
-import Chip from "@mui/material/Chip";
-import { TextField } from "@mui/material";
+import React, { useState } from "react";
+import {
+  Box,
+  FormControl,
+  InputLabel,
+  ListSubheader,
+  MenuItem,
+  Select,
+  TextField,
+} from "@mui/material";
 
-const ITEM_HEIGHT = 48;
-const ITEM_PADDING_TOP = 8;
-const MenuProps = {
+const DropDown = ({ isLabel, label }) => {
+  const [state, setState] = useState("");
+  const [search, setSearch] = useState("");
+  const ITEM_HEIGHT = 48;
+  const ITEM_PADDING_TOP = 8;
+  const MenuProps = {
     PaperProps: {
       style: {
         maxHeight: ITEM_HEIGHT * 4.5 + ITEM_PADDING_TOP,
         width: 250,
-        background: 'rgba(255, 255, 255, 0.13)',
-        backdropFilter: 'blur(10px)',
-        color:"#e5e5e5",
-        '&::-webkit-scrollbar': {
-          width: '8px',
+        background: "rgba(255, 255, 255, 0.13)",
+        backdropFilter: "blur(10px)",
+        color: "#e5e5e5",
+        "&::-webkit-scrollbar": {
+          width: "8px",
         },
-        '&::-webkit-scrollbar-track': {
-          background: 'rgba(0, 0, 0, 0.1)', 
+        "&::-webkit-scrollbar-track": {
+          background: "rgba(0, 0, 0, 0.1)",
         },
-        '&::-webkit-scrollbar-thumb': {
-          backgroundColor: '#888',
-          borderRadius: '10px', 
-          border: '2px solid rgba(0, 0, 0, 0.2)', 
+        "&::-webkit-scrollbar-thumb": {
+          backgroundColor: "#888",
+          borderRadius: "10px",
+          border: "2px solid rgba(0, 0, 0, 0.2)",
         },
-        '&::-webkit-scrollbar-thumb:hover': {
-          backgroundColor: '#555',
+        "&::-webkit-scrollbar-thumb:hover": {
+          backgroundColor: "#555",
         },
-       
-        scrollbarWidth: 'thin', 
-        scrollbarColor: '#888 rgba(0, 0, 0, 0.1)', 
+        scrollbarWidth: "thin",
+        scrollbarColor: "#888 rgba(0, 0, 0, 0.1)",
       },
     },
+    autoFocus: false,
+    disableAutoFocusItem: true,
   };
-  
-
-const names = [
-  "Oliver Hansen",
-  "Van Henry",
-  "April Tucker",
-  "Ralph Hubbard",
-  "Omar Alexander",
-  "Carlos Abbott",
-  "Miriam Wagner",
-  "Bradley Wilkerson",
-  "Virginia Andrews",
-  "Kelly Snyder",
-];
-
-function getStyles(name, personName, theme) {
-  return {
-    fontWeight:
-      personName.indexOf(name) === -1
-        ? theme.typography.fontWeightRegular
-        : theme.typography.fontWeightMedium,
-  };
-}
-
-const DropDown = ({isLabel,label}) => {
-  const theme = useTheme();
-  const [personName, setPersonName] = React.useState([]);
+  const arr = [
+    { id: 1, name: "gowtham" },
+    { id: 2, name: "raj" },
+    { id: 3, name: "kalai" },
+    { id: 4, name: "nija" },
+    { id: 5, name: "nijara" },
+    { id: 6, name: "gowtham" },
+    { id: 7, name: "raj" },
+    { id: 8, name: "kalai" },
+    { id: 9, name: "nija" },
+    { id: 10, name: "nijara" },
+    { id: 11, name: "raj" },
+    { id: 12, name: "kalai" },
+    { id: 13, name: "nija" },
+    { id: 14, name: "nijara" },
+    { id: 15, name: "raj" },
+    { id: 16, name: "kalai" },
+    { id: 17, name: "nija" },
+    { id: 18, name: "nijara" },
+  ];
 
   const handleChange = (event) => {
-    const {
-      target: { value },
-    } = event;
-    setPersonName(
-      // On autofill we get a stringified value.
-      typeof value === "string" ? value.split(",") : value
-    );
+    setState(event.target.value);
+    setSearch("");
   };
 
+  const handleSearchChange = (e) => {
+    setSearch(e.target.value);
+  };
+
+  const filteredOptions = arr.filter((item) =>
+    item.name.toLowerCase().includes(search.toLowerCase())
+  );
+
   return (
-    
-    <div>
-       {isLabel&&<InputLabel id="demo-multiple-chip-label" sx={{color:'#b1d0e0',fontFamily:""}}>{label}</InputLabel>}
-       
+    <Box sx={{ minWidth: 120 }}>
+      {isLabel && (
+        <InputLabel
+          id="demo-multiple-chip-label"
+          sx={{ color: "#b1d0e0", fontFamily: "" }}
+        >
+          {label}
+        </InputLabel>
+      )}
       <FormControl
-      size="small"
+        fullWidth
+        size="small"
         sx={{
           m: 1,
           width: "100%",
@@ -98,55 +104,72 @@ const DropDown = ({isLabel,label}) => {
               borderColor: "transparent",
             },
           },
-          margin:'0px'
+          margin: "0px",
+          "& .css-hfutr2-MuiSvgIcon-root-MuiSelect-icon":{
+            color:"#b1d0e0"
+          },
+          "& .css-bpeome-MuiSvgIcon-root-MuiSelect-icon":{
+             color:"#b1d0e0"
+          }
         }}
       >
-        {/* <InputLabel id="demo-multiple-chip-label">Chip</InputLabel> */}
         <Select
+          labelId="demo-simple-select-label"
+          id="demo-simple-select"
+          value={state}
+          label="Name"
+          onChange={handleChange}
+          MenuProps={MenuProps}
+          renderValue={(selected) => selected || "Select an option"}
           sx={{
             display: "block",
-            // height: "50px",
             background: "rgba(255,255,255,0.07)",
             borderRadius: "3px",
             padding: "0 10px",
             marginTop: "8px",
             fontSize: "14px",
             fontWeight: "300",
-
-            "& .css-3dzjca-MuiPaper-root-MuiPopover-paper-MuiMenu-paper": {
-              background: "red",
-            },
+            color: "#b1d0e0",
           }}
-          labelId="demo-multiple-chip-label"
-          id="demo-multiple-chip"
-          multiple
-          value={personName}
-          onChange={handleChange}
-          input={<OutlinedInput id="select-multiple-chip" />}
-          renderValue={(selected) => (
-            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
-              {selected.map((value) => (
-                <Chip key={value} label={value} />
-              ))}
-            </Box>
-          )}
-          MenuProps={MenuProps}
         >
-          <MenuItem>
-            <TextField fullWidth size="small" />
-          </MenuItem>
-          {names.map((name) => (
-            <MenuItem
-              key={name}
-              value={name}
-              style={getStyles(name, personName, theme)}
-            >
-              {name}
-            </MenuItem>
-          ))}
+          <ListSubheader sx={{ background: "#888" }}>
+            <TextField
+              sx={{
+                "& .MuiOutlinedInput-root": {
+                  "& fieldset": {
+                    borderColor: "transparent",
+                  },
+                  "&:hover fieldset": {
+                    borderColor: "transparent",
+                  },
+                  "&.Mui-focused fieldset": {
+                    borderColor: "transparent",
+                  },
+                },
+                input: { color: "white" },
+              }}
+              size="small"
+              value={search}
+              onChange={handleSearchChange}
+              placeholder="Search..."
+              fullWidth
+              autoFocus
+              onKeyDown={(e) => e.stopPropagation()} //----- (dont remove this commant)----- Prevent Select from intercepting key events
+            />
+          </ListSubheader>
+          {filteredOptions.length > 0 ? (
+            filteredOptions.map((item) => (
+              <MenuItem value={item.name} key={item.id}>
+                {item.name}
+              </MenuItem>
+            ))
+          ) : (
+            <MenuItem disabled>No options found</MenuItem>
+          )}
         </Select>
       </FormControl>
-    </div>
+    </Box>
   );
 };
+
 export default DropDown;
