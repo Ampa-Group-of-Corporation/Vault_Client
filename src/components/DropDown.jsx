@@ -9,7 +9,7 @@ import {
   TextField,
 } from "@mui/material";
 
-const DropDown = ({ isLabel, label }) => {
+const DropDown = ({ isLabel, label,isSearch }) => {
   const [state, setState] = useState("");
   const [search, setSearch] = useState("");
   const ITEM_HEIGHT = 48;
@@ -132,7 +132,7 @@ const DropDown = ({ isLabel, label }) => {
             color: "#b1d0e0",
           }}
         >
-          <ListSubheader sx={{ background: "#888" }}>
+         {isSearch&& <ListSubheader sx={{ background: "#888" }}>
             <TextField
               sx={{
                 "& .MuiOutlinedInput-root": {
@@ -156,7 +156,7 @@ const DropDown = ({ isLabel, label }) => {
               autoFocus
               onKeyDown={(e) => e.stopPropagation()} //----- (dont remove this commant)----- Prevent Select from intercepting key events
             />
-          </ListSubheader>
+          </ListSubheader>}
           {filteredOptions.length > 0 ? (
             filteredOptions.map((item) => (
               <MenuItem value={item.name} key={item.id}>
