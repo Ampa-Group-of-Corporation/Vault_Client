@@ -1,35 +1,45 @@
 import { IconButton, InputAdornment, TextField } from "@mui/material";
 import React, { useState } from "react";
-import "./Login/login.css";
+// import "./Login/login.css";
+
 import { IoIosEye } from "react-icons/io";
 import { FaEyeSlash } from "react-icons/fa";
 
 const InputComponent = ({
   label,
   name,
-  value="",
+  value = "",
   onChange,
   error,
   required,
   placeholder,
   type,
   password,
+  isLabel,
+  size,
+  adhar,
 }) => {
   const [isvisible, setIsVisible] = useState(false);
   return (
-    <div>
-      <label for="same">{label}</label>
+    <div
+      style={{
+        marginTop: isLabel ? "3px" : "30px",
+        marginLeft: isLabel ? "1px" : "",
+      }}
+    >
+      {isLabel && <label for="same" style={{color: "#b1d0e0"}}>{label}</label>}
       <TextField
         fullWidth
         placeholder={placeholder}
-        // value={password?value.slice(0,10):value}
+        value={value}
+        size={size}
         sx={{
           display: "block",
-          height: "50px",
+          height: size === "small" ? "36px" : "50px",
           background: "rgba(255,255,255,0.07)",
           borderRadius: "3px",
           padding: "0 10px",
-          marginTop: "8px",
+          marginTop: "5.8px",
           fontSize: "14px",
           fontWeight: "300",
           "& .MuiOutlinedInput-root": {
@@ -52,7 +62,7 @@ const InputComponent = ({
                 <IconButton
                   sx={{ color: "red", fontSize: "20px", cursor: "none" }}
                 >
-                {error&&  '!'}
+                  {error && "!"}
                 </IconButton>
               ) : (
                 <IconButton onClick={() => setIsVisible(!isvisible)}>
@@ -63,6 +73,19 @@ const InputComponent = ({
           ),
         }}
         type={type === "password" && isvisible ? "text" : type}
+        onChange={(event) => {
+          let formatedValues = event.target.value
+            .replace(/[^0-9]/g, "")
+            .slice(0, 12);
+          if (adhar) {
+            let part = [];
+            for (let i = 0; i < formatedValues.length; i += 4) {
+              part.push(formatedValues.substr(i, 4));
+            }
+            formatedValues = part.join(" ");
+            onChange(formatedValues);
+          }
+        }}
       />
     </div>
   );

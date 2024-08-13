@@ -1,11 +1,16 @@
 import { Box, Grid } from "@mui/material";
-import React from "react";
+import React, { useState } from "react";
 import { background_color } from "../../utills/style";
 import InputComponent from "../../components/InputComponent";
 import DropDown from "../../components/DropDown";
 import TableComponent from "../../components/TableComponent";
 import SubmitButton from "../../components/Buttons/SubmitButton";
-
+import ApplicationForm from "../../components/ApplicationForm";
+// testing icon
+import { FaAddressBook, FaRegAddressBook, FaRegUser, FaUser } from "react-icons/fa";
+import { LiaBalanceScaleRightSolid } from "react-icons/lia";
+import { GrDocumentStore } from "react-icons/gr";
+import { IoSettingsOutline } from "react-icons/io5";
 const heading=[
   {id:1,head:'Chit Id'},
   {id:2,head:'Members'},
@@ -29,13 +34,45 @@ const rows = [
 ];
 
 const Dashboard = () => {
+const [test,setTest]=useState('')
+const [hoverIndex, setHoverIndex] = useState(null);
 
-
-
+// const arr = [
+//   {
+//     icon: (
+//       <FaRegUser size={hoverIndex === 0 ? 25 : 20} color="rgb(228, 187, 109)" />
+//     ),
+//     name:"personal_details"
+//   },
+//   {
+//     icon: (
+//       <FaRegAddressBook size={hoverIndex === 1 ? 25 : 20} color="rgb(228, 187, 109)" />
+//     ),
+//     name:'address_details'
+//   },
+//   {
+//     icon: (
+//       <LiaBalanceScaleRightSolid size={hoverIndex === 2 ? 25 : 23} color="rgb(228, 187, 109)" />
+//     ),
+//     name:'roles_rights'
+//   },
+//   {
+//     icon: (
+//     <GrDocumentStore size={hoverIndex === 3 ? 25 : 20} color="rgb(228, 187, 109)" />
+//     ),
+//     name:"documents_details"
+//   },
+//   {
+//     icon: (
+//       <IoSettingsOutline size={hoverIndex === 4 ? 25 : 20} color="rgb(228, 187, 109)" />
+//     ),
+//     name:"settings"
+//   },
+// ];
   return (
     <div>
       <Box sx={{padding:'12px'}}>
-        {/* search section */}
+      
         <Box
           sx={{
             background: background_color,
@@ -48,11 +85,11 @@ const Dashboard = () => {
         >
           <Grid container spacing={2} sx={{ width: "100%" }}>
             <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
-              <InputComponent isLabel size={"small"} placeholder={"Search..."} label={"Search"}/>
-              {/* <DropDown /> */}
+              <InputComponent isLabel size={"small"} placeholder={"Search..."} label={"Search"} adhar value={test} onChange={setTest}/>
+         
             </Grid>
             <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
-              <DropDown isLabel label={"Chit Id"}/>
+              <DropDown isLabel label={"Chit Id"} isSearch/>
             </Grid>
             <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
               <DropDown isLabel label={"Group"}/>
@@ -67,7 +104,15 @@ const Dashboard = () => {
         <div>  <br/><TableComponent heading={heading} rows={rows}/></div>
       
       </Box>
-      <SubmitButton/>
+      {/* <SubmitButton/> */}
+
+      
+{/* <ApplicationForm data={arr} hoverIndex={hoverIndex} setHoverIndex={setHoverIndex}/> */}
+
+
+
+
+
     </div>
   );
 };
