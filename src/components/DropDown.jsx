@@ -9,7 +9,7 @@ import {
   TextField,
 } from "@mui/material";
 
-const DropDown = ({ isLabel, label,isSearch }) => {
+const DropDown = ({ isLabel, label,isSearch,data }) => {
   const [state, setState] = useState("");
   const [search, setSearch] = useState("");
   const ITEM_HEIGHT = 48;
@@ -43,26 +43,7 @@ const DropDown = ({ isLabel, label,isSearch }) => {
     autoFocus: false,
     disableAutoFocusItem: true,
   };
-  const arr = [
-    { id: 1, name: "gowtham" },
-    { id: 2, name: "raj" },
-    { id: 3, name: "kalai" },
-    { id: 4, name: "nija" },
-    { id: 5, name: "nijara" },
-    { id: 6, name: "gowtham" },
-    { id: 7, name: "raj" },
-    { id: 8, name: "kalai" },
-    { id: 9, name: "nija" },
-    { id: 10, name: "nijara" },
-    { id: 11, name: "raj" },
-    { id: 12, name: "kalai" },
-    { id: 13, name: "nija" },
-    { id: 14, name: "nijara" },
-    { id: 15, name: "raj" },
-    { id: 16, name: "kalai" },
-    { id: 17, name: "nija" },
-    { id: 18, name: "nijara" },
-  ];
+
 
   const handleChange = (event) => {
     setState(event.target.value);
@@ -73,7 +54,7 @@ const DropDown = ({ isLabel, label,isSearch }) => {
     setSearch(e.target.value);
   };
 
-  const filteredOptions = arr.filter((item) =>
+  const filteredOptions = data?.filter((item) =>
     item.name.toLowerCase().includes(search.toLowerCase())
   );
 
@@ -126,7 +107,7 @@ const DropDown = ({ isLabel, label,isSearch }) => {
             background: "rgba(255,255,255,0.07)",
             borderRadius: "3px",
             padding: "0 10px",
-            marginTop: "8px",
+            marginTop: "1px",
             fontSize: "14px",
             fontWeight: "300",
             color: "#b1d0e0",
@@ -157,8 +138,8 @@ const DropDown = ({ isLabel, label,isSearch }) => {
               onKeyDown={(e) => e.stopPropagation()} //----- (dont remove this commant)----- Prevent Select from intercepting key events
             />
           </ListSubheader>}
-          {filteredOptions.length > 0 ? (
-            filteredOptions.map((item) => (
+          {filteredOptions?.length > 0 ? (
+            filteredOptions?.map((item) => (
               <MenuItem value={item.name} key={item.id}>
                 {item.name}
               </MenuItem>
