@@ -20,6 +20,7 @@ import MenuOutlinedIcon from "@mui/icons-material/MenuOutlined";
 import SideBar from "../SideBarComponent";
 import { width } from "@fortawesome/free-solid-svg-icons/fa0";
 // import Loader from "../loader/Loader";
+import MfcIcon from "../assets/Images/login-img.png";
 
 const Dashboard = () => {
   const [currentMenuItem, setCurrentMenuItem] = useState("");
@@ -28,8 +29,7 @@ const Dashboard = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const [selectedSubMenu, setSelectedSubMenu] = useState([]);
-  const [menu,setMenu] = useState([])
-
+  const [menu, setMenu] = useState([]);
 
   const arr = [
     { text: "gowtham@ampa.co.in" },
@@ -38,12 +38,12 @@ const Dashboard = () => {
   ];
   const wrapperRef = useRef(null);
 
-  useEffect(() => {
-    document.addEventListener("click", handleClickOutside, !false);
-    return () => {
-      document.removeEventListener("click", handleClickOutside, false);
-    };
-  }, []);
+  // useEffect(() => {
+  //   document.addEventListener("click", handleClickOutside, !false);
+  //   return () => {
+  //     document.removeEventListener("click", handleClickOutside, false);
+  //   };
+  // }, []);
 
   const handleClickOutside = (event) => {
     if (wrapperRef.current && !wrapperRef.current.contains(event.target)) {
@@ -59,71 +59,103 @@ const Dashboard = () => {
     cursor: "pointer",
   };
 
+  console.log("selected menu", selectedSubMenu);
   return (
-    <main
-      className={`dashboard-container ${isSearchActive ? "search" : ""}`}
-      style={{}}
-    >
+    <main className={`dashboard-container ${isSearchActive ? "search" : ""}`}>
       {isVisible && (
         <div ref={wrapperRef}>
           <SideBar />
         </div>
       )}
+
       <div
         className="menu"
         style={{
-          borderRadius: selectedSubMenu.length ? "0 10px 10px 0" : "",
-          width: selectedSubMenu.length ? "200px" : "",
-          // color: selectedSubMenu.length ? '#ffff' : "",
-          color: menu.length ? "#fff" : "",
+          borderRadius: selectedSubMenu?.length ? "0 10px 10px 0" : "",
+          width: selectedSubMenu?.length ? "200px" : "",
+          color: menu?.length ? "#fff" : "",
+          transition: "background-color 0.3s, color 0.3s",
+          // overflowY:'auto',
+          // scrollbarWidth:'none',
         }}
-        
       >
         <div className="avatar">
           <img
             className="thumb"
-            src="https://avatars.githubusercontent.com/u/30212452"
-            width="60"
+            // src="https://avatars.githubusercontent.com/u/30212452"
+            src={MfcIcon}
+            // style={{ minWidth: selectedSubMenu?.length ? "200px" : "",}}
+            style={{ width: 120, height: 50, marginLeft: 10 }}
             alt="Avatar"
           />
-          <span className="name">@georgechond</span>
+          <span className="name" style={{ paddingLeft: "10px" }}>
+            @MFC
+          </span>
         </div>
-        {NavConfig.map((item) => (
-          <div key={item.id} onClick={() => setSelectedSubMenu(item.submenu)}>
-            <nav className="primary">
-              <PopOver
-                placeMent={"right"}
-                content={selectedSubMenu}
-                contentStyle={popoverContentStyle}
-                activeIcon={
-                  <Link
-                    href={item.route}
-                    key={item.id}
-                    className={`menu-item ${
-                      currentMenuItem === item.name ? "active" : ""
-                    }`}
-                    // onClick={() => {
-                    //   handleSubmenuOpen(item);
-                    //   setOpenSubmenu(item);
-
-                    //   console.log("onclick..", openSubmenu);
-                    // }}
-                  >
-                    <span style={{ color: "rgb(228, 187, 109" }}>
-                      {item.icon}
-                    </span>
-                    <span className="desc">{item.name}</span>
-                  </Link>
-                }
-              />
-            </nav>
-            <Divider />
+        <div style={{ overflow: "hidden", position: "relative" }}>
+          <div className="scrollable-menu" >
+            {NavConfig?.map((item) => (
+              <div
+                key={item.id}
+                onClick={() => {
+                  if (!item.submenu) {
+                    setSelectedSubMenu([]);
+                  } else {
+                    setSelectedSubMenu(item.submenu);
+                  }
+                }}
+              >
+                <div style={{ overflow: "hidden", position: "relative" }}>
+                  <nav className="primary">
+                    {item.submenu ? (
+                      <PopOver
+                        placeMent={"right"}
+                        content={selectedSubMenu}
+                        contentStyle={popoverContentStyle}
+                        activeIcon={
+                          <Link
+                            href={item.route}
+                            key={item.id}
+                            className={`menu-item ${
+                              currentMenuItem === item.name ? "active" : ""
+                            }`}
+                          >
+                            <span style={{ color: "rgb(228, 187, 109" }}>
+                              {item.icon}
+                            </span>
+                            &nbsp; <span className="desc">{item.name}</span>
+                          </Link>
+                        }
+                      />
+                    ) : (
+                      <Link
+                        href={item.route}
+                        key={item.id}
+                        className={`menu-item ${
+                          currentMenuItem === item.name ? "active" : ""
+                        }`}
+                        style={{ marginInlineStart: "20px" }}
+                      >
+                        <span style={{ color: "rgb(228, 187, 109" }}>
+                          {item.icon}
+                        </span>
+                        &nbsp; <span className="desc">{item.name}</span>
+                      </Link>
+                    )}
+                  </nav>
+                </div>
+                <Divider />
+              </div>
+            ))}
           </div>
-        ))}
+        </div>
+
         <span className="expander iconoir-arrow-right"></span>
       </div>
+
       <div className="topbar">
         <Grid container spacing={2} sx={{ paddingTop: "11px" }}>
+          {/* <Grid item xl={} */}
           <Grid
             item
             xl={4}
@@ -143,7 +175,7 @@ const Dashboard = () => {
               className="current"
               style={{ textAlign: "center", paddingTop: "10px" }}
             >
-              {currentMenuItem}
+              {"currentMenuItem"}
             </h1>
           </Grid>
           <Grid
