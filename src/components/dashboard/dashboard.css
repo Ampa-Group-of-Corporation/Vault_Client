@@ -54,7 +54,7 @@ html::-webkit-scrollbar-thumb {
   transition: all 0.3s ease;
   overflow: hidden;
   z-index: 2;
-  backdrop-filter: blur(1rem);
+  backdrop-filter: blur(3rem);
   border-right: solid 1px var(--c-lighter);
 }
 /* main{
@@ -97,11 +97,29 @@ main .menu:active .avatar .name {
   opacity: 1;
   visibility: visible;
 }
+/* .menu-item{
+  overflow-y: auto;
+  height: 100%;
+} */
+.primary::-webkit-scrollbar {
+  width: 0px; 
+}
 .dashboard-container .menu .primary {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  overflow: hidden;
+  overflow-y: auto;
+  /* background: #e80d0d; */
+}
+.scrollable-menu{
+  max-height: 400px;
+  overflow-y: auto;
+}
+.scrollable-menu::-webkit-scrollbar {
+  width: 0px; /* Hide scrollbar */
+}
+.scrollable-menu {
+  scrollbar-width: none; /* Hide scrollbar */
 }
 .dashboard-container .menu .primary .menu-item {
   font-weight: 400;
@@ -110,15 +128,16 @@ main .menu:active .avatar .name {
   display: flex;
   gap: 8px;
   align-items: center;
-  padding-left: 1px;
+  padding-left: 8px;
+  /* padding: 6px; */
   /* border-radius: 50%; */
   /* width: 40px; */
   height: 40px;
-  transition: background 0.2s ease;
+  transition: 0.2s ease;
 }
 .dashboard-container .menu:hover .primary .menu-item,
 .dashboard-container .menu:active .primary .menu-item {
-  width: 100%;
+  /* width: 100%; */
   border-radius: var(--max-radius);
 }
 .dashboard-container .menu .primary .menu-item:hover {
@@ -404,7 +423,7 @@ display: block;
 
 /* content viewport area */
 .sidebar-content{
-  padding:  4.4rem 12px 20px 4.4px;
+  padding:  4.4rem 12px 20px 4.5px;
 
 }
 @media screen and (min-width:992px) {
@@ -422,7 +441,7 @@ display: block;
       }
       /* content view port  */
       .sidebar-content{
-        padding:  4.4rem 12px 20px 4.4rem;
+        padding:  4.4rem 12px 20px 5.4rem;
       }
 }
 
@@ -432,7 +451,18 @@ display: block;
   /* backdrop-filter: blur(0.1rem); */
 }
 .ant-popover .ant-popover-inner{
-  background:#40688290 ;
+  background:var(--c-darker) ;
   border-radius: 8px;
-  backdrop-filter: blur(1rem);
+  backdrop-filter: blur(3rem);
 }
+/* In your CSS file (e.g., styles.css) */
+
+.pop-over-content {
+  padding: 10px;
+  transition: background-color 0.3s, color 0.3s;
+}
+.pop-over-content:hover{
+  background-color: #e6f7ff; /* Change to your desired hover color */
+  color: #1890ff;
+}
+

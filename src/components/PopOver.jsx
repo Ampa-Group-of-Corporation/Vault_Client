@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Popover, ConfigProvider } from "antd";
 import { Divider } from "@mui/material";
-import './dashboard/dashboard.css'
+import "./dashboard/dashboard.css";
 
 const PopOver = ({
   isOpen,
@@ -10,11 +10,29 @@ const PopOver = ({
   activeIcon,
   content,
   placeMent,
+  popHoverStyle,
 }) => {
-  const { text } = content;
   const [open, setOpen] = useState(false);
+
+  const handleMouseEnter = (e) => {
+    if (content?.length) {
+      e.currentTarget.style.backgroundColor = "var(--c-bg-elements)";
+      e.currentTarget.style.borderRadius = "18px"; // Apply border-radius on hover
+      e.currentTarget.style.paddingLeft = "5px"
+      
+    }
+  };
+
+  const handleMouseLeave = (e) => {
+    if (content?.length) {
+      e.currentTarget.style.backgroundColor = ""; // Reset background color
+      e.currentTarget.style.borderRadius = ""; // Reset border radius
+      e.currentTarget.style.paddingLeft = "5px"
+    }
+  };
+
   return (
-    <div >
+    <div>
       <ConfigProvider>
         <div className="demo">
           <div
@@ -25,20 +43,32 @@ const PopOver = ({
               cursor: "pointer",
             }}
           >
-      <Popover
-        placement={placeMent}
-        open={open}
-        onOpenChange={() => setOpen(!open)}
-        trigger="click"
-        title={content.map((e) => {
-          return <div style={{padding:'5px',color:"#b1d0e0"}}>
-            {e.text} <Divider  component='li'/></div>;
-        })}
-        // content={text}
-      >
-        {activeIcon}
-      </Popover>
-      </div>
+            <Popover
+              placement={placeMent}
+              open={open}
+              onOpenChange={() => setOpen(!open)}
+              trigger="click"
+              title={content?.map((e) => {
+                return (
+                  <div
+                    style={{
+                      padding: "5px",
+                      color: "#b1d0e0",
+                      cursor: "pointer",
+                      ...popHoverStyle,
+                    }}
+                    onMouseEnter={handleMouseEnter}
+                    onMouseLeave={handleMouseLeave}
+                  >
+                    {e.text} <Divider component="li" />
+                  </div>
+                );
+              })}
+              // content={text}
+            >
+              {activeIcon}
+            </Popover>
+          </div>
         </div>
       </ConfigProvider>
     </div>
