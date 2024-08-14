@@ -18,8 +18,22 @@ const InputComponent = ({
   isLabel,
   size,
   adhar,
+  capital,
+  style,
+  labelStyle,
 }) => {
   const [isvisible, setIsVisible] = useState(false);
+
+  const handleChange = (event) => {
+    let inputValue = event.target.value;
+    if (capital) {
+      inputValue = inputValue.charAt(0).toUpperCase() + inputValue.slice(1);
+    } else {
+      {
+        onChange();
+      }
+    }
+  };
   return (
     <div
       style={{
@@ -27,13 +41,14 @@ const InputComponent = ({
         marginLeft: isLabel ? "1px" : "",
       }}
     >
-      {isLabel && <label for="same" style={{color: "#b1d0e0"}}>{label}</label>}
+      {isLabel && <label for="same" style={{color: "#b1d0e0",...labelStyle}}>{label}</label>}
       <TextField
         fullWidth
         placeholder={placeholder}
         value={value}
         size={size}
         sx={{
+          ...style,
           display: "block",
           height: size === "small" ? "36px" : "50px",
           background: "rgba(255,255,255,0.07)",
@@ -42,6 +57,7 @@ const InputComponent = ({
           marginTop: "5.8px",
           fontSize: "14px",
           fontWeight: "300",
+          fontFamily:'garet',
           "& .MuiOutlinedInput-root": {
             "& fieldset": {
               borderColor: "transparent",
