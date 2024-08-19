@@ -17,8 +17,8 @@ const PopOver = ({
   const handleMouseEnter = (e) => {
     if (content?.length) {
       e.currentTarget.style.backgroundColor = "var(--c-bg-elements)";
-      e.currentTarget.style.borderRadius = "18px"; // Apply border-radius on hover
-      e.currentTarget.style.paddingLeft = "5px"
+      e.currentTarget.style.borderRadius = "16px"; // Apply border-radius on hover
+      e.currentTarget.style.paddingLeft = "18px"
       
     }
   };
@@ -27,7 +27,7 @@ const PopOver = ({
     if (content?.length) {
       e.currentTarget.style.backgroundColor = ""; // Reset background color
       e.currentTarget.style.borderRadius = ""; // Reset border radius
-      e.currentTarget.style.paddingLeft = "5px"
+      e.currentTarget.style.paddingLeft = "18px"
     }
   };
 
@@ -55,6 +55,7 @@ const PopOver = ({
                       padding: "5px",
                       color: "#b1d0e0",
                       cursor: "pointer",
+                      // width:100,
                       ...popHoverStyle,
                     }}
                     onMouseEnter={handleMouseEnter}

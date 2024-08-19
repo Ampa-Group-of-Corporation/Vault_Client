@@ -44,17 +44,19 @@ html::-webkit-scrollbar-thumb {
   position: fixed;
   top: 0;
   left: 0;
-  background-color: var(--c-darker);
+  /* background-color: var(--c-darker); */
+  background: rgba(255, 255, 255, 0.13);
+  backdrop-filter:blur(10px) ;
   display: flex;
   flex-direction: column;
   width: 75px;
   height: 100%;
   justify-content: space-between;
-  padding: var(--i-padding);
-  transition: all 0.3s ease;
-  overflow: hidden;
+  /* padding: var(--i-padding); */
+  transition: all 0.2s ease;
+  overflow: hidden;   
   z-index: 2;
-  backdrop-filter: blur(3rem);
+  backdrop-filter: blur(1rem);
   border-right: solid 1px var(--c-lighter);
 }
 /* main{
@@ -70,11 +72,17 @@ main .menu:active {
   display: flex;
   align-items: center;
   gap: 10px;
-  /* margin: 10px; */
+  margin: 10px;
   /* margin-left: 10px; */
   /* width: 100px; */
-  margin-top: 10px;
-  margin-bottom: 50px;
+  /* margin-top: 10px;
+  margin-bottom: 50px; */
+  /* background: rgba(255, 255, 255, 0.13); */
+  height: 139px;
+  /* position: sticky;
+  top: 0;
+  width: 100%;
+  backdrop-filter:blur(10px) ; */
 }
 .dashboard-container .menu .avatar .thumb {
   border-radius: 50%;
@@ -97,29 +105,11 @@ main .menu:active .avatar .name {
   opacity: 1;
   visibility: visible;
 }
-/* .menu-item{
-  overflow-y: auto;
-  height: 100%;
-} */
-.primary::-webkit-scrollbar {
-  width: 0px; 
-}
 .dashboard-container .menu .primary {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  overflow-y: auto;
-  /* background: #e80d0d; */
-}
-.scrollable-menu{
-  max-height: 400px;
-  overflow-y: auto;
-}
-.scrollable-menu::-webkit-scrollbar {
-  width: 0px; /* Hide scrollbar */
-}
-.scrollable-menu {
-  scrollbar-width: none; /* Hide scrollbar */
+  overflow: hidden;
 }
 .dashboard-container .menu .primary .menu-item {
   font-weight: 400;
@@ -128,12 +118,11 @@ main .menu:active .avatar .name {
   display: flex;
   gap: 8px;
   align-items: center;
-  padding-left: 8px;
-  /* padding: 6px; */
+  padding-left: 9px;
   /* border-radius: 50%; */
   /* width: 40px; */
   height: 40px;
-  transition: 0.2s ease;
+  transition:  0.2s ease;
 }
 .dashboard-container .menu:hover .primary .menu-item,
 .dashboard-container .menu:active .primary .menu-item {
@@ -147,20 +136,20 @@ main .menu:active .avatar .name {
   font-size: 21px;
 }
 .dashboard-container .menu .primary .menu-item .desc {
-  /* opacity: 0;
-  visibility: hidden; */
-  transition: all 0.2s ease;
+  opacity: 0;
+  visibility: hidden;
+  transition:  all 0.2s ease;
 }
 .dashboard-container .menu:hover .primary .menu-item .desc,
 .dashboard-container .menu:active .primary .menu-item .desc {
-  opacity: 1;
-  visibility: visible;
+  opacity: 1 !important;
+  visibility: visible !important;
 }
 .dashboard-container .menu .expander {
   color: var(--c-elements);
   font-size: 24px;
   border-radius: 50%;
-  height: 40px;
+  height: 10vh;
   width: 40px;
   display: flex;
   justify-content: center;
@@ -180,9 +169,10 @@ main .menu:active .avatar .name {
   margin-left: 0px;
   height: 60px;
   z-index: 1;
-  background: var(--c-dark);
+  /* background: var(--c-dark); */
+  background: rgba(255, 255, 255, 0.13);
   border-bottom: solid 1px var(--c-lighter);
-  backdrop-filter: blur(1rem);
+  backdrop-filter: blur(10px);
   padding: 0 var(--o-padding);
   /* display: flex;
   justify-content: space-between;
@@ -339,7 +329,7 @@ main .menu:active .avatar .name {
 main {
   width: 100%;
   /* max-height: calc(100vh - 60px); */
-  overflow-y: hidden;
+  /* overflow-y: hidden; */
   /* margin-top: 60px; */
   /* padding: 12px 12px 20px 4.4rem; */
   position: relative;
@@ -367,8 +357,8 @@ main .content {
 
 main .content {
   position: relative;
-  /* overflow: hidden; */
-  min-height: 140px;
+  /* overflow: hidden;  */
+    min-height: 140px;
   flex: 1 1 200px;
  /* padding:  12px 12px 20px 4.4rem */
 }
@@ -423,7 +413,8 @@ display: block;
 
 /* content viewport area */
 .sidebar-content{
-  padding:  4.4rem 12px 20px 4.5px;
+  /* padding:  4.4rem 12px 20px 4.4px; */
+  margin-left: 0px;
 
 }
 @media screen and (min-width:992px) {
@@ -441,7 +432,8 @@ display: block;
       }
       /* content view port  */
       .sidebar-content{
-        padding:  4.4rem 12px 20px 5.4rem;
+        /* padding:  4.4rem 12px 20px 4.4rem; */
+        margin-left: 80px;
       }
 }
 
@@ -451,12 +443,10 @@ display: block;
   /* backdrop-filter: blur(0.1rem); */
 }
 .ant-popover .ant-popover-inner{
-  background:var(--c-darker) ;
+  background:#40688290 ;
   border-radius: 8px;
-  backdrop-filter: blur(3rem);
+  backdrop-filter: blur(1rem);
 }
-/* In your CSS file (e.g., styles.css) */
-
 .pop-over-content {
   padding: 10px;
   transition: background-color 0.3s, color 0.3s;
@@ -466,3 +456,16 @@ display: block;
   color: #1890ff;
 }
 
+/* sidebar scrollbar color change and  thickness */
+.sideBar-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sideBar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sideBar-scroll::-webkit-scrollbar-thumb {
+  background-color: transparent;
+  border-radius: 10px;
+}
