@@ -3,11 +3,16 @@ import "./login.css";
 import LoginImg1 from "../assets/valut_image.png";
 
 import InputComponent from "../InputComponent";
+// import Coin from "../Coin/Coin";
 
 const Login = () => {
+  const [test, setTest] = useState("");
   return (
-    <div>
-      <img src={LoginImg1} style={{ width: "300px" }} />
+    <div style={{ width: "100%" }}>
+      <div style={{ width: "350px" }}>
+        <img src={LoginImg1} alt="login_image" style={{ width: "100%" }} />
+      </div>
+
       <div>
         <div class="background">
           <div class="shape"></div>
@@ -16,10 +21,23 @@ const Login = () => {
         <form>
           <h3>Login</h3>
 
-          <InputComponent label={"User ID"} placeholder={"Enter your UserId"} />
-          <InputComponent label={"Password"} placeholder={"Password"} type={ "password"}  password/>
+          <InputComponent
+            label={"User ID"}
+            placeholder={"Enter your UserId"}
+            email
+            value={test}
+            onChange={setTest}
+            errorText={"your email format is invalid !"}
+          />
+          <InputComponent
+            label={"Password"}
+            placeholder={"Password"}
+            type={"password"}
+            password
+          />
 
-          <button>Log In</button>
+          <button className="login_btn">Log In</button>
+
           <div>
             <p>Forgot password?</p>
           </div>

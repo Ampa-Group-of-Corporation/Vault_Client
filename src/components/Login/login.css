@@ -1,7 +1,7 @@
-@font-face {
+/* @font-face {
   font-family: garet;
   src: url("../assets/Fonts/Garet-Book.ttf");
-}
+} */
 /* --------glassmorphism login------- */
 
 
@@ -79,7 +79,7 @@ form h3{
 
 label{
   display: block;
-  margin-top: 30px;
+  /* margin-top: 30px; */
   font-size: 16px;
   font-weight: 500;
 }
@@ -97,7 +97,7 @@ input{
 ::placeholder{
   color: #e5e5e5;
 }
-button{
+.login_btn{
   margin-top: 50px;
   width: 100%;
   background-color: #ffffff;
@@ -112,7 +112,7 @@ button{
 
 
 form p{
-  color: red;
+  color: #d32f2f;
   margin-top: 30px;
 }
 
@@ -137,10 +137,10 @@ form p{
   }
 }
 
-input, button {
+input, .login_btn {
   width: 100%; 
 }
 
-button {
-  margin-top: 20px; 
+.login_btn {
+  margin-top: 28px; 
 }
