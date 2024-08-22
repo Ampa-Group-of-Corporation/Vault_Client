@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Popover, ConfigProvider } from "antd";
 import { Divider } from "@mui/material";
 import "./dashboard/dashboard.css";
+import { Link } from "react-router-dom";
 
 const PopOver = ({
   isOpen,
@@ -18,8 +19,7 @@ const PopOver = ({
     if (content?.length) {
       e.currentTarget.style.backgroundColor = "var(--c-bg-elements)";
       e.currentTarget.style.borderRadius = "16px"; // Apply border-radius on hover
-      e.currentTarget.style.paddingLeft = "18px"
-      
+      // e.currentTarget.style.paddingLeft = "18px"
     }
   };
 
@@ -27,7 +27,7 @@ const PopOver = ({
     if (content?.length) {
       e.currentTarget.style.backgroundColor = ""; // Reset background color
       e.currentTarget.style.borderRadius = ""; // Reset border radius
-      e.currentTarget.style.paddingLeft = "18px"
+      // e.currentTarget.style.paddingLeft = "18px"
     }
   };
 
@@ -57,11 +57,15 @@ const PopOver = ({
                       cursor: "pointer",
                       // width:100,
                       ...popHoverStyle,
+                      textAlign: "center",
                     }}
                     onMouseEnter={handleMouseEnter}
                     onMouseLeave={handleMouseLeave}
                   >
-                    {e.text} <Divider component="li" />
+                    <Link to={e.route} style={{ color: "#b1d0e0" }}>
+                      {e.text}
+                    </Link>
+                    <Divider component="li" />
                   </div>
                 );
               })}

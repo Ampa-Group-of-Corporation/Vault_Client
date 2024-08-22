@@ -137,7 +137,7 @@ const Dashboard = () => {
                     placeMent={"right"}
                     content={selectedSubMenu}
                     contentStyle={popoverContentStyle}
-                    popHoverStyle={{marginLeft:10,width:100}}
+                    popHoverStyle={{ width: 100 }}
                     activeIcon={
                       <Link
                         href={item.route}
@@ -284,6 +284,11 @@ const Dashboard = () => {
           </Box>
         </Box>
       </div>
+      <style jsx>{`
+        .ant-popover .ant-popover-title {
+          min-width: 130px;
+        }
+      `}</style>
     </main>
   );
 };
