@@ -105,7 +105,7 @@ const Dashboard = () => {
               src={MfcIcon}
               // src={primary_logo}
               // style={{ minWidth: selectedSubMenu?.length ? "200px" : "",}}
-              style={{ width: 120, height: 50, marginLeft: 10 }}
+              style={{ width: 120, height: 50, marginLeft: 2 }}
               alt="Avatar"
             />
             <span className="name" style={{ paddingLeft: "10px" }}>
