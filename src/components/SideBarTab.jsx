@@ -27,6 +27,7 @@ const SideBarTab = ({ tabs, hoverIndex, setHoverIndex,setSelectedtab }) => {
             width: "100px",
             background: "rgba(255, 255, 255, 0.13)",
             backdropFilter: "blur(10px)",
+            // height:'100vh'
           }}
         >
           {tabs?.map((e,i) => (
