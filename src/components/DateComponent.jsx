@@ -2,18 +2,13 @@ import React from "react";
 import { DatePicker, Space } from "antd";
 import { CalendarOutlined } from "@ant-design/icons";
 
-const DynamicDatePicker = ({
-  placeholder,
-  dateLabel,
-  DateStyle,
-  placement,
-}) => {
+const DynamicDatePicker = ({ placeholder, label, DateStyle, placement }) => {
   const onChange = (date, dateString) => {
     console.log(date, dateString);
   };
   const datePickerStyles = {
-    width: "38vh",
-    backgroundColor: "#406882",
+    width: "100%",
+    backgroundColor: "rgba(255,255,255,0.07)",
     color: "#fff",
     fontSize: 18,
     fontWeight: 700,
@@ -26,18 +21,18 @@ const DynamicDatePicker = ({
     <Space direction="vertical">
       <label
         style={{
-          margin: 1,
-          color: "rgb(228, 187, 109)",
-          fontSize: 16,
-          fontWeight: 700,
+          // margin: 1,
+          color: "#b1d0e0",
+          // fontSize: 16,
+          // fontWeight: 700,
         }}
       >
-        {dateLabel}
+        {label}
       </label>
       <DatePicker
         onChange={onChange}
         needConfirm
-        placeholder={placeholder}
+        placeholder={""}
         placement={placement}
         suffixIcon={<CalendarOutlined style={{ color: "#ffff" }} />}
         style={datePickerStyles}
@@ -76,6 +71,15 @@ const DynamicDatePicker = ({
           position: relative;
           top: 14vh;
         }
+        .ant-space-vertical {
+          width: 100%;
+        }
+          .ant-space-gap-row-small{
+          row-gap: 5px;
+          }
+          .ant-picker{
+          border-radius:4px
+          }
       `}</style>
     </Space>
   );

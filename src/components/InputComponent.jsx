@@ -18,22 +18,15 @@ const InputComponent = ({
   isLabel,
   size,
   adhar,
+  edit,
   capital,
+  email,
+  errorText,
   style,
-  labelStyle,
 }) => {
   const [isvisible, setIsVisible] = useState(false);
-
-  const handleChange = (event) => {
-    let inputValue = event.target.value;
-    if (capital) {
-      inputValue = inputValue.charAt(0).toUpperCase() + inputValue.slice(1);
-    } else {
-      {
-        onChange();
-      }
-    }
-  };
+  const emailValidation =
+    /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
   return (
     <div
       style={{
@@ -41,7 +34,11 @@ const InputComponent = ({
         marginLeft: isLabel ? "1px" : "",
       }}
     >
-      {isLabel && <label for="same" style={{color: "#b1d0e0",...labelStyle}}>{label}</label>}
+      {isLabel && (
+        <label for="same" style={{ color: "#b1d0e0" }}>
+          {label}
+        </label>
+      )}
       <TextField
         fullWidth
         placeholder={placeholder}
@@ -70,6 +67,11 @@ const InputComponent = ({
             },
           },
           input: { color: "#e5e5e5" },
+          "& .MuiFormHelperText-root": {
+            color: "red",
+            lineHeight: "1",
+            margin: 0,
+          },
         }}
         InputProps={{
           endAdornment: (
@@ -78,7 +80,10 @@ const InputComponent = ({
                 <IconButton
                   sx={{ color: "red", fontSize: "20px", cursor: "none" }}
                 >
-                  {error && "!"}
+                  {email &&
+                    !emailValidation.test(String(value).toLowerCase()) &&
+                    error &&
+                    "!"}
                 </IconButton>
               ) : (
                 <IconButton onClick={() => setIsVisible(!isvisible)}>
@@ -100,8 +105,24 @@ const InputComponent = ({
             }
             formatedValues = part.join(" ");
             onChange(formatedValues);
+          } else if (edit) {
+            onChange(onChange);
+          } else if (capital) {
+            let input = event.target.value;
+            onChange(input.charAt(0).toUpperCase() + input.slice(1));
+          } else {
+            onChange(event.target.value);
           }
         }}
+        // error={email && !emailValidation.test(String(value).toLowerCase())}
+
+        helperText={
+          email &&
+          !emailValidation.test(String(value).toLowerCase()) && (
+            <span style={{ color: "#d32f2f" }}>{errorText}</span>
+          )
+        }
+       
       />
     </div>
   );
