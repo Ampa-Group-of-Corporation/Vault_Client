@@ -16,6 +16,7 @@ import {
 import { LiaBalanceScaleRightSolid } from "react-icons/lia";
 import { GrDocumentStore } from "react-icons/gr";
 import { IoSettingsOutline } from "react-icons/io5";
+import DateComponent from "../../components/DateComponent";
 
 const heading = [
   { id: 1, head: "Chit Id" },
@@ -48,58 +49,69 @@ const Dashboard = () => {
   const [test, setTest] = useState("");
   const [hoverIndex, setHoverIndex] = useState(null);
 
-  // const arr = [
-  //   {
-  //     icon: (
-  //       <FaRegUser size={hoverIndex === 0 ? 25 : 20} color="rgb(228, 187, 109)" />
-  //     ),
-  //     name:"personal_details"
-  //   },
-  //   {
-  //     icon: (
-  //       <FaRegAddressBook size={hoverIndex === 1 ? 25 : 20} color="rgb(228, 187, 109)" />
-  //     ),
-  //     name:'address_details'
-  //   },
-  //   {
-  //     icon: (
-  //       <LiaBalanceScaleRightSolid size={hoverIndex === 2 ? 25 : 23} color="rgb(228, 187, 109)" />
-  //     ),
-  //     name:'roles_rights'
-  //   },
-  //   {
-  //     icon: (
-  //     <GrDocumentStore size={hoverIndex === 3 ? 25 : 20} color="rgb(228, 187, 109)" />
-  //     ),
-  //     name:"documents_details"
-  //   },
-  //   {
-  //     icon: (
-  //       <IoSettingsOutline size={hoverIndex === 4 ? 25 : 20} color="rgb(228, 187, 109)" />
-  //     ),
-  //     name:"settings"
-  //   },
-  // ];
+  const arr = [
+    {
+      icon: (
+        <FaRegUser
+          size={hoverIndex === 0 ? 25 : 20}
+          color="rgb(228, 187, 109)"
+        />
+      ),
+      name: "personal_details",
+    },
+    {
+      icon: (
+        <FaRegAddressBook
+          size={hoverIndex === 1 ? 25 : 20}
+          color="rgb(228, 187, 109)"
+        />
+      ),
+      name: "address_details",
+    },
+    {
+      icon: (
+        <LiaBalanceScaleRightSolid
+          size={hoverIndex === 2 ? 25 : 23}
+          color="rgb(228, 187, 109)"
+        />
+      ),
+      name: "roles_rights",
+    },
+    {
+      icon: (
+        <GrDocumentStore
+          size={hoverIndex === 3 ? 25 : 20}
+          color="rgb(228, 187, 109)"
+        />
+      ),
+      name: "documents_details",
+    },
+    {
+      icon: (
+        <IoSettingsOutline
+          size={hoverIndex === 4 ? 25 : 20}
+          color="rgb(228, 187, 109)"
+        />
+      ),
+      name: "settings",
+    },
+  ];
   return (
     <div>
-      <Card sx={{background:background_color}}>
-        <Box sx={{ padding: "12px" }}>
+      {/* <Card sx={{ background: background_color }}> */}
+        {/* <Box sx={{ padding: "12px" }}>
           <Box
             sx={{
               // background: background_color,
               // backdropFilter: "blur(10px)",
               // border: " 2px solid rgba(255, 255, 255, 0.1)",
-              // borderTop: '2px solid rgba(255, 255, 255, 0.1)', // Default top border
-            // borderRight: '2px solid rgba(255, 255, 255, 0.1)', // Default right border
-            // borderBottom: '0px solid rgba(255, 255, 255, 0.1)', // Default bottom border
-            // borderLeft: '2px solid rgba(255, 255, 255, 0.1)', // Default left border
               borderRadius: "1px",
               // boxShadow: " 0 0 40px rgba(8, 7, 16, 0.6)",
               // paddingBottom: "15px",
 
             }}
           >
-            <Grid container spacing={2} sx={{ width: "100%" }} p={1}>
+            <Grid container spacing={2} sx={{ width: "100%", }} p={1} mt={-2} ml={-1}>
               <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
                 <InputComponent
                   isLabel
@@ -143,11 +155,16 @@ const Dashboard = () => {
             <br />
            
           </div>
-        </Box>
+        </Box> */}
         {/* <SubmitButton/> */}
 
-        {/* <ApplicationForm data={arr} hoverIndex={hoverIndex} setHoverIndex={setHoverIndex}/> */}
-      </Card>
+        
+      {/* </Card> */}
+      <ApplicationForm
+          data={arr}
+          hoverIndex={hoverIndex}
+          setHoverIndex={setHoverIndex}
+        />
     </div>
   );
 };

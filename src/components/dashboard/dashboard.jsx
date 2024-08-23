@@ -105,7 +105,7 @@ const Dashboard = () => {
               src={MfcIcon}
               // src={primary_logo}
               // style={{ minWidth: selectedSubMenu?.length ? "200px" : "",}}
-              style={{ width: 120, height: 50, marginLeft: 10 }}
+              style={{ width: 120, height: 50, marginLeft: 2 }}
               alt="Avatar"
             />
             <span className="name" style={{ paddingLeft: "10px" }}>
@@ -137,7 +137,7 @@ const Dashboard = () => {
                     placeMent={"right"}
                     content={selectedSubMenu}
                     contentStyle={popoverContentStyle}
-                    popHoverStyle={{marginLeft:10,width:100}}
+                    popHoverStyle={{ width: 100 }}
                     activeIcon={
                       <Link
                         href={item.route}
@@ -284,6 +284,11 @@ const Dashboard = () => {
           </Box>
         </Box>
       </div>
+      <style jsx>{`
+        .ant-popover .ant-popover-title {
+          min-width: 130px;
+        }
+      `}</style>
     </main>
   );
 };
