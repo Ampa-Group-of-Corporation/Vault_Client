@@ -19,7 +19,6 @@ const PopOver = ({
     if (content?.length) {
       e.currentTarget.style.backgroundColor = "var(--c-bg-elements)";
       e.currentTarget.style.borderRadius = "16px"; 
-
     }
   };
 
@@ -27,7 +26,6 @@ const PopOver = ({
     if (content?.length) {
       e.currentTarget.style.backgroundColor = ""; 
       e.currentTarget.style.borderRadius = "";
-
     }
   };
 
