@@ -48,6 +48,10 @@ const NavConfig = [
   { id: 5, route: "/auction", name: "Auction", icon: <RiAuctionLine /> },
   { id: 6, route: "/payment", name: "Payment", icon: <MdOutlinePayment /> },
   { id: 7, route: "/userList", name: "UserList", icon: <PiUserList /> },
+
+  { id: 5, route: "/auction", name: "Auction", icon: <RiAuctionLine /> },
+  { id: 6, route: "/paymesnt", name: "Payment", icon: <MdOutlinePayment /> },
+ 
 ];
 
 export default NavConfig;
