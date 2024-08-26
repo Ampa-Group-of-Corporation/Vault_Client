@@ -1,4 +1,13 @@
-import { Box, Grid, Card, Button, Modal } from "@mui/material";
+import {
+  Box,
+  Grid,
+  Card,
+  Button,
+  Modal,
+  Typography,
+  Checkbox,
+  colors,
+} from "@mui/material";
 import React, { useState } from "react";
 import { background_color } from "../../utills/style";
 import InputComponent from "../../components/InputComponent";
@@ -19,32 +28,77 @@ import { IoSettingsOutline } from "react-icons/io5";
 import DateComponent from "../../components/DateComponent";
 import TouchButton from "../../components/Buttons/TouchButton";
 import ModalComponent from "../../components/ModalComponent";
+import CheckBoxComponent from "../../components/CheckBoxComponent";
 
 const heading = [
-  { id: 1, head: "Chit Id" },
-  { id: 2, head: "Members" },
-  { id: 3, head: "Amount" },
-  { id: 4, head: "Duration" },
-  { id: 5, head: "Approved Status" },
-  { id: 6, head: "Active Status" },
+  {
+    id: 1,
+    head: "S No",
+    transform: (data) => {
+      return (
+        <>
+          <CheckBoxComponent data={data} />
+        </>
+      );
+    },
+  },
+  { id: 2, head: "Chit Id" },
+  { id: 3, head: "Members" },
+  { id: 4, head: "Amount" },
+  { id: 5, head: "Duration" },
+  { id: 6, head: "Approved Status" },
+  { id: 7, head: "Active Status" },
 ];
-function createData(
-  chit_id,
-  members,
-  amount,
-  duration,
-  approved_status,
-  active_status
-) {
-  return { chit_id, members, amount, duration, approved_status, active_status };
-}
 
 const rows = [
-  createData("20000/513/25", 25, 25, 0, 0, 120),
-  createData("MC10L/2020/0001", 50, 50, 0, 0, 200),
-  createData("MC15L/2020/0001", 50, 50, 0, 0, 300),
-  createData("MC4L/2021/0001", 40, 40, 0, 0, 400),
-  createData("MC10L/2021/0001", 50, 50, 0, 0, 500),
+  {
+    s_no: 1,
+    chit_id: "20000/513/25",
+    members: 25,
+    amount: 25,
+    duration: 0,
+    approved_status: 0,
+    active_status: 120,
+  },
+  {
+    s_no: 2,
+    chit_id: "MC10L/2020/0001",
+    members: 25,
+    amount: 25,
+    duration: 0,
+    approved_status: 0,
+    active_status: 120,
+  },
+  ,
+  {
+    s_no: 3,
+    chit_id: "MC15L/2020/0001",
+    members: 25,
+    amount: 25,
+    duration: 0,
+    approved_status: 0,
+    active_status: 120,
+  },
+  ,
+  {
+    s_no: 4,
+    chit_id: "MC4L/2021/0001",
+    members: 25,
+    amount: 25,
+    duration: 0,
+    approved_status: 0,
+    active_status: 120,
+  },
+  ,
+  {
+    s_no: 5,
+    chit_id: "MC10L/2020/0001",
+    members: 25,
+    amount: 25,
+    duration: 0,
+    approved_status: 0,
+    active_status: 120,
+  },
 ];
 
 const Dashboard = () => {
@@ -111,7 +165,7 @@ const Dashboard = () => {
   return (
     <div>
       <Card sx={{ background: background_color }}>
-        <Box >
+        <Box>
           <Box
             sx={{
               borderRadius: "1px",
@@ -129,7 +183,7 @@ const Dashboard = () => {
                 <DropDown isLabel label={"Chit Id"} isSearch />
               </Grid>
               <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
-                <DateComponent label={"Date"}/>
+                <DateComponent label={"Date"} />
               </Grid>
               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                 <TouchButton text={"Add"} onClick={seriesModalOpen} />
@@ -141,6 +195,7 @@ const Dashboard = () => {
               heading={heading}
               rows={rows}
               selectedData={setSelectedSeries}
+              // checkBox
             />
           </Box>
           <div>
