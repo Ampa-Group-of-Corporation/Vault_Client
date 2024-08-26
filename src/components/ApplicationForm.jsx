@@ -6,16 +6,14 @@ import InputComponent from "./InputComponent";
 import DropDown from "./DropDown";
 import SubmitButton from "./Buttons/SubmitButton";
 import FileUpload from "./FileUpload";
-import UploadComponent from "./UploadComponent";
-import FileUploadGrid from "./FileUpload";
-import DynamicDatePicker from "./DateComponent";
 import ChangePassword from "./ChangePassword";
+import Helpers from "../utills/Helpers";
+import { background_color } from "../utills/style";
+import DateComponent from "./DateComponent";
 
-const ApplicationForm = ({ data, hoverIndex, setHoverIndex }) => {
-  //   const [hoverIndex, setHoverIndex] = useState(null);
-  const [selected, setSelected] = useState("");
 
-  console.log("checking...", selected);
+const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
+  const [selected, setSelected] = useState(data[0].name);
   const salutation = [
     { id: 1, name: "Mr" },
     { id: 2, name: "Mrs" },
@@ -42,659 +40,514 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex }) => {
     { id: 9, name: "Madurai" },
     { id: 10, name: "Thirunelveli" },
   ];
+  const introducerType = [
+    { id: 1, name: "Employee" },
+    { id: 2, name: "Agent" },
+  ];
 
-  const PersonalDetails = () => {
-    return (
-      <>
-        {selected === "personal_details" && (
-          <Box>
-            <h1
-              style={{
-                fontFamily: "Cambria",
-                color: "#daceb8",
-                fontSize: 20,
-                marginLeft: 15,
+  const introducerName = [
+    { id: 1, name: "Ganeshan" },
+    { id: 2, name: "Krishnaveni" },
+    { id: 3, name: "Kalai" },
+    { id: 4, name: "Sivakannan" },
+  ];
+
+  const [state, setState] = useState({emp:'',name:''});
+
+  const handleChange=(e)=>{
+    const{name,value}=e.target;
+   
+    setState({...state,[name]:value})
+  }
+ 
+ 
+  return (
+    <>
+      {modalForm ? (
+        <Grid container spacing={2}>
+          <Grid item xl={2} lg={2} md={2} sm={2} xs={2}>
+            <SideBarTab
+              hoverIndex={hoverIndex}
+              setHoverIndex={setHoverIndex}
+              tabs={data}
+              setSelectedtab={setSelected}
+            />
+          </Grid>
+          <Grid
+            item
+            xl={10}
+            lg={10}
+            md={10}
+            sm={10}
+            xs={10}
+            sx={{
+              height: "85vh",
+              overflow: "auto",
+              "& .css-1ic19cg-MuiGrid-root": {
+                width: "100%",
+              },
+              "&::-webkit-scrollbar": {
+                width: "2px",
+              },
+              "&::-webkit-scrollbar-thumb": {
+                backgroundColor: "#888",
+                borderRadius: "10px",
+              },
+              "&::-webkit-scrollbar-thumb:hover": {
+                backgroundColor: "#555",
+              },
+              "&::-webkit-scrollbar-track": {
+                backgroundColor: "transparent",
+              },
+            }}
+          >
+            <Typography
+              variant="h6"
+              sx={{
+                textAlign: "center",
+                color: "#b1d0e0",
+                fontWeight: "600",
+                padding: "3px",
               }}
             >
-              Personal Info
-            </h1>
-            <Grid container spacing={2} p={2}>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <InputComponent
-                  label={"Full Name"}
-                  isLabel
-                  size={"small"}
-                  labelStyle={{
-                    margin: 5,
-                    color: "rgb(228, 187, 109)",
-                    fontSize: 16,
-                    fontWeight: 700,
-                  }}
-                />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <InputComponent
-                  label={"Father's Name"}
-                  isLabel
-                  size={"small"}
-                  labelStyle={{
-                    margin: 5,
-                    color: "rgb(228, 187, 109)",
-                    fontSize: 16,
-                    fontWeight: 700,
-                  }}
-                />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <InputComponent
-                  label={"Partner Name"}
-                  isLabel
-                  size={"small"}
-                  labelStyle={{
-                    margin: 5,
-                    color: "rgb(228, 187, 109)",
-                    fontSize: 16,
-                    fontWeight: 700,
-                  }}
-                />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <InputComponent
-                  label={"Email"}
-                  isLabel
-                  size={"small"}
-                  labelStyle={{
-                    margin: 5,
-                    color: "rgb(228, 187, 109)",
-                    fontSize: 16,
-                    fontWeight: 700,
-                  }}
-                />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <InputComponent
-                  label={"Aadhar Card"}
-                  isLabel
-                  size={"small"}
-                  adhar
-                  labelStyle={{
-                    margin: 5,
-                    color: "rgb(228, 187, 109)",
-                    fontSize: 16,
-                    fontWeight: 700,
-                  }}
-                />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                {/* <InputComponent
-                  label={"Date"}
-                  isLabel
-                  size={"small"}
-                  labelStyle={{
-                    margin: 5,
-                    color: "rgb(228, 187, 109)",
-                    fontSize: 16,
-                    fontWeight: 700,
-                  }}
-                /> */}
-                <DynamicDatePicker
-                  dateLabel={"Date"}
-                  DateStyle={{ background: "rgba(255,255,255,0.07)" }}
-                  placement={"bottomLeft"}
-                />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <DropDown
-                  isLabel
-                  label={"Branch"}
-                  isSearch
-                  data={branch}
-                  DropDownStyle={{
-                    //  margin: 5,
-                    color: "rgb(228, 187, 109)",
-                    fontSize: 16,
-                    fontWeight: 700,
-                  }}
-                />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <DropDown
-                  isLabel
-                  label={"Salutation"}
-                  data={salutation}
-                  DropDownStyle={{
-                    //  margin: 5,
-                    color: "rgb(228, 187, 109)",
-                    fontSize: 16,
-                    fontWeight: 700,
-                  }}
-                />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <DropDown
-                  isLabel
-                  label={"Gender"}
-                  data={gender}
-                  DropDownStyle={{
-                    //  margin: 5,
-                    color: "rgb(228, 187, 109)",
-                    fontSize: 16,
-                    fontWeight: 700,
-                  }}
-                />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <DropDown
-                  isLabel
-                  label={"Marital status"}
-                  data={maritalStatus}
-                  DropDownStyle={{
-                    //  margin: 5,
-                    color: "rgb(228, 187, 109)",
-                    fontSize: 16,
-                    fontWeight: 700,
-                  }}
-                />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                <SubmitButton text={"Prev"} />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                <Box sx={{ float: "right" }}>
-                  <SubmitButton text={"Next"} />
-                </Box>
-              </Grid>
-            </Grid>
-          </Box>
-        )}
-      </>
-    );
-  };
-  const AddressDetails = () => {
-    return (
-      <>
-        {selected === "address_details" && (
-          <Box>
-            <h1
-              style={{
-                fontFamily: "Cambria",
-                color: "#daceb8",
-                fontSize: 20,
-                marginLeft: 10,
-              }}
-            >
-              Address Details
-            </h1>
-            <Grid container spacing={2} pt={2} pl={1}>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12} mt={1}>
-                <DropDown
-                  isLabel
-                  label={"Address Type"}
-                  isSearch
-                  data={branch}
-                  DropDownStyle={{
-                    //  margin: 5,
-                    color: "rgb(228, 187, 109)",
-                    fontSize: 16,
-                    fontWeight: 700,
-                  }}
-                />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12} mt={1}>
-                <InputComponent
-                  label={"State"}
-                  isLabel
-                  size={"small"}
-                  labelStyle={{
-                    // marginTop: 5,
-                    color: "rgb(228, 187, 109)",
-                    fontSize: 16,
-                    fontWeight: 700,
-                  }}
-                />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <DropDown
-                  isLabel
-                  label={"City"}
-                  isSearch
-                  data={branch}
-                  DropDownStyle={{
-                    //  margin: 5,
-                    color: "rgb(228, 187, 109)",
-                    fontSize: 16,
-                    fontWeight: 700,
-                  }}
-                />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <DropDown
-                  isLabel
-                  label={"Country"}
-                  isSearch
-                  data={branch}
-                  DropDownStyle={{
-                    //  margin: 5,
-                    color: "rgb(228, 187, 109)",
-                    fontSize: 16,
-                    fontWeight: 700,
-                  }}
-                />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <InputComponent
-                  label={"Pincode"}
-                  isLabel
-                  size={"small"}
-                  labelStyle={{
-                    margin: 5,
-                    color: "rgb(228, 187, 109)",
-                    fontSize: 16,
-                    fontWeight: 700,
-                  }}
-                />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <InputComponent
-                  label={"Mobile No"}
-                  isLabel
-                  size={"small"}
-                  labelStyle={{
-                    margin: 5,
-                    color: "rgb(228, 187, 109)",
-                    fontSize: 16,
-                    fontWeight: 700,
-                  }}
-                />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <InputComponent
-                  label={"Alternative No"}
-                  isLabel
-                  size={"small"}
-                  labelStyle={{
-                    margin: 5,
-                    color: "rgb(228, 187, 109)",
-                    fontSize: 16,
-                    fontWeight: 700,
-                  }}
-                />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <InputComponent
-                  label={"Door No/Street/Locality"}
-                  isLabel
-                  size={"small"}
-                  labelStyle={{
-                    margin: 5,
-                    color: "rgb(228, 187, 109)",
-                    fontSize: 16,
-                    fontWeight: 700,
-                  }}
-                />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                <SubmitButton text={"Prev"} />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                <Box sx={{ float: "right" }}>
-                  <SubmitButton text={"Next"} />
-                </Box>
-              </Grid>
-            </Grid>
-          </Box>
-        )}
-      </>
-    );
-  };
-  const RolesRights = () => {
-    return (
-      <>
-        {selected === "roles_rights" && (
-          <Box>
-            <h1
-              style={{
-                fontFamily: "Cambria",
-                color: "#daceb8",
-                fontSize: 20,
-                marginLeft: 10,
-              }}
-            >
-              Roles & Rights
-            </h1>
-            <Grid container spacing={2} pt={2} pl={1}>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <DropDown
-                  isLabel
-                  label={"Role"}
-                  isSearch
-                  data={branch}
-                  DropDownStyle={{
-                    //  margin: 5,
-                    color: "rgb(228, 187, 109)",
-                    fontSize: 16,
-                    fontWeight: 700,
-                  }}
-                />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <InputComponent
-                  label={"Date of Joining"}
-                  isLabel
-                  size={"small"}
-                  labelStyle={{
-                    // margin: 5,
-                    color: "rgb(228, 187, 109)",
-                    fontSize: 16,
-                    fontWeight: 700,
-                  }}
-                />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <DropDown
-                  isLabel
-                  label={"Department"}
-                  isSearch
-                  data={branch}
-                  DropDownStyle={{
-                    //  margin: 5,
-                    color: "rgb(228, 187, 109)",
-                    fontSize: 16,
-                    fontWeight: 700,
-                  }}
-                />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <DropDown
-                  isLabel
-                  label={"Designation"}
-                  isSearch
-                  data={branch}
-                  DropDownStyle={{
-                    //  margin: 5,
-                    color: "rgb(228, 187, 109)",
-                    fontSize: 16,
-                    fontWeight: 700,
-                  }}
-                />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <DropDown
-                  isLabel
-                  label={"Rights"}
-                  isSearch
-                  data={branch}
-                  DropDownStyle={{
-                    //  margin: 5,
-                    color: "rgb(228, 187, 109)",
-                    fontSize: 16,
-                    fontWeight: 700,
-                  }}
-                />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <DropDown
-                  isLabel
-                  label={"Reporting To"}
-                  isSearch
-                  data={branch}
-                  DropDownStyle={{
-                    //  margin: 5,
-                    color: "rgb(228, 187, 109)",
-                    fontSize: 16,
-                    fontWeight: 700,
-                  }}
-                />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                <SubmitButton text={"Prev"} />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                <Box sx={{ float: "right" }}>
-                  <SubmitButton text={"Next"} />
-                </Box>
-              </Grid>
-            </Grid>
-          </Box>
-        )}
-      </>
-    );
-  };
-  const DocumentDetails = () => {
-    const arr = [
-      "Personal Photo",
-      "Aadhar Card",
-      "PAN Card",
-      "Bank Passbook",
-      "Signature",
-      "Driving License",
-      "Voter ID",
-      "Smart Card",
-    ];
-    return (
-      <>
-        {selected === "documents_details" && (
-          <div>
-            <Box>
-              <h1
-                style={{
-                  fontFamily: "Cambria",
-                  color: "#daceb8",
-                  fontSize: 20,
-                  marginLeft: 15,
-                }}
-              >
-                Document Details
-              </h1>
-              <Grid container spacing={3} pt={2} pl={1}>
-                <Box>
-                  <FileUploadGrid label={arr} fieldLength={8} />
-                </Box>
-                <Grid item xl={6} lg={6} md={6} sm={6} xs={6} ml={8}>
+              {Helpers.transformString(selected)}
+            </Typography>
+            {selected === "group_basic_details" && (
+              <Grid container spacing={2} p={3}>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent label={"Full Name"} isLabel size={"small"} />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent label={"Full Name"} isLabel size={"small"} />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent label={"Full Name"} isLabel size={"small"} />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent label={"Full Name"} isLabel size={"small"} />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent label={"Full Name"} isLabel size={"small"} />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent label={"Full Name"} isLabel size={"small"} />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent label={"Full Name"} isLabel size={"small"} />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent
+                    label={"Father's Name"}
+                    isLabel
+                    size={"small"}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent
+                    label={"Partner Name"}
+                    isLabel
+                    size={"small"}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent label={"Email"} isLabel size={"small"} />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent
+                    label={"Aadhar Card"}
+                    isLabel
+                    size={"small"}
+                    adhar
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent label={"Date"} isLabel size={"small"} />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <DropDown isLabel label={"Branch"} isSearch data={branch} />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <DropDown isLabel label={"Salutation"} data={salutation} />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <DropDown isLabel label={"Gender"} data={gender} />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <DropDown
+                    isLabel
+                    label={"Marital status"}
+                    data={maritalStatus}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                  <SubmitButton text={"Prev"} />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
                   <Box sx={{ float: "right" }}>
-                    <SubmitButton text={"Submit"} />
+                    <SubmitButton text={"Next"} />
                   </Box>
                 </Grid>
               </Grid>
-            </Box>
-          </div>
-        )}
-      </>
-    );
-  };
-  const Settings = () => {
-    return (
-      <>
-        {selected === "settings" && (
-          <div>
-            <Box>
-              <h1
-                style={{
-                  fontFamily: "Cambria",
-                  color: "#daceb8",
-                  fontSize: 20,
-                  // marginLeft: 15,
-                  textAlign: "center",
-                }}
-              >
-                Change Password
-              </h1>
-              <ChangePassword />
-              {/* <Card style={styles.mainCard}>
-                <Grid container spacing={2} p={2}>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <InputComponent
-                      label={"Old Password"}
-                      isLabel
-                      size={"small"}
-                      labelStyle={{
-                        margin: 5,
-                        color: "rgb(228, 187, 109)",
-                        fontSize: 16,
-                        fontWeight: 700,
-                      }}
-                    />
-                  </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <InputComponent
-                      label={"New Password"}
-                      isLabel
-                      size={"small"}
-                      labelStyle={{
-                        margin: 5,
-                        color: "rgb(228, 187, 109)",
-                        fontSize: 16,
-                        fontWeight: 700,
-                      }}
-                    />
-                  </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <SubmitButton text={"Close"} />
-                  </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <SubmitButton text={"Save"} />
-                  </Grid>
-                </Grid>
-                <Grid container spacing={3} p={2}>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <InputComponent
-                      label={"Change Mobile NO"}
-                      isLabel
-                      size={"small"}
-                      labelStyle={{
-                        margin: 5,
-                        color: "rgb(228, 187, 109)",
-                        fontSize: 16,
-                        fontWeight: 700,
-                      }}
-                    />
-                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12} mt={1}>
-                      <SubmitButton
-                        text={"Update Mobile Number"}
-                        buttonStyle={{ width: "30vh" }}
-                      />
-                    </Grid>
-                  </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <InputComponent
-                      label={"Change Email ID"}
-                      isLabel
-                      size={"small"}
-                      labelStyle={{
-                        margin: 5,
-                        color: "rgb(228, 187, 109)",
-                        fontSize: 16,
-                        fontWeight: 700,
-                      }}
-                    />
-                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12} mt={1}>
-                      <SubmitButton
-                        text={"Update Email ID"}
-                        buttonStyle={{ width: "25vh" }}
-                      />
-                    </Grid>
-                  </Grid>
-                </Grid>
-              </Card> */}
-            </Box>
-          </div>
-        )}
-      </>
-    );
-  };
-  return (
-    <Box sx={{ padding: "10px", width: "100%" }}>
-      <Grid container spacing={2}>
-        <Grid
-          item
-          xl={2}
-          lg={2}
-          md={2}
-          sm={12}
-          xs={12}
-          sx={{
-            display: {
-              sm: "none",
-              xs: "none",
-              md: "block",
-              lg: "block",
-              xl: "block",
-            },
-          }}
-        />
-        <Grid item xl={6} lg={8} md={8} sm={12} xs={12}>
-          <Card sx={{ background: "rgba(255, 255, 255, 0.13)" }}>
-            <Grid container spacing={2} p={2}>
-              <Grid
-                item
-                xl={2}
-                lg={1}
-                md={1}
-                sm={12}
-                xs={12}
-                sx={{
-                  display: { xs: "none", sm: "none", md: "block" },
-                  background: {
-                    xl: "transparent",
-                    lg: "transparent",
-                    md: "transparent",
-                  },
-                }}
-              />
-              <Grid
-                item
-                xl={2}
-                lg={2}
-                md={2}
-                sm={12}
-                xs={12}
-                sx={{ display: { xs: "none", sm: "none", md: "block" } }}
-              >
-                <SideBarTab
-                  hoverIndex={hoverIndex}
-                  setHoverIndex={setHoverIndex}
-                  tabs={data}
-                  setSelectedtab={setSelected}
-                />
-              </Grid>
-              <Grid item xl={6} lg={8} md={8} sm={12} xs={12}>
-                <PersonalDetails />
-                <AddressDetails />
-                <RolesRights />
-                <DocumentDetails />
-                <Settings />
-              </Grid>
-              <Grid
-                item
-                xl={2}
-                lg={1}
-                md={2}
-                sm={12}
-                xs={12}
-                sx={{ display: { xs: "none", sm: "none", md: "block" } }}
-              />
-            </Grid>
-          </Card>
+            )}
+          </Grid>
         </Grid>
-        <Grid
-          item
-          xl={2}
-          lg={2}
-          md={2}
-          sm={12}
-          xs={12}
+      ) : (
+        <Box
           sx={{
-            display: {
-              sm: "none",
-              xs: "none",
-              md: "block",
-              lg: "block",
-              xl: "block",
-            },
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
           }}
-        />
-      </Grid>
-    </Box>
+        >
+          {" "}
+          <Box
+            sx={{
+              width: "800px",
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+            }}
+          >
+            {" "}
+            <Box sx={{ padding: "10px", width: "100%" }}>
+              <Grid container spacing={2}>
+               
+                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                  <Card sx={{ background: "rgba(255, 255, 255, 0.13)" }}>
+                    <Grid container spacing={2} p={2}>
+                     
+                      <Grid
+                        item
+                        xl={2}
+                        lg={2}
+                        md={2}
+                        sm={12}
+                        xs={12}
+                        sx={{
+                          display: { xs: "none", sm: "none", md: "block" },
+                        }}
+                      >
+                        <SideBarTab
+                          hoverIndex={hoverIndex}
+                          setHoverIndex={setHoverIndex}
+                          tabs={data}
+                          setSelectedtab={setSelected}
+                        />
+                      </Grid>
+                      <Grid
+                        item
+                        xl={10}
+                        lg={10}
+                        md={10}
+                        sm={12}
+                        xs={12}
+                        sx={{
+                          height: "90vh",
+                          overflow: "auto",
+                          "& .css-1ic19cg-MuiGrid-root": {
+                            width: "100%",
+                          },
+                          "&::-webkit-scrollbar": {
+                            width: "0px",
+                          },
+                          "&::-webkit-scrollbar-thumb": {
+                            backgroundColor: "#888",
+                            borderRadius: "10px",
+                          },
+                          "&::-webkit-scrollbar-thumb:hover": {
+                            backgroundColor: "#555",
+                          },
+                          "&::-webkit-scrollbar-track": {
+                            backgroundColor: "transparent",
+                          },
+                        }}
+                      >
+                        <Typography
+                          variant="h6"
+                          sx={{
+                            textAlign: "center",
+                            color: "#b1d0e0",
+                            fontWeight: "600",
+                            padding: "3px",
+                          }}
+                        >
+                          {Helpers.transformString(selected)}
+                        </Typography>
+                        {/* <PersonalDetails /> */}
+                        {selected === "personal_details" && (
+                          <Grid container spacing={2} p={3}>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                label={"Full Name"}
+                                isLabel
+                                size={"small"}
+                                name={'emp'}
+                                value={state.emp}
+                                onChange={handleChange}
+                                edit
+                                // adhar
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                label={"Chit Id"}
+                                isLabel
+                                size={"small"}
+                                value={state}
+                                onChange={setState}
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <DropDown isLabel label={"Branch"} isSearch />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              {/* yes or no */}
+                              <DropDown
+                                isLabel
+                                label={"Replacement for transfer"}
+                                isSearch
+                              />
+                            </Grid>
+
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              {/* new or existing */}
+                              <DropDown
+                                isLabel
+                                label={"Customer Type"}
+                                isSearch
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <DropDown isLabel label={"Salutation"} />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <DropDown isLabel label={"Gender"} />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                label={"Aadhar Card"}
+                                isLabel
+                                size={"small"}
+                                adhar
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <DateComponent label={"Date of birth"} />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <DropDown
+                                isLabel
+                                label={"Marital status"}
+                                isSearch
+                                data={branch}
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                label={"Application Fees"}
+                                isLabel
+                                size={"small"}
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                label={"Application Fee SGST"}
+                                isLabel
+                                size={"small"}
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                label={"Application Fee CGST"}
+                                isLabel
+                                size={"small"}
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                label={"Type of Occupation"}
+                                isLabel
+                                size={"small"}
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                label={"Annual Income"}
+                                isLabel
+                                size={"small"}
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                label={"Other Income"}
+                                isLabel
+                                size={"small"}
+                              />
+                            </Grid>
+                            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                              <InputComponent
+                                label={"Canvasser Comment"}
+                                isLabel
+                                size={"small"}
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                              <SubmitButton text={"Prev"} />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                              <Box sx={{ float: "right" }}>
+                                <SubmitButton text={"Next"} />
+                              </Box>
+                            </Grid>
+                          </Grid>
+                        )}
+                        {/* <Address_details /> */}
+                        {selected === "address_details" && (
+                          <Grid container spacing={2} p={3}>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <DropDown
+                                isLabel
+                                label={"Address Type"}
+                                data={introducerType}
+                              />
+                              {/* current , tempotry,bussiness */}
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                isLabel
+                                label={"Address"}
+                                size={"small"}
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                isLabel
+                                label={"City"}
+                                size={"small"}
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                isLabel
+                                label={"State"}
+                                size={"small"}
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                isLabel
+                                label={"Pincode"}
+                                size={"small"}
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                isLabel
+                                label={"Mobile No"}
+                                size={"small"}
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                isLabel
+                                label={"Email"}
+                                size={"small"}
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                isLabel
+                                label={"Alternative MobileNo"}
+                                size={"small"}
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <DropDown
+                                isLabel
+                                label={"Introducer Type"}
+                                data={introducerType}
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <DropDown
+                                isLabel
+                                label={"Introducer Name"}
+                                data={introducerName}
+                                isSearch
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                isLabel
+                                label={"Nominee Name"}
+                                size={"small"}
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                isLabel
+                                label={"Nominee Relationship"}
+                                size={"small"}
+                              />
+                            </Grid>
+                            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                              <InputComponent
+                                isLabel
+                                label={"Nominee Address"}
+                                size={"small"}
+                              />
+                            </Grid>
+                            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                              <Grid container spacing={2}>
+                                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                                  <SubmitButton text={"Prev"} />
+                                </Grid>
+
+                                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                                  <Box sx={{ float: "right" }}>
+                                    <SubmitButton text={"Next"} />
+                                  </Box>
+                                </Grid>
+                              </Grid>
+                            </Grid>
+                          </Grid>
+                        )}
+                        {/* <Surety_details /> */}
+                        {selected === "document_details" && (
+                          <Grid container spacing={2} p={3}>
+                            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                              <FileUpload label={["Aathar Card","card"]} fieldLength={4}/>
+                            </Grid>
+                           
+
+                            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                              <Grid container spacing={2}>
+                                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                              <SubmitButton text={"Prev"} />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                              <Box sx={{ float: "right" }}>
+                                <SubmitButton text={"Next"} />
+                              </Box>
+                            </Grid>
+                                </Grid>
+                              </Grid>
+                           
+                            
+                          </Grid>
+                        )}
+                      </Grid>
+                      
+                    </Grid>
+                  </Card>
+                </Grid>
+                
+              </Grid>
+            </Box>
+          </Box>
+        </Box>
+      )}
+    </>
   );
 };
 

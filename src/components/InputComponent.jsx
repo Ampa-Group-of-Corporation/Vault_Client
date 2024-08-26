@@ -8,7 +8,7 @@ import { FaEyeSlash } from "react-icons/fa";
 const InputComponent = ({
   label,
   name,
-  value = "",
+  value ,
   onChange,
   error,
   required,
@@ -44,6 +44,7 @@ const InputComponent = ({
         placeholder={placeholder}
         value={value}
         size={size}
+        name={name}
         sx={{
           ...style,
           display: "block",
@@ -95,6 +96,7 @@ const InputComponent = ({
         }}
         type={type === "password" && isvisible ? "text" : type}
         onChange={(event) => {
+          // console.log("event",event)
           let formatedValues = event.target.value
             .replace(/[^0-9]/g, "")
             .slice(0, 12);
@@ -104,13 +106,15 @@ const InputComponent = ({
               part.push(formatedValues.substr(i, 4));
             }
             formatedValues = part.join(" ");
-            onChange(formatedValues);
+            onChange( formatedValues);
           } else if (edit) {
-            onChange(onChange);
-          } else if (capital) {
+            onChange({target:{name,value:event.target.value}});
+          } 
+          else if (capital) {
             let input = event.target.value;
             onChange(input.charAt(0).toUpperCase() + input.slice(1));
-          } else {
+          } 
+          else {
             onChange(event.target.value);
           }
         }}

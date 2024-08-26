@@ -1,0 +1,71 @@
+import React, { useState } from "react";
+import { styled } from "@mui/material/styles";
+import Tabs from "@mui/material/Tabs";
+import Tab from "@mui/material/Tab";
+import Box from "@mui/material/Box";
+import { background_color, btn_color } from "../../utills/style";
+
+const AntTabs = styled(Tabs)({
+  "& .MuiTabs-indicator": {
+    backgroundColor: "transparent",
+  },
+  "& .MuiTabs-flexContainer": {
+    // border: "1px solid black",
+    width: "fit-content",
+    padding: "10px 7px",
+    borderRadius: 4,
+  },
+
+});
+
+const AntTab = styled((props) => <Tab disableRipple {...props} />)(
+  ({ theme }) => ({
+    textTransform: "none",
+    width: 96,
+    minHeight: 32,
+    borderRadius: 4,
+    padding: 0,
+    [theme.breakpoints.up("sm")]: {
+      minWidth: 0,
+    },
+
+    fontWeight: theme.typography.fontWeightRegular,
+    color: btn_color,
+    fontFamily: ["-apple-system", "BlinkMacSystemFont", '"Segoe UI"'].join(","),
+    "&:hover": {
+      color: "rgba(0, 0, 0, 0.85)",
+      opacity: 1,
+    },
+    "&.Mui-selected": {
+      color: "white",
+      backgroundColor: btn_color,
+      fontWeight: theme.typography.fontWeightMedium,
+      boxShadow:
+        "0 16px 26px -10px rgb(228, 187, 109,0.56), 0 4px 25px 0px rgb(228, 187, 109,0.12), 0 8px 10px -5px rgb(228, 187, 109,0.2)",
+    },
+    "&.Mui-focusVisible": {
+      backgroundColor: "#d1eaff",
+    },
+  })
+);
+
+const TabComponent = ({data,setSelected}) => {
+  const [value, setValue] = useState(0);
+
+  const handleChange = (event, newValue) => {
+    setValue(newValue);
+    setSelected(newValue)
+  };
+
+  return (
+    <Box sx={{ width: "100%" }}>
+      <Box sx={{ bgcolor:background_color,borderRadius:'5px',backdropFilter:'blur(10px)' }}>
+        <AntTabs value={value} onChange={handleChange} aria-label="ant example">
+
+         { data?.map((e,i)=><AntTab label={e.name} />)}
+        </AntTabs>
+      </Box>
+    </Box>
+  );
+};
+export default TabComponent;

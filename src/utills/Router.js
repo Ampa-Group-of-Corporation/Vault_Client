@@ -5,10 +5,16 @@ import DashboardLayout from "../pages/DashboardLayout";
 import GroupSeries from "../pages/GroupSeries";
 import Home from "../pages/Home";
 import Dashboard from "../pages/Development/Dashboard";
+import ForgetPassword from "../pages/ForgetPassword";
+import Application from "../pages/Application/Application";
 
 const Router = () => {
   return useRoutes([
     { path: "/login", element: <Login /> },
+    {
+      path: "/forgetPassword",
+      element: <ForgetPassword />,
+    },
     {
       path: "/",
       element: <DashboardLayout />,
@@ -21,8 +27,8 @@ const Router = () => {
         
         },
         {
-          path: "/development/groups",
-          element: <Login />,
+          path: "/development/application",
+          element:<Application/>,
         },
       ],
     },
