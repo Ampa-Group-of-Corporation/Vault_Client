@@ -11,9 +11,17 @@ import { background_color, bg_color } from "../utills/style";
 import { FaAngleLeft, FaAngleRight } from "react-icons/fa";
 import Helpers from "../utills/Helpers";
 import Pagination from "./Pagination/Pagination";
+import CheckBoxComponent from "./CheckBoxComponent";
+import { Typography } from "@mui/material";
 
-
-const TableComponent = ({ heading = [], rows = [],selectedData }) => {
+const TableComponent = ({
+  heading = [],
+  rows = [],
+  selectedData,
+  checkBox,
+  openModal,
+  size
+}) => {
   const [page, setPage] = React.useState(0);
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
 
@@ -43,9 +51,9 @@ const TableComponent = ({ heading = [], rows = [],selectedData }) => {
     }
     return originalElement;
   };
-const getSelectedData=(data)=>{
-  selectedData(data)
-}
+  const getSelectedData = (data) => {
+    if (openModal) selectedData(data);
+  };
 
   return (
     <div style={{ width: "100%" }}>
@@ -75,7 +83,9 @@ const getSelectedData=(data)=>{
                   }}
                   align="center"
                 >
-                  {item?.head}
+                  {typeof item.transform === "function" && checkBox
+                    ? item?.transform(item.head)
+                    : item?.head}
                 </TableCell>
               ))}
             </TableRow>
@@ -91,11 +101,9 @@ const getSelectedData=(data)=>{
                     "&:nth-of-type(odd)": {
                       backgroundColor: "rgba(255,255,255,0.07)",
                     },
-                    cursor:'pointer',
-                  
+                    cursor: "pointer",
                   }}
-                  onClick={()=>getSelectedData(row)}
-                  
+                  onClick={() => getSelectedData(row)}
                 >
                   {heading?.map((e, i) => {
                     return (
@@ -108,9 +116,25 @@ const getSelectedData=(data)=>{
                           fontWeight: 600,
                           borderBottom: "none",
                         }}
-                       
+                        size={size}
                       >
-                        {row[Helpers.transform(e.head)]}
+                        {Helpers.transform(e.head) === "s_no" && checkBox ? (
+                          <div
+                            style={{
+                              display: "flex",
+                              justifyContent: "center",
+                              alignItems: "center",
+                              paddingRight: "22px",
+                            }}
+                          >
+                            <CheckBoxComponent />
+                            <Typography>
+                              {row[Helpers.transform(e.head)]}
+                            </Typography>
+                          </div>
+                        ) : (
+                          row[Helpers.transform(e.head)]
+                        )}
                       </TableCell>
                     );
                   })}
@@ -121,7 +145,7 @@ const getSelectedData=(data)=>{
         <div style={{ padding: "12px", float: "right" }}>
           {" "}
           {/* <Pagination total={100} itemRender={itemRender}  /> */}
-          <Pagination/>
+          <Pagination />
         </div>
       </TableContainer>
     </div>
