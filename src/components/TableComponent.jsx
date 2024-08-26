@@ -14,7 +14,14 @@ import Pagination from "./Pagination/Pagination";
 import CheckBoxComponent from "./CheckBoxComponent";
 import { Typography } from "@mui/material";
 
-const TableComponent = ({ heading = [], rows = [], selectedData, checkBox }) => {
+const TableComponent = ({
+  heading = [],
+  rows = [],
+  selectedData,
+  checkBox,
+  openModal,
+  size
+}) => {
   const [page, setPage] = React.useState(0);
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
 
@@ -45,7 +52,7 @@ const TableComponent = ({ heading = [], rows = [], selectedData, checkBox }) => 
     return originalElement;
   };
   const getSelectedData = (data) => {
-    selectedData(data);
+    if (openModal) selectedData(data);
   };
 
   return (
@@ -75,10 +82,8 @@ const TableComponent = ({ heading = [], rows = [], selectedData, checkBox }) => 
                     background: bg_color,
                   }}
                   align="center"
-           
-
                 >
-                  {typeof item.transform === "function"&&checkBox
+                  {typeof item.transform === "function" && checkBox
                     ? item?.transform(item.head)
                     : item?.head}
                 </TableCell>
@@ -111,13 +116,21 @@ const TableComponent = ({ heading = [], rows = [], selectedData, checkBox }) => 
                           fontWeight: 600,
                           borderBottom: "none",
                         }}
-                      
+                        size={size}
                       >
-                  
-                        {Helpers.transform(e.head) === "s_no"&&checkBox ? (
-                          <div style={{display:'flex',justifyContent:'center',alignItems:'center',paddingRight:'22px'}}>
+                        {Helpers.transform(e.head) === "s_no" && checkBox ? (
+                          <div
+                            style={{
+                              display: "flex",
+                              justifyContent: "center",
+                              alignItems: "center",
+                              paddingRight: "22px",
+                            }}
+                          >
                             <CheckBoxComponent />
-                          <Typography>{row[Helpers.transform(e.head)]}</Typography>  
+                            <Typography>
+                              {row[Helpers.transform(e.head)]}
+                            </Typography>
                           </div>
                         ) : (
                           row[Helpers.transform(e.head)]

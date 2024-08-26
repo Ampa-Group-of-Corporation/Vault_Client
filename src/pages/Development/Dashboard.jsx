@@ -195,7 +195,9 @@ const Dashboard = () => {
               heading={heading}
               rows={rows}
               selectedData={setSelectedSeries}
-              // checkBox
+              checkBox
+              // openModal
+              size={"small"}
             />
           </Box>
           <div>
