@@ -7,11 +7,11 @@ import Home from "../pages/Home";
 import Dashboard from "../pages/Development/Dashboard";
 // import ForgetPassword from "../pages/ForgetPassword";
 import Application from "../pages/Application/Application";
-import Development from "../components/Development";
-import Collections from "../components/Collections";
-import Auctions from "../components/Auctions";
-import PaymentSection from "../components/PaymentSection";
-import UserList from "../components/UserList";
+// import Development from "../components/Development";
+// import Collections from "../components/Collections";
+// import Auctions from "../components/Auctions";
+// import PaymentSection from "../components/PaymentSection";
+// import UserList from "../components/UserList";
 // import Application from "../components/Application";
 import NotFoundPage from "../components/404";
 
@@ -40,14 +40,14 @@ const Router = () => {
           path: "/development/application",
           element:<Application/>,
         },
-        {
-          element: <Development />,
-        },
+        // {
+        //   element: <Development />,
+        // },
         { path: "development/application", element: <Application />  },
-        { path: "Collections", element: <Collections /> },
-        { path: "Auctions", element: <Auctions /> },
-        { path: "PaymentSection", element: <PaymentSection /> },
-        { path: "UserList", element: <UserList /> },
+        // { path: "Collections", element: <Collections /> },
+        // { path: "Auctions", element: <Auctions /> },
+        // { path: "PaymentSection", element: <PaymentSection /> },
+        // { path: "UserList", element: <UserList /> },
         { path: "*", element: <Navigate to="/404" replace /> },
       ],
     },

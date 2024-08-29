@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import "./login.css";
 import LoginImg1 from "../assets/valut_image.png";
-
 import InputComponent from "../InputComponent";
 // import Coin from "../Coin/Coin";
 
