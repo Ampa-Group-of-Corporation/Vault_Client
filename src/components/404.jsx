@@ -2,7 +2,7 @@ import React from "react";
 import "./404.css";
 import SubmitButton from "./Buttons/SubmitButton";
 import { Link, useNavigate } from "react-router-dom";
-import NotFound from "../components/assets/undraw_page_not_found_re_e9o6.svg";
+import NotFound from "../components/assets/404Img.svg";
 
 const NotFoundPage = () => {
   const navigate = useNavigate();
