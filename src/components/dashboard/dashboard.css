@@ -59,6 +59,23 @@ html::-webkit-scrollbar-thumb {
   backdrop-filter: blur(1rem);
   border-right: solid 1px var(--c-lighter);
 }
+.sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  height: 100%;
+  background-color: #333;
+  overflow-x: hidden;
+}
+
+.sidebar.hidden {
+  width: 0;
+}
+
+.sidebar.visible {
+  width: 250px; /* Adjust width as needed */
+}
+
 /* main{
   position: relative;
 } */
@@ -449,9 +466,11 @@ main .content {
   top: '19vh';
 }
 .ant-popover .ant-popover-inner {
-  background: #40688290;
+  background: rgba(255, 255, 255, 0.13);
+  backdrop-filter: blur(10px);
   border-radius: 8px;
-  backdrop-filter: blur(1rem);
+  transition: all 0.2s ease;
+  overflow: hidden;
 }
 .pop-over-content {
   padding: 10px;

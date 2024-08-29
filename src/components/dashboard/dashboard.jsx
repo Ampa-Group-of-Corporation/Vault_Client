@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import "./dashboard.css";
-import { Link, Outlet } from "react-router-dom";
+import { Link, Outlet, useLocation } from "react-router-dom";
 import NavConfig from "../../utills/NavConfig";
 import {
   Box,
@@ -18,22 +18,21 @@ import Avatar from "@mui/material/Avatar";
 // import BreadCrumbs from "../BreadCrumbs";
 import MenuOutlinedIcon from "@mui/icons-material/MenuOutlined";
 import SideBar from "../SideBarComponent";
-import { width } from "@fortawesome/free-solid-svg-icons/fa0";
-// import Loader from "../loader/Loader";
-import primary_logo from "../assets/primary_Logo.png";
-// import Loader from "../loader/Loader";
 import { styled, useTheme } from "@mui/material/styles";
 import MfcIcon from "../assets/Images/login-img.png";
 import { Settings } from "@mui/icons-material";
 
 const Dashboard = () => {
   const [currentMenuItem, setCurrentMenuItem] = useState("");
-  const [openSubmenu, setOpenSubmenu] = useState([]);
   const [isSearchActive, setIsSearchActive] = useState(true);
-  const [isOpen, setIsOpen] = useState(false);
-  const [isVisible, setIsVisible] = useState(false);
   const [selectedSubMenu, setSelectedSubMenu] = useState([]);
   const [menu, setMenu] = useState([]);
+  const [isSidebarVisible, setIsSidebarVisible] = useState(false);
+  const [scrollTop, setScrollTop] = useState(0);
+  const [popoverRef, setPopoverRef] = useState(null);
+  const { pathname } = useLocation();
+  const scrollTopRef = useRef(null);
+  const sidebarRef = useRef(null);
 
   const arr = [
     { text: "gowtham@ampa.co.in" },
@@ -56,13 +55,41 @@ const Dashboard = () => {
     },
   ];
 
-  const wrapperRef = useRef(null);
+  // console.log("popoverRef...", popoverRef?.current);
+  // useEffect(() => {
+  //   const handleClickOutside = (event) => {
+  //     if (sidebarRef.current && !sidebarRef.current.contains(event.target)) {
+  //       setSelectedSubMenu([]);
+  //     }
+  //   };
+  //   document.addEventListener("mousedown", handleClickOutside);
+  //   return () => {
+  //     document.removeEventListener("mousedown", handleClickOutside);
+  //   };
+  // }, [sidebarRef]);
 
-  const handleClickOutside = (event) => {
-    if (wrapperRef.current && !wrapperRef.current.contains(event.target)) {
-      setIsVisible(false);
-      setOpenSubmenu(null);
-      setIsOpen(false);
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollToTop = scrollTopRef.current.scrollTop;
+      setScrollTop(Math.floor(scrollToTop));
+    };
+    const sidebarElement = scrollTopRef.current;
+    if (sidebarElement) {
+      sidebarElement.addEventListener("scroll", handleScroll);
+    }
+    return () => {
+      if (sidebarElement) {
+        sidebarElement.removeEventListener("scroll", handleScroll);
+      }
+    };
+  }, []);
+
+  const handleMenuClick = (item) => {
+    if (item.submenu) {
+      const isAlreadyOpen = selectedSubMenu === item.submenu;
+      if (!isAlreadyOpen) {
+        setSelectedSubMenu(item.submenu);
+      }
     }
   };
 
@@ -80,16 +107,17 @@ const Dashboard = () => {
     // necessary for content to be below app bar
     ...theme.mixins.toolbar,
   }));
-  // console.log("selected menu", selectedSubMenu);
+
   return (
     <main className={`dashboard-container ${isSearchActive ? "search" : ""}`}>
-      {isVisible && (
-        <div ref={wrapperRef}>
+      {isSidebarVisible && (
+        <div>
           <SideBar />
         </div>
       )}
 
       <div
+        ref={sidebarRef}
         className="menu"
         style={{
           borderRadius: selectedSubMenu?.length ? "0 10px 10px 0" : "",
@@ -103,8 +131,6 @@ const Dashboard = () => {
             <img
               className="thumb"
               src={MfcIcon}
-              // src={primary_logo}
-              // style={{ minWidth: selectedSubMenu?.length ? "200px" : "",}}
               style={{ width: 120, height: 50, marginLeft: 2 }}
               alt="Avatar"
             />
@@ -115,22 +141,14 @@ const Dashboard = () => {
         </div>
         <div
           className="sideBar-scroll"
+          ref={scrollTopRef}
           style={{
             height: "80vh",
             overflow: "auto",
           }}
         >
-          {NavConfig?.map((item) => (
-            <div
-              key={item.id}
-              onClick={() => {
-                if (!item.submenu) {
-                  setSelectedSubMenu([]);
-                } else {
-                  setSelectedSubMenu(item.submenu);
-                }
-              }}
-            >
+          {NavConfig?.map((item, index) => (
+            <div key={item.id} onClick={() => handleMenuClick(item)}>
               <nav className="primary">
                 {item.submenu ? (
                   <PopOver
@@ -138,6 +156,11 @@ const Dashboard = () => {
                     content={selectedSubMenu}
                     contentStyle={popoverContentStyle}
                     popHoverStyle={{ width: 100 }}
+                    pathName={pathname}
+                    scrollTop={scrollTop}
+                    setPopoverRef={setPopoverRef}
+                    // isOpen={close}
+                    setSelectedSubMenu={setSelectedSubMenu}
                     activeIcon={
                       <Link
                         href={item.route}
@@ -145,6 +168,9 @@ const Dashboard = () => {
                         className={`menu-item ${
                           currentMenuItem === item.name ? "active" : ""
                         }`}
+                        onClick={() => {
+                          setCurrentMenuItem(item.route);
+                        }}
                       >
                         <span style={{ color: "rgb(228, 187, 109" }}>
                           {item.icon}
@@ -172,6 +198,11 @@ const Dashboard = () => {
                       currentMenuItem === item.name ? "active" : ""
                     }`}
                     style={{ marginInlineStart: "20px" }}
+                    onClick={() => {
+                      if (pathname === item.route) {
+                        setSelectedSubMenu([]);
+                      }
+                    }}
                   >
                     <span style={{ color: "rgb(228, 187, 109" }}>
                       {item.icon}
@@ -210,7 +241,7 @@ const Dashboard = () => {
             style={{ paddingTop: "19px" }}
             className="menu-icon"
           >
-            <IconButton onClick={() => setIsVisible(!isVisible)}>
+            <IconButton onClick={() => setIsSidebarVisible(!isSidebarVisible)}>
               <MenuOutlinedIcon style={{ color: "#b1d0e0" }} />
             </IconButton>
           </Grid>
@@ -240,6 +271,7 @@ const Dashboard = () => {
                 >
                   <PopOver
                     placeMent={"bottomRight"}
+                    setPopoverRef={setPopoverRef}
                     activeIcon={
                       <Badge
                         badgeContent={20}
@@ -260,6 +292,7 @@ const Dashboard = () => {
 
                   <PopOver
                     placeMent={"bottomRight"}
+                    setPopoverRef={setPopoverRef}
                     activeIcon={
                       <Avatar
                         alt="Remy Sharp"
