@@ -1,8 +1,8 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Popover, ConfigProvider } from "antd";
 import { Divider } from "@mui/material";
 import "./dashboard/dashboard.css";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 const PopOver = ({
   isOpen,
@@ -12,13 +12,13 @@ const PopOver = ({
   content,
   placeMent,
   popHoverStyle,
-  pathName,
   setSelectedSubMenu,
   scrollTop,
-  setPopoverRef,
+  route,
+  dulicateContent,
 }) => {
   const [open, setOpen] = useState(false);
-  const popoverRef = useRef(null);
+  const { pathname } = useLocation();
   const handleMouseEnter = (e) => {
     if (content?.length) {
       e.currentTarget.style.backgroundColor = "var(--c-bg-elements)";
@@ -38,10 +38,18 @@ const PopOver = ({
     }
   }, [scrollTop > 0]);
 
+  const handleCloseMenu = (e) => {
+    route(e.route);
+    if (pathname) {
+      setOpen(false);
+      setSelectedSubMenu([]);
+    }
+  };
+  const contentToRender = content?.length ? content : dulicateContent;
   return (
     <div>
       <ConfigProvider>
-        <div className="demo" ref={popoverRef}>
+        <div className="demo">
           <div
             style={{
               marginInlineStart: 20,
@@ -54,11 +62,10 @@ const PopOver = ({
               placement={placeMent}
               open={open}
               onOpenChange={() => {
-                setPopoverRef(popoverRef);
                 setOpen(!open);
               }}
               trigger="click"
-              title={content?.map((e) => {
+              title={contentToRender?.map((e) => {
                 return (
                   <div
                     style={{
@@ -75,12 +82,7 @@ const PopOver = ({
                     <Link
                       to={e.route}
                       style={{ color: "#b1d0e0" }}
-                      onClick={() => {
-                        if (pathName === e.route) {
-                          setOpen(false);
-                          setSelectedSubMenu([]);
-                        }
-                      }}
+                      onClick={() => handleCloseMenu(e)}
                     >
                       {e.text}
                     </Link>
