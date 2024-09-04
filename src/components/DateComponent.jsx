@@ -1,8 +1,8 @@
 import React from "react";
 import { DatePicker, Space } from "antd";
 import { CalendarOutlined } from "@ant-design/icons";
-
-const DynamicDatePicker = ({ placeholder, label, DateStyle, placement }) => {
+import '../components/dashboard/dashboard.css'
+const DateComponent = ({ placeholder, label, DateStyle, placement }) => {
   const onChange = (date, dateString) => {
     console.log(date, dateString);
   };
@@ -31,13 +31,13 @@ const DynamicDatePicker = ({ placeholder, label, DateStyle, placement }) => {
       </label>
       <DatePicker
         onChange={onChange}
-        needConfirm
+        // needConfirm
         placeholder={""}
-        placement={placement}
-        suffixIcon={<CalendarOutlined style={{ color: "#ffff" }} />}
+        // placement={placement}
+        // suffixIcon={<CalendarOutlined style={{ color: "#ffff" }} />}
         style={datePickerStyles}
-        popupClassName="custom-popup"
-        inputReadOnly={true}
+        // popupClassName="custom-popup"
+        // inputReadOnly={true}
       />
       <style jsx>{`
         .custom-popup .ant-picker-cell-inner {
@@ -84,4 +84,4 @@ const DynamicDatePicker = ({ placeholder, label, DateStyle, placement }) => {
     </Space>
   );
 };
-export default DynamicDatePicker;
+export default DateComponent;

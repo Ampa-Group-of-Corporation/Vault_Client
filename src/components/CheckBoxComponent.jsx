@@ -12,8 +12,8 @@ const CheckBoxComponent = ({ data }) => {
           alignItems: "center",
         }}
       >
-        <Checkbox size="small" sx={{ color: "#e5e5e5" }} />
-        <Typography>{data}</Typography>
+       <div><Checkbox size="small" sx={{ color: "#e5e5e5",'& .MuiSvgIcon-root': { fontSize: 16 }}} /></div> 
+      <div> <Typography>{data}</Typography></div> 
       </Box>
     </div>
   );

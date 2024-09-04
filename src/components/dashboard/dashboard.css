@@ -463,7 +463,7 @@ main .content {
   --antd-arrow-background-color: #40688290;
   /* backdrop-filter: blur(0.1rem); */
   position: relative;
-  top: '19vh';
+  top: "19vh";
 }
 .ant-popover .ant-popover-inner {
   background: rgba(255, 255, 255, 0.13);
@@ -493,4 +493,15 @@ main .content {
 .sideBar-scroll::-webkit-scrollbar-thumb {
   background-color: transparent;
   border-radius: 10px;
+}
+
+.ant-picker-dropdown{
+  z-index: 9999999999999;
+  /* color: white; */
+}
+.ant-picker-dropdown .ant-picker-cell .ant-picker-cell-inner{
+  color: white;
+}
+.ant-picker .ant-picker-suffix{
+  color:#b1d0e0;
 }
