@@ -74,7 +74,6 @@ const PopOver = ({
                       cursor: "pointer",
                       // width:100,
                       ...popHoverStyle,
-                      textAlign: "center",
                     }}
                     onMouseEnter={handleMouseEnter}
                     onMouseLeave={handleMouseLeave}
