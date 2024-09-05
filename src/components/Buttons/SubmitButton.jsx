@@ -3,7 +3,7 @@ import "./style.css";
 import { Button } from "@mui/material";
 import { font_family, side_bar_bg, text_color } from "../../utills/style";
 
-const SubmitButton = ({ text, onClick,buttonStyle }) => {
+const SubmitButton = ({ text,onClick }) => {
   const buttonRef = useRef(null);
 
   const animateButton = (e) => {
@@ -22,13 +22,8 @@ const SubmitButton = ({ text, onClick,buttonStyle }) => {
 
   return (
     <div>
-      <button
-        ref={buttonRef}
-        className="bubbly-button"
-        onClick={animateButton}
-        style={{ ...buttonStyle }}
-      >
-        {text}
+      <button ref={buttonRef} className="bubbly-button" onClick={animateButton}>
+    {text}
       </button>
     </div>
   );

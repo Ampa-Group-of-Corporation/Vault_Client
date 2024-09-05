@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import styled from "styled-components";
 import { Grid, Box } from "@mui/material";
-import SubmitButton from "./Buttons/SubmitButton";
 
 const FileUploadContainer = styled.div`
   display: block;
@@ -76,7 +75,7 @@ const FileInput = styled.input`
   opacity: 0;
 `;
 
-const FileUpload = () => {
+const UploadField = () => {
   const [fileName, setFileName] = useState("No file chosen...");
   const [isActive, setIsActive] = useState(false);
 
@@ -108,7 +107,7 @@ const FileUpload = () => {
     </Box>
   );
 };
-const FileUploadGrid = ({ label, fieldLength = Number}) => (
+const FileUpload = ({ label, fieldLength = Number}) => (
   <Grid container spacing={3} justifyContent="center" ml={1} mt={1}>
     {Array.from({ length: fieldLength }).map((_, index) => (
       <React.Fragment key={index}>
@@ -123,11 +122,11 @@ const FileUploadGrid = ({ label, fieldLength = Number}) => (
           >
             {label[index]}
           </label>
-          <FileUpload />
+          <UploadField />
         </Grid>
       </React.Fragment>
     ))}
   </Grid>
 );
 
-export default FileUploadGrid;
+export default FileUpload;
