@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
-import styled from 'styled-components';
-import {Grid} from '@mui/material';
+import React, { useState } from "react";
+import styled from "styled-components";
+import { Grid, Box } from "@mui/material";
+
 
 const FileUploadContainer = styled.div`
   display: block;
@@ -11,11 +12,11 @@ const FileUploadContainer = styled.div`
 
 const FileSelect = styled.div`
   display: block;
-  border: 2px solid rgba(255, 255, 255, 0.1);
-  border-radius:10px;
+  border: 1px solid #2020204f;
+  border-radius: 10px;
   color: #202020;
   cursor: pointer;
-  height: 40px;
+  height: 36px;
   line-height: 40px;
   text-align: left;
   background: #ffffff;
@@ -46,23 +47,22 @@ const FileSelect = styled.div`
 `;
 
 const FileSelectButton = styled.div`
-  background: #000A49;
+  background: #000a49;
   padding: 0 10px;
   display: inline-block;
   height: 40px;
   line-height: 40px;
   color: #fff;
   letter-spacing: 1.2px;
-
 `;
 
 const FileSelectName = styled.div`
   line-height: 40px;
-  display: inline-block;
+  display: inline-flex;
   padding: 0 10px;
-  width:200px;
- background: #305074de;
- color:#ffff;
+  width: 200px;
+  background: #fff;
+  color: #000a49;
 `;
 
 const FileInput = styled.input`
@@ -76,34 +76,58 @@ const FileInput = styled.input`
   opacity: 0;
 `;
 
-const FileUpload = () => {
-    const [fileName, setFileName] = useState('No file chosen...');
-    const [isActive, setIsActive] = useState(false);
-  
-    const handleFileChange = (event) => {
-      const file = event.target.files[0];
-      if (file) {
-        setFileName(file.name);
-        setIsActive(true);
-      } else {
-        setFileName('No file chosen...');
-        setIsActive(false);
-      }
-    };
-  
-    return (
-      <Grid container direction="column" alignItems="center" spacing={2}>
-        <Grid item>
-          <FileUploadContainer>
-            <FileSelect className={isActive ? 'active' : ''}>
-              <FileSelectButton>Choose File</FileSelectButton>
-              <FileSelectName>{fileName}</FileSelectName>
-              <FileInput type="file" name="chooseFile" id="chooseFile" onChange={handleFileChange} />
-            </FileSelect>
-          </FileUploadContainer>
-        </Grid>
-      </Grid>
-    );
+const UploadField = () => {
+  const [fileName, setFileName] = useState("No file chosen...");
+  const [isActive, setIsActive] = useState(false);
+
+  const handleFileChange = (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      setFileName(file.name);
+      setIsActive(true);
+    } else {
+      setFileName("No file chosen...");
+      setIsActive(false);
+    }
   };
+
+  return (
+    <Box>
+      <FileUploadContainer>
+        <FileSelect className={isActive ? "active" : ""}>
+          <FileSelectButton>Browse</FileSelectButton>
+          <FileSelectName>{fileName}</FileSelectName>
+          <FileInput
+            type="file"
+            name="chooseFile"
+            id="chooseFile"
+            onChange={handleFileChange}
+          />
+        </FileSelect>
+      </FileUploadContainer>
+    </Box>
+  );
+};
+const FileUpload = ({ label, fieldLength = Number}) => (
+  <Grid container spacing={3} justifyContent="center" ml={1} mt={1}>
+    {Array.from({ length: fieldLength }).map((_, index) => (
+      <React.Fragment key={index}>
+        <Grid item xl={6} lg={6} xs={12} sm={12} md={6} key={index}>
+          <label
+            style={{
+              margin: 5,
+              color: "rgb(228, 187, 109)",
+              fontSize: 16,
+              fontWeight: 700,
+            }}
+          >
+            {label[index]}
+          </label>
+          <UploadField />
+        </Grid>
+      </React.Fragment>
+    ))}
+  </Grid>
+);
 
 export default FileUpload;

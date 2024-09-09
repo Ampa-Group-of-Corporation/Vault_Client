@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Popover, ConfigProvider } from "antd";
 import { Divider } from "@mui/material";
 import "./dashboard/dashboard.css";
+import { Link, useLocation } from "react-router-dom";
 
 const PopOver = ({
   isOpen,
@@ -11,26 +12,40 @@ const PopOver = ({
   content,
   placeMent,
   popHoverStyle,
+  setSelectedSubMenu,
+  scrollTop,
+  route,
+  dulicateContent,
 }) => {
   const [open, setOpen] = useState(false);
-
+  const { pathname } = useLocation();
   const handleMouseEnter = (e) => {
     if (content?.length) {
       e.currentTarget.style.backgroundColor = "var(--c-bg-elements)";
-      e.currentTarget.style.borderRadius = "16px"; // Apply border-radius on hover
-      e.currentTarget.style.paddingLeft = "18px"
-      
+      e.currentTarget.style.borderRadius = "16px";
     }
   };
 
   const handleMouseLeave = (e) => {
     if (content?.length) {
-      e.currentTarget.style.backgroundColor = ""; // Reset background color
-      e.currentTarget.style.borderRadius = ""; // Reset border radius
-      e.currentTarget.style.paddingLeft = "18px"
+      e.currentTarget.style.backgroundColor = "";
+      e.currentTarget.style.borderRadius = "";
     }
   };
+  useEffect(() => {
+    if (scrollTop > 0 && scrollTop !== undefined) {
+      setOpen(false);
+    }
+  }, [scrollTop > 0]);
 
+  const handleCloseMenu = (e) => {
+    route(e.route);
+    if (pathname) {
+      setOpen(false);
+      setSelectedSubMenu([]);
+    }
+  };
+  const contentToRender = content?.length ? content : dulicateContent;
   return (
     <div>
       <ConfigProvider>
@@ -46,9 +61,11 @@ const PopOver = ({
             <Popover
               placement={placeMent}
               open={open}
-              onOpenChange={() => setOpen(!open)}
+              onOpenChange={() => {
+                setOpen(!open);
+              }}
               trigger="click"
-              title={content?.map((e) => {
+              title={contentToRender?.map((e) => {
                 return (
                   <div
                     style={{
@@ -61,11 +78,17 @@ const PopOver = ({
                     onMouseEnter={handleMouseEnter}
                     onMouseLeave={handleMouseLeave}
                   >
-                    {e.text} <Divider component="li" />
+                    <Link
+                      to={e.route}
+                      style={{ color: "#b1d0e0" }}
+                      onClick={() => handleCloseMenu(e)}
+                    >
+                      {e.text}
+                    </Link>
+                    <Divider component="li" />
                   </div>
                 );
               })}
-              // content={text}
             >
               {activeIcon}
             </Popover>

@@ -46,7 +46,7 @@ html::-webkit-scrollbar-thumb {
   left: 0;
   /* background-color: var(--c-darker); */
   background: rgba(255, 255, 255, 0.13);
-  backdrop-filter:blur(10px) ;
+  backdrop-filter: blur(10px);
   display: flex;
   flex-direction: column;
   width: 75px;
@@ -54,11 +54,28 @@ html::-webkit-scrollbar-thumb {
   justify-content: space-between;
   /* padding: var(--i-padding); */
   transition: all 0.2s ease;
-  overflow: hidden;   
+  overflow: hidden;
   z-index: 2;
   backdrop-filter: blur(1rem);
   border-right: solid 1px var(--c-lighter);
 }
+.sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  height: 100%;
+  background-color: #333;
+  overflow-x: hidden;
+}
+
+.sidebar.hidden {
+  width: 0;
+}
+
+.sidebar.visible {
+  width: 250px; /* Adjust width as needed */
+}
+
 /* main{
   position: relative;
 } */
@@ -122,7 +139,7 @@ main .menu:active .avatar .name {
   /* border-radius: 50%; */
   /* width: 40px; */
   height: 40px;
-  transition:  0.2s ease;
+  transition: 0.2s ease;
 }
 .dashboard-container .menu:hover .primary .menu-item,
 .dashboard-container .menu:active .primary .menu-item {
@@ -138,7 +155,7 @@ main .menu:active .avatar .name {
 .dashboard-container .menu .primary .menu-item .desc {
   opacity: 0;
   visibility: hidden;
-  transition:  all 0.2s ease;
+  transition: all 0.2s ease;
 }
 .dashboard-container .menu:hover .primary .menu-item .desc,
 .dashboard-container .menu:active .primary .menu-item .desc {
@@ -358,9 +375,9 @@ main .content {
 main .content {
   position: relative;
   /* overflow: hidden;  */
-    min-height: 140px;
+  min-height: 140px;
   flex: 1 1 200px;
- /* padding:  12px 12px 20px 4.4rem */
+  /* padding:  12px 12px 20px 4.4rem */
 }
 main .content .title {
   font-size: 14px;
@@ -389,69 +406,77 @@ main .content {
   padding:  12px 12px 20px 4.4rem
 } */
 
-.signOut{
+.signOut {
   display: none;
 }
 
 @media screen and (min-width: 992px) {
-  .signOut{
+  .signOut {
     display: block;
-
   }
 }
 
-.menu{
-  display:none ;
+.menu {
+  display: none;
 }
-.menu-icon{
-display: block;
+.menu-icon {
+  display: block;
 }
 /* mobile sidebar */
-.mobile_sideBar{
+.mobile_sideBar {
   display: block;
 }
 
 /* content viewport area */
-.sidebar-content{
+.sidebar-content {
   /* padding:  4.4rem 12px 20px 4.4px; */
   margin-left: 0px;
-
 }
-@media screen and (min-width:992px) {
-  .menu{
+@media screen and (min-width: 992px) {
+  .menu {
     display: flex;
   }
-  main .topbar{
-    width: calc(100% - 62px); 
-    margin-left: 62px }
-    .menu-icon{
-      display: none;
-      }
-      .mobile_sideBar{
-        display: none;
-      }
-      /* content view port  */
-      .sidebar-content{
-        /* padding:  4.4rem 12px 20px 4.4rem; */
-        margin-left: 80px;
-      }
+  main .topbar {
+    width: calc(100% - 62px);
+    margin-left: 62px;
+  }
+  .menu-icon {
+    display: none;
+  }
+  .mobile_sideBar {
+    display: none;
+  }
+  /* content view port  */
+  .sidebar-content {
+    /* padding:  4.4rem 12px 20px 4.4rem; */
+    margin-left: 80px;
+  }
 }
 
-
-.ant-popover-arrow{
-  --antd-arrow-background-color:#40688290
+.ant-picker-dropdown .ant-picker-panel-container {
+  background: rgba(255, 255, 255, 0.13);
+  backdrop-filter: blur(10px);
+  transition: opacity 289ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,
+    transform 192ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
+}
+.ant-popover-arrow {
+  --antd-arrow-background-color: #40688290;
   /* backdrop-filter: blur(0.1rem); */
+  position: relative;
+  top: "19vh";
 }
-.ant-popover .ant-popover-inner{
-  background:#40688290 ;
+.ant-popover .ant-popover-inner {
+  background: rgba(255, 255, 255, 0.13);
+  backdrop-filter: blur(10px);
   border-radius: 8px;
-  backdrop-filter: blur(1rem);
+  transition: all 0.2s ease;
+  overflow: hidden;
 }
 .pop-over-content {
   padding: 10px;
   transition: background-color 0.3s, color 0.3s;
 }
-.pop-over-content:hover{
+.pop-over-content:hover {
   background-color: #e6f7ff; /* Change to your desired hover color */
   color: #1890ff;
 }
@@ -468,4 +493,15 @@ display: block;
 .sideBar-scroll::-webkit-scrollbar-thumb {
   background-color: transparent;
   border-radius: 10px;
+}
+
+.ant-picker-dropdown{
+  z-index: 9999999999999;
+  /* color: white; */
+}
+.ant-picker-dropdown .ant-picker-cell .ant-picker-cell-inner{
+  color: white;
+}
+.ant-picker .ant-picker-suffix{
+  color:#b1d0e0;
 }

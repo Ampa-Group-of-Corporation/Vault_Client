@@ -7,11 +7,21 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Paper from "@mui/material/Paper";
 import { background_color, bg_color } from "../utills/style";
-import { Pagination } from "antd";
+// import { Pagination } from "antd";
 import { FaAngleLeft, FaAngleRight } from "react-icons/fa";
 import Helpers from "../utills/Helpers";
+import Pagination from "./Pagination/Pagination";
+import CheckBoxComponent from "./CheckBoxComponent";
+import { Typography } from "@mui/material";
 
-const TableComponent = ({ heading = [], rows = [] }) => {
+const TableComponent = ({
+  heading = [],
+  rows = [],
+  selectedData,
+  checkBox,
+  openModal,
+  size
+}) => {
   const [page, setPage] = React.useState(0);
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
 
@@ -41,6 +51,9 @@ const TableComponent = ({ heading = [], rows = [] }) => {
     }
     return originalElement;
   };
+  const getSelectedData = (data) => {
+    if (openModal) selectedData(data);
+  };
 
   return (
     <div style={{ width: "100%" }}>
@@ -68,8 +81,11 @@ const TableComponent = ({ heading = [], rows = [] }) => {
                     borderBottom: "none",
                     background: bg_color,
                   }}
+                  align="center"
                 >
-                  {item?.head}
+                  {typeof item.transform === "function" && checkBox
+                    ? item?.transform(item.head)
+                    : item?.head}
                 </TableCell>
               ))}
             </TableRow>
@@ -85,21 +101,40 @@ const TableComponent = ({ heading = [], rows = [] }) => {
                     "&:nth-of-type(odd)": {
                       backgroundColor: "rgba(255,255,255,0.07)",
                     },
+                    cursor: "pointer",
                   }}
+                  onClick={() => getSelectedData(row)}
                 >
-                  {heading.map((e, i) => {
+                  {heading?.map((e, i) => {
                     return (
                       <TableCell
                         component="th"
-                        // align="left"
+                        align="center"
                         scope="row"
                         sx={{
                           color: "#e5e5e5",
                           fontWeight: 600,
                           borderBottom: "none",
                         }}
+                        size={size}
                       >
-                        {row[Helpers.transform(e.head)]}
+                        {Helpers.transform(e.head) === "s_no" && checkBox ? (
+                          <div
+                            style={{
+                              display: "flex",
+                              justifyContent: "center",
+                              alignItems: "center",
+                              paddingRight: "22px",
+                            }}
+                          >
+                            <CheckBoxComponent />
+                            <Typography>
+                              {row[Helpers.transform(e.head)]}
+                            </Typography>
+                          </div>
+                        ) : (
+                          row[Helpers.transform(e.head)]
+                        )}
                       </TableCell>
                     );
                   })}
@@ -109,7 +144,8 @@ const TableComponent = ({ heading = [], rows = [] }) => {
         </Table>
         <div style={{ padding: "12px", float: "right" }}>
           {" "}
-          <Pagination total={100} itemRender={itemRender} />
+          {/* <Pagination total={100} itemRender={itemRender}  /> */}
+          <Pagination />
         </div>
       </TableContainer>
     </div>
