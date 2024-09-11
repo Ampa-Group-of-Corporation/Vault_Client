@@ -4,7 +4,7 @@ import { side_bar_bg } from "../utills/style";
 import { Avatar, Divider } from "@mui/material";
 import avatar_img from './assets/avatar.jpg'
 import PowerSettingsNewOutlinedIcon from '@mui/icons-material/PowerSettingsNewOutlined';
-import '../components/dashboard/dashboard.css'
+import '../pages/Dashboard/dashboard.css'
 const SideBarComponent = () => {
   return (
     <div style={{ position: "relative", borderRadius: "20px" }} className="mobile_sideBar">

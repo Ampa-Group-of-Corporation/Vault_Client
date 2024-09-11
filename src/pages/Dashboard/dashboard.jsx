@@ -3,15 +3,15 @@ import "./dashboard.css";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import NavConfig from "../../utills/NavConfig";
 import { Box, Button, Divider, Grid, IconButton } from "@mui/material";
-import PopOver from "../PopOver";
+import PopOver from "../../components/PopOver";
 import Badge from "@mui/material/Badge";
 import NotificationsIcon from "@mui/icons-material/Notifications";
 import Avatar from "@mui/material/Avatar";
 // import BreadCrumbs from "../BreadCrumbs";
 import MenuOutlinedIcon from "@mui/icons-material/MenuOutlined";
-import SideBar from "../SideBarComponent";
+import SideBar from "../../components/SideBarComponent";
 import { styled, useTheme } from "@mui/material/styles";
-import MfcIcon from "../assets/Images/login-img.png";
+import MfcIcon from "../../../src/components/assets/Images/login-img.png";
 import { Settings } from "@mui/icons-material";
 
 const Dashboard = () => {
