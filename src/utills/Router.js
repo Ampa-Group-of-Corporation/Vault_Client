@@ -1,10 +1,10 @@
 import React from "react";
 import { useRoutes,Redirect,Navigate } from "react-router-dom";
-import Login from "../components/Login/Login";
+import Login from "../components/Login/login.jsx";
 import DashboardLayout from "../pages/DashboardLayout";
 import GroupSeries from "../pages/GroupSeries";
 import Home from "../pages/Home";
-import Dashboard from "../pages/Development/Dashboard";
+import Dashboard from "../pages/Dashboard/dashboard.jsx";
 // import ForgetPassword from "../pages/ForgetPassword";
 import Application from "../pages/Application/Application";
 // import Development from "../components/Development";

@@ -1,7 +1,5 @@
 import React from 'react';
-import Dashboard from '../components/dashboard/dashboard';
-
-
+import Dashboard from './Dashboard/dashboard.jsx';
 
 const DashboardLayout = () => {
   return (

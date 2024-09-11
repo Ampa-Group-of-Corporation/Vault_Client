@@ -1,7 +1,7 @@
 import React from "react";
 import { DatePicker, Space } from "antd";
 import { CalendarOutlined } from "@ant-design/icons";
-import '../components/dashboard/dashboard.css'
+import '../pages/Dashboard/dashboard.css'
 const DateComponent = ({ placeholder, label, DateStyle, placement }) => {
   const onChange = (date, dateString) => {
     console.log(date, dateString);
