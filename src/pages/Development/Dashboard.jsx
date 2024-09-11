@@ -186,7 +186,7 @@ const Dashboard = () => {
                 <DateComponent label={"Date"} />
               </Grid>
               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <TouchButton text={"Add"} onClick={seriesModalOpen} />
+                <TouchButton text={"Add"} onClick={seriesModalOpen} style={{marginTop:3}} />
               </Grid>
             </Grid>
           </Box>

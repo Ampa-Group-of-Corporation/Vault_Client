@@ -42,7 +42,9 @@ a {
 /*
  * Basic style
  */
-.pagination { text-align: center; }
+.pagination {
+   text-align: center;
+ }
 .pagination ul {
   display: inline-block;
   list-style-type: none;

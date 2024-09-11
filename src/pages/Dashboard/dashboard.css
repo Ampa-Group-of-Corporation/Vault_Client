@@ -55,7 +55,7 @@
     /* padding: var(--i-padding); */
     transition: all 0.2s ease;
     overflow: hidden;
-    z-index: 2;
+    z-index: 3;
     backdrop-filter: blur(1rem);
     border-right: solid 1px var(--c-lighter);
   }
@@ -153,8 +153,8 @@
     font-size: 21px;
   }
   .dashboard-container .menu .primary .menu-item .desc {
-    opacity: 0;
-    visibility: hidden;
+    /* opacity: 0;
+    visibility: hidden; */
     transition: all 0.2s ease;
   }
   .dashboard-container .menu:hover .primary .menu-item .desc,
@@ -465,6 +465,14 @@
     position: relative;
     top: "19vh";
   }
+  .ant-popover .ant-popover-title {
+    min-width: auto;
+    margin-bottom: 8px;
+    color: rgba(0, 0, 0, 0.88);
+    font-weight: 600;
+    border-bottom: none;
+    padding: 5;
+}
   .ant-popover .ant-popover-inner {
     background: rgba(255, 255, 255, 0.13);
     backdrop-filter: blur(10px);

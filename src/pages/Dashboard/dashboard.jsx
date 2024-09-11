@@ -1,18 +1,19 @@
 import React, { useState, useRef, useEffect } from "react";
-import "./dashboard.css";
+import "./Dashboard.css";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import NavConfig from "../../utills/NavConfig";
 import { Box, Button, Divider, Grid, IconButton } from "@mui/material";
-import PopOver from "../../components/PopOver";
+
 import Badge from "@mui/material/Badge";
 import NotificationsIcon from "@mui/icons-material/Notifications";
 import Avatar from "@mui/material/Avatar";
 // import BreadCrumbs from "../BreadCrumbs";
 import MenuOutlinedIcon from "@mui/icons-material/MenuOutlined";
-import SideBar from "../../components/SideBarComponent";
 import { styled, useTheme } from "@mui/material/styles";
 import MfcIcon from "../../../src/components/assets/Images/login-img.png";
 import { Settings } from "@mui/icons-material";
+import PopOver from "../../components/PopOver";
+import SideBarComponent from "../../components/SideBarComponent";
 
 const Dashboard = () => {
   const [currentMenuItem, setCurrentMenuItem] = useState("");
@@ -114,7 +115,7 @@ const Dashboard = () => {
     <main className={`dashboard-container ${isSearchActive ? "search" : ""}`}>
       {isSidebarVisible && (
         <div>
-          <SideBar />
+          <SideBarComponent />
         </div>
       )}
 
@@ -164,7 +165,7 @@ const Dashboard = () => {
                     dulicateContent={dulicateContent}
                     route={setRoute}
                     setSelectedSubMenu={setSelectedSubMenu}
-                    popHoverStyle={{marginLeft:10,width:100}}
+                    popHoverStyle={{textAlign:'center'}}
                     activeIcon={
                       <Link
                         href={item.route}
@@ -182,12 +183,12 @@ const Dashboard = () => {
                         &nbsp;{" "}
                         <span
                           className="desc"
-                          style={{
-                            opacity: selectedSubMenu?.length ? 1 : 0,
-                            visibility: selectedSubMenu?.length
-                              ? "visible"
-                              : "hidden",
-                          }}
+                          // style={{
+                          //   opacity: selectedSubMenu?.length ? 1 : 0,
+                          //   visibility: selectedSubMenu?.length
+                          //     ? "visible"
+                          //     : "hidden",
+                          // }}
                         >
                           {item.name}
                         </span>
@@ -214,12 +215,12 @@ const Dashboard = () => {
                     &nbsp;{" "}
                     <span
                       className="desc"
-                      style={{
-                        opacity: selectedSubMenu?.length ? 1 : 0,
-                        visibility: selectedSubMenu?.length
-                          ? "visible"
-                          : "hidden",
-                      }}
+                      // style={{
+                      //   opacity: selectedSubMenu?.length ? 1 : 0,
+                      //   visibility: selectedSubMenu?.length
+                      //     ? "visible"
+                      //     : "hidden",
+                      // }}
                     >
                       {item.name}
                     </span>

@@ -1,4 +1,5 @@
 import React from "react";
+import { FaUser } from "react-icons/fa";
 import { HiOutlineCollection } from "react-icons/hi";
 import { IoConstructOutline, IoHomeOutline } from "react-icons/io5";
 import { MdOutlinePayment } from "react-icons/md";
@@ -31,27 +32,31 @@ const NavConfig = [
     name: "Development",
     icon: <IoConstructOutline />,
     submenu: [
-      { id: 31, route: "/development/groups", text: "Groups" },
-      { id: 32, route: "/development/application", text: "Application" },
-      { id: 33, route: "/development/transfer", text: "Transfer" },
-      { id: 34, route: "/development/proposed", text: "Proposed" },
-      { id: 35, route: "/development/removel", text: "Removel" },
-      { id: 36, route: "/development/report", text: "Report" },
+      { id: 33, route: "/development/groups", text: "Groups" },
+      { id: 34, route: "/development/application", text: "Application" },
+      { id: 35, route: "/development/proposed", text: "Proposed" },
+      { id: 36, route: "/development/reports", text: "Reports" },
     ],
   },
   {
     id: 4,
+    route: "/hr",
+    name: "HR Section",
+    icon: <FaUser />,
+    submenu: [{ id: 37, route: "/hr", text: "Empolyee Details" }],
+  },
+  {
+    id: 5,
     route: "/collection",
     name: "Collection",
     icon: <HiOutlineCollection />,
   },
-  { id: 5, route: "/auction", name: "Auction", icon: <RiAuctionLine /> },
-  { id: 6, route: "/payment", name: "Payment", icon: <MdOutlinePayment /> },
-  { id: 7, route: "/userList", name: "UserList", icon: <PiUserList /> },
+  { id: 6, route: "/auction", name: "Auction", icon: <RiAuctionLine /> },
+  { id: 7, route: "/payment", name: "Payment", icon: <MdOutlinePayment /> },
+  { id: 8, route: "/userList", name: "UserList", icon: <PiUserList /> },
 
-  { id: 5, route: "/auction", name: "Auction", icon: <RiAuctionLine /> },
-  { id: 6, route: "/paymesnt", name: "Payment", icon: <MdOutlinePayment /> },
- 
+  { id: 9, route: "/auction", name: "Auction", icon: <RiAuctionLine /> },
+  { id: 10, route: "/paymesnt", name: "Payment", icon: <MdOutlinePayment /> },
 ];
 
 export default NavConfig;
