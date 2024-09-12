@@ -1,10 +1,10 @@
 import React from "react";
 import { useRoutes,Redirect,Navigate } from "react-router-dom";
-import Login from "../components/Login/login.jsx";
+import Login from "../components/Login/Login";
 import DashboardLayout from "../pages/DashboardLayout";
 import GroupSeries from "../pages/GroupSeries";
 import Home from "../pages/Home";
-import Dashboard from "../pages/Dashboard/dashboard.jsx";
+import Dashboard from "../pages/Development/Dashboard";
 // import ForgetPassword from "../pages/ForgetPassword";
 import Application from "../pages/Application/Application";
 // import Development from "../components/Development";
@@ -14,6 +14,8 @@ import Application from "../pages/Application/Application";
 // import UserList from "../components/UserList";
 // import Application from "../components/Application";
 import NotFoundPage from "../components/404";
+import Reports from "../components/Reports";
+import EmployeeDetails from "../components/EmployeeDetails";
 
 
 const Router = () => {
@@ -39,6 +41,14 @@ const Router = () => {
         {
           path: "/development/application",
           element:<Application/>,
+        },
+        {
+          path: "/development/reports",
+          element:<Reports/>,
+        },
+        {
+          path: "/hr",
+          element:<EmployeeDetails/>,
         },
         // {
         //   element: <Development />,

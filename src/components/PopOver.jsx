@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Popover, ConfigProvider } from "antd";
 import { Divider } from "@mui/material";
-import "../pages/Dashboard/dashboard.css";
+import "../pages/Dashboard/Dashboard.css";
 import { Link, useLocation } from "react-router-dom";
 
 const PopOver = ({
@@ -46,6 +46,7 @@ const PopOver = ({
     }
   };
   const contentToRender = content?.length ? content : dulicateContent;
+
   return (
     <div>
       <ConfigProvider>

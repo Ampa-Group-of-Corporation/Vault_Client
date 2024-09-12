@@ -1,4 +1,5 @@
 import * as React from "react";
+import "./TableComponent.css";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
@@ -20,7 +21,8 @@ const TableComponent = ({
   selectedData,
   checkBox,
   openModal,
-  size
+  size,
+  style
 }) => {
   const [page, setPage] = React.useState(0);
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
@@ -56,17 +58,19 @@ const TableComponent = ({
   };
 
   return (
-    <div style={{ width: "100%" }}>
+    <div style={{ width: "100%" }} className="table-pagenation">
       {" "}
       <TableContainer
         component={Paper}
+        className="custom-scrollbar"
         sx={{
-          background: background_color,
-          backdropFilter: "blur(10px)",
-          border: " 2px solid rgba(255, 255, 255, 0.1)",
-          borderRadius: "10px",
-          boxShadow: " 0 0 40px rgba(8, 7, 16, h0.6)",
+          background: "transparent",
+          // backdropFilter: "blur(10px)",
+          // border: " 2px solid rgba(255, 255, 255, 0.1)",
+          // borderRadius: "10px",
+          boxShadow: "none",
           maxHeight: 440,
+          ...style,
         }}
       >
         <Table stickyHeader aria-label="sticky table">
@@ -142,12 +146,12 @@ const TableComponent = ({
               ))}
           </TableBody>
         </Table>
-        <div style={{ padding: "12px", float: "right" }}>
+        
+      </TableContainer>
+      <div style={{ padding: "12px",display:'flex',alignItems:'center',justifyContent:'flex-end',width:'100%' }}>
           {" "}
-          {/* <Pagination total={100} itemRender={itemRender}  /> */}
           <Pagination />
         </div>
-      </TableContainer>
     </div>
   );
 };

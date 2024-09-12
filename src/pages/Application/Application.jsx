@@ -9,8 +9,31 @@ import { PiWalletFill } from "react-icons/pi";
 import { GiWallet } from "react-icons/gi";
 import { MdFamilyRestroom } from "react-icons/md";
 import { IoDocuments } from "react-icons/io5";
+import SubmitButton from "../../components/Buttons/SubmitButton";
+import InputComponent from "../../components/InputComponent";
+import DateComponent from "../../components/DateComponent";
+import TouchButton from "../../components/Buttons/TouchButton";
+import ModalComponent from "../../components/ModalComponent";
 const Application = () => {
   const [selected, setSelected] = useState(0);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalType, setModalType] = useState("");
+
+  const openTransferModal = () => {
+    setModalType("transfer");
+    setModalOpen(true);
+  };
+
+  const openRemovalModal = () => {
+    setModalType("removal");
+    setModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setModalOpen(false);
+    setModalType(""); // Reset modal type when closing
+  };
+
   const tabNames = [
     { id: 1, name: "All" },
     { id: 2, name: "Add" },
@@ -21,7 +44,6 @@ const Application = () => {
   ];
 
   const heading = [
-    { id: 1, head: "S No" },
     { id: 2, head: "Chit Id" },
     // { id: 3, head: "Applicant Id" },
     { id: 4, head: "Name" },
@@ -30,77 +52,194 @@ const Application = () => {
     { id: 7, head: "Canvasser Name" },
     { id: 8, head: "Transfer Status" },
   ];
-  function createData(
-    s_no,
-    chit_id,
-    // applicant_id,
-    name,
-    branch,
-    customer_type,
-    canvasser_name,
-    transfer_status
-  ) {
-    return {
-      s_no,
-      chit_id,
-      // applicant_id,
-      name,
-      branch,
-      customer_type,
-      canvasser_name,
-      transfer_status
-    };
-  }
+  const transferCreation = [
+    { id: 1, head: "Lot No" },
+    { id: 2, head: "Branch" },
+    { id: 3, head: "Chit Id" },
+    { id: 4, head: "Transfer at" },
+    { id: 5, head: "Transfer by" },
+    { id: 6, head: "Transfer On" },
+    { id: 7, head: "Transfer To" },
+    { id: 8, head: "Total Amount" },
+    { id: 9, head: "Received Amount" },
+    { id: 10, head: "Due Amount" },
+    { id: 11, head: "Total Duration" },
+    { id: 12, head: "Remaining Duration" },
+  ];
+  const removalCreation = [
+    { id: 1, head: "Lot No" },
+    { id: 2, head: "Branch" },
+    { id: 3, head: "Chit Id" },
+    { id: 4, head: "Name" },
+    { id: 5, head: "Removal Date" },
+    { id: 6, head: "Total Duration" },
+    { id: 7, head: "Remaining Duration" },
+    { id: 8, head: "Due Amount" },
+  ];
 
   const rows = [
-    createData(1, "20000/513/25",  "Gopalakrishnan", "Mayiladurai", "New", "Ganeshan","No"),
-    createData(2, "MC10L/2020/0001",  "Gowtham raj", "Chennai", "Existing", "Ganeshan","yes"),
-    createData(3, "MC15L/2020/0001", "Kalai Mathi", "T-nager", "New","Ganeshan","No"),
-    createData(4, "MC4L/2021/0001",  "Nijara","Kombakonam", "Existing", "Krishnaveni","Yes"),
-    createData(5, "MC10L/2021/0001",  "Seenivasan", "Theni", "New", "Ganeshan","No"),
+    {
+      lot_no: 1,
+      chit_id: "20000/513/25",
+      transfer_at: "-",
+      transfer_by: "-",
+      transfer_on: "-",
+      transfer_to: "-",
+      total_amount: "-",
+      received_amount: "-",
+      due_amount: "-",
+      total_duration: "-",
+      remaining_duration: "-",
+    },
+    {
+      lot_no: 2,
+      chit_id: "20000/513/25",
+      transfer_at: "-",
+      transfer_by: "-",
+      transfer_on: "-",
+      transfer_to: "-",
+      total_amount: "-",
+      received_amount: "-",
+      due_amount: "-",
+      total_duration: "-",
+      remaining_duration: "-",
+    },
+    {
+      lot_no: 3,
+      chit_id: "20000/513/25",
+      transfer_at: "-",
+      transfer_by: "-",
+      transfer_on: "-",
+      transfer_to: "-",
+      total_amount: "-",
+      received_amount: "-",
+      due_amount: "-",
+      total_duration: "-",
+      remaining_duration: "-",
+    },
+    {
+      lot_no: 4,
+      chit_id: "20000/513/25",
+      transfer_at: "-",
+      transfer_by: "-",
+      transfer_on: "-",
+      transfer_to: "-",
+      total_amount: "-",
+      received_amount: "-",
+      due_amount: "-",
+      total_duration: "-",
+      remaining_duration: "-",
+    },
+    {
+      lot_no: 5,
+      chit_id: "20000/513/25",
+      transfer_at: "-",
+      transfer_by: "-",
+      transfer_on: "-",
+      transfer_to: "-",
+      total_amount: "-",
+      received_amount: "-",
+      due_amount: "-",
+      total_duration: "-",
+      remaining_duration: "-",
+    },
+    {
+      lot_no: 6,
+      chit_id: "20000/513/25",
+      transfer_at: "-",
+      transfer_by: "-",
+      transfer_on: "-",
+      transfer_to: "-",
+      total_amount: "-",
+      received_amount: "-",
+      due_amount: "-",
+      total_duration: "-",
+      remaining_duration: "-",
+    },
+    {
+      lot_no: 7,
+      chit_id: "20000/513/25",
+      transfer_at: "-",
+      transfer_by: "-",
+      transfer_on: "-",
+      transfer_to: "-",
+      total_amount: "-",
+      received_amount: "-",
+      due_amount: "-",
+      total_duration: "-",
+      remaining_duration: "-",
+    },
+    {
+      lot_no: 8,
+      chit_id: "20000/513/25",
+      transfer_at: "-",
+      transfer_by: "-",
+      transfer_on: "-",
+      transfer_to: "-",
+      total_amount: "-",
+      received_amount: "-",
+      due_amount: "-",
+      total_duration: "-",
+      remaining_duration: "-",
+    },
   ];
   console.log(selected);
   const [hoverIndex, setHoverIndex] = useState(null);
-    const arr = [
-      {
-        icon: (
-          <FaUser size={hoverIndex === 0 ? 25 : 20} color="rgb(228, 187, 109)" />
-        ),
-        name:"personal_details"
-      },
-      {
-        icon: (
-          <FaAddressCard size={hoverIndex === 1 ? 25 : 20} color="rgb(228, 187, 109)" />
-        ),
-        name:'address_details'
-      },
-     
-      {
-        icon: (
-          <GiWallet size={hoverIndex === 2 ? 25 : 20} color="rgb(228, 187, 109)" />
-        ),
-        name:"surety_details"
-      },
-      
-      {
-        icon: (
-          <PiWalletFill size={hoverIndex === 3 ? 25 : 20} color="rgb(228, 187, 109)" />
-        ),
-        name:"surety_to_others"
-      },
-      {
-        icon: (
-          <MdFamilyRestroom size={hoverIndex === 4 ? 25 : 20} color="rgb(228, 187, 109)" />
-        ),
-        name:"family_chit_details"
-      },
-      {
-        icon: (
-          <IoDocuments size={hoverIndex === 5 ? 25 : 20} color="rgb(228, 187, 109)" />
-        ),
-        name:"document_details"
-      },
-    ];
+  const arr = [
+    {
+      icon: (
+        <FaUser size={hoverIndex === 0 ? 25 : 20} color="rgb(228, 187, 109)" />
+      ),
+      name: "personal_details",
+    },
+    {
+      icon: (
+        <FaAddressCard
+          size={hoverIndex === 1 ? 25 : 20}
+          color="rgb(228, 187, 109)"
+        />
+      ),
+      name: "address_details",
+    },
+
+    {
+      icon: (
+        <GiWallet
+          size={hoverIndex === 2 ? 25 : 20}
+          color="rgb(228, 187, 109)"
+        />
+      ),
+      name: "surety_details",
+    },
+
+    {
+      icon: (
+        <PiWalletFill
+          size={hoverIndex === 3 ? 25 : 20}
+          color="rgb(228, 187, 109)"
+        />
+      ),
+      name: "surety_to_others",
+    },
+    {
+      icon: (
+        <MdFamilyRestroom
+          size={hoverIndex === 4 ? 25 : 20}
+          color="rgb(228, 187, 109)"
+        />
+      ),
+      name: "family_chit_details",
+    },
+    {
+      icon: (
+        <IoDocuments
+          size={hoverIndex === 5 ? 25 : 20}
+          color="rgb(228, 187, 109)"
+        />
+      ),
+      name: "document_details",
+    },
+  ];
   return (
     <div>
       <Card
@@ -110,9 +249,7 @@ const Application = () => {
           padding: "12px",
         }}
       >
-       
         <Grid container spacing={2}>
-      
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
             <TabComponent data={tabNames} setSelected={setSelected} />
           </Grid>
@@ -125,14 +262,86 @@ const Application = () => {
                   // selectedData={setSelectedSeries}
                 />
               )}
-              {selected===1&&(
-               
-                <ApplicationForm data={arr} hoverIndex={hoverIndex} setHoverIndex={setHoverIndex}/>
+              {selected === 1 && (
+                <ApplicationForm
+                  data={arr}
+                  hoverIndex={hoverIndex}
+                  setHoverIndex={setHoverIndex}
+                />
+              )}
+              {selected === 2 && (
+                <Box>
+                  <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                    <TouchButton
+                      text={"Add"}
+                      style={{ float: "right" }}
+                      onClick={openTransferModal}
+                    />
+                  </Grid>
+                  <Grid container spacing={2}>
+                    <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
+                      <InputComponent isLabel label={"Search"} size={"small"} />
+                    </Grid>
+                    <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
+                      <DateComponent label={"From"} />
+                    </Grid>
+                    <Grid item xl={4} lg={4} md={4} sm={12} xs={12} mt={3}>
+                      <TouchButton text={"Reset"} style />
+                    </Grid>
+                  </Grid>
+                  <TableComponent
+                    heading={transferCreation}
+                    style={{marginTop:1}}
+                    rows={rows}
+                    // selectedData={setSelectedSeries}
+                  />
+                </Box>
+              )}
+              {selected === 4 && (
+                <Box>
+                  <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                    <TouchButton
+                      text={"Add"}
+                      style={{ float: "right" }}
+                      onClick={openRemovalModal}
+                    />
+                  </Grid>
+                  <Grid container spacing={2}>
+                    <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
+                      <InputComponent isLabel label={"Search"} size={"small"} />
+                    </Grid>
+                    <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
+                      <DateComponent label={"From"} />
+                    </Grid>
+                    <Grid item xl={4} lg={4} md={4} sm={12} xs={12} mt={3}>
+                      <TouchButton text={"Reset"} style />
+                    </Grid>
+                  </Grid>
+                  <TableComponent
+                    heading={removalCreation}
+                    rows={rows}
+                    style={{marginTop:1}}
+                    // selectedData={setSelectedSeries}
+                  />
+                </Box>
               )}
             </Box>
           </Grid>
         </Grid>
       </Card>
+      <ModalComponent
+        open={modalOpen}
+        onClose={closeModal}
+        transferCretion={modalType === "transfer"}
+        removalCretion={modalType === "removal"}
+        title={
+          modalType === "transfer"
+            ? "Transfer Details"
+            : modalType === "removal"
+            ? "Removal Details"
+            : ""
+        }
+      />
     </div>
   );
 };

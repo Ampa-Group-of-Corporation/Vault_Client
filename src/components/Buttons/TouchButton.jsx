@@ -1,14 +1,15 @@
 import { Box, Button } from "@mui/material";
 import React from "react";
 
-const TouchButton = ({ text, onClick, error, warning, success }) => {
+const TouchButton = ({ text, onClick, error, warning, success,style }) => {
   return (
     <div>
       <Box
         sx={{
-          marginTop: "23px",
-          display: "flex",
-          justifyContent: "flex-end",
+          // marginTop: "23px",
+          // display: "flex",
+          // justifyContent: "flex-end",
+          ...style,
         }}
       >
         {" "}
@@ -20,6 +21,7 @@ const TouchButton = ({ text, onClick, error, warning, success }) => {
               ? " linear-gradient(315deg, #ea2027 0%, #ee5a24 74%)"
               : "linear-gradient(135deg, #e3c180, #c39f5b)",
             fontWeight: "600",
+            
           }}
         >
           {text}
