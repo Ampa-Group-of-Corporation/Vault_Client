@@ -755,7 +755,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                 </Grid>
                                 <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
                                   <Box sx={{ float: "right" }}>
-                                    <SubmitButton text={"Next"} />
+                                    <SubmitButton text={"Submit"} />
                                   </Box>
                                 </Grid>
                               </Grid>

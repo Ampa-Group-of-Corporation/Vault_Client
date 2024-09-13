@@ -142,6 +142,7 @@ const ModalComponent = ({
             >
               <TouchButton text={"Cancel"} error onClick={onClose} />
               <TouchButton text={"Submit"} />
+            
             </Box>
           </Grid>
         </Grid>
