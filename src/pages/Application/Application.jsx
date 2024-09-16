@@ -1,7 +1,7 @@
 import { Box, Card, Grid, Typography } from "@mui/material";
 import React, { useState } from "react";
 import TabComponent from "../../components/Tabs/TabComponent";
-import { background_color, text_color } from "../../utills/style";
+import { background, background_color, bg_color, side_bar_bg, text_color, touchbtn_bg } from "../../utills/style";
 import TableComponent from "../../components/TableComponent";
 import ApplicationForm from "../../components/ApplicationForm";
 import { FaAddressCard, FaUser } from "react-icons/fa";
@@ -271,23 +271,31 @@ const Application = () => {
               )}
               {selected === 2 && (
                 <Box>
-                  <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                  {/* <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                     <TouchButton
                       text={"Add"}
                       style={{ float: "right" }}
                       onClick={openTransferModal}
                     />
-                  </Grid>
+                  </Grid> */}
                   <Grid container spacing={2}>
-                    <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
+                    <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
                       <InputComponent isLabel label={"Search"} size={"small"} />
                     </Grid>
-                    <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
+                    <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
                       <DateComponent label={"From"} />
                     </Grid>
-                    <Grid item xl={4} lg={4} md={4} sm={12} xs={12} mt={3}>
+                    <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
                       <TouchButton text={"Reset"} style />
                     </Grid>
+                    <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
+                    <TouchButton
+                      text={"Add"}
+                      style={{ float: "right" }}
+                      onClick={openTransferModal}
+                      touchStyle={{background:touchbtn_bg}}
+                    />
+                  </Grid>
                   </Grid>
                   <TableComponent
                     heading={transferCreation}
@@ -299,23 +307,25 @@ const Application = () => {
               )}
               {selected === 4 && (
                 <Box>
-                  <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                  
+                  <Grid container spacing={2}>
+                    <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
+                      <InputComponent isLabel label={"Search"} size={"small"} />
+                    </Grid>
+                    <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
+                      <DateComponent label={"From"} />
+                    </Grid>
+                    <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
+                      <TouchButton text={"Reset"} style />
+                    </Grid>
+                    <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
                     <TouchButton
                       text={"Add"}
                       style={{ float: "right" }}
                       onClick={openRemovalModal}
+                      touchStyle={{background:touchbtn_bg}}
                     />
                   </Grid>
-                  <Grid container spacing={2}>
-                    <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-                      <InputComponent isLabel label={"Search"} size={"small"} />
-                    </Grid>
-                    <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-                      <DateComponent label={"From"} />
-                    </Grid>
-                    <Grid item xl={4} lg={4} md={4} sm={12} xs={12} mt={3}>
-                      <TouchButton text={"Reset"} style />
-                    </Grid>
                   </Grid>
                   <TableComponent
                     heading={removalCreation}

@@ -3,7 +3,6 @@ import "./Dashboard.css";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import NavConfig from "../../utills/NavConfig";
 import { Box, Button, Divider, Grid, IconButton } from "@mui/material";
-
 import Badge from "@mui/material/Badge";
 import NotificationsIcon from "@mui/icons-material/Notifications";
 import Avatar from "@mui/material/Avatar";
@@ -14,6 +13,7 @@ import MfcIcon from "../../../src/components/assets/Images/login-img.png";
 import { Settings } from "@mui/icons-material";
 import PopOver from "../../components/PopOver";
 import SideBarComponent from "../../components/SideBarComponent";
+import { font_color } from "../../utills/style";
 
 const Dashboard = () => {
   const [currentMenuItem, setCurrentMenuItem] = useState("");
@@ -21,12 +21,14 @@ const Dashboard = () => {
   const [selectedSubMenu, setSelectedSubMenu] = useState([]);
   const [isSidebarVisible, setIsSidebarVisible] = useState(false);
   const [scrollTop, setScrollTop] = useState(0);
+  const [dulicateContent, setDulicateContent] = useState([]);
+  const [route, setRoute] = useState("");
+
   const { pathname } = useLocation();
   const scrollTopRef = useRef(null);
   const sidebarRef = useRef(null);
   const outSideRef = useRef(null);
-  const [dulicateContent, setDulicateContent] = useState([]);
-  const [route, setRoute] = useState("");
+ 
   const arr = [
     { text: "gowtham@ampa.co.in" },
     { text: "7904244346" },
@@ -59,11 +61,12 @@ const Dashboard = () => {
       }
     };
 
-    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("mouseover", handleClickOutside);
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("mouseover", handleClickOutside);
     };
   }, [route]);
+  
 
   useEffect(() => {
     const handleScroll = () => {
@@ -140,7 +143,7 @@ const Dashboard = () => {
               style={{ width: 120, height: 50, marginLeft: 2 }}
               alt="Avatar"
             />
-            <span className="name" style={{ paddingLeft: "10px" }}>
+            <span className="name" style={{ paddingLeft: "10px",color:font_color }}>
               @MFC
             </span>
           </div>

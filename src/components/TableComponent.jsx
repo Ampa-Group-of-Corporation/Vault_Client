@@ -68,11 +68,15 @@ const TableComponent = ({
 
   return (
     <div style={{ width: "100%" }} className="table-pagenation">
+      {" "}
       <TableContainer
         component={Paper}
         className="custom-scrollbar"
         sx={{
           background: "transparent",
+          // backdropFilter: "blur(10px)",
+          // border: " 2px solid rgba(255, 255, 255, 0.1)",
+          // borderRadius: "10px",
           boxShadow: "none",
           maxHeight: 440,
           ...style,
@@ -204,10 +208,12 @@ const TableComponent = ({
               ))}
           </TableBody>
         </Table>
+        
       </TableContainer>
-      <div style={{ padding: "12px", display: 'flex', alignItems: 'center', justifyContent: 'flex-end', width: '100%' }}>
-        <Pagination />
-      </div>
+      <div style={{ padding: "12px",display:'flex',alignItems:'center',justifyContent:'flex-end',width:'100%' }}>
+          {" "}
+          <Pagination />
+        </div>
     </div>
   );
 };

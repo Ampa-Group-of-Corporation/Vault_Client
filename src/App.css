@@ -3,8 +3,12 @@
   padding: 0;
   box-sizing: border-box;
 }
+@font-face {
+  font-family: Garet;
+  src: url('https://fonts.googleapis.com/css2?family=Cambria:wght@700&display=swap')
+}
 body{
- 
+  font-family: 'Garet';
   background: #000A49;
 }
 :root {
@@ -24,3 +28,4 @@ body{
   --c-card-main: #b1d0e090;
   --c-card-side: #b1d0e040;
 }
+

@@ -213,7 +213,7 @@ const Dashboard = () => {
             <br />
           </div>
         </Box>
-        <ModalComponent open={seriesOpen} onClose={seriesModalclose} />
+        <ModalComponent open={seriesOpen} onClose={seriesModalclose} seriesCretion/>
       </Card>
       {/* create group details */}
       <Modal
