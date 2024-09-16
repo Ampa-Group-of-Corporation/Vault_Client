@@ -11,10 +11,11 @@ import Helpers from "../utills/Helpers";
 import { background_color } from "../utills/style";
 import DateComponent from "./DateComponent";
 
-
 import { useLocation } from "react-router-dom";
+import { notifySuccess } from "./NotificationService/Notification";
 
 const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
+
   const [selected, setSelected] = useState(data[0].name);
   const salutation = [
     { id: 1, name: "Mr" },
@@ -63,6 +64,27 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
   };
   const { pathname } = useLocation();
   console.log("pathname..", pathname);
+
+
+ const currentIndex = data.findIndex((item) => item.name === selected);
+
+ const handleSave = () => {
+  notifySuccess('Form Submitted Successfully !')
+ }
+ const handleNext = () => {
+   if (currentIndex < data.length - 1) {
+     setSelected(data[currentIndex + 1].name);
+   }
+ };
+ const handleDoubleClick = () => {
+  handleSave();
+  handleNext()
+ }
+ const handlePrev = () => {
+   if (currentIndex > 0) {
+     setSelected(data[currentIndex - 1].name);
+   }
+ };
   return (
     <>
       {modalForm ? (
@@ -480,10 +502,12 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                               </Grid>
                             )}
                             <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                              <Box  onClick={handlePrev}>
                               <SubmitButton text={"Prev"} />
+                              </Box>
                             </Grid>
                             <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                              <Box sx={{ float: "right" }}>
+                              <Box sx={{ float: "right" }} onClick={handleNext}>
                                 <SubmitButton text={"Next"} />
                               </Box>
                             </Grid>
@@ -625,13 +649,13 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                               </Grid>
                             )}
                             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                              <Grid container spacing={2}>
-                                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                              <Grid container spacing={2} >
+                                <Grid item xl={6} lg={6} md={6} sm={6} xs={6} onClick={handlePrev}>
                                   <SubmitButton text={"Prev"} />
                                 </Grid>
 
                                 <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                                  <Box sx={{ float: "right" }}>
+                                  <Box sx={{ float: "right" }} onClick={handleNext}>
                                     <SubmitButton text={"Next"} />
                                   </Box>
                                 </Grid>
@@ -692,12 +716,12 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                             )}
                             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                               <Grid container spacing={2}>
-                                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                                <Grid item xl={6} lg={6} md={6} sm={6} xs={6} onClick={handlePrev}>
                                   <SubmitButton text={"Prev"} />
                                 </Grid>
 
                                 <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                                  <Box sx={{ float: "right" }}>
+                                  <Box sx={{ float: "right" }} onClick={handleNext}>
                                     <SubmitButton text={"Next"} />
                                   </Box>
                                 </Grid>
@@ -750,12 +774,12 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
 
                             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                               <Grid container spacing={2}>
-                                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                                <Grid item xl={6} lg={6} md={6} sm={6} xs={6} onClick={handlePrev}>
                                   <SubmitButton text={"Prev"} />
                                 </Grid>
                                 <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                                  <Box sx={{ float: "right" }}>
-                                    <SubmitButton text={"Next"} />
+                                  <Box sx={{ float: "right" }} onClick={handleDoubleClick}>
+                                    <SubmitButton text={"Submit"} />
                                   </Box>
                                 </Grid>
                               </Grid>

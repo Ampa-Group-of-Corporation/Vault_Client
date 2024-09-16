@@ -19,10 +19,16 @@ const SubmitButton = ({ text, onClick, buttonStyle }) => {
       button.classList.remove("animate");
     }, 700);
   };
+ 
+  const handleClick = (e) => {
+    animateButton(e);  // Trigger button animation
+    
+  };
+  
 
   return (
     <div>
-      <button ref={buttonRef} className="bubbly-button" onClick={animateButton}>
+      <button ref={buttonRef} className="bubbly-button" onClick={handleClick}>
     {text}
       </button>
     </div>

@@ -8,8 +8,7 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Paper from "@mui/material/Paper";
 import { background_color, bg_color } from "../utills/style";
-// import { Pagination } from "antd";
-import { FaAngleLeft, FaAngleRight } from "react-icons/fa";
+import { FaLongArrowAltUp,FaLongArrowAltDown  } from "react-icons/fa";
 import Helpers from "../utills/Helpers";
 import Pagination from "./Pagination/Pagination";
 import CheckBoxComponent from "./CheckBoxComponent";
@@ -26,6 +25,10 @@ const TableComponent = ({
 }) => {
   const [page, setPage] = React.useState(0);
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
+  const [sortConfig, setSortConfig] = React.useState({
+    key: "s_no", 
+    direction: "asc"
+  });
 
   const handleChangePage = (event, newPage) => {
     setPage(newPage);
@@ -36,38 +39,40 @@ const TableComponent = ({
     setPage(0);
   };
 
-  const itemRender = (_, type, originalElement) => {
-    if (type === "prev") {
-      return (
-        <a>
-          <FaAngleLeft />
-        </a>
-      );
+  const handleSort = (key) => {
+    let direction = 'asc';
+    if (sortConfig.key === key && sortConfig.direction === 'asc') {
+      direction = 'desc';
     }
-    if (type === "next") {
-      return (
-        <a>
-          <FaAngleRight />
-        </a>
-      );
-    }
-    return originalElement;
+    setSortConfig({ key, direction });
   };
+
+  const sortedRows = React.useMemo(() => {
+    if (sortConfig.key) {
+      return [...rows].sort((a, b) => {
+        if (a[sortConfig.key] < b[sortConfig.key]) {
+          return sortConfig.direction === 'asc' ? -1 : 1;
+        }
+        if (a[sortConfig.key] > b[sortConfig.key]) {
+          return sortConfig.direction === 'asc' ? 1 : -1;
+        }
+        return 0;
+      });
+    }
+    return rows;
+  }, [rows, sortConfig]);
+
   const getSelectedData = (data) => {
     if (openModal) selectedData(data);
   };
 
   return (
     <div style={{ width: "100%" }} className="table-pagenation">
-      {" "}
       <TableContainer
         component={Paper}
         className="custom-scrollbar"
         sx={{
           background: "transparent",
-          // backdropFilter: "blur(10px)",
-          // border: " 2px solid rgba(255, 255, 255, 0.1)",
-          // borderRadius: "10px",
           boxShadow: "none",
           maxHeight: 440,
           ...style,
@@ -84,19 +89,31 @@ const TableComponent = ({
                     fontWeight: 600,
                     borderBottom: "none",
                     background: bg_color,
+                    cursor: "pointer",
                   }}
                   align="center"
+                  onClick={() => handleSort(Helpers.transform(item.head))}
                 >
-                  {typeof item.transform === "function" && checkBox
-                    ? item?.transform(item.head)
-                    : item?.head}
+                  {item?.head}
+                  {sortConfig.key === Helpers.transform(item.head) ? (
+                    sortConfig.direction === 'asc' ? (
+                     
+                      <FaLongArrowAltUp  style={{ marginLeft: '5px' }}/>
+                    ) : (
+                      <FaLongArrowAltDown  style={{ marginLeft: '5px' }} />
+                    )
+                  ) : (
+                   
+                    <FaLongArrowAltUp  style={{  opacity: 0.5,marginLeft: '5px' }}/>
+                  )}
                 </TableCell>
               ))}
             </TableRow>
           </TableHead>
           <TableBody>
-            {rows
+            {sortedRows
               .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+              .filter(row => !!row) // Ensures that only valid rows are displayed
               .map((row, i) => (
                 <TableRow
                   key={i}
@@ -115,6 +132,7 @@ const TableComponent = ({
                         component="th"
                         align="center"
                         scope="row"
+                        key={i}
                         sx={{
                           color: "#e5e5e5",
                           fontWeight: 600,
@@ -133,11 +151,51 @@ const TableComponent = ({
                           >
                             <CheckBoxComponent />
                             <Typography>
-                              {row[Helpers.transform(e.head)]}
+                            {row?.[Helpers.transform(e.head)] ?? null}
+                          </Typography>
+                                                    </div>
+                        ) :
+                        Helpers.transform(e.head) === "approved_status" ? (
+                          <div
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              textAlign: 'center',
+                              marginLeft: '1rem',
+                              gap: '10px'
+                            }}
+                          >
+                            <span
+                              style={{
+                                height: "8px",
+                                width: "8px",
+                                borderRadius: "50%",
+                                display: "inline-block",
+                                marginRight: "12px",
+                                verticalAlign: "middle",
+                                backgroundColor:
+                                  row?.approved_status === "Approved"
+                                    ? "green"
+                                    : row?.approved_status === "Rejected"
+                                    ? "red"
+                                    : row?.approved_status === "Pending"
+                                    ? "blue"
+                                    : "#e5e5e5", // default color for undefined status
+                              }}
+                            />
+                            <Typography
+                              variant="body2"
+                              style={{
+                                verticalAlign: "middle",
+                                fontSize: "14px",
+                              }}
+                            >
+                              {row?.approved_status ?? null} {/* Fallback to null if undefined */}
                             </Typography>
                           </div>
                         ) : (
-                          row[Helpers.transform(e.head)]
+                          row?.[Helpers.transform(e.head)] ?? null
+                          
                         )}
                       </TableCell>
                     );
@@ -146,13 +204,12 @@ const TableComponent = ({
               ))}
           </TableBody>
         </Table>
-        
       </TableContainer>
-      <div style={{ padding: "12px",display:'flex',alignItems:'center',justifyContent:'flex-end',width:'100%' }}>
-          {" "}
-          <Pagination />
-        </div>
+      <div style={{ padding: "12px", display: 'flex', alignItems: 'center', justifyContent: 'flex-end', width: '100%' }}>
+        <Pagination />
+      </div>
     </div>
   );
 };
+
 export default TableComponent;
