@@ -1,22 +1,37 @@
-import { Box, Card, Grid, TextField, Typography } from "@mui/material";
+import { Box, Card, Grid, Typography } from "@mui/material";
 import React, { useState } from "react";
 import SideBarTab from "./SideBarTab";
-import { FaUser } from "react-icons/fa";
 import InputComponent from "./InputComponent";
 import DropDown from "./DropDown";
 import SubmitButton from "./Buttons/SubmitButton";
 import FileUpload from "./FileUpload";
 import ChangePassword from "./ChangePassword";
 import Helpers from "../utills/Helpers";
-import { background_color } from "../utills/style";
 import DateComponent from "./DateComponent";
-
-import { useLocation } from "react-router-dom";
 import { notifySuccess } from "./NotificationService/Notification";
+import { useLocation } from "react-router-dom";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import CheckBoxComponent from "./CheckBoxComponent";
+import { text_color } from "../utills/style";
 
 const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
-
   const [selected, setSelected] = useState(data[0].name);
+  const [state, setState] = useState({ emp: "", name: "" });
+  const [isChecked, setIsChecked] = useState(false);
+
+  const handleCheck = () => {
+    setIsChecked(!isChecked);
+  };
+
+  const sections = [
+    "personal_details",
+    "address_details",
+    "roles&rights",
+    "document_details",
+    "settings",
+  ];
+
   const salutation = [
     { id: 1, name: "Mr" },
     { id: 2, name: "Mrs" },
@@ -30,6 +45,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
   const maritalStatus = [
     { id: 1, name: "Single" },
     { id: 2, name: "Married" },
+    { id: 3, name: "UnMarried" },
   ];
   const branch = [
     { id: 1, name: "Mayiladurai" },
@@ -55,41 +71,46 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
     { id: 4, name: "Sivakannan" },
   ];
 
-  const [state, setState] = useState({ emp: "", name: "" });
-
   const handleChange = (e) => {
     const { name, value } = e.target;
 
     setState({ ...state, [name]: value });
   };
   const { pathname } = useLocation();
-  console.log("pathname..", pathname);
 
+  const currentIndex = data.findIndex((item) => item.name === selected);
 
- const currentIndex = data.findIndex((item) => item.name === selected);
+  const handleSave = () => {
+    notifySuccess("Form Submitted Successfully !");
+  };
+  const handleNext = () => {
+    if (currentIndex < data.length - 1) {
+      setSelected(data[currentIndex + 1].name);
+    }
+  };
+  const handleDoubleClick = () => {
+    handleSave();
+    handleNext();
+  };
+  const handlePrev = () => {
+    if (currentIndex > 0) {
+      setSelected(data[currentIndex - 1].name);
+    }
+  };
 
- const handleSave = () => {
-  notifySuccess('Form Submitted Successfully !')
- }
- const handleNext = () => {
-   if (currentIndex < data.length - 1) {
-     setSelected(data[currentIndex + 1].name);
-   }
- };
- const handleDoubleClick = () => {
-  handleSave();
-  handleNext()
- }
- const handlePrev = () => {
-   if (currentIndex > 0) {
-     setSelected(data[currentIndex - 1].name);
-   }
- };
   return (
     <>
       {modalForm ? (
         <Grid container spacing={2}>
-          <Grid item xl={2} lg={2} md={2} sm={2} xs={2}>
+          <Grid
+            item
+            xl={2}
+            lg={2}
+            md={2}
+            sm={2}
+            xs={2}
+            sx={{ width: "100%", height: "50vh" }}
+          >
             <SideBarTab
               hoverIndex={hoverIndex}
               setHoverIndex={setHoverIndex}
@@ -324,10 +345,19 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                               </Grid>
                             )}
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <DropDown isLabel label={"Branch"} isSearch />
+                              <DropDown
+                                isLabel
+                                label={"Branch"}
+                                isSearch
+                                data={branch}
+                              />
                             </Grid>
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <DropDown isLabel label={"Salutation"} />
+                              <DropDown
+                                isLabel
+                                label={"Salutation"}
+                                data={salutation}
+                              />
                             </Grid>
                             {pathname == "/hr" && (
                               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -355,7 +385,11 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                             {pathname == "/hr" && (
                               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                 {/* new or existing */}
-                                <DropDown isLabel label={"Gender"} />
+                                <DropDown
+                                  isLabel
+                                  label={"Gender"}
+                                  data={gender}
+                                />
                               </Grid>
                             )}
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -364,7 +398,11 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                             {pathname == "/hr" && (
                               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                 {/* new or existing */}
-                                <DropDown isLabel label={"Marital Status"} />
+                                <DropDown
+                                  isLabel
+                                  label={"Marital Status"}
+                                  data={maritalStatus}
+                                />
                               </Grid>
                             )}
                             {pathname !== "/hr" && (
@@ -502,8 +540,8 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                               </Grid>
                             )}
                             <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                              <Box  onClick={handlePrev}>
-                              <SubmitButton text={"Prev"} />
+                              <Box onClick={handlePrev}>
+                                <SubmitButton text={"Prev"} />
                               </Box>
                             </Grid>
                             <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
@@ -537,7 +575,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                 <InputComponent
                                   isLabel
-                                  label={"Door No/Street/Locality"}
+                                  label={"Address"}
                                   size={"small"}
                                 />
                               </Grid>
@@ -649,13 +687,24 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                               </Grid>
                             )}
                             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                              <Grid container spacing={2} >
-                                <Grid item xl={6} lg={6} md={6} sm={6} xs={6} onClick={handlePrev}>
+                              <Grid container spacing={2}>
+                                <Grid
+                                  item
+                                  xl={6}
+                                  lg={6}
+                                  md={6}
+                                  sm={6}
+                                  xs={6}
+                                  onClick={handlePrev}
+                                >
                                   <SubmitButton text={"Prev"} />
                                 </Grid>
 
                                 <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                                  <Box sx={{ float: "right" }} onClick={handleNext}>
+                                  <Box
+                                    sx={{ float: "right" }}
+                                    onClick={handleNext}
+                                  >
                                     <SubmitButton text={"Next"} />
                                   </Box>
                                 </Grid>
@@ -696,6 +745,55 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                 />
                               </Grid>
                             )}
+                            {pathname == "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <DropDown
+                                  isLabel
+                                  label={"Reporting Manager"}
+                                  data={introducerType}
+                                />
+                              </Grid>
+                            )}
+                            {pathname == "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"Employee Rights"}
+                                  size={"small"}
+                                />
+                              </Grid>
+                            )}
+                            {pathname == "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"PAN No"}
+                                  size={"small"}
+                                />
+                              </Grid>
+                            )}
+                            {pathname == "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"PF No"}
+                                  size={"small"}
+                                />
+                              </Grid>
+                            )}
+                            {pathname == "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                 <h2 style={{color:text_color}}>Over Time</h2>
+                                <div style={{display:'flex',gap:5}}>
+                                  <div onClick={handleCheck}>
+                                    <CheckBoxComponent checkLabel={"Yes"} checked={isChecked} />
+                                  </div>
+                                  <div onClick={handleCheck}>
+                                    <CheckBoxComponent checkLabel={"No"} checked={!isChecked}/>
+                                  </div>
+                                </div>
+                              </Grid>
+                            )}
                             {pathname !== "/hr" && (
                               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                 <InputComponent
@@ -716,12 +814,23 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                             )}
                             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                               <Grid container spacing={2}>
-                                <Grid item xl={6} lg={6} md={6} sm={6} xs={6} onClick={handlePrev}>
+                                <Grid
+                                  item
+                                  xl={6}
+                                  lg={6}
+                                  md={6}
+                                  sm={6}
+                                  xs={6}
+                                  onClick={handlePrev}
+                                >
                                   <SubmitButton text={"Prev"} />
                                 </Grid>
 
                                 <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                                  <Box sx={{ float: "right" }} onClick={handleNext}>
+                                  <Box
+                                    sx={{ float: "right" }}
+                                    onClick={handleNext}
+                                  >
                                     <SubmitButton text={"Next"} />
                                   </Box>
                                 </Grid>
@@ -774,11 +883,22 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
 
                             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                               <Grid container spacing={2}>
-                                <Grid item xl={6} lg={6} md={6} sm={6} xs={6} onClick={handlePrev}>
+                                <Grid
+                                  item
+                                  xl={6}
+                                  lg={6}
+                                  md={6}
+                                  sm={6}
+                                  xs={6}
+                                  onClick={handlePrev}
+                                >
                                   <SubmitButton text={"Prev"} />
                                 </Grid>
                                 <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                                  <Box sx={{ float: "right" }} onClick={handleDoubleClick}>
+                                  <Box
+                                    sx={{ float: "right" }}
+                                    onClick={handleDoubleClick}
+                                  >
                                     <SubmitButton text={"Submit"} />
                                   </Box>
                                 </Grid>
@@ -786,9 +906,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                             </Grid>
                           </Grid>
                         )}
-                         {selected === "settings" && (
-                          <ChangePassword/>
-                         )}
+                        {selected === "settings" && <ChangePassword />}
                       </Grid>
                     </Grid>
                   </Card>
@@ -796,6 +914,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
               </Grid>
             </Box>
           </Box>
+          <ToastContainer />
         </Box>
       )}
     </>

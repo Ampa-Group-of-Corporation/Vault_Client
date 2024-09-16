@@ -1,7 +1,21 @@
-import { Box, Checkbox, Typography } from "@mui/material";
-import React from "react";
+import {
+  Box,
+  Checkbox,
+  FormControlLabel,
+  FormGroup,
+  InputLabel,
+  Typography,
+} from "@mui/material";
+import React, { useState } from "react";
 
-const CheckBoxComponent = ({ data }) => {
+const CheckBoxComponent = ({ data, checkLabel,checked }) => {
+  const [isChecked, setIsChecked] = useState(false);
+
+
+  const handleCheckboxChange = () => {
+    setIsChecked(checked);
+  };
+
   return (
     <div>
       {" "}
@@ -12,8 +26,26 @@ const CheckBoxComponent = ({ data }) => {
           alignItems: "center",
         }}
       >
-       <div><Checkbox size="small" sx={{ color: "#e5e5e5",'& .MuiSvgIcon-root': { fontSize: 16 }}} /></div> 
-      <div> <Typography>{data}</Typography></div> 
+        <div>
+          <FormControlLabel
+            control={
+              <Checkbox
+                checked={checked}
+                onChange={handleCheckboxChange}
+                sx={{ color: "#b1d0e0" }}
+              />
+            }
+            label={checkLabel}
+            sx={{
+              color: "#4caf50",
+              fontSize:18,
+            }}
+          />
+        </div>
+        <div>
+          {" "}
+          <Typography>{data}</Typography>
+        </div>
       </Box>
     </div>
   );

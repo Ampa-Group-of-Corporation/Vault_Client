@@ -15,15 +15,11 @@ const NavConfig = [
     route: "/home",
     name: "Home",
     icon: <IoHomeOutline />,
-    submenu: [
-      { id: 31, route: "/development/groups", text: "Groups" },
-      { id: 32, route: "/development/application", text: "Application" },
-    ],
   },
   {
     id: 2,
     route: "/ceoDashboard",
-    name: "Ceo Dashboard",
+    name: "CEODashboard",
     icon: <RiGalleryView2 />,
   },
   {

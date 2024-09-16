@@ -1,10 +1,16 @@
-import React from "react";
+import React, { useState } from "react";
 import { DatePicker, Space } from "antd";
 import "./DateComponent.css";
 
 const DateComponent = ({ label, DateStyle }) => {
-  const onChange = (date, dateString) => {
+  const [open, setOpen] = useState(false);
+
+  const handleDateChange = (date, dateString) => {
     console.log(date, dateString);
+    setOpen(false);
+  };
+  const toggleDatePicker = () => {
+    setOpen((prev) => !prev);
   };
   const datePickerStyles = {
     width: "100%",
@@ -30,12 +36,14 @@ const DateComponent = ({ label, DateStyle }) => {
         {label}
       </label>
       <DatePicker
-        onChange={onChange}
+        open={open}
+        onChange={handleDateChange}
         placeholder={""}
         style={datePickerStyles}
         popupClassName="custom-popup"
         inputReadOnly={true}
         showToday={false}
+        onClick={toggleDatePicker}
       />
     </Space>
   );

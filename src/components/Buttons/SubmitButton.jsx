@@ -28,7 +28,7 @@ const SubmitButton = ({ text, onClick, buttonStyle }) => {
 
   return (
     <div>
-      <button ref={buttonRef} className="bubbly-button" onClick={handleClick}>
+      <button ref={buttonRef} className="bubbly-button" onClick={animateButton}>
     {text}
       </button>
     </div>

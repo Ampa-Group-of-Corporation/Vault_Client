@@ -16,6 +16,7 @@ import Application from "../pages/Application/Application";
 import NotFoundPage from "../components/404";
 import Reports from "../components/Reports";
 import EmployeeDetails from "../components/EmployeeDetails";
+import Groups from "../components/Groups";
 
 
 const Router = () => {
@@ -37,6 +38,10 @@ const Router = () => {
           path: "development",
           element: <Dashboard />,
         
+        },
+        {
+          path: "/development/groups",
+          element:<Groups/>,
         },
         {
           path: "/development/application",

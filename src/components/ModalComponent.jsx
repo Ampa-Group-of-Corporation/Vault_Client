@@ -5,11 +5,13 @@ import DropDown from "./DropDown";
 import { background_color } from "../utills/style";
 import TouchButton from "./Buttons/TouchButton";
 import SubmitButton from "./Buttons/SubmitButton";
+import DateComponent from "./DateComponent";
 
 const ModalComponent = ({
   open,
   onClose,
   title,
+  seriesCretion,
   transferCretion,
   removalCretion,
 }) => {
@@ -48,36 +50,83 @@ const ModalComponent = ({
         >
           {title}
         </Typography>
+        {seriesCretion && (
+          <Grid container spacing={2}>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <DropDown isSearch isLabel label={"Branch"} data={Branch} />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent label={"Series"} isLabel size={"small"} />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent label={"Amount"} isLabel size={"small"} />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <DropDown isLabel label={"Duration"} data={duration} />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              {/* <InputComponent label={"Member"} isLabel size={"small"} /> */}
+              <DateComponent label={"Date"} />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                }}
+              >
+                <TouchButton text={"Cancel"} error onClick={onClose} />
+                <TouchButton text={"Submit"} />
+              </Box>
+            </Grid>
+          </Grid>
+        )}
         {transferCretion && (
           <Grid container spacing={2}>
             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
               <DropDown isSearch isLabel label={"Branch"} data={Branch} />
             </Grid>
             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-            <DropDown isSearch isLabel label={"Chit Id"} data={Branch} />
+              <DropDown isSearch isLabel label={"Chit Id"} data={Branch} />
             </Grid>
             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
               <InputComponent label={"Member Name"} isLabel size={"small"} />
             </Grid>
             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-            <InputComponent label={"Lot No"} isLabel size={"small"} />
+              <InputComponent label={"Lot No"} isLabel size={"small"} />
             </Grid>
             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
               <InputComponent label={"Total Amount"} isLabel size={"small"} />
             </Grid>
             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-            <InputComponent label={"Received Amount"} isLabel size={"small"} />
+              <InputComponent
+                label={"Received Amount"}
+                isLabel
+                size={"small"}
+              />
             </Grid>
             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
               <div>
-                <div style={{display:'flex',justifyContent:'space-around',gap:2}}>
-                <InputComponent label={"Remaining"} isLabel size={"small"} />
-                <InputComponent label={"Total"} isLabel size={"small"} />
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-around",
+                    gap: 2,
+                  }}
+                >
+                  <InputComponent label={"Remaining"} isLabel size={"small"} />
+                  <InputComponent label={"Total"} isLabel size={"small"} />
                 </div>
               </div>
             </Grid>
             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-              <InputComponent label={"Installment Due"} isLabel size={"small"} />
+              <InputComponent
+                label={"Installment Due"}
+                isLabel
+                size={"small"}
+              />
             </Grid>
             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
               <InputComponent label={"Reason"} isLabel size={"small"} />
@@ -99,53 +148,66 @@ const ModalComponent = ({
         )}
         {removalCretion && (
           <Grid container spacing={2}>
-          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-            <DropDown isSearch isLabel label={"Branch"} data={Branch} />
-          </Grid>
-          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-          <DropDown isSearch isLabel label={"Chit Id"} data={Branch} />
-          </Grid>
-          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-            <InputComponent label={"Member Name"} isLabel size={"small"} />
-          </Grid>
-          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-          <InputComponent label={"Lot No"} isLabel size={"small"} />
-          </Grid>
-          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-            <InputComponent label={"Total Amount"} isLabel size={"small"} />
-          </Grid>
-          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-          <InputComponent label={"Received Amount"} isLabel size={"small"} />
-          </Grid>
-          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-            <div>
-              <div style={{display:'flex',justifyContent:'space-around',gap:2}}>
-              <InputComponent label={"Remaining"} isLabel size={"small"} />
-              <InputComponent label={"Total"} isLabel size={"small"} />
+            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+              <DropDown isSearch isLabel label={"Branch"} data={Branch} />
+            </Grid>
+            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+              <DropDown isSearch isLabel label={"Chit Id"} data={Branch} />
+            </Grid>
+            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+              <InputComponent label={"Member Name"} isLabel size={"small"} />
+            </Grid>
+            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+              <InputComponent label={"Lot No"} isLabel size={"small"} />
+            </Grid>
+            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+              <InputComponent label={"Total Amount"} isLabel size={"small"} />
+            </Grid>
+            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+              <InputComponent
+                label={"Received Amount"}
+                isLabel
+                size={"small"}
+              />
+            </Grid>
+            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+              <div>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-around",
+                    gap: 2,
+                  }}
+                >
+                  <InputComponent label={"Remaining"} isLabel size={"small"} />
+                  <InputComponent label={"Total"} isLabel size={"small"} />
+                </div>
               </div>
-            </div>
+            </Grid>
+            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+              <InputComponent
+                label={"Installment Due"}
+                isLabel
+                size={"small"}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent label={"Reason"} isLabel size={"small"} />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                }}
+              >
+                <TouchButton text={"Cancel"} error onClick={onClose} />
+                <TouchButton text={"Submit"} />
+              </Box>
+            </Grid>
           </Grid>
-          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-            <InputComponent label={"Installment Due"} isLabel size={"small"} />
-          </Grid>
-          <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-            <InputComponent label={"Reason"} isLabel size={"small"} />
-          </Grid>
-          <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-            <Box
-              sx={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                flexWrap: "wrap",
-              }}
-            >
-              <TouchButton text={"Cancel"} error onClick={onClose} />
-              <TouchButton text={"Submit"} />
-            
-            </Box>
-          </Grid>
-        </Grid>
         )}
       </Card>
     </Modal>
