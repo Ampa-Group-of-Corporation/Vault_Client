@@ -487,7 +487,13 @@
       margin-left: 80px;
     }
   }
-  
+
+  @media screen and (max-width:660px) {
+    .dashboard-container .topbar .current {
+      font-size: 16px;
+      width: 200px;
+    }
+  }
   .ant-picker-dropdown .ant-picker-panel-container {
     background: rgba(255, 255, 255, 0.13);
     backdrop-filter: blur(10px);
