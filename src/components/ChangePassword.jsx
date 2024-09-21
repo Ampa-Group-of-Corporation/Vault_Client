@@ -13,9 +13,9 @@ const ChangePassword = () => {
           size={"small"}
           labelStyle={{
             margin: 5,
-            color: "rgb(228, 187, 109)",
+            color: "#b1d0e0",
             fontSize: 16,
-            fontWeight: 700,
+            fontWeight: 600,
             marginRight: 188,
           }}
         />
@@ -25,9 +25,9 @@ const ChangePassword = () => {
           size={"small"}
           labelStyle={{
             margin: 5,
-            color: "rgb(228, 187, 109)",
+            color: "#b1d0e0",
             fontSize: 16,
-            fontWeight: 700,
+            fontWeight: 600,
             marginRight: 183,
           }}
         />
@@ -37,13 +37,13 @@ const ChangePassword = () => {
           size={"small"}
           labelStyle={{
             margin: 5,
-            color: "rgb(228, 187, 109)",
+            color: "#b1d0e0",
             fontSize: 16,
-            fontWeight: 700,
+            fontWeight: 600,
             marginRight: 155,
           }}
         />
-        <SubmitButton text={"Save"} buttonStyle={{ marginTop: 10 }} />
+        {/* <SubmitButton text={"Save"} buttonStyle={{ marginTop: 10 }} /> */}
         <div style={{ marginTop: 13 }}>
           <InputComponent
             label={"Change Mobile NO"}
@@ -51,9 +51,9 @@ const ChangePassword = () => {
             size={"small"}
             labelStyle={{
               margin: 5,
-              color: "rgb(228, 187, 109)",
+              color: "#b1d0e0",
               fontSize: 16,
-              fontWeight: 700,
+              fontWeight: 600,
               marginRight: 150,
             }}
           />
@@ -63,9 +63,9 @@ const ChangePassword = () => {
             size={"small"}
             labelStyle={{
               margin: 5,
-              color: "rgb(228, 187, 109)",
+              color: "#b1d0e0",
               fontSize: 16,
-              fontWeight: 700,
+              fontWeight: 600,
               marginRight: 163,
             }}
           />

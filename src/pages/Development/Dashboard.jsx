@@ -57,7 +57,7 @@ const rows = [
     members: 25,
     amount: 25,
     duration: 0,
-    approved_status: 0,
+    approved_status: 'Approved',
     active_status: 120,
   },
   {
@@ -66,7 +66,7 @@ const rows = [
     members: 25,
     amount: 25,
     duration: 0,
-    approved_status: 0,
+    approved_status: 'Approved',
     active_status: 120,
   },
   ,
@@ -76,7 +76,7 @@ const rows = [
     members: 25,
     amount: 25,
     duration: 0,
-    approved_status: 0,
+    approved_status: 'Pending',
     active_status: 120,
   },
   ,
@@ -86,7 +86,7 @@ const rows = [
     members: 25,
     amount: 25,
     duration: 0,
-    approved_status: 0,
+    approved_status: 'Rejected',
     active_status: 120,
   },
   ,
@@ -96,7 +96,16 @@ const rows = [
     members: 25,
     amount: 25,
     duration: 0,
-    approved_status: 0,
+    approved_status:'Pending' ,
+    active_status: 120,
+  },
+  {
+    s_no: 6,
+    chit_id: "MC10L/2020/0001",
+    members: 25,
+    amount: 25,
+    duration: 0,
+    approved_status:'Rejected' ,
     active_status: 120,
   },
 ];
@@ -106,6 +115,7 @@ const Dashboard = () => {
   const [hoverIndex, setHoverIndex] = useState(null);
   const [seriesOpen, setSeriesOpen] = useState(false);
   const [selectedSeries, setSelectedSeries] = useState(false);
+  // const { containerRef, scrollToTop } = useScrollToTop();
   const seriesModalOpen = () => {
     setSeriesOpen(true);
   };
@@ -186,7 +196,7 @@ const Dashboard = () => {
                 <DateComponent label={"Date"} />
               </Grid>
               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <TouchButton text={"Add"} onClick={seriesModalOpen} />
+                <TouchButton text={"Add"} onClick={seriesModalOpen} style={{marginTop:3}} />
               </Grid>
             </Grid>
           </Box>

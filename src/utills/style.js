@@ -2,6 +2,7 @@ export const side_bar_bg="#40688290"
 export const text_color="#b1d0e0"
 export const font_family="Montserrat, system-ui, sans-serif"
 export const bg_color="#000A49";
+export const touchbtn_bg="#101eb5";
 export const sample_brown="#C39F5B";
 export const font_color="#e4bb6d" //gold color
 // forms  background colors

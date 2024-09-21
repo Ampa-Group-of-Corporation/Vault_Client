@@ -63,7 +63,7 @@ const DropDown = ({ isLabel, label,isSearch,data }) => {
       {isLabel && (
         <InputLabel
           id="demo-multiple-chip-label"
-          sx={{ color: "#b1d0e0", fontFamily: "" }}
+          sx={{ color: "#b1d0e0", fontFamily:'garet' }}
         >
           {label}
         </InputLabel>
@@ -110,6 +110,7 @@ const DropDown = ({ isLabel, label,isSearch,data }) => {
             marginTop: "1px",
             fontSize: "14px",
             fontWeight: "300",
+            fontFamily:'garet',
             color: "#b1d0e0",
           }}
         >
@@ -128,9 +129,13 @@ const DropDown = ({ isLabel, label,isSearch,data }) => {
                   },
                 },
                 input: { color: "white" },
+                fontSize: "14px",
+                fontWeight: "300",
+                fontFamily:'garet',
               }}
               size="small"
               value={search}
+              
               onChange={handleSearchChange}
               placeholder="Search..."
               fullWidth
@@ -140,7 +145,9 @@ const DropDown = ({ isLabel, label,isSearch,data }) => {
           </ListSubheader>}
           {filteredOptions?.length > 0 ? (
             filteredOptions?.map((item) => (
-              <MenuItem value={item.name} key={item.id}>
+              <MenuItem value={item.name} key={item.id} sx={{ fontSize: "14px",
+                fontWeight: "300",
+                fontFamily:'garet',}}>
                 {item.name}
               </MenuItem>
             ))

@@ -23,6 +23,8 @@ const InputComponent = ({
   email,
   errorText,
   style,
+  labelStyle,
+  multiline,
 }) => {
   const [isvisible, setIsVisible] = useState(false);
   const emailValidation =
@@ -35,7 +37,7 @@ const InputComponent = ({
       }}
     >
       {isLabel && (
-        <label for="same" style={{ color: "#b1d0e0" }}>
+        <label for="same" style={{ color: "#b1d0e0" ,...labelStyle}}>
           {label}
         </label>
       )}
@@ -45,6 +47,7 @@ const InputComponent = ({
         value={value}
         size={size}
         name={name}
+        multiline={multiline}
         sx={{
           ...style,
           display: "block",
@@ -73,6 +76,9 @@ const InputComponent = ({
             lineHeight: "1",
             margin: 0,
           },
+          '& .css-1gejjct-MuiFormControl-root-MuiTextField-root':{
+            height:'auto'
+          }
         }}
         InputProps={{
           endAdornment: (

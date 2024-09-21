@@ -1,18 +1,19 @@
 import React, { useState, useRef, useEffect } from "react";
-import "./dashboard.css";
+import "./Dashboard.css";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import NavConfig from "../../utills/NavConfig";
 import { Box, Button, Divider, Grid, IconButton } from "@mui/material";
-import PopOver from "../PopOver";
 import Badge from "@mui/material/Badge";
 import NotificationsIcon from "@mui/icons-material/Notifications";
 import Avatar from "@mui/material/Avatar";
 // import BreadCrumbs from "../BreadCrumbs";
 import MenuOutlinedIcon from "@mui/icons-material/MenuOutlined";
-import SideBar from "../SideBarComponent";
 import { styled, useTheme } from "@mui/material/styles";
-import MfcIcon from "../assets/Images/login-img.png";
+import MfcIcon from "../../../src/components/assets/Images/login-img.png";
 import { Settings } from "@mui/icons-material";
+import PopOver from "../../components/PopOver";
+import SideBarComponent from "../../components/SideBarComponent";
+import { font_color } from "../../utills/style";
 
 const Dashboard = () => {
   const [currentMenuItem, setCurrentMenuItem] = useState("");
@@ -20,12 +21,24 @@ const Dashboard = () => {
   const [selectedSubMenu, setSelectedSubMenu] = useState([]);
   const [isSidebarVisible, setIsSidebarVisible] = useState(false);
   const [scrollTop, setScrollTop] = useState(0);
+  const [dulicateContent, setDulicateContent] = useState([]);
+  const [route, setRoute] = useState("");
+
   const { pathname } = useLocation();
   const scrollTopRef = useRef(null);
   const sidebarRef = useRef(null);
   const outSideRef = useRef(null);
-  const [dulicateContent, setDulicateContent] = useState([]);
-  const [route, setRoute] = useState("");
+ 
+  const path = pathname; 
+  const segments = path.split('/').filter(Boolean); 
+
+
+const formattedSegments = segments.map(seg => 
+  seg.charAt(0).toUpperCase() + seg.slice(1).toLowerCase()
+);
+
+const formattedPath = formattedSegments.join(' / ');
+
   const arr = [
     { text: "gowtham@ampa.co.in" },
     { text: "7904244346" },
@@ -46,7 +59,6 @@ const Dashboard = () => {
       ),
     },
   ];
-
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (outSideRef.current && !outSideRef.current.contains(event.target)) {
@@ -58,11 +70,12 @@ const Dashboard = () => {
       }
     };
 
-    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("mouseover", handleClickOutside);
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("mouseover", handleClickOutside);
     };
   }, [route]);
+  
 
   useEffect(() => {
     const handleScroll = () => {
@@ -109,12 +122,17 @@ const Dashboard = () => {
       setDulicateContent([]);
     }
   };
-
+ const handleOpenBar = () =>{
+  setIsSidebarVisible(!isSidebarVisible)
+ }
   return (
     <main className={`dashboard-container ${isSearchActive ? "search" : ""}`}>
       {isSidebarVisible && (
-        <div>
-          <SideBar />
+        <div className="mobile_sideBar">
+          <SideBarComponent 
+            isSidebarVisible={isSidebarVisible} 
+            toggleSidebar={handleOpenBar} // Pass toggle function to child
+          />
         </div>
       )}
 
@@ -139,7 +157,7 @@ const Dashboard = () => {
               style={{ width: 120, height: 50, marginLeft: 2 }}
               alt="Avatar"
             />
-            <span className="name" style={{ paddingLeft: "10px" }}>
+            <span className="name" style={{ paddingLeft: "10px",color:font_color }}>
               @MFC
             </span>
           </div>
@@ -164,7 +182,7 @@ const Dashboard = () => {
                     dulicateContent={dulicateContent}
                     route={setRoute}
                     setSelectedSubMenu={setSelectedSubMenu}
-                    popHoverStyle={{marginLeft:10,width:100}}
+                    popHoverStyle={{textAlign:'center'}}
                     activeIcon={
                       <Link
                         href={item.route}
@@ -176,18 +194,19 @@ const Dashboard = () => {
                           setCurrentMenuItem(item.route);
                         }}
                       >
-                        <span style={{ color: "rgb(228, 187, 109" }}>
+                        <span style={{ color: "rgb(228, 187, 109", }} >
                           {item.icon}
                         </span>
                         &nbsp;{" "}
                         <span
                           className="desc"
-                          style={{
-                            opacity: selectedSubMenu?.length ? 1 : 0,
-                            visibility: selectedSubMenu?.length
-                              ? "visible"
-                              : "hidden",
-                          }}
+                          // style={{
+                          //   opacity: selectedSubMenu?.length ? 1 : 0,
+                          //   visibility: selectedSubMenu?.length
+                          //     ? "visible"
+                          //     : "hidden",
+                          // }}
+                         
                         >
                           {item.name}
                         </span>
@@ -214,12 +233,12 @@ const Dashboard = () => {
                     &nbsp;{" "}
                     <span
                       className="desc"
-                      style={{
-                        opacity: selectedSubMenu?.length ? 1 : 0,
-                        visibility: selectedSubMenu?.length
-                          ? "visible"
-                          : "hidden",
-                      }}
+                      // style={{
+                      //   opacity: selectedSubMenu?.length ? 1 : 0,
+                      //   visibility: selectedSubMenu?.length
+                      //     ? "visible"
+                      //     : "hidden",
+                      // }}
                     >
                       {item.name}
                     </span>
@@ -245,16 +264,16 @@ const Dashboard = () => {
             style={{ paddingTop: "19px" }}
             className="menu-icon"
           >
-            <IconButton onClick={() => setIsSidebarVisible(!isSidebarVisible)}>
+            <IconButton onClick={handleOpenBar}>
               <MenuOutlinedIcon style={{ color: "#b1d0e0" }} />
             </IconButton>
           </Grid>
-          <Grid item xl={6} lg={6} md={6} sm={4} xs={4}>
+          <Grid item xl={6} lg={6} md={6} sm={4} xs={4} >
             <h1
               className="current"
               style={{ textAlign: "center", paddingTop: "10px" }}
             >
-              {"currentMenuItem"}
+              {formattedPath}
             </h1>
           </Grid>
           <Grid

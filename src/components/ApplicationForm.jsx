@@ -1,19 +1,102 @@
 import { Box, Card, Grid, TextField, Typography } from "@mui/material";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import SideBarTab from "./SideBarTab";
-import { FaUser } from "react-icons/fa";
 import InputComponent from "./InputComponent";
 import DropDown from "./DropDown";
 import SubmitButton from "./Buttons/SubmitButton";
 import FileUpload from "./FileUpload";
 import ChangePassword from "./ChangePassword";
 import Helpers from "../utills/Helpers";
-import { background_color } from "../utills/style";
 import DateComponent from "./DateComponent";
-
-
+import { useLocation } from "react-router-dom";
+import { createHrsection, showHrdetails, updateHrsection, deleteHrsection } from "../redux/HrSectionSlice";
+import { useDispatch, useSelector } from "react-redux";
+import { text_color } from "../utills/style";
+import CheckBoxComponent from "./CheckBoxComponent";
 const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
+
+  const dispatch = useDispatch();
+
+  const { users, loading, error } = useSelector((state) => state.hrSection);
+  console.log(users,'post details data')
+  
+  const [newHrData, setNewHrData] = useState({
+    name: '',
+    age: '',
+    gender: '',
+    section: '',
+    address: '',
+    pincode: '',
+    state: '',
+    nationality: ''
+  });
+
+  const [editingId, setEditingId] = useState(null); 
+
+  useEffect(() => {
+    dispatch(showHrdetails());
+  }, [dispatch]);
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setNewHrData({ ...newHrData, [name]: value });
+  };
+
+  const handleSubmit = () => {
+    if (editingId) {
+      dispatch(updateHrsection({ id: editingId, data: newHrData }));
+      setEditingId(null);
+    } else {
+      dispatch(createHrsection(newHrData));
+    }
+    setNewHrData({
+      name: '',
+      age: '',
+      gender: '',
+      section: '',
+      address: '',
+      pincode: '',
+      state: '',
+      nationality: ''
+    });
+  };
+
+  // Handle edit button click
+  const handleEdit = (user) => {
+    setEditingId(user.id);
+    setNewHrData({
+      name: user.name,
+      age: user.age,
+      gender: user.gender,
+      section: user.section,
+      address: user.address,
+      pincode: user.pincode,
+      state: user.state,
+      nationality: user.nationality
+    });
+  };
+
+  // Handle delete action
+  const handleDelete = (id) => {
+    dispatch(deleteHrsection(id));
+  };
+  
   const [selected, setSelected] = useState(data[0].name);
+  const [state, setState] = useState({ emp: "", name: "" });
+  const [isChecked, setIsChecked] = useState(false);
+
+  const handleCheck = () => {
+    setIsChecked(!isChecked);
+  };
+
+  const sections = [
+    "personal_details",
+    "address_details",
+    "roles&rights",
+    "document_details",
+    "settings",
+  ];
+
   const salutation = [
     { id: 1, name: "Mr" },
     { id: 2, name: "Mrs" },
@@ -27,6 +110,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
   const maritalStatus = [
     { id: 1, name: "Single" },
     { id: 2, name: "Married" },
+    { id: 3, name: "UnMarried" },
   ];
   const branch = [
     { id: 1, name: "Mayiladurai" },
@@ -52,20 +136,51 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
     { id: 4, name: "Sivakannan" },
   ];
 
-  const [state, setState] = useState({emp:'',name:''});
+  const handleChange = (e) => {
+    const { name, value } = e.target;
 
-  const handleChange=(e)=>{
-    const{name,value}=e.target;
-   
-    setState({...state,[name]:value})
+    setState({ ...state, [name]: value });
+  };
+  const { pathname } = useLocation();
+
+  const currentIndex = data.findIndex((item) => item.name === selected);
+
+  const handleSave = () => {
+    Helpers.notifySuccess('Form Submitted Successfully !')
   }
- 
- 
+  const handleNext = () => {
+    if (currentIndex < data.length - 1) {
+      setSelected(data[currentIndex + 1].name);
+      //  scrollToTop();
+    }
+  };
+  const handleDoubleClick = () => {
+    handleSave();
+    handleNext()
+  }
+  const handlePrev = () => {
+    if (currentIndex > 0) {
+      setSelected(data[currentIndex - 1].name);
+    }
+  };
+
+
+  if (loading) return <p>Loading...</p>;
+  if (error) return <p>Error: {error}</p>;
+
   return (
     <>
       {modalForm ? (
         <Grid container spacing={2}>
-          <Grid item xl={2} lg={2} md={2} sm={2} xs={2}>
+          <Grid
+            item
+            xl={2}
+            lg={2}
+            md={2}
+            sm={2}
+            xs={2}
+            sx={{ width: "100%", height: "50vh" }}
+          >
             <SideBarTab
               hoverIndex={hoverIndex}
               setHoverIndex={setHoverIndex}
@@ -80,11 +195,13 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
             md={10}
             sm={10}
             xs={10}
+
             sx={{
               height: "85vh",
               overflow: "auto",
               "& .css-1ic19cg-MuiGrid-root": {
                 width: "100%",
+                
               },
               "&::-webkit-scrollbar": {
                 width: "2px",
@@ -100,6 +217,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                 backgroundColor: "transparent",
               },
             }}
+          // ref={containerRef} 
           >
             <Typography
               variant="h6"
@@ -211,11 +329,9 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
             {" "}
             <Box sx={{ padding: "10px", width: "100%" }}>
               <Grid container spacing={2}>
-               
                 <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                   <Card sx={{ background: "rgba(255, 255, 255, 0.13)" }}>
                     <Grid container spacing={2} p={2}>
-                     
                       <Grid
                         item
                         xl={2}
@@ -276,52 +392,122 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                         {/* <PersonalDetails /> */}
                         {selected === "personal_details" && (
                           <Grid container spacing={2} p={3}>
-                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <InputComponent
-                                label={"Full Name"}
-                                isLabel
-                                size={"small"}
-                                name={'emp'}
-                                value={state.emp}
-                                onChange={handleChange}
-                                edit
+                            {pathname !== "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  label={"Full Name"}
+                                  isLabel
+                                  size={"small"}
+                                  name={"emp"}
+                                    value={state.emp}
+                                  onChange={handleChange}
+                                  edit
                                 // adhar
+                                />
+                              </Grid>
+                            )}
+                            {pathname !== "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  label={"Chit Id"}
+                                  isLabel
+                                  size={"small"}
+                                // value={state}
+                                // onChange={setState}
+                                />
+                              </Grid>
+                            )}
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <DropDown
+                                isLabel
+                                label={"Branch"}
+                                isSearch
+                                data={branch}
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <DropDown
+                                isLabel
+                                label={"Salutation"}
+                                data={salutation}
+                              />
+                            </Grid>
+                            {pathname == "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  label={"Full Name"}
+                                  isLabel
+                                  size={"small"}
+                                  name={"emp"}
+                                  value={state.emp}
+                                  onChange={handleChange}
+                                  edit
+                                // adhar
+                                />
+                              </Grid>
+                            )}
+                            {pathname !== "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <DropDown
+                                  isLabel
+                                  label={"Replacement for transfer"}
+                                  isSearch
+                                />
+                              </Grid>
+                            )}
+                            {pathname == "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                {/* new or existing */}
+                                <DropDown
+                                  isLabel
+                                  label={"Gender"}
+                                  data={gender}
+                                />
+                              </Grid>
+                            )}
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <DateComponent label={"Birthday"} />
+                            </Grid>
+                            {pathname == "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                {/* new or existing */}
+                                <DropDown
+                                  isLabel
+                                  label={"Marital Status"}
+                                  data={maritalStatus}
+                                />
+                              </Grid>
+                            )}
+                            {pathname !== "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                {/* new or existing */}
+                                <DropDown
+                                  isLabel
+                                  label={"Customer Type"}
+                                  isSearch
+                                />
+                              </Grid>
+                            )}
+                            {pathname !== "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <DropDown isLabel label={"Gender"} />
+                              </Grid>
+                            )}
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                label={"Father's Name"}
+                                isLabel
+                                size={"small"}
+                                adhar
                               />
                             </Grid>
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                               <InputComponent
-                                label={"Chit Id"}
+                                label={"Partner's Name"}
                                 isLabel
                                 size={"small"}
-                                value={state}
-                                onChange={setState}
+                                adhar
                               />
-                            </Grid>
-                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <DropDown isLabel label={"Branch"} isSearch />
-                            </Grid>
-                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              {/* yes or no */}
-                              <DropDown
-                                isLabel
-                                label={"Replacement for transfer"}
-                                isSearch
-                              />
-                            </Grid>
-
-                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              {/* new or existing */}
-                              <DropDown
-                                isLabel
-                                label={"Customer Type"}
-                                isSearch
-                              />
-                            </Grid>
-                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <DropDown isLabel label={"Salutation"} />
-                            </Grid>
-                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <DropDown isLabel label={"Gender"} />
                             </Grid>
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                               <InputComponent
@@ -331,71 +517,108 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                 adhar
                               />
                             </Grid>
-                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <DateComponent label={"Date of birth"} />
-                            </Grid>
-                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <DropDown
-                                isLabel
-                                label={"Marital status"}
-                                isSearch
-                                data={branch}
-                              />
-                            </Grid>
-                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <InputComponent
-                                label={"Application Fees"}
-                                isLabel
-                                size={"small"}
-                              />
-                            </Grid>
-                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <InputComponent
-                                label={"Application Fee SGST"}
-                                isLabel
-                                size={"small"}
-                              />
-                            </Grid>
-                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <InputComponent
-                                label={"Application Fee CGST"}
-                                isLabel
-                                size={"small"}
-                              />
-                            </Grid>
-                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <InputComponent
-                                label={"Type of Occupation"}
-                                isLabel
-                                size={"small"}
-                              />
-                            </Grid>
-                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <InputComponent
-                                label={"Annual Income"}
-                                isLabel
-                                size={"small"}
-                              />
-                            </Grid>
-                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <InputComponent
-                                label={"Other Income"}
-                                isLabel
-                                size={"small"}
-                              />
-                            </Grid>
-                            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                              <InputComponent
-                                label={"Canvasser Comment"}
-                                isLabel
-                                size={"small"}
-                              />
-                            </Grid>
+                            {pathname == "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  label={"Email"}
+                                  isLabel
+                                  size={"small"}
+                                  adhar
+                                />
+                              </Grid>
+                            )}
+                            {pathname !== "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <DateComponent label={"Date of birth"} />
+                              </Grid>
+                            )}
+                            {pathname !== "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <DropDown
+                                  isLabel
+                                  label={"Marital status"}
+                                  isSearch
+                                  data={branch}
+                                />
+                              </Grid>
+                            )}
+                            {pathname !== "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  label={"Application Fees"}
+                                  isLabel
+                                  size={"small"}
+                                />
+                              </Grid>
+                            )}
+                            {pathname !== "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  label={"Application Fee SGST"}
+                                  isLabel
+                                  size={"small"}
+                                />
+                              </Grid>
+                            )}
+                            {pathname !== "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  label={"Application Fee CGST"}
+                                  isLabel
+                                  size={"small"}
+                                />
+                              </Grid>
+                            )}
+                            {pathname !== "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  label={"Type of Occupation"}
+                                  isLabel
+                                  size={"small"}
+                                />
+                              </Grid>
+                            )}
+                            {pathname !== "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  label={"Annual Income"}
+                                  isLabel
+                                  size={"small"}
+                                />
+                              </Grid>
+                            )}
+                            {pathname !== "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  label={"Other Income"}
+                                  isLabel
+                                  size={"small"}
+                                />
+                              </Grid>
+                            )}
+                            {pathname !== "/hr" && (
+                              <Grid
+                                item
+                                xl={12}
+                                lg={12}
+                                md={12}
+                                sm={12}
+                                xs={12}
+                              >
+                                <InputComponent
+                                  label={"Canvasser Comment"}
+                                  isLabel
+                                  size={"small"}
+                                />
+                              </Grid>
+                            )}
                             <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                              <SubmitButton text={"Prev"} />
+                              <Box onClick={handlePrev}>
+                                <SubmitButton text={"Prev"} />
+                              </Box>
                             </Grid>
-                            <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                              <Box sx={{ float: "right" }}>
+                            <Grid item xl={6} lg={6} md={6} sm={6} xs={6} >
+                              <Box sx={{ float: "right" }} onClick={handleNext}>
                                 <SubmitButton text={"Next"} />
                               </Box>
                             </Grid>
@@ -412,13 +635,24 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                               />
                               {/* current , tempotry,bussiness */}
                             </Grid>
-                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <InputComponent
-                                isLabel
-                                label={"Address"}
-                                size={"small"}
-                              />
-                            </Grid>
+                            {pathname !== "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"Address"}
+                                  size={"small"}
+                                />
+                              </Grid>
+                            )}
+                            {pathname == "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"Address"}
+                                  size={"small"}
+                                />
+                              </Grid>
+                            )}
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                               <InputComponent
                                 isLabel
@@ -433,6 +667,15 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                 size={"small"}
                               />
                             </Grid>
+                            {pathname == "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"Country"}
+                                  size={"small"}
+                                />
+                              </Grid>
+                            )}
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                               <InputComponent
                                 isLabel
@@ -450,61 +693,217 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                               <InputComponent
                                 isLabel
-                                label={"Email"}
-                                size={"small"}
-                              />
-                            </Grid>
-                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <InputComponent
-                                isLabel
                                 label={"Alternative MobileNo"}
                                 size={"small"}
                               />
                             </Grid>
-                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <DropDown
-                                isLabel
-                                label={"Introducer Type"}
-                                data={introducerType}
-                              />
-                            </Grid>
-                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <DropDown
-                                isLabel
-                                label={"Introducer Name"}
-                                data={introducerName}
-                                isSearch
-                              />
-                            </Grid>
-                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <InputComponent
-                                isLabel
-                                label={"Nominee Name"}
-                                size={"small"}
-                              />
-                            </Grid>
-                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <InputComponent
-                                isLabel
-                                label={"Nominee Relationship"}
-                                size={"small"}
-                              />
-                            </Grid>
-                            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                              <InputComponent
-                                isLabel
-                                label={"Nominee Address"}
-                                size={"small"}
-                              />
-                            </Grid>
+                            {pathname !== "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"Email"}
+                                  size={"small"}
+                                />
+                              </Grid>
+                            )}
+                            {pathname !== "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <DropDown
+                                  isLabel
+                                  label={"Introducer Type"}
+                                  data={introducerType}
+                                />
+                              </Grid>
+                            )}
+                            {pathname !== "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <DropDown
+                                  isLabel
+                                  label={"Introducer Name"}
+                                  data={introducerName}
+                                  isSearch
+                                />
+                              </Grid>
+                            )}
+                            {pathname !== "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"Nominee Name"}
+                                  size={"small"}
+                                />
+                              </Grid>
+                            )}
+                            {pathname !== "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"Nominee Relationship"}
+                                  size={"small"}
+                                />
+                              </Grid>
+                            )}
+                            {pathname !== "/hr" && (
+                              <Grid
+                                item
+                                xl={12}
+                                lg={12}
+                                md={12}
+                                sm={12}
+                                xs={12}
+                              >
+                                <InputComponent
+                                  isLabel
+                                  label={"Nominee Address"}
+                                  size={"small"}
+                                />
+                              </Grid>
+                            )}
                             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                               <Grid container spacing={2}>
-                                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                                <Grid
+                                  item
+                                  xl={6}
+                                  lg={6}
+                                  md={6}
+                                  sm={6}
+                                  xs={6}
+                                  onClick={handlePrev}
+                                >
                                   <SubmitButton text={"Prev"} />
                                 </Grid>
 
                                 <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                                  <Box sx={{ float: "right" }}>
+                                  <Box
+                                    sx={{ float: "right" }}
+                                    onClick={handleNext}
+                                  >
+                                    <SubmitButton text={"Next"} />
+                                  </Box>
+                                </Grid>
+                              </Grid>
+                            </Grid>
+                          </Grid>
+                        )}
+                        {selected === "roles&rights" && (
+                          <Grid container spacing={2} p={3}>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <DropDown
+                                isLabel
+                                label={"Role"}
+                                data={introducerType}
+                              />
+                              {/* current , tempotry,bussiness */}
+                            </Grid>
+                            {pathname == "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <DateComponent label={"Date of Joining"} />
+                              </Grid>
+                            )}
+                            {pathname == "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <DropDown
+                                  isLabel
+                                  label={"Department"}
+                                  data={introducerType}
+                                />
+                              </Grid>
+                            )}
+                            {pathname == "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <DropDown
+                                  isLabel
+                                  label={"Designation"}
+                                  data={introducerType}
+                                />
+                              </Grid>
+                            )}
+                            {pathname == "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <DropDown
+                                  isLabel
+                                  label={"Reporting Manager"}
+                                  data={introducerType}
+                                />
+                              </Grid>
+                            )}
+                            {pathname == "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"Employee Rights"}
+                                  size={"small"}
+                                />
+                              </Grid>
+                            )}
+                            {pathname == "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"PAN No"}
+                                  size={"small"}
+                                />
+                              </Grid>
+                            )}
+                            {pathname == "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"PF No"}
+                                  size={"small"}
+                                />
+                              </Grid>
+                            )}
+                            {pathname == "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                 <h2 style={{color:text_color}}>Over Time</h2>
+                                <div style={{display:'flex',gap:5}}>
+                                  <div onClick={handleCheck}>
+                                    <CheckBoxComponent checkLabel={"Yes"} checked={isChecked} />
+                                  </div>
+                                  <div onClick={handleCheck}>
+                                    <CheckBoxComponent checkLabel={"No"} checked={!isChecked}/>
+                                  </div>
+                                </div>
+                              </Grid>
+                            )}
+                            {pathname !== "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"Rights"}
+                                  size={"small"}
+                                />
+                              </Grid>
+                            )}
+                            {pathname !== "/hr" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"Reporting To"}
+                                  size={"small"}
+                                />
+                              </Grid>
+                            )}
+                            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                              <Grid container spacing={2}>
+                                <Grid
+                                  item
+                                  xl={6}
+                                  lg={6}
+                                  md={6}
+                                  sm={6}
+                                  xs={6}
+                                  onClick={handlePrev}
+                                >
+                                  <SubmitButton text={"Prev"} />
+                                </Grid>
+
+                                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                                  <Box
+                                    sx={{ float: "right" }}
+                                    onClick={handleNext}
+                                  >
                                     <SubmitButton text={"Next"} />
                                   </Box>
                                 </Grid>
@@ -514,34 +913,79 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                         )}
                         {/* <Surety_details /> */}
                         {selected === "document_details" && (
-                          <Grid container spacing={2} p={3}>
-                            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                              <FileUpload label={["Aathar Card","card"]} fieldLength={4}/>
-                            </Grid>
-                           
+                          <Grid container spacing={2} p={1}>
+                            {pathname !== "/hr" && (
+                              <Grid
+                                item
+                                xl={12}
+                                lg={12}
+                                md={12}
+                                sm={12}
+                                xs={12}
+                              >
+                                <FileUpload
+                                  label={["Aathar Card", "card"]}
+                                  fieldLength={4}
+                                />
+                              </Grid>
+                            )}
+                            {pathname == "/hr" && (
+                              <Grid
+                                item
+                                xl={12}
+                                lg={12}
+                                md={12}
+                                sm={12}
+                                xs={12}
+                              >
+                                <FileUpload
+                                  label={[
+                                    "Personal Photo",
+                                    "Aadhar Card",
+                                    "Pan Card",
+                                    "Bank Passbook",
+                                    "Signature",
+                                    "Driving License",
+                                    "Voter ID",
+                                    "Smart Card",
+                                  ]}
+                                  fieldLength={8}
+                                />
+                              </Grid>
+                            )}
 
                             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                               <Grid container spacing={2}>
+                                <Grid
+                                  item
+                                  xl={6}
+                                  lg={6}
+                                  md={6}
+                                  sm={6}
+                                  xs={6}
+                                  onClick={handlePrev}
+                                >
+                                  <SubmitButton text={"Prev"} />
+                                </Grid>
                                 <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                              <SubmitButton text={"Prev"} />
-                            </Grid>
-                            <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                              <Box sx={{ float: "right" }}>
-                                <SubmitButton text={"Next"} />
-                              </Box>
-                            </Grid>
+                                  <Box
+                                    sx={{ float: "right" }}
+                                    onClick={handleDoubleClick}
+                                  >
+                                    <SubmitButton text={"Submit"} />
+                                  </Box>
                                 </Grid>
                               </Grid>
-                           
-                            
+                            </Grid>
                           </Grid>
                         )}
+                        {selected === "settings" && (
+                          <ChangePassword />
+                        )}
                       </Grid>
-                      
                     </Grid>
                   </Card>
                 </Grid>
-                
               </Grid>
             </Box>
           </Box>

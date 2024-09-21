@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import styled from "styled-components";
 import { Grid, Box } from "@mui/material";
+import { text_color } from "../utills/style";
 
 
 const FileUploadContainer = styled.div`
@@ -109,14 +110,14 @@ const UploadField = () => {
   );
 };
 const FileUpload = ({ label, fieldLength = Number}) => (
-  <Grid container spacing={3} justifyContent="center" ml={1} mt={1}>
+  <Grid container spacing={3} justifyContent="center">
     {Array.from({ length: fieldLength }).map((_, index) => (
       <React.Fragment key={index}>
         <Grid item xl={6} lg={6} xs={12} sm={12} md={6} key={index}>
           <label
             style={{
               margin: 5,
-              color: "rgb(228, 187, 109)",
+              color: text_color,
               fontSize: 16,
               fontWeight: 700,
             }}

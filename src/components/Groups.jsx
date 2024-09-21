@@ -1,9 +1,10 @@
 import React from 'react';
+import Dashboard from '../pages/Development/Dashboard';
 
 const Groups = () => {
     return (
         <div>
-            <h1>Groups..</h1>
+            <Dashboard />
         </div>
     );
 }
