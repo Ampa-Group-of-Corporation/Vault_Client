@@ -399,7 +399,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                   isLabel
                                   size={"small"}
                                   name={"emp"}
-                                  value={state.emp}
+                                    value={state.emp}
                                   onChange={handleChange}
                                   edit
                                 // adhar
