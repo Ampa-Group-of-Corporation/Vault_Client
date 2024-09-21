@@ -29,6 +29,16 @@ const Dashboard = () => {
   const sidebarRef = useRef(null);
   const outSideRef = useRef(null);
  
+  const path = pathname; 
+  const segments = path.split('/').filter(Boolean); 
+
+
+const formattedSegments = segments.map(seg => 
+  seg.charAt(0).toUpperCase() + seg.slice(1).toLowerCase()
+);
+
+const formattedPath = formattedSegments.join(' / ');
+
   const arr = [
     { text: "gowtham@ampa.co.in" },
     { text: "7904244346" },
@@ -49,7 +59,6 @@ const Dashboard = () => {
       ),
     },
   ];
-
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (outSideRef.current && !outSideRef.current.contains(event.target)) {
@@ -113,12 +122,17 @@ const Dashboard = () => {
       setDulicateContent([]);
     }
   };
-
+ const handleOpenBar = () =>{
+  setIsSidebarVisible(!isSidebarVisible)
+ }
   return (
     <main className={`dashboard-container ${isSearchActive ? "search" : ""}`}>
       {isSidebarVisible && (
-        <div>
-          <SideBarComponent />
+        <div className="mobile_sideBar">
+          <SideBarComponent 
+            isSidebarVisible={isSidebarVisible} 
+            toggleSidebar={handleOpenBar} // Pass toggle function to child
+          />
         </div>
       )}
 
@@ -180,7 +194,7 @@ const Dashboard = () => {
                           setCurrentMenuItem(item.route);
                         }}
                       >
-                        <span style={{ color: "rgb(228, 187, 109" }}>
+                        <span style={{ color: "rgb(228, 187, 109", }} >
                           {item.icon}
                         </span>
                         &nbsp;{" "}
@@ -192,6 +206,7 @@ const Dashboard = () => {
                           //     ? "visible"
                           //     : "hidden",
                           // }}
+                         
                         >
                           {item.name}
                         </span>
@@ -249,7 +264,7 @@ const Dashboard = () => {
             style={{ paddingTop: "19px" }}
             className="menu-icon"
           >
-            <IconButton onClick={() => setIsSidebarVisible(!isSidebarVisible)}>
+            <IconButton onClick={handleOpenBar}>
               <MenuOutlinedIcon style={{ color: "#b1d0e0" }} />
             </IconButton>
           </Grid>
@@ -258,7 +273,7 @@ const Dashboard = () => {
               className="current"
               style={{ textAlign: "center", paddingTop: "10px" }}
             >
-              {"currentMenuItem"}
+              {formattedPath}
             </h1>
           </Grid>
           <Grid

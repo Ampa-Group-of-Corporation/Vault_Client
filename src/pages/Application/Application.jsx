@@ -14,6 +14,8 @@ import InputComponent from "../../components/InputComponent";
 import DateComponent from "../../components/DateComponent";
 import TouchButton from "../../components/Buttons/TouchButton";
 import ModalComponent from "../../components/ModalComponent";
+
+
 const Application = () => {
   const [selected, setSelected] = useState(0);
   const [modalOpen, setModalOpen] = useState(false);
@@ -44,13 +46,13 @@ const Application = () => {
   ];
 
   const heading = [
-    { id: 2, head: "Chit Id" },
+    { id: 2, head: "ChitId" },
     // { id: 3, head: "Applicant Id" },
     { id: 4, head: "Name" },
     { id: 5, head: "Branch" },
-    { id: 6, head: "Customer Type" },
-    { id: 7, head: "Canvasser Name" },
-    { id: 8, head: "Transfer Status" },
+    { id: 6, head: "CustomerType" },
+    { id: 7, head: "CanvasserName" },
+    { id: 8, head: "TransferStatus" },
   ];
   const transferCreation = [
     { id: 1, head: "Lot No" },
@@ -293,7 +295,8 @@ const Application = () => {
                       text={"Add"}
                       style={{ float: "right" }}
                       onClick={openTransferModal}
-                      touchStyle={{background:touchbtn_bg}}
+                      touchStyle={{background:'#1b5e20'}}
+                      hoverGreen={true} 
                     />
                   </Grid>
                   </Grid>

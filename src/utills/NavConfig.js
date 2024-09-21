@@ -19,8 +19,9 @@ const NavConfig = [
   {
     id: 2,
     route: "/ceoDashboard",
-    name: "CEODashboard",
+    name: "CEO Dashboard",
     icon: <RiGalleryView2 />,
+ 
   },
   {
     id: 3,
@@ -49,8 +50,7 @@ const NavConfig = [
   },
   { id: 6, route: "/auction", name: "Auction", icon: <RiAuctionLine /> },
   { id: 7, route: "/payment", name: "Payment", icon: <MdOutlinePayment /> },
-  { id: 8, route: "/userList", name: "UserList", icon: <PiUserList /> },
-
+  { id: 8, route: "/user List", name: "User List", icon: <PiUserList /> },
   { id: 9, route: "/auction", name: "Auction", icon: <RiAuctionLine /> },
   { id: 10, route: "/paymesnt", name: "Payment", icon: <MdOutlinePayment /> },
 ];

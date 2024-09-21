@@ -44,6 +44,8 @@ const DateComponent = ({ label, DateStyle }) => {
         inputReadOnly={true}
         showToday={false}
         onClick={toggleDatePicker}
+        allowClear={false}
+       
       />
     </Space>
   );

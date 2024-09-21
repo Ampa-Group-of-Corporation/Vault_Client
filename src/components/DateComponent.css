@@ -43,4 +43,10 @@
   .ant-picker {
     border-radius: 4px;
   }
-  
+.ant-picker-cell:not(.ant-picker-cell-in-view) .ant-picker-cell-inner {
+  opacity: 0.9;
+  color: rgba(150, 150, 150, 0.927);
+}
+.ant-picker-cell-in-view .ant-picker-cell-inner {
+  opacity: 1;
+}

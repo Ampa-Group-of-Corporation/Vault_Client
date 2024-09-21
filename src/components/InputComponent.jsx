@@ -24,7 +24,7 @@ const InputComponent = ({
   errorText,
   style,
   labelStyle,
-  multiline
+  multiline,
 }) => {
   const [isvisible, setIsVisible] = useState(false);
   const emailValidation =
