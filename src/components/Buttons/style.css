@@ -1,13 +1,13 @@
 .bubbly-button {
   font-family: "Helvetica", "Arial", sans-serif;
   display: inline-block;
-  font-size: 1em;
+  font-size: 1.25em;
   padding: 1em 2em;
   /* margin-top: 100px; */
   /* margin-bottom: 60px; */
   -webkit-appearance: none;
   appearance: none;
- 
+  font-weight: 600;
   background-image: linear-gradient(135deg, #e3c180, #c39f5b);
   color: #fff;
   border-radius: 4px;

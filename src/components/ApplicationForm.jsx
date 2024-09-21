@@ -1,5 +1,5 @@
-import { Box, Card, Grid, Typography } from "@mui/material";
-import React, { useState } from "react";
+import { Box, Card, Grid, TextField, Typography } from "@mui/material";
+import React, { useEffect, useState } from "react";
 import SideBarTab from "./SideBarTab";
 import InputComponent from "./InputComponent";
 import DropDown from "./DropDown";
@@ -8,14 +8,79 @@ import FileUpload from "./FileUpload";
 import ChangePassword from "./ChangePassword";
 import Helpers from "../utills/Helpers";
 import DateComponent from "./DateComponent";
-import { notifySuccess } from "./NotificationService/Notification";
 import { useLocation } from "react-router-dom";
-import { ToastContainer, toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
-import CheckBoxComponent from "./CheckBoxComponent";
+import { createHrsection, showHrdetails, updateHrsection, deleteHrsection } from "../redux/HrSectionSlice";
+import { useDispatch, useSelector } from "react-redux";
 import { text_color } from "../utills/style";
-
+import CheckBoxComponent from "./CheckBoxComponent";
 const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
+
+  const dispatch = useDispatch();
+
+  const { users, loading, error } = useSelector((state) => state.hrSection);
+  console.log(users,'post details data')
+  
+  const [newHrData, setNewHrData] = useState({
+    name: '',
+    age: '',
+    gender: '',
+    section: '',
+    address: '',
+    pincode: '',
+    state: '',
+    nationality: ''
+  });
+
+  const [editingId, setEditingId] = useState(null); 
+
+  useEffect(() => {
+    dispatch(showHrdetails());
+  }, [dispatch]);
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setNewHrData({ ...newHrData, [name]: value });
+  };
+
+  const handleSubmit = () => {
+    if (editingId) {
+      dispatch(updateHrsection({ id: editingId, data: newHrData }));
+      setEditingId(null);
+    } else {
+      dispatch(createHrsection(newHrData));
+    }
+    setNewHrData({
+      name: '',
+      age: '',
+      gender: '',
+      section: '',
+      address: '',
+      pincode: '',
+      state: '',
+      nationality: ''
+    });
+  };
+
+  // Handle edit button click
+  const handleEdit = (user) => {
+    setEditingId(user.id);
+    setNewHrData({
+      name: user.name,
+      age: user.age,
+      gender: user.gender,
+      section: user.section,
+      address: user.address,
+      pincode: user.pincode,
+      state: user.state,
+      nationality: user.nationality
+    });
+  };
+
+  // Handle delete action
+  const handleDelete = (id) => {
+    dispatch(deleteHrsection(id));
+  };
+  
   const [selected, setSelected] = useState(data[0].name);
   const [state, setState] = useState({ emp: "", name: "" });
   const [isChecked, setIsChecked] = useState(false);
@@ -81,22 +146,27 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
   const currentIndex = data.findIndex((item) => item.name === selected);
 
   const handleSave = () => {
-    notifySuccess("Form Submitted Successfully !");
-  };
+    Helpers.notifySuccess('Form Submitted Successfully !')
+  }
   const handleNext = () => {
     if (currentIndex < data.length - 1) {
       setSelected(data[currentIndex + 1].name);
+      //  scrollToTop();
     }
   };
   const handleDoubleClick = () => {
     handleSave();
-    handleNext();
-  };
+    handleNext()
+  }
   const handlePrev = () => {
     if (currentIndex > 0) {
       setSelected(data[currentIndex - 1].name);
     }
   };
+
+
+  if (loading) return <p>Loading...</p>;
+  if (error) return <p>Error: {error}</p>;
 
   return (
     <>
@@ -125,11 +195,13 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
             md={10}
             sm={10}
             xs={10}
+
             sx={{
               height: "85vh",
               overflow: "auto",
               "& .css-1ic19cg-MuiGrid-root": {
                 width: "100%",
+                
               },
               "&::-webkit-scrollbar": {
                 width: "2px",
@@ -145,6 +217,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                 backgroundColor: "transparent",
               },
             }}
+          // ref={containerRef} 
           >
             <Typography
               variant="h6"
@@ -329,7 +402,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                   value={state.emp}
                                   onChange={handleChange}
                                   edit
-                                  // adhar
+                                // adhar
                                 />
                               </Grid>
                             )}
@@ -339,8 +412,8 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                   label={"Chit Id"}
                                   isLabel
                                   size={"small"}
-                                  // value={state}
-                                  // onChange={setState}
+                                // value={state}
+                                // onChange={setState}
                                 />
                               </Grid>
                             )}
@@ -369,7 +442,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                   value={state.emp}
                                   onChange={handleChange}
                                   edit
-                                  // adhar
+                                // adhar
                                 />
                               </Grid>
                             )}
@@ -544,7 +617,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                 <SubmitButton text={"Prev"} />
                               </Box>
                             </Grid>
-                            <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                            <Grid item xl={6} lg={6} md={6} sm={6} xs={6} >
                               <Box sx={{ float: "right" }} onClick={handleNext}>
                                 <SubmitButton text={"Next"} />
                               </Box>
@@ -906,7 +979,9 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                             </Grid>
                           </Grid>
                         )}
-                        {selected === "settings" && <ChangePassword />}
+                        {selected === "settings" && (
+                          <ChangePassword />
+                        )}
                       </Grid>
                     </Grid>
                   </Card>
@@ -914,7 +989,6 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
               </Grid>
             </Box>
           </Box>
-          <ToastContainer />
         </Box>
       )}
     </>

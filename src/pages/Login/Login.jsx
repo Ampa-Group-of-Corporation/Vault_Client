@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import "./login.css";
-import LoginImg1 from "../assets/valut_image.png";
-import InputComponent from "../InputComponent";
+import LoginImg1 from "../../components/assets/valut_image.png";
+import InputComponent from "../../components/InputComponent";
 // import Coin from "../Coin/Coin";
 
 const Login = () => {
@@ -11,7 +11,6 @@ const Login = () => {
       <div style={{ width: "350px" }}>
         <img src={LoginImg1} alt="login_image" style={{ width: "100%" }} />
       </div>
-
       <div>
         <div class="background">
           <div class="shape"></div>

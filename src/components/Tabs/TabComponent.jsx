@@ -11,11 +11,22 @@ const AntTabs = styled(Tabs)({
   },
   "& .MuiTabs-flexContainer": {
     // border: "1px solid black",
-    width: "fit-content",
+    width: "auto",
     padding: "10px 7px",
     borderRadius: 4,
+    overflow: "auto",
   },
-
+  "& .MuiTabs-flexContainer::-webkit-scrollbar": {
+    width: "4px",
+    height: "6px",
+  },
+  "& .MuiTabs-flexContainer::-webkit-scrollbar-thumb": {
+    backgroundColor: "rgba(255, 255, 255, 0.13)",
+    borderRadius: "10px",
+  },
+  "& .MuiTabs-flexContainer::-webkit-scrollbar-thumb:hover": {
+    backgroundColor: "rgba(255, 255, 255, 0.13)",
+  },
 });
 
 const AntTab = styled((props) => <Tab disableRipple {...props} />)(
@@ -33,7 +44,7 @@ const AntTab = styled((props) => <Tab disableRipple {...props} />)(
     color: btn_color,
     fontFamily: ["-apple-system", "BlinkMacSystemFont", '"Segoe UI"'].join(","),
     "&:hover": {
-      color: "rgba(0, 0, 0, 0.85)",
+      color: "white",
       opacity: 1,
     },
     "&.Mui-selected": {

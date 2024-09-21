@@ -8,11 +8,13 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Paper from "@mui/material/Paper";
 import { background_color, bg_color } from "../utills/style";
-import { FaLongArrowAltUp,FaLongArrowAltDown  } from "react-icons/fa";
+import { FaLongArrowAltUp, FaLongArrowAltDown } from "react-icons/fa";
+import SyncAltIcon from '@mui/icons-material/SyncAlt';
+import ImportExportIcon from '@mui/icons-material/ImportExport';
 import Helpers from "../utills/Helpers";
 import Pagination from "./Pagination/Pagination";
 import CheckBoxComponent from "./CheckBoxComponent";
-import { Typography } from "@mui/material";
+import { Checkbox, Typography } from "@mui/material";
 
 const TableComponent = ({
   heading = [],
@@ -26,9 +28,11 @@ const TableComponent = ({
   const [page, setPage] = React.useState(0);
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
   const [sortConfig, setSortConfig] = React.useState({
-    key: "s_no", 
-    direction: "asc"
+    key: "s_no",
+    direction: "asc",
   });
+  const [selected, setSelected] = React.useState([]);
+  const isSelectedAll = selected.length === rows.length;
 
   const handleChangePage = (event, newPage) => {
     setPage(newPage);
@@ -40,28 +44,44 @@ const TableComponent = ({
   };
 
   const handleSort = (key) => {
-    let direction = 'asc';
-    if (sortConfig.key === key && sortConfig.direction === 'asc') {
-      direction = 'desc';
+    let direction = "asc";
+    if (sortConfig.key === key && sortConfig.direction === "asc") {
+      direction = "desc";
     }
     setSortConfig({ key, direction });
   };
 
+  const handleSelectAll = (event) => {
+    if (event.target.checked) {
+      setSelected(rows.map((row) => row.s_no));
+    } else {
+      setSelected([]);
+    }
+  };
+
+  const handleSelectRow = (rowSNo) => {
+    if (selected.includes(rowSNo)) {
+      setSelected(selected.filter((id) => id !== rowSNo));
+    } else {
+      setSelected([...selected, rowSNo]);
+    }
+  };
+
   const sortedRows = React.useMemo(() => {
+  
     if (sortConfig.key) {
       return [...rows].sort((a, b) => {
         if (a[sortConfig.key] < b[sortConfig.key]) {
-          return sortConfig.direction === 'asc' ? -1 : 1;
+          return sortConfig.direction === "asc" ? -1 : 1;
         }
         if (a[sortConfig.key] > b[sortConfig.key]) {
-          return sortConfig.direction === 'asc' ? 1 : -1;
+          return sortConfig.direction === "asc" ? 1 : -1;
         }
         return 0;
       });
     }
     return rows;
   }, [rows, sortConfig]);
-
   const getSelectedData = (data) => {
     if (openModal) selectedData(data);
   };
@@ -96,20 +116,51 @@ const TableComponent = ({
                     cursor: "pointer",
                   }}
                   align="center"
-                  onClick={() => handleSort(Helpers.transform(item.head))}
                 >
-                  {item?.head}
-                  {sortConfig.key === Helpers.transform(item.head) ? (
-                    sortConfig.direction === 'asc' ? (
-                     
-                      <FaLongArrowAltUp  style={{ marginLeft: '5px' }}/>
-                    ) : (
-                      <FaLongArrowAltDown  style={{ marginLeft: '5px' }} />
-                    )
-                  ) : (
-                   
-                    <FaLongArrowAltUp  style={{  opacity: 0.5,marginLeft: '5px' }}/>
-                  )}
+                  {/* Checkbox should not trigger sort, so separate events */}
+                  {Helpers.transform(item.head) === "s_no" && checkBox ? (
+  <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+    <Checkbox
+      checked={isSelectedAll}
+      onChange={handleSelectAll}
+      inputProps={{ 'aria-label': 'select all rows' }}
+      onClick={(e) => e.stopPropagation()} // Prevent sort trigger
+    />
+    {/* Flex container for S.No and sort icons */}
+    <div
+      onClick={() => handleSort(Helpers.transform(item.head))}
+      style={{ display: "flex", alignItems: "center", gap: "4px" }}
+    >
+      S.No
+      {sortConfig.key === Helpers.transform(item.head) ? (
+        sortConfig.direction === "asc" ? (
+          <SyncAltIcon style={{ marginLeft: "5px" ,transform: "rotate(90deg)",fontSize:'18px'}} />
+        ) : (
+          <SyncAltIcon style={{ marginLeft: "5px" ,transform: "rotate(90deg)",fontSize:'18px'}} />
+        )
+      ) : (
+        <SyncAltIcon style={{ opacity: 0.5, marginLeft: "5px" ,transform: "rotate(90deg)",fontSize:'16px'}} />
+      )}
+    </div>
+  </div>
+) : (
+  <div
+    onClick={() => handleSort(Helpers.transform(item.head))}
+    style={{ display: "flex", alignItems: "center", gap: "4px" }} // Ensure flex for heading and icon
+  >
+    {item?.head}
+    {sortConfig.key === Helpers.transform(item.head) ? (
+     sortConfig.direction === "asc" ? (
+      <SyncAltIcon style={{ marginLeft: "5px" ,transform: "rotate(90deg)",fontSize:'18px'}} />
+    ) : (
+      <SyncAltIcon style={{ marginLeft: "5px" ,transform: "rotate(90deg)",fontSize:'18px'}} />
+    )
+  ) : (
+    <SyncAltIcon style={{ opacity: 0.5, marginLeft: "5px" ,transform: "rotate(90deg)",fontSize:'16px'}} />
+  )}
+  </div>
+)}
+
                 </TableCell>
               ))}
             </TableRow>
@@ -117,7 +168,7 @@ const TableComponent = ({
           <TableBody>
             {sortedRows
               .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-              .filter(row => !!row) // Ensures that only valid rows are displayed
+              .filter((row) => !!row) // Ensures that only valid rows are displayed
               .map((row, i) => (
                 <TableRow
                   key={i}
@@ -130,90 +181,94 @@ const TableComponent = ({
                   }}
                   onClick={() => getSelectedData(row)}
                 >
-                  {heading?.map((e, i) => {
-                    return (
-                      <TableCell
-                        component="th"
-                        align="center"
-                        scope="row"
-                        key={i}
-                        sx={{
-                          color: "#e5e5e5",
-                          fontWeight: 600,
-                          borderBottom: "none",
-                        }}
-                        size={size}
-                      >
-                        {Helpers.transform(e.head) === "s_no" && checkBox ? (
-                          <div
+                  {heading?.map((e, i) => (
+                    <TableCell
+                      component="th"
+                      align="center"
+                      scope="row"
+                      key={i}
+                      sx={{
+                        color: "#e5e5e5",
+                        fontWeight: 600,
+                        borderBottom: "none",
+                      }}
+                      size={size}
+                    >
+                      {Helpers.transform(e.head) === "s_no" && checkBox ? (
+                        <div
+                          style={{
+                            display: "flex",
+                            justifyContent: "flex-start",
+                            alignItems: "center",
+                          }}
+                        >
+                          <Checkbox
+                            checked={selected.includes(row.s_no)}
+                            onChange={() => handleSelectRow(row.s_no)}
+                            inputProps={{ 'aria-label': `select row ${i}` }}
+                          />
+                          <Typography>{row?.[Helpers.transform(e.head)] ?? null}</Typography>
+                        </div>
+                      ) : Helpers.transform(e.head) === "approved_status" ? (
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            textAlign: "center",
+                            marginLeft: "1rem",
+                            gap: "10px",
+                          }}
+                        >
+                          <span
                             style={{
-                              display: "flex",
-                              justifyContent: "center",
-                              alignItems: "center",
-                              paddingRight: "22px",
+                              height: "8px",
+                              width: "8px",
+                              borderRadius: "50%",
+                              display: "inline-block",
+                              marginRight: "12px",
+                              verticalAlign: "middle",
+                              backgroundColor:
+                                row?.approved_status === "Approved"
+                                  ? "green"
+                                  : row?.approved_status === "Rejected"
+                                  ? "red"
+                                  : row?.approved_status === "Pending"
+                                  ? "blue"
+                                  : "#e5e5e5", // default color for undefined status
+                            }}
+                          />
+                          <Typography
+                            variant="body2"
+                            style={{
+                              verticalAlign: "middle",
+                              fontSize: "14px",
                             }}
                           >
-                            <CheckBoxComponent />
-                            <Typography>
-                            {row?.[Helpers.transform(e.head)] ?? null}
+                            {row?.approved_status ?? null} {/* Fallback to null if undefined */}
                           </Typography>
-                                                    </div>
-                        ) :
-                        Helpers.transform(e.head) === "approved_status" ? (
-                          <div
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                              textAlign: 'center',
-                              marginLeft: '1rem',
-                              gap: '10px'
-                            }}
-                          >
-                            <span
-                              style={{
-                                height: "8px",
-                                width: "8px",
-                                borderRadius: "50%",
-                                display: "inline-block",
-                                marginRight: "12px",
-                                verticalAlign: "middle",
-                                backgroundColor:
-                                  row?.approved_status === "Approved"
-                                    ? "green"
-                                    : row?.approved_status === "Rejected"
-                                    ? "red"
-                                    : row?.approved_status === "Pending"
-                                    ? "blue"
-                                    : "#e5e5e5", // default color for undefined status
-                              }}
-                            />
-                            <Typography
-                              variant="body2"
-                              style={{
-                                verticalAlign: "middle",
-                                fontSize: "14px",
-                              }}
-                            >
-                              {row?.approved_status ?? null} {/* Fallback to null if undefined */}
-                            </Typography>
-                          </div>
-                        ) : (
-                          row?.[Helpers.transform(e.head)] ?? null
-                          
-                        )}
-                      </TableCell>
-                    );
-                  })}
+                        </div>
+                      ) : (
+                        row?.[Helpers.transform(e.head)] ?? null
+                      )}
+                    </TableCell>
+                  ))}
                 </TableRow>
               ))}
           </TableBody>
         </Table>
         
       </TableContainer>
-      <div style={{ padding: "12px",display:'flex',alignItems:'center',justifyContent:'flex-end',width:'100%' }}>
-          {" "}
-          <Pagination />
-        </div>
+      <div
+        style={{
+          padding: "12px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "flex-end",
+          width: "100%",
+        }}
+      >
+        <Pagination />
+      </div>
     </div>
   );
 };
