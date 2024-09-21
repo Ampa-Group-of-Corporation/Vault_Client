@@ -115,6 +115,7 @@ const Dashboard = () => {
   const [hoverIndex, setHoverIndex] = useState(null);
   const [seriesOpen, setSeriesOpen] = useState(false);
   const [selectedSeries, setSelectedSeries] = useState(false);
+  // const { containerRef, scrollToTop } = useScrollToTop();
   const seriesModalOpen = () => {
     setSeriesOpen(true);
   };
@@ -213,7 +214,7 @@ const Dashboard = () => {
             <br />
           </div>
         </Box>
-        <ModalComponent open={seriesOpen} onClose={seriesModalclose} seriesCretion/>
+        <ModalComponent open={seriesOpen} onClose={seriesModalclose} />
       </Card>
       {/* create group details */}
       <Modal

@@ -268,7 +268,7 @@ const formattedPath = formattedSegments.join(' / ');
               <MenuOutlinedIcon style={{ color: "#b1d0e0" }} />
             </IconButton>
           </Grid>
-          <Grid item xl={6} lg={6} md={6} sm={4} xs={4}>
+          <Grid item xl={6} lg={6} md={6} sm={4} xs={4} >
             <h1
               className="current"
               style={{ textAlign: "center", paddingTop: "10px" }}

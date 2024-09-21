@@ -86,7 +86,7 @@ a {
   border-bottom-color: transparent;
   border-left-color: transparent;
   border-top-color: transparent;
-  border-width: 17px 10px 17px 1px;
+  border-width: 17px 10.5px 17px 0px;
   border-style: solid;
   position: absolute;
   content: '';
@@ -98,7 +98,7 @@ a {
 .pagination .active ~ li:before {
   border-bottom-color: transparent;
   border-top-color: transparent;
-  border-width: 17px 0 17px 10px;
+  border-width: 17px 0 17px 10.5px;
   right: -10px;
   left: auto;
   
@@ -116,7 +116,7 @@ a {
 .pagination .active:before {
   border-bottom-color: transparent;
   border-top-color: transparent;
-  border-width: 17px 10px 17px 1px;
+  border-width: 17px 10.5px 17px 0px;
   border-style: solid;
   position: absolute;
   content: '';
@@ -129,7 +129,7 @@ a {
   border-bottom-color: transparent;
   border-right-color: transparent;
   border-top-color: transparent;
-  border-width: 17px 0 17px 10px;
+  border-width: 17px 0 17px 10.5px;
   left: 100%;
   
 }

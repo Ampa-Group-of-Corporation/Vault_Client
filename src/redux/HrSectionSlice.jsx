@@ -1,6 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
-
+import { baseUrl } from "../utills/instance";
 const handleAsyncThunk = async (request, rejectWithValue) => {
   try {
     const response = await request;
@@ -17,7 +17,7 @@ export const createHrsection = createAsyncThunk(
 
 export const showHrdetails = createAsyncThunk(
   'showHrdetails',
-  (_, { rejectWithValue }) => handleAsyncThunk(axios.get('https://jsonplaceholder.typicode.com/posts'), rejectWithValue)
+  (_, { rejectWithValue }) => handleAsyncThunk(axios.get(`${baseUrl}getAllEmployees`), rejectWithValue)
 );
 
 export const updateHrsection = createAsyncThunk(

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { DatePicker, Space } from "antd";
 import "./DateComponent.css";
+import zIndex from "@mui/material/styles/zIndex";
 
 const DateComponent = ({ label, DateStyle }) => {
   const [open, setOpen] = useState(false);
@@ -21,6 +22,7 @@ const DateComponent = ({ label, DateStyle }) => {
     cursor: "pointer",
     border: "none",
     ...DateStyle,
+    zIndex:5
   };
 
   return (
@@ -45,8 +47,7 @@ const DateComponent = ({ label, DateStyle }) => {
         showToday={false}
         onClick={toggleDatePicker}
         allowClear={false}
-       
-      />
+            />
     </Space>
   );
 };

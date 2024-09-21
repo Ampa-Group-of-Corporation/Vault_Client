@@ -146,7 +146,7 @@ const TableComponent = ({
 ) : (
   <div
     onClick={() => handleSort(Helpers.transform(item.head))}
-    style={{ display: "flex", alignItems: "center", gap: "4px" }} // Ensure flex for heading and icon
+    style={{ display: "flex", alignItems: "center", gap: "4px" ,minWidth:'120px',justifyContent:'center'}} // Ensure flex for heading and icon
   >
     {item?.head}
     {sortConfig.key === Helpers.transform(item.head) ? (
