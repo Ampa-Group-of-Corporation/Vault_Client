@@ -18,7 +18,7 @@ const AntTabs = styled(Tabs)({
   },
   "& .MuiTabs-flexContainer::-webkit-scrollbar": {
     width: "4px",
-    height: "6px",
+    height: "8px",
   },
   "& .MuiTabs-flexContainer::-webkit-scrollbar-thumb": {
     backgroundColor: "rgba(255, 255, 255, 0.13)",
@@ -44,7 +44,7 @@ const AntTab = styled((props) => <Tab disableRipple {...props} />)(
     color: btn_color,
     fontFamily: ["-apple-system", "BlinkMacSystemFont", '"Segoe UI"'].join(","),
     "&:hover": {
-      color: "white",
+      color: "#fff",
       opacity: 1,
     },
     "&.Mui-selected": {
@@ -60,7 +60,7 @@ const AntTab = styled((props) => <Tab disableRipple {...props} />)(
   })
 );
 
-const TabComponent = ({data,setSelected}) => {
+const TabComponent = ({ data, setSelected }) => {
   const [value, setValue] = useState(0);
 
   const handleChange = (event, newValue) => {

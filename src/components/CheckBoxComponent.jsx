@@ -8,9 +8,8 @@ import {
 } from "@mui/material";
 import React, { useState } from "react";
 
-const CheckBoxComponent = ({ data, checkLabel,checked }) => {
+const CheckBoxComponent = ({ data, checkLabel, checked }) => {
   const [isChecked, setIsChecked] = useState(false);
-
 
   const handleCheckboxChange = () => {
     setIsChecked(checked);
@@ -37,8 +36,9 @@ const CheckBoxComponent = ({ data, checkLabel,checked }) => {
             }
             label={checkLabel}
             sx={{
-              color: "#4caf50",
-              fontSize:18,
+              color: "#b1d0e0",
+              fontSize: 18,
+              paddingLeft:1
             }}
           />
         </div>

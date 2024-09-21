@@ -49,7 +49,7 @@ const EmployeeDetails = () => {
               color="rgb(228, 187, 109)"
             />
           ),
-          name: "settings",
+          name: "change_password",
         },
       ];
   return (

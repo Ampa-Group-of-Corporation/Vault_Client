@@ -24,12 +24,12 @@ const SubmitButton = ({ text, onClick, buttonStyle }) => {
     animateButton(e);  // Trigger button animation
     
   };
-  
+
 
   return (
     <div>
-      <button ref={buttonRef} className="bubbly-button" onClick={animateButton}>
-    {text}
+      <button ref={buttonRef} className="bubbly-button" onClick={animateButton} style={{...buttonStyle}}>
+        {text}
       </button>
     </div>
   );
