@@ -1,5 +1,5 @@
 import * as React from "react";
-import "./TableComponent.css";
+import styled from "styled-components";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
@@ -9,12 +9,36 @@ import TableRow from "@mui/material/TableRow";
 import Paper from "@mui/material/Paper";
 import { background_color, bg_color } from "../utills/style";
 import { FaLongArrowAltUp, FaLongArrowAltDown } from "react-icons/fa";
+import Helpers from "../utills/Helpers";
 import SyncAltIcon from '@mui/icons-material/SyncAlt';
 import ImportExportIcon from '@mui/icons-material/ImportExport';
-import Helpers from "../utills/Helpers";
 import Pagination from "./Pagination/Pagination";
 import CheckBoxComponent from "./CheckBoxComponent";
 import { Checkbox, Typography } from "@mui/material";
+
+const StyledTableContainer = styled(TableContainer)`
+  &::-webkit-scrollbar {
+    width: 4px;
+    z-index: -1;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 10px;
+    z-index: -1;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 10px;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+  }
+`;
 
 const TableComponent = ({
   heading = [],
@@ -89,7 +113,7 @@ const TableComponent = ({
   return (
     <div style={{ width: "100%" }} className="table-pagenation">
       {" "}
-      <TableContainer
+      <StyledTableContainer
         component={Paper}
         className="custom-scrollbar"
         sx={{
@@ -102,8 +126,8 @@ const TableComponent = ({
           ...style,
         }}
       >
-        <Table stickyHeader aria-label="sticky table">
-          <TableHead>
+        <Table stickyHeader aria-label="sticky table" >
+          <TableHead sx={{zIndex:-1}}>
             <TableRow>
               {heading?.map((item, index) => (
                 <TableCell
@@ -256,8 +280,7 @@ const TableComponent = ({
               ))}
           </TableBody>
         </Table>
-        
-      </TableContainer>
+      </StyledTableContainer>
       <div
         style={{
           padding: "12px",

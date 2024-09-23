@@ -42,7 +42,7 @@ const Reports = () => {
                 textAlign: "center",
                 fontWeight: "600",
                 fontSize: "20px",
-                color: "#b1d0e0",
+                color: text_color,
                 fontFamily: "cambria",
               }}
             >

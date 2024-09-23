@@ -9,7 +9,7 @@ import {
   TextField,
 } from "@mui/material";
 
-const DropDown = ({ isLabel, label,isSearch,data }) => {
+const DropDown = ({ isLabel, label,isSearch,data,value,onChange }) => {
   const [state, setState] = useState("");
   const [search, setSearch] = useState("");
   const ITEM_HEIGHT = 48;
@@ -97,9 +97,9 @@ const DropDown = ({ isLabel, label,isSearch,data }) => {
         <Select
           labelId="demo-simple-select-label"
           id="demo-simple-select"
-          value={state}
+          value={value}
           label="Name"
-          onChange={handleChange}
+          onChange={onChange}
           MenuProps={MenuProps}
           renderValue={(selected) => selected || "Select an option"}
           sx={{

@@ -40,7 +40,7 @@
   }
   
   /* main */
-  .menu{
+  .menu {
     position: fixed;
     top: 0;
     left: 0;
@@ -49,7 +49,7 @@
     backdrop-filter: blur(10px);
     display: flex;
     flex-direction: column;
-    width: 75px;
+    width: 70px;
     height: 100%;
     justify-content: space-between;
     /* padding: var(--i-padding); */
@@ -143,7 +143,7 @@
     display: flex;
     gap: 8px;
     align-items: center;
-    padding-left: 9px;
+    padding-left: 10px;
     /* border-radius: 50%; */
   
     height: 40px;
@@ -499,7 +499,9 @@
     backdrop-filter: blur(10px);
     transition: opacity 289ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,
       transform 192ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
-      width: '100%';
+      /* width: '90%'; */
+      align-items: center;
+      text-align: center;
   }
   .ant-popover-arrow {
     --antd-arrow-background-color: #40688290;
@@ -509,23 +511,18 @@
   }
   .ant-popover .ant-popover-title {
     min-width: auto;
-    margin-bottom: 8px;
+    margin-bottom: 0px;
     color: rgba(0, 0, 0, 0.88);
     font-weight: 600;
     border-bottom: none;
-    padding: 5;
-    font-family:'garet';
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
 }
-
   .ant-popover .ant-popover-inner {
     background: rgba(255, 255, 255, 0.13);
     backdrop-filter: blur(10px);
     border-radius: 8px;
     transition: all 0.2s ease;
     overflow: hidden;
+    padding: 8px;
   }
   .pop-over-content {
     padding: 10px;
@@ -560,3 +557,4 @@
   .ant-picker .ant-picker-suffix{
     color:#b1d0e0;
   }
+  

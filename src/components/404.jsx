@@ -11,9 +11,24 @@ const NotFoundPage = () => {
   };
 
   return (
-    <div id="oopss">
-      <div id="error-text">
-        <img src={NotFound} style={{ width: "350px", height: "300px" }} />
+    <div class="room">
+      <div class="cuboid">
+        <div class="side"></div>
+        <div class="side"></div>
+        <div class="side"></div>
+      </div>
+      <div class="oops">
+        <h2>OOPS!</h2>
+        <p>We can't find the page that you're looking for :(</p>
+      </div>
+      <div class="center-line">
+        <div class="hole">
+          <div class="ladder-shadow"></div>
+          <div class="ladder"></div>
+        </div>
+        <div class="four">4</div>
+        <div class="four">4</div>
+        <div class="btn">
         <Link
           to={"./Dashboard"}
           style={{ marginTop: 10, fontSize: 18 }}
@@ -21,6 +36,7 @@ const NotFoundPage = () => {
         >
           Back to previous page
         </Link>
+        </div>
       </div>
     </div>
   );
