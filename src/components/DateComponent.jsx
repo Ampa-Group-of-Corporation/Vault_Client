@@ -1,18 +1,22 @@
 import React, { useState } from "react";
 import { DatePicker, Space } from "antd";
 import "./DateComponent.css";
+import moment from "moment/moment";
 
-
-const DateComponent = ({ label, DateStyle }) => {
+const DateComponent = ({ label, name, value, onChange, DateStyle }) => {
   const [open, setOpen] = useState(false);
 
   const handleDateChange = (date, dateString) => {
-    console.log(date, dateString);
+    if (onChange) {
+      onChange({ target: { name, value: dateString } }); // Pass formatted date back
+    }
     setOpen(false);
   };
+
   const toggleDatePicker = () => {
     setOpen((prev) => !prev);
   };
+
   const datePickerStyles = {
     width: "100%",
     backgroundColor: "rgba(255,255,255,0.07)",
@@ -22,23 +26,15 @@ const DateComponent = ({ label, DateStyle }) => {
     cursor: "pointer",
     border: "none",
     ...DateStyle,
-    zIndex:5
   };
 
   return (
     <Space direction="vertical">
-      <label
-        style={{
-          // margin: 1,
-          color: "#b1d0e0",
-          // fontSize: 16,
-          // fontWeight: 700,
-        }}
-      >
-        {label}
-      </label>
+      <label style={{ color: "#b1d0e0" }}>{label}</label>
       <DatePicker
         open={open}
+        name={name}
+        value={value ? moment(value) : null} // Set the date picker value
         onChange={handleDateChange}
         placeholder={""}
         style={datePickerStyles}
@@ -47,8 +43,9 @@ const DateComponent = ({ label, DateStyle }) => {
         showToday={false}
         onClick={toggleDatePicker}
         allowClear={false}
-            />
+      />
     </Space>
   );
 };
+
 export default DateComponent;
