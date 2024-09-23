@@ -1,8 +1,10 @@
+
+
+
+
 import React, { useState } from "react";
 import styled from "styled-components";
 import { Grid, Box } from "@mui/material";
-import { text_color } from "../utills/style";
-
 
 const FileUploadContainer = styled.div`
   display: block;
@@ -77,17 +79,17 @@ const FileInput = styled.input`
   opacity: 0;
 `;
 
-const UploadField = () => {
-  const [fileName, setFileName] = useState("No file chosen...");
+
+const UploadField = ({ fileName, onFileChange }) => {
   const [isActive, setIsActive] = useState(false);
 
   const handleFileChange = (event) => {
     const file = event.target.files[0];
     if (file) {
-      setFileName(file.name);
+      onFileChange(file); 
       setIsActive(true);
     } else {
-      setFileName("No file chosen...");
+      onFileChange(null); 
       setIsActive(false);
     }
   };
@@ -97,7 +99,7 @@ const UploadField = () => {
       <FileUploadContainer>
         <FileSelect className={isActive ? "active" : ""}>
           <FileSelectButton>Browse</FileSelectButton>
-          <FileSelectName>{fileName}</FileSelectName>
+          <FileSelectName>{fileName || "No file chosen..."}</FileSelectName> {/* Show selected file name */}
           <FileInput
             type="file"
             name="chooseFile"
@@ -109,26 +111,47 @@ const UploadField = () => {
     </Box>
   );
 };
-const FileUpload = ({ label, fieldLength = Number}) => (
-  <Grid container spacing={3} justifyContent="center">
-    {Array.from({ length: fieldLength }).map((_, index) => (
-      <React.Fragment key={index}>
-        <Grid item xl={6} lg={6} xs={12} sm={12} md={6} key={index}>
-          <label
-            style={{
-              margin: 5,
-              color: text_color,
-              fontSize: 16,
-              fontWeight: 700,
-            }}
-          >
-            {label[index]}
-          </label>
-          <UploadField />
-        </Grid>
-      </React.Fragment>
-    ))}
-  </Grid>
-);
 
-export default FileUpload;
+const FileUpload = ({ labels, newHrData, onFileChange }) => {
+  const labelKeyMap = {
+    "Personal Photo": "profile_pic",
+    "Aadhar Card": "adhar_card",
+    "Pan Card": "pan_card",
+    "Bank Passbook": "bank_book",
+    "Driving License": "driving_card",
+    "Voter ID": "voter_id",
+    "Smart Card": "smart_card",
+    "Sign Img": "sign_img",
+  };
+
+  return (
+    <Grid container spacing={3} justifyContent="center">
+      {labels.map((label, index) => {
+        const key = labelKeyMap[label]; 
+        const fileName = newHrData[key]?.name || ""; 
+
+        return (
+          <Grid item xl={6} lg={6} xs={12} sm={12} md={6} key={index}>
+            <label
+              style={{
+                margin: 5,
+                color: "#ffffff",
+                fontSize: 16,
+                fontWeight: 700,
+              }}
+            >
+              {label}
+            </label>
+            <UploadField
+              fileName={fileName} 
+              onFileChange={(file) => {
+                onFileChange(key)(file); 
+              }}
+            />
+          </Grid>
+        );
+      })}
+    </Grid>
+  );
+};
+ export default FileUpload

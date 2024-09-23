@@ -2,52 +2,38 @@ import {
   Box,
   Checkbox,
   FormControlLabel,
-  FormGroup,
-  InputLabel,
   Typography,
 } from "@mui/material";
-import React, { useState } from "react";
+import React from "react";
 
-const CheckBoxComponent = ({ data, checkLabel, checked }) => {
-  const [isChecked, setIsChecked] = useState(false);
-
+const CheckBoxComponent = ({ name, checkLabel, checked, onChange }) => {
   const handleCheckboxChange = () => {
-    setIsChecked(checked);
+    onChange({ target: { name, value: checkLabel === "Yes" ? 'yes' : 'no' } });
   };
 
   return (
-    <div>
-      {" "}
-      <Box
-        sx={{
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
-        <div>
-          <FormControlLabel
-            control={
-              <Checkbox
-                checked={checked}
-                onChange={handleCheckboxChange}
-                sx={{ color: "#b1d0e0" }}
-              />
-            }
-            label={checkLabel}
-            sx={{
-              color: "#b1d0e0",
-              fontSize: 18,
-              paddingLeft:1
-            }}
+    <Box
+      sx={{
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+      }}
+    >
+      <FormControlLabel
+        control={
+          <Checkbox
+            checked={checked}
+            onChange={handleCheckboxChange}
+            sx={{ color: "#b1d0e0" }}
           />
-        </div>
-        <div>
-          {" "}
-          <Typography>{data}</Typography>
-        </div>
-      </Box>
-    </div>
+        }
+        label={checkLabel}
+        sx={{
+          color: "#4caf50",
+          fontSize: 18,
+        }}
+      />
+    </Box>
   );
 };
 
