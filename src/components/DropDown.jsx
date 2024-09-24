@@ -103,7 +103,8 @@ const DropDown = ({ isLabel, label, isSearch, data, name, value, onChange }) => 
           label="Name"
           onChange={onChange}
           MenuProps={MenuProps}
-          renderValue={(selected) => selected || "Select an option"}
+          renderValue={(selected) => selected}
+          defaultValue={!value && "Select an option"}
           sx={{
             display: "block",
             background: "rgba(255,255,255,0.07)",
@@ -147,8 +148,16 @@ const DropDown = ({ isLabel, label, isSearch, data, name, value, onChange }) => 
             </ListSubheader>
           )}
           {filteredOptions?.length > 0 ? (
-            filteredOptions.map((item) => (
-              <MenuItem value={item.name} key={item.id} sx={{ fontSize: "14px", fontWeight: "300", fontFamily: 'garet' }}>
+            filteredOptions?.map((item) => (
+              <MenuItem
+                value={item.name}
+                key={item.id}
+                sx={{
+                  fontSize: "14px",
+                  fontWeight: "300",
+                  fontFamily: "garet",
+                }}
+              >
                 {item.name}
               </MenuItem>
             ))
