@@ -8,6 +8,7 @@ import {
   Select,
   TextField,
 } from "@mui/material";
+import { background_color } from "../utills/style";
 
 const DropDown = ({ isLabel, label, isSearch, data, name, value, onChange }) => {
   const [search, setSearch] = useState("");
@@ -118,7 +119,7 @@ const DropDown = ({ isLabel, label, isSearch, data, name, value, onChange }) => 
           }}
         >
           {isSearch && (
-            <ListSubheader sx={{ background: "#888" }}>
+            <ListSubheader sx={{ background: background_color }}>
               <TextField
                 sx={{
                   "& .MuiOutlinedInput-root": {

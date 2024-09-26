@@ -4,10 +4,7 @@ import { HiOutlineCollection } from "react-icons/hi";
 import { IoConstructOutline, IoHomeOutline } from "react-icons/io5";
 import { MdOutlinePayment } from "react-icons/md";
 import { PiUserList } from "react-icons/pi";
-// import { MdOutlineAirlineSeatIndividualSuite } from "react-icons/md";
-// import { AiOutlineBank } from "react-icons/ai";
-import { RiAuctionLine, RiGalleryView2, RiBankCardLine } from "react-icons/ri";
-// import { GrResources } from "react-icons/gr";
+import { RiAuctionLine, RiGalleryView2 } from "react-icons/ri";
 
 const NavConfig = [
   {
@@ -40,7 +37,10 @@ const NavConfig = [
     route: "/hr",
     name: "HR Section",
     icon: <FaUser />,
-    submenu: [{ id: 37, route: "/hr", text: "Empolyee Details" }],
+    submenu: [
+      { id: 37, route: "/hr", text: "Add Empolyee" },
+      { id: 38, route: "/hr/employeelist", text: "Employee List" },
+    ],
   },
   {
     id: 5,

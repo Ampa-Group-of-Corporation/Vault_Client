@@ -47,7 +47,10 @@ const TableComponent = ({
   checkBox,
   openModal,
   size,
-  style
+  style,
+  data,
+  onChange,
+  value,
 }) => {
   const [page, setPage] = React.useState(0);
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
@@ -61,6 +64,7 @@ const TableComponent = ({
   const handleChangePage = (event, newPage) => {
     setPage(newPage);
   };
+  // console.log("heading in table ", heading);
 
   const handleChangeRowsPerPage = (event) => {
     setRowsPerPage(+event.target.value);
@@ -118,9 +122,6 @@ const TableComponent = ({
         className="custom-scrollbar"
         sx={{
           background: "transparent",
-          // backdropFilter: "blur(10px)",
-          // border: " 2px solid rgba(255, 255, 255, 0.1)",
-          // borderRadius: "10px",
           boxShadow: "none",
           maxHeight: 440,
           ...style,
@@ -139,7 +140,7 @@ const TableComponent = ({
                     background: bg_color,
                     cursor: "pointer",
                   }}
-                  align="center"
+                  align="left"
                 >
                   {/* Checkbox should not trigger sort, so separate events */}
                   {Helpers.transform(item.head) === "s_no" && checkBox ? (
@@ -208,7 +209,7 @@ const TableComponent = ({
                   {heading?.map((e, i) => (
                     <TableCell
                       component="th"
-                      align="center"
+                      align="left"
                       scope="row"
                       key={i}
                       sx={{
@@ -217,6 +218,9 @@ const TableComponent = ({
                         borderBottom: "none",
                       }}
                       size={size}
+                      data={data}
+                      onChange={onChange}
+                      value={value}
                     >
                       {Helpers.transform(e.head) === "s_no" && checkBox ? (
                         <div
