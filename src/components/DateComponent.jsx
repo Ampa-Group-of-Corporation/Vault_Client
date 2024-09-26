@@ -3,20 +3,7 @@ import { DatePicker, Space } from "antd";
 import "./DateComponent.css";
 import moment from "moment/moment";
 
-const DateComponent = ({ label, name, value, onChange, DateStyle }) => {
-  const [open, setOpen] = useState(false);
-
-  const handleDateChange = (date, dateString) => {
-    if (onChange) {
-      onChange({ target: { name, value: dateString } }); // Pass formatted date back
-    }
-    setOpen(false);
-  };
-
-  const toggleDatePicker = () => {
-    setOpen((prev) => !prev);
-  };
-
+const DateComponent = ({ label, name, value, onChange, DateStyle,picker }) => {
   const datePickerStyles = {
     width: "100%",
     backgroundColor: "rgba(255,255,255,0.07)",
@@ -32,17 +19,15 @@ const DateComponent = ({ label, name, value, onChange, DateStyle }) => {
     <Space direction="vertical">
       <label style={{ color: "#b1d0e0" }}>{label}</label>
       <DatePicker
-        open={open}
         name={name}
-        value={value ? moment(value) : null} // Set the date picker value
-        onChange={handleDateChange}
+        onChange={onChange}
         placeholder={""}
         style={datePickerStyles}
         popupClassName="custom-popup"
         inputReadOnly={true}
         showToday={false}
-        onClick={toggleDatePicker}
         allowClear={false}
+        picker={picker}
       />
     </Space>
   );
