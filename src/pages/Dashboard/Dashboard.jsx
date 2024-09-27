@@ -14,6 +14,7 @@ import { Settings } from "@mui/icons-material";
 import PopOver from "../../components/PopOver";
 import SideBarComponent from "../../components/SideBarComponent";
 import { font_color } from "../../utills/style";
+import Loader from "../../components/loader/Loader";
 
 const Dashboard = () => {
   const [currentMenuItem, setCurrentMenuItem] = useState("");
@@ -332,6 +333,7 @@ const formattedPath = formattedSegments.join(' / ');
         <Box sx={{ width: "100%", height: "100vh" }} className="cont_1">
           <Box className="sidebar-content" sx={{ flexGrow: 1, p: 1 }}>
             <DrawerHeader />
+            {/* <Loader/> */}
             <Outlet />
           </Box>
         </Box>

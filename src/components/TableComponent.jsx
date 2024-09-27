@@ -125,8 +125,8 @@ const TableComponent = ({
           ...style,
         }}
       >
-        <Table stickyHeader aria-label="sticky table">
-          <TableHead sx={{ zIndex: -1 }}>
+        <Table stickyHeader aria-label="sticky table" >
+          <TableHead>
             <TableRow>
               {heading?.map((item, index) => (
                 <TableCell
@@ -239,7 +239,7 @@ const TableComponent = ({
               ))}
             </TableRow>
           </TableHead>
-          <TableBody>
+          <TableBody sx={{position:'relative',zIndex:-1}}>
             {sortedRows
               .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
               .filter((row) => !!row)
@@ -283,7 +283,8 @@ const TableComponent = ({
                             sx={{ color: "#fff" }}
                             checked={selected.includes(row.s_no)}
                             onChange={() => handleSelectRow(row.s_no)}
-                            inputProps={{ "aria-label": `select row ${i}` }}
+                            inputProps={{ 'aria-label': `select row ${i}` }}
+                            // sx={{color:'white'}}
                           />
                           <Typography>
                             {row?.[Helpers.transform(e.head)] ?? null}
@@ -311,10 +312,10 @@ const TableComponent = ({
                                 row?.approved_status === "Approved"
                                   ? "green"
                                   : row?.approved_status === "Rejected"
-                                  ? "red"
-                                  : row?.approved_status === "Pending"
-                                  ? "blue"
-                                  : "#e5e5e5",
+                                    ? "red"
+                                    : row?.approved_status === "Pending"
+                                      ? "blue"
+                                      : "#e5e5e5", // default color for undefined status
                             }}
                           />
                           <Typography

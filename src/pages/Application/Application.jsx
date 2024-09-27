@@ -240,7 +240,7 @@ const Application = () => {
           color="rgb(228, 187, 109)"
         />
       ),
-      name: "address_details",
+      name: "address_details & nominee_details",
     },
 
     {
@@ -250,7 +250,7 @@ const Application = () => {
           color="rgb(228, 187, 109)"
         />
       ),
-      name: "surety_details",
+      name: "introducer & surety_details",
     },
 
     {

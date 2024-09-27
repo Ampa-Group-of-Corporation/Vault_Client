@@ -9,11 +9,11 @@
   }
   
   .loader {
-    width: 50px;
+    width: 100px;
     aspect-ratio: 1;
     border-radius: 50%;
     background: #000A49;
-    box-shadow: 0 0 0 0 rgb(228, 187, 109);
+    box-shadow: 0 0 0 0 rgba(224, 196, 143, 0.833);
     animation: l2 1.5s infinite linear;
     position: relative;
   }
