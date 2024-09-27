@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import {
   Box,
+  Chip,
   FormControl,
   InputLabel,
   ListSubheader,
@@ -10,7 +11,7 @@ import {
 } from "@mui/material";
 import { background_color } from "../utills/style";
 
-const DropDown = ({ isLabel, label, isSearch, data, name, value, onChange }) => {
+const DropDown = ({ isLabel, label, isSearch, data, name, value, onChange ,multiple}) => {
   const [search, setSearch] = useState("");
 
   const ITEM_HEIGHT = 48;
@@ -55,11 +56,15 @@ const DropDown = ({ isLabel, label, isSearch, data, name, value, onChange }) => 
   const handleSearchChange = (e) => {
     setSearch(e.target.value);
   };
-
+const handleDelete = (val,e) =>{
+    e.stopPropagation();
+    const newSelectedValues = value.filter((v) => v !== val);
+    onChange({ target: { name, value: newSelectedValues } });
+}
   const filteredOptions = data?.filter((item) =>
-    item.name.toLowerCase().includes(search.toLowerCase())
+    item?.name?.toLowerCase().includes(search?.toLowerCase() || "")
   );
-
+  console.log(data,'data get by thr applicationform')
   return (
     <Box sx={{ minWidth: 120 }}>
       {isLabel && (
@@ -103,9 +108,25 @@ const DropDown = ({ isLabel, label, isSearch, data, name, value, onChange }) => 
           name={name}
           label="Name"
           onChange={onChange}
+          multiple={multiple}
           MenuProps={MenuProps}
-          renderValue={(selected) => selected}
           defaultValue={!value && "Select an option"}
+          renderValue={(selected) =>
+            multiple
+              ? 
+              <Box sx={{ display: 'flex', flexWrap: 'wrap' }}>
+                {selected.map((val) => (
+                  <Chip
+                    key={val}
+                    label={val}
+                    onDelete={(e) => handleDelete(val, e)} 
+                    onMouseDown={(e) => e.stopPropagation()} 
+                    sx={{ margin: "2px", color: "#b1d0e0" }}
+                  />
+                ))}
+              </Box>
+              : selected || "Select an option"
+          }
           sx={{
             display: "block",
             background: "rgba(255,255,255,0.07)",
@@ -132,6 +153,10 @@ const DropDown = ({ isLabel, label, isSearch, data, name, value, onChange }) => 
                     "&.Mui-focused fieldset": {
                       borderColor: "transparent",
                     },
+                    "&..css-md26zr-MuiInputBase-root-MuiOutlinedInput-root":{
+                      height:0,
+                      padding: "14px 14px"
+                    }
                   },
                   input: { color: "white" },
                   fontSize: "14px",

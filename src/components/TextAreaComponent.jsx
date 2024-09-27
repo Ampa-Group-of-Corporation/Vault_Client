@@ -12,7 +12,7 @@ const TextAreaComponent = ({ textAreaLabel, size, labelStyle }) => {
         {textAreaLabel}
       </label>
       <textarea
-        rows="2"
+        rows="3"
         value={textValue}
         onClick={handleValue}
         onChange={handleValue}
@@ -21,7 +21,6 @@ const TextAreaComponent = ({ textAreaLabel, size, labelStyle }) => {
         style={{
           width: "100%",
           display: "block",
-          height: size === "small" ? "36px" : "50px",
           background: "rgba(255,255,255,0.07)",
           borderRadius: "3px",
           padding: "8px",
@@ -32,6 +31,8 @@ const TextAreaComponent = ({ textAreaLabel, size, labelStyle }) => {
           fontWeight: "300",
           fontFamily: "garet",
           outline: "none",
+          resize: "vertical",
+           
         }}
       />
     </div>

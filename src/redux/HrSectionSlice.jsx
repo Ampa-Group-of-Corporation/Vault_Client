@@ -1,6 +1,8 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 import {  instance } from "../utills/instance";
+
+
 const handleAsyncThunk = async (request, rejectWithValue) => {
   try {
     const response = await request;
@@ -31,13 +33,9 @@ export const showHrdetails = createAsyncThunk(
 
 export const updateHrsection = createAsyncThunk(
   'updateHrsection',
-  ({ id, data }, { rejectWithValue }) => handleAsyncThunk(axios.put(`https://jsonplaceholder.typicode.com/posts/${id}`, data), rejectWithValue)
+  ({ id, data }, { rejectWithValue }) => handleAsyncThunk(instance.put(`updateEmployee/${id}`, data), rejectWithValue)
 );
 
-export const deleteHrsection = createAsyncThunk(
-  'deleteHrsection',
-  (id, { rejectWithValue }) => handleAsyncThunk(axios.delete(`https://jsonplaceholder.typicode.com/posts/${id}`), rejectWithValue)
-);
 
 export const HrSectionSlice = createSlice({
   name: 'hrSection',
@@ -85,17 +83,6 @@ export const HrSectionSlice = createSlice({
         state.loading = false;
         state.error = action.payload;
       })
-      .addCase(deleteHrsection.pending, (state) => {
-        state.loading = true;
-      })
-      .addCase(deleteHrsection.fulfilled, (state, action) => {
-        state.loading = false;
-        state.users = state.users.filter((user) => user.id !== action.payload);
-      })
-      .addCase(deleteHrsection.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload;
-    });
   },
 });
 
