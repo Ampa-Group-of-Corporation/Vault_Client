@@ -7,14 +7,13 @@ import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Paper from "@mui/material/Paper";
-import { background_color, bg_color } from "../utills/style";
-import { FaLongArrowAltUp, FaLongArrowAltDown } from "react-icons/fa";
+import { bg_color } from "../utills/style";
 import Helpers from "../utills/Helpers";
-import SyncAltIcon from '@mui/icons-material/SyncAlt';
-import ImportExportIcon from '@mui/icons-material/ImportExport';
+import SyncAltIcon from "@mui/icons-material/SyncAlt";
 import Pagination from "./Pagination/Pagination";
 import CheckBoxComponent from "./CheckBoxComponent";
 import { Checkbox, Typography } from "@mui/material";
+import moment from "moment/moment";
 
 const StyledTableContainer = styled(TableContainer)`
   &::-webkit-scrollbar {
@@ -96,7 +95,6 @@ const TableComponent = ({
   };
 
   const sortedRows = React.useMemo(() => {
-  
     if (sortConfig.key) {
       return [...rows].sort((a, b) => {
         if (a[sortConfig.key] < b[sortConfig.key]) {
@@ -127,8 +125,8 @@ const TableComponent = ({
           ...style,
         }}
       >
-        <Table stickyHeader aria-label="sticky table" >
-          <TableHead sx={{zIndex:-1}}>
+        <Table stickyHeader aria-label="sticky table">
+          <TableHead sx={{ zIndex: -1 }}>
             <TableRow>
               {heading?.map((item, index) => (
                 <TableCell
@@ -142,50 +140,101 @@ const TableComponent = ({
                   }}
                   align="left"
                 >
-                  {/* Checkbox should not trigger sort, so separate events */}
                   {Helpers.transform(item.head) === "s_no" && checkBox ? (
-  <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
-    <Checkbox
-      checked={isSelectedAll}
-      onChange={handleSelectAll}
-      inputProps={{ 'aria-label': 'select all rows' }}
-      onClick={(e) => e.stopPropagation()} // Prevent sort trigger
-    />
-    {/* Flex container for S.No and sort icons */}
-    <div
-      onClick={() => handleSort(Helpers.transform(item.head))}
-      style={{ display: "flex", alignItems: "center", gap: "4px" }}
-    >
-      S.No
-      {sortConfig.key === Helpers.transform(item.head) ? (
-        sortConfig.direction === "asc" ? (
-          <SyncAltIcon style={{ marginLeft: "5px" ,transform: "rotate(90deg)",fontSize:'18px'}} />
-        ) : (
-          <SyncAltIcon style={{ marginLeft: "5px" ,transform: "rotate(90deg)",fontSize:'18px'}} />
-        )
-      ) : (
-        <SyncAltIcon style={{ opacity: 0.5, marginLeft: "5px" ,transform: "rotate(90deg)",fontSize:'16px'}} />
-      )}
-    </div>
-  </div>
-) : (
-  <div
-    onClick={() => handleSort(Helpers.transform(item.head))}
-    style={{ display: "flex", alignItems: "center", gap: "4px" ,minWidth:'120px',justifyContent:'center'}} // Ensure flex for heading and icon
-  >
-    {item?.head}
-    {sortConfig.key === Helpers.transform(item.head) ? (
-     sortConfig.direction === "asc" ? (
-      <SyncAltIcon style={{ marginLeft: "5px" ,transform: "rotate(90deg)",fontSize:'18px'}} />
-    ) : (
-      <SyncAltIcon style={{ marginLeft: "5px" ,transform: "rotate(90deg)",fontSize:'18px'}} />
-    )
-  ) : (
-    <SyncAltIcon style={{ opacity: 0.5, marginLeft: "5px" ,transform: "rotate(90deg)",fontSize:'16px'}} />
-  )}
-  </div>
-)}
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "4px",
+                      }}
+                    >
+                      <Checkbox
+                        sx={{ color: "#fff" }}
+                        checked={isSelectedAll}
+                        onChange={handleSelectAll}
+                        inputProps={{ "aria-label": "select all rows" }}
+                        onClick={(e) => e.stopPropagation()}
+                      />
 
+                      <div
+                        onClick={() => handleSort(Helpers.transform(item.head))}
+                        style={{
+                          display: "flex",
+                          gap: "4px",
+                        }}
+                      >
+                        S.No
+                        {sortConfig.key === Helpers.transform(item.head) ? (
+                          sortConfig.direction === "asc" ? (
+                            <SyncAltIcon
+                              style={{
+                                marginLeft: "5px",
+                                transform: "rotate(90deg)",
+                                fontSize: "18px",
+                              }}
+                            />
+                          ) : (
+                            <SyncAltIcon
+                              style={{
+                                marginLeft: "5px",
+                                transform: "rotate(90deg)",
+                                fontSize: "18px",
+                              }}
+                            />
+                          )
+                        ) : (
+                          <SyncAltIcon
+                            style={{
+                              opacity: 0.5,
+                              marginLeft: "5px",
+                              transform: "rotate(90deg)",
+                              fontSize: "16px",
+                            }}
+                          />
+                        )}
+                      </div>
+                    </div>
+                  ) : (
+                    <div
+                      onClick={() => handleSort(Helpers.transform(item.head))}
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "4px",
+                        minWidth: "120px",
+                      }}
+                    >
+                      {Helpers.transformString(item?.head)}
+                      {sortConfig.key === Helpers.transform(item.head) ? (
+                        sortConfig.direction === "asc" ? (
+                          <SyncAltIcon
+                            style={{
+                              marginLeft: "5px",
+                              transform: "rotate(90deg)",
+                              fontSize: "18px",
+                            }}
+                          />
+                        ) : (
+                          <SyncAltIcon
+                            style={{
+                              marginLeft: "5px",
+                              transform: "rotate(90deg)",
+                              fontSize: "18px",
+                            }}
+                          />
+                        )
+                      ) : (
+                        <SyncAltIcon
+                          style={{
+                            opacity: 0.5,
+                            marginLeft: "5px",
+                            transform: "rotate(90deg)",
+                            fontSize: "16px",
+                          }}
+                        />
+                      )}
+                    </div>
+                  )}
                 </TableCell>
               ))}
             </TableRow>
@@ -193,7 +242,7 @@ const TableComponent = ({
           <TableBody>
             {sortedRows
               .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-              .filter((row) => !!row) // Ensures that only valid rows are displayed
+              .filter((row) => !!row)
               .map((row, i) => (
                 <TableRow
                   key={i}
@@ -231,11 +280,14 @@ const TableComponent = ({
                           }}
                         >
                           <Checkbox
+                            sx={{ color: "#fff" }}
                             checked={selected.includes(row.s_no)}
                             onChange={() => handleSelectRow(row.s_no)}
-                            inputProps={{ 'aria-label': `select row ${i}` }}
+                            inputProps={{ "aria-label": `select row ${i}` }}
                           />
-                          <Typography>{row?.[Helpers.transform(e.head)] ?? null}</Typography>
+                          <Typography>
+                            {row?.[Helpers.transform(e.head)] ?? null}
+                          </Typography>
                         </div>
                       ) : Helpers.transform(e.head) === "approved_status" ? (
                         <div
@@ -262,7 +314,7 @@ const TableComponent = ({
                                   ? "red"
                                   : row?.approved_status === "Pending"
                                   ? "blue"
-                                  : "#e5e5e5", // default color for undefined status
+                                  : "#e5e5e5",
                             }}
                           />
                           <Typography
@@ -272,11 +324,13 @@ const TableComponent = ({
                               fontSize: "14px",
                             }}
                           >
-                            {row?.approved_status ?? null} {/* Fallback to null if undefined */}
+                            {row?.approved_status ?? null}{" "}
                           </Typography>
                         </div>
+                      ) : e?.transform ? (
+                        e?.transform(row[e.head])
                       ) : (
-                        row?.[Helpers.transform(e.head)] ?? null
+                        row?.[Helpers.transform(e.head)]
                       )}
                     </TableCell>
                   ))}
