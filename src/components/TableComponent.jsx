@@ -11,9 +11,8 @@ import { bg_color } from "../utills/style";
 import Helpers from "../utills/Helpers";
 import SyncAltIcon from "@mui/icons-material/SyncAlt";
 import Pagination from "./Pagination/Pagination";
-import CheckBoxComponent from "./CheckBoxComponent";
-import { Checkbox, Typography } from "@mui/material";
-import moment from "moment/moment";
+import {  Typography } from "@mui/material";
+
 
 const StyledTableContainer = styled(TableContainer)`
   &::-webkit-scrollbar {
@@ -137,6 +136,11 @@ const TableComponent = ({
                     borderBottom: "none",
                     background: bg_color,
                     cursor: "pointer",
+                    fontFamily: 'Garet',
+                    borderRight: (index === item.length - 1) ? 'none' : '0.5px solid rgb(255 255 255 / 50%)',
+                    "&:last-child": {
+                      borderRight: 0,
+                    },
                   }}
                   align="left"
                 >
@@ -148,13 +152,13 @@ const TableComponent = ({
                         gap: "4px",
                       }}
                     >
-                      <Checkbox
+                      {/* <Checkbox
                         sx={{ color: "#fff" }}
                         checked={isSelectedAll}
                         onChange={handleSelectAll}
                         inputProps={{ "aria-label": "select all rows" }}
                         onClick={(e) => e.stopPropagation()}
-                      />
+                      /> */}
 
                       <div
                         onClick={() => handleSort(Helpers.transform(item.head))}
@@ -239,7 +243,7 @@ const TableComponent = ({
               ))}
             </TableRow>
           </TableHead>
-          <TableBody sx={{position:'relative',zIndex:-1}}>
+          <TableBody sx={{ position: 'relative', zIndex: -1 }}>
             {sortedRows
               .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
               .filter((row) => !!row)
@@ -247,7 +251,8 @@ const TableComponent = ({
                 <TableRow
                   key={i}
                   sx={{
-                    "&:last-child td, &:last-child th": { border: 0 },
+                    "&:last-child td, &:last-child th": { borderBottom: '0.5px solid rgb(255 255 255 / 50%)' },
+
                     "&:nth-of-type(odd)": {
                       backgroundColor: "rgba(255,255,255,0.07)",
                     },
@@ -265,6 +270,13 @@ const TableComponent = ({
                         color: "#e5e5e5",
                         fontWeight: 600,
                         borderBottom: "none",
+                        verticalAlign: "middle",
+                        fontSize: "14px",
+                        fontFamily: 'Garet',
+                        borderRight: (i === e.length - 1) ? 'none' : '0.5px solid rgb(255 255 255 / 50%)',
+                        "&:last-child": {
+                          borderRight: 0,
+                        }
                       }}
                       size={size}
                       data={data}
@@ -279,24 +291,23 @@ const TableComponent = ({
                             alignItems: "center",
                           }}
                         >
-                          <Checkbox
+                          {/* <Checkbox
                             sx={{ color: "#fff" }}
                             checked={selected.includes(row.s_no)}
                             onChange={() => handleSelectRow(row.s_no)}
                             inputProps={{ 'aria-label': `select row ${i}` }}
                             // sx={{color:'white'}}
-                          />
-                          <Typography>
+                          /> */}
+                          <Typography sx={{ padding: '0.5rem' }}>
                             {row?.[Helpers.transform(e.head)] ?? null}
                           </Typography>
                         </div>
-                      ) : Helpers.transform(e.head) === "approved_status" ? (
+                      ) : Helpers.transform(e.head) === "status" ? (
                         <div
                           style={{
                             display: "flex",
                             alignItems: "center",
                             textAlign: "center",
-                            marginLeft: "1rem",
                             gap: "10px",
                           }}
                         >
@@ -312,21 +323,25 @@ const TableComponent = ({
                                 row?.approved_status === "Approved"
                                   ? "green"
                                   : row?.approved_status === "Rejected"
-                                    ? "red"
+                                    ? "#cc0000"
                                     : row?.approved_status === "Pending"
-                                      ? "blue"
+                                      ? "rgb(228, 187, 109)"
                                       : "#e5e5e5", // default color for undefined status
                             }}
                           />
-                          <Typography
-                            variant="body2"
-                            style={{
-                              verticalAlign: "middle",
-                              fontSize: "14px",
-                            }}
-                          >
-                            {row?.approved_status ?? null}{" "}
-                          </Typography>
+                          
+                            <Typography
+                              variant="body2"
+                              sx={{
+                                verticalAlign: "middle",
+                                fontSize: "14px",
+                                fontFamily: 'Garet',
+                                fontWeight: 600,
+                              }}
+                            >
+                              {row?.approved_status ?? null}{" "}
+                            </Typography>
+                        
                         </div>
                       ) : e?.transform ? (
                         e?.transform(row[e.head])

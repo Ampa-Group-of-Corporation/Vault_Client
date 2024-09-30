@@ -75,14 +75,16 @@ const PopOver = ({
                       cursor: "pointer",
                       // width:100,
                       ...popHoverStyle,
+                      textAlign:'left'
                     }}
                     onMouseEnter={handleMouseEnter}
                     onMouseLeave={handleMouseLeave}
                   >
                     <Link
                       to={e.route}
-                      style={{ color: "#b1d0e0" }}
+                      style={{ color: "#b1d0e0" ,fontFamily:'Cambria'}}
                       onClick={() => handleCloseMenu(e)}
+                    
                     >
                       {e.text}
                     </Link>

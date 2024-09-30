@@ -70,7 +70,7 @@ const handleDelete = (val,e) =>{
       {isLabel && (
         <InputLabel
           id="demo-multiple-chip-label"
-          sx={{ color: "#b1d0e0", fontFamily: 'garet' }}
+          sx={{ color: "#b1d0e0", fontFamily: 'Garet',fontWeight:600,fontSize:'14px'}}
         >
           {label}
         </InputLabel>
@@ -135,7 +135,7 @@ const handleDelete = (val,e) =>{
             marginTop: "1px",
             fontSize: "14px",
             fontWeight: "300",
-            fontFamily: 'garet',
+            fontFamily: 'Cambria',
             color: "#b1d0e0",
           }}
         >
@@ -161,7 +161,7 @@ const handleDelete = (val,e) =>{
                   input: { color: "white" },
                   fontSize: "14px",
                   fontWeight: "300",
-                  fontFamily: 'garet',
+                  fontFamily: 'Cambria',
                 }}
                 size="small"
                 value={search}
@@ -181,7 +181,7 @@ const handleDelete = (val,e) =>{
                 sx={{
                   fontSize: "14px",
                   fontWeight: "300",
-                  fontFamily: "garet",
+                  fontFamily: "Cambria",
                 }}
               >
                 {item.name}

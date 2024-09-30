@@ -1,6 +1,6 @@
 /* @font-face {
-  font-family: garet;
-  src: url("../assets/Fonts/Garet-Book.ttf");
+  font-family: Cambria;
+  src: url("../assets/Fonts/Cambria-Book.ttf");
 } */
 /* --------glassmorphism login------- */
 
@@ -80,8 +80,9 @@ form h3{
 label{
   display: block;
   /* margin-top: 30px; */
-  font-size: 16px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: var(--font);
 }
 input{
   display: block;

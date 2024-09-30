@@ -107,7 +107,7 @@ const InputComponent = ({
           marginTop: "5.8px",
           fontSize: "14px",
           fontWeight: "300",
-          fontFamily: "garet",
+          fontFamily: "Cambria",
           "& .MuiOutlinedInput-root": {
             "& fieldset": {
               borderColor: "transparent",

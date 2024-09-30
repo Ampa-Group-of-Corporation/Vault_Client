@@ -29,7 +29,7 @@ const TextAreaComponent = ({ textAreaLabel, size, labelStyle }) => {
           color: "#fff",
           border: "none",
           fontWeight: "300",
-          fontFamily: "garet",
+          fontFamily: "Cambria",
           outline: "none",
           resize: "vertical",
            
