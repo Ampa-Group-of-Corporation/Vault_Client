@@ -65,8 +65,7 @@ const ModalComponent = ({
               <DropDown isLabel label={"Duration"} data={duration} />
             </Grid>
             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-              {/* <InputComponent label={"Member"} isLabel size={"small"} /> */}
-              <DateComponent label={"Date"} />
+              <InputComponent label={"Member"} isLabel size={"small"} />
             </Grid>
             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
               <Box
