@@ -132,7 +132,7 @@ const handleDelete = (val,e) =>{
             background: "rgba(255,255,255,0.07)",
             borderRadius: "3px",
             padding: "0 10px",
-            marginTop: "1px",
+            marginTop: "6px",
             fontSize: "14px",
             fontWeight: "300",
             fontFamily: 'Cambria',
@@ -169,7 +169,7 @@ const handleDelete = (val,e) =>{
                 placeholder="Search..."
                 fullWidth
                 autoFocus
-                onKeyDown={(e) => e.stopPropagation()} // Prevent Select from intercepting key events
+               // Prevent Select from intercepting key events
               />
             </ListSubheader>
           )}

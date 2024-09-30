@@ -144,7 +144,7 @@ const TableComponent = ({
                   }}
                   align="left"
                 >
-                  {Helpers.transform(item.head) === "s_no" && checkBox ? (
+                  {Helpers.transform(item.head) === "s_no" ? (
                     <div
                       style={{
                         display: "flex",
@@ -283,7 +283,7 @@ const TableComponent = ({
                       onChange={onChange}
                       value={value}
                     >
-                      {Helpers.transform(e.head) === "s_no" && checkBox ? (
+                      {Helpers.transform(e.head) === "s_no" ? (
                         <div
                           style={{
                             display: "flex",

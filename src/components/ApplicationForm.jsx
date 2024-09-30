@@ -744,14 +744,6 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                   onChange={handleInputChange} />
                               </Grid>
                             )}
-                            {pathname !== '/hr' && (
-                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                                <DateComponent
-                                  label={"Birthday"}
-                                  name={"dob"}
-                                />
-                              </Grid>
-                            )}
                             {pathname == "/hr" && (
                               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                 <InputComponent
@@ -761,16 +753,6 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                   name={"age"}
                                   value={newHrData.age}
                                   onChange={handleInputChange}
-
-                                />
-                              </Grid>
-                            )}
-                            {pathname !== "/hr" && (
-                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                                <InputComponent
-                                  label={"Age"}
-                                  isLabel
-                                  size={"small"}
 
                                 />
                               </Grid>
@@ -786,16 +768,6 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                   value={newHrData.marital_status}
                                   onChange={handleInputChange}
 
-                                />
-                              </Grid>
-                            )}
-                            {pathname !== "/hr" && (
-                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                                {/* new or existing */}
-                                <DropDown
-                                  isLabel
-                                  label={"Customer Type"}
-                                  isSearch
                                 />
                               </Grid>
                             )}
@@ -901,26 +873,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                 />
                               </Grid>
                             )}
-                            {pathname !== "/hr" && (
-                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                                {/* new or existing */}
-                                <DropDown
-                                  isLabel
-                                  label={"Customer Type"}
-                                  isSearch
-                                />
-                              </Grid>
-                            )}
-                            {pathname !== "/hr" && (
-                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                                <DropDown isLabel label={"Gender"} />
-                              </Grid>
-                            )}
-                            {pathname !== "/hr" && (
-                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                                <DateComponent label={"Date of birth"} />
-                              </Grid>
-                            )}
+                           
                             {pathname !== "/hr" && (
                               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                 <DropDown
@@ -1176,19 +1129,6 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                 />
                               </Grid>
                             )}
-                            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                            <Grid container  
-                            spacing={2} 
-                            paddingLeft={"16px"} 
-                            paddingTop={"16px"} 
-                            sx={{justifyContent:'flex-end'}}
-                            >
-                              <RangeSlider
-                              value={sliderValue}
-                              onChange={handleSliderChange}
-                            />
-                            </Grid>
-                            </Grid>
                             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                               <Grid container spacing={2}>
                                 <Grid
