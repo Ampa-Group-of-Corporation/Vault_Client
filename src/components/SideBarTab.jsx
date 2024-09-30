@@ -16,7 +16,7 @@ const SideBarTab = ({ tabs, hoverIndex, setHoverIndex,setSelectedtab }) => {
     e.currentTarget.style.boxShadow = "none";
   };
 
-  const  selectedForm=(event)=>{
+  const selectedForm=(event)=>{
     setSelectedtab(event)
   }
   return (
@@ -27,7 +27,8 @@ const SideBarTab = ({ tabs, hoverIndex, setHoverIndex,setSelectedtab }) => {
             width: "100px",
             background: "rgba(255, 255, 255, 0.13)",
             backdropFilter: "blur(10px)",
-            // height:'100vh'
+            marginTop:1,
+             height:'110vh'
           }}
         >
           {tabs?.map((e,i) => (

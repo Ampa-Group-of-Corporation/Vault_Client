@@ -3,7 +3,7 @@ import ApplicationForm from "./ApplicationForm";
 import { FaAddressCard, FaTv, FaUser } from "react-icons/fa";
 import { IoDocumentAttach, IoSettings } from "react-icons/io5";
 
-const EmployeeDetails = () => {
+const AddEmployee = () => {
     const [hoverIndex, setHoverIndex] = useState(null);
 
     const arr = [
@@ -49,7 +49,7 @@ const EmployeeDetails = () => {
               color="rgb(228, 187, 109)"
             />
           ),
-          name: "settings",
+          name: "change_password",
         },
       ];
   return (
@@ -63,4 +63,4 @@ const EmployeeDetails = () => {
   );
 };
 
-export default EmployeeDetails;
+export default AddEmployee;

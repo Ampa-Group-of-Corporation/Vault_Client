@@ -14,6 +14,7 @@ import { Settings } from "@mui/icons-material";
 import PopOver from "../../components/PopOver";
 import SideBarComponent from "../../components/SideBarComponent";
 import { font_color } from "../../utills/style";
+import Loader from "../../components/loader/Loader";
 
 const Dashboard = () => {
   const [currentMenuItem, setCurrentMenuItem] = useState("");
@@ -29,16 +30,6 @@ const Dashboard = () => {
   const sidebarRef = useRef(null);
   const outSideRef = useRef(null);
  
-  const path = pathname; 
-  const segments = path.split('/').filter(Boolean); 
-
-
-const formattedSegments = segments.map(seg => 
-  seg.charAt(0).toUpperCase() + seg.slice(1).toLowerCase()
-);
-
-const formattedPath = formattedSegments.join(' / ');
-
   const arr = [
     { text: "gowtham@ampa.co.in" },
     { text: "7904244346" },
@@ -125,6 +116,15 @@ const formattedPath = formattedSegments.join(' / ');
  const handleOpenBar = () =>{
   setIsSidebarVisible(!isSidebarVisible)
  }
+ const path = pathname;
+  const segments = path.split('/').filter(Boolean);
+ 
+ 
+const formattedSegments = segments.map(seg =>
+  seg.charAt(0).toUpperCase() + seg.slice(1).toLowerCase()
+);
+ 
+const formattedPath = formattedSegments.join(' / ');
   return (
     <main className={`dashboard-container ${isSearchActive ? "search" : ""}`}>
       {isSidebarVisible && (
@@ -333,6 +333,7 @@ const formattedPath = formattedSegments.join(' / ');
         <Box sx={{ width: "100%", height: "100vh" }} className="cont_1">
           <Box className="sidebar-content" sx={{ flexGrow: 1, p: 1 }}>
             <DrawerHeader />
+            {/* <Loader/> */}
             <Outlet />
           </Box>
         </Box>

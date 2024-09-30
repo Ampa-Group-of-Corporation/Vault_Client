@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import {
   Box,
+  Chip,
   FormControl,
   InputLabel,
   ListSubheader,
@@ -8,12 +9,14 @@ import {
   Select,
   TextField,
 } from "@mui/material";
+import { background_color } from "../utills/style";
 
-const DropDown = ({ isLabel, label,isSearch,data }) => {
-  const [state, setState] = useState("");
+const DropDown = ({ isLabel, label, isSearch, data, name, value, onChange ,multiple}) => {
   const [search, setSearch] = useState("");
+
   const ITEM_HEIGHT = 48;
   const ITEM_PADDING_TOP = 8;
+
   const MenuProps = {
     PaperProps: {
       style: {
@@ -44,26 +47,30 @@ const DropDown = ({ isLabel, label,isSearch,data }) => {
     disableAutoFocusItem: true,
   };
 
-
   const handleChange = (event) => {
-    setState(event.target.value);
-    setSearch("");
+    const selectedValue = event.target.value;
+    onChange({ target: { name, value: selectedValue } }); // Pass name and value to onChange
+    setSearch(""); // Reset search on selection
   };
 
   const handleSearchChange = (e) => {
     setSearch(e.target.value);
   };
-
+const handleDelete = (val,e) =>{
+    e.stopPropagation();
+    const newSelectedValues = value.filter((v) => v !== val);
+    onChange({ target: { name, value: newSelectedValues } });
+}
   const filteredOptions = data?.filter((item) =>
-    item.name.toLowerCase().includes(search.toLowerCase())
+    item?.name?.toLowerCase().includes(search?.toLowerCase() || "")
   );
-
+  console.log(data,'data get by thr applicationform')
   return (
     <Box sx={{ minWidth: 120 }}>
       {isLabel && (
         <InputLabel
           id="demo-multiple-chip-label"
-          sx={{ color: "#b1d0e0", fontFamily:'garet' }}
+          sx={{ color: "#b1d0e0", fontFamily: 'garet' }}
         >
           {label}
         </InputLabel>
@@ -86,22 +93,40 @@ const DropDown = ({ isLabel, label,isSearch,data }) => {
             },
           },
           margin: "0px",
-          "& .css-hfutr2-MuiSvgIcon-root-MuiSelect-icon":{
-            color:"#b1d0e0"
+          "& .css-hfutr2-MuiSvgIcon-root-MuiSelect-icon": {
+            color: "#b1d0e0",
           },
-          "& .css-bpeome-MuiSvgIcon-root-MuiSelect-icon":{
-             color:"#b1d0e0"
-          }
+          "& .css-bpeome-MuiSvgIcon-root-MuiSelect-icon": {
+            color: "#b1d0e0",
+          },
         }}
       >
         <Select
           labelId="demo-simple-select-label"
           id="demo-simple-select"
-          value={state}
+          value={value}
+          name={name}
           label="Name"
-          onChange={handleChange}
+          onChange={onChange}
+          multiple={multiple}
           MenuProps={MenuProps}
-          renderValue={(selected) => selected || "Select an option"}
+          defaultValue={!value && "Select an option"}
+          renderValue={(selected) =>
+            multiple
+              ? 
+              <Box sx={{ display: 'flex', flexWrap: 'wrap' }}>
+                {selected.map((val) => (
+                  <Chip
+                    key={val}
+                    label={val}
+                    onDelete={(e) => handleDelete(val, e)} 
+                    onMouseDown={(e) => e.stopPropagation()} 
+                    sx={{ margin: "2px", color: "#b1d0e0" }}
+                  />
+                ))}
+              </Box>
+              : selected || "Select an option"
+          }
           sx={{
             display: "block",
             background: "rgba(255,255,255,0.07)",
@@ -110,44 +135,55 @@ const DropDown = ({ isLabel, label,isSearch,data }) => {
             marginTop: "1px",
             fontSize: "14px",
             fontWeight: "300",
-            fontFamily:'garet',
+            fontFamily: 'garet',
             color: "#b1d0e0",
           }}
         >
-         {isSearch&& <ListSubheader sx={{ background: "#888" }}>
-            <TextField
-              sx={{
-                "& .MuiOutlinedInput-root": {
-                  "& fieldset": {
-                    borderColor: "transparent",
+          {isSearch && (
+            <ListSubheader sx={{ background: background_color }}>
+              <TextField
+                sx={{
+                  "& .MuiOutlinedInput-root": {
+                    "& fieldset": {
+                      borderColor: "transparent",
+                    },
+                    "&:hover fieldset": {
+                      borderColor: "transparent",
+                    },
+                    "&.Mui-focused fieldset": {
+                      borderColor: "transparent",
+                    },
+                    "&..css-md26zr-MuiInputBase-root-MuiOutlinedInput-root":{
+                      height:0,
+                      padding: "14px 14px"
+                    }
                   },
-                  "&:hover fieldset": {
-                    borderColor: "transparent",
-                  },
-                  "&.Mui-focused fieldset": {
-                    borderColor: "transparent",
-                  },
-                },
-                input: { color: "white" },
-                fontSize: "14px",
-                fontWeight: "300",
-                fontFamily:'garet',
-              }}
-              size="small"
-              value={search}
-              
-              onChange={handleSearchChange}
-              placeholder="Search..."
-              fullWidth
-              autoFocus
-              onKeyDown={(e) => e.stopPropagation()} //----- (dont remove this commant)----- Prevent Select from intercepting key events
-            />
-          </ListSubheader>}
+                  input: { color: "white" },
+                  fontSize: "14px",
+                  fontWeight: "300",
+                  fontFamily: 'garet',
+                }}
+                size="small"
+                value={search}
+                onChange={handleSearchChange}
+                placeholder="Search..."
+                fullWidth
+                autoFocus
+                onKeyDown={(e) => e.stopPropagation()} // Prevent Select from intercepting key events
+              />
+            </ListSubheader>
+          )}
           {filteredOptions?.length > 0 ? (
             filteredOptions?.map((item) => (
-              <MenuItem value={item.name} key={item.id} sx={{ fontSize: "14px",
-                fontWeight: "300",
-                fontFamily:'garet',}}>
+              <MenuItem
+                value={item.name}
+                key={item.id}
+                sx={{
+                  fontSize: "14px",
+                  fontWeight: "300",
+                  fontFamily: "garet",
+                }}
+              >
                 {item.name}
               </MenuItem>
             ))

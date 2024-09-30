@@ -1,7 +1,7 @@
 import { Box, Card, Grid, Typography } from "@mui/material";
 import React, { useState } from "react";
 import TabComponent from "../../components/Tabs/TabComponent";
-import { background, background_color, bg_color, side_bar_bg, text_color, touchbtn_bg } from "../../utills/style";
+import { background, background_color, bg_color, side_bar_bg, success, text_color, touchbtn_bg } from "../../utills/style";
 import TableComponent from "../../components/TableComponent";
 import ApplicationForm from "../../components/ApplicationForm";
 import { FaAddressCard, FaUser } from "react-icons/fa";
@@ -184,6 +184,45 @@ const Application = () => {
       total_duration: "-",
       remaining_duration: "-",
     },
+    {
+      lot_no: 9,
+      chit_id: "20000/513/25",
+      transfer_at: "-",
+      transfer_by: "-",
+      transfer_on: "-",
+      transfer_to: "-",
+      total_amount: "-",
+      received_amount: "-",
+      due_amount: "-",
+      total_duration: "-",
+      remaining_duration: "-",
+    },
+    {
+      lot_no: 10,
+      chit_id: "20000/513/25",
+      transfer_at: "-",
+      transfer_by: "-",
+      transfer_on: "-",
+      transfer_to: "-",
+      total_amount: "-",
+      received_amount: "-",
+      due_amount: "-",
+      total_duration: "-",
+      remaining_duration: "-",
+    },
+    {
+      lot_no: 11,
+      chit_id: "20000/513/25",
+      transfer_at: "-",
+      transfer_by: "-",
+      transfer_on: "-",
+      transfer_to: "-",
+      total_amount: "-",
+      received_amount: "-",
+      due_amount: "-",
+      total_duration: "-",
+      remaining_duration: "-",
+    },
   ];
   console.log(selected);
   const [hoverIndex, setHoverIndex] = useState(null);
@@ -201,7 +240,7 @@ const Application = () => {
           color="rgb(228, 187, 109)"
         />
       ),
-      name: "address_details",
+      name: "address_details & nominee_details",
     },
 
     {
@@ -211,7 +250,7 @@ const Application = () => {
           color="rgb(228, 187, 109)"
         />
       ),
-      name: "surety_details",
+      name: "introducer & surety_details",
     },
 
     {
@@ -295,8 +334,9 @@ const Application = () => {
                       text={"Add"}
                       style={{ float: "right" }}
                       onClick={openTransferModal}
-                      touchStyle={{background:'#1b5e20'}}
-                      hoverGreen={true} 
+                      touchStyle={{background:success,"& .css-6h10dy-MuiButtonBase-root-MuiButton-root:hover":{
+                        background:'#32a852'
+                      }}}
                     />
                   </Grid>
                   </Grid>
@@ -320,13 +360,15 @@ const Application = () => {
                     </Grid>
                     <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
                       <TouchButton text={"Reset"} style />
-                    </Grid>
+                    </Grid> 
                     <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
                     <TouchButton
                       text={"Add"}
                       style={{ float: "right" }}
                       onClick={openRemovalModal}
-                      touchStyle={{background:touchbtn_bg}}
+                      touchStyle={{background:success,"& .MuiButtonBase-root-MuiButton-root:hover":{
+                        background:'#32a852',
+                      }}}
                     />
                   </Grid>
                   </Grid>
