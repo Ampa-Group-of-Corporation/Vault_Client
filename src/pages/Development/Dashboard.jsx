@@ -1,27 +1,10 @@
-import {
-  Box,
-  Grid,
-  Card,
-  Button,
-  Modal,
-  Typography,
-  Checkbox,
-  colors,
-} from "@mui/material";
+import { Box, Grid, Card, Modal } from "@mui/material";
 import React, { useState } from "react";
 import { background_color } from "../../utills/style";
-import InputComponent from "../../components/InputComponent";
 import DropDown from "../../components/DropDown";
 import TableComponent from "../../components/TableComponent";
-import SubmitButton from "../../components/Buttons/SubmitButton";
 import ApplicationForm from "../../components/ApplicationForm";
-// testing icon
-import {
-  FaAddressBook,
-  FaRegAddressBook,
-  FaRegUser,
-  FaUser,
-} from "react-icons/fa";
+import { FaRegAddressBook, FaRegUser } from "react-icons/fa";
 import { LiaBalanceScaleRightSolid } from "react-icons/lia";
 import { GrDocumentStore } from "react-icons/gr";
 import { IoSettingsOutline } from "react-icons/io5";
@@ -31,17 +14,6 @@ import ModalComponent from "../../components/ModalComponent";
 import CheckBoxComponent from "../../components/CheckBoxComponent";
 
 const heading = [
-  {
-    id: 1,
-    head: "S No",
-    transform: (data) => {
-      return (
-        <>
-          <CheckBoxComponent data={data} />
-        </>
-      );
-    },
-  },
   { id: 2, head: "Chit Id" },
   { id: 3, head: "Members" },
   { id: 4, head: "Amount" },
@@ -111,7 +83,6 @@ const rows = [
 ];
 
 const Dashboard = () => {
-  const [test, setTest] = useState("");
   const [hoverIndex, setHoverIndex] = useState(null);
   const [seriesOpen, setSeriesOpen] = useState(false);
   const [selectedSeries, setSelectedSeries] = useState(false);
@@ -125,6 +96,7 @@ const Dashboard = () => {
   const onCloseModal = () => {
     setSelectedSeries(false);
   };
+  console.log("seleted data...",selectedSeries)
   const arr = [
     {
       icon: (
@@ -142,7 +114,7 @@ const Dashboard = () => {
           color="rgb(228, 187, 109)"
         />
       ),
-      name: "foreman_ticket_details",
+      name: "series_creation",
     },
     {
       icon: (
@@ -196,7 +168,11 @@ const Dashboard = () => {
                 <DateComponent label={"Date"} />
               </Grid>
               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <TouchButton text={"Add"} onClick={seriesModalOpen} style={{marginTop:3}} />
+                <TouchButton
+                  text={"Add"}
+                  onClick={seriesModalOpen}
+                  style={{ marginTop: 3 }}
+                />
               </Grid>
             </Grid>
           </Box>
@@ -205,18 +181,19 @@ const Dashboard = () => {
               heading={heading}
               rows={rows}
               selectedData={setSelectedSeries}
-              checkBox
-              // openModal
-              size={"small"}
+              openModal
             />
           </Box>
           <div>
             <br />
           </div>
         </Box>
-        <ModalComponent open={seriesOpen} onClose={seriesModalclose} />
+        <ModalComponent
+          open={seriesOpen}
+          onClose={seriesModalclose}
+          seriesCretion
+        />
       </Card>
-      {/* create group details */}
       <Modal
         open={selectedSeries}
         onClose={onCloseModal}
