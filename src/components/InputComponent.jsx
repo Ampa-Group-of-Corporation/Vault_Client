@@ -19,11 +19,14 @@ const InputComponent = ({
   edit,
   capital,
   email,
+  empId,
   errorText,
   style,
   labelStyle,
   multiline,
   disabled,
+  test,
+  pswdIcon
 }) => {
   const [isvisible, setIsVisible] = useState(false);
 
@@ -37,8 +40,8 @@ const InputComponent = ({
       return;
     }
 
-    let { value } = event?.target || {};
-    if (!event?.target) return;
+    let { value } = event.target ;
+  
 
     if (adhar) {
       value = value.replace(/[^0-9]/g, "").slice(0, 12);
@@ -51,7 +54,7 @@ const InputComponent = ({
       value = value.charAt(0).toUpperCase() + value.slice(1);
     }
 
-    onChange({ target: { name, value } });
+    onChange(value);
   };
 
 
@@ -60,10 +63,19 @@ const InputComponent = ({
     const aadhaarValidation = /^[0-9]{12}$/;
     return aadhaarValidation.test(value.replace(/\s+/g, "")); // Remove spaces before testing
   };
+   // Employee ID validation (example regex, adjust as needed)
+   const isValidEmpId = (value) => /^[a-zA-Z0-9]+$/.test(value);
+
   const getHelperText = () => {
-    if (email && !emailValidation.test(String(value).toLowerCase())) {
-      return errorText || "Invalid email address";
-    }
+    // if (email && !emailValidation.test(String(value).toLowerCase())) {
+    //   return errorText || "Invalid email address";
+    // }
+    // if (!empId && !value) {
+    //   return errorText || "Employee ID is required"; // Show error if the field is empty
+    // }
+    // if (empId && !isValidEmpId(String(value))) {
+    //   return errorText || "Invalid Employee ID";
+    // }
 
     if (adhar && !isValidAadhaar(value)) {
       return "Aadhaar must be 12 digits long";
@@ -97,6 +109,7 @@ const InputComponent = ({
         multiline={multiline}
         disabled={disabled}
         rows={4}
+        
         sx={{
           ...style,
           display: "block",
@@ -128,9 +141,11 @@ const InputComponent = ({
           },
           input: { color: "#e5e5e5" },
           "& .MuiFormHelperText-root": {
-            color: "red",
+            color: "#f3de05",
             lineHeight: "1",
             margin: 0,
+            letterSpacing:1.5,
+            fontSize:12,
           },
           '& .css-1gejjct-MuiFormControl-root-MuiTextField-root': {
             height: 'auto'
@@ -144,7 +159,7 @@ const InputComponent = ({
         }}
         InputProps={{
           endAdornment: (
-            <InputAdornment position="end">
+            <> {pswdIcon&& <InputAdornment position="end">
               {!password ? (
                 <IconButton sx={{ color: "red", fontSize: "20px", cursor: "none" }}>
                   {email &&
@@ -157,7 +172,8 @@ const InputComponent = ({
                   {isvisible ? <IoIosEye /> : <FaEyeSlash />}
                 </IconButton>
               )}
-            </InputAdornment>
+            </InputAdornment>}</>
+          
           ),
         }}
         type={type === "password" && isvisible ? "text" : type}
