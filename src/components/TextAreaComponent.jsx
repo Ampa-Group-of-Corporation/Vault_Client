@@ -8,11 +8,11 @@ const TextAreaComponent = ({ textAreaLabel, size, labelStyle }) => {
   };
   return (
     <div>
-      <label style={{ color: "#b1d0e0", fontSize: 18, ...labelStyle }}>
+      <label style={{ color: "#b1d0e0", fontSize: 14, ...labelStyle }}>
         {textAreaLabel}
       </label>
       <textarea
-        rows="3"
+        rows="1"
         value={textValue}
         onClick={handleValue}
         onChange={handleValue}
@@ -25,11 +25,11 @@ const TextAreaComponent = ({ textAreaLabel, size, labelStyle }) => {
           borderRadius: "3px",
           padding: "8px",
           marginTop: "5.8px",
-          fontSize: "20px",
+          fontSize: "18px",
           color: "#fff",
           border: "none",
           fontWeight: "300",
-          fontFamily: "garet",
+          fontFamily: "Cambria",
           outline: "none",
           resize: "vertical",
            

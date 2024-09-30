@@ -1,12 +1,11 @@
 .bubbly-button {
-  font-family: "Helvetica", "Arial", sans-serif;
+  font-family: var(--font);
   display: inline-block;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   font-variant: 10;
-  padding: 1em 2em;
-  /* margin-top: 100px; */
-  /* margin-bottom: 60px; */
+  padding: .5rem;
+ letter-spacing: 0.5px;
   -webkit-appearance: none;
   appearance: none;
   font-weight: 600;

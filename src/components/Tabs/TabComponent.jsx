@@ -40,9 +40,10 @@ const AntTab = styled((props) => <Tab disableRipple {...props} />)(
       minWidth: 0,
     },
 
-    fontWeight: theme.typography.fontWeightRegular,
+    fontWeight:600,
+    letterSpacing:"0.5px",
     color: btn_color,
-    fontFamily: ["-apple-system", "BlinkMacSystemFont", '"Segoe UI"'].join(","),
+    fontFamily: ["Garet", "BlinkMacSystemFont", '"Segoe UI"'].join(","),
     "&:hover": {
       color: "#fff",
       opacity: 1,

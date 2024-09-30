@@ -31,6 +31,8 @@ const CheckBoxComponent = ({ name, checkLabel, checked, onChange }) => {
         sx={{
           color: "#4caf50",
           fontSize: 18,
+          fontFamily:'Garet',
+          fontWeight:600
         }}
       />
     </Box>
