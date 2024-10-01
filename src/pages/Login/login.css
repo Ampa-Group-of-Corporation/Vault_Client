@@ -1,10 +1,11 @@
+
 /* @font-face {
   font-family: Cambria;
   src: url("../assets/Fonts/Cambria-Book.ttf");
 } */
 /* --------glassmorphism login------- */
 
-
+/*
   .background {
     width: 90%; 
     max-width: 430px; 
@@ -45,7 +46,7 @@
     right: -60px;
     bottom: -60px;
   }
-
+*/
 
 form {
   width: 90%; 
@@ -60,7 +61,7 @@ form {
   position: absolute;
   transform: translate(-50%, -50%);
   top: 50%;
-  left: 50%;
+  left: 35%;
 }
 form *{
   font-family: 'Poppins',sans-serif;

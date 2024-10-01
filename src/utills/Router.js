@@ -11,10 +11,12 @@ import Reports from "../components/Reports";
 import Groups from "../components/Groups";
 import AddEmployee from "../components/AddEmployee";
 import EmployeeList from "../components/EmployeeList";
+import ForgetPassword from "../pages/Login/ForgetPassword";
 
 const Router = () => {
   return useRoutes([
     { path: "/login", element: <Login /> },
+    { path: "/forgetPassword", element: <ForgetPassword /> },
 
     {
       path: "/",
