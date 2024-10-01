@@ -40,7 +40,8 @@ const InputComponent = ({
       return;
     }
 
-    let { value } = event.target ;
+    let { value } = event?.target || {};
+    if (!event?.target) return;
   
 
     if (adhar) {
@@ -54,7 +55,7 @@ const InputComponent = ({
       value = value.charAt(0).toUpperCase() + value.slice(1);
     }
 
-    onChange(value);
+    onChange({ target: { name, value } });
   };
 
 
@@ -77,13 +78,13 @@ const InputComponent = ({
     //   return errorText || "Invalid Employee ID";
     // }
 
-    if (adhar && !isValidAadhaar(value)) {
-      return "Aadhaar must be 12 digits long";
-    }
+    // if (adhar && !isValidAadhaar(value)) {
+    //   return "Aadhaar must be 12 digits long";
+    // }
 
-    if (capital && value !== value.charAt(0).toUpperCase() + value.slice(1)) {
-      return "First letter must be capitalized";
-    }
+    // if (capital && value !== value.charAt(0).toUpperCase() + value.slice(1)) {
+    //   return "First letter must be capitalized";
+    // }
 
     return "";
   };
