@@ -418,12 +418,15 @@ const Application = () => {
         onClose={closeModal}
         transferCretion={modalType === "transfer"}
         removalCretion={modalType === "removal"}
+        seriesCretion ={modalType === "series"}
         title={
           modalType === "transfer"
             ? "Transfer Details"
             : modalType === "removal"
             ? "Removal Details"
-            : ""
+            : modalType === "series"
+            ? "Series Creation Details"
+            : "" 
         }
       />
     </div>

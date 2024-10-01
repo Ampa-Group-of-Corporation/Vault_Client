@@ -120,6 +120,7 @@ const EmployeeList = () => {
                   onChange={handleInputSearch}
                   value={search}
                   placeholder={"Enter Employee Name"}
+                  
                 />
               </Grid>
               <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>

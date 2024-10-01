@@ -25,8 +25,12 @@ const InputComponent = ({
   labelStyle,
   multiline,
   disabled,
+<<<<<<< Updated upstream
   test,
   pswdIcon
+=======
+  prefix
+>>>>>>> Stashed changes
 }) => {
   const [isvisible, setIsVisible] = useState(false);
 
@@ -45,7 +49,7 @@ const InputComponent = ({
   
 
     if (adhar) {
-      value = value.replace(/[^0-9]/g, "").slice(0, 12);
+      value = value?.replace(/[^0-9]/g, "").slice(0, 12);
       let parts = [];
       for (let i = 0; i < value.length; i += 4) {
         parts.push(value.substr(i, 4));
@@ -58,11 +62,9 @@ const InputComponent = ({
     onChange({ target: { name, value } });
   };
 
-
-
   const isValidAadhaar = (value) => {
     const aadhaarValidation = /^[0-9]{12}$/;
-    return aadhaarValidation.test(value.replace(/\s+/g, "")); // Remove spaces before testing
+    return aadhaarValidation.test(value?.replace(/\s+/g, "")); // Remove spaces before testing
   };
    // Employee ID validation (example regex, adjust as needed)
    const isValidEmpId = (value) => /^[a-zA-Z0-9]+$/.test(value);
@@ -175,6 +177,11 @@ const InputComponent = ({
               )}
             </InputAdornment>}</>
           
+          ),
+          startAdornment: (
+            <InputAdornment position="start">
+              <div style={{color:'white'}}>{prefix}</div>
+            </InputAdornment>
           ),
         }}
         type={type === "password" && isvisible ? "text" : type}

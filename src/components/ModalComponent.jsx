@@ -1,11 +1,10 @@
-import { Box, Card, Grid, Modal, Typography } from "@mui/material";
-import React from "react";
+import { Box, Card, colors, Grid, Modal, Typography } from "@mui/material";
+import React, { useEffect, useState } from "react";
 import InputComponent from "./InputComponent";
 import DropDown from "./DropDown";
 import { background_color } from "../utills/style";
 import TouchButton from "./Buttons/TouchButton";
-import SubmitButton from "./Buttons/SubmitButton";
-import DateComponent from "./DateComponent";
+import Helpers from "../utills/Helpers";
 
 const ModalComponent = ({
   open,
@@ -26,6 +25,41 @@ const ModalComponent = ({
     { id: 2, name: "Monthly" },
     { id: 3, name: "fortnight)" },
   ];
+  const [first, setFirst] = useState({ chit_id: "", amt: "" });
+  const [second, setSecond] = useState(0);
+  const [alphabetCount, setAlphabetCount] = useState(0); 
+  
+  const checking = (e) => {
+      const { value, name } = e.target;
+      if (name === "chit_id") {
+        if (/\s/.test(value)) {
+          return;
+      }
+          if (value === "") {
+              setFirst({ ...first, [name]: value });
+              setSecond(0);
+              setAlphabetCount(0);
+              return; 
+          }
+          const currentAlphabets = value.match(/[a-zA-Z]/g) || [];
+          if (currentAlphabets.length > 1) {
+              return; 
+          }
+          if (/^[0-9]*[a-zA-Z]?$/.test(value)) {
+              setFirst({ ...first, [name]: value });
+              setAlphabetCount(currentAlphabets.length); 
+          }
+      } else {
+          setFirst({ ...first, [name]: value });
+      }
+      if (first.chit_id.match(/[0-9A-Za-z]/)) {
+          setSecond(Helpers.convertValue(value));
+          console.log("checking...", Helpers.convertValue(value));
+      }else {
+        setSecond(0); 
+    }
+  };
+  console.log("checking...",title,seriesCretion);
   return (
     <Modal
       open={open}
@@ -46,9 +80,10 @@ const ModalComponent = ({
             fontWeight: "600",
             fontSize: "18px",
             color: "#b1d0e0",
+            margin:'8px'
           }}
         >
-          {title}
+          {seriesCretion == true && "Series Creation Details" || transferCretion == true && "Transfer Details"|| removalCretion == true && "Removal Details"}
         </Typography>
         {seriesCretion && (
           <Grid container spacing={2}>
@@ -56,13 +91,18 @@ const ModalComponent = ({
               <DropDown isSearch isLabel label={"Branch"} data={Branch} />
             </Grid>
             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-              <InputComponent label={"Series"} isLabel size={"small"} />
+            <InputComponent name={"chit_id"} value={first.chit_id} isLabel label={"Series"} onChange={checking} prefix='MC'sx={{colors:'white'}} size={"small"}/>
             </Grid>
+           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+           <InputComponent name={"amt"} isLabel label={"Amount"} value={second} size={"small"}/>
+          </Grid>
             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-              <InputComponent label={"Amount"} isLabel size={"small"} />
-            </Grid>
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-              <DropDown isLabel label={"Duration"} data={duration} />
+              <DropDown
+                isLabel
+                label={"Duration Type"}
+                data={duration}
+                disabled
+              />
             </Grid>
             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
               <InputComponent label={"Member"} isLabel size={"small"} />

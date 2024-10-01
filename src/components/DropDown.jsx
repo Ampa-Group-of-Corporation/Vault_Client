@@ -11,7 +11,7 @@ import {
 } from "@mui/material";
 import { background_color } from "../utills/style";
 
-const DropDown = ({ isLabel, label, isSearch, data, name, value, onChange ,multiple}) => {
+const DropDown = ({ isLabel, label, isSearch, data, name, value, onChange ,multiple,disabled}) => {
   const [search, setSearch] = useState("");
 
   const ITEM_HEIGHT = 48;
@@ -176,6 +176,7 @@ const handleDelete = (val,e) =>{
           {filteredOptions?.length > 0 ? (
             filteredOptions?.map((item) => (
               <MenuItem
+                disabled={disabled && (item.name === 'Weekly' || item.name === 'fortnight)')} 
                 value={item.name}
                 key={item.id}
                 sx={{

@@ -54,6 +54,37 @@ class Helpers {
       ...options,
     });
   }
+  convertValue = (value) => {
+    const ConversionValue = {
+      'L': 100000,
+      'l': 100000,
+      'K': 1000,
+      'k': 1000,
+      'C': 10000000,
+      'c': 10000000
+    };
+  
+    if (value.length <= 1) {
+      return value;
+    }
+    let PointValue = parseFloat(value);
+  
+    const insertionValue = value.charAt(value.length - 1);
+    if (ConversionValue.hasOwnProperty(insertionValue)) {
+      PointValue *= ConversionValue[insertionValue];
+    }
+    return PointValue;
+  }
+  
+  toolTipValue = (value) => {
+    let statuses = {
+      'Rejected' :'Your request is Rejected.please contact admin',
+      'Pending' : 'Request is pending for approval',
+    }
+    
+      return statuses[value] || "" ;
+    
+  }  
 }
 
 export default new Helpers();
