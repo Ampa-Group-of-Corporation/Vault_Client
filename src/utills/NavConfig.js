@@ -28,7 +28,7 @@ const NavConfig = [
     submenu: [
       { id: 33, route: "/development/groups", text: "Groups" },
       { id: 34, route: "/development/application", text: "Application" },
-      { id: 35, route: "/development/proposed", text: "Proposed" },
+      { id: 35, route: "/development/", text: "Proposed" },
       { id: 36, route: "/development/reports", text: "Reports" },
     ],
   },

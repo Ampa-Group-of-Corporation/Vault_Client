@@ -4,15 +4,19 @@
   box-sizing: border-box;
 }
 @font-face {
-  font-family: Garet;
+  font-family: Cambria;
   src: url('https://fonts.googleapis.com/css2?family=Cambria:wght@700&display=swap')
 }
-body{
+@font-face {
   font-family: 'Garet';
+  src: url("../src/components/assets/Fonts/Garet-Book.ttf") format('truetype'); /* Specify format for better compatibility */
+}
+body{
+  font-family: 'Cambria';
   background: #000A49;
 }
 :root {
-  --font: "Montserrat", system-ui, sans-serif;
+  --font: "Garet", system-ui, sans-serif;
   --max-width: 1400px;
   --i-padding: 0.6rem;
   --o-padding: 1.6rem;

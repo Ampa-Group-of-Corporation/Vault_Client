@@ -67,7 +67,7 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
       top: "0%",
       left: "0",
       backdropFilter: "blur(1rem)",
-      zIndex: 3,
+      zIndex: 5,
       borderRadius: "0px 10px 10px 0",
       background: "#40688260",
       padding:'10px',

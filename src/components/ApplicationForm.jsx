@@ -15,9 +15,11 @@ import { text_color } from "../utills/style";
 import CheckBoxComponent from "./CheckBoxComponent";
 import TextAreaComponent from "./TextAreaComponent";
 import Loader from '../components/loader/Loader'
+import RangeSlider from "./RangeSlider";
 
 const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
   const [selected, setSelected] = useState(data[0].name);
+  const [sliderValue, setSliderValue] = useState([5, 30]);
   const [selectedStatus, setSelectedStatus] = useState(null);
   const { pathname } = useLocation();
 
@@ -229,7 +231,11 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
     setSelectedDocuments(value);
   };
 
+  const handleSliderChange = (event, newValue) => {
+    setSliderValue(newValue); 
+  };
 
+  console.log(sliderValue, 'silderVa;ue get...')
   const salutation = [
     { id: 1, name: "MR" },
     { id: 2, name: "MRS" },
@@ -372,9 +378,6 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
     }
   };
 
-
-  // if (loading) return <Loader />;
-  // if (error) return <p>Error: {error}</p>;
 
   const commonApplicationLabels = [
     { id: 1, name: "Personal Photo" },
@@ -562,8 +565,9 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                           textAlign: "center",
                           color: "#b1d0e0",
                           fontWeight: "600",
+                          fontFamily:'Garet',
                           padding: "3px",
-                          marginTop:'1rem'
+                          marginTop: '1rem'
                         }}
                       >
                         {Helpers.transformString(selected)}
@@ -599,7 +603,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                         sx={{
                           height: "90vh",
                           overflow: "auto",
-                          marginTop:"0.5rem",
+                          marginTop: "0.5rem",
                           "& .css-1ic19cg-MuiGrid-root": {
                             width: "100%",
                           },
@@ -616,7 +620,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                           "&::-webkit-scrollbar-track": {
                             backgroundColor: "transparent",
                           },
-                     
+
                         }}
                       >
 
@@ -740,14 +744,6 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                   onChange={handleInputChange} />
                               </Grid>
                             )}
-                            {pathname !== '/hr' && (
-                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                                <DateComponent
-                                  label={"Birthday"}
-                                  name={"dob"}
-                                />
-                              </Grid>
-                            )}
                             {pathname == "/hr" && (
                               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                 <InputComponent
@@ -757,16 +753,6 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                   name={"age"}
                                   value={newHrData.age}
                                   onChange={handleInputChange}
-
-                                />
-                              </Grid>
-                            )}
-                            {pathname !== "/hr" && (
-                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                                <InputComponent
-                                  label={"Age"}
-                                  isLabel
-                                  size={"small"}
 
                                 />
                               </Grid>
@@ -782,16 +768,6 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                   value={newHrData.marital_status}
                                   onChange={handleInputChange}
 
-                                />
-                              </Grid>
-                            )}
-                            {pathname !== "/hr" && (
-                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                                {/* new or existing */}
-                                <DropDown
-                                  isLabel
-                                  label={"Customer Type"}
-                                  isSearch
                                 />
                               </Grid>
                             )}
@@ -897,26 +873,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                 />
                               </Grid>
                             )}
-                            {pathname !== "/hr" && (
-                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                                {/* new or existing */}
-                                <DropDown
-                                  isLabel
-                                  label={"Customer Type"}
-                                  isSearch
-                                />
-                              </Grid>
-                            )}
-                            {pathname !== "/hr" && (
-                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                                <DropDown isLabel label={"Gender"} />
-                              </Grid>
-                            )}
-                            {pathname !== "/hr" && (
-                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                                <DateComponent label={"Date of birth"} />
-                              </Grid>
-                            )}
+                           
                             {pathname !== "/hr" && (
                               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                 <DropDown
@@ -1205,6 +1162,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                 </Grid>
                               </Grid>
                             </Grid>
+                          
                           </Grid>
                         )}
                         {selected === "address_details" && (
@@ -1683,7 +1641,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                             )}
                             {pathname == "/hr" && (
                               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                                <h2 style={{ color: text_color }}>Over Time</h2>
+                                <h2 style={{ color: text_color ,fontFamily:'Garet',fontSize:'14px'}}>Over Time</h2>
                                 <div style={{ display: 'flex', gap: 5 }}>
                                   <CheckBoxComponent
                                     name="ot_applicable"

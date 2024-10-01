@@ -43,9 +43,6 @@ const Dashboard = () => {
             <h3 style={{ color: "#fff", fontSize: 15 }}>Message(1)</h3>
             <Settings style={{ color: "#fff" }} />
           </div>
-          {/* <div>
-            <h2 style={{color:'#fff',fontSize:13}}>Today</h2>
-          </div> */}
         </div>
       ),
     },
@@ -125,6 +122,15 @@ const formattedSegments = segments.map(seg =>
 );
  
 const formattedPath = formattedSegments.join(' / ');
+
+const handleSidebarHover = () => {
+  setIsSidebarVisible(true);
+};
+
+const handleSidebarLeave = () => {
+  setIsSidebarVisible(false);
+
+};
   return (
     <main className={`dashboard-container ${isSearchActive ? "search" : ""}`}>
       {isSidebarVisible && (
@@ -139,6 +145,8 @@ const formattedPath = formattedSegments.join(' / ');
       <div
         ref={sidebarRef}
         className="menu"
+        onMouseEnter={handleSidebarHover}
+        onMouseLeave={handleSidebarLeave}
         style={{
           borderRadius:
             selectedSubMenu?.length || dulicateContent.length
@@ -233,12 +241,7 @@ const formattedPath = formattedSegments.join(' / ');
                     &nbsp;{" "}
                     <span
                       className="desc"
-                      // style={{
-                      //   opacity: selectedSubMenu?.length ? 1 : 0,
-                      //   visibility: selectedSubMenu?.length
-                      //     ? "visible"
-                      //     : "hidden",
-                      // }}
+                     
                     >
                       {item.name}
                     </span>
@@ -269,9 +272,13 @@ const formattedPath = formattedSegments.join(' / ');
             </IconButton>
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={4} xs={4} >
-            <h1
-              className="current"
-              style={{ textAlign: "center", paddingTop: "10px" }}
+          <h1
+              className={`current`}
+              style={{
+                textAlign: "center",
+                marginLeft: isSidebarVisible ? "12rem" : "4rem", // Dynamic margin
+                transition: "margin-left 0.3s",
+              }}
             >
               {formattedPath}
             </h1>
