@@ -1,5 +1,5 @@
 import { Box, Card, Grid, Typography } from "@mui/material";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import TabComponent from "../../components/Tabs/TabComponent";
 import { background, background_color, bg_color, side_bar_bg, success, text_color, touchbtn_bg } from "../../utills/style";
 import TableComponent from "../../components/TableComponent";
@@ -14,13 +14,36 @@ import InputComponent from "../../components/InputComponent";
 import DateComponent from "../../components/DateComponent";
 import TouchButton from "../../components/Buttons/TouchButton";
 import ModalComponent from "../../components/ModalComponent";
+// import Loader from "../../components/loader/Loader";
 
 
 const Application = () => {
   const [selected, setSelected] = useState(0);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalType, setModalType] = useState("");
+  // const  [loader, setLoader] = useState(false);
+  // const [data, setData] = useState([]);
 
+
+  // useEffect(() => {
+  //   const fetchData = async () => {
+  //     setLoader(true); // Show loader
+  //     try {
+  //       // Simulate an API call
+  //       const response = await fetch("/api/data"); // Replace with your API call
+  //       const result = await response.json();
+  //       setData(result);
+  //     } catch (error) {
+  //       console.error("Error fetching data:", error);
+  //     } finally {
+  //       setLoader(false); // Hide loader after data is fetched
+  //     }
+  //   };
+
+  //   fetchData();
+  // }, [selected]);  
+  
+  
   const openTransferModal = () => {
     setModalType("transfer");
     setModalOpen(true);
@@ -35,6 +58,7 @@ const Application = () => {
     setModalOpen(false);
     setModalType(""); // Reset modal type when closing
   };
+  
 
   const tabNames = [
     { id: 1, name: "All" },
@@ -281,8 +305,13 @@ const Application = () => {
       name: "document_details",
     },
   ];
+ 
+
+
   return (
     <div>
+      {/* {loader &&  <Loader />} */}
+
       <Card
         sx={{
           background: background_color,
