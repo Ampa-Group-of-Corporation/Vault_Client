@@ -75,13 +75,14 @@ function ValueLabelComponent(props) {
     value: PropTypes.number.isRequired,
   };
 
-  export default function RangeSlider({ value, onChange }) {
+  export default function RangeSlider({ value, onChange,rangeLabel }) {
     const handleChange = (event, newValue) => {
       const newMin = Math.max(newValue[0], 5);
       onChange(event, [newMin, 30]); 
     };
     return (
       <Box sx={{ width: 200 }}>
+        <label style={{color: "#b1d0e0"}}>{rangeLabel}</label>
         <IOSSlider
           value={[value[0], 30]} 
           min={0} 

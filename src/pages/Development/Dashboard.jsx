@@ -4,14 +4,15 @@ import { background_color } from "../../utills/style";
 import DropDown from "../../components/DropDown";
 import TableComponent from "../../components/TableComponent";
 import ApplicationForm from "../../components/ApplicationForm";
-import { FaRegAddressBook, FaRegUser } from "react-icons/fa";
+import { FaRegAddressBook, FaRegUser, FaTaxi } from "react-icons/fa";
 import { LiaBalanceScaleRightSolid } from "react-icons/lia";
-import { GrDocumentStore } from "react-icons/gr";
-import { IoSettingsOutline } from "react-icons/io5";
+import { GrDocument, GrDocumentStore } from "react-icons/gr";
+import { IoSettingsOutline, IoTextSharp } from "react-icons/io5";
 import DateComponent from "../../components/DateComponent";
 import TouchButton from "../../components/Buttons/TouchButton";
 import ModalComponent from "../../components/ModalComponent";
 import CheckBoxComponent from "../../components/CheckBoxComponent";
+import { DocumentScannerTwoTone } from "@mui/icons-material";
 
 const heading = [
   { id: 2, head: "Chit Id" },
@@ -114,7 +115,7 @@ const Dashboard = () => {
           color="rgb(228, 187, 109)"
         />
       ),
-      name: "series_creation",
+      name: "auction_details",
     },
     {
       icon: (
@@ -123,7 +124,7 @@ const Dashboard = () => {
           color="rgb(228, 187, 109)"
         />
       ),
-      name: "group_roc_details",
+      name: "group_deposit_details",
     },
     {
       icon: (
@@ -132,16 +133,16 @@ const Dashboard = () => {
           color="rgb(228, 187, 109)"
         />
       ),
-      name: "group_deposit_details",
+      name: "group_roc_details",
     },
     {
       icon: (
-        <IoSettingsOutline
+        <GrDocument
           size={hoverIndex === 4 ? 25 : 20}
           color="rgb(228, 187, 109)"
         />
       ),
-      name: "settings",
+      name: "tax_details",
     },
   ];
   return (
@@ -201,6 +202,11 @@ const Dashboard = () => {
           display: "flex",
           justifyContent: "center",
           alignItems: "center",
+          outline:'none',
+          "& .css-i9fmh8-MuiBackdrop-root-MuiModal-backdrop":{
+            background:"rgba(0, 10, 73, 0.70)",
+            outline:'none'
+          }
         }}
       >
         <Card

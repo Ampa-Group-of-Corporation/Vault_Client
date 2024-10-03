@@ -243,7 +243,7 @@ const TableComponent = ({
               ))}
             </TableRow>
           </TableHead>
-          <TableBody sx={{ position: 'relative', zIndex: -1 }}>
+          <TableBody sx={{ position: 'relative' }}>
             {sortedRows
               .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
               .filter((row) => !!row)
@@ -252,11 +252,11 @@ const TableComponent = ({
                   key={i}
                   sx={{
                     "&:last-child td, &:last-child th": { borderBottom: '0.5px solid rgb(255 255 255 / 50%)' },
-
                     "&:nth-of-type(odd)": {
                       backgroundColor: "rgba(255,255,255,0.07)",
                     },
                     cursor: "pointer",
+                    
                   }}
                   onClick={() => getSelectedData(row)}
                 >
@@ -273,6 +273,7 @@ const TableComponent = ({
                         verticalAlign: "middle",
                         fontSize: "14px",
                         fontFamily: 'Garet',
+                        cursor:"pointer",
                         borderRight: (i === e.length - 1) ? 'none' : '0.5px solid rgb(255 255 255 / 50%)',
                         "&:last-child": {
                           borderRight: 0,
