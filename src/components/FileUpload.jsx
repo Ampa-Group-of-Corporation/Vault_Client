@@ -1,11 +1,7 @@
-
-
-
-
 import React, { useState } from "react";
 import styled from "styled-components";
 import { Grid, Box } from "@mui/material";
-import { useLocation } from "react-router-dom";
+import { text_color } from "../utills/style";
 
 const FileUploadContainer = styled.div`
   display: block;
@@ -64,7 +60,7 @@ const FileSelectName = styled.div`
   line-height: 40px;
   display: inline-flex;
   padding: 0 10px;
-  width: 200px;
+  // width: 200px;
   background: #fff;
   color: #000a49;
 `;
@@ -99,7 +95,10 @@ const UploadField = ({ fileName, onFileChange }) => {
       <FileUploadContainer>
         <FileSelect className={isActive ? "active" : ""}>
           <FileSelectButton>Browse</FileSelectButton>
-          <FileSelectName>{fileName || "No file chosen..."}</FileSelectName>
+          <FileSelectName>
+            {fileName || "No file chosen..."}
+          </FileSelectName>{" "}
+          {/* Show selected file name */}
           <FileInput
             type="file"
             name="chooseFile"
@@ -112,8 +111,7 @@ const UploadField = ({ fileName, onFileChange }) => {
   );
 };
 
-const FileUpload = ({ labels,data,onFileChange }) => {
-console.log(data,'path is hr newHrdata...')
+const FileUpload = ({ labels, newHrData, onFileChange }) => {
   const labelKeyMap = {
     "Personal Photo": "profile_pic",
     "Aadhar Card": "adhar_card",
@@ -123,53 +121,30 @@ console.log(data,'path is hr newHrdata...')
     "Voter ID": "voter_id",
     "Smart Card": "smart_card",
     "Sign Img": "sign_img",
-    "Pass Port": "passport_card" 
   };
-
-  // const getFileName = (key) => {
-    
-  //   if (newHrData && newHrData[key]) {
-  //     return newHrData[key].name;
-  //   } else if (newApplicationForm && newApplicationForm[key]) {
-    
-  //     return newApplicationForm[key].name;
-  //   }
-  //   return "";
-  // };
-  const { pathname } = useLocation();
 
   return (
     <Grid container spacing={3} justifyContent="center">
       {labels.map((label, index) => {
-        const key = labelKeyMap[label]; 
+        const key = labelKeyMap[label];
+        const fileName = newHrData[key]?.name || "";
 
-        const fileName = data[key] ? data[key].name : "";
-     console.log("filename  is fileupload..",fileName);
         return (
-          <Grid item xl={12} lg={12} xs={12} sm={12} md={6} key={index}>
+          <Grid item xl={12} lg={12} md={12} sm={12} xs={12} key={index}>
             <label
               style={{
                 margin: 5,
-                color: "#ffffff",
-                fontSize: 16,
-                fontWeight: 700,
+                color: text_color,
+                fontSize: 15,
+                fontWeight: 600,
               }}
             >
               {label}
             </label>
             <UploadField
-              fileName={fileName} // Use the retrieved file name
+              fileName={fileName}
               onFileChange={(file) => {
-               
-                if (window.location.pathname === "/hr") {
-                  // Update HR data
-
-                  onFileChange("newHrData", key, file);
-
-                } else {
-                  // Update Application data (including Passport)
-                  onFileChange("newApplicationForm", key, file);
-                }
+                onFileChange(key)(file);
               }}
             />
           </Grid>
@@ -178,82 +153,4 @@ console.log(data,'path is hr newHrdata...')
     </Grid>
   );
 };
-
-
 export default FileUpload;
-
-// const UploadField = ({ fileName, onFileChange }) => {
-//   const [isActive, setIsActive] = useState(false);
-
-//   const handleFileChange = (event) => {
-//     const file = event.target.files[0];
-//     if (file) {
-//       onFileChange(file); 
-//       setIsActive(true);
-//     } else {
-//       onFileChange(null); 
-//       setIsActive(false);
-//     }
-//   };
-
-//   return (
-//     <Box>
-//       <FileUploadContainer>
-//         <FileSelect className={isActive ? "active" : ""}>
-//           <FileSelectButton>Browse</FileSelectButton>
-//           <FileSelectName>{fileName || "No file chosen..."}</FileSelectName> {/* Show selected file name */}
-//           <FileInput
-//             type="file"
-//             name="chooseFile"
-//             id="chooseFile"
-//             onChange={handleFileChange}
-//           />
-//         </FileSelect>
-//       </FileUploadContainer>
-//     </Box>
-//   );
-// };
-
-// const FileUpload = ({ labels, newHrData, onFileChange }) => {
-//   const labelKeyMap = {
-//     "Personal Photo": "profile_pic",
-//     "Aadhar Card": "adhar_card",
-//     "Pan Card": "pan_card",
-//     "Bank Passbook": "bank_book",
-//     "Driving License": "driving_card",
-//     "Voter ID": "voter_id",
-//     "Smart Card": "smart_card",
-//     "Sign Img": "sign_img",
-//   };
-
-//   return (
-//     <Grid container spacing={3} justifyContent="center">
-//       {labels.map((label, index) => {
-//         const key = labelKeyMap[label]; 
-//         const fileName = newHrData[key]?.name || ""; 
-
-//         return (
-//           <Grid item xl={6} lg={6} xs={12} sm={12} md={6} key={index}>
-//             <label
-//               style={{
-//                 margin: 5,
-//                 color: "#ffffff",
-//                 fontSize: 16,
-//                 fontWeight: 700,
-//               }}
-//             >
-//               {label}
-//             </label>
-//             <UploadField
-//               fileName={fileName} 
-//               onFileChange={(file) => {
-//                 onFileChange(key)(file); 
-//               }}
-//             />
-//           </Grid>
-//         );
-//       })}
-//     </Grid>
-//   );
-// };
-//  export default FileUpload
