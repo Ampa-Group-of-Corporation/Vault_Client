@@ -19,14 +19,14 @@ const InputComponent = ({
   edit,
   capital,
   email,
-  empId,
   errorText,
   style,
   labelStyle,
   multiline,
   disabled,
-  test,
-  pswdIcon
+  pswdIcon,
+  prefix,
+  number,
 }) => {
   const [isvisible, setIsVisible] = useState(false);
 
@@ -35,14 +35,13 @@ const InputComponent = ({
     /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
 
   const handleInputChange = (event) => {
-    if (typeof onChange !== 'function') {
-      console.error('onChange prop is not a function');
+    if (typeof onChange !== "function") {
+      console.error("onChange prop is not a function");
       return;
     }
 
     let { value } = event?.target || {};
     if (!event?.target) return;
-  
 
     if (adhar) {
       value = value.replace(/[^0-9]/g, "").slice(0, 12);
@@ -54,40 +53,16 @@ const InputComponent = ({
     } else if (capital) {
       value = value.charAt(0).toUpperCase() + value.slice(1);
     }
-
+    if (number) {
+      value = value.replace(/[^0-9]/g, "").slice(0,5);
+      console.log(value);
+      onChange({ target: { name, value } });
+    }
+    // console.log("input...",value)
     onChange({ target: { name, value } });
   };
 
-
-
-  const isValidAadhaar = (value) => {
-    const aadhaarValidation = /^[0-9]{12}$/;
-    return aadhaarValidation.test(value.replace(/\s+/g, "")); // Remove spaces before testing
-  };
-   // Employee ID validation (example regex, adjust as needed)
-   const isValidEmpId = (value) => /^[a-zA-Z0-9]+$/.test(value);
-
-  const getHelperText = () => {
-    // if (email && !emailValidation.test(String(value).toLowerCase())) {
-    //   return errorText || "Invalid email address";
-    // }
-    // if (!empId && !value) {
-    //   return errorText || "Employee ID is required"; // Show error if the field is empty
-    // }
-    // if (empId && !isValidEmpId(String(value))) {
-    //   return errorText || "Invalid Employee ID";
-    // }
-
-    // if (adhar && !isValidAadhaar(value)) {
-    //   return "Aadhaar must be 12 digits long";
-    // }
-
-    // if (capital && value !== value.charAt(0).toUpperCase() + value.slice(1)) {
-    //   return "First letter must be capitalized";
-    // }
-
-    return "";
-  };
+ 
   return (
     <div
       style={{
@@ -106,11 +81,10 @@ const InputComponent = ({
         value={value}
         size={size}
         name={name}
-        onChange={handleInputChange} // Use the internal onChange handler
+        onChange={handleInputChange} 
         multiline={multiline}
         disabled={disabled}
         rows={4}
-        
         sx={{
           ...style,
           display: "block",
@@ -133,56 +107,67 @@ const InputComponent = ({
               borderColor: "transparent",
             },
             "&.css-154xyx0-MuiInputBase-root-MuiOutlinedInput-root.Mui-disabled .MuiOutlinedInput-notchedOutline":
-            {
-              borderColor: "transparent",
-            },
+              {
+                borderColor: "transparent",
+              },
           },
-          "& .css-1gpwtpb-MuiFormControl-root-MuiTextField-root":{
-            marginTop:'2.8px'
+          "& .css-1gpwtpb-MuiFormControl-root-MuiTextField-root": {
+            marginTop: "2.8px",
           },
           input: { color: "#e5e5e5" },
           "& .MuiFormHelperText-root": {
             color: "#f3de05",
             lineHeight: "1",
             margin: 0,
-            letterSpacing:1.5,
-            fontSize:12,
+            letterSpacing: 1.5,
+            fontSize: 12,
           },
-          '& .css-1gejjct-MuiFormControl-root-MuiTextField-root': {
-            height: 'auto'
+          "& .css-1gejjct-MuiFormControl-root-MuiTextField-root": {
+            height: "auto",
           },
           "& input:-webkit-autofill": {
-            WebkitBoxShadow: "0 0 0 1000px transparent inset", 
+            WebkitBoxShadow: "0 0 0 1000px transparent inset",
             WebkitTextFillColor: "#e5e5e5",
-            transition: "background-color 5000s ease-in-out 0s", 
+            transition: "background-color 5000s ease-in-out 0s",
           },
-        
         }}
         InputProps={{
+          startAdornment: (
+            <>
+              <InputAdornment position="start">
+                <span style={{ color: "#e5e5e5" }}>{prefix}</span>
+              </InputAdornment>
+            </>
+          ),
           endAdornment: (
-            <> {pswdIcon&& <InputAdornment position="end">
-              {!password ? (
-                <IconButton sx={{ color: "red", fontSize: "20px", cursor: "none" }}>
-                  {email &&
-                    !emailValidation.test(String(value).toLowerCase()) &&
-                    error &&
-                    "!"}
-                </IconButton>
-              ) : (
-                <IconButton onClick={() => setIsVisible(!isvisible)}>
-                  {isvisible ? <IoIosEye /> : <FaEyeSlash />}
-                </IconButton>
+            <>
+              {" "}
+              {pswdIcon && (
+                <InputAdornment position="end">
+                  {!password ? (
+                    <IconButton
+                      sx={{ color: "red", fontSize: "20px", cursor: "none" }}
+                    >
+                      {email &&
+                        !emailValidation.test(String(value).toLowerCase()) &&
+                        error &&
+                        "!"}
+                    </IconButton>
+                  ) : (
+                    <IconButton onClick={() => setIsVisible(!isvisible)}>
+                      {isvisible ? <IoIosEye /> : <FaEyeSlash />}
+                    </IconButton>
+                  )}
+                </InputAdornment>
               )}
-            </InputAdornment>}</>
-          
+            </>
           ),
         }}
         type={type === "password" && isvisible ? "text" : type}
-        helperText={getHelperText()}
+        helperText={errorText}
       />
     </div>
   );
 };
 
 export default InputComponent;
-
