@@ -18,6 +18,13 @@ const NavConfig = [
     route: "/ceoDashboard",
     name: "CEO Dashboard",
     icon: <RiGalleryView2 />,
+    submenu:[
+      { id: 28, route: "/ceoDashboard/", text: "Business Chart " },
+      { id: 29, route: "/ceoDashboard/defaultRateChart",text: "DefaultRate Chart"},
+      { id: 30, route: "/ceoDashboard/collectionBarChart",text: "CollectionBar Chart"},
+      { id: 31, route: "/ceoDashboard/paymentsDoughnutChart",text: "PaymentsDoughnut Chart"},
+      { id: 32, route: "/ceoDashboard/executivePerformanceChart",text:"ExecutivePerformance Chart"},
+    ]
  
   },
   {

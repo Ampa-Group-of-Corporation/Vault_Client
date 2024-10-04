@@ -12,6 +12,12 @@ import Groups from "../components/Groups";
 import AddEmployee from "../components/AddEmployee";
 import EmployeeList from "../components/EmployeeList";
 import ForgetPassword from "../pages/Login/ForgetPassword";
+import BusinessChart from "../components/BusinessChart";
+import DefaultRateChart from "../components/DefaultRateChart";
+import CollectionBarChart from "../components/CollectionBarChart";
+import PaymentsDoughnutChart from "../components/PaymentsDoughnutChart";
+import ExecutivePerformanceChart from "../components/ExecutivePerformanceChart ";
+//import DataTable from "../components/BusinessChart";
 
 const Router = () => {
   return useRoutes([
@@ -24,7 +30,11 @@ const Router = () => {
       children: [
         { path: "groupSeries", element: <GroupSeries /> },
         { path: "home", element: <Home /> },
-
+        { path: "ceoDashboard", element: <BusinessChart /> },
+        { path: "ceoDashboard/defaultRateChart", element: <DefaultRateChart /> },
+        { path: "ceoDashboard/collectionBarChart", element: <CollectionBarChart /> },
+        { path: "ceoDashboard/paymentsDoughnutChart", element: <PaymentsDoughnutChart /> },
+        { path: "ceoDashboard/executivePerformanceChart", element: <ExecutivePerformanceChart/>},
         {
           path: "development",
           element: <Dashboard />,
