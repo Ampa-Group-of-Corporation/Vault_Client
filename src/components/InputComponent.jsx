@@ -2,6 +2,7 @@ import { IconButton, InputAdornment, TextField } from "@mui/material";
 import React, { useState } from "react";
 import { IoIosEye } from "react-icons/io";
 import { FaEyeSlash } from "react-icons/fa";
+import { text_color } from "../utills/style";
 
 const InputComponent = ({
   label,
@@ -30,7 +31,6 @@ const InputComponent = ({
 }) => {
   const [isvisible, setIsVisible] = useState(false);
 
-  // Email validation regex pattern
   const emailValidation =
     /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
 
@@ -98,7 +98,7 @@ const InputComponent = ({
           fontFamily: "Cambria",
           "& .MuiOutlinedInput-root": {
             "& fieldset": {
-              borderColor: "transparent",
+              borderColor: disabled ? "rgba(0, 0, 0, 0.3)" : "transparent",
             },
             "&:hover fieldset": {
               borderColor: "transparent",
@@ -110,11 +110,17 @@ const InputComponent = ({
               {
                 borderColor: "transparent",
               },
+            "&.Mui-disabled": {
+              color: text_color,
+              fontSize: 18,
+              fontWeight:700,
+              WebkitTextFillColor: "#e5e5e5",
+            },
+            "&.Mui-disabled .MuiOutlinedInput-notchedOutline": {
+              borderColor: "transparent",
+            },
           },
-          "& .css-1gpwtpb-MuiFormControl-root-MuiTextField-root": {
-            marginTop: "2.8px",
-          },
-          input: { color: "#e5e5e5" },
+          input: {color: disabled ? "#b0b0b0" : "#e5e5e5"  },
           "& .MuiFormHelperText-root": {
             color: "#f3de05",
             lineHeight: "1",
