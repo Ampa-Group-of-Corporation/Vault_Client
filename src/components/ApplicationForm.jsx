@@ -26,8 +26,8 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
   const [selected, setSelected] = useState(data[0].name);
   const [sliderValue, setSliderValue] = useState([5, 30]);
   const [selectedStatus, setSelectedStatus] = useState(null);
-  const [groupFee, setGroupFee] = useState();
-  const [transferFee, setTransferFee] = useState();
+  const [groupFee, setGroupFee] = useState(true);
+  const [transferFee, setTransferFee] = useState(true);
   const [durMonth, setDurMonth] = useState();
   const [commencement, setCommencement] = useState("");
   const [termination, setTermination] = useState("");
@@ -449,10 +449,13 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
       ? commonLabelsNames
       : [...commonApplicationLabels, { id: 9, name: "Pass Port" }];
   const propertyNames = PropertySecurity.map((item) => item.name);
+
+
+  console.log("default values...",termination)
   return (
     <>
       {modalForm ? (
-        <Grid container spacing={2} sx={{height:"100vh"}}>
+        <Grid container spacing={2} sx={{ height: "100vh" }}>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
             <Typography
               variant="h6"
@@ -518,127 +521,122 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
               }}
               // ref={containerRef}
             >
-                {selected === "group_basic_details" && (
-                  <Grid container spacing={2} p={3}>
-                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                      <InputComponent label={"Branch"} isLabel size={"small"} />
-                    </Grid>
-                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                      <InputComponent
-                        label={"Chit ID"}
-                        isLabel
-                        size={"small"}
-                      />
-                    </Grid>
-                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                      <InputComponent
-                        label={"Chit Amount"}
-                        isLabel
-                        size={"small"}
-                      />
-                    </Grid>
-                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                      <InputComponent
-                        label={"Duration Type"}
-                        isLabel
-                        size={"small"}
-                      />
-                    </Grid>
-                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                      <InputComponent
-                        label={"Duration"}
-                        isLabel
-                        size={"small"}
-                        onChange={handleDurationMonth}
-                        value={durMonth}
-                      />
-                    </Grid>
+              {selected === "group_basic_details" && (
+                <Grid container spacing={2} p={3}>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <InputComponent label={"Branch"} isLabel size={"small"} />
+                  </Grid>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <InputComponent label={"Chit ID"} isLabel size={"small"} />
+                  </Grid>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <InputComponent
+                      label={"Chit Amount"}
+                      isLabel
+                      size={"small"}
+                    />
+                  </Grid>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <InputComponent
+                      label={"Duration Type"}
+                      isLabel
+                      size={"small"}
+                    />
+                  </Grid>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <InputComponent
+                      label={"Duration"}
+                      isLabel
+                      size={"small"}
+                      onChange={handleDurationMonth}
+                      value={durMonth}
+                    />
+                  </Grid>
 
-                    <Grid
-                      item
-                      xl={6}
-                      lg={6}
-                      md={6}
-                      sm={12}
-                      xs={12}
-                      mt={2}
-                      sx={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                      }}
-                    >
-                      <Grid container spacing={1}>
-                        <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                          <div onClick={handleGroup}>
-                            <CheckBoxComponent
-                              checkLabel="Group Fee"
-                              name="group_fee"
-                              checked={groupFee}
-                              onChange={handleInputChange}
-                              size={"small"}
-                            />
-                          </div>
-                        </Grid>
-                        <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                          <div onClick={handleTransfer}>
-                            <CheckBoxComponent
-                              checkLabel={"Transfer Fee"}
-                              name="tranfer_fee"
-                              checked={transferFee}
-                              onChange={handleInputChange}
-                              size={"small"}
-                            />
-                          </div>
-                        </Grid>
+                  <Grid
+                    item
+                    xl={6}
+                    lg={6}
+                    md={6}
+                    sm={12}
+                    xs={12}
+                    mt={2}
+                    sx={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                    }}
+                  >
+                    <Grid container spacing={1}>
+                      <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                        <div onClick={handleGroup}>
+                          <CheckBoxComponent
+                            checkLabel="Group Fee"
+                            name="group_fee"
+                            checked={groupFee}
+                            onChange={handleInputChange}
+                            size={"small"}  
+                          />
+                        </div>
+                      </Grid>
+                      <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                        <div onClick={handleTransfer}>
+                          <CheckBoxComponent
+                            checkLabel={"Transfer Fee"}
+                            name="tranfer_fee"
+                            checked={transferFee}
+                            onChange={handleInputChange}
+                            size={"small"}
+                          />
+                        </div>
                       </Grid>
                     </Grid>
-
-                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                      <InputComponent
-                        label={"Group Fee Amount"}
-                        isLabel
-                        size={"small"}
-                        disabled={!groupFee}
-                      />
-                    </Grid>
-                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                      <InputComponent
-                        label={"Transfer Fee Amount"}
-                        isLabel
-                        size={"small"}
-                        disabled={!transferFee}
-                      />
-                    </Grid>
-                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                      <DateComponent
-                        label={"Commencement Date"}
-                        value={commencement}
-                        onChange={handleCommencement}
-                      />
-                    </Grid>
-                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                      {/* <DateComponent
-                   label={"Termination Date"}
-                   value={termination}
-                 /> */}
-                      <InputComponent
-                        label={"Termination Date"}
-                        isLabel
-                        size={"small"}
-                        value={termination}
-                      />
-                    </Grid>
                   </Grid>
-                )}
+
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <InputComponent
+                      label={"Group Fee Amount"}
+                      isLabel
+                      size={"small"}
+                      disabled={!groupFee}
+                    />
+                  </Grid>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <InputComponent
+                      label={"Transfer Fee Amount"}
+                      isLabel
+                      size={"small"}
+                      disabled={!transferFee}
+                    />
+                  </Grid>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <DateComponent
+                      label={"Commencement Date"}
+                      value={commencement}
+                      onChange={handleCommencement}
+                    />
+                  </Grid>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <DateComponent
+                   label={"Termination Date"}
+                    defaultValue={termination}
+                 />
+                    {/* <InputComponent
+                      label={"Termination Date"}
+                      isLabel
+                      size={"small"}
+                      value={termination}
+                    /> */}
+                  </Grid>
+                </Grid>
+              )}
               {selected === "auction_details" && (
                 <Grid container spacing={2} p={3}>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    {/* <DateComponent label={"Auction Start Time"} /> */}
                     <TimeComponent timeLabel={"Auction Start Time"} />
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <DateComponent label={"Auction End Time"} />
+                    <TimeComponent timeLabel={"Auction End Time"} />
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <DateComponent label={"First Auction Date"} />
@@ -659,6 +657,16 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                 <Grid container spacing={2} p={3}>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
+                      label={"Deposit Bank"}
+                      isLabel
+                      size={"small"}
+                    />
+                  </Grid>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <DropDown isLabel label={"Deposit Type"} isSearch />
+                  </Grid>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <InputComponent
                       label={"Account Number"}
                       isLabel
                       size={"small"}
@@ -674,17 +682,6 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <DateComponent label={"Deposit Date"} />
                   </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <InputComponent
-                      label={"Deposit Bank"}
-                      isLabel
-                      size={"small"}
-                    />
-                  </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <DropDown isLabel label={"Deposit Type"} isSearch />
-                  </Grid>
-
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <DateComponent label={"Maturity Date"} />
                   </Grid>
@@ -754,21 +751,14 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
-                      label={"Admission Fee"}
-                      isLabel
-                      size={"small"}
-                    />
-                  </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <InputComponent
                       label={"GST for Admission Fee"}
                       isLabel
                       size={"small"}
                     />
                     <p
                       style={{
-                        color: text_color,
-                        fontSize: 12,
+                        color: "#f3de05",
+                        fontSize: 10,
                         fontFamily: "garet",
                         fontWeight: "600",
                         padding: 1,
@@ -779,7 +769,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
-                      label={"Transfer Fee"}
+                      label={"Admission Fee"}
                       isLabel
                       size={"small"}
                     />
@@ -792,8 +782,8 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                     />
                     <p
                       style={{
-                        color: text_color,
-                        fontSize: 12,
+                        color: "#f3de05",
+                        fontSize: 10,
                         fontFamily: "garet",
                         fontWeight: "600",
                         padding: 1,
@@ -802,10 +792,19 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                       [ Include SGST + CGST Amount ]
                     </p>
                   </Grid>
+                  
+                  
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <InputComponent
+                      label={"Transfer Fee"}
+                      isLabel
+                      size={"small"}
+                    />
+                  </Grid>
                 </Grid>
               )}
             </Grid>
-            <Grid container spacing={2} p={3} >
+            <Grid container spacing={2} p={3}>
               <Grid
                 item
                 xl={6}
