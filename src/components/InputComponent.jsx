@@ -19,17 +19,27 @@ const InputComponent = ({
   edit,
   capital,
   email,
-  empId,
   errorText,
   style,
   labelStyle,
   multiline,
   disabled,
 <<<<<<< Updated upstream
-  test,
-  pswdIcon
+<<<<<<< HEAD
+<<<<<<< Updated upstream
 =======
+>>>>>>> Stashed changes
+  test,
+  pswdIcon,
   prefix
+<<<<<<< Updated upstream
+>>>>>>> Stashed changes
+=======
+  pswdIcon,
+  prefix,
+  number,
+>>>>>>> ced3f761d1e5d8d86f2c51fa83d6a63f47a5d614
+=======
 >>>>>>> Stashed changes
 }) => {
   const [isvisible, setIsVisible] = useState(false);
@@ -39,14 +49,13 @@ const InputComponent = ({
     /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
 
   const handleInputChange = (event) => {
-    if (typeof onChange !== 'function') {
-      console.error('onChange prop is not a function');
+    if (typeof onChange !== "function") {
+      console.error("onChange prop is not a function");
       return;
     }
 
     let { value } = event?.target || {};
     if (!event?.target) return;
-  
 
     if (adhar) {
       value = value?.replace(/[^0-9]/g, "").slice(0, 12);
@@ -58,10 +67,16 @@ const InputComponent = ({
     } else if (capital) {
       value = value.charAt(0).toUpperCase() + value.slice(1);
     }
-
+    if (number) {
+      value = value.replace(/[^0-9]/g, "").slice(0,5);
+      console.log(value);
+      onChange({ target: { name, value } });
+    }
+    // console.log("input...",value)
     onChange({ target: { name, value } });
   };
 
+<<<<<<< HEAD
   const isValidAadhaar = (value) => {
     const aadhaarValidation = /^[0-9]{12}$/;
     return aadhaarValidation.test(value?.replace(/\s+/g, "")); // Remove spaces before testing
@@ -90,6 +105,9 @@ const InputComponent = ({
 
     return "";
   };
+=======
+ 
+>>>>>>> ced3f761d1e5d8d86f2c51fa83d6a63f47a5d614
   return (
     <div
       style={{
@@ -108,11 +126,10 @@ const InputComponent = ({
         value={value}
         size={size}
         name={name}
-        onChange={handleInputChange} // Use the internal onChange handler
+        onChange={handleInputChange} 
         multiline={multiline}
         disabled={disabled}
         rows={4}
-        
         sx={{
           ...style,
           display: "block",
@@ -135,48 +152,60 @@ const InputComponent = ({
               borderColor: "transparent",
             },
             "&.css-154xyx0-MuiInputBase-root-MuiOutlinedInput-root.Mui-disabled .MuiOutlinedInput-notchedOutline":
-            {
-              borderColor: "transparent",
-            },
+              {
+                borderColor: "transparent",
+              },
           },
-          "& .css-1gpwtpb-MuiFormControl-root-MuiTextField-root":{
-            marginTop:'2.8px'
+          "& .css-1gpwtpb-MuiFormControl-root-MuiTextField-root": {
+            marginTop: "2.8px",
           },
           input: { color: "#e5e5e5" },
           "& .MuiFormHelperText-root": {
             color: "#f3de05",
             lineHeight: "1",
             margin: 0,
-            letterSpacing:1.5,
-            fontSize:12,
+            letterSpacing: 1.5,
+            fontSize: 12,
           },
-          '& .css-1gejjct-MuiFormControl-root-MuiTextField-root': {
-            height: 'auto'
+          "& .css-1gejjct-MuiFormControl-root-MuiTextField-root": {
+            height: "auto",
           },
           "& input:-webkit-autofill": {
-            WebkitBoxShadow: "0 0 0 1000px transparent inset", 
+            WebkitBoxShadow: "0 0 0 1000px transparent inset",
             WebkitTextFillColor: "#e5e5e5",
-            transition: "background-color 5000s ease-in-out 0s", 
+            transition: "background-color 5000s ease-in-out 0s",
           },
-        
         }}
         InputProps={{
+          startAdornment: (
+            <>
+              <InputAdornment position="start">
+                <span style={{ color: "#e5e5e5" }}>{prefix}</span>
+              </InputAdornment>
+            </>
+          ),
           endAdornment: (
-            <> {pswdIcon&& <InputAdornment position="end">
-              {!password ? (
-                <IconButton sx={{ color: "red", fontSize: "20px", cursor: "none" }}>
-                  {email &&
-                    !emailValidation.test(String(value).toLowerCase()) &&
-                    error &&
-                    "!"}
-                </IconButton>
-              ) : (
-                <IconButton onClick={() => setIsVisible(!isvisible)}>
-                  {isvisible ? <IoIosEye /> : <FaEyeSlash />}
-                </IconButton>
+            <>
+              {" "}
+              {pswdIcon && (
+                <InputAdornment position="end">
+                  {!password ? (
+                    <IconButton
+                      sx={{ color: "red", fontSize: "20px", cursor: "none" }}
+                    >
+                      {email &&
+                        !emailValidation.test(String(value).toLowerCase()) &&
+                        error &&
+                        "!"}
+                    </IconButton>
+                  ) : (
+                    <IconButton onClick={() => setIsVisible(!isvisible)}>
+                      {isvisible ? <IoIosEye /> : <FaEyeSlash />}
+                    </IconButton>
+                  )}
+                </InputAdornment>
               )}
-            </InputAdornment>}</>
-          
+            </>
           ),
           startAdornment: (
             <InputAdornment position="start">
@@ -185,11 +214,10 @@ const InputComponent = ({
           ),
         }}
         type={type === "password" && isvisible ? "text" : type}
-        helperText={getHelperText()}
+        helperText={errorText}
       />
     </div>
   );
 };
 
 export default InputComponent;
-

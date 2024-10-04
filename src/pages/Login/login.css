@@ -48,7 +48,7 @@
   }
 */
 
-form {
+.form {
   width: 90%; 
   max-width: 400px; 
   height: auto; 
@@ -61,9 +61,9 @@ form {
   position: absolute;
   transform: translate(-50%, -50%);
   top: 50%;
-  left: 35%;
+  left: 40%;
 }
-form *{
+.form *{
   font-family: 'Poppins',sans-serif;
   color: #ffffff;
   letter-spacing: 0.5px;
@@ -71,7 +71,7 @@ form *{
   border: none;
 }
 
-form h3{
+.form h3{
   font-size: 32px;
   font-weight: 500;
   line-height: 42px;
@@ -113,9 +113,11 @@ input{
 
 
 
-form p{
+.form p{
   color: #d32f2f;
   margin-top: 30px;
+  cursor: pointer;
+  text-decoration: underline;
 }
 
 
@@ -128,7 +130,7 @@ form p{
     top: 0;
   }
 
-  form {
+  .form {
     width: 100%;
     max-width: 90%;
     padding: 15px;

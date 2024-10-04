@@ -243,7 +243,7 @@ const TableComponent = ({
               ))}
             </TableRow>
           </TableHead>
-          <TableBody sx={{ position: 'relative' }}>
+          <TableBody sx={{ position: 'relative', zIndex: -1 }}>
             {sortedRows
               .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
               .filter((row) => !!row)
@@ -252,11 +252,11 @@ const TableComponent = ({
                   key={i}
                   sx={{
                     "&:last-child td, &:last-child th": { borderBottom: '0.5px solid rgb(255 255 255 / 50%)' },
-
                     "&:nth-of-type(odd)": {
                       backgroundColor: "rgba(255,255,255,0.07)",
                     },
                     cursor: "pointer",
+                    
                   }}
                   onClick={() => getSelectedData(row)}
                 >
@@ -273,6 +273,7 @@ const TableComponent = ({
                         verticalAlign: "middle",
                         fontSize: "14px",
                         fontFamily: 'Garet',
+                        cursor:"pointer",
                         borderRight: (i === e.length - 1) ? 'none' : '0.5px solid rgb(255 255 255 / 50%)',
                         "&:last-child": {
                           borderRight: 0,
@@ -333,8 +334,7 @@ const TableComponent = ({
                                       : "#e5e5e5", // default color for undefined status
                             }}
                           />
-                          <Tooltip title={Helpers.toolTipValue(row?.approved_status)} sx={{position: 'relative',
-                            zIndex: 5}}>
+                          
                             <Typography
                               variant="body2"
                               sx={{
@@ -344,9 +344,9 @@ const TableComponent = ({
                                 fontWeight: 600,
                               }}
                             >
-                              {row?.approved_status ?? "N/A"} 
+                              {row?.approved_status ?? null}{" "}
                             </Typography>
-                          </Tooltip>
+                        
                         </div>
                       ) : e?.transform ? (
                         e?.transform(row[e.head])
