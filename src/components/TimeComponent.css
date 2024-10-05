@@ -1,0 +1,7 @@
+:where(.css-dev-only-do-not-override-qnu6hi).ant-picker-dropdown
+  .ant-picker-time-panel-column
+  > li.ant-picker-time-panel-cell
+  .ant-picker-time-panel-cell-inner {
+  color: #b1d0e0;
+}
+

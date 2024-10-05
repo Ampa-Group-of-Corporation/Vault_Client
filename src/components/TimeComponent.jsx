@@ -1,17 +1,37 @@
 import React from "react";
-import { DemoContainer } from "@mui/x-date-pickers/internals/demo";
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-import { MobileTimePicker } from "@mui/x-date-pickers/MobileTimePicker";
+import { TimePicker } from "antd";
+import dayjs from "dayjs";
+import customParseFormat from "dayjs/plugin/customParseFormat";
+import { text_color } from "../utills/style";
+import "./TimeComponent.css";
 
+const TimeComponent = ({ timeLabel, TimeStyle }) => {
+  dayjs.extend(customParseFormat);
+  const onChange = (time, timeString) => {
+    console.log(time, timeString);
+  };
 
-const TimeComponent = ({ timeLabel }) => {
+  const timePickerStyles = {
+    width: "100%",
+    backgroundColor: "rgba(255,255,255,0.07)",
+    color: "#fff",
+    fontSize: 18,
+    fontWeight: 700,
+    cursor: "pointer",
+    border: "none",
+    ...TimeStyle,
+  };
   return (
-    <LocalizationProvider dateAdapter={AdapterDayjs}>
-      <DemoContainer components={["MobileTimePicker", "MobileTimePicker"]}>
-        <MobileTimePicker label={timeLabel} openTo="minutes" />
-      </DemoContainer>
-    </LocalizationProvider>
+    <div>
+      <label style={{ color: text_color, margin: 3 }}>{timeLabel}</label>
+      <TimePicker
+        onChange={onChange}
+        defaultOpenValue={dayjs("00:00:00", "HH:mm:ss")}
+        popupStyle={{ color: text_color,width:"100vh" }}
+        style={timePickerStyles}
+      />
+    </div>
   );
 };
+
 export default TimeComponent;
