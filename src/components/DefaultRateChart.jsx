@@ -4,6 +4,7 @@ import { Chart as ChartJS, LineElement, PointElement, LinearScale, CategoryScale
 import TableComponent from './TableComponent';
 import Modal from '@mui/material/Modal';
 import Card from '@mui/material/Card';
+import { background_color } from '../utills/style';
 
 // Register Chart.js components
 ChartJS.register(LineElement, PointElement, LinearScale, CategoryScale, Title, Tooltip, Legend);
@@ -55,8 +56,30 @@ const DefaultRateChart = () => {
   return (
     <div style={{ display: 'flex', alignItems: 'flex-start', margin: '20px' }}>
       <div style={{ flex: 1 }}>
-        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '10px' }}>
+      <div style={{ display: 'flex', justifyContent: 'flex-start', marginBottom: '10px' }}>
+          Default Rate
+        </div>
+        {/* <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '10px' }}>
           <button onClick={handleExport}>Export to Chart</button>
+        </div> */}
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '10px' }}>
+          <button
+            onClick={handleExport}
+            style={{
+              backgroundColor: '#28a745',   // Green color
+              color: '#fff',                // White text
+              border: 'none',               // Remove default border
+              padding: '10px 20px',         // Padding for better appearance
+              fontSize: '16px',             // Font size
+              borderRadius: '5px',          // Rounded corners
+              cursor: 'pointer',            // Change cursor to pointer
+              transition: 'background-color 0.3s ease', // Smooth hover effect
+            }}
+            onMouseOver={(e) => (e.target.style.backgroundColor = '#218838')}  // Darker green on hover
+            onMouseOut={(e) => (e.target.style.backgroundColor = '#28a745')}  // Back to original green
+          >
+            Export to Chart
+          </button>
         </div>
 
         <TableComponent
@@ -77,7 +100,7 @@ const DefaultRateChart = () => {
         >
           <Card
             sx={{
-              background: '#fff',
+              background: background_color,
               backdropFilter: "blur(10px)",
               width: "600px",
               display: "flex",
@@ -86,8 +109,9 @@ const DefaultRateChart = () => {
             }}
           >
             {chartData && (
-              <div style={{ marginLeft: '20px', width: '500px', height: '300px' }}>
-                <h3>Default Rate Line Chart</h3>
+              <div style={{ marginLeft: '20px', width: '600px', height: '300px' }}>
+                <h3> <font color="#fff"> Default Rate Line Chart </font></h3>
+                <br/>
                 <Line
                   data={chartData}
                   options={{

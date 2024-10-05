@@ -5,6 +5,7 @@ import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
 import TableComponent from './TableComponent';
 import Modal from '@mui/material/Modal'; // Ensure you have this import
 import Card from '@mui/material/Card'; // Ensure you have this import
+import { background_color } from '../utills/style';
 
 // Register Chart.js components
 ChartJS.register(ArcElement, Tooltip, Legend);
@@ -61,8 +62,27 @@ const PaymentsDoughnutChart = () => {
   return (
     <div style={{ display: 'flex', alignItems: 'flex-start', margin: '20px' }}>
       <div style={{ flex: 1 }}>
-        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '10px' }}>
-          <button onClick={handleExport}>Export to Chart</button>
+      <div style={{ display: 'flex', justifyContent: 'flex-start', marginBottom: '10px' }}>
+             Payments  
+            </div>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '10px' }}>
+          <button
+            onClick={handleExport}
+            style={{
+              backgroundColor: '#28a745',   // Green color
+              color: '#fff',                // White text
+              border: 'none',               // Remove default border
+              padding: '10px 20px',         // Padding for better appearance
+              fontSize: '16px',             // Font size
+              borderRadius: '5px',          // Rounded corners
+              cursor: 'pointer',            // Change cursor to pointer
+              transition: 'background-color 0.3s ease', // Smooth hover effect
+            }}
+            onMouseOver={(e) => (e.target.style.backgroundColor = '#218838')}  // Darker green on hover
+            onMouseOut={(e) => (e.target.style.backgroundColor = '#28a745')}  // Back to original green
+          >
+            Export to Chart
+          </button>
         </div>
 
         <TableComponent
@@ -83,7 +103,7 @@ const PaymentsDoughnutChart = () => {
         >
           <Card
             sx={{
-              background: '#fff', // Replace with your actual background color
+              background: background_color, // Replace with your actual background color
               backdropFilter: "blur(10px)",
               width: "600px",
               display: "flex",
@@ -92,8 +112,10 @@ const PaymentsDoughnutChart = () => {
             }}
           >
             {chartData && (
-              <div style={{ marginLeft: '20px', width: '400px', height: '400px' }}>
-                <h3>Payments Doughnut Chart</h3>
+              <div style={{ marginLeft: '20px', width: '400px', height: '500px' }}>
+                <h3> <font color="#fff">Payments Doughnut Chart</font></h3>
+                <br/>
+                <br/>
                 <Doughnut
                   data={chartData}
                   options={{

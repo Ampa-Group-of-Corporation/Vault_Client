@@ -5,6 +5,7 @@ import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
 import TableComponent from './TableComponent';
 import Modal from '@mui/material/Modal';
 import Card from '@mui/material/Card';
+import { background_color } from '../utills/style';
 
 
 // Register Chart.js components
@@ -64,10 +65,28 @@ const ExecutivePerformanceChart = () => {
   return (
     <div style={{ display: 'flex', alignItems: 'flex-start', margin: '20px' }}>
       <div style={{ flex: 1 }}>
-        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '10px' }}>
-          <button onClick={handleExport}>Export to Chart</button>
+        <div style={{ display: 'flex', justifyContent: 'flex-start', marginBottom: '10px' }}>
+          Executive Performance
         </div>
-
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '10px' }}>
+          <button
+            onClick={handleExport}
+            style={{
+              backgroundColor: '#28a745',   // Green color
+              color: '#fff',                // White text
+              border: 'none',               // Remove default border
+              padding: '10px 20px',         // Padding for better appearance
+              fontSize: '16px',             // Font size
+              borderRadius: '5px',          // Rounded corners
+              cursor: 'pointer',            // Change cursor to pointer
+              transition: 'background-color 0.3s ease', // Smooth hover effect
+            }}
+            onMouseOver={(e) => (e.target.style.backgroundColor = '#218838')}  // Darker green on hover
+            onMouseOut={(e) => (e.target.style.backgroundColor = '#28a745')}  // Back to original green
+          >
+            Export to Chart
+          </button>
+        </div>
         <TableComponent
           heading={heading}
           rows={rows}
@@ -86,7 +105,7 @@ const ExecutivePerformanceChart = () => {
         >
           <Card
             sx={{
-              background: '#fff',
+              background: background_color,
               backdropFilter: "blur(10px)",
               width: "600px",
               display: "flex",
@@ -96,8 +115,9 @@ const ExecutivePerformanceChart = () => {
           >
 
       {chartData && (
-        <div style={{ marginLeft: '20px', width: '400px', height: '400px' }}>
-          <h3>Executive Performance Chart</h3>
+        <div style={{ marginLeft: '20px', width: '400px', height: '600px' }}>
+          <h3> <font color="#fff"> Executive Performance Chart </font></h3>
+          <br/>
           <Doughnut
             data={chartData}
             options={{

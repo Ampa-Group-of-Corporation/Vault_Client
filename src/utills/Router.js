@@ -17,6 +17,7 @@ import DefaultRateChart from "../components/DefaultRateChart";
 import CollectionBarChart from "../components/CollectionBarChart";
 import PaymentsDoughnutChart from "../components/PaymentsDoughnutChart";
 import ExecutivePerformanceChart from "../components/ExecutivePerformanceChart ";
+import MainCeodashboard from "../components/MainCeodashboard";
 //import DataTable from "../components/BusinessChart";
 
 const Router = () => {
@@ -30,11 +31,12 @@ const Router = () => {
       children: [
         { path: "groupSeries", element: <GroupSeries /> },
         { path: "home", element: <Home /> },
-        { path: "ceoDashboard", element: <BusinessChart /> },
-        { path: "ceoDashboard/defaultRateChart", element: <DefaultRateChart /> },
-        { path: "ceoDashboard/collectionBarChart", element: <CollectionBarChart /> },
-        { path: "ceoDashboard/paymentsDoughnutChart", element: <PaymentsDoughnutChart /> },
-        { path: "ceoDashboard/executivePerformanceChart", element: <ExecutivePerformanceChart/>},
+        // { path: "ceoDashboard", element: <BusinessChart /> },
+        { path: "ceoDashboard", element: <MainCeodashboard/> },
+        // { path: "ceoDashboard/defaultRateChart", element: <DefaultRateChart /> },
+        // { path: "ceoDashboard/collectionBarChart", element: <CollectionBarChart /> },
+        // { path: "ceoDashboard/paymentsDoughnutChart", element: <PaymentsDoughnutChart /> },
+        // { path: "ceoDashboard/executivePerformanceChart", element: <ExecutivePerformanceChart/>},
         {
           path: "development",
           element: <Dashboard />,
