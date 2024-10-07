@@ -24,23 +24,11 @@ const InputComponent = ({
   labelStyle,
   multiline,
   disabled,
-<<<<<<< Updated upstream
-<<<<<<< HEAD
-<<<<<<< Updated upstream
-=======
->>>>>>> Stashed changes
   test,
-  pswdIcon,
-  prefix
-<<<<<<< Updated upstream
->>>>>>> Stashed changes
-=======
   pswdIcon,
   prefix,
   number,
->>>>>>> ced3f761d1e5d8d86f2c51fa83d6a63f47a5d614
-=======
->>>>>>> Stashed changes
+
 }) => {
   const [isvisible, setIsVisible] = useState(false);
 
@@ -76,38 +64,7 @@ const InputComponent = ({
     onChange({ target: { name, value } });
   };
 
-<<<<<<< HEAD
-  const isValidAadhaar = (value) => {
-    const aadhaarValidation = /^[0-9]{12}$/;
-    return aadhaarValidation.test(value?.replace(/\s+/g, "")); // Remove spaces before testing
-  };
-   // Employee ID validation (example regex, adjust as needed)
-   const isValidEmpId = (value) => /^[a-zA-Z0-9]+$/.test(value);
-
-  const getHelperText = () => {
-    // if (email && !emailValidation.test(String(value).toLowerCase())) {
-    //   return errorText || "Invalid email address";
-    // }
-    // if (!empId && !value) {
-    //   return errorText || "Employee ID is required"; // Show error if the field is empty
-    // }
-    // if (empId && !isValidEmpId(String(value))) {
-    //   return errorText || "Invalid Employee ID";
-    // }
-
-    // if (adhar && !isValidAadhaar(value)) {
-    //   return "Aadhaar must be 12 digits long";
-    // }
-
-    // if (capital && value !== value.charAt(0).toUpperCase() + value.slice(1)) {
-    //   return "First letter must be capitalized";
-    // }
-
-    return "";
-  };
-=======
  
->>>>>>> ced3f761d1e5d8d86f2c51fa83d6a63f47a5d614
   return (
     <div
       style={{
