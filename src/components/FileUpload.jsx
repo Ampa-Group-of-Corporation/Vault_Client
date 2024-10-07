@@ -123,11 +123,8 @@ const FileUpload = ({ labels, newHrData, onFileChange }) => {
     "Sign Img": "sign_img",
   };
 
-<<<<<<< HEAD
-  const { pathname } = useLocation();
+  // const { pathname } = useLocation();
 
-=======
->>>>>>> ced3f761d1e5d8d86f2c51fa83d6a63f47a5d614
   return (
     <Grid container spacing={3} justifyContent="center">
       {labels.map((label, index) => {
