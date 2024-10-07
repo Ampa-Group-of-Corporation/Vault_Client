@@ -3,7 +3,7 @@ import { DatePicker, Space } from "antd";
 import "./DateComponent.css";
 import moment from "moment/moment";
 
-const DateComponent = ({ label, name, value, onChange, DateStyle,picker }) => {
+const DateComponent = ({ label, name, onChange, DateStyle,picker,defaultValue }) => {
   const datePickerStyles = {
     width: "100%",
     backgroundColor: "rgba(255,255,255,0.07)",
@@ -21,7 +21,7 @@ const DateComponent = ({ label, name, value, onChange, DateStyle,picker }) => {
       <DatePicker
         name={name}
         onChange={onChange}
-        placeholder={""}
+        placeholder={defaultValue}
         style={datePickerStyles}
         popupClassName="custom-popup"
         inputReadOnly={true}
