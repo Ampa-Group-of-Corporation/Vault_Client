@@ -21,6 +21,8 @@ const Application = () => {
   const [selected, setSelected] = useState(0);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalType, setModalType] = useState("");
+  const [openModal, setOpenModal] = useState(false);
+  const [selectedRowData, setSelectedRowData] = useState(null);
   // const  [loader, setLoader] = useState(false);
   // const [data, setData] = useState([]);
 
@@ -53,7 +55,11 @@ const Application = () => {
     setModalType("removal");
     setModalOpen(true);
   };
-
+  const openSuretyModel = (rowData) => {
+    setModalType("surety"); 
+    setSelectedRowData(rowData); 
+    setModalOpen(true); 
+  };
   const closeModal = () => {
     setModalOpen(false);
     setModalType(""); // Reset modal type when closing
@@ -67,6 +73,7 @@ const Application = () => {
     { id: 2, name: "Convert" },
     { id: 2, name: "Removed" },
     { id: 2, name: "Rejected" },
+    {id:1,name:"Surety to Others"}
   ];
 
   const heading = [
@@ -78,6 +85,17 @@ const Application = () => {
     { id: 7, head: "CanvasserName" },
     { id: 8, head: "TransferStatus" },
   ];
+  const suretyHeadings = [
+    { id: 1, head: "Applicant ID" },
+    { id: 2, head: "Created By" },
+    { id: 3, head: "Final Level Status" },
+    { id: 4, head: "First Level Status" },
+    { id: 5, head: "Full Name" },
+    { id: 6, head: "Member Name" },
+    { id: 7, head: "S No" },
+    { id: 8, head: "Surety ID" },
+    { id: 9, head: "Surety Info" },
+  ]
   const transferCreation = [
     { id: 1, head: "Lot No" },
     { id: 2, head: "Branch" },
@@ -102,7 +120,50 @@ const Application = () => {
     { id: 7, head: "Remaining Duration" },
     { id: 8, head: "Due Amount" },
   ];
-
+const suretyDetailsList = [
+  { applicant_id: "AP12345",
+    created_by: "Admin",
+    final_level_status: "Pending",
+    first_level_status: "Approved",
+    full_name: "John Doe",
+    member_name: "Jane Doe",
+    s_no: 1,
+    surety_id: "SURETY001",
+    surety_info: "House as Surety"},
+    {
+      applicant_id: "AP67890",
+      created_by: "User123",
+      final_level_status: "Approved",
+      first_level_status: "Pending",
+      full_name: "Alex Smith",
+      member_name: "Sam Smith",
+      s_no: 2,
+      surety_id: "SURETY002",
+      surety_info: "Car as Surety"
+    },
+    {
+      applicant_id: "AP11223",
+      created_by: "Officer007",
+      final_level_status: "Approved",
+      first_level_status: "Approved",
+      full_name: "Chris Evans",
+      member_name: "Rebecca Evans",
+      s_no: 3,
+      surety_id: "SURETY003",
+      surety_info: "Bank Guarantee as Surety"
+    },
+    {
+      applicant_id: "AP44556",
+      created_by: "Clerk789",
+      final_level_status: "Pending",
+      first_level_status: "Approved",
+      full_name: "Sophia Brown",
+      member_name: "Henry Brown",
+      s_no: 4,
+      surety_id: "SURETY004",
+      surety_info: "Gold as Surety"
+    }
+]
   const rows = [
     {
       lot_no: 1,
@@ -409,20 +470,36 @@ const Application = () => {
                   />
                 </Box>
               )}
+              {selected === 6 && (
+                <TableComponent 
+                heading={suretyHeadings}
+                style={{marginTop:1}}
+                openModal
+                selectedData={openSuretyModel}
+                rows={suretyDetailsList}
+                />
+              )} 
             </Box>
           </Grid>
         </Grid>
       </Card>
       <ModalComponent
         open={modalOpen}
+        selectedData={selectedRowData}
         onClose={closeModal}
         transferCretion={modalType === "transfer"}
         removalCretion={modalType === "removal"}
+        seriesCretion ={modalType === "series"}
+        suretyCreations={modalType === "surety"}
         title={
           modalType === "transfer"
             ? "Transfer Details"
             : modalType === "removal"
             ? "Removal Details"
+            : modalType === "series"
+            ? "Series Creation Details"
+            : modalType === "surety"
+            ? "Surety Details"
             : ""
         }
       />

@@ -11,7 +11,7 @@ import { bg_color } from "../utills/style";
 import Helpers from "../utills/Helpers";
 import SyncAltIcon from "@mui/icons-material/SyncAlt";
 import Pagination from "./Pagination/Pagination";
-import {  Typography } from "@mui/material";
+import { Tooltip, Typography } from "@mui/material";
 
 
 const StyledTableContainer = styled(TableContainer)`
@@ -107,6 +107,7 @@ const TableComponent = ({
     }
     return rows;
   }, [rows, sortConfig]);
+
   const getSelectedData = (data) => {
     if (openModal) selectedData(data);
   };
@@ -243,7 +244,7 @@ const TableComponent = ({
               ))}
             </TableRow>
           </TableHead>
-          <TableBody sx={{ position: 'relative' }}>
+          <TableBody sx={{ position: 'relative'}}>
             {sortedRows
               .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
               .filter((row) => !!row)
@@ -310,6 +311,8 @@ const TableComponent = ({
                             alignItems: "center",
                             textAlign: "center",
                             gap: "10px",
+                            position: 'relative',
+                            zIndex: 5
                           }}
                         >
                           <span
@@ -320,6 +323,8 @@ const TableComponent = ({
                               display: "inline-block",
                               marginRight: "12px",
                               verticalAlign: "middle",
+                              position: 'relative',
+                              zIndex: 5,
                               backgroundColor:
                                 row?.approved_status === "Approved"
                                   ? "green"

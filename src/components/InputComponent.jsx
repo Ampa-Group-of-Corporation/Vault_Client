@@ -28,6 +28,7 @@ const InputComponent = ({
   pswdIcon,
   prefix,
   number,
+
 }) => {
   const [isvisible, setIsVisible] = useState(false);
 
@@ -44,7 +45,7 @@ const InputComponent = ({
     if (!event?.target) return;
 
     if (adhar) {
-      value = value.replace(/[^0-9]/g, "").slice(0, 12);
+      value = value?.replace(/[^0-9]/g, "").slice(0, 12);
       let parts = [];
       for (let i = 0; i < value.length; i += 4) {
         parts.push(value.substr(i, 4));
@@ -167,6 +168,11 @@ const InputComponent = ({
                 </InputAdornment>
               )}
             </>
+          ),
+          startAdornment: (
+            <InputAdornment position="start">
+              <div style={{color:'white'}}>{prefix}</div>
+            </InputAdornment>
           ),
         }}
         type={type === "password" && isvisible ? "text" : type}
