@@ -11,7 +11,7 @@ import {
 } from "@mui/material";
 import { background_color } from "../utills/style";
 
-const DropDown = ({ isLabel, label, isSearch, data, name, value, onChange ,multiple,disabled}) => {
+const DropDown = ({ isLabel, label, isSearch, data, name, value, onChange ,multiple,disabled ,error}) => {
   const [search, setSearch] = useState("");
 
   const ITEM_HEIGHT = 48;
@@ -192,6 +192,23 @@ const handleDelete = (val,e) =>{
             <MenuItem disabled>No options found</MenuItem>
           )}
         </Select>
+        {error && (
+          <Box
+            sx={{
+              // position: "absolute",
+              // top: "-10px",
+              // left: "50%",
+              // transform: "translateX(-50%)",
+              fontSize: '12px',
+              marginTop: '4px',
+              fontWeight: "500",
+              color: "#f3de05",
+              fontFamily: 'Garet',
+            }}
+          >
+            {error}
+          </Box>
+        )}
       </FormControl>
     </Box>
   );

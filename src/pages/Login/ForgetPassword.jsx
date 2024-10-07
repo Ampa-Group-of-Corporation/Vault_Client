@@ -12,7 +12,7 @@ import {
   notifySuccess,
 } from "../../components/NotificationService/Notification";
 import { signInWithEmailAndPassword } from "firebase/auth";
-import { auth } from "../../utills/firebase_config";
+// import { auth } from "../../utills/firebase_config";
 
 const ForgetPassword = () => {
   const [employeeId, setEmployeeId] = useState("");

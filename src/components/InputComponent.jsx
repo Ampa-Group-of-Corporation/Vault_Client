@@ -28,6 +28,7 @@ const InputComponent = ({
   pswdIcon,
   prefix,
   number,
+  helperText
 
 }) => {
   const [isvisible, setIsVisible] = useState(false);
@@ -123,6 +124,7 @@ const InputComponent = ({
             margin: 0,
             letterSpacing: 1.5,
             fontSize: 12,
+          
           },
           "& .css-1gejjct-MuiFormControl-root-MuiTextField-root": {
             height: "auto",
@@ -154,6 +156,12 @@ const InputComponent = ({
                         !emailValidation.test(String(value).toLowerCase()) &&
                         error &&
                         "!"}
+                        {helperText && (
+                          {helperText}
+                        )}
+                        {errorText && (
+                          {errorText}
+                        )}
                     </IconButton>
                   ) : (
                     <IconButton onClick={() => setIsVisible(!isvisible)}>
@@ -171,7 +179,7 @@ const InputComponent = ({
           ),
         }}
         type={type === "password" && isvisible ? "text" : type}
-        helperText={errorText}
+        helperText={helperText}
       />
     </div>
   );

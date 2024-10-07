@@ -1,11 +1,7 @@
+import { Box } from "@mui/material";
 import React, { useState } from "react";
 
-const TextAreaComponent = ({ textAreaLabel, size, labelStyle }) => {
-  const [textValue, setTextValue] = useState("");
-
-  const handleValue = (event) => {
-    setTextValue(event.target.value);
-  };
+const TextAreaComponent = ({ textAreaLabel, size, labelStyle, error, name, value, onChange }) => {
   return (
     <div>
       <label style={{ color: "#b1d0e0", fontSize: 14, ...labelStyle }}>
@@ -13,9 +9,9 @@ const TextAreaComponent = ({ textAreaLabel, size, labelStyle }) => {
       </label>
       <textarea
         rows="1"
-        value={textValue}
-        onClick={handleValue}
-        onChange={handleValue}
+        value={value}  
+        name={name} 
+        onChange={onChange}  
         onFocus={(e) => (e.target.style.border = "none")}
         size={size}
         style={{
@@ -25,16 +21,28 @@ const TextAreaComponent = ({ textAreaLabel, size, labelStyle }) => {
           borderRadius: "3px",
           padding: "8px",
           marginTop: "5.8px",
-          fontSize: "18px",
+          fontSize: "14px",
           color: "#fff",
           border: "none",
           fontWeight: "300",
-          fontFamily: "Cambria",
+          fontFamily: "Garet",
           outline: "none",
           resize: "vertical",
-           
         }}
       />
+      {error && (
+        <Box
+          sx={{
+            fontSize: '12px',
+            marginTop: '4px',
+            fontWeight: "500",
+            color: "#f3de05",
+            fontFamily: 'Garet',
+          }}
+        >
+          {error}
+        </Box>
+      )}
     </div>
   );
 };

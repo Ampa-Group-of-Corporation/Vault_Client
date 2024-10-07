@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import styled from "styled-components";
 import { Grid, Box } from "@mui/material";
 import { text_color } from "../utills/style";
+import { useLocation } from "react-router-dom";
 
 const FileUploadContainer = styled.div`
   display: block;
@@ -111,7 +112,7 @@ const UploadField = ({ fileName, onFileChange }) => {
   );
 };
 
-const FileUpload = ({ labels, newHrData, onFileChange }) => {
+const FileUpload = ({ labels, newHrData, onFileChange,data }) => {
   const labelKeyMap = {
     "Personal Photo": "profile_pic",
     "Aadhar Card": "adhar_card",
@@ -121,15 +122,16 @@ const FileUpload = ({ labels, newHrData, onFileChange }) => {
     "Voter ID": "voter_id",
     "Smart Card": "smart_card",
     "Sign Img": "sign_img",
+    "Pass Port": "passport_card" 
   };
 
-  // const { pathname } = useLocation();
+  const { pathname } = useLocation();
 
   return (
     <Grid container spacing={3} justifyContent="center">
       {labels.map((label, index) => {
         const key = labelKeyMap[label];
-        const fileName = newHrData[key]?.name || "";
+        const fileName = data[key]?.name || "";
 
         return (
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12} key={index}>
@@ -146,7 +148,14 @@ const FileUpload = ({ labels, newHrData, onFileChange }) => {
             <UploadField
               fileName={fileName}
               onFileChange={(file) => {
-                onFileChange(key)(file);
+               
+                if (pathname === "/hr") {
+                  // Update HR data
+                  onFileChange("newHrData", key, file);
+                } else {
+                  // Update Application data (including Passport)
+                  onFileChange("newApplicationForm", key, file);
+                }
               }}
             />
           </Grid>
