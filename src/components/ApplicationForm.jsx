@@ -21,7 +21,7 @@ import TextAreaComponent from "./TextAreaComponent";
 import Loader from "../components/loader/Loader";
 import RangeSlider from "./RangeSlider";
 import TimeComponent from "./TimeComponent";
-// import SweetAlert from "./SweetAlert";
+import SweetAlert from "./SweetAlert";
 import styled from 'styled-components';
 
 const Container = styled.div`
@@ -135,7 +135,6 @@ const getAllSuretyMembers = [
 
   }
 ]
-
 const salutation = [
   { id: 1, name: "MR" },
   { id: 2, name: "MRS" },
@@ -607,7 +606,6 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
   const handleSliderChange = (event, newValue) => {
     setSliderValue(newValue);
   };
-
 
   const handleChange = (e) => {
     const selectedValue = e.target.value;
@@ -1242,7 +1240,6 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                   />
                                 </Grid>
                               )}
-
                               {pathname !== "/hr" && (
                                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                   <InputComponent
@@ -1325,23 +1322,18 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                   />
                                 </Grid>
                               )}
-                              {pathname === "/hr" && (
+                              {pathname == "/hr" && (
                                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                   <InputComponent
                                     label={"Full Name"}
                                     isLabel
                                     size={"small"}
                                     name={"full_name"}
-                                    value={newHrData.full_name || ""}
+                                    value={newHrData.full_name}
                                     onChange={handleInputChange}
                                     capital={true}
                                     helperText={ErrorMessage.full_name}
                                   />
-                                   {/* {ErrorMessage.full_name && (
-                                    <span style={{ color: '#f3de05', fontSize: '12px', marginTop: '4px', display: 'block' ,fontFamily:'Garet'}}>
-                                      {ErrorMessage.full_name}
-                                    </span>
-                                  )} */}
                                 </Grid>
                               )}
                               {pathname == "/hr" && (
@@ -1397,6 +1389,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                   />
                                 </Grid>
                               )}
+
                               {pathname == "/hr" && (
                                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                   <InputComponent
@@ -1426,7 +1419,6 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                     disabled={["unmarried", "divorced"]
                                       .filter((e) => e === selectedStatus)
                                       .includes(selectedStatus)}
-                                      // helperText={ErrorMessage.life_patner_name}
                                   />
                                 </Grid>
                               )}
@@ -1436,13 +1428,12 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                   <InputComponent
                                     label={"Aadhar Card"}
                                     isLabel
-                                    size={"small"}email_id
+                                    size={"small"}
                                     name={"adhar_no"}
                                     value={newHrData.adhar_no}
                                     onChange={handleInputChange}
-                                    adhar={true} 
-                                    helperText={ErrorMessage.adhar_no}  
-
+                                    adhar={true}
+                                    helperText={ErrorMessage.adhar_no}
                                   />
                                 </Grid>
                               )}
@@ -1707,16 +1698,22 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                           {selected === "address_details" && (
                             <Grid container spacing={2} p={3}>
                               {pathname == "/hr" && (
-                               <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                               <TextAreaComponent
-                                 textAreaLabel={"Address"}
-                                 name={"address"}
-                                 value={newHrData.address || ""}
-                                 onChange={handleInputChange}  
-                                 error={ErrorMessage.address} 
-                               />
-                             </Grid>
-                             
+                                <Grid
+                                  item
+                                  xl={12}
+                                  lg={12}
+                                  md={12}
+                                  sm={12}
+                                  xs={12}
+                                >
+                                  <TextAreaComponent 
+                                   textAreaLabel={"Address"}
+                                   name={"address"}
+                                   value={newHrData.address || ""}
+                                   onChange={handleInputChange}  
+                                   error={ErrorMessage.address} 
+                                  />
+                                </Grid>
                               )}
 
                               {pathname == "/hr" && (
@@ -2136,8 +2133,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
 
                           {selected === "roles&rights" && (
                             <Grid container spacing={2} p={3}>
-                              {pathname === "/hr" && (
-                                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                 <DropDown
                                   isLabel
                                   label={"Role"}
@@ -2149,7 +2145,6 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                 />
                                 {/* current , tempotry,bussiness */}
                               </Grid>
-                              )}
                               {pathname == "/hr" && (
                                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                   <DateComponent
@@ -2592,7 +2587,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
           </Box>
         </Box>
       )}
-      {/* {triggerRequestAlert && (
+      {triggerRequestAlert && (
         <SweetAlert
           title="Error"
           text="Your Request send Successfully!"
@@ -2628,7 +2623,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
           trigger={true}
           onConfirm={() => setTriggerErrorAlert(false)}
         />
-      )} */}
+      )}
 
     </>
   );

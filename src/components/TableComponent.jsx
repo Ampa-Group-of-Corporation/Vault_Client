@@ -107,6 +107,7 @@ const TableComponent = ({
     }
     return rows;
   }, [rows, sortConfig]);
+
   const getSelectedData = (data) => {
     if (openModal) selectedData(data);
   };
@@ -243,7 +244,7 @@ const TableComponent = ({
               ))}
             </TableRow>
           </TableHead>
-          <TableBody sx={{ position: 'relative', zIndex: -1 }}>
+          <TableBody sx={{ position: 'relative'}}>
             {sortedRows
               .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
               .filter((row) => !!row)

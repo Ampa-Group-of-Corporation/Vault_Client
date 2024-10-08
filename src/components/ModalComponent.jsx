@@ -13,6 +13,8 @@ const ModalComponent = ({
   seriesCretion,
   transferCretion,
   removalCretion,
+  suretyCreations,
+  selectedData
 }) => {
   const Branch = [
     { id: 1, name: "Mayiladurai" },
@@ -27,39 +29,39 @@ const ModalComponent = ({
   ];
   const [first, setFirst] = useState({ chit_id: "", amt: "" });
   const [second, setSecond] = useState(0);
-  const [alphabetCount, setAlphabetCount] = useState(0); 
-  
+  const [alphabetCount, setAlphabetCount] = useState(0);
+
   const checking = (e) => {
-      const { value, name } = e.target;
-      if (name === "chit_id") {
-        if (/\s/.test(value)) {
-          return;
+    const { value, name } = e.target;
+    if (name === "chit_id") {
+      if (/\s/.test(value)) {
+        return;
       }
-          if (value === "") {
-              setFirst({ ...first, [name]: value });
-              setSecond(0);
-              setAlphabetCount(0);
-              return; 
-          }
-          const currentAlphabets = value.match(/[a-zA-Z]/g) || [];
-          if (currentAlphabets.length > 1) {
-              return; 
-          }
-          if (/^[0-9]*[a-zA-Z]?$/.test(value)) {
-              setFirst({ ...first, [name]: value });
-              setAlphabetCount(currentAlphabets.length); 
-          }
-      } else {
-          setFirst({ ...first, [name]: value });
+      if (value === "") {
+        setFirst({ ...first, [name]: value });
+        setSecond(0);
+        setAlphabetCount(0);
+        return;
       }
-      if (first.chit_id.match(/[0-9A-Za-z]/)) {
-          setSecond(Helpers.convertValue(value));
-          console.log("checking...", Helpers.convertValue(value));
-      }else {
-        setSecond(0); 
+      const currentAlphabets = value.match(/[a-zA-Z]/g) || [];
+      if (currentAlphabets.length > 1) {
+        return;
+      }
+      if (/^[0-9]*[a-zA-Z]?$/.test(value)) {
+        setFirst({ ...first, [name]: value });
+        setAlphabetCount(currentAlphabets.length);
+      }
+    } else {
+      setFirst({ ...first, [name]: value });
+    }
+    if (first.chit_id.match(/[0-9A-Za-z]/)) {
+      setSecond(Helpers.convertValue(value));
+      console.log("checking...", Helpers.convertValue(value));
+    } else {
+      setSecond(0);
     }
   };
-  console.log("checking...",title,seriesCretion);
+  console.log("checking...", selectedData?.first_level_status);
   return (
     <Modal
       open={open}
@@ -80,22 +82,54 @@ const ModalComponent = ({
             fontWeight: "600",
             fontSize: "18px",
             color: "#b1d0e0",
-            margin:'8px'
+            margin: '8px'
           }}
         >
-          {seriesCretion == true && "Series Creation Details" || transferCretion == true && "Transfer Details"|| removalCretion == true && "Removal Details"}
+          {seriesCretion == true && "Series Creation Details" || transferCretion == true && "Transfer Details" || removalCretion == true && "Removal Details" || suretyCreations == true && "Surety Request Details"}
         </Typography>
+        {suretyCreations && (
+          <Grid container spacing={2}>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent value={selectedData?.surety_info} isLabel label={"Surety Information"} size={"small"} />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent value={selectedData?.full_name} isLabel label={"Full Name"} size={"small"} />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent value={selectedData?.member_name} isLabel label={"Member Name"} size={"small"} />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent value={selectedData?.created_by} isLabel label={"created_by"} size={"small"} />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent value={selectedData?.surety_id} isLabel label={"Surety Id"} size={"small"} />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                }}
+              >
+                <TouchButton text={"ReConsider"} error onClick={onClose} />
+                <TouchButton text={"Approved"} />
+              </Box>
+            </Grid>
+          </Grid>
+        )}
         {seriesCretion && (
           <Grid container spacing={2}>
             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
               <DropDown isSearch isLabel label={"Branch"} data={Branch} />
             </Grid>
             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-            <InputComponent name={"chit_id"} value={first.chit_id} isLabel label={"Series"} onChange={checking} prefix='MC'sx={{colors:'white'}} size={"small"}/>
+              <InputComponent name={"chit_id"} value={first.chit_id} isLabel label={"Series"} onChange={checking} prefix='MC' sx={{ colors: 'white' }} size={"small"} />
             </Grid>
-           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-           <InputComponent name={"amt"} isLabel label={"Amount"} value={second} size={"small"}/>
-          </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent name={"amt"} isLabel label={"Amount"} value={second} size={"small"} />
+            </Grid>
             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
               <DropDown
                 isLabel

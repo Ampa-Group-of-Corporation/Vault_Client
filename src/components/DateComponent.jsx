@@ -22,7 +22,7 @@ const DateComponent = ({ label, name, onChange, DateStyle,picker,defaultValue ,e
       <DatePicker
         name={name}
         onChange={onChange}
-        placeholder={""}
+        placeholder={defaultValue}
         style={datePickerStyles}
         popupClassName="custom-popup"
         inputReadOnly={true}
