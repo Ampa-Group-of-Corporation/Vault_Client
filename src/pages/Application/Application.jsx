@@ -44,8 +44,8 @@ const Application = () => {
 
   //   fetchData();
   // }, [selected]);  
-  
-  
+
+
   const openTransferModal = () => {
     setModalType("transfer");
     setModalOpen(true);
@@ -56,15 +56,15 @@ const Application = () => {
     setModalOpen(true);
   };
   const openSuretyModel = (rowData) => {
-    setModalType("surety"); 
-    setSelectedRowData(rowData); 
-    setModalOpen(true); 
+    setModalType("surety");
+    setSelectedRowData(rowData);
+    setModalOpen(true);
   };
   const closeModal = () => {
     setModalOpen(false);
     setModalType(""); // Reset modal type when closing
   };
-  
+
 
   const tabNames = [
     { id: 1, name: "All" },
@@ -73,7 +73,7 @@ const Application = () => {
     { id: 2, name: "Convert" },
     { id: 2, name: "Removed" },
     { id: 2, name: "Rejected" },
-    {id:1,name:"Surety to Others"}
+    { id: 1, name: "Surety" }
   ];
 
   const heading = [
@@ -163,7 +163,7 @@ const suretyDetailsList = [
       surety_id: "SURETY004",
       surety_info: "Gold as Surety"
     }
-]
+  ]
   const rows = [
     {
       lot_no: 1,
@@ -366,7 +366,7 @@ const suretyDetailsList = [
       name: "document_details",
     },
   ];
- 
+
 
 
   return (
@@ -390,7 +390,7 @@ const suretyDetailsList = [
                 <TableComponent
                   heading={heading}
                   rows={rows}
-                  // selectedData={setSelectedSeries}
+                // selectedData={setSelectedSeries}
                 />
               )}
               {selected === 1 && (
@@ -420,27 +420,29 @@ const suretyDetailsList = [
                       <TouchButton text={"Reset"} style />
                     </Grid>
                     <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
-                    <TouchButton
-                      text={"Add"}
-                      style={{ float: "right" }}
-                      onClick={openTransferModal}
-                      touchStyle={{background:success,"& .css-6h10dy-MuiButtonBase-root-MuiButton-root:hover":{
-                        background:'#32a852'
-                      }}}
-                    />
-                  </Grid>
+                      <TouchButton
+                        text={"Add"}
+                        style={{ float: "right" }}
+                        onClick={openTransferModal}
+                        touchStyle={{
+                          background: success, "& .css-6h10dy-MuiButtonBase-root-MuiButton-root:hover": {
+                            background: '#32a852'
+                          }
+                        }}
+                      />
+                    </Grid>
                   </Grid>
                   <TableComponent
                     heading={transferCreation}
-                    style={{marginTop:1}}
+                    style={{ marginTop: 1 }}
                     rows={rows}
-                    // selectedData={setSelectedSeries}
+                  // selectedData={setSelectedSeries}
                   />
                 </Box>
               )}
               {selected === 4 && (
                 <Box>
-                  
+
                   <Grid container spacing={2}>
                     <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
                       <InputComponent isLabel label={"Search"} size={"small"} />
@@ -450,23 +452,25 @@ const suretyDetailsList = [
                     </Grid>
                     <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
                       <TouchButton text={"Reset"} style />
-                    </Grid> 
+                    </Grid>
                     <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
-                    <TouchButton
-                      text={"Add"}
-                      style={{ float: "right" }}
-                      onClick={openRemovalModal}
-                      touchStyle={{background:success,"& .MuiButtonBase-root-MuiButton-root:hover":{
-                        background:'#32a852',
-                      }}}
-                    />
-                  </Grid>
+                      <TouchButton
+                        text={"Add"}
+                        style={{ float: "right" }}
+                        onClick={openRemovalModal}
+                        touchStyle={{
+                          background: success, "& .MuiButtonBase-root-MuiButton-root:hover": {
+                            background: '#32a852',
+                          }
+                        }}
+                      />
+                    </Grid>
                   </Grid>
                   <TableComponent
                     heading={removalCreation}
                     rows={rows}
-                    style={{marginTop:1}}
-                    // selectedData={setSelectedSeries}
+                    style={{ marginTop: 1 }}
+                  // selectedData={setSelectedSeries}
                   />
                 </Box>
               )}

@@ -2,8 +2,9 @@ import React, { useState } from "react";
 import { DatePicker, Space } from "antd";
 import "./DateComponent.css";
 import moment from "moment/moment";
+import { Box } from "@mui/material";
 
-const DateComponent = ({ label, name, onChange, DateStyle,picker,defaultValue }) => {
+const DateComponent = ({ label, name, onChange, DateStyle,picker,defaultValue ,error }) => {
   const datePickerStyles = {
     width: "100%",
     backgroundColor: "rgba(255,255,255,0.07)",
@@ -29,6 +30,19 @@ const DateComponent = ({ label, name, onChange, DateStyle,picker,defaultValue })
         allowClear={false}
         picker={picker}
       />
+       {error && (
+          <Box
+            sx={{
+              fontSize: '12px',
+              marginTop: '4px',
+              fontWeight: "500",
+              color: "#f3de05",
+              fontFamily: 'Garet',
+            }}
+          >
+            {error}
+          </Box>
+        )}
     </Space>
   );
 };

@@ -22,6 +22,66 @@ import Loader from "../components/loader/Loader";
 import RangeSlider from "./RangeSlider";
 import TimeComponent from "./TimeComponent";
 import SweetAlert from "./SweetAlert";
+import styled from 'styled-components';
+
+const Container = styled.div`
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 0.5rem;
+  gap: 1rem;
+  font-family: 'Garet';
+  font-size: 14px;
+  font-weight: 600;
+  color: rgb(177, 208, 224);
+`;
+
+const TitleContainer = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+`;
+
+const SectionTitle = styled.h1`
+  span {
+    font-weight: normal;
+  }
+`;
+
+const ContentContainer = styled.div`
+  width: 100%;
+`;
+
+const ProfileCard = styled.div`
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #575e87;
+  padding: 1rem;
+`;
+
+const ProfileDetails = styled.div`
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+`;
+
+const ProfileInfo = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+`;
+
+const ProfileImage = styled.img`
+  width: 75px;
+  height: 75px;
+  border-radius: 50%;
+`;
+
+const Age = styled.p`
+  margin: 0;
+`;
 
 const getAllSuretyMembers = [
   {
@@ -75,6 +135,139 @@ const getAllSuretyMembers = [
 
   }
 ]
+const salutation = [
+  { id: 1, name: "MR" },
+  { id: 2, name: "MRS" },
+  { id: 3, name: "Mis" },
+];
+const bool = [
+  { id: 1, name: "Yes" },
+  { id: 2, name: "No" },
+];
+const gender = [
+  { id: 1, name: "male" },
+  { id: 2, name: "female" },
+  { id: 3, name: "others" },
+];
+const maritalStatus = [
+  { id: 1, name: "married" },
+  { id: 2, name: "unmarried" },
+  { id: 3, name: "divorced" },
+  { id: 4, name: "widowed" },
+];
+const branch = [
+  { id: 1, name: "Mayiladurai" },
+  { id: 2, name: "Chennai" },
+  { id: 3, name: "Pondicherry" },
+  { id: 4, name: "Kombakonam" },
+  { id: 5, name: "Tanjavur" },
+  { id: 6, name: "T-nager" },
+  { id: 7, name: "Sivakasi" },
+  { id: 8, name: "Karaikudi" },
+  { id: 9, name: "Madurai" },
+  { id: 10, name: "Thirunelveli" },
+];
+const introducerType = [
+  { id: 1, name: "Employee" },
+  { id: 2, name: "Agent" },
+];
+const nomineeRelationship = [
+  { id: 1, name: "Father" },
+  { id: 2, name: "Mother" },
+  { id: 3, name: "Brother" },
+  { id: 4, name: "Sister" },
+  { id: 5, name: "Spouse" },
+  { id: 6, name: "Daughter" },
+  { id: 7, name: "Son" },
+  { id: 8, name: "Father_In_Law" },
+  { id: 9, name: "Mother_In_Lawe" },
+  { id: 10, name: "Son_In_Law" },
+  { id: 11, name: "Daughter_In_Law" },
+  { id: 12, name: "Brother_In_Law" },
+  { id: 13, name: "Sister_In_Law" },
+  { id: 14, name: "Grand_Father" },
+  { id: 15, name: "Grand_Mother" },
+  { id: 16, name: "Grand_Son" },
+  { id: 13, name: "Grand_Daughter" },
+  { id: 14, name: "Niece" },
+  { id: 15, name: "Nephew" },
+]
+const suretyDataType = [
+  { id: 1, name: "Surety To" },
+  { id: 2, name: "Surety From" },
+]
+const suretyType = [
+  { id: 1, name: "Property Security" },
+  { id: 2, name: "UnderTaking" },
+  { id: 3, name: "Business / Personal Surety" },
+  { id: 4, name: "Chit Undertaking" },
+  { id: 5, name: "Full Settlement" },
+  { id: 6, name: "Final Settlement" },
+  { id: 7, name: "Continous Property" },
+  { id: 8, name: "Others" },
+];
+const otherstype = [
+  { id: 1, name: "Bank Guarenty" },
+  { id: 2, name: "Own Signature" },
+  { id: 3, name: "LIC Policy" },
+  { id: 4, name: "SIP Guarenty" },
+  { id: 5, name: "Gold Surety" },
+];
+const employeeType = [
+  { id: 1, name: "Goverment Sector" },
+  { id: 2, name: "Private Sector" },
+];
+const PropertySecurity = [
+  { id: 1, name: "House Property" },
+  { id: 2, name: "Vecant Site" },
+  { id: 3, name: "Flat / Apartment" },
+  { id: 4, name: "Commercial" },
+];
+const personalSurety = [
+  { id: 1, name: "Employee" },
+  { id: 2, name: "Business" },
+  { id: 3, name: "Spouse Surety" },
+  { id: 4, name: "pensionar" },
+];
+const designationType = [
+  { id: 1, name: "Full Stack Developer" },
+  { id: 2, name: "Designer" },
+  { id: 3, name: "Accountant" },
+  { id: 4, name: "cashier" },
+  { id: 5, name: "Financial analyst" },
+  { id: 6, name: "recruitment" },
+  { id: 7, name: "pay&salary" },
+];
+
+const departmentType = [
+  { id: 1, name: "Technical" },
+  { id: 2, name: "Development" },
+  { id: 3, name: "Accounts" },
+  { id: 4, name: "HR" },
+  { id: 5, name: "Banking" },
+];
+
+const employeeRole = [
+  { id: 1, name: "senior manager" },
+  { id: 2, name: "general manager" },
+  { id: 3, name: "managers" },
+  { id: 4, name: "associates" },
+];
+const sourceIncome = [
+  { id: 1, name: "Current Employement" },
+  { id: 2, name: "Current Business" },
+]
+const introducerName = [
+  { id: 1, name: "Ganeshan" },
+  { id: 2, name: "Krishnaveni" },
+  { id: 3, name: "Kalai" },
+  { id: 4, name: "Sivakannan" },
+];
+
+const RegistrationOffice = [
+  { id: 1, name: "Deputy Register of Chits,Mayiladurai" },
+];
+const nearestPolice = [{ id: 1, name: "Mayiladurai" }];
 
 const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
   const [selected, setSelected] = useState(data[0].name);
@@ -221,8 +414,12 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
     const { name, value } = e.target || {};
     if (name) {
       setNewHrData({ ...newHrData, [name]: value });
+      setErrorMessage((prev) => ({
+        ...prev,
+        [name]: '',
+      }));
     }
-    setSelectedStatus(e.target.value);
+    // setSelectedStatus(e.target.value);
   };
 
   const handleFileChange = (formType, key, file) => {
@@ -264,54 +461,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
     });
   };
 
-  // // Handle edit button click
-  // const handleEdit = (user) => {
-  //   setEditingId(user.id);
-  //   setNewHrData({
-  //     full_name: user.full_name,
-  //     age: user.age,
-  //     branch: user.branch,
-  //     dob: user.dob,
-  //     // refCode: user.refCode,
-  //     // ref_amt: user.ref_amt,
-  //     father_name: user.father_name,
-  //     gender: user.gender,
-  //     // emp_id: user.emp_id,
-  //     password: user.password,
-  //     marital_status: user.marital_status,
-  //     salutation: user.salutation,
-  //     life_partner_name: user.life_partner_name, // Fixed the typo in 'partner'
-  //     date_of_joining: user.date_of_joining,
-  //     designation: user.designation,
-  //     department: user.department,
-  //     emp_role: user.emp_role,
-  //     reporting_manager: user.reporting_manager,
-  //     city: user.city,
-  //     alter_mobile_no: user.alter_mobile_no,
-  //     emp_rights: user.emp_rights,
-  //     is_active: user.is_active,
-  //     created_by: user.created_by,
-  //     address: user.address,
-  //     state: user.state,
-  //     country: user.country,
-  //     pincode: user.pincode,
-  //     mobile_no: user.mobile_no,
-  //     email_id: user.email_id,
-  //     adhar_no: user.adhar_no,
-  //     ot_applicable: user.ot_applicable,
-  //     epf_number: user.epf_number,
-  //     pan_number: user.pan_number,
-  //     reliving_date: user.reliving_date,
-  //     profile_pic: user.profile_pic,
-  //     driving_card: user.driving_card,
-  //     smart_card: user.smart_card,
-  //     pan_card: user.pan_card,
-  //     sign_img: user.sign_img,
-  //     bank_book: user.bank_book,
-  //     adhar_card: user.adhar_card
-  //   });
 
-  // };
 
   // const [selected, setSelected] = useState(data[0].name);
   const [selectedState, setSelectedState] = useState(null);
@@ -325,6 +475,94 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
   const [triggerErrorAlert, setTriggerErrorAlert] = React.useState(false);
   const [triggerRequestAlert, setTriggerRequestAlert] = React.useState(false);
   const [error, setError] = useState(false);
+  const [ErrorMessage, setErrorMessage] = useState({});
+
+  const validateFields = (section) => {
+    const newErrors = {};
+
+    const commonPersonalFields = [
+      'branch',
+      'salutation',
+      'gender',
+      'age',
+      'marital_status',
+      'father_name',
+      'adhar_no'
+    ];
+    const commonAddressFields = [
+      'address',
+      'state',
+      'country',
+      'pincode',
+      'mobile_no',
+      'alter_mobile_no'
+    ];
+    const commonRolesFields = [
+      'emp_role',
+      'department',
+      'designation',
+      'reporting_manager',
+      'emp_rights',
+      'pan_number'
+
+
+    ];
+    const specificPersonalFields = pathname === '/hr' ? ['full_name'] : ['email_id', 'mobile_no'];
+    const specificAddressFields = pathname === '/hr' ? [] : [];
+    const requiredFields = {
+      personal_details: [
+        ...commonPersonalFields,
+        ...specificPersonalFields,
+      ],
+      address_details: [
+      ...commonAddressFields
+      ],
+      "roles&rights":[
+        ...commonRolesFields
+      ]
+    };
+
+    const dataToValidate = pathname === '/hr' ? newHrData : newApplicationForm;
+    const fieldsToValidate = requiredFields[section] || [];
+
+    fieldsToValidate.forEach((field) => {
+      if (!dataToValidate[field]) {
+        newErrors[field] = `${field.replace(/_/g, ' ')} is required`;
+      }
+    });
+    if (Object.keys(newErrors).length > 0) {
+      setErrorMessage(newErrors);
+      return false;
+    }
+    return true;
+  };
+
+
+  // const data = [
+  //   { name: 'personal_details' }, 
+  //   { name: 'nominee_details' }, 
+
+  // ];
+
+  const handleNext = () => {
+    const currentSection = data[currentIndex]?.name;
+
+    if (validateFields(currentSection)) {
+      if (currentIndex < data.length - 1) {
+        setSelected(data[currentIndex + 1].name);
+      }
+    }
+  };
+
+  // const handleNext = () => {
+  //   if (validateFields('personal_details')) {
+  //     if (currentIndex < data.length - 1) {
+  //       setSelected(data[currentIndex + 1].name);
+  //     }
+  //   }
+  // };
+
+
 
   const handleRequestClick = () => {
     setTriggerRequestAlert(true)
@@ -368,139 +606,6 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
   const handleSliderChange = (event, newValue) => {
     setSliderValue(newValue);
   };
-  const salutation = [
-    { id: 1, name: "MR" },
-    { id: 2, name: "MRS" },
-    { id: 3, name: "Mis" },
-  ];
-  const bool = [
-    { id: 1, name: "Yes" },
-    { id: 2, name: "No" },
-  ];
-  const gender = [
-    { id: 1, name: "male" },
-    { id: 2, name: "female" },
-    { id: 3, name: "others" },
-  ];
-  const maritalStatus = [
-    { id: 1, name: "married" },
-    { id: 2, name: "unmarried" },
-    { id: 3, name: "divorced" },
-    { id: 4, name: "widowed" },
-  ];
-  const branch = [
-    { id: 1, name: "Mayiladurai" },
-    { id: 2, name: "Chennai" },
-    { id: 3, name: "Pondicherry" },
-    { id: 4, name: "Kombakonam" },
-    { id: 5, name: "Tanjavur" },
-    { id: 6, name: "T-nager" },
-    { id: 7, name: "Sivakasi" },
-    { id: 8, name: "Karaikudi" },
-    { id: 9, name: "Madurai" },
-    { id: 10, name: "Thirunelveli" },
-  ];
-  const introducerType = [
-    { id: 1, name: "Employee" },
-    { id: 2, name: "Agent" },
-  ];
-  const nomineeRelationship = [
-    { id: 1, name: "Father" },
-    { id: 2, name: "Mother" },
-    { id: 3, name: "Brother" },
-    { id: 4, name: "Sister" },
-    { id: 5, name: "Spouse" },
-    { id: 6, name: "Daughter" },
-    { id: 7, name: "Son" },
-    { id: 8, name: "Father_In_Law" },
-    { id: 9, name: "Mother_In_Lawe" },
-    { id: 10, name: "Son_In_Law" },
-    { id: 11, name: "Daughter_In_Law" },
-    { id: 12, name: "Brother_In_Law" },
-    { id: 13, name: "Sister_In_Law" },
-    { id: 14, name: "Grand_Father" },
-    { id: 15, name: "Grand_Mother" },
-    { id: 16, name: "Grand_Son" },
-    { id: 13, name: "Grand_Daughter" },
-    { id: 14, name: "Niece" },
-    { id: 15, name: "Nephew" },
-  ]
-  const suretyDataType = [
-    { id: 1, name: "Surety To" },
-    { id: 2, name: "Surety From" },
-  ]
-  const suretyType = [
-    { id: 1, name: "Property Security" },
-    { id: 2, name: "UnderTaking" },
-    { id: 3, name: "Business / Personal Surety" },
-    { id: 4, name: "Chit Undertaking" },
-    { id: 5, name: "Full Settlement" },
-    { id: 6, name: "Final Settlement" },
-    { id: 7, name: "Continous Property" },
-    { id: 8, name: "Others" },
-  ];
-  const otherstype = [
-    { id: 1, name: "Bank Guarenty" },
-    { id: 2, name: "Own Signature" },
-    { id: 3, name: "LIC Policy" },
-    { id: 4, name: "SIP Guarenty" },
-    { id: 5, name: "Gold Surety" },
-  ];
-  const employeeType = [
-    { id: 1, name: "Goverment Sector" },
-    { id: 2, name: "Private Sector" },
-  ];
-  const PropertySecurity = [
-    { id: 1, name: "House Property" },
-    { id: 2, name: "Vecant Site" },
-    { id: 3, name: "Flat / Apartment" },
-    { id: 4, name: "Commercial" },
-  ];
-  const personalSurety = [
-    { id: 1, name: "Employee" },
-    { id: 2, name: "Business" },
-    { id: 3, name: "Spouse Surety" },
-    { id: 4, name: "pensionar" },
-  ];
-  const designationType = [
-    { id: 1, name: "Full Stack Developer" },
-    { id: 2, name: "Designer" },
-    { id: 3, name: "Accountant" },
-    { id: 4, name: "cashier" },
-    { id: 5, name: "Financial analyst" },
-    { id: 6, name: "recruitment" },
-    { id: 7, name: "pay&salary" },
-  ];
-
-  const departmentType = [
-    { id: 1, name: "Technical" },
-    { id: 2, name: "Development" },
-    { id: 3, name: "Accounts" },
-    { id: 4, name: "HR" },
-    { id: 5, name: "Banking" },
-  ];
-
-  const employeeRole = [
-    { id: 1, name: "senior manager" },
-    { id: 2, name: "general manager" },
-    { id: 3, name: "managers" },
-    { id: 4, name: "associates" },
-  ];
-  const sourceIncome = [
-    { id: 1, name: "Current Employement" },
-    { id: 2, name: "Current Business" },
-  ]
-  const introducerName = [
-    { id: 1, name: "Ganeshan" },
-    { id: 2, name: "Krishnaveni" },
-    { id: 3, name: "Kalai" },
-    { id: 4, name: "Sivakannan" },
-  ];
-
-  const RegistrationOffice = [
-    { id: 1, name: "Deputy Register of Chits,Mayiladurai" },
-  ];
-  const nearestPolice = [{ id: 1, name: "Mayiladurai" }];
 
   const handleChange = (e) => {
     const selectedValue = e.target.value;
@@ -523,17 +628,12 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
   const handleSave = () => {
     Helpers.notifySuccess("Form Submitted Successfully !");
   };
-  const handleNext = () => {
-    if (currentIndex < data.length - 1) {
-      setSelected(data[currentIndex + 1].name);
-      //  scrollToTop();
-    }
-  };
-  const handleDoubleClick = () => {
-    handleSave();
-    handleNext();
-    handleSubmit();
-  };
+
+  // const handleDoubleClick = () => {
+  //   handleSave();
+  //   handleNext();
+  //   handleSubmit();
+  // };
   const handlePrev = () => {
     if (currentIndex > 0) {
       setSelected(data[currentIndex - 1].name);
@@ -583,6 +683,33 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
     // timerProgressBar: 'swal-timer-progress-bar-custom',
   };
 
+  const getProfileImage = (age, gender) => {
+    let imageUrl = '';
+
+    if (age >= 0 && age <= 12) {
+      imageUrl = gender === 'female'
+        ? 'https://icon-library.com/images/girl-icon-png/girl-icon-png-28.jpg'
+        : 'https://cdn-icons-png.flaticon.com/512/7515/7515335.png';
+    } else if (age >= 12 && age <= 18) {
+      imageUrl = gender === 'female'
+        ? 'https://secureservercdn.net/198.71.233.86/ljl.55b.myftpupload.com/wp-content/uploads/2018/07/Donielle-Nyland.png?time=1647878635'
+        : 'https://cdn-icons-png.flaticon.com/512/194/194828.png';
+    } else if (age >= 18 && age <= 35) {
+      imageUrl = gender === 'female'
+        ? 'https://creazilla-store.fra1.digitaloceanspaces.com/icons/7914213/woman-icon-sm.png'
+        : 'https://creazilla-store.fra1.digitaloceanspaces.com/icons/7915246/male-icon-md.png';
+    } else if (age >= 35 && age <= 50) {
+      imageUrl = gender === 'female'
+        ? 'https://cdn1.iconfinder.com/data/icons/user-pictures/100/female1-512.png'
+        : 'https://cdn0.iconfinder.com/data/icons/user-pictures/100/matureman1-512.png';
+    } else {
+      imageUrl = gender === 'female'
+        ? 'https://cdn.icon-icons.com/icons2/1736/PNG/512/4043254-avatar-elderly-grandma-nanny_113280.png'
+        : 'https://cdn4.iconfinder.com/data/icons/avatar-circle-1-1/72/36-1024.png';
+    }
+
+    return imageUrl;
+  };
 
   return (
     <>
@@ -1060,6 +1187,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                     data={branch}
                                     value={newHrData.branch}
                                     onChange={handleInputChange}
+                                    error={ErrorMessage.branch}
                                   />
                                 </Grid>
                               )}
@@ -1190,10 +1318,10 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                     data={salutation}
                                     value={newHrData.salutation}
                                     onChange={handleInputChange}
+                                    error={ErrorMessage.salutation}
                                   />
                                 </Grid>
                               )}
-
                               {pathname == "/hr" && (
                                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                   <InputComponent
@@ -1204,11 +1332,10 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                     value={newHrData.full_name}
                                     onChange={handleInputChange}
                                     capital={true}
-                                    edit={true}
+                                    helperText={ErrorMessage.full_name}
                                   />
                                 </Grid>
                               )}
-
                               {pathname == "/hr" && (
                                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                   {/* new or existing */}
@@ -1220,6 +1347,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                     value={newHrData.gender}
                                     onChange={handleInputChange}
                                     capital={true}
+                                    error={ErrorMessage.gender}
                                   />
                                 </Grid>
                               )}
@@ -1230,6 +1358,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                     name={"dob"}
                                     value={newHrData.dob}
                                     onChange={handleInputChange}
+                                    error={ErrorMessage.dob}
                                   />
                                 </Grid>
                               )}
@@ -1242,6 +1371,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                     name={"age"}
                                     value={newHrData.age}
                                     onChange={handleInputChange}
+                                    helperText={ErrorMessage.age}
                                   />
                                 </Grid>
                               )}
@@ -1255,6 +1385,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                     name={"marital_status"}
                                     value={newHrData.marital_status}
                                     onChange={handleInputChange}
+                                    error={ErrorMessage.marital_status}
                                   />
                                 </Grid>
                               )}
@@ -1269,6 +1400,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                     value={newHrData.father_name}
                                     onChange={handleInputChange}
                                     capital={true}
+                                    helperText={ErrorMessage.father_name}
                                   />
                                 </Grid>
                               )}
@@ -1301,6 +1433,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                     value={newHrData.adhar_no}
                                     onChange={handleInputChange}
                                     adhar={true}
+                                    helperText={ErrorMessage.adhar_no}
                                   />
                                 </Grid>
                               )}
@@ -1319,11 +1452,6 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                   />
                                 </Grid>
                               )}
-
-
-
-
-
                               {pathname !== "/hr" && (
                                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                   <InputComponent
@@ -1578,7 +1706,13 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                   sm={12}
                                   xs={12}
                                 >
-                                  <TextAreaComponent textAreaLabel={"Address"} />
+                                  <TextAreaComponent 
+                                   textAreaLabel={"Address"}
+                                   name={"address"}
+                                   value={newHrData.address || ""}
+                                   onChange={handleInputChange}  
+                                   error={ErrorMessage.address} 
+                                  />
                                 </Grid>
                               )}
 
@@ -1592,6 +1726,8 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                     value={newHrData.state}
                                     onChange={handleInputChange}
                                     capital={true}
+                                    edit={!!ErrorMessage.state}
+                                    helperText={ErrorMessage.state}
                                   />
                                 </Grid>
                               )}
@@ -1605,6 +1741,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                     value={newHrData.country}
                                     onChange={handleInputChange}
                                     capital={true}
+                                    helperText={ErrorMessage.country}
                                   />
                                 </Grid>
                               )}
@@ -1617,6 +1754,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                     name={"pincode"}
                                     value={newHrData.pincode}
                                     onChange={handleInputChange}
+                                    helperText={ErrorMessage.pincode}
                                   />
                                 </Grid>
                               )}
@@ -1630,6 +1768,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                     name={"mobile_no"}
                                     value={newHrData.mobile_no}
                                     onChange={handleInputChange}
+                                    helperText={ErrorMessage.mobile_no}
                                   />
                                 </Grid>
                               )}
@@ -1643,6 +1782,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                     name={"alter_mobile_no"}
                                     value={newHrData.alter_mobile_no}
                                     onChange={handleInputChange}
+                                    helperText={ErrorMessage.alter_mobile_no}
                                   />
                                 </Grid>
                               )}
@@ -2001,6 +2141,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                   name={"emp_role"}
                                   value={newHrData.emp_role}
                                   onChange={handleInputChange}
+                                  error={ErrorMessage.emp_role}
                                 />
                                 {/* current , tempotry,bussiness */}
                               </Grid>
@@ -2023,6 +2164,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                     name={"department"}
                                     value={newHrData.department}
                                     onChange={handleInputChange}
+                                    error={ErrorMessage.department}
                                   />
                                 </Grid>
                               )}
@@ -2035,6 +2177,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                     name={"designation"}
                                     value={newHrData.designation}
                                     onChange={handleInputChange}
+                                    error={ErrorMessage.designation}
                                   />
                                 </Grid>
                               )}
@@ -2047,6 +2190,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                     name={"reporting_manager"}
                                     value={newHrData.reporting_manager}
                                     onChange={handleInputChange}
+                                    error={ErrorMessage.reporting_manager}
                                   />
                                 </Grid>
                               )}
@@ -2059,6 +2203,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                     name={"emp_rights"}
                                     value={newHrData.emp_rights}
                                     onChange={handleInputChange}
+                                    error={ErrorMessage.emp_rights}
                                   />
                                 </Grid>
                               )}
@@ -2072,6 +2217,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                     value={newHrData.pan_number}
                                     onChange={handleInputChange}
                                     capital={true}
+                                    error={ErrorMessage.pan_number}
                                   />
                                 </Grid>
                               )}
@@ -2084,6 +2230,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                     name={"pan_number"}
                                     value={newHrData.pan_number}
                                     onChange={handleInputChange}
+                                    error={ErrorMessage.pan_number}
                                   />
                                 </Grid>
                               )}
@@ -2217,6 +2364,45 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
                                     </Box>
                                   </Grid>
                                 </Grid>
+                              </Grid>
+                            </Grid>
+                          )}
+                          {selected === "family_chit_details" && (
+                            <Grid container spacing={2} p={3}>
+                              <Grid item xl={12} lg={12} md={12} sm={12} xs={12} >
+                                <Container>
+                                  <TitleContainer>
+                                    <SectionTitle>
+                                      S/C Number : <span>STR673254</span>
+                                    </SectionTitle>
+                                  </TitleContainer>
+                                  <ContentContainer>
+                                    <ProfileCard>
+                                      <ProfileDetails>
+                                        <ProfileImage src={getProfileImage(60, 'female')} alt="profile" />
+                                        <ProfileInfo>
+                                          <p>Jacky Jhon</p>
+                                          <p>MC10L/2020/0001</p>
+                                          <span>9998634387</span>
+                                        </ProfileInfo>
+                                      </ProfileDetails>
+                                      <Age>26</Age>
+                                    </ProfileCard>
+
+                                    {/* Duplicate the card structure for other profiles */}
+                                    <ProfileCard>
+                                      <ProfileDetails>
+                                        <ProfileImage src="https://th.bing.com/th/id/OIP.8g6FyIcjGjMSrqaQ88GKyQHaHa?rs=1&pid=ImgDetMain" alt="profile" />
+                                        <ProfileInfo>
+                                          <p>Jacky Jhon</p>
+                                          <p>MC10L/2020/0001</p>
+                                          <span>9998634387</span>
+                                        </ProfileInfo>
+                                      </ProfileDetails>
+                                      <Age>26</Age>
+                                    </ProfileCard>
+                                  </ContentContainer>
+                                </Container>
                               </Grid>
                             </Grid>
                           )}
@@ -2444,3 +2630,75 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm }) => {
 };
 
 export default ApplicationForm;
+
+
+
+// // Handle edit button click
+
+// const handleEdit = (user) => {
+//   setEditingId(user.id);
+//   setNewHrData({
+//     full_name: user.full_name,
+//     age: user.age,
+//     branch: user.branch,
+//     dob: user.dob,
+//     // refCode: user.refCode,
+//     // ref_amt: user.ref_amt,
+//     father_name: user.father_name,
+//     gender: user.gender,
+//     // emp_id: user.emp_id,
+//     password: user.password,
+//     marital_status: user.marital_status,
+//     salutation: user.salutation,
+//     life_partner_name: user.life_partner_name, // Fixed the typo in 'partner'
+//     date_of_joining: user.date_of_joining,
+//     designation: user.designation,
+//     department: user.department,
+//     emp_role: user.emp_role,
+//     reporting_manager: user.reporting_manager,
+//     city: user.city,
+//     alter_mobile_no: user.alter_mobile_no,
+//     emp_rights: user.emp_rights,
+//     is_active: user.is_active,
+//     created_by: user.created_by,
+//     address: user.address,
+//     state: user.state,
+//     country: user.country,
+//     pincode: user.pincode,
+//     mobile_no: user.mobile_no,
+//     email_id: user.email_id,
+//     adhar_no: user.adhar_no,
+//     ot_applicable: user.ot_applicable,
+//     epf_number: user.epf_number,
+//     pan_number: user.pan_number,
+//     reliving_date: user.reliving_date,
+//     profile_pic: user.profile_pic,
+//     driving_card: user.driving_card,
+//     smart_card: user.smart_card,
+//     pan_card: user.pan_card,
+//     sign_img: user.sign_img,
+//     bank_book: user.bank_book,
+//     adhar_card: user.adhar_card
+//   });
+// };
+
+// const customClass = {
+// container: 'swal-container-custom',
+// popup: 'swal-popup-custom',
+// header: 'swal-header-custom',
+// title: 'swal-title-custom',
+// closeButton: 'swal-close-button-custom',
+// icon: 'swal-icon-custom',
+// image: 'swal-image-custom',
+// htmlContainer: 'swal-html-container-custom',
+// input: 'swal-input-custom',
+// inputLabel: 'swal-input-label-custom',
+// validationMessage: 'swal-validation-message-custom',
+// actions: 'swal-actions-custom',
+// confirmButton: 'swal-confirm-button-custom',
+// denyButton: 'swal-deny-button-custom',
+// cancelButton: 'swal-cancel-button-custom',
+// loader: 'swal-loader-custom',
+// footer: 'swal-footer-custom',
+// timerProgressBar: 'swal-timer-progress-bar-custom',
+// };
