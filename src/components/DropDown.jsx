@@ -195,10 +195,6 @@ const handleDelete = (val,e) =>{
         {error && (
           <Box
             sx={{
-              // position: "absolute",
-              // top: "-10px",
-              // left: "50%",
-              // transform: "translateX(-50%)",
               fontSize: '12px',
               marginTop: '4px',
               fontWeight: "500",

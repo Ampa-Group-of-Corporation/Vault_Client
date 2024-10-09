@@ -325,7 +325,7 @@ const suretyDetailsList = [
           color="rgb(228, 187, 109)"
         />
       ),
-      name: "address_details & nominee_details",
+      name: "other_details",
     },
 
     {
@@ -335,7 +335,7 @@ const suretyDetailsList = [
           color="rgb(228, 187, 109)"
         />
       ),
-      name: "introducer & surety_details",
+      name: "surety_details",
     },
 
     {

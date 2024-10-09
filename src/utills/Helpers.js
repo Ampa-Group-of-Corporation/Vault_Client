@@ -85,6 +85,33 @@ class Helpers {
       return statuses[value] || "" ;
     
   }  
+  getProfileImage = (age, gender) => {
+    let imageUrl = '';
+
+    if (age >= 0 && age <= 12) {
+      imageUrl = gender === 'female'
+        ? 'https://icon-library.com/images/girl-icon-png/girl-icon-png-28.jpg'
+        : 'https://cdn-icons-png.flaticon.com/512/7515/7515335.png';
+    } else if (age >= 12 && age <= 18) {
+      imageUrl = gender === 'female'
+        ? 'https://secureservercdn.net/198.71.233.86/ljl.55b.myftpupload.com/wp-content/uploads/2018/07/Donielle-Nyland.png?time=1647878635'
+        : 'https://cdn-icons-png.flaticon.com/512/194/194828.png';
+    } else if (age >= 18 && age <= 35) {
+      imageUrl = gender === 'female'
+        ? 'https://creazilla-store.fra1.digitaloceanspaces.com/icons/7914213/woman-icon-sm.png'
+        : 'https://creazilla-store.fra1.digitaloceanspaces.com/icons/7915246/male-icon-md.png';
+    } else if (age >= 35 && age <= 50) {
+      imageUrl = gender === 'female'
+        ? 'https://cdn1.iconfinder.com/data/icons/user-pictures/100/female1-512.png'
+        : 'https://cdn0.iconfinder.com/data/icons/user-pictures/100/matureman1-512.png';
+    } else {
+      imageUrl = gender === 'female'
+        ? 'https://cdn.icon-icons.com/icons2/1736/PNG/512/4043254-avatar-elderly-grandma-nanny_113280.png'
+        : 'https://cdn4.iconfinder.com/data/icons/avatar-circle-1-1/72/36-1024.png';
+    }
+
+    return imageUrl;
+  };
 }
 
 export default new Helpers();

@@ -4,7 +4,7 @@ import "./DateComponent.css";
 import moment from "moment/moment";
 import { Box } from "@mui/material";
 
-const DateComponent = ({ label, name, onChange, DateStyle,picker,defaultValue ,error }) => {
+const DateComponent = ({ label, name, onChange, DateStyle,picker,defaultValue ,error,value }) => {
   const datePickerStyles = {
     width: "100%",
     backgroundColor: "rgba(255,255,255,0.07)",
@@ -21,7 +21,8 @@ const DateComponent = ({ label, name, onChange, DateStyle,picker,defaultValue ,e
       <label style={{ color: "#b1d0e0" }}>{label}</label>
       <DatePicker
         name={name}
-        onChange={onChange}
+        value={value ? moment(value, "YYYY-MM-DD") : null}
+        onChange={(date, dateString) => onChange({ target: { name, value: dateString } })}
         placeholder={defaultValue}
         style={datePickerStyles}
         popupClassName="custom-popup"
@@ -48,3 +49,4 @@ const DateComponent = ({ label, name, onChange, DateStyle,picker,defaultValue ,e
 };
 
 export default DateComponent;
+

@@ -78,28 +78,27 @@ const FileInput = styled.input`
 `;
 
 const UploadField = ({ fileName, onFileChange }) => {
-  const [isActive, setIsActive] = useState(false);
+  const [selectedFileName, setSelectedFileName] = useState(fileName || ""); 
 
   const handleFileChange = (event) => {
     const file = event.target.files[0];
     if (file) {
-      onFileChange(file);
-      setIsActive(true);
+      setSelectedFileName(file.name); 
+      onFileChange(file); 
     } else {
+      setSelectedFileName(""); 
       onFileChange(null);
-      setIsActive(false);
     }
   };
 
   return (
     <Box>
       <FileUploadContainer>
-        <FileSelect className={isActive ? "active" : ""}>
+        <FileSelect className={selectedFileName ? "active" : ""}>
           <FileSelectButton>Browse</FileSelectButton>
           <FileSelectName>
-            {fileName || "No file chosen..."}
-          </FileSelectName>{" "}
-          {/* Show selected file name */}
+            {selectedFileName || "No file chosen..."} {/* Display file name */}
+          </FileSelectName>
           <FileInput
             type="file"
             name="chooseFile"
@@ -112,7 +111,7 @@ const UploadField = ({ fileName, onFileChange }) => {
   );
 };
 
-const FileUpload = ({ labels, newHrData, onFileChange,data }) => {
+const FileUpload = ({ labels, onFileChange,data ,errorText ,setErrorMessage }) => {
   const labelKeyMap = {
     "Personal Photo": "profile_pic",
     "Aadhar Card": "adhar_card",
@@ -122,7 +121,11 @@ const FileUpload = ({ labels, newHrData, onFileChange,data }) => {
     "Voter ID": "voter_id",
     "Smart Card": "smart_card",
     "Sign Img": "sign_img",
-    "Pass Port": "passport_card" 
+    "Pass Port": "passport_card" ,
+    "Registration Document": "registration_doc",
+    "PSO Document": "pso_doc",
+    "PSO Document":'attachment',
+    "Others Document":"others_document"
   };
 
   const { pathname } = useLocation();
@@ -132,7 +135,7 @@ const FileUpload = ({ labels, newHrData, onFileChange,data }) => {
       {labels.map((label, index) => {
         const key = labelKeyMap[label];
         const fileName = data[key]?.name || "";
-
+        const errorMessage = errorText && errorText[key];
         return (
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12} key={index}>
             <label
@@ -148,16 +151,34 @@ const FileUpload = ({ labels, newHrData, onFileChange,data }) => {
             <UploadField
               fileName={fileName}
               onFileChange={(file) => {
-               
                 if (pathname === "/hr") {
-                  // Update HR data
                   onFileChange("newHrData", key, file);
                 } else {
-                  // Update Application data (including Passport)
                   onFileChange("newApplicationForm", key, file);
                 }
+                if (file) {
+                  setErrorMessage((prevErrors) => ({
+                    ...prevErrors,
+                    [key]: undefined // Clear specific error
+                  }));
+                }
               }}
+              
             />
+          
+              {errorMessage && (
+          <Box
+            sx={{
+              fontSize: '12px',
+              marginTop: '4px',
+              fontWeight: "500",
+              color: "#f3de05",
+              fontFamily: 'Garet',
+            }}
+          >
+            {errorMessage}
+          </Box>
+        )}
           </Grid>
         );
       })}
