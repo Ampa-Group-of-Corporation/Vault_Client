@@ -29,7 +29,8 @@ const InputComponent = ({
   pswdIcon,
   prefix,
   number,
-  helperText
+  helperText,
+  pattern
 
 }) => {
   const [isvisible, setIsVisible] = useState(false);
@@ -160,20 +161,19 @@ const InputComponent = ({
                     >
                       {email &&
                         !emailValidation.test(String(value).toLowerCase()) &&
-                        error &&
-                        "!"}
-                        {helperText && (
+                        error &&  "!"}
+                       {errorText}
+                       {helperText && (
                           {helperText}
                         )}
-                        {errorText && (
-                          {errorText}
-                        )}
                     </IconButton>
+                    
                   ) : (
                     <IconButton onClick={() => setIsVisible(!isvisible)}>
                       {isvisible ? <IoIosEye /> : <FaEyeSlash />}
                     </IconButton>
                   )}
+                  
                 </InputAdornment>
               )}
             </>
@@ -183,6 +183,7 @@ const InputComponent = ({
               <div style={{color:'white'}}>{prefix}</div>
             </InputAdornment>
           ),
+          pattern: number ? "[0-9]*" : undefined,
         }}
         type={type === "password" && isvisible ? "text" : type}
         helperText={helperText}
