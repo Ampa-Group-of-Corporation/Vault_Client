@@ -49,6 +49,7 @@ const TableComponent = ({
   data,
   onChange,
   value,
+  selectedPagination,
 }) => {
   const [page, setPage] = React.useState(0);
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
@@ -370,7 +371,10 @@ const TableComponent = ({
           width: "100%",
         }}
       >
-        <Pagination />
+        {selectedPagination != "tax_details" && (
+           <Pagination />
+        )}
+       
       </div>
     </div>
   );

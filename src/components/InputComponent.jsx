@@ -30,8 +30,7 @@ const InputComponent = ({
   prefix,
   number,
   helperText,
-  pattern
-
+  onKeyPress,
 }) => {
   const [isvisible, setIsVisible] = useState(false);
 
@@ -59,7 +58,6 @@ const InputComponent = ({
     }
     if (number) {
       value = value.replace(/[^0-9]/g, "").slice(0,5);
-      console.log(value);
       onChange({ target: { name, value } });
     }
     // console.log("input...",value)
@@ -88,6 +86,7 @@ const InputComponent = ({
         onChange={handleInputChange} 
         multiline={multiline}
         disabled={disabled}
+        onKeyPress={onKeyPress}
         rows={4}
         sx={{
           ...style,

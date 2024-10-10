@@ -1,4 +1,4 @@
-import React, {  useState } from "react";
+import React, { useEffect, useState } from "react";
 import "./login.css";
 import Bg from "../../components/assets/Images/01.jpg";
 import LoginImg1 from "../../components/assets/vault_image.png";
@@ -15,10 +15,13 @@ import { notifySuccess } from "../../components/NotificationService/Notification
 const Login = () => {
   const [state, setState] = useState({ emp_id: "", pwd: "", error: "" });
   const [emp_idError, setEmp_idError] = useState({});
+  const [empRole, setEmpRole] = useState([]);
+  const [loading, setLoading] = useState(false);
   const navigation = useNavigate();
+
   const handlechange = (e) => {
     const { name, value } = e.target;
-    // console.log("event value in login...",name,value)
+
     setState({ ...state, [name]: value });
     setEmp_idError({ ...emp_idError, error: "" });
     if (state.error) {
@@ -36,15 +39,25 @@ const Login = () => {
         emp_id: `EMP_MFC_${state.emp_id}`,
         pwd: state.pwd,
       });
+      setEmpRole(response.data);
+      console.log("dataa", response.data);
+
       return { data: response.data, status: response.status };
     } catch (error) {
-      // console.log("error while login........", error);
       setEmp_idError({ ...emp_idError, error: error.response.data.error });
     }
   };
-  // console.log("state error====>",state.pwd)
-  const onSubmit = async (e) => {
-    e.preventDefault();
+
+  useEffect(() => {
+    const employeeRole = empRole?.emp_role;
+    if (employeeRole) {
+      localStorage.setItem("employee_Role", employeeRole);
+    }
+  }, [empRole]);
+
+  const handleLogInSubmit = async (e) => {
+    // e.preventDefault();
+    setLoading(true);
     try {
       const auth_response = await auth_creditials();
       if (auth_response.status === 200) {
@@ -56,7 +69,6 @@ const Login = () => {
             state.pwd
           );
           const user = userCredential.user;
-          // console.log("userCredential =====>", user);
           if (user) {
             const idToken = await user.getIdToken();
             const response = await instance.post("/login", {
@@ -67,11 +79,13 @@ const Login = () => {
               body: JSON.stringify({ email }),
             });
             if (response) {
+              setLoading(false);
               navigation("/home");
               notifySuccess("Login successfully");
             }
           }
         } catch (firebaseError) {
+          setLoading(false);
           setState({
             ...state,
             error: firebaseError?.code?.split("/")[1],
@@ -80,6 +94,7 @@ const Login = () => {
         }
       }
     } catch (error) {
+      setLoading(false);
       if (error.response) {
         console.log("Server error response:", error.response);
         setState({
@@ -89,6 +104,13 @@ const Login = () => {
       } else {
         console.log("Unexpected error:", error);
       }
+    }
+  };
+  const handleKeyPress = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      console.log("Enter pressed");
+      handleLogInSubmit();
     }
   };
 
@@ -103,7 +125,7 @@ const Login = () => {
 
   //     const response = await instance.post(
   //       "/logout",
-       
+
   //       {
   //         headers: {
   //           Authorization: `Bearer ${idToken}`,
@@ -154,6 +176,7 @@ const Login = () => {
           onChange={handlechange}
           number
           errorText={emp_idError.error}
+          onKeyPress={handleKeyPress}
         />
         <InputComponent
           label={"Password"}
@@ -165,13 +188,23 @@ const Login = () => {
           onChange={handlechange}
           pswdIcon
           errorText={state.error}
+          onKeyPress={handleKeyPress}
         />
-        <button className="login_btn" onClick={onSubmit}>
+        {/* <button className="login_btn" onClick={handleLogInSubmit}>
           Log In
+        </button> */}
+
+        <button
+          className="login_btn"
+          onClick={handleLogInSubmit}
+          disabled={loading}
+        >
+          {loading ? <span className="spinner"></span> : "Log In"}
         </button>
-        <div>
+
+        {/* <div>
           <p onClick={() => navigation("/forgetPassword")}>Forgot password?</p>
-        </div>
+        </div> */}
       </div>
     </div>
   );

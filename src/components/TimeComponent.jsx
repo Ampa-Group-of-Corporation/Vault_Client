@@ -5,12 +5,9 @@ import customParseFormat from "dayjs/plugin/customParseFormat";
 import { text_color } from "../utills/style";
 import "./TimeComponent.css";
 
-const TimeComponent = ({ timeLabel, TimeStyle }) => {
+const TimeComponent = ({ timeLabel, TimeStyle,defaultTimeValue,onChange,name }) => {
   dayjs.extend(customParseFormat);
-  const onChange = (time, timeString) => {
-    console.log(time, timeString);
-  };
-
+ 
   const timePickerStyles = {
     width: "100%",
     backgroundColor: "rgba(255,255,255,0.07)",
@@ -26,7 +23,9 @@ const TimeComponent = ({ timeLabel, TimeStyle }) => {
       <label style={{ color: text_color, margin: 3 }}>{timeLabel}</label>
       <TimePicker
         onChange={onChange}
+        name={name}
         defaultOpenValue={dayjs("00:00:00", "HH:mm:ss")}
+        placeholder={defaultTimeValue}
         popupStyle={{ color: text_color,width:"100vh" }}
         style={timePickerStyles}
       />

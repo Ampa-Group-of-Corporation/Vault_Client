@@ -124,7 +124,6 @@ const FileUpload = ({ labels, onFileChange,data ,errorText ,setErrorMessage }) =
     "Pass Port": "passport_card" ,
     "Registration Document": "registration_doc",
     "PSO Document": "pso_doc",
-    "PSO Document":'attachment',
     "Others Document":"others_document"
   };
 
