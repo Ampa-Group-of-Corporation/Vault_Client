@@ -1,6 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
-import {  instance } from "../utills/instance";
+import { instance } from "../utills/instance";
 
 
 const handleAsyncThunk = async (request, rejectWithValue) => {
@@ -13,17 +13,25 @@ const handleAsyncThunk = async (request, rejectWithValue) => {
 };
 
 export const createHrsection = createAsyncThunk(
-  'createHrsection',
+  'hrSection/create', // Unique action type
   async (data, { rejectWithValue }) => {
-   
-console.log("dataaaaa.....",data)
-    const request = await instance.post("createEmployee", data, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-    });
+    try {
+      console.log("Data being sent:", data);
 
-    return handleAsyncThunk(request, rejectWithValue);
+      const response = await instance.post("createEmployee", data, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+
+      if (response.status === 200 || response.status === 201) {
+        return response.data;
+      } else {
+        return rejectWithValue("Failed to create HR section");
+      }
+    } catch (error) {
+      return rejectWithValue(error.response?.data?.message || "Network error");
+    }
   }
 );
 export const showHrdetails = createAsyncThunk(

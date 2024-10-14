@@ -156,12 +156,12 @@ const FileUpload = ({ labels, onFileChange,data ,errorText ,setErrorMessage }) =
                 } else {
                   onFileChange("newApplicationForm", key, file);
                 }
-                if (file) {
-                  setErrorMessage((prevErrors) => ({
-                    ...prevErrors,
-                    [key]: undefined // Clear specific error
-                  }));
-                }
+                // if (file) {
+                //   setErrorMessage((prevErrors) => ({
+                //     ...prevErrors,
+                //     [key]: undefined // Clear specific error
+                //   }));
+                // }
               }}
               
             />

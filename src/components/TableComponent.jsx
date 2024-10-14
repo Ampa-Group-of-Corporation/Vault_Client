@@ -11,28 +11,25 @@ import { bg_color } from "../utills/style";
 import Helpers from "../utills/Helpers";
 import SyncAltIcon from "@mui/icons-material/SyncAlt";
 import Pagination from "./Pagination/Pagination";
-import { Tooltip, Typography } from "@mui/material";
-
+import { Tooltip, Typography, Select, MenuItem } from "@mui/material";
+import Loader from "./loader/Loader";
 
 const StyledTableContainer = styled(TableContainer)`
   &::-webkit-scrollbar {
     width: 4px;
     z-index: -1;
   }
-
   &::-webkit-scrollbar-track {
     background: rgba(255, 255, 255, 0.1);
     backdrop-filter: blur(10px);
     border-radius: 10px;
     z-index: -1;
   }
-
   &::-webkit-scrollbar-thumb {
     background-color: rgba(255, 255, 255, 0.1);
     backdrop-filter: blur(10px);
     border-radius: 10px;
   }
-
   &::-webkit-scrollbar-thumb:hover {
     background-color: rgba(255, 255, 255, 0.1);
   }
@@ -50,8 +47,8 @@ const TableComponent = ({
   onChange,
   value,
 }) => {
-  const [page, setPage] = React.useState(0);
-  const [rowsPerPage, setRowsPerPage] = React.useState(10);
+  const [currentPage, setCurrentPage] = React.useState(1);
+  const [rowsPerPage, setRowsPerPage] = React.useState(5);
   const [sortConfig, setSortConfig] = React.useState({
     key: "s_no",
     direction: "asc",
@@ -59,14 +56,10 @@ const TableComponent = ({
   const [selected, setSelected] = React.useState([]);
   const isSelectedAll = selected.length === rows.length;
 
-  const handleChangePage = (event, newPage) => {
-    setPage(newPage);
-  };
-  // console.log("heading in table ", heading);
+  const totalPages = Math.ceil(rows.length / rowsPerPage);
 
-  const handleChangeRowsPerPage = (event) => {
-    setRowsPerPage(+event.target.value);
-    setPage(0);
+  const handlePageChange = (newPage) => {
+    setCurrentPage(newPage);
   };
 
   const handleSort = (key) => {
@@ -77,44 +70,33 @@ const TableComponent = ({
     setSortConfig({ key, direction });
   };
 
-  const handleSelectAll = (event) => {
-    if (event.target.checked) {
-      setSelected(rows.map((row) => row.s_no));
-    } else {
-      setSelected([]);
-    }
-  };
-
-  const handleSelectRow = (rowSNo) => {
-    if (selected.includes(rowSNo)) {
-      setSelected(selected.filter((id) => id !== rowSNo));
-    } else {
-      setSelected([...selected, rowSNo]);
-    }
-  };
-
   const sortedRows = React.useMemo(() => {
     if (sortConfig.key) {
       return [...rows].sort((a, b) => {
-        if (a[sortConfig.key] < b[sortConfig.key]) {
-          return sortConfig.direction === "asc" ? -1 : 1;
-        }
-        if (a[sortConfig.key] > b[sortConfig.key]) {
-          return sortConfig.direction === "asc" ? 1 : -1;
-        }
+        if (a[sortConfig.key] < b[sortConfig.key]) return sortConfig.direction === "asc" ? -1 : 1;
+        if (a[sortConfig.key] > b[sortConfig.key]) return sortConfig.direction === "asc" ? 1 : -1;
         return 0;
       });
     }
     return rows;
   }, [rows, sortConfig]);
 
+  const paginatedRows = sortedRows.slice(
+    (currentPage - 1) * rowsPerPage,
+    currentPage * rowsPerPage
+  );
+
+  const handleRowsPerPageChange = (event) => {
+    setRowsPerPage(parseInt(event.target.value, 10));
+    setCurrentPage(1); // Reset to first page when changing rows per page
+  };
+
   const getSelectedData = (data) => {
     if (openModal) selectedData(data);
   };
-
+ 
   return (
-    <div style={{ width: "100%" }} className="table-pagenation">
-      {" "}
+      <div style={{ width: "100%" }} className="table-pagenation">
       <StyledTableContainer
         component={Paper}
         className="custom-scrollbar"
@@ -125,7 +107,7 @@ const TableComponent = ({
           ...style,
         }}
       >
-        <Table stickyHeader aria-label="sticky table" >
+        <Table stickyHeader aria-label="sticky table">
           <TableHead>
             <TableRow>
               {heading?.map((item, index) => (
@@ -244,67 +226,65 @@ const TableComponent = ({
               ))}
             </TableRow>
           </TableHead>
-          <TableBody sx={{ position: 'relative'}}>
-            {sortedRows
-              .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-              .filter((row) => !!row)
-              .map((row, i) => (
-                <TableRow
-                  key={i}
-                  sx={{
-                    "&:last-child td, &:last-child th": { borderBottom: '0.5px solid rgb(255 255 255 / 50%)' },
-                    "&:nth-of-type(odd)": {
-                      backgroundColor: "rgba(255,255,255,0.07)",
-                    },
-                    cursor: "pointer",
-                    
-                  }}
-                  onClick={() => getSelectedData(row)}
-                >
-                  {heading?.map((e, i) => (
-                    <TableCell
-                      component="th"
-                      align="left"
-                      scope="row"
-                      key={i}
-                      sx={{
-                        color: "#e5e5e5",
-                        fontWeight: 600,
-                        borderBottom: "none",
-                        verticalAlign: "middle",
-                        fontSize: "14px",
-                        fontFamily: 'Garet',
-                        cursor:"pointer",
-                        borderRight: (i === e.length - 1) ? 'none' : '0.5px solid rgb(255 255 255 / 50%)',
-                        "&:last-child": {
-                          borderRight: 0,
-                        }
-                      }}
-                      size={size}
-                      data={data}
-                      onChange={onChange}
-                      value={value}
-                    >
-                      {Helpers.transform(e.head) === "s_no" ? (
-                        <div
-                          style={{
-                            display: "flex",
-                            justifyContent: "flex-start",
-                            alignItems: "center",
-                          }}
-                        >
-                          {/* <Checkbox
+          <TableBody>
+            {paginatedRows.map((row, i) => (
+              <TableRow
+                key={i}
+                sx={{
+                  "&:last-child td, &:last-child th": { borderBottom: '0.5px solid rgb(255 255 255 / 50%)' },
+                  "&:nth-of-type(odd)": {
+                    backgroundColor: "rgba(255,255,255,0.07)",
+                  },
+                  cursor: "pointer",
+
+                }}
+                onClick={() => getSelectedData(row)}
+              >
+                {heading?.map((e, i) => (
+                  <TableCell
+                    component="th"
+                    align="left"
+                    scope="row"
+                    key={i}
+                    sx={{
+                      color: "#e5e5e5",
+                      fontWeight: 600,
+                      borderBottom: "none",
+                      verticalAlign: "middle",
+                      fontSize: "14px",
+                      fontFamily: 'Garet',
+                      cursor: "pointer",
+                      borderRight: (i === e.length - 1) ? 'none' : '0.5px solid rgb(255 255 255 / 50%)',
+                      "&:last-child": {
+                        borderRight: 0,
+                      }
+                    }}
+                    size={size}
+                    data={data}
+                    onChange={onChange}
+                    value={value}
+                  >
+                    {Helpers.transform(e.head) === "s_no" ? (
+                      <div
+                        style={{
+                          display: "flex",
+                          justifyContent: "flex-start",
+                          alignItems: "center",
+                        }}
+                      >
+                        {/* <Checkbox
                             sx={{ color: "#fff" }}
                             checked={selected.includes(row.s_no)}
                             onChange={() => handleSelectRow(row.s_no)}
                             inputProps={{ 'aria-label': `select row ${i}` }}
                             // sx={{color:'white'}}
                           /> */}
-                          <Typography sx={{ padding: '0.5rem' }}>
-                            {row?.[Helpers.transform(e.head)] ?? null}
-                          </Typography>
-                        </div>
-                      ) : Helpers.transform(e.head) === "status" ? (
+                        <Typography >
+                          {row?.[Helpers.transform(e.head)] ?? null}
+                        </Typography>
+                      </div>
+                    ) : Helpers.transform(e.head) === "status" ? (
+                      row?.approved_status ? (
                         <div
                           style={{
                             display: "flex",
@@ -332,47 +312,63 @@ const TableComponent = ({
                                     ? "#cc0000"
                                     : row?.approved_status === "Pending"
                                       ? "rgb(228, 187, 109)"
-                                      : "#e5e5e5", // default color for undefined status
+                                      : null
                             }}
                           />
-                          
-                            <Typography
-                              variant="body2"
-                              sx={{
-                                verticalAlign: "middle",
-                                fontSize: "14px",
-                                fontFamily: 'Garet',
-                                fontWeight: 600,
-                              }}
-                            >
-                              {row?.approved_status ?? null}{" "}
-                            </Typography>
-                        
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              verticalAlign: "middle",
+                              fontSize: "14px",
+                              fontFamily: 'Garet',
+                              fontWeight: 600,
+                            }}
+                          >
+                            {row?.approved_status}
+                          </Typography>
                         </div>
-                      ) : e?.transform ? (
-                        e?.transform(row[e.head])
-                      ) : (
-                        row?.[Helpers.transform(e.head)]
-                      )}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))}
+                      ) : null  // Render nothing if approved_status is null or undefined
+                    ) : e?.transform ? (
+                      e?.transform(row[e.head])
+                    ) : (
+                      row?.[Helpers.transform(e.head)]
+                    )}
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))}
           </TableBody>
         </Table>
       </StyledTableContainer>
-      <div
-        style={{
-          padding: "12px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "flex-end",
-          width: "100%",
-        }}
-      >
-        <Pagination />
+      <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", padding: "12px", fontFamily: 'Garet', fontSize: '14px', fontWeight: 400, color: 'whitesmoke', gap: '0.5rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <Typography variant="body2" >Rows per page:</Typography>
+          <Select
+            value={rowsPerPage}
+            onChange={handleRowsPerPageChange}
+            variant="outlined"
+            size="small"
+            sx={{
+              '& .css-jedpe8-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input': {
+                padding: "3.5px 9px",
+                border: "1px solid whitesmoke",
+                color: "whitesmoke"
+              },
+              '& .css-hfutr2-MuiSvgIcon-root-MuiSelect-icon':{
+                color: "whitesmoke"
+              }
+            }}
+          >
+            <MenuItem value={5}>5</MenuItem>
+            <MenuItem value={10}>10</MenuItem>
+            <MenuItem value={100}>100</MenuItem>
+            <MenuItem value={500}>500</MenuItem>
+          </Select>
+          <Typography variant="body2">{currentPage} of {totalPages}</Typography>
+        </div>
+        <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />
       </div>
-    </div>
+     </div>
   );
 };
 

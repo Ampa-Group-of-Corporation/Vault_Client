@@ -61,7 +61,6 @@ const ModalComponent = ({
       setSecond(0);
     }
   };
-  console.log("checking...", selectedData?.first_level_status);
   return (
     <Modal
       open={open}

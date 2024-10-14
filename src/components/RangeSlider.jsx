@@ -83,6 +83,15 @@ function ValueLabelComponent(props) {
     return (
       <Box sx={{ width: 200 }}>
         <label style={{color: "#b1d0e0"}}>{rangeLabel}</label>
+        <Box sx={{
+          border:'2px solid rgb(118 122 148)',
+          borderRadius:'0.5rem',
+          padding:'0.25rem',
+          marginTop:'0.5rem',
+          '& .css-i0o23m-MuiSlider-root':{
+            color:'#0a1450'
+          }
+          }}>
         <IOSSlider
           value={[value[0], 30]} 
           min={0} 
@@ -95,7 +104,7 @@ function ValueLabelComponent(props) {
             valueLabel: ValueLabelComponent,
           }}
         />
-       
+        </Box>
       </Box>
     );
   }
