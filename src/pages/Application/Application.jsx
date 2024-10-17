@@ -36,7 +36,9 @@ const allAplicationHeading = [
   { id: 6, head: "Branch" },
   { id: 7, head: "Canvasser Name" },
   { id: 8, head: "Transfer Status" },
-  { id: 9, head: "Remarks" }
+  { id: 9, head: "Remarks" },
+  {id: 10, head: "Joining Date"},
+  {id: 11, head: "Transfer On"}
 ];
 
 const suretyHeadings = [
@@ -53,14 +55,16 @@ const suretyHeadings = [
 const applicationDummy = [
   {
     s_no: 1,
-    chit_id: "20000/513/25",
+    chit_id: "20000/514/25",
     id: "UID84723",
     customer_type: "Old",
     name: "John Doe",
     branch: "chennai",
     canvasser_name: "Jane Smith",
     transfer_status: "Waiting First Approval",
-    remarks: "App First Approval is False"
+    remarks: "App First Approval is False",
+    joining_date:'2015-09-29',
+    transfer_on:'2024-07-25'
   },
   {
     s_no: 2,
@@ -71,7 +75,9 @@ const applicationDummy = [
     branch: "salem",
     canvasser_name: " Smith",
     transfer_status: "Waiting First Approval",
-    remarks: "	Re- consider	"
+    remarks: "	Re- consider	",
+    joining_date:'2024-01-23',
+    transfer_on:'2024-07-25'
   },
 ]
 const transferCreation = [
@@ -285,7 +291,7 @@ const Application = () => {
       const timer = setTimeout(() => {
         setLoading(false);
         setLoadedTabs((prev) => ({ ...prev, [selected]: true })); 
-      }, 3000);
+      }, 1500);
 
       return () => clearTimeout(timer); 
     } else {
@@ -385,6 +391,45 @@ const Application = () => {
     },
   ];
 
+  const TransferfilterOptions = {
+    searchFields: [
+      { key: "chit_id",label: "ChitID", placeholder: "Search by ChitID" }
+    ],
+    dropdownFields: [
+      {
+        key: "branch",
+        label: "Branch",
+        options: [
+          { id: 11, name: "All" },
+          { id: 1, name: "Mayiladurai" },
+          { id: 2, name: "chennai" },
+          { id: 3, name: "pondichery" },
+          { id: 4, name: "Kombakonam" },
+          { id: 5, name: "Tanjavur" },
+          { id: 6, name: "T-nager" },
+          { id: 7, name: "Sivakasi" },
+          { id: 8, name: "Karaikudi" },
+          { id: 9, name: "Madurai" },
+          { id: 10, name: "Thirunelveli" },
+        ],
+      },
+    ],
+    datePickerFields: [
+      { key: "transfer_on", label: "Joining Date", type: "year" }
+    ],
+  };
+  const AllApplication = {
+    searchFields: [
+      { key: "chit_id", label: "ChitID", placeholder: "Search by ChitID" },
+      { key: "id", label: "User ID", placeholder: "Search by UserID" }
+    ],
+   
+    datePickerFields: [
+      { key: "transfer_on", label: "Transfer Year", type: "year" } // Year filter
+    ],
+  };
+  
+
 
   return (
     <div>
@@ -419,6 +464,7 @@ const Application = () => {
                         rows={applicationDummy}
                         openModal={true}
                         selectedData={openApplicationModel}
+                        filterOptions={AllApplication}
                       />
                     )
                   }
@@ -445,27 +491,12 @@ const Application = () => {
               )}
               {selected === 2 && (
                 <Box>
-                  {/* <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                    <TouchButton
-                      text={"Add"}
-                      style={{ float: "right" }}
-                      onClick={openTransferModal}
-                    />
-                  </Grid> */}
-                  <Grid container spacing={2}>
-                    <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
-                      <InputComponent isLabel label={"Search"} size={"small"} />
-                    </Grid>
-                    <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
-                      <DateComponent label={"From"} />
-                    </Grid>
-                    <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
-                      <TouchButton text={"Reset"} style />
-                    </Grid>
-                    <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
+              
+                  <Grid sx={{position:'fixed',right:'1rem',top:'6rem'}}>
+                    <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3} >
                       <TouchButton
                         text={"Add"}
-                        style={{ float: "right" }}
+                        sx={{ float: "right"}}
                         onClick={openTransferModal}
                         touchStyle={{
                           background: success, "& .css-6h10dy-MuiButtonBase-root-MuiButton-root:hover": {
@@ -492,6 +523,7 @@ const Application = () => {
                       heading={transferCreation}
                       style={{ marginTop: 1 }}
                       rows={formattedData}
+                      filterOptions={TransferfilterOptions}
                     // selectedData={setSelectedSeries}
                     />
                     )}

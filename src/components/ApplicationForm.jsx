@@ -10,11 +10,7 @@ import Helpers from "../utills/Helpers";
 import DateComponent from "./DateComponent";
 import { useLocation, useNavigate } from "react-router-dom";
 import { unwrapResult } from '@reduxjs/toolkit';
-import {
-  createHrsection,
-  showHrdetails,
-  updateHrsection,
-} from "../redux/HrSectionSlice";
+import { fetchDynamicResource,createDynamicResource} from "../redux/resourceSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { background_color, text_color } from "../utills/style";
 import CheckBoxComponent from "./CheckBoxComponent";
@@ -298,7 +294,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm, selectedA
   const [termination, setTermination] = useState("");
   const [futureDate, setFutureDate] = useState("");
   const [selectedDate, setSelectedDate] = useState("");
-  const [itemsToShow, setItemsToShow] = useState(5);
+  const [itemsToShow, setItemsToShow] = useState(20);
   const [isFetching, setIsFetching] = useState(false);
   const [chitList, setChitList] = useState([])
   const { pathname } = useLocation();
@@ -399,25 +395,23 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm, selectedA
 
   // const [editingId, setEditingId] = useState(null);
   const [selectedProperties, setSelectedProperties] = useState([]);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const response = await axios.get('http://192.168.1.5:8080/api/getAllChits');
-        setChitList(response.data);
-      } catch (error) {
-        console.error(error);
-      }
-    }
-    fetchData();
-  }, [])
+  const chitType = useSelector((state) => state.resource.resources)
   const handleProperty = (value) => {
     setSelectedProperties(value);
   };
   console.log(selectedApplication, 'gett the previous application')
+ 
+
   useEffect(() => {
-    dispatch(showHrdetails());
+    dispatch(fetchDynamicResource({ resourceType: 'getAllChits' })); //get all chits
   }, [dispatch]);
+
+  // dispatch(createResource({
+  //   resourceType: "someMultipartType",
+  //   data: formData,
+  //   headers: { 'Authorization': 'Bearer token' }  // Example additional header
+  // }));
+  
 
   const handleGroup = () => {
     setGroupFee(!groupFee);
@@ -535,15 +529,15 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm, selectedA
     }
   };
 
-  const cachedData = useMemo(() => ChitType, []);
+  const cachedData = useMemo(() => chitType?.chits, []);
 
   const loadMoreItems = () => {
     if (itemsToShow < cachedData.length) {
       setIsFetching(true);
       setTimeout(() => {
-        setItemsToShow((prev) => prev + 5);
+        setItemsToShow((prev) => prev + 20);
         setIsFetching(false);
-      }, 1000);
+      }, 0);
     }
   };
 
@@ -566,20 +560,20 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm, selectedA
           ...newApplicationForm,
           employeeName: undefined,
           employeeShare: undefined,
-        };
-
-    try {
-      const response = await axios.post(
-        "http://192.168.1.9:8080/createApplication",
-        postData
-      );
-      console.log("Application form created successfully", response.data);
-      Helpers.notifySuccess('Application created successfully!')
-      navigate('/development/application')
-    } catch (error) {
-      console.log("Error creating application form:", error);
-      Helpers.notifyError("Error creating application form");
-    }
+        };                           
+        dispatch(createDynamicResource({ resourceType: 'createApplication' ,data: postData}))
+    // try {
+    //   const response = await axios.post(
+    //     "http://192.168.1.7:8080/createApplication",
+    //     postData
+    //   );
+    //   console.log("Application form created successfully", response.data);
+    //   Helpers.notifySuccess('Application created successfully!')
+    //   navigate('/development/application')
+    // } catch (error) {
+    //   console.log("Error creating application form:", error);
+    //   Helpers.notifyError("Error creating application form");
+    // }
   };
 
 
@@ -599,7 +593,7 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm, selectedA
   };
 
   const handleSubmit = () => {
-    dispatch(createHrsection(newHrData))
+    dispatch(createDynamicResource(newHrData))
       .then(unwrapResult)
       .then(() => Helpers.notifySuccess('HR section created successfully'))
       .catch(() => Helpers.notifyError('Failed to create HR section'));
