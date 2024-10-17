@@ -104,7 +104,7 @@ function ValueLabelComponent(props) {
             valueLabel: ValueLabelComponent,
           }}
         />
-        </Box>
+       </Box>
       </Box>
     );
   }

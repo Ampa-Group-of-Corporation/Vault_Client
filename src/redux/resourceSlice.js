@@ -1,7 +1,7 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import axios from "axios";
 import { instance } from "../utills/instance";
-
+import Helpers from "../utills/Helpers";
 
 export const getResource = async ({ resourceType, group_id = null, id = null }) => {
   let url = `${resourceType}`;

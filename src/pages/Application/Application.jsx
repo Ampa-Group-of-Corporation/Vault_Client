@@ -1,4 +1,4 @@
-import { Box, Button, Card, Grid, Typography } from "@mui/material";
+import { Box, Card, Grid, Typography } from "@mui/material";
 import React, { useState, useEffect } from "react";
 import TabComponent from "../../components/Tabs/TabComponent";
 import { background, background_color, bg_color, side_bar_bg, success, text_color, touchbtn_bg } from "../../utills/style";
@@ -9,6 +9,7 @@ import { PiWalletFill } from "react-icons/pi";
 import { GiWallet } from "react-icons/gi";
 import { MdFamilyRestroom } from "react-icons/md";
 import { IoDocuments } from "react-icons/io5";
+import SubmitButton from "../../components/Buttons/SubmitButton";
 import InputComponent from "../../components/InputComponent";
 import DateComponent from "../../components/DateComponent";
 import TouchButton from "../../components/Buttons/TouchButton";
@@ -36,11 +37,8 @@ const allAplicationHeading = [
   { id: 6, head: "Branch" },
   { id: 7, head: "Canvasser Name" },
   { id: 8, head: "Transfer Status" },
-  { id: 9, head: "Remarks" },
-  {id: 10, head: "Joining Date"},
-  {id: 11, head: "Transfer On"}
+  { id: 9, head: "Remarks" }
 ];
-
 const suretyHeadings = [
   { id: 1, head: "S No" },
   { id: 2, head: "Created By" },
@@ -55,16 +53,14 @@ const suretyHeadings = [
 const applicationDummy = [
   {
     s_no: 1,
-    chit_id: "20000/514/25",
+    chit_id: "20000/513/25",
     id: "UID84723",
     customer_type: "Old",
     name: "John Doe",
     branch: "chennai",
     canvasser_name: "Jane Smith",
     transfer_status: "Waiting First Approval",
-    remarks: "App First Approval is False",
-    joining_date:'2015-09-29',
-    transfer_on:'2024-07-25'
+    remarks: "App First Approval is False"
   },
   {
     s_no: 2,
@@ -75,9 +71,7 @@ const applicationDummy = [
     branch: "salem",
     canvasser_name: " Smith",
     transfer_status: "Waiting First Approval",
-    remarks: "	Re- consider	",
-    joining_date:'2024-01-23',
-    transfer_on:'2024-07-25'
+    remarks: "	Re- consider	"
   },
 ]
 const transferCreation = [
@@ -208,8 +202,6 @@ const formattedData = [
     remaining_duration: "15 months"
   }
 ];
-
-
 const removalCreation = [
   { id: 1, head: "Lot No" },
   { id: 2, head: "Branch" },
@@ -266,39 +258,19 @@ const suretyDetailsList = [
     surety_info: "Gold as Surety"
   }
 ]
+
+
 const Application = () => {
   const [selected, setSelected] = useState(0);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalType, setModalType] = useState("");
-  const [selectedRowData, setSelectedRowData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadedTabs, setLoadedTabs] = useState({}); // Track loaded tabs
   const [showForm, setShowForm] = useState(false);
   const [openModal, setOpenModal] = useState(false);
+  const [selectedRowData, setSelectedRowData] = useState(null);
 
-  // useEffect(() => {
-  //   setLoading(true);
-  //   setShowForm(false);  
-  //   const timer = setTimeout(() => setLoading(false), 3000);
-  //   return () => clearTimeout(timer); 
-  // }, [selected]);
-
-  useEffect(() => {
-    if (!loadedTabs[selected]) {
-      setLoading(true);
-      setShowForm(false);
-
-      const timer = setTimeout(() => {
-        setLoading(false);
-        setLoadedTabs((prev) => ({ ...prev, [selected]: true })); 
-      }, 1500);
-
-      return () => clearTimeout(timer); 
-    } else {
-      setLoading(false); 
-    }
-  }, [selected, loadedTabs]);
-
+ 
   const openApplicationModel = (rowData) => {
     setSelectedRowData(rowData);
     setShowForm(true);
@@ -312,6 +284,8 @@ const Application = () => {
     setShowForm(false);
     setSelectedRowData(null);
   };
+
+
   const openTransferModal = () => {
     setModalType("transfer");
     setModalOpen(true);
@@ -326,14 +300,26 @@ const Application = () => {
     setSelectedRowData(rowData);
     setModalOpen(true);
   };
-
   const closeModal = () => {
     setModalOpen(false);
-    setModalType("");
+    setModalType(""); // Reset modal type when closing
   };
 
+  useEffect(() => {
+    if (!loadedTabs[selected]) {
+      setLoading(true);
+      setShowForm(false);
+      const timer = setTimeout(() => {
+        setLoading(false);
+        setLoadedTabs((prev) => ({ ...prev, [selected]: true }));
+      }, 3000);
+      return () => clearTimeout(timer);
+    } else {
+      setLoading(false);
+    }
+  }, [selected, loadedTabs]);
 
-  console.log(selected);
+
   const [hoverIndex, setHoverIndex] = useState(null);
   const arr = [
     {
@@ -393,7 +379,7 @@ const Application = () => {
 
   const TransferfilterOptions = {
     searchFields: [
-      { key: "chit_id",label: "ChitID", placeholder: "Search by ChitID" }
+      { key: "chit_id", label: "ChitID", placeholder: "Search by ChitID" }
     ],
     dropdownFields: [
       {
@@ -423,16 +409,18 @@ const Application = () => {
       { key: "chit_id", label: "ChitID", placeholder: "Search by ChitID" },
       { key: "id", label: "User ID", placeholder: "Search by UserID" }
     ],
-   
+
     datePickerFields: [
       { key: "transfer_on", label: "Transfer Year", type: "year" } // Year filter
     ],
   };
-  
+
+
 
 
   return (
     <div>
+      {/* {loader &&  <Loader />} */}
 
       <Card
         sx={{
@@ -447,32 +435,35 @@ const Application = () => {
           </Grid>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
             <Box>
-              {selected === 0 && !showForm && (
-                <>
-                  {
-                     loading ? (
-                      <Dialog open={true} sx={{
-                        '& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop':{
-                          backgroundColor:"#ffffff4f"
-                        }
+              {
+                selected === 0 && !showForm && (
+                  <>
+                    {
+                      loading ? (
+                        <Dialog open={true} sx={{
+                          '& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop': {
+                            backgroundColor: "#ffffff4f"
+                          }
                         }}>
-                        <Loader />
-                      </Dialog>
-                    ) : (
-                      <TableComponent
-                        heading={allAplicationHeading}
-                        rows={applicationDummy}
-                        openModal={true}
-                        selectedData={openApplicationModel}
-                        filterOptions={AllApplication}
-                      />
-                    )
-                  }
+                          <Loader />
+                        </Dialog>
+                      ) : (
+                        <TableComponent
+                          heading={allAplicationHeading}
+                          rows={applicationDummy}
+                          openModal={true}
+                          selectedData={openApplicationModel}
+                          filterOptions={AllApplication}
+                        />
+                      )
+                    }
 
-                </>
-              )}
-              {showForm && (
-                <ApplicationForm
+                  </>
+                )
+              }
+              {
+                showForm && (
+                  <ApplicationForm
                   data={arr}
                   hoverIndex={hoverIndex}
                   setHoverIndex={setHoverIndex}
@@ -480,106 +471,88 @@ const Application = () => {
                   goBackToTable={goBackToTable}
                   modelApplication
                 />
-
-              )}
-              {selected === 1 && (
-                <ApplicationForm
-                  data={arr}
-                  hoverIndex={hoverIndex}
-                  setHoverIndex={setHoverIndex}
-                />
-              )}
-              {selected === 2 && (
-                <Box>
-              
-                  <Grid sx={{position:'fixed',right:'1rem',top:'6rem'}}>
-                    <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3} >
-                      <TouchButton
-                        text={"Add"}
-                        sx={{ float: "right"}}
-                        onClick={openTransferModal}
-                        touchStyle={{
-                          background: success, "& .css-6h10dy-MuiButtonBase-root-MuiButton-root:hover": {
-                            background: '#32a852'
-                          }
-                        }}
-                      />
-                    </Grid>
-                  </Grid>
-                  {
-                    loading ? (
-                      <Dialog 
-                      open={true}
-                      sx={{
-                        '& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop':{
-                          backgroundColor:"#ffffff4f"
-                        }
-                        }}
-                        >
-                        <Loader />
-                      </Dialog>
-                    ) : (
-                      <TableComponent
-                      heading={transferCreation}
-                      style={{ marginTop: 1 }}
-                      rows={formattedData}
-                      filterOptions={TransferfilterOptions}
-                    // selectedData={setSelectedSeries}
-                    />
-                    )}
-                
-                </Box>
-              )}
-              {selected === 4 && (
-                <Box>
-
-                  <Grid container spacing={2}>
-                    <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
-                      <InputComponent isLabel label={"Search"} size={"small"} />
-                    </Grid>
-                    <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
-                      <DateComponent label={"From"} />
-                    </Grid>
-                    <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
-                      <TouchButton text={"Reset"} style />
-                    </Grid>
-                    <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
-                      <TouchButton
-                        text={"Add"}
-                        style={{ float: "right" }}
-                        onClick={openRemovalModal}
-                        touchStyle={{
-                          background: success, "& .MuiButtonBase-root-MuiButton-root:hover": {
-                            background: '#32a852',
-                          }
-                        }}
-                      />
-                    </Grid>
-                  </Grid>
-                  {
-                    loading ? (
-                      <Dialog 
-                      open={true}
-                      sx={{
-                        '& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop':{
-                          backgroundColor:"#ffffff4f"
-                        }
-                        }}
-                        >
-                        <Loader />
-                      </Dialog>
-                    ) : (
-                      <TableComponent
-                    heading={removalCreation}
-                    rows={formattedData}
-                    style={{ marginTop: 1 }}
-                  // selectedData={setSelectedSeries}
+                )
+              }
+              {
+                selected === 1 && (
+                  <ApplicationForm
+                    data={arr}
+                    hoverIndex={hoverIndex}
+                    setHoverIndex={setHoverIndex}
                   />
-                    )}
-                </Box>
-              )}
-              {selected === 6 && (
-                 <>
+                )
+              }
+              {
+                selected === 2 && (
+                  <Box>
+
+                    <Grid sx={{ position: 'fixed', right: '1rem', top: '6rem' }}>
+                      <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3} >
+                        <TouchButton
+                          text={"Add"}
+                          sx={{ float: "right" }}
+                          onClick={openTransferModal}
+                          touchStyle={{
+                            background: success, "& .css-6h10dy-MuiButtonBase-root-MuiButton-root:hover": {
+                              background: '#32a852'
+                            }
+                          }}
+                        />
+                      </Grid>
+                    </Grid>
+                    {
+                      loading ? (
+                        <Dialog
+                          open={true}
+                          sx={{
+                            '& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop': {
+                              backgroundColor: "#ffffff4f"
+                            }
+                          }}
+                        >
+                          <Loader />
+                        </Dialog>
+                      ) : (
+                        <TableComponent
+                          heading={transferCreation}
+                          style={{ marginTop: 1 }}
+                          rows={formattedData}
+                          filterOptions={TransferfilterOptions}
+                          selectedData={openApplicationModel}
+                        />
+                      )
+                    }
+
+                  </Box >
+                )}
+              {
+                selected === 4 && (
+                  <Box>
+  {
+                      loading ? (
+                        <Dialog
+                          open={true}
+                          sx={{
+                            '& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop': {
+                              backgroundColor: "#ffffff4f"
+                            }
+                          }}
+                        >
+                          <Loader />
+                        </Dialog>
+                      ) : (
+                        <TableComponent
+                          heading={removalCreation}
+                          rows={formattedData}
+                          style={{ marginTop: 1 }}
+                        />
+                      )}
+                  </Box>
+                )
+              }
+              {
+                selected === 6 && (
+                  <>
                   {
                   loading ? (
                     <Dialog 
@@ -600,12 +573,12 @@ const Application = () => {
                   selectedData={openSuretyModel}
                   rows={suretyDetailsList}
                 /> )}</>
-              )}
-            </Box>
-          </Grid>
-        </Grid>
-      </Card>
-
+                )
+              }
+            </Box >
+          </Grid >
+        </Grid >
+      </Card >
       <ModalComponent
         open={modalOpen}
         selectedData={selectedRowData}
@@ -618,15 +591,15 @@ const Application = () => {
           modalType === "transfer"
             ? "Transfer Details"
             : modalType === "removal"
-              ? "Removal Details"
-              : modalType === "series"
-                ? "Series Creation Details"
-                : modalType === "surety"
-                  ? "Surety Details"
-                  : ""
+            ? "Removal Details"
+            : modalType === "series"
+              ? "Series Creation Details"
+              : modalType === "surety"
+                ? "Surety Details"
+                : ""
         }
       />
-    </div>
+    </div >
   );
 };
 

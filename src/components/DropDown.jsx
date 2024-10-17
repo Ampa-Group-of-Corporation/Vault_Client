@@ -137,7 +137,6 @@ const handleDelete = (val,e) =>{
             fontWeight: "300",
             fontFamily: 'Cambria',
             color: "#b1d0e0",
-           
           }}
         >
           {isSearch && (
@@ -170,6 +169,7 @@ const handleDelete = (val,e) =>{
                 onChange={handleSearchChange}
                 placeholder="Search..."
                 fullWidth
+               
                 autoFocus
                // Prevent Select from intercepting key events
               />
@@ -181,12 +181,12 @@ const handleDelete = (val,e) =>{
                 disabled={disabled && (item.name === 'Weekly' || item.name === 'fortnight)')} 
                 value={item.name}
                 key={item.id}
-                onMouseMove={onScroll}
                 sx={{
                   fontSize: "14px",
                   fontWeight: "300",
                   fontFamily: "Cambria",
                 }}
+                onMouseMove={onScroll}
               >
                 {item.name}
               </MenuItem>

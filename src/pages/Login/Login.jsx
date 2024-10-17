@@ -9,7 +9,7 @@ import {
   // createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
 } from "firebase/auth";
-import { auth } from "../../utills/firebase_config";
+// import { auth } from "../../utills/firebase_config";
 import { notifySuccess } from "../../components/NotificationService/Notification";
 
 const Login = () => {
@@ -51,7 +51,7 @@ const Login = () => {
         const email = auth_response?.data?.email;
         try {
           const userCredential = await signInWithEmailAndPassword(
-            auth,
+            // auth,
             auth_response?.data?.email,
             state.pwd
           );
