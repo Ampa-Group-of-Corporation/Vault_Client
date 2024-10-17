@@ -11,14 +11,13 @@ import { bg_color } from "../utills/style";
 import Helpers from "../utills/Helpers";
 import SyncAltIcon from "@mui/icons-material/SyncAlt";
 import Pagination from "./Pagination/Pagination";
-import { Tooltip, Typography, Select, MenuItem, Box, Grid } from "@mui/material";
+import { Tooltip, Typography, Select, MenuItem ,Box,Grid} from "@mui/material";
 import Loader from "./loader/Loader";
 import DropDown from "./DropDown";
 import SearchComponent from "./SearchComponent";
 import DateComponent from "./DateComponent";
 import SubmitButton from "./Buttons/SubmitButton";
 import dayjs from "dayjs";
-
 
 const StyledTableContainer = styled(TableContainer)`
   &::-webkit-scrollbar {
@@ -44,8 +43,6 @@ const StyledTableContainer = styled(TableContainer)`
   }
 `;
 
-
-
 const TableComponent = ({
   heading = [],
   rows = [],
@@ -57,7 +54,7 @@ const TableComponent = ({
   data,
   onChange,
   value,
-  filterOptions = {},
+  filterOptions={},
 }) => {
 
   const [currentPage, setCurrentPage] = React.useState(1);
@@ -67,38 +64,33 @@ const TableComponent = ({
     direction: "asc",
   });
   const [selected, setSelected] = React.useState([]);
+  const isSelectedAll = selected.length === rows.length;
   const [filters, setFilters] = React.useState({
     search: "",
     dropdown: {},
     date: {},
   });
-
   const handleSearchChange = (field, value) => {
     setFilters((prev) => ({ ...prev, search: { ...prev.search, [field]: value } }));
   };
-
   const handleDropdownChange = (field, value) => {
     setFilters((prev) => ({ ...prev, dropdown: { ...prev.dropdown, [field]: value } }));
   };
-
   const handleDateChange = (key, value) => {
     setFilters((prev) => ({
       ...prev,
       date: { ...prev.date, [key]: value }
     }));
   };
-
   const filteredRows = rows.filter((row) => {
     const searchFilters = filterOptions?.searchFields?.every(({ key }) => {
       if (!filters?.search?.[key]) return true;
       return row[key]?.toLowerCase().includes(filters.search[key].toLowerCase());
     }) ?? true;
-
     const dropdownFilters = filterOptions?.dropdownFields?.every(({ key }) => {
       if (!filters?.dropdown?.[key] || filters.dropdown[key] === "All") return true;
       return row[key] === filters.dropdown[key];
     }) ?? true;
-
     const dateFilters = filterOptions?.datePickerFields?.every(({ key, type }) => {
       if (!filters?.date?.[key]) return true;
       const filterYear = filters.date[key];
@@ -106,9 +98,9 @@ const TableComponent = ({
       return rowYear === filterYear;
     }) ?? true;
 
+  const totalPages = Math.ceil(rows.length / rowsPerPage);
     return searchFilters && dropdownFilters && dateFilters;
   });
-
   const handleReset = () => {
     setFilters({
       search: "",
@@ -116,13 +108,13 @@ const TableComponent = ({
       date: {}
     });
   };
-
   const totalPages = Math.ceil(filteredRows.length / rowsPerPage);
+
 
   
   const handlePageChange = (newPage) => {
     setCurrentPage(newPage);
-  };
+  }
   const handleSort = (key) => {
     let direction = "asc";
     if (sortConfig.key === key && sortConfig.direction === "asc") {
@@ -131,17 +123,33 @@ const TableComponent = ({
     setSortConfig({ key, direction });
   };
 
+  const sortedRows = React.useMemo(() => {
+    if (sortConfig.key) {
+      return [...rows].sort((a, b) => {
+        if (a[sortConfig.key] < b[sortConfig.key]) return sortConfig.direction === "asc" ? -1 : 1;
+        if (a[sortConfig.key] > b[sortConfig.key]) return sortConfig.direction === "asc" ? 1 : -1;
+        return 0;
+      });
+    }
+    return rows;
+  }, [rows, sortConfig]);
+
+  const paginatedRows = sortedRows.slice(
+    (currentPage - 1) * rowsPerPage,
+    currentPage * rowsPerPage
+  );
+
   const handleRowsPerPageChange = (event) => {
     setRowsPerPage(parseInt(event.target.value, 10));
-    setCurrentPage(1);
+    setCurrentPage(1); // Reset to first page when changing rows per page
   };
 
   const getSelectedData = (data) => {
     if (openModal) selectedData(data);
   };
-
+ 
   return (
-    <div style={{ width: "100%" }} className="table-pagenation">
+      <div style={{ width: "100%" }} className="table-pagenation">
       <StyledTableContainer
         component={Paper}
         className="custom-scrollbar"
@@ -152,7 +160,7 @@ const TableComponent = ({
           ...style,
         }}
       >
-        <Box
+         <Box
           sx={{
             borderRadius: "1px",
           }}
@@ -196,7 +204,6 @@ const TableComponent = ({
               </Grid>
             )}
           </Grid>
-
         </Box>
         <Table stickyHeader aria-label="sticky table">
           <TableHead>
@@ -318,7 +325,7 @@ const TableComponent = ({
             </TableRow>
           </TableHead>
           <TableBody>
-            {filteredRows.slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage).map((row, i) => (
+          {filteredRows.slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage).map((row, i) => (
               <TableRow
                 key={i}
                 sx={{
@@ -445,7 +452,7 @@ const TableComponent = ({
                 border: "1px solid whitesmoke",
                 color: "whitesmoke"
               },
-              '& .css-hfutr2-MuiSvgIcon-root-MuiSelect-icon': {
+              '& .css-hfutr2-MuiSvgIcon-root-MuiSelect-icon':{
                 color: "whitesmoke"
               }
             }}
@@ -459,7 +466,7 @@ const TableComponent = ({
         </div>
         <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />
       </div>
-    </div>
+     </div>
   );
 };
 

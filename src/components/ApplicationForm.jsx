@@ -278,10 +278,10 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm, selectedA
   const [termination, setTermination] = useState("");
   const [futureDate, setFutureDate] = useState("");
   const [selectedDate, setSelectedDate] = useState("");
-  const [itemsToShow, setItemsToShow] = useState(20);
+  const [itemsToShow, setItemsToShow] = useState(5);
   const [isFetching, setIsFetching] = useState(false);
   const { pathname } = useLocation();
-
+  const chitType = useSelector((state)=>state.resource.resources.chits)
   const currentIndex = data.findIndex((item) => item.name === selected);
   const dispatch = useDispatch();
 
@@ -378,16 +378,17 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm, selectedA
 
   // const [editingId, setEditingId] = useState(null);
   const [selectedProperties, setSelectedProperties] = useState([]);
-  const chitType = useSelector((state) => state.resource.resources)
+
+ 
   const handleProperty = (value) => {
     setSelectedProperties(value);
   };
 
 
 
-  useEffect(() => {
-    dispatch(fetchDynamicResource({ resourceType: 'getAllChits' })); //get all chits
-  }, [dispatch]);
+  // useEffect(() => {
+  //   dispatch(showHrdetails());
+  // }, [dispatch]);
 
   // dispatch(createResource({
   //   resourceType: "someMultipartType",
@@ -512,15 +513,15 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm, selectedA
     }
   };
 
-  const cachedData = useMemo(() => chitType?.chits, []);
+  const cachedData = useMemo(() => chitType, []);
 
   const loadMoreItems = () => {
     if (itemsToShow < cachedData.length) {
       setIsFetching(true);
       setTimeout(() => {
-        setItemsToShow((prev) => prev + 20);
+        setItemsToShow((prev) => prev + 5);
         setIsFetching(false);
-      }, 0);
+      }, 1000);
     }
   };
 
@@ -4834,73 +4835,3 @@ const ApplicationForm = ({ data, hoverIndex, setHoverIndex, modalForm, selectedA
 export default ApplicationForm;
 
 
-
-// // Handle edit button click
-
-// const handleEdit = (user) => {
-//   setEditingId(user.id);
-//   setNewHrData({
-//     full_name: user.full_name,
-//     age: user.age,
-//     branch: user.branch,
-//     dob: user.dob,
-//     // refCode: user.refCode,
-//     // ref_amt: user.ref_amt,
-//     father_name: user.father_name,
-//     gender: user.gender,
-//     // emp_id: user.emp_id,
-//     password: user.password,
-//     marital_status: user.marital_status,
-//     salutation: user.salutation,
-//     life_partner_name: user.life_partner_name, // Fixed the typo in 'partner'
-//     date_of_joining: user.date_of_joining,
-//     designation: user.designation,
-//     department: user.department,
-//     emp_role: user.emp_role,
-//     reporting_manager: user.reporting_manager,
-//     city: user.city,
-//     alter_mobile_no: user.alter_mobile_no,
-//     emp_rights: user.emp_rights,
-//     is_active: user.is_active,
-//     created_by: user.created_by,
-//     address: user.address,
-//     state: user.state,
-//     country: user.country,
-//     pincode: user.pincode,
-//     mobile_no: user.mobile_no,
-//     email_id: user.email_id,
-//     adhar_no: user.adhar_no,
-//     ot_applicable: user.ot_applicable,
-//     epf_number: user.epf_number,
-//     pan_number: user.pan_number,
-//     reliving_date: user.reliving_date,
-//     profile_pic: user.profile_pic,
-//     driving_card: user.driving_card,
-//     smart_card: user.smart_card,
-//     pan_card: user.pan_card,
-//     sign_img: user.sign_img,
-//     bank_book: user.bank_book,
-//     adhar_card: user.adhar_card
-//   });
-// };
-
-// const customClass = {
-// container: 'swal-container-custom',
-// popup: 'swal-popup-custom',
-// header: 'swal-header-custom',
-// title: 'swal-title-custom',
-// closeButton: 'swal-close-button-custom',
-// icon: 'swal-icon-custom',
-// image: 'swal-image-custom',
-// htmlContainer: 'swal-html-container-custom',
-// input: 'swal-input-custom',
-// inputLabel: 'swal-input-label-custom',
-// validationMessage: 'swal-validation-message-custom',
-// actions: 'swal-actions-custom',
-// confirmButton: 'swal-confirm-button-custom',
-// denyButton: 'swal-deny-button-custom',
-// cancelButton: 'swal-cancel-button-custom',
-// loader: 'swal-loader-custom',
-// footer: 'swal-footer-custom',
-// timerProgressBar: 'swal-timer-progress-bar-custom',
-// };
