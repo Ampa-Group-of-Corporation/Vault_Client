@@ -11,7 +11,7 @@ import {
 } from "@mui/material";
 import { background_color } from "../utills/style";
 
-const DropDown = ({ isLabel, label, isSearch, data, name, value, onChange ,multiple,disabled ,error}) => {
+const DropDown = ({ isLabel, label, isSearch, data, name, value, onChange ,multiple,disabled ,error,onScroll}) => {
   const [search, setSearch] = useState("");
 
   const ITEM_HEIGHT = 48;
@@ -140,7 +140,8 @@ const handleDelete = (val,e) =>{
           }}
         >
           {isSearch && (
-            <ListSubheader sx={{ background: background_color }}>
+            <ListSubheader sx={{ background: background_color, position: "relative",
+              zIndex:3 }}>
               <TextField
                 sx={{
                   "& .MuiOutlinedInput-root": {
@@ -168,6 +169,7 @@ const handleDelete = (val,e) =>{
                 onChange={handleSearchChange}
                 placeholder="Search..."
                 fullWidth
+               
                 autoFocus
                // Prevent Select from intercepting key events
               />
@@ -184,6 +186,7 @@ const handleDelete = (val,e) =>{
                   fontWeight: "300",
                   fontFamily: "Cambria",
                 }}
+                onMouseMove={onScroll}
               >
                 {item.name}
               </MenuItem>

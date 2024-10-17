@@ -2,22 +2,21 @@ import React from "react";
 import FiberManualRecordIcon from '@mui/icons-material/FiberManualRecord';
 import './style.css';
 
+const Pagination = ({ currentPage, totalPages, onPageChange }) => {
 
-const Pagination = () => {
- 
   const handleClick = (page) => {
-    setCurrentPage(page);
+    onPageChange(page);
   };
 
   const handlePrevClick = () => {
     if (currentPage > 1) {
-      setCurrentPage(currentPage - 1);
+      onPageChange(currentPage - 1);
     }
   };
 
   const handleNextClick = () => {
     if (currentPage < totalPages) {
-      setCurrentPage(currentPage + 1);
+      onPageChange(currentPage + 1);
     }
   };
 
@@ -111,10 +110,7 @@ const Pagination = () => {
   return (
     <div className="pagination">
       <ul>
-        <li
-          className={`prev ${currentPage === 1 ? 'disabled' : ''}`}
-          onClick={handlePrevClick}
-        >
+      <li className={`prev ${currentPage === 1 ? "disabled" : ""}`} onClick={handlePrevClick}>
           <a href="#">◄</a>
         </li>
         {renderPageNumbers()}

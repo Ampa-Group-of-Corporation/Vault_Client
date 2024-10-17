@@ -59,8 +59,9 @@ const TableComponent = ({
   value,
   filterOptions = {},
 }) => {
-  const [page, setPage] = React.useState(0);
-  const [rowsPerPage, setRowsPerPage] = React.useState(10);
+
+  const [currentPage, setCurrentPage] = React.useState(1);
+  const [rowsPerPage, setRowsPerPage] = React.useState(5);
   const [sortConfig, setSortConfig] = React.useState({
     key: "s_no",
     direction: "asc",
@@ -118,11 +119,10 @@ const TableComponent = ({
 
   const totalPages = Math.ceil(filteredRows.length / rowsPerPage);
 
-  const handleChangeRowsPerPage = (event) => {
-    setRowsPerPage(+event.target.value);
-    setPage(0);
+  
+  const handlePageChange = (newPage) => {
+    setCurrentPage(newPage);
   };
-
   const handleSort = (key) => {
     let direction = "asc";
     if (sortConfig.key === key && sortConfig.direction === "asc") {
