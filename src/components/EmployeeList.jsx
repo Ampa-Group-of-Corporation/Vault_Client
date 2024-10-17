@@ -5,39 +5,48 @@ import SearchComponent from "./SearchComponent";
 import DateComponent from "./DateComponent";
 import DropDown from "./DropDown";
 import { background_color } from "../utills/style";
-import { showHrdetails } from "../redux/HrSectionSlice";
+import { fetchDynamicResource, createDynamicResource, setResource } from "../redux/resourceSlice";
 import { useDispatch, useSelector } from "react-redux";
 import SubmitButton from "./Buttons/SubmitButton";
 import dayjs from "dayjs";
 import moment from "moment/moment";
 
-const branchList = [
-  { id: 11, name: "All" },
-  { id: 1, name: "Mayiladurai" },
-  { id: 2, name: "chennai" },
-  { id: 3, name: "Pondicherry" },
-  { id: 4, name: "Kombakonam" },
-  { id: 5, name: "Tanjavur" },
-  { id: 6, name: "T-nager" },
-  { id: 7, name: "Sivakasi" },
-  { id: 8, name: "Karaikudi" },
-  { id: 9, name: "Madurai" },
-  { id: 10, name: "Thirunelveli" },
-];
+
 
 const EmployeeList = () => {
   const [selectedSeries, setSelectedSeries] = useState(false);
-  const [subModules, setSubModules] = useState("");
-  const [search, setSearch] = useState(null);
-  const [selectedYear, setSelectedYear] = useState(null);
-
-  const { users, loading, error } = useSelector((state) => state.hrSection);
+  
+  const resources = useSelector((state) => state.resource.resources);
   const dispatch = useDispatch();
 
   useEffect(() => {
-    dispatch(showHrdetails());
+    dispatch(fetchDynamicResource({ resourceType: 'posts' }));
   }, [dispatch]);
 
+  // const handleUpdateResources = () => {
+  //   const newResources = [
+  //     {
+  //       body
+  //         :
+  //         "cupiditate quo est a modi nesciunt soluta\nipsa voluptas error itaque dicta in\nautem qui minus magnam et distinctio eum\naccusamus ratione error aut",
+  //       id
+  //         :
+  //         100,
+  //       title
+  //         :
+  //         "hello there!",
+  //       userId
+  //         :
+  //         10
+  //     },
+  //   ];
+
+  //   dispatch(setResource({
+  //     resourceType: "posts",
+  //     data: newResources
+  //   }));
+  // };
+ 
   const headings = [
     { id: 1, head: "branch" },
     { id: 2, head: "full_name" },
@@ -55,93 +64,48 @@ const EmployeeList = () => {
     },
   ];
 
-  const filteredUsers = users.filter((user) => {
-    const BranchList =
-      !subModules || subModules === "All" || user.branch === subModules;
-    const EmployeeNames =
-      !search || user.full_name.toLowerCase().includes(search.toLowerCase());
-    const joiningDate = selectedYear
-      ? dayjs(user.date_of_joining).isSame(dayjs(selectedYear), "year")
-      : true;
-
-    return BranchList && EmployeeNames && joiningDate;
-  });
-
-  const handleSubModuleChange = (e) => {
-    setSubModules(e.target.value);
+  const filterOptions = {
+    searchFields: [
+      { key: "full_name",label: "Search by Name", placeholder: "Search by Name" }
+    ],
+    dropdownFields: [
+      {
+        key: "branch",
+        label: "Branch",
+        options: [
+          { id: 11, name: "All" },
+          { id: 1, name: "Mayiladurai" },
+          { id: 2, name: "chennai" },
+          { id: 3, name: "Pondicherry" },
+          { id: 4, name: "Kombakonam" },
+          { id: 5, name: "Tanjavur" },
+          { id: 6, name: "T-nager" },
+          { id: 7, name: "Sivakasi" },
+          { id: 8, name: "Karaikudi" },
+          { id: 9, name: "Madurai" },
+          { id: 10, name: "Thirunelveli" },
+        ],
+      },
+    ],
+    datePickerFields: [
+      { key: "date_of_joining", label: "Joining Date", type: "year" }
+    ],
   };
 
-  const handleInputSearch = (e) => {
-    setSearch(e.target.value);
-  };
-  const handleDateChange = (date) => {
-    setSelectedYear(date);
-  };
-
-  const handleReset = () => {
-    setSubModules("");
-    setSearch("");
-    setSelectedYear(null);
-  };
-
-  if (loading) return <p>Loading...</p>;
-  if (error) return <p>Error: {error}</p>;
+  // if (loading) return <p>Loading...</p>;
+  // if (error) return <p>Error: {error}</p>;
 
   return (
     <div>
       <Card sx={{ background: background_color }}>
         <Box>
-          <Box
-            sx={{
-              borderRadius: "1px",
-            }}
-          >
-            <Grid
-              container
-              spacing={2}
-              sx={{ width: "100%" }}
-              p={1}
-              mt={-2}
-              ml={-1}
-            >
-              <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
-                <DropDown
-                  isLabel
-                  label={"Branch"}
-                  isSearch
-                  data={branchList}
-                  value={subModules}
-                  onChange={handleSubModuleChange}
-                />
-              </Grid>
-              <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
-                <SearchComponent
-                  labelSearch={"Search"}
-                  onChange={handleInputSearch}
-                  value={search}
-                  placeholder={"Enter Employee Name"}
-                  
-                />
-              </Grid>
-              <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
-                <DateComponent
-                  label={"Date"}
-                  picker={"year"}
-                  value={selectedYear}
-                  onChange={handleDateChange}
-                />
-              </Grid>
-              <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
-                <SubmitButton text={"Reset"} onClick={handleReset} />
-              </Grid>
-            </Grid>
-          </Box>
           <Box p={1}>
             <TableComponent
               heading={headings}
-              rows={filteredUsers}
+              rows={resources.employees}
               selectedData={setSelectedSeries}
               checkBox
+              filterOptions={filterOptions}
             />
           </Box>
         </Box>
