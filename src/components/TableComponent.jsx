@@ -25,17 +25,20 @@ const StyledTableContainer = styled(TableContainer)`
     width: 4px;
     z-index: -1;
   }
+
   &::-webkit-scrollbar-track {
     background: rgba(255, 255, 255, 0.1);
     backdrop-filter: blur(10px);
     border-radius: 10px;
     z-index: -1;
   }
+
   &::-webkit-scrollbar-thumb {
     background-color: rgba(255, 255, 255, 0.1);
     backdrop-filter: blur(10px);
     border-radius: 10px;
   }
+
   &::-webkit-scrollbar-thumb:hover {
     background-color: rgba(255, 255, 255, 0.1);
   }
@@ -56,8 +59,8 @@ const TableComponent = ({
   value,
   filterOptions = {},
 }) => {
-  const [currentPage, setCurrentPage] = React.useState(1);
-  const [rowsPerPage, setRowsPerPage] = React.useState(5);
+  const [page, setPage] = React.useState(0);
+  const [rowsPerPage, setRowsPerPage] = React.useState(10);
   const [sortConfig, setSortConfig] = React.useState({
     key: "s_no",
     direction: "asc",
@@ -115,8 +118,9 @@ const TableComponent = ({
 
   const totalPages = Math.ceil(filteredRows.length / rowsPerPage);
 
-  const handlePageChange = (newPage) => {
-    setCurrentPage(newPage);
+  const handleChangeRowsPerPage = (event) => {
+    setRowsPerPage(+event.target.value);
+    setPage(0);
   };
 
   const handleSort = (key) => {
@@ -366,12 +370,11 @@ const TableComponent = ({
                             inputProps={{ 'aria-label': `select row ${i}` }}
                             // sx={{color:'white'}}
                           /> */}
-                        <Typography >
-                          {row?.[Helpers.transform(e.head)] ?? null}
-                        </Typography>
-                      </div>
-                    ) : Helpers.transform(e.head) === "status" ? (
-                      row?.approved_status ? (
+                          <Typography sx={{ padding: '0.5rem' }}>
+                            {row?.[Helpers.transform(e.head)] ?? null}
+                          </Typography>
+                        </div>
+                      ) : Helpers.transform(e.head) === "status" ? (
                         <div
                           style={{
                             display: "flex",
@@ -399,31 +402,32 @@ const TableComponent = ({
                                     ? "#cc0000"
                                     : row?.approved_status === "Pending"
                                       ? "rgb(228, 187, 109)"
-                                      : null
+                                      : "#e5e5e5", // default color for undefined status
                             }}
                           />
-                          <Typography
-                            variant="body2"
-                            sx={{
-                              verticalAlign: "middle",
-                              fontSize: "14px",
-                              fontFamily: 'Garet',
-                              fontWeight: 600,
-                            }}
-                          >
-                            {row?.approved_status}
-                          </Typography>
+                          
+                            <Typography
+                              variant="body2"
+                              sx={{
+                                verticalAlign: "middle",
+                                fontSize: "14px",
+                                fontFamily: 'Garet',
+                                fontWeight: 600,
+                              }}
+                            >
+                              {row?.approved_status ?? null}{" "}
+                            </Typography>
+                        
                         </div>
-                      ) : null  // Render nothing if approved_status is null or undefined
-                    ) : e?.transform ? (
-                      e?.transform(row[e.head])
-                    ) : (
-                      row?.[Helpers.transform(e.head)]
-                    )}
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))}
+                      ) : e?.transform ? (
+                        e?.transform(row[e.head])
+                      ) : (
+                        row?.[Helpers.transform(e.head)]
+                      )}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))}
           </TableBody>
         </Table>
       </StyledTableContainer>
