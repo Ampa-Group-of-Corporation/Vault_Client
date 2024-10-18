@@ -11,19 +11,7 @@ import SubmitButton from "./Buttons/SubmitButton";
 import dayjs from "dayjs";
 import moment from "moment/moment";
 
-const branchList = [
-  { id: 11, name: "All" },
-  { id: 1, name: "Mayiladurai" },
-  { id: 2, name: "chennai" },
-  { id: 3, name: "Pondicherry" },
-  { id: 4, name: "Kombakonam" },
-  { id: 5, name: "Tanjavur" },
-  { id: 6, name: "T-nager" },
-  { id: 7, name: "Sivakasi" },
-  { id: 8, name: "Karaikudi" },
-  { id: 9, name: "Madurai" },
-  { id: 10, name: "Thirunelveli" },
-];
+
 
 const EmployeeList = () => {
   const [selectedSeries, setSelectedSeries] = useState(false);
@@ -84,63 +72,45 @@ const EmployeeList = () => {
     setSearch("");
     setSelectedYear(null);
   };
-
+  const employeefilterOptions = {
+    searchFields: [
+      { key: "full_name", label: "Full Name", placeholder: "Search by FullName" }
+    ],
+    dropdownFields: [
+      {
+        key: "branch",
+        label: "Branch",
+        options: [
+          { id: 11, name: "All" },
+          { id: 1, name: "Mayiladurai" },
+          { id: 2, name: "chennai" },
+          { id: 3, name: "pondichery" },
+          { id: 4, name: "Kombakonam" },
+          { id: 5, name: "Tanjavur" },
+          { id: 6, name: "T-nager" },
+          { id: 7, name: "Sivakasi" },
+          { id: 8, name: "Karaikudi" },
+          { id: 9, name: "Madurai" },
+          { id: 10, name: "Thirunelveli" },
+        ],
+      },
+    ],
+    datePickerFields: [
+      { key: "date_of_joining", label: "Joining Date", type: "year" }
+    ],
+  };
 
   return (
     <div>
       <Card sx={{ background: background_color }}>
         <Box>
-          <Box
-            sx={{
-              borderRadius: "1px",
-            }}
-          >
-            <Grid
-              container
-              spacing={2}
-              sx={{ width: "100%" }}
-              p={1}
-              mt={-2}
-              ml={-1}
-            >
-              <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
-                <DropDown
-                  isLabel
-                  label={"Branch"}
-                  isSearch
-                  data={branchList}
-                  value={subModules}
-                  onChange={handleSubModuleChange}
-                />
-              </Grid>
-              <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
-                <SearchComponent
-                  labelSearch={"Search"}
-                  onChange={handleInputSearch}
-                  value={search}
-                  placeholder={"Enter Employee Name"}
-                  
-                />
-              </Grid>
-              <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
-                <DateComponent
-                  label={"Date"}
-                  picker={"year"}
-                  value={selectedYear}
-                  onChange={handleDateChange}
-                />
-              </Grid>
-              <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
-                <SubmitButton text={"Reset"} onClick={handleReset} />
-              </Grid>
-            </Grid>
-          </Box>
           <Box p={1}>
             <TableComponent
               heading={headings}
               rows={filteredUsers}
               selectedData={setSelectedSeries}
               checkBox
+              filterOptions={employeefilterOptions}
             />
           </Box>
         </Box>

@@ -73,6 +73,8 @@ const applicationDummy = [
     transfer_status: "Waiting First Approval",
     remarks: "	Re- consider	"
   },
+
+  
 ]
 const transferCreation = [
   { id: 1, head: "Lot No" },
