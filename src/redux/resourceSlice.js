@@ -91,12 +91,6 @@ const ResourceSlice = createSlice({
     loading: false,
     error: null,
   },
-  // reducers: {
-  //   setResource(state, action) {
-  //     const { resourceType, data } = action.payload;
-  //     state.resources[resourceType] = data;
-  //   },
-  // },
   reducers: {
     setResource(state, action) {
       const { resourceType, data } = action.payload;

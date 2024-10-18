@@ -13,14 +13,14 @@ const FileUploadContainer = styled.div`
 
 const FileSelect = styled.div`
   display: block;
-  border: 1px solid #2020204f;
+  border: 1px solid  #ffffff;
   border-radius: 10px;
-  color: #202020;
+  color: #ffffff;
   cursor: pointer;
   height: 36px;
   line-height: 40px;
   text-align: left;
-  background: #ffffff;
+  background: #3e4675;
   overflow: hidden;
   position: relative;
 
@@ -62,7 +62,7 @@ const FileSelectName = styled.div`
   display: inline-flex;
   padding: 0 10px;
   // width: 200px;
-  background: #fff;
+  background: #3e4675
   color: #000a49;
 `;
 
@@ -75,6 +75,7 @@ const FileInput = styled.input`
   top: 0;
   left: 0;
   opacity: 0;
+ 
 `;
 
 const UploadField = ({ fileName, onFileChange }) => {
@@ -104,6 +105,7 @@ const UploadField = ({ fileName, onFileChange }) => {
             name="chooseFile"
             id="chooseFile"
             onChange={handleFileChange}
+           
           />
         </FileSelect>
       </FileUploadContainer>

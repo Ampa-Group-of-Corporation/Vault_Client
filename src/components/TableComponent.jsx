@@ -82,6 +82,7 @@ const TableComponent = ({
       date: { ...prev.date, [key]: value }
     }));
   };
+  console.log(rows,'selectedthe data');
   const filteredRows = rows.filter((row) => {
     const searchFilters = filterOptions?.searchFields?.every(({ key }) => {
       if (!filters?.search?.[key]) return true;
