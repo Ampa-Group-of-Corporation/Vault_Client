@@ -97,7 +97,7 @@ const UploadField = ({ fileName, onFileChange }) => {
       <FileUploadContainer>
         <FileSelect className={selectedFileName ? "active" : ""}>
           <FileSelectButton>Browse</FileSelectButton>
-          <FileSelectName>
+          <FileSelectName style={{fontSize:12,fontWeight:600,fontFamily:'garet'}}>
             {selectedFileName || "No file chosen..."} {/* Display file name */}
           </FileSelectName>
           <FileInput
@@ -126,7 +126,6 @@ const FileUpload = ({ labels, onFileChange,data ,errorText ,setErrorMessage }) =
     "Pass Port": "passport_card" ,
     "Registration Document": "registration_doc",
     "PSO Document": "pso_doc",
-    "PSO Document":'attachment',
     "Others Document":"others_document"
   };
 
@@ -158,12 +157,12 @@ const FileUpload = ({ labels, onFileChange,data ,errorText ,setErrorMessage }) =
                 } else {
                   onFileChange("newApplicationForm", key, file);
                 }
-                if (file) {
-                  setErrorMessage((prevErrors) => ({
-                    ...prevErrors,
-                    [key]: undefined // Clear specific error
-                  }));
-                }
+                // if (file) {
+                //   setErrorMessage((prevErrors) => ({
+                //     ...prevErrors,
+                //     [key]: undefined // Clear specific error
+                //   }));
+                // }
               }}
               
             />

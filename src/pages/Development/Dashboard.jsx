@@ -1,5 +1,5 @@
 import { Box, Grid, Card, Modal } from "@mui/material";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { background_color } from "../../utills/style";
 import DropDown from "../../components/DropDown";
 import TableComponent from "../../components/TableComponent";
@@ -7,20 +7,20 @@ import ApplicationForm from "../../components/ApplicationForm";
 import { FaRegAddressBook, FaRegUser, FaTaxi } from "react-icons/fa";
 import { LiaBalanceScaleRightSolid } from "react-icons/lia";
 import { GrDocument, GrDocumentStore } from "react-icons/gr";
-import { IoSettingsOutline, IoTextSharp } from "react-icons/io5";
 import DateComponent from "../../components/DateComponent";
 import TouchButton from "../../components/Buttons/TouchButton";
 import ModalComponent from "../../components/ModalComponent";
 import CheckBoxComponent from "../../components/CheckBoxComponent";
-import { DocumentScannerTwoTone } from "@mui/icons-material";
+import axios from "axios";
+import { instance } from "../../utills/instance";
 
 const heading = [
-  { id: 2, head: "Chit Id" },
-  { id: 3, head: "Members" },
-  { id: 4, head: "Amount" },
-  { id: 5, head: "Duration" },
-  { id: 6, head: "Status" },
-  { id: 7, head: "Active Status" },
+  { id: 1, head: "chit_id"},
+  { id: 2, head: "member" },
+  { id: 3, head: "amount" },
+  { id: 4, head: "duration" },
+  { id: 5, head: "status" },
+  { id: 6, head: "active_status"}
 ];
 
 const rows = [
@@ -88,6 +88,7 @@ const Dashboard = () => {
   const [hoverIndex, setHoverIndex] = useState(null);
   const [seriesOpen, setSeriesOpen] = useState(false);
   const [selectedSeries, setSelectedSeries] = useState(false);
+  const [seriesCreation,setSeriesCreation] = useState()
   // const { containerRef, scrollToTop } = useScrollToTop();
   const seriesModalOpen = () => {
     setSeriesOpen(true);
@@ -98,7 +99,36 @@ const Dashboard = () => {
   const onCloseModal = () => {
     setSelectedSeries(false);
   };
-  console.log("seleted data...",selectedSeries)
+
+//   useEffect( async ()=> {
+//     const apiUrl = `http://192.168.1.5:8080/api/getGroups`;
+
+//         const response = await axios.get(apiUrl)
+//   setSeriesCreation(response)
+// console.log("seriess",seriesCreation);
+
+//   },[])
+
+useEffect(() => {
+  const fetchData = async () => {
+    try {
+      const response = await instance.get('getGroups');
+      setSeriesCreation(response?.data);
+      
+      // console.log("getGroup creation", response.data);  
+
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  };
+
+  fetchData();
+}, []);  
+
+const openSelectedGroup = (rowData) =>{
+  setSeriesCreation(rowData)
+  setSeriesOpen(true);
+}
   const arr = [
     {
       icon: (
@@ -120,8 +150,17 @@ const Dashboard = () => {
     },
     {
       icon: (
+        <GrDocument
+          size={hoverIndex === 2 ? 25 : 20}
+          color="rgb(228, 187, 109)"
+        />
+      ),
+      name: "tax_details",
+    },
+    {
+      icon: (
         <LiaBalanceScaleRightSolid
-          size={hoverIndex === 2 ? 25 : 23}
+          size={hoverIndex === 3 ? 25 : 23}
           color="rgb(228, 187, 109)"
         />
       ),
@@ -130,21 +169,13 @@ const Dashboard = () => {
     {
       icon: (
         <GrDocumentStore
-          size={hoverIndex === 3 ? 25 : 20}
+          size={hoverIndex === 4 ? 25 : 20}
           color="rgb(228, 187, 109)"
         />
       ),
       name: "group_roc_details",
     },
-    {
-      icon: (
-        <GrDocument
-          size={hoverIndex === 4 ? 25 : 20}
-          color="rgb(228, 187, 109)"
-        />
-      ),
-      name: "tax_details",
-    },
+    
   ];
   return (
     <div>
@@ -181,7 +212,7 @@ const Dashboard = () => {
           <Box p={1}>
             <TableComponent
               heading={heading}
-              rows={rows}
+              rows={seriesCreation}
               selectedData={setSelectedSeries}
               openModal
             />
@@ -225,6 +256,7 @@ const Dashboard = () => {
             hoverIndex={hoverIndex}
             setHoverIndex={setHoverIndex}
             modalForm
+            selectedData={selectedSeries}
           />
         </Card>
       </Modal>

@@ -270,10 +270,11 @@ const Application = () => {
   const [loadedTabs, setLoadedTabs] = useState({}); // Track loaded tabs
   const [showForm, setShowForm] = useState(false);
   const [openModal, setOpenModal] = useState(false);
-  const [selectedRowData, setSelectedRowData] = useState(null);
+  const [selectedRowData, setSelectedRowData] = useState({});
 
  
   const openApplicationModel = (rowData) => {
+    console.log("row datta",rowData)
     setSelectedRowData(rowData);
     setShowForm(true);
   };
@@ -304,7 +305,7 @@ const Application = () => {
   };
   const closeModal = () => {
     setModalOpen(false);
-    setModalType(""); // Reset modal type when closing
+    setModalType(""); 
   };
 
   useEffect(() => {
@@ -418,6 +419,7 @@ const Application = () => {
   };
 
 
+console.log("checking...",selectedRowData);
 
 
   return (
@@ -453,8 +455,8 @@ const Application = () => {
                         <TableComponent
                           heading={allAplicationHeading}
                           rows={applicationDummy}
-                          openModal={true}
-                          selectedData={openApplicationModel}
+                          openModal
+                          selectedData={(e)=>{setSelectedRowData(e);setShowForm(true)}}
                           filterOptions={AllApplication}
                         />
                       )
@@ -464,12 +466,13 @@ const Application = () => {
                 )
               }
               {
-                showForm && (
+                showForm && 
+                (
                   <ApplicationForm
                   data={arr}
                   hoverIndex={hoverIndex}
                   setHoverIndex={setHoverIndex}
-                  selectedApplication={selectedRowData}
+                  selectedData={selectedRowData}
                   goBackToTable={goBackToTable}
                   modelApplication
                 />

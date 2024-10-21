@@ -30,8 +30,7 @@ const InputComponent = ({
   prefix,
   number,
   helperText,
-  pattern
-
+  onKeyPress,
 }) => {
   const [isvisible, setIsVisible] = useState(false);
 
@@ -58,15 +57,13 @@ const InputComponent = ({
       value = value.charAt(0).toUpperCase() + value.slice(1);
     }
     if (number) {
-      value = value.replace(/[^0-9]/g, "").slice(0,5);
-      console.log(value);
+      value = value.replace(/[^0-9]/g, "").slice(0, 5);
       onChange({ target: { name, value } });
     }
     // console.log("input...",value)
     onChange({ target: { name, value } });
   };
 
- 
   return (
     <div
       style={{
@@ -85,9 +82,10 @@ const InputComponent = ({
         value={value}
         size={size}
         name={name}
-        onChange={handleInputChange} 
+        onChange={handleInputChange}
         multiline={multiline}
         disabled={disabled}
+        onKeyPress={onKeyPress}
         rows={4}
         sx={{
           ...style,
@@ -117,21 +115,20 @@ const InputComponent = ({
             "&.Mui-disabled": {
               color: text_color,
               fontSize: 18,
-              fontWeight:700,
+              fontWeight: 700,
               WebkitTextFillColor: "#e5e5e5",
             },
             "&.Mui-disabled .MuiOutlinedInput-notchedOutline": {
               borderColor: "transparent",
             },
           },
-          input: {color: disabled ? "#b0b0b0" : "#e5e5e5"  },
+          input: { color: disabled ? "#b0b0b0" : "#e5e5e5" },
           "& .MuiFormHelperText-root": {
             color: "#f3de05",
             lineHeight: "1",
             margin: 0,
             letterSpacing: 1.5,
             fontSize: 12,
-          
           },
           "& .css-1gejjct-MuiFormControl-root-MuiTextField-root": {
             height: "auto",
@@ -141,8 +138,12 @@ const InputComponent = ({
             WebkitTextFillColor: "#e5e5e5",
             transition: "background-color 5000s ease-in-out 0s",
           },
+          "& .MuiInputBase-input.Mui-disabled": {
+            WebkitTextFillColor: "#ffff",
+        },
         }}
         InputProps={{
+          style: { fontSize: 14, fontWeight: 600, fontFamily: "garet" },
           startAdornment: (
             <>
               <InputAdornment position="start">
@@ -161,26 +162,23 @@ const InputComponent = ({
                     >
                       {email &&
                         !emailValidation.test(String(value).toLowerCase()) &&
-                        error &&  "!"}
-                       {errorText}
-                       {helperText && (
-                          {helperText}
-                        )}
+                        error &&
+                        "!"}
+                      {errorText}
+                      {helperText && { helperText }}
                     </IconButton>
-                    
                   ) : (
                     <IconButton onClick={() => setIsVisible(!isvisible)}>
                       {isvisible ? <IoIosEye /> : <FaEyeSlash />}
                     </IconButton>
                   )}
-                  
                 </InputAdornment>
               )}
             </>
           ),
           startAdornment: (
             <InputAdornment position="start">
-              <div style={{color:'white'}}>{prefix}</div>
+              <div style={{ color: "white" }}>{prefix}</div>
             </InputAdornment>
           ),
           pattern: number ? "[0-9]*" : undefined,

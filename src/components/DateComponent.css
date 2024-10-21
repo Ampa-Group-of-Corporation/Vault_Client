@@ -52,7 +52,8 @@
 }
 
 .ant-picker-input input::placeholder {
-  color: #fff; 
-  opacity: 1; 
-  font-size: 16px;
-}
+  color: rgba(255, 255, 255) !important;
+  opacity: 0.8 !important;
+  font-size: 14px;
+  font-weight: 600;
+} 
