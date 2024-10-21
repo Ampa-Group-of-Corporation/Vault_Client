@@ -564,7 +564,6 @@
     color:#b1d0e0;
   }
   
-
 /* -----------time picker------- */
 .custom-time-picker {
   .MuiSvgIcon-root {
@@ -576,6 +575,10 @@
 
   .css-nxo287-MuiInputBase-input-MuiOutlinedInput-input {
     padding: 7.7px 14px;
+    font-size: 15px;
+    color: "#ffff" !important;
+    font-weight: 600;
+    font-family: 'garet';
   }
 
   .MuiInputBase-root {

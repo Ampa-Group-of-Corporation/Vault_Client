@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import "./Dashboard.css";
-import { Link, Outlet, useLocation } from "react-router-dom";
+import { Link, Outlet, useLocation,useNavigate } from "react-router-dom";
 import NavConfig from "../../utills/NavConfig";
 import { Box, Button, Divider, Grid, IconButton } from "@mui/material";
 import Badge from "@mui/material/Badge";
@@ -15,6 +15,8 @@ import PopOver from "../../components/PopOver";
 import SideBarComponent from "../../components/SideBarComponent";
 import { font_color } from "../../utills/style";
 import Loader from "../../components/loader/Loader";
+import { auth } from "../../utills/firebase_config";
+import { instance } from "../../utills/instance";
 
 const Dashboard = () => {
   const [currentMenuItem, setCurrentMenuItem] = useState("");
@@ -24,16 +26,59 @@ const Dashboard = () => {
   const [scrollTop, setScrollTop] = useState(0);
   const [dulicateContent, setDulicateContent] = useState([]);
   const [route, setRoute] = useState("");
-
+  const navigation = useNavigate();
   const { pathname } = useLocation();
   const scrollTopRef = useRef(null);
   const sidebarRef = useRef(null);
   const outSideRef = useRef(null);
- 
+  const navItems = NavConfig();
+  
+
+  const logout = async () => {
+    try {
+      const currentUser = auth.currentUser;
+      if (!currentUser) {
+        console.error("No current user is logged in");
+        return;
+      }
+      const idToken = await currentUser.getIdToken(true);
+
+      const response = await instance.post(
+        "/logout",
+       
+        {
+          headers: {
+            Authorization: `Bearer ${idToken}`,
+          },
+        }
+      );
+
+      if (response.status === 200) {
+        await auth.signOut();
+        console.log("User signed out successfully");
+        localStorage.clear()
+        navigation("/login");
+      }
+    } catch (error) {
+      console.log("Front end error during logout...", error);
+    }
+  };
+
   const arr = [
-    { text: "gowtham@ampa.co.in" },
-    { text: "7904244346" },
-    { text: <Button>signout</Button> },
+    { id: 1, text: "kalai@ampa.co.in" },
+    { id: 2, text: "1234567890" },
+    {
+      id: 3,
+      text: (
+        <Button
+          variant="contained"
+          onClick={logout}
+          style={{backgroundColor: '#b71c1c', color: '#fff',fontFamily:'garet',fontWeight:'600' ,margin:5 }}
+        >
+          Sign Out
+        </Button>
+      ),
+    },
   ];
   const arr1 = [
     {
@@ -116,7 +161,6 @@ const Dashboard = () => {
  const path = pathname;
   const segments = path.split('/').filter(Boolean);
  
- 
 const formattedSegments = segments.map(seg =>
   seg.charAt(0).toUpperCase() + seg.slice(1).toLowerCase()
 );
@@ -178,7 +222,7 @@ const handleSidebarLeave = () => {
             overflow: "auto",
           }}
         >
-          {NavConfig?.map((item, index) => (
+          {navItems?.map((item, index) => (
             <div key={item.id} onClick={() => handleMenuClick(item)}>
               <nav className="primary" ref={outSideRef}>
                 {item.submenu ? (
@@ -252,7 +296,6 @@ const handleSidebarLeave = () => {
             </div>
           ))}
         </div>
-
         <span className="expander iconoir-arrow-right"></span>
       </div>
       <div className="topbar" onMouseDown={handleClickOutside}>

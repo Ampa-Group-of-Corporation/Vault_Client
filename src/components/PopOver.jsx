@@ -12,7 +12,7 @@ const PopOver = ({
   content,
   placeMent,
   popHoverStyle,
-  setSelectedSubMenu,
+  // setSelectedSubMenu,
   scrollTop,
   route,
   dulicateContent,
@@ -38,11 +38,12 @@ const PopOver = ({
     }
   }, [scrollTop > 0]);
 
-  const handleCloseMenu = (e) => {
-    route(e.route);
+   const handleCloseMenu = (e) => {
+    if (route) {
+      route(e.route);
+    }
     if (pathname) {
       setOpen(false);
-      setSelectedSubMenu([]);
     }
   };
   const contentToRender = content?.length ? content : dulicateContent;

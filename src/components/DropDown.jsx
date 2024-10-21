@@ -64,7 +64,7 @@ const handleDelete = (val,e) =>{
   const filteredOptions = data?.filter((item) =>
     item?.name?.toLowerCase().includes(search?.toLowerCase() || "")
   );
-  console.log(data,'data get by thr applicationform')
+
   return (
     <Box sx={{ minWidth: 120 }}>
       {isLabel && (
@@ -134,9 +134,9 @@ const handleDelete = (val,e) =>{
             padding: "0 10px",
             marginTop: "6px",
             fontSize: "14px",
-            fontWeight: "300",
-            fontFamily: 'Cambria',
-            color: "#b1d0e0",
+            fontWeight: "600",
+            fontFamily: 'garet',
+            color: "#ffff",
           }}
         >
           {isSearch && (

@@ -55,6 +55,7 @@ const TableComponent = ({
   onChange,
   value,
   filterOptions={},
+  selectedPagination,
 }) => {
 
   const [currentPage, setCurrentPage] = React.useState(1);
@@ -146,6 +147,7 @@ const TableComponent = ({
   };
 
   const getSelectedData = (data) => {
+    console.log("selectected data ...",data)
     if (openModal) selectedData(data);
   };
  
@@ -219,6 +221,7 @@ const TableComponent = ({
                     background: bg_color,
                     cursor: "pointer",
                     fontFamily: 'Garet',
+                    fontSize:12,
                     borderRight: (index === item.length - 1) ? 'none' : '0.5px solid rgb(255 255 255 / 50%)',
                     "&:last-child": {
                       borderRight: 0,
@@ -290,7 +293,7 @@ const TableComponent = ({
                         minWidth: "120px",
                       }}
                     >
-                      {Helpers.transformString(item?.head)}
+                      {item?.change?item?.change(item?.change): Helpers.transformString(item?.head)}
                       {sortConfig.key === Helpers.transform(item.head) ? (
                         sortConfig.direction === "asc" ? (
                           <SyncAltIcon
@@ -335,7 +338,7 @@ const TableComponent = ({
                     backgroundColor: "rgba(255,255,255,0.07)",
                   },
                   cursor: "pointer",
-
+                  
                 }}
                 onClick={() => getSelectedData(row)}
               >
@@ -404,13 +407,13 @@ const TableComponent = ({
                               position: 'relative',
                               zIndex: 5,
                               backgroundColor:
-                                row?.approved_status === "Approved"
+                                row?.status === "Approved"
                                   ? "green"
-                                  : row?.approved_status === "Rejected"
+                                  : row?.status === "Rejected"
                                     ? "#cc0000"
-                                    : row?.approved_status === "Pending"
+                                    : row?.status === "Pending"
                                       ? "rgb(228, 187, 109)"
-                                      : "#e5e5e5", // default color for undefined status
+                                      : null, // default color for undefined status
                             }}
                           />
                           
@@ -423,13 +426,14 @@ const TableComponent = ({
                                 fontWeight: 600,
                               }}
                             >
-                              {row?.approved_status ?? null}{" "}
+                              {row?.status ?? null}{" "}
                             </Typography>
                         
                         </div>
                       ) : e?.transform ? (
                         e?.transform(row[e.head])
                       ) : (
+                        console.log("status on table ",e.head),
                         row?.[Helpers.transform(e.head)]
                       )}
                     </TableCell>
@@ -439,7 +443,8 @@ const TableComponent = ({
           </TableBody>
         </Table>
       </StyledTableContainer>
-      <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", padding: "12px", fontFamily: 'Garet', fontSize: '14px', fontWeight: 400, color: 'whitesmoke', gap: '0.5rem' }}>
+      {!selectedPagination && (
+        <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", padding: "12px", fontFamily: 'Garet', fontSize: '14px', fontWeight: 400, color: 'whitesmoke', gap: '0.5rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
           <Typography variant="body2" >Rows per page:</Typography>
           <Select
@@ -467,6 +472,8 @@ const TableComponent = ({
         </div>
         <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />
       </div>
+      )}
+      
      </div>
   );
 };

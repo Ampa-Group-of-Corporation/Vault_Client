@@ -75,7 +75,7 @@ function ValueLabelComponent(props) {
     value: PropTypes.number.isRequired,
   };
 
-  export default function RangeSlider({ value, onChange,rangeLabel }) {
+  export default function RangeSlider({ value, onChange,rangeLabel,rangeStyle }) {
     const handleChange = (event, newValue) => {
       const newMin = Math.max(newValue[0], 5);
       onChange(event, [newMin, 30]); 
@@ -103,6 +103,7 @@ function ValueLabelComponent(props) {
           slots={{
             valueLabel: ValueLabelComponent,
           }}
+          style={rangeStyle}
         />
        </Box>
       </Box>

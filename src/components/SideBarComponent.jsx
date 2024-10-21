@@ -19,7 +19,7 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
   const outSideRef = useRef(null);
   const [dulicateContent, setDulicateContent] = useState([]);
   const [route, setRoute] = useState("");
-
+  const navItems = NavConfig();
 
 
 
@@ -54,8 +54,6 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
     color: "#b1d0e0",
     cursor: "pointer",
   };
-
-
 
   return (
     <div>
@@ -131,7 +129,7 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
             overflow: "auto",
           }}
         >
-          {NavConfig?.map((item, index) => (
+          {navItems?.map((item, index) => (
             <div key={item.id} onClick={() => handleMenuClick(item)}>
               <nav className="primary" ref={outSideRef}>
                 {item.submenu ? (

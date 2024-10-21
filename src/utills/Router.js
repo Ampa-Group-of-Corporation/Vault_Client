@@ -1,5 +1,5 @@
 import React from "react";
-import { useRoutes,Redirect,Navigate } from "react-router-dom";
+import { useRoutes, Redirect, Navigate } from "react-router-dom";
 import Login from "../pages/Login/Login";
 import DashboardLayout from "../pages/DashboardLayout";
 import GroupSeries from "../pages/GroupSeries";
@@ -13,38 +13,48 @@ import AddEmployee from "../components/AddEmployee";
 import EmployeeList from "../components/EmployeeList";
 import ForgetPassword from "../pages/Login/ForgetPassword";
 
-const Router = () => {
+const Router = () => {  
+
+  const getEmployeeRole = localStorage.getItem("employee_Role");
+  console.log("getEmployee", getEmployeeRole);
+
   return useRoutes([
     { path: "/login", element: <Login /> },
     { path: "/forgetPassword", element: <ForgetPassword /> },
-
+    
     {
       path: "/",
       element: <DashboardLayout />,
       children: [
-        { path: "groupSeries", element: <GroupSeries /> },
+        // { path: "groupSeries", element: <GroupSeries /> },
         { path: "home", element: <Home /> },
 
-        {
-          path: "development",
-          element: <Dashboard />,
-        },
-        {
-          path: "/development/groups",
-          element: <Groups />,
-        },
-        {
-          path: "/development/groups",
-          element:<Groups/>,
-        },
-        {
-          path: "/development/application",
-          element: <Application />,
-        },
-        {
-          path: "/development/reports",
-          element: <Reports />,
-        },
+
+        ...(getEmployeeRole === "senior manager" || getEmployeeRole === "general_manager"
+          ? [
+              { path: "development", element: <Dashboard /> },
+              { path: "development/groups", element: <Groups /> },
+              { path: "development/application", element: <Application /> },
+              { path: "development/reports", element: <Reports /> },
+            ]
+          : []),
+        // {
+        //   path: "development",
+        //   element: <Dashboard />,
+        // },
+        // {
+        //   path: "/development/groups",
+        //   element: <Groups />,
+        // },
+        // {
+        //   path: "/development/application",
+        //   element: <Application />,
+        // },
+        // {
+        //   path: "/development/reports",
+        //   element: <Reports />,
+        // },
+        
         {
           path: "/hr",
           element: <AddEmployee />,
@@ -53,7 +63,6 @@ const Router = () => {
           path: "/hr/employeelist",
           element: <EmployeeList />,
         },
-        { path: "development/application", element: <Application /> },
         { path: "*", element: <Navigate to="/404" replace /> },
       ],
     },

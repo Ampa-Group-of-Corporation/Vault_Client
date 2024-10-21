@@ -7,15 +7,13 @@ import DropDown from "./DropDown";
 import { background_color } from "../utills/style";
 import { createDynamicResource,fetchDynamicResource } from "../redux/resourceSlice";
 import { useDispatch, useSelector } from "react-redux";
-import SubmitButton from "./Buttons/SubmitButton";
 import dayjs from "dayjs";
 import moment from "moment/moment";
-
-
+import TouchButton from "./Buttons/TouchButton";
 
 const EmployeeList = () => {
   const [selectedSeries, setSelectedSeries] = useState(false);
-  const [subModules, setSubModules] = useState("");
+  const [EmployeeBranch, setEmployeeBranch] = useState("");
   const [search, setSearch] = useState(null);
   const [selectedYear, setSelectedYear] = useState(null);
 
@@ -46,7 +44,7 @@ const EmployeeList = () => {
 
   const filteredUsers = employee.filter((user) => {
     const BranchList =
-      !subModules || subModules === "All" || user.branch === subModules;
+      !EmployeeBranch || EmployeeBranch === "All" || user.branch === EmployeeBranch;
     const EmployeeNames =
       !search || user.full_name.toLowerCase().includes(search.toLowerCase());
     const joiningDate = selectedYear
@@ -57,7 +55,7 @@ const EmployeeList = () => {
   });
 
   const handleSubModuleChange = (e) => {
-    setSubModules(e.target.value);
+    setEmployeeBranch(e.target.value);
   };
 
   const handleInputSearch = (e) => {
@@ -68,7 +66,7 @@ const EmployeeList = () => {
   };
 
   const handleReset = () => {
-    setSubModules("");
+    setEmployeeBranch("");
     setSearch("");
     setSelectedYear(null);
   };
