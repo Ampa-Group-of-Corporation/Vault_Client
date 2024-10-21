@@ -270,6 +270,7 @@ const introducerName = [
 const RegistrationOffice = [
   { id: 1, name: "Deputy Register of Chits,Mayiladurai" },
 ];
+
 const nearestPolice = [{ id: 1, name: "Mayiladurai" }];
 
 const ApplicationForm = ({
@@ -281,6 +282,7 @@ const ApplicationForm = ({
   goBackToTable,
   modelApplication,
   selectedData,
+  modelDues
 }) => {
   const [selected, setSelected] = useState(data[0].name);
   const [sliderValue, setSliderValue] = useState([5, 30]);
@@ -295,7 +297,6 @@ const ApplicationForm = ({
   const currentIndex = data.findIndex((item) => item.name === selected);
   const dispatch = useDispatch();
   const {navigate} = useNavigate()
-
   const defaultQuery = {
     full_name: "",
     age: "",
