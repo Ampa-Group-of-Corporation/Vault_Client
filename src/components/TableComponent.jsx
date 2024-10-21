@@ -470,9 +470,7 @@ const TableComponent = ({
           </Select>
           <Typography variant="body2">{currentPage} of {totalPages}</Typography>
         </div>
-       
         <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />
-       
       </div>
       )}
       

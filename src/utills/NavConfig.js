@@ -28,6 +28,7 @@ const NavConfig = () => {
       name: "CEO Dashboard",
       icon: <RiGalleryView2 />,
     },
+    
     // {
     //   id: 3,
     //   route: "/development",

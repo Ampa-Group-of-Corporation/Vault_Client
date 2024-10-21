@@ -11,8 +11,6 @@ import dayjs from "dayjs";
 import moment from "moment/moment";
 import TouchButton from "./Buttons/TouchButton";
 
-
-
 const EmployeeList = () => {
   const [selectedSeries, setSelectedSeries] = useState(false);
   const [EmployeeBranch, setEmployeeBranch] = useState("");

@@ -54,6 +54,7 @@ const Router = () => {
         //   path: "/development/reports",
         //   element: <Reports />,
         // },
+        
         {
           path: "/hr",
           element: <AddEmployee />,

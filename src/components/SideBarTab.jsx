@@ -2,7 +2,7 @@ import { Box, Card } from "@mui/material";
 import React, { useState } from "react";
 import { FaUser } from "react-icons/fa";
 const SideBarTab = ({ tabs, hoverIndex, setHoverIndex,setSelectedtab,sidebarStyle }) => {
-  //   const [isHover, setIsHover] = useState(false);
+
 
   const mouseEnter = (index,e) => {
     setHoverIndex(index);

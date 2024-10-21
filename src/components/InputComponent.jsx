@@ -140,7 +140,7 @@ const InputComponent = ({
           },
           "& .MuiInputBase-input.Mui-disabled": {
             WebkitTextFillColor: "#ffff",
-        },
+          },
         }}
         InputProps={{
           style: { fontSize: 14, fontWeight: 600, fontFamily: "garet" },

@@ -161,7 +161,6 @@ const Dashboard = () => {
  const path = pathname;
   const segments = path.split('/').filter(Boolean);
  
- 
 const formattedSegments = segments.map(seg =>
   seg.charAt(0).toUpperCase() + seg.slice(1).toLowerCase()
 );

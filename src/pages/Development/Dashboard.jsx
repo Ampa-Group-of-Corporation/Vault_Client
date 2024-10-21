@@ -19,7 +19,7 @@ const heading = [
   { id: 2, head: "member" },
   { id: 3, head: "amount" },
   { id: 4, head: "duration" },
-  { id: 5, head: "status" },
+  { id: 5, head: "approved_status" },
   { id: 6, head: "active_status"}
 ];
 

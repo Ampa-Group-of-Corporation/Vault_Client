@@ -294,6 +294,7 @@ const ApplicationForm = ({
   const chitType = useSelector((state) => state.resource.resources.chits);
   const currentIndex = data.findIndex((item) => item.name === selected);
   const dispatch = useDispatch();
+  const {navigate} = useNavigate()
 
   const defaultQuery = {
     full_name: "",
@@ -503,12 +504,25 @@ const ApplicationForm = ({
             employeeName: undefined,
             employeeShare: undefined,
           };
-    dispatch(
-      createDynamicResource({
-        resourceType: "createApplication",
-        data: postData,
-      })
-    );
+          try {
+            const response = await instance.post(
+              "createApplication",
+              postData
+            );
+            console.log("Application form created successfully", response.data);
+            Helpers.notifySuccess('Application created successfully!')
+            navigate('/development/application')
+          } catch (error) {
+            console.log("Error creating application form:", error);
+            Helpers.notifyError("Error creating application form");
+          }
+    // dispatch(
+    //   createDynamicResource({
+    //     resourceType: "createApplication",
+    //     data: postData,
+    //   })
+    // );
+
   };
 
   const handleFileChange = (formType, key, file) => {

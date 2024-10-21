@@ -98,7 +98,7 @@ const UploadField = ({ fileName, onFileChange }) => {
         <FileSelect className={selectedFileName ? "active" : ""}>
           <FileSelectButton>Browse</FileSelectButton>
           <FileSelectName style={{fontSize:12,fontWeight:600,fontFamily:'garet'}}>
-            {selectedFileName || "No file chosen..."} {/* Display file name */}
+            {selectedFileName || "No file chosen..."} 
           </FileSelectName>
           <FileInput
             type="file"

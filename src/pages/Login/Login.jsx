@@ -56,7 +56,6 @@ const Login = () => {
   }, [empRole]);
 
   const handleLogInSubmit = async (e) => {
-    // e.preventDefault();
     setLoading(true);
     try {
       const auth_response = await auth_creditials();

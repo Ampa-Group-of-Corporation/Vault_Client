@@ -49,7 +49,6 @@ const theme = createTheme({
 });
 
 const TimeComponent = ({ timeLabel, value, onChange }) => {
-
   const dayjsValue = typeof value === 'string' ? dayjs(value, "hh:mm A") : value;
 
   return (

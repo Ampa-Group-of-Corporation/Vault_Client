@@ -5,6 +5,7 @@ import DropDown from "./DropDown";
 import { background_color } from "../utills/style";
 import TouchButton from "./Buttons/TouchButton";
 import Helpers from "../utills/Helpers";
+import { instance } from "../utills/instance";
 
 const ModalComponent = ({
   open,
@@ -96,12 +97,8 @@ const ModalComponent = ({
         amount: convertAmount,
       };
 
-      const response = await fetch("http://192.168.1.7:8080/api/createGroup", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(updatedData),
+      const response = await instance.post("createGroup", {
+       updatedData,
       });
       const data = await response.json();
       console.log("Response from server:", data);

@@ -55,8 +55,6 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
     cursor: "pointer",
   };
 
-
-
   return (
     <div>
  {isSidebarVisible && (
