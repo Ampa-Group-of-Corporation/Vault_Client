@@ -9,7 +9,6 @@ import { PiWalletFill } from "react-icons/pi";
 import { GiWallet } from "react-icons/gi";
 import { MdFamilyRestroom } from "react-icons/md";
 import { IoDocuments } from "react-icons/io5";
-import SubmitButton from "../../components/Buttons/SubmitButton";
 import InputComponent from "../../components/InputComponent";
 import DateComponent from "../../components/DateComponent";
 import TouchButton from "../../components/Buttons/TouchButton";
@@ -679,6 +678,7 @@ console.log("checking...",selectedRowData);
                 ? "Surety Details"
                 : ""
         }
+        width={"400px"}
       />
     </div >
   );

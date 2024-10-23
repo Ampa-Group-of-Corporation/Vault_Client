@@ -4,8 +4,10 @@ import { useEffect, useState } from "react";
 import { background_color } from "../../utills/style";
 import Loader from "../../components/loader/Loader";
 import ApplicationForm from "../../components/ApplicationForm";
-import { FaAddressCard, FaUser } from "react-icons/fa";
-
+import { FaRegListAlt } from "react-icons/fa";
+import { MdFollowTheSigns } from "react-icons/md";
+import { BsCollectionFill } from "react-icons/bs";
+import ModalComponent from "../../components/ModalComponent";
 const allAplicationHeading = [
     { id: 1, head: "S No" },
     { id: 2, head: "Branch" },
@@ -16,6 +18,7 @@ const allAplicationHeading = [
     { id: 7, head: "Excess" },
     { id: 8, head: "Un Approved" }
 ];
+
 const applicationDummy = [
     {
         s_no: 1,
@@ -42,6 +45,8 @@ const applicationDummy = [
 export default function Dues() {
 
     const [showForm, setShowForm] = useState(false);
+    const [modalOpen, setModalOpen] = useState(false);
+    const [modalType, setModalType] = useState("");
     const [selectedRowData, setSelectedRowData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [hoverIndex, setHoverIndex] = useState(null);
@@ -59,6 +64,10 @@ export default function Dues() {
         }
     }, []);
 
+    const openTransferModal = () => {
+        setModalType("charges & discount");
+        setModalOpen(true);
+    };
     const openApplicationModel = (rowData) => {
         setSelectedRowData(rowData);
         setShowForm(true);
@@ -67,100 +76,130 @@ export default function Dues() {
         setShowForm(false);
         setSelectedRowData(null);
     };
-
+    const closeModal = () => {
+        setModalOpen(false);
+        setModalType("");
+    };
     const AllApplication = {
         searchFields: [
             { key: "chit_id", label: "ChitID", placeholder: "Search by ChitID" },
         ],
-         dropdownFields: [
+        dropdownFields: [
             {
-              key: "branch",
-              label: "Branch",
-              options: [
-                { id: 11, name: "All" },
-                { id: 1, name: "Mayiladurai" },
-                { id: 2, name: "chennai" },
-                { id: 3, name: "pondichery" },
-                { id: 4, name: "Kombakonam" },
-                { id: 5, name: "Tanjavur" },
-                { id: 6, name: "T-nager" },
-                { id: 7, name: "Sivakasi" },
-                { id: 8, name: "Karaikudi" },
-                { id: 9, name: "Madurai" },
-                { id: 10, name: "Thirunelveli" },
-              ],
+                key: "branch",
+                label: "Branch",
+                options: [
+                    { id: 11, name: "All" },
+                    { id: 1, name: "Mayiladurai" },
+                    { id: 2, name: "chennai" },
+                    { id: 3, name: "pondichery" },
+                    { id: 4, name: "Kombakonam" },
+                    { id: 5, name: "Tanjavur" },
+                    { id: 6, name: "T-nager" },
+                    { id: 7, name: "Sivakasi" },
+                    { id: 8, name: "Karaikudi" },
+                    { id: 9, name: "Madurai" },
+                    { id: 10, name: "Thirunelveli" },
+                ],
             },
-          ],
+        ],
     };
     const arr = [
         {
             icon: (
-                <FaUser size={hoverIndex === 0 ? 25 : 20} color="rgb(228, 187, 109)" />
+                <FaRegListAlt size={hoverIndex === 0 ? 25 : 20} color="rgb(228, 187, 109)" />
             ),
             name: "dues_latest_details",
         },
         {
             icon: (
-                <FaAddressCard
+                <BsCollectionFill
                     size={hoverIndex === 1 ? 25 : 20}
                     color="rgb(228, 187, 109)"
                 />
             ),
             name: "collection_details",
         },
+        {
+            icon: (
+                <MdFollowTheSigns
+                    size={hoverIndex === 4 ? 25 : 20}
+                    color="rgb(228, 187, 109)"
+                />
+            ),
+            name: "installments_due & recipt_track",
+        },
 
     ];
     return (
-        <Card
-            sx={{
-                background: background_color,
-                backdropFilter: "blur(10px)",
-                padding: "12px",
-            }}
-        >
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <Box>
+        <div>
+            <Card
+                sx={{
+                    background: background_color,
+                    backdropFilter: "blur(10px)",
+                    padding: "12px",
+                }}
+            >
+                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                    <Box>
 
-                    {!showForm && (
-                        <>
-                            {
-                                loading ? (
-                                    <Dialog open={true} sx={{
-                                        '& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop': {
-                                            backgroundColor: "#ffffff4f"
-                                        }
-                                    }}>
-                                        <Loader />
-                                    </Dialog>
-                                ) : (
-                                    <TableComponent
-                                        heading={allAplicationHeading}
-                                        rows={applicationDummy}
-                                        openModal={true}
-                                        selectedData={openApplicationModel}
-                                        filterOptions={AllApplication}
-                                    />
-                                )
-                            }
+                        {!showForm && (
+                            <>
+                                {
+                                    loading ? (
+                                        <Dialog open={true} sx={{
+                                            '& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop': {
+                                                backgroundColor: "#ffffff4f"
+                                            }
+                                        }}>
+                                            <Loader />
+                                        </Dialog>
+                                    ) : (
+                                        <TableComponent
+                                            heading={allAplicationHeading}
+                                            rows={applicationDummy}
+                                            openModal={true}
+                                            selectedData={openApplicationModel}
+                                            filterOptions={AllApplication}
 
-                        </>
-                    )}
+                                        />
+                                    )
+                                }
 
-                    {
-                        showForm && (
-                            <ApplicationForm
-                                data={arr}
-                                hoverIndex={hoverIndex}
-                                setHoverIndex={setHoverIndex}
-                                selectedApplication={selectedRowData}
-                                goBackToTable={goBackToTable}
-                                modelDues
-                            />
-                        )
-                    }
+                            </>
+                        )}
 
-                </Box >
-            </Grid >
-        </Card>
+                        {
+                            showForm && (
+                                <ApplicationForm
+                                    data={arr}
+                                    hoverIndex={hoverIndex}
+                                    setHoverIndex={setHoverIndex}
+                                    selectedData={selectedRowData}
+                                    goBackToTable={goBackToTable}
+                                    modelDues
+                                    openTransferModal={openTransferModal}
+                                />
+                            )
+                        }
+
+                    </Box >
+                </Grid >
+            </Card>
+            <ModalComponent
+                open={modalOpen}
+                selectedData={selectedRowData}
+                onClose={closeModal}
+                chargesDiscountCretion={modalType === "charges & discount"}
+                title={
+                    modalType === "charges & discount"
+                        ? "Charges & Discounts"
+                        : ""
+                }
+                width={"50%"}
+            />
+        </div>
+
+
     )
 }

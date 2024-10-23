@@ -65,7 +65,6 @@ const TableComponent = ({
     direction: "asc",
   });
   const [selected, setSelected] = React.useState([]);
-  const isSelectedAll = selected.length === rows.length;
   const [filters, setFilters] = React.useState({
     search: "",
     dropdown: {},
@@ -83,8 +82,7 @@ const TableComponent = ({
       date: { ...prev.date, [key]: value }
     }));
   };
-  console.log(rows, 'selectedthe data');
-  const filteredRows = rows.filter((row) => {
+  const filteredRows = rows?.filter((row) => {
     const searchFilters = filterOptions?.searchFields?.every(({ key }) => {
       if (!filters?.search?.[key]) return true;
       return row[key]?.toLowerCase().includes(filters.search[key].toLowerCase());
@@ -100,7 +98,6 @@ const TableComponent = ({
       return rowYear === filterYear;
     }) ?? true;
 
-    const totalPages = Math.ceil(rows.length / rowsPerPage);
     return searchFilters && dropdownFilters && dateFilters;
   });
   const handleReset = () => {
@@ -111,8 +108,6 @@ const TableComponent = ({
     });
   };
   const totalPages = Math.ceil(filteredRows.length / rowsPerPage);
-
-
 
   const handlePageChange = (newPage) => {
     setCurrentPage(newPage);
@@ -136,18 +131,13 @@ const TableComponent = ({
     return rows;
   }, [rows, sortConfig]);
 
-  const paginatedRows = sortedRows.slice(
-    (currentPage - 1) * rowsPerPage,
-    currentPage * rowsPerPage
-  );
-
   const handleRowsPerPageChange = (event) => {
     setRowsPerPage(parseInt(event.target.value, 10));
     setCurrentPage(1); // Reset to first page when changing rows per page
   };
 
   const getSelectedData = (data) => {
-    console.log("selectected data ...",data)
+    console.log("selectected data ...", data)
     if (openModal) selectedData(data);
   };
 
@@ -223,7 +213,7 @@ const TableComponent = ({
                     background: bg_color,
                     cursor: "pointer",
                     fontFamily: 'Garet',
-                    fontSize:12,
+                    fontSize: 12,
                     borderRight: (index === item.length - 1) ? 'none' : '0.5px solid rgb(255 255 255 / 50%)',
                     "&:last-child": {
                       borderRight: 0,
@@ -331,151 +321,165 @@ const TableComponent = ({
             </TableRow>
           </TableHead>
           <TableBody>
-            {filteredRows.slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage).map((row, i) => (
-              <TableRow
-                key={i}
-                sx={{
-                  "&:last-child td, &:last-child th": { borderBottom: '0.5px solid rgb(255 255 255 / 50%)' },
-                  "&:nth-of-type(odd)": {
-                    backgroundColor: "rgba(255,255,255,0.07)",
-                  },
-                  cursor: "pointer",
-                  
-                }}
-                onClick={() => getSelectedData(row)}
-              >
-                {heading?.map((e, i) => (
-                  <TableCell
-                    component="th"
-                    align="left"
-                    scope="row"
-                    key={i}
+            {filteredRows?.length > 0 ? (
+              filteredRows
+                .slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage)
+                .map((row, rowIndex) => (
+                  <TableRow
+                    key={rowIndex}
                     sx={{
-                      color: "#e5e5e5",
-                      fontWeight: 600,
-                      borderBottom: "none",
-                      verticalAlign: "middle",
-                      fontSize: "14px",
-                      fontFamily: 'Garet',
+                      "&:last-child td, &:last-child th": {
+                        borderBottom: "0.5px solid rgb(255 255 255 / 50%)",
+                      },
+                      "&:nth-of-type(odd)": {
+                        backgroundColor: "rgba(255,255,255,0.07)",
+                      },
                       cursor: "pointer",
-                      borderRight: (i === e.length - 1) ? 'none' : '0.5px solid rgb(255 255 255 / 50%)',
-                      "&:last-child": {
-                        borderRight: 0,
-                      }
                     }}
-                    size={size}
-                    data={data}
-                    onChange={onChange}
-                    value={value}
+                    onClick={() => getSelectedData(row)}
                   >
-                    {Helpers.transform(e.head) === "s_no" ? (
-                      <div
-                        style={{
-                          display: "flex",
-                          justifyContent: "flex-start",
-                          alignItems: "center",
+                    {heading?.map((e, cellIndex) => (
+                      <TableCell
+                        key={cellIndex}
+                        align="left"
+                        sx={{
+                          color: "#e5e5e5",
+                          fontWeight: 600,
+                          borderBottom: "none",
+                          verticalAlign: "middle",
+                          fontSize: "14px",
+                          fontFamily: "Garet",
+                          cursor: "pointer",
+                          borderRight:
+                            cellIndex === heading.length - 1
+                              ? "none"
+                              : "0.5px solid rgb(255 255 255 / 50%)",
                         }}
                       >
-                        {/* <Checkbox
-                            sx={{ color: "#fff" }}
-                            checked={selected.includes(row.s_no)}
-                            onChange={() => handleSelectRow(row.s_no)}
-                            inputProps={{ 'aria-label': `select row ${i}` }}
-                            // sx={{color:'white'}}
-                          /> */}
-                        <Typography sx={{ padding: '0.5rem' }}>
-                          {row?.[Helpers.transform(e.head)] ?? null}
-                        </Typography>
-                      </div>
-                    ) : Helpers.transform(e.head) === "status" ? (
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          textAlign: "center",
-                          gap: "10px",
-                          position: 'relative',
-                          zIndex: 5
-                        }}
-                      >
-                   <span
+                        {Helpers.transform(e.head) === "s_no" ? (
+                          <div
                             style={{
-                              height: "8px",
-                              width: "8px",
-                              borderRadius: "50%",
-                              display: "inline-block",
-                              marginRight: "12px",
-                              verticalAlign: "middle",
-                              position: 'relative',
-                              zIndex: 5,
-                              backgroundColor:
-                                row?.status === "Approved"
-                                  ? "green"
-                                  : row?.status === "Rejected"
-                                    ? "#cc0000"
-                                    : row?.status === "Pending"
-                                      ? "rgb(228, 187, 109)"
-                                      : null, // default color for undefined status
+                              display: "flex",
+                              justifyContent: "flex-start",
+                              alignItems: "center",
                             }}
-                          />
-                          
+                          >
+                            <Typography sx={{ padding: "0.5rem" }}>
+                              {row?.[Helpers.transform(e.head)] ?? null}
+                            </Typography>
+                          </div>
+                        ) : Helpers.transform(e.head) === "status" ? (
+                          <div
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              textAlign: "center",
+                              gap: "10px",
+                              position: "relative",
+                              zIndex: 5,
+                            }}
+                          >
+                            <span
+                              style={{
+                                height: "8px",
+                                width: "8px",
+                                borderRadius: "50%",
+                                display: "inline-block",
+                                marginRight: "12px",
+                                verticalAlign: "middle",
+                                position: "relative",
+                                zIndex: 5,
+                                backgroundColor:
+                                  row?.status === "Approved"
+                                    ? "green"
+                                    : row?.status === "Rejected"
+                                      ? "#cc0000"
+                                      : row?.status === "Pending"
+                                        ? "rgb(228, 187, 109)"
+                                        : null, // default color for undefined status
+                              }}
+                            />
                             <Typography
                               variant="body2"
                               sx={{
                                 verticalAlign: "middle",
                                 fontSize: "14px",
-                                fontFamily: 'Garet',
+                                fontFamily: "Garet",
                                 fontWeight: 600,
                               }}
                             >
                               {row?.status ?? null}{" "}
                             </Typography>
-
-                      </div>
-                    ) : e?.transform ? (
-                      e?.transform(row[e.head])
-                    ) : (
-                      row?.[Helpers.transform(e.head)]
-                    )}
-                  </TableCell>
-                ))}
+                          </div>
+                        ) : e?.transform ? (
+                          e?.transform(row[e.head])
+                        ) : (
+                          row?.[Helpers.transform(e.head)]
+                        )}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))
+            ) : (
+              <TableRow  
+              sx={{
+                "&:last-child td, &:last-child th": {
+                  borderBottom: "0.5px solid rgb(255 255 255 / 50%)",
+                },
+                "&:nth-of-type(odd)": {
+                  backgroundColor: "rgba(255,255,255,0.07)",
+                },
+                cursor: "pointer",
+              }}>
+                <TableCell
+                  colSpan={heading?.length}
+                  style={{ textAlign: "center", padding: "16px",color: "#e5e5e5",
+                    fontWeight: 600,
+                    borderBottom: "none",
+                    verticalAlign: "middle",
+                    fontSize: "14px",
+                    fontFamily: "Garet", }}
+                >
+                  No data found
+                </TableCell>
               </TableRow>
-            ))}
+            )}
           </TableBody>
+
         </Table>
       </StyledTableContainer>
       {!selectedPagination && (
         <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", padding: "12px", fontFamily: 'Garet', fontSize: '14px', fontWeight: 400, color: 'whitesmoke', gap: '0.5rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <Typography variant="body2" >Rows per page:</Typography>
-          <Select
-            value={rowsPerPage}
-            onChange={handleRowsPerPageChange}
-            variant="outlined"
-            size="small"
-            sx={{
-              '& .css-jedpe8-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input': {
-                padding: "3.5px 9px",
-                border: "1px solid whitesmoke",
-                color: "whitesmoke"
-              },
-              '& .css-hfutr2-MuiSvgIcon-root-MuiSelect-icon': {
-                color: "whitesmoke"
-              }
-            }}
-          >
-            <MenuItem value={5}>5</MenuItem>
-            <MenuItem value={10}>10</MenuItem>
-            <MenuItem value={100}>100</MenuItem>
-            <MenuItem value={500}>500</MenuItem>
-          </Select>
-          <Typography variant="body2">{currentPage} of {totalPages}</Typography>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <Typography variant="body2" >Rows per page:</Typography>
+            <Select
+              value={rowsPerPage}
+              onChange={handleRowsPerPageChange}
+              variant="outlined"
+              size="small"
+              sx={{
+                '& .css-jedpe8-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input': {
+                  padding: "3.5px 9px",
+                  border: "1px solid whitesmoke",
+                  color: "whitesmoke"
+                },
+                '& .css-hfutr2-MuiSvgIcon-root-MuiSelect-icon': {
+                  color: "whitesmoke"
+                }
+              }}
+            >
+              <MenuItem value={5}>5</MenuItem>
+              <MenuItem value={10}>10</MenuItem>
+              <MenuItem value={100}>100</MenuItem>
+              <MenuItem value={500}>500</MenuItem>
+            </Select>
+            <Typography variant="body2">{currentPage} of {totalPages}</Typography>
+          </div>
+          <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />
         </div>
-        <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />
-      </div>
       )}
-      
-     </div>
+
+    </div>
   );
 };
 

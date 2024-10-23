@@ -16,7 +16,7 @@ import {
   createDynamicResource,
 } from "../redux/resourceSlice";
 import { useDispatch, useSelector } from "react-redux";
-import { background_color, font_color, text_color } from "../utills/style";
+import { background_color, font_color, text_color, success } from "../utills/style";
 import CheckBoxComponent from "./CheckBoxComponent";
 import TextAreaComponent from "./TextAreaComponent";
 import Loader from "../components/loader/Loader";
@@ -89,6 +89,67 @@ const ProfileImage = styled.img`
 const Age = styled.p`
   margin: 0;
 `;
+
+const installmentDues = [
+  { id: 1, head: "Ins No" },
+  { id: 2, head: "Divedend" },
+  { id: 3, head: "Due Date" },
+  { id: 4, head: "Charges" },
+  { id: 5, head: "Disc" },
+  { id: 6, head: "Net Due" },
+  { id: 7, head: "Ins Amount" },
+  { id: 8, head: "Details" }
+];
+
+const paidHeadings = [
+  { id: 1, head: "Ins No" },
+  { id: 2, head: "Amount" },
+  { id: 3, head: "Details" }
+]
+const paidDetails = [];
+const installmentDueDummy = [
+  {
+    ins_no: 1,
+    divedend: 5000,
+    due_date: "10/10/2024",
+    charges: 0,
+    disc: 0,
+    net_due: 3750,
+    ins_amount: 3750,
+    details: "Chit Subscribtion Recieved"
+
+  },
+  {
+    ins_no: 2,
+    divedend: 5000,
+    due_date: "12/11/2024",
+    charges: 0,
+    disc: 0,
+    net_due: 15000,
+    ins_amount: 15000,
+    details: "Chit Subscribtion Recieved"
+
+  },
+]
+
+const reciptHeading = [
+  { id: 1, head: "Mode Of Pay" },
+  { id: 2, head: "Deposit Bank" },
+  { id: 3, head: "Cheque No" },
+  { id: 4, head: "Cheque Bank" },
+  { id: 5, head: "Amount" },
+  { id: 6, head: "Comments" }
+];
+const reciptDummyData = [
+  {
+    mode_of_pay: "Cheque",
+    deposit_bank: "City Union Bank LTD-939743",
+    cheque_no: "pI3243",
+    cheque_bank: "CUB",
+    amount: 5000,
+    comments: "Cheque recived successfully",
+  },
+]
 
 const getAllSuretyMembers = [
   {
@@ -278,11 +339,12 @@ const ApplicationForm = ({
   hoverIndex,
   setHoverIndex,
   modalForm,
-  // selectedData,
   goBackToTable,
   modelApplication,
   selectedData,
-  modelDues
+  modelDues,
+  modelPaid,
+  openTransferModal
 }) => {
   const [selected, setSelected] = useState(data[0].name);
   const [sliderValue, setSliderValue] = useState([5, 30]);
@@ -296,7 +358,7 @@ const ApplicationForm = ({
   const chitType = useSelector((state) => state.resource.resources.chits);
   const currentIndex = data.findIndex((item) => item.name === selected);
   const dispatch = useDispatch();
-  const {navigate} = useNavigate()
+  const { navigate } = useNavigate()
   const defaultQuery = {
     full_name: "",
     age: "",
@@ -459,13 +521,13 @@ const ApplicationForm = ({
         });
       }
 
-      
+
       setErrorMessage((prev) => ({
         ...prev,
         [name]: "",
       }));
 
-     
+
       if (name === "introducerType") setSelectedState(value);
       if (name === "dob") setSelectedDate(value);
       setSelectedStatus(value);
@@ -496,27 +558,27 @@ const ApplicationForm = ({
     const postData =
       newApplicationForm.introducerType === "employee"
         ? {
-            ...newApplicationForm,
-            agentName: undefined,
-            agentCommission: undefined,
-          }
+          ...newApplicationForm,
+          agentName: undefined,
+          agentCommission: undefined,
+        }
         : {
-            ...newApplicationForm,
-            employeeName: undefined,
-            employeeShare: undefined,
-          };
-          try {
-            const response = await instance.post(
-              "createApplication",
-              postData
-            );
-            console.log("Application form created successfully", response.data);
-            Helpers.notifySuccess('Application created successfully!')
-            navigate('/development/application')
-          } catch (error) {
-            console.log("Error creating application form:", error);
-            Helpers.notifyError("Error creating application form");
-          }
+          ...newApplicationForm,
+          employeeName: undefined,
+          employeeShare: undefined,
+        };
+    try {
+      const response = await instance.post(
+        "createApplication",
+        postData
+      );
+      console.log("Application form created successfully", response.data);
+      Helpers.notifySuccess('Application created successfully!')
+      navigate('/development/application')
+    } catch (error) {
+      console.log("Error creating application form:", error);
+      Helpers.notifyError("Error creating application form");
+    }
     // dispatch(
     //   createDynamicResource({
     //     resourceType: "createApplication",
@@ -577,6 +639,8 @@ const ApplicationForm = ({
   const [triggerSuretyAlert, setTriggerSuretyAlert] = React.useState(false);
   const [triggerErrorAlert, setTriggerErrorAlert] = React.useState(false);
   const [triggerRequestAlert, setTriggerRequestAlert] = React.useState(false);
+  const [selectedMode, setSelectedMode] = useState("Cash")
+  const [dropdownValue, setDropdownValue] = useState('');
   const [error, setError] = useState(false);
   const [ErrorMessage, setErrorMessage] = useState({});
 
@@ -614,37 +678,37 @@ const ApplicationForm = ({
     const specificPersonalFields =
       pathname === "/hr"
         ? [
-            "marital_status",
-            "father_name",
-            "adhar_no",
-            "full_name",
-            "age",
-            "email_id",
-          ]
+          "marital_status",
+          "father_name",
+          "adhar_no",
+          "full_name",
+          "age",
+          "email_id",
+        ]
         : [
-            "monthlyIncome",
-            "otherIncome",
-            "chitId",
-            "aadharNo",
-            "smartCardNo",
-            "isTransferFee",
-            "fullName",
-            "replacementForTransfer",
-            "canvasserComment",
-            "smartCardNo",
-            "occupation",
-            "sourceIncome",
-            "monthlyIncome",
-            "spouseName",
-            "fatherName",
-            "maritalStatus",
-            "createdBy",
-            "updatedBy",
-            // 'app_fee',
-            // 'app_fee_gst',
-            // 'app_fee_cgst',
-            // 'app_fee_sgst',
-          ];
+          "monthlyIncome",
+          "otherIncome",
+          "chitId",
+          "aadharNo",
+          "smartCardNo",
+          "isTransferFee",
+          "fullName",
+          "replacementForTransfer",
+          "canvasserComment",
+          "smartCardNo",
+          "occupation",
+          "sourceIncome",
+          "monthlyIncome",
+          "spouseName",
+          "fatherName",
+          "maritalStatus",
+          "createdBy",
+          "updatedBy",
+          // 'app_fee',
+          // 'app_fee_gst',
+          // 'app_fee_cgst',
+          // 'app_fee_sgst',
+        ];
     const specificAddressFields = [
       "email_id",
       "city",
@@ -769,6 +833,17 @@ const ApplicationForm = ({
     setSelectedPersonalSurety(null);
     setSelectedPersonalProperty(null);
   };
+
+  const handleSelectMode = (event) => {
+    setSelectedMode(event.target.value);
+  };
+
+  // Handle dropdown change
+  const handleDropdownChange = (event) => {
+    setDropdownValue(event.target.value);
+  };
+
+
   const handleSelectPersonalSurety = (e) => {
     const selectValue = e.target.value;
     setSelectedPersonalSurety(selectValue);
@@ -805,7 +880,35 @@ const ApplicationForm = ({
       ? commonLabelsNames
       : [...commonApplicationLabels, { id: 9, name: "Pass Port" }];
   const propertyNames = PropertySecurity.map((item) => item.name);
+  const paymentMode = [
+    { id: 1, name: "Subscription" },
+    { id: 2, name: "Charges" },
+    { id: 3, name: "Others" }
+  ]
+  const chargeTypes = [
+    { id: 1, name: "Application Fees" },
+    { id: 2, name: "Transfer Fees" },
+    { id: 3, name: "Bank Charges" },
+    { id: 4, name: "Document Charges" },
+    { id: 5, name: "Notice Charges" },
+    { id: 6, name: "Chit Payment Charges Fees" },
+    { id: 7, name: "GST" },
+    { id: 8, name: "Others" }
+  ]
+  const modeOfPayment = [
+    { id: 1, name: "Cash" },
+    { id: 1, name: "Cheque" },
+    { id: 1, name: "NEFT" },
+    { id: 1, name: "IMPS" },
+    { id: 1, name: "Prize Money Adjustment" }
 
+  ]
+  const depositBank = [
+    { id: 1, name: "Karur Vice Bank" },
+    { id: 2, name: "State Bank India" },
+    { id: 3, name: "Indian Overseas Bank" },
+    { id: 4, name: "Axis Bank" },
+  ]
   const customClass = {
     container: "swal-container-custom",
   };
@@ -947,7 +1050,7 @@ const ApplicationForm = ({
   const [timeError, setTimeError] = useState("");
 
   const handleStartTimeChange = (time) => {
-  
+
     const actionstart = new Date(time).toLocaleTimeString([], {
       hour: "2-digit",
       minute: "2-digit",
@@ -1011,8 +1114,8 @@ const ApplicationForm = ({
           editGroupCreation.next_auction_date === null
             ? nextAuctionDate
             : editGroupCreation.next_auction_date,
-        auction_start_time:auctionStartTime,
-        auction_end_time:auctionEndTime
+        auction_start_time: auctionStartTime,
+        auction_end_time: auctionEndTime
       };
       const response = await instance.post(
         `updateGroup?group_id=${editGroupCreation.group_id}`,
@@ -1061,21 +1164,25 @@ const ApplicationForm = ({
   console.log("taxxx", taxData);
 
   const heading = [
-    { id: 1, head: "tax_announcement_date",change:(e)=>{
-      return "Tax Announcement"
-    }  },
+    {
+      id: 1, head: "tax_announcement_date", change: (e) => {
+        return "Tax Announcement"
+      }
+    },
     { id: 2, head: "admission_fee" },
-    { id: 3, head: "af_gst_amount",
-      change:(e)=>{
+    {
+      id: 3, head: "af_gst_amount",
+      change: (e) => {
         return "Admission Gst Fee"
-      } 
-     },
+      }
+    },
     { id: 4, head: "transfer_fee" },
-    { id: 5, head: "tf_gst_amount",
-      change:(e)=>{
+    {
+      id: 5, head: "tf_gst_amount",
+      change: (e) => {
         return "Transfer Gst Fee"
-      } 
-     },
+      }
+    },
   ];
 
 
@@ -1087,7 +1194,7 @@ const ApplicationForm = ({
     }));
     setIsAddTaxDetailsOpen(true);
   };
- 
+
 
   const handleTaxSave = async () => {
     try {
@@ -1183,8 +1290,8 @@ const ApplicationForm = ({
             sx={{
               width: "100%",
               height: "10vh",
-              "&.css-13llpr4":{
-                minHeight:80,
+              "&.css-13llpr4": {
+                minHeight: 80,
               },
               "& .css-19tfdls-MuiPaper-root-MuiCard-root": {
                 display: {
@@ -1200,9 +1307,11 @@ const ApplicationForm = ({
               setHoverIndex={setHoverIndex}
               tabs={data}
               setSelectedtab={setSelected}
-              sidebarStyle={{".css-13llpr4":{
-                minHeight:90,
-              }}}
+              sidebarStyle={{
+                ".css-13llpr4": {
+                  minHeight: 90,
+                }
+              }}
             />
           </Grid>
           <Grid item xl={10} lg={10} md={10} sm={10} xs={10}>
@@ -1227,7 +1336,7 @@ const ApplicationForm = ({
                   backgroundColor: "transparent",
                 },
               }}
-              // ref={containerRef}
+            // ref={containerRef}
             >
               {selected === "group_basic_details" && (
                 <Grid container spacing={2} p={3}>
@@ -1238,7 +1347,7 @@ const ApplicationForm = ({
                       size={"small"}
                       name={"branch"}
                       value={editGroupCreation?.branch}
-                      // onChange={handleGroupEdit}
+                    // onChange={handleGroupEdit}
                     />
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -1248,7 +1357,7 @@ const ApplicationForm = ({
                       size={"small"}
                       name={"chit_id"}
                       value={editGroupCreation?.chit_id}
-                      // onChange={handleGroupEdit}
+                    // onChange={handleGroupEdit}
                     />
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -1258,7 +1367,7 @@ const ApplicationForm = ({
                       size={"small"}
                       name={"amount"}
                       value={editGroupCreation?.amount}
-                      // onChange={handleGroupEdit}
+                    // onChange={handleGroupEdit}
                     />
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -1268,7 +1377,7 @@ const ApplicationForm = ({
                       size={"small"}
                       name={"duration_type"}
                       value={editGroupCreation?.duration_type}
-                      // onChange={handleGroupEdit}
+                    // onChange={handleGroupEdit}
                     />
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -1278,7 +1387,7 @@ const ApplicationForm = ({
                       size={"small"}
                       name={"duration"}
                       value={duration}
-                      // onChange={handleGroupEdit}
+                    // onChange={handleGroupEdit}
                     />
                   </Grid>
 
@@ -1361,57 +1470,57 @@ const ApplicationForm = ({
               )}
               {selected === "auction_details" && (
                 <div>
-                   <Grid container spacing={2} p={3}>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <TimeComponent
-                      timeLabel={"Auction Start Time"}
-                      value={auctionStartTime}
-                      onChange={handleStartTimeChange}
-                    />
+                  <Grid container spacing={2} p={3}>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <TimeComponent
+                        timeLabel={"Auction Start Time"}
+                        value={auctionStartTime}
+                        onChange={handleStartTimeChange}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <TimeComponent
+                        timeLabel={"Auction End Time"}
+                        value={auctionEndTime}
+                        onChange={handleEndTimeChange}
+                      />
+                      {timeError && (
+                        <div style={{ color: "red" }}>{timeError}</div>
+                      )}
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <DateComponent
+                        label={"First Auction Date"}
+                        name={"first_auction_date"}
+                        value={
+                          first_auction_date
+                            ? first_auction_date
+                            : firstAuctionDate
+                        }
+                        onChange={handleGroupEdit}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <DateComponent
+                        label={"Next Auction Date"}
+                        name={"next_auction_date"}
+                        value={
+                          next_auction_date ? next_auction_date : nextAuctionDate
+                        }
+                        onChange={handleGroupEdit}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <RangeSlider
+                        onChange={(event, newValue) =>
+                          handleGroupEdit(event, newValue, "slider")
+                        }
+                        value={sliderValue}
+                        rangeLabel={"Min Bid - Max Bid"}
+                      />
+                    </Grid>
                   </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <TimeComponent
-                      timeLabel={"Auction End Time"}
-                      value={auctionEndTime}
-                      onChange={handleEndTimeChange}
-                    />
-                    {timeError && (
-                      <div style={{ color: "red" }}>{timeError}</div>
-                    )}
-                  </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <DateComponent
-                      label={"First Auction Date"}
-                      name={"first_auction_date"}
-                      value={
-                        first_auction_date
-                          ? first_auction_date
-                          : firstAuctionDate
-                      }
-                      onChange={handleGroupEdit}
-                    />
-                  </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <DateComponent
-                      label={"Next Auction Date"}
-                      name={"next_auction_date"}
-                      value={
-                        next_auction_date ? next_auction_date : nextAuctionDate
-                      }
-                      onChange={handleGroupEdit}
-                    />
-                  </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <RangeSlider
-                      onChange={(event, newValue) =>
-                        handleGroupEdit(event, newValue, "slider")
-                      }
-                      value={sliderValue}
-                      rangeLabel={"Min Bid - Max Bid"}
-                    />
-                  </Grid>
-                </Grid>
-                {/* <Grid
+                  {/* <Grid
                     container
                     spacing={2}
                     sx={{ width: "100%" }}
@@ -1428,9 +1537,9 @@ const ApplicationForm = ({
                     </Grid>
                   </Grid> */}
                 </div>
-               
+
               )}
-                {selected === "tax_details" && (
+              {selected === "tax_details" && (
                 <div>
                   <Grid
                     container
@@ -1441,99 +1550,99 @@ const ApplicationForm = ({
                     ml={-1}
                   >
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12} ml={25}>
-                      <GoPlusCircle onClick={handleAddTaxDetailsOpen} style={{float:"right"}} size={25} color="#ffff" cursor={"pointer"}/>
+                      <GoPlusCircle onClick={handleAddTaxDetailsOpen} style={{ float: "right" }} size={25} color="#ffff" cursor={"pointer"} />
                     </Grid>
                   </Grid>
                   <Grid container spacing={2} p={3}>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <DateComponent
-                          label={"Tax Announcement Date"}
-                          name={"tax_announcement_date"}
-                          value={taxData.tax_announcement_date}
-                          onChange={handleEditTax}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          label={"GST for Admission Fee"}
-                          isLabel
-                          size={"small"}
-                          name={"af_gst_amount"}
-                          value={taxData.af_gst_amount}
-                          onChange={handleEditTax}
-                        />
-                        <p
-                          style={{
-                            color: font_color,
-                            fontSize: 10,
-                            fontFamily: "garet",
-                            fontWeight: "600",
-                            padding: 1,
-                          }}
-                        >
-                          [ Include SGST + CGST Amount ]
-                        </p>
-                      </Grid>
-                      
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          label={"Admission Fee"}
-                          isLabel
-                          size={"small"}
-                          name={"admission_fee"}
-                          // value={taxData.admission_fee}
-                          disabled={!groupFee}
-                          value={taxData.admission_fee}
-                          onChange={handleEditTax}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          label={"GST for Transfer"}
-                          isLabel
-                          size={"small"}
-                          name={"tf_gst_amount"}
-                          value={taxData.tf_gst_amount}
-                          onChange={handleEditTax}
-                        />
-                        <p
-                          style={{
-                            color: font_color,
-                            fontSize: 10,
-                            fontFamily: "garet",
-                            fontWeight: "600",
-                            padding: 1,
-                          }}
-                        >
-                          [ Include SGST + CGST Amount ]
-                        </p>
-                      </Grid>
-
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          label={"Transfer Fee"}
-                          isLabel
-                          size={"small"}
-                          name={"transfer_fee"}
-                          // value={taxData.transfer_fee}
-                          disabled={!transferFee}
-                          value={taxData.transfer_fee}
-                          onChange={handleEditTax}
-                        />
-                      </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <DateComponent
+                        label={"Tax Announcement Date"}
+                        name={"tax_announcement_date"}
+                        value={taxData.tax_announcement_date}
+                        onChange={handleEditTax}
+                      />
                     </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        label={"GST for Admission Fee"}
+                        isLabel
+                        size={"small"}
+                        name={"af_gst_amount"}
+                        value={taxData.af_gst_amount}
+                        onChange={handleEditTax}
+                      />
+                      <p
+                        style={{
+                          color: font_color,
+                          fontSize: 10,
+                          fontFamily: "garet",
+                          fontWeight: "600",
+                          padding: 1,
+                        }}
+                      >
+                        [ Include SGST + CGST Amount ]
+                      </p>
+                    </Grid>
+
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        label={"Admission Fee"}
+                        isLabel
+                        size={"small"}
+                        name={"admission_fee"}
+                        // value={taxData.admission_fee}
+                        disabled={!groupFee}
+                        value={taxData.admission_fee}
+                        onChange={handleEditTax}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        label={"GST for Transfer"}
+                        isLabel
+                        size={"small"}
+                        name={"tf_gst_amount"}
+                        value={taxData.tf_gst_amount}
+                        onChange={handleEditTax}
+                      />
+                      <p
+                        style={{
+                          color: font_color,
+                          fontSize: 10,
+                          fontFamily: "garet",
+                          fontWeight: "600",
+                          padding: 1,
+                        }}
+                      >
+                        [ Include SGST + CGST Amount ]
+                      </p>
+                    </Grid>
+
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        label={"Transfer Fee"}
+                        isLabel
+                        size={"small"}
+                        name={"transfer_fee"}
+                        // value={taxData.transfer_fee}
+                        disabled={!transferFee}
+                        value={taxData.transfer_fee}
+                        onChange={handleEditTax}
+                      />
+                    </Grid>
+                  </Grid>
                   {isAddTaxDetailsOpen && (
-                     <Box p={1} onClick={handleOpenTaxDetails}>
-                     <TableComponent
-                       heading={heading}
-                       rows={dummyTaxDetails}
-                       openModal
-                       selectedData={setTaxData}
-                       selectedPagination={selected}
-                     />
-                   </Box>
+                    <Box p={1} onClick={handleOpenTaxDetails}>
+                      <TableComponent
+                        heading={heading}
+                        rows={dummyTaxDetails}
+                        openModal
+                        selectedData={setTaxData}
+                        selectedPagination={selected}
+                      />
+                    </Box>
                   )}
-                   <Grid
+                  <Grid
                     container
                     spacing={2}
                     sx={{ width: "100%" }}
@@ -1614,91 +1723,91 @@ const ApplicationForm = ({
               )}
               {selected === "group_roc_details" && (
                 <div>
-                   <Grid container spacing={2} p={3}>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    {/* <DropDown
+                  <Grid container spacing={2} p={3}>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      {/* <DropDown
                       isLabel
                       label={"Registration Office"}
                       isSearch
                       data={RegistrationOffice}
                       value={registration_office_name}
                     /> */}
-                    <InputComponent
-                      label={"Registration Office"}
-                      isLabel
-                      size={"small"}
-                      name={"registration_office_name"}
-                      value={rocData?.registration_office_name}
-                      onChange={handleRocChange}
-                    />
-                  </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <DropDown
-                      isLabel
-                      label={"Nearest Police Station"}
-                      isSearch
-                      data={nearestPolice}
-                      name={"nearest_police_station"}
-                      value={rocData?.nearest_police_station}
-                      onChange={handleRocChange}
-                    />
-                  </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <InputComponent
-                      label={"PSO No"}
-                      isLabel
-                      size={"small"}
-                      name={"pso_no"}
-                      value={rocData?.pso_no}
-                      onChange={handleRocChange}
-                    />
-                  </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <DateComponent
-                      label={"PSO Date"}
-                      name={"pso_date"}
-                      defaultValue={rocData?.pso_date}
-                      onChange={handleRocChange}
-                    />
-                  </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <InputComponent
-                      label={"Registration No"}
-                      isLabel
-                      size={"small"}
-                      name={"registration_no"}
-                      value={rocData?.registration_no}
-                      onChange={handleRocChange}
-                    />
-                  </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <DateComponent
-                      label={"Registration Date"}
-                      name={"registration_date"}
-                      defaultValue={rocData?.registration_date}
-                      onChange={handleRocChange}
-                    />
-                  </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <FileUpload
-                      labels={["PSO Document"]}
-                      data={newHrData}
-                      onFileChange={handleRocFileChange}
+                      <InputComponent
+                        label={"Registration Office"}
+                        isLabel
+                        size={"small"}
+                        name={"registration_office_name"}
+                        value={rocData?.registration_office_name}
+                        onChange={handleRocChange}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <DropDown
+                        isLabel
+                        label={"Nearest Police Station"}
+                        isSearch
+                        data={nearestPolice}
+                        name={"nearest_police_station"}
+                        value={rocData?.nearest_police_station}
+                        onChange={handleRocChange}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        label={"PSO No"}
+                        isLabel
+                        size={"small"}
+                        name={"pso_no"}
+                        value={rocData?.pso_no}
+                        onChange={handleRocChange}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <DateComponent
+                        label={"PSO Date"}
+                        name={"pso_date"}
+                        defaultValue={rocData?.pso_date}
+                        onChange={handleRocChange}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        label={"Registration No"}
+                        isLabel
+                        size={"small"}
+                        name={"registration_no"}
+                        value={rocData?.registration_no}
+                        onChange={handleRocChange}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <DateComponent
+                        label={"Registration Date"}
+                        name={"registration_date"}
+                        defaultValue={rocData?.registration_date}
+                        onChange={handleRocChange}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <FileUpload
+                        labels={["PSO Document"]}
+                        data={newHrData}
+                        onFileChange={handleRocFileChange}
                       // errorText={ErrorMessage}
                       // setErrorMessage={setErrorMessage}
-                    />
-                  </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <FileUpload
-                      labels={["Registration Document"]}
-                      data={newHrData}
-                      onFileChange={handleRocFileChange}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <FileUpload
+                        labels={["Registration Document"]}
+                        data={newHrData}
+                        onFileChange={handleRocFileChange}
                       // errorText={ErrorMessage}
                       // setErrorMessage={setErrorMessage}
-                    />
+                      />
+                    </Grid>
                   </Grid>
-                </Grid>
-                <Grid
+                  <Grid
                     container
                     spacing={2}
                     sx={{ width: "100%" }}
@@ -1715,15 +1824,15 @@ const ApplicationForm = ({
                     </Grid>
                   </Grid>
                 </div>
-               
+
               )}
-            
+
             </Grid>
-           
+
           </Grid>
         </Grid>
       ) : (
-        !modelApplication && (
+        !modelApplication || !modelDues || !modelPaid && (
           <Box
             sx={{
               display: "flex",
@@ -2024,7 +2133,7 @@ const ApplicationForm = ({
                                       disabled={["unmarried", "divorced"]
                                         .filter((e) => e === selectedStatus)
                                         .includes(selectedStatus)}
-                                      // helperText={ErrorMessage.spouseName}
+                                    // helperText={ErrorMessage.spouseName}
                                     />
                                   </Grid>
                                 )}
@@ -2813,10 +2922,10 @@ const ApplicationForm = ({
                                         isLabel
                                         label={"Introducer Name"}
                                         size={"small"}
-                                        // name={"employeeName"}
-                                        // value={newApplicationForm.employeeName}
-                                        // onChange={handleInputChange}
-                                        // helperText={ErrorMessage.employeeName}
+                                      // name={"employeeName"}
+                                      // value={newApplicationForm.employeeName}
+                                      // onChange={handleInputChange}
+                                      // helperText={ErrorMessage.employeeName}
                                       />
                                     )}
                                   </Grid>
@@ -3266,7 +3375,7 @@ const ApplicationForm = ({
                                   )}
                                 {pathname !== "/hr" &&
                                   selectedSurity ===
-                                    "Business / Personal Surety" && (
+                                  "Business / Personal Surety" && (
                                     <Grid
                                       item
                                       xl={6}
@@ -3284,7 +3393,7 @@ const ApplicationForm = ({
                                     </Grid>
                                   )}
                                 {selectedPersonalSurety === "Employee" ||
-                                selectedPersonalSurety === "Business" ? (
+                                  selectedPersonalSurety === "Business" ? (
                                   <Grid
                                     container
                                     spacing={2}
@@ -4089,7 +4198,7 @@ const ApplicationForm = ({
                                             <SubmitButton text={"Next"} />
                                           </Box>
                                         ) : (pathname === "/hr" &&
-                                            selected === "document_details") ||
+                                          selected === "document_details") ||
                                           (pathname !== "/hr" &&
                                             selected === "other_details") ? (
                                           <Box onClick={handleNextSave}>
@@ -4163,7 +4272,7 @@ const ApplicationForm = ({
                             style={{
                               border: "2px solid #b1d0e0",
                               width: "2rem",
-                              height: "1.8rem",
+                              height: "2rem",
                               borderRadius: "50%",
                               cursor: "pointer",
                             }}
@@ -5198,7 +5307,7 @@ const ApplicationForm = ({
                                 )}
                               {pathname !== "/hr" &&
                                 selectedSurity ===
-                                  "Business / Personal Surety" && (
+                                "Business / Personal Surety" && (
                                   <Grid
                                     item
                                     xl={6}
@@ -5216,7 +5325,7 @@ const ApplicationForm = ({
                                   </Grid>
                                 )}
                               {selectedPersonalSurety === "Employee" ||
-                              selectedPersonalSurety === "Business" ? (
+                                selectedPersonalSurety === "Business" ? (
                                 <Grid
                                   container
                                   spacing={2}
@@ -5889,7 +5998,7 @@ const ApplicationForm = ({
                                           <SubmitButton text={"Next"} />
                                         </Box>
                                       ) : (pathname === "/hr" &&
-                                          selected === "document_details") ||
+                                        selected === "document_details") ||
                                         (pathname !== "/hr" &&
                                           selected === "other_details") ? (
                                         <Box onClick={handleNextSave}>
@@ -5918,6 +6027,769 @@ const ApplicationForm = ({
         </Box>
       )}
 
+      {modelDues && (
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          {" "}
+          <Box
+            sx={{
+              width: "80%",
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+            }}
+          >
+            {" "}
+            <Box sx={{ padding: "10px", width: "100%" }}>
+              <Grid container spacing={2}>
+                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                  <Card sx={{ background: "rgba(255, 255, 255, 0.13)" }}>
+                    <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                      <Typography
+                        variant="h6"
+                        sx={{
+                          textAlign: "center",
+                          color: "#b1d0e0",
+                          fontWeight: "600",
+                          fontFamily: "Garet",
+                          padding: "3px",
+                          marginTop: "1rem",
+                        }}
+                      >
+                        <div
+                          style={{
+                            display: "flex",
+                            justifyContent: "flex-start",
+                            padding: "0.5rem",
+                          }}
+                        >
+                          <div
+                            style={{
+                              border: "2px solid #b1d0e0",
+                              width: "2rem",
+                              height: "2rem",
+                              borderRadius: "50%",
+                              cursor: "pointer",
+                            }}
+                          >
+                            <KeyboardBackspaceIcon onClick={goBackToTable} sx={{ marginTop: '0.15rem' }} />
+                          </div>
+                        </div>
+                        {Helpers.transformString(selected)}
+                      </Typography>
+                    </Grid>
+                    <Grid container spacing={2} p={2}>
+                      <Grid
+                        item
+                        xl={2}
+                        lg={2}
+                        md={2}
+                        sm={12}
+                        xs={12}
+                        sx={{
+                          display: { xs: "none", sm: "none", md: "block" },
+                        }}
+                      >
+                        <SideBarTab
+                          hoverIndex={hoverIndex}
+                          setHoverIndex={setHoverIndex}
+                          tabs={data}
+                          setSelectedtab={setSelected}
+                        />
+                      </Grid>
+                      <Grid item xl={10} lg={10} md={10} sm={12} xs={12}>
+                        <Grid
+                          sx={{
+                            height: "90vh",
+                            overflow: "auto",
+                            marginTop: "0.5rem",
+                            "& .css-1ic19cg-MuiGrid-root": {
+                              width: "100%",
+                            },
+                            "&::-webkit-scrollbar": {
+                              width: "0px",
+                            },
+                            "&::-webkit-scrollbar-thumb": {
+                              backgroundColor: "#888",
+                              borderRadius: "10px",
+                            },
+                            "&::-webkit-scrollbar-thumb:hover": {
+                              backgroundColor: "#555",
+                            },
+                            "&::-webkit-scrollbar-track": {
+                              backgroundColor: "transparent",
+                            },
+                          }}
+                        >
+                          {selected === "dues_latest_details" && (
+                            <Grid container spacing={2} p={3}>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"Transaction Date"}
+                                  // value={selectedData?.branch}
+                                  size={"small"}
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"Chit ID"}
+                                  value={selectedData?.chit_id}
+                                  size={"small"}
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"Ticket No"}
+                                  // value={selectedData?.branch}
+                                  size={"small"}
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"Member Name"}
+                                  value={selectedData?.member_name}
+                                  size={"small"}
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"Branch"}
+                                  value={selectedData?.branch}
+                                  size={"small"}
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"No Of Ins Dues"}
+                                  // value={selectedData?.branch}
+                                  size={"small"}
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"App Fee Amount"}
+                                  // value={selectedData?.branch}
+                                  size={"small"}
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"App Fee GST"}
+                                  // value={selectedData?.branch}
+                                  size={"small"}
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"App Fee SGST"}
+                                  // value={selectedData?.branch}
+                                  size={"small"}
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"App Fee CGST"}
+                                  // value={selectedData?.branch}
+                                  size={"small"}
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"Net Due Amount"}
+                                  // value={selectedData?.branch}
+                                  size={"small"}
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"Excess Amount"}
+                                  // value={selectedData?.branch}
+                                  size={"small"}
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"No Of Ins Due Amount"}
+                                  // value={selectedData?.branch}
+                                  size={"small"}
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"To Pay"}
+                                  // value={selectedData?.branch}
+                                  size={"small"}
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"Amount Paid"}
+                                  // value={selectedData?.branch}
+                                  size={"small"}
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"Winner Status"}
+                                  // value={selectedData?.branch}
+                                  size={"small"}
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"Surety Type"}
+                                  // value={selectedData?.branch}
+                                  size={"small"}
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"Dividend With Held"}
+                                  // value={selectedData?.branch}
+                                  size={"small"}
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"Collection Executive"}
+                                  // value={selectedData?.branch}
+                                  size={"small"}
+                                />
+                              </Grid>
+                            </Grid>
+                          )}
+                          {selected === "collection_details" && (
+                            <Grid container spacing={2} p={3}>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <DateComponent
+                                  label={"Transaction Date"}
+                                  name={"transaction_date"}
+                                  onChange={handleChange}
+                                // value={selectedData?.branch}
+                                // error={ErrorMessage.branch}
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <DropDown
+                                  isLabel
+                                  label="Amount Paid For"
+                                  data={paymentMode}
+                                  name="documents"
+                                  onChange={handleDocumentChange}
+                                // value={selectedData?.branch}
+                                // error={ErrorMessage.branch}
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <DropDown
+                                  label={"Charge Type"}
+                                  isLabel
+                                  data={chargeTypes}
+                                  name="documents"
+                                  onChange={handleDropdownChange}
+                                  value={dropdownValue}
+                                // error={ErrorMessage.branch}
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <DropDown
+                                  label={"Mode Of Type"}
+                                  isLabel
+                                  data={modeOfPayment}
+                                  onChange={handleSelectMode}
+                                  value={selectedMode}
+                                // error={ErrorMessage.branch}
+                                />
+                              </Grid>
+
+                              {(selectedMode == "Cheque" || selectedMode == "NEFT" || selectedMode == "IMPS") && (
+                                <>
+                                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                    <DropDown
+                                      label={"Deposit Bank"}
+                                      isLabel
+                                      data={depositBank}
+                                      onChange={handleDropdownChange}
+                                      value={dropdownValue}
+                                    // error={ErrorMessage.branch}
+                                    />
+                                  </Grid>
+                                  {selectedMode == "Cheque" && (
+                                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                      <InputComponent
+                                        isLabel
+                                        label={"Source Bank"}
+                                        name={"source_bank"}
+                                        size={"small"}
+                                      />
+                                    </Grid>
+                                  )}
+                                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                    <InputComponent
+                                      isLabel
+                                      label={"Cheque/Trans No"}
+                                      name={"cheque_trans_no"}
+                                      size={"small"}
+                                    />
+                                  </Grid>
+                                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                    <DateComponent
+                                      label={"Cheque/Trans Date"}
+                                      name={"cheque_transaction_date"}
+                                      onChange={handleChange}
+                                    // value={selectedData?.branch}
+                                    // error={ErrorMessage.branch}
+                                    />
+                                  </Grid>
+                                </>
+                              )}
+                              {selectedMode == "Prize Money Adjustment" && (
+                                <>
+                                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                    <InputComponent
+                                      isLabel
+                                      label={"Chit ID"}
+                                      name={"chit_id"}
+                                      size={"small"}
+                                    />
+                                  </Grid>
+                                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                    <InputComponent
+                                      isLabel
+                                      label={"Ticket No"}
+                                      name={"ticket_no"}
+                                      size={"small"}
+                                    />
+                                  </Grid>
+                                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                    <InputComponent
+                                      isLabel
+                                      label={"Available Prize Amount"}
+                                      name={"available_prize_amount"}
+                                      size={"small"}
+                                    />
+                                  </Grid>
+                                </>
+                              )}
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"Amount"}
+                                  name={"amount"}
+                                  size={"small"}
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"Denomination Details/Comments"}
+                                  name={"denomination_details_comments"}
+                                  size={"small"}
+                                />
+                              </Grid>
+                            </Grid>
+                          )}
+                          {selected === "installments_due & recipt_track" && (
+                            <Grid sx={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                              <Box>
+                                <div
+                                  style={{
+                                    display: "flex",
+                                    alignItems: 'center',
+                                    justifyContent: "space-between",
+                                    padding: "0.5rem",
+                                  }}
+                                >
+                                  <h1 style={{
+                                    fontSize: "16px",
+                                    fontWeight: 600,
+                                    color: "rgb(177, 208, 224)",
+                                    fontFamily: "Garet",
+                                  }}
+                                  >Installment Due Track</h1>
+                                  <TouchButton
+                                    text={"Add"}
+                                    sx={{ float: "right" }}
+                                    onClick={openTransferModal}
+                                    touchStyle={{
+                                      background: success, "& .css-6h10dy-MuiButtonBase-root-MuiButton-root:hover": {
+                                        background: '#32a852'
+                                      }
+                                    }}
+                                  />
+                                </div>
+
+                                <TableComponent
+                                  heading={installmentDues}
+                                  rows={installmentDueDummy}
+                                />
+                              </Box>
+                              <Box>
+                                <div
+                                  style={{
+                                    display: "flex",
+                                    justifyContent: "flex-start",
+                                    padding: "0.5rem",
+                                  }}
+                                >
+                                  <h1 style={{
+                                    fontSize: "16px",
+                                    fontWeight: 600,
+                                    color: "rgb(177, 208, 224)",
+                                    fontFamily: "Garet",
+                                  }}
+                                  >Recipt Track</h1>
+
+                                </div>
+
+                                <TableComponent
+                                  heading={reciptHeading}
+                                  rows={reciptDummyData}
+                                  selectedPagination
+                                />
+                              </Box>
+                            </Grid>
+
+                          )}
+                        </Grid>
+                        <Box sx={{
+                          width: '100%',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          padding: "24px"
+                        }}>
+
+                          <Box>
+                            {(selected === "collection_details" || selected === "dues_latest_details") && (
+                              <SubmitButton text={"Cancel"} />
+                            )}
+                          </Box>
+                          <Box>
+                            {selected === "collection_details" && (
+                              <SubmitButton text={"Save"} />
+                            )}
+                            {selected === "dues_latest_details" && (
+                              <SubmitButton text={"Collect"} onClick={handleNext} />
+                            )}
+                          </Box>
+                        </Box>
+                      </Grid>
+                    </Grid>
+                  </Card>
+                </Grid>
+              </Grid>
+            </Box>
+          </Box>
+        </Box>
+      )}
+      {modelPaid && (
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          {" "}
+          <Box
+            sx={{
+              width: "80%",
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+            }}
+          >
+            {" "}
+            <Box sx={{ padding: "10px", width: "100%" }}>
+              <Grid container spacing={2}>
+                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                  <Card sx={{ background: "rgba(255, 255, 255, 0.13)" }}>
+                    <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                      <Typography
+                        variant="h6"
+                        sx={{
+                          textAlign: "center",
+                          color: "#b1d0e0",
+                          fontWeight: "600",
+                          fontFamily: "Garet",
+                          padding: "3px",
+                          marginTop: "1rem",
+                        }}
+                      >
+                        <div
+                          style={{
+                            display: "flex",
+                            justifyContent: "flex-start",
+                            padding: "0.5rem",
+                          }}
+                        >
+                          <div
+                            style={{
+                              border: "2px solid #b1d0e0",
+                              width: "2rem",
+                              height: "2rem",
+                              borderRadius: "50%",
+                              cursor: "pointer",
+                            }}
+                          >
+                            <KeyboardBackspaceIcon onClick={goBackToTable} sx={{ marginTop: '0.15rem' }} />
+                          </div>
+                        </div>
+                        {Helpers.transformString(selected)}
+                      </Typography>
+                    </Grid>
+                    <Grid container spacing={2} p={2}>
+                      <Grid
+                        item
+                        xl={2}
+                        lg={2}
+                        md={2}
+                        sm={12}
+                        xs={12}
+                        sx={{
+                          display: { xs: "none", sm: "none", md: "block" },
+                        }}
+                      >
+                        <SideBarTab
+                          hoverIndex={hoverIndex}
+                          setHoverIndex={setHoverIndex}
+                          tabs={data}
+                          setSelectedtab={setSelected}
+                        />
+                      </Grid>
+                      <Grid item xl={10} lg={10} md={10} sm={12} xs={12}>
+                        <Grid
+                          sx={{
+                            height: "90vh",
+                            overflow: "auto",
+                            marginTop: "0.5rem",
+                            "& .css-1ic19cg-MuiGrid-root": {
+                              width: "100%",
+                            },
+                            "&::-webkit-scrollbar": {
+                              width: "0px",
+                            },
+                            "&::-webkit-scrollbar-thumb": {
+                              backgroundColor: "#888",
+                              borderRadius: "10px",
+                            },
+                            "&::-webkit-scrollbar-thumb:hover": {
+                              backgroundColor: "#555",
+                            },
+                            "&::-webkit-scrollbar-track": {
+                              backgroundColor: "transparent",
+                            },
+                          }}
+                        >
+                          {selected === "collecting_details" && (
+                            <Grid container spacing={2} p={3}>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"Recipt Number"}
+                                  // value={selectedData?.branch}
+                                  size={"small"}
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"Transaction Date"}
+                                  // value={selectedData?.branch}
+                                  size={"small"}
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"Chit ID"}
+                                  value={selectedData?.chit_id}
+                                  size={"small"}
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"Ticket No"}
+                                  // value={selectedData?.branch}
+                                  size={"small"}
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"Member Name"}
+                                  value={selectedData?.member_name}
+                                  size={"small"}
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"No Of Ins Paid"}
+                                  // value={selectedData?.branch}
+                                  size={"small"}
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"Amount Paid"}
+                                  // value={selectedData?.branch}
+                                  size={"small"}
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"Status"}
+                                  // value={selectedData?.branch}
+                                  size={"small"}
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"Collection Executive"}
+                                  // value={selectedData?.branch}
+                                  size={"small"}
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"Amount Paid For"}
+                                  // value={selectedData?.branch}
+                                  size={"small"}
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"Denomination Details/Comments"}
+                                  // value={selectedData?.branch}
+                                  size={"small"}
+                                />
+                              </Grid>
+                              <Box sx={{
+                                width: '100%',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                paddingBlockStart: "24px",
+                                paddingInlineStart:'16px'
+                              }}>
+                                <Box>
+                                  <TouchButton error text={"Close"} />
+                                </Box>
+                                <Box sx={{display:'flex',alignItems:'center',flexWrap:'wrap',gap:'0.5rem'}}>
+                                  <SubmitButton text={"Approved"} />
+                                  <SubmitButton text={"Rejected"} />
+                                  <SubmitButton text={"Cancel"} />
+                                </Box>
+                              </Box>
+                            </Grid>
+                          )}
+
+                          {selected === "payment_track & recipt_track" && (
+                            <Grid sx={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                              <Box>
+                                <div
+                                  style={{
+                                    display: "flex",
+                                    alignItems: 'center',
+                                    justifyContent: "space-between",
+                                    padding: "0.5rem",
+                                  }}
+                                >
+                                  <h1 style={{
+                                    fontSize: "16px",
+                                    fontWeight: 600,
+                                    color: "rgb(177, 208, 224)",
+                                    fontFamily: "Garet",
+                                  }}
+                                  >Payments Track</h1>
+                                  <TouchButton
+                                    text={"Track"}
+                                    sx={{ float: "right" }}
+                                    onClick={openTransferModal}
+                                    touchStyle={{
+                                      background: success, "& .css-6h10dy-MuiButtonBase-root-MuiButton-root:hover": {
+                                        background: '#32a852'
+                                      }
+                                    }}
+                                  />
+                                </div>
+
+                                <TableComponent
+                                  heading={paidHeadings}
+                                  rows={paidDetails}
+                                  selectedPagination
+                                />
+                              </Box>
+                              <Box>
+                                <div
+                                  style={{
+                                    display: "flex",
+                                    justifyContent: "flex-start",
+                                    padding: "0.5rem",
+                                  }}
+                                >
+                                  <h1 style={{
+                                    fontSize: "16px",
+                                    fontWeight: 600,
+                                    color: "rgb(177, 208, 224)",
+                                    fontFamily: "Garet",
+                                  }}
+                                  >Receipt Track</h1>
+
+                                </div>
+
+                                <TableComponent
+                                  heading={reciptHeading}
+                                  rows={reciptDummyData}
+                                  selectedPagination
+                                />
+                              </Box>
+                            </Grid>
+
+                          )}
+                        </Grid>
+
+                      </Grid>
+                    </Grid>
+                  </Card>
+                </Grid>
+              </Grid>
+            </Box>
+          </Box>
+        </Box>
+      )}
       {triggerRequestAlert && (
         <SweetAlert
           title="Error"
