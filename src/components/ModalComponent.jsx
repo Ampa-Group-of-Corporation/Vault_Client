@@ -6,6 +6,10 @@ import { background_color } from "../utills/style";
 import TouchButton from "./Buttons/TouchButton";
 import Helpers from "../utills/Helpers";
 import { instance } from "../utills/instance";
+import DateComponent from "./DateComponent";
+import TextAreaComponent from "./TextAreaComponent";
+import SubmitButton from "./Buttons/SubmitButton";
+import TableComponent from "./TableComponent";
 
 const ModalComponent = ({
   open,
@@ -16,6 +20,9 @@ const ModalComponent = ({
   removalCretion,
   suretyCreations,
   selectedData,
+  chargesDiscountCretion,
+  paymentTrackCretion,
+  width
 }) => {
   const Branch = [
     { id: 1, name: "Mayiladurai" },
@@ -23,6 +30,63 @@ const ModalComponent = ({
     { id: 3, name: "Karaikudi" },
     { id: 4, name: "Thenkasi" },
   ];
+  const mainType = [
+    { id: 1, name: "Charges" },
+    { id: 2, name: "Discounts" }
+  ]
+  const installList = [
+    { id: 1, name: "1" },
+    { id: 2, name: "2" },
+    { id: 3, name: "3" },
+    { id: 4, name: '4' },
+    { id: 5, name: "5" },
+    { id: 6, name: "6" },
+    { id: 7, name: "7" },
+    { id: 8, name: "8" },
+  ]
+  const trackStatus = [
+    { id: 1, head: "Performed By" },
+    { id: 2, head: "Performed Date" },
+    { id: 3, head: "Description" },
+    { id: 4, head: "Comments" },
+  ]
+  const trackDummyData = [
+    {
+      performed_by: 36073239,
+      performed_date: '2024-09-29',
+      description: "UnApproved",
+      comments: "",
+  },
+    {
+      performed_by: 38873239,
+      performed_date: '2024-09-31',
+      description: "First Level Approved",
+      comments: "",
+  },
+  {
+    performed_by: 39073239,
+    performed_date: '2024-10-02',
+    description: "Final Level Approved",
+    comments: "",
+},
+
+  ]
+  const chargesList = [
+    { id: 1, name: "Application Fees" },
+    { id: 2, name: "Bank Charges" },
+    { id: 3, name: "Bounce Charge" },
+    { id: 4, name: "Cgst" },
+    { id: 5, name: "Chit Payment Processing" },
+    { id: 6, name: "Document Charge" },
+    { id: 7, name: "Gst" },
+    { id: 8, name: "Notice Charges" },
+    { id: 9, name: "Others" },
+    { id: 10, name: "Prize Money Gst" },
+    { id: 11, name: "Sgst" },
+    { id: 12, name: "Suit Charges" },
+    { id: 13, name: "Transfer Charges" }
+  ];
+
   const duration = [
     { id: 1, name: "Weekly" },
     { id: 2, name: "Monthly" },
@@ -98,7 +162,7 @@ const ModalComponent = ({
       };
 
       const response = await instance.post("createGroup", {
-       updatedData,
+        updatedData,
       });
       const data = await response.json();
       console.log("Response from server:", data);
@@ -111,13 +175,20 @@ const ModalComponent = ({
     <Modal
       open={open}
       onClose={onClose}
-      sx={{ display: "flex", alignItems: "center", justifyContent: "center" }}
+      sx={{ 
+        display: "flex",
+         alignItems: "center", 
+         justifyContent: "center",
+         '& .css-i9fmh8-MuiBackdrop-root-MuiModal-backdrop':{
+          backgroundColor: "rgba(0, 10, 73, 0.70)"
+         }
+         }}
     >
       <Card
         sx={{
           background: background_color,
           backdropFilter: "blur(10px)",
-          width: "400px",
+          width: { width },
           padding: "10px",
         }}
       >
@@ -130,10 +201,12 @@ const ModalComponent = ({
             margin: "8px",
           }}
         >
-          {(seriesCretion == true && "Series Creation Details") ||
-            (transferCretion == true && "Transfer Details") ||
-            (removalCretion == true && "Removal Details") ||
-            (suretyCreations == true && "Surety Request Details")}
+          {/* {(seriesCretion  && "Series Creation Details") ||
+            (transferCretion && "Transfer Details") ||
+            (removalCretion && "Removal Details") ||
+            (suretyCreations && "Surety Request Details" ) || 
+            (chargesDiscountCretion && "Charge & Discounts ")} */}
+          {title}
         </Typography>
         {suretyCreations && (
           <Grid container spacing={2}>
@@ -191,6 +264,154 @@ const ModalComponent = ({
               </Box>
             </Grid>
           </Grid>
+        )}
+        {chargesDiscountCretion && (
+          <Grid container spacing={2} padding={3}
+            sx={{
+              height: "80vh",
+              overflow: 'hidden',
+              overflowY: 'scroll',
+              marginTop: "0.5rem",
+             
+              "& .css-1ic19cg-MuiGrid-root": {
+                width: "100%",
+              },
+              "&::-webkit-scrollbar": {
+                width: "0px",
+              },
+              "&::-webkit-scrollbar-thumb": {
+                backgroundColor: "#888",
+                borderRadius: "10px",
+              },
+              "&::-webkit-scrollbar-thumb:hover": {
+                backgroundColor: "#555",
+              },
+              "&::-webkit-scrollbar-track": {
+                backgroundColor: "transparent",
+              },
+            }}
+          >
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <DropDown
+                isSearch
+                isLabel
+                label={"Chit ID"}
+                data={Branch}
+                onChange={handleChange}
+                name={"branch"}
+
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <DateComponent
+                isLabel
+                label={"Transaction Date"}
+                onChange={handleChange}
+                isSearch
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <DropDown
+                isSearch
+                isLabel
+                label={"Main Type"}
+                data={mainType}
+                onChange={handleChange}
+                name={"branch"}
+
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <DropDown
+                isSearch
+                isLabel
+                label={"Sub Types"}
+                data={chargesList}
+                onChange={handleChange}
+                name={"branch"}
+
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent
+                isLabel
+                label={"GST"}
+                name={"gst"}
+                size={"small"}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent
+                isLabel
+                label={"SGST"}
+                name={"sgst"}
+                size={"small"}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent
+                isLabel
+                label={"CGST"}
+                name={"cgst"}
+                size={"small"}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent
+                isLabel
+                label={"IGST"}
+                name={"igst"}
+                size={"small"}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent
+                isLabel
+                label={"Amount"}
+                name={"amount"}
+                size={"small"}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <DropDown
+                isSearch
+                isLabel
+                label={"Install No"}
+                data={installList}
+                onChange={handleChange}
+                name={"branch"}
+
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <TextAreaComponent
+                textAreaLabel={"Reason"}
+                name={"reason"}
+                size={"small"}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  marginBlockStart:'2rem'
+                }}
+              >
+                <TouchButton text={"Cancel"} error onClick={onClose} />
+                <TouchButton text={"Save"} />
+              </Box>
+            </Grid>
+          </Grid>
+        )}
+        {paymentTrackCretion && (
+         <TableComponent 
+         heading={trackStatus}
+         rows={trackDummyData}
+         selectedPagination
+         />  
         )}
         {seriesCretion && (
           <Grid container spacing={2}>
@@ -389,7 +610,7 @@ const ModalComponent = ({
             </Grid>
           </Grid>
         )}
-        
+
       </Card>
     </Modal>
   );

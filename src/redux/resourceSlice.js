@@ -70,15 +70,24 @@ export const createDynamicResource = createAsyncThunk(
   }
 );
 
+const encodeBase64 = (data) => {
+  return btoa(JSON.stringify(data));
+};
+
+const decodeBase64 = (data) => {
+  return JSON.parse(atob(data));
+};
+
 const saveToLocalStorage = (key, data) => {
-  localStorage.setItem(key, JSON.stringify(data));
+  // const encodedData = encodeBase64(data);
+  localStorage.setItem(key, data);
 };
 
 const loadFromLocalStorage = (key) => {
-  const data = localStorage.getItem(key);
-  return data ? JSON.parse(data) : [];
+  // const encodedData = localStorage.getItem(key);
+  // return encodedData ? decodeBase64(encodedData) : [];
+  return localStorage.getItem(key) ;
 };
-
 
 const ResourceSlice = createSlice({
   name: "resource",

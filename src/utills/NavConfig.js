@@ -77,12 +77,16 @@ const NavConfig = () => {
           },
         ]
       : [
-          {
-            id: 7,
-            route: "/collection",
-            name: "Collection",
-            icon: <HiOutlineCollection />,
-          },
+        {
+          id: 7,
+          route: "/collection",
+          name: "Collection",
+          icon: <HiOutlineCollection />,
+          submenu: [
+            { id: 39, route: "/collection/dues", text: " Dues List" },
+            { id: 40, route: "/collection/paid", text: " Paid List" },
+          ],
+        },
           {
             id: 8,
             route: "/auction",

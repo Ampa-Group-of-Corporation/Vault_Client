@@ -81,9 +81,7 @@ class Helpers {
       'Rejected' :'Your request is Rejected.please contact admin',
       'Pending' : 'Request is pending for approval',
     }
-    
       return statuses[value] || "" ;
-    
   }  
   getProfileImage = (age, gender) => {
     let imageUrl = '';

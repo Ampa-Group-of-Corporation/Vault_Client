@@ -9,7 +9,6 @@ import { PiWalletFill } from "react-icons/pi";
 import { GiWallet } from "react-icons/gi";
 import { MdFamilyRestroom } from "react-icons/md";
 import { IoDocuments } from "react-icons/io5";
-import SubmitButton from "../../components/Buttons/SubmitButton";
 import InputComponent from "../../components/InputComponent";
 import DateComponent from "../../components/DateComponent";
 import TouchButton from "../../components/Buttons/TouchButton";
@@ -53,7 +52,7 @@ const suretyHeadings = [
 const applicationDummy = [
   {
     s_no: 1,
-    chit_id: "20000/513/25",
+    chit_id: "20000/514/25",
     id: "UID84723",
     customer_type: "Old",
     name: "John Doe",
@@ -65,7 +64,7 @@ const applicationDummy = [
   {
     s_no: 2,
     chit_id: "20000/513/25",
-    id: "UID84723",
+    id: "UID84724",
     customer_type: "New",
     name: "John cena",
     branch: "salem",
@@ -103,7 +102,9 @@ const formattedData = [
     received_amount: "35,000",
     due_amount: "5000",
     total_duration: "24 months",
-    remaining_duration: "6 months"
+    remaining_duration: "6 months",
+    removal_date:'26-04-2024',
+    name:'Sabari Nanthan',
   },
   {
     lot_no: 2,
@@ -117,7 +118,9 @@ const formattedData = [
     received_amount: "35,000",
     due_amount: "5000",
     total_duration: "36 months",
-    remaining_duration: "12 months"
+    remaining_duration: "12 months",
+    removal_date:'26-11-2023',
+    name:'Muthu kumar',
   },
   {
     lot_no: 3,
@@ -131,7 +134,9 @@ const formattedData = [
     received_amount: "50,000",
     due_amount: "2500",
     total_duration: "30 months",
-    remaining_duration: "9 months"
+    remaining_duration: "9 months",
+    removal_date:'26-01-2024',
+    name:'Ramanathan',
   },
   {
     lot_no: 4,
@@ -145,7 +150,9 @@ const formattedData = [
     received_amount: "45,500",
     due_amount: "15,500",
     total_duration: "18 months",
-    remaining_duration: "3 months"
+    remaining_duration: "3 months",
+    removal_date:'26-05-2023',
+    name:'pollart',
   },
   {
     lot_no: 5,
@@ -159,7 +166,9 @@ const formattedData = [
     received_amount: "10,000",
     due_amount: "5,000",
     total_duration: "48 months",
-    remaining_duration: "24 months"
+    remaining_duration: "24 months",
+    removal_date:'26-04-2023',
+    name:'Smith',
   },
   {
     lot_no: 6,
@@ -173,7 +182,9 @@ const formattedData = [
     received_amount: "60,500",
     due_amount: "6000",
     total_duration: "30 months",
-    remaining_duration: "10 months"
+    remaining_duration: "10 months",
+    removal_date:'26-05-2023',
+    name:'John Smith',
   },
   {
     lot_no: 7,
@@ -187,7 +198,9 @@ const formattedData = [
     received_amount: "70,000",
     due_amount: "2000",
     total_duration: "36 months",
-    remaining_duration: "18 months"
+    remaining_duration: "18 months",
+     removal_date:'26-08-2023',
+    name:'Latham'
   },
   {
     lot_no: 8,
@@ -201,7 +214,9 @@ const formattedData = [
     received_amount: "90,000",
     due_amount: "2,000",
     total_duration: "42 months",
-    remaining_duration: "15 months"
+    remaining_duration: "15 months",
+    removal_date:'26-08-2024',
+    name:'Tom'
   }
 ];
 const removalCreation = [
@@ -324,7 +339,8 @@ const Application = () => {
 
 
   const [hoverIndex, setHoverIndex] = useState(null);
-  const arr = [
+
+  const arr1 = [
     {
       icon: (
         <FaUser size={hoverIndex === 0 ? 25 : 20} color="rgb(228, 187, 109)" />
@@ -340,7 +356,10 @@ const Application = () => {
       ),
       name: "other_details",
     },
+  
+  ];
 
+  const arr2 = [
     {
       icon: (
         <GiWallet
@@ -350,7 +369,6 @@ const Application = () => {
       ),
       name: "surety_details",
     },
-
     {
       icon: (
         <PiWalletFill
@@ -378,7 +396,7 @@ const Application = () => {
       ),
       name: "document_details",
     },
-  ];
+   ]
 
   const TransferfilterOptions = {
     searchFields: [
@@ -412,9 +430,16 @@ const Application = () => {
       { key: "chit_id", label: "ChitID", placeholder: "Search by ChitID" },
       { key: "id", label: "User ID", placeholder: "Search by UserID" }
     ],
+  };
+
+  const RemovelFiltration = {
+    searchFields: [
+      { key: "chit_id", label: "ChitID", placeholder: "Search by ChitID" }
+     
+    ],
 
     datePickerFields: [
-      { key: "transfer_on", label: "Transfer Year", type: "year" } // Year filter
+      { key: "removal_date", label: "Removal Year", type: "year" } 
     ],
   };
 
@@ -469,7 +494,7 @@ console.log("checking...",selectedRowData);
                 showForm && 
                 (
                   <ApplicationForm
-                  data={arr}
+                  data={[...arr1, ...arr2] }
                   hoverIndex={hoverIndex}
                   setHoverIndex={setHoverIndex}
                   selectedData={selectedRowData}
@@ -481,7 +506,7 @@ console.log("checking...",selectedRowData);
               {
                 selected === 1 && (
                   <ApplicationForm
-                    data={arr}
+                    data={arr1}
                     hoverIndex={hoverIndex}
                     setHoverIndex={setHoverIndex}
                   />
@@ -490,8 +515,7 @@ console.log("checking...",selectedRowData);
               {
                 selected === 2 && (
                   <Box>
-
-                    <Grid sx={{ position: 'fixed', right: '1rem', top: '6rem' }}>
+                    <Grid sx={{ position: 'fixed', right: '1rem', top: '5rem' }}>
                       <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3} >
                         <TouchButton
                           text={"Add"}
@@ -530,6 +554,31 @@ console.log("checking...",selectedRowData);
 
                   </Box >
                 )}
+                {
+                selected === 5 && (
+                  <Box>
+                    {
+                      loading ? (
+                        <Dialog
+                          open={true}
+                          sx={{
+                            '& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop': {
+                              backgroundColor: "#ffffff4f"
+                            }
+                          }}
+                        >
+                          <Loader />
+                        </Dialog>
+                      ) : (
+                        <TableComponent
+                          heading={removalCreation}
+                          rows={formattedData}
+                          style={{ marginTop: 1 }}
+                        />
+                      )}
+                  </Box>
+                )
+              }
               {
                 selected === 4 && (
                   <Box>
@@ -550,9 +599,35 @@ console.log("checking...",selectedRowData);
                           heading={removalCreation}
                           rows={formattedData}
                           style={{ marginTop: 1 }}
+                          filterOptions={RemovelFiltration}
                         />
                       )}
                   </Box>
+                )
+              }
+               {
+                selected === 3 && (
+                  <>
+                  {
+                  loading ? (
+                    <Dialog 
+                    open={true}
+                    sx={{
+                      '& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop':{
+                        backgroundColor:"#ffffff4f"
+                      }
+                      }}
+                      >
+                        <Loader />
+                      </Dialog>
+                    ) : (
+                <TableComponent
+                  heading={suretyHeadings}
+                  style={{ marginTop: 1 }}
+                  openModal
+                  selectedData={openSuretyModel}
+                  rows={suretyDetailsList}
+                /> )}</>
                 )
               }
               {
@@ -603,6 +678,7 @@ console.log("checking...",selectedRowData);
                 ? "Surety Details"
                 : ""
         }
+        width={"400px"}
       />
     </div >
   );

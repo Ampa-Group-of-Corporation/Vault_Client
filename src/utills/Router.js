@@ -12,6 +12,8 @@ import Groups from "../components/Groups";
 import AddEmployee from "../components/AddEmployee";
 import EmployeeList from "../components/EmployeeList";
 import ForgetPassword from "../pages/Login/ForgetPassword";
+import Dues from "../pages/Collection/Dues";
+import Paid from "../pages/Collection/Paid";
 
 const Router = () => {  
 
@@ -63,6 +65,15 @@ const Router = () => {
           path: "/hr/employeelist",
           element: <EmployeeList />,
         },
+        {
+          path: "/collection/dues",
+          element: <Dues/>,
+        },
+        {
+          path: "/collection/paid",
+          element: <Paid/>,
+        },
+        { path: "development/application", element: <Application /> },
         { path: "*", element: <Navigate to="/404" replace /> },
       ],
     },
