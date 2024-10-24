@@ -9,7 +9,7 @@ import {
   // createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
 } from "firebase/auth";
-// import { auth } from "../../utills/firebase_config";
+import { auth } from "../../utills/firebase_config";
 import { notifySuccess } from "../../components/NotificationService/Notification";
 
 const Login = () => {
@@ -33,27 +33,28 @@ const Login = () => {
     if (state.pwd === "") {
       setState({ ...state, error: "Please enter the password !" });
     }
+    
     try {
       current_pwd = state.pwd;
       const response = await instance.post(`/auth_creditials`, {
         emp_id: `EMP_MFC_${state.emp_id}`,
         pwd: state.pwd,
       });
+
       setEmpRole(response.data);
       console.log("dataa", response.data);
-
+        
+      const employeeRole = response.data?.emp_role;
+      console.log("employeeRole",employeeRole); 
+      if (employeeRole) {
+        localStorage.setItem("employee_Role", employeeRole); 
+      }
+      
       return { data: response.data, status: response.status };
     } catch (error) {
       setEmp_idError({ ...emp_idError, error: error.response.data.error });
     }
   };
-
-  useEffect(() => {
-    const employeeRole = empRole?.emp_role;
-    if (employeeRole) {
-      localStorage.setItem("employee_Role", employeeRole);
-    }
-  }, [empRole]);
 
   const handleLogInSubmit = async (e) => {
     setLoading(true);
@@ -63,7 +64,7 @@ const Login = () => {
         const email = auth_response?.data?.email;
         try {
           const userCredential = await signInWithEmailAndPassword(
-            // auth,
+            auth,
             auth_response?.data?.email,
             state.pwd
           );
