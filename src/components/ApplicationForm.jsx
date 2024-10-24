@@ -16,7 +16,12 @@ import {
   createDynamicResource,
 } from "../redux/resourceSlice";
 import { useDispatch, useSelector } from "react-redux";
-import { background_color, font_color, text_color, success } from "../utills/style";
+import {
+  background_color,
+  font_color,
+  text_color,
+  success,
+} from "../utills/style";
 import CheckBoxComponent from "./CheckBoxComponent";
 import TextAreaComponent from "./TextAreaComponent";
 import Loader from "../components/loader/Loader";
@@ -24,7 +29,6 @@ import RangeSlider from "./RangeSlider";
 import TimeComponent from "./TimeComponent";
 import SweetAlert from "./SweetAlert";
 import styled from "styled-components";
-import axios from "axios";
 import TableComponent from "./TableComponent";
 import ModalComponent from "./ModalComponent";
 import TouchButton from "./Buttons/TouchButton";
@@ -98,14 +102,14 @@ const installmentDues = [
   { id: 5, head: "Disc" },
   { id: 6, head: "Net Due" },
   { id: 7, head: "Ins Amount" },
-  { id: 8, head: "Details" }
+  { id: 8, head: "Details" },
 ];
 
 const paidHeadings = [
   { id: 1, head: "Ins No" },
   { id: 2, head: "Amount" },
-  { id: 3, head: "Details" }
-]
+  { id: 3, head: "Details" },
+];
 const paidDetails = [];
 const installmentDueDummy = [
   {
@@ -116,8 +120,7 @@ const installmentDueDummy = [
     disc: 0,
     net_due: 3750,
     ins_amount: 3750,
-    details: "Chit Subscribtion Recieved"
-
+    details: "Chit Subscribtion Recieved",
   },
   {
     ins_no: 2,
@@ -127,10 +130,9 @@ const installmentDueDummy = [
     disc: 0,
     net_due: 15000,
     ins_amount: 15000,
-    details: "Chit Subscribtion Recieved"
-
+    details: "Chit Subscribtion Recieved",
   },
-]
+];
 
 const reciptHeading = [
   { id: 1, head: "Mode Of Pay" },
@@ -138,7 +140,7 @@ const reciptHeading = [
   { id: 3, head: "Cheque No" },
   { id: 4, head: "Cheque Bank" },
   { id: 5, head: "Amount" },
-  { id: 6, head: "Comments" }
+  { id: 6, head: "Comments" },
 ];
 const reciptDummyData = [
   {
@@ -149,7 +151,7 @@ const reciptDummyData = [
     amount: 5000,
     comments: "Cheque recived successfully",
   },
-]
+];
 
 const getAllSuretyMembers = [
   {
@@ -344,20 +346,18 @@ const ApplicationForm = ({
   selectedData,
   modelDues,
   modelPaid,
-  openTransferModal
+  openTransferModal,
 }) => {
   const [selected, setSelected] = useState(data[0].name);
   const [sliderValue, setSliderValue] = useState([5, 30]);
   const [selectedStatus, setSelectedStatus] = useState(null);
   const [groupFee, setGroupFee] = useState(true);
   const [transferFee, setTransferFee] = useState(true);
-  console.log("fghjkj...", { ...selectedData, is_group_fee: groupFee });
   const [editGroupCreation, setEditGroupCreation] = useState({
     ...selectedData,
     is_group_fee: groupFee,
     is_transferfee: transferFee,
   });
-  const [taxDetails, setTaxDetails] = useState([]);
   const [commencementDate, setCommencementDate] = useState("");
   const [terminationDate, setTerminationDate] = useState("");
   const [firstAuctionDate, setFirstAuctionDate] = useState("");
@@ -365,11 +365,30 @@ const ApplicationForm = ({
   const [selectedDate, setSelectedDate] = useState("");
   const [itemsToShow, setItemsToShow] = useState(5);
   const [isFetching, setIsFetching] = useState(false);
+  const [selectedState, setSelectedState] = useState(null);
+  const [selectedSurity, setSelectedSurity] = useState(null);
+  const [selectedPersonalSurety, setSelectedPersonalSurety] = useState(null);
+  const [selectedPersonalProperty, setSelectedPersonalProperty] =
+    useState(null);
+  const [selectedDocuments, setSelectedDocuments] = useState([]);
+  const [searchValue, setSearchValue] = useState(null);
+  const [suretyData, setSuretyData] = useState(null);
+  const [triggerSuretyAlert, setTriggerSuretyAlert] = React.useState(false);
+  const [triggerErrorAlert, setTriggerErrorAlert] = React.useState(false);
+  const [triggerRequestAlert, setTriggerRequestAlert] = React.useState(false);
+  const [selectedMode, setSelectedMode] = useState("Cash");
+  const [dropdownValue, setDropdownValue] = useState("");
+  const [error, setError] = useState(false);
+  const [ErrorMessage, setErrorMessage] = useState({});
+  const [auctionStartTime, setAuctionStartTime] = useState(null);
+  const [auctionEndTime, setAuctionEndTime] = useState(null);
+  const [timeError, setTimeError] = useState("");
+  const [selectedProperties, setSelectedProperties] = useState([]);
   const { pathname } = useLocation();
   const chitType = useSelector((state) => state.resource.resources.chits);
   const currentIndex = data.findIndex((item) => item.name === selected);
   const dispatch = useDispatch();
-  const { navigate } = useNavigate()
+  const { navigate } = useNavigate();
   const defaultQuery = {
     full_name: "",
     age: "",
@@ -460,8 +479,6 @@ const ApplicationForm = ({
     agentName: "",
     agentCommission: "",
   });
-
-  const [selectedProperties, setSelectedProperties] = useState([]);
 
   const handleProperty = (value) => {
     setSelectedProperties(value);
@@ -566,25 +583,20 @@ const ApplicationForm = ({
     const postData =
       newApplicationForm.introducerType === "employee"
         ? {
-          ...newApplicationForm,
-          agentName: undefined,
-          agentCommission: undefined,
-        }
+            ...newApplicationForm,
+            agentName: undefined,
+            agentCommission: undefined,
+          }
         : {
-          ...newApplicationForm,
-          employeeName: undefined,
-          employeeShare: undefined,
-        };
+            ...newApplicationForm,
+            employeeName: undefined,
+            employeeShare: undefined,
+          };
     try {
-      const response = await instance.post(
-        "createApplication",
-        postData
-      );
-      console.log("Application form created successfully", response.data);
-      Helpers.notifySuccess('Application created successfully!')
-      navigate('/development/application')
+      const response = await instance.post("createApplication", postData);
+      Helpers.notifySuccess("Application created successfully!");
+      navigate("/development/application");
     } catch (error) {
-      console.log("Error creating application form:", error);
       Helpers.notifyError("Error creating application form");
     }
     // dispatch(
@@ -635,22 +647,6 @@ const ApplicationForm = ({
     });
   };
 
-  const [selectedState, setSelectedState] = useState(null);
-  const [selectedSurity, setSelectedSurity] = useState(null);
-  const [selectedPersonalSurety, setSelectedPersonalSurety] = useState(null);
-  const [selectedPersonalProperty, setSelectedPersonalProperty] =
-    useState(null);
-  const [selectedDocuments, setSelectedDocuments] = useState([]);
-  const [searchValue, setSearchValue] = useState(null);
-  const [suretyData, setSuretyData] = useState(null);
-  const [triggerSuretyAlert, setTriggerSuretyAlert] = React.useState(false);
-  const [triggerErrorAlert, setTriggerErrorAlert] = React.useState(false);
-  const [triggerRequestAlert, setTriggerRequestAlert] = React.useState(false);
-  const [selectedMode, setSelectedMode] = useState("Cash")
-  const [dropdownValue, setDropdownValue] = useState('');
-  const [error, setError] = useState(false);
-  const [ErrorMessage, setErrorMessage] = useState({});
-
   const validateFields = (section) => {
     const newErrors = {};
 
@@ -685,37 +681,37 @@ const ApplicationForm = ({
     const specificPersonalFields =
       pathname === "/hr"
         ? [
-          "marital_status",
-          "father_name",
-          "adhar_no",
-          "full_name",
-          "age",
-          "email_id",
-        ]
+            "marital_status",
+            "father_name",
+            "adhar_no",
+            "full_name",
+            "age",
+            "email_id",
+          ]
         : [
-          "monthlyIncome",
-          "otherIncome",
-          "chitId",
-          "aadharNo",
-          "smartCardNo",
-          "isTransferFee",
-          "fullName",
-          "replacementForTransfer",
-          "canvasserComment",
-          "smartCardNo",
-          "occupation",
-          "sourceIncome",
-          "monthlyIncome",
-          "spouseName",
-          "fatherName",
-          "maritalStatus",
-          "createdBy",
-          "updatedBy",
-          // 'app_fee',
-          // 'app_fee_gst',
-          // 'app_fee_cgst',
-          // 'app_fee_sgst',
-        ];
+            "monthlyIncome",
+            "otherIncome",
+            "chitId",
+            "aadharNo",
+            "smartCardNo",
+            "isTransferFee",
+            "fullName",
+            "replacementForTransfer",
+            "canvasserComment",
+            "smartCardNo",
+            "occupation",
+            "sourceIncome",
+            "monthlyIncome",
+            "spouseName",
+            "fatherName",
+            "maritalStatus",
+            "createdBy",
+            "updatedBy",
+            // 'app_fee',
+            // 'app_fee_gst',
+            // 'app_fee_cgst',
+            // 'app_fee_sgst',
+          ];
     const specificAddressFields = [
       "email_id",
       "city",
@@ -849,7 +845,6 @@ const ApplicationForm = ({
     setDropdownValue(event.target.value);
   };
 
-
   const handleSelectPersonalSurety = (e) => {
     const selectValue = e.target.value;
     setSelectedPersonalSurety(selectValue);
@@ -889,8 +884,8 @@ const ApplicationForm = ({
   const paymentMode = [
     { id: 1, name: "Subscription" },
     { id: 2, name: "Charges" },
-    { id: 3, name: "Others" }
-  ]
+    { id: 3, name: "Others" },
+  ];
   const chargeTypes = [
     { id: 1, name: "Application Fees" },
     { id: 2, name: "Transfer Fees" },
@@ -899,22 +894,21 @@ const ApplicationForm = ({
     { id: 5, name: "Notice Charges" },
     { id: 6, name: "Chit Payment Charges Fees" },
     { id: 7, name: "GST" },
-    { id: 8, name: "Others" }
-  ]
+    { id: 8, name: "Others" },
+  ];
   const modeOfPayment = [
     { id: 1, name: "Cash" },
     { id: 1, name: "Cheque" },
     { id: 1, name: "NEFT" },
     { id: 1, name: "IMPS" },
-    { id: 1, name: "Prize Money Adjustment" }
-
-  ]
+    { id: 1, name: "Prize Money Adjustment" },
+  ];
   const depositBank = [
     { id: 1, name: "Karur Vice Bank" },
     { id: 2, name: "State Bank India" },
     { id: 3, name: "Indian Overseas Bank" },
     { id: 4, name: "Axis Bank" },
-  ]
+  ];
   const customClass = {
     container: "swal-container-custom",
   };
@@ -960,7 +954,6 @@ const ApplicationForm = ({
     deposit_type,
     maturity_date,
   } = bankDetails[0] ? bankDetails[0] : {};
-  console.log("bankkk", bankDetails);
 
   const {
     nearest_police_station,
@@ -978,35 +971,27 @@ const ApplicationForm = ({
   const handleCommencement = (date) => {
     const formatDateToKolkata = (date) => {
       if (!date) return "";
-
-      const kolkataDate = moment.tz(date, "Asia/Kolkata").format("YYYY-MM-DD");
-      return kolkataDate;
+      return moment(date).format("DD-MM-YYYY");
     };
-
+  
     const formattedDate = formatDateToKolkata(date);
     setCommencementDate(formattedDate);
     setFirstAuctionDate(formattedDate);
-
+  
     const addMonthsToDate = (date, months) => {
       if (!moment(date).isValid()) return "Invalid Date";
-
-      const updatedDate = moment(date).add(months, "months").tz("Asia/Kolkata");
-      return updatedDate.format("YYYY-MM-DD");
+      const updatedDate = moment(date).add(months, "months");
+      return updatedDate.format("DD-MM-YYYY");
     };
-
-    const nextAuction = addMonthsToDate(formattedDate, 1);
+    const nextAuction = addMonthsToDate(date, 1);
     setNextAuctionDate(nextAuction);
-
+  
     if (duration && !isNaN(duration)) {
       const updatedTerminationDate = addMonthsToDate(date, parseInt(duration));
       setTerminationDate(updatedTerminationDate); // Update termination date
-      console.log("updatedTerminationDate", updatedTerminationDate);
     }
   };
-
-  const [auctionStartTime, setAuctionStartTime] = useState(null);
-  const [auctionEndTime, setAuctionEndTime] = useState(null);
-  const [timeError, setTimeError] = useState("");
+  
 
   const handleStartTimeChange = (time) => {
     const actionstart = new Date(time).toLocaleTimeString([], {
@@ -1025,40 +1010,6 @@ const ApplicationForm = ({
     setAuctionEndTime(actionend);
     setTimeError("");
   };
-
-  // const handleGroupEdit = (event, newValue = null, field = null) => {
-  //   if (field === "groupFee") {
-  //     setGroupFee((prev) => !prev);
-  //     setEditGroupCreation((prevState) => ({
-  //       ...prevState,
-  //       is_group_fee: !groupFee ? "true" : "false",
-  //     }));
-  //   } else if (field === "transferFee") {
-  //     setTransferFee((prev) => !prev);
-  //     setEditGroupCreation((prevState) => ({
-  //       ...prevState,
-  //       is_transferfee: !transferFee ? "true" : "false",
-  //     }));
-  //   } else if (field === "slider") {
-  //     setSliderValue(newValue);
-  //     setEditGroupCreation((prevState) => ({
-  //       ...prevState,
-  //       bid_range: `${newValue[0]}-${newValue[1]}`,
-  //     }));
-  //   } else {
-  //     const { name, value } = event.target;
-  //     if (name === "group_fee_amt" && value) {
-  //       setGroupFee(false);
-  //     }
-  //     if (name === "transfer_fee_amt" && value) {
-  //       setTransferFee(false);
-  //     }
-  //     setEditGroupCreation((prevState) => ({
-  //       ...prevState,
-  //       [name]: value,
-  //     }));
-  //   }
-  // };
 
   const handleGroupEdit = (event, newValue = null, field = null) => {
     if (field === "groupFee") {
@@ -1082,17 +1033,17 @@ const ApplicationForm = ({
     } else {
       const { name, value } = event.target;
       if (name === "group_fee_amt" && value) {
-        setGroupFee(false);
+        setEditGroupCreation((prevState) => ({
+          ...prevState,
+          [name]: value,
+        }));
+      } else if (name === "transfer_fee_amt" && value) {
+        setEditGroupCreation((prevState) => ({
+          ...prevState,
+          [name]: value,
+        }));
       }
-      if (name === "transfer_fee_amt" && value) {
-        setTransferFee(false);
-      }
-  
-      setEditGroupCreation((prevState) => ({
-        ...prevState,
-        [name]: value,
-      }));
-  
+
       if (
         name === "group_fee_amt" ||
         name === "group_gst_amt" ||
@@ -1100,29 +1051,27 @@ const ApplicationForm = ({
         name === "transfer_gst_amt" ||
         name === "tax_announcement_date"
       ) {
-       
         setTaxData((prevTaxData) => ({
           ...prevTaxData,
           [name]: value,
         }));
-
-        const updated_tax = localStorage.getItem("updated_tax");
-        const taxDetailsArray = updated_tax ? JSON.parse(updated_tax) : [];
-  
-        const newTaxEntry = {
-          ...taxDetailsArray,
-          [name]: value,
-        };
-  
-        taxDetailsArray.push(newTaxEntry);
-        localStorage.setItem("updated_tax", JSON.stringify(taxDetailsArray));
-        setTaxDetails(taxDetailsArray);
       }
+      
+      const taxDetailsData = updated_tax ? JSON.parse(updated_tax) : [];
+
+      const newTaxEntry = {
+        ...taxDetailsData,
+        [name]: value,
+      };
+
+      taxDetailsData.push(newTaxEntry);
+
     }
   };
-  console.log("taxDetails",taxDetails);
-  
-  
+  const [taxDetails, setTaxDetails] = useState(
+    JSON.parse(selectedData?.updated_tax) || []
+  );
+
   const handleEditSave = async () => {
     try {
       const postData = {
@@ -1140,7 +1089,6 @@ const ApplicationForm = ({
         auction_end_time: auctionEndTime,
         commencement_date: commencementDate,
         termination_date: terminationDate,
-        
       };
       const response = await instance.post(
         `updateGroup?group_id=${editGroupCreation.group_id}`,
@@ -1151,8 +1099,10 @@ const ApplicationForm = ({
           },
         }
       );
-
-      console.log("Changes saved:", response.data);
+      if (response.status === 200) {
+        setTaxDetails([taxData, ...taxDetails]);
+      }
+      
     } catch (error) {
       console.error("Error saving changes:", error);
     }
@@ -1166,7 +1116,6 @@ const ApplicationForm = ({
     transfer_fee_amt: "",
     transfer_gst_amt: "",
   });
-
   const handleAddTaxDetailsOpen = () => {
     if (!isAddTaxDetailsOpen) {
       setTaxData({
@@ -1186,8 +1135,6 @@ const ApplicationForm = ({
     setIsAddTaxDetailsOpen(true);
   };
 
-  console.log("taxxx", taxData);
-
   const heading = [
     {
       id: 1,
@@ -1196,11 +1143,13 @@ const ApplicationForm = ({
         return "Tax Announcement";
       },
     },
-    { id: 2, head: "group_fee_amt",
+    {
+      id: 2,
+      head: "group_fee_amt",
       change: (e) => {
         return "Group Fee Amount";
       },
-     },
+    },
     {
       id: 3,
       head: "group_gst_amt",
@@ -1208,11 +1157,13 @@ const ApplicationForm = ({
         return "Group Gst Fee";
       },
     },
-    { id: 4, head: "transfer_fee_amt",
+    {
+      id: 4,
+      head: "transfer_fee_amt",
       change: (e) => {
         return "Transfer Fee Amount";
       },
-     },
+    },
     {
       id: 5,
       head: "transfer_gst_amt",
@@ -1222,48 +1173,21 @@ const ApplicationForm = ({
     },
   ];
 
-  const handleEditTax = (e) => {
-    const { name, value } = e.target;
-    setTaxData((prevTax) => ({
-      ...prevTax,
-      [name]: value,
-    }));
-    setIsAddTaxDetailsOpen(true);
-  };
-
-  const handleTaxSave = async () => {
-    try {
-      const response = await instance.post(
-        `createGroupTaxDetail?group_id=${editGroupCreation.group_id}`,
-        taxData
-      );
-
-      console.log("Changes saved:", response.data);
-    } catch (error) {
-      console.error("Error saving changes:", error);
-    }
-  };
-  console.log("editGroupCreation", editGroupCreation);
-
   const handleTaxEdit = async () => {
     try {
       const response = await instance.post(
         `updateGroupTaxDetails?group_id=${editGroupCreation.group_id}&id=${editGroupCreation.id}`,
         taxData
       );
-
-      console.log("Changes saved:", response.data);
     } catch (error) {
       console.error("Error saving changes:", error);
     }
   };
 
   const [rocData, setRocData] = useState({ ...rocDetails[0] });
-  console.log("rocDataaa", rocData);
   const handleRocFileChange = (event) => {
     if (event && event.target && event.target.files) {
       const selectedFile = event.target.files[0];
-      console.log("Selected file:", selectedFile);
     } else {
       console.error("File input event is not properly set.");
     }
@@ -1271,7 +1195,6 @@ const ApplicationForm = ({
 
   const handleRocChange = (event) => {
     const { name, value } = event.target;
-    console.log("roc data handlechange...", value);
     setRocData((prevData) => ({
       ...prevData,
       [name]: value,
@@ -1290,13 +1213,11 @@ const ApplicationForm = ({
         `updateRocDetails?group_id=${editGroupCreation.group_id}`,
         rocData
       );
-
-      console.log("Changes saved:", response.data);
     } catch (error) {
       console.error("Error saving changes:", error);
     }
   };
-  console.log(first_auction_date, "first action date get", auctionEndTime);
+
   return (
     <>
       {modalForm ? (
@@ -1372,7 +1293,7 @@ const ApplicationForm = ({
                   backgroundColor: "transparent",
                 },
               }}
-            // ref={containerRef}
+              // ref={containerRef}
             >
               {selected === "group_basic_details" && (
                 <Grid container spacing={2} p={3}>
@@ -1383,7 +1304,7 @@ const ApplicationForm = ({
                       size={"small"}
                       name={"branch"}
                       value={editGroupCreation?.branch}
-                    // onChange={handleGroupEdit}
+                      // onChange={handleGroupEdit}
                     />
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -1393,7 +1314,7 @@ const ApplicationForm = ({
                       size={"small"}
                       name={"chit_id"}
                       value={editGroupCreation?.chit_id}
-                    // onChange={handleGroupEdit}
+                      // onChange={handleGroupEdit}
                     />
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -1403,7 +1324,7 @@ const ApplicationForm = ({
                       size={"small"}
                       name={"amount"}
                       value={editGroupCreation?.amount}
-                    // onChange={handleGroupEdit}
+                      // onChange={handleGroupEdit}
                     />
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -1413,7 +1334,7 @@ const ApplicationForm = ({
                       size={"small"}
                       name={"duration_type"}
                       value={editGroupCreation?.duration_type}
-                    // onChange={handleGroupEdit}
+                      // onChange={handleGroupEdit}
                     />
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -1423,7 +1344,7 @@ const ApplicationForm = ({
                       size={"small"}
                       name={"duration"}
                       value={duration}
-                    // onChange={handleGroupEdit}
+                      // onChange={handleGroupEdit}
                     />
                   </Grid>
 
@@ -1488,7 +1409,7 @@ const ApplicationForm = ({
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <DateComponent
                       label={"Commencement Date"}
-                      value={
+                      defaultValue={
                         commencement_date ? commencement_date : commencementDate
                       }
                       onChange={handleCommencement}
@@ -1602,7 +1523,7 @@ const ApplicationForm = ({
                         label={"Tax Announcement Date"}
                         name={"tax_announcement_date"}
                         value={taxData.tax_announcement_date}
-                        onChange={handleEditTax}
+                        onChange={handleGroupEdit}
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -1612,7 +1533,7 @@ const ApplicationForm = ({
                         size={"small"}
                         name={"group_gst_amt"}
                         value={taxData.group_gst_amt}
-                        onChange={handleEditTax}
+                        onChange={handleGroupEdit}
                       />
                       <p
                         style={{
@@ -1635,7 +1556,7 @@ const ApplicationForm = ({
                         name={"group_fee_amt"}
                         disabled={!groupFee}
                         value={taxData.group_fee_amt}
-                        onChange={handleEditTax}
+                        onChange={handleGroupEdit}
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -1645,7 +1566,7 @@ const ApplicationForm = ({
                         size={"small"}
                         name={"transfer_gst_amt"}
                         value={taxData.transfer_gst_amt}
-                        onChange={handleEditTax}
+                        onChange={handleGroupEdit}
                       />
                       <p
                         style={{
@@ -1669,7 +1590,7 @@ const ApplicationForm = ({
                         // value={taxData.transfer_fee}
                         disabled={!transferFee}
                         value={taxData.transfer_fee_amt}
-                        onChange={handleEditTax}
+                        onChange={handleGroupEdit}
                       />
                     </Grid>
                   </Grid>
@@ -1866,15 +1787,14 @@ const ApplicationForm = ({
                     </Grid>
                   </Grid>
                 </div>
-
               )}
-
             </Grid>
-
           </Grid>
         </Grid>
       ) : (
-        !modelApplication || !modelDues || !modelPaid && (
+        !modelApplication ||
+        !modelDues ||
+        (!modelPaid && (
           <Box
             sx={{
               display: "flex",
@@ -2175,7 +2095,7 @@ const ApplicationForm = ({
                                       disabled={["unmarried", "divorced"]
                                         .filter((e) => e === selectedStatus)
                                         .includes(selectedStatus)}
-                                    // helperText={ErrorMessage.spouseName}
+                                      // helperText={ErrorMessage.spouseName}
                                     />
                                   </Grid>
                                 )}
@@ -2964,10 +2884,10 @@ const ApplicationForm = ({
                                         isLabel
                                         label={"Introducer Name"}
                                         size={"small"}
-                                      // name={"employeeName"}
-                                      // value={newApplicationForm.employeeName}
-                                      // onChange={handleInputChange}
-                                      // helperText={ErrorMessage.employeeName}
+                                        // name={"employeeName"}
+                                        // value={newApplicationForm.employeeName}
+                                        // onChange={handleInputChange}
+                                        // helperText={ErrorMessage.employeeName}
                                       />
                                     )}
                                   </Grid>
@@ -3417,7 +3337,7 @@ const ApplicationForm = ({
                                   )}
                                 {pathname !== "/hr" &&
                                   selectedSurity ===
-                                  "Business / Personal Surety" && (
+                                    "Business / Personal Surety" && (
                                     <Grid
                                       item
                                       xl={6}
@@ -3435,7 +3355,7 @@ const ApplicationForm = ({
                                     </Grid>
                                   )}
                                 {selectedPersonalSurety === "Employee" ||
-                                  selectedPersonalSurety === "Business" ? (
+                                selectedPersonalSurety === "Business" ? (
                                   <Grid
                                     container
                                     spacing={2}
@@ -4240,7 +4160,7 @@ const ApplicationForm = ({
                                             <SubmitButton text={"Next"} />
                                           </Box>
                                         ) : (pathname === "/hr" &&
-                                          selected === "document_details") ||
+                                            selected === "document_details") ||
                                           (pathname !== "/hr" &&
                                             selected === "other_details") ? (
                                           <Box onClick={handleNextSave}>
@@ -4267,7 +4187,7 @@ const ApplicationForm = ({
               </Box>
             </Box>
           </Box>
-        )
+        ))
       )}
       {modelApplication && (
         <Box
@@ -5349,7 +5269,7 @@ const ApplicationForm = ({
                                 )}
                               {pathname !== "/hr" &&
                                 selectedSurity ===
-                                "Business / Personal Surety" && (
+                                  "Business / Personal Surety" && (
                                   <Grid
                                     item
                                     xl={6}
@@ -5367,7 +5287,7 @@ const ApplicationForm = ({
                                   </Grid>
                                 )}
                               {selectedPersonalSurety === "Employee" ||
-                                selectedPersonalSurety === "Business" ? (
+                              selectedPersonalSurety === "Business" ? (
                                 <Grid
                                   container
                                   spacing={2}
@@ -6040,7 +5960,7 @@ const ApplicationForm = ({
                                           <SubmitButton text={"Next"} />
                                         </Box>
                                       ) : (pathname === "/hr" &&
-                                        selected === "document_details") ||
+                                          selected === "document_details") ||
                                         (pathname !== "/hr" &&
                                           selected === "other_details") ? (
                                         <Box onClick={handleNextSave}>
@@ -6119,7 +6039,10 @@ const ApplicationForm = ({
                               cursor: "pointer",
                             }}
                           >
-                            <KeyboardBackspaceIcon onClick={goBackToTable} sx={{ marginTop: '0.15rem' }} />
+                            <KeyboardBackspaceIcon
+                              onClick={goBackToTable}
+                              sx={{ marginTop: "0.15rem" }}
+                            />
                           </div>
                         </div>
                         {Helpers.transformString(selected)}
@@ -6331,8 +6254,8 @@ const ApplicationForm = ({
                                   label={"Transaction Date"}
                                   name={"transaction_date"}
                                   onChange={handleChange}
-                                // value={selectedData?.branch}
-                                // error={ErrorMessage.branch}
+                                  // value={selectedData?.branch}
+                                  // error={ErrorMessage.branch}
                                 />
                               </Grid>
                               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -6342,8 +6265,8 @@ const ApplicationForm = ({
                                   data={paymentMode}
                                   name="documents"
                                   onChange={handleDocumentChange}
-                                // value={selectedData?.branch}
-                                // error={ErrorMessage.branch}
+                                  // value={selectedData?.branch}
+                                  // error={ErrorMessage.branch}
                                 />
                               </Grid>
                               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -6354,7 +6277,7 @@ const ApplicationForm = ({
                                   name="documents"
                                   onChange={handleDropdownChange}
                                   value={dropdownValue}
-                                // error={ErrorMessage.branch}
+                                  // error={ErrorMessage.branch}
                                 />
                               </Grid>
                               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -6364,24 +6287,40 @@ const ApplicationForm = ({
                                   data={modeOfPayment}
                                   onChange={handleSelectMode}
                                   value={selectedMode}
-                                // error={ErrorMessage.branch}
+                                  // error={ErrorMessage.branch}
                                 />
                               </Grid>
 
-                              {(selectedMode == "Cheque" || selectedMode == "NEFT" || selectedMode == "IMPS") && (
+                              {(selectedMode == "Cheque" ||
+                                selectedMode == "NEFT" ||
+                                selectedMode == "IMPS") && (
                                 <>
-                                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                  <Grid
+                                    item
+                                    xl={6}
+                                    lg={6}
+                                    md={6}
+                                    sm={12}
+                                    xs={12}
+                                  >
                                     <DropDown
                                       label={"Deposit Bank"}
                                       isLabel
                                       data={depositBank}
                                       onChange={handleDropdownChange}
                                       value={dropdownValue}
-                                    // error={ErrorMessage.branch}
+                                      // error={ErrorMessage.branch}
                                     />
                                   </Grid>
                                   {selectedMode == "Cheque" && (
-                                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                    <Grid
+                                      item
+                                      xl={6}
+                                      lg={6}
+                                      md={6}
+                                      sm={12}
+                                      xs={12}
+                                    >
                                       <InputComponent
                                         isLabel
                                         label={"Source Bank"}
@@ -6390,7 +6329,14 @@ const ApplicationForm = ({
                                       />
                                     </Grid>
                                   )}
-                                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                  <Grid
+                                    item
+                                    xl={6}
+                                    lg={6}
+                                    md={6}
+                                    sm={12}
+                                    xs={12}
+                                  >
                                     <InputComponent
                                       isLabel
                                       label={"Cheque/Trans No"}
@@ -6398,20 +6344,34 @@ const ApplicationForm = ({
                                       size={"small"}
                                     />
                                   </Grid>
-                                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                  <Grid
+                                    item
+                                    xl={6}
+                                    lg={6}
+                                    md={6}
+                                    sm={12}
+                                    xs={12}
+                                  >
                                     <DateComponent
                                       label={"Cheque/Trans Date"}
                                       name={"cheque_transaction_date"}
                                       onChange={handleChange}
-                                    // value={selectedData?.branch}
-                                    // error={ErrorMessage.branch}
+                                      // value={selectedData?.branch}
+                                      // error={ErrorMessage.branch}
                                     />
                                   </Grid>
                                 </>
                               )}
                               {selectedMode == "Prize Money Adjustment" && (
                                 <>
-                                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                  <Grid
+                                    item
+                                    xl={6}
+                                    lg={6}
+                                    md={6}
+                                    sm={12}
+                                    xs={12}
+                                  >
                                     <InputComponent
                                       isLabel
                                       label={"Chit ID"}
@@ -6419,7 +6379,14 @@ const ApplicationForm = ({
                                       size={"small"}
                                     />
                                   </Grid>
-                                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                  <Grid
+                                    item
+                                    xl={6}
+                                    lg={6}
+                                    md={6}
+                                    sm={12}
+                                    xs={12}
+                                  >
                                     <InputComponent
                                       isLabel
                                       label={"Ticket No"}
@@ -6427,7 +6394,14 @@ const ApplicationForm = ({
                                       size={"small"}
                                     />
                                   </Grid>
-                                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                  <Grid
+                                    item
+                                    xl={6}
+                                    lg={6}
+                                    md={6}
+                                    sm={12}
+                                    xs={12}
+                                  >
                                     <InputComponent
                                       isLabel
                                       label={"Available Prize Amount"}
@@ -6456,31 +6430,42 @@ const ApplicationForm = ({
                             </Grid>
                           )}
                           {selected === "installments_due & recipt_track" && (
-                            <Grid sx={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                            <Grid
+                              sx={{
+                                display: "flex",
+                                flexDirection: "column",
+                                gap: "1rem",
+                              }}
+                            >
                               <Box>
                                 <div
                                   style={{
                                     display: "flex",
-                                    alignItems: 'center',
+                                    alignItems: "center",
                                     justifyContent: "space-between",
                                     padding: "0.5rem",
                                   }}
                                 >
-                                  <h1 style={{
-                                    fontSize: "16px",
-                                    fontWeight: 600,
-                                    color: "rgb(177, 208, 224)",
-                                    fontFamily: "Garet",
-                                  }}
-                                  >Installment Due Track</h1>
+                                  <h1
+                                    style={{
+                                      fontSize: "16px",
+                                      fontWeight: 600,
+                                      color: "rgb(177, 208, 224)",
+                                      fontFamily: "Garet",
+                                    }}
+                                  >
+                                    Installment Due Track
+                                  </h1>
                                   <TouchButton
                                     text={"Add"}
                                     sx={{ float: "right" }}
                                     onClick={openTransferModal}
                                     touchStyle={{
-                                      background: success, "& .css-6h10dy-MuiButtonBase-root-MuiButton-root:hover": {
-                                        background: '#32a852'
-                                      }
+                                      background: success,
+                                      "& .css-6h10dy-MuiButtonBase-root-MuiButton-root:hover":
+                                        {
+                                          background: "#32a852",
+                                        },
                                     }}
                                   />
                                 </div>
@@ -6498,14 +6483,16 @@ const ApplicationForm = ({
                                     padding: "0.5rem",
                                   }}
                                 >
-                                  <h1 style={{
-                                    fontSize: "16px",
-                                    fontWeight: 600,
-                                    color: "rgb(177, 208, 224)",
-                                    fontFamily: "Garet",
-                                  }}
-                                  >Recipt Track</h1>
-
+                                  <h1
+                                    style={{
+                                      fontSize: "16px",
+                                      fontWeight: 600,
+                                      color: "rgb(177, 208, 224)",
+                                      fontFamily: "Garet",
+                                    }}
+                                  >
+                                    Recipt Track
+                                  </h1>
                                 </div>
 
                                 <TableComponent
@@ -6515,19 +6502,20 @@ const ApplicationForm = ({
                                 />
                               </Box>
                             </Grid>
-
                           )}
                         </Grid>
-                        <Box sx={{
-                          width: '100%',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          padding: "24px"
-                        }}>
-
+                        <Box
+                          sx={{
+                            width: "100%",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            padding: "24px",
+                          }}
+                        >
                           <Box>
-                            {(selected === "collection_details" || selected === "dues_latest_details") && (
+                            {(selected === "collection_details" ||
+                              selected === "dues_latest_details") && (
                               <SubmitButton text={"Cancel"} />
                             )}
                           </Box>
@@ -6536,7 +6524,10 @@ const ApplicationForm = ({
                               <SubmitButton text={"Save"} />
                             )}
                             {selected === "dues_latest_details" && (
-                              <SubmitButton text={"Collect"} onClick={handleNext} />
+                              <SubmitButton
+                                text={"Collect"}
+                                onClick={handleNext}
+                              />
                             )}
                           </Box>
                         </Box>
@@ -6599,7 +6590,10 @@ const ApplicationForm = ({
                               cursor: "pointer",
                             }}
                           >
-                            <KeyboardBackspaceIcon onClick={goBackToTable} sx={{ marginTop: '0.15rem' }} />
+                            <KeyboardBackspaceIcon
+                              onClick={goBackToTable}
+                              sx={{ marginTop: "0.15rem" }}
+                            />
                           </div>
                         </div>
                         {Helpers.transformString(selected)}
@@ -6738,18 +6732,27 @@ const ApplicationForm = ({
                                   size={"small"}
                                 />
                               </Grid>
-                              <Box sx={{
-                                width: '100%',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'space-between',
-                                paddingBlockStart: "24px",
-                                paddingInlineStart:'16px'
-                              }}>
+                              <Box
+                                sx={{
+                                  width: "100%",
+                                  display: "flex",
+                                  alignItems: "center",
+                                  justifyContent: "space-between",
+                                  paddingBlockStart: "24px",
+                                  paddingInlineStart: "16px",
+                                }}
+                              >
                                 <Box>
                                   <TouchButton error text={"Close"} />
                                 </Box>
-                                <Box sx={{display:'flex',alignItems:'center',flexWrap:'wrap',gap:'0.5rem'}}>
+                                <Box
+                                  sx={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    flexWrap: "wrap",
+                                    gap: "0.5rem",
+                                  }}
+                                >
                                   <SubmitButton text={"Approved"} />
                                   <SubmitButton text={"Rejected"} />
                                   <SubmitButton text={"Cancel"} />
@@ -6759,31 +6762,42 @@ const ApplicationForm = ({
                           )}
 
                           {selected === "payment_track & recipt_track" && (
-                            <Grid sx={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                            <Grid
+                              sx={{
+                                display: "flex",
+                                flexDirection: "column",
+                                gap: "1rem",
+                              }}
+                            >
                               <Box>
                                 <div
                                   style={{
                                     display: "flex",
-                                    alignItems: 'center',
+                                    alignItems: "center",
                                     justifyContent: "space-between",
                                     padding: "0.5rem",
                                   }}
                                 >
-                                  <h1 style={{
-                                    fontSize: "16px",
-                                    fontWeight: 600,
-                                    color: "rgb(177, 208, 224)",
-                                    fontFamily: "Garet",
-                                  }}
-                                  >Payments Track</h1>
+                                  <h1
+                                    style={{
+                                      fontSize: "16px",
+                                      fontWeight: 600,
+                                      color: "rgb(177, 208, 224)",
+                                      fontFamily: "Garet",
+                                    }}
+                                  >
+                                    Payments Track
+                                  </h1>
                                   <TouchButton
                                     text={"Track"}
                                     sx={{ float: "right" }}
                                     onClick={openTransferModal}
                                     touchStyle={{
-                                      background: success, "& .css-6h10dy-MuiButtonBase-root-MuiButton-root:hover": {
-                                        background: '#32a852'
-                                      }
+                                      background: success,
+                                      "& .css-6h10dy-MuiButtonBase-root-MuiButton-root:hover":
+                                        {
+                                          background: "#32a852",
+                                        },
                                     }}
                                   />
                                 </div>
@@ -6802,14 +6816,16 @@ const ApplicationForm = ({
                                     padding: "0.5rem",
                                   }}
                                 >
-                                  <h1 style={{
-                                    fontSize: "16px",
-                                    fontWeight: 600,
-                                    color: "rgb(177, 208, 224)",
-                                    fontFamily: "Garet",
-                                  }}
-                                  >Receipt Track</h1>
-
+                                  <h1
+                                    style={{
+                                      fontSize: "16px",
+                                      fontWeight: 600,
+                                      color: "rgb(177, 208, 224)",
+                                      fontFamily: "Garet",
+                                    }}
+                                  >
+                                    Receipt Track
+                                  </h1>
                                 </div>
 
                                 <TableComponent
@@ -6819,10 +6835,8 @@ const ApplicationForm = ({
                                 />
                               </Box>
                             </Grid>
-
                           )}
                         </Grid>
-
                       </Grid>
                     </Grid>
                   </Card>

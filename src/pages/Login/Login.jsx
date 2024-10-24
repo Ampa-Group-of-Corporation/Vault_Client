@@ -5,10 +5,7 @@ import LoginImg1 from "../../components/assets/vault_image.png";
 import InputComponent from "../../components/InputComponent";
 import { instance } from "../../utills/instance";
 import { useNavigate } from "react-router-dom";
-import {
-  // createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-} from "firebase/auth";
+import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "../../utills/firebase_config";
 import { notifySuccess } from "../../components/NotificationService/Notification";
 
@@ -33,7 +30,6 @@ const Login = () => {
     if (state.pwd === "") {
       setState({ ...state, error: "Please enter the password !" });
     }
-    
     try {
       current_pwd = state.pwd;
       const response = await instance.post(`/auth_creditials`, {
@@ -42,14 +38,11 @@ const Login = () => {
       });
 
       setEmpRole(response.data);
-      console.log("dataa", response.data);
-        
       const employeeRole = response.data?.emp_role;
-      console.log("employeeRole",employeeRole); 
       if (employeeRole) {
-        localStorage.setItem("employee_Role", employeeRole); 
+        localStorage.setItem("employee_Role", employeeRole);
       }
-      
+
       return { data: response.data, status: response.status };
     } catch (error) {
       setEmp_idError({ ...emp_idError, error: error.response.data.error });
@@ -96,7 +89,6 @@ const Login = () => {
     } catch (error) {
       setLoading(false);
       if (error.response) {
-        console.log("Server error response:", error.response);
         setState({
           ...state,
           error: error.response.data.message || "Something went wrong!",
@@ -109,7 +101,6 @@ const Login = () => {
   const handleKeyPress = (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
-      console.log("Enter pressed");
       handleLogInSubmit();
     }
   };

@@ -1,4 +1,4 @@
-import { Box, Grid, Card, Modal } from "@mui/material";
+import { Box, Grid, Card, Modal, Dialog } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import { background_color } from "../../utills/style";
 import DropDown from "../../components/DropDown";
@@ -10,9 +10,8 @@ import { GrDocument, GrDocumentStore } from "react-icons/gr";
 import DateComponent from "../../components/DateComponent";
 import TouchButton from "../../components/Buttons/TouchButton";
 import ModalComponent from "../../components/ModalComponent";
-import CheckBoxComponent from "../../components/CheckBoxComponent";
-import axios from "axios";
 import { instance } from "../../utills/instance";
+import Loader from "../../components/loader/Loader";
 
 const heading = [
   { id: 1, head: "chit_id" },
@@ -23,72 +22,13 @@ const heading = [
   { id: 6, head: "active_status" },
 ];
 
-const rows = [
-  {
-    s_no: 1,
-    chit_id: "20000/513/25",
-    members: 25,
-    amount: 300000,
-    duration: 25,
-    approved_status: "Approved",
-    active_status: "isActive",
-  },
-  {
-    s_no: 2,
-    chit_id: "MC10L/2020/0001",
-    members: 50,
-    amount: 2500000,
-    duration: 50,
-    approved_status: "Approved",
-    active_status: "isActive",
-  },
-  ,
-  {
-    s_no: 3,
-    chit_id: "MC15L/2020/0001",
-    members: 50,
-    amount: 500000,
-    duration: 50,
-    approved_status: "Pending",
-    active_status: "Experid",
-  },
-  ,
-  {
-    s_no: 4,
-    chit_id: "MC4L/2021/0001",
-    members: 36,
-    amount: 1000000,
-    duration: 36,
-    approved_status: "Rejected",
-    active_status: "Experid",
-  },
-  ,
-  {
-    s_no: 5,
-    chit_id: "MC10L/2020/0001",
-    members: 25,
-    amount: 2500000,
-    duration: 25,
-    approved_status: "Pending",
-    active_status: "isActive",
-  },
-  {
-    s_no: 6,
-    chit_id: "MC10L/2020/0001",
-    members: 50,
-    amount: 500000,
-    duration: 50,
-    approved_status: "Rejected",
-    active_status: "Experied",
-  },
-];
-
 const Dashboard = () => {
   const [hoverIndex, setHoverIndex] = useState(null);
   const [seriesOpen, setSeriesOpen] = useState(false);
   const [selectedSeries, setSelectedSeries] = useState(false);
   const [seriesCreation, setSeriesCreation] = useState();
-  // const { containerRef, scrollToTop } = useScrollToTop();
+  const [loading, setLoading] = useState(true);
+
   const seriesModalOpen = () => {
     setSeriesOpen(true);
   };
@@ -101,19 +41,34 @@ const Dashboard = () => {
 
   useEffect(() => {
     const fetchData = async () => {
+      setLoading(true);
       try {
         const response = await instance.get("getGroups");
         setSeriesCreation(response?.data);
-
-        // console.log("getGroup creation", response.data);
       } catch (error) {
         console.error("Error fetching data:", error);
+      } finally {
+        setLoading(false);
       }
     };
 
     fetchData();
   }, []);
-console.log("checking...",selectedSeries);
+
+  if (loading) {
+    return (
+      <Dialog
+        open={true}
+        sx={{
+          "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
+            backgroundColor: "#ffffff4f",
+          },
+        }}
+      >
+        <Loader />
+      </Dialog>
+    );
+  }
 
   const arr = [
     {
@@ -202,15 +157,14 @@ console.log("checking...",selectedSeries);
               rows={seriesCreation}
               selectedData={setSelectedSeries}
               openModal
-              
             />
           </Box>
           <ModalComponent
-           open={seriesOpen}
-           onClose={seriesModalclose}
-           seriesCretion
-          
-         />
+            open={seriesOpen}
+            onClose={seriesModalclose}
+            seriesCretion
+            width={"400px"}
+          />
         </Box>
       </Card>
       <Modal
@@ -237,22 +191,13 @@ console.log("checking...",selectedSeries);
             alignItems: "center",
           }}
         >
-          {EmployeeRoleType !== "senior_manager" ? (
-           <ModalComponent
-           open={seriesOpen}
-           onClose={seriesModalclose}
-           seriesCretion
-           selectedData={selectedSeries}
-         />
-          ) : (
-            <ApplicationForm
-              data={arr}
-              hoverIndex={hoverIndex}
-              setHoverIndex={setHoverIndex}
-              modalForm
-              selectedData={selectedSeries}
-            />
-          )}
+          <ApplicationForm
+            data={arr}
+            hoverIndex={hoverIndex}
+            setHoverIndex={setHoverIndex}
+            modalForm
+            selectedData={selectedSeries}
+          />
         </Card>
       </Modal>
     </div>
