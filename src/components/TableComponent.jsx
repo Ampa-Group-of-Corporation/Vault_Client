@@ -11,13 +11,15 @@ import { bg_color } from "../utills/style";
 import Helpers from "../utills/Helpers";
 import SyncAltIcon from "@mui/icons-material/SyncAlt";
 import Pagination from "./Pagination/Pagination";
-import { Tooltip, Typography, Select, MenuItem, Box, Grid } from "@mui/material";
+import { Tooltip, Typography, Select, MenuItem, Box, Grid, Checkbox } from "@mui/material";
 import Loader from "./loader/Loader";
 import DropDown from "./DropDown";
 import SearchComponent from "./SearchComponent";
 import DateComponent from "./DateComponent";
 import SubmitButton from "./Buttons/SubmitButton";
 import dayjs from "dayjs";
+import { CheckBox } from "@mui/icons-material";
+import CheckBoxComponent from "./CheckBoxComponent";
 
 const StyledTableContainer = styled(TableContainer)`
   &::-webkit-scrollbar {
@@ -82,6 +84,7 @@ const TableComponent = ({
       date: { ...prev.date, [key]: value }
     }));
   };
+
   const filteredRows = rows?.filter((row) => {
     const searchFilters = filterOptions?.searchFields?.every(({ key }) => {
       if (!filters?.search?.[key]) return true;
@@ -100,6 +103,7 @@ const TableComponent = ({
 
     return searchFilters && dropdownFilters && dateFilters;
   });
+
   const handleReset = () => {
     setFilters({
       search: "",
@@ -114,33 +118,62 @@ const TableComponent = ({
   }
   const handleSort = (key) => {
     let direction = "asc";
+
     if (sortConfig.key === key && sortConfig.direction === "asc") {
       direction = "desc";
+    } else if (sortConfig.key === key && sortConfig.direction === "desc") {
+      direction = "asc";
     }
+
     setSortConfig({ key, direction });
   };
 
-  const sortedRows = React.useMemo(() => {
+  const sortedFilteredRows = React.useMemo(() => {
     if (sortConfig.key) {
-      return [...rows].sort((a, b) => {
+      return [...filteredRows].sort((a, b) => {
         if (a[sortConfig.key] < b[sortConfig.key]) return sortConfig.direction === "asc" ? -1 : 1;
         if (a[sortConfig.key] > b[sortConfig.key]) return sortConfig.direction === "asc" ? 1 : -1;
         return 0;
       });
     }
-    return rows;
-  }, [rows, sortConfig]);
+    return filteredRows;
+  }, [filteredRows, sortConfig]);
+
+  const paginatedRows = sortedFilteredRows.slice(
+    (currentPage - 1) * rowsPerPage,
+    currentPage * rowsPerPage
+  );
 
   const handleRowsPerPageChange = (event) => {
     setRowsPerPage(parseInt(event.target.value, 10));
-    setCurrentPage(1); // Reset to first page when changing rows per page
+    setCurrentPage(1);
   };
 
   const getSelectedData = (data) => {
-    console.log("selectected data ...", data)
     if (openModal) selectedData(data);
   };
 
+  const handleSelectAll = () => {
+    const isAllSelected = selected.length === paginatedRows.length;
+    if (!isAllSelected) {
+      setSelected(paginatedRows.map(row => row.s_no));
+    } else {
+      setSelected([]);
+    }
+  };
+  console.log(".....",selected)
+  const handleSelectRow = (rowSNo) => {
+    setSelected((prevSelected) => {
+      if (prevSelected.includes(rowSNo)) {
+        // If the row is already selected, remove it
+        return prevSelected.filter((id) => id !== rowSNo);
+      } else {
+        // If not selected, add it
+        return [...prevSelected, rowSNo];
+      }
+    });
+  };
+  
   return (
     <div style={{ width: "100%" }} className="table-pagenation">
       <Box
@@ -221,6 +254,7 @@ const TableComponent = ({
                   }}
                   align="left"
                 >
+                 
                   {Helpers.transform(item.head) === "s_no" ? (
                     <div
                       style={{
@@ -229,21 +263,22 @@ const TableComponent = ({
                         gap: "4px",
                       }}
                     >
-                      {/* <Checkbox
-                        sx={{ color: "#fff" }}
-                        checked={isSelectedAll}
-                        onChange={handleSelectAll}
-                        inputProps={{ "aria-label": "select all rows" }}
-                        onClick={(e) => e.stopPropagation()}
-                      /> */}
-
                       <div
                         onClick={() => handleSort(Helpers.transform(item.head))}
                         style={{
                           display: "flex",
                           gap: "4px",
                         }}
-                      >
+                      > 
+                      
+                        { checkBox && (
+                         <CheckBoxComponent
+                         sx={{ color: "#fff", position: "relative", left: '1rem' }}
+                         checked={selected.length === paginatedRows.length}
+                         onChange={handleSelectAll}
+                         onClick={(e) => e.stopPropagation()}
+                       />
+                        )}
                         S.No
                         {sortConfig.key === Helpers.transform(item.head) ? (
                           sortConfig.direction === "asc" ? (
@@ -285,6 +320,7 @@ const TableComponent = ({
                         minWidth: "120px",
                       }}
                     >
+                      
                       {item?.change ? item?.change(item?.change) : Helpers.transformString(item?.head)}
                       {sortConfig.key === Helpers.transform(item.head) ? (
                         sortConfig.direction === "asc" ? (
@@ -317,13 +353,14 @@ const TableComponent = ({
                     </div>
                   )}
                 </TableCell>
+
               ))}
             </TableRow>
           </TableHead>
           <TableBody>
-            {filteredRows?.length > 0 ? (
-              filteredRows
-                .slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage)
+
+            {paginatedRows?.length > 0 ? (
+              paginatedRows
                 .map((row, rowIndex) => (
                   <TableRow
                     key={rowIndex}
@@ -338,6 +375,7 @@ const TableComponent = ({
                     }}
                     onClick={() => getSelectedData(row)}
                   >
+
                     {heading?.map((e, cellIndex) => (
                       <TableCell
                         key={cellIndex}
@@ -356,6 +394,7 @@ const TableComponent = ({
                               : "0.5px solid rgb(255 255 255 / 50%)",
                         }}
                       >
+
                         {Helpers.transform(e.head) === "s_no" ? (
                           <div
                             style={{
@@ -364,8 +403,16 @@ const TableComponent = ({
                               alignItems: "center",
                             }}
                           >
+                             { checkBox && (
+                               <CheckBoxComponent
+                               sx={{ color: "#fff" }}
+                               checked={selected.includes(row.s_no)}
+                               onChange={() => handleSelectRow(row.s_no)}
+                               onClick={(e)=> e.stopPropagation()}
+                             />
+                             )}
                             <Typography sx={{ padding: "0.5rem" }}>
-                              {row?.[Helpers.transform(e.head)] ?? null}
+                              {row?.[Helpers.transform(e.head)] || rowIndex + 1}
                             </Typography>
                           </div>
                         ) : Helpers.transform(e.head) === "status" ? (
@@ -408,6 +455,7 @@ const TableComponent = ({
                                 fontWeight: 600,
                               }}
                             >
+
                               {row?.status ?? null}{" "}
                             </Typography>
                           </div>
@@ -421,24 +469,26 @@ const TableComponent = ({
                   </TableRow>
                 ))
             ) : (
-              <TableRow  
-              sx={{
-                "&:last-child td, &:last-child th": {
-                  borderBottom: "0.5px solid rgb(255 255 255 / 50%)",
-                },
-                "&:nth-of-type(odd)": {
-                  backgroundColor: "rgba(255,255,255,0.07)",
-                },
-                cursor: "pointer",
-              }}>
+              <TableRow
+                sx={{
+                  "&:last-child td, &:last-child th": {
+                    borderBottom: "0.5px solid rgb(255 255 255 / 50%)",
+                  },
+                  "&:nth-of-type(odd)": {
+                    backgroundColor: "rgba(255,255,255,0.07)",
+                  },
+                  cursor: "pointer",
+                }}>
                 <TableCell
                   colSpan={heading?.length}
-                  style={{ textAlign: "center", padding: "16px",color: "#e5e5e5",
+                  style={{
+                    textAlign: "center", padding: "16px", color: "#e5e5e5",
                     fontWeight: 600,
                     borderBottom: "none",
                     verticalAlign: "middle",
                     fontSize: "14px",
-                    fontFamily: "Garet", }}
+                    fontFamily: "Garet",
+                  }}
                 >
                   No data found
                 </TableCell>

@@ -58,7 +58,7 @@ const DropDown = ({ isLabel, label, isSearch, data, name, value, onChange ,multi
   };
 const handleDelete = (val,e) =>{
     e.stopPropagation();
-    const newSelectedValues = value.filter((v) => v !== val);
+    const newSelectedValues = value?.filter((v) => v !== val);
     onChange({ target: { name, value: newSelectedValues } });
 }
   const filteredOptions = data?.filter((item) =>

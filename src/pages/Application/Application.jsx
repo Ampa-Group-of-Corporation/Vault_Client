@@ -15,6 +15,8 @@ import TouchButton from "../../components/Buttons/TouchButton";
 import ModalComponent from "../../components/ModalComponent";
 import Dialog from '@mui/material/Dialog';
 import Loader from "../../components/loader/Loader";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchDynamicResource } from "../../redux/resourceSlice";
 // import { useLoader } from "../../components/loader/UseLoader";
 
 const tabNames = [
@@ -28,16 +30,14 @@ const tabNames = [
 ];
 
 const allAplicationHeading = [
-  { id: 1, head: "S No" },
-  { id: 2, head: "Chit Id" },
-  { id: 3, head: "ID" },
-  { id: 4, head: "Customer Type" },
-  { id: 5, head: "Name" },
-  { id: 6, head: "Branch" },
-  { id: 7, head: "Canvasser Name" },
-  { id: 8, head: "Transfer Status" },
-  { id: 9, head: "Remarks" }
+  { id: 1, head: "id" },
+  { id: 2, head: "chit_id" },
+  { id: 4, head: "email" },
+  { id: 5, head: "full_name" },
+  { id: 6, head: "branch" },
+  { id: 7, head: "canvasser_comment" }
 ];
+
 const suretyHeadings = [
   { id: 1, head: "S No" },
   { id: 2, head: "Created By" },
@@ -49,32 +49,18 @@ const suretyHeadings = [
   { id: 8, head: "Surety ID" },
   { id: 9, head: "Surety Info" },
 ]
-const applicationDummy = [
-  {
-    s_no: 1,
-    chit_id: "20000/514/25",
-    id: "UID84723",
-    customer_type: "Old",
-    name: "John Doe",
-    branch: "chennai",
-    canvasser_name: "Jane Smith",
-    transfer_status: "Waiting First Approval",
-    remarks: "App First Approval is False"
-  },
-  {
-    s_no: 2,
-    chit_id: "20000/513/25",
-    id: "UID84724",
-    customer_type: "New",
-    name: "John cena",
-    branch: "salem",
-    canvasser_name: " Smith",
-    transfer_status: "Waiting First Approval",
-    remarks: "	Re- consider	"
-  },
-
-  
+const suretyHeading = [
+  { id: 1, head: "S No" },
+  { id: 2, head: "Created By" },
+  { id: 3, head: "Final Level Status" },
+  { id: 4, head: "First Level Status" },
+  { id: 5, head: "Full Name" },
+  { id: 6, head: "Member Name" },
+  { id: 7, head: "Applicant ID" },
+  { id: 8, head: "Surety ID" },
+  { id: 9, head: "Surety Info" },
 ]
+
 const transferCreation = [
   { id: 1, head: "Lot No" },
   { id: 2, head: "Chit Id" },
@@ -286,10 +272,15 @@ const Application = () => {
   const [showForm, setShowForm] = useState(false);
   const [openModal, setOpenModal] = useState(false);
   const [selectedRowData, setSelectedRowData] = useState({});
+  const applications = useSelector((state) => state.resource.resources.getAllApplications)
 
- 
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+      dispatch(fetchDynamicResource({ resourceType:"getAllApplications" }));
+  }, [dispatch]);
+
   const openApplicationModel = (rowData) => {
-    console.log("row datta",rowData)
     setSelectedRowData(rowData);
     setShowForm(true);
   };
@@ -432,6 +423,13 @@ const Application = () => {
     ],
   };
 
+  const convertApplication = {
+    searchFields: [
+      { key: "created_by", label: "Create By", placeholder: "Search by Created By" },
+      { key: "surety_id", label: "Surety ID", placeholder: "Search by SuretyID" }
+    ],
+  };
+
   const RemovelFiltration = {
     searchFields: [
       { key: "chit_id", label: "ChitID", placeholder: "Search by ChitID" }
@@ -479,10 +477,11 @@ console.log("checking...",selectedRowData);
                       ) : (
                         <TableComponent
                           heading={allAplicationHeading}
-                          rows={applicationDummy}
+                          rows={applications}
                           openModal
                           selectedData={(e)=>{setSelectedRowData(e);setShowForm(true)}}
                           filterOptions={AllApplication}
+                         
                         />
                       )
                     }
@@ -600,6 +599,7 @@ console.log("checking...",selectedRowData);
                           rows={formattedData}
                           style={{ marginTop: 1 }}
                           filterOptions={RemovelFiltration}
+                          
                         />
                       )}
                   </Box>
@@ -622,12 +622,16 @@ console.log("checking...",selectedRowData);
                       </Dialog>
                     ) : (
                 <TableComponent
-                  heading={suretyHeadings}
+                  heading={suretyHeading}
                   style={{ marginTop: 1 }}
                   openModal
                   selectedData={openSuretyModel}
                   rows={suretyDetailsList}
-                /> )}</>
+                  checkBox
+                  filterOptions={convertApplication}
+                /> 
+                )}
+                </>
                 )
               }
               {
@@ -652,6 +656,7 @@ console.log("checking...",selectedRowData);
                   openModal
                   selectedData={openSuretyModel}
                   rows={suretyDetailsList}
+                 
                 /> )}</>
                 )
               }

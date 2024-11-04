@@ -1,7 +1,7 @@
 import { Box, Checkbox, FormControlLabel, Typography } from "@mui/material";
 import React from "react";
 
-const CheckBoxComponent = ({ name, checkLabel, checked, onChange, size }) => {
+const CheckBoxComponent = ({ name, checkLabel, checked, onChange, size ,onClick}) => {
   const handleCheckboxChange = () => {
     onChange({ target: { name, value: checkLabel === "Yes" ? "yes" : "no" } });
   };
@@ -21,6 +21,7 @@ const CheckBoxComponent = ({ name, checkLabel, checked, onChange, size }) => {
             onChange={handleCheckboxChange}
             sx={{ color: "#b1d0e0" }}
             size={size}
+            onClick={onClick}
           />
         }
         label={checkLabel}
@@ -32,7 +33,8 @@ const CheckBoxComponent = ({ name, checkLabel, checked, onChange, size }) => {
           },"& .MuiFormControlLabel-label": {
             fontSize: "12px", 
             padding:"1px"
-          },
+          }
+          
         }}
       />
     </Box>

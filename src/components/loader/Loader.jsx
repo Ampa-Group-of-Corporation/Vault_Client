@@ -5,7 +5,7 @@ const Loader = () => {
   return (
     <div className='loader-overlay'>
       <div className='loader'>
-        <img src='http://192.168.1.7:8080/uploads/1729157481009-login-img.png' alt='logo' width={100} 
+        <img src='http://192.168.1.6:8080/uploads/1729157481009-login-img.png' width={100} 
         style={{padding: '3.8px 3.0px 0 0'}}
         />
       </div>
