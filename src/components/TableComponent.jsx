@@ -18,7 +18,6 @@ import SearchComponent from "./SearchComponent";
 import DateComponent from "./DateComponent";
 import SubmitButton from "./Buttons/SubmitButton";
 import dayjs from "dayjs";
-import { CheckBox } from "@mui/icons-material";
 import CheckBoxComponent from "./CheckBoxComponent";
 
 const StyledTableContainer = styled(TableContainer)`
@@ -161,7 +160,6 @@ const TableComponent = ({
       setSelected([]);
     }
   };
-  console.log(".....",selected)
   const handleSelectRow = (rowSNo) => {
     setSelected((prevSelected) => {
       if (prevSelected.includes(rowSNo)) {
