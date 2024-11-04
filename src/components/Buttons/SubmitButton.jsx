@@ -2,6 +2,7 @@ import React, { useRef } from "react";
 import "./style.css";
 
 const SubmitButton = ({ text, onClick, buttonStyle }) => {
+  
   const buttonRef = useRef(null);
 
   const animateButton = (e) => {
