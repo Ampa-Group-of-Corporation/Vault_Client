@@ -22,7 +22,8 @@ const ModalComponent = ({
   selectedData,
   chargesDiscountCretion,
   paymentTrackCretion,
-  width
+  width,
+  testing
 }) => {
   const Branch = [
     { id: 1, name: "Mayiladurai" },
@@ -95,10 +96,15 @@ const ModalComponent = ({
   const [seriesCreation, setSeriesCreation] = useState({
     chit_id: "",
     amount: "",
+    monthly_due:"",
     branch: "",
     duration_type: "",
     member: "",
   });
+  console.log("series..",seriesCreation);
+
+  console.log(selectedData,"...........................")
+  
   const [convertAmount, setConvertAmount] = useState("");
   const [alphabetCount, setAlphabetCount] = useState(0);
   const [alreadyConverted, setAlreadyConverted] = useState(false);
@@ -159,11 +165,12 @@ const ModalComponent = ({
         ...seriesCreation,
         chit_id: `MC${seriesCreation.chit_id}`,
         amount: convertAmount,
+        
       };
 
-      const response = await instance.post("createGroup", {
+      const response = await instance.post("createGroup", 
         updatedData,
-      });
+      );
       const data = await response.json();
       console.log("Response from server:", data);
       onClose();
@@ -171,6 +178,7 @@ const ModalComponent = ({
       console.error("Error submitting form:", error);
     }
   };
+
   return (
     <Modal
       open={open}
@@ -413,6 +421,9 @@ const ModalComponent = ({
          selectedPagination
          />  
         )}
+        {testing&&<>
+          <p>bfbfgfg</p>
+        </>}
         {seriesCretion && (
           <Grid container spacing={2}>
             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -423,7 +434,7 @@ const ModalComponent = ({
                 data={Branch}
                 onChange={handleChange}
                 name={"branch"}
-                value={seriesCreation.branch}
+                value={selectedData?.branch}
               />
             </Grid>
             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -442,10 +453,21 @@ const ModalComponent = ({
               <InputComponent
                 isLabel
                 label={"Amount"}
-                value={convertAmount}
+                value={selectedData?.amount}
                 size={"small"}
                 onChange={handleChange}
                 name={"amount"}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent
+                isLabel
+                label={"Monthly Due"}
+                value={seriesCreation.monthly_due}
+                number
+                size={"small"}
+                onChange={handleChange}
+                name={"monthly_due"}
               />
             </Grid>
             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
