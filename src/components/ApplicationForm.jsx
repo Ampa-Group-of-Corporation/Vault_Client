@@ -779,6 +779,7 @@ const ApplicationForm = ({
     return true;
   };
 
+
   const handleNext = () => {
 
     const currentSection = data[currentIndex]?.name;
@@ -790,6 +791,10 @@ const ApplicationForm = ({
         setSelected(data[currentIndex + 1].name);
       }
     }
+
+    // if (currentIndex < data.length - 1) {
+    //   setSelected(data[currentIndex + 1].name);
+    // }
 
   };
   const handleNextSave = () => {

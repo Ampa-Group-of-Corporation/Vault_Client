@@ -5,11 +5,8 @@ import LoginImg1 from "../../components/assets/vault_image.png";
 import InputComponent from "../../components/InputComponent";
 import { instance } from "../../utills/instance";
 import { useNavigate } from "react-router-dom";
-import {
-  // createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-} from "firebase/auth";
-// import { auth } from "../../utills/firebase_config";
+import { signInWithEmailAndPassword } from "firebase/auth";
+import { auth } from "../../utills/firebase_config";
 import { notifySuccess } from "../../components/NotificationService/Notification";
 
 const Login = () => {
@@ -39,21 +36,18 @@ const Login = () => {
         emp_id: `EMP_MFC_${state.emp_id}`,
         pwd: state.pwd,
       });
+
       setEmpRole(response.data);
-      console.log("dataa", response.data);
+      const employeeRole = response.data?.emp_role;
+      if (employeeRole) {
+        localStorage.setItem("employee_Role", employeeRole);
+      }
 
       return { data: response.data, status: response.status };
     } catch (error) {
       setEmp_idError({ ...emp_idError, error: error.response.data.error });
     }
   };
-
-  useEffect(() => {
-    const employeeRole = empRole?.emp_role;
-    if (employeeRole) {
-      localStorage.setItem("employee_Role", employeeRole);
-    }
-  }, [empRole]);
 
   const handleLogInSubmit = async (e) => {
     setLoading(true);
@@ -63,7 +57,7 @@ const Login = () => {
         const email = auth_response?.data?.email;
         try {
           const userCredential = await signInWithEmailAndPassword(
-            // auth,
+            auth,
             auth_response?.data?.email,
             state.pwd
           );
@@ -95,7 +89,6 @@ const Login = () => {
     } catch (error) {
       setLoading(false);
       if (error.response) {
-        console.log("Server error response:", error.response);
         setState({
           ...state,
           error: error.response.data.message || "Something went wrong!",
@@ -108,7 +101,6 @@ const Login = () => {
   const handleKeyPress = (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
-      console.log("Enter pressed");
       handleLogInSubmit();
     }
   };

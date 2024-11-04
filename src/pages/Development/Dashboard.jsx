@@ -1,4 +1,4 @@
-import { Box, Grid, Card, Modal } from "@mui/material";
+import { Box, Grid, Card, Modal, Dialog } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import { background_color } from "../../utills/style";
 import DropDown from "../../components/DropDown";
@@ -10,86 +10,25 @@ import { GrDocument, GrDocumentStore } from "react-icons/gr";
 import DateComponent from "../../components/DateComponent";
 import TouchButton from "../../components/Buttons/TouchButton";
 import ModalComponent from "../../components/ModalComponent";
-import CheckBoxComponent from "../../components/CheckBoxComponent";
-import axios from "axios";
 import { instance } from "../../utills/instance";
+import Loader from "../../components/loader/Loader";
 
 const heading = [
-  { id: 1, head: "chit_id"},
+  { id: 1, head: "chit_id" },
   { id: 2, head: "member" },
   { id: 3, head: "amount" },
   { id: 4, head: "duration" },
   { id: 5, head: "approved_status" },
-  { id: 6, head: "active_status"}
-];
-
-const rows = [
-  {
-    s_no: 1,
-    chit_id: "20000/513/25",
-    members: 25,
-    amount: 300000,
-    duration: 25,
-    approved_status: 'Approved',
-    active_status: 'isActive',
-  },
-  {
-    s_no: 2,
-    chit_id: "MC10L/2020/0001",
-    members: 50,
-    amount: 2500000,
-    duration: 50,
-    approved_status: 'Approved',
-    active_status: "isActive",
-  },
-  ,
-  {
-    s_no: 3,
-    chit_id: "MC15L/2020/0001",
-    members: 50,
-    amount: 500000,
-    duration: 50,
-    approved_status: 'Pending',
-    active_status: 'Experid',
-  },
-  ,
-  {
-    s_no: 4,
-    chit_id: "MC4L/2021/0001",
-    members: 36,
-    amount: 1000000,
-    duration: 36,
-    approved_status: 'Rejected',
-    active_status: 'Experid',
-  },
-  ,
-  {
-    s_no: 5,
-    chit_id: "MC10L/2020/0001",
-    members: 25,
-    amount: 2500000,
-    duration: 25,
-    approved_status:'Pending' ,
-    active_status: "isActive",
-  },
-  {
-    s_no: 6,
-    chit_id: "MC10L/2020/0001",
-    members: 50,
-    amount: 500000,
-    duration: 50,
-    approved_status:'Rejected' ,
-    active_status: "Experied",
-  },
-  
+  { id: 6, head: "active_status" },
 ];
 
 const Dashboard = () => {
   const [hoverIndex, setHoverIndex] = useState(null);
   const [seriesOpen, setSeriesOpen] = useState(false);
   const [selectedSeries, setSelectedSeries] = useState(false);
-  const [seriesCreation,setSeriesCreation] = useState()
-  // const { containerRef, scrollToTop } = useScrollToTop();
+  const [seriesCreation, setSeriesCreation] = useState();
+  const [loading, setLoading] = useState(true);
+
   const seriesModalOpen = () => {
     setSeriesOpen(true);
   };
@@ -100,35 +39,37 @@ const Dashboard = () => {
     setSelectedSeries(false);
   };
 
-//   useEffect( async ()=> {
-//     const apiUrl = `http://192.168.1.5:8080/api/getGroups`;
+  useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      try {
+        const response = await instance.get("getGroups");
+        setSeriesCreation(response?.data);
+      } catch (error) {
+        console.error("Error fetching data:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-//         const response = await axios.get(apiUrl)
-//   setSeriesCreation(response)
-// console.log("seriess",seriesCreation);
+    fetchData();
+  }, []);
 
-//   },[])
+  if (loading) {
+    return (
+      <Dialog
+        open={true}
+        sx={{
+          "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
+            backgroundColor: "#ffffff4f",
+          },
+        }}
+      >
+        <Loader />
+      </Dialog>
+    );
+  }
 
-useEffect(() => {
-  const fetchData = async () => {
-    try {
-      const response = await instance.get('getGroups');
-      setSeriesCreation(response?.data);
-      
-      // console.log("getGroup creation", response.data);  
-
-    } catch (error) {
-      console.error("Error fetching data:", error);
-    }
-  };
-
-  fetchData();
-}, []);  
-
-const openSelectedGroup = (rowData) =>{
-  setSeriesCreation(rowData)
-  setSeriesOpen(true);
-}
   const arr = [
     {
       icon: (
@@ -175,8 +116,9 @@ const openSelectedGroup = (rowData) =>{
       ),
       name: "group_roc_details",
     },
-    
   ];
+
+  const EmployeeRoleType = localStorage.getItem("employee_Role");
   return (
     <div>
       <Card sx={{ background: background_color }}>
@@ -217,15 +159,13 @@ const openSelectedGroup = (rowData) =>{
               openModal
             />
           </Box>
-          <div>
-            <br />
-          </div>
+          <ModalComponent
+            open={seriesOpen}
+            onClose={seriesModalclose}
+            seriesCretion
+            width={"400px"}
+          />
         </Box>
-        <ModalComponent
-          open={seriesOpen}
-          onClose={seriesModalclose}
-          seriesCretion
-        />
       </Card>
       <Modal
         open={selectedSeries}
@@ -234,11 +174,11 @@ const openSelectedGroup = (rowData) =>{
           display: "flex",
           justifyContent: "center",
           alignItems: "center",
-          outline:'none',
-          "& .css-i9fmh8-MuiBackdrop-root-MuiModal-backdrop":{
-            background:"rgba(0, 10, 73, 0.70)",
-            outline:'none'
-          }
+          outline: "none",
+          "& .css-i9fmh8-MuiBackdrop-root-MuiModal-backdrop": {
+            background: "rgba(0, 10, 73, 0.70)",
+            outline: "none",
+          },
         }}
       >
         <Card
