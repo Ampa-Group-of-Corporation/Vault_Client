@@ -12,6 +12,7 @@ import TouchButton from "../../components/Buttons/TouchButton";
 import ModalComponent from "../../components/ModalComponent";
 import { instance } from "../../utills/instance";
 import Loader from "../../components/loader/Loader";
+import Cookies from "js-cookie";
 
 const heading = [
   { id: 1, head: "chit_id" },
@@ -24,20 +25,12 @@ const heading = [
 
 const Dashboard = () => {
   const [hoverIndex, setHoverIndex] = useState(null);
-  const [seriesOpen, setSeriesOpen] = useState(false);
   const [selectedSeries, setSelectedSeries] = useState(false);
   const [seriesCreation, setSeriesCreation] = useState();
+  const [modelCreation, setModelCreation] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  const seriesModalOpen = () => {
-    setSeriesOpen(true);
-  };
-  const seriesModalclose = () => {
-    setSeriesOpen(false);
-  };
-  const onCloseModal = () => {
-    setSelectedSeries(false);
-  };
+  const roleName = Cookies.get("employee_Role");
 
   useEffect(() => {
     const fetchData = async () => {
@@ -54,6 +47,16 @@ const Dashboard = () => {
 
     fetchData();
   }, []);
+
+  const handleSeriesModalOpen = () => {
+    setModelCreation(true);
+  };
+  const handleonCloseModal = () => {
+    if (modelCreation) {
+      setModelCreation(false);
+    }
+    setSelectedSeries(false);
+  };
 
   if (loading) {
     return (
@@ -118,7 +121,6 @@ const Dashboard = () => {
     },
   ];
 
-  const EmployeeRoleType = localStorage.getItem("employee_Role");
   return (
     <div>
       <Card sx={{ background: background_color }}>
@@ -145,7 +147,7 @@ const Dashboard = () => {
               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                 <TouchButton
                   text={"Add"}
-                  onClick={seriesModalOpen}
+                  onClick={handleSeriesModalOpen}
                   style={{ marginTop: 3 }}
                 />
               </Grid>
@@ -155,21 +157,27 @@ const Dashboard = () => {
             <TableComponent
               heading={heading}
               rows={seriesCreation}
-              selectedData={setSelectedSeries}
+              selectedData={
+                roleName === "general_manager"
+                  ? setModelCreation
+                  : setSelectedSeries
+              }
               openModal
             />
           </Box>
+
           <ModalComponent
-            open={seriesOpen}
-            onClose={seriesModalclose}
+            open={modelCreation}
+            onClose={handleonCloseModal}
             seriesCretion
+            selectedData={modelCreation}
             width={"400px"}
           />
         </Box>
       </Card>
       <Modal
         open={selectedSeries}
-        onClose={onCloseModal}
+        onClose={handleonCloseModal}
         sx={{
           display: "flex",
           justifyContent: "center",

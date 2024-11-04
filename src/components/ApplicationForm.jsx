@@ -963,7 +963,7 @@ const ApplicationForm = ({
     subsequent_auction_day_1,
     bankDetails = {},
     rocDetails = {},
-    taxDetails = {},
+    // taxDetails = {},
   } = selectedData || {};
 
   const {
@@ -1133,7 +1133,10 @@ const ApplicationForm = ({
       }));
     }
   };
-
+  const [taxDetails, setTaxDetails] = useState(() => {
+    return selectedData?.updated_tax ? JSON.parse(selectedData.updated_tax) : null;
+  });
+  
 
   const handleEditSave = async () => {
     try {
