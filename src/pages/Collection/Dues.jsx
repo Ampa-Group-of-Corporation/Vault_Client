@@ -8,6 +8,7 @@ import { FaRegListAlt } from "react-icons/fa";
 import { MdFollowTheSigns } from "react-icons/md";
 import { BsCollectionFill } from "react-icons/bs";
 import ModalComponent from "../../components/ModalComponent";
+
 const allAplicationHeading = [
     { id: 1, head: "S No" },
     { id: 2, head: "Branch" },

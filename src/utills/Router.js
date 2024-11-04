@@ -32,30 +32,30 @@ const Router = () => {
         { path: "home", element: <Home /> },
 
 
-        ...(getEmployeeRole === "senior manager" || getEmployeeRole === "general_manager"
-          ? [
-              { path: "development", element: <Dashboard /> },
-              { path: "development/groups", element: <Groups /> },
-              { path: "development/application", element: <Application /> },
-              { path: "development/reports", element: <Reports /> },
-            ]
-          : []),
-        // {
-        //   path: "development",
-        //   element: <Dashboard />,
-        // },
-        // {
-        //   path: "/development/groups",
-        //   element: <Groups />,
-        // },
-        // {
-        //   path: "/development/application",
-        //   element: <Application />,
-        // },
-        // {
-        //   path: "/development/reports",
-        //   element: <Reports />,
-        // },
+        // ...(getEmployeeRole === "senior manager" || getEmployeeRole === "general_manager"
+        //   ? [
+        //       { path: "development", element: <Dashboard /> },
+        //       { path: "development/groups", element: <Groups /> },
+        //       { path: "development/application", element: <Application /> },
+        //       { path: "development/reports", element: <Reports /> },
+        //     ]
+        //   : []),
+        {
+          path: "development",
+          element: <Dashboard />,
+        },
+        {
+          path: "/development/groups",
+          element: <Groups />,
+        },
+        {
+          path: "/development/application",
+          element: <Application />,
+        },
+        {
+          path: "/development/reports",
+          element: <Reports />,
+        },
         
         {
           path: "/hr",
