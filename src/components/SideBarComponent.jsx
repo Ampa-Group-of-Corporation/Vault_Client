@@ -3,11 +3,11 @@ import { Link, useLocation } from "react-router-dom";
 import { Sidebar } from "react-pro-sidebar";
 import CloseIcon from '@mui/icons-material/Close';
 import '../pages/Dashboard/Dashboard.css'
-import NavConfig from "../utills/NavConfig";
 import { Divider} from "@mui/material";
 import { styled } from "@mui/material/styles";
 import MfcIcon from "../components/assets/Images/login-img.png";
 import PopOver from "../components/PopOver";
+import { navItems } from "../utills/NavConfig";
 
 const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
   const [currentMenuItem, setCurrentMenuItem] = useState("");
@@ -19,7 +19,7 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
   const outSideRef = useRef(null);
   const [dulicateContent, setDulicateContent] = useState([]);
   const [route, setRoute] = useState("");
-  const navItems = NavConfig();
+
 
 
 

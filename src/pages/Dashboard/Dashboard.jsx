@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import "./Dashboard.css";
-import { Link, Outlet, useLocation,useNavigate } from "react-router-dom";
-import NavConfig from "../../utills/NavConfig";
+import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
+import  { navItems } from "../../utills/NavConfig";
 import { Box, Button, Divider, Grid, IconButton } from "@mui/material";
 import Badge from "@mui/material/Badge";
 import NotificationsIcon from "@mui/icons-material/Notifications";
@@ -17,6 +17,7 @@ import { font_color } from "../../utills/style";
 import Loader from "../../components/loader/Loader";
 import { auth } from "../../utills/firebase_config";
 import { instance } from "../../utills/instance";
+import Cookies from "universal-cookie";
 
 const Dashboard = () => {
   const [currentMenuItem, setCurrentMenuItem] = useState("");
@@ -31,9 +32,9 @@ const Dashboard = () => {
   const scrollTopRef = useRef(null);
   const sidebarRef = useRef(null);
   const outSideRef = useRef(null);
-  const navItems = NavConfig();
   
 
+  const cookies = new Cookies();
   const logout = async () => {
     try {
       const currentUser = auth.currentUser;
@@ -45,7 +46,7 @@ const Dashboard = () => {
 
       const response = await instance.post(
         "/logout",
-       
+
         {
           headers: {
             Authorization: `Bearer ${idToken}`,
@@ -56,8 +57,10 @@ const Dashboard = () => {
       if (response.status === 200) {
         await auth.signOut();
         console.log("User signed out successfully");
-        localStorage.clear()
+        cookies.remove("emp_role");
+        cookies.remove("department");
         navigation("/login");
+      
       }
     } catch (error) {
       console.log("Front end error during logout...", error);
@@ -73,7 +76,13 @@ const Dashboard = () => {
         <Button
           variant="contained"
           onClick={logout}
-          style={{backgroundColor: '#b71c1c', color: '#fff',fontFamily:'garet',fontWeight:'600' ,margin:5 }}
+          style={{
+            backgroundColor: "#b71c1c",
+            color: "#fff",
+            fontFamily: "garet",
+            fontWeight: "600",
+            margin: 5,
+          }}
         >
           Sign Out
         </Button>
@@ -108,7 +117,6 @@ const Dashboard = () => {
       document.removeEventListener("mouseover", handleClickOutside);
     };
   }, [route]);
-  
 
   useEffect(() => {
     const handleScroll = () => {
@@ -155,32 +163,31 @@ const Dashboard = () => {
       setDulicateContent([]);
     }
   };
- const handleOpenBar = () =>{
-  setIsSidebarVisible(!isSidebarVisible)
- }
- const path = pathname;
-  const segments = path.split('/').filter(Boolean);
- 
-const formattedSegments = segments.map(seg =>
-  seg.charAt(0).toUpperCase() + seg.slice(1).toLowerCase()
-);
- 
-const formattedPath = formattedSegments.join(' / ');
+  const handleOpenBar = () => {
+    setIsSidebarVisible(!isSidebarVisible);
+  };
+  const path = pathname;
+  const segments = path.split("/").filter(Boolean);
 
-const handleSidebarHover = () => {
-  setIsSidebarVisible(true);
-};
+  const formattedSegments = segments.map(
+    (seg) => seg.charAt(0).toUpperCase() + seg.slice(1).toLowerCase()
+  );
 
-const handleSidebarLeave = () => {
-  setIsSidebarVisible(false);
+  const formattedPath = formattedSegments.join(" / ");
 
-};
+  const handleSidebarHover = () => {
+    setIsSidebarVisible(true);
+  };
+
+  const handleSidebarLeave = () => {
+    setIsSidebarVisible(false);
+  };
   return (
     <main className={`dashboard-container ${isSearchActive ? "search" : ""}`}>
       {isSidebarVisible && (
         <div className="mobile_sideBar">
-          <SideBarComponent 
-            isSidebarVisible={isSidebarVisible} 
+          <SideBarComponent
+            isSidebarVisible={isSidebarVisible}
             toggleSidebar={handleOpenBar} // Pass toggle function to child
           />
         </div>
@@ -209,7 +216,10 @@ const handleSidebarLeave = () => {
               style={{ width: 120, height: 50, marginLeft: 2 }}
               alt="Avatar"
             />
-            <span className="name" style={{ paddingLeft: "10px",color:font_color }}>
+            <span
+              className="name"
+              style={{ paddingLeft: "10px", color: font_color }}
+            >
               @MFC
             </span>
           </div>
@@ -234,7 +244,7 @@ const handleSidebarLeave = () => {
                     dulicateContent={dulicateContent}
                     route={setRoute}
                     setSelectedSubMenu={setSelectedSubMenu}
-                    popHoverStyle={{textAlign:'center'}}
+                    popHoverStyle={{ textAlign: "center" }}
                     activeIcon={
                       <Link
                         href={item.route}
@@ -246,7 +256,7 @@ const handleSidebarLeave = () => {
                           setCurrentMenuItem(item.route);
                         }}
                       >
-                        <span style={{ color: "rgb(228, 187, 109", }} >
+                        <span style={{ color: "rgb(228, 187, 109" }}>
                           {item.icon}
                         </span>
                         &nbsp;{" "}
@@ -258,7 +268,6 @@ const handleSidebarLeave = () => {
                           //     ? "visible"
                           //     : "hidden",
                           // }}
-                         
                         >
                           {item.name}
                         </span>
@@ -267,13 +276,14 @@ const handleSidebarLeave = () => {
                   />
                 ) : (
                   <Link
-                    href={item.route}
+                  to={item.route}
                     key={item.id}
                     className={`menu-item ${
                       currentMenuItem === item.name ? "active" : ""
                     }`}
                     style={{ marginInlineStart: "20px" }}
                     onClick={() => {
+    
                       if (pathname === item.route) {
                         setSelectedSubMenu([]);
                       }
@@ -282,13 +292,7 @@ const handleSidebarLeave = () => {
                     <span style={{ color: "rgb(228, 187, 109" }}>
                       {item.icon}
                     </span>
-                    &nbsp;{" "}
-                    <span
-                      className="desc"
-                     
-                    >
-                      {item.name}
-                    </span>
+                    &nbsp; <span className="desc">{item.name}</span>
                   </Link>
                 )}
               </nav>
@@ -314,8 +318,8 @@ const handleSidebarLeave = () => {
               <MenuOutlinedIcon style={{ color: "#b1d0e0" }} />
             </IconButton>
           </Grid>
-          <Grid item xl={6} lg={6} md={6} sm={4} xs={4} >
-          <h1
+          <Grid item xl={6} lg={6} md={6} sm={4} xs={4}>
+            <h1
               className={`current`}
               style={{
                 textAlign: "center",

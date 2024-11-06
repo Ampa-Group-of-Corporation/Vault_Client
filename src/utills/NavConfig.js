@@ -4,118 +4,98 @@ import { HiOutlineCollection } from "react-icons/hi";
 import { IoConstructOutline, IoHomeOutline } from "react-icons/io5";
 import { PiUserList } from "react-icons/pi";
 import { RiAuctionLine, RiGalleryView2 } from "react-icons/ri";
+import Cookies from "universal-cookie";
 
-const NavConfig = () => {
-  const [employeeRole, setEmployeeRole] = useState(null);
+const cookies = new Cookies();
+const role = cookies.get("emp_role");
+const department = cookies.get("department");
 
-  useEffect(() => {
-    const role = localStorage.getItem("employee_Role");
-    if (role) {
-      setEmployeeRole(role);
-      console.log("Employee Role:", role);
-    }
-  }, []);
-  const navItems = [
-    {
-      id: 1,
-      route: "/home",
-      name: "Home",
-      icon: <IoHomeOutline />,
-    },
-    {
+export const navItems = [
+  {
+    id: 1,
+    route: "/home",
+    name: "Home",
+    icon: <IoHomeOutline />,
+  },
+  {
+    id: 2,
+    route: "/development",
+    name: "Dashboard",
+    icon: <RiGalleryView2 />,
+  },
+  ...(role === "associates" && department === "development"
+    ? [ {
       id: 2,
-      route: "/ceoDashboard",
-      name: "CEO Dashboard",
+      route: "/development",
+      name: "gowtham",
       icon: <RiGalleryView2 />,
     },
-    
-    {
-      id: 3,
-      route: "/development",
-      name: "Development",
-      icon: <IoConstructOutline />,
-      submenu: [
-        { id: 3, route: "/development/groups", text: "Groups" },
-        { id: 4, route: "/development/application", text: "Application" },
-        { id: 5, route: "/development/proposed", text: "Proposed" },
-        { id: 6, route: "/development/reports", text: "Reports" },
-      ],
-    },
-    {
-      id: 4,
-      route: "/hr",
-      name: "HR Section",
-      icon: <FaUser />,
-      submenu: [
-        { id: 5, route: "/hr", text: "Add Employee" },
-        { id: 6, route: "/hr/employeelist", text: "Employee List" },
-      ],
-    },
-    // ...(employeeRole === "senior manager"||employeeRole ==="general_manager"
-    //   ? [
-    //       {
-    //         id: 3,
-    //         route: "/development",
-    //         name: "Development",
-    //         icon: <IoConstructOutline />,
-    //         submenu: [
-    //           { id: 3, route: "/development/groups", text: "Groups" },
-    //           { id: 4, route: "/development/application", text: "Application" },
-    //           { id: 5, route: "/development/proposed", text: "Proposed" },
-    //           { id: 6, route: "/development/reports", text: "Reports" },
-    //         ],
-    //       },
-    //       {
-    //         id: 4,
-    //         route: "/hr",
-    //         name: "HR Section",
-    //         icon: <FaUser />,
-    //         submenu: [
-    //           { id: 5, route: "/hr", text: "Add Employee" },
-    //           { id: 6, route: "/hr/employeelist", text: "Employee List" },
-    //         ],
-    //       },
-    //     ]
-    //   : [
-    //     {
-    //       id: 7,
-    //       route: "/collection",
-    //       name: "Collection",
-    //       icon: <HiOutlineCollection />,
-    //       submenu: [
-    //         { id: 39, route: "/collection/dues", text: " Dues List" },
-    //         { id: 40, route: "/collection/paid", text: " Paid List" },
-    //       ],
-    //     },
-    //       {
-    //         id: 8,
-    //         route: "/auction",
-    //         name: "Auction",
-    //         icon: <RiAuctionLine />,
-    //       },
-    //       {
-    //         id: 9,
-    //         route: "/userlist",
-    //         name: "User List",
-    //         icon: <PiUserList />,
-    //       },
-    //     ]),
-    // ...(employeeRole === "hr"
-    //   ? [
-    //       {
-    //         id: 4,
-    //         route: "/hr",
-    //         name: "HR Section",
-    //         icon: <FaUser />,
-    //         submenu: [
-    //           { id: 5, route: "/hr", text: "Add Employee" },
-    //           { id: 6, route: "/hr/employeelist", text: "Employee List" },
-    //         ],
-    //       },
-    //     ]
-    //   : []),
-  ];
+       
+        {
+          id: 1,
+          // route: "/development/groups",
+          name: "Groups",
+          icon: <RiGalleryView2 />,
+          submenu: [
+            { id: 3, route: "/development/groups", text: "Groups" },
+            { id: 4, route: "/development/application", text: "Application" },
+            { id: 5, route: "/development/proposed", text: "Proposed" },
+            { id: 6, route: "/development/reports", text: "Reports" },
+          ],
+        },
+      ]
+    : []),
+  ...(role === "manager" && department === "development"
+    ? [
+        {
+          id: 1,
+          // route: "/home",
+          name: "Groups",
+          icon: <IoHomeOutline />,
+          submenu: [
+            { id: 2, route: "/development/groups", text: "Groups" },
+            { id: 3, route: "/development/application", text: "Application" },
+            { id: 4, route: "/development/proposed", text: "Proposed" },
+            { id: 5, route: "/development/reports", text: "Reports" },
+          ],
+        },
+      
+      ]
+    : []),
+    ...(role === "general_manager" && department === "development"
+      ? [
+          {
+            id: 1,
+            // route: "/home",
+            name: "Groups",
+            icon: <IoHomeOutline />,
+            submenu: [
+              { id: 2, route: "/development/groups", text: "Groups" },
+              { id: 3, route: "/development/application", text: "Application" },
+              { id: 4, route: "/development/proposed", text: "Proposed" },
+              { id: 5, route: "/development/reports", text: "Reports" },
+            ],
+          },
+          
+        ]
+      : []),
+      ...(role === "senior_manager" && department === "development"
+        ? [
+            {
+              id: 1,
+              // route: "/home",
+              name: "Groups",
+              icon: <IoHomeOutline />,
+              submenu: [
+                { id: 2, route: "/development/groups", text: "Groups" },
+                { id: 3, route: "/development/application", text: "Application" },
+                { id: 4, route: "/development/proposed", text: "Proposed" },
+                { id: 5, route: "/development/reports", text: "Reports" },
+              ],
+            },
+         
+          ]
+        : []),
 
-  return navItems;
-};
-export default NavConfig;
+];
+

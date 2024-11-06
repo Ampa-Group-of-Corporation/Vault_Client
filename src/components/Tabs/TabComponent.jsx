@@ -6,6 +6,11 @@ import Box from "@mui/material/Box";
 import { background_color, btn_color } from "../../utills/style";
 
 const AntTabs = styled(Tabs)({
+
+// "& .MuiBox-root .css-8atqhb":{
+// width:'fitContent'
+// },
+
   "& .MuiTabs-indicator": {
     backgroundColor: "transparent",
   },
@@ -70,7 +75,7 @@ const TabComponent = ({ data, setSelected }) => {
   };
 
   return (
-    <Box sx={{ width: "100%" }}>
+    <Box sx={{ width:"fit-content" }}>
       <Box sx={{ bgcolor:background_color,borderRadius:'5px',backdropFilter:'blur(10px)' }}>
         <AntTabs value={value} onChange={handleChange} aria-label="ant example">
 
