@@ -4,10 +4,12 @@ import Bg from "../../components/assets/Images/01.jpg";
 import LoginImg1 from "../../components/assets/vault_image.png";
 import InputComponent from "../../components/InputComponent";
 import { instance } from "../../utills/instance";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "../../utills/firebase_config";
 import { notifySuccess } from "../../components/NotificationService/Notification";
+import Cookies from "universal-cookie";
+import Loader from "../../components/loader/Loader";
 
 const Login = () => {
   const [state, setState] = useState({ emp_id: "", pwd: "", error: "" });
@@ -15,7 +17,7 @@ const Login = () => {
   const [empRole, setEmpRole] = useState([]);
   const [loading, setLoading] = useState(false);
   const navigation = useNavigate();
-
+  const cookies = new Cookies();
   const handlechange = (e) => {
     const { name, value } = e.target;
 
@@ -37,10 +39,11 @@ const Login = () => {
         pwd: state.pwd,
       });
 
-      setEmpRole(response.data);
-      const employeeRole = response.data?.emp_role;
-      if (employeeRole) {
-        localStorage.setItem("employee_Role", employeeRole);
+      if (response.status === 200) {
+        cookies.set("emp_role", response.data.emp_role,{path:'/'});
+        cookies.set("department", response.data.department,{path:'/'});
+
+        setEmpRole(response.data);
       }
 
       return { data: response.data, status: response.status };
@@ -48,9 +51,10 @@ const Login = () => {
       setEmp_idError({ ...emp_idError, error: error.response.data.error });
     }
   };
+ 
 
   const handleLogInSubmit = async (e) => {
-    setLoading(true);
+    
     try {
       const auth_response = await auth_creditials();
       if (auth_response.status === 200) {
@@ -72,10 +76,11 @@ const Login = () => {
               body: JSON.stringify({ email }),
             });
             if (response) {
-              setLoading(false);
-              navigation("/home");
+              window.location.href = "/home";
               notifySuccess("Login successfully");
+            
             }
+          
           }
         } catch (firebaseError) {
           setLoading(false);
@@ -197,6 +202,7 @@ const Login = () => {
           <p onClick={() => navigation("/forgetPassword")}>Forgot password?</p>
         </div> */}
       </div>
+      {loading&&<Loader/>}
     </div>
   );
 };

@@ -14,11 +14,13 @@ import EmployeeList from "../components/EmployeeList";
 import ForgetPassword from "../pages/Login/ForgetPassword";
 import Dues from "../pages/Collection/Dues";
 import Paid from "../pages/Collection/Paid";
+import Future from "../pages/Auction/Future";
+import Completed from "../pages/Auction/Completed";
+import ProtectedRoute from "./ProtectedRoute";
 
 const Router = () => {  
 
-  const getEmployeeRole = localStorage.getItem("employee_Role");
-  console.log("getEmployee", getEmployeeRole);
+
 
   return useRoutes([
     { path: "/login", element: <Login /> },
@@ -26,37 +28,18 @@ const Router = () => {
     
     {
       path: "/",
-      element: <DashboardLayout />,
+      element:<ProtectedRoute />,
       children: [
-        // { path: "groupSeries", element: <GroupSeries /> },
-        { path: "home", element: <Home /> },
+        { path: "groupSeries", element: <GroupSeries /> },
+        { path: "/home", element: <Home /> },
 
 
-        // ...(getEmployeeRole === "senior manager" || getEmployeeRole === "general_manager"
-        //   ? [
-        //       { path: "development", element: <Dashboard /> },
-        //       { path: "development/groups", element: <Groups /> },
-        //       { path: "development/application", element: <Application /> },
-        //       { path: "development/reports", element: <Reports /> },
-        //     ]
-        //   : []),
-        {
-          path: "development",
-          element: <Dashboard />,
-        },
-        {
-          path: "/development/groups",
-          element: <Groups />,
-        },
-        {
-          path: "/development/application",
-          element: <Application />,
-        },
-        {
-          path: "/development/reports",
-          element: <Reports />,
-        },
-        
+              { path: "development", element:<>Development Dashboard</> },
+              { path: "development/groups", element: <Groups /> },
+              { path: "development/application", element: <Application /> },
+              { path: "development/reports", element: <Reports /> },
+              { path: "auction/future", element: <Future /> },
+              { path: "auction/completed", element: <Completed /> },        
         {
           path: "/hr",
           element: <AddEmployee />,
@@ -74,7 +57,6 @@ const Router = () => {
           element: <Paid/>,
         },
         { path: "development/application", element: <Application /> },
-        { path: "*", element: <Navigate to="/404" replace /> },
       ],
     },
     { path: "/404", element: <NotFoundPage /> },
