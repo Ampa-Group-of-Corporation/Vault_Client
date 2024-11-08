@@ -1,4 +1,4 @@
-import { Box, Card, Grid, Typography } from "@mui/material";
+import { Box, Card, Checkbox, Grid, Typography } from "@mui/material";
 import React, { useState, useEffect } from "react";
 import TabComponent from "../../components/Tabs/TabComponent";
 import { background, background_color, bg_color, side_bar_bg, success, text_color, touchbtn_bg } from "../../utills/style";
@@ -16,7 +16,12 @@ import ModalComponent from "../../components/ModalComponent";
 import Dialog from '@mui/material/Dialog';
 import Loader from "../../components/loader/Loader";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchDynamicResource } from "../../redux/resourceSlice";
+import { createDynamicResource, fetchDynamicResource } from "../../redux/resourceSlice";
+import { CheckBox } from "@mui/icons-material";
+import CheckBoxComponent from "../../components/CheckBoxComponent";
+import DropDown from "../../components/DropDown";
+import { instance } from "../../utills/instance";
+import SubmitButton from "../../components/Buttons/SubmitButton";
 // import { useLoader } from "../../components/loader/UseLoader";
 
 const tabNames = [
@@ -90,8 +95,8 @@ const formattedData = [
     due_amount: "5000",
     total_duration: "24 months",
     remaining_duration: "6 months",
-    removal_date:'26-04-2024',
-    name:'Sabari Nanthan',
+    removal_date: '26-04-2024',
+    name: 'Sabari Nanthan',
   },
   {
     lot_no: 2,
@@ -106,8 +111,8 @@ const formattedData = [
     due_amount: "5000",
     total_duration: "36 months",
     remaining_duration: "12 months",
-    removal_date:'26-11-2023',
-    name:'Muthu kumar',
+    removal_date: '26-11-2023',
+    name: 'Muthu kumar',
   },
   {
     lot_no: 3,
@@ -122,8 +127,8 @@ const formattedData = [
     due_amount: "2500",
     total_duration: "30 months",
     remaining_duration: "9 months",
-    removal_date:'26-01-2024',
-    name:'Ramanathan',
+    removal_date: '26-01-2024',
+    name: 'Ramanathan',
   },
   {
     lot_no: 4,
@@ -138,8 +143,8 @@ const formattedData = [
     due_amount: "15,500",
     total_duration: "18 months",
     remaining_duration: "3 months",
-    removal_date:'26-05-2023',
-    name:'pollart',
+    removal_date: '26-05-2023',
+    name: 'pollart',
   },
   {
     lot_no: 5,
@@ -154,8 +159,8 @@ const formattedData = [
     due_amount: "5,000",
     total_duration: "48 months",
     remaining_duration: "24 months",
-    removal_date:'26-04-2023',
-    name:'Smith',
+    removal_date: '26-04-2023',
+    name: 'Smith',
   },
   {
     lot_no: 6,
@@ -170,8 +175,8 @@ const formattedData = [
     due_amount: "6000",
     total_duration: "30 months",
     remaining_duration: "10 months",
-    removal_date:'26-05-2023',
-    name:'John Smith',
+    removal_date: '26-05-2023',
+    name: 'John Smith',
   },
   {
     lot_no: 7,
@@ -186,8 +191,8 @@ const formattedData = [
     due_amount: "2000",
     total_duration: "36 months",
     remaining_duration: "18 months",
-     removal_date:'26-08-2023',
-    name:'Latham'
+    removal_date: '26-08-2023',
+    name: 'Latham'
   },
   {
     lot_no: 8,
@@ -202,8 +207,8 @@ const formattedData = [
     due_amount: "2,000",
     total_duration: "42 months",
     remaining_duration: "15 months",
-    removal_date:'26-08-2024',
-    name:'Tom'
+    removal_date: '26-08-2024',
+    name: 'Tom'
   }
 ];
 const removalCreation = [
@@ -217,16 +222,36 @@ const removalCreation = [
   { id: 8, head: "Due Amount" },
 ];
 const convertHeading = [
-  {id: 1, head: "S No"},
+  {
+    id: 1,
+    head: "id",
+    transform: (value) => {
+      return (
+        <div
+          onClick={(event) => {
+            event.stopPropagation();
+          }}
+        >
+          <CheckBoxComponent
+            value={value}
+            onChange={() => {
+              console.log("Checkbox changed: ", value);
+            }}
+          />
+          <span>{value}</span>
+        </div>
+      );
+    }
+  },
   { id: 2, head: "applicant_id" },
   { id: 3, head: "ins_actual_due" },
   { id: 4, head: "ins_due" },
-  {id: 5, head: "ins_paid"},
+  { id: 5, head: "ins_paid" },
   { id: 8, head: "ins_status" },
   { id: 9, head: "ins_approval_status" },
 ]
 const rejectedHeadings = [
-  { id: 1, head: "id"},
+  { id: 1, head: "id" },
   { id: 2, head: "branch" },
   { id: 3, head: "chit_id" },
   { id: 4, head: "applicant_id" },
@@ -294,20 +319,41 @@ const Application = () => {
   const [selectedRowData, setSelectedRowData] = useState({});
   const applications = useSelector((state) => state.resource.resources.getAllApplications)
   const getMainApplication = useSelector((state) => state.resource.resources.getMainApplication)
+  const [filteredChitIds, setFilteredChitIds] = useState("");
+  const [chitIds, setChitIds] = useState([]);
+  const [selectedIds, setSelectedIds] = useState([]);
+
+  const insNoOneApplications = getMainApplication?.applications?.filter((item) => item?.ins_no == 1)
+
+  const allIds = insNoOneApplications?.map((item) => item.id) || [];
+
+  const toggleSelectionAll = () => {
+    if (selectedIds.length === allIds.length) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(allIds);
+    }
+  };
+
+  const toggleSelection = (id) => {
+    setSelectedIds((prevSelectedIds) =>
+      prevSelectedIds.includes(id)
+        ? prevSelectedIds.filter((selectedId) => selectedId !== id)
+        : [...prevSelectedIds, id]
+    );
+  };
 
   const dispatch = useDispatch();
 
   useEffect(() => {
-      dispatch(fetchDynamicResource({ resourceType:"getAllApplications" }));
+    dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
   }, [dispatch]);
 
   useEffect(() => {
-    dispatch(fetchDynamicResource({ resourceType:"getMainApplication" }));
-}, [dispatch]);
+    dispatch(fetchDynamicResource({ resourceType: "getMainApplication" }));
+  }, [dispatch]);
 
   const rejectedApp = applications.filter((item) => item.reject_app === true)
-
-  console.log(rejectedApp,"failed...");
 
   const openApplicationModel = (rowData) => {
     setSelectedRowData(rowData);
@@ -317,6 +363,42 @@ const Application = () => {
   useEffect(() => {
     setShowForm(false);
   }, [selected]);
+
+  const convertHeading = [
+    {
+      id: 1,
+      head: "id",
+      change: () => (
+        <div onClick={(event) => event.stopPropagation()}>
+          <Checkbox
+            sx={{ color: "white" }}
+            onChange={toggleSelectionAll}
+            checked={selectedIds.length === allIds.length && allIds.length > 0}
+          />
+          <span>id</span>
+        </div>
+      ),
+      transform: (value) => (
+        <div onClick={(event) => event.stopPropagation()}>
+          <Checkbox
+            sx={{ color: "white" }}
+            onChange={() => toggleSelection(value)}
+            checked={selectedIds.length === allIds.length || selectedIds.includes(value)}
+          />
+          <span>{value}</span>
+        </div>
+      )
+    },
+    { id: 2, head: "applicant_id" },
+    { id: 3, head: "ins_actual_due" },
+    { id: 4, head: "ins_due" },
+    { id: 5, head: "ins_paid" },
+    { id: 8, head: "ins_status" },
+    { id: 9, head: "ins_approval_status" },
+  ]
+  const filteredData = insNoOneApplications?.filter((item) => selectedIds.includes(item.id));
+  const getapplicantids = filteredData?.map((item) => item.applicant_id);
+
 
   const goBackToTable = () => {
     setShowForm(false);
@@ -339,7 +421,7 @@ const Application = () => {
   };
   const closeModal = () => {
     setModalOpen(false);
-    setModalType(""); 
+    setModalType("");
   };
 
   useEffect(() => {
@@ -375,7 +457,7 @@ const Application = () => {
       ),
       name: "other_details",
     },
-  
+
   ];
 
   const arr2 = [
@@ -415,7 +497,7 @@ const Application = () => {
     //   ),
     //   name: "document_details",
     // },
-   ]
+  ]
 
   const TransferfilterOptions = {
     searchFields: [
@@ -454,22 +536,74 @@ const Application = () => {
   const convertApplication = {
     searchFields: [
       { key: "created_by", label: "Create By", placeholder: "Search by Created By" },
-      { key: "surety_id", label: "Surety ID", placeholder: "Search by SuretyID" }
+    ],
+    dropdownFields: [
+      {
+        key: "applicant_id",
+        label: "Application Id",
+        options: [
+          { id: 11, name: "All" },
+          { id: 1, name: "MFC-APP-59703" },
+          { id: 2, name: "MFC-APP-92938" }
+        ],
+      },
     ],
   };
 
   const RemovelFiltration = {
     searchFields: [
       { key: "chit_id", label: "ChitID", placeholder: "Search by ChitID" }
-     
+
     ],
 
     datePickerFields: [
-      { key: "removal_date", label: "Removal Year", type: "year" } 
+      { key: "removal_date", label: "Removal Year", type: "year" }
     ],
   };
 
- console.log(getMainApplication.applications,"getMainApplication...");
+  const filterData = insNoOneApplications?.filter((e) => {
+    const chitIdMatch = filteredChitIds
+      ? e.chit_id?.toLowerCase().includes(filteredChitIds?.toLowerCase())
+      : true;
+ 
+    return chitIdMatch;
+  });
+
+  useEffect(() => {
+    const fetchChitIds = async () => {
+      try {
+        const response = await instance.get("getAllChits");
+        setChitIds(response?.data);
+      } catch (error) {
+        console.error("Error fetching chit IDs:", error);
+      }
+    };
+ 
+    fetchChitIds();
+  }, []);
+
+  const handleChitId = (e) => {
+    const chitId = e.target.value
+    setFilteredChitIds(chitId)
+  }
+
+  const handleConvert = async () => {
+    const postData = {
+      applicant_id:getapplicantids,
+    };
+    await dispatch(
+      createDynamicResource({
+        resourceType: "convertMainApplication",
+        // name:'chit_id',
+        chit_id:filteredChitIds,
+        data: postData,
+        successMessage: "Application created successfully",
+        errorMessage: "Failed to create application",
+      })
+    )
+  }
+
+ 
   return (
     <div>
       {/* {loader &&  <Loader />} */}
@@ -504,9 +638,9 @@ const Application = () => {
                           heading={allAplicationHeading}
                           rows={applications}
                           openModal
-                          selectedData={(e)=>{setSelectedRowData(e);setShowForm(true)}}
+                          selectedData={(e) => { setSelectedRowData(e); setShowForm(true) }}
                           filterOptions={AllApplication}
-                         
+
                         />
                       )
                     }
@@ -515,16 +649,16 @@ const Application = () => {
                 )
               }
               {
-                showForm && 
+                showForm &&
                 (
                   <ApplicationForm
-                  data={[...arr1, ...arr2] }
-                  hoverIndex={hoverIndex}
-                  setHoverIndex={setHoverIndex}
-                  selectedData={selectedRowData}
-                  goBackToTable={goBackToTable}
-                  modelApplication
-                />
+                    data={[...arr1, ...arr2]}
+                    hoverIndex={hoverIndex}
+                    setHoverIndex={setHoverIndex}
+                    selectedData={selectedRowData}
+                    goBackToTable={goBackToTable}
+                    modelApplication
+                  />
                 )
               }
               {
@@ -579,7 +713,7 @@ const Application = () => {
 
                   </Box >
                 )}
-                {
+              {
                 selected === 5 && (
                   <Box>
                     {
@@ -607,7 +741,7 @@ const Application = () => {
               {
                 selected === 4 && (
                   <Box>
-  {
+                    {
                       loading ? (
                         <Dialog
                           open={true}
@@ -625,65 +759,92 @@ const Application = () => {
                           rows={formattedData}
                           style={{ marginTop: 1 }}
                           filterOptions={RemovelFiltration}
-                          
+
                         />
                       )}
                   </Box>
                 )
               }
-               {
+              {
                 selected === 3 && (
                   <>
-                  {
-                  loading ? (
-                    <Dialog 
-                    open={true}
-                    sx={{
-                      '& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop':{
-                        backgroundColor:"#ffffff4f"
-                      }
-                      }}
-                      >
-                        <Loader />
-                      </Dialog>
-                    ) : (
-                <TableComponent
-                  heading={convertHeading}
-                  style={{ marginTop: 1 }}
-                  openModal
-                  selectedData={openSuretyModel}
-                  rows={getMainApplication?.applications}
-                  checkBox
-                  filterOptions={convertApplication}
-                /> 
-                )}
-                </>
+                  <Box sx={{display:'flex' ,flexDirection:'column'}}>
+                 <Box sx={{display:'flex' ,alignItems:'center',justifyContent:'space-between',width:'full'}}>
+                <Box sx={{width:'300px'}}>
+                <DropDown
+                  isLabel
+                  label={"Chit Id"}
+                  isSearch
+                  data={chitIds}
+                  value={filteredChitIds}
+                  onChange={handleChitId}
+                  
+                />
+                </Box>
+               <Box sx={{display:'flex' ,alignItems:'center',gap:'2rem'}}>
+               <TouchButton
+                  text={"Reset"}
+                  onClick={() => {
+                    setFilteredChitIds("");
+                  }}
+                  style={{ marginTop: 3 }}
+                />
+                <Box onClick={handleConvert} sx={{marginTop:'1.2rem'}}>
+                <SubmitButton text={"Convert"} />
+                </Box>
+               </Box>
+                 </Box>
+                    {
+                      loading ? (
+                        <Dialog
+                          open={true}
+                          sx={{
+                            '& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop': {
+                              backgroundColor: "#ffffff4f"
+                            }
+                          }}
+                        >
+                          <Loader />
+                        </Dialog>
+                      ) : (
+                        <TableComponent
+                          heading={convertHeading}
+                          style={{ marginTop: 1 }}
+                          openModal
+                          selectedData={openSuretyModel}
+                          rows={filterData}
+                          // filterOptions={convertApplication}
+                        />
+
+                      )}
+                    </Box>
+                  </>
                 )
               }
               {
                 selected === 6 && (
                   <>
-                  {
-                  loading ? (
-                    <Dialog 
-                    open={true}
-                    sx={{
-                      '& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop':{
-                        backgroundColor:"#ffffff4f"
-                      }
-                      }}
-                      >
-                        <Loader />
-                      </Dialog>
-                    ) : (
-                <TableComponent
-                  heading={suretyHeadings}
-                  style={{ marginTop: 1 }}
-                  openModal
-                  selectedData={openSuretyModel}
-                  rows={suretyDetailsList}
-                 
-                /> )}</>
+                    {
+                      loading ? (
+                        <Dialog
+                          open={true}
+                          sx={{
+                            '& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop': {
+                              backgroundColor: "#ffffff4f"
+                            }
+                          }}
+                        >
+                          <Loader />
+                        </Dialog>
+                      ) : (
+                        <TableComponent
+                          heading={suretyHeadings}
+                          style={{ marginTop: 1 }}
+                          openModal
+                          selectedData={openSuretyModel}
+                          rows={suretyDetailsList}
+
+                        />)}</>
                 )
               }
             </Box >
@@ -702,12 +863,12 @@ const Application = () => {
           modalType === "transfer"
             ? "Transfer Details"
             : modalType === "removal"
-            ? "Removal Details"
-            : modalType === "series"
-              ? "Series Creation Details"
-              : modalType === "surety"
-                ? "Surety Details"
-                : ""
+              ? "Removal Details"
+              : modalType === "series"
+                ? "Series Creation Details"
+                : modalType === "surety"
+                  ? "Surety Details"
+                  : ""
         }
         width={"400px"}
       />

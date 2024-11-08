@@ -621,9 +621,9 @@ console.log("testig...",suretyDetails)
 
       setSelectedSurity(value);
 
-      if (value !== "property_security") {
-        setSelectedPersonalProperty(null);
-      }
+      // if (value !== "property_security") {
+      //   setSelectedPersonalProperty(null);
+      // }
     }
     if (name === "property_type") {
       setSelectedPersonalProperty(value);
@@ -1400,8 +1400,10 @@ console.log("postData...",postData)
       );
 
       console.log("Changes saved:", response.data);
+      Helpers.notifySuccess("Application Updated Successfully", response)
     } catch (error) {
       console.error("Error saving changes:", error);
+      Helpers.notifySuccess("Error saving changes:",error)
     }
   };
   const handleEditSave = async () => {
@@ -4846,7 +4848,7 @@ console.log("postData...",postData)
                                       />
                                     </Grid>
                                   )}
-                                {(propertyTypes.includes(selectedPersonalProperty) || propertyTypes.includes(editApplication?.property_type)) && (
+                                {(propertyTypes.includes(selectedPersonalProperty) || propertyTypes.includes(editApplication?.property_type)) && editApplication?.surety_type === "property_security" && (
                                   <Grid
                                     container
                                     sx={{
