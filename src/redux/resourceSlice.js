@@ -48,6 +48,34 @@ async function postResource({ resourceType, data, id, group_id = null, customHea
   }
 }
 
+async function putResource({ resourceType, data, id, group_id = null,applicantId =null, name = null, customHeaders = {}, successMessage = null, errorMessage = null }) {
+  let url = `${resourceType}`;
+  if (group_id && id) {
+    url += `?group_id=${group_id}&id=${id}`;
+  } else if (group_id) {
+    url += `?group_id=${group_id}`;
+  } else if (id) {
+    url += `?id=${id}`;
+  }else if (applicantId){
+    url += `?applicantId=${applicantId}`;
+  }
+  try {
+    const response = await instance.put(url, data, {
+      headers: {
+        "Content-Type": "application/json",
+        ...customHeaders,
+        successMessage,
+        errorMessage,
+      },
+    });
+
+    return { data: response.data, status: response.status };
+  } catch (error) {
+    let errorMessageToReturn = "An error occurred: " + (error.response?.data.message || error.message);
+    throw new Error(errorMessageToReturn);
+  }
+}
+
 // AsyncThunk for fetching data
 export const fetchDynamicResource = createAsyncThunk(
   "resource/fetchDynamic",
@@ -81,11 +109,36 @@ export const createDynamicResource = createAsyncThunk(
   }
 );
 
+export const updateDynamicResource = createAsyncThunk(
+  "resource/updateDynamic",
+  async ({ resourceType, data,id, group_id = null, name = null, customHeaders = {}, successMessage = null, errorMessage = null }, { rejectWithValue }) => {
+    try {
+      const responseData = await putResource({
+        resourceType,
+        data,
+        id,
+        group_id,
+        name,
+        successMessage,
+        errorMessage,
+      });
+      Helpers.notifySuccess(successMessage || responseData.message);
+      return { resourceType, data: responseData.data, status: responseData.status };
+    } catch (error) {
+      Helpers.notifyError(errorMessage || error.message);
+      return rejectWithValue({ message: error.message, status: 'error' });
+    }
+  }
+);
+
+
 const ResourceSlice = createSlice({
   name: "resource",
   initialState: {
     resources: {
       getAllApplications: [], 
+      getAllChits:[],
+      getMainApplication:[],
     },
     loading: false,
     error: null,
@@ -125,6 +178,24 @@ const ResourceSlice = createSlice({
         state.resources[resourceType].push(data);
       })
       .addCase(createDynamicResource.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      .addCase(updateDynamicResource.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(updateDynamicResource.fulfilled, (state, action) => {
+        const { resourceType, data, id } = action.payload; 
+        state.loading = false;
+        const index = state.resources[resourceType]?.findIndex(item => item.id === data.id);
+        if (index !== -1) {
+          state.resources[resourceType][index] = data;
+        } else {
+          state.resources[resourceType].push(data);
+        }
+      })
+      .addCase(updateDynamicResource.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       });

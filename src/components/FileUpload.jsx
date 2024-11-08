@@ -126,7 +126,8 @@ const FileUpload = ({ labels, onFileChange,data ,errorText ,setErrorMessage }) =
     "Pass Port": "passport_card" ,
     "Registration Document": "registration_doc",
     "PSO Document": "pso_doc",
-    "Others Document":"others_document"
+    "Others Document":"others_document",
+    "Surety Attachment":"surety_attachment"
   };
 
   const { pathname } = useLocation();
@@ -154,6 +155,8 @@ const FileUpload = ({ labels, onFileChange,data ,errorText ,setErrorMessage }) =
               onFileChange={(file) => {
                 if (pathname === "/hr") {
                   onFileChange("newHrData", key, file);
+                } else if (pathname === "/development/application") {  // Add new condition for surety details
+                  onFileChange("suretyDetails", key, file);
                 } else {
                   onFileChange("newApplicationForm", key, file);
                 }

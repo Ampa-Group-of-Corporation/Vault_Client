@@ -51,7 +51,7 @@ const dummyPaidData = [
 
 export default function Paid() {
 
-    const [showForm, setShowForm] = useState(false);
+    const [PaidShowForm, setPaidShowForm] = useState(false);
     const [selectedRowData, setSelectedRowData] = useState(null);
     const [modalOpen, setModalOpen] = useState(false);
     const [modalType, setModalType] = useState("");
@@ -61,7 +61,7 @@ export default function Paid() {
     useEffect(() => {
         if (loading) {
             setLoading(true);
-            setShowForm(false);
+            setPaidShowForm(false);
             const timer = setTimeout(() => {
                 setLoading(false);
             }, 3000);
@@ -78,10 +78,10 @@ export default function Paid() {
 
     const openApplicationModel = (rowData) => {
         setSelectedRowData(rowData);
-        setShowForm(true);
+        setPaidShowForm(true);
     };
     const goBackToTable = () => {
-        setShowForm(false);
+        setPaidShowForm(false);
         setSelectedRowData(null);
     };
     const closeModal = () => {
@@ -141,7 +141,7 @@ export default function Paid() {
                 <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                     <Box>
 
-                        {!showForm && (
+                        {!PaidShowForm && (
                             <>
                                 {
                                     loading ? (
@@ -168,7 +168,7 @@ export default function Paid() {
                         )}
 
                         {
-                            showForm && (
+                            PaidShowForm && (
                                 <ApplicationForm
                                     data={arr}
                                     hoverIndex={hoverIndex}

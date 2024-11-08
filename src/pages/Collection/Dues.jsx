@@ -45,7 +45,7 @@ const applicationDummy = [
 
 export default function Dues() {
 
-    const [showForm, setShowForm] = useState(false);
+    const [DueShowForm, setDueShowForm] = useState(false);
     const [modalOpen, setModalOpen] = useState(false);
     const [modalType, setModalType] = useState("");
     const [selectedRowData, setSelectedRowData] = useState(null);
@@ -55,7 +55,7 @@ export default function Dues() {
     useEffect(() => {
         if (loading) {
             setLoading(true);
-            setShowForm(false);
+            setDueShowForm(false);
             const timer = setTimeout(() => {
                 setLoading(false);
             }, 3000);
@@ -71,10 +71,10 @@ export default function Dues() {
     };
     const openApplicationModel = (rowData) => {
         setSelectedRowData(rowData);
-        setShowForm(true);
+        setDueShowForm(true);
     };
     const goBackToTable = () => {
-        setShowForm(false);
+        setDueShowForm(false);
         setSelectedRowData(null);
     };
     const closeModal = () => {
@@ -144,7 +144,7 @@ export default function Dues() {
                 <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                     <Box>
 
-                        {!showForm && (
+                        {!DueShowForm && (
                             <>
                                 {
                                     loading ? (
@@ -171,7 +171,7 @@ export default function Dues() {
                         )}
 
                         {
-                            showForm && (
+                            DueShowForm && (
                                 <ApplicationForm
                                     data={arr}
                                     hoverIndex={hoverIndex}

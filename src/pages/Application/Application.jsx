@@ -35,7 +35,8 @@ const allAplicationHeading = [
   { id: 4, head: "email" },
   { id: 5, head: "full_name" },
   { id: 6, head: "branch" },
-  { id: 7, head: "canvasser_comment" }
+  { id: 7, head: "canvasser_comment" },
+  { id: 8, head: "app_status" },
 ];
 
 const suretyHeadings = [
@@ -208,13 +209,32 @@ const formattedData = [
 const removalCreation = [
   { id: 1, head: "Lot No" },
   { id: 2, head: "Branch" },
-  { id: 3, head: "Chit Id" },
+  { id: 3, head: "Chits Id" },
   { id: 4, head: "Name" },
   { id: 5, head: "Removal Date" },
   { id: 6, head: "Total Duration" },
   { id: 7, head: "Remaining Duration" },
   { id: 8, head: "Due Amount" },
 ];
+const convertHeading = [
+  {id: 1, head: "S No"},
+  { id: 2, head: "applicant_id" },
+  { id: 3, head: "ins_actual_due" },
+  { id: 4, head: "ins_due" },
+  {id: 5, head: "ins_paid"},
+  { id: 8, head: "ins_status" },
+  { id: 9, head: "ins_approval_status" },
+]
+const rejectedHeadings = [
+  { id: 1, head: "id"},
+  { id: 2, head: "branch" },
+  { id: 3, head: "chit_id" },
+  { id: 4, head: "applicant_id" },
+  { id: 5, head: "full_name" },
+  { id: 6, head: "created_by" },
+  { id: 7, head: "updated_by" },
+  { id: 8, head: "reject_reason" },
+]
 const suretyDetailsList = [
   {
     applicant_id: "AP12345",
@@ -273,6 +293,7 @@ const Application = () => {
   const [openModal, setOpenModal] = useState(false);
   const [selectedRowData, setSelectedRowData] = useState({});
   const applications = useSelector((state) => state.resource.resources.getAllApplications)
+  const getMainApplication = useSelector((state) => state.resource.resources.getMainApplication)
 
   const dispatch = useDispatch();
 
@@ -280,12 +301,20 @@ const Application = () => {
       dispatch(fetchDynamicResource({ resourceType:"getAllApplications" }));
   }, [dispatch]);
 
+  useEffect(() => {
+    dispatch(fetchDynamicResource({ resourceType:"getMainApplication" }));
+}, [dispatch]);
+
+  const rejectedApp = applications.filter((item) => item.reject_app === true)
+
+  console.log(rejectedApp,"failed...");
+
   const openApplicationModel = (rowData) => {
     setSelectedRowData(rowData);
     setShowForm(true);
   };
-  useEffect(() => {
 
+  useEffect(() => {
     setShowForm(false);
   }, [selected]);
 
@@ -293,7 +322,6 @@ const Application = () => {
     setShowForm(false);
     setSelectedRowData(null);
   };
-
 
   const openTransferModal = () => {
     setModalType("transfer");
@@ -378,15 +406,15 @@ const Application = () => {
       ),
       name: "family_chit_details",
     },
-    {
-      icon: (
-        <IoDocuments
-          size={hoverIndex === 5 ? 25 : 20}
-          color="rgb(228, 187, 109)"
-        />
-      ),
-      name: "document_details",
-    },
+    // {
+    //   icon: (
+    //     <IoDocuments
+    //       size={hoverIndex === 5 ? 25 : 20}
+    //       color="rgb(228, 187, 109)"
+    //     />
+    //   ),
+    //   name: "document_details",
+    // },
    ]
 
   const TransferfilterOptions = {
@@ -441,10 +469,7 @@ const Application = () => {
     ],
   };
 
-
-console.log("checking...",selectedRowData);
-
-
+ console.log(getMainApplication.applications,"getMainApplication...");
   return (
     <div>
       {/* {loader &&  <Loader />} */}
@@ -506,6 +531,7 @@ console.log("checking...",selectedRowData);
                 selected === 1 && (
                   <ApplicationForm
                     data={arr1}
+                    // data={[...arr1, ...arr2] }
                     hoverIndex={hoverIndex}
                     setHoverIndex={setHoverIndex}
                   />
@@ -570,8 +596,8 @@ console.log("checking...",selectedRowData);
                         </Dialog>
                       ) : (
                         <TableComponent
-                          heading={removalCreation}
-                          rows={formattedData}
+                          heading={rejectedHeadings}
+                          rows={rejectedApp}
                           style={{ marginTop: 1 }}
                         />
                       )}
@@ -622,11 +648,11 @@ console.log("checking...",selectedRowData);
                       </Dialog>
                     ) : (
                 <TableComponent
-                  heading={suretyHeading}
+                  heading={convertHeading}
                   style={{ marginTop: 1 }}
                   openModal
                   selectedData={openSuretyModel}
-                  rows={suretyDetailsList}
+                  rows={getMainApplication?.applications}
                   checkBox
                   filterOptions={convertApplication}
                 /> 

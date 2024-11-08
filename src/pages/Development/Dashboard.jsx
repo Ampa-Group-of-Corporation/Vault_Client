@@ -15,12 +15,35 @@ import Loader from "../../components/loader/Loader";
 import Cookies from "js-cookie";
 
 const heading = [
-  { id: 1, head: "chit_id" },
+  { id: 1, head: "chit_id" ,
+  //   transform:(e)=>{
+
+  //   return( <>
+  //   <span style={{color:"red"}}>{e}</span>
+  //   </>)
+   
+  // }
+},
   { id: 2, head: "member" },
   { id: 3, head: "amount" },
   { id: 4, head: "duration" },
   { id: 5, head: "approved_status" },
-  { id: 6, head: "active_status" },
+  { 
+    id: 6, 
+    head: "status", 
+    transform: (active_status) => {
+      // return (
+      //   active_status === "Approved"
+      //     ? <><span style={{color:"green"}}>{active_status}</span></>
+      //     : active_status === "Rejected"
+      //       ? "#cc0000"
+      //       : active_status === "Pending"
+      //         ? "rgb(228, 187, 109)"
+      //         : null 
+      // );
+      console.log("active_status",active_status)
+    } 
+  },
 ];
 
 const Dashboard = () => {
