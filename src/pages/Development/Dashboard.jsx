@@ -13,6 +13,8 @@ import ModalComponent from "../../components/ModalComponent";
 import { instance } from "../../utills/instance";
 import Loader from "../../components/loader/Loader";
 import Cookies from "js-cookie";
+import { isValid, format } from "date-fns";
+import moment from "moment";
 
 const heading = [
   { id: 1, head: "chit_id" },
@@ -29,24 +31,64 @@ const Dashboard = () => {
   const [seriesCreation, setSeriesCreation] = useState();
   const [modelCreation, setModelCreation] = useState(false);
   const [loading, setLoading] = useState(true);
-
+  const [chitIds, setChitIds] = useState([]);
+  const [filteredChitIds, setFilteredChitIds] = useState("");
+  const [selectedDate, setSelectedDate] = useState(null);
   const roleName = Cookies.get("employee_Role");
 
+  const checking = selectedDate?.target?.value?.split("-");
+
+  const getAllGroups = async () => {
+    setLoading(true);
+    try {
+      const response = await instance.get("getGroups");
+      setSeriesCreation(response?.data);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
   useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
+    getAllGroups();
+  }, []);
+
+  useEffect(() => {
+    const fetchChitIds = async () => {
       try {
-        const response = await instance.get("getGroups");
-        setSeriesCreation(response?.data);
+        const response = await instance.get("getAllChits");
+        setChitIds(response?.data);
       } catch (error) {
-        console.error("Error fetching data:", error);
-      } finally {
-        setLoading(false);
+        console.error("Error fetching chit IDs:", error);
       }
     };
 
-    fetchData();
+    fetchChitIds();
   }, []);
+
+  const value = selectedDate?.target?.value;
+  let day, month, year;
+
+  if (value) {
+    [day, month, year] = value.split("-");
+    // console.log("dateeee....", day, month, year);
+  } else {
+    console.log("selectedDate value is invalid or not provided.");
+  }
+
+  const filterData = seriesCreation?.filter((e) => {
+    const dateMatch =
+      day && month && year
+        ? e?.created_date?.toLowerCase()?.includes(`${day}/${month}/${year}`)
+        : true;
+
+    const chitIdMatch = filteredChitIds
+      ? e.chit_id?.toLowerCase().includes(filteredChitIds?.toLowerCase())
+      : true;
+
+    return dateMatch && chitIdMatch;
+  });
+  console.log("selectedDate...", selectedDate?.target?.value);
 
   const handleSeriesModalOpen = () => {
     setModelCreation(true);
@@ -139,15 +181,36 @@ const Dashboard = () => {
               ml={-1}
             >
               <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
-                <DropDown isLabel label={"Chit Id"} isSearch />
+                <DropDown
+                  isLabel
+                  label={"Chit Id"}
+                  isSearch
+                  data={chitIds}
+                  value={filteredChitIds}
+                  onChange={(e) => setFilteredChitIds(e.target.value)}
+                />
               </Grid>
               <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
-                <DateComponent label={"Date"} />
+                <DateComponent
+                  label={"Date"}
+                  defaultValue={selectedDate?.target?.value}
+                  onChange={(date) => setSelectedDate(date)}
+                />
               </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+              <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
                 <TouchButton
                   text={"Add"}
                   onClick={handleSeriesModalOpen}
+                  style={{ marginTop: 3 }}
+                />
+              </Grid>
+              <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
+                <TouchButton
+                  text={"Reset"}
+                  onClick={() => {
+                    setFilteredChitIds("");
+                    setSelectedDate(null);
+                  }}
                   style={{ marginTop: 3 }}
                 />
               </Grid>
@@ -156,7 +219,7 @@ const Dashboard = () => {
           <Box p={1}>
             <TableComponent
               heading={heading}
-              rows={seriesCreation}
+              rows={filterData}
               selectedData={
                 roleName === "general_manager"
                   ? setModelCreation
@@ -172,6 +235,7 @@ const Dashboard = () => {
             seriesCretion
             selectedData={modelCreation}
             width={"400px"}
+            update={getAllGroups}
           />
         </Box>
       </Card>
