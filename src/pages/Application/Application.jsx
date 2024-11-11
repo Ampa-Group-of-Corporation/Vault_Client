@@ -320,29 +320,98 @@ const Application = () => {
   const applications = useSelector((state) => state.resource.resources.getAllApplications)
   const getMainApplication = useSelector((state) => state.resource.resources.getMainApplication)
   const [filteredChitIds, setFilteredChitIds] = useState("");
-  const [chitIds, setChitIds] = useState([]);
   const [selectedIds, setSelectedIds] = useState([]);
+  const [chitIds, setChitIds] = useState([]);
+  
+  const insNoOneApplications = getMainApplication?.applications?.filter((item) => item?.ins_no == 1);
 
-  const insNoOneApplications = getMainApplication?.applications?.filter((item) => item?.ins_no == 1)
+  useEffect(() => {
+    const fetchChitIds = async () => {
+      try {
+        const response = await instance.get("getAllChits");
+        setChitIds(response?.data);
+      } catch (error) {
+        console.error("Error fetching chit IDs:", error);
+      }
+    };
+ 
+    fetchChitIds();
+  }, []);
 
-  const allIds = insNoOneApplications?.map((item) => item.id) || [];
+  const handleChitId = (e) => {
+    const chitId = e.target.value;
+    setFilteredChitIds(chitId);
+  };
 
+  const filteredData = insNoOneApplications?.filter((e) => {
+    const chitIdMatch = filteredChitIds
+      ? e.chit_id?.toLowerCase().includes(filteredChitIds.toLowerCase())
+      : true;
+  
+    return chitIdMatch;
+  });
+  
+  const filteredIds = filteredData?.map((item) => item.id) || [];
+  
+  const updateChitIds = (selectedIds) => {
+    const selectedFilteredData = insNoOneApplications?.filter((item) => selectedIds.includes(item.id));
+    const applicantIds = selectedFilteredData?.map((item) => item.applicant_id);
+    setChitIds(applicantIds || []);
+  };
+  
   const toggleSelectionAll = () => {
-    if (selectedIds.length === allIds.length) {
+    if (selectedIds.length === filteredIds.length) {
       setSelectedIds([]);
+      setChitIds([]);
     } else {
-      setSelectedIds(allIds);
+      setSelectedIds(filteredIds);
+      updateChitIds(filteredIds); 
     }
   };
-
+  
   const toggleSelection = (id) => {
-    setSelectedIds((prevSelectedIds) =>
-      prevSelectedIds.includes(id)
+    setSelectedIds((prevSelectedIds) => {
+      const updatedSelectedIds = prevSelectedIds.includes(id)
         ? prevSelectedIds.filter((selectedId) => selectedId !== id)
-        : [...prevSelectedIds, id]
-    );
+        : [...prevSelectedIds, id];
+  
+      updateChitIds(updatedSelectedIds); 
+      return updatedSelectedIds;
+    });
   };
-
+    const convertHeading = [
+    {
+      id: 1,
+      head: "id",
+      change: () => (
+        <div onClick={(event) => event.stopPropagation()}>
+          <Checkbox
+            sx={{ color: "white" }}
+            onChange={toggleSelectionAll}
+            checked={selectedIds.length === filteredIds.length && filteredIds.length > 0}
+          />
+          <span>id</span>
+        </div>
+      ),
+      transform: (value) => (
+        <div onClick={(event) => event.stopPropagation()}>
+          <Checkbox
+            sx={{ color: "white" }}
+            onChange={() => toggleSelection(value)}
+            checked={selectedIds.includes(value)}
+          />
+          <span>{value}</span>
+        </div>
+      )
+    },
+    { id: 2, head: "applicant_id" },
+    { id: 3, head: "ins_actual_due" },
+    { id: 4, head: "ins_due" },
+    { id: 5, head: "ins_paid" },
+    { id: 8, head: "ins_status" },
+    { id: 9, head: "ins_approval_status" },
+  ];
+  
   const dispatch = useDispatch();
 
   useEffect(() => {
@@ -364,41 +433,7 @@ const Application = () => {
     setShowForm(false);
   }, [selected]);
 
-  const convertHeading = [
-    {
-      id: 1,
-      head: "id",
-      change: () => (
-        <div onClick={(event) => event.stopPropagation()}>
-          <Checkbox
-            sx={{ color: "white" }}
-            onChange={toggleSelectionAll}
-            checked={selectedIds.length === allIds.length && allIds.length > 0}
-          />
-          <span>id</span>
-        </div>
-      ),
-      transform: (value) => (
-        <div onClick={(event) => event.stopPropagation()}>
-          <Checkbox
-            sx={{ color: "white" }}
-            onChange={() => toggleSelection(value)}
-            checked={selectedIds.length === allIds.length || selectedIds.includes(value)}
-          />
-          <span>{value}</span>
-        </div>
-      )
-    },
-    { id: 2, head: "applicant_id" },
-    { id: 3, head: "ins_actual_due" },
-    { id: 4, head: "ins_due" },
-    { id: 5, head: "ins_paid" },
-    { id: 8, head: "ins_status" },
-    { id: 9, head: "ins_approval_status" },
-  ]
-  const filteredData = insNoOneApplications?.filter((item) => selectedIds.includes(item.id));
   const getapplicantids = filteredData?.map((item) => item.applicant_id);
-
 
   const goBackToTable = () => {
     setShowForm(false);
@@ -533,23 +568,6 @@ const Application = () => {
     ],
   };
 
-  const convertApplication = {
-    searchFields: [
-      { key: "created_by", label: "Create By", placeholder: "Search by Created By" },
-    ],
-    dropdownFields: [
-      {
-        key: "applicant_id",
-        label: "Application Id",
-        options: [
-          { id: 11, name: "All" },
-          { id: 1, name: "MFC-APP-59703" },
-          { id: 2, name: "MFC-APP-92938" }
-        ],
-      },
-    ],
-  };
-
   const RemovelFiltration = {
     searchFields: [
       { key: "chit_id", label: "ChitID", placeholder: "Search by ChitID" }
@@ -569,23 +587,11 @@ const Application = () => {
     return chitIdMatch;
   });
 
-  useEffect(() => {
-    const fetchChitIds = async () => {
-      try {
-        const response = await instance.get("getAllChits");
-        setChitIds(response?.data);
-      } catch (error) {
-        console.error("Error fetching chit IDs:", error);
-      }
-    };
- 
-    fetchChitIds();
-  }, []);
-
-  const handleChitId = (e) => {
-    const chitId = e.target.value
-    setFilteredChitIds(chitId)
-  }
+  
+  // const handleChitId = (e) => {
+  //   const chitId = e.target.value
+  //   setFilteredChitIds(chitId)
+  // }
 
   const handleConvert = async () => {
     const postData = {
@@ -653,6 +659,7 @@ const Application = () => {
                 (
                   <ApplicationForm
                     data={[...arr1, ...arr2]}
+                    modalForm
                     hoverIndex={hoverIndex}
                     setHoverIndex={setHoverIndex}
                     selectedData={selectedRowData}
@@ -668,6 +675,7 @@ const Application = () => {
                     // data={[...arr1, ...arr2] }
                     hoverIndex={hoverIndex}
                     setHoverIndex={setHoverIndex}
+                    modalForm
                   />
                 )
               }
