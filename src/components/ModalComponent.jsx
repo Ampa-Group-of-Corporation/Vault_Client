@@ -18,8 +18,7 @@ import DateComponent from "./DateComponent";
 import TextAreaComponent from "./TextAreaComponent";
 import SubmitButton from "./Buttons/SubmitButton";
 import TableComponent from "./TableComponent";
-import Loader from "./loader/Loader";
-import dayjs from "dayjs";
+import { toast } from "react-toastify";
 
 const ModalComponent = ({
   open,
@@ -34,7 +33,6 @@ const ModalComponent = ({
   chargesDiscountCretion,
   paymentTrackCretion,
   width,
-  testing,
   update,
 }) => {
   const Branch = [
@@ -136,13 +134,34 @@ const ModalComponent = ({
     }
   };
 
-  const checking = (e) => {
+  const convertToNumericValue = (value) => {
+    const numericPart = parseFloat(value);
+    const suffix = value.match(/[a-zA-Z]$/);
+
+    if (!suffix) {
+      return numericPart || 0;
+    }
+
+    const multiplier = {
+      K: 1000,
+      M: 1000000,
+      B: 1000000000,
+      L: 100000,
+      C: 10000000,
+    };
+
+    const suffixChar = suffix[0].toUpperCase();
+    return numericPart * (multiplier[suffixChar] || 1);
+  };
+
+  const StringToNumberic = (e) => {
     const { value, name } = e.target;
 
     if (name === "chit_id") {
       if (/\s/.test(value)) {
         return;
       }
+
       if (value === "") {
         setSeriesCreation({ ...seriesCreation, [name]: value });
         setConvertAmount(0);
@@ -156,22 +175,22 @@ const ModalComponent = ({
         return;
       }
 
-      if (/^[0-9]*[a-zA-Z]?$/.test(value)) {
+      if (/^[0-9]*\.?[0-9]*[a-zA-Z]?$/.test(value)) {
         setSeriesCreation({ ...seriesCreation, [name]: value });
         setAlphabetCount(currentAlphabets.length);
       }
 
       if (
         currentAlphabets.length === 1 &&
-        /^[0-9]*[a-zA-Z]{1}[0-9\/]*$/.test(value)
+        /^[0-9]*\.?[0-9]*[a-zA-Z]{1}$/.test(value) &&
+        !alreadyConverted
       ) {
-        setSeriesCreation({ ...seriesCreation, [name]: value });
-      }
-
-      if (currentAlphabets.length === 1 && !alreadyConverted) {
-        const convertedValue = Helpers.convertValue(value);
+        const convertedValue = convertToNumericValue(value);
         setConvertAmount(convertedValue);
         setAlreadyConverted(true);
+      } else if (currentAlphabets.length === 0) {
+        setConvertAmount(0);
+        setAlreadyConverted(false);
       }
     }
   };
@@ -180,16 +199,19 @@ const ModalComponent = ({
     try {
       const updatedData = {
         ...seriesCreation,
-        chit_id: `MC${seriesCreation.chit_id}`,
+        chit_id: `MC${seriesCreation.chit_id}`.toUpperCase(),
         amount: convertAmount,
       };
+
       const response = await instance.post("createGroup", updatedData);
       if (response.status === 200) {
+        onClose();
+        toast.success("Group created Successfully !");
         update();
       }
-      onClose();
     } catch (error) {
       console.error("Error submitting form:", error);
+      toast.error("please cheking all the fields!");
     }
   };
 
@@ -446,11 +468,6 @@ const ModalComponent = ({
             selectedPagination
           />
         )}
-        {testing && (
-          <>
-            <p>bfbfgfg</p>
-          </>
-        )}
         {seriesCretion && (
           <Grid container spacing={2}>
             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -467,10 +484,10 @@ const ModalComponent = ({
             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
               <InputComponent
                 name={"chit_id"}
-                value={seriesCreation.chit_id}
+                value={seriesCreation.chit_id.toUpperCase()}
                 isLabel
                 label={"Series"}
-                onChange={checking}
+                onChange={StringToNumberic}
                 prefix="MC"
                 sx={{ colors: "white" }}
                 size={"small"}
@@ -482,7 +499,7 @@ const ModalComponent = ({
                 label={"Amount"}
                 value={convertAmount}
                 size={"small"}
-                onChange={handleChange}
+                // onChange={handleChange}
                 name={"amount"}
               />
             </Grid>

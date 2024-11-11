@@ -13,7 +13,8 @@ const DateComponent = ({
   defaultValue,
   error,
   value,
-  format
+  format,
+  disbled
 }) => {
   const datePickerStyles = {
     width: "100%",
@@ -25,13 +26,13 @@ const DateComponent = ({
     border: "none",
     ...DateStyle,
   };
-console.log("value in date component..",defaultValue)
+  console.log("value in date component..", value);
   return (
     <Space direction="vertical">
       <label style={{ color: "#b1d0e0" }}>{label}</label>
       <DatePicker
         name={name}
-        // defaultValue={defaultValue }
+        // defaultValue={}
         onChange={(date, dateString) =>
           onChange({ target: { name, value: dateString } })
         }
@@ -43,7 +44,7 @@ console.log("value in date component..",defaultValue)
         allowClear={false}
         picker={picker}
         format={format}
-        className="custom-date-picker"
+        disabled={disbled}
       />
       {error && (
         <Box

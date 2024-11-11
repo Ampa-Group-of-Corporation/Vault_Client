@@ -101,38 +101,38 @@ const Dashboard = () => {
       ),
     },
   ];
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (outSideRef.current && !outSideRef.current.contains(event.target)) {
-        if (pathname === route) {
-          setDulicateContent([]);
-          setRoute("");
-        }
-        setSelectedSubMenu([]);
-      }
-    };
+  // useEffect(() => {
+  //   const handleClickOutside = (event) => {
+  //     if (outSideRef.current && !outSideRef.current.contains(event.target)) {
+  //       if (pathname === route) {
+  //         setDulicateContent([]);
+  //         setRoute("");
+  //       }
+  //       setSelectedSubMenu([]);
+  //     }
+  //   };
 
-    document.addEventListener("mouseover", handleClickOutside);
-    return () => {
-      document.removeEventListener("mouseover", handleClickOutside);
-    };
-  }, [route]);
+  //   document.addEventListener("mouseover", handleClickOutside);
+  //   return () => {
+  //     document.removeEventListener("mouseover", handleClickOutside);
+  //   };
+  // }, [route]);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollToTop = scrollTopRef.current.scrollTop;
-      setScrollTop(Math.floor(scrollToTop));
-    };
-    const sidebarElement = scrollTopRef.current;
-    if (sidebarElement) {
-      sidebarElement.addEventListener("scroll", handleScroll);
-    }
-    return () => {
-      if (sidebarElement) {
-        sidebarElement.removeEventListener("scroll", handleScroll);
-      }
-    };
-  }, []);
+  // useEffect(() => {
+  //   const handleScroll = () => {
+  //     const scrollToTop = scrollTopRef.current.scrollTop;
+  //     setScrollTop(Math.floor(scrollToTop));
+  //   };
+  //   const sidebarElement = scrollTopRef.current;
+  //   if (sidebarElement) {
+  //     sidebarElement.addEventListener("scroll", handleScroll);
+  //   }
+  //   return () => {
+  //     if (sidebarElement) {
+  //       sidebarElement.removeEventListener("scroll", handleScroll);
+  //     }
+  //   };
+  // }, []);
 
   const handleMenuClick = (item) => {
     if (item.submenu) {
