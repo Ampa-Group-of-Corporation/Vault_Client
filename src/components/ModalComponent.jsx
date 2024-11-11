@@ -1,8 +1,16 @@
-import { Box, Card, colors, Grid, Modal, Typography } from "@mui/material";
+import {
+  Box,
+  Card,
+  colors,
+  Dialog,
+  Grid,
+  Modal,
+  Typography,
+} from "@mui/material";
 import React, { useEffect, useState } from "react";
 import InputComponent from "./InputComponent";
 import DropDown from "./DropDown";
-import { background_color } from "../utills/style";
+import { background_color, font_color, text_color } from "../utills/style";
 import TouchButton from "./Buttons/TouchButton";
 import Helpers from "../utills/Helpers";
 import { instance } from "../utills/instance";
@@ -10,6 +18,8 @@ import DateComponent from "./DateComponent";
 import TextAreaComponent from "./TextAreaComponent";
 import SubmitButton from "./Buttons/SubmitButton";
 import TableComponent from "./TableComponent";
+import Loader from "./loader/Loader";
+import dayjs from "dayjs";
 
 const ModalComponent = ({
   open,
@@ -19,11 +29,13 @@ const ModalComponent = ({
   transferCretion,
   removalCretion,
   suretyCreations,
+  proposedCretion,
   selectedData,
   chargesDiscountCretion,
   paymentTrackCretion,
   width,
-  testing
+  testing,
+  update,
 }) => {
   const Branch = [
     { id: 1, name: "Mayiladurai" },
@@ -33,45 +45,44 @@ const ModalComponent = ({
   ];
   const mainType = [
     { id: 1, name: "Charges" },
-    { id: 2, name: "Discounts" }
-  ]
+    { id: 2, name: "Discounts" },
+  ];
   const installList = [
     { id: 1, name: "1" },
     { id: 2, name: "2" },
     { id: 3, name: "3" },
-    { id: 4, name: '4' },
+    { id: 4, name: "4" },
     { id: 5, name: "5" },
     { id: 6, name: "6" },
     { id: 7, name: "7" },
     { id: 8, name: "8" },
-  ]
+  ];
   const trackStatus = [
     { id: 1, head: "Performed By" },
     { id: 2, head: "Performed Date" },
     { id: 3, head: "Description" },
     { id: 4, head: "Comments" },
-  ]
+  ];
   const trackDummyData = [
     {
       performed_by: 36073239,
-      performed_date: '2024-09-29',
+      performed_date: "2024-09-29",
       description: "UnApproved",
       comments: "",
-  },
+    },
     {
       performed_by: 38873239,
-      performed_date: '2024-09-31',
+      performed_date: "2024-09-31",
       description: "First Level Approved",
       comments: "",
-  },
-  {
-    performed_by: 39073239,
-    performed_date: '2024-10-02',
-    description: "Final Level Approved",
-    comments: "",
-},
-
-  ]
+    },
+    {
+      performed_by: 39073239,
+      performed_date: "2024-10-02",
+      description: "Final Level Approved",
+      comments: "",
+    },
+  ];
   const chargesList = [
     { id: 1, name: "Application Fees" },
     { id: 2, name: "Bank Charges" },
@@ -85,7 +96,7 @@ const ModalComponent = ({
     { id: 10, name: "Prize Money Gst" },
     { id: 11, name: "Sgst" },
     { id: 12, name: "Suit Charges" },
-    { id: 13, name: "Transfer Charges" }
+    { id: 13, name: "Transfer Charges" },
   ];
 
   const duration = [
@@ -96,23 +107,29 @@ const ModalComponent = ({
   const [seriesCreation, setSeriesCreation] = useState({
     chit_id: "",
     amount: "",
-    monthly_due:"",
+    monthly_due: "",
     branch: "",
     duration_type: "",
     member: "",
   });
-  console.log("series..",seriesCreation);
 
-  console.log(selectedData,"...........................")
-  
+  const [proposedCreation, setProposedCreation] = useState({
+    proposed_date: "",
+    amount: "",
+    members: "",
+    comments: "",
+  });
+
   const [convertAmount, setConvertAmount] = useState("");
   const [alphabetCount, setAlphabetCount] = useState(0);
   const [alreadyConverted, setAlreadyConverted] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
 
     if (name === "amount") {
+      console.log("testing...", value);
       setConvertAmount(value);
     } else {
       setSeriesCreation({ ...seriesCreation, [name]: value });
@@ -165,32 +182,46 @@ const ModalComponent = ({
         ...seriesCreation,
         chit_id: `MC${seriesCreation.chit_id}`,
         amount: convertAmount,
-        
       };
-
-      const response = await instance.post("createGroup", 
-        updatedData,
-      );
-      const data = await response.json();
-      console.log("Response from server:", data);
+      const response = await instance.post("createGroup", updatedData);
+      if (response.status === 200) {
+        update();
+      }
       onClose();
     } catch (error) {
       console.error("Error submitting form:", error);
     }
   };
 
+  const handleProposedGroup = async () => {
+    console.log("proposedCreation", proposedCreation);
+    const response = await instance.post("proposedGroups", proposedCreation);
+    const proposed = await instance.get("getAllProposedGroups");
+    console.log(response.data);
+  };
+
+  const handleProposedChange = (e) => {
+    const { name, value } = e.target;
+    const parsedValue =
+      name === "amount" || name === "members" ? parseInt(value) : value;
+    setProposedCreation((prevState) => ({
+      ...prevState,
+      [name]: parsedValue,
+    }));
+  };
+
   return (
     <Modal
       open={open}
       onClose={onClose}
-      sx={{ 
+      sx={{
         display: "flex",
-         alignItems: "center", 
-         justifyContent: "center",
-         '& .css-i9fmh8-MuiBackdrop-root-MuiModal-backdrop':{
-          backgroundColor: "rgba(0, 10, 73, 0.70)"
-         }
-         }}
+        alignItems: "center",
+        justifyContent: "center",
+        "& .css-i9fmh8-MuiBackdrop-root-MuiModal-backdrop": {
+          backgroundColor: "rgba(0, 10, 73, 0.70)",
+        },
+      }}
     >
       <Card
         sx={{
@@ -209,11 +240,6 @@ const ModalComponent = ({
             margin: "8px",
           }}
         >
-          {/* {(seriesCretion  && "Series Creation Details") ||
-            (transferCretion && "Transfer Details") ||
-            (removalCretion && "Removal Details") ||
-            (suretyCreations && "Surety Request Details" ) || 
-            (chargesDiscountCretion && "Charge & Discounts ")} */}
           {title}
         </Typography>
         {suretyCreations && (
@@ -274,13 +300,16 @@ const ModalComponent = ({
           </Grid>
         )}
         {chargesDiscountCretion && (
-          <Grid container spacing={2} padding={3}
+          <Grid
+            container
+            spacing={2}
+            padding={3}
             sx={{
               height: "80vh",
-              overflow: 'hidden',
-              overflowY: 'scroll',
+              overflow: "hidden",
+              overflowY: "scroll",
               marginTop: "0.5rem",
-             
+
               "& .css-1ic19cg-MuiGrid-root": {
                 width: "100%",
               },
@@ -307,7 +336,6 @@ const ModalComponent = ({
                 data={Branch}
                 onChange={handleChange}
                 name={"branch"}
-
               />
             </Grid>
             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -326,7 +354,6 @@ const ModalComponent = ({
                 data={mainType}
                 onChange={handleChange}
                 name={"branch"}
-
               />
             </Grid>
             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -337,7 +364,6 @@ const ModalComponent = ({
                 data={chargesList}
                 onChange={handleChange}
                 name={"branch"}
-
               />
             </Grid>
             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -388,7 +414,6 @@ const ModalComponent = ({
                 data={installList}
                 onChange={handleChange}
                 name={"branch"}
-
               />
             </Grid>
             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -405,7 +430,7 @@ const ModalComponent = ({
                   justifyContent: "space-between",
                   alignItems: "center",
                   flexWrap: "wrap",
-                  marginBlockStart:'2rem'
+                  marginBlockStart: "2rem",
                 }}
               >
                 <TouchButton text={"Cancel"} error onClick={onClose} />
@@ -415,15 +440,17 @@ const ModalComponent = ({
           </Grid>
         )}
         {paymentTrackCretion && (
-         <TableComponent 
-         heading={trackStatus}
-         rows={trackDummyData}
-         selectedPagination
-         />  
+          <TableComponent
+            heading={trackStatus}
+            rows={trackDummyData}
+            selectedPagination
+          />
         )}
-        {testing&&<>
-          <p>bfbfgfg</p>
-        </>}
+        {testing && (
+          <>
+            <p>bfbfgfg</p>
+          </>
+        )}
         {seriesCretion && (
           <Grid container spacing={2}>
             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -434,7 +461,7 @@ const ModalComponent = ({
                 data={Branch}
                 onChange={handleChange}
                 name={"branch"}
-                value={selectedData?.branch}
+                value={seriesCreation?.branch}
               />
             </Grid>
             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -453,7 +480,7 @@ const ModalComponent = ({
               <InputComponent
                 isLabel
                 label={"Amount"}
-                value={selectedData?.amount}
+                value={convertAmount}
                 size={"small"}
                 onChange={handleChange}
                 name={"amount"}
@@ -632,7 +659,82 @@ const ModalComponent = ({
             </Grid>
           </Grid>
         )}
+        {proposedCretion && (
+          <Grid container spacing={2}>
+            <h2
+              style={{
+                color: text_color,
+                fontSize: 18,
+                textAlign: "center",
+                marginLeft: 120,
+                padding: 5,
+                fontFamily: "garet",
+              }}
+            >
+              Proposed Details
+            </h2>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <DateComponent
+                name={"proposed_date"}
+                label={"Target Date"}
+                defaultValue={
+                  selectedData?.proposed_date || proposedCreation.proposed_date
+                }
+                onChange={handleProposedChange}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent
+                name={"amount"}
+                isLabel
+                label={"Chit Amonut"}
+                value={selectedData?.amount || proposedCreation.amount}
+                onChange={handleProposedChange}
+                sx={{ colors: "white" }}
+                size={"small"}
+                number
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent
+                name={"members"}
+                isLabel
+                label={"No of Members"}
+                value={selectedData?.members || proposedCreation.members}
+                onChange={handleProposedChange}
+                size={"small"}
+                number
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent
+                name={"comments"}
+                isLabel
+                label={"Comments"}
+                value={selectedData?.comments || proposedCreation.comments}
+                onChange={handleProposedChange}
+                size={"small"}
+              />
+            </Grid>
 
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  zIndex: 55555,
+                }}
+              >
+                <TouchButton text={"Cancel"} error onClick={onClose} />
+                <Box onClick={handleProposedGroup}>
+                  <TouchButton text={"Submit"} />
+                </Box>
+              </Box>
+            </Grid>
+          </Grid>
+        )}
       </Card>
     </Modal>
   );
