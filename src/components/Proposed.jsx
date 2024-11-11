@@ -2,13 +2,14 @@ import { Box, Card, Checkbox, Dialog, Grid } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import DateComponent from "./DateComponent";
 import TouchButton from "./Buttons/TouchButton";
-import { background_color } from "../utills/style";
+import { background_color, delete_bg_color } from "../utills/style";
 import TableComponent from "./TableComponent";
 import ModalComponent from "./ModalComponent";
 import dayjs from "dayjs";
 import Loader from "./loader/Loader";
 import { instance } from "../utills/instance";
 import moment from "moment/moment";
+import SweetAlert from "./SweetAlert";
 
 const Proposed = () => {
   const [modelCreation, setModelCreation] = useState(false);
@@ -17,6 +18,8 @@ const Proposed = () => {
   const [loading, setLoading] = useState(true);
   const [selectedRowData, setSelectedRowData] = useState([]);
   const [selectedIds, setSelectedIds] = useState([]);
+  const [proposedAlert, setProposedAlert] = useState(false);
+  const [idsToDelete, setIdsToDelete] = useState([]);
 
   const allIds = Array.isArray(proposedCreation?.data)
     ? proposedCreation.data.map((item) => item.id)
@@ -126,12 +129,25 @@ const Proposed = () => {
     return selectedYear ? String(targetYear) === selectedYear : true;
   });
 
-  const handleDeleteRows = () => {
-    const updatedData = proposedCreation?.data?.filter(
-      (entry) => !selectedIds.includes(entry.id)
-    );
-    setProposedCreation({ ...proposedCreation, data: updatedData });
-    setSelectedIds([]);
+  const handleDeleteRows = async () => {
+    try {
+      for (const id of selectedIds) {
+        await instance.delete(`deleteProposedGroup/${id}`);
+      }
+      const response = await instance.get("getAllProposedGroups");
+      setProposedCreation(response?.data);
+      setSelectedIds([]);
+      setProposedAlert(false);
+    } catch (error) {
+      console.error("Error deleting rows:", error);
+    }
+  };
+
+  const handleDeleteAlert = () => {
+    if (selectedIds.length > 0) {
+      setIdsToDelete(selectedIds);
+      setProposedAlert(true);
+    }
   };
 
   if (loading) {
@@ -185,8 +201,31 @@ const Proposed = () => {
                 <TouchButton
                   text={"Delete"}
                   style={{ marginTop: 3 }}
-                  onClick={handleDeleteRows}
+                  onClick={handleDeleteAlert}
+                  touchStyle={{
+                    background: delete_bg_color,
+                    "&:hover": {
+                      backgroundColor: delete_bg_color,
+                    },
+                    "&.MuiButton-root": {
+                      backgroundColor: delete_bg_color,
+                    },
+                  }}
                 />
+                {proposedAlert && (
+                  <SweetAlert
+                    title="Proposed Details "
+                    text="Are You Sure"
+                    icon="error"
+                    showConfirmButton={true}
+                    confirmButtonText="Confirm"
+                    showCancelButton={true}
+                    cancelButtonText="Cancel"
+                    onConfirm={(id) => handleDeleteRows(id)}
+                    onCancel={() => setProposedAlert(false)}
+                    trigger={true}
+                  />
+                )}
               </Grid>
             </Grid>
           </Box>
