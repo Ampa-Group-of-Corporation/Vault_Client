@@ -105,7 +105,7 @@ const EmployeeList = () => {
           <Box p={1}>
             <TableComponent
               heading={headings}
-              rows={filteredUsers}
+              rows={employee}
               selectedData={setSelectedSeries}
               checkBox
               filterOptions={employeefilterOptions}

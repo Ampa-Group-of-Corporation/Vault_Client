@@ -10,6 +10,7 @@ import {
   TextField,
 } from "@mui/material";
 import { background_color } from "../utills/style";
+import Helpers from "../utills/Helpers";
 
 const DropDown = ({ isLabel, label, isSearch, data, name, value, onChange ,multiple,disabled ,error,onScroll}) => {
   const [search, setSearch] = useState("");
@@ -73,6 +74,7 @@ const handleDelete = (val,e) =>{
           sx={{ color: "#b1d0e0", fontFamily: 'Garet',fontWeight:600,fontSize:'14px'}}
         >
           {label}
+          
         </InputLabel>
       )}
       <FormControl
@@ -188,7 +190,8 @@ const handleDelete = (val,e) =>{
                 }}
                 onMouseMove={onScroll}
               >
-                {item.name}
+                      {item?.change ? item?.change(item?.change) : Helpers.transformString(item?.name)}
+                      {/* {item.name} */}
               </MenuItem>
             ))
           ) : (

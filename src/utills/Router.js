@@ -1,10 +1,8 @@
 import React from "react";
-import { useRoutes, Redirect, Navigate } from "react-router-dom";
+import { useRoutes,Navigate } from "react-router-dom";
 import Login from "../pages/Login/Login";
-import DashboardLayout from "../pages/DashboardLayout";
 import GroupSeries from "../pages/GroupSeries";
 import Home from "../pages/Home";
-import Dashboard from "../pages/Development/Dashboard";
 import Application from "../pages/Application/Application";
 import NotFoundPage from "../components/404";
 import Reports from "../components/Reports";
@@ -14,12 +12,11 @@ import EmployeeList from "../components/EmployeeList";
 import ForgetPassword from "../pages/Login/ForgetPassword";
 import Dues from "../pages/Collection/Dues";
 import Paid from "../pages/Collection/Paid";
-import Future from "../pages/Auction/Future";
-import Completed from "../pages/Auction/Completed";
+// import Future from "../pages/Auction/Future";
+// import Completed from "../pages/Auction/Completed";
 import ProtectedRoute from "./ProtectedRoute";
 
 const Router = () => {  
-
 
 
   return useRoutes([
@@ -38,8 +35,8 @@ const Router = () => {
               { path: "development/groups", element: <Groups /> },
               { path: "development/application", element: <Application /> },
               { path: "development/reports", element: <Reports /> },
-              { path: "auction/future", element: <Future /> },
-              { path: "auction/completed", element: <Completed /> },        
+              // { path: "auction/future", element: <Future /> },
+              // { path: "auction/completed", element: <Completed /> },        
         {
           path: "/hr",
           element: <AddEmployee />,

@@ -31,7 +31,7 @@ console.log("value in date component..",defaultValue)
       <label style={{ color: "#b1d0e0" }}>{label}</label>
       <DatePicker
         name={name}
-        defaultValue={defaultValue }
+        // defaultValue={defaultValue }
         onChange={(date, dateString) =>
           onChange({ target: { name, value: dateString } })
         }

@@ -24,7 +24,7 @@ const TextAreaComponent = ({ textAreaLabel, size, labelStyle, error, name, value
           fontSize: "14px",
           color: "#fff",
           border: "none",
-          fontWeight: "300",
+          fontWeight: "600",
           fontFamily: "Garet",
           outline: "none",
           resize: "vertical",
