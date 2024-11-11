@@ -1,4 +1,4 @@
-import { Box, Grid, Card, Modal, Dialog } from "@mui/material";
+import { Box, Grid, Card, Modal, Dialog, Button } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import { background_color } from "../../utills/style";
 import DropDown from "../../components/DropDown";
@@ -12,41 +12,7 @@ import TouchButton from "../../components/Buttons/TouchButton";
 import ModalComponent from "../../components/ModalComponent";
 import { instance } from "../../utills/instance";
 import Loader from "../../components/loader/Loader";
-import Cookies from "js-cookie";
-import { isValid, format } from "date-fns";
-import moment from "moment";
-
-const heading = [
-  { id: 1, head: "chit_id" ,
-  //   transform:(e)=>{
-
-  //   return( <>
-  //   <span style={{color:"red"}}>{e}</span>
-  //   </>)
-   
-  // }
-},
-  { id: 2, head: "member" },
-  { id: 3, head: "amount" },
-  { id: 4, head: "duration" },
-  { id: 5, head: "approved_status" },
-  { 
-    id: 6, 
-    head: "status", 
-    transform: (active_status) => {
-      // return (
-      //   active_status === "Approved"
-      //     ? <><span style={{color:"green"}}>{active_status}</span></>
-      //     : active_status === "Rejected"
-      //       ? "#cc0000"
-      //       : active_status === "Pending"
-      //         ? "rgb(228, 187, 109)"
-      //         : null 
-      // );
-      console.log("active_status",active_status)
-    } 
-  },
-];
+import Swal from "sweetalert2";
 
 const Dashboard = () => {
   const [hoverIndex, setHoverIndex] = useState(null);
@@ -57,10 +23,48 @@ const Dashboard = () => {
   const [chitIds, setChitIds] = useState([]);
   const [filteredChitIds, setFilteredChitIds] = useState("");
   const [selectedDate, setSelectedDate] = useState(null);
-  const roleName = Cookies.get("employee_Role");
+  const [popupAlert, setPopupAlert] = useState(false);
 
-  const checking = selectedDate?.target?.value?.split("-");
-
+  console.log("selectedSeries", selectedSeries);
+  const heading = [
+    { id: 1, head: "chit_id" },
+    { id: 2, head: "member" },
+    { id: 3, head: "amount" },
+    { id: 4, head: "duration" },
+    {
+      id: 5,
+      head: "approved_status",
+      transform: (e) => {
+        if (selectedSeries && e === "PENDING") {
+          setSelectedSeries(false);
+          Swal.fire({
+            title: "Warning",
+            text: "Admin need to accept for upcoming changes!",
+            icon: "warning",
+            confirmButtonText: "OK",
+          });
+        } else {
+          return (
+            <>
+              <span
+                style={{
+                  color:
+                    e === "APPROVED"
+                      ? "#58e458"
+                      : e === "REJECTED"
+                      ? "#dd2a2a"
+                      : "yellow",
+                }}
+              >
+                {e}
+              </span>
+            </>
+          );
+        }
+      },
+    },
+    { id: 6, head: "active_status" },
+  ];
   const getAllGroups = async () => {
     setLoading(true);
     try {
@@ -94,9 +98,6 @@ const Dashboard = () => {
 
   if (value) {
     [day, month, year] = value.split("-");
-    // console.log("dateeee....", day, month, year);
-  } else {
-    console.log("selectedDate value is invalid or not provided.");
   }
 
   const filterData = seriesCreation?.filter((e) => {
@@ -111,15 +112,13 @@ const Dashboard = () => {
 
     return dateMatch && chitIdMatch;
   });
-  console.log("selectedDate...", selectedDate?.target?.value);
 
   const handleSeriesModalOpen = () => {
     setModelCreation(true);
   };
   const handleonCloseModal = () => {
-    if (modelCreation) {
-      setModelCreation(false);
-    }
+    setModelCreation(false);
+
     setSelectedSeries(false);
   };
 
@@ -185,74 +184,72 @@ const Dashboard = () => {
       name: "group_roc_details",
     },
   ];
-
   return (
     <div>
       <Card sx={{ background: background_color }}>
         <Box>
-          <Box
-            sx={{
-              borderRadius: "1px",
-            }}
-          >
-            <Grid
-              container
-              spacing={2}
-              sx={{ width: "100%" }}
-              p={1}
-              mt={-2}
-              ml={-1}
-            >
-              <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
-                <DropDown
-                  isLabel
-                  label={"Chit Id"}
-                  isSearch
-                  data={chitIds}
-                  value={filteredChitIds}
-                  onChange={(e) => setFilteredChitIds(e.target.value)}
-                />
-              </Grid>
-              <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
-                <DateComponent
-                  label={"Date"}
-                  defaultValue={selectedDate?.target?.value}
-                  onChange={(date) => setSelectedDate(date)}
-                />
-              </Grid>
-              <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
+          <Grid container spacing={2} p={1}>
+            <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+              <DropDown
+                isLabel
+                label={"Chit Id"}
+                isSearch
+                data={chitIds}
+                value={filteredChitIds}
+                onChange={(e) => setFilteredChitIds(e.target.value)}
+              />
+            </Grid>
+            <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+              <DateComponent
+                label={"Date"}
+                format={"DD-MM-YYYY"}
+                onChange={(date) => setSelectedDate(date)}
+              />
+            </Grid>
+            <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
+              <Box sx={{ display: "flex" }}>
+                {" "}
                 <TouchButton
                   text={"Add"}
                   onClick={handleSeriesModalOpen}
                   style={{ marginTop: 3 }}
                 />
-              </Grid>
-              <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
-                <TouchButton
-                  text={"Reset"}
+                &nbsp; &nbsp;
+                <Button
+                  variant="contained"
                   onClick={() => {
+                    setSelectedDate({
+                      ...selectedDate,
+                      target: { value: null },
+                    });
                     setFilteredChitIds("");
-                    setSelectedDate(null);
                   }}
-                  style={{ marginTop: 3 }}
-                />
-              </Grid>
+                  sx={{
+                    marginTop: 3,
+                    background: "red",
+
+                    "&:hover": {
+                      background: "red",
+                    },
+                  }}
+                >
+                  Reset
+                </Button>
+              </Box>
             </Grid>
-          </Box>
+          </Grid>
+
           <Box p={1}>
             <TableComponent
               heading={heading}
               rows={filterData}
-              selectedData={
-                roleName === "general_manager"
-                  ? setModelCreation
-                  : setSelectedSeries
-              }
+              selectedData={setSelectedSeries}
               openModal
             />
           </Box>
 
           <ModalComponent
+            title={"Create Group"}
             open={modelCreation}
             onClose={handleonCloseModal}
             seriesCretion
@@ -292,6 +289,8 @@ const Dashboard = () => {
             setHoverIndex={setHoverIndex}
             modalForm
             selectedData={selectedSeries}
+            closeModal={setSelectedSeries}
+            updateApi={getAllGroups}
           />
         </Card>
       </Modal>

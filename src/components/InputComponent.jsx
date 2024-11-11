@@ -25,7 +25,7 @@ const InputComponent = ({
   labelStyle,
   multiline,
   disabled,
-  test,
+  noStyle,
   pswdIcon,
   prefix,
   number,
@@ -57,8 +57,9 @@ const InputComponent = ({
     } else if (capital) {
       value = value.charAt(0).toUpperCase() + value.slice(1);
     }
-    if (phone_number) {
-      value = value.replace(/[^0-9]/g, "").slice(0, 10);
+    if (number) {
+      value = value.replace(/[^0-9]/g, "")
+      // .slice(0, 5);
       onChange({ target: { name, value } });
     } 
     if (number) {
@@ -69,10 +70,11 @@ const InputComponent = ({
     onChange({ target: { name, value } });
   };
 
+
   return (
     <div
       style={{
-        marginTop: isLabel ? "3px" : "30px",
+        marginTop: noStyle?'': isLabel? "3px" : "30px",
         marginLeft: isLabel ? "1px" : "",
       }}
     >
@@ -189,7 +191,7 @@ const InputComponent = ({
           pattern: number ? "[0-9]*" : undefined,
         }}
         type={type === "password" && isvisible ? "text" : type}
-        helperText={helperText}
+        helperText={helperText||errorText}
       />
     </div>
   );

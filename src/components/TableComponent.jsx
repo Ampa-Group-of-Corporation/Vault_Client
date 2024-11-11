@@ -11,7 +11,15 @@ import { bg_color } from "../utills/style";
 import Helpers from "../utills/Helpers";
 import SyncAltIcon from "@mui/icons-material/SyncAlt";
 import Pagination from "./Pagination/Pagination";
-import { Tooltip, Typography, Select, MenuItem, Box, Grid, Checkbox } from "@mui/material";
+import {
+  Tooltip,
+  Typography,
+  Select,
+  MenuItem,
+  Box,
+  Grid,
+  Checkbox,
+} from "@mui/material";
 import Loader from "./loader/Loader";
 import DropDown from "./DropDown";
 import SearchComponent from "./SearchComponent";
@@ -56,9 +64,8 @@ const TableComponent = ({
   onChange,
   value,
   filterOptions = {},
-  selectedPagination
+  selectedPagination,
 }) => {
-
   const [currentPage, setCurrentPage] = React.useState(1);
   const [rowsPerPage, setRowsPerPage] = React.useState(5);
   const [sortConfig, setSortConfig] = React.useState({
@@ -72,34 +79,46 @@ const TableComponent = ({
     date: {},
   });
   const handleSearchChange = (field, value) => {
-    setFilters((prev) => ({ ...prev, search: { ...prev.search, [field]: value } }));
+    setFilters((prev) => ({
+      ...prev,
+      search: { ...prev.search, [field]: value },
+    }));
   };
   const handleDropdownChange = (field, value) => {
-    setFilters((prev) => ({ ...prev, dropdown: { ...prev.dropdown, [field]: value } }));
+    setFilters((prev) => ({
+      ...prev,
+      dropdown: { ...prev.dropdown, [field]: value },
+    }));
   };
   const handleDateChange = (key, value) => {
     setFilters((prev) => ({
       ...prev,
-      date: { ...prev.date, [key]: value }
+      date: { ...prev.date, [key]: value },
     }));
   };
-
   const filteredRows = rows?.filter((row) => {
-    const searchFilters = filterOptions?.searchFields?.every(({ key }) => {
-      if (!filters?.search?.[key]) return true;
-      return row[key]?.toLowerCase().includes(filters.search[key].toLowerCase());
-    }) ?? true;
-    const dropdownFilters = filterOptions?.dropdownFields?.every(({ key }) => {
-      if (!filters?.dropdown?.[key] || filters.dropdown[key] === "All") return true;
-      return row[key] === filters.dropdown[key];
-    }) ?? true;
-    const dateFilters = filterOptions?.datePickerFields?.every(({ key, type }) => {
-      if (!filters?.date?.[key]) return true;
-      const filterYear = filters.date[key];
-      const rowYear = dayjs(row[key]).format('YYYY');
-      return rowYear === filterYear;
-    }) ?? true;
+    const searchFilters =
+      filterOptions?.searchFields?.every(({ key }) => {
+        if (!filters?.search?.[key]) return true;
+        return row[key]
+          ?.toLowerCase()
+          .includes(filters.search[key].toLowerCase());
+      }) ?? true;
+    const dropdownFilters =
+      filterOptions?.dropdownFields?.every(({ key }) => {
+        if (!filters?.dropdown?.[key] || filters.dropdown[key] === "All")
+          return true;
+        return row[key] === filters.dropdown[key];
+      }) ?? true;
+    const dateFilters =
+      filterOptions?.datePickerFields?.every(({ key, type }) => {
+        if (!filters?.date?.[key]) return true;
+        const filterYear = filters.date[key];
+        const rowYear = dayjs(row[key]).format("YYYY");
+        return rowYear === filterYear;
+      }) ?? true;
 
+    const totalPages = Math.ceil(rows.length / rowsPerPage);
     return searchFilters && dropdownFilters && dateFilters;
   });
 
@@ -107,14 +126,15 @@ const TableComponent = ({
     setFilters({
       search: "",
       dropdown: {},
-      date: {}
+      date: {},
     });
   };
-  const totalPages = Math.ceil(filteredRows.length / rowsPerPage);
+  // console.log("filterRowsss..",filteredRows)
+  const totalPages = Math.ceil(filteredRows?.length / rowsPerPage);
 
   const handlePageChange = (newPage) => {
     setCurrentPage(newPage);
-  }
+  };
   const handleSort = (key) => {
     let direction = "asc";
 
@@ -130,8 +150,10 @@ const TableComponent = ({
   const sortedFilteredRows = React.useMemo(() => {
     if (sortConfig.key) {
       return [...filteredRows].sort((a, b) => {
-        if (a[sortConfig.key] < b[sortConfig.key]) return sortConfig.direction === "asc" ? -1 : 1;
-        if (a[sortConfig.key] > b[sortConfig.key]) return sortConfig.direction === "asc" ? 1 : -1;
+        if (a[sortConfig.key] < b[sortConfig.key])
+          return sortConfig.direction === "asc" ? -1 : 1;
+        if (a[sortConfig.key] > b[sortConfig.key])
+          return sortConfig.direction === "asc" ? 1 : -1;
         return 0;
       });
     }
@@ -147,7 +169,6 @@ const TableComponent = ({
     setRowsPerPage(parseInt(event.target.value, 10));
     setCurrentPage(1);
   };
-
   const getSelectedData = (data) => {
     if (openModal) selectedData(data);
   };
@@ -155,7 +176,7 @@ const TableComponent = ({
   const handleSelectAll = () => {
     const isAllSelected = selected.length === paginatedRows.length;
     if (!isAllSelected) {
-      setSelected(paginatedRows.map(row => row.s_no));
+      setSelected(paginatedRows.map((row) => row.s_no));
     } else {
       setSelected([]);
     }
@@ -171,7 +192,7 @@ const TableComponent = ({
       }
     });
   };
-  
+
   return (
     <div style={{ width: "100%" }} className="table-pagenation">
       <Box
@@ -180,40 +201,44 @@ const TableComponent = ({
         }}
       >
         <Grid container spacing={2} sx={{ width: "100%" }} p={1} mt={-2}>
-          {filterOptions?.dropdownFields?.length > 0 && filterOptions.dropdownFields.map(({ key, label, options }) => (
-            <Grid item xl={3} lg={3} md={3} sm={12} xs={12} key={key}>
-              <DropDown
-                isSearch
-                isLabel
-                label={label}
-                data={options}
-                value={filters.dropdown[key] || "All"}
-                onChange={(e) => handleDropdownChange(key, e.target.value)}
-              />
-            </Grid>
-          ))}
-          {filterOptions?.searchFields?.length > 0 && filterOptions.searchFields.map(({ key, placeholder, label }) => (
-            <Grid item xl={3} lg={3} md={3} sm={12} xs={12} key={key}>
-              <SearchComponent
-                labelSearch={label}
-                placeholder={placeholder}
-                value={filters.search[key] || ""}
-                onChange={(e) => handleSearchChange(key, e.target.value)}
-              />
-            </Grid>
-          ))}
+          {filterOptions?.dropdownFields?.length > 0 &&
+            filterOptions.dropdownFields.map(({ key, label, options }) => (
+              <Grid item xl={3} lg={3} md={3} sm={12} xs={12} key={key}>
+                <DropDown
+                  isSearch
+                  isLabel
+                  label={label}
+                  data={options}
+                  value={filters.dropdown[key] || "All"}
+                  onChange={(e) => handleDropdownChange(key, e.target.value)}
+                />
+              </Grid>
+            ))}
+          {filterOptions?.searchFields?.length > 0 &&
+            filterOptions.searchFields.map(({ key, placeholder, label }) => (
+              <Grid item xl={3} lg={3} md={3} sm={12} xs={12} key={key}>
+                <SearchComponent
+                  labelSearch={label}
+                  placeholder={placeholder}
+                  value={filters.search[key] || ""}
+                  onChange={(e) => handleSearchChange(key, e.target.value)}
+                />
+              </Grid>
+            ))}
           {filterOptions?.datePickerFields?.length > 0 &&
             filterOptions.datePickerFields.map(({ key, label, type }) => (
               <Grid item xl={3} lg={3} md={3} sm={12} xs={12} key={key}>
                 <DateComponent
                   label={label}
                   picker="year"
-                  value={filters.date?.[key] || null}
+                  value={filters?.date?.[key] || null}
                   onChange={(date) => handleDateChange(key, date.target.value)}
                 />
               </Grid>
             ))}
-          {(filterOptions?.dropdownFields?.length || filterOptions?.searchFields?.length || filterOptions?.datePickerFields?.length) > 0 && (
+          {(filterOptions?.dropdownFields?.length ||
+            filterOptions?.searchFields?.length ||
+            filterOptions?.datePickerFields?.length) > 0 && (
             <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
               <SubmitButton text={"Reset"} onClick={handleReset} />
             </Grid>
@@ -230,12 +255,63 @@ const TableComponent = ({
           ...style,
         }}
       >
-
+        <Box
+          sx={{
+            borderRadius: "1px",
+          }}
+        >
+          <Grid container spacing={2} sx={{ width: "100%" }} p={1} mt={-2}>
+            {filterOptions?.dropdownFields?.length > 0 &&
+              filterOptions.dropdownFields.map(({ key, label, options }) => (
+                <Grid item xl={3} lg={3} md={3} sm={12} xs={12} key={key}>
+                  <DropDown
+                    isLabel
+                    label={label}
+                    data={options}
+                    value={filters.dropdown[key] || "All"}
+                    onChange={(e) => handleDropdownChange(key, e.target.value)}
+                  />
+                </Grid>
+              ))}
+            {filterOptions?.searchFields?.length > 0 &&
+              filterOptions.searchFields.map(({ key, placeholder, label }) => (
+                <Grid item xl={3} lg={3} md={3} sm={12} xs={12} key={key}>
+                  <SearchComponent
+                    labelSearch={label}
+                    placeholder={placeholder}
+                    value={filters.search[key] || ""}
+                    onChange={(e) => handleSearchChange(key, e.target.value)}
+                  />
+                </Grid>
+              ))}
+            {filterOptions?.datePickerFields?.length > 0 &&
+              filterOptions.datePickerFields.map(({ key, label, type }) => (
+                <Grid item xl={3} lg={3} md={3} sm={12} xs={12} key={key}>
+                  <DateComponent
+                    label={label}
+                    picker="year"
+                    value={filters?.date?.[key] || null}
+                    onChange={(date) =>
+                      handleDateChange(key, date.target.value)
+                    }
+                  />
+                </Grid>
+              ))}
+            {(filterOptions?.dropdownFields?.length ||
+              filterOptions?.searchFields?.length ||
+              filterOptions?.datePickerFields?.length) > 0 && (
+              <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
+                <SubmitButton text={"Reset"} onClick={handleReset} />
+              </Grid>
+            )}
+          </Grid>
+        </Box>
         <Table stickyHeader aria-label="sticky table">
           <TableHead>
-            <TableRow>
+            <TableRow >
               {heading?.map((item, index) => (
                 <TableCell
+                size="small"
                   key={item.id}
                   sx={{
                     color: "#e5e5e5",
@@ -243,16 +319,18 @@ const TableComponent = ({
                     borderBottom: "none",
                     background: bg_color,
                     cursor: "pointer",
-                    fontFamily: 'Garet',
+                    fontFamily: "Garet",
                     fontSize: 12,
-                    borderRight: (index === item.length - 1) ? 'none' : '0.5px solid rgb(255 255 255 / 50%)',
+                    borderRight:
+                      index === item.length - 1
+                        ? "none"
+                        : "0.5px solid rgb(255 255 255 / 50%)",
                     "&:last-child": {
                       borderRight: 0,
                     },
                   }}
                   align="left"
                 >
-                 
                   {Helpers.transform(item.head) === "s_no" ? (
                     <div
                       style={{
@@ -267,15 +345,18 @@ const TableComponent = ({
                           display: "flex",
                           gap: "4px",
                         }}
-                      > 
-                      
-                        { checkBox && (
-                         <CheckBoxComponent
-                         sx={{ color: "#fff", position: "relative", left: '1rem' }}
-                         checked={selected.length === paginatedRows.length}
-                         onChange={handleSelectAll}
-                         onClick={(e) => e.stopPropagation()}
-                       />
+                      >
+                        {checkBox && (
+                          <CheckBoxComponent
+                            sx={{
+                              color: "#fff",
+                              position: "relative",
+                              left: "1rem",
+                            }}
+                            checked={selected.length === paginatedRows.length}
+                            onChange={handleSelectAll}
+                            onClick={(e) => e.stopPropagation()}
+                          />
                         )}
                         S.No
                         {sortConfig.key === Helpers.transform(item.head) ? (
@@ -318,8 +399,9 @@ const TableComponent = ({
                         minWidth: "120px",
                       }}
                     >
-                      
-                      {item?.change ? item?.change(item?.change) : Helpers.transformString(item?.head)}
+                      {item?.change
+                        ? item?.change(item?.change)
+                        : Helpers.transformString(item?.head)}
                       {sortConfig.key === Helpers.transform(item.head) ? (
                         sortConfig.direction === "asc" ? (
                           <SyncAltIcon
@@ -351,121 +433,115 @@ const TableComponent = ({
                     </div>
                   )}
                 </TableCell>
-
               ))}
             </TableRow>
           </TableHead>
           <TableBody>
-
             {paginatedRows?.length > 0 ? (
-              paginatedRows
-                .map((row, rowIndex) => (
-                  <TableRow
-                    key={rowIndex}
-                    sx={{
-                      "&:last-child td, &:last-child th": {
-                        borderBottom: "0.5px solid rgb(255 255 255 / 50%)",
-                      },
-                      "&:nth-of-type(odd)": {
-                        backgroundColor: "rgba(255,255,255,0.07)",
-                      },
-                      cursor: "pointer",
-                    }}
-                    onClick={() => getSelectedData(row)}
-                  >
-
-                    {heading?.map((e, cellIndex) => (
-                      <TableCell
-                        key={cellIndex}
-                        align="left"
-                        sx={{
-                          color: "#e5e5e5",
-                          fontWeight: 600,
-                          borderBottom: "none",
-                          verticalAlign: "middle",
-                          fontSize: "14px",
-                          fontFamily: "Garet",
-                          cursor: "pointer",
-                          borderRight:
-                            cellIndex === heading.length - 1
-                              ? "none"
-                              : "0.5px solid rgb(255 255 255 / 50%)",
-                        }}
-                      >
-
-                        {Helpers.transform(e.head) === "s_no" ? (
-                          <div
+              paginatedRows.map((row, rowIndex) => (
+                <TableRow
+                  key={rowIndex}
+                  sx={{
+                    "&:last-child td, &:last-child th": {
+                      borderBottom: "0.5px solid rgb(255 255 255 / 50%)",
+                    },
+                    "&:nth-of-type(odd)": {
+                      backgroundColor: "rgba(255,255,255,0.07)",
+                    },
+                    cursor: "pointer",
+                  }}
+                  onClick={() => getSelectedData(row)}
+                >
+                  {heading?.map((e, cellIndex) => (
+                    <TableCell
+                      key={cellIndex}
+                      align="left"
+                      sx={{
+                        color: "#e5e5e5",
+                        fontWeight: 600,
+                        borderBottom: "none",
+                        verticalAlign: "middle",
+                        fontSize: "14px",
+                        fontFamily: "Garet",
+                        cursor: "pointer",
+                        borderRight:
+                          cellIndex === heading.length - 1
+                            ? "none"
+                            : "0.5px solid rgb(255 255 255 / 50%)",
+                      }}
+                    >
+                      {Helpers.transform(e.head) === "s_no" ? (
+                        <div
+                          style={{
+                            display: "flex",
+                            justifyContent: "flex-start",
+                            alignItems: "center",
+                          }}
+                        >
+                          {checkBox && (
+                            <CheckBoxComponent
+                              sx={{ color: "#fff" }}
+                              checked={selected.includes(row.s_no)}
+                              onChange={() => handleSelectRow(row.s_no)}
+                              onClick={(e) => e.stopPropagation()}
+                            />
+                          )}
+                          <Typography sx={{ padding: "0.5rem" }}>
+                            {row?.[Helpers.transform(e.head)] || rowIndex + 1}
+                          </Typography>
+                        </div>
+                      ) : Helpers.transform(e.head) === "status" ? (
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            textAlign: "center",
+                            gap: "10px",
+                            position: "relative",
+                            zIndex: 5,
+                          }}
+                        >
+                          <span
                             style={{
-                              display: "flex",
-                              justifyContent: "flex-start",
-                              alignItems: "center",
-                            }}
-                          >
-                             { checkBox && (
-                               <CheckBoxComponent
-                               sx={{ color: "#fff" }}
-                               checked={selected.includes(row.s_no)}
-                               onChange={() => handleSelectRow(row.s_no)}
-                               onClick={(e)=> e.stopPropagation()}
-                             />
-                             )}
-                            <Typography sx={{ padding: "0.5rem" }}>
-                              {row?.[Helpers.transform(e.head)] || rowIndex + 1}
-                            </Typography>
-                          </div>
-                        ) : Helpers.transform(e.head) === "status" ? (
-                          <div
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                              textAlign: "center",
-                              gap: "10px",
+                              height: "8px",
+                              width: "8px",
+                              borderRadius: "50%",
+                              display: "inline-block",
+                              marginRight: "12px",
+                              verticalAlign: "middle",
                               position: "relative",
                               zIndex: 5,
+                              backgroundColor:
+                                row?.status === "Approved"
+                                  ? "green"
+                                  : row?.status === "Rejected"
+                                  ? "#cc0000"
+                                  : row?.status === "Pending"
+                                  ? "rgb(228, 187, 109)"
+                                  : null, // default color for undefined status
+                            }}
+                          />
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              verticalAlign: "middle",
+                              fontSize: "14px",
+                              fontFamily: "Garet",
+                              fontWeight: 600,
                             }}
                           >
-                            <span
-                              style={{
-                                height: "8px",
-                                width: "8px",
-                                borderRadius: "50%",
-                                display: "inline-block",
-                                marginRight: "12px",
-                                verticalAlign: "middle",
-                                position: "relative",
-                                zIndex: 5,
-                                backgroundColor:
-                                  row?.status === "Approved"
-                                    ? "green"
-                                    : row?.status === "Rejected"
-                                      ? "#cc0000"
-                                      : row?.status === "Pending"
-                                        ? "rgb(228, 187, 109)"
-                                        : null, // default color for undefined status
-                              }}
-                            />
-                            <Typography
-                              variant="body2"
-                              sx={{
-                                verticalAlign: "middle",
-                                fontSize: "14px",
-                                fontFamily: "Garet",
-                                fontWeight: 600,
-                              }}
-                            >
-
-                              {row?.status ?? null}{" "}
-                            </Typography>
-                          </div>
-                        ) : e?.transform ? (
-                          e?.transform(row[e.head])
-                        ) : (
-                          row?.[Helpers.transform(e.head)]
-                        )}
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                ))
+                            {row?.status ?? null}{" "}
+                          </Typography>
+                        </div>
+                      ) : e?.transform ? (
+                        e?.transform(row[e.head], rowIndex + 1)
+                      ) : (
+                        row?.[Helpers.transform(e.head)]
+                      )}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))
             ) : (
               <TableRow
                 sx={{
@@ -476,11 +552,14 @@ const TableComponent = ({
                     backgroundColor: "rgba(255,255,255,0.07)",
                   },
                   cursor: "pointer",
-                }}>
+                }}
+              >
                 <TableCell
                   colSpan={heading?.length}
                   style={{
-                    textAlign: "center", padding: "16px", color: "#e5e5e5",
+                    textAlign: "center",
+                    padding: "16px",
+                    color: "#e5e5e5",
                     fontWeight: 600,
                     borderBottom: "none",
                     verticalAlign: "middle",
@@ -493,27 +572,39 @@ const TableComponent = ({
               </TableRow>
             )}
           </TableBody>
-
         </Table>
       </StyledTableContainer>
       {!selectedPagination && (
-        <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", padding: "12px", fontFamily: 'Garet', fontSize: '14px', fontWeight: 400, color: 'whitesmoke', gap: '0.5rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <Typography variant="body2" >Rows per page:</Typography>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+            alignItems: "center",
+            padding: "12px",
+            fontFamily: "Garet",
+            fontSize: "14px",
+            fontWeight: 400,
+            color: "whitesmoke",
+            gap: "0.5rem",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+            <Typography variant="body2">Rows per page:</Typography>
             <Select
               value={rowsPerPage}
               onChange={handleRowsPerPageChange}
               variant="outlined"
               size="small"
               sx={{
-                '& .css-jedpe8-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input': {
-                  padding: "3.5px 9px",
-                  border: "1px solid whitesmoke",
-                  color: "whitesmoke"
+                "& .css-jedpe8-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input":
+                  {
+                    padding: "3.5px 9px",
+                    border: "1px solid whitesmoke",
+                    color: "whitesmoke",
+                  },
+                "& .css-hfutr2-MuiSvgIcon-root-MuiSelect-icon": {
+                  color: "whitesmoke",
                 },
-                '& .css-hfutr2-MuiSvgIcon-root-MuiSelect-icon': {
-                  color: "whitesmoke"
-                }
               }}
             >
               <MenuItem value={5}>5</MenuItem>
@@ -521,12 +612,17 @@ const TableComponent = ({
               <MenuItem value={100}>100</MenuItem>
               <MenuItem value={500}>500</MenuItem>
             </Select>
-            <Typography variant="body2">{currentPage} of {totalPages}</Typography>
+            <Typography variant="body2">
+              {currentPage} of {totalPages}
+            </Typography>
           </div>
-          <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+          />
         </div>
       )}
-
     </div>
   );
 };
