@@ -1,7 +1,15 @@
 import { Box, Card, Checkbox, Grid, Typography } from "@mui/material";
 import React, { useState, useEffect } from "react";
 import TabComponent from "../../components/Tabs/TabComponent";
-import { background, background_color, bg_color, side_bar_bg, success, text_color, touchbtn_bg } from "../../utills/style";
+import {
+  background,
+  background_color,
+  bg_color,
+  side_bar_bg,
+  success,
+  text_color,
+  touchbtn_bg,
+} from "../../utills/style";
 import TableComponent from "../../components/TableComponent";
 import ApplicationForm from "../../components/ApplicationForm";
 import { FaAddressCard, FaUser } from "react-icons/fa";
@@ -13,7 +21,7 @@ import InputComponent from "../../components/InputComponent";
 import DateComponent from "../../components/DateComponent";
 import TouchButton from "../../components/Buttons/TouchButton";
 import ModalComponent from "../../components/ModalComponent";
-import Dialog from '@mui/material/Dialog';
+import Dialog from "@mui/material/Dialog";
 import Loader from "../../components/loader/Loader";
 import { useDispatch, useSelector } from "react-redux";
 import { createDynamicResource, fetchDynamicResource } from "../../redux/resourceSlice";
@@ -31,7 +39,7 @@ const tabNames = [
   { id: 2, name: "Convert" },
   { id: 2, name: "Removed" },
   { id: 2, name: "Rejected" },
-  { id: 1, name: "Surety" }
+  { id: 1, name: "Surety" },
 ];
 
 const allAplicationHeading = [
@@ -54,7 +62,7 @@ const suretyHeadings = [
   { id: 7, head: "Applicant ID" },
   { id: 8, head: "Surety ID" },
   { id: 9, head: "Surety Info" },
-]
+];
 const suretyHeading = [
   { id: 1, head: "S No" },
   { id: 2, head: "Created By" },
@@ -65,7 +73,7 @@ const suretyHeading = [
   { id: 7, head: "Applicant ID" },
   { id: 8, head: "Surety ID" },
   { id: 9, head: "Surety Info" },
-]
+];
 
 const transferCreation = [
   { id: 1, head: "Lot No" },
@@ -270,7 +278,7 @@ const suretyDetailsList = [
     member_name: "Jane Doe",
     s_no: 1,
     surety_id: "SURETY001",
-    surety_info: "House as Surety"
+    surety_info: "House as Surety",
   },
   {
     applicant_id: "AP67890",
@@ -281,7 +289,7 @@ const suretyDetailsList = [
     member_name: "Sam Smith",
     s_no: 2,
     surety_id: "SURETY002",
-    surety_info: "Car as Surety"
+    surety_info: "Car as Surety",
   },
   {
     applicant_id: "AP11223",
@@ -292,7 +300,7 @@ const suretyDetailsList = [
     member_name: "Rebecca Evans",
     s_no: 3,
     surety_id: "SURETY003",
-    surety_info: "Bank Guarantee as Surety"
+    surety_info: "Bank Guarantee as Surety",
   },
   {
     applicant_id: "AP44556",
@@ -303,10 +311,9 @@ const suretyDetailsList = [
     member_name: "Henry Brown",
     s_no: 4,
     surety_id: "SURETY004",
-    surety_info: "Gold as Surety"
-  }
-]
-
+    surety_info: "Gold as Surety",
+  },
+];
 
 const Application = () => {
   const [selected, setSelected] = useState(0);
@@ -428,7 +435,6 @@ const Application = () => {
     setSelectedRowData(rowData);
     setShowForm(true);
   };
-
   useEffect(() => {
     setShowForm(false);
   }, [selected]);
@@ -473,7 +479,6 @@ const Application = () => {
     }
   }, [selected, loadedTabs]);
 
-
   const [hoverIndex, setHoverIndex] = useState(null);
 
   const arr1 = [
@@ -492,7 +497,15 @@ const Application = () => {
       ),
       name: "other_details",
     },
-
+     {
+      icon: (
+        <IoDocuments
+          size={hoverIndex === 5 ? 25 : 20}
+          color="rgb(228, 187, 109)"
+        />
+      ),
+      name: "document_details",
+    },
   ];
 
   const arr2 = [
@@ -536,7 +549,7 @@ const Application = () => {
 
   const TransferfilterOptions = {
     searchFields: [
-      { key: "chit_id", label: "ChitID", placeholder: "Search by ChitID" }
+      { key: "chit_id", label: "ChitID", placeholder: "Search by ChitID" },
     ],
     dropdownFields: [
       {
@@ -558,13 +571,13 @@ const Application = () => {
       },
     ],
     datePickerFields: [
-      { key: "transfer_on", label: "Joining Date", type: "year" }
+      { key: "transfer_on", label: "Joining Date", type: "year" },
     ],
   };
   const AllApplication = {
     searchFields: [
       { key: "chit_id", label: "ChitID", placeholder: "Search by ChitID" },
-      { key: "id", label: "User ID", placeholder: "Search by UserID" }
+      { key: "id", label: "User ID", placeholder: "Search by UserID" },
     ],
   };
 
@@ -609,6 +622,10 @@ const Application = () => {
     )
   }
 
+  const filterOption = ()=>{
+
+  }
+
  
   return (
     <div>
@@ -645,7 +662,6 @@ const Application = () => {
                           rows={applications}
                           openModal
                           selectedData={(e) => { setSelectedRowData(e); setShowForm(true) }}
-                          filterOptions={AllApplication}
 
                         />
                       )
@@ -867,20 +883,23 @@ const Application = () => {
         removalCretion={modalType === "removal"}
         seriesCretion={modalType === "series"}
         suretyCreations={modalType === "surety"}
+        proposedCretion={modalType === "proposed"}
         title={
           modalType === "transfer"
             ? "Transfer Details"
             : modalType === "removal"
-              ? "Removal Details"
-              : modalType === "series"
-                ? "Series Creation Details"
-                : modalType === "surety"
-                  ? "Surety Details"
-                  : ""
+            ? "Removal Details"
+            : modalType === "series"
+            ? "Series Creation Details"
+            : modalType === "surety"
+            ? "Surety Details"
+            : modalType === "proposed"
+            ? "Proposed Details"
+            : ""
         }
         width={"400px"}
       />
-    </div >
+    </div>
   );
 };
 
