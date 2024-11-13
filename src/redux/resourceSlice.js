@@ -117,7 +117,7 @@ export const createDynamicResource = createAsyncThunk(
 
 export const updateDynamicResource = createAsyncThunk(
   "resource/updateDynamic",
-  async ({ resourceType, data,id, group_id = null, name = null, customHeaders = {}, successMessage = null, errorMessage = null }, { rejectWithValue }) => {
+  async ({ resourceType, data,id, group_id = null, name = null,applicantId = null, customHeaders = {}, successMessage = null, errorMessage = null }, { rejectWithValue }) => {
     try {
       const responseData = await putResource({
         resourceType,
@@ -125,6 +125,7 @@ export const updateDynamicResource = createAsyncThunk(
         id,
         group_id,
         name,
+        applicantId,
         successMessage,
         errorMessage,
       });
@@ -145,6 +146,7 @@ const ResourceSlice = createSlice({
       getAllApplications: [], 
       getAllChits:[],
       getMainApplication:[],
+      getAllEmployees:[],
     },
     loading: false,
     error: null,
@@ -207,6 +209,6 @@ const ResourceSlice = createSlice({
       });
   },
 });
-
+export const selectAllChits = (state) => state.resource.resources.getAllChits;
 export const { setResource } = ResourceSlice.actions;
 export default ResourceSlice.reducer;

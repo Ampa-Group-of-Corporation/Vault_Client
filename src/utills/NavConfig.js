@@ -23,6 +23,12 @@ export const navItems = [
     name: "Dashboard",
     icon: <RiGalleryView2 />,
   },
+  {
+    id: 3,
+    route: "/user",
+    name: "User",
+    icon: <RiAuctionLine />,
+  },
   ...(role === "associates" && department === "development"
     ? [ {
       id: 2,
@@ -34,7 +40,7 @@ export const navItems = [
         {
           id: 1,
           // route: "/development/groups",
-          name: "Groups",
+          name: "Development",
           icon: <RiGalleryView2 />,
           submenu: [
             { id: 3, route: "/development/groups", text: "Groups" },
@@ -50,7 +56,7 @@ export const navItems = [
         {
           id: 1,
           // route: "/home",
-          name: "Groups",
+          name: "Development",
           icon: <IoHomeOutline />,
           submenu: [
             { id: 2, route: "/development/groups", text: "Groups" },
@@ -67,7 +73,7 @@ export const navItems = [
           {
             id: 1,
             // route: "/home",
-            name: "Groups",
+            name: "Development",
             icon: <IoHomeOutline />,
             submenu: [
               { id: 2, route: "/development/groups", text: "Groups" },
@@ -84,7 +90,7 @@ export const navItems = [
             {
               id: 1,
               // route: "/home",
-              name: "Groups",
+              name: "Development",
               icon: <IoHomeOutline />,
               submenu: [
                 { id: 2, route: "/development/groups", text: "Groups" },

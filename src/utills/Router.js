@@ -3,7 +3,7 @@ import { useRoutes,Navigate } from "react-router-dom";
 import Login from "../pages/Login/Login";
 import GroupSeries from "../pages/GroupSeries";
 import Home from "../pages/Home";
-import Application from "../pages/Application/Application";
+import Application from "../pages/Development/Application";
 import NotFoundPage from "../components/404";
 import Reports from "../components/Reports";
 import Groups from "../components/Groups";
@@ -15,6 +15,7 @@ import Paid from "../pages/Collection/Paid";
 // import Future from "../pages/Auction/Future";
 // import Completed from "../pages/Auction/Completed";
 import ProtectedRoute from "./ProtectedRoute";
+import UserList from "../pages/User/UserList";
 
 const Router = () => {  
 
@@ -22,7 +23,6 @@ const Router = () => {
   return useRoutes([
     { path: "/login", element: <Login /> },
     { path: "/forgetPassword", element: <ForgetPassword /> },
-    
     {
       path: "/",
       element:<ProtectedRoute />,
@@ -53,6 +53,7 @@ const Router = () => {
           path: "/collection/paid",
           element: <Paid/>,
         },
+        { path: "/user", element: <UserList /> },
         { path: "development/application", element: <Application /> },
       ],
     },

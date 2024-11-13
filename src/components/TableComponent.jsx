@@ -195,56 +195,62 @@ const TableComponent = ({
 
   return (
     <div style={{ width: "100%" }} className="table-pagenation">
-      <Box
-        sx={{
-          borderRadius: "1px",
-        }}
-      >
-        <Grid container spacing={2} sx={{ width: "100%" }} p={1} mt={-2}>
-          {filterOptions?.dropdownFields?.length > 0 &&
-            filterOptions.dropdownFields.map(({ key, label, options }) => (
-              <Grid item xl={3} lg={3} md={3} sm={12} xs={12} key={key}>
-                <DropDown
-                  isSearch
-                  isLabel
-                  label={label}
-                  data={options}
-                  value={filters.dropdown[key] || "All"}
-                  onChange={(e) => handleDropdownChange(key, e.target.value)}
-                />
-              </Grid>
-            ))}
-          {filterOptions?.searchFields?.length > 0 &&
-            filterOptions.searchFields.map(({ key, placeholder, label }) => (
-              <Grid item xl={3} lg={3} md={3} sm={12} xs={12} key={key}>
-                <SearchComponent
-                  labelSearch={label}
-                  placeholder={placeholder}
-                  value={filters.search[key] || ""}
-                  onChange={(e) => handleSearchChange(key, e.target.value)}
-                />
-              </Grid>
-            ))}
-          {filterOptions?.datePickerFields?.length > 0 &&
-            filterOptions.datePickerFields.map(({ key, label, type }) => (
-              <Grid item xl={3} lg={3} md={3} sm={12} xs={12} key={key}>
-                <DateComponent
-                  label={label}
-                  picker="year"
-                  value={filters?.date?.[key] || null}
-                  onChange={(date) => handleDateChange(key, date.target.value)}
-                />
-              </Grid>
-            ))}
-          {(filterOptions?.dropdownFields?.length ||
-            filterOptions?.searchFields?.length ||
-            filterOptions?.datePickerFields?.length) > 0 && (
-            <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
-              <SubmitButton text={"Reset"} onClick={handleReset} />
-            </Grid>
-          )}
+     <Box
+  sx={{
+    borderRadius: "1px",
+  }}
+>
+  <Grid container spacing={2} sx={{ width: "100%" }} p={1} mt={-2}>
+    {/* Dropdown Fields */}    {filterOptions?.dropdownFields?.length > 0 &&
+      filterOptions.dropdownFields.map(({ key, label, options }) => (
+        <Grid item xl={3} lg={3} md={3} sm={12} xs={12} key={key}>
+          <DropDown
+            isSearch
+            isLabel
+            label={label}
+            data={options}
+            value={filters?.[key] || "All"}
+            onChange={(e) => handleDropdownChange(key, e.target.value)}
+          />
         </Grid>
-      </Box>
+      ))}
+
+   
+    {filterOptions?.searchFields?.length > 0 &&
+      filterOptions.searchFields.map(({ key, placeholder, label }) => (
+        <Grid item xl={3} lg={3} md={3} sm={12} xs={12} key={key}>
+          <SearchComponent
+            labelSearch={label}
+            placeholder={placeholder}
+            value={filters?.[key] || ""}
+            onChange={(e) => handleSearchChange(key, e.target.value)}
+          />
+        </Grid>
+      ))}
+
+
+    {filterOptions?.datePickerFields?.length > 0 &&
+      filterOptions.datePickerFields.map(({ key, label, type }) => (
+        <Grid item xl={3} lg={3} md={3} sm={12} xs={12} key={key}>
+          <DateComponent
+            label={label}
+            picker={type || "year"}
+            value={filters?.[key] || null}
+            onChange={(date) => handleDateChange(key, date.target.value)}
+          />
+        </Grid>
+      ))}
+
+    {(filterOptions?.dropdownFields?.length ||
+      filterOptions?.searchFields?.length ||
+      filterOptions?.datePickerFields?.length) > 0 && (
+      <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
+        <SubmitButton text={"Reset"} onClick={handleReset} />
+      </Grid>
+    )}
+  </Grid>
+</Box>
+
       <StyledTableContainer
         component={Paper}
         className="custom-scrollbar"

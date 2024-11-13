@@ -213,14 +213,14 @@ const SweetAlert = ({
       preConfirm: (value) => {
         if (!value) {
           Swal.showValidationMessage('Please enter a reason');
-          return false; // Prevent the alert from closing
+          return false; 
         }
-        setInputState(value); // Update the input state
-        return value; // Return the value to be passed to onConfirm
+        setInputState(value); 
+        return value; 
       },
     }).then((result) => {
       if (result.isConfirmed) {
-        onConfirm && onConfirm(result.value); // Pass the input value to onConfirm
+        onConfirm && onConfirm(result.value); 
       } else if (result.isDismissed) {
         onCancel && onCancel();
       }
