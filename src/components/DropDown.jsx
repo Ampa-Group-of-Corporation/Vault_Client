@@ -12,7 +12,19 @@ import {
 import { background_color } from "../utills/style";
 import Helpers from "../utills/Helpers";
 
-const DropDown = ({ isLabel, label, isSearch, data, name, value, onChange ,multiple,disabled ,error,onScroll}) => {
+const DropDown = ({
+  isLabel,
+  label,
+  isSearch,
+  data,
+  name,
+  value,
+  onChange,
+  multiple,
+  disabled,
+  error,
+  onScroll,
+}) => {
   const [search, setSearch] = useState("");
 
   const ITEM_HEIGHT = 48;
@@ -50,18 +62,19 @@ const DropDown = ({ isLabel, label, isSearch, data, name, value, onChange ,multi
 
   const handleChange = (event) => {
     const selectedValue = event.target.value;
-    onChange({ target: { name, value: selectedValue } }); // Pass name and value to onChange
-    setSearch(""); // Reset search on selection
+    onChange({ target: { name, value: selectedValue } });
+    setSearch("");
   };
 
   const handleSearchChange = (e) => {
     setSearch(e.target.value);
   };
-const handleDelete = (val,e) =>{
+  const handleDelete = (val, e) => {
     e.stopPropagation();
     const newSelectedValues = value?.filter((v) => v !== val);
     onChange({ target: { name, value: newSelectedValues } });
-}
+  };
+
   const filteredOptions = data?.filter((item) =>
     item?.name?.toLowerCase().includes(search?.toLowerCase() || "")
   );
@@ -71,10 +84,14 @@ const handleDelete = (val,e) =>{
       {isLabel && (
         <InputLabel
           id="demo-multiple-chip-label"
-          sx={{ color: "#b1d0e0", fontFamily: 'Garet',fontWeight:600,fontSize:'14px'}}
+          sx={{
+            color: "#b1d0e0",
+            fontFamily: "Garet",
+            fontWeight: 600,
+            fontSize: "14px",
+          }}
         >
           {label}
-          
         </InputLabel>
       )}
       <FormControl
@@ -114,20 +131,21 @@ const handleDelete = (val,e) =>{
           MenuProps={MenuProps}
           defaultValue={!value && "Select an option"}
           renderValue={(selected) =>
-            multiple
-              ? 
-              <Box sx={{ display: 'flex', flexWrap: 'wrap' }}>
+            multiple ? (
+              <Box sx={{ display: "flex", flexWrap: "wrap" }}>
                 {selected.map((val) => (
                   <Chip
                     key={val}
                     label={val}
-                    onDelete={(e) => handleDelete(val, e)} 
-                    onMouseDown={(e) => e.stopPropagation()} 
+                    onDelete={(e) => handleDelete(val, e)}
+                    onMouseDown={(e) => e.stopPropagation()}
                     sx={{ margin: "2px", color: "#b1d0e0" }}
                   />
                 ))}
               </Box>
-              : selected || "Select an option"
+            ) : (
+              selected || "Select an option"
+            )
           }
           sx={{
             display: "block",
@@ -137,13 +155,18 @@ const handleDelete = (val,e) =>{
             marginTop: "6px",
             fontSize: "14px",
             fontWeight: "600",
-            fontFamily: 'garet',
+            fontFamily: "garet",
             color: "#ffff",
           }}
         >
           {isSearch && (
-            <ListSubheader sx={{ background: background_color, position: "relative",
-              zIndex:3 }}>
+            <ListSubheader
+              sx={{
+                background: background_color,
+                position: "relative",
+                zIndex: 3,
+              }}
+            >
               <TextField
                 sx={{
                   "& .MuiOutlinedInput-root": {
@@ -156,31 +179,33 @@ const handleDelete = (val,e) =>{
                     "&.Mui-focused fieldset": {
                       borderColor: "transparent",
                     },
-                    "&..css-md26zr-MuiInputBase-root-MuiOutlinedInput-root":{
-                      height:0,
-                      padding: "14px 14px"
-                    }
+                    "&..css-md26zr-MuiInputBase-root-MuiOutlinedInput-root": {
+                      height: 0,
+                      padding: "14px 14px",
+                    },
                   },
                   input: { color: "white" },
                   fontSize: "14px",
                   fontWeight: "300",
-                  fontFamily: 'Cambria',
+                  fontFamily: "Cambria",
                 }}
                 size="small"
                 value={search}
                 onChange={handleSearchChange}
                 placeholder="Search..."
                 fullWidth
-               
                 autoFocus
-               // Prevent Select from intercepting key events
+                onKeyDown={(e) => e.stopPropagation()}
               />
             </ListSubheader>
           )}
           {filteredOptions?.length > 0 ? (
             filteredOptions?.map((item) => (
               <MenuItem
-                disabled={disabled && (item.name === 'Weekly' || item.name === 'fortnight)')} 
+                disabled={
+                  disabled &&
+                  (item.name === "Weekly" || item.name === "fortnight)")
+                }
                 value={item.name}
                 key={item.id}
                 sx={{
@@ -190,8 +215,7 @@ const handleDelete = (val,e) =>{
                 }}
                 onMouseMove={onScroll}
               >
-                      {item?.change ? item?.change(item?.change) : Helpers.transformString(item?.name)}
-                      {/* {item.name} */}
+                {Helpers.transformString(item?.name)}
               </MenuItem>
             ))
           ) : (
@@ -201,11 +225,11 @@ const handleDelete = (val,e) =>{
         {error && (
           <Box
             sx={{
-              fontSize: '12px',
-              marginTop: '4px',
+              fontSize: "12px",
+              marginTop: "4px",
               fontWeight: "500",
               color: "#f3de05",
-              fontFamily: 'Garet',
+              fontFamily: "Garet",
             }}
           >
             {error}
