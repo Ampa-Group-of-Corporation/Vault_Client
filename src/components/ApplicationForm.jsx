@@ -445,6 +445,8 @@ const ApplicationForm = ({
   const currentIndex = data.findIndex((item) => item.name === selected);
   const getAllEmployees =
     useSelector((state) => state.resource.resources.getAllEmployees) || [];
+  const allAllApplication =
+    useSelector((state) => state.resource.resources.getAllApplications) || [];
   const getAllChits =
     useSelector((state) => state.resource.resources.getAllChits) || [];
   // const allChitList = useSelector((state) => state.resource.resources.chits) || [];
@@ -456,6 +458,8 @@ const ApplicationForm = ({
   const [reconsiderInputValue, setReconsiderInputValue] = useState("");
   const [rejectedInputValue, setRejectedInputValue] = useState("");
   const [lot, setLOT] = useState(false);
+  // const [isAddTaxDetailsOpen, setIsAddTaxDetailsOpen] = useState(false);
+
   const [reconsiderData, setReconsiderData] = useState({
     reconsider_app: "true",
     reconsider_reason: "",
@@ -577,7 +581,6 @@ const ApplicationForm = ({
     other_surety_type: "",
     surety_attachment: "",
   });
-
   const [selectedProperties, setSelectedProperties] = useState(null);
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
@@ -1216,6 +1219,7 @@ const ApplicationForm = ({
     next_auction_date,
     bankDetails = {},
     rocDetails = {},
+    updated_tax = [],
   } = selectedData || {};
 
   const {
@@ -1227,6 +1231,7 @@ const ApplicationForm = ({
     maturity_date,
   } = bankDetails[0] ? bankDetails[0] : {};
 
+  
   useEffect(() => {
     if (commencementDate && duration && !isNaN(duration)) {
       const calculateTerminationDate = () => {
@@ -1235,42 +1240,30 @@ const ApplicationForm = ({
           .utcOffset("+05:30")
           .format("YYYY-MM-DD");
       };
-
-      const formatDateToKolkata = (date) => {
-        if (!date) return "";
-        const kolkataDate = moment
-          .tz(date, "Asia/Kolkata")
-          .format("YYYY-MM-DD");
-        return kolkataDate;
-      };
-
-      const handleCommencement = (date) => {
-        const formattedDate = formatDateToKolkata(date.target.value);
-        setCommencementDate(formattedDate);
-        setFirstAuctionDate(formattedDate);
-
-        const addMonthsToDate = (date, months) => {
-          if (!moment(date).isValid()) return "Invalid Date";
-          return moment(date)
-            .add(months, "months")
-            .utcOffset("+05:30")
-            .format("YYYY-MM-DD");
-        };
-
-        const nextAuction = addMonthsToDate(formattedDate, 1);
-        setNextAuctionDate(nextAuction);
-
-        if (duration && !isNaN(duration)) {
-          const updatedTerminationDate = addMonthsToDate(
-            date,
-            parseInt(duration)
-          );
-          setTerminationDate(updatedTerminationDate);
-        }
-      };
+  
+      const updatedTerminationDate = calculateTerminationDate();
+      setTerminationDate(updatedTerminationDate);
     }
-  });
-
+  }, [commencementDate, duration]); 
+  
+  const handleCommencement = (date) => {
+    const formatDateToKolkata = (date) => {
+      if (!date) return "";
+      return moment(date).utcOffset("+05:30").format("YYYY-MM-DD");
+    };
+  
+    const formattedDate = formatDateToKolkata(date.target.value);
+    setCommencementDate(formattedDate);
+    setFirstAuctionDate(formattedDate);
+  
+    const addMonthsToDate = (date, months) => {
+      if (!moment(date).isValid()) return "Invalid Date";
+      return moment(date).add(months, "months").utcOffset("+05:30").format("YYYY-MM-DD");
+    };
+  
+    const nextAuction = addMonthsToDate(formattedDate, 1);
+    setNextAuctionDate(nextAuction);
+  };
   const [auctionStartTime, setAuctionStartTime] = useState(null);
   const [auctionEndTime, setAuctionEndTime] = useState(null);
   const [timeError, setTimeError] = useState("");
@@ -1333,7 +1326,7 @@ const ApplicationForm = ({
       }));
     }
   };
-  const taxDetails = JSON.parse(selectedData?.updated_tax || null);
+  // const taxDetails = JSON?.parse(updated_tax);
 
   const [taxData, setTaxData] = useState({
     tax_announcement_date: "",
@@ -1367,9 +1360,12 @@ const ApplicationForm = ({
     if (name === "marital_status") {
       setSelectedStatus(value);
     }
-    if (name === "dob") {
-      setApplicantDob(value);
-    }
+    if (name === "dob") setApplicantDob(value);
+
+    setEditApplication((prevState) => ({
+      ...prevState,
+      [name]: value,
+    }));
   };
 
   const handleApplicationNextSave = async () => {
@@ -1407,10 +1403,15 @@ const ApplicationForm = ({
         auction_end_time: auctionEndTime,
         updated_tax: taxData,
       };
-      await instance.post(
+      const response = await instance.post(
         `updateGroup?group_id=${editGroupCreation.group_id}`,
         postData
       );
+      if (response.status === 200) {
+        toast.success("Tax details created successfully!");
+        closeModal(false);
+        updateApi();
+      }
     } catch (error) {
       console.error("Error saving changes:", error);
     }
@@ -1537,7 +1538,6 @@ const ApplicationForm = ({
     }
   };
 
-  console.log(editApplication, "editApplication");
   const propertyTypes = [
     "house_property",
     "vacant_site",
@@ -1714,7 +1714,7 @@ const ApplicationForm = ({
                       label={"Commencement Date"}
                       format={"YYYY-MM-DD"}
                       defaultValue={commencement_date}
-                      // onChange={handleCommencement}
+                      onChange={handleCommencement}
                     />
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -1806,7 +1806,7 @@ const ApplicationForm = ({
                       <DateComponent
                         label={"Tax Announcement Date"}
                         name={"tax_announcement_date"}
-                        defaultValue={taxData?.tax_announcement_date}
+                        // defaultValue={taxData?.tax_announcement_date}
                         // value={taxData.tax_announcement_date}
                         onChange={handleEditTax}
                       />
@@ -1882,7 +1882,7 @@ const ApplicationForm = ({
                     <Box p={1} onClick={handleOpenTaxDetails}>
                       <TableComponent
                         heading={heading}
-                        rows={taxDetails}
+                        rows={JSON?.parse(updated_tax)}
                         openModal
                         selectedData={setTaxData}
                         selectedPagination={selected}
@@ -2089,7 +2089,7 @@ const ApplicationForm = ({
                             onChange={handleInputChange}
                             error={ErrorMessage.chit_id}
                             isSearch
-                            onScroll={handleScroll}
+                            // onScroll={handleScroll}
                           />
                         </Grid>
                       )}
@@ -3456,7 +3456,7 @@ const ApplicationForm = ({
                             name={"dob"}
                             size={"small"}
                             // defaultValue={editApplication?.dob ? formatDateToKolkata(editApplication?.dob) : applicantDob}
-                            onChange={handleApplicationEdit}
+                            // onChange={handleApplicationEdit}
                           />
                         </Grid>
                       )}

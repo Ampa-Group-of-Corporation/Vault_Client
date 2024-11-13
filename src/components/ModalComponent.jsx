@@ -34,6 +34,8 @@ const ModalComponent = ({
   paymentTrackCretion,
   width,
   update,
+  dropDownData = [],
+  transferedByName = [],
 }) => {
   const Branch = [
     { id: 1, name: "Mayiladurai" },
@@ -232,6 +234,47 @@ const ModalComponent = ({
     }));
   };
 
+  const [transferQuery, setTransferQuery] = useState({
+    chit_id: "",
+    transferd_by: "",
+    lot_no: "",
+    total_amount: "",
+    received_amount: "",
+    remaining_ins: "",
+    installment_due: "",
+    reason: "",
+  });
+  const [lotNo, setLotNo] = useState("");
+  const handleTransferChange = (e) => {
+    const { name, value } = e.target;
+    if (name === "transferd_by") {
+      const startIndex = value.indexOf("(");
+
+      if (startIndex !== -1) {
+        const seperatedValue = value.slice(startIndex + 1).replace(")", "");
+        setLotNo(seperatedValue);
+      }
+    }
+    setTransferQuery({ ...transferQuery, [name]: value, lot_no: lotNo });
+  };
+
+  const transferSubmit = async () => {
+    if (
+      !transferQuery.chit_id ||
+      !transferQuery.installment_due ||
+      !transferQuery.lot_no ||
+      !transferQuery.reason ||
+      !transferQuery.received_amount ||
+      !transferQuery.remaining_ins ||
+      !transferQuery.total_amount ||
+      !transferQuery.transferd_by
+    ) {
+      toast.error("fill all the fields!");
+    } else {
+      toast.success("transfer updated successfully!");
+      onClose(false);
+    }
+  };
   return (
     <Modal
       open={open}
@@ -552,30 +595,82 @@ const ModalComponent = ({
         )}
         {transferCretion && (
           <Grid container spacing={2}>
-            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-              <DropDown isSearch isLabel label={"Branch"} data={Branch} />
+            <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+              <DropDown
+                isSearch
+                isLabel
+                label={"Chit Id"}
+                data={dropDownData}
+                name={"chit_id"}
+                value={transferQuery.chit_id}
+                onChange={handleTransferChange}
+              />
             </Grid>
-            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-              <DropDown isSearch isLabel label={"Chit Id"} data={Branch} />
+            <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+              <DropDown
+                isSearch
+                isLabel
+                label={"Transferd by"}
+                data={transferedByName}
+                name={"transferd_by"}
+                value={transferQuery.transferd_by}
+                onChange={handleTransferChange}
+              />
             </Grid>
-            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-              <InputComponent label={"Member Name"} isLabel size={"small"} />
+            <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+              <InputComponent
+                label={"Lot No"}
+                isLabel
+                size={"small"}
+                value={lotNo}
+              />
             </Grid>
-            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-              <InputComponent label={"Lot No"} isLabel size={"small"} />
+            <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+              <InputComponent
+                label={"Total Amount"}
+                isLabel
+                size={"small"}
+                name={"total_amount"}
+                value={transferQuery.total_amount}
+                onChange={handleTransferChange}
+                number
+              />
             </Grid>
-            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-              <InputComponent label={"Total Amount"} isLabel size={"small"} />
-            </Grid>
-            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+            <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
               <InputComponent
                 label={"Received Amount"}
                 isLabel
                 size={"small"}
+                name={"received_amount"}
+                value={transferQuery.received_amount}
+                onChange={handleTransferChange}
+                number
               />
             </Grid>
-            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-              <div>
+            <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+              <InputComponent
+                label={"Remaining Amount"}
+                isLabel
+                size={"small"}
+                name={"remaining_ins"}
+                value={transferQuery.remaining_ins}
+                onChange={handleTransferChange}
+                number
+              />
+            </Grid>
+            <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+              <InputComponent
+                label={"Monthly Due"}
+                isLabel
+                size={"small"}
+                name={"installment_due"}
+                value={transferQuery.installment_due}
+                onChange={handleTransferChange}
+                number
+              />
+            </Grid>
+            {/* <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+            <div>
                 <div
                   style={{
                     display: "flex",
@@ -587,16 +682,29 @@ const ModalComponent = ({
                   <InputComponent label={"Total"} isLabel size={"small"} />
                 </div>
               </div>
+            </Grid> */}
+            <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+              <Grid container spacing={2}>
+                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                  <InputComponent size={"small"} label={"Duration"} isLabel />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                  <InputComponent size={"small"} label={"Ins No"} isLabel />
+                </Grid>
+              </Grid>
             </Grid>
-            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+            {/* <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                <InputComponent size={'small'} label={"Rem Ins No"} isLabel />
+              </Grid> */}
+            <Grid item xl={12} lg={12} md={12} sm={6} xs={6}>
               <InputComponent
-                label={"Installment Due"}
+                label={"Reason"}
                 isLabel
                 size={"small"}
+                name={"reason"}
+                value={transferQuery.reason}
+                onChange={handleTransferChange}
               />
-            </Grid>
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-              <InputComponent label={"Reason"} isLabel size={"small"} />
             </Grid>
             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
               <Box
@@ -608,7 +716,7 @@ const ModalComponent = ({
                 }}
               >
                 <TouchButton text={"Cancel"} error onClick={onClose} />
-                <TouchButton text={"Submit"} />
+                <TouchButton text={"Submit"} onClick={transferSubmit} />
               </Box>
             </Grid>
           </Grid>

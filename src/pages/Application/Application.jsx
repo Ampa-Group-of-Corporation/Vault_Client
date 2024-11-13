@@ -1,4 +1,4 @@
-import { Box, Card, Checkbox, Grid, Typography } from "@mui/material";
+import { Box, Button, Card, Checkbox, Grid, Typography } from "@mui/material";
 import React, { useState, useEffect } from "react";
 import TabComponent from "../../components/Tabs/TabComponent";
 import {
@@ -24,12 +24,17 @@ import ModalComponent from "../../components/ModalComponent";
 import Dialog from "@mui/material/Dialog";
 import Loader from "../../components/loader/Loader";
 import { useDispatch, useSelector } from "react-redux";
-import { createDynamicResource, fetchDynamicResource } from "../../redux/resourceSlice";
+import {
+  createDynamicResource,
+  fetchDynamicResource,
+} from "../../redux/resourceSlice";
 import { CheckBox } from "@mui/icons-material";
 import CheckBoxComponent from "../../components/CheckBoxComponent";
 import DropDown from "../../components/DropDown";
 import { instance } from "../../utills/instance";
 import SubmitButton from "../../components/Buttons/SubmitButton";
+import { applicationData } from "../../utills/testingArr";
+import { IoIosArrowBack } from "react-icons/io";
 // import { useLoader } from "../../components/loader/UseLoader";
 
 const tabNames = [
@@ -92,19 +97,19 @@ const transferCreation = [
 const formattedData = [
   {
     lot_no: 1,
-    chit_id: "20000/513/25",
+    chit_id: "625/218/80",
     branch: "chennai",
     transfer_at: "Main Branch",
     transfer_by: "John Doe",
-    transfer_on: "2024-01-05",
+    transfer_on: "05-01-2023",
     transfer_to: "Jane Smith",
     total_amount: "50,000",
     received_amount: "35,000",
     due_amount: "5000",
     total_duration: "24 months",
     remaining_duration: "6 months",
-    removal_date: '26-04-2024',
-    name: 'Sabari Nanthan',
+    removal_date: "26-04-2024",
+    name: "Sabari Nanthan",
   },
   {
     lot_no: 2,
@@ -112,15 +117,15 @@ const formattedData = [
     branch: "chennai",
     transfer_at: "LA Branch",
     transfer_by: "Alice Wong",
-    transfer_on: "2024-02-10",
+    transfer_on: "20-02-2024",
     transfer_to: "Bob Johnson",
     total_amount: "50,000",
     received_amount: "35,000",
     due_amount: "5000",
     total_duration: "36 months",
     remaining_duration: "12 months",
-    removal_date: '26-11-2023',
-    name: 'Muthu kumar',
+    removal_date: "26-11-2023",
+    name: "Muthu kumar",
   },
   {
     lot_no: 3,
@@ -128,15 +133,15 @@ const formattedData = [
     branch: "chennai",
     transfer_at: "Chi Branch",
     transfer_by: "Mark Lee",
-    transfer_on: "2023-12-15",
+    transfer_on: "21-12-2015",
     transfer_to: "Emily Davis",
     total_amount: "60,000",
     received_amount: "50,000",
     due_amount: "2500",
     total_duration: "30 months",
     remaining_duration: "9 months",
-    removal_date: '26-01-2024',
-    name: 'Ramanathan',
+    removal_date: "26-01-2024",
+    name: "Ramanathan",
   },
   {
     lot_no: 4,
@@ -144,15 +149,15 @@ const formattedData = [
     branch: "chennai",
     transfer_at: "Houston Branch",
     transfer_by: "James Green",
-    transfer_on: "2024-03-01",
+    transfer_on: "04-03-2024",
     transfer_to: "Chris Brown",
     total_amount: "60,000",
     received_amount: "45,500",
     due_amount: "15,500",
     total_duration: "18 months",
     remaining_duration: "3 months",
-    removal_date: '26-05-2023',
-    name: 'pollart',
+    removal_date: "26-05-2023",
+    name: "pollart",
   },
   {
     lot_no: 5,
@@ -160,15 +165,15 @@ const formattedData = [
     branch: "chennai",
     transfer_at: "Miami Branch",
     transfer_by: "Patricia Lee",
-    transfer_on: "2024-04-15",
+    transfer_on: "01-04-2020",
     transfer_to: "Michael White",
     total_amount: "12,0000",
     received_amount: "10,000",
     due_amount: "5,000",
     total_duration: "48 months",
     remaining_duration: "24 months",
-    removal_date: '26-04-2023',
-    name: 'Smith',
+    removal_date: "26-04-2023",
+    name: "Smith",
   },
   {
     lot_no: 6,
@@ -176,15 +181,15 @@ const formattedData = [
     branch: "salem",
     transfer_at: "SF Branch",
     transfer_by: "Rachel Adams",
-    transfer_on: "2024-05-10",
+    transfer_on: "02-05-2010",
     transfer_to: "Kevin Brown",
     total_amount: "80,500",
     received_amount: "60,500",
     due_amount: "6000",
     total_duration: "30 months",
     remaining_duration: "10 months",
-    removal_date: '26-05-2023',
-    name: 'John Smith',
+    removal_date: "26-05-2023",
+    name: "John Smith",
   },
   {
     lot_no: 7,
@@ -192,15 +197,15 @@ const formattedData = [
     branch: "pondichery",
     transfer_at: "Boston Branch",
     transfer_by: "Susan Clark",
-    transfer_on: "2024-06-20",
+    transfer_on: "04-06-2022",
     transfer_to: "Linda Wright",
     total_amount: "90,000",
     received_amount: "70,000",
     due_amount: "2000",
     total_duration: "36 months",
     remaining_duration: "18 months",
-    removal_date: '26-08-2023',
-    name: 'Latham'
+    removal_date: "26-08-2023",
+    name: "Latham",
   },
   {
     lot_no: 8,
@@ -208,16 +213,16 @@ const formattedData = [
     branch: "coimbathore",
     transfer_at: "Seattle Branch",
     transfer_by: "David King",
-    transfer_on: "2024-07-25",
+    transfer_on: "08-07-2025",
     transfer_to: "Tom Harris",
     total_amount: "1,10,000",
     received_amount: "90,000",
     due_amount: "2,000",
     total_duration: "42 months",
     remaining_duration: "15 months",
-    removal_date: '26-08-2024',
-    name: 'Tom'
-  }
+    removal_date: "26-08-2024",
+    name: "Tom",
+  },
 ];
 const removalCreation = [
   { id: 1, head: "Lot No" },
@@ -249,7 +254,7 @@ const convertHeading = [
           <span>{value}</span>
         </div>
       );
-    }
+    },
   },
   { id: 2, head: "applicant_id" },
   { id: 3, head: "ins_actual_due" },
@@ -257,7 +262,7 @@ const convertHeading = [
   { id: 5, head: "ins_paid" },
   { id: 8, head: "ins_status" },
   { id: 9, head: "ins_approval_status" },
-]
+];
 const rejectedHeadings = [
   { id: 1, head: "id" },
   { id: 2, head: "branch" },
@@ -267,7 +272,7 @@ const rejectedHeadings = [
   { id: 6, head: "created_by" },
   { id: 7, head: "updated_by" },
   { id: 8, head: "reject_reason" },
-]
+];
 const suretyDetailsList = [
   {
     applicant_id: "AP12345",
@@ -320,17 +325,24 @@ const Application = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [modalType, setModalType] = useState("");
   const [loading, setLoading] = useState(true);
-  const [loadedTabs, setLoadedTabs] = useState({}); // Track loaded tabs
+  const [loadedTabs, setLoadedTabs] = useState({}); 
   const [showForm, setShowForm] = useState(false);
   const [openModal, setOpenModal] = useState(false);
-  const [selectedRowData, setSelectedRowData] = useState({});
-  const applications = useSelector((state) => state.resource.resources.getAllApplications)
-  const getMainApplication = useSelector((state) => state.resource.resources.getMainApplication)
+  const [selectedRowData, setSelectedRowData] = useState(false);
+  const applications = useSelector(
+    (state) => state.resource.resources.getAllApplications
+  );
+  const getMainApplication = useSelector(
+    (state) => state.resource.resources.getMainApplication
+  );
   const [filteredChitIds, setFilteredChitIds] = useState("");
   const [selectedIds, setSelectedIds] = useState([]);
   const [chitIds, setChitIds] = useState([]);
-  
-  const insNoOneApplications = getMainApplication?.applications?.filter((item) => item?.ins_no == 1);
+  // const getAllChits = useSelector((state) => state.resource.resources.getAllChits)
+  // console.log("getAllChits",getAllChits)
+  const insNoOneApplications = getMainApplication?.applications?.filter(
+    (item) => item?.ins_no == 1
+  );
 
   useEffect(() => {
     const fetchChitIds = async () => {
@@ -341,7 +353,7 @@ const Application = () => {
         console.error("Error fetching chit IDs:", error);
       }
     };
- 
+
     fetchChitIds();
   }, []);
 
@@ -354,39 +366,41 @@ const Application = () => {
     const chitIdMatch = filteredChitIds
       ? e.chit_id?.toLowerCase().includes(filteredChitIds.toLowerCase())
       : true;
-  
+
     return chitIdMatch;
   });
-  
+
   const filteredIds = filteredData?.map((item) => item.id) || [];
-  
+
   const updateChitIds = (selectedIds) => {
-    const selectedFilteredData = insNoOneApplications?.filter((item) => selectedIds.includes(item.id));
+    const selectedFilteredData = insNoOneApplications?.filter((item) =>
+      selectedIds.includes(item.id)
+    );
     const applicantIds = selectedFilteredData?.map((item) => item.applicant_id);
     setChitIds(applicantIds || []);
   };
-  
+
   const toggleSelectionAll = () => {
     if (selectedIds.length === filteredIds.length) {
       setSelectedIds([]);
       setChitIds([]);
     } else {
       setSelectedIds(filteredIds);
-      updateChitIds(filteredIds); 
+      updateChitIds(filteredIds);
     }
   };
-  
+
   const toggleSelection = (id) => {
     setSelectedIds((prevSelectedIds) => {
       const updatedSelectedIds = prevSelectedIds.includes(id)
         ? prevSelectedIds.filter((selectedId) => selectedId !== id)
         : [...prevSelectedIds, id];
-  
-      updateChitIds(updatedSelectedIds); 
+
+      updateChitIds(updatedSelectedIds);
       return updatedSelectedIds;
     });
   };
-    const convertHeading = [
+  const convertHeading = [
     {
       id: 1,
       head: "id",
@@ -395,7 +409,10 @@ const Application = () => {
           <Checkbox
             sx={{ color: "white" }}
             onChange={toggleSelectionAll}
-            checked={selectedIds.length === filteredIds.length && filteredIds.length > 0}
+            checked={
+              selectedIds.length === filteredIds.length &&
+              filteredIds.length > 0
+            }
           />
           <span>id</span>
         </div>
@@ -409,7 +426,7 @@ const Application = () => {
           />
           <span>{value}</span>
         </div>
-      )
+      ),
     },
     { id: 2, head: "applicant_id" },
     { id: 3, head: "ins_actual_due" },
@@ -418,7 +435,7 @@ const Application = () => {
     { id: 8, head: "ins_status" },
     { id: 9, head: "ins_approval_status" },
   ];
-  
+
   const dispatch = useDispatch();
 
   useEffect(() => {
@@ -429,7 +446,7 @@ const Application = () => {
     dispatch(fetchDynamicResource({ resourceType: "getMainApplication" }));
   }, [dispatch]);
 
-  const rejectedApp = applications.filter((item) => item.reject_app === true)
+  const rejectedApp = applications.filter((item) => item.reject_app === true);
 
   const openApplicationModel = (rowData) => {
     setSelectedRowData(rowData);
@@ -497,7 +514,7 @@ const Application = () => {
       ),
       name: "other_details",
     },
-     {
+    {
       icon: (
         <IoDocuments
           size={hoverIndex === 5 ? 25 : 20}
@@ -545,7 +562,7 @@ const Application = () => {
     //   ),
     //   name: "document_details",
     // },
-  ]
+  ];
 
   const TransferfilterOptions = {
     searchFields: [
@@ -583,12 +600,11 @@ const Application = () => {
 
   const RemovelFiltration = {
     searchFields: [
-      { key: "chit_id", label: "ChitID", placeholder: "Search by ChitID" }
-
+      { key: "chit_id", label: "ChitID", placeholder: "Search by ChitID" },
     ],
 
     datePickerFields: [
-      { key: "removal_date", label: "Removal Year", type: "year" }
+      { key: "removal_date", label: "Removal Year", type: "year" },
     ],
   };
 
@@ -596,42 +612,84 @@ const Application = () => {
     const chitIdMatch = filteredChitIds
       ? e.chit_id?.toLowerCase().includes(filteredChitIds?.toLowerCase())
       : true;
- 
+
     return chitIdMatch;
   });
 
-  
-  // const handleChitId = (e) => {
-  //   const chitId = e.target.value
-  //   setFilteredChitIds(chitId)
-  // }
-
   const handleConvert = async () => {
     const postData = {
-      applicant_id:getapplicantids,
+      applicant_id: getapplicantids,
     };
     await dispatch(
       createDynamicResource({
         resourceType: "convertMainApplication",
         // name:'chit_id',
-        chit_id:filteredChitIds,
+        chit_id: filteredChitIds,
         data: postData,
         successMessage: "Application created successfully",
         errorMessage: "Failed to create application",
       })
-    )
+    );
+  };
+  const separatedData = applicationData.map(({ id, full_name, lot_no }) => {
+    return {
+      id,
+      name: `${full_name} (${lot_no})`,
+    };
+  });
+
+  const allBranch = [
+    { id: 1, name: "mayiladurai" },
+    { id: 2, name: "chennai" },
+    { id: 3, name: "karaikudi" },
+  ];
+  const [selectedDate, setSelectedDate] = useState(null);
+  const [selectedQuery, setSelectedQuery] = useState({
+    transfer_on: "",
+    chit_id: "",
+    branch: "",
+  });
+  const handleselectedQuery = (e) => {
+    console.log("target...", e);
+    const { name, value } = e.target;
+    setSelectedQuery({ ...selectedQuery, [name]: value });
+  };
+
+  const value = selectedQuery.transfer_on;
+  let day, month, year;
+
+  if (value) {
+    [day, month, year] = value.split("-");
   }
 
-  const filterOption = ()=>{
+  const filteringData = formattedData?.filter((e) => {
+    const dateMatch =
+      day && month && year
+        ? e?.transfer_on?.toLowerCase()?.includes(`${day}-${month}-${year}`)
+        : true;
 
-  }
+    const chitIdMatch = selectedQuery?.chit_id
+      ? e.chit_id?.toLowerCase().includes(selectedQuery?.chit_id?.toLowerCase())
+      : true;
 
- 
+    const filteredBranch = selectedQuery.branch
+      ? e.branch?.toLowerCase().includes(selectedQuery?.branch?.toLowerCase())
+      : true;
+    return dateMatch && chitIdMatch && filteredBranch;
+  });
+
+  const handleReset = () => {
+    setSelectedQuery({
+      transfer_on: "",
+      chit_id: "",
+      branch: "",
+    });
+  };
+  console.log("checking in filtered value...", selectedRowData);
+  const [selectedTranferData, setSelectedTransferData] = useState(false);
   return (
     <div>
-      {/* {loader &&  <Loader />} */}
-
-      <Card
+       <Card
         sx={{
           background: background_color,
           backdropFilter: "blur(10px)",
@@ -640,242 +698,307 @@ const Application = () => {
       >
         <Grid container spacing={2}>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-            <TabComponent data={tabNames} setSelected={setSelected} />
+            {selectedRowData ? (
+              <Button
+                variant="outlined"
+                startIcon={<IoIosArrowBack />}
+                sx={{
+                  borderColor: "white",
+                  color: "white",
+                  "&:hover": {
+                    borderColor: "white",
+                  },
+                }}
+                onClick={() => setSelectedRowData(false)}
+              >
+                Back
+              </Button>
+            ) : (
+              <TabComponent data={tabNames} setSelected={setSelected} />
+            )}
           </Grid>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
             <Box>
-              {
-                selected === 0 && !showForm && (
-                  <>
-                    {
-                      loading ? (
-                        <Dialog open={true} sx={{
-                          '& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop': {
-                            backgroundColor: "#ffffff4f"
-                          }
-                        }}>
-                          <Loader />
-                        </Dialog>
-                      ) : (
-                        <TableComponent
-                          heading={allAplicationHeading}
-                          rows={applications}
-                          openModal
-                          selectedData={(e) => { setSelectedRowData(e); setShowForm(true) }}
-
-                        />
-                      )
-                    }
-
-                  </>
-                )
-              }
-              {
-                showForm &&
-                (
-                  <ApplicationForm
-                    data={[...arr1, ...arr2]}
-                    modalForm
-                    hoverIndex={hoverIndex}
-                    setHoverIndex={setHoverIndex}
-                    selectedData={selectedRowData}
-                    goBackToTable={goBackToTable}
-                    modelApplication
-                  />
-                )
-              }
-              {
-                selected === 1 && (
-                  <ApplicationForm
-                    data={arr1}
-                    // data={[...arr1, ...arr2] }
-                    hoverIndex={hoverIndex}
-                    setHoverIndex={setHoverIndex}
-                    modalForm
-                  />
-                )
-              }
-              {
-                selected === 2 && (
-                  <Box>
-                    <Grid sx={{ position: 'fixed', right: '1rem', top: '5rem' }}>
-                      <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3} >
-                        <TouchButton
-                          text={"Add"}
-                          sx={{ float: "right" }}
-                          onClick={openTransferModal}
-                          touchStyle={{
-                            background: success, "& .css-6h10dy-MuiButtonBase-root-MuiButton-root:hover": {
-                              background: '#32a852'
-                            }
-                          }}
-                        />
+              {selected === 0 && !showForm && (
+                <>
+                  {loading ? (
+                    <Dialog
+                      open={true}
+                      sx={{
+                        "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
+                          backgroundColor: "#ffffff4f",
+                        },
+                      }}
+                    >
+                      <Loader />
+                    </Dialog>
+                  ) : (
+                    <TableComponent
+                      heading={allAplicationHeading}
+                      rows={applications}
+                      openModal
+                      selectedData={(e) => {
+                        setSelectedRowData(e);
+                        setShowForm(true);
+                      }}
+                      filterOptions={AllApplication}
+                    />
+                  )}
+                </>
+              )}
+              {showForm && (
+                <ApplicationForm
+                  data={[...arr1, ...arr2]}
+                  modalForm
+                  hoverIndex={hoverIndex}
+                  setHoverIndex={setHoverIndex}
+                  selectedData={selectedRowData}
+                  goBackToTable={goBackToTable}
+                  modelApplication
+                />
+              )}
+              {selected === 1 && (
+                <ApplicationForm
+                  data={arr1}
+                  hoverIndex={hoverIndex}
+                  setHoverIndex={setHoverIndex}
+                  modalForm
+                />
+              )}
+              {selected === 2 && (
+                <Box>
+                  {selectedRowData ? (
+                    <ApplicationForm
+                      data={arr1}
+                      hoverIndex={hoverIndex}
+                      setHoverIndex={setHoverIndex}
+                      modalForm
+                    />
+                  ) : (
+                    <>
+                      <Grid container spacing={2} pt={2}>
+                        <Grid item xl={2.4} lg={2.4} md={2.4} sm={12} xs={12}>
+                          <DropDown
+                            isSearch
+                            isLabel
+                            label={"Branch"}
+                            data={allBranch}
+                            name={"branch"}
+                            value={selectedQuery.branch}
+                            onChange={handleselectedQuery}
+                          />
+                        </Grid>
+                        <Grid item xl={2.4} lg={2.4} md={2.4} sm={12} xs={12}>
+                          <DropDown
+                            isSearch
+                            isLabel
+                            label={"Chit Id"}
+                            data={chitIds}
+                            name={"chit_id"}
+                            value={selectedQuery.chit_id}
+                            onChange={handleselectedQuery}
+                          />
+                        </Grid>
+                        <Grid item xl={2.4} lg={2.4} md={2.4} sm={12} xs={12}>
+                          <DateComponent
+                            name={"transfer_on"}
+                            format={"DD-MM-YYYY"}
+                            label={"joining Date"}
+                            onChange={(date) => handleselectedQuery(date)}
+                          />
+                        </Grid>
+                        <Grid
+                          item
+                          xl={2.4}
+                          lg={2.4}
+                          md={2.4}
+                          sm={12}
+                          xs={12}
+                          mt={3}
+                        >
+                          <Grid container spacing={2}>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <TouchButton
+                                text={"Add"}
+                                sx={{ float: "right" }}
+                                onClick={openTransferModal}
+                                touchStyle={{
+                                  background: success,
+                                  "& .css-6h10dy-MuiButtonBase-root-MuiButton-root:hover":
+                                    {
+                                      background: "#32a852",
+                                    },
+                                  "&:hover": {
+                                    background: "#32a852",
+                                  },
+                                }}
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <TouchButton
+                                text={"Reset"}
+                                onClick={handleReset}
+                              />
+                            </Grid>
+                          </Grid>
+                        </Grid>
                       </Grid>
-                    </Grid>
-                    {
-                      loading ? (
-                        <Dialog
-                          open={true}
-                          sx={{
-                            '& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop': {
-                              backgroundColor: "#ffffff4f"
-                            }
-                          }}
-                        >
-                          <Loader />
-                        </Dialog>
-                      ) : (
-                        <TableComponent
-                          heading={transferCreation}
-                          style={{ marginTop: 1 }}
-                          rows={formattedData}
-                          filterOptions={TransferfilterOptions}
-                          selectedData={openApplicationModel}
-                        />
-                      )
-                    }
 
-                  </Box >
-                )}
-              {
-                selected === 5 && (
-                  <Box>
-                    {
-                      loading ? (
-                        <Dialog
-                          open={true}
-                          sx={{
-                            '& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop': {
-                              backgroundColor: "#ffffff4f"
-                            }
-                          }}
-                        >
-                          <Loader />
-                        </Dialog>
-                      ) : (
-                        <TableComponent
-                          heading={rejectedHeadings}
-                          rows={rejectedApp}
-                          style={{ marginTop: 1 }}
-                        />
-                      )}
-                  </Box>
-                )
-              }
-              {
-                selected === 4 && (
-                  <Box>
-                    {
-                      loading ? (
-                        <Dialog
-                          open={true}
-                          sx={{
-                            '& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop': {
-                              backgroundColor: "#ffffff4f"
-                            }
-                          }}
-                        >
-                          <Loader />
-                        </Dialog>
-                      ) : (
-                        <TableComponent
-                          heading={removalCreation}
-                          rows={formattedData}
-                          style={{ marginTop: 1 }}
-                          filterOptions={RemovelFiltration}
-
-                        />
-                      )}
-                  </Box>
-                )
-              }
-              {
-                selected === 3 && (
-                  <>
-                  <Box sx={{display:'flex' ,flexDirection:'column'}}>
-                 <Box sx={{display:'flex' ,alignItems:'center',justifyContent:'space-between',width:'full'}}>
-                <Box sx={{width:'300px'}}>
-                <DropDown
-                  isLabel
-                  label={"Chit Id"}
-                  isSearch
-                  data={chitIds}
-                  value={filteredChitIds}
-                  onChange={handleChitId}
-                  
-                />
+                      <TableComponent
+                        heading={transferCreation}
+                        style={{ marginTop: 1 }}
+                        rows={filteringData}
+                        openModal
+                        // filterOptions={TransferfilterOptions}
+                        selectedData={setSelectedRowData}
+                      />
+                    </>
+                  )}
                 </Box>
-               <Box sx={{display:'flex' ,alignItems:'center',gap:'2rem'}}>
-               <TouchButton
-                  text={"Reset"}
-                  onClick={() => {
-                    setFilteredChitIds("");
-                  }}
-                  style={{ marginTop: 3 }}
-                />
-                <Box onClick={handleConvert} sx={{marginTop:'1.2rem'}}>
-                <SubmitButton text={"Convert"} />
+              )}
+              {selected === 5 && (
+                <Box>
+                  {loading ? (
+                    <Dialog
+                      open={true}
+                      sx={{
+                        "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
+                          backgroundColor: "#ffffff4f",
+                        },
+                      }}
+                    >
+                      <Loader />
+                    </Dialog>
+                  ) : (
+                    <TableComponent
+                      heading={rejectedHeadings}
+                      rows={rejectedApp}
+                      style={{ marginTop: 1 }}
+                    />
+                  )}
                 </Box>
-               </Box>
-                 </Box>
-                    {
-                      loading ? (
-                        <Dialog
-                          open={true}
-                          sx={{
-                            '& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop': {
-                              backgroundColor: "#ffffff4f"
-                            }
-                          }}
-                        >
-                          <Loader />
-                        </Dialog>
-                      ) : (
-                        <TableComponent
-                          heading={convertHeading}
-                          style={{ marginTop: 1 }}
-                          openModal
-                          selectedData={openSuretyModel}
-                          rows={filterData}
-                          // filterOptions={convertApplication}
+              )}
+              {selected === 4 && (
+                <Box>
+                  {loading ? (
+                    <Dialog
+                      open={true}
+                      sx={{
+                        "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
+                          backgroundColor: "#ffffff4f",
+                        },
+                      }}
+                    >
+                      <Loader />
+                    </Dialog>
+                  ) : (
+                    <TableComponent
+                      heading={removalCreation}
+                      rows={formattedData}
+                      style={{ marginTop: 1 }}
+                      filterOptions={RemovelFiltration}
+                    />
+                  )}
+                </Box>
+              )}
+              {selected === 3 && (
+                <>
+                  <Box sx={{ display: "flex", flexDirection: "column" }}>
+                    <Box
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        width: "full",
+                      }}
+                    >
+                      <Box sx={{ width: "300px" }}>
+                        <DropDown
+                          isLabel
+                          label={"Chit Id"}
+                          isSearch
+                          data={chitIds}
+                          value={filteredChitIds}
+                          onChange={handleChitId}
                         />
-
-                      )}
+                      </Box>
+                      <Box
+                        sx={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "2rem",
+                        }}
+                      >
+                        <TouchButton
+                          text={"Reset"}
+                          onClick={() => {
+                            setFilteredChitIds("");
+                          }}
+                          style={{ marginTop: 3 }}
+                        />
+                        <Box
+                          onClick={handleConvert}
+                          sx={{ marginTop: "1.2rem" }}
+                        >
+                          <SubmitButton text={"Convert"} />
+                        </Box>
+                      </Box>
                     </Box>
-                  </>
-                )
-              }
-              {
-                selected === 6 && (
-                  <>
-                    {
-                      loading ? (
-                        <Dialog
-                          open={true}
-                          sx={{
-                            '& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop': {
-                              backgroundColor: "#ffffff4f"
-                            }
-                          }}
-                        >
-                          <Loader />
-                        </Dialog>
-                      ) : (
-                        <TableComponent
-                          heading={suretyHeadings}
-                          style={{ marginTop: 1 }}
-                          openModal
-                          selectedData={openSuretyModel}
-                          rows={suretyDetailsList}
-
-                        />)}</>
-                )
-              }
-            </Box >
-          </Grid >
-        </Grid >
-      </Card >
+                    {loading ? (
+                      <Dialog
+                        open={true}
+                        sx={{
+                          "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
+                            backgroundColor: "#ffffff4f",
+                          },
+                        }}
+                      >
+                        <Loader />
+                      </Dialog>
+                    ) : (
+                      <TableComponent
+                        heading={convertHeading}
+                        style={{ marginTop: 1 }}
+                        openModal
+                        selectedData={openSuretyModel}
+                        rows={filterData}
+                        // filterOptions={convertApplication}
+                      />
+                    )}
+                  </Box>
+                </>
+              )}
+              {selected === 6 && (
+                <>
+                  {loading ? (
+                    <Dialog
+                      open={true}
+                      sx={{
+                        "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
+                          backgroundColor: "#ffffff4f",
+                        },
+                      }}
+                    >
+                      <Loader />
+                    </Dialog>
+                  ) : (
+                    <TableComponent
+                      heading={suretyHeadings}
+                      style={{ marginTop: 1 }}
+                      openModal
+                      selectedData={openSuretyModel}
+                      rows={suretyDetailsList}
+                    />
+                  )}
+                </>
+              )}
+            </Box>
+          </Grid>
+        </Grid>
+      </Card>
       <ModalComponent
+        transferedByName={separatedData}
+        dropDownData={chitIds}
         open={modalOpen}
         selectedData={selectedRowData}
         onClose={closeModal}
