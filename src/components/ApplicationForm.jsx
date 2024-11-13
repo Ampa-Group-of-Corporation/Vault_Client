@@ -1,4 +1,12 @@
-import { Box, Button, Card, Checkbox, Grid, TextField, Typography } from "@mui/material";
+import {
+  Box,
+  Button,
+  Card,
+  Checkbox,
+  Grid,
+  TextField,
+  Typography,
+} from "@mui/material";
 import React, { useEffect, useState, useMemo } from "react";
 import KeyboardBackspaceIcon from "@mui/icons-material/KeyboardBackspace";
 import SideBarTab from "./SideBarTab";
@@ -40,8 +48,6 @@ import moment from "moment";
 import { GoPlusCircle } from "react-icons/go";
 import { toast } from "react-toastify";
 import Cookies from "universal-cookie";
-
-
 
 const Container = styled.div`
   width: 100%;
@@ -217,7 +223,7 @@ const LotNumber = [
   { id: 1, name: "1" },
   { id: 2, name: "2" },
   { id: 3, name: "3" },
-]
+];
 const bool = [
   { id: 1, name: "Yes" },
   { id: 2, name: "No" },
@@ -278,43 +284,43 @@ const surety_type = [
   {
     id: 1,
     name: "undertaking",
-    change: () => "Under Taking"
+    change: () => "Under Taking",
   },
   {
     id: 2,
     name: "property_security",
-    change: () => "Property Security"
+    change: () => "Property Security",
   },
   {
     id: 3,
     name: "personal_surety_type",
-    change: () => "Business / Personal Surety Type"
+    change: () => "Business / Personal Surety Type",
   },
   {
     id: 4,
     name: "chit_undertaking",
-    change: () => "Chit Undertaking"
+    change: () => "Chit Undertaking",
   },
   {
     id: 5,
     name: "full_settlement",
-    change: () => "Full Settlement"
+    change: () => "Full Settlement",
   },
   {
     id: 6,
     name: "final_settlement",
-    change: () => "Final Settlement"
+    change: () => "Final Settlement",
   },
   {
     id: 7,
     name: "continuous_property",
-    change: () => "Continuous Property"
+    change: () => "Continuous Property",
   },
   {
     id: 8,
     name: "other_surety_type",
-    change: () => "Others"
-  }
+    change: () => "Others",
+  },
 ];
 
 const otherstype = [
@@ -418,10 +424,12 @@ const ApplicationForm = ({
   const [triggerSuretyAlert, setTriggerSuretyAlert] = React.useState(false);
   const [triggerErrorAlert, setTriggerErrorAlert] = React.useState(false);
   const [triggerRequestAlert, setTriggerRequestAlert] = React.useState(false);
-  const [triggerReconsidertAlert, setTriggerReconsiderAlert] = React.useState(false);
-  const [triggerRejectedtAlert, setTriggerRejectedtAlert] = React.useState(false);
+  const [triggerReconsidertAlert, setTriggerReconsiderAlert] =
+    React.useState(false);
+  const [triggerRejectedtAlert, setTriggerRejectedtAlert] =
+    React.useState(false);
   const [editApplication, setEditApplication] = useState(selectedData);
-  const [applicantDob, setApplicantDob] = useState("")
+  const [applicantDob, setApplicantDob] = useState("");
   const [selectedMode, setSelectedMode] = useState("Cash");
   const [dropdownValue, setDropdownValue] = useState("");
   const [error, setError] = useState(false);
@@ -438,25 +446,29 @@ const ApplicationForm = ({
   const currentIndex = data.findIndex((item) => item.name === selected);
   const getAllEmployees = useSelector((state) => state.resource.resources.getAllEmployees) || [];
   const getAllChits = useSelector(selectAllChits);
+  const allAllApplication =
+  useSelector((state) => state.resource.resources.getAllApplications) || [];
   // const allChitList = useSelector((state) => state.resource.resources.chits) || [];
   const [isAddTaxDetailsOpen, setIsAddTaxDetailsOpen] = useState(false);
   const dispatch = useDispatch();
-  const applications = useSelector((state) => state.resource.resources.applications)
-  const [reconsiderInputValue, setReconsiderInputValue] = useState('');
-  const [rejectedInputValue, setRejectedInputValue] = useState('');
+  const applications = useSelector(
+    (state) => state.resource.resources.applications
+  );
+  const [reconsiderInputValue, setReconsiderInputValue] = useState("");
+  const [rejectedInputValue, setRejectedInputValue] = useState("");
   const [lot, setLOT] = useState(false);
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
   const department = cookies.get("department");
   const [reconsiderData, setReconsiderData] = useState({
-    reconsider_app: 'true',
-    reconsider_reason: '',
-  })
+    reconsider_app: "true",
+    reconsider_reason: "",
+  });
   const [rejectedData, setRejectedData] = useState({
-    reject_app: 'true',
-    reject_reason: '',
-  })
-  const { navigate } = useNavigate()
+    reject_app: "true",
+    reject_reason: "",
+  });
+  const { navigate } = useNavigate();
   const defaultQuery = {
     full_name: "",
     age: "",
@@ -623,7 +635,8 @@ const ApplicationForm = ({
             }
           }
           if (booleanFields.includes(name)) {
-            parsedValue = value === "Yes" ? true : value === "No" ? false : prev[name];
+            parsedValue =
+              value === "Yes" ? true : value === "No" ? false : prev[name];
             setLOT(parsedValue);
           }
           if (name === "marital_status") {
@@ -653,14 +666,12 @@ const ApplicationForm = ({
 
 
   const handleSuretyChange = (e) => {
-
     const { name, value, type, checked } = e.target;
 
     if (name === "property_value") {
       setSelectedProperties(value);
     }
     if (name === "surety_type") {
-
       setSelectedSurity(value);
 
       // if (value !== "property_security") {
@@ -678,7 +689,6 @@ const ApplicationForm = ({
       ...prev,
       [name]: value,
     }));
-
   };
 
   const handleFileChange = (formType, key, file) => {
@@ -695,7 +705,7 @@ const ApplicationForm = ({
       setRocData((prevData) => ({
         ...prevData,
         [key]: file,
-      }))
+      }));
     } else if (formType === "suretyDetails") {
       setSuretyDetails((prevDetails) => ({
         ...prevDetails,
@@ -704,12 +714,6 @@ const ApplicationForm = ({
     }
     validateFields();
   };
-
-  // useEffect(()=>{
-  //   dispatch(fetchDynamicResource({
-  //     resourceType:'getAllChits',
-  //   }));
-  // },[dispatch])
 
   useEffect(()=>{
     dispatch(fetchDynamicResource({
@@ -738,7 +742,6 @@ const ApplicationForm = ({
       loadMoreItems();
     }
   };
-
 
   const handleSaveApplication = async () => {
     const postData = {
@@ -774,11 +777,9 @@ const ApplicationForm = ({
       .catch((error) => {
         console.error("Error creating application:", error);
       });
-
   };
-  console.log("editApplication", editApplication)
+  console.log("editApplication", editApplication);
   const handleSaveSurety = async () => {
-
     const postData = {
       surety_type: editApplication.surety_type,
       surety_comment: editApplication.surety_comment,
@@ -794,15 +795,20 @@ const ApplicationForm = ({
 
       ...(editApplication.surety_type === "personal_surety_type" && {
         surety_address: editApplication.surety_address,
-        ...(editApplication.personal_surety_type === "employee_surety" ||
+        ...((editApplication.personal_surety_type === "employee_surety" ||
           editApplication.personal_surety_type === "business_surety") && {
           employee_type: editApplication.employee_type,
           no_of_guarantee: editApplication.no_of_guarantee,
           annual_salary: editApplication.annual_salary,
-        },
+        }),
       }),
 
-      ...(["chit_undertaking", "full_settlement", "continuous_property", "final_settlement"].includes(suretyDetails.surety_type) && {
+      ...([
+        "chit_undertaking",
+        "full_settlement",
+        "continuous_property",
+        "final_settlement",
+      ].includes(suretyDetails.surety_type) && {
         surety_chit_id: editApplication.surety_chit_id,
         surety_future_due: editApplication.surety_future_due,
         surety_lot_no: editApplication.surety_lot_no,
@@ -813,7 +819,7 @@ const ApplicationForm = ({
         other_surety_type: editApplication.other_surety_type,
       }),
     };
-    console.log("postData...", postData)
+    console.log("postData...", postData);
     try {
       // Dispatch the update action and await it
       await dispatch(
@@ -847,30 +853,26 @@ const ApplicationForm = ({
         undertaking_months: "",
         surety_attachment: "",
       });
-
     } catch (error) {
       console.error("Error updating surety details:", error);
     }
   };
-
 
   const handleFirstApproval = async () => {
     await dispatch(
       updateDynamicResource({
         resourceType: "firstApplicationApproval",
         applicantId: selectedData?.applicant_id,
-        data:
-        {
-          app_first_approval: true
+        data: {
+          app_first_approval: true,
         },
         successMessage: "Application status updated successfully",
         errorMessage: "Failed to update application status",
       })
-    )
-  }
+    );
+  };
 
   const handleReconsider = async (inputValue) => {
-
     const updatedReconsiderData = {
       ...reconsiderData,
       reconsider_reason: inputValue,
@@ -884,28 +886,26 @@ const ApplicationForm = ({
         successMessage: "Application status updated successfully",
         errorMessage: "Failed to update application status",
       })
-    )
+    );
     setTriggerReconsiderAlert(false);
-    setReconsiderInputValue('')
-  }
+    setReconsiderInputValue("");
+  };
 
   const handleFinalApproval = async () => {
     await dispatch(
       updateDynamicResource({
         resourceType: "finalApplicationApproval",
         applicantId: selectedData?.applicant_id,
-        data:
-        {
-          app_final_approval: true
+        data: {
+          app_final_approval: true,
         },
         successMessage: "Application status updated successfully",
         errorMessage: "Failed to update application status",
       })
-    )
-  }
+    );
+  };
 
   const handleRejected = async (inputValue) => {
-
     const updatedRejectedData = {
       ...rejectedData,
       reject_reason: inputValue,
@@ -922,10 +922,8 @@ const ApplicationForm = ({
     );
 
     setTriggerRejectedtAlert(false);
-    setRejectedInputValue('');
+    setRejectedInputValue("");
   };
-
-
 
   const handleSubmit = () => {
     dispatch(
@@ -990,15 +988,15 @@ const ApplicationForm = ({
     const specificPersonalFields =
       pathname === "/hr"
         ? [
-          "marital_status",
-          "father_name",
-          "adhar_no",
-          "full_name",
-          "age",
-          "email_id",
-        ]
+            "marital_status",
+            "father_name",
+            "adhar_no",
+            "full_name",
+            "age",
+            "email_id",
+          ]
         : pathname === "/development/application"
-          ? [
+        ? [
             "other_income",
             "chit_id",
             "aadhar_no",
@@ -1010,10 +1008,12 @@ const ApplicationForm = ({
             "monthly_income",
             "father_name",
             "marital_status",
-            ...(selectedStatus && !["unmarried", "divorced"].includes(selectedStatus) ? ["spouse_name"] : []),
-
+            ...(selectedStatus &&
+            !["unmarried", "divorced"].includes(selectedStatus)
+              ? ["spouse_name"]
+              : []),
           ]
-          : [];
+        : [];
 
     const specificAddressFields = [
       "email",
@@ -1068,7 +1068,6 @@ const ApplicationForm = ({
     const currentSection = data[currentIndex]?.name;
 
     if (validateFields(currentSection)) {
-
       if (currentIndex < data.length - 1) {
         setSelected(data[currentIndex + 1].name);
       }
@@ -1154,7 +1153,6 @@ const ApplicationForm = ({
     setDropdownValue(event.target.value);
   };
 
-
   // const handleSelectPersonalSurety = (e) => {
   //   const selectValue = e.target.value;
   //   setSelectedPersonalSurety(selectValue);
@@ -1231,6 +1229,7 @@ const ApplicationForm = ({
     next_auction_date,
     bankDetails = {},
     rocDetails = {},
+    updated_tax = [],
   } = selectedData || {};
 
   const {
@@ -1242,6 +1241,7 @@ const ApplicationForm = ({
     maturity_date,
   } = bankDetails[0] ? bankDetails[0] : {};
 
+  
   useEffect(() => {
     if (commencementDate && duration && !isNaN(duration)) {
       const calculateTerminationDate = () => {
@@ -1250,39 +1250,30 @@ const ApplicationForm = ({
           .utcOffset("+05:30")
           .format("YYYY-MM-DD");
       };
-
-
-  const formatDateToKolkata = (date) => {
-    if (!date) return "";
-    const kolkataDate = moment.tz(date, "Asia/Kolkata").format("YYYY-MM-DD");
-    return kolkataDate;
-  };
-
+  
+      const updatedTerminationDate = calculateTerminationDate();
+      setTerminationDate(updatedTerminationDate);
+    }
+  }, [commencementDate, duration]); 
+  
   const handleCommencement = (date) => {
-
+    const formatDateToKolkata = (date) => {
+      if (!date) return "";
+      return moment(date).utcOffset("+05:30").format("YYYY-MM-DD");
+    };
+  
     const formattedDate = formatDateToKolkata(date.target.value);
     setCommencementDate(formattedDate);
     setFirstAuctionDate(formattedDate);
-
+  
     const addMonthsToDate = (date, months) => {
       if (!moment(date).isValid()) return "Invalid Date";
-      return moment(date)
-        .add(months, "months")
-        .utcOffset("+05:30")
-        .format("YYYY-MM-DD");
+      return moment(date).add(months, "months").utcOffset("+05:30").format("YYYY-MM-DD");
     };
-
+  
     const nextAuction = addMonthsToDate(formattedDate, 1);
     setNextAuctionDate(nextAuction);
-
-    if (duration && !isNaN(duration)) {
-      const updatedTerminationDate = addMonthsToDate(date, parseInt(duration));
-      setTerminationDate(updatedTerminationDate);
-    }
-  }}});
-
-
-
+  };
   const [auctionStartTime, setAuctionStartTime] = useState(null);
   const [auctionEndTime, setAuctionEndTime] = useState(null);
   const [timeError, setTimeError] = useState("");
@@ -1355,7 +1346,6 @@ const ApplicationForm = ({
     transfer_gst_amt: "",
   });
 
-
   const handleApplicationEdit = (e) => {
     const { name, value } = e.target;
     const booleanFields = ["replacement_for_transfer"]; 
@@ -1412,7 +1402,7 @@ const ApplicationForm = ({
       Helpers.notifySuccess("Application Updated Successfully", response);
     } catch (error) {
       console.error("Error saving changes:", error);
-      Helpers.notifyError("Error saving changes", error); // Use notifyError for error handling
+      Helpers.notifySuccess("Error saving changes:", error);
     }
   };
   
@@ -1432,10 +1422,15 @@ const ApplicationForm = ({
         auction_end_time: auctionEndTime,
         updated_tax: taxData,
       };
-      await instance.post(
+      const response = await instance.post(
         `updateGroup?group_id=${editGroupCreation.group_id}`,
         postData
       );
+      if (response.status === 200) {
+        toast.success("Tax details created successfully!");
+        closeModal(false);
+        updateApi();
+      }
     } catch (error) {
       console.error("Error saving changes:", error);
     }
@@ -1562,9 +1557,12 @@ const ApplicationForm = ({
     }
   };
 
-
-  console.log(editApplication, "editApplication");
-  const propertyTypes = ["house_property", "vacant_site", "flat_apartment", "commercial_property"];
+  const propertyTypes = [
+    "house_property",
+    "vacant_site",
+    "flat_apartment",
+    "commercial_property",
+  ];
   const roleActions = "hr";
 
   return (
@@ -1827,7 +1825,7 @@ const ApplicationForm = ({
                       <DateComponent
                         label={"Tax Announcement Date"}
                         name={"tax_announcement_date"}
-                        defaultValue={taxData?.tax_announcement_date}
+                        // defaultValue={taxData?.tax_announcement_date}
                         // value={taxData.tax_announcement_date}
                         onChange={handleEditTax}
                       />
@@ -1903,7 +1901,7 @@ const ApplicationForm = ({
                     <Box p={1} onClick={handleOpenTaxDetails}>
                       <TableComponent
                         heading={heading}
-                        rows={taxDetails}
+                        rows={JSON?.parse(updated_tax)}
                         openModal
                         selectedData={setTaxData}
                         selectedPagination={selected}
@@ -2131,28 +2129,18 @@ const ApplicationForm = ({
                         </Grid>
                       )}
 
-                      {lot && (
-                        pathname !== "/hr" && (
-                          <Grid
-                            item
-                            xl={6}
-                            lg={6}
-                            md={6}
-                            sm={12}
-                            xs={12}
-                          >
-                            <DropDown
-                              isLabel
-                              label={"Lot No"}
-                              name="lot_no"
-                              data={LotNumber}
-                              value={newApplicationForm.lot_no}
-                              onChange={handleInputChange}
-                              error={ErrorMessage.lot_no}
-
-                            />
-                          </Grid>
-                        )
+                      {lot && pathname !== "/hr" && (
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <DropDown
+                            isLabel
+                            label={"Lot No"}
+                            name="lot_no"
+                            data={LotNumber}
+                            value={newApplicationForm.lot_no}
+                            onChange={handleInputChange}
+                            error={ErrorMessage.lot_no}
+                          />
+                        </Grid>
                       )}
                       {pathname !== "/hr" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -3079,7 +3067,7 @@ const ApplicationForm = ({
                             sm={6}
                             xs={6}
                             mt={8}
-                          // onClick={handleRequestClick}
+                            // onClick={handleRequestClick}
                           >
                             <Box sx={{ float: "right" }}>
                               <SubmitButton text={"Request"} />
@@ -3309,17 +3297,17 @@ const ApplicationForm = ({
                                     <TouchButton text={"Next"} />
                                   </Box>
                                 ) : (pathname === "/hr" &&
-                                  selected === "document_details") ||
+                                    selected === "document_details") ||
                                   (pathname !== "/hr" &&
                                     selected === "other_details") ? (
-                                  <Box onClick={handleNextSave}>
-                                    {" "}
-                                    <SubmitButton text={"Save"} />
-                                  </Box>
-                                ) : (
                                   <Box onClick={handleNext}>
                                     {" "}
                                     <TouchButton text={"Next"} />
+                                  </Box>
+                                ) : (
+                                  <Box onClick={handleNextSave}>
+                                    {" "}
+                                    <SubmitButton text={"Save"} />
                                   </Box>
                                 )}
                               </Box>
@@ -3481,7 +3469,9 @@ const ApplicationForm = ({
                             capital
                             letter
                             partnername
-                            disabled={["unmarried", "divorced"].includes(selectedStatus)}
+                            disabled={["unmarried", "divorced"].includes(
+                              selectedStatus
+                            )}
                             onChange={handleApplicationEdit}
                           />
                         </Grid>
@@ -3674,14 +3664,7 @@ const ApplicationForm = ({
                       )}
 
                       {pathname !== "/hr" && (
-                        <Grid
-                          item
-                          xl={12}
-                          lg={12}
-                          md={12}
-                          sm={12}
-                          xs={12}
-                        >
+                        <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                           <TextAreaComponent
                             textAreaLabel={"Canvasser Comment"}
                             isLabel
@@ -3697,14 +3680,7 @@ const ApplicationForm = ({
                   {selected === "other_details" && (
                     <Grid container spacing={2} p={3}>
                       {pathname !== "/hr" && (
-                        <Grid
-                          item
-                          xl={12}
-                          lg={12}
-                          md={12}
-                          sm={12}
-                          xs={12}
-                        >
+                        <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                           <TextAreaComponent
                             isLabel
                             textAreaLabel={"Address"}
@@ -3831,7 +3807,9 @@ const ApplicationForm = ({
                             label={"First Approval"}
                             name={"appFirstApproval"}
                             size={"small"}
-                            value={editApplication?.appFirstApproval ? "Yes" : "No"}
+                            value={
+                              editApplication?.appFirstApproval ? "Yes" : "No"
+                            }
                             disabled
                           />
                         </Grid>
@@ -3844,7 +3822,9 @@ const ApplicationForm = ({
                             size={"small"}
                             data={bool}
                             name={"appFinalApproval"}
-                            value={editApplication?.appFinalApproval ? "Yes" : "No"}
+                            value={
+                              editApplication?.appFinalApproval ? "Yes" : "No"
+                            }
                             disabled
                           />
                         </Grid>
@@ -3856,7 +3836,9 @@ const ApplicationForm = ({
                             label={"FirstIns Paid"}
                             size={"small"}
                             name={"isFirstInsPaid"}
-                            value={editApplication?.isFirstInsPaid ? "Yes" : "No"}
+                            value={
+                              editApplication?.isFirstInsPaid ? "Yes" : "No"
+                            }
                             disabled
                           />
                         </Grid>
@@ -3925,14 +3907,7 @@ const ApplicationForm = ({
                         </Grid>
                       )}
                       {pathname !== "/hr" && (
-                        <Grid
-                          item
-                          xl={12}
-                          lg={12}
-                          md={12}
-                          sm={12}
-                          xs={12}
-                        >
+                        <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                           <TextAreaComponent
                             isLabel
                             textAreaLabel={"Nominee Address"}
@@ -4005,14 +3980,7 @@ const ApplicationForm = ({
                       )}
                       {pathname !== "/hr" &&
                         editApplication?.introducer_type === "employee" && (
-                          <Grid
-                            item
-                            xl={6}
-                            lg={6}
-                            md={6}
-                            sm={12}
-                            xs={12}
-                          >
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                             <InputComponent
                               isLabel
                               label={"Employee Share"}
@@ -4027,14 +3995,7 @@ const ApplicationForm = ({
                         )}
                       {pathname !== "/hr" &&
                         editApplication?.introducer_type === "agent" && (
-                          <Grid
-                            item
-                            xl={6}
-                            lg={6}
-                            md={6}
-                            sm={12}
-                            xs={12}
-                          >
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                             <InputComponent
                               isLabel
                               label={"Agent Commission"}
@@ -4058,182 +4019,212 @@ const ApplicationForm = ({
                               label={"Surety Type"}
                               data={surety_type}
                               name={"surety_type"}
-                              value={suretyDetails?.surety_type || editApplication?.surety_type}
+                              value={
+                                suretyDetails?.surety_type ||
+                                editApplication?.surety_type
+                              }
                               onChange={handleSuretyChange}
-
                             />
                           </Grid>
                         )}
                         {pathname !== "/hr" &&
-                          (selectedSurity === "property_security" || editApplication?.surety_type === "property_security") && (
-                            <Grid
-                              item
-                              xl={6}
-                              lg={6}
-                              md={6}
-                              sm={12}
-                              xs={12}
-                            >
+                          (selectedSurity === "property_security" ||
+                            editApplication?.surety_type ===
+                              "property_security") && (
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                               <DropDown
                                 isLabel
                                 label={"Property Type"}
                                 data={PropertySecurity}
                                 name={"property_type"}
-                                value={suretyDetails?.property_type || editApplication?.property_type}
+                                value={
+                                  suretyDetails?.property_type ||
+                                  editApplication?.property_type
+                                }
                                 onChange={handleSuretyChange}
                               />
                             </Grid>
                           )}
-                        {(propertyTypes.includes(selectedPersonalProperty) || propertyTypes.includes(editApplication?.property_type)) && editApplication?.surety_type === "property_security" && (
-                          <Grid
-                            container
-                            sx={{
-                              paddingTop: "16px",
-                              paddingLeft: "24px",
-                              display: "flex",
-                              alignItems: "flex-start",
-                              gap: "0.5rem",
-                              flexDirection: "column",
-                            }}
-                          >
-                            <Grid sx={{ display: "flex", alignItems: "center" }}>
-                              <Checkbox
-                                name="property_value"
-                                value="registered_security_bond"
-                                checked={
-                                  editApplication?.property_value === "registered_security_bond" ||
-                                  selectedProperties === "registered_security_bond"
-                                }
-                                onChange={handleSuretyChange}
-                                sx={{ color: "white" }}
-                              />
-                              <p style={{ fontSize: "1rem", color: "#b1d0e0", fontWeight: 400 }}>
-                                Registered Security Bond
-                              </p>
-                            </Grid>
-
-                            {/* Mere Deposit */}
-                            <Grid sx={{ display: "flex", alignItems: "center", gap: "4px" }}>
-                              <Checkbox
-                                name="property_value"
-                                value="mere_deposit"
-                                checked={
-                                  editApplication?.property_value === "mere_deposit" ||
-                                  selectedProperties === "mere_deposit"
-                                }
-                                onChange={handleSuretyChange}
-                                sx={{ color: "white" }}
-                              />
-                              <p style={{ fontSize: "1rem", color: "#b1d0e0", fontWeight: 400 }}>
-                                Mere Deposit
-                              </p>
-                            </Grid>
-
-                            {/* Registered Memorandum */}
-                            <Grid sx={{ display: "flex", alignItems: "center", gap: "4px" }}>
-                              <Checkbox
-                                name="property_value"
-                                value="registered_memorandum"
-                                checked={
-                                  editApplication?.property_value === "registered_memorandum" ||
-                                  selectedProperties === "registered_memorandum"
-                                }
-                                onChange={handleSuretyChange}
-                                sx={{ color: "white" }}
-                              />
-                              <p style={{ fontSize: "1rem", color: "#b1d0e0", fontWeight: 400 }}>
-                                Registered Memorandum
-                              </p>
-                            </Grid>
-
-                          </Grid>
-                        )}
-                        {pathname !== "/hr" &&
-                          (selectedSurity === "undertaking" || editApplication?.surety_type === "undertaking") && (
+                        {(propertyTypes.includes(selectedPersonalProperty) ||
+                          propertyTypes.includes(
+                            editApplication?.property_type
+                          )) &&
+                          editApplication?.surety_type ===
+                            "property_security" && (
                             <Grid
-                              item
-                              xl={6}
-                              lg={6}
-                              md={6}
-                              sm={12}
-                              xs={12}
+                              container
+                              sx={{
+                                paddingTop: "16px",
+                                paddingLeft: "24px",
+                                display: "flex",
+                                alignItems: "flex-start",
+                                gap: "0.5rem",
+                                flexDirection: "column",
+                              }}
                             >
+                              <Grid
+                                sx={{ display: "flex", alignItems: "center" }}
+                              >
+                                <Checkbox
+                                  name="property_value"
+                                  value="registered_security_bond"
+                                  checked={
+                                    editApplication?.property_value ===
+                                      "registered_security_bond" ||
+                                    selectedProperties ===
+                                      "registered_security_bond"
+                                  }
+                                  onChange={handleSuretyChange}
+                                  sx={{ color: "white" }}
+                                />
+                                <p
+                                  style={{
+                                    fontSize: "1rem",
+                                    color: "#b1d0e0",
+                                    fontWeight: 400,
+                                  }}
+                                >
+                                  Registered Security Bond
+                                </p>
+                              </Grid>
+
+                              {/* Mere Deposit */}
+                              <Grid
+                                sx={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: "4px",
+                                }}
+                              >
+                                <Checkbox
+                                  name="property_value"
+                                  value="mere_deposit"
+                                  checked={
+                                    editApplication?.property_value ===
+                                      "mere_deposit" ||
+                                    selectedProperties === "mere_deposit"
+                                  }
+                                  onChange={handleSuretyChange}
+                                  sx={{ color: "white" }}
+                                />
+                                <p
+                                  style={{
+                                    fontSize: "1rem",
+                                    color: "#b1d0e0",
+                                    fontWeight: 400,
+                                  }}
+                                >
+                                  Mere Deposit
+                                </p>
+                              </Grid>
+
+                              {/* Registered Memorandum */}
+                              <Grid
+                                sx={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: "4px",
+                                }}
+                              >
+                                <Checkbox
+                                  name="property_value"
+                                  value="registered_memorandum"
+                                  checked={
+                                    editApplication?.property_value ===
+                                      "registered_memorandum" ||
+                                    selectedProperties ===
+                                      "registered_memorandum"
+                                  }
+                                  onChange={handleSuretyChange}
+                                  sx={{ color: "white" }}
+                                />
+                                <p
+                                  style={{
+                                    fontSize: "1rem",
+                                    color: "#b1d0e0",
+                                    fontWeight: 400,
+                                  }}
+                                >
+                                  Registered Memorandum
+                                </p>
+                              </Grid>
+                            </Grid>
+                          )}
+                        {pathname !== "/hr" &&
+                          (selectedSurity === "undertaking" ||
+                            editApplication?.surety_type === "undertaking") && (
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                               <InputComponent
                                 isLabel
                                 label={"No. of Months"}
                                 size={"small"}
                                 name={"undertaking_months"}
-                                value={suretyDetails?.undertaking_months || editApplication?.undertaking_months}
+                                value={
+                                  suretyDetails?.undertaking_months ||
+                                  editApplication?.undertaking_months
+                                }
                                 onChange={handleSuretyChange}
                               />
                             </Grid>
                           )}
 
                         {pathname !== "/hr" &&
-                          (selectedSurity === "other_surety_type" || editApplication?.surety_type === "other_surety_type") && (
-                            <Grid
-                              item
-                              xl={6}
-                              lg={6}
-                              md={6}
-                              sm={12}
-                              xs={12}
-                            >
+                          (selectedSurity === "other_surety_type" ||
+                            editApplication?.surety_type ===
+                              "other_surety_type") && (
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                               <DropDown
                                 isLabel
                                 label={"Others"}
                                 data={otherstype}
                                 name={"other_surety_type"}
-                                value={suretyDetails?.other_surety_type || editApplication?.other_surety_type}
+                                value={
+                                  suretyDetails?.other_surety_type ||
+                                  editApplication?.other_surety_type
+                                }
                                 onChange={handleSuretyChange}
-
                               />
                             </Grid>
                           )}
                         {pathname !== "/hr" &&
-                          (selectedSurity === "other_surety_type" || editApplication?.surety_type === "other_surety_type") && (
-                            <Grid
-                              item
-                              xl={12}
-                              lg={12}
-                              md={12}
-                              sm={12}
-                              xs={12}
-                            >
+                          (selectedSurity === "other_surety_type" ||
+                            editApplication?.surety_type ===
+                              "other_surety_type") && (
+                            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                               <FileUpload
                                 labels={["Surety Attachment"]}
                                 //  newHrData={newHrData}
                                 onFileChange={handleFileChange}
                                 data={suretyDetails}
-
                               />
                             </Grid>
                           )}
                         {pathname !== "/hr" &&
-                          (selectedSurity === "personal_surety_type"
-                            || editApplication?.surety_type === "personal_surety_type") && (
-                            <Grid
-                              item
-                              xl={6}
-                              lg={6}
-                              md={6}
-                              sm={12}
-                              xs={12}
-                            >
+                          (selectedSurity === "personal_surety_type" ||
+                            editApplication?.surety_type ===
+                              "personal_surety_type") && (
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                               <DropDown
                                 isLabel
                                 label={"Personal / Business Type"}
                                 data={personalSurety}
                                 name={"personal_surety_type"}
-                                value={suretyDetails?.personal_surety_type || editApplication?.personal_surety_type}
+                                value={
+                                  suretyDetails?.personal_surety_type ||
+                                  editApplication?.personal_surety_type
+                                }
                                 onChange={handleSuretyChange}
                               />
                             </Grid>
                           )}
-                        {(selectedSurity === "personal_surety_type" && selectedPersonalSurety === "employee_surety") ||
-                          editApplication?.personal_surety_type === "employee_surety"
-                          && (selectedSurity === "personal_surety_type" && selectedPersonalSurety === "business_surety") ||
-                          editApplication?.personal_surety_type === "business_surety" ? (
+                        {(selectedSurity === "personal_surety_type" &&
+                          selectedPersonalSurety === "employee_surety") ||
+                        (editApplication?.personal_surety_type ===
+                          "employee_surety" &&
+                          selectedSurity === "personal_surety_type" &&
+                          selectedPersonalSurety === "business_surety") ||
+                        editApplication?.personal_surety_type ===
+                          "business_surety" ? (
                           <Grid
                             container
                             spacing={2}
@@ -4242,92 +4233,76 @@ const ApplicationForm = ({
                               paddingLeft: "16px",
                             }}
                           >
-                            <Grid
-                              item
-                              xl={6}
-                              lg={6}
-                              md={6}
-                              sm={12}
-                              xs={12}
-                            >
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                               <InputComponent
                                 isLabel
                                 label={"Number Of Guarenty"}
                                 size={"small"}
                                 name={"no_of_guarantee"}
-                                value={suretyDetails?.no_of_guarantee || editApplication?.no_of_guarantee}
+                                value={
+                                  suretyDetails?.no_of_guarantee ||
+                                  editApplication?.no_of_guarantee
+                                }
                                 onChange={handleSuretyChange}
                               />
                             </Grid>
-                            <Grid
-                              item
-                              xl={6}
-                              lg={6}
-                              md={6}
-                              sm={12}
-                              xs={12}
-                            >
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                               <DropDown
                                 isLabel
                                 label={"Employee Type"}
                                 data={employeeType}
                                 name={"employee_type"}
-                                value={suretyDetails?.employee_type || editApplication?.employee_type}
+                                value={
+                                  suretyDetails?.employee_type ||
+                                  editApplication?.employee_type
+                                }
                                 onChange={handleSuretyChange}
                               />
                             </Grid>
-                            <Grid
-                              item
-                              xl={6}
-                              lg={6}
-                              md={6}
-                              sm={12}
-                              xs={12}
-                            >
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                               <InputComponent
                                 isLabel
                                 label={"Anual Salary"}
                                 size={"small"}
                                 name={"annual_salary"}
-                                value={suretyDetails?.annual_salary || editApplication?.annual_salary}
+                                value={
+                                  suretyDetails?.annual_salary ||
+                                  editApplication?.annual_salary
+                                }
                                 onChange={handleSuretyChange}
                               />
                             </Grid>
-                            <Grid
-                              item
-                              xl={12}
-                              lg={12}
-                              md={12}
-                              sm={12}
-                              xs={12}
-                            >
+                            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                               <TextAreaComponent
                                 isLabel
                                 textAreaLabel={"Address"}
                                 size={"small"}
                                 name={"surety_address"}
-                                value={suretyDetails?.surety_address || editApplication?.surety_address}
+                                value={
+                                  suretyDetails?.surety_address ||
+                                  editApplication?.surety_address
+                                }
                                 onChange={handleSuretyChange}
                               />
                             </Grid>
                           </Grid>
-                        ) : (selectedSurity === "personal_surety_type" && (selectedPersonalSurety === "pensioner_surety" || selectedPersonalSurety === "spouse_surety")) ||
-                          editApplication?.personal_surety_type === "pensioner_surety" ||
-                          editApplication?.personal_surety_type === "spouse_surety" ? (
-                          <Grid
-                            item
-                            xl={12}
-                            lg={12}
-                            md={12}
-                            sm={12}
-                            xs={12}
-                          >
+                        ) : (selectedSurity === "personal_surety_type" &&
+                            (selectedPersonalSurety === "pensioner_surety" ||
+                              selectedPersonalSurety === "spouse_surety")) ||
+                          editApplication?.personal_surety_type ===
+                            "pensioner_surety" ||
+                          editApplication?.personal_surety_type ===
+                            "spouse_surety" ? (
+                          <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                             <TextAreaComponent
                               isLabel
                               textAreaLabel={"Address"}
                               size={"small"}
                               name={"surety_address"}
-                              value={suretyDetails?.surety_address || editApplication?.surety_address}
+                              value={
+                                suretyDetails?.surety_address ||
+                                editApplication?.surety_address
+                              }
                               onChange={handleSuretyChange}
                             />
                           </Grid>
@@ -4337,10 +4312,14 @@ const ApplicationForm = ({
                             selectedSurity === "full_settlement" ||
                             selectedSurity === "continuous_property" ||
                             selectedSurity === "final_settlement" ||
-                            editApplication?.surety_type === "chit_undertaking" ||
-                            editApplication?.surety_type === "full_settlement" ||
-                            editApplication?.surety_type === "continuous_property" ||
-                            editApplication?.surety_type === "final_settlement") && (
+                            editApplication?.surety_type ===
+                              "chit_undertaking" ||
+                            editApplication?.surety_type ===
+                              "full_settlement" ||
+                            editApplication?.surety_type ===
+                              "continuous_property" ||
+                            editApplication?.surety_type ===
+                              "final_settlement") && (
                             <Grid
                               container
                               spacing={2}
@@ -4349,108 +4328,83 @@ const ApplicationForm = ({
                                 paddingLeft: "16px",
                               }}
                             >
-                              <Grid
-                                item
-                                xl={6}
-                                lg={6}
-                                md={6}
-                                sm={12}
-                                xs={12}
-                              >
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                 <DropDown
                                   isLabel
                                   label={"Chit Id"}
                                   data={chitList}
                                   name={"surety_chit_id"}
-                                  value={suretyDetails?.surety_chit_id || editApplication?.surety_chit_id}
+                                  value={
+                                    suretyDetails?.surety_chit_id ||
+                                    editApplication?.surety_chit_id
+                                  }
                                   onChange={handleSuretyChange}
                                   isSearch
                                 />
                               </Grid>
-                              <Grid
-                                item
-                                xl={6}
-                                lg={6}
-                                md={6}
-                                sm={12}
-                                xs={12}
-                              >
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                 <InputComponent
                                   isLabel
                                   label={"Lot No"}
                                   size={"small"}
                                   name={"surety_lot_no"}
-                                  value={suretyDetails?.surety_lot_no || editApplication?.surety_lot_no}
+                                  value={
+                                    suretyDetails?.surety_lot_no ||
+                                    editApplication?.surety_lot_no
+                                  }
                                   onChange={handleSuretyChange}
                                 />
                               </Grid>
-                              <Grid
-                                item
-                                xl={6}
-                                lg={6}
-                                md={6}
-                                sm={12}
-                                xs={12}
-                              >
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                 <InputComponent
                                   isLabel
                                   label={"Future Due"}
                                   size={"small"}
                                   name={"surety_future_due"}
-                                  value={suretyDetails?.surety_future_due || editApplication?.surety_future_due}
+                                  value={
+                                    suretyDetails?.surety_future_due ||
+                                    editApplication?.surety_future_due
+                                  }
                                   onChange={handleSuretyChange}
                                 />
                               </Grid>
                             </Grid>
                           )}
                         {pathname !== "/hr" && (
-                          <Grid
-                            item
-                            xl={12}
-                            lg={12}
-                            md={12}
-                            sm={12}
-                            xs={12}
-                          >
+                          <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                             <TextAreaComponent
                               isLabel
                               textAreaLabel={"Comments"}
                               name={"surety_comment"}
-                              value={suretyDetails?.surety_comment || editApplication?.surety_comment}
+                              value={
+                                suretyDetails?.surety_comment ||
+                                editApplication?.surety_comment
+                              }
                               onChange={handleSuretyChange}
                               size={"small"}
                             />
                           </Grid>
                         )}
                       </Grid>
-                      <Grid
-                        item
-                        xl={12}
-                        lg={12}
-                        md={12}
-                        sm={12}
-                        xs={12}
-                      >
+                      <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                         <Grid container spacing={2}>
-                          <Grid
-                            item
-                            xl={6}
-                            lg={6}
-                            md={6}
-                            sm={6}
-                            xs={6}
-                            mt={8}
-                          >
+                          <Grid item xl={6} lg={6} md={6} sm={6} xs={6} mt={8}>
                             {role === "senior_manager" ? (
-                              <Box sx={{ float: "left" }} onClick={() => setTriggerRejectedtAlert(true)}>
+                              <Box
+                                sx={{ float: "left" }}
+                                onClick={() => setTriggerRejectedtAlert(true)}
+                              >
                                 <SubmitButton text={"Rejected"} />
                               </Box>
                             ) : role === "genral_manager" ? (
-                              <Box sx={{ float: "left" }} onClick={() => setTriggerReconsiderAlert(true)}>
+                              <Box
+                                sx={{ float: "left" }}
+                                onClick={() => setTriggerReconsiderAlert(true)}
+                              >
                                 <SubmitButton text={"Reconsider"} />
                               </Box>
                             ) : role === "emp_id" ? (
-                              <Box sx={{ float: "left" }} >
+                              <Box sx={{ float: "left" }}>
                                 <SubmitButton text={"Cancel"} />
                               </Box>
                             ) : null}
@@ -4463,19 +4417,34 @@ const ApplicationForm = ({
                             sm={6}
                             xs={6}
                             mt={8}
-                          // onClick={handleRequestClick}
+                            // onClick={handleRequestClick}
                           >
                             {roleActions === "Admin" ? (
-                              <Box sx={{ float: "right" }} onClick={handleFinalApproval}>
+                              <Box
+                                sx={{ float: "right" }}
+                                onClick={handleFinalApproval}
+                              >
                                 <SubmitButton text={"Approved"} />
                               </Box>
                             ) : roleActions === "associate" ? (
-                              <Box sx={{ float: "right" }} onClick={handleFirstApproval}>
+                              <Box
+                                sx={{ float: "right" }}
+                                onClick={handleFirstApproval}
+                              >
                                 <SubmitButton text={"Approved"} />
                               </Box>
                             ) : roleActions === "hr" ? (
-                              <Box sx={{ float: "right" }} onClick={handleSaveSurety}>
-                                <SubmitButton text={editApplication?.surety_type ? "Update" : "Submit"} />
+                              <Box
+                                sx={{ float: "right" }}
+                                onClick={handleSaveSurety}
+                              >
+                                <SubmitButton
+                                  text={
+                                    editApplication?.surety_type
+                                      ? "Update"
+                                      : "Submit"
+                                  }
+                                />
                               </Box>
                             ) : null}
                           </Grid>
@@ -4590,9 +4559,7 @@ const ApplicationForm = ({
                             <CheckBoxComponent
                               name="ot_applicable"
                               checkLabel="Yes"
-                              checked={
-                                newHrData.ot_applicable === "yes"
-                              }
+                              checked={newHrData.ot_applicable === "yes"}
                               onChange={handleInputChange}
                             />
                             <CheckBoxComponent
@@ -4626,14 +4593,7 @@ const ApplicationForm = ({
                   )}
                   {selected === "surety_to_others" && (
                     <Grid container spacing={2} p={3}>
-                      <Grid
-                        item
-                        xl={12}
-                        lg={12}
-                        md={12}
-                        sm={12}
-                        xs={12}
-                      >
+                      <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                         <div
                           style={{
                             display: "flex",
@@ -4651,26 +4611,12 @@ const ApplicationForm = ({
                           >
                             Surety's Information
                           </p>
-                          <Grid
-                            item
-                            xl={8}
-                            lg={8}
-                            md={8}
-                            sm={12}
-                            xs={12}
-                          >
+                          <Grid item xl={8} lg={8} md={8} sm={12} xs={12}>
                             <DropDown data={suretyDataType} />
                           </Grid>
                         </div>
                       </Grid>
-                      <Grid
-                        item
-                        xl={12}
-                        lg={12}
-                        md={12}
-                        sm={12}
-                        xs={12}
-                      >
+                      <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                         <InputComponent
                           isLabel
                           label={"Aadhar Number"}
@@ -4680,14 +4626,7 @@ const ApplicationForm = ({
                           adhar
                         />
                       </Grid>
-                      <Grid
-                        item
-                        xl={12}
-                        lg={12}
-                        md={12}
-                        sm={12}
-                        xs={12}
-                      >
+                      <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                         <InputComponent
                           isLabel
                           label={"Member Name"}
@@ -4695,14 +4634,7 @@ const ApplicationForm = ({
                           value={suretyData?.member_name}
                         />
                       </Grid>
-                      <Grid
-                        item
-                        xl={12}
-                        lg={12}
-                        md={12}
-                        sm={12}
-                        xs={12}
-                      >
+                      <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                         <InputComponent
                           isLabel
                           label={"Surety Id"}
@@ -4710,24 +4642,9 @@ const ApplicationForm = ({
                           value={suretyData?.surety_id}
                         />
                       </Grid>
-                      <Grid
-                        item
-                        xl={12}
-                        lg={12}
-                        md={12}
-                        sm={12}
-                        xs={12}
-                      >
+                      <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                         <Grid container spacing={2}>
-                          <Grid
-                            item
-                            xl={6}
-                            lg={6}
-                            md={6}
-                            sm={6}
-                            xs={6}
-                            mt={8}
-                          >
+                          <Grid item xl={6} lg={6} md={6} sm={6} xs={6} mt={8}>
                             <SubmitButton text={"Cancel"} />
                           </Grid>
                           <Grid
@@ -4738,7 +4655,7 @@ const ApplicationForm = ({
                             sm={6}
                             xs={6}
                             mt={8}
-                          // onClick={handleRequestClick}
+                            // onClick={handleRequestClick}
                           >
                             <Box sx={{ float: "right" }}>
                               <SubmitButton text={"Request"} />
@@ -4750,14 +4667,7 @@ const ApplicationForm = ({
                   )}
                   {selected === "family_chit_details" && (
                     <Grid container spacing={2} p={3}>
-                      <Grid
-                        item
-                        xl={12}
-                        lg={12}
-                        md={12}
-                        sm={12}
-                        xs={12}
-                      >
+                      <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                         <Container>
                           <TitleContainer>
                             <SectionTitle>
@@ -4768,10 +4678,7 @@ const ApplicationForm = ({
                             <ProfileCard>
                               <ProfileDetails>
                                 <ProfileImage
-                                  src={Helpers.getProfileImage(
-                                    26,
-                                    "male"
-                                  )}
+                                  src={Helpers.getProfileImage(26, "male")}
                                   alt="profile"
                                 />
                                 <ProfileInfo>
@@ -4786,10 +4693,7 @@ const ApplicationForm = ({
                             <ProfileCard>
                               <ProfileDetails>
                                 <ProfileImage
-                                  src={Helpers.getProfileImage(
-                                    52,
-                                    "female"
-                                  )}
+                                  src={Helpers.getProfileImage(52, "female")}
                                   alt="profile"
                                 />
                                 <ProfileInfo>
@@ -4929,7 +4833,8 @@ const ApplicationForm = ({
                     </div>
                   )}
                   {selected !== "surety_to_others" &&
-                    selected !== "family_chit_details" && selected !== "surety_details" && (
+                    selected !== "family_chit_details" &&
+                    selected !== "surety_details" && (
                       <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                         <Grid container spacing={2}>
                           {selected !== "personal_details" && (
@@ -4970,13 +4875,13 @@ const ApplicationForm = ({
                             >
                               <Box></Box>
                               <Box>
-                                {(selected === "personal_details") ? (
+                                {selected === "personal_details" ? (
                                   <Box onClick={handleApplicationNext}>
                                     {" "}
                                     <TouchButton text={"Next"} />
                                   </Box>
                                 ) : (pathname === "/hr" &&
-                                  selected === "document_details") ||
+                                    selected === "document_details") ||
                                   (pathname !== "/hr" &&
                                     selected === "other_details") ? (
                                   <Box onClick={handleApplicationNextSave}>
@@ -5162,8 +5067,8 @@ const ApplicationForm = ({
                           label={"Transaction Date"}
                           name={"transaction_date"}
                           onChange={handleChange}
-                        // value={selectedData?.branch}
-                        // error={ErrorMessage.branch}
+                          // value={selectedData?.branch}
+                          // error={ErrorMessage.branch}
                         />
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -5173,8 +5078,8 @@ const ApplicationForm = ({
                           data={paymentMode}
                           name="documents"
                           onChange={handleDocumentChange}
-                        // value={selectedData?.branch}
-                        // error={ErrorMessage.branch}
+                          // value={selectedData?.branch}
+                          // error={ErrorMessage.branch}
                         />
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -5185,7 +5090,7 @@ const ApplicationForm = ({
                           name="documents"
                           onChange={handleDropdownChange}
                           value={dropdownValue}
-                        // error={ErrorMessage.branch}
+                          // error={ErrorMessage.branch}
                         />
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -5195,53 +5100,53 @@ const ApplicationForm = ({
                           data={modeOfPayment}
                           onChange={handleSelectMode}
                           value={selectedMode}
-                        // error={ErrorMessage.branch}
+                          // error={ErrorMessage.branch}
                         />
                       </Grid>
 
                       {(selectedMode == "Cheque" ||
                         selectedMode == "NEFT" ||
                         selectedMode == "IMPS") && (
-                          <>
-                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <DropDown
-                                label={"Deposit Bank"}
-                                isLabel
-                                data={depositBank}
-                                onChange={handleDropdownChange}
-                                value={dropdownValue}
+                        <>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <DropDown
+                              label={"Deposit Bank"}
+                              isLabel
+                              data={depositBank}
+                              onChange={handleDropdownChange}
+                              value={dropdownValue}
                               // error={ErrorMessage.branch}
-                              />
-                            </Grid>
-                            {selectedMode == "Cheque" && (
-                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                                <InputComponent
-                                  isLabel
-                                  label={"Source Bank"}
-                                  name={"source_bank"}
-                                  size={"small"}
-                                />
-                              </Grid>
-                            )}
+                            />
+                          </Grid>
+                          {selectedMode == "Cheque" && (
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                               <InputComponent
                                 isLabel
-                                label={"Cheque/Trans No"}
-                                name={"cheque_trans_no"}
+                                label={"Source Bank"}
+                                name={"source_bank"}
                                 size={"small"}
                               />
                             </Grid>
-                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <DateComponent
-                                label={"Cheque/Trans Date"}
-                                name={"cheque_transaction_date"}
-                                onChange={handleChange}
+                          )}
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Cheque/Trans No"}
+                              name={"cheque_trans_no"}
+                              size={"small"}
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <DateComponent
+                              label={"Cheque/Trans Date"}
+                              name={"cheque_transaction_date"}
+                              onChange={handleChange}
                               // value={selectedData?.branch}
                               // error={ErrorMessage.branch}
-                              />
-                            </Grid>
-                          </>
-                        )}
+                            />
+                          </Grid>
+                        </>
+                      )}
                       {selectedMode == "Prize Money Adjustment" && (
                         <>
                           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -5322,9 +5227,9 @@ const ApplicationForm = ({
                             touchStyle={{
                               background: success,
                               "& .css-6h10dy-MuiButtonBase-root-MuiButton-root:hover":
-                              {
-                                background: "#32a852",
-                              },
+                                {
+                                  background: "#32a852",
+                                },
                             }}
                           />
                         </div>
@@ -5375,8 +5280,8 @@ const ApplicationForm = ({
                     <Box>
                       {(selected === "collection_details" ||
                         selected === "dues_latest_details") && (
-                          <SubmitButton text={"Cancel"} />
-                        )}
+                        <SubmitButton text={"Cancel"} />
+                      )}
                     </Box>
                     <Box>
                       {selected === "collection_details" && (
@@ -5544,9 +5449,9 @@ const ApplicationForm = ({
                             touchStyle={{
                               background: success,
                               "& .css-6h10dy-MuiButtonBase-root-MuiButton-root:hover":
-                              {
-                                background: "#32a852",
-                              },
+                                {
+                                  background: "#32a852",
+                                },
                             }}
                           />
                         </div>
@@ -5598,15 +5503,17 @@ const ApplicationForm = ({
                   cancelButtonText="Cancel"
                   onConfirm={handleReconsider}
                   onCancel={() => setTriggerReconsiderAlert(false)}
-                  customClass={{ /* Your custom classes */ }}
+                  customClass={
+                    {
+                      /* Your custom classes */
+                    }
+                  }
                   trigger={true}
                   input="text"
                   inputPlaceholder="Enter Reconsider Reason"
                   inputState={reconsiderInputValue}
                   setInputState={setReconsiderInputValue}
                 />
-
-
               )}
               {triggerRejectedtAlert && (
                 <SweetAlert
@@ -5619,14 +5526,17 @@ const ApplicationForm = ({
                   cancelButtonText="Cancel"
                   onConfirm={handleRejected}
                   onCancel={() => setTriggerRejectedtAlert(false)}
-                  customClass={{ /* Your custom classes */ }}
+                  customClass={
+                    {
+                      /* Your custom classes */
+                    }
+                  }
                   trigger={true}
                   input="text"
                   inputPlaceholder="Enter Reconsider Reason"
                   inputState={rejectedInputValue}
                   setInputState={setRejectedInputValue}
                 />
-
               )}
               {triggerRequestAlert && (
                 <SweetAlert
@@ -5671,6 +5581,5 @@ const ApplicationForm = ({
     </>
   );
 };
-  
 
 export default ApplicationForm;
