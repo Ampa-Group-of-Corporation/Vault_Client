@@ -31,7 +31,8 @@ const InputComponent = ({
   number,
   helperText,
   onKeyPress,
-  phone_number
+  phone_number,
+  letter
 }) => {
   const [isvisible, setIsVisible] = useState(false);
 
@@ -55,18 +56,20 @@ const InputComponent = ({
       }
       value = parts.join(" ");
     } else if (capital) {
-      value = value.charAt(0).toUpperCase() + value.slice(1);
+      value = value?.charAt(0).toUpperCase() + value.slice(1);
     }
     if (number) {
-      value = value.replace(/[^0-9]/g, "")
-      // .slice(0, 5);
+      value = value?.replace(/[^0-9]/g, "")
       onChange({ target: { name, value } });
     } 
-    if (number) {
-      value = value.replace(/[^0-9]/g, "");
+    if (phone_number) {
+      value = value?.replace(/[^0-9]/g, "").slice(0,10);
       onChange({ target: { name, value } });
-    } 
-    // console.log("input...",value)
+    }
+    if (letter) {
+      value = value?.replace(/[^a-zA-Z\s\.\,\-\']/g, "");
+      onChange({ target: { name, value } });
+  }
     onChange({ target: { name, value } });
   };
 
