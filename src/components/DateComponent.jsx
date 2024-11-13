@@ -26,7 +26,6 @@ const DateComponent = ({
     border: "none",
     ...DateStyle,
   };
-  console.log("value in date component..", value);
   return (
     <Space direction="vertical">
       <label style={{ color: "#b1d0e0" }}>{label}</label>
