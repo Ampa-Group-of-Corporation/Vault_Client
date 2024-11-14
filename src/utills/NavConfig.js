@@ -1,9 +1,12 @@
 import React from "react";
 import { FaUser } from "react-icons/fa";
-import { HiOutlineCollection } from "react-icons/hi";
-import { IoConstructOutline, IoHomeOutline } from "react-icons/io5";
-import { PiUserList } from "react-icons/pi";
-import { RiAuctionLine, RiGalleryView, RiGalleryView2 } from "react-icons/ri";
+import { IoHomeOutline } from "react-icons/io5";
+import {
+  RiGalleryView,
+  RiGalleryView2,
+  RiMoneyRupeeCircleLine,
+} from "react-icons/ri";
+import { MdCollectionsBookmark } from "react-icons/md";
 import Cookies from "universal-cookie";
 
 const cookies = new Cookies();
@@ -23,7 +26,7 @@ export const navItems = [
     name: "Dashboard",
     icon: <RiGalleryView2 />,
   },
-  ...((role === "admin" || role === "super_admin")
+  ...(role === "admin" || role === "super_admin"
     ? [
         {
           id: 2,
@@ -45,9 +48,8 @@ export const navItems = [
       ]
     : []),
 
-  ...(role === "associates" && (department === "development")
+  ...(role === "associates" && department === "development"
     ? [
-        
         {
           id: 1,
           // route: "/development/groups",
@@ -55,7 +57,7 @@ export const navItems = [
           icon: <RiGalleryView2 />,
         },
         {
-          id: 3,
+          id: 2,
           name: "Development",
           icon: <RiGalleryView2 />,
           submenu: [
@@ -63,15 +65,29 @@ export const navItems = [
             { id: 5, route: "/development/application", text: "Application" },
             { id: 6, route: "/development/proposed", text: "Proposed" },
             { id: 7, route: "/development/reports", text: "Reports" },
-
           ],
-
         },
         {
-          id: 2,
+          id: 3,
+          route: "/user",
+          name: "User",
+          icon: <FaUser />,
+        },
+        {
+          id: 4,
+          // route: "/collection",
+          name: "Collections",
+          icon: <MdCollectionsBookmark />,
+          submenu: [
+            { id: 3, route: "/collection/dues", text: "Dues" },
+            { id: 4, route: "/collection/paid", text: "Paid" },
+          ],
+        },
+        {
+          id: 5,
           route: "/suit",
           name: "Suit",
-          icon: <RiGalleryView2 />,
+          icon: <RiMoneyRupeeCircleLine />,
           submenu: [
             { id: 3, route: "/suit/recovery", text: "Suit & Recovery" },
             { id: 4, route: "/suit/removal", text: "Removal" },
@@ -79,8 +95,8 @@ export const navItems = [
         },
       ]
     : []),
-   
-  ...(role === "manager" && (department === "development")
+
+  ...(role === "manager" && department === "development"
     ? [
         {
           id: 1,
@@ -96,24 +112,39 @@ export const navItems = [
         },
         {
           id: 2,
+          route: "/user",
+          name: "User",
+          icon: <FaUser />,
+        },
+        {
+          id: 3,
+          // route: "/collection",
+          name: "Collections",
+          icon: <MdCollectionsBookmark />,
+          submenu: [
+            { id: 3, route: "/collection/dues", text: "Dues" },
+            { id: 4, route: "/collection/paid", text: "Paid" },
+          ],
+        },
+        {
+          id: 4,
           route: "/suit",
           name: "Suit",
-          icon: <RiGalleryView2 />,
+          icon: <RiMoneyRupeeCircleLine />,
           submenu: [
             { id: 3, route: "/suit/recovery", text: "Suit & Recovery" },
             { id: 4, route: "/suit/removal", text: "Removal" },
           ],
         },
         {
-          id: 3,
+          id: 5,
           // route: "/development/groups",
           name: "route 2",
           icon: <RiGalleryView />,
         },
-        
       ]
     : []),
-  ...(role === "general_manager" && (department === "development")
+  ...(role === "general_manager" && department === "development"
     ? [
         {
           id: 1,
@@ -129,21 +160,36 @@ export const navItems = [
         },
         {
           id: 2,
+          route: "/user",
+          name: "User",
+          icon: <FaUser />,
+        },
+        {
+          id: 3,
+          // route: "/collection",
+          name: "Collections",
+          icon: <MdCollectionsBookmark />,
+          submenu: [
+            { id: 3, route: "/collection/dues", text: "Dues" },
+            { id: 4, route: "/collection/paid", text: "Paid" },
+          ],
+        },
+        {
+          id: 4,
           route: "/suit",
           name: "Suit",
-          icon: <RiGalleryView2 />,
+          icon: <RiMoneyRupeeCircleLine />,
           submenu: [
             { id: 3, route: "/suit/recovery", text: "Suit & Recovery" },
             { id: 4, route: "/suit/removal", text: "Removal" },
           ],
         },
         {
-          id: 3,
+          id: 5,
           // route: "/development/groups",
           name: "route 3",
           icon: <RiGalleryView />,
         },
-        
       ]
     : []),
   ...(role === "senior_manager" && department === "development"
@@ -162,21 +208,36 @@ export const navItems = [
         },
         {
           id: 2,
+          route: "/user",
+          name: "User",
+          icon: <FaUser />,
+        },
+        {
+          id: 3,
+          // route: "/collection",
+          name: "Collections",
+          icon: <MdCollectionsBookmark />,
+          submenu: [
+            { id: 3, route: "/collection/dues", text: "Dues" },
+            { id: 4, route: "/collection/paid", text: "Paid" },
+          ],
+        },
+        {
+          id: 4,
           route: "/suit",
           name: "Suit",
-          icon: <RiGalleryView2 />,
+          icon: <RiMoneyRupeeCircleLine />,
           submenu: [
             { id: 3, route: "/suit/recovery", text: "Suit & Recovery" },
             { id: 4, route: "/suit/removal", text: "Removal" },
           ],
         },
         {
-          id: 3,
+          id: 5,
           // route: "/development/groups",
           name: "route 4",
           icon: <RiGalleryView />,
         },
-        
       ]
     : []),
 ];
