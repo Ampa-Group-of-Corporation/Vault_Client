@@ -33,6 +33,7 @@ import SubmitButton from "../../components/Buttons/SubmitButton";
 import SearchComponent from "../../components/SearchComponent";
 import { applicationData } from "../../utills/testingArr";
 import { IoIosArrowBack } from "react-icons/io";
+import { toast } from "react-toastify";
 // import { useLoader } from "../../components/loader/UseLoader";
 
 const tabNames = [
@@ -291,6 +292,8 @@ const suretyDetailsList = [
 ];
 
 const Application = () => {
+  const[selectedTransferedBy,setSelectedTransferedBy]=useState([])
+  const[selectedChit,setSelectedChit]=useState('')
   const [selected, setSelected] = useState(0);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalType, setModalType] = useState("");
@@ -657,12 +660,8 @@ const Application = () => {
       })
     );
   };
-  const separatedData = applicationData.map(({ id, full_name, lot_no }) => {
-    return {
-      id,
-      name: `${full_name} (${lot_no})`,
-    };
-  });
+
+
 
   const allBranch = [
     { id: 1, name: "mayiladurai" },
@@ -727,8 +726,27 @@ const Application = () => {
       });
     setSelectedDate(null);
   };
-  console.log("checking in filtered value...", selectedRowData);
-  const [selectedTranferData, setSelectedTransferData] = useState(false);
+  const getAllApplicationByChitId=async(chit_id)=>{
+ 
+    try{
+      console.log("checkinggg parameter..",chit_id)
+      const resoponse=await instance.get(`getAllApplicationByChitId?chit_id=${chit_id}`)
+      if(resoponse.status===200){
+        setSelectedTransferedBy(resoponse.data)
+      }
+    }catch(error){
+      toast.error("something went to wrong!")
+    }
+  }
+  
+  console.log("selectedTransferedBy...", selectedTransferedBy);
+  const separatedData = selectedTransferedBy?.map(({ id, full_name, lot_no,installment_dues,chit_id }) => {
+    // console.log("installment_dues",installment_dues[0]?.ins_actual_due)
+    return {
+      id,
+      name: `${full_name} (${lot_no})`,
+    };
+  });
   return (
     <div>
       <Card

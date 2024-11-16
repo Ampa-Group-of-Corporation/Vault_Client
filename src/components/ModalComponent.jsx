@@ -37,6 +37,8 @@ const ModalComponent = ({
   update,
   dropDownData = [],
   transferedByName = [],
+  setSelectedChit,
+  getSelectedApplication
 }) => {
   const Branch = [
     { id: 1, name: "Mayiladurai" },
@@ -164,8 +166,9 @@ const ModalComponent = ({
 
   const convertToNumericValue = (value) => {
     const numericPart = parseFloat(value);
+    // console.log("numericPart",numericPart)
     const suffix = value.match(/[a-zA-Z]$/);
-
+    // console.log("suffix",suffix)
     if (!suffix) {
       return numericPart || 0;
     }
@@ -181,6 +184,12 @@ const ModalComponent = ({
     const suffixChar = suffix[0].toUpperCase();
     return numericPart * (multiplier[suffixChar] || 1);
   };
+
+  // const check=(value)=>{
+  //   const suffix=value.match(/[a-zA-Z]$/)
+  //   console.log("suffix",suffix)
+  // }
+  // console.log(check('MC15L'),"convertedvaluesss")
 
   const StringToNumberic = (e) => {
     const { value, name } = e.target;
@@ -271,7 +280,11 @@ const ModalComponent = ({
   });
   const [lotNo, setLotNo] = useState("");
   const handleTransferChange = (e) => {
-    const { name, value } = e.target;
+    const { name, value } =  e.target;
+    if(name==='chit_id'){
+
+      getSelectedApplication(value)
+    }
     if (name === "transferd_by") {
       const startIndex = value.indexOf("(");
 
@@ -704,6 +717,7 @@ const ModalComponent = ({
                 onChange={handleChange}
                 name={"member"}
                 value={seriesCreation.member}
+                number
               />
             </Grid>
             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
