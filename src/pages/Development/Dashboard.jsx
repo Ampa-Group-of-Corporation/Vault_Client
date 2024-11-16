@@ -25,7 +25,6 @@ const Dashboard = () => {
   const [selectedDate, setSelectedDate] = useState(null);
   const [popupAlert, setPopupAlert] = useState(false);
 
-  console.log("selectedSeries", selectedSeries);
   const heading = [
     { id: 1, head: "chit_id" },
     { id: 2, head: "member" },
@@ -35,32 +34,32 @@ const Dashboard = () => {
       id: 5,
       head: "approved_status",
       transform: (e) => {
-        if (selectedSeries && e === "PENDING") {
-          setSelectedSeries(false);
-          Swal.fire({
-            title: "Warning",
-            text: "Admin need to accept for upcoming changes!",
-            icon: "warning",
-            confirmButtonText: "OK",
-          });
-        } else {
-          return (
-            <>
-              <span
-                style={{
-                  color:
-                    e === "APPROVED"
-                      ? "#58e458"
-                      : e === "REJECTED"
-                      ? "#dd2a2a"
-                      : "yellow",
-                }}
-              >
-                {e}
-              </span>
-            </>
-          );
-        }
+        // if (selectedSeries && e === "PENDING") {
+        //   setSelectedSeries(false);
+        //   Swal.fire({
+        //     title: "Warning",
+        //     text: "Admin need to accept for upcoming changes!",
+        //     icon: "warning",
+        //     confirmButtonText: "OK",
+        //   });
+        // } else {
+        return (
+          <>
+            <span
+              style={{
+                color:
+                  e === "APPROVED"
+                    ? "#58e458"
+                    : e === "REJECTED"
+                    ? "#dd2a2a"
+                    : "yellow",
+              }}
+            >
+              {e}
+            </span>
+          </>
+        );
+        // }
       },
     },
     { id: 6, head: "active_status" },
@@ -284,6 +283,7 @@ const Dashboard = () => {
           }}
         >
           <ApplicationForm
+            configrationText={"group_update"}
             data={arr}
             hoverIndex={hoverIndex}
             setHoverIndex={setHoverIndex}

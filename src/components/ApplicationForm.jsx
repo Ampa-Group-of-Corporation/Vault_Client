@@ -48,6 +48,7 @@ import moment from "moment";
 import { GoPlusCircle } from "react-icons/go";
 import { toast } from "react-toastify";
 import Cookies from "universal-cookie";
+import NavigationButton from "./NavigationButton";
 
 const Container = styled.div`
   width: 100%;
@@ -404,12 +405,13 @@ const ApplicationForm = ({
   resetBtn,
   closeModal,
   updateApi,
+  configrationText,
 }) => {
   const [selected, setSelected] = useState(data[0].name);
   const [sliderValue, setSliderValue] = useState([5, 30]);
   const [selectedStatus, setSelectedStatus] = useState(null);
-  const [groupFee, setGroupFee] = useState(true);
-  const [transferFee, setTransferFee] = useState(true);
+  const [isGroupFee, setIsGroupFee] = useState(true);
+  const [isTransferFee, setIsTransferFee] = useState(true);
   const [selectedDate, setSelectedDate] = useState("");
   const [itemsToShow, setItemsToShow] = useState(5);
   const [isFetching, setIsFetching] = useState(false);
@@ -778,7 +780,6 @@ const ApplicationForm = ({
         console.error("Error creating application:", error);
       });
   };
-  console.log("editApplication", editApplication);
   const handleSaveSurety = async () => {
     const postData = {
       surety_type: editApplication.surety_type,
@@ -1064,15 +1065,15 @@ const ApplicationForm = ({
     return true;
   };
 
-  const handleNext = () => {
-    const currentSection = data[currentIndex]?.name;
+  // const handleNext = () => {
+  //   const currentSection = data[currentIndex]?.name;
 
-    if (validateFields(currentSection)) {
-      if (currentIndex < data.length - 1) {
-        setSelected(data[currentIndex + 1].name);
-      }
-    }
-  };
+  //   if (validateFields(currentSection)) {
+  //     if (currentIndex < data.length - 1) {
+  //       setSelected(data[currentIndex + 1].name);
+  //     }
+  //   }
+  // };
   const handleApplicationNext = () => {
     if (currentIndex < data.length - 1) {
       setSelected(data[currentIndex + 1].name);
@@ -1171,6 +1172,11 @@ const ApplicationForm = ({
     }
   };
 
+  const handleNext = () => {
+    if (currentIndex < data?.length) {
+      setSelected(data[currentIndex + 1].name);
+    }
+  };
   const commonApplicationLabels = [
     { id: 1, name: "Personal Photo" },
     { id: 2, name: "Aadhar Card" },
@@ -1222,10 +1228,7 @@ const ApplicationForm = ({
   };
 
   const {
-    commencement_date,
-    termination_date,
     duration,
-    first_auction_date,
     next_auction_date,
     bankDetails = {},
     rocDetails = {},
@@ -1241,39 +1244,54 @@ const ApplicationForm = ({
     maturity_date,
   } = bankDetails[0] ? bankDetails[0] : {};
 
-  
-  useEffect(() => {
-    if (commencementDate && duration && !isNaN(duration)) {
-      const calculateTerminationDate = () => {
-        return moment(commencementDate)
-          .add(parseInt(duration), "months")
-          .utcOffset("+05:30")
-          .format("YYYY-MM-DD");
-      };
-  
-      const updatedTerminationDate = calculateTerminationDate();
-      setTerminationDate(updatedTerminationDate);
-    }
-  }, [commencementDate, duration]); 
-  
   const handleCommencement = (date) => {
-    const formatDateToKolkata = (date) => {
-      if (!date) return "";
-      return moment(date).utcOffset("+05:30").format("YYYY-MM-DD");
+    const { value } = date?.target;
+
+    const formatDateToKolkata = (value) => {
+      if (!value) return "";
+      return value;
     };
-  
-    const formattedDate = formatDateToKolkata(date.target.value);
-    setCommencementDate(formattedDate);
+
+    const formattedDate = formatDateToKolkata(value);
+    setEditGroupCreation({
+      ...editGroupCreation,
+      commencement_date: formattedDate,
+    });
     setFirstAuctionDate(formattedDate);
-  
+
     const addMonthsToDate = (date, months) => {
-      if (!moment(date).isValid()) return "Invalid Date";
-      return moment(date).add(months, "months").utcOffset("+05:30").format("YYYY-MM-DD");
+      if (!moment(date, "DD-MM-YYYY", true).isValid()) return "Invalid Date";
+      return moment(date, "DD-MM-YYYY")
+        .add(months, "months")
+        .utcOffset("+05:30")
+        .format("DD-MM-YYYY");
     };
-  
+
     const nextAuction = addMonthsToDate(formattedDate, 1);
     setNextAuctionDate(nextAuction);
   };
+
+  useEffect(() => {
+    if (editGroupCreation.commencement_date && duration && !isNaN(duration)) {
+      const calculateTerminationDate = () => {
+        const commencementDate = editGroupCreation.commencement_date;
+        if (!moment(commencementDate, "DD-MM-YYYY", true).isValid())
+          return "Invalid Date";
+        return moment(commencementDate, "DD-MM-YYYY")
+          .add(parseInt(duration), "months")
+          .utcOffset("+05:30")
+          .format("DD-MM-YYYY");
+      };
+
+      const updatedTerminationDate = calculateTerminationDate();
+      setEditGroupCreation({
+        ...editGroupCreation,
+        termination_date: updatedTerminationDate,
+      });
+      setTerminationDate(updatedTerminationDate);
+    }
+  }, [editGroupCreation.commencement_date, duration]);
+
   const [auctionStartTime, setAuctionStartTime] = useState(null);
   const [auctionEndTime, setAuctionEndTime] = useState(null);
   const [timeError, setTimeError] = useState("");
@@ -1283,7 +1301,10 @@ const ApplicationForm = ({
       hour: "2-digit",
       minute: "2-digit",
     });
-    setAuctionStartTime(actionstart);
+    setEditGroupCreation({
+      ...editGroupCreation,
+      auction_start_time: actionstart,
+    });
     setTimeError("");
   };
   const handleEndTimeChange = (time) => {
@@ -1291,7 +1312,7 @@ const ApplicationForm = ({
       hour: "2-digit",
       minute: "2-digit",
     });
-    setAuctionEndTime(actionend);
+    setEditGroupCreation({ ...editGroupCreation, auction_end_time: actionend });
     setTimeError("");
   };
 
@@ -1305,16 +1326,16 @@ const ApplicationForm = ({
 
   const handleGroupEdit = (event, newValue = null, field = null) => {
     if (field === "groupFee") {
-      setGroupFee((prev) => !prev);
-      setEditGroupCreation((prevState) => ({
-        ...prevState,
-        is_group_fee: !groupFee ? "yes" : "no",
-      }));
+      setIsGroupFee((prev) => !prev);
+      // setEditGroupCreation((prevState) => ({
+      //   ...prevState,
+      //   is_group_fee: !groupFee ? "yes" : "no",
+      // }));
     } else if (field === "transferFee") {
-      setTransferFee((prev) => !prev);
+      setIsTransferFee((prev) => !prev);
       setEditGroupCreation((prevState) => ({
         ...prevState,
-        is_transferfee: !transferFee ? "yes" : "no",
+        is_transferfee: !isTransferFee ? "yes" : "no",
       }));
     } else if (field === "slider") {
       setSliderValue(newValue);
@@ -1325,10 +1346,10 @@ const ApplicationForm = ({
     } else {
       const { name, value } = event.target;
       if (name === "group_fee_amt" && value) {
-        setGroupFee(false);
+        setIsGroupFee(false);
       }
       if (name === "transfer_fee_amt" && value) {
-        setTransferFee(false);
+        setIsTransferFee(false);
       }
       setEditGroupCreation((prevState) => ({
         ...prevState,
@@ -1336,7 +1357,6 @@ const ApplicationForm = ({
       }));
     }
   };
-  const taxDetails = JSON.parse(selectedData?.updated_tax || null);
 
   const [taxData, setTaxData] = useState({
     tax_announcement_date: "",
@@ -1405,29 +1425,60 @@ const ApplicationForm = ({
       Helpers.notifySuccess("Error saving changes:", error);
     }
   };
-  
-  const handleEditSave = async () => {
+
+  const filterPayload = () => {
+    const {
+      tax_announcement_date,
+      group_fee_amt,
+      group_gst_amt,
+      transfer_fee_amt,
+      transfer_gst_amt,
+    } = taxData;
+
+    const filteredTaxData = {};
+    if (tax_announcement_date)
+      filteredTaxData.tax_announcement_date = tax_announcement_date;
+    if (group_fee_amt) filteredTaxData.group_fee_amt = group_fee_amt;
+    if (group_gst_amt) filteredTaxData.group_gst_amt = group_gst_amt;
+    if (transfer_fee_amt) filteredTaxData.transfer_fee_amt = transfer_fee_amt;
+    if (transfer_gst_amt) filteredTaxData.transfer_gst_amt = transfer_gst_amt;
+
+    const {
+      transfer_cgst_amt,
+      transfer_fee_amt: editTransferFeeAmt,
+      transfer_gst_amt: editTransferGstAmt,
+      transfer_sgst_amt,
+      updated_tax,
+      group_cgst_amt,
+      group_sgst_amt,
+      tax_announcement_date: editTaxAnnouncementDate,
+      group_fee_amt: editGroupFeeAmt,
+      group_gst_amt: editGroupGstAmt,
+      ...filteredEditGroupCreation
+    } = editGroupCreation;
+
+    const updatedPayload = {
+      ...filteredEditGroupCreation,
+      is_transferfee: isTransferFee,
+      bid_range: `${sliderValue[0]}-${sliderValue[1]}`,
+      ...filteredTaxData,
+    };
+
+    return updatedPayload;
+  };
+
+  console.log("taxdetails..", taxData.group_fee_amt);
+
+  const updateGroupDetails = async () => {
     try {
-      const postData = {
-        ...editGroupCreation,
-        first_auction_date:
-          editGroupCreation.first_auction_date === null
-            ? firstAuctionDate
-            : editGroupCreation.first_auction_date,
-        next_auction_date:
-          editGroupCreation.next_auction_date === null
-            ? nextAuctionDate
-            : editGroupCreation.next_auction_date,
-        auction_start_time: auctionStartTime,
-        auction_end_time: auctionEndTime,
-        updated_tax: taxData,
-      };
+      const payload = filterPayload();
+      console.log("total payload..", payload);
       const response = await instance.post(
         `updateGroup?group_id=${editGroupCreation.group_id}`,
-        postData
+        payload
       );
       if (response.status === 200) {
-        toast.success("Tax details created successfully!");
+        toast.success("Group details created successfully!");
         closeModal(false);
         updateApi();
       }
@@ -1486,21 +1537,8 @@ const ApplicationForm = ({
       ...prevTax,
       [name]: value,
     }));
-    setIsAddTaxDetailsOpen(true);
+    // setIsAddTaxDetailsOpen(true);
   };
-  const handleTaxSave = async () => {
-    try {
-      const response = await instance.post(
-        `createGroupTaxDetail?group_id=${editGroupCreation.group_id}`,
-        taxData
-      );
-
-      console.log("Changes saved:", response.data);
-    } catch (error) {
-      console.error("Error saving changes:", error);
-    }
-  };
-
   const handleTaxEdit = async () => {
     try {
       const response = await instance.post(
@@ -1514,15 +1552,8 @@ const ApplicationForm = ({
     }
   };
 
-  const [rocData, setRocData] = useState({ ...rocDetails[0] });
-  const handleRocFileChange = (event) => {
-    if (event && event.target && event.target.files) {
-      const selectedFile = event.target.files[0];
-      console.log("Selected file:", selectedFile);
-    } else {
-      console.error("File input event is not properly set.");
-    }
-  };
+  const [rocData, setRocData] = useState(rocDetails[0]);
+  // console.log("rocDetas...",rocData)
 
   const handleRocChange = (event) => {
     const { name, value } = event.target;
@@ -1564,6 +1595,35 @@ const ApplicationForm = ({
     "commercial_property",
   ];
   const roleActions = "hr";
+  // console.log("selected...",selected)
+  function handleConfiguration(configrationText, index) {
+    if (
+      configrationText === "group_update" &&
+      selected !== "group_roc_details"
+    ) {
+      // toast.success("Group Basic Details")
+      updateGroupDetails();
+    } else if (
+      configrationText === "group_update" &&
+      selected === "group_roc_details"
+    ) {
+      handleRocSubmit();
+    }
+    // else if(configrationText==='group_update',index===1){
+    //   toast.success("Auction Details")
+    // }else if(configrationText==='group_update',index===2){
+    //   toast.success("Tax Details")
+    // }else if(configrationText==='group_update',index===3){
+    //   toast.success("Group Deposit Details")
+    // }else if(configrationText==='group_update',index===4){
+    //   toast.success("Group Roc Details")
+    // }
+    else {
+      console.log("nothing is  there!");
+    }
+  }
+
+  console.log("currentIndex", currentIndex, selected);
 
   return (
     <>
@@ -1605,6 +1665,7 @@ const ApplicationForm = ({
                   md: "block",
                 },
               },
+              height: "0vh",
             }}
           >
             <SideBarTab
@@ -1708,20 +1769,23 @@ const ApplicationForm = ({
                       <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
                         <CheckBoxComponent
                           checkLabel="Group Fee"
-                          name="group_fee"
-                          checked={groupFee}
-                          onChange={(e) => handleGroupEdit(e, null, "groupFee")}
+                          name="is_group_fee"
+                          checked={editGroupCreation.is_group_fee}
+                          onChange={() =>
+                            setEditGroupCreation({
+                              ...editGroupCreation,
+                              is_group_fee: !editGroupCreation.is_group_fee,
+                            })
+                          }
                           size={"small"}
                         />
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
                         <CheckBoxComponent
                           checkLabel={"Transfer Fee"}
-                          name="tranfer_fee"
-                          checked={transferFee}
-                          onChange={(e) =>
-                            handleGroupEdit(e, null, "transferFee")
-                          }
+                          name="is_transferfee"
+                          checked={isTransferFee}
+                          onChange={() => setIsTransferFee(!isTransferFee)}
                           size={"small"}
                         />
                       </Grid>
@@ -1731,15 +1795,15 @@ const ApplicationForm = ({
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <DateComponent
                       label={"Commencement Date"}
-                      format={"YYYY-MM-DD"}
-                      defaultValue={commencement_date}
-                      // onChange={handleCommencement}
+                      format={"DD-MM-YYYY"}
+                      defaultValue={editGroupCreation.commencement_date}
+                      onChange={handleCommencement}
                     />
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <DateComponent
                       label={"Termination Date"}
-                      defaultValue={termination_date || terminationDate}
+                      defaultValue={editGroupCreation?.termination_date}
                       disabled
                     />
                   </Grid>
@@ -1751,14 +1815,14 @@ const ApplicationForm = ({
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                       <TimeComponent
                         timeLabel={"Auction Start Time"}
-                        value={auctionStartTime}
+                        value={editGroupCreation.auction_start_time}
                         onChange={handleStartTimeChange}
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                       <TimeComponent
                         timeLabel={"Auction End Time"}
-                        value={auctionEndTime}
+                        value={editGroupCreation.auction_end_time}
                         onChange={handleEndTimeChange}
                       />
                       {timeError && (
@@ -1790,9 +1854,7 @@ const ApplicationForm = ({
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                       <RangeSlider
-                        onChange={(event, newValue) =>
-                          handleGroupEdit(event, newValue, "slider")
-                        }
+                        onChange={(event, newValue) => setSliderValue(newValue)}
                         value={sliderValue}
                         rangeLabel={"Min Bid - Max Bid"}
                       />
@@ -1825,7 +1887,8 @@ const ApplicationForm = ({
                       <DateComponent
                         label={"Tax Announcement Date"}
                         name={"tax_announcement_date"}
-                        // defaultValue={taxData?.tax_announcement_date}
+                        format={"DD-MM-YYYY"}
+                        defaultValue={taxData?.tax_announcement_date}
                         // value={taxData.tax_announcement_date}
                         onChange={handleEditTax}
                       />
@@ -1837,7 +1900,12 @@ const ApplicationForm = ({
                         size={"small"}
                         name={"group_gst_amt"}
                         value={taxData?.group_gst_amt}
-                        onChange={handleEditTax}
+                        onChange={(e) =>
+                          setTaxData({
+                            ...taxData,
+                            group_gst_amt: e.target.value,
+                          })
+                        }
                       />
                       <p
                         style={{
@@ -1858,9 +1926,14 @@ const ApplicationForm = ({
                         isLabel
                         size={"small"}
                         name={"group_fee_amt"}
-                        disabled={!groupFee}
+                        disabled={!isGroupFee}
                         value={taxData?.group_fee_amt}
-                        onChange={handleEditTax}
+                        onChange={(e) =>
+                          setTaxData({
+                            ...taxData,
+                            group_fee_amt: e.target.value,
+                          })
+                        }
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -1870,7 +1943,12 @@ const ApplicationForm = ({
                         size={"small"}
                         name={"transfer_gst_amt"}
                         value={taxData?.transfer_gst_amt}
-                        onChange={handleEditTax}
+                        onChange={(e) =>
+                          setTaxData({
+                            ...taxData,
+                            transfer_gst_amt: e.target.value,
+                          })
+                        }
                       />
                       <p
                         style={{
@@ -1891,9 +1969,14 @@ const ApplicationForm = ({
                         isLabel
                         size={"small"}
                         name={"transfer_fee_amt"}
-                        disabled={!transferFee}
+                        disabled={!isTransferFee}
                         value={taxData?.transfer_fee_amt}
-                        onChange={handleEditTax}
+                        onChange={(e) =>
+                          setTaxData({
+                            ...taxData,
+                            transfer_fee_amt: e.target.value,
+                          })
+                        }
                       />
                     </Grid>
                   </Grid>
@@ -1902,13 +1985,13 @@ const ApplicationForm = ({
                       <TableComponent
                         heading={heading}
                         rows={JSON?.parse(updated_tax)}
-                        openModal
-                        selectedData={setTaxData}
+                        // openModal
+                        // selectedData={setTaxData}
                         selectedPagination={selected}
                       />
                     </Box>
                   )}
-                  <Grid
+                  {/* <Grid
                     container
                     spacing={2}
                     sx={{ width: "100%" }}
@@ -1918,12 +2001,12 @@ const ApplicationForm = ({
                   >
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12} ml={25}>
                       <TouchButton
-                        text={"Save"}
-                        onClick={handleEditSave}
+                        text={"Savejhhjhihi"}
+                        onClick={updateGroupDetails}
                         style={{ marginTop: 3, float: "right" }}
                       />
                     </Grid>
-                  </Grid>
+                  </Grid> */}
                 </div>
               )}
               {selected === "group_deposit_details" && (
@@ -2017,7 +2100,9 @@ const ApplicationForm = ({
                       <DateComponent
                         label={"PSO Date"}
                         name={"pso_date"}
-                        defaultValue={rocData?.pso_date}
+                        defaultValue={moment(rocData?.pso_date).format(
+                          "DD-MM-YYYY"
+                        )}
                         onChange={handleRocChange}
                       />
                     </Grid>
@@ -2035,7 +2120,9 @@ const ApplicationForm = ({
                       <DateComponent
                         label={"Registration Date"}
                         name={"registration_date"}
-                        defaultValue={rocData?.registration_date}
+                        defaultValue={moment(rocData?.registration_date).format(
+                          "DD-MM-YYYY"
+                        )}
                         onChange={handleRocChange}
                       />
                     </Grid>
@@ -2054,7 +2141,7 @@ const ApplicationForm = ({
                       />
                     </Grid>
                   </Grid>
-                  <Grid
+                  {/* <Grid
                     container
                     spacing={2}
                     sx={{ width: "100%" }}
@@ -2069,7 +2156,7 @@ const ApplicationForm = ({
                         style={{ marginTop: 3, float: "right" }}
                       />
                     </Grid>
-                  </Grid>
+                  </Grid> */}
                 </div>
               )}
 
@@ -3246,7 +3333,7 @@ const ApplicationForm = ({
                     selected !== "family_chit_details" && (
                       <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                         <Grid container spacing={2}>
-                          {selected !== "personal_details" && (
+                          {/* {selected !== "personal_details" && (
                             <Grid
                               item
                               xl={6}
@@ -3259,7 +3346,7 @@ const ApplicationForm = ({
                             >
                               <SubmitButton text={"Prev"} />
                             </Grid>
-                          )}
+                          )} */}
                           <Grid
                             item
                             xl={selected === "personal_details" ? 12 : 6}
@@ -3282,15 +3369,8 @@ const ApplicationForm = ({
                                     : "none",
                               }}
                             >
-                              <Box>
-                                {/* Show Prev based on selected conditions */}
-                                {/* {((pathname === "/hr" && (selected === "address_details" || selected === "roles&rights" || selected === "document_details")) ||
-                                (pathname !== "/hr" && selected === "otherdetails")) && (
-                                  <SubmitButton text={"Prev"} onClick={handlePrev} />
-                                )} */}
-                              </Box>
-                              <Box>
-                                {/* Show Save or Next based on selected conditions */}
+                              {/* <Box>
+                                
                                 {selected === "personal_details" ? (
                                   <Box onClick={handleNext}>
                                     {" "}
@@ -3310,7 +3390,7 @@ const ApplicationForm = ({
                                     <SubmitButton text={"Save"} />
                                   </Box>
                                 )}
-                              </Box>
+                              </Box> */}
                             </Box>
                           </Grid>
                         </Grid>
@@ -4837,7 +4917,7 @@ const ApplicationForm = ({
                     selected !== "surety_details" && (
                       <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                         <Grid container spacing={2}>
-                          {selected !== "personal_details" && (
+                          {/* {selected !== "personal_details" && (
                             <Grid
                               item
                               xl={6}
@@ -4850,7 +4930,7 @@ const ApplicationForm = ({
                             >
                               <SubmitButton text={"Prev"} />
                             </Grid>
-                          )}
+                          )} */}
                           <Grid
                             item
                             xl={selected === "personal_details" ? 12 : 6}
@@ -5283,14 +5363,6 @@ const ApplicationForm = ({
                         <SubmitButton text={"Cancel"} />
                       )}
                     </Box>
-                    <Box>
-                      {selected === "collection_details" && (
-                        <SubmitButton text={"Save"} />
-                      )}
-                      {selected === "dues_latest_details" && (
-                        <SubmitButton text={"Collect"} onClick={handleNext} />
-                      )}
-                    </Box>
                   </Box>
                 </>
               )}
@@ -5575,6 +5647,26 @@ const ApplicationForm = ({
                 />
               )}
             </Grid>
+          </Grid>
+          <Grid item xl={7} lg={7} md={7} sm={4} xs={4}>
+            <NavigationButton
+              currentIndex={currentIndex}
+              totalIndex={data?.length}
+              setSelected={setSelected}
+              data={data}
+            />
+          </Grid>
+          <Grid item xl={4.2} lg={4.2} md={4.2} sm={6.7} xs={6.7}>
+            {selected !== "group_basic_details" &&
+              selected !== "auction_details" && (
+                <TouchButton
+                  text={"Save"}
+                  onClick={() =>
+                    handleConfiguration(configrationText, currentIndex)
+                  }
+                  style={{ float: "right", marginBottom: "15px" }}
+                />
+              )}
           </Grid>
         </Grid>
       )}

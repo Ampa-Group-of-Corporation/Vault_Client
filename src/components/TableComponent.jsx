@@ -120,7 +120,7 @@ const TableComponent = ({
 
     const totalPages = Math.ceil(rows.length / rowsPerPage);
     return searchFilters && dropdownFilters && dateFilters;
-  });
+  })||[];
 
   const handleReset = () => {
     setFilters({
