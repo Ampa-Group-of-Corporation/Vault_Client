@@ -1,5 +1,5 @@
 import { Box, Grid, Card, Modal, Dialog, Button } from "@mui/material";
-import React, { useEffect, useRef, useState } from "react";
+import React, { Fragment, useEffect, useRef, useState } from "react";
 import { background_color } from "../../utills/style";
 import DropDown from "../../components/DropDown";
 import TableComponent from "../../components/TableComponent";
@@ -14,7 +14,6 @@ import { instance } from "../../utills/instance";
 import Loader from "../../components/loader/Loader";
 import Swal from "sweetalert2";
 import Cookies from "universal-cookie";
-
 
 const Dashboard = () => {
   const [hoverIndex, setHoverIndex] = useState(null);
@@ -37,7 +36,7 @@ const Dashboard = () => {
     { id: 1, name: "PENDING" },
     { id: 2, name: "APPROVED" },
     { id: 3, name: "REJECTED" },
-  ]
+  ];
   const heading = [
     { id: 1, head: "chit_id" },
     { id: 2, head: "member" },
@@ -169,26 +168,12 @@ const Dashboard = () => {
   };
 
   const handleReset = () => {
-    setFilterDate(true);
+    if (loading) setFilterDate(true);
     setFilteredChitIds("");
     setSelectedDate(null);
     setFilteredStatus("");
   };
 
-  if (loading) {
-    return (
-      <Dialog
-        open={true}
-        sx={{
-          "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
-            backgroundColor: "#ffffff4f",
-          },
-        }}
-      >
-        <Loader />
-      </Dialog>
-    );
-  }
 
   const arr = [
     {
@@ -319,13 +304,13 @@ const Dashboard = () => {
           />
           {role === "admin" && (
             <ModalComponent
-              title={"Admin Accept Group"}
+              title={"Admin Approval Status"}
               open={adminOpen}
               onClose={() => setAdminOpen(false)}
               seriesCretion
               selectedData={selectedAdmin}
               width={"400px"}
-              // update={getAllGroups}
+              update={getAllGroups}
             />
           )}
         </Box>
@@ -366,6 +351,20 @@ const Dashboard = () => {
           />
         </Card>
       </Modal>
+      {loading && (
+        <Fragment>
+          <Dialog
+            open={true}
+            sx={{
+              "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
+                backgroundColor: "#ffffff4f",
+              },
+            }}
+          >
+            <Loader />
+          </Dialog>
+        </Fragment>
+      )}
     </div>
   );
 };
