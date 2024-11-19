@@ -56,7 +56,6 @@ const Dashboard = () => {
 
       if (response.status === 200) {
         await auth.signOut();
-        console.log("User signed out successfully");
         cookies.remove("emp_role");
         cookies.remove("department");
         navigation("/login");

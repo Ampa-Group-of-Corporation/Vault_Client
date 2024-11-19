@@ -40,7 +40,6 @@ const OtpConfirmation = ({ modalopen, onClose, otp_value,setIsChangePwd,reset,ti
   const [isOtpIncorrect, setIsOtpIncorrect] = useState(false);
  
   const inputRefs = useRef([]);
-  // console.log("otp values in otp component..", otp_value);
   const handleChange = (event, index) => {
     const { value } = event.target;
     if (value.length > 1) return;
@@ -96,13 +95,6 @@ const OtpConfirmation = ({ modalopen, onClose, otp_value,setIsChangePwd,reset,ti
     setOtp(["", "", "", ""]);
     inputRefs.current[0].focus();
   };
-
-  
-  
-  
-
-  
-console.log("time", time)
 
   return (
     <div>

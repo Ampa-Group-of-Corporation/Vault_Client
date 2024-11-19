@@ -1,7 +1,8 @@
 import React from "react";
 import "../components/Pagination/style.css";
 const NavigationButton = (query) => {
-  const { currentIndex, totalIndex, setSelected, data } = query;
+  const { currentIndex, totalIndex, setSelected, data, validateFields, selectedData } = query;
+
 
   const handlePrev = () => {
     if (currentIndex > 0) {
@@ -10,10 +11,17 @@ const NavigationButton = (query) => {
   };
 
   const handleNext = () => {
-    if (currentIndex + 1 < totalIndex) {
-      setSelected(data[currentIndex + 1].name);
+    const currentSection = data[currentIndex]?.name;
+  
+    if (selectedData && selectedData?.chit_id !== null) {
+      setSelected(data[currentIndex + 1]?.name);
+    } else if (validateFields(currentSection)) {
+      setSelected(data[currentIndex + 1]?.name);
+    } else {
+      console.warn("Validation failed for the current section:", currentSection);
     }
   };
+  
 
   return (
     <>
@@ -25,11 +33,10 @@ const NavigationButton = (query) => {
           >
             <a>◄</a>
           </li>
-      
+
           <li
-            className={`next ${
-              currentIndex + 1 === totalIndex ? "disabled" : ""
-            }`}
+            className={`next ${currentIndex + 1 === totalIndex ? "disabled" : ""
+              }`}
             onClick={handleNext}
           >
             <a>►</a>

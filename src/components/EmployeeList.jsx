@@ -1,50 +1,141 @@
 import React, { useState, useEffect } from "react";
 import TableComponent from "./TableComponent";
-import { Box, Card, Grid } from "@mui/material";
+import { Box, Button, Card, Dialog, Grid } from "@mui/material";
 import SearchComponent from "./SearchComponent";
 import DateComponent from "./DateComponent";
 import DropDown from "./DropDown";
 import { background_color } from "../utills/style";
-import { createDynamicResource,fetchDynamicResource } from "../redux/resourceSlice";
+import { createDynamicResource, fetchDynamicResource, selectAllEmployees } from "../redux/resourceSlice";
 import { useDispatch, useSelector } from "react-redux";
 import dayjs from "dayjs";
 import moment from "moment/moment";
 import TouchButton from "./Buttons/TouchButton";
+import SubmitButton from "./Buttons/SubmitButton";
+import Loader from "./loader/Loader";
+import ApplicationForm from "./ApplicationForm";
+import { FaAddressCard, FaTv, FaUser } from "react-icons/fa";
+import { IoDocumentAttach, IoSettings } from "react-icons/io5";
+import { IoIosArrowBack } from "react-icons/io";
+
+const branchList = [
+  { id: 1, name: "tambram" },
+  { id: 2, name: "chennai" },
+  { id: 3, name: "pondichery" },
+  { id: 4, name: "coimbathore" },
+  { id: 5, name: "salem" },
+  { id: 6, name: "T-nager" },
+  { id: 7, name: "Sivakasi" },
+  { id: 8, name: "salem" },
+  { id: 9, name: "Madurai" },
+  { id: 10, name: "Thirunelveli" },
+];
+
+const headings = [
+  { id: 1, head: "branch" },
+  { id: 2, head: "full_name" },
+  { id: 3, head: "email_id" },
+  { id: 5, head: "mobile_no" },
+  { id: 6, head: "department" },
+  { id: 7, head: "designation" },
+  { id: 8, head: "emp_role" },
+  {
+    id: 9,
+    head: "date_of_joining",
+    transform: (e) => {
+      return moment(e).format("DD-MM-YYYY");
+    },
+  },
+];
 
 const EmployeeList = () => {
   const [selectedSeries, setSelectedSeries] = useState(false);
-  const [EmployeeBranch, setEmployeeBranch] = useState("");
+  const [subModules, setSubModules] = useState("");
+  const [showForm, setShowForm] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState(null);
   const [selectedYear, setSelectedYear] = useState(null);
+  const [hoverIndex, setHoverIndex] = useState(null);
 
-  const employee = useSelector((state) => state.resource.resources.employees);
-  
-  const dispatch = useDispatch();
-
-  useEffect(() => {
-    dispatch(fetchDynamicResource({resourceType:'getEmployees'}));
-  }, [dispatch]);
-
-  const headings = [
-    { id: 1, head: "branch" },
-    { id: 2, head: "full_name" },
-    { id: 3, head: "email_id" },
-    { id: 5, head: "mobile_no" },
-    { id: 6, head: "department" },
-    { id: 7, head: "designation" },
-    { id: 8, head: "emp_role" },
+  const arr = [
     {
-      id: 9,
-      head: "date_of_joining",
-      transform: (e) => {
-        return moment(e).format("DD-MM-YYYY");
-      },
+      icon: (
+        <FaUser size={hoverIndex === 0 ? 25 : 20} color="rgb(228, 187, 109)" />
+      ),
+      name: "personal_details",
+    },
+    {
+      icon: (
+        <FaAddressCard
+          size={hoverIndex === 1 ? 25 : 20}
+          color="rgb(228, 187, 109)"
+        />
+      ),
+      name: "address_details",
+    },
+
+    {
+      icon: (
+        <FaTv
+          size={hoverIndex === 2 ? 25 : 20}
+          color="rgb(228, 187, 109)"
+        />
+      ),
+      name: "roles&rights",
+    },
+
+    {
+      icon: (
+        <IoDocumentAttach
+          size={hoverIndex === 3 ? 25 : 20}
+          color="rgb(228, 187, 109)"
+        />
+      ),
+      name: "document_details",
+    },
+    {
+      icon: (
+        <IoSettings
+          size={hoverIndex === 4 ? 25 : 20}
+          color="rgb(228, 187, 109)"
+        />
+      ),
+      name: "change_password",
     },
   ];
 
-  const filteredUsers = employee.filter((user) => {
+  const employee = useSelector(selectAllEmployees);
+
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    dispatch(fetchDynamicResource({ resourceType: 'getAllEmployees' }));
+  }, [dispatch]);
+
+  useEffect(() => {
+    setShowForm(false);
+  }, []);
+
+  const goBackToTable = () => {
+    setShowForm(false);
+
+  };
+
+  useEffect(() => {
+    if (loading) {
+      setLoading(true);
+      setShowForm(false);
+      const timer = setTimeout(() => {
+        setLoading(false);
+      }, 3000);
+      return () => clearTimeout(timer);
+    } else {
+      setLoading(false);
+    }
+  }, []);
+
+  const filteredUsers = employee?.filter((user) => {
     const BranchList =
-      !EmployeeBranch || EmployeeBranch === "All" || user.branch === EmployeeBranch;
+      !subModules || subModules === "All" || user.branch === subModules;
     const EmployeeNames =
       !search || user.full_name.toLowerCase().includes(search.toLowerCase());
     const joiningDate = selectedYear
@@ -55,7 +146,7 @@ const EmployeeList = () => {
   });
 
   const handleSubModuleChange = (e) => {
-    setEmployeeBranch(e.target.value);
+    setSubModules(e.target.value);
   };
 
   const handleInputSearch = (e) => {
@@ -66,51 +157,118 @@ const EmployeeList = () => {
   };
 
   const handleReset = () => {
-    setEmployeeBranch("");
+    setSubModules("");
     setSearch("");
     setSelectedYear(null);
   };
-  const employeefilterOptions = {
-    searchFields: [
-      { key: "full_name", label: "Full Name", placeholder: "Search by FullName" }
-    ],
-    dropdownFields: [
-      {
-        key: "branch",
-        label: "Branch",
-        options: [
-          { id: 11, name: "All" },
-          { id: 1, name: "Mayiladurai" },
-          { id: 2, name: "chennai" },
-          { id: 3, name: "pondichery" },
-          { id: 4, name: "Kombakonam" },
-          { id: 5, name: "Tanjavur" },
-          { id: 6, name: "T-nager" },
-          { id: 7, name: "Sivakasi" },
-          { id: 8, name: "Karaikudi" },
-          { id: 9, name: "Madurai" },
-          { id: 10, name: "Thirunelveli" },
-        ],
-      },
-    ],
-    datePickerFields: [
-      { key: "date_of_joining", label: "Joining Date", type: "year" }
-    ],
-  };
+
+
 
   return (
     <div>
       <Card sx={{ background: background_color }}>
         <Box>
-          <Box p={1}>
-            <TableComponent
-              heading={headings}
-              rows={employee}
-              selectedData={setSelectedSeries}
-              checkBox
-              filterOptions={employeefilterOptions}
-            />
-          </Box>
+          {!showForm && (
+            <Box
+              sx={{
+                borderRadius: "1px",
+              }}
+            >
+              <Grid
+                container
+                spacing={2}
+                sx={{ width: "100%" }}
+                p={1}
+                mt={-2}
+                ml={-1}
+              >
+                <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
+                  <DropDown
+                    isLabel
+                    label={"Branch"}
+                    isSearch
+                    data={branchList}
+                    value={subModules}
+                    onChange={handleSubModuleChange}
+                  />
+                </Grid>
+                <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
+                  <SearchComponent
+                    labelSearch={"Search"}
+                    onChange={handleInputSearch}
+                    value={search}
+                    placeholder={"Enter Employee Name"}
+                  />
+                </Grid>
+                <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
+                  <DateComponent
+                    label={"Date"}
+                    picker={"year"}
+                    value={selectedYear}
+                    onChange={handleDateChange}
+                  />
+                </Grid>
+                <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
+                  <SubmitButton text={"Reset"} onClick={handleReset} />
+                </Grid>
+              </Grid>
+              {
+                loading ? (
+                  <Dialog open={true} sx={{
+                    '& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop': {
+                      backgroundColor: "#ffffff4f"
+                    }
+                  }}>
+                    <Loader />
+                  </Dialog>
+                ) : (
+                  <Box p={1}>
+                    <TableComponent
+                      heading={headings}
+                      rows={filteredUsers}
+                      selectedData={(e) => { setSelectedSeries(e); setShowForm(true) }}
+                      openModal
+                      checkBox
+                    />
+                  </Box>
+                )
+              }
+            </Box>
+          )}
+
+          {showForm && (
+            <Box p={3}>
+              <Button
+                variant="outlined"
+                startIcon={<IoIosArrowBack />}
+                sx={{
+                  borderColor: "white",
+                  color: "white",
+                  "&:hover": {
+                    borderColor: "white",
+                  },
+                }}
+                onClick={() => {
+                  setSelectedSeries(false);
+                  setShowForm(false);
+                }}
+              >
+                Back
+              </Button>
+
+              <ApplicationForm
+                data={arr}
+                configrationText={"application_update"}
+                modalForm
+                hoverIndex={hoverIndex}
+                setHoverIndex={setHoverIndex}
+                selectedData={selectedSeries}
+                goBackToTable={goBackToTable}
+                modelApplication
+              />
+            </Box>
+          )
+          }
         </Box>
       </Card>
     </div>

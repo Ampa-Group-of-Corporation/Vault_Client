@@ -129,7 +129,7 @@ const TableComponent = ({
       date: {},
     });
   };
-  // console.log("filterRowsss..",filteredRows)
+  // ("filterRowsss..",filteredRows)
   const totalPages = Math.ceil(filteredRows?.length / rowsPerPage);
 
   const handlePageChange = (newPage) => {

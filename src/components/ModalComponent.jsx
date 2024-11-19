@@ -16,6 +16,8 @@ import TextAreaComponent from "./TextAreaComponent";
 import TableComponent from "./TableComponent";
 import { toast } from "react-toastify";
 import Cookies from "universal-cookie";
+import { useDispatch, useSelector } from "react-redux";
+import { createDynamicResource, selectAllApplications } from "../redux/resourceSlice";
 
 const ModalComponent = ({
   open,
@@ -34,7 +36,9 @@ const ModalComponent = ({
   update,
   dropDownData = [],
   transferedByName = [],
-  getSelectedApplication,
+  // setSelectedChit,
+  // getSelectedApplication
+  applicantData = [],
 }) => {
   const Branch = [
     { id: 1, name: "Mayiladurai" },
@@ -123,6 +127,9 @@ const ModalComponent = ({
   });
   const [chitId, setChitId] = useState("");
   const [chitDetails, setChitDetails] = useState(null);
+  const applications = useSelector(selectAllApplications)
+  const dispatch = useDispatch()
+
 
   useEffect(() => {
     setChitId("");
@@ -140,12 +147,10 @@ const ModalComponent = ({
   const chitList = selectedData?.chits_list?.map((chit) => chit?.chit_id);
 
   const convertChitIdsToMainType = (chitsList) => {
-    return (
-      chitsList?.map((chit, index) => ({
-        id: index + 1,
-        name: chit,
-      })) || []
-    );
+    return chitsList?.map((chit, index) => ({
+      id: index + 1,
+      name: chit
+    })) || [];
   };
 
   const mainTypes = convertChitIdsToMainType(chitList);
@@ -261,7 +266,6 @@ const ModalComponent = ({
   const handleProposedGroup = async () => {
     const response = await instance.post("proposedGroups", proposedCreation);
     const proposed = await instance.get("getAllProposedGroups");
-    console.log(response.data);
   };
 
   const handleProposedChange = (e) => {
@@ -275,27 +279,50 @@ const ModalComponent = ({
   };
 
   const [transferQuery, setTransferQuery] = useState({
+    applicant_id: "",
     chit_id: "",
-    transferd_by: "",
+    full_name: "",
     lot_no: "",
-    total_amount: "",
+    amount: "",
     received_amount: "",
-    remaining_ins: "",
+    remaining_amount: "",
     installment_due: "",
-    reason: "",
+    duration: "",
+    latest_paid_insNo: ""
   });
+
   const [lotNo, setLotNo] = useState("");
   const handleTransferChange = (e) => {
     const { name, value } = e.target;
-    if (name === "chit_id") {
-      getSelectedApplication(value);
-    }
-    if (name === "transferd_by") {
+    if (name === "full_name") {
       const startIndex = value.indexOf("(");
-
       if (startIndex !== -1) {
         const seperatedValue = value.slice(startIndex + 1).replace(")", "");
         setLotNo(seperatedValue);
+      }
+    }
+
+    if (name === "chit_id" || name === "applicant_id") {
+      const selectedChitId = name === "chit_id" ? value : transferQuery.chit_id;
+      const selectedApplicantId =
+        name === "applicant_id" ? value : transferQuery.applicant_id;
+     
+      const filteredApplication = applications.find(
+        (application) =>
+          application.chit_id === selectedChitId &&
+          application.applicant_id === selectedApplicantId
+      );
+      if (filteredApplication) {
+        setTransferQuery((prev) => ({
+          ...prev,
+          amount: filteredApplication.monthly_income,
+        }));
+      } else {
+
+        setTransferQuery((prev) => ({
+          ...prev,
+          amount: "",
+        }));
       }
     }
     setTransferQuery({ ...transferQuery, [name]: value, lot_no: lotNo });
@@ -303,17 +330,28 @@ const ModalComponent = ({
 
   const transferSubmit = async () => {
     if (
+      !transferQuery.applicant_id ||
       !transferQuery.chit_id ||
       !transferQuery.installment_due ||
       !transferQuery.lot_no ||
-      !transferQuery.reason ||
       !transferQuery.received_amount ||
-      !transferQuery.remaining_ins ||
-      !transferQuery.total_amount ||
-      !transferQuery.transferd_by
+      !transferQuery.remaining_amount ||
+      !transferQuery.amount ||
+      !transferQuery.full_name ||
+      !transferQuery.latest_paid_insNo ||
+      !transferQuery.duration
     ) {
       toast.error("fill all the fields!");
     } else {
+      dispatch(createDynamicResource({
+        resourceType: 'createTransfer',
+        customHeader:{
+          "Content-Type": "application/json",
+        },
+        data: transferQuery,
+        successMessage: "Transfer created successfully",
+        errorMessage: "Failed to create transfer",
+      }))
       toast.success("transfer updated successfully!");
       onClose(false);
     }
@@ -759,6 +797,17 @@ const ModalComponent = ({
               <DropDown
                 isSearch
                 isLabel
+                label={"Applicant Id"}
+                data={applicantData}
+                name={"applicant_id"}
+                value={transferQuery.applicant_id}
+                onChange={handleTransferChange}
+              />
+            </Grid>
+            <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+              <DropDown
+                isSearch
+                isLabel
                 label={"Chit Id"}
                 data={dropDownData}
                 name={"chit_id"}
@@ -772,8 +821,8 @@ const ModalComponent = ({
                 isLabel
                 label={"Transferd by"}
                 data={transferedByName}
-                name={"transferd_by"}
-                value={transferQuery.transferd_by}
+                name={"full_name"}
+                value={transferQuery.full_name}
                 onChange={handleTransferChange}
               />
             </Grid>
@@ -790,8 +839,8 @@ const ModalComponent = ({
                 label={"Total Amount"}
                 isLabel
                 size={"small"}
-                name={"total_amount"}
-                value={transferQuery.total_amount}
+                name={"amount"}
+                value={transferQuery.amount}
                 onChange={handleTransferChange}
                 number
               />
@@ -812,8 +861,8 @@ const ModalComponent = ({
                 label={"Remaining Amount"}
                 isLabel
                 size={"small"}
-                name={"remaining_ins"}
-                value={transferQuery.remaining_ins}
+                name={"remaining_amount"}
+                value={transferQuery.remaining_amount}
                 onChange={handleTransferChange}
                 number
               />
@@ -829,42 +878,22 @@ const ModalComponent = ({
                 number
               />
             </Grid>
-            {/* <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-            <div>
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-around",
-                    gap: 2,
-                  }}
-                >
-                  <InputComponent label={"Remaining"} isLabel size={"small"} />
-                  <InputComponent label={"Total"} isLabel size={"small"} />
-                </div>
-              </div>
-            </Grid> */}
             <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
               <Grid container spacing={2}>
                 <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                  <InputComponent size={"small"} label={"Duration"} isLabel />
+                  <InputComponent
+                    size={"small"}
+                    label={"Duration"}
+                    isLabel name={"duration"}
+                    value={transferQuery.duration}
+                    onChange={handleTransferChange}
+                  />
                 </Grid>
                 <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                  <InputComponent size={"small"} label={"Ins No"} isLabel />
+                  <InputComponent size={"small"} label={"Ins No"} isLabel name={"latest_paid_insNo"} value={transferQuery.latest_paid_insNo} onChange={handleTransferChange} />
+
                 </Grid>
               </Grid>
-            </Grid>
-            {/* <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                <InputComponent size={'small'} label={"Rem Ins No"} isLabel />
-              </Grid> */}
-            <Grid item xl={12} lg={12} md={12} sm={6} xs={6}>
-              <InputComponent
-                label={"Reason"}
-                isLabel
-                size={"small"}
-                name={"reason"}
-                value={transferQuery.reason}
-                onChange={handleTransferChange}
-              />
             </Grid>
             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
               <Box

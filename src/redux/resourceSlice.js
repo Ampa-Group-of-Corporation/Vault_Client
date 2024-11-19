@@ -22,7 +22,7 @@ async function getResource({ resourceType, group_id = null, id = null }) {
 }
 
 // Post resource API
-async function postResource({ resourceType, data, id, group_id = null,chit_id =null, customHeaders = {}, successMessage = null, errorMessage =null}) {
+async function postResource({ resourceType, data, id, group_id = null,chit_id =null, applicantId =null, customHeaders = {}, successMessage = null, errorMessage =null}) {
   let url = `${resourceType}`;
   if (group_id && id) {
     url += `?group_id=${group_id}&id=${id}`;
@@ -30,13 +30,15 @@ async function postResource({ resourceType, data, id, group_id = null,chit_id =n
     url += `?group_id=${group_id}`;
   } else if (id) {
     url += `?id=${id}`;
+  }else if (applicantId){
+    url += `?applicant_id=${applicantId}`;
   }else if(chit_id){
     url += `?chit_id=${chit_id}`;
   }
   try {
     const response = await instance.post(url, data, {
       headers: {
-        "Content-Type": "application/json",
+        // "Content-Type": "application/json",
         ...customHeaders,
         successMessage, 
         errorMessage 
@@ -59,7 +61,7 @@ async function putResource({ resourceType, data, id, group_id = null,applicantId
   } else if (id) {
     url += `?id=${id}`;
   }else if (applicantId){
-    url += `?applicantId=${applicantId}`;
+    url += `?applicant_id=${applicantId}`;
   }else if(chit_id){
     url += `?chit_id=${chit_id}`;
   }
@@ -95,7 +97,7 @@ export const fetchDynamicResource = createAsyncThunk(
 
 export const createDynamicResource = createAsyncThunk(
   "resource/createDynamic",
-  async ({ resourceType, data, group_id = null,chit_id =null, name = null, customHeaders = {}, successMessage = null, errorMessage =null, }, { rejectWithValue }) => {
+  async ({ resourceType, data, group_id = null,chit_id =null, name = null, customHeaders = {}, applicantId =null, successMessage = null, errorMessage =null, }, { rejectWithValue }) => {
     try {
       const responseData = await postResource({
         resourceType,
@@ -103,6 +105,8 @@ export const createDynamicResource = createAsyncThunk(
         group_id,
         successMessage, 
         errorMessage ,
+        applicantId,
+        customHeaders,
         name,
         chit_id
       });
@@ -147,6 +151,7 @@ const ResourceSlice = createSlice({
       getAllChits:[],
       getMainApplication:[],
       getAllEmployees:[],
+      getAllTransferedApplications:[],
     },
     loading: false,
     error: null,
@@ -210,5 +215,9 @@ const ResourceSlice = createSlice({
   },
 });
 export const selectAllChits = (state) => state.resource.resources.getAllChits;
+export const selectAllApplications = (state) => state.resource.resources.getAllApplications;
+export const selectAllMainApplication = (state) => state.resource.resources.getMainApplication;
+export const selectTransferedApplications = (state) => state.resource.resources.getAllTransferedApplications;
+export const selectAllEmployees = (state) => state.resource.resources.getAllEmployees;
 export const { setResource } = ResourceSlice.actions;
 export default ResourceSlice.reducer;
