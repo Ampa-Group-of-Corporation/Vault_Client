@@ -168,7 +168,7 @@ const Dashboard = () => {
   };
 
   const handleReset = () => {
-    if (loading) setFilterDate(true);
+    setFilterDate(true);
     setFilteredChitIds("");
     setSelectedDate(null);
     setFilteredStatus("");

@@ -27,6 +27,7 @@ import DateComponent from "./DateComponent";
 import SubmitButton from "./Buttons/SubmitButton";
 import dayjs from "dayjs";
 import CheckBoxComponent from "./CheckBoxComponent";
+import EmptyComponent from "./EmptyComponent";
 
 const StyledTableContainer = styled(TableContainer)`
   &::-webkit-scrollbar {
@@ -78,6 +79,9 @@ const TableComponent = ({
     dropdown: {},
     date: {},
   });
+
+
+ 
   const handleSearchChange = (field, value) => {
     setFilters((prev) => ({
       ...prev,
@@ -573,7 +577,7 @@ const TableComponent = ({
                     fontFamily: "Garet",
                   }}
                 >
-                  No data found
+                 <EmptyComponent/>
                 </TableCell>
               </TableRow>
             )}
