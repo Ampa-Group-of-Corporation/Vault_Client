@@ -41,7 +41,7 @@ const ModalComponent = ({
   applicantData = [],
 }) => {
   const Branch = [
-    { id: 1, name: "Mayiladurai" },
+    { id: 1, name: "Mayiladuturai" },
     { id: 2, name: "Pondycherry" },
     { id: 3, name: "Karaikudi" },
     { id: 4, name: "Thenkasi" },
@@ -103,8 +103,8 @@ const ModalComponent = ({
   ];
 
   const duration = [
-    { id: 1, name: "Weekly" },
-    { id: 2, name: "Monthly" },
+    { id: 1, name: "Monthly" },
+    { id: 2, name: "Weekly" },
     { id: 3, name: "fortnight)" },
   ];
   const [seriesCreation, setSeriesCreation] = useState({
@@ -224,7 +224,8 @@ const ModalComponent = ({
         !alreadyConverted
       ) {
         const convertedValue = convertToNumericValue(value);
-        setConvertAmount(convertedValue);
+      
+        setConvertAmount(Number( convertedValue).toFixed());
         setAlreadyConverted(true);
       } else if (currentAlphabets.length === 0) {
         setConvertAmount(0);
@@ -763,6 +764,7 @@ const ModalComponent = ({
                 size={"small"}
                 onChange={handleChange}
                 name={"member"}
+                number
                 value={selectedData?.member || seriesCreation.member}
               />
             </Grid>
