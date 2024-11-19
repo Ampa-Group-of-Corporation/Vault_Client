@@ -113,7 +113,7 @@ const Reports = () => {
           </div>
           <Grid container spacing={2}>
             <Grid item xl={2} lg={4} md={4} sm={12} xs={12}>
-              <DropDown isLabel label={"Teams"} data={mainModule} />
+              <DropDown isLabel label={"Teams"} data={mainModule} onChange={handleSubModuleChange}/>
             </Grid>
             <Grid item xl={2} lg={4} md={4} sm={12} xs={12}>
               <DropDown

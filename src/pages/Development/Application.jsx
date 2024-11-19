@@ -300,7 +300,7 @@ const Application = () => {
   const [loading, setLoading] = useState(true);
   const [loadedTabs, setLoadedTabs] = useState({});
   const [showForm, setShowForm] = useState(false);
-  const [selectedRowData, setSelectedRowData] = useState({});
+  const [selectedRowData, setSelectedRowData] = useState(false);
   const applications = useSelector((state) => state.resource.resources.getAllApplications)
   const getMainApplication = useSelector((state) => state.resource.resources.getMainApplication)
   const getAllChits = useSelector(selectAllChits)
