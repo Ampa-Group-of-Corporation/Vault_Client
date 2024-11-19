@@ -1,10 +1,4 @@
-import {
-  Box,
-  Card,
-  Grid,
-  Modal,
-  Typography,
-} from "@mui/material";
+import { Box, Card, Grid, Modal, Typography } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import InputComponent from "./InputComponent";
 import DropDown from "./DropDown";
@@ -17,7 +11,10 @@ import TableComponent from "./TableComponent";
 import { toast } from "react-toastify";
 import Cookies from "universal-cookie";
 import { useDispatch, useSelector } from "react-redux";
-import { createDynamicResource, selectAllApplications } from "../redux/resourceSlice";
+import {
+  createDynamicResource,
+  selectAllApplications,
+} from "../redux/resourceSlice";
 
 const ModalComponent = ({
   open,
@@ -41,10 +38,10 @@ const ModalComponent = ({
   applicantData = [],
 }) => {
   const Branch = [
-    { id: 1, name: "Mayiladurai" },
+    { id: 1, name: "Mayiladuturai" },
     { id: 2, name: "Pondycherry" },
     { id: 3, name: "Karaikudi" },
-    { id: 4, name: "Thenkasi" },
+    { id: 4, name: "Tenkasi" },
   ];
   const mainType = [
     { id: 1, name: "Charges" },
@@ -103,8 +100,8 @@ const ModalComponent = ({
   ];
 
   const duration = [
-    { id: 1, name: "Weekly" },
-    { id: 2, name: "Monthly" },
+    { id: 1, name: "Monthly" },
+    { id: 2, name: "Weekly" },
     { id: 3, name: "fortnight)" },
   ];
   const [seriesCreation, setSeriesCreation] = useState({
@@ -127,9 +124,8 @@ const ModalComponent = ({
   });
   const [chitId, setChitId] = useState("");
   const [chitDetails, setChitDetails] = useState(null);
-  const applications = useSelector(selectAllApplications)
-  const dispatch = useDispatch()
-
+  const applications = useSelector(selectAllApplications);
+  const dispatch = useDispatch();
 
   useEffect(() => {
     setChitId("");
@@ -147,10 +143,12 @@ const ModalComponent = ({
   const chitList = selectedData?.chits_list?.map((chit) => chit?.chit_id);
 
   const convertChitIdsToMainType = (chitsList) => {
-    return chitsList?.map((chit, index) => ({
-      id: index + 1,
-      name: chit
-    })) || [];
+    return (
+      chitsList?.map((chit, index) => ({
+        id: index + 1,
+        name: chit,
+      })) || []
+    );
   };
 
   const mainTypes = convertChitIdsToMainType(chitList);
@@ -174,7 +172,7 @@ const ModalComponent = ({
     const numericPart = parseFloat(value);
 
     const suffix = value.match(/[a-zA-Z]$/);
-    
+
     if (!suffix) {
       return numericPart || 0;
     }
@@ -190,7 +188,6 @@ const ModalComponent = ({
     const suffixChar = suffix[0].toUpperCase();
     return numericPart * (multiplier[suffixChar] || 1);
   };
-
 
   const StringToNumberic = (e) => {
     const { value, name } = e.target;
@@ -224,7 +221,8 @@ const ModalComponent = ({
         !alreadyConverted
       ) {
         const convertedValue = convertToNumericValue(value);
-        setConvertAmount(convertedValue);
+
+        setConvertAmount(Number(convertedValue).toFixed());
         setAlreadyConverted(true);
       } else if (currentAlphabets.length === 0) {
         setConvertAmount(0);
@@ -254,19 +252,35 @@ const ModalComponent = ({
   };
 
   const handleAdminGroup = async () => {
-    const response = await instance.post(
-      `adminDecision?group_id=${selectedData?.group_id}`,
-      {
-        is_admin_decision: true,
+    try {
+      const response = await instance.post(
+        `adminDecision?group_id=${selectedData?.group_id}`,
+        {
+          is_admin_decision: true,
+        }
+      );
+      if (response.status === 200) {
+        toast.success("Group updated Successfully!");
+        onClose();
+        update();
       }
-    );
-    console.log(response.data);
+    } catch (error) {
+      console.log(error);
+      toast.error("Error submitting form:", error);
+    }
   };
 
   const handleProposedGroup = async () => {
-    const response = await instance.post("proposedGroups", proposedCreation);
-    const proposed = await instance.get("getAllProposedGroups");
+    try {
+      const response = await instance.post("proposedGroups", proposedCreation);
+      console.log("Proposed group created:", response.data);
+      const proposed = await instance.get("getAllProposedGroups");
+      console.log("All proposed groups:", proposed.data);
+    } catch (error) {
+      console.error("Error in handling proposed group:", error.message);
+    }
   };
+  
 
   const handleProposedChange = (e) => {
     const { name, value } = e.target;
@@ -288,7 +302,7 @@ const ModalComponent = ({
     remaining_amount: "",
     installment_due: "",
     duration: "",
-    latest_paid_insNo: ""
+    latest_paid_insNo: "",
   });
 
   const [lotNo, setLotNo] = useState("");
@@ -306,7 +320,7 @@ const ModalComponent = ({
       const selectedChitId = name === "chit_id" ? value : transferQuery.chit_id;
       const selectedApplicantId =
         name === "applicant_id" ? value : transferQuery.applicant_id;
-     
+
       const filteredApplication = applications.find(
         (application) =>
           application.chit_id === selectedChitId &&
@@ -318,7 +332,6 @@ const ModalComponent = ({
           amount: filteredApplication.monthly_income,
         }));
       } else {
-
         setTransferQuery((prev) => ({
           ...prev,
           amount: "",
@@ -343,15 +356,17 @@ const ModalComponent = ({
     ) {
       toast.error("fill all the fields!");
     } else {
-      dispatch(createDynamicResource({
-        resourceType: 'createTransfer',
-        customHeader:{
-          "Content-Type": "application/json",
-        },
-        data: transferQuery,
-        successMessage: "Transfer created successfully",
-        errorMessage: "Failed to create transfer",
-      }))
+      dispatch(
+        createDynamicResource({
+          resourceType: "createTransfer",
+          customHeader: {
+            "Content-Type": "application/json",
+          },
+          data: transferQuery,
+          successMessage: "Transfer created successfully",
+          errorMessage: "Failed to create transfer",
+        })
+      );
       toast.success("transfer updated successfully!");
       onClose(false);
     }
@@ -717,7 +732,7 @@ const ModalComponent = ({
                 isLabel
                 label={"Series"}
                 onChange={StringToNumberic}
-                prefix={selectedData?.chit_id?"":"MC"}
+                prefix={selectedData?.chit_id ? "" : "MC"}
                 sx={{ colors: "white" }}
                 size={"small"}
               />
@@ -763,6 +778,7 @@ const ModalComponent = ({
                 size={"small"}
                 onChange={handleChange}
                 name={"member"}
+                number
                 value={selectedData?.member || seriesCreation.member}
               />
             </Grid>
@@ -884,14 +900,21 @@ const ModalComponent = ({
                   <InputComponent
                     size={"small"}
                     label={"Duration"}
-                    isLabel name={"duration"}
+                    isLabel
+                    name={"duration"}
                     value={transferQuery.duration}
                     onChange={handleTransferChange}
                   />
                 </Grid>
                 <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                  <InputComponent size={"small"} label={"Ins No"} isLabel name={"latest_paid_insNo"} value={transferQuery.latest_paid_insNo} onChange={handleTransferChange} />
-
+                  <InputComponent
+                    size={"small"}
+                    label={"Ins No"}
+                    isLabel
+                    name={"latest_paid_insNo"}
+                    value={transferQuery.latest_paid_insNo}
+                    onChange={handleTransferChange}
+                  />
                 </Grid>
               </Grid>
             </Grid>

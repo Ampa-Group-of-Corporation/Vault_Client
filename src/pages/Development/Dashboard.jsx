@@ -1,5 +1,5 @@
 import { Box, Grid, Card, Modal, Dialog, Button } from "@mui/material";
-import React, { useEffect, useRef, useState } from "react";
+import React, { Fragment, useEffect, useRef, useState } from "react";
 import { background_color } from "../../utills/style";
 import DropDown from "../../components/DropDown";
 import TableComponent from "../../components/TableComponent";
@@ -15,11 +15,6 @@ import Loader from "../../components/loader/Loader";
 import Swal from "sweetalert2";
 import Cookies from "universal-cookie";
 
-const status = [
-  { id: 1, name: "PENDING" },
-  { id: 2, name: "APPROVED" },
-  { id: 3, name: "REJECTED" },
-];
 const Dashboard = () => {
   const [hoverIndex, setHoverIndex] = useState(null);
   const [selectedSeries, setSelectedSeries] = useState(false);
@@ -37,7 +32,11 @@ const Dashboard = () => {
 
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
-
+  const status = [
+    { id: 1, name: "PENDING" },
+    { id: 2, name: "APPROVED" },
+    { id: 3, name: "REJECTED" },
+  ];
   const heading = [
     { id: 1, head: "chit_id" },
     { id: 2, head: "member" },
@@ -169,35 +168,12 @@ const Dashboard = () => {
   };
 
   const handleReset = () => {
-    if (loading) {
-      return;
-    }
-    setLoading(true);
-
-    setFilterDate(true);
+    if (loading) setFilterDate(true);
     setFilteredChitIds("");
     setSelectedDate(null);
     setFilteredStatus("");
-
-    setTimeout(() => {
-      setLoading(false);
-    }, 500);
   };
 
-  if (loading) {
-    return (
-      <Dialog
-        open={true}
-        sx={{
-          "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
-            backgroundColor: "#ffffff4f",
-          },
-        }}
-      >
-        <Loader />
-      </Dialog>
-    );
-  }
 
   const arr = [
     {
@@ -280,7 +256,6 @@ const Dashboard = () => {
                 value={filteredStatus}
                 onChange={(e) => setFilteredStatus(e.target.value)}
               />
-              ;
             </Grid>
             <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
               <Box sx={{ display: "flex" }}>
@@ -329,13 +304,13 @@ const Dashboard = () => {
           />
           {role === "admin" && (
             <ModalComponent
-              title={"Admin Accept Group"}
+              title={"Admin Approval Status"}
               open={adminOpen}
               onClose={() => setAdminOpen(false)}
               seriesCretion
               selectedData={selectedAdmin}
               width={"400px"}
-              // update={getAllGroups}
+              update={getAllGroups}
             />
           )}
         </Box>
@@ -376,6 +351,20 @@ const Dashboard = () => {
           />
         </Card>
       </Modal>
+      {loading && (
+        <Fragment>
+          <Dialog
+            open={true}
+            sx={{
+              "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
+                backgroundColor: "#ffffff4f",
+              },
+            }}
+          >
+            <Loader />
+          </Dialog>
+        </Fragment>
+      )}
     </div>
   );
 };
