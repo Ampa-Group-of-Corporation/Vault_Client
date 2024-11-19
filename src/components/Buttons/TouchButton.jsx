@@ -22,6 +22,7 @@ const TouchButton = ({ text, onClick, error, warning, success,style,touchStyle }
               : "linear-gradient(135deg, #e3c180, #c39f5b)",
             fontWeight: "600",
             fontFamily:'Garet',
+            textTransform: "capitalize",
             "&:hover":{
               background:""
             },

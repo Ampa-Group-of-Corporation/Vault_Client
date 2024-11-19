@@ -1,8 +1,6 @@
 import {
   Box,
   Card,
-  colors,
-  Dialog,
   Grid,
   Modal,
   Typography,
@@ -12,13 +10,12 @@ import InputComponent from "./InputComponent";
 import DropDown from "./DropDown";
 import { background_color, font_color, text_color } from "../utills/style";
 import TouchButton from "./Buttons/TouchButton";
-import Helpers from "../utills/Helpers";
 import { instance } from "../utills/instance";
 import DateComponent from "./DateComponent";
 import TextAreaComponent from "./TextAreaComponent";
-import SubmitButton from "./Buttons/SubmitButton";
 import TableComponent from "./TableComponent";
 import { toast } from "react-toastify";
+import Cookies from "universal-cookie";
 
 const ModalComponent = ({
   open,
@@ -37,8 +34,7 @@ const ModalComponent = ({
   update,
   dropDownData = [],
   transferedByName = [],
-  setSelectedChit,
-  getSelectedApplication
+  getSelectedApplication,
 }) => {
   const Branch = [
     { id: 1, name: "Mayiladurai" },
@@ -116,6 +112,9 @@ const ModalComponent = ({
     member: "",
   });
 
+  const cookies = new Cookies();
+  const role = cookies.get("emp_role");
+
   const [proposedCreation, setProposedCreation] = useState({
     proposed_date: "",
     amount: "",
@@ -124,7 +123,7 @@ const ModalComponent = ({
   });
   const [chitId, setChitId] = useState("");
   const [chitDetails, setChitDetails] = useState(null);
-  
+
   useEffect(() => {
     setChitId("");
     setChitDetails(null);
@@ -133,20 +132,23 @@ const ModalComponent = ({
   const handleSelectChit = (e) => {
     const selectedChitId = e.target.value;
     setChitId(selectedChitId);
-    const selectedChit = selectedData?.chits_list.find(chit => chit.chit_id === selectedChitId);
+    const selectedChit = selectedData?.chits_list.find(
+      (chit) => chit.chit_id === selectedChitId
+    );
     setChitDetails(selectedChit);
   };
-  const chitList = selectedData?.chits_list?.map(chit => chit?.chit_id);
+  const chitList = selectedData?.chits_list?.map((chit) => chit?.chit_id);
 
   const convertChitIdsToMainType = (chitsList) => {
-    return chitsList?.map((chit, index) => ({
-      id: index + 1, 
-      name: chit 
-    })) || [];
+    return (
+      chitsList?.map((chit, index) => ({
+        id: index + 1,
+        name: chit,
+      })) || []
+    );
   };
-  
-  const mainTypes = convertChitIdsToMainType(chitList);
 
+  const mainTypes = convertChitIdsToMainType(chitList);
 
   const [convertAmount, setConvertAmount] = useState("");
   const [alphabetCount, setAlphabetCount] = useState(0);
@@ -157,7 +159,6 @@ const ModalComponent = ({
     const { name, value } = e.target;
 
     if (name === "amount") {
-      console.log("testing...", value);
       setConvertAmount(value);
     } else {
       setSeriesCreation({ ...seriesCreation, [name]: value });
@@ -166,9 +167,9 @@ const ModalComponent = ({
 
   const convertToNumericValue = (value) => {
     const numericPart = parseFloat(value);
-    // console.log("numericPart",numericPart)
+
     const suffix = value.match(/[a-zA-Z]$/);
-    // console.log("suffix",suffix)
+    
     if (!suffix) {
       return numericPart || 0;
     }
@@ -185,11 +186,6 @@ const ModalComponent = ({
     return numericPart * (multiplier[suffixChar] || 1);
   };
 
-  // const check=(value)=>{
-  //   const suffix=value.match(/[a-zA-Z]$/)
-  //   console.log("suffix",suffix)
-  // }
-  // console.log(check('MC15L'),"convertedvaluesss")
 
   const StringToNumberic = (e) => {
     const { value, name } = e.target;
@@ -238,6 +234,7 @@ const ModalComponent = ({
         ...seriesCreation,
         chit_id: `MC${seriesCreation.chit_id}`.toUpperCase(),
         amount: convertAmount,
+        created_by: role,
       };
       const response = await instance.post("createGroup", updatedData);
       if (response.status === 200) {
@@ -251,8 +248,17 @@ const ModalComponent = ({
     }
   };
 
+  const handleAdminGroup = async () => {
+    const response = await instance.post(
+      `adminDecision?group_id=${selectedData?.group_id}`,
+      {
+        is_admin_decision: true,
+      }
+    );
+    console.log(response.data);
+  };
+
   const handleProposedGroup = async () => {
-    console.log("proposedCreation", proposedCreation);
     const response = await instance.post("proposedGroups", proposedCreation);
     const proposed = await instance.get("getAllProposedGroups");
     console.log(response.data);
@@ -280,10 +286,9 @@ const ModalComponent = ({
   });
   const [lotNo, setLotNo] = useState("");
   const handleTransferChange = (e) => {
-    const { name, value } =  e.target;
-    if(name==='chit_id'){
-
-      getSelectedApplication(value)
+    const { name, value } = e.target;
+    if (name === "chit_id") {
+      getSelectedApplication(value);
     }
     if (name === "transferd_by") {
       const startIndex = value.indexOf("(");
@@ -313,6 +318,7 @@ const ModalComponent = ({
       onClose(false);
     }
   };
+
   return (
     <Modal
       open={open}
@@ -549,20 +555,19 @@ const ModalComponent = ({
             selectedPagination
           />
         )}
-        {/* {testing && <>
-          <p>bfbfgfg</p>
-        </>} */}
         {userCreation && (
-          <Grid container spacing={2} 
-          sx={{
-            maxHeight: '80vh',
-            overflowY: 'scroll',
-            scrollbarWidth: 'none', 
-            msOverflowStyle: 'none', 
-            '&::-webkit-scrollbar': {
-              width: '0', 
-            }
-          }}
+          <Grid
+            container
+            spacing={2}
+            sx={{
+              maxHeight: "80vh",
+              overflowY: "scroll",
+              scrollbarWidth: "none",
+              msOverflowStyle: "none",
+              "&::-webkit-scrollbar": {
+                width: "0",
+              },
+            }}
           >
             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
               <InputComponent
@@ -603,51 +608,51 @@ const ModalComponent = ({
             </Grid>
             {chitDetails && (
               <>
-               <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-              <InputComponent
-                value={chitDetails.chit_status}
-                isLabel
-                label="Chit Status"
-                sx={{ colors: "white" }}
-                size="small"
-              />
-            </Grid>
-               <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-              <InputComponent
-                value={chitDetails.chit_value}
-                isLabel
-                label="Chit Value"
-                sx={{ colors: "white" }}
-                size="small"
-              />
-            </Grid>
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-              <InputComponent
-                value={chitDetails.amount_pending}
-                isLabel
-                label="Amount Pending"
-                sx={{ colors: "white" }}
-                size="small"
-              />
-            </Grid>
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-              <InputComponent
-                value={chitDetails.total_duration}
-                isLabel
-                label="Total Duration"
-                sx={{ colors: "white" }}
-                size="small"
-              />
-            </Grid>
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-              <InputComponent
-                value={chitDetails.remaining_duration}
-                isLabel
-                label="Remaining Duration"
-                sx={{ colors: "white" }}
-                size="small"
-              />
-            </Grid>
+                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                  <InputComponent
+                    value={chitDetails.chit_status}
+                    isLabel
+                    label="Chit Status"
+                    sx={{ colors: "white" }}
+                    size="small"
+                  />
+                </Grid>
+                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                  <InputComponent
+                    value={chitDetails.chit_value}
+                    isLabel
+                    label="Chit Value"
+                    sx={{ colors: "white" }}
+                    size="small"
+                  />
+                </Grid>
+                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                  <InputComponent
+                    value={chitDetails.amount_pending}
+                    isLabel
+                    label="Amount Pending"
+                    sx={{ colors: "white" }}
+                    size="small"
+                  />
+                </Grid>
+                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                  <InputComponent
+                    value={chitDetails.total_duration}
+                    isLabel
+                    label="Total Duration"
+                    sx={{ colors: "white" }}
+                    size="small"
+                  />
+                </Grid>
+                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                  <InputComponent
+                    value={chitDetails.remaining_duration}
+                    isLabel
+                    label="Remaining Duration"
+                    sx={{ colors: "white" }}
+                    size="small"
+                  />
+                </Grid>
               </>
             )}
           </Grid>
@@ -662,17 +667,19 @@ const ModalComponent = ({
                 data={Branch}
                 onChange={handleChange}
                 name={"branch"}
-                value={seriesCreation?.branch}
+                value={selectedData?.branch || seriesCreation?.branch}
               />
             </Grid>
             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
               <InputComponent
                 name={"chit_id"}
-                value={seriesCreation.chit_id.toUpperCase()}
+                value={
+                  selectedData?.chit_id || seriesCreation.chit_id.toUpperCase()
+                }
                 isLabel
                 label={"Series"}
                 onChange={StringToNumberic}
-                prefix="MC"
+                prefix={selectedData?.chit_id?"":"MC"}
                 sx={{ colors: "white" }}
                 size={"small"}
               />
@@ -681,7 +688,7 @@ const ModalComponent = ({
               <InputComponent
                 isLabel
                 label={"Amount"}
-                value={convertAmount}
+                value={selectedData?.amount || convertAmount}
                 size={"small"}
                 // onChange={handleChange}
                 name={"amount"}
@@ -691,7 +698,7 @@ const ModalComponent = ({
               <InputComponent
                 isLabel
                 label={"Monthly Due"}
-                value={seriesCreation.monthly_due}
+                value={selectedData?.monthly_due || seriesCreation.monthly_due}
                 number
                 size={"small"}
                 onChange={handleChange}
@@ -706,7 +713,9 @@ const ModalComponent = ({
                 name={"duration_type"}
                 disabled
                 onChange={handleChange}
-                value={seriesCreation.duration_type}
+                value={
+                  selectedData?.duration_type || seriesCreation.duration_type
+                }
               />
             </Grid>
             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -716,10 +725,10 @@ const ModalComponent = ({
                 size={"small"}
                 onChange={handleChange}
                 name={"member"}
-                value={seriesCreation.member}
-                number
+                value={selectedData?.member || seriesCreation.member}
               />
             </Grid>
+
             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
               <Box
                 sx={{
@@ -729,8 +738,17 @@ const ModalComponent = ({
                   flexWrap: "wrap",
                 }}
               >
-                <TouchButton text={"Cancel"} error onClick={onClose} />
-                <TouchButton text={"Submit"} onClick={handleSubmit} />
+                {role === "admin" && selectedData ? (
+                  <>
+                    <TouchButton text={"Reject"} error onClick={onClose} />
+                    <TouchButton text={"Accept"} onClick={handleAdminGroup} />
+                  </>
+                ) : (
+                  <>
+                    <TouchButton text={"Cancel"} error onClick={onClose} />
+                    <TouchButton text={"Submit"} onClick={handleSubmit} />
+                  </>
+                )}
               </Box>
             </Grid>
           </Grid>

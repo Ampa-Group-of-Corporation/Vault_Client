@@ -20,12 +20,12 @@ export const navItems = [
     name: "Home",
     icon: <IoHomeOutline />,
   },
-  {
-    id: 1,
-    route: "/development",
-    name: "Dashboard",
-    icon: <RiGalleryView2 />,
-  },
+  // {
+  //   id: 1,
+  //   route: "/development",
+  //   name: "Dashboard",
+  //   icon: <RiGalleryView2 />,
+  // },
   ...(role === "admin" || role === "super_admin"
     ? [
         {
@@ -50,12 +50,6 @@ export const navItems = [
 
   ...(role === "associates" && department === "development"
     ? [
-        {
-          id: 1,
-          // route: "/development/groups",
-          name: "route 1",
-          icon: <RiGalleryView2 />,
-        },
         {
           id: 2,
           name: "Development",
@@ -136,12 +130,6 @@ export const navItems = [
             { id: 4, route: "/suit/removal", text: "Removal" },
           ],
         },
-        {
-          id: 5,
-          // route: "/development/groups",
-          name: "route 2",
-          icon: <RiGalleryView />,
-        },
       ]
     : []),
   ...(role === "general_manager" && department === "development"
@@ -184,12 +172,6 @@ export const navItems = [
             { id: 4, route: "/suit/removal", text: "Removal" },
           ],
         },
-        {
-          id: 5,
-          // route: "/development/groups",
-          name: "route 3",
-          icon: <RiGalleryView />,
-        },
       ]
     : []),
   ...(role === "senior_manager" && department === "development"
@@ -231,12 +213,6 @@ export const navItems = [
             { id: 3, route: "/suit/recovery", text: "Suit & Recovery" },
             { id: 4, route: "/suit/removal", text: "Removal" },
           ],
-        },
-        {
-          id: 5,
-          // route: "/development/groups",
-          name: "route 4",
-          icon: <RiGalleryView />,
         },
       ]
     : []),

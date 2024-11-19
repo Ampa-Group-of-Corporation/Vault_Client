@@ -1,5 +1,5 @@
 import { Box, Grid, Card, Modal, Dialog, Button } from "@mui/material";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { background_color } from "../../utills/style";
 import DropDown from "../../components/DropDown";
 import TableComponent from "../../components/TableComponent";
@@ -13,17 +13,30 @@ import ModalComponent from "../../components/ModalComponent";
 import { instance } from "../../utills/instance";
 import Loader from "../../components/loader/Loader";
 import Swal from "sweetalert2";
+import Cookies from "universal-cookie";
 
+const status = [
+  { id: 1, name: "PENDING" },
+  { id: 2, name: "APPROVED" },
+  { id: 3, name: "REJECTED" },
+];
 const Dashboard = () => {
   const [hoverIndex, setHoverIndex] = useState(null);
   const [selectedSeries, setSelectedSeries] = useState(false);
   const [seriesCreation, setSeriesCreation] = useState();
   const [modelCreation, setModelCreation] = useState(false);
+  const [adminModal, setAdminModal] = useState(false);
   const [loading, setLoading] = useState(true);
   const [chitIds, setChitIds] = useState([]);
   const [filteredChitIds, setFilteredChitIds] = useState("");
   const [selectedDate, setSelectedDate] = useState(null);
-  const [popupAlert, setPopupAlert] = useState(false);
+  const [selectedAdmin, setSelectedAdmin] = useState(false);
+  const [adminOpen, setAdminOpen] = useState(false);
+  const [filteredStatus, setFilteredStatus] = useState("");
+  const [filterDate, setFilterDate] = useState(false);
+
+  const cookies = new Cookies();
+  const role = cookies.get("emp_role");
 
   const heading = [
     { id: 1, head: "chit_id" },
@@ -34,36 +47,61 @@ const Dashboard = () => {
       id: 5,
       head: "approved_status",
       transform: (e) => {
-        // if (selectedSeries && e === "PENDING") {
-        //   setSelectedSeries(false);
-        //   Swal.fire({
-        //     title: "Warning",
-        //     text: "Admin need to accept for upcoming changes!",
-        //     icon: "warning",
-        //     confirmButtonText: "OK",
-        //   });
-        // } else {
-        return (
-          <>
-            <span
-              style={{
-                color:
-                  e === "APPROVED"
-                    ? "#58e458"
-                    : e === "REJECTED"
-                    ? "#dd2a2a"
-                    : "yellow",
-              }}
-            >
-              {e}
-            </span>
-          </>
-        );
-        // }
+        if (role === "admin" && selectedSeries.approved_status === "PENDING") {
+          setAdminOpen(true);
+        }
+        if (selectedSeries && selectedSeries.approved_status === "PENDING") {
+          setSelectedSeries(false);
+          {
+            role === "admin"
+              ? setAdminModal(true)
+              : Swal.fire({
+                  title: "Warning",
+                  text: "Admin need to accept for upcoming changes!",
+                  icon: "warning",
+                  confirmButtonText: "OK",
+                });
+          }
+        } else if (
+          (selectedSeries && selectedSeries.approved_status === "REJECTED") ||
+          selectedSeries.approved_status === null
+        ) {
+          setSelectedSeries(false);
+          Swal.fire({
+            title:
+              selectedSeries.approved_status === null
+                ? "Waiting for Admin Approval"
+                : "REJECTED",
+            text:
+              selectedSeries.approved_status === null
+                ? null
+                : "Admin Rejected...!",
+            icon: "warning",
+            confirmButtonText: "OK",
+          });
+        } else {
+          return (
+            <>
+              <span
+                style={{
+                  color:
+                    e === "APPROVED"
+                      ? "#58e458"
+                      : e === "REJECTED"
+                      ? "#dd2a2a"
+                      : "yellow",
+                }}
+              >
+                {e}
+              </span>
+            </>
+          );
+        }
       },
     },
     { id: 6, head: "active_status" },
   ];
+
   const getAllGroups = async () => {
     setLoading(true);
     try {
@@ -109,16 +147,41 @@ const Dashboard = () => {
       ? e.chit_id?.toLowerCase().includes(filteredChitIds?.toLowerCase())
       : true;
 
-    return dateMatch && chitIdMatch;
+    const statusMatch = filteredStatus
+      ? e.approved_status?.toLowerCase() === filteredStatus?.toLowerCase()
+      : true;
+
+    return dateMatch && chitIdMatch && statusMatch;
   });
+
+  const handleAdminOpen = (data) => {
+    setSelectedSeries(data);
+    setSelectedAdmin(data);
+  };
 
   const handleSeriesModalOpen = () => {
     setModelCreation(true);
   };
   const handleonCloseModal = () => {
     setModelCreation(false);
-
     setSelectedSeries(false);
+    setAdminModal(false);
+  };
+
+  const handleReset = () => {
+    if (loading) {
+      return;
+    }
+    setLoading(true);
+
+    setFilterDate(true);
+    setFilteredChitIds("");
+    setSelectedDate(null);
+    setFilteredStatus("");
+
+    setTimeout(() => {
+      setLoading(false);
+    }, 500);
   };
 
   if (loading) {
@@ -183,6 +246,7 @@ const Dashboard = () => {
       name: "group_roc_details",
     },
   ];
+
   return (
     <div>
       <Card sx={{ background: background_color }}>
@@ -202,8 +266,21 @@ const Dashboard = () => {
               <DateComponent
                 label={"Date"}
                 format={"DD-MM-YYYY"}
+                reset={filterDate}
+                setDate={setFilterDate}
                 onChange={(date) => setSelectedDate(date)}
               />
+            </Grid>
+            <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+              <DropDown
+                isLabel
+                label={"Status"}
+                isSearch
+                data={status}
+                value={filteredStatus}
+                onChange={(e) => setFilteredStatus(e.target.value)}
+              />
+              ;
             </Grid>
             <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
               <Box sx={{ display: "flex" }}>
@@ -216,13 +293,7 @@ const Dashboard = () => {
                 &nbsp; &nbsp;
                 <Button
                   variant="contained"
-                  onClick={() => {
-                    setSelectedDate({
-                      ...selectedDate,
-                      target: { value: null },
-                    });
-                    setFilteredChitIds("");
-                  }}
+                  onClick={handleReset}
                   sx={{
                     marginTop: 3,
                     background: "red",
@@ -242,7 +313,7 @@ const Dashboard = () => {
             <TableComponent
               heading={heading}
               rows={filterData}
-              selectedData={setSelectedSeries}
+              selectedData={handleAdminOpen}
               openModal
             />
           </Box>
@@ -252,10 +323,21 @@ const Dashboard = () => {
             open={modelCreation}
             onClose={handleonCloseModal}
             seriesCretion
-            selectedData={modelCreation}
+            // selectedData={modelCreation}
             width={"400px"}
             update={getAllGroups}
           />
+          {role === "admin" && (
+            <ModalComponent
+              title={"Admin Accept Group"}
+              open={adminOpen}
+              onClose={() => setAdminOpen(false)}
+              seriesCretion
+              selectedData={selectedAdmin}
+              width={"400px"}
+              // update={getAllGroups}
+            />
+          )}
         </Box>
       </Card>
       <Modal
@@ -276,7 +358,7 @@ const Dashboard = () => {
           sx={{
             background: background_color,
             backdropFilter: "blur(10px)",
-            width: "600px",
+            width: "760px",
             display: "flex",
             justifyContent: "center",
             alignItems: "center",

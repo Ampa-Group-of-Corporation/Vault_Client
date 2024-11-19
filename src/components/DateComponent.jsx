@@ -1,7 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { DatePicker, Space } from "antd";
 import "./DateComponent.css";
-import moment from "moment/moment";
 import { Box } from "@mui/material";
 
 const DateComponent = ({
@@ -10,11 +9,11 @@ const DateComponent = ({
   onChange,
   DateStyle,
   picker,
-  defaultValue,
   error,
-  value,
   format,
-  disbled
+  disbled,
+  reset,
+  setDate,
 }) => {
   const datePickerStyles = {
     width: "100%",
@@ -26,19 +25,27 @@ const DateComponent = ({
     border: "none",
     ...DateStyle,
   };
+  const [selectedDate, setSelectedDate] = useState(null);
+
+  useEffect(() => {
+    if (reset) {
+      setDate(false);
+      setSelectedDate(null);
+    }
+  }, [reset]);
+
   return (
     <Space direction="vertical">
       <label style={{ color: "#b1d0e0" }}>{label}</label>
       <DatePicker
         name={name}
-        // defaultValue={}
-        onChange={(date, dateString) =>
-          onChange({ target: { name, value: dateString } })
-        }
-        placeholder={defaultValue}
+        value={selectedDate}
+        onChange={(date, dateString) => {
+          setSelectedDate(date);
+          onChange({ target: { name, value: dateString } });
+        }}
         style={datePickerStyles}
         popupClassName="custom-popup"
-        inputReadOnly={true}
         showToday={false}
         allowClear={false}
         picker={picker}
