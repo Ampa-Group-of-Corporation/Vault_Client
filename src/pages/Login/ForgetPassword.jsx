@@ -68,11 +68,9 @@ const ForgetPassword = () => {
   const startCountdown = () => {
     const intervalId = setInterval(() => {
       setTime(formatTime(timeInSeconds));
-      // console.log("Formatted time:", formatTime(timeInSeconds)); 
 
       if (timeInSeconds === 0) {
         clearInterval(intervalId);
-        console.log("Countdown finished!");
       } else {
         timeInSeconds--;
       }
@@ -95,7 +93,6 @@ const ForgetPassword = () => {
       console.log("error occur  while generate otp validation=====>", error);
     }
   };
-  // console.log("state values", state);
 
   const handleForgetPassword = async () => {
     const { email, emp_id } = state;

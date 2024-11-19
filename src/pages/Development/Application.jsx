@@ -24,7 +24,7 @@ import ModalComponent from "../../components/ModalComponent";
 import Dialog from "@mui/material/Dialog";
 import Loader from "../../components/loader/Loader";
 import { useDispatch, useSelector } from "react-redux";
-import { createDynamicResource, fetchDynamicResource, selectAllChits } from "../../redux/resourceSlice";
+import { createDynamicResource, fetchDynamicResource, selectAllApplications, selectAllChits, selectAllMainApplication, selectTransferedApplications } from "../../redux/resourceSlice";
 import { CheckBox } from "@mui/icons-material";
 import CheckBoxComponent from "../../components/CheckBoxComponent";
 import DropDown from "../../components/DropDown";
@@ -47,13 +47,23 @@ const tabNames = [
 ];
 
 const allAplicationHeading = [
-  { id: 1, head: "id" },
+  {
+    id: 1, head: "id",
+    change: (e) => {
+      return e.applicant_id = "S.No"
+    }
+  },
   { id: 2, head: "chit_id" },
-  { id: 4, head: "email" },
-  { id: 5, head: "full_name" },
   { id: 6, head: "branch" },
-  { id: 7, head: "canvasser_comment" },
-  { id: 8, head: "app_status" },
+  {
+    id: 5, head: "full_name",
+    change: (e) => {
+      return e.full_name = "Introducer Name"
+    }
+  },
+  { id: 7, head: "customer_type" },
+  { id: 8, head: "created_by" },
+  { id: 9, head: "app_status" },
 ];
 
 const suretyHeadings = [
@@ -69,18 +79,23 @@ const suretyHeadings = [
 ]
 
 const transferCreation = [
-  { id: 1, head: "Lot No" },
-  { id: 2, head: "Chit Id" },
-  { id: 3, head: "Branch" },
-  { id: 4, head: "Transfer at" },
-  { id: 5, head: "Transfer by" },
-  { id: 6, head: "Transfer On" },
-  { id: 7, head: "Transfer To" },
-  { id: 8, head: "Total Amount" },
-  { id: 9, head: "Received Amount" },
-  { id: 10, head: "Due Amount" },
-  { id: 11, head: "Total Duration" },
-  { id: 12, head: "Remaining Duration" },
+  { id: 1, head: "lot_no" },
+  { id: 2, head: "chit_id" },
+  { id: 4, head: "full_name" },
+  {
+    id: 5, head: "amount", change: (e) => {
+      return e.amount = "Total Amount"
+    }
+  },
+  { id: 6, head: "received_amount" },
+  { id: 7, head: "remaining_amount" },
+  { id: 8, head: "duration" },
+  { id: 9, head: "latest_paid_insNo", transform: (e) => { return e } },
+  {
+    id: 10, head: "transfer_status", change: (e) => {
+      return e.amount = "Status"
+    }
+  },
 ];
 const branchList = [
   { id: 1, name: "Mayiladurai" },
@@ -94,6 +109,18 @@ const branchList = [
   { id: 9, name: "Madurai" },
   { id: 10, name: "Thirunelveli" },
 ];
+
+const removalCreation = [
+  { id: 1, head: "Lot No" },
+  { id: 2, head: "Branch" },
+  { id: 3, head: "Chit Id" },
+  { id: 4, head: "Name" },
+  { id: 5, head: "Removal Date" },
+  { id: 6, head: "Total Duration" },
+  { id: 7, head: "Remaining Duration" },
+  { id: 8, head: "Due Amount" },
+];
+
 const formattedData = [
   {
     lot_no: 1,
@@ -224,16 +251,6 @@ const formattedData = [
     name: "Tom",
   },
 ];
-const removalCreation = [
-  { id: 1, head: "Lot No" },
-  { id: 2, head: "Branch" },
-  { id: 3, head: "Chit Id" },
-  { id: 4, head: "Name" },
-  { id: 5, head: "Removal Date" },
-  { id: 6, head: "Total Duration" },
-  { id: 7, head: "Remaining Duration" },
-  { id: 8, head: "Due Amount" },
-];
 const rejectedHeadings = [
   { id: 1, head: "id" },
   { id: 2, head: "branch" },
@@ -292,8 +309,8 @@ const suretyDetailsList = [
 ];
 
 const Application = () => {
-  const[selectedTransferedBy,setSelectedTransferedBy]=useState([])
-  const[selectedChit,setSelectedChit]=useState('')
+  const [selectedTransferedBy, setSelectedTransferedBy] = useState([])
+  const [selectedChit, setSelectedChit] = useState('')
   const [selected, setSelected] = useState(0);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalType, setModalType] = useState("");
@@ -301,14 +318,15 @@ const Application = () => {
   const [loadedTabs, setLoadedTabs] = useState({});
   const [showForm, setShowForm] = useState(false);
   const [selectedRowData, setSelectedRowData] = useState(false);
-  const applications = useSelector((state) => state.resource.resources.getAllApplications)
-  const getMainApplication = useSelector((state) => state.resource.resources.getMainApplication)
+  const applications = useSelector(selectAllApplications)
+  const getMainApplication = useSelector(selectAllMainApplication)
   const getAllChits = useSelector(selectAllChits)
+  const getTransferedApplications = useSelector(selectTransferedApplications)
   const dispatch = useDispatch();
   const [selectedDate, setSelectedDate] = useState(null);
   const [filteredChitIds, setFilteredChitIds] = useState("");
   const [selectedIds, setSelectedIds] = useState([]);
-  const [chitIds, setChitIds] = useState(getAllChits);
+  const [chitIds, setChitIds] = useState();
   const [filterState, setFilterState] = useState({
     filteredall: "",
     searchFilter: "",
@@ -325,13 +343,29 @@ const Application = () => {
     filteredall: "",
     searchFilter: "",
   })
-  const insNoOneApplications = getMainApplication?.applications?.filter((item) => item?.ins_no == 1);
-  const rejectedApp = applications.filter((item) => item.reject_app === true)
 
- 
+
   useEffect(() => {
     dispatch(fetchDynamicResource({ resourceType: 'getAllChits' }));
   }, [dispatch]);
+
+  useEffect(() => {
+    dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
+  }, [dispatch]);
+
+  useEffect(() => {
+    dispatch(fetchDynamicResource({ resourceType: "getMainApplication" }));
+  }, [dispatch]);
+
+  useEffect(() => {
+    dispatch(fetchDynamicResource({ resourceType: "getAllTransferedApplications" }));
+  }, [dispatch]);
+
+  useEffect(() => {
+    setChitIds(getAllChits)
+  })
+  const insNoOneApplications = getMainApplication?.applications?.filter((item) => item?.ins_first_approval && item.ins_final_approval === true);
+  const rejectedApp = applications.filter((item) => item.reject_app === true)
 
   const handleChitId = (e) => {
     const chitId = e.target.value;
@@ -395,7 +429,6 @@ const Application = () => {
     }
   };
 
-  // Example filter logic combining both states
   const applicationChitMatch = applications?.filter((e) => {
     const chitIdMatch = filterState.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
@@ -405,10 +438,10 @@ const Application = () => {
       ? e.full_name?.toLowerCase().includes(filterState.searchFilter)
       : true;
 
-    return chitIdMatch && filterdName; // Match both conditions
+    return chitIdMatch && filterdName;
   });
 
-  const removalFilter = formattedData.filter((e) => {
+  const removalFilter = getTransferedApplications.data?.filter((e) => {
     const chitIdMatch = removalState.filteredall
       ? e.branch?.toLowerCase().includes(removalState.filteredall.toLowerCase())
       : true;
@@ -473,6 +506,22 @@ const Application = () => {
       return updatedSelectedIds;
     });
   };
+
+
+  const getapplicantids = filteredData?.filter((item) =>
+    selectedIds?.includes(item.id)
+  ).map((filteredItem) => filteredItem.applicant_id);
+
+  const getMemberNamesMap = applications?.map((item) => ({
+    id: item.applicant_id,
+    name: item.full_name
+  }));
+
+  const getMemberName = (id) => {
+    const member = getMemberNamesMap?.find((item) => item.id === id);
+    return member ? member.name : 'Name not found';
+  };
+
   const convertHeading = [
     {
       id: 1,
@@ -487,7 +536,7 @@ const Application = () => {
               filteredIds.length > 0
             }
           />
-          <span>id</span>
+          <span>S.No</span>
         </div>
       ),
       transform: (value) => (
@@ -501,23 +550,39 @@ const Application = () => {
         </div>
       ),
     },
-    { id: 2, head: "applicant_id" },
-    { id: 3, head: "ins_actual_due" },
-    { id: 4, head: "ins_due" },
-    { id: 5, head: "ins_paid" },
-    { id: 8, head: "ins_status" },
-    { id: 9, head: "ins_approval_status" },
+    { id: 2, head: "chit_id" },
+    {
+      id: 3,
+      head: "applicant_id",
+      change: (e) => {
+        return e.applicant_id = "Member Name"
+      },
+      transform: (value) => {
+        const applicantIds = Array.isArray(value) ? value : [value];
+        const memberDetails = applicantIds.map((id) => {
+          const name = getMemberName(id);
+          return { id, name };
+        });
+        return (
+          <div onClick={(event) => event.stopPropagation()}>
+            {memberDetails.map((member, index) => (
+              <p key={index}>
+                {member.name}
+              </p>
+            ))}
+          </div>
+        );
+      },
+    }
+    ,
+    { id: 4, head: "ins_no" },
+    { id: 5, head: "ins_due" },
+    {
+      id: 6, head: "ins_approval_status", change: (e) => {
+        return e.ins_approval_status = "Status"
+      }
+    },
   ];
-
-
-
-  useEffect(() => {
-    dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
-  }, [dispatch]);
-
-  useEffect(() => {
-    dispatch(fetchDynamicResource({ resourceType: "getMainApplication" }));
-  }, [dispatch]);
 
 
   const openApplicationModel = (rowData) => {
@@ -528,7 +593,6 @@ const Application = () => {
     setShowForm(false);
   }, [selected]);
 
-  const getapplicantids = filteredData?.map((item) => item.applicant_id);
 
   const goBackToTable = () => {
     setShowForm(false);
@@ -605,7 +669,7 @@ const Application = () => {
           color="rgb(228, 187, 109)"
         />
       ),
-      name: "surety_details",
+      name: "proposed_surety",
     },
     {
       icon: (
@@ -637,6 +701,7 @@ const Application = () => {
   ];
 
 
+
   const filterData = insNoOneApplications?.filter((e) => {
     const chitIdMatch = filteredChitIds
       ? e.chit_id?.toLowerCase().includes(filteredChitIds?.toLowerCase())
@@ -646,35 +711,41 @@ const Application = () => {
   });
 
   const handleConvert = async () => {
+
+    if (getapplicantids?.length === 0) return;
+
     const postData = {
       applicant_id: getapplicantids,
     };
+
     await dispatch(
       createDynamicResource({
         resourceType: "convertMainApplication",
-        // name:'chit_id',
         chit_id: filteredChitIds,
         data: postData,
-        successMessage: "Application created successfully",
-        errorMessage: "Failed to create application",
+        successMessage: "Application Convert to Main successfully",
+        errorMessage: "Failed to update application convert to main",
       })
     );
   };
+  const separatedData = applications.map(({ id, full_name, lot_no }) => {
+    return {
+      id,
+      name: `${full_name} (${lot_no})`,
+    };
+  });
+
+  const applicantData = applications?.map((item, index) => ({
+    id: index,
+    name: `${item.applicant_id}`
+  }));
 
 
-
-  const allBranch = [
-    { id: 1, name: "mayiladurai" },
-    { id: 2, name: "chennai" },
-    { id: 3, name: "karaikudi" },
-  ];
   const [selectedQuery, setSelectedQuery] = useState({
     transfer_on: "",
     chit_id: "",
-    branch: "",
   });
   const handleselectedQuery = (e) => {
-    console.log("target...", e);
     const { name, value } = e.target;
     setSelectedQuery({ ...selectedQuery, [name]: value });
   };
@@ -686,7 +757,7 @@ const Application = () => {
     [day, month, year] = value.split("-");
   }
 
-  const filteringData = formattedData?.filter((e) => {
+  const filteringData = getTransferedApplications.data?.filter((e) => {
     const dateMatch =
       day && month && year
         ? e?.transfer_on?.toLowerCase()?.includes(`${day}-${month}-${year}`)
@@ -696,57 +767,33 @@ const Application = () => {
       ? e.chit_id?.toLowerCase().includes(selectedQuery?.chit_id?.toLowerCase())
       : true;
 
-    const filteredBranch = selectedQuery.branch
-      ? e.branch?.toLowerCase().includes(selectedQuery?.branch?.toLowerCase())
-      : true;
-    return dateMatch && chitIdMatch && filteredBranch;
+    return dateMatch && chitIdMatch;
   });
 
   const handleReset = () => {
     setSelectedQuery({
       transfer_on: "",
       chit_id: "",
-      branch: "",
     });
     setFilterState({
       filteredall: "",
       searchFilter: ""
     });
-    setRemovalState({ 
+    setRemovalState({
       filteredall: "",
-       searchFilter: "" 
-      });
-    setRejectState({ 
+      searchFilter: ""
+    });
+    setRejectState({
       filteredall: "",
-       searchFilter: ""
-       });
-    setSuretyState({ 
+      searchFilter: ""
+    });
+    setSuretyState({
       filteredall: "",
-       searchFilter: "" 
-      });
+      searchFilter: ""
+    });
     setSelectedDate(null);
+    setFilteredChitIds("");
   };
-  const getAllApplicationByChitId=async(chit_id)=>{
- 
-    try{
-      console.log("checkinggg parameter..",chit_id)
-      const resoponse=await instance.get(`getAllApplicationByChitId?chit_id=${chit_id}`)
-      if(resoponse.status===200){
-        setSelectedTransferedBy(resoponse.data)
-      }
-    }catch(error){
-      toast.error("something went to wrong!")
-    }
-  }
-  
-  console.log("selectedTransferedBy...", selectedTransferedBy);
-  const separatedData = selectedTransferedBy?.map(({ id, full_name, lot_no,installment_dues,chit_id }) => {
-    // console.log("installment_dues",installment_dues[0]?.ins_actual_due)
-    return {
-      id,
-      name: `${full_name} (${lot_no})`,
-    };
-  });
   return (
     <div>
       <Card
@@ -779,105 +826,106 @@ const Application = () => {
           </Grid>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
             <Box>
-  {
-    selected === 0 && !showForm && (
-      <>
-        <Box sx={{ display: 'flex', flexDirection: 'column', padding: '1rem', gap: "1rem" }}>
-          <Grid container spacing={2} p={1} sx={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-            <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-              <DropDown
-                isLabel
-                label="Chit Id"
-                isSearch
-                data={chitIds}
-                value={filterState.filteredall}
-                onChange={handleAll}
-              />
-            </Grid>
-            <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-              <SearchComponent
-                isLabel
-                labelSearch={"User Name"}
-                placeholder="Search Username"
-                value={filterState.searchFilter}
-                onChange={handleSearch}
-              />
-            </Grid>
-            {/* <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+              {
+                selected === 0 && !showForm && (
+                  <>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', padding: '1rem', gap: "1rem" }}>
+                      <Grid container spacing={2} p={1} sx={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+                        <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                          <DropDown
+                            isLabel
+                            label="Chit Id"
+                            isSearch
+                            data={chitIds}
+                            value={filterState.filteredall}
+                            onChange={handleAll}
+                          />
+                        </Grid>
+                        <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                          <SearchComponent
+                            isLabel
+                            labelSearch={"Introducer Name"}
+                            placeholder="Search Introducername"
+                            value={filterState.searchFilter}
+                            onChange={handleSearch}
+                          />
+                        </Grid>
+                        {/* <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
                           <DateComponent
                             label={"Date"}
                             format={"DD-MM-YYYY"}
                             onChange={(date) => setSelectedDate(date)}
                           />
                         </Grid> */}
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
-              <Button
-                variant="contained"
-                onClick={handleReset}
-                sx={{
-                  marginTop: 5,
-                  background: "red",
-                  "&:hover": {
-                    background: "red",
-                  },
-                }}
-              >
-                Reset
-              </Button>
-            </Box>
-          </Grid>
-          {
-            loading ? (
-              <Dialog open={true} sx={{
-                '& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop': {
-                  backgroundColor: "#ffffff4f"
-                }
-              }}>
-                <Loader />
-              </Dialog>
-            ) : (
-              <TableComponent
-                heading={allAplicationHeading}
-                rows={applicationChitMatch}
-                openModal
-                selectedData={(e) => { setSelectedRowData(e); setShowForm(true) }}
-
-
-              />
-            )
-          }
-        </Box>
-      </>
-    )
-  }
-  {
-    showForm &&
-      (
-        <ApplicationForm
-          data={[...arr1, ...arr2]}
-          modalForm
-          hoverIndex={hoverIndex}
-          setHoverIndex={setHoverIndex}
-          selectedData={selectedRowData}
-          goBackToTable={goBackToTable}
-          modelApplication
-        />
-      )
-  }
-  {
-    selected === 1 && (
-      <ApplicationForm
-        data={arr1}
-        hoverIndex={hoverIndex}
-        setHoverIndex={setHoverIndex}
-        modalForm
-      />
-    )
-  }
-   {selected === 2 && (
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
+                          <Button
+                            variant="contained"
+                            onClick={handleReset}
+                            sx={{
+                              marginTop: 5,
+                              background: "red",
+                              "&:hover": {
+                                background: "red",
+                              },
+                            }}
+                          >
+                            Reset
+                          </Button>
+                        </Box>
+                      </Grid>
+                      {
+                        loading ? (
+                          <Dialog open={true} sx={{
+                            '& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop': {
+                              backgroundColor: "#ffffff4f"
+                            }
+                          }}>
+                            <Loader />
+                          </Dialog>
+                        ) : (
+                          <TableComponent
+                            heading={allAplicationHeading}
+                            rows={applicationChitMatch}
+                            openModal
+                            selectedData={(e) => { setSelectedRowData(e); setShowForm(true) }}
+                          />
+                        )
+                      }
+                    </Box>
+                  </>
+                )
+              }
+              {
+                showForm &&
+                (
+                  <ApplicationForm
+                    data={[...arr1, ...arr2]}
+                    configrationText={"application_update"}
+                    modalForm
+                    hoverIndex={hoverIndex}
+                    setHoverIndex={setHoverIndex}
+                    selectedData={selectedRowData}
+                    goBackToTable={goBackToTable}
+                    modelApplication
+                  />
+                )
+              }
+              {
+                selected === 1 && (
+                  <ApplicationForm
+                    configrationText={"application_created"}
+                    data={arr1}
+                    hoverIndex={hoverIndex}
+                    setHoverIndex={setHoverIndex}
+                    modalForm
+                  />
+                )
+              }
+              {selected === 2 && (
                 <Box>
                   {selectedRowData ? (
                     <ApplicationForm
+
                       data={arr1}
                       hoverIndex={hoverIndex}
                       setHoverIndex={setHoverIndex}
@@ -890,17 +938,6 @@ const Application = () => {
                           <DropDown
                             isSearch
                             isLabel
-                            label={"Branch"}
-                            data={allBranch}
-                            name={"branch"}
-                            value={selectedQuery.branch}
-                            onChange={handleselectedQuery}
-                          />
-                        </Grid>
-                        <Grid item xl={2.4} lg={2.4} md={2.4} sm={12} xs={12}>
-                          <DropDown
-                            isSearch
-                            isLabel
                             label={"Chit Id"}
                             data={chitIds}
                             name={"chit_id"}
@@ -908,14 +945,14 @@ const Application = () => {
                             onChange={handleselectedQuery}
                           />
                         </Grid>
-                        <Grid item xl={2.4} lg={2.4} md={2.4} sm={12} xs={12}>
+                        {/* <Grid item xl={2.4} lg={2.4} md={2.4} sm={12} xs={12}>
                           <DateComponent
                             name={"transfer_on"}
                             format={"DD-MM-YYYY"}
                             label={"joining Date"}
                             onChange={(date) => handleselectedQuery(date)}
                           />
-                        </Grid>
+                        </Grid> */}
                         <Grid
                           item
                           xl={2.4}
@@ -934,9 +971,9 @@ const Application = () => {
                                 touchStyle={{
                                   background: success,
                                   "& .css-6h10dy-MuiButtonBase-root-MuiButton-root:hover":
-                                    {
-                                      background: "#32a852",
-                                    },
+                                  {
+                                    background: "#32a852",
+                                  },
                                   "&:hover": {
                                     background: "#32a852",
                                   },
@@ -944,10 +981,18 @@ const Application = () => {
                               />
                             </Grid>
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <TouchButton
-                                text={"Reset"}
+                              <Button
+                                variant="contained"
                                 onClick={handleReset}
-                              />
+                                sx={{
+                                  background: "red",
+                                  "&:hover": {
+                                    background: "red",
+                                  },
+                                }}
+                              >
+                                Reset
+                              </Button>
                             </Grid>
                           </Grid>
                         </Grid>
@@ -965,276 +1010,284 @@ const Application = () => {
                   )}
                 </Box>
               )}
-  {
-    selected === 5 && (
-      <Box sx={{ display: 'flex', flexDirection: 'column', padding: '1rem', gap: "1rem" }}>
-        <Grid container spacing={2} p={1} sx={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-          <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-            <DropDown
-              isLabel
-              label="Chit Id"
-              isSearch
-              data={chitIds}
-              value={rejectState.filteredall}
-              onChange={handleAll}
-            />
-          </Grid>
-          <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-            <SearchComponent
-              isLabel
-              labelSearch={"User Name"}
-              placeholder="Search Username"
-              value={rejectState.searchFilter}
-              onChange={handleSearch}
-            />
-          </Grid>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
-            <Button
-              variant="contained"
-              onClick={handleReset}
-              sx={{
-                marginTop: 5,
-                background: "red",
-                "&:hover": {
-                  background: "red",
-                },
-              }}
-            >
-              Reset
-            </Button>
-          </Box>
-        </Grid>
-        {
-          loading ? (
-            <Dialog
-              open={true}
-              sx={{
-                '& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop': {
-                  backgroundColor: "#ffffff4f"
-                }
-              }}
-            >
-              <Loader />
-            </Dialog>
-          ) : (
-            <TableComponent
-              heading={rejectedHeadings}
-              rows={rejectdFilter}
-              style={{ marginTop: 1 }}
-            />
-          )}
-      </Box>
-    )
-  }
-  {
-    selected === 4 && (
-      <Box sx={{ display: 'flex', flexDirection: 'column', padding: '1rem', gap: "1rem" }}>
-        <Grid container spacing={2} p={1} sx={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-          <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-            <DropDown
-              isLabel
-              label="Branch"
-              isSearch
-              data={branchList}
-              value={removalState.filteredall}
-              onChange={handleAll}
-            />
-          </Grid>
-          <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-            <SearchComponent
-              isLabel
-              labelSearch={"User Name"}
-              placeholder="Search Username"
-              value={removalState.searchFilter}
-              onChange={handleSearch}
-            />
-          </Grid>
-          {/* <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+              {
+                selected === 5 && (
+                  <Box sx={{ display: 'flex', flexDirection: 'column', padding: '1rem', gap: "1rem" }}>
+                    <Grid container spacing={2} p={1} sx={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+                      <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                        <DropDown
+                          isLabel
+                          label="Chit Id"
+                          isSearch
+                          data={chitIds}
+                          value={rejectState.filteredall}
+                          onChange={handleAll}
+                        />
+                      </Grid>
+                      <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                        <SearchComponent
+                          isLabel
+                          labelSearch={"Full Name"}
+                          placeholder="Search Fullname"
+                          value={rejectState.searchFilter}
+                          onChange={handleSearch}
+                        />
+                      </Grid>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
+                        <Button
+                          variant="contained"
+                          onClick={handleReset}
+                          sx={{
+                            marginTop: 5,
+                            background: "red",
+                            "&:hover": {
+                              background: "red",
+                            },
+                          }}
+                        >
+                          Reset
+                        </Button>
+                      </Box>
+                    </Grid>
+                    {
+                      loading ? (
+                        <Dialog
+                          open={true}
+                          sx={{
+                            '& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop': {
+                              backgroundColor: "#ffffff4f"
+                            }
+                          }}
+                        >
+                          <Loader />
+                        </Dialog>
+                      ) : (
+                        <TableComponent
+                          heading={rejectedHeadings}
+                          rows={rejectdFilter}
+                          style={{ marginTop: 1 }}
+                        />
+                      )}
+                  </Box>
+                )
+              }
+              {
+                selected === 4 && (
+                  <Box sx={{ display: 'flex', flexDirection: 'column', padding: '1rem', gap: "1rem" }}>
+                    <Grid container spacing={2} p={1} sx={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+                      <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                        <DropDown
+                          isLabel
+                          label="Branch"
+                          isSearch
+                          data={branchList}
+                          value={removalState.filteredall}
+                          onChange={handleAll}
+                        />
+                      </Grid>
+                      <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                        <SearchComponent
+                          isLabel
+                          labelSearch={"Name"}
+                          placeholder="Search Name"
+                          value={removalState.searchFilter}
+                          onChange={handleSearch}
+                        />
+                      </Grid>
+                      {/* <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
                           <DateComponent
                             label={"Date"}
                             format={"DD-MM-YYYY"}
                             onChange={(date) => setSelectedDate(date)}
                           />
                         </Grid> */}
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
-            <Button
-              variant="contained"
-              onClick={handleReset}
-              sx={{
-                marginTop: 5,
-                background: "red",
-                "&:hover": {
-                  background: "red",
-                },
-              }}
-            >
-              Reset
-            </Button>
-          </Box>
-        </Grid>
-        {
-          loading ? (
-            <Dialog
-              open={true}
-              sx={{
-                '& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop': {
-                  backgroundColor: "#ffffff4f"
-                }
-              }}
-            >
-              <Loader />
-            </Dialog>
-          ) : (
-            <TableComponent
-              heading={removalCreation}
-              rows={removalFilter}
-              style={{ marginTop: 1 }}
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
+                        <Button
+                          variant="contained"
+                          onClick={handleReset}
+                          sx={{
+                            marginTop: 5,
+                            background: "red",
+                            "&:hover": {
+                              background: "red",
+                            },
+                          }}
+                        >
+                          Reset
+                        </Button>
+                      </Box>
+                    </Grid>
+                    {
+                      loading ? (
+                        <Dialog
+                          open={true}
+                          sx={{
+                            '& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop': {
+                              backgroundColor: "#ffffff4f"
+                            }
+                          }}
+                        >
+                          <Loader />
+                        </Dialog>
+                      ) : (
+                        <TableComponent
+                          heading={removalCreation}
+                          rows={removalFilter}
+                          style={{ marginTop: 1 }}
+                        />
+                      )}
+                  </Box>
+                )
+              }
+              {
+                selected === 3 && (
+                  <>
+                    <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', width: 'full', gap: '2rem' }}>
+                        <Box sx={{ width: '300px' }}>
+                          <DropDown
+                            isLabel
+                            label={"Chit Id"}
+                            isSearch
+                            data={chitIds}
+                            value={filteredChitIds}
+                            onChange={handleChitId}
 
-            />
-          )}
-      </Box>
-    )
-  }
-  {
-    selected === 3 && (
-      <>
-        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: 'full' }}>
-            <Box sx={{ width: '300px' }}>
-              <DropDown
-                isLabel
-                label={"Chit Id"}
-                isSearch
-                data={chitIds}
-                value={filteredChitIds}
-                onChange={handleChitId}
+                          />
+                        </Box>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
+                          <Button
+                            variant="contained"
+                            onClick={handleReset}
+                            sx={{
+                              marginTop: 3,
+                              background: "red",
+                              "&:hover": {
+                                background: "red",
+                              },
+                            }}
+                          >
+                            Reset
+                          </Button>
+                          {getapplicantids?.length !== 0 && (
+                            <Box onClick={handleConvert} sx={{ marginTop: '1.2rem' }}>
+                              <TouchButton text={"Convert"} />
+                            </Box>
+                          )}
+                        </Box>
+                      </Box>
+                      {
+                        loading ? (
+                          <Dialog
+                            open={true}
+                            sx={{
+                              '& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop': {
+                                backgroundColor: "#ffffff4f"
+                              }
+                            }}
+                          >
+                            <Loader />
+                          </Dialog>
+                        ) : (
+                          <TableComponent
+                            heading={convertHeading}
+                            style={{ marginTop: 1 }}
+                            openModal
+                            selectedData={openSuretyModel}
+                            rows={filterData}
+                          />
 
-              />
-            </Box>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
-              <TouchButton
-                text={"Reset"}
-                onClick={() => {
-                  setFilteredChitIds("");
-                }}
-                style={{ marginTop: 3 }}
-              />
-              <Box onClick={handleConvert} sx={{ marginTop: '1.2rem' }}>
-                <SubmitButton text={"Convert"} />
-              </Box>
-            </Box>
-          </Box>
-          {
-            loading ? (
-              <Dialog
-                open={true}
-                sx={{
-                  '& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop': {
-                    backgroundColor: "#ffffff4f"
-                  }
-                }}
-              >
-                <Loader />
-              </Dialog>
-            ) : (
-              <TableComponent
-                heading={convertHeading}
-                style={{ marginTop: 1 }}
-                openModal
-                selectedData={openSuretyModel}
-                rows={filterData}
-              />
+                        )}
+                    </Box>
+                  </>
+                )
+              }
+              {
+                selected === 6 && (
+                  <>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', padding: '1rem', gap: "1rem" }}>
+                      <Grid container spacing={2} p={1} sx={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+                        <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                          <SearchComponent
+                            isLabel
+                            labelSearch={"Creater Name"}
+                            placeholder="Search Creatername"
+                            value={suretyState.searchFilter}
+                            onChange={handleSearch}
+                          />
+                        </Grid>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
+                          <Button
+                            variant="contained"
+                            onClick={handleReset}
+                            sx={{
+                              marginTop: 5,
+                              background: "red",
+                              "&:hover": {
+                                background: "red",
+                              },
+                            }}
+                          >
+                            Reset
+                          </Button>
+                        </Box>
+                      </Grid>
+                      {
+                        loading ? (
+                          <Dialog
+                            open={true}
+                            sx={{
+                              '& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop': {
+                                backgroundColor: "#ffffff4f"
+                              }
+                            }}
+                          >
+                            <Loader />
+                          </Dialog>
+                        ) : (
+                          <TableComponent
+                            heading={suretyHeadings}
+                            style={{ marginTop: 1 }}
+                            openModal
+                            selectedData={openSuretyModel}
+                            rows={suretyFilter}
 
-            )}
-        </Box>
-      </>
-    )
-  }
-  {
-    selected === 6 && (
-      <>
-        <Box sx={{ display: 'flex', flexDirection: 'column', padding: '1rem', gap: "1rem" }}>
-          <Grid container spacing={2} p={1} sx={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-            <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-              <SearchComponent
-                isLabel
-                labelSearch={"User Name"}
-                placeholder="Search Username"
-                value={suretyState.searchFilter}
-                onChange={handleSearch}
-              />
-            </Grid>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
-              <Button
-                variant="contained"
-                onClick={handleReset}
-                sx={{
-                  marginTop: 5,
-                  background: "red",
-                  "&:hover": {
-                    background: "red",
-                  },
-                }}
-              >
-                Reset
-              </Button>
-            </Box>
-          </Grid>
-          {
-            loading ? (
-              <Dialog
-                open={true}
-                sx={{
-                  '& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop': {
-                    backgroundColor: "#ffffff4f"
-                  }
-                }}
-              >
-                <Loader />
-              </Dialog>
-            ) : (
-              <TableComponent
-                heading={suretyHeadings}
-                style={{ marginTop: 1 }}
-                openModal
-                selectedData={openSuretyModel}
-                rows={suretyFilter}
-
-              />)}
-        </Box>
-      </>
-    )
-  }
+                          />)}
+                    </Box>
+                  </>
+                )
+              }
             </Box >
           </Grid >
         </Grid >
       </Card >
-  <ModalComponent
-    transferedByName={separatedData}
-    dropDownData={chitIds}
-    open={modalOpen}
-    selectedData={selectedRowData}
-    onClose={closeModal}
-    transferCretion={modalType === "transfer"}
-    removalCretion={modalType === "removal"}
-    seriesCretion={modalType === "series"}
-    suretyCreations={modalType === "surety"}
-    proposedCretion={modalType === "proposed"}
-    title={
-      modalType === "transfer"
-        ? "Transfer Details"
-        : modalType === "removal"
-          ? "Removal Details"
-          : modalType === "series"
-            ? "Series Creation Details"
-            : modalType === "surety"
-              ? "Surety Details"
-              : modalType === "proposed"
-                ? "Proposed Details"
-                : ""
-    }
-    width={"400px"}
-  />
+      <ModalComponent
+        transferedByName={separatedData}
+        dropDownData={chitIds}
+        applicantData={applicantData}
+        open={modalOpen}
+        selectedData={selectedRowData}
+        onClose={closeModal}
+        transferCretion={modalType === "transfer"}
+        removalCretion={modalType === "removal"}
+        seriesCretion={modalType === "series"}
+        suretyCreations={modalType === "surety"}
+        proposedCretion={modalType === "proposed"}
+        title={
+          modalType === "transfer"
+            ? "Transfer Details"
+            : modalType === "removal"
+              ? "Removal Details"
+              : modalType === "series"
+                ? "Series Creation Details"
+                : modalType === "surety"
+                  ? "Surety Details"
+                  : modalType === "proposed"
+                    ? "Proposed Details"
+                    : ""
+        }
+        width={"400px"}
+      />
     </div >
   );
 };

@@ -194,7 +194,10 @@ const InputComponent = ({
           pattern: number ? "[0-9]*" : undefined,
         }}
         type={type === "password" && isvisible ? "text" : type}
-        helperText={helperText||errorText}
+        helperText={helperText || email &&
+          !emailValidation.test(String(value).toLowerCase()) && (
+            <span style={{ color: "#d32f2f",fontWeight:600 }}>{errorText}</span>
+          )}
       />
     </div>
   );

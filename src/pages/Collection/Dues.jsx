@@ -1,4 +1,4 @@
-import { Box, Card, Dialog, Grid } from "@mui/material";
+import { Box, Button, Card, Dialog, Grid } from "@mui/material";
 import TableComponent from "../../components/TableComponent";
 import { useEffect, useState } from "react";
 import { background_color } from "../../utills/style";
@@ -8,6 +8,10 @@ import { FaRegListAlt } from "react-icons/fa";
 import { MdFollowTheSigns } from "react-icons/md";
 import { BsCollectionFill } from "react-icons/bs";
 import ModalComponent from "../../components/ModalComponent";
+import SearchComponent from "../../components/SearchComponent";
+import DropDown from "../../components/DropDown";
+import { useSelector } from "react-redux";
+import { selectAllChits } from "../../redux/resourceSlice";
 
 const allAplicationHeading = [
     { id: 1, head: "S No" },
@@ -51,6 +55,25 @@ export default function Dues() {
     const [selectedRowData, setSelectedRowData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [hoverIndex, setHoverIndex] = useState(null);
+    const getAllChits = useSelector(selectAllChits)
+    const [filterState, setFilterState] = useState({
+        filteredall: "",
+        searchFilter: "",
+    });
+    const handleAll = (e) => {
+        const chitId = e.target.value;
+        setFilterState((prevState) => ({
+            ...prevState,
+            filteredall: chitId,
+        }));
+    }
+    const handleSearch = (e) => {
+        const searchValue = e.target.value;
+        setFilterState((prevState) => ({
+            ...prevState,
+            searchFilter: searchValue.toLowerCase(),
+        }));
+    }
 
     useEffect(() => {
         if (loading) {
@@ -64,6 +87,25 @@ export default function Dues() {
             setLoading(false);
         }
     }, []);
+
+    const applicationChitMatch = applicationDummy?.filter((e) => {
+        const chitIdMatch = filterState.filteredall
+            ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
+            : true;
+
+        const filterdName = filterState.searchFilter
+            ? e.member_name?.toLowerCase().includes(filterState.searchFilter)
+            : true;
+
+        return chitIdMatch && filterdName;
+    });
+
+    const handleReset = () => {
+        setFilterState({
+            filteredall: "",
+            searchFilter: ""
+        });
+    }
 
     const openTransferModal = () => {
         setModalType("charges & discount");
@@ -81,30 +123,7 @@ export default function Dues() {
         setModalOpen(false);
         setModalType("");
     };
-    const AllApplication = {
-        searchFields: [
-            { key: "chit_id", label: "ChitID", placeholder: "Search by ChitID" },
-        ],
-        dropdownFields: [
-            {
-                key: "branch",
-                label: "Branch",
-                options: [
-                    { id: 11, name: "All" },
-                    { id: 1, name: "Mayiladurai" },
-                    { id: 2, name: "chennai" },
-                    { id: 3, name: "pondichery" },
-                    { id: 4, name: "Kombakonam" },
-                    { id: 5, name: "Tanjavur" },
-                    { id: 6, name: "T-nager" },
-                    { id: 7, name: "Sivakasi" },
-                    { id: 8, name: "Karaikudi" },
-                    { id: 9, name: "Madurai" },
-                    { id: 10, name: "Thirunelveli" },
-                ],
-            },
-        ],
-    };
+
     const arr = [
         {
             icon: (
@@ -156,14 +175,50 @@ export default function Dues() {
                                             <Loader />
                                         </Dialog>
                                     ) : (
-                                        <TableComponent
-                                            heading={allAplicationHeading}
-                                            rows={applicationDummy}
-                                            openModal={true}
-                                            selectedData={openApplicationModel}
-                                            filterOptions={AllApplication}
-
-                                        />
+                                        <Box>
+                                            <Grid container spacing={2} p={1} sx={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+                                                <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                                                    <DropDown
+                                                        isLabel
+                                                        label="Chit Id"
+                                                        isSearch
+                                                        data={getAllChits}
+                                                        value={filterState.filteredall}
+                                                        onChange={handleAll}
+                                                    />
+                                                </Grid>
+                                                <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                                                    <SearchComponent
+                                                        isLabel
+                                                        labelSearch={"User Name"}
+                                                        placeholder="Search Username"
+                                                        value={filterState.searchFilter}
+                                                        onChange={handleSearch}
+                                                    />
+                                                </Grid>
+                                                <Box sx={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
+                                                    <Button
+                                                        variant="contained"
+                                                        onClick={handleReset}
+                                                        sx={{
+                                                            marginTop: 5,
+                                                            background: "red",
+                                                            "&:hover": {
+                                                                background: "red",
+                                                            },
+                                                        }}
+                                                    >
+                                                        Reset
+                                                    </Button>
+                                                </Box>
+                                            </Grid>
+                                            <TableComponent
+                                                heading={allAplicationHeading}
+                                                rows={applicationChitMatch}
+                                                openModal={true}
+                                                selectedData={openApplicationModel}
+                                            />
+                                        </Box>
                                     )
                                 }
 
@@ -179,6 +234,7 @@ export default function Dues() {
                                     selectedData={selectedRowData}
                                     goBackToTable={goBackToTable}
                                     modelDues
+                                    modalForm
                                     openTransferModal={openTransferModal}
                                 />
                             )

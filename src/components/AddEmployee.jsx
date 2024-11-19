@@ -56,8 +56,11 @@ const AddEmployee = () => {
     <div>
       <ApplicationForm
         data={arr}
+        configrationText={"employee_created"}
         hoverIndex={hoverIndex}
         setHoverIndex={setHoverIndex}
+        modalForm
+        // modelApplication
       />
     </div>
   );

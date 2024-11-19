@@ -116,7 +116,7 @@ const UploadField = ({ fileName, onFileChange }) => {
 const FileUpload = ({ labels, onFileChange,data ,errorText ,setErrorMessage }) => {
   const labelKeyMap = {
     "Personal Photo": "profile_pic",
-    "Aadhar Card": "adhar_card",
+    "Aadhar Card": "aadhar_card",
     "Pan Card": "pan_card",
     "Bank Passbook": "bank_book",
     "Driving License": "driving_card",
