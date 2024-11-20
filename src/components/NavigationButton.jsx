@@ -12,17 +12,18 @@ const NavigationButton = (query) => {
 
   const handleNext = () => {
     const currentSection = data[currentIndex]?.name;
-  
-    if (selectedData && selectedData?.chit_id !== null) {
-      setSelected(data[currentIndex + 1]?.name);
-    } else if (validateFields(currentSection)) {
-      setSelected(data[currentIndex + 1]?.name);
-    } else {
-      console.warn("Validation failed for the current section:", currentSection);
+    if (selectedData) {
+      if (currentIndex < totalIndex - 1) {
+        setSelected(data[currentIndex + 1].name);
+      } 
+    }
+    if (validateFields(currentSection)) {
+      if (currentIndex < totalIndex - 1) {
+        setSelected(data[currentIndex + 1].name);
+      }
     }
   };
   
-
   return (
     <>
       <div className="pagination navigation">

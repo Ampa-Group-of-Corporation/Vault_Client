@@ -10,11 +10,9 @@ import TextAreaComponent from "./TextAreaComponent";
 import TableComponent from "./TableComponent";
 import { toast } from "react-toastify";
 import Cookies from "universal-cookie";
-import { useDispatch, useSelector } from "react-redux";
-import {
-  createDynamicResource,
-  selectAllApplications,
-} from "../redux/resourceSlice";
+import { createDynamicResource, selectAllApplications } from "../redux/resourceSlice";
+import Helpers from "../utills/Helpers";
+import { useDispatch } from "react-redux";
 
 const ModalComponent = ({
   open,
@@ -32,10 +30,11 @@ const ModalComponent = ({
   width,
   update,
   dropDownData = [],
-  transferedByName = [],
+  applications,
+  // transferedByName = [],
   // setSelectedChit,
   // getSelectedApplication
-  applicantData = [],
+
 }) => {
   const Branch = [
     { id: 1, name: "Mayiladuturai" },
@@ -124,8 +123,8 @@ const ModalComponent = ({
   });
   const [chitId, setChitId] = useState("");
   const [chitDetails, setChitDetails] = useState(null);
-  const applications = useSelector(selectAllApplications);
-  const dispatch = useDispatch();
+  const [applicantData, setApplicantData] = useState(null);
+  const dispatch = useDispatch()
 
   useEffect(() => {
     setChitId("");
@@ -156,7 +155,14 @@ const ModalComponent = ({
   const [convertAmount, setConvertAmount] = useState("");
   const [alphabetCount, setAlphabetCount] = useState(0);
   const [alreadyConverted, setAlreadyConverted] = useState(false);
-  const [loading, setLoading] = useState(true);
+
+
+  const installmentDue = applications
+    ?.filter((item) => item.chit_id === selectedData?.chit_id)
+    ?.map((chit) => chit.installment_dues[0]?.ins_due);
+
+  const firstInstallmentDue = installmentDue?.filter(value => value !== undefined)[0];
+
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -251,24 +257,46 @@ const ModalComponent = ({
     }
   };
 
-  const handleAdminGroup = async () => {
-    try {
-      const response = await instance.post(
-        `adminDecision?group_id=${selectedData?.group_id}`,
-        {
+  const handleApprovedDev = async () => {
+    const response = await dispatch(
+      createDynamicResource({
+        resourceType: "adminDecision",
+        group_id: selectedData?.group_id,
+        data: {
           is_admin_decision: true,
-        }
-      );
-      if (response.status === 200) {
-        toast.success("Group updated Successfully!");
-        onClose();
-        update();
-      }
-    } catch (error) {
-      console.log(error);
-      toast.error("Error submitting form:", error);
+        },
+        successMessage: "Admin approved successfully",
+        errorMessage: "Failed to approve admin",
+      })
+    );
+    if (response?.payload?.status === 200) {
+      onClose();
+    } else {
+      console.error("Failed to approve admin");
     }
   };
+
+  const handleTransferApproved = async () => {
+    const response = await dispatch(
+      createDynamicResource({
+        resourceType: role === "general_manager" ? "transferFirstApproval" : "transferFinalApproval",
+        applicantId: selectedData?.applicant_id,
+        data: role === "general_manager" ? {
+          "transfer_first_approval": true
+        } : {
+          "transfer_final_approval": true
+        },
+        successMessage: "Transfer approved successfully",
+        errorMessage: "Failed to approve transfer",
+      })
+    );
+    if (response?.payload?.status === 200) {
+      onClose();
+    } else {
+      console.error("Failed to approve transfer");
+    }
+  }
+
 
   const handleProposedGroup = async () => {
     try {
@@ -305,41 +333,124 @@ const ModalComponent = ({
     latest_paid_insNo: "",
   });
 
-  const [lotNo, setLotNo] = useState("");
+
   const handleTransferChange = (e) => {
     const { name, value } = e.target;
-    if (name === "full_name") {
-      const startIndex = value.indexOf("(");
-      if (startIndex !== -1) {
-        const seperatedValue = value.slice(startIndex + 1).replace(")", "");
-        setLotNo(seperatedValue);
-      }
+
+    if (name === "chit_id") {
+      const selectedChitId = value;
+
+      const filteredApplications = applications.filter(
+        (application) =>
+          application.chit_id?.toLowerCase() === selectedChitId?.toLowerCase()
+      );
+      const applicantOptions = filteredApplications.map((application) => ({
+        id: application.applicant_id,
+        name: application.applicant_id,
+      }));
+
+      setApplicantData(applicantOptions);
+
+      setTransferQuery((prev) => ({
+        ...prev,
+        chit_id: selectedChitId,
+        applicant_id: "",
+        full_name: "",
+        lot_no: "",
+        amount: "",
+        duration: "",
+        received_amount: "",
+        remaining_amount: "",
+        installment_due: "",
+        latest_paid_insNo: "-",
+      }));
     }
 
-    if (name === "chit_id" || name === "applicant_id") {
-      const selectedChitId = name === "chit_id" ? value : transferQuery.chit_id;
-      const selectedApplicantId =
-        name === "applicant_id" ? value : transferQuery.applicant_id;
+    if (name === "applicant_id") {
+      const selectedChitId = transferQuery.chit_id;
+      const selectedApplicantId = value;
 
       const filteredApplication = applications.find(
         (application) =>
-          application.chit_id === selectedChitId &&
-          application.applicant_id === selectedApplicantId
+          application.chit_id?.toLowerCase() === selectedChitId?.toLowerCase() &&
+          application.applicant_id?.toLowerCase() === selectedApplicantId?.toLowerCase()
       );
+
       if (filteredApplication) {
+        const receivedAmount = filteredApplication?.installment_dues?.reduce(
+          (sum, item) => sum + (item.ins_actual_due || 0),
+          0
+        );
+
+        const remainingAmount = filteredApplication?.installment_dues?.reduce(
+          (sum, item) => sum + (item.ins_due || 0),
+          0
+        );
+
+        const latestPaidIndex = filteredApplication?.installment_dues?.findLastIndex(
+          (item) => item.ins_paid === true
+        );
+
+        const latestPaidIndexToShow = latestPaidIndex === -1 ? "-" : latestPaidIndex === 0 ? 0 : latestPaidIndex;
+
+        const chitId = filteredApplication?.chit_id || "";
+        const match = chitId.match(/^MC(\d+[A-Za-z]+)\/.*/);
+        let chitAmount = 0;
+        if (match) {
+          const valueToConvert = match[1];
+          chitAmount = Helpers.convertValue(valueToConvert);
+        }
+
         setTransferQuery((prev) => ({
           ...prev,
-          amount: filteredApplication.monthly_income,
+          [name]: value,
+          full_name: filteredApplication?.full_name,
+          lot_no: filteredApplication?.lot_no,
+          amount: chitAmount,
+          duration: filteredApplication?.installment_dues?.length - 1,
+          received_amount: receivedAmount,
+          remaining_amount: remainingAmount,
+          installment_due: filteredApplication?.installment_dues?.[0].ins_due,
+          latest_paid_insNo: latestPaidIndexToShow,
         }));
       } else {
         setTransferQuery((prev) => ({
           ...prev,
+          [name]: value,
+          full_name: "",
+          lot_no: "",
           amount: "",
+          duration: "",
+          received_amount: "",
+          remaining_amount: "",
+          installment_due: "",
+          latest_paid_insNo: "-",
         }));
       }
     }
-    setTransferQuery({ ...transferQuery, [name]: value, lot_no: lotNo });
+
+    if (name !== "chit_id" && name !== "applicant_id") {
+      setTransferQuery((prev) => ({
+        ...prev,
+        [name]: value,
+      }));
+    }
   };
+
+  const handleCancelRequest = () => {
+    setTransferQuery({
+      applicant_id: "",
+      chit_id: "",
+      full_name: "",
+      lot_no: "",
+      amount: "",
+      received_amount: "",
+      remaining_amount: "",
+      installment_due: "",
+      duration: "",
+      latest_paid_insNo: ""
+    })
+  }
 
   const transferSubmit = async () => {
     if (
@@ -356,18 +467,27 @@ const ModalComponent = ({
     ) {
       toast.error("fill all the fields!");
     } else {
-      dispatch(
-        createDynamicResource({
-          resourceType: "createTransfer",
-          customHeader: {
-            "Content-Type": "application/json",
-          },
-          data: transferQuery,
-          successMessage: "Transfer created successfully",
-          errorMessage: "Failed to create transfer",
-        })
-      );
-      toast.success("transfer updated successfully!");
+      dispatch(createDynamicResource({
+        resourceType: 'createTransfer',
+        customHeader: {
+          "Content-Type": "application/json",
+        },
+        data: transferQuery,
+        successMessage: "Transfer created successfully",
+        errorMessage: "Failed to create transfer",
+      }))
+      setTransferQuery({
+        applicant_id: "",
+        chit_id: "",
+        full_name: "",
+        lot_no: "",
+        amount: "",
+        received_amount: "",
+        remaining_amount: "",
+        installment_due: "",
+        duration: "",
+        latest_paid_insNo: ""
+      })
       onClose(false);
     }
   };
@@ -795,7 +915,7 @@ const ModalComponent = ({
                 {role === "admin" && selectedData ? (
                   <>
                     <TouchButton text={"Reject"} error onClick={onClose} />
-                    <TouchButton text={"Accept"} onClick={handleAdminGroup} />
+                    <TouchButton text={"Accept"} onClick={handleApprovedDev} />
                   </>
                 ) : (
                   <>
@@ -813,33 +933,33 @@ const ModalComponent = ({
               <DropDown
                 isSearch
                 isLabel
-                label={"Applicant Id"}
-                data={applicantData}
-                name={"applicant_id"}
-                value={transferQuery.applicant_id}
-                onChange={handleTransferChange}
-              />
-            </Grid>
-            <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-              <DropDown
-                isSearch
-                isLabel
                 label={"Chit Id"}
                 data={dropDownData}
                 name={"chit_id"}
-                value={transferQuery.chit_id}
+                value={transferQuery.chit_id || selectedData?.chit_id}
                 onChange={handleTransferChange}
+
               />
             </Grid>
             <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
               <DropDown
                 isSearch
                 isLabel
-                label={"Transferd by"}
-                data={transferedByName}
-                name={"full_name"}
-                value={transferQuery.full_name}
+                label={"Applicant Id"}
+                data={applicantData}
+                name={"applicant_id"}
+                value={transferQuery.applicant_id || selectedData?.applicant_id}
                 onChange={handleTransferChange}
+              />
+            </Grid>
+            <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+              <InputComponent
+                label={"Transferd by"}
+                isLabel
+                size={"small"}
+                name={"full_name"}
+                value={transferQuery.full_name || selectedData?.full_name}
+                disabled
               />
             </Grid>
             <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
@@ -847,7 +967,9 @@ const ModalComponent = ({
                 label={"Lot No"}
                 isLabel
                 size={"small"}
-                value={lotNo}
+                name={"lot_no"}
+                value={transferQuery.lot_no || selectedData?.lot_no}
+                disabled
               />
             </Grid>
             <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
@@ -856,8 +978,8 @@ const ModalComponent = ({
                 isLabel
                 size={"small"}
                 name={"amount"}
-                value={transferQuery.amount}
-                onChange={handleTransferChange}
+                value={transferQuery.amount || selectedData?.amount}
+                disabled
                 number
               />
             </Grid>
@@ -867,8 +989,8 @@ const ModalComponent = ({
                 isLabel
                 size={"small"}
                 name={"received_amount"}
-                value={transferQuery.received_amount}
-                onChange={handleTransferChange}
+                value={transferQuery.received_amount || selectedData?.received_amount}
+                disabled
                 number
               />
             </Grid>
@@ -878,8 +1000,8 @@ const ModalComponent = ({
                 isLabel
                 size={"small"}
                 name={"remaining_amount"}
-                value={transferQuery.remaining_amount}
-                onChange={handleTransferChange}
+                value={transferQuery.remaining_amount || selectedData?.remaining_amount}
+                disabled
                 number
               />
             </Grid>
@@ -889,8 +1011,8 @@ const ModalComponent = ({
                 isLabel
                 size={"small"}
                 name={"installment_due"}
-                value={transferQuery.installment_due}
-                onChange={handleTransferChange}
+                value={transferQuery.installment_due || firstInstallmentDue}
+                disabled
                 number
               />
             </Grid>
@@ -900,21 +1022,14 @@ const ModalComponent = ({
                   <InputComponent
                     size={"small"}
                     label={"Duration"}
-                    isLabel
-                    name={"duration"}
-                    value={transferQuery.duration}
-                    onChange={handleTransferChange}
+                    isLabel name={"duration"}
+                    value={transferQuery.duration || selectedData?.duration}
+                    disabled
                   />
                 </Grid>
                 <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                  <InputComponent
-                    size={"small"}
-                    label={"Ins No"}
-                    isLabel
-                    name={"latest_paid_insNo"}
-                    value={transferQuery.latest_paid_insNo}
-                    onChange={handleTransferChange}
-                  />
+                  <InputComponent size={"small"} label={"Ins No"} isLabel name={"latest_paid_insNo"} value={transferQuery.latest_paid_insNo || selectedData?.latest_paid_insNo} disabled />
+
                 </Grid>
               </Grid>
             </Grid>
@@ -927,8 +1042,18 @@ const ModalComponent = ({
                   flexWrap: "wrap",
                 }}
               >
-                <TouchButton text={"Cancel"} error onClick={onClose} />
-                <TouchButton text={"Submit"} onClick={transferSubmit} />
+                <Box onClick={handleCancelRequest}>
+                  <TouchButton text={"Cancel"} error onClick={onClose} />
+                </Box>
+                {(["emp_id", "associates", "manager"].includes(role) && !selectedData?.chit_id) && (
+                  <TouchButton text={"Submit"} onClick={transferSubmit} />
+                )}
+                {(role == "general_manager" && selectedData?.transfer_first_approval == false) && (
+                  <TouchButton text={"first Approved"} onClick={handleTransferApproved} />
+                )}
+                {(role == "senior_manager" && selectedData?.transfer_final_approval == false) && (
+                  <TouchButton text={"final Approved"} onClick={handleTransferApproved} />
+                )}
               </Box>
             </Grid>
           </Grid>
