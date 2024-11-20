@@ -113,7 +113,6 @@ const Proposed = () => {
   };
 
   const handleProposedModel = (rowData) => {
-    ("rowData...", rowData);
     setSelectedRowData(rowData);
     setModelCreation(true);
   };

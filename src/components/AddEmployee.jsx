@@ -1,9 +1,15 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import ApplicationForm from "./ApplicationForm";
 import { FaAddressCard, FaTv, FaUser } from "react-icons/fa";
 import { IoDocumentAttach, IoSettings } from "react-icons/io5";
+import { Card } from "@mui/material";
+import { background_color } from "../utills/style";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchDynamicResource, selectAllBranch } from "../redux/resourceSlice";
 
 const AddEmployee = () => {
+    const getAllBranch = useSelector(selectAllBranch)
+    const dispatch = useDispatch()
     const [hoverIndex, setHoverIndex] = useState(null);
 
     const arr = [
@@ -52,16 +58,37 @@ const AddEmployee = () => {
           name: "change_password",
         },
       ];
+
+      useEffect(()=>{
+       dispatch(fetchDynamicResource({
+        resourceType:"getAllBranches"
+       }))
+      },[dispatch])
+   
+
+    const branchList = getAllBranch?.branches?.map((item)=> ({
+      id:`${item.id}`,
+      name:`${item.branch}`
+    }))
+   
   return (
     <div>
+       <Card
+        sx={{
+          background: background_color,
+          backdropFilter: "blur(10px)",
+          padding: "12px",
+        }}
+      >
       <ApplicationForm
         data={arr}
         configrationText={"employee_created"}
         hoverIndex={hoverIndex}
         setHoverIndex={setHoverIndex}
         modalForm
-        // modelApplication
+        branchList={branchList}
       />
+      </Card>
     </div>
   );
 };
