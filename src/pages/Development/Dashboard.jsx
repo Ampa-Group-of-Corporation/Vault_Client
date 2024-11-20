@@ -14,6 +14,7 @@ import { instance } from "../../utills/instance";
 import Loader from "../../components/loader/Loader";
 import Swal from "sweetalert2";
 import Cookies from "universal-cookie";
+import moment from "moment";
 
 const Dashboard = () => {
   const [hoverIndex, setHoverIndex] = useState(null);
@@ -106,10 +107,9 @@ const Dashboard = () => {
     try {
       const response = await instance.get("getGroups");
       setSeriesCreation(response?.data);
+      setLoading(false);
     } catch (error) {
       console.error("Error fetching data:", error);
-    } finally {
-      setLoading(false);
     }
   };
   useEffect(() => {
@@ -119,7 +119,7 @@ const Dashboard = () => {
   useEffect(() => {
     const fetchChitIds = async () => {
       try {
-        const response = await instance.get("getAllChits");
+        const response = await instance.get("getAllChits?chits=all");
         setChitIds(response?.data);
       } catch (error) {
         console.error("Error fetching chit IDs:", error);
@@ -128,8 +128,11 @@ const Dashboard = () => {
 
     fetchChitIds();
   }, []);
+  const date = selectedDate
+    ? moment(selectedDate?.target?.value).format("DD-MM-YYYY")
+    : selectedDate;
 
-  const value = selectedDate?.target?.value;
+  const value = date;
   let day, month, year;
 
   if (value) {
@@ -141,7 +144,6 @@ const Dashboard = () => {
       day && month && year
         ? e?.created_date?.toLowerCase()?.includes(`${day}/${month}/${year}`)
         : true;
-
     const chitIdMatch = filteredChitIds
       ? e.chit_id?.toLowerCase().includes(filteredChitIds?.toLowerCase())
       : true;
@@ -168,12 +170,10 @@ const Dashboard = () => {
   };
 
   const handleReset = () => {
-    setFilterDate(true);
     setFilteredChitIds("");
     setSelectedDate(null);
     setFilteredStatus("");
   };
-
 
   const arr = [
     {
@@ -222,7 +222,6 @@ const Dashboard = () => {
       name: "group_roc_details",
     },
   ];
-
   return (
     <div>
       <Card sx={{ background: background_color }}>
@@ -241,10 +240,10 @@ const Dashboard = () => {
             <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
               <DateComponent
                 label={"Date"}
-                format={"DD-MM-YYYY"}
                 reset={filterDate}
                 setDate={setFilterDate}
-                onChange={(date) => setSelectedDate(date)}
+                value={selectedDate?.target.value}
+                onChange={setSelectedDate}
               />
             </Grid>
             <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
