@@ -100,31 +100,32 @@ const TableComponent = ({
       date: { ...prev.date, [key]: value },
     }));
   };
-  const filteredRows = rows?.filter((row) => {
-    const searchFilters =
-      filterOptions?.searchFields?.every(({ key }) => {
-        if (!filters?.search?.[key]) return true;
-        return row[key]
-          ?.toLowerCase()
-          .includes(filters.search[key].toLowerCase());
-      }) ?? true;
-    const dropdownFilters =
-      filterOptions?.dropdownFields?.every(({ key }) => {
-        if (!filters?.dropdown?.[key] || filters.dropdown[key] === "All")
-          return true;
-        return row[key] === filters.dropdown[key];
-      }) ?? true;
-    const dateFilters =
-      filterOptions?.datePickerFields?.every(({ key, type }) => {
-        if (!filters?.date?.[key]) return true;
-        const filterYear = filters.date[key];
-        const rowYear = dayjs(row[key]).format("YYYY");
-        return rowYear === filterYear;
-      }) ?? true;
+  const filteredRows =
+    rows?.filter((row) => {
+      const searchFilters =
+        filterOptions?.searchFields?.every(({ key }) => {
+          if (!filters?.search?.[key]) return true;
+          return row[key]
+            ?.toLowerCase()
+            .includes(filters.search[key].toLowerCase());
+        }) ?? true;
+      const dropdownFilters =
+        filterOptions?.dropdownFields?.every(({ key }) => {
+          if (!filters?.dropdown?.[key] || filters.dropdown[key] === "All")
+            return true;
+          return row[key] === filters.dropdown[key];
+        }) ?? true;
+      const dateFilters =
+        filterOptions?.datePickerFields?.every(({ key, type }) => {
+          if (!filters?.date?.[key]) return true;
+          const filterYear = filters.date[key];
+          const rowYear = dayjs(row[key]).format("YYYY");
+          return rowYear === filterYear;
+        }) ?? true;
 
-    const totalPages = Math.ceil(rows.length / rowsPerPage);
-    return searchFilters && dropdownFilters && dateFilters;
-  })||[];
+      const totalPages = Math.ceil(rows.length / rowsPerPage);
+      return searchFilters && dropdownFilters && dateFilters;
+    }) || [];
 
   const handleReset = () => {
     setFilters({
@@ -199,61 +200,57 @@ const TableComponent = ({
 
   return (
     <div style={{ width: "100%" }} className="table-pagenation">
-     <Box
-  sx={{
-    borderRadius: "1px",
-  }}
->
-  <Grid container spacing={2} sx={{ width: "100%" }} p={1} mt={-2}>
-    {/* Dropdown Fields */}    {filterOptions?.dropdownFields?.length > 0 &&
-      filterOptions.dropdownFields.map(({ key, label, options }) => (
-        <Grid item xl={3} lg={3} md={3} sm={12} xs={12} key={key}>
-          <DropDown
-            isSearch
-            isLabel
-            label={label}
-            data={options}
-            value={filters?.[key] || "All"}
-            onChange={(e) => handleDropdownChange(key, e.target.value)}
-          />
+      <Box
+        sx={{
+          borderRadius: "1px",
+        }}
+      >
+        <Grid container spacing={2} sx={{ width: "100%" }} p={1} mt={-2}>
+          {/* Dropdown Fields */}{" "}
+          {filterOptions?.dropdownFields?.length > 0 &&
+            filterOptions.dropdownFields.map(({ key, label, options }) => (
+              <Grid item xl={3} lg={3} md={3} sm={12} xs={12} key={key}>
+                <DropDown
+                  isSearch
+                  isLabel
+                  label={label}
+                  data={options}
+                  value={filters?.[key] || "All"}
+                  onChange={(e) => handleDropdownChange(key, e.target.value)}
+                />
+              </Grid>
+            ))}
+          {filterOptions?.searchFields?.length > 0 &&
+            filterOptions.searchFields.map(({ key, placeholder, label }) => (
+              <Grid item xl={3} lg={3} md={3} sm={12} xs={12} key={key}>
+                <SearchComponent
+                  labelSearch={label}
+                  placeholder={placeholder}
+                  value={filters?.[key] || ""}
+                  onChange={(e) => handleSearchChange(key, e.target.value)}
+                />
+              </Grid>
+            ))}
+          {filterOptions?.datePickerFields?.length > 0 &&
+            filterOptions.datePickerFields.map(({ key, label, type }) => (
+              <Grid item xl={3} lg={3} md={3} sm={12} xs={12} key={key}>
+                <DateComponent
+                  label={label}
+                  picker={type || "year"}
+                  value={filters?.[key] || null}
+                  onChange={(date) => handleDateChange(key, date.target.value)}
+                />
+              </Grid>
+            ))}
+          {(filterOptions?.dropdownFields?.length ||
+            filterOptions?.searchFields?.length ||
+            filterOptions?.datePickerFields?.length) > 0 && (
+            <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
+              <SubmitButton text={"Reset"} onClick={handleReset} />
+            </Grid>
+          )}
         </Grid>
-      ))}
-
-   
-    {filterOptions?.searchFields?.length > 0 &&
-      filterOptions.searchFields.map(({ key, placeholder, label }) => (
-        <Grid item xl={3} lg={3} md={3} sm={12} xs={12} key={key}>
-          <SearchComponent
-            labelSearch={label}
-            placeholder={placeholder}
-            value={filters?.[key] || ""}
-            onChange={(e) => handleSearchChange(key, e.target.value)}
-          />
-        </Grid>
-      ))}
-
-
-    {filterOptions?.datePickerFields?.length > 0 &&
-      filterOptions.datePickerFields.map(({ key, label, type }) => (
-        <Grid item xl={3} lg={3} md={3} sm={12} xs={12} key={key}>
-          <DateComponent
-            label={label}
-            picker={type || "year"}
-            value={filters?.[key] || null}
-            onChange={(date) => handleDateChange(key, date.target.value)}
-          />
-        </Grid>
-      ))}
-
-    {(filterOptions?.dropdownFields?.length ||
-      filterOptions?.searchFields?.length ||
-      filterOptions?.datePickerFields?.length) > 0 && (
-      <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
-        <SubmitButton text={"Reset"} onClick={handleReset} />
-      </Grid>
-    )}
-  </Grid>
-</Box>
+      </Box>
 
       <StyledTableContainer
         component={Paper}
@@ -318,10 +315,10 @@ const TableComponent = ({
         </Box>
         <Table stickyHeader aria-label="sticky table">
           <TableHead>
-            <TableRow >
+            <TableRow>
               {heading?.map((item, index) => (
                 <TableCell
-                size="small"
+                  size="small"
                   key={item.id}
                   sx={{
                     color: "#e5e5e5",

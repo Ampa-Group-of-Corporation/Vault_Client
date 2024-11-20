@@ -1233,20 +1233,6 @@ const ApplicationForm = ({
   } = bankDetails[0] ? bankDetails[0] : {};
 
 
-  useEffect(() => {
-    if (commencementDate && duration && !isNaN(duration)) {
-      const calculateTerminationDate = () => {
-        return moment(commencementDate)
-          .add(parseInt(duration), "months")
-          .utcOffset("+05:30")
-          .format("YYYY-MM-DD");
-      };
-
-      const updatedTerminationDate = calculateTerminationDate();
-      setTerminationDate(updatedTerminationDate);
-    }
-  }, [commencementDate, duration]);
-
   const handleCommencement = (date) => {
     const { value } = date?.target;
 
@@ -1263,14 +1249,15 @@ const ApplicationForm = ({
     setFirstAuctionDate(formattedDate);
 
     const addMonthsToDate = (date, months) => {
-      if (!moment(date, "DD-MM-YYYY", true).isValid()) return "Invalid Date";
-      return moment(date, "DD-MM-YYYY")
+      if (!moment(date).isValid()) return "Invalid Date";
+      return moment(date, )
         .add(months, "months")
         .utcOffset("+05:30")
-        .format("DD-MM-YYYY");
+        // .format("DD-MM-YYYY");
     };
 
     const nextAuction = addMonthsToDate(formattedDate, 1);
+  
     setNextAuctionDate(nextAuction);
   };
 
@@ -1278,15 +1265,17 @@ const ApplicationForm = ({
     if (editGroupCreation?.commencement_date && duration && !isNaN(duration)) {
       const calculateTerminationDate = () => {
         const commencementDate = editGroupCreation?.commencement_date;
-        if (!moment(commencementDate, "DD-MM-YYYY", true).isValid())
+       
+        if (!moment(commencementDate).isValid())
           return "Invalid Date";
-        return moment(commencementDate, "DD-MM-YYYY")
+        return moment(commencementDate )
           .add(parseInt(duration), "months")
           .utcOffset("+05:30")
-          .format("DD-MM-YYYY");
+          // .format("DD-MM-YYYY");
       };
 
       const updatedTerminationDate = calculateTerminationDate();
+  
       setEditGroupCreation({
         ...editGroupCreation,
         termination_date: updatedTerminationDate,
@@ -1469,6 +1458,8 @@ const ApplicationForm = ({
     const updatedPayload = {
       ...filteredEditGroupCreation,
       is_transferfee: isTransferFee,
+      first_auction_date:editGroupCreation.commencement_date,
+      next_auction_date:null, // must channge when auction api
       bid_range: `${sliderValue[0]}-${sliderValue[1]}`,
       ...filteredTaxData,
     };
@@ -1564,7 +1555,6 @@ const ApplicationForm = ({
 
   const [rocData, setRocData] = useState(rocDetails[0] || {});
 
-
   const handleRocChange = (event) => {
     const { name, value } = event.target;
     setRocData((prevData) => ({
@@ -1579,8 +1569,28 @@ const ApplicationForm = ({
     }));
   };
 
+
   const handleRocSubmit = async () => {
-    try {
+    if(rocDetails.length>0)  {
+      try {
+        const response = await instance.post(
+          `/updateRocDetails?group_id=${editGroupCreation.group_id}`,
+  
+          rocData,
+          { headers: { "Content-Type": "multipart/form-data" } }
+        );
+        if (response.status === 200) {
+          toast.success("ROC details updated successfullyb !");
+          closeModal(false);
+          updateApi();
+        }
+        console.log("Changes saved:", response.data);
+      } catch (error) {
+        console.error("Error saving changes:", error);
+      }
+    }else{
+
+       try {
       const response = await instance.post(
         `/createRocDetail?group_id=${editGroupCreation.group_id}`,
 
@@ -1595,6 +1605,8 @@ const ApplicationForm = ({
     } catch (error) {
       console.error("Error saving changes:", error);
     }
+    }
+   
   };
 
   const propertyTypes = [
@@ -1825,15 +1837,16 @@ const ApplicationForm = ({
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <DateComponent
                       label={"Commencement Date"}
-                      format={"DD-MM-YYYY"}
-                      defaultValue={editGroupCreation.commencement_date}
+                      // format={"DD-MM-YYYY"}
+                      value={editGroupCreation.commencement_date}
                       onChange={handleCommencement}
                     />
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <DateComponent
                       label={"Termination Date"}
-                      defaultValue={editGroupCreation?.termination_date}
+                      // name='termination_date'
+                      value={ editGroupCreation.termination_date}
                       disabled
                     />
                   </Grid>
@@ -1863,23 +1876,25 @@ const ApplicationForm = ({
                       <DateComponent
                         label={"First Auction Date"}
                         name={"first_auction_date"}
+                        disabled
                         // format={"YYYY-MM-DD"}
-                        defaultValue={moment(commencementDate).format(
-                          "DD-MM-YYYY"
-                        )}
-                        onChange={handleGroupEdit}
+                        // defaultValue={moment(commencementDate).format(
+                        //   "DD-MM-YYYY"
+                        // )}
+                        value={editGroupCreation.commencement_date}
+                        // onChange={handleGroupEdit}
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                       <DateComponent
                         label={"Next Auction Date"}
                         name={"next_auction_date"}
-                        defaultValue={
-                          next_auction_date
-                            ? next_auction_date
-                            : nextAuctionDate
-                        }
-                        onChange={handleGroupEdit}
+                        // defaultValue={
+                        //   next_auction_date
+                        //     ? next_auction_date
+                        //     : nextAuctionDate
+                        // }
+                        // onChange={handleGroupEdit}
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -1917,10 +1932,46 @@ const ApplicationForm = ({
                       <DateComponent
                         label={"Tax Announcement Date"}
                         name={"tax_announcement_date"}
-                        format={"DD-MM-YYYY"}
-                        defaultValue={taxData?.tax_announcement_date}
+                        // format={"DD-MM-YYYY"}
+                        value={taxData?.tax_announcement_date}
                         // value={taxData.tax_announcement_date}
                         onChange={handleEditTax}
+                      />
+                    </Grid>
+                  
+
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        label={"Group Fee"}
+                        isLabel
+                        size={"small"}
+                        name={"group_fee_amt"}
+                        disabled={!editGroupCreation.is_group_fee}
+                        value={taxData?.group_fee_amt}
+                        number
+                        onChange={(e) =>
+                          setTaxData({
+                            ...taxData,
+                            group_fee_amt: e.target.value,
+                          })
+                        }
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        label={"Transfer Fee"}
+                        isLabel
+                        size={"small"}
+                        name={"transfer_fee_amt"}
+                        disabled={!isTransferFee}
+                        value={taxData?.transfer_fee_amt}
+                        number
+                        onChange={(e) =>
+                          setTaxData({
+                            ...taxData,
+                            transfer_fee_amt: e.target.value,
+                          })
+                        }
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -1929,7 +1980,9 @@ const ApplicationForm = ({
                         isLabel
                         size={"small"}
                         name={"group_gst_amt"}
+                        disabled={!editGroupCreation.is_group_fee}
                         value={taxData?.group_gst_amt}
+                        number
                         onChange={(e) =>
                           setTaxData({
                             ...taxData,
@@ -1949,30 +2002,15 @@ const ApplicationForm = ({
                         [ Include SGST + CGST Amount ]
                       </p>
                     </Grid>
-
-                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                      <InputComponent
-                        label={"Group Fee"}
-                        isLabel
-                        size={"small"}
-                        name={"group_fee_amt"}
-                        disabled={!isGroupFee}
-                        value={taxData?.group_fee_amt}
-                        onChange={(e) =>
-                          setTaxData({
-                            ...taxData,
-                            group_fee_amt: e.target.value,
-                          })
-                        }
-                      />
-                    </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                       <InputComponent
                         label={"GST for Transfer"}
                         isLabel
                         size={"small"}
                         name={"transfer_gst_amt"}
+                        disabled={!isTransferFee}
                         value={taxData?.transfer_gst_amt}
+                        number
                         onChange={(e) =>
                           setTaxData({
                             ...taxData,
@@ -1993,22 +2031,7 @@ const ApplicationForm = ({
                       </p>
                     </Grid>
 
-                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                      <InputComponent
-                        label={"Transfer Fee"}
-                        isLabel
-                        size={"small"}
-                        name={"transfer_fee_amt"}
-                        disabled={!isTransferFee}
-                        value={taxData?.transfer_fee_amt}
-                        onChange={(e) =>
-                          setTaxData({
-                            ...taxData,
-                            transfer_fee_amt: e.target.value,
-                          })
-                        }
-                      />
-                    </Grid>
+                    
                   </Grid>
                   {isAddTaxDetailsOpen && (
                     <Box p={1} onClick={handleOpenTaxDetails}>
@@ -2130,9 +2153,7 @@ const ApplicationForm = ({
                       <DateComponent
                         label={"PSO Date"}
                         name={"pso_date"}
-                        defaultValue={moment(rocData?.pso_date).format(
-                          "DD-MM-YYYY"
-                        )}
+                        value={rocData?.pso_date}
                         onChange={handleRocChange}
                       />
                     </Grid>
@@ -2150,9 +2171,7 @@ const ApplicationForm = ({
                       <DateComponent
                         label={"Registration Date"}
                         name={"registration_date"}
-                        defaultValue={moment(rocData?.registration_date).format(
-                          "DD-MM-YYYY"
-                        )}
+                        value={rocData?.registration_date}
                         onChange={handleRocChange}
                       />
                     </Grid>

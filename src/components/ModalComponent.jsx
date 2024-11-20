@@ -244,6 +244,8 @@ const ModalComponent = ({
         chit_id: `MC${seriesCreation.chit_id}`.toUpperCase(),
         amount: convertAmount,
         created_by: role,
+        is_group_fee:true,
+        is_transferfee:true
       };
       const response = await instance.post("createGroup", updatedData);
       if (response.status === 200) {
