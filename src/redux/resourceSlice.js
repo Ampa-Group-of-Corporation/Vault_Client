@@ -38,7 +38,6 @@ async function postResource({ resourceType, data, id, group_id = null,chit_id =n
   try {
     const response = await instance.post(url, data, {
       headers: {
-        // "Content-Type": "application/json",
         ...customHeaders,
         successMessage, 
         errorMessage 
@@ -152,6 +151,7 @@ const ResourceSlice = createSlice({
       getMainApplication:[],
       getAllEmployees:[],
       getAllTransferedApplications:[],
+      getAllBranches:[],
     },
     loading: false,
     error: null,
@@ -215,6 +215,7 @@ const ResourceSlice = createSlice({
   },
 });
 export const selectAllChits = (state) => state.resource.resources.getAllChits;
+export const selectAllBranch = (state) => state.resource.resources.getAllBranches;
 export const selectAllApplications = (state) => state.resource.resources.getAllApplications;
 export const selectAllMainApplication = (state) => state.resource.resources.getMainApplication;
 export const selectTransferedApplications = (state) => state.resource.resources.getAllTransferedApplications;

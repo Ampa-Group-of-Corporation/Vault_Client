@@ -10,8 +10,8 @@ class Helpers {
   };
 
   transformString = (input) => {
-    let words = input.split('_');
-    let transformed = words.map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+    let words = input?.split('_');
+    let transformed = words?.map(word => word?.charAt(0)?.toUpperCase() + word?.slice(1))?.join(' ');
     return transformed;
   }
 

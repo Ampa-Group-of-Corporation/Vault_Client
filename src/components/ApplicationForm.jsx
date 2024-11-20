@@ -238,18 +238,7 @@ const marital_status = [
   { id: 3, name: "divorced" },
   { id: 4, name: "widowed" },
 ];
-const branchList = [
-  { id: 1, name: "Mayiladurai" },
-  { id: 2, name: "Chennai" },
-  { id: 3, name: "Pondicherry" },
-  { id: 4, name: "Kombakonam" },
-  { id: 5, name: "Tanjavur" },
-  { id: 6, name: "T-nager" },
-  { id: 7, name: "Sivakasi" },
-  { id: 8, name: "Karaikudi" },
-  { id: 9, name: "Madurai" },
-  { id: 10, name: "Thirunelveli" },
-];
+
 const introducer_type = [
   { id: 1, name: "employee" },
   { id: 2, name: "agent" },
@@ -379,6 +368,11 @@ const employeeRole = [
   { id: 6, name: "super_admin" },
   { id: 7, name: "hr" },
 ];
+const employeeRights = [ 
+  { id: 1, name: "first_approval" },
+  { id: 2, name: "final_approval" },
+  { id: 3, name: "no_rights" },
+]
 const source_income = [
   { id: 1, name: "current_employment" },
   { id: 2, name: "current_business" },
@@ -415,6 +409,7 @@ const ApplicationForm = ({
   closeModal,
   updateApi,
   configrationText,
+  branchList
 }) => {
   const [selected, setSelected] = useState(data[0].name);
   const [sliderValue, setSliderValue] = useState([5, 30]);
@@ -491,25 +486,23 @@ const ApplicationForm = ({
     state: "",
     country: "",
     pincode: "",
-    alter_mobile_no: "",
     country: "",
     pincode: "",
     mobile_no: "",
     email_id: "",
     aadhar_no: "",
-    // profile_pic: "",
-    // driving_card: "",
-    // smart_card: "",
-    // pan_card: "",
-    // sign_img: "",
-    // bank_book: "",
-    // adhar_card: "",
-    // voter_id: "",
+    profile_pic: "",
+    driving_card: "",
+    smart_card: "",
+    pan_card: "",
+    sign_img: "",
+    bank_book: "",
+    aadhar_card: "",
+    voter_id: "",
   };
   const [newHrData, setNewHrData] = useState({
     ...defaultQuery,
-    reliving_date: "2024-11-23",
-    // ref_amt:"",
+    ref_amt:"",
     ot_applicable: "",
     emp_rights: "",
     is_active: true,
@@ -520,10 +513,7 @@ const ApplicationForm = ({
     designation: "",
     department: "",
     password: "123456",
-    epf_number: "",
     pan_number: "",
-    // pso_doc: "",
-    // registration_doc: "",
   });
   const [newApplicationForm, setNewApplicationForm] = useState({
     ...defaultQuery,
@@ -543,15 +533,14 @@ const ApplicationForm = ({
     employee_name: "",
     ref_code: "DRT2343",
     employee_share: "",
+    alt_mobile_no:"",
+    created_by: role,
+    updated_by: "",
+    canvasser_comment: "",
     // appFirstApproval: false,
     // appFinalApproval: false,
     // reConsiderApp: false,
-    created_by: role,
-    updated_by: "",
     // isFirstInsPaid: false,
-    canvasser_comment: "",
-    // pso_doc: "",
-    // registration_doc: "",
   });
 
   const [suretyDetails, setSuretyDetails] = useState({
@@ -985,7 +974,6 @@ const ApplicationForm = ({
       "country",
       "pincode",
       "mobile_no",
-      "alter_mobile_no",
       "city",
     ];
     const commonRolesFields = [
@@ -995,6 +983,7 @@ const ApplicationForm = ({
       "emp_rights",
       "pan_number",
       "reporting_manager",
+      "ref_amt"
     ];
 
     // const requiredFileFields = [
@@ -1030,6 +1019,7 @@ const ApplicationForm = ({
       "introducer_type",
       "agent_commission",
       "nominee_contact",
+      "alt_mobile_no",
     ];
 
     const specificRolesFields = pathname === "/hr" ? [] : [];
@@ -1573,7 +1563,7 @@ const ApplicationForm = ({
   };
 
   const [rocData, setRocData] = useState(rocDetails[0] || {});
-  // console.log("rocDetas...",rocData)
+
 
   const handleRocChange = (event) => {
     const { name, value } = event.target;
@@ -1602,7 +1592,6 @@ const ApplicationForm = ({
         closeModal(false);
         updateApi();
       }
-      console.log("Changes saved:", response.data);
     } catch (error) {
       console.error("Error saving changes:", error);
     }
@@ -1615,7 +1604,6 @@ const ApplicationForm = ({
     "commercial_property",
   ];
   const roleActions = "hr";
-  // console.log("selected...",selected)
   function handleConfiguration(configrationText, index) {
     if (
       configrationText === "group_update" &&
@@ -1657,7 +1645,6 @@ const ApplicationForm = ({
     // }else if(configrationText==='group_update',index===4){
     //   toast.success("Group Roc Details")
     // }
-  console.log("currentIndex", currentIndex, selected);
 
   return (
     <>
@@ -2662,20 +2649,7 @@ const ApplicationForm = ({
                           />
                         </Grid>
                       )}
-                      {pathname == "/hr/employeelist" && (
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <InputComponent
-                            isLabel
-                            label={"City"}
-                            size={"small"}
-                            name={"city"}
-                            value={newHrData.city}
-                            onChange={handleInputChange}
-                            capital
-                            letter
-                          />
-                        </Grid>
-                      )}
+                     
                       {pathname !== "/hr" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <InputComponent
@@ -2925,13 +2899,17 @@ const ApplicationForm = ({
                         </Grid>
                       )}
                        {pathname == "/hr" && (
-                        <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                          <TextAreaComponent
-                            textAreaLabel={"City"}
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <InputComponent
+                            isLabel
+                            label={"City"}
+                            size={"small"}
                             name={"city"}
-                            value={newHrData.city || ""}
+                            value={newHrData.city}
                             onChange={handleInputChange}
-                            error={ErrorMessage.address}
+                            capital
+                            letter
+                            helperText={ErrorMessage.city}
                           />
                         </Grid>
                       )}
@@ -2990,20 +2968,6 @@ const ApplicationForm = ({
                             value={newHrData.mobile_no}
                             onChange={handleInputChange}
                             helperText={ErrorMessage.mobile_no}
-                            phone_number
-                          />
-                        </Grid>
-                      )}
-                      {pathname == "/hr" && (
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <InputComponent
-                            isLabel
-                            label={"Alternative mobile_no"}
-                            size={"small"}
-                            name={"alter_mobile_no"}
-                            value={newHrData.alter_mobile_no}
-                            onChange={handleInputChange}
-                            helperText={ErrorMessage.alter_mobile_no}
                             phone_number
                           />
                         </Grid>
@@ -3075,14 +3039,13 @@ const ApplicationForm = ({
                       )}
                       {pathname == "/hr" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <InputComponent
+                          <DropDown
                             isLabel
                             label={"Employee Rights"}
-                            size={"small"}
+                            data={employeeRights}
                             name={"emp_rights"}
                             value={newHrData.emp_rights}
                             onChange={handleInputChange}
-                            // capital={true}
                             helperText={ErrorMessage.emp_rights}
                           />
                         </Grid>
@@ -3098,6 +3061,20 @@ const ApplicationForm = ({
                             onChange={handleInputChange}
                             capital={true}
                             helperText={ErrorMessage.pan_number}
+                          />
+                        </Grid>
+                      )}
+                       {pathname == "/hr" && (
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <InputComponent
+                            isLabel
+                            label={"Referal Amount"}
+                            size={"small"}
+                            name={"ref_amt"}
+                            value={newHrData.ref_amt}
+                            onChange={handleInputChange}
+                            capital={true}
+                            helperText={ErrorMessage.ref_amt}
                           />
                         </Grid>
                       )}
@@ -4018,20 +3995,6 @@ const ApplicationForm = ({
                           />
                         </Grid>
                       )}
-                      {pathname == "/hr/employeelist" && (
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <InputComponent
-                            isLabel
-                            label={"Alternative mobile_no"}
-                            size={"small"}
-                            name={"alter_mobile_no"}
-                            value={editApplication.alter_mobile_no || ""}
-                            onChange={handleApplicationEdit}
-                            helperText={ErrorMessage.alter_mobile_no}
-                            phone_number
-                          />
-                        </Grid>
-                      )}
                     </Grid>
                   )}
                   {selected === "other_details" && (
@@ -4368,7 +4331,7 @@ const ApplicationForm = ({
                   )}
                   {selected === "proposed_surety" && (
                     <Grid container spacing={2} p={3}>
-                      {role === "senior_manager" && (
+                      {/* {role === "senior_manager" && (
                         <Box sx={{ display: "flex", width: "100%", justifyContent: "flex-end", paddingInlineEnd: '3rem' }}>
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
                             <Button
@@ -4381,7 +4344,7 @@ const ApplicationForm = ({
                             </Button>
                           </Box>
                         </Box>
-                      )}
+                      )} */}
                       {role === "senior_manager" && paymentSurety && (
                         <Grid container spacing={2} p={3}>
                           {pathname !== "/hr/employeelist" && (
@@ -5165,15 +5128,13 @@ const ApplicationForm = ({
                       )}
                       {pathname == "/hr/employeelist" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <InputComponent
+                          <DropDown
                             isLabel
                             label={"Employee Rights"}
-                            size={"small"}
+                            data={employeeRights}
                             name={"emp_rights"}
                             value={editApplication.emp_rights}
                             onChange={handleApplicationEdit}
-                            // capital={true}
-                            helperText={ErrorMessage.emp_rights}
                           />
                         </Grid>
                       )}
@@ -5187,7 +5148,6 @@ const ApplicationForm = ({
                             value={editApplication.pan_number}
                             onChange={handleApplicationEdit}
                             capital={true}
-                            helperText={ErrorMessage.pan_number}
                           />
                         </Grid>
                       )}
@@ -5357,7 +5317,7 @@ const ApplicationForm = ({
                       </Grid>
                     </Grid>
                   )}
-                    {/* {(selected === "document_details" && pathname == "/hr") && (
+                    {(selected === "document_details" && pathname == "/hr") && (
                     <Grid container spacing={2} p={1} mt={3}>
                       <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                         <FileUpload
@@ -5370,7 +5330,7 @@ const ApplicationForm = ({
                       </Grid>
                    
                     </Grid>
-                  )} */}
+                  )}
                   {selected === "document_details" &&
                     pathname !== "/hr" && (
                       <Grid container spacing={2} mt={3}>
@@ -6174,7 +6134,7 @@ const ApplicationForm = ({
             />
           </Grid>
           <Grid item xl={4.2} lg={4.2} md={4.2} sm={6.7} xs={6.7}>
-            {selected !== "group_basic_details" && selected !== "personal_details" && selected !== "proposed_surety" && selected !== "family_chit_details" && selected !== "other_details" && selected !== "address_details" &&
+            {selected !== "group_basic_details" && selected !== "personal_details" && selected !== "proposed_surety" && selected !== "family_chit_details" && selected !== "other_details" && selected !== "address_details" && selected !== "roles&rights" &&
               selected !== "auction_details" && (
                 <TouchButton
                   text={"Save"}
