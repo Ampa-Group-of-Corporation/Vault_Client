@@ -162,8 +162,6 @@ const EmployeeList = () => {
     setSelectedYear(null);
   };
 
-
-
   return (
     <div>
       <Card sx={{ background: background_color }}>
@@ -258,7 +256,7 @@ const EmployeeList = () => {
 
               <ApplicationForm
                 data={arr}
-                configrationText={"application_update"}
+                configrationText={"employee_updated"}
                 modalForm
                 hoverIndex={hoverIndex}
                 setHoverIndex={setHoverIndex}

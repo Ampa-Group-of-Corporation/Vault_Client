@@ -22,7 +22,7 @@ async function getResource({ resourceType, group_id = null, id = null }) {
 }
 
 // Post resource API
-async function postResource({ resourceType, data, id, group_id = null,chit_id =null, applicantId =null, customHeaders = {}, successMessage = null, errorMessage =null}) {
+async function postResource({ resourceType, data, id, group_id = null,chit_id =null,emp_id = null, applicantId =null, customHeaders = {}, successMessage = null, errorMessage =null}) {
   let url = `${resourceType}`;
   if (group_id && id) {
     url += `?group_id=${group_id}&id=${id}`;
@@ -34,6 +34,9 @@ async function postResource({ resourceType, data, id, group_id = null,chit_id =n
     url += `?applicant_id=${applicantId}`;
   }else if(chit_id){
     url += `?chit_id=${chit_id}`;
+  }
+  else if(emp_id){
+    url += `?emp_id=${emp_id}`;
   }
   try {
     const response = await instance.post(url, data, {
@@ -51,7 +54,7 @@ async function postResource({ resourceType, data, id, group_id = null,chit_id =n
   }
 }
 
-async function putResource({ resourceType, data, id, group_id = null,applicantId =null,chit_id =null, name = null, customHeaders = {}, successMessage = null, errorMessage = null }) {
+async function putResource({ resourceType, data, id, group_id = null,applicantId =null,chit_id =null,emp_id = null, name = null, customHeaders = {}, successMessage = null, errorMessage = null }) {
   let url = `${resourceType}`;
   if (group_id && id) {
     url += `?group_id=${group_id}&id=${id}`;
@@ -63,6 +66,9 @@ async function putResource({ resourceType, data, id, group_id = null,applicantId
     url += `?applicant_id=${applicantId}`;
   }else if(chit_id){
     url += `?chit_id=${chit_id}`;
+  }
+  else if(emp_id){
+    url += `?emp_id=${emp_id}`;
   }
   try {
     const response = await instance.put(url, data, {
@@ -96,7 +102,7 @@ export const fetchDynamicResource = createAsyncThunk(
 
 export const createDynamicResource = createAsyncThunk(
   "resource/createDynamic",
-  async ({ resourceType, data, group_id = null,chit_id =null, name = null, customHeaders = {}, applicantId =null, successMessage = null, errorMessage =null, }, { rejectWithValue }) => {
+  async ({ resourceType, data, group_id = null,chit_id =null, emp_id = null, name = null, customHeaders = {}, applicantId =null, successMessage = null, errorMessage =null, }, { rejectWithValue }) => {
     try {
       const responseData = await postResource({
         resourceType,
@@ -106,6 +112,7 @@ export const createDynamicResource = createAsyncThunk(
         errorMessage ,
         applicantId,
         customHeaders,
+        emp_id,
         name,
         chit_id
       });
@@ -120,7 +127,7 @@ export const createDynamicResource = createAsyncThunk(
 
 export const updateDynamicResource = createAsyncThunk(
   "resource/updateDynamic",
-  async ({ resourceType, data,id, group_id = null, name = null,applicantId = null, customHeaders = {}, successMessage = null, errorMessage = null }, { rejectWithValue }) => {
+  async ({ resourceType, data,id, group_id = null, name = null,applicantId = null,emp_id =null, customHeaders = {}, successMessage = null, errorMessage = null }, { rejectWithValue }) => {
     try {
       const responseData = await putResource({
         resourceType,
@@ -128,6 +135,7 @@ export const updateDynamicResource = createAsyncThunk(
         id,
         group_id,
         name,
+        emp_id,
         applicantId,
         successMessage,
         errorMessage,
@@ -199,9 +207,16 @@ const ResourceSlice = createSlice({
         state.error = null;
       })
       .addCase(updateDynamicResource.fulfilled, (state, action) => {
-        const { resourceType, data, id } = action.payload; 
+        const { resourceType, data } = action.payload; 
         state.loading = false;
-        const index = state.resources[resourceType]?.findIndex(item => item.id === data.id);
+        if (!state.resources[resourceType]) {
+          state.resources[resourceType] = [];
+        }
+      
+        const index = state.resources[resourceType]?.findIndex(
+          (item) => item?.id === data?.id
+        );
+      
         if (index !== -1) {
           state.resources[resourceType][index] = data;
         } else {
