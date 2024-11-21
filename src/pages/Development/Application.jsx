@@ -24,7 +24,7 @@ import ModalComponent from "../../components/ModalComponent";
 import Dialog from "@mui/material/Dialog";
 import Loader from "../../components/loader/Loader";
 import { useDispatch, useSelector } from "react-redux";
-import { createDynamicResource, fetchDynamicResource, selectAllApplications, selectAllChits, selectAllMainApplication, selectTransferedApplications } from "../../redux/resourceSlice";
+import { createDynamicResource, fetchDynamicResource, selectAllApplications, selectAllBranch, selectAllChits, selectAllMainApplication, selectTransferedApplications } from "../../redux/resourceSlice";
 import { CheckBox } from "@mui/icons-material";
 import CheckBoxComponent from "../../components/CheckBoxComponent";
 import DropDown from "../../components/DropDown";
@@ -318,6 +318,7 @@ const Application = () => {
   const [loadedTabs, setLoadedTabs] = useState({});
   const [showForm, setShowForm] = useState(false);
   const [selectedRowData, setSelectedRowData] = useState(false);
+  const getAllBranch = useSelector(selectAllBranch)
   const applications = useSelector(selectAllApplications)
   const getMainApplication = useSelector(selectAllMainApplication)
   const getAllChits = useSelector(selectAllChits)
@@ -360,6 +361,8 @@ const Application = () => {
   useEffect(() => {
     dispatch(fetchDynamicResource({ resourceType: "getAllTransferedApplications" }));
   }, [dispatch]);
+
+
 
   useEffect(() => {
     setChitIds(getAllChits)

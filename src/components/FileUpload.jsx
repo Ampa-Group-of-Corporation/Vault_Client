@@ -113,17 +113,17 @@ const UploadField = ({ fileName, onFileChange }) => {
   );
 };
 
-const FileUpload = ({ labels, onFileChange,data ,errorText ,setErrorMessage }) => {
+const FileUpload = ({ labels, onFileChange,data ,errorText ,setErrorMessage ,editApplication,isEdit}) => {
   const labelKeyMap = {
-    "Personal Photo": "profile_pic",
+    "Personal Photo": "personal_photo",
     "Aadhar Card": "aadhar_card",
     "Pan Card": "pan_card",
-    "Bank Passbook": "bank_book",
-    "Driving License": "driving_card",
+    "Bank Passbook": "bank_passbook",
+    "Driving License": "driving_license",
     "Voter ID": "voter_id",
     "Smart Card": "smart_card",
-    "Sign Img": "sign_img",
-    "Pass Port": "passport_card" ,
+    "Sign Img": "signature",
+    "Passport": "passport" ,
     "Registration Document": "registration_doc",
     "PSO Document": "pso_doc",
     "Others Document":"others_document",
@@ -155,11 +155,14 @@ const FileUpload = ({ labels, onFileChange,data ,errorText ,setErrorMessage }) =
               onFileChange={(file) => {
                 if (pathname === "/hr") {
                   onFileChange("newHrData", key, file);
+                } else if (pathname === "/hr/employeelist" || pathname === "/development/application"){
+                  onFileChange("editDetails", key, file);
                 } else if (pathname === "/development/application") {  // Add new condition for surety details
-                  onFileChange("suretyDetails", key, file);
-                } else {
-                  onFileChange("newApplicationForm", key, file);
+                  onFileChange("newApplicationForm", key, file); 
                 }
+                //  else if (pathname === "/development/application"){
+                //   onFileChange("suretyDetails", key, file);
+                // }
                 // if (file) {
                 //   setErrorMessage((prevErrors) => ({
                 //     ...prevErrors,
@@ -187,6 +190,7 @@ const FileUpload = ({ labels, onFileChange,data ,errorText ,setErrorMessage }) =
         );
       })}
     </Grid>
+   
   );
 };
 export default FileUpload;
