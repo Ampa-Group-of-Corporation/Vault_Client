@@ -284,16 +284,6 @@ const Dashboard = () => {
                 </Button>
               </Box>
             </Grid>
-            <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
-              <Box sx={{ display: "flex" }}>
-                {" "}
-                <TouchButton
-                  text={"Spinner"}
-                  onClick={handleSeriesModalOpen}
-                  style={{ marginTop: 3 }}
-                />
-              </Box>
-            </Grid>
           </Grid>
 
           <Box p={1}>
@@ -325,14 +315,6 @@ const Dashboard = () => {
               update={getAllGroups}
             />
           )}
-          <ModalComponent
-            open={modelCreation}
-            onClose={handleonCloseModal}
-            spinCretion
-            // selectedData={modelCreation}
-            width={"600px"}
-            // update={getAllGroups}
-          />
         </Box>
       </Card>
       <Modal
