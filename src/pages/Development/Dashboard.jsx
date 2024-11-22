@@ -102,32 +102,36 @@ const Dashboard = () => {
     { id: 6, head: "active_status" },
   ];
 
+  const fetchChitIds = async () => {
+    try {
+      const response = await instance.get("getAllChits");
+      if (response.status === 200) {
+        setChitIds(response?.data);
+      }
+    } catch (error) {
+      console.error("Error fetching chit IDs:", error);
+    }
+  };
   const getAllGroups = async () => {
     setLoading(true);
     try {
       const response = await instance.get("getGroups");
-      setSeriesCreation(response?.data);
-      setLoading(false);
+      if (response.status === 200) {
+        setSeriesCreation(response?.data);
+        fetchChitIds();
+        setLoading(false);
+      }
     } catch (error) {
       console.error("Error fetching data:", error);
+      setLoading(false);
     }
   };
+
   useEffect(() => {
     getAllGroups();
-  }, []);
-
-  useEffect(() => {
-    const fetchChitIds = async () => {
-      try {
-        const response = await instance.get("getAllChits?chits=all");
-        setChitIds(response?.data);
-      } catch (error) {
-        console.error("Error fetching chit IDs:", error);
-      }
-    };
-
     fetchChitIds();
   }, []);
+
   const date = selectedDate
     ? moment(selectedDate?.target?.value).format("DD-MM-YYYY")
     : selectedDate;
@@ -250,7 +254,6 @@ const Dashboard = () => {
               <DropDown
                 isLabel
                 label={"Status"}
-                isSearch
                 data={status}
                 value={filteredStatus}
                 onChange={(e) => setFilteredStatus(e.target.value)}
@@ -279,6 +282,16 @@ const Dashboard = () => {
                 >
                   Reset
                 </Button>
+              </Box>
+            </Grid>
+            <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
+              <Box sx={{ display: "flex" }}>
+                {" "}
+                <TouchButton
+                  text={"Spinner"}
+                  onClick={handleSeriesModalOpen}
+                  style={{ marginTop: 3 }}
+                />
               </Box>
             </Grid>
           </Grid>
@@ -312,6 +325,14 @@ const Dashboard = () => {
               update={getAllGroups}
             />
           )}
+          <ModalComponent
+            open={modelCreation}
+            onClose={handleonCloseModal}
+            spinCretion
+            // selectedData={modelCreation}
+            width={"600px"}
+            // update={getAllGroups}
+          />
         </Box>
       </Card>
       <Modal

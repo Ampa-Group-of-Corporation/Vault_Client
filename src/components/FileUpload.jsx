@@ -13,7 +13,7 @@ const FileUploadContainer = styled.div`
 
 const FileSelect = styled.div`
   display: block;
-  border: 1px solid  #ffffff;
+  border: 1px solid #ffffff;
   border-radius: 10px;
   color: #ffffff;
   cursor: pointer;
@@ -61,9 +61,13 @@ const FileSelectName = styled.div`
   line-height: 40px;
   display: inline-flex;
   padding: 0 10px;
-  // width: 200px;
-  background: #3e4675
   color: #000a49;
+  background: #3e4675;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+  max-width: 600px;
 `;
 
 const FileInput = styled.input`
@@ -75,37 +79,55 @@ const FileInput = styled.input`
   top: 0;
   left: 0;
   opacity: 0;
- 
 `;
 
 const UploadField = ({ fileName, onFileChange }) => {
-  const [selectedFileName, setSelectedFileName] = useState(fileName || ""); 
+  const [selectedFileName, setSelectedFileName] = useState(fileName || "");
 
   const handleFileChange = (event) => {
     const file = event.target.files[0];
     if (file) {
-      setSelectedFileName(file.name); 
-      onFileChange(file); 
+      setSelectedFileName(file.name);
+      onFileChange(file);
     } else {
-      setSelectedFileName(""); 
+      setSelectedFileName("");
       onFileChange(null);
     }
   };
 
   return (
     <Box>
-      <FileUploadContainer>
+      <FileUploadContainer className="selectedfile">
         <FileSelect className={selectedFileName ? "active" : ""}>
           <FileSelectButton>Browse</FileSelectButton>
-          <FileSelectName style={{fontSize:12,fontWeight:600,fontFamily:'garet'}}>
-            {selectedFileName || "No file chosen..."} 
+
+          <FileSelectName
+            style={{
+              fontSize: 12,
+              fontWeight: 600,
+              fontFamily: "garet",
+              maxWidth: window.innerWidth <= 250 ? "180px" : "200px",
+            }}
+          >
+            <div
+              style={{
+                display: "inline-block",
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                maxWidth: window.innerWidth <= 250 ? "180px" : "200px",
+              }}
+            >
+              {" "}
+              {selectedFileName || "No file chosen..."}
+            </div>
           </FileSelectName>
+
           <FileInput
             type="file"
             name="chooseFile"
             id="chooseFile"
             onChange={handleFileChange}
-           
           />
         </FileSelect>
       </FileUploadContainer>
@@ -113,21 +135,27 @@ const UploadField = ({ fileName, onFileChange }) => {
   );
 };
 
-const FileUpload = ({ labels, onFileChange,data ,errorText ,setErrorMessage ,editApplication,isEdit}) => {
+const FileUpload = ({
+  labels,
+  onFileChange,
+  data,
+  errorText,
+  setErrorMessage,
+}) => {
   const labelKeyMap = {
-    "Personal Photo": "personal_photo",
+    "Personal Photo": "profile_pic",
     "Aadhar Card": "aadhar_card",
     "Pan Card": "pan_card",
-    "Bank Passbook": "bank_passbook",
-    "Driving License": "driving_license",
+    "Bank Passbook": "bank_book",
+    "Driving License": "driving_card",
     "Voter ID": "voter_id",
     "Smart Card": "smart_card",
-    "Sign Img": "signature",
-    "Passport": "passport" ,
+    "Sign Img": "sign_img",
+    "Pass Port": "passport_card",
     "Registration Document": "registration_doc",
     "PSO Document": "pso_doc",
-    "Others Document":"others_document",
-    "Surety Attachment":"surety_attachment"
+    "Others Document": "others_document",
+    "Surety Attachment": "surety_attachment",
   };
 
   const { pathname } = useLocation();
@@ -155,14 +183,12 @@ const FileUpload = ({ labels, onFileChange,data ,errorText ,setErrorMessage ,edi
               onFileChange={(file) => {
                 if (pathname === "/hr") {
                   onFileChange("newHrData", key, file);
-                } else if (pathname === "/hr/employeelist" || pathname === "/development/application"){
-                  onFileChange("editDetails", key, file);
-                } else if (pathname === "/development/application") {  // Add new condition for surety details
-                  onFileChange("newApplicationForm", key, file); 
+                } else if (pathname === "/development/application") {
+                  // Add new condition for surety details
+                  onFileChange("suretyDetails", key, file);
+                } else {
+                  onFileChange("newApplicationForm", key, file);
                 }
-                //  else if (pathname === "/development/application"){
-                //   onFileChange("suretyDetails", key, file);
-                // }
                 // if (file) {
                 //   setErrorMessage((prevErrors) => ({
                 //     ...prevErrors,
@@ -170,27 +196,25 @@ const FileUpload = ({ labels, onFileChange,data ,errorText ,setErrorMessage ,edi
                 //   }));
                 // }
               }}
-              
             />
-          
-              {errorMessage && (
-          <Box
-            sx={{
-              fontSize: '12px',
-              marginTop: '4px',
-              fontWeight: "500",
-              color: "#f3de05",
-              fontFamily: 'Garet',
-            }}
-          >
-            {errorMessage}
-          </Box>
-        )}
+
+            {errorMessage && (
+              <Box
+                sx={{
+                  fontSize: "12px",
+                  marginTop: "4px",
+                  fontWeight: "500",
+                  color: "#f3de05",
+                  fontFamily: "Garet",
+                }}
+              >
+                {errorMessage}
+              </Box>
+            )}
           </Grid>
         );
       })}
     </Grid>
-   
   );
 };
 export default FileUpload;
