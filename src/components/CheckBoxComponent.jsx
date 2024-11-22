@@ -19,14 +19,18 @@ const CheckBoxComponent = ({ name, checkLabel, checked, onChange, size ,onClick}
           <Checkbox
             checked={checked}
             onChange={handleCheckboxChange}
-            sx={{ color: "#b1d0e0" }}
+            sx={{ color: "#ffff",
+              "&.Mui-checked": {
+                color: "#ffff", 
+              },
+             }}
             size={size}
             onClick={onClick}
           />
         }
         label={checkLabel}
         sx={{
-          color: "#b1d0e0",
+          color: "#ffff",
           fontSize: 1,
           "& .css-1aoddnl-MuiButtonBase-root-MuiCheckbox-root": {
             padding: 0,
