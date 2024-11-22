@@ -23,6 +23,7 @@ import {
   updateDynamicResource,
   selectAllChits,
   selectAllBranch,
+  selectAllApplications,
 } from "../redux/resourceSlice";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -461,6 +462,7 @@ const ApplicationForm = ({
   const [terminationDate, setTerminationDate] = useState("");
   const [firstAuctionDate, setFirstAuctionDate] = useState("");
   const [nextAuctionDate, setNextAuctionDate] = useState("");
+  const getAllApplications = useSelector(selectAllApplications)
   const getAllBranch = useSelector(selectAllBranch)
   const { pathname } = useLocation();
   const currentIndex = data.findIndex((item) => item.name === selected);
@@ -557,27 +559,6 @@ const ApplicationForm = ({
     // isFirstInsPaid: false,
   });
 
-  // const [suretyDetails, setSuretyDetails] = useState({
-  //   surety_type: "",
-  //   personal_surety_type: "",
-  //   employee_type: "",
-  //   property_type: "",
-  //   property_value: "",
-  //   undertaking_months: "",
-  //   no_of_guarantee: "",
-  //   employee_type: "",
-  //   annual_salary: "",
-  //   surety_address: "",
-  //   surety_comment: "",
-  //   surety_future_due: "",
-  //   surety_chit_id: "",
-  //   surety_lot_no: "",
-  //   other_surety_type: "",
-  //   surety_attachment: "",
-
-  // })
-
-
   const [selectedProperties, setSelectedProperties] = useState(null);
 
 
@@ -670,7 +651,7 @@ const ApplicationForm = ({
         }));
       }
       if (name === "introducer_type") setSelectedState(value);
-      if (name === "dob") setSelectedDate(value);
+      // if (name === "dob") setSelectedDate(value);
     }
   };
 
@@ -685,14 +666,7 @@ const ApplicationForm = ({
         ...prevData,
         [key]: file,
       }));
-    } 
-    // else if (formType === "suretyDetails") {
-    //   setSuretyDetails((prevDetails) => ({
-    //     ...prevDetails,
-    //     [key]: file,
-    //   }));
-    // } 
-    else if (formType === "editDetails") {
+    }else if (formType === "editDetails") {
       setEditApplication((prevData) => ({
         ...prevData,
         [key]: file,
@@ -725,6 +699,12 @@ const ApplicationForm = ({
     if (name === "personal_surety_type") {
       setSelectedPersonalSurety(value);
     }
+    if(name === "surety_chit_id"){
+      setEditApplication((prev) => ({
+       ...prev,
+       surety_lot_no: "",
+      }));
+    }
     setEditApplication((prev) => ({
       ...prev,
       [name]: value,
@@ -732,10 +712,26 @@ const ApplicationForm = ({
 
   };
 
- 
-
 
   const cachedData = useMemo(() => getAllChits, []);
+
+  const getallChit = cachedData
+  .slice(0, itemsToShow)
+  .map((chit) => ({
+    id: chit.id,
+    name: chit.name,
+  }))
+
+  const filteredApplications = getAllApplications.filter(
+    (application) =>
+      application.chit_id?.toLowerCase() === editApplication?.surety_chit_id?.toLowerCase()
+  );
+
+  const applicantOptions = filteredApplications.map((application, index) => ({
+    id: index,
+    name: application.lot_no,
+  }));
+
 
   const loadMoreItems = () => {
     if (itemsToShow < cachedData?.length) {
@@ -818,72 +814,6 @@ const ApplicationForm = ({
   };
   
   
-  // const handleSaveSurety = async () => {
-
-  //   const postData = {
-  //     surety_type: editApplication.surety_type,
-  //     surety_comment: editApplication.surety_comment,
-
-  //     ...(["chit_undertaking", "full_settlement", "continuous_property", "final_settlement"].includes(editApplication.surety_type) && {
-  //       surety_chit_id: editApplication.surety_chit_id,
-  //       surety_future_due: editApplication.surety_future_due,
-  //       surety_lot_no: editApplication.surety_lot_no,
-  //     }),
-  //     ...(editApplication.surety_type === "undertaking" && {
-  //       undertaking_months: editApplication.undertaking_months,
-  //     }),
-
-  //     ...(editApplication.surety_type === "property_security" && {
-  //       property_type: editApplication.property_type,
-  //       property_value: editApplication.property_value,
-  //     }),
-
-  //     ...(editApplication.surety_type === "personal_surety_type" && {
-  //       personal_surety_type: editApplication.personal_surety_type,
-  //       surety_address: editApplication.surety_address,
-  //       ...((editApplication.personal_surety_type === "employee_surety" ||
-  //         editApplication.personal_surety_type === "business_surety") && {
-  //         employee_type: editApplication.employee_type,
-  //         no_of_guarantee: editApplication.no_of_guarantee,
-  //         annual_salary: editApplication.annual_salary,
-  //       }),
-  //     }),
-
-  //     ...(editApplication.surety_type === "other_surety_type" && {
-  //       surety_attachment: editApplication.surety_attachment,
-  //       other_surety_type: editApplication.other_surety_type,
-  //     }),
-
-  //   };
-  //   console.log(postData," before set the surwetyDetaisl");
-
-  //   try {
-  //     await dispatch(
-  //       createDynamicResource({
-  //         resourceType: `updateSuretyDetails/${editApplication?.applicant_id}`,
-  //         data: postData,
-  //         customHeaders: {
-  //           "Content-Type": "multipart/form-data"
-  //         },
-  //         successMessage: "Surety Details Updated successfully",
-  //         errorMessage: "Failed to fetch Surety Details",
-        
-  //       })
-        
-  //     ).unwrap();
-  //     await dispatch(
-  //       fetchDynamicResource({
-  //         resourceType: "getAllApplications",
-  //       })
-  //     );
-  //     console.log(postData," after set the surwetyDetaisl");
-      
-  //   } catch (error) {
-  //     console.error("Error updating surety details:", error);
-  //   }
-
-  // };
-
   const handleSaveSurety = async () => {
     const postData = {
       surety_type: editApplication.surety_type,
@@ -1175,11 +1105,7 @@ const ApplicationForm = ({
     } else {
       handleSaveApplication();
     }
-    // handleNext();
   };
-  // const handleRequestClick = () => {
-  //   setTriggerRequestAlert(true);
-  // };
 
   const handleSelectedSurety = (e) => {
 
@@ -1222,18 +1148,6 @@ const ApplicationForm = ({
     }
   }, [editApplication, commonApplicationLabels]);
   
-  // const handleDocumentChange = (event) => {
-  //   const { value } = event.target;
-  //   if (value.length > 4) {
-  //     return;
-  //   } else if (value.length < 4) {
-  //     setError(true);
-  //   } else {
-  //     setError(false);
-  //   }
-  //   setSelectedDocuments(value);
-  // };
-
   const handleDocumentChange = (event) => {
     const { value } = event.target;
   
@@ -1259,52 +1173,27 @@ const ApplicationForm = ({
   };
   
   
-  
-
   const handleChange = (e) => {
     const selectValue = e.target.value;
     setSelectedState(selectValue);
   };
 
-  // const handleSelectSurity = (e) => {
-  //   const selectedSurity = e.target.value;
-  //   setSelectedSurity(selectedSurity);
-  //   setSelectedPersonalSurety(null);
-  //   setSelectedPersonalProperty(null);
-  // };
 
   const handleSelectMode = (event) => {
     setSelectedMode(event.target.value);
   };
 
-  // Handle dropdown change
+
   const handleDropdownChange = (event) => {
     setDropdownValue(event.target.value);
   };
 
-  // const handleSelectPersonalSurety = (e) => {
-  //   const selectValue = e.target.value;
-  //   setSelectedPersonalSurety(selectValue);
-  // };
-  // const handleSelectPersonalProperty = (e) => {
-  //   const selectValue = e.target.value;
-  //   setSelectedPersonalProperty(selectValue);
-  // };
-  // const handleSave = () => {
-  //   Helpers.notifySuccess("Form Submitted Successfully !");
-  // };
 
   const handlePrev = () => {
     if (currentIndex > 0) {
       setSelected(data[currentIndex - 1].name);
     }
   };
-
-  // const handleNext = () => {
-  //   if (currentIndex < data?.length) {
-  //     setSelected(data[currentIndex + 1].name);
-  //   }
-  // };
 
 
   const isHRPath = pathname === "/hr";
@@ -1517,7 +1406,6 @@ const ApplicationForm = ({
     } else if (integerFields.includes(name)) {
       parsedValue = parseInt(value, 10);
     }
-
     setEditApplication((prevState) => ({
       ...prevState,
       [name]: parsedValue,
@@ -1534,9 +1422,6 @@ const ApplicationForm = ({
     }
     if (name === "marital_status") {
       setSelectedStatus(value);
-    }
-    if (name === "dob") {
-      setApplicantDob(value);
     }
   };
 
@@ -1811,15 +1696,6 @@ const ApplicationForm = ({
 
   return (
     <>
-      {/* {modelEmployee && (
-      <Grid
-        container
-        spacing={2}
-        sx={{ height: "95vh" }}
-        >
-          <h1>Employee Details</h1>
-        </Grid>
-    )} */}
       {modalForm && (
         <Grid container spacing={2} sx={{ height: "95vh" }}>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -1895,7 +1771,6 @@ const ApplicationForm = ({
                 },
               }}
             >
-
               {selected === "group_basic_details" && (
                 <Grid container spacing={2} p={3}>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -2396,12 +2271,7 @@ const ApplicationForm = ({
                           <DropDown
                             isLabel
                             label={"Chit ID"}
-                            data={cachedData
-                              .slice(0, itemsToShow)
-                              .map((chit) => ({
-                                id: chit.id,
-                                name: chit.name,
-                              }))}
+                            data={getallChit}
                             // data={chitList}
                             name={"chit_id"}
                             value={newApplicationForm.chit_id}
@@ -2550,8 +2420,8 @@ const ApplicationForm = ({
                           <DateComponent
                             label={"Date of birth"}
                             name={"dob"}
-                            // value={newApplicationForm.dob}
-                            value={selectedDate}
+                            value={newApplicationForm.dob}
+                            // value={selectedDate}
                             onChange={handleInputChange}
                             error={ErrorMessage.dob}
                           />
@@ -3692,12 +3562,7 @@ const ApplicationForm = ({
                             name={"chit_id"}
                             value={editApplication?.chit_id}
                             size={"small"}
-                            data={cachedData
-                              .slice(0, itemsToShow)
-                              .map((chit) => ({
-                                id: chit.id,
-                                name: chit.name,
-                              }))}
+                            data={getallChit}
                             onChange={handleApplicationEdit}
                             isSearch
                             onScroll={handleScroll}
@@ -3895,7 +3760,7 @@ const ApplicationForm = ({
                             label={"Date of birth"}
                             name={"dob"}
                             size={"small"}
-                            // defaultValue={editApplication?.dob ? formatDateToKolkata(editApplication?.dob) : applicantDob}
+                            value={editApplication?.dob}
                             onChange={handleApplicationEdit}
                           />
                         </Grid>
@@ -3949,7 +3814,7 @@ const ApplicationForm = ({
                             label={"Date of birth"}
                             name={"dob"}
                             size={"small"}
-                            // defaultValue={editApplication?.dob ? formatDateToKolkata(editApplication?.dob) : applicantDob}
+                            value={editApplication?.dob}
                             onChange={handleApplicationEdit}
                           />
                         </Grid>
@@ -4598,7 +4463,7 @@ const ApplicationForm = ({
                                   data={PropertySecurity}
                                   name={"property_type"}
                                   value={
-                                    // suretyDetails?.property_type ||
+                                   
                                     editApplication?.property_type
                                   }
                                   onChange={handleSuretyChange}
@@ -4720,7 +4585,6 @@ const ApplicationForm = ({
                                   size={"small"}
                                   name={"undertaking_months"}
                                   value={
-                                    // suretyDetails?.undertaking_months ||
                                     editApplication?.undertaking_months
                                   }
                                   onChange={handleSuretyChange}
@@ -4739,7 +4603,6 @@ const ApplicationForm = ({
                                   data={otherstype}
                                   name={"other_surety_type"}
                                   value={
-                                    // suretyDetails?.other_surety_type ||
                                     editApplication?.other_surety_type
                                   }
                                   onChange={handleSuretyChange}
@@ -4756,7 +4619,6 @@ const ApplicationForm = ({
                                   //  newHrData={newHrData}
                                   onFileChange={handleFileChange}
                                   data={
-                                    // suretyDetails ||
                                      editApplication}
                                 />
                               </Grid>
@@ -4772,7 +4634,6 @@ const ApplicationForm = ({
                                   data={personalSurety}
                                   name={"personal_surety_type"}
                                   value={
-                                    // suretyDetails?.personal_surety_type ||
                                     editApplication?.personal_surety_type
                                   }
                                   onChange={handleSuretyChange}
@@ -4792,7 +4653,6 @@ const ApplicationForm = ({
                                         data={employeeType}
                                         name="employee_type"
                                         value={
-                                          // suretyDetails?.employee_type ||
                                            editApplication?.employee_type}
                                         onChange={handleSuretyChange}
                                       />
@@ -4804,7 +4664,6 @@ const ApplicationForm = ({
                                         size="small"
                                         name="annual_salary"
                                         value={
-                                          // suretyDetails?.annual_salary ||
                                            editApplication?.annual_salary}
                                         onChange={handleSuretyChange}
                                       />
@@ -4816,7 +4675,6 @@ const ApplicationForm = ({
                                         size="small"
                                         name="number_of_guarantee"
                                         value={
-                                          // suretyDetails?.number_of_guarantee ||
                                            editApplication?.number_of_guarantee}
                                         onChange={handleSuretyChange}
                                       />
@@ -4830,7 +4688,6 @@ const ApplicationForm = ({
                                     size="small"
                                     name="surety_address"
                                     value={
-                                      // suretyDetails?.surety_address ||
                                        editApplication?.surety_address}
                                     onChange={handleSuretyChange}
                                   />
@@ -4855,15 +4712,9 @@ const ApplicationForm = ({
                                   <DropDown
                                     isLabel
                                     label={"Chit Id"}
-                                    data={cachedData
-                                      .slice(0, itemsToShow)
-                                      .map((chit) => ({
-                                        id: chit.id,
-                                        name: chit.name,
-                                      }))}
+                                    data={getallChit}
                                     name={"surety_chit_id"}
                                     value={
-                                      // suretyDetails?.surety_chit_id || 
                                       editApplication?.surety_chit_id}
                                     onChange={handleSuretyChange}
                                     isSearch
@@ -4876,7 +4727,6 @@ const ApplicationForm = ({
                                     size={"small"}
                                     name={"surety_lot_no"}
                                     value={
-                                      // suretyDetails?.surety_lot_no || 
                                       editApplication?.surety_lot_no}
                                     onChange={handleSuretyChange}
                                     number={true}
@@ -4889,7 +4739,6 @@ const ApplicationForm = ({
                                     size={"small"}
                                     name={"surety_future_due"}
                                     value={
-                                      // suretyDetails?.surety_future_due || 
                                       editApplication?.surety_future_due}
                                     onChange={handleSuretyChange}
                                     number={true}
@@ -4905,7 +4754,6 @@ const ApplicationForm = ({
                                 textAreaLabel={"Comments"}
                                 name={"surety_comment"}
                                 value={
-                                  // suretyDetails?.surety_comment ||
                                   editApplication?.surety_comment
                                 }
                                 onChange={handleSuretyChange}
@@ -4924,7 +4772,6 @@ const ApplicationForm = ({
                               data={surety_type}
                               name={"surety_type"}
                               value={
-                                // suretyDetails?.surety_type ||
                                 editApplication?.surety_type
                               }
                               onChange={handleSuretyChange}
@@ -4942,7 +4789,6 @@ const ApplicationForm = ({
                                 data={PropertySecurity}
                                 name={"property_type"}
                                 value={
-                                  // suretyDetails?.property_type ||
                                   editApplication?.property_type
                                 }
                                 onChange={handleSuretyChange}
@@ -5064,7 +4910,6 @@ const ApplicationForm = ({
                                 size={"small"}
                                 name={"undertaking_months"}
                                 value={
-                                  // suretyDetails?.undertaking_months ||
                                   editApplication?.undertaking_months
                                 }
                                 onChange={handleSuretyChange}
@@ -5083,7 +4928,6 @@ const ApplicationForm = ({
                                 data={otherstype}
                                 name={"other_surety_type"}
                                 value={
-                                  // suretyDetails?.other_surety_type ||
                                   editApplication?.other_surety_type
                                 }
                                 onChange={handleSuretyChange}
@@ -5100,7 +4944,6 @@ const ApplicationForm = ({
                                 //  newHrData={newHrData}
                                 onFileChange={handleFileChange}
                                 data={
-                                  // suretyDetails ||
                                    editApplication}
                               />
                             </Grid>
@@ -5116,7 +4959,6 @@ const ApplicationForm = ({
                                 data={personalSurety}
                                 name={"personal_surety_type"}
                                 value={
-                                  // suretyDetails?.personal_surety_type ||
                                   editApplication?.personal_surety_type
                                 }
                                 onChange={handleSuretyChange}
@@ -5136,7 +4978,6 @@ const ApplicationForm = ({
                                       data={employeeType}
                                       name="employee_type"
                                       value={
-                                        // suretyDetails?.employee_type ||
                                          editApplication?.employee_type}
                                       onChange={handleSuretyChange}
                                     />
@@ -5148,7 +4989,6 @@ const ApplicationForm = ({
                                       size="small"
                                       name="annual_salary"
                                       value={
-                                        // suretyDetails?.annual_salary ||
                                          editApplication?.annual_salary}
                                       onChange={handleSuretyChange}
                                     />
@@ -5160,7 +5000,6 @@ const ApplicationForm = ({
                                       size="small"
                                       name="number_of_guarantee"
                                       value={
-                                        // suretyDetails?.number_of_guarantee ||
                                          editApplication?.number_of_guarantee}
                                       onChange={handleSuretyChange}
                                     />
@@ -5174,7 +5013,6 @@ const ApplicationForm = ({
                                   size="small"
                                   name="surety_address"
                                   value={
-                                    // suretyDetails?.surety_address ||
                                      editApplication?.surety_address}
                                   onChange={handleSuretyChange}
                                 />
@@ -5199,31 +5037,23 @@ const ApplicationForm = ({
                                 <DropDown
                                   isLabel
                                   label={"Chit Id"}
-                                  data={cachedData
-                                    .slice(0, itemsToShow)
-                                    .map((chit) => ({
-                                      id: chit.id,
-                                      name: chit.name,
-                                    }))}
+                                  data={getallChit}
                                   name={"surety_chit_id"}
                                   value={
-                                    // suretyDetails?.surety_chit_id ||
                                      editApplication?.surety_chit_id}
                                   onChange={handleSuretyChange}
                                   isSearch
                                 />
                               </Grid>
                               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                                <InputComponent
+                              <DropDown
                                   isLabel
                                   label={"Lot No"}
-                                  size={"small"}
+                                  data={applicantOptions}
                                   name={"surety_lot_no"}
-                                  value={
-                                    // suretyDetails?.surety_lot_no || 
-                                    editApplication?.surety_lot_no}
+                                  value={editApplication?.surety_lot_no}
                                   onChange={handleSuretyChange}
-                                  number={true}
+                                  isSearch
                                 />
                               </Grid>
                               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -5233,7 +5063,6 @@ const ApplicationForm = ({
                                   size={"small"}
                                   name={"surety_future_due"}
                                   value={
-                                    // suretyDetails?.surety_future_due || 
                                     editApplication?.surety_future_due}
                                   onChange={handleSuretyChange}
                                   number={true}
@@ -5249,7 +5078,6 @@ const ApplicationForm = ({
                               textAreaLabel={"Comments"}
                               name={"surety_comment"}
                               value={
-                                // suretyDetails?.surety_comment ||
                                 editApplication?.surety_comment
                               }
                               onChange={handleSuretyChange}
