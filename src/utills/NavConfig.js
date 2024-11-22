@@ -20,12 +20,15 @@ export const navItems = [
     name: "Home",
     icon: <IoHomeOutline />,
   },
-  // {
-  //   id: 1,
-  //   route: "/development",
-  //   name: "Dashboard",
-  //   icon: <RiGalleryView2 />,
-  // },
+  {
+    id: 2,
+    name: "HR",
+    icon: <RiGalleryView2 />,
+    submenu: [
+      { id: 4, route: "/hr", text: "Add Employee" },
+      { id: 5, route: "/hr/employeelist", text: "Employee List" },
+    ],
+  },
   ...(role === "admin" || role === "super_admin"
     ? [
         {
