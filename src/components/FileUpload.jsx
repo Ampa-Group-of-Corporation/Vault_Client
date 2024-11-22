@@ -115,6 +115,7 @@ const UploadField = ({ fileName, onFileChange }) => {
                 whiteSpace: "nowrap",
                 overflow: "hidden",
                 textOverflow: "ellipsis",
+                color:'#ffff',
                 maxWidth: window.innerWidth <= 250 ? "180px" : "200px",
               }}
             >
