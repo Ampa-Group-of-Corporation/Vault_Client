@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import "./Dashboard.css";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
-import  { navItems } from "../../utills/NavConfig";
+import { navItems } from "../../utills/NavConfig";
 import { Box, Button, Divider, Grid, IconButton } from "@mui/material";
 import Badge from "@mui/material/Badge";
 import NotificationsIcon from "@mui/icons-material/Notifications";
@@ -32,9 +32,13 @@ const Dashboard = () => {
   const scrollTopRef = useRef(null);
   const sidebarRef = useRef(null);
   const outSideRef = useRef(null);
-  
 
   const cookies = new Cookies();
+
+  let logoutTimer ;
+  const EIGHT_HOURS_IN_MS  = 8 * 60 * 60 * 1000;
+
+
   const logout = async () => {
     try {
       const currentUser = auth.currentUser;
@@ -59,12 +63,22 @@ const Dashboard = () => {
         cookies.remove("emp_role");
         cookies.remove("department");
         navigation("/login");
-      
       }
     } catch (error) {
       console.log("Front end error during logout...", error);
     }
   };
+
+  const accessCookieAndScheduleLogout = () => {
+    if (logoutTimer) {
+      clearTimeout(logoutTimer);
+    }
+    logoutTimer = setTimeout(() => {
+      logout();
+    }, EIGHT_HOURS_IN_MS);
+  };
+  
+  accessCookieAndScheduleLogout();
 
   const arr = [
     { id: 1, text: "kalai@ampa.co.in" },
@@ -275,14 +289,13 @@ const Dashboard = () => {
                   />
                 ) : (
                   <Link
-                  to={item.route}
+                    to={item.route}
                     key={item.id}
                     className={`menu-item ${
                       currentMenuItem === item.name ? "active" : ""
                     }`}
                     style={{ marginInlineStart: "20px" }}
                     onClick={() => {
-    
                       if (pathname === item.route) {
                         setSelectedSubMenu([]);
                       }
