@@ -39,11 +39,11 @@ import { toast } from "react-toastify";
 const tabNames = [
   { id: 1, name: "All" },
   { id: 2, name: "Add" },
-  { id: 1, name: "Transfer" },
-  { id: 2, name: "Convert" },
-  { id: 2, name: "Removed" },
-  { id: 2, name: "Rejected" },
-  { id: 1, name: "Surety" },
+  { id: 3, name: "Transfer" },
+  { id: 4, name: "Convert" },
+  { id: 5, name: "Removed" },
+  { id: 6, name: "Rejected" },
+  { id: 7, name: "Surety" },
 ];
 
 const allAplicationHeading = [
@@ -324,7 +324,7 @@ const Application = () => {
   const getAllChits = useSelector(selectAllChits)
   const getTransferedApplications = useSelector(selectTransferedApplications)
   const dispatch = useDispatch();
-  const [selectedDate, setSelectedDate] = useState(null);
+  const [selectedDate, setSelectedDate] = useState("");
   const [filteredChitIds, setFilteredChitIds] = useState("");
   const [selectedIds, setSelectedIds] = useState([]);
   const [chitIds, setChitIds] = useState();
