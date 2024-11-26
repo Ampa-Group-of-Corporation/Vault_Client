@@ -452,10 +452,11 @@ const ApplicationForm = ({
   const [error, setError] = useState(false);
   const [ErrorMessage, setErrorMessage] = useState({});
   const [editGroupCreation, setEditGroupCreation] = useState(selectedData);
+  const [commencementDate, setCommencementDate] = useState(new Date());
   const [isEmailValid, setIsEmailValid] = useState(true);
   const [terminationDate, setTerminationDate] = useState("");
   const [firstAuctionDate, setFirstAuctionDate] = useState("");
-  const [nextAuctionDate, setNextAuctionDate] = useState("");
+  const [nextAuctionDate, setNextAuctionDate] = useState('');
   const getAllApplications = useSelector(selectAllApplications);
   const getAllBranch = useSelector(selectAllBranch);
   const { pathname } = useLocation();
@@ -466,7 +467,7 @@ const ApplicationForm = ({
   const [reconsiderInputValue, setReconsiderInputValue] = useState("");
   const [rejectedInputValue, setRejectedInputValue] = useState("");
   const [paymentSurety, setPaymentSurety] = useState(false);
-  const [selectedProperties, setSelectedProperties] = useState(null);
+  // const [selectedProperties, setSelectedProperties] = useState(null);
   const [lot, setLOT] = useState(false);
   const cookies = new Cookies();
   // const role = cookies.get("emp_role");
@@ -542,6 +543,19 @@ const ApplicationForm = ({
     updated_by: "",
     canvasser_comment: "",
   });
+
+  const [selectedProperties, setSelectedProperties] = useState(null);
+
+  const integerFields = [
+    "employee_share",
+    "agent_commission",
+    "monthly_income",
+    "other_income",
+    "pincode",
+    "mobile_no",
+    "alt_mobile_no",
+    "nominee_contact",
+  ];
 
   const branchLists = getAllBranch?.branches?.map((item) => ({
     id: `${item.id}`,
@@ -1189,9 +1203,29 @@ const ApplicationForm = ({
     maturity_date,
   } = bankDetails[0] ? bankDetails[0] : {};
 
+
+const getSecondAuctionDate=async(date)=>{
+  const formatedDate=date
+  console.log("testing...",formatedDate)
+  const payload={
+    duration:editGroupCreation.duration,
+    chit_id:editGroupCreation.chit_id,
+    amount:editGroupCreation.amount,
+    group_id:editGroupCreation.group_id
+  }
+   try{
+const response =await instance.post(`/getSecondAuctionDate?commencement_date=${formatedDate}`,payload)
+if(response.status===200){
+  setNextAuctionDate(new Date( response.data[1]?.auction_date).toISOString());
+}
+   }catch(e){
+    console.log(e)
+   }
+}
+console.log("nextaction date...",nextAuctionDate)
   const handleCommencement = (date) => {
     const { value } = date?.target;
-
+  getSecondAuctionDate(value)
     const formatDateToKolkata = (value) => {
       if (!value) return "";
       return value;
@@ -1214,12 +1248,11 @@ const ApplicationForm = ({
 
     setNextAuctionDate(nextAuction);
   };
-
+  
   useEffect(() => {
     if (editGroupCreation?.commencement_date && duration && !isNaN(duration)) {
       const calculateTerminationDate = () => {
         const commencementDate = editGroupCreation?.commencement_date;
-
         if (!moment(commencementDate).isValid()) return "Invalid Date";
         return moment(commencementDate)
           .add(parseInt(duration), "months")
@@ -1231,7 +1264,7 @@ const ApplicationForm = ({
 
       setEditGroupCreation({
         ...editGroupCreation,
-        termination_date: updatedTerminationDate,
+        termination_date: updatedTerminationDate?.toISOString(),
       });
       setTerminationDate(updatedTerminationDate);
     }
@@ -1369,6 +1402,21 @@ const ApplicationForm = ({
     );
   };
 
+  const handleEmployeeUpdate = async () => {
+    await dispatch(
+      updateDynamicResource({
+        resourceType: "updateEmployee",
+        emp_id: editApplication?.emp_id || selectedData?.emp_id,
+        data: editApplication,
+        customHeaders: {
+          "Content-Type": "multipart/form-data",
+        },
+        successMessage: "Employee updated successfully",
+        errorMessage: "Failed to update employee",
+      })
+    );
+  };
+  console.log(editApplication, "get employee details...");
   const filterPayload = () => {
     const {
       tax_announcement_date,
@@ -1402,9 +1450,10 @@ const ApplicationForm = ({
 
     const updatedPayload = {
       ...filteredEditGroupCreation,
-      is_transferfee: isTransferFee,
+      is_transferfee: editGroupCreation.is_transferfee,
+      commencement_date: editGroupCreation.commencement_date,
       first_auction_date: editGroupCreation.commencement_date,
-      next_auction_date: null, // must channge when auction api
+      next_auction_date:nextAuctionDate?nextAuctionDate:editGroupCreation.next_auction_date, // must channge when auction api
       bid_range: `${sliderValue[0]}-${sliderValue[1]}`,
       ...filteredTaxData,
     };
@@ -1415,6 +1464,7 @@ const ApplicationForm = ({
   const updateGroupDetails = async () => {
     try {
       const payload = filterPayload();
+      console.log("payload...",payload)
       const response = await instance.post(
         `updateGroup?group_id=${editGroupCreation.group_id}`,
         payload
@@ -1561,7 +1611,6 @@ const ApplicationForm = ({
       configrationText === "group_update" &&
       selected !== "group_roc_details"
     ) {
-      // toast.success("Group Basic Details")
       updateGroupDetails();
     } else if (
       configrationText === "group_update" &&
@@ -1588,16 +1637,11 @@ const ApplicationForm = ({
     }
   }
 
-  // else if(configrationText==='group_update',index===1){
-  //   toast.success("Auction Details")
-  // }else if(configrationText==='group_update',index===2){
-  //   toast.success("Tax Details")
-  // }else if(configrationText==='group_update',index===3){
-  //   toast.success("Group Deposit Details")
-  // }else if(configrationText==='group_update',index===4){
-  //   toast.success("Group Roc Details")
-  // }
-console.log(editApplication,"selected data")
+  const handleNextAuctiondate = (date) => {
+    // toast.success("sfjshkjdhkjdsf")
+    setEditGroupCreation({...editGroupCreation,next_auction_date:date.target.value});
+  };
+  console.log("editOPtions..",nextAuctionDate.next_auction_date)
   return (
     <>
       {modalForm && (
@@ -1675,6 +1719,60 @@ console.log(editApplication,"selected data")
                 },
               }}
             >
+
+{/* {(selected==='auction_basic_details'&&pathname==='/auction/future')&&
+           
+           <Grid container spacing={2}  p={3}>
+             <Grid item xl={6} lg={6} md={6}sm={12}xs={12}>
+<InputComponent isLabel label={'Chit Id'} size={"small"}/>
+
+             </Grid>
+             <Grid item xl={6} lg={6} md={6}sm={12}xs={12}>
+<InputComponent isLabel label={'Amount'} size={"small"}/>
+
+             </Grid>
+             <Grid item xl={6} lg={6} md={6}sm={12}xs={12}>
+<InputComponent isLabel label={'Total Members'} size={"small"}/>
+
+             </Grid>
+             <Grid item xl={6} lg={6} md={6}sm={12}xs={12}>
+<InputComponent isLabel label={'Duration'} size={"small"}/>
+
+             </Grid>
+             <Grid item xl={6} lg={6} md={6}sm={12}xs={12}>
+<InputComponent isLabel label={'Auction Date'} size={"small"}/>
+
+             </Grid>
+             <Grid item xl={6} lg={6} md={6}sm={12}xs={12}>
+<InputComponent isLabel label={'Start time'} size={"small"}/>
+
+             </Grid>
+             <Grid item xl={6} lg={6} md={6}sm={12}xs={12}>
+<InputComponent isLabel label={'End Time'} size={"small"}/>
+
+             </Grid>
+             <Grid item xl={6} lg={6} md={6}sm={12}xs={12}>
+<InputComponent isLabel label={'Min Bid Amount'} size={"small"}/>
+
+             </Grid>
+             <Grid item xl={6} lg={6} md={6}sm={12}xs={12}>
+<InputComponent isLabel label={'Max Bid Amount'} size={"small"}/>
+
+             </Grid>
+             <Grid item xl={6} lg={6} md={6}sm={12}xs={12}>
+<InputComponent isLabel label={'Min Prize Amount'} size={"small"}/>
+
+             </Grid>
+             <Grid item xl={6} lg={6} md={6}sm={12}xs={12}>
+<InputComponent isLabel label={'Max Prize Amount'} size={"small"}/>
+
+             </Grid>
+           </Grid>
+      
+         
+         } */}
+
+              
               {selected === "group_basic_details" && (
                 <Grid container spacing={2} p={3}>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -1756,8 +1854,16 @@ console.log(editApplication,"selected data")
                         <CheckBoxComponent
                           checkLabel={"Transfer Fee"}
                           name="is_transferfee"
-                          checked={isTransferFee}
-                          onChange={() => setIsTransferFee(!isTransferFee)}
+                          checked={editGroupCreation.is_transferfee}
+                          onChange={() => 
+                            
+                            // setIsTransferFee(!isTransferFee)
+                            setEditGroupCreation({
+                              ...editGroupCreation,
+                              is_transferfee: !editGroupCreation.is_transferfee,
+                            })
+                          
+                          }
                           size={"small"}
                         />
                       </Grid>
@@ -1768,14 +1874,15 @@ console.log(editApplication,"selected data")
                     <DateComponent
                       label={"Commencement Date"}
                       // format={"DD-MM-YYYY"}
-                      value={editGroupCreation.commencement_date}
+                      name={'commencement_date'}
+                      value={ editGroupCreation.commencement_date}
                       onChange={handleCommencement}
                     />
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <DateComponent
                       label={"Termination Date"}
-                      // name='termination_date'
+                      name='termination_date'
                       value={editGroupCreation.termination_date}
                       disabled
                     />
@@ -1807,10 +1914,6 @@ console.log(editApplication,"selected data")
                         label={"First Auction Date"}
                         name={"first_auction_date"}
                         disabled
-                        // format={"YYYY-MM-DD"}
-                        // defaultValue={moment(commencementDate).format(
-                        //   "DD-MM-YYYY"
-                        // )}
                         value={editGroupCreation.commencement_date}
                         // onChange={handleGroupEdit}
                       />
@@ -1819,12 +1922,8 @@ console.log(editApplication,"selected data")
                       <DateComponent
                         label={"Next Auction Date"}
                         name={"next_auction_date"}
-                        // defaultValue={
-                        //   next_auction_date
-                        //     ? next_auction_date
-                        //     : nextAuctionDate
-                        // }
-                        // onChange={handleGroupEdit}
+                        value={nextAuctionDate?nextAuctionDate:editGroupCreation.next_auction_date}
+                        onChange={handleNextAuctiondate}
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -1892,7 +1991,7 @@ console.log(editApplication,"selected data")
                         isLabel
                         size={"small"}
                         name={"transfer_fee_amt"}
-                        disabled={!isTransferFee}
+                        disabled={!editGroupCreation.is_transferfee}
                         value={taxData?.transfer_fee_amt}
                         number
                         onChange={(e) =>
@@ -1937,7 +2036,7 @@ console.log(editApplication,"selected data")
                         isLabel
                         size={"small"}
                         name={"transfer_gst_amt"}
-                        disabled={!isTransferFee}
+                        disabled={!editGroupCreation.is_transferfee}
                         value={taxData?.transfer_gst_amt}
                         number
                         onChange={(e) =>
