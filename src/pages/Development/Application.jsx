@@ -726,7 +726,7 @@ const Application = () => {
     const postData = {
       applicant_id: getapplicantids,
     };
-
+console.log(filteredData,"get Applicantion identifiers");
     await dispatch(
       createDynamicResource({
         resourceType: "convertMainApplication",
@@ -1039,7 +1039,7 @@ const Application = () => {
                           >
                             Reset
                           </Button>
-                          {getapplicantids?.length !== 0 && (
+                          {getapplicantids?.length !== 0 || filteredData !== undefined && (
                             <Box onClick={handleConvert} sx={{ marginTop: '1.2rem' }}>
                               <TouchButton text={"Convert"} />
                             </Box>
