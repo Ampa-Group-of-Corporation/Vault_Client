@@ -362,6 +362,11 @@ const Application = () => {
     dispatch(fetchDynamicResource({ resourceType: "getAllTransferedApplications" }));
   }, [dispatch]);
 
+  useEffect(()=>{
+    dispatch(fetchDynamicResource({
+     resourceType:"getAllBranches"
+    }))
+   },[dispatch])
 
 
   useEffect(() => {
