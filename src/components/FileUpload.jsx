@@ -184,11 +184,10 @@ const FileUpload = ({
               onFileChange={(file) => {
                 if (pathname === "/hr") {
                   onFileChange("newHrData", key, file);
-                } else if (pathname === "/development/application") {
-                  // Add new condition for surety details
-                  onFileChange("suretyDetails", key, file);
-                } else {
-                  onFileChange("newApplicationForm", key, file);
+                } else if (pathname === "/hr/employeelist" || pathname === "/development/application"){
+                  onFileChange("editDetails", key, file);
+                } else if (pathname === "/development/application") {  
+                  onFileChange("newApplicationForm", key, file); 
                 }
                 // if (file) {
                 //   setErrorMessage((prevErrors) => ({

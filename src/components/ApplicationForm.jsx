@@ -449,6 +449,7 @@ const ApplicationForm = ({
   const [editApplication, setEditApplication] = useState(selectedData);
   const [selectedMode, setSelectedMode] = useState("Cash");
   const [dropdownValue, setDropdownValue] = useState("");
+  const [selectedChargedValue,setSelectedChargedValue] = useState(false);
   const [error, setError] = useState(false);
   const [ErrorMessage, setErrorMessage] = useState({});
   const [editGroupCreation, setEditGroupCreation] = useState(selectedData);
@@ -1105,7 +1106,7 @@ const ApplicationForm = ({
   }, [editApplication, commonApplicationLabels]);
 
   const handleDocumentChange = (event) => {
-    const { value } = event.target;
+    const { name,value } = event.target;
 
     if (value.length < 4) {
       setError(true);
@@ -1138,6 +1139,10 @@ const ApplicationForm = ({
   };
 
   const handleDropdownChange = (event) => {
+    const { name, value } = event.target;
+    if (name === 'payment_mode'){ 
+     setSelectedChargedValue(value === "Charges");
+    }
     setDropdownValue(event.target.value);
   };
 
@@ -1671,6 +1676,11 @@ console.log("nextaction date...",nextAuctionDate)
             sx={{
               width: "100%",
               height: "10vh",
+              textAlign:{
+                xs: "center",
+                sm: "center",
+                md: "start",
+              },
               "&.css-13llpr4": {
                 minHeight: 80,
               },
@@ -5567,7 +5577,7 @@ console.log("nextaction date...",nextAuctionDate)
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <InputComponent
                           isLabel
-                          label={"Ticket No"}
+                          label={"Lot No"}
                           // value={selectedData?.branch}
                           size={"small"}
                         />
@@ -5575,7 +5585,7 @@ console.log("nextaction date...",nextAuctionDate)
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <InputComponent
                           isLabel
-                          label={"Member Name"}
+                          label={"Full Name"}
                           value={selectedData?.member_name}
                           size={"small"}
                         />
@@ -5599,46 +5609,6 @@ console.log("nextaction date...",nextAuctionDate)
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <InputComponent
                           isLabel
-                          label={"App Fee Amount"}
-                          // value={selectedData?.branch}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"App Fee GST"}
-                          // value={selectedData?.branch}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"App Fee SGST"}
-                          // value={selectedData?.branch}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"App Fee CGST"}
-                          // value={selectedData?.branch}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Net Due Amount"}
-                          // value={selectedData?.branch}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
                           label={"Excess Amount"}
                           // value={selectedData?.branch}
                           size={"small"}
@@ -5655,47 +5625,7 @@ console.log("nextaction date...",nextAuctionDate)
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <InputComponent
                           isLabel
-                          label={"To Pay"}
-                          // value={selectedData?.branch}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Amount Paid"}
-                          // value={selectedData?.branch}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
                           label={"Winner Status"}
-                          // value={selectedData?.branch}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Surety Type"}
-                          // value={selectedData?.branch}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Dividend With Held"}
-                          // value={selectedData?.branch}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Collection Executive"}
                           // value={selectedData?.branch}
                           size={"small"}
                         />
@@ -5718,23 +5648,25 @@ console.log("nextaction date...",nextAuctionDate)
                           isLabel
                           label="Amount Paid For"
                           data={paymentMode}
-                          name="documents"
-                          onChange={handleDocumentChange}
+                          name="payment_mode"
+                          onChange={handleDropdownChange}
                           // value={selectedData?.branch}
                           // error={ErrorMessage.branch}
                         />
                       </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      {selectedChargedValue && (
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <DropDown
                           label={"Charge Type"}
                           isLabel
                           data={chargeTypes}
-                          name="documents"
+                          name="charge_type"
                           onChange={handleDropdownChange}
                           value={dropdownValue}
                           // error={ErrorMessage.branch}
                         />
                       </Grid>
+                      )}
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <DropDown
                           label={"Mode Of Type"}
@@ -5742,6 +5674,7 @@ console.log("nextaction date...",nextAuctionDate)
                           data={modeOfPayment}
                           onChange={handleSelectMode}
                           value={selectedMode}
+                          name={"mode_of_payment"}
                           // error={ErrorMessage.branch}
                         />
                       </Grid>
@@ -5792,17 +5725,19 @@ console.log("nextaction date...",nextAuctionDate)
                       {selectedMode == "Prize Money Adjustment" && (
                         <>
                           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                            <InputComponent
+                            <DropDown
                               isLabel
                               label={"Chit ID"}
                               name={"chit_id"}
-                              size={"small"}
+                              data={getallChit}
+                              onChange={handleDropdownChange}
+                              isSearch
                             />
                           </Grid>
                           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                             <InputComponent
                               isLabel
-                              label={"Ticket No"}
+                              label={"Lot No"}
                               name={"ticket_no"}
                               size={"small"}
                             />
@@ -5835,7 +5770,7 @@ console.log("nextaction date...",nextAuctionDate)
                       </Grid>
                     </Grid>
                   )}
-                  {selected === "installments_due & recipt_track" && (
+                  {selected === "reports" && (
                     <Grid
                       sx={{
                         display: "flex",
@@ -5915,14 +5850,13 @@ console.log("nextaction date...",nextAuctionDate)
                       width: "100%",
                       display: "flex",
                       alignItems: "center",
-                      justifyContent: "space-between",
+                      justifyContent: "flex-end",
                       padding: "24px",
                     }}
                   >
                     <Box>
-                      {(selected === "collection_details" ||
-                        selected === "dues_latest_details") && (
-                        <SubmitButton text={"Cancel"} />
+                      {selected === "collection_details"  && (
+                        <SubmitButton text={"Collect"} />
                       )}
                     </Box>
                   </Box>
@@ -6218,7 +6152,10 @@ console.log("nextaction date...",nextAuctionDate)
               selected !== "other_details" &&
               selected !== "address_details" &&
               selected !== "roles&rights" &&
-              selected !== "auction_details" && (
+              selected !== "auction_details" &&  
+              selected !== "collection_details" &&
+              selected !== "dues_latest_details" && 
+              selected !== "reports" &&(
                 <TouchButton
                   text={"Save"}
                   onClick={() =>
