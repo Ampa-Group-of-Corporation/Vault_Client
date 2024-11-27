@@ -15,14 +15,19 @@ import { useDispatch, useSelector } from "react-redux";
 import {
   createDynamicResource,
   selectAllApplications,
+  selectAllBranch
 } from "../redux/resourceSlice";
+import { Wheel } from "react-custom-roulette";
+import spinImg from "../components/assets/Images/logo.png";
 
 const ModalComponent = ({
+  // ticketNumber = 234,
   open,
   onClose,
   title,
   seriesCretion,
   transferCretion,
+  spinCretion,
   removalCretion,
   suretyCreations,
   proposedCretion,
@@ -34,12 +39,12 @@ const ModalComponent = ({
   update,
   dropDownData = [],
   applications,
+  // transferedByName = [],
+  // setSelectedChit,
+  // getSelectedApplication
 }) => {
   const Branch = [
-    { id: 1, name: "Mayiladuturai" },
-    { id: 2, name: "Pondycherry" },
-    { id: 3, name: "Karaikudi" },
-    { id: 4, name: "Tenkasi" },
+    { id: 1, name: "Mayiladuturai Head Office" },
   ];
   const mainType = [
     { id: 1, name: "Charges" },
@@ -154,6 +159,10 @@ const ModalComponent = ({
   const [convertAmount, setConvertAmount] = useState("");
   const [alphabetCount, setAlphabetCount] = useState(0);
   const [alreadyConverted, setAlreadyConverted] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [selectedMembers, setSelectedMembers] = useState(2);
+  const [mustSpin, setMustSpin] = useState(false);
+  const [prizeNumber, setPrizeNumber] = useState(0);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -257,6 +266,7 @@ const ModalComponent = ({
       toast.error("please cheking all the fields!");
     }
   };
+  
 
   const handleApprovedDev = async () => {
     const response = await dispatch(
