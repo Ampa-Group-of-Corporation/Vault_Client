@@ -1227,7 +1227,6 @@ if(response.status===200){
     console.log(e)
    }
 }
-console.log("nextaction date...",nextAuctionDate)
   const handleCommencement = (date) => {
     const { value } = date?.target;
   getSecondAuctionDate(value)
@@ -1339,13 +1338,16 @@ console.log("nextaction date...",nextAuctionDate)
     }
   };
 
-  const [taxData, setTaxData] = useState({
-    tax_announcement_date: "",
-    group_fee_amt: "",
-    group_gst_amt: "",
-    transfer_fee_amt: "",
-    transfer_gst_amt: "",
-  });
+const recentTaxDatails= JSON?.parse(updated_tax)
+
+const latestUpdate = recentTaxDatails.reduce((latest, current) => {
+ 
+  return new Date(latest.updateAt) > new Date(current.updateAt) ? latest : current;
+});
+
+
+
+  const [taxData, setTaxData] = useState(latestUpdate);
 
   const handleApplicationEdit = (e) => {
     // if (role === "senior_manager") return;
@@ -1421,7 +1423,6 @@ console.log("nextaction date...",nextAuctionDate)
       })
     );
   };
-  console.log(editApplication, "get employee details...");
   const filterPayload = () => {
     const {
       tax_announcement_date,
@@ -1646,7 +1647,6 @@ console.log("nextaction date...",nextAuctionDate)
     // toast.success("sfjshkjdhkjdsf")
     setEditGroupCreation({...editGroupCreation,next_auction_date:date.target.value});
   };
-  console.log("editOPtions..",nextAuctionDate.next_auction_date)
   return (
     <>
       {modalForm && (
@@ -1972,7 +1972,7 @@ console.log("nextaction date...",nextAuctionDate)
                         label={"Tax Announcement Date"}
                         name={"tax_announcement_date"}
                         // format={"DD-MM-YYYY"}
-                        value={taxData?.tax_announcement_date}
+                        value={taxData?.tax_announcement_date }
                         // value={taxData.tax_announcement_date}
                         onChange={handleEditTax}
                       />
@@ -1985,7 +1985,7 @@ console.log("nextaction date...",nextAuctionDate)
                         size={"small"}
                         name={"group_fee_amt"}
                         disabled={!editGroupCreation.is_group_fee}
-                        value={taxData?.group_fee_amt}
+                        value={taxData?.group_fee_amt }
                         number
                         onChange={(e) =>
                           setTaxData({
@@ -2002,7 +2002,7 @@ console.log("nextaction date...",nextAuctionDate)
                         size={"small"}
                         name={"transfer_fee_amt"}
                         disabled={!editGroupCreation.is_transferfee}
-                        value={taxData?.transfer_fee_amt}
+                        value={taxData?.transfer_fee_amt }
                         number
                         onChange={(e) =>
                           setTaxData({
@@ -2019,7 +2019,7 @@ console.log("nextaction date...",nextAuctionDate)
                         size={"small"}
                         name={"group_gst_amt"}
                         disabled={!editGroupCreation.is_group_fee}
-                        value={taxData?.group_gst_amt}
+                        value={taxData?.group_gst_amt }
                         number
                         onChange={(e) =>
                           setTaxData({
@@ -2047,7 +2047,7 @@ console.log("nextaction date...",nextAuctionDate)
                         size={"small"}
                         name={"transfer_gst_amt"}
                         disabled={!editGroupCreation.is_transferfee}
-                        value={taxData?.transfer_gst_amt}
+                        value={taxData?.transfer_gst_amt }
                         number
                         onChange={(e) =>
                           setTaxData({
@@ -2106,6 +2106,7 @@ console.log("nextaction date...",nextAuctionDate)
                       isLabel
                       size={"small"}
                       value={account_no || ""}
+                      disabled
                     />
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -2114,6 +2115,7 @@ console.log("nextaction date...",nextAuctionDate)
                       isLabel
                       size={"small"}
                       value={deposit_amount}
+                      disabled
                     />
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -2122,6 +2124,7 @@ console.log("nextaction date...",nextAuctionDate)
                       isLabel
                       size={"small"}
                       value={deposit_date}
+                      disabled
                     />
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -2130,6 +2133,7 @@ console.log("nextaction date...",nextAuctionDate)
                       isLabel
                       size={"small"}
                       value={deposit_bank_name}
+                      disabled
                     />
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -2138,6 +2142,7 @@ console.log("nextaction date...",nextAuctionDate)
                       isLabel
                       size={"small"}
                       value={deposit_type}
+                      disabled
                     />
                   </Grid>
 
@@ -2147,6 +2152,7 @@ console.log("nextaction date...",nextAuctionDate)
                       isLabel
                       size={"small"}
                       value={maturity_date}
+                      disabled
                     />
                   </Grid>
                 </Grid>
