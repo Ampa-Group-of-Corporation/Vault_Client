@@ -1,5 +1,5 @@
 import React from "react";
-import { useRoutes,Navigate } from "react-router-dom";
+import { useRoutes, Navigate } from "react-router-dom";
 import Login from "../pages/Login/Login";
 import GroupSeries from "../pages/GroupSeries";
 import Home from "../pages/Home";
@@ -12,49 +12,150 @@ import EmployeeList from "../components/EmployeeList";
 import ForgetPassword from "../pages/Login/ForgetPassword";
 import Dues from "../pages/Collection/Dues";
 import Paid from "../pages/Collection/Paid";
-// import Future from "../pages/Auction/Future";
-// import Completed from "../pages/Auction/Completed";
 import ProtectedRoute from "./ProtectedRoute";
+import PrivateRoute from "./PrivateRoute";
 import UserList from "../pages/User/UserList";
+import Proposed from "../components/Proposed";
+import EmployeeProfile from "../components/EmployeeProfile";
 
-const Router = () => {  
-
-
+const Router = () => {
   return useRoutes([
     { path: "/login", element: <Login /> },
     { path: "/forgetPassword", element: <ForgetPassword /> },
     {
       path: "/",
-      element:<ProtectedRoute />,
+      element: <ProtectedRoute />,
       children: [
         { path: "groupSeries", element: <GroupSeries /> },
         { path: "/home", element: <Home /> },
 
-
-              { path: "development", element:<>Development Dashboard</> },
-              { path: "development/groups", element: <Groups /> },
-              { path: "development/application", element: <Application /> },
-              { path: "development/reports", element: <Reports /> },
-              // { path: "auction/future", element: <Future /> },
-              // { path: "auction/completed", element: <Completed /> },        
         {
-          path: "/hr",
-          element: <AddEmployee />,
+          path: "development/application",
+          element: (
+            <PrivateRoute
+              allowedRoles={[
+                "admin",
+                "super_admin",
+                "associates",
+                "manager",
+                "general_manager",
+                "senior_manager",
+              ]}
+            >
+              <Application />
+            </PrivateRoute>
+          ),
         },
         {
-          path: "/hr/employeelist",
-          element: <EmployeeList />,
+          path: "development/groups",
+          element: (
+            <PrivateRoute
+              allowedRoles={[
+                "admin",
+                "super_admin",
+                "associates",
+                "manager",
+                "general_manager",
+                "senior_manager",
+              ]}
+            >
+              <Groups />
+            </PrivateRoute>
+          ),
+        },
+        {
+          path: "development/proposed",
+          element: (
+            <PrivateRoute
+              allowedRoles={[
+                "admin",
+                "super_admin",
+                "associates",
+                "manager",
+                "general_manager",
+                "senior_manager",
+              ]}
+            >
+              <Proposed />
+            </PrivateRoute>
+          ),
+        },
+        {
+          path: "development/reports",
+          element: (
+            <PrivateRoute
+              allowedRoles={[
+                "admin",
+                "super_admin",
+                "associates",
+                "manager",
+                "general_manager",
+                "senior_manager",
+              ]}
+            >
+              <Reports />
+            </PrivateRoute>
+          ),
         },
         {
           path: "/collection/dues",
-          element: <Dues/>,
+          element: (
+            <PrivateRoute
+              allowedRoles={[
+                "admin",
+                "super_admin",
+                "associates",
+                "manager",
+                "general_manager",
+                "senior_manager",
+              ]}
+            >
+              <Dues />
+            </PrivateRoute>
+          ),
         },
         {
           path: "/collection/paid",
-          element: <Paid/>,
+          element: (
+            <PrivateRoute
+              allowedRoles={[
+                "admin",
+                "super_admin",
+                "associates",
+                "manager",
+                "general_manager",
+                "senior_manager",
+              ]}
+            >
+              <Paid />
+            </PrivateRoute>
+          ),
+        },
+        {
+          path: "/hr/employeeprofile",
+          element: (
+            <PrivateRoute allowedRoles={["hr"]}>
+              <EmployeeProfile />
+            </PrivateRoute>
+          ),
+        },
+        {
+          path: "/hr/employeelist",
+          element: (
+            <PrivateRoute allowedRoles={["hr"]}>
+              <EmployeeList />
+            </PrivateRoute>
+          ),
+        },
+        {
+          path: "/hr",
+          element: (
+            <PrivateRoute allowedRoles={["hr"]}>
+              <AddEmployee />
+            </PrivateRoute>
+          ),
         },
         { path: "/user", element: <UserList /> },
-        { path: "development/application", element: <Application /> },
       ],
     },
     { path: "/404", element: <NotFoundPage /> },

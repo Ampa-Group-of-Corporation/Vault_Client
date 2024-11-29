@@ -256,7 +256,7 @@ const EmployeeList = () => {
 
               <ApplicationForm
                 data={arr}
-                configrationText={"employee_updated"}
+                configrationText={"application_update"}
                 modalForm
                 hoverIndex={hoverIndex}
                 setHoverIndex={setHoverIndex}
