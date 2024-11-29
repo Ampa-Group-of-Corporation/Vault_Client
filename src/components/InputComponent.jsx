@@ -31,10 +31,14 @@ const InputComponent = ({
   number,
   helperText,
   onKeyPress,
-  phone_number,
-  letter
+  letter,
+  maxLength,
+  pan,
 }) => {
   const [isvisible, setIsVisible] = useState(false);
+  const [isTouched, setIsTouched] = useState(false);
+
+  const handleFocus = () => setIsTouched(true);
 
   const emailValidation =
     /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
@@ -59,25 +63,24 @@ const InputComponent = ({
       value = value?.charAt(0).toUpperCase() + value.slice(1);
     }
     if (number) {
-      value = value?.replace(/[^0-9]/g, "")
-      onChange({ target: { name, value } });
-    } 
-    if (phone_number) {
-      value = value?.replace(/[^0-9]/g, "").slice(0,10);
-      onChange({ target: { name, value } });
+      value = value.replace(/[^0-9]/g, "");
+      if (maxLength) {
+        value = value.slice(0, maxLength);
+      }
     }
     if (letter) {
       value = value?.replace(/[^a-zA-Z\s\.\,\-\']/g, "");
-      onChange({ target: { name, value } });
-  }
+    }
+    if (pan) {
+      value = value.replace(/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/, "").toUpperCase().slice(0, maxLength);
+    }
     onChange({ target: { name, value } });
   };
-
 
   return (
     <div
       style={{
-        marginTop: noStyle?'': isLabel? "3px" : "30px",
+        marginTop: noStyle ? "" : isLabel ? "3px" : "30px",
         marginLeft: isLabel ? "1px" : "",
       }}
     >
@@ -92,6 +95,7 @@ const InputComponent = ({
         value={value}
         size={size}
         name={name}
+        onFocus={handleFocus}
         onChange={handleInputChange}
         multiline={multiline}
         disabled={disabled}
@@ -194,10 +198,16 @@ const InputComponent = ({
           pattern: number ? "[0-9]*" : undefined,
         }}
         type={type === "password" && isvisible ? "text" : type}
-        helperText={helperText || email &&
-          !emailValidation.test(String(value).toLowerCase()) && (
-            <span style={{ color: "#d32f2f",fontWeight:600 }}>{errorText}</span>
-          )}
+        helperText={
+          helperText ||
+          (isTouched &&
+            email &&
+            !emailValidation.test(String(value).toLowerCase()) && (
+              <span style={{ color: "#d32f2f", fontWeight: 600 }}>
+                {errorText}
+              </span>
+            ))
+        }
       />
     </div>
   );

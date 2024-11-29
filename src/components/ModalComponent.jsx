@@ -17,8 +17,6 @@ import {
   selectAllApplications,
   selectAllBranch
 } from "../redux/resourceSlice";
-import { Wheel } from "react-custom-roulette";
-import spinImg from "../components/assets/Images/logo.png";
 
 const ModalComponent = ({
   // ticketNumber = 234,
@@ -117,8 +115,8 @@ const ModalComponent = ({
   });
 
   const cookies = new Cookies();
-  const role = cookies.get("emp_role");
-
+  // const role = cookies.get("emp_role");
+  const role = "senior_manager"
   const [proposedCreation, setProposedCreation] = useState({
     proposed_date: "",
     amount: "",
@@ -392,7 +390,7 @@ const ModalComponent = ({
         }));
         return;
       }
-
+      console.log(applications,"applications faild");
       const filteredApplication = applications.find(
         (application) =>
           application.chit_id?.toLowerCase() === selectedChitId?.toLowerCase() &&
@@ -410,13 +408,12 @@ const ModalComponent = ({
           0
         );
 
-        const latestPaidIndex =
-          filteredApplication?.installment_dues?.findLastIndex(
-            (item) => item.ins_paid === true
-          );
-
-        const latestPaidIndexToShow =
-          latestPaidIndex === -1 ? "-" : latestPaidIndex === 0 ? 0 : latestPaidIndex;
+        const latestPaidInstallment = filteredApplication?.installment_dues?.find(
+          (item) => item.ins_paid === "paid"
+        );
+        
+        const latestPaidIndexToShow = latestPaidInstallment?.ins_no ?? 0;
+        
 
         const chitId = filteredApplication?.chit_id || "";
         const match = chitId.match(/^MC(\d+[A-Za-z]+)\/.*/);

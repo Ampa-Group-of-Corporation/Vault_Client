@@ -449,15 +449,14 @@ const ApplicationForm = ({
   const [editApplication, setEditApplication] = useState(selectedData);
   const [selectedMode, setSelectedMode] = useState("Cash");
   const [dropdownValue, setDropdownValue] = useState("");
-  const [selectedChargedValue,setSelectedChargedValue] = useState(false);
+  const [selectedChargedValue, setSelectedChargedValue] = useState(false);
   const [error, setError] = useState(false);
   const [ErrorMessage, setErrorMessage] = useState({});
   const [editGroupCreation, setEditGroupCreation] = useState(selectedData);
   const [commencementDate, setCommencementDate] = useState(new Date());
-  const [isEmailValid, setIsEmailValid] = useState(true);
   const [terminationDate, setTerminationDate] = useState("");
   const [firstAuctionDate, setFirstAuctionDate] = useState("");
-  const [nextAuctionDate, setNextAuctionDate] = useState('');
+  const [nextAuctionDate, setNextAuctionDate] = useState("");
   const getAllApplications = useSelector(selectAllApplications);
   const getAllBranch = useSelector(selectAllBranch);
   const { pathname } = useLocation();
@@ -468,7 +467,7 @@ const ApplicationForm = ({
   const [reconsiderInputValue, setReconsiderInputValue] = useState("");
   const [rejectedInputValue, setRejectedInputValue] = useState("");
   const [paymentSurety, setPaymentSurety] = useState(false);
-  // const [selectedProperties, setSelectedProperties] = useState(null);
+  const [selectedProperties, setSelectedProperties] = useState(null);
   const [lot, setLOT] = useState(false);
   const cookies = new Cookies();
   // const role = cookies.get("emp_role");
@@ -544,19 +543,32 @@ const ApplicationForm = ({
     updated_by: "",
     canvasser_comment: "",
   });
+  const [collectionDetails, setCollectionDetails] = useState({
+    ins_no: "",
+    ins_paid_date: "",
+  });
+  const handleCollectionChange = (e) => {
+    const { name, value } = e.target;
+    if (name === "payment_mode") {
+      setSelectedChargedValue(value === "Charges");
+    }
+    if (name === "mode_of_payment") {
+      setSelectedMode(value);
+    }
+    setCollectionDetails((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
 
-  const [selectedProperties, setSelectedProperties] = useState(null);
-
-  const integerFields = [
-    "employee_share",
-    "agent_commission",
-    "monthly_income",
-    "other_income",
-    "pincode",
-    "mobile_no",
-    "alt_mobile_no",
-    "nominee_contact",
-  ];
+  const handleDropdownChange = (e) => {
+    const { name, value } = e.target;
+    setDropdownValue(value);
+    setCollectionDetails((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
 
   const branchLists = getAllBranch?.branches?.map((item) => ({
     id: `${item.id}`,
@@ -624,10 +636,6 @@ const ApplicationForm = ({
         ...prev,
         [name]: "",
       }));
-      if (name === "email") {
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        setIsEmailValid(emailRegex.test(value));
-      }
       if (name === "chit_id") {
         setNewApplicationForm((prev) => ({
           ...prev,
@@ -728,67 +736,7 @@ const ApplicationForm = ({
     }
   };
 
-  const handleSaveApplication = async () => {
-    const postData = {
-      ...newApplicationForm,
-      ...(newApplicationForm.introducer_type === "employee"
-        ? {
-            agent_name: undefined,
-            agent_commission: undefined,
-          }
-        : {
-            employee_name: undefined,
-            employee_share: undefined,
-          }),
-    };
 
-    try {
-      await dispatch(
-        createDynamicResource({
-          resourceType: "createApplication",
-          data: postData,
-          customHeaders: {
-            "Content-Type": "multipart/form-data",
-          },
-          successMessage: "Application created successfully",
-          errorMessage: "Failed to create application",
-        })
-      ).unwrap();
-
-      dispatch(
-        fetchDynamicResource({
-          resourceType: "getAllApplications",
-        })
-      );
-
-      setNewApplicationForm({
-        ...defaultQuery,
-        smart_card_no: "",
-        replacement_for_transfer: "",
-        chit_id: "",
-        email: "",
-        spouse_name: "",
-        occupation: "",
-        source_income: "",
-        monthly_income: "",
-        other_income: "",
-        nominee_name: "",
-        nominee_relation: "",
-        nominee_contact: "",
-        nominee_address: "",
-        introducer_type: "",
-        employee_name: "",
-        ref_code: "",
-        employee_share: "",
-        alt_mobile_no: "",
-        created_by: "",
-        updated_by: "",
-        canvasser_comment: "",
-      });
-    } catch (error) {
-      console.error("Error creating application:", error);
-    }
-  };
 
   const handleSaveSurety = async () => {
     const postData = {
@@ -1106,7 +1054,7 @@ const ApplicationForm = ({
   }, [editApplication, commonApplicationLabels]);
 
   const handleDocumentChange = (event) => {
-    const { name,value } = event.target;
+    const { name, value } = event.target;
 
     if (value.length < 4) {
       setError(true);
@@ -1129,21 +1077,71 @@ const ApplicationForm = ({
     setNewApplicationForm(updatedApplication);
   };
 
-  const handleChange = (e) => {
-    const selectValue = e.target.value;
-    setSelectedState(selectValue);
-  };
+  const handleSaveApplication = async () => {
+    if (!Array.isArray(selectedDocuments) || selectedDocuments.length !== 4) {
+      toast.info("Fill all mandatory fields and upload at least 4 documents");
+      return;
+  }
 
-  const handleSelectMode = (event) => {
-    setSelectedMode(event.target.value);
-  };
+    const postData = {
+      ...newApplicationForm,
+      ...(newApplicationForm.introducer_type === "employee"
+        ? {
+            agent_name: undefined,
+            agent_commission: undefined,
+          }
+        : {
+            employee_name: undefined,
+            employee_share: undefined,
+          }),
+    };
 
-  const handleDropdownChange = (event) => {
-    const { name, value } = event.target;
-    if (name === 'payment_mode'){ 
-     setSelectedChargedValue(value === "Charges");
+    try {
+      await dispatch(
+        createDynamicResource({
+          resourceType: "createApplication",
+          data: postData,
+          customHeaders: {
+            "Content-Type": "multipart/form-data",
+          },
+          successMessage: "Application created successfully",
+          errorMessage: "Failed to create application",
+        })
+      ).unwrap();
+
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllApplications",
+        })
+      );
+
+      setNewApplicationForm({
+        ...defaultQuery,
+        smart_card_no: "",
+        replacement_for_transfer: "",
+        chit_id: "",
+        email: "",
+        spouse_name: "",
+        occupation: "",
+        source_income: "",
+        monthly_income: "",
+        other_income: "",
+        nominee_name: "",
+        nominee_relation: "",
+        nominee_contact: "",
+        nominee_address: "",
+        introducer_type: "",
+        employee_name: "",
+        ref_code: "",
+        employee_share: "",
+        alt_mobile_no: "",
+        created_by: "",
+        updated_by: "",
+        canvasser_comment: "",
+      });
+    } catch (error) {
+      console.error("Error creating application:", error);
     }
-    setDropdownValue(event.target.value);
   };
 
   const isHRPath = pathname === "/hr" || pathname === "/hr/employeelist";
@@ -1196,7 +1194,7 @@ const ApplicationForm = ({
     next_auction_date,
     bankDetails = {},
     rocDetails = {},
-    updated_tax = [],
+    // updated_tax = [],
   } = selectedData || {};
 
   const {
@@ -1208,28 +1206,33 @@ const ApplicationForm = ({
     maturity_date,
   } = bankDetails[0] ? bankDetails[0] : {};
 
-
-const getSecondAuctionDate=async(date)=>{
-  const formatedDate=date
-  console.log("testing...",formatedDate)
-  const payload={
-    duration:editGroupCreation.duration,
-    chit_id:editGroupCreation.chit_id,
-    amount:editGroupCreation.amount,
-    group_id:editGroupCreation.group_id
-  }
-   try{
-const response =await instance.post(`/getSecondAuctionDate?commencement_date=${formatedDate}`,payload)
-if(response.status===200){
-  setNextAuctionDate(new Date( response.data[1]?.auction_date).toISOString());
-}
-   }catch(e){
-    console.log(e)
-   }
-}
+  const getSecondAuctionDate = async (date) => {
+    const formatedDate = date;
+    console.log("testing...", formatedDate);
+    const payload = {
+      duration: editGroupCreation.duration,
+      chit_id: editGroupCreation.chit_id,
+      amount: editGroupCreation.amount,
+      group_id: editGroupCreation.group_id,
+    };
+    try {
+      const response = await instance.post(
+        `/getSecondAuctionDate?commencement_date=${formatedDate}`,
+        payload
+      );
+      if (response.status === 200) {
+        setNextAuctionDate(
+          new Date(response.data[1]?.auction_date).toISOString()
+        );
+      }
+    } catch (e) {
+      console.log(e);
+    }
+  };
+  console.log("nextaction date...", nextAuctionDate);
   const handleCommencement = (date) => {
     const { value } = date?.target;
-  getSecondAuctionDate(value)
+    getSecondAuctionDate(value);
     const formatDateToKolkata = (value) => {
       if (!value) return "";
       return value;
@@ -1252,7 +1255,7 @@ if(response.status===200){
 
     setNextAuctionDate(nextAuction);
   };
-  
+
   useEffect(() => {
     if (editGroupCreation?.commencement_date && duration && !isNaN(duration)) {
       const calculateTerminationDate = () => {
@@ -1337,15 +1340,22 @@ if(response.status===200){
       }));
     }
   };
+  const updated_tax = selectedData?.updated_tax || "[]";
+  let recentTaxDetails = [];
 
-const recentTaxDatails= JSON?.parse(updated_tax)
+  try {
+    recentTaxDetails = JSON.parse(updated_tax);
+  } catch (error) {
+    console.error("Error parsing updated_tax:", error);
+  }
 
-const latestUpdate = recentTaxDatails.reduce((latest, current) => {
- 
-  return new Date(latest.updateAt) > new Date(current.updateAt) ? latest : current;
-});
-
-
+  const latestUpdate = recentTaxDetails?.length
+    ? recentTaxDetails.reduce((latest, current) => {
+        return new Date(latest?.updateAt) > new Date(current?.updateAt)
+          ? latest
+          : current;
+      })
+    : null;
 
   const [taxData, setTaxData] = useState(latestUpdate);
 
@@ -1370,10 +1380,6 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
       ...prevState,
       [name]: parsedValue,
     }));
-    if (name === "email") {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      setIsEmailValid(emailRegex.test(value));
-    }
     if (name === "chit_id") {
       setEditApplication((prev) => ({
         ...prev,
@@ -1459,7 +1465,9 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
       is_transferfee: editGroupCreation.is_transferfee,
       commencement_date: editGroupCreation.commencement_date,
       first_auction_date: editGroupCreation.commencement_date,
-      next_auction_date:nextAuctionDate?nextAuctionDate:editGroupCreation.next_auction_date, // must channge when auction api
+      next_auction_date: nextAuctionDate
+        ? nextAuctionDate
+        : editGroupCreation.next_auction_date, // must channge when auction api
       bid_range: `${sliderValue[0]}-${sliderValue[1]}`,
       ...filteredTaxData,
     };
@@ -1470,7 +1478,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
   const updateGroupDetails = async () => {
     try {
       const payload = filterPayload();
-      console.log("payload...",payload)
+      console.log("payload...", payload);
       const response = await instance.post(
         `updateGroup?group_id=${editGroupCreation.group_id}`,
         payload
@@ -1611,7 +1619,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
     "flat_apartment",
     "commercial_property",
   ];
-  const roleActions = "hr";
+
   function handleConfiguration(configrationText, index) {
     if (
       configrationText === "group_update" &&
@@ -1645,7 +1653,10 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
 
   const handleNextAuctiondate = (date) => {
     // toast.success("sfjshkjdhkjdsf")
-    setEditGroupCreation({...editGroupCreation,next_auction_date:date.target.value});
+    setEditGroupCreation({
+      ...editGroupCreation,
+      next_auction_date: date.target.value,
+    });
   };
   return (
     <>
@@ -1676,7 +1687,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
             sx={{
               width: "100%",
               height: "10vh",
-              textAlign:{
+              textAlign: {
                 xs: "center",
                 sm: "center",
                 md: "start",
@@ -1729,8 +1740,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                 },
               }}
             >
-
-{/* {(selected==='auction_basic_details'&&pathname==='/auction/future')&&
+              {/* {(selected==='auction_basic_details'&&pathname==='/auction/future')&&
            
            <Grid container spacing={2}  p={3}>
              <Grid item xl={6} lg={6} md={6}sm={12}xs={12}>
@@ -1782,7 +1792,6 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
          
          } */}
 
-              
               {selected === "group_basic_details" && (
                 <Grid container spacing={2} p={3}>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -1865,14 +1874,12 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                           checkLabel={"Transfer Fee"}
                           name="is_transferfee"
                           checked={editGroupCreation.is_transferfee}
-                          onChange={() => 
-                            
+                          onChange={() =>
                             // setIsTransferFee(!isTransferFee)
                             setEditGroupCreation({
                               ...editGroupCreation,
                               is_transferfee: !editGroupCreation.is_transferfee,
                             })
-                          
                           }
                           size={"small"}
                         />
@@ -1884,15 +1891,15 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                     <DateComponent
                       label={"Commencement Date"}
                       // format={"DD-MM-YYYY"}
-                      name={'commencement_date'}
-                      value={ editGroupCreation.commencement_date}
+                      name={"commencement_date"}
+                      value={editGroupCreation.commencement_date}
                       onChange={handleCommencement}
                     />
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <DateComponent
                       label={"Termination Date"}
-                      name='termination_date'
+                      name="termination_date"
                       value={editGroupCreation.termination_date}
                       disabled
                     />
@@ -1932,7 +1939,11 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                       <DateComponent
                         label={"Next Auction Date"}
                         name={"next_auction_date"}
-                        value={nextAuctionDate?nextAuctionDate:editGroupCreation.next_auction_date}
+                        value={
+                          nextAuctionDate
+                            ? nextAuctionDate
+                            : editGroupCreation.next_auction_date
+                        }
                         onChange={handleNextAuctiondate}
                       />
                     </Grid>
@@ -1972,7 +1983,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                         label={"Tax Announcement Date"}
                         name={"tax_announcement_date"}
                         // format={"DD-MM-YYYY"}
-                        value={taxData?.tax_announcement_date }
+                        value={taxData?.tax_announcement_date}
                         // value={taxData.tax_announcement_date}
                         onChange={handleEditTax}
                       />
@@ -1985,7 +1996,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                         size={"small"}
                         name={"group_fee_amt"}
                         disabled={!editGroupCreation.is_group_fee}
-                        value={taxData?.group_fee_amt }
+                        value={taxData?.group_fee_amt}
                         number
                         onChange={(e) =>
                           setTaxData({
@@ -2002,7 +2013,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                         size={"small"}
                         name={"transfer_fee_amt"}
                         disabled={!editGroupCreation.is_transferfee}
-                        value={taxData?.transfer_fee_amt }
+                        value={taxData?.transfer_fee_amt}
                         number
                         onChange={(e) =>
                           setTaxData({
@@ -2019,7 +2030,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                         size={"small"}
                         name={"group_gst_amt"}
                         disabled={!editGroupCreation.is_group_fee}
-                        value={taxData?.group_gst_amt }
+                        value={taxData?.group_gst_amt}
                         number
                         onChange={(e) =>
                           setTaxData({
@@ -2047,7 +2058,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                         size={"small"}
                         name={"transfer_gst_amt"}
                         disabled={!editGroupCreation.is_transferfee}
-                        value={taxData?.transfer_gst_amt }
+                        value={taxData?.transfer_gst_amt}
                         number
                         onChange={(e) =>
                           setTaxData({
@@ -2276,7 +2287,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             isSearch
                             name="branch"
                             data={branchLists}
-                            value={newHrData.branch}
+                            value={newHrData?.branch}
                             onChange={handleInputChange}
                             error={ErrorMessage.branch}
                           />
@@ -2348,7 +2359,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             label={"Salutation"}
                             name="salutation"
                             data={salutation}
-                            value={newHrData.salutation}
+                            value={newHrData?.salutation}
                             onChange={handleInputChange}
                             error={ErrorMessage.salutation}
                           />
@@ -2464,7 +2475,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             isLabel
                             size={"small"}
                             name={"full_name"}
-                            value={newHrData.full_name}
+                            value={newHrData?.full_name}
                             onChange={handleInputChange}
                             capital={true}
                             helperText={ErrorMessage.full_name}
@@ -2480,7 +2491,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             label={"Gender"}
                             data={gender}
                             name={"gender"}
-                            value={newHrData.gender}
+                            value={newHrData?.gender}
                             onChange={handleInputChange}
                             capital={true}
                             error={ErrorMessage.gender}
@@ -2492,7 +2503,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                           <DateComponent
                             label={"Birthday"}
                             name={"dob"}
-                            value={newHrData.dob}
+                            value={newHrData?.dob}
                             onChange={handleInputChange}
                             error={ErrorMessage.dob}
                           />
@@ -2505,9 +2516,11 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             isLabel
                             size={"small"}
                             name={"age"}
-                            value={newHrData.age}
+                            value={newHrData?.age}
                             onChange={handleInputChange}
                             helperText={ErrorMessage.age}
+                            number
+                            maxLength={3}
                           />
                         </Grid>
                       )}
@@ -2519,7 +2532,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             label={"Marital Status"}
                             data={marital_status}
                             name={"marital_status"}
-                            value={newHrData.marital_status}
+                            value={newHrData?.marital_status}
                             onChange={handleInputChange}
                             error={ErrorMessage.marital_status}
                           />
@@ -2532,7 +2545,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             isLabel
                             size={"small"}
                             name={"father_name"}
-                            value={newHrData.father_name}
+                            value={newHrData?.father_name}
                             onChange={handleInputChange}
                             capital
                             helperText={ErrorMessage.father_name}
@@ -2543,11 +2556,11 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                       {pathname == "/hr" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <InputComponent
-                            label={"Partner's Name"}
+                            label={"Spouse Name"}
                             isLabel
                             size={"small"}
                             name={"spouse_name"}
-                            value={newHrData.spouse_name}
+                            value={newHrData?.spouse_name}
                             onChange={handleInputChange}
                             capital={true}
                             partnername
@@ -2565,7 +2578,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             isLabel
                             size={"small"}
                             name={"aadhar_no"}
-                            value={newHrData.aadhar_no}
+                            value={newHrData?.aadhar_no}
                             onChange={handleInputChange}
                             adhar={true}
                             helperText={ErrorMessage.aadhar_no}
@@ -2579,7 +2592,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             isLabel
                             size={"small"}
                             name={"email_id"}
-                            value={newHrData.email_id}
+                            value={newHrData?.email_id}
                             onChange={handleInputChange}
                             email
                             required
@@ -2717,6 +2730,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             onChange={handleInputChange}
                             helperText={ErrorMessage.pincode}
                             number
+                            maxLength={6}
                           />
                         </Grid>
                       )}
@@ -2760,7 +2774,8 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             value={newApplicationForm.mobile_no}
                             onChange={handleInputChange}
                             helperText={ErrorMessage.mobile_no}
-                            phone_number
+                            number
+                            maxLength={10}
                           />
                         </Grid>
                       )}
@@ -2774,7 +2789,8 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             value={newApplicationForm.alt_mobile_no}
                             onChange={handleInputChange}
                             helperText={ErrorMessage.alt_mobile_no}
-                            phone_number
+                            number
+                            maxLength={10}
                           />
                         </Grid>
                       )}
@@ -2832,7 +2848,8 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             value={newApplicationForm.nominee_contact}
                             onChange={handleInputChange}
                             helperText={ErrorMessage.nominee_contact}
-                            phone_number
+                            number
+                            maxLength={10}
                           />
                         </Grid>
                       )}
@@ -2946,7 +2963,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                           <TextAreaComponent
                             textAreaLabel={"Address"}
                             name={"address"}
-                            value={newHrData.address || ""}
+                            value={newHrData?.address || ""}
                             onChange={handleInputChange}
                             error={ErrorMessage.address}
                           />
@@ -2959,7 +2976,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             label={"City"}
                             size={"small"}
                             name={"city"}
-                            value={newHrData.city}
+                            value={newHrData?.city}
                             onChange={handleInputChange}
                             capital
                             letter
@@ -2974,7 +2991,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             label={"State"}
                             size={"small"}
                             name={"state"}
-                            value={newHrData.state}
+                            value={newHrData?.state}
                             onChange={handleInputChange}
                             capital
                             letter
@@ -2990,7 +3007,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             label={"Country"}
                             size={"small"}
                             name={"country"}
-                            value={newHrData.country}
+                            value={newHrData?.country}
                             onChange={handleInputChange}
                             capital
                             letter
@@ -3005,10 +3022,11 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             label={"Pincode"}
                             size={"small"}
                             name={"pincode"}
-                            value={newHrData.pincode}
+                            value={newHrData?.pincode}
                             onChange={handleInputChange}
                             helperText={ErrorMessage.pincode}
                             number
+                            maxLength={6}
                           />
                         </Grid>
                       )}
@@ -3019,10 +3037,11 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             label={"Mobile No"}
                             size={"small"}
                             name={"mobile_no"}
-                            value={newHrData.mobile_no}
+                            value={newHrData?.mobile_no}
                             onChange={handleInputChange}
                             helperText={ErrorMessage.mobile_no}
-                            phone_number
+                            number
+                            maxLength={10}
                           />
                         </Grid>
                       )}
@@ -3033,8 +3052,10 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             label={"Alter Mobile Number"}
                             size={"small"}
                             name={"alter_mobile_no"}
-                            value={newHrData.alter_mobile_no}
+                            value={newHrData?.alter_mobile_no}
                             onChange={handleInputChange}
+                            number
+                            maxLength={10}
                           />
                         </Grid>
                       )}
@@ -3048,7 +3069,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                           label={"Role"}
                           data={employeeRole}
                           name={"emp_role"}
-                          value={newHrData.emp_role}
+                          value={newHrData?.emp_role}
                           onChange={handleInputChange}
                           error={ErrorMessage.emp_role}
                         />
@@ -3059,7 +3080,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                           <DateComponent
                             label={"Date of Joining"}
                             name={"date_of_joining"}
-                            value={newHrData.date_of_joining}
+                            value={newHrData?.date_of_joining}
                             onChange={handleInputChange}
                           />
                         </Grid>
@@ -3071,7 +3092,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             label={"Department"}
                             data={departmentType}
                             name={"department"}
-                            value={newHrData.department}
+                            value={newHrData?.department}
                             onChange={handleInputChange}
                             error={ErrorMessage.department}
                           />
@@ -3084,7 +3105,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             label={"Designation"}
                             data={designationType}
                             name={"designation"}
-                            value={newHrData.designation}
+                            value={newHrData?.designation}
                             onChange={handleInputChange}
                             error={ErrorMessage.designation}
                           />
@@ -3097,7 +3118,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             label={"Reporting Manager"}
                             data={introducerName}
                             name={"reporting_manager"}
-                            value={newHrData.reporting_manager}
+                            value={newHrData?.reporting_manager}
                             onChange={handleInputChange}
                             error={ErrorMessage.reporting_manager}
                           />
@@ -3110,7 +3131,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             label={"Employee Rights"}
                             data={employeeRights}
                             name={"emp_rights"}
-                            value={newHrData.emp_rights}
+                            value={newHrData?.emp_rights}
                             onChange={handleInputChange}
                             helperText={ErrorMessage.emp_rights}
                           />
@@ -3123,9 +3144,10 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             label={"Pan Number"}
                             size={"small"}
                             name={"pan_number"}
-                            value={newHrData.pan_number}
+                            value={newHrData?.pan_number}
                             onChange={handleInputChange}
-                            capital={true}
+                            pan
+                            maxLength={10}
                             helperText={ErrorMessage.pan_number}
                           />
                         </Grid>
@@ -3137,7 +3159,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             label={"Password"}
                             size={"small"}
                             name={"password"}
-                            value={newHrData.password}
+                            value={newHrData?.password}
                             onChange={handleInputChange}
                             helperText={ErrorMessage.password}
                           />
@@ -3150,7 +3172,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             label={"EMF Number"}
                             size={"small"}
                             name={"epf_number"}
-                            value={newHrData.epf_number}
+                            value={newHrData?.epf_number}
                             onChange={handleInputChange}
                           />
                         </Grid>
@@ -3162,9 +3184,10 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             label={"Referal Amount"}
                             size={"small"}
                             name={"ref_amt"}
-                            value={newHrData.ref_amt}
+                            value={newHrData?.ref_amt}
                             onChange={handleInputChange}
                             capital={true}
+                            number
                             helperText={ErrorMessage.ref_amt}
                           />
                         </Grid>
@@ -3749,6 +3772,8 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             name={"age"}
                             value={editApplication?.age}
                             onChange={handleApplicationEdit}
+                            number
+                            maxLength={3}
                           />
                         </Grid>
                       )}
@@ -3761,6 +3786,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             name={"aadhar_no"}
                             value={editApplication?.aadhar_no}
                             onChange={handleApplicationEdit}
+                            adhar
                           />
                         </Grid>
                       )}
@@ -3977,9 +4003,9 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             name={"email_id"}
                             value={editApplication?.email_id}
                             onChange={handleApplicationEdit}
-                            helperText={
-                              !isEmailValid ? "Invalid email address" : ""
-                            }
+                            email
+                            required
+                            errorText="Invalid email address"
                           />
                         </Grid>
                       )}
@@ -4047,6 +4073,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             value={editApplication.pincode || ""}
                             onChange={handleApplicationEdit}
                             number
+                            maxLength={6}
                           />
                         </Grid>
                       )}
@@ -4059,7 +4086,8 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             name={"mobile_no"}
                             value={editApplication.mobile_no || ""}
                             onChange={handleApplicationEdit}
-                            phone_number
+                            number
+                            maxLength={10}
                           />
                         </Grid>
                       )}
@@ -4072,7 +4100,8 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             name={"alter_mobile_no"}
                             value={editApplication?.alter_mobile_no}
                             onChange={handleApplicationEdit}
-                            phone_number
+                            number
+                            maxLength={10}
                           />
                         </Grid>
                       )}
@@ -4130,6 +4159,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             value={editApplication?.pincode}
                             onChange={handleApplicationEdit}
                             number
+                            maxLength={6}
                           />
                         </Grid>
                       )}
@@ -4170,7 +4200,8 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             name={"mobile_no"}
                             value={editApplication?.mobile_no}
                             onChange={handleApplicationEdit}
-                            phone_number
+                            number
+                            maxLength={10}
                           />
                         </Grid>
                       )}
@@ -4184,7 +4215,8 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             name={"alt_mobile_no"}
                             value={editApplication?.alt_mobile_no}
                             onChange={handleApplicationEdit}
-                            phone_number
+                            number
+                            maxLength={10}
                           />
                         </Grid>
                       )}
@@ -4197,9 +4229,9 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             name={"email"}
                             value={editApplication?.email}
                             onChange={handleApplicationEdit}
-                            helperText={
-                              !isEmailValid ? "Invalid email address" : ""
-                            }
+                            email
+                            required
+                            errorText="Invalid email address"
                           />
                         </Grid>
                       )}
@@ -4305,7 +4337,8 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             name={"nominee_contact"}
                             value={editApplication?.nominee_contact}
                             onChange={handleApplicationEdit}
-                            phone_number
+                            number
+                            maxLength={10}
                           />
                         </Grid>
                       )}
@@ -4752,7 +4785,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                                     name={"surety_lot_no"}
                                     value={editApplication?.surety_lot_no}
                                     onChange={handleSuretyChange}
-                                    number={true}
+                                    number
                                   />
                                 </Grid>
                                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -4763,7 +4796,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                                     name={"surety_future_due"}
                                     value={editApplication?.surety_future_due}
                                     onChange={handleSuretyChange}
-                                    number={true}
+                                    number
                                   />
                                 </Grid>
                               </Grid>
@@ -5078,7 +5111,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                                   name={"surety_future_due"}
                                   value={editApplication?.surety_future_due}
                                   onChange={handleSuretyChange}
-                                  number={true}
+                                  number
                                 />
                               </Grid>
                             </Grid>
@@ -5249,7 +5282,8 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                             name={"pan_number"}
                             value={editApplication.pan_number}
                             onChange={handleApplicationEdit}
-                            capital={true}
+                            pan
+                            maxLength={10}
                           />
                         </Grid>
                       )}
@@ -5478,7 +5512,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                           <Grid item xl={11} lg={11} md={11} sm={12} xs={12}>
                             <FileUpload
                               labels={selectedDocuments}
-                              data={formData}
+                              data={editApplication}
                               onFileChange={handleFileChange}
                             />
                           </Grid>
@@ -5539,7 +5573,8 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                               fontSize: 16,
                               fontWeight: 600,
                             }}
-                            phone_number
+                            number
+                            maxLength={10}
                           />
                         </Grid>
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -5642,11 +5677,18 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                     <Grid container spacing={2} p={3}>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <DateComponent
-                          label={"Transaction Date"}
-                          name={"transaction_date"}
-                          onChange={handleChange}
-                          // value={selectedData?.branch}
-                          // error={ErrorMessage.branch}
+                          label="Collection / Paid Date"
+                          name="transaction_date"
+                          onChange={handleCollectionChange}
+                        />
+                      </Grid>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <InputComponent
+                          isLabel
+                          label="No Of Ins Due"
+                          name="ins_no"
+                          onChange={handleCollectionChange}
+                          size="small"
                         />
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -5655,105 +5697,101 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                           label="Amount Paid For"
                           data={paymentMode}
                           name="payment_mode"
-                          onChange={handleDropdownChange}
-                          // value={selectedData?.branch}
-                          // error={ErrorMessage.branch}
+                          onChange={handleCollectionChange}
                         />
                       </Grid>
                       {selectedChargedValue && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <DropDown
-                          label={"Charge Type"}
-                          isLabel
-                          data={chargeTypes}
-                          name="charge_type"
-                          onChange={handleDropdownChange}
-                          value={dropdownValue}
-                          // error={ErrorMessage.branch}
-                        />
-                      </Grid>
+                          <DropDown
+                            label="Charge Type"
+                            isLabel
+                            data={chargeTypes}
+                            name="charge_type"
+                            onChange={handleDropdownChange}
+                            value={dropdownValue}
+                          />
+                        </Grid>
                       )}
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <DropDown
-                          label={"Mode Of Type"}
+                          label="Mode Of Type"
                           isLabel
                           data={modeOfPayment}
-                          onChange={handleSelectMode}
+                          onChange={handleCollectionChange}
                           value={selectedMode}
-                          name={"mode_of_payment"}
-                          // error={ErrorMessage.branch}
+                          name="mode_of_payment"
                         />
                       </Grid>
-
-                      {(selectedMode == "Cheque" ||
-                        selectedMode == "NEFT" ||
-                        selectedMode == "IMPS") && (
+                      {(selectedMode === "Cheque" ||
+                        selectedMode === "NEFT" ||
+                        selectedMode === "IMPS") && (
                         <>
                           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                             <DropDown
-                              label={"Deposit Bank"}
+                              label="Deposit Bank"
                               isLabel
                               data={depositBank}
                               onChange={handleDropdownChange}
                               value={dropdownValue}
-                              // error={ErrorMessage.branch}
                             />
                           </Grid>
-                          {selectedMode == "Cheque" && (
+                          {selectedMode === "Cheque" && (
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                               <InputComponent
                                 isLabel
-                                label={"Source Bank"}
-                                name={"source_bank"}
-                                size={"small"}
+                                label="Source Bank"
+                                name="source_bank"
+                                size="small"
+                                onChange={handleCollectionChange}
                               />
                             </Grid>
                           )}
                           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                             <InputComponent
                               isLabel
-                              label={"Cheque/Trans No"}
-                              name={"cheque_trans_no"}
-                              size={"small"}
+                              label="Cheque/Trans No"
+                              name="cheque_trans_no"
+                              size="small"
+                              onChange={handleCollectionChange}
                             />
                           </Grid>
                           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                             <DateComponent
-                              label={"Cheque/Trans Date"}
-                              name={"cheque_transaction_date"}
-                              onChange={handleChange}
-                              // value={selectedData?.branch}
-                              // error={ErrorMessage.branch}
+                              label="Cheque/Trans Date"
+                              name="cheque_transaction_date"
+                              onChange={handleCollectionChange}
                             />
                           </Grid>
                         </>
                       )}
-                      {selectedMode == "Prize Money Adjustment" && (
+                      {selectedMode === "Prize Money Adjustment" && (
                         <>
                           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                             <DropDown
                               isLabel
-                              label={"Chit ID"}
-                              name={"chit_id"}
+                              label="Chit ID"
+                              name="chit_id"
                               data={getallChit}
-                              onChange={handleDropdownChange}
+                              onChange={handleCollectionChange}
                               isSearch
                             />
                           </Grid>
                           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                             <InputComponent
                               isLabel
-                              label={"Lot No"}
-                              name={"ticket_no"}
-                              size={"small"}
+                              label="Lot No"
+                              name="ticket_no"
+                              size="small"
+                              onChange={handleCollectionChange}
                             />
                           </Grid>
                           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                             <InputComponent
                               isLabel
-                              label={"Available Prize Amount"}
-                              name={"available_prize_amount"}
-                              size={"small"}
+                              label="Available Prize Amount"
+                              name="available_prize_amount"
+                              size="small"
+                              onChange={handleCollectionChange}
                             />
                           </Grid>
                         </>
@@ -5761,17 +5799,28 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <InputComponent
                           isLabel
-                          label={"Amount"}
-                          name={"amount"}
-                          size={"small"}
+                          label="Amount"
+                          name="amount"
+                          size="small"
+                          onChange={handleCollectionChange}
                         />
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <InputComponent
                           isLabel
-                          label={"Denomination Details/Comments"}
-                          name={"denomination_details_comments"}
-                          size={"small"}
+                          label="Cashier Name"
+                          name="cashier_name"
+                          size="small"
+                          onChange={handleCollectionChange}
+                        />
+                      </Grid>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <InputComponent
+                          isLabel
+                          label="Cashier Comments"
+                          name="denomination_details_comments"
+                          size="small"
+                          onChange={handleCollectionChange}
                         />
                       </Grid>
                     </Grid>
@@ -5861,7 +5910,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                     }}
                   >
                     <Box>
-                      {selected === "collection_details"  && (
+                      {selected === "collection_details" && (
                         <SubmitButton text={"Collect"} />
                       )}
                     </Box>
@@ -5883,7 +5932,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <InputComponent
                           isLabel
-                          label={"Transaction Date"}
+                          label={"Collection / Paid Date"}
                           // value={selectedData?.branch}
                           size={"small"}
                         />
@@ -5899,7 +5948,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <InputComponent
                           isLabel
-                          label={"Ticket No"}
+                          label={"Lot No"}
                           // value={selectedData?.branch}
                           size={"small"}
                         />
@@ -5955,7 +6004,7 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <InputComponent
                           isLabel
-                          label={"Denomination Details/Comments"}
+                          label={"Cashier Comments"}
                           // value={selectedData?.branch}
                           size={"small"}
                         />
@@ -6158,10 +6207,12 @@ const latestUpdate = recentTaxDatails.reduce((latest, current) => {
               selected !== "other_details" &&
               selected !== "address_details" &&
               selected !== "roles&rights" &&
-              selected !== "auction_details" &&  
+              selected !== "auction_details" &&
               selected !== "collection_details" &&
-              selected !== "dues_latest_details" && 
-              selected !== "reports" &&(
+              selected !== "dues_latest_details" &&
+              selected !== "collecting_details" &&
+              selected !== "payment_track & recipt_track" &&
+              selected !== "reports" && (
                 <TouchButton
                   text={"Save"}
                   onClick={() =>
