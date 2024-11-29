@@ -1,0 +1,401 @@
+import { Box, Card, Grid } from "@mui/material";
+import React, { useEffect } from "react";
+import { background_color } from "../utills/style";
+import moment from "moment";
+import { FaFileDownload } from "react-icons/fa";
+import {
+  createDynamicResource,
+  fetchDynamicResource,
+  selectAllEmployees,
+} from "../redux/resourceSlice";
+import { useDispatch, useSelector } from "react-redux";
+import Cookies from "universal-cookie";
+import FileSaver from "file-saver";
+import { saveAs } from "file-saver";
+
+const EmployeeProfile = () => {
+  const currentDate = moment(new Date()).format("DD-MM-YYYY");
+  const employeeList = useSelector(selectAllEmployees);
+  const [day, month, year] = currentDate.split("-");
+  const months = {
+    1: "Jan",
+    2: "Feb",
+    3: "Mar",
+    4: "Apr",
+    5: "May",
+    6: "Jun",
+    7: "Jul",
+    8: "Aug",
+    9: "Sep",
+    10: "Oct",
+    11: "Nov",
+    12: "Dec",
+  };
+
+  const cookies = new Cookies();
+  const role = cookies.get("email");
+  console.log("role:", role);
+
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    dispatch(fetchDynamicResource({ resourceType: "getAllEmployees" }));
+  }, [dispatch]);
+
+  const fillteredEmail = employeeList?.filter((item) => item.email_id === role);
+  console.log(employeeList[0], "employeeList");
+
+  const files = [
+    "aadhar_card",
+    "bank_passbook",
+    "driving_license",
+    "pan_card",
+    "personal_photo",
+    "signature",
+    "smart_card",
+    "voter_id",
+  ];
+
+  const employee = {
+    aadhar_card:
+      "https://support.staffbase.com/hc/en-us/article_attachments/360009197031/username.csv",
+    aadhar_no: "78906543217",
+    address: "tnager",
+    age: 20,
+    alter_mobile_no: "1234567890",
+    bank_passbook:
+      "https://sample-files.com/downloads/documents/txt/simple.txt",
+    branch: "tambram",
+    city: "chennai",
+    country: "India",
+    created_by: "gowtham",
+    driving_license:
+      "https://cdn.pixabay.com/photo/2022/11/09/00/44/aadhaar-card-7579588_1280.png",
+    pan_card:
+      "https://cdn.pixabay.com/photo/2022/11/09/00/44/aadhaar-card-7579588_1280.png",
+    personal_photo: "https://img.lovepik.com/element/40217/4143.png_1200.png",
+    signature: "https://5.imimg.com/data5/DK/FJ/MY-13991498/tn-ration-card.jpg",
+    smart_card:
+      "https://support.staffbase.com/hc/en-us/article_attachments/360009197031/username.csv",
+    voter_id:
+      "https://support.staffbase.com/hc/en-us/article_attachments/360009197031/username.csv",
+  };
+
+  const fileUrls = files.reduce((result, key) => {
+    if (employee[key]) {
+      result.push({ key, url: employee[key] });
+    }
+    return result;
+  }, []);
+
+  console.log("fileUrls...", fileUrls);
+
+  const handleDownload = async () => {
+    if (fileUrls.length === 0) {
+      console.warn("No files available for download.");
+      return;
+    }
+
+    for (const { url, key } of fileUrls) {
+      try {
+        const response = await fetch(url);
+        if (!response.ok) {
+          console.error(`Failed to fetch file for key: ${key}`);
+          continue;
+        }
+
+        let blob;
+        const contentType = response.headers.get("Content-Type");
+        if (contentType && contentType.includes("text")) {
+          const textContent = await response.text();
+          blob = new Blob([textContent], { type: "text/plain;charset=utf-8" });
+        } else if (contentType && contentType.includes("csv")) {
+          const csvContent = await response.text();
+          blob = new Blob([csvContent], { type: "text/csv;charset=utf-8" });
+        } else {
+          blob = await response.blob();
+        }
+        let fileExtension = contentType.split("/")[1];
+        let fileName = `${key}_file`;
+        if (contentType.includes("text")) {
+          fileExtension = "txt";
+          fileName = `${key}_file.${fileExtension}`;
+        } else if (contentType.includes("csv")) {
+          fileExtension = "csv";
+          fileName = `${key}_file.${fileExtension}`;
+        } else {
+          fileName = `${key}_file.${fileExtension}`;
+        }
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } catch (error) {
+        console.error(`Error downloading ${key}: ${error.message}`);
+      }
+    }
+  };
+  console.log(fillteredEmail[0]?.personal_photo, "profile phot");
+  return (
+    <div>
+      <Card
+        sx={{
+          background: "#04195EFA",
+          height: 490,
+          width: "100%",
+          overflow: "auto",
+          "&::-webkit-scrollbar": {
+            width: "1px",
+          },
+        }}
+      >
+        <Box
+          sx={{
+            borderRadius: "1px",
+          }}
+        >
+          <Grid container spacing={2} sx={{ width: "100%" }} ml={0.1}>
+            <Grid item xl={8} lg={8} md={8} sm={12} xs={12}>
+              <h2
+                style={{
+                  fontFamily: "garet",
+                  fontWeight: "700",
+                  color: "#ffff",
+                  padding: 20,
+                  lineHeight: "28.96%",
+                  marginLeft:"6.1rem"
+                }}
+              >
+                Employee Profile
+              </h2>
+            </Grid>
+            <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
+              <div
+                style={{
+                  background: "#D9D9D91C",
+                  width: "120px",
+                  height: "45px",
+                  textAlign: "left",
+                }}
+              ></div>
+            </Grid>
+            <Grid
+              item
+              xl={8}
+              lg={8}
+              md={8}
+              sm={12}
+              xs={12}
+              sx={{ background: "#D9D9D91C" }}
+              // p={1}
+            >
+              <div
+                style={{
+                  borderRadius: 120,
+                  width: "200px",
+                  height: "200px",
+                  boxShadow: "3px 3px 3px",
+                  margin: 15,
+                  marginLeft:"6.1rem"
+                }}
+              >
+                <img
+                  src={fillteredEmail[0]?.personal_photo}
+                  // src="https://cdn-icons-png.flaticon.com/512/622/622850.png"
+                  alt="Avatar"
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    borderRadius: "50%",
+                  }}
+                />
+              </div>
+            </Grid>
+            <Grid
+              item
+              xl={4}
+              lg={4}
+              md={4}
+              sm={12}
+              xs={12}
+              sx={{ background: "#D9D9D91C" }}
+            >
+              <div style={{ marginLeft: -30 }}>
+                <h2
+                  style={{
+                    color: "#ffff",
+                    fontFamily: "garet",
+                    fontWeight: "400",
+                    fontSize: 20,
+                    lineHeight: 2,
+                    marginLeft: 80,
+                  }}
+                >{`${months[new Date().getMonth() + 1]},${day}`}</h2>
+                <div style={{ display: "flex", gap: "10px" }}>
+                  <h2
+                    style={{
+                      display: "inline",
+                      margin: 0,
+                      fontFamily: "garet",
+                      color: "#E4BB6D",
+                      fontWeight: "800",
+                      fontSize: 20,
+                      lineHeight: 2,
+                      textAlign: "center",
+                      marginLeft: 10,
+                    }}
+                  >
+                    {fillteredEmail[0]?.full_name}
+                  </h2>
+                </div>
+                <div>
+                  <h2
+                    style={{
+                      display: "inline",
+                      margin: 0,
+                      fontFamily: "garet",
+                      color: "#E4BB6D",
+                      fontWeight: "400",
+                      fontSize: 18,
+                      lineHeight: 2,
+                      textAlign: "center",
+                    }}
+                  >
+                    &nbsp;&nbsp;{fillteredEmail[0]?.emp_id}
+                  </h2>
+                </div>
+                <div>
+                  <h2
+                    style={{
+                      display: "inline",
+                      margin: 0,
+                      fontFamily: "garet",
+                      color: "#E4BB6D",
+                      fontWeight: "400",
+                      fontSize: 18,
+                      lineHeight: 2,
+                      textAlign: "center",
+                    }}
+                  >
+                    &nbsp;&nbsp;{fillteredEmail[0]?.ref_code}
+                  </h2>
+                </div>
+              </div>
+            </Grid>
+            <Grid item xl={8} lg={8} md={8} sm={12} xs={12}>
+              <div
+                style={{
+                  fontSize: 9,
+                  fontFamily: "cambria",
+                  fontWeight: "400",
+                  lineHeight: "20px",
+                  color: "#ffff",
+                  padding: 0,
+                  margin: 8,
+                  marginLeft:"6.1rem"
+                }}
+              >
+                <h2>Joining Date :{fillteredEmail[0]?.date_of_joining}</h2>
+                <h2>Branch{fillteredEmail[0]?.branch}</h2>
+                <h2>
+                  Department&nbsp;&nbsp; : &nbsp;
+                  {fillteredEmail[0]?.department}
+                </h2>
+                <h2>
+                  Designation&nbsp;&nbsp; : &nbsp;
+                  {fillteredEmail[0]?.designation}
+                </h2>
+                <h2>
+                  Email Id&nbsp;&nbsp; : &nbsp;{fillteredEmail[0]?.email_id}
+                </h2>
+                <h2>
+                  Contact No&nbsp;&nbsp; : &nbsp;
+                  {fillteredEmail[0]?.mobile_no}
+                </h2>
+                <div style={{ display: "flex", gap: 5, margin: 8 }}>
+                  <FaFileDownload
+                    size={20}
+                    cursor={"pointer"}
+                    onClick={handleDownload}
+                  />
+                  <h2 style={{ color: "#ffff" }}>View Documents</h2>
+                </div>
+              </div>
+            </Grid>
+            <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
+              <div
+                style={{
+                  background: "#D9D9D91C",
+                  width: "120px",
+                  height: "182px",
+                }}
+              >
+                <h2
+                  style={{
+                    color: "#FBF9F9",
+                    fontWeight: "400",
+                    lineHeight: "23.17px",
+                    fontFamily: "cambria",
+                    padding: 12,
+                    margin: 2,
+                    textAlign: "center",
+                    marginTop: "-16px",
+                  }}
+                >
+                  Share point
+                </h2>
+                <h2
+                  style={{
+                    color: "#E4BB6D",
+                    fontSize: 15,
+                    fontWeight: "400",
+                    lineHeight: "21.72px",
+                    fontFamily: "cambria",
+                    padding: 6,
+                    margin: 3,
+                    textAlign: "center",
+                  }}
+                >
+                  {fillteredEmail[0]?.ref_amt}
+                </h2>
+                <hr style={{ color: "#E4BB6D" }} />
+                <h2
+                  style={{
+                    color: "#FBF9F9",
+                    fontSize: 15,
+                    fontWeight: "400",
+                    lineHeight: "23.17px",
+                    fontFamily: "cambria",
+                    padding: 4,
+                    margin: 1,
+                    textAlign: "center",
+                  }}
+                >
+                  Application Count
+                </h2>
+                <h2
+                  style={{
+                    color: "#E4BB6D",
+                    fontSize: 24,
+                    fontWeight: "400",
+                    lineHeight: "21.72px",
+                    fontFamily: "cambria",
+                    padding: 3,
+                    margin: 1,
+                    textAlign: "center",
+                  }}
+                >
+                  {fillteredEmail[0]?.id}
+                </h2>
+              </div>
+            </Grid>
+          </Grid>
+        </Box>
+      </Card>
+    </div>
+  );
+};
+
+export default EmployeeProfile;

@@ -11,6 +11,8 @@ import MenuOutlinedIcon from "@mui/icons-material/MenuOutlined";
 import { styled, useTheme } from "@mui/material/styles";
 import MfcIcon from "../../../src/components/assets/Images/login-img.png";
 import { Settings } from "@mui/icons-material";
+import DriveFileRenameOutlineIcon from "@mui/icons-material/DriveFileRenameOutline";
+import LogoutIcon from "@mui/icons-material/Logout";
 import PopOver from "../../components/PopOver";
 import SideBarComponent from "../../components/SideBarComponent";
 import { font_color } from "../../utills/style";
@@ -35,9 +37,10 @@ const Dashboard = () => {
 
   const cookies = new Cookies();
 
-  let logoutTimer ;
-  const EIGHT_HOURS_IN_MS  = 8 * 60 * 60 * 1000;
+  let logoutTimer;
+  const EIGHT_HOURS_IN_MS = 8 * 60 * 60 * 1000;
 
+  const role = cookies.get("emp_role");
 
   const logout = async () => {
     try {
@@ -77,28 +80,67 @@ const Dashboard = () => {
       logout();
     }, EIGHT_HOURS_IN_MS);
   };
-  
+
   accessCookieAndScheduleLogout();
 
   const arr = [
-    { id: 1, text: "kalai@ampa.co.in" },
-    { id: 2, text: "1234567890" },
+    {
+      id: 1,
+      text: (
+        <div
+          style={{
+            padding: "10px",
+            borderRadius: "5px",
+            backgroundColor: "#3e4675",
+            color: "#fff",
+            fontFamily: "garet",
+          }}
+        >
+          {role === "admin" && "super_admin"
+            ? "Admin"
+            : role === "associates"
+            ? "Associates"
+            : role === "manager"
+            ? "Manager"
+            : role === "general_manager"
+            ? "General Manager"
+            : role === "senior_manager"
+            ? "Senior Manager"
+            : "User"}
+        </div>
+      ),
+    },
+    {
+      id: 2,
+      text: (
+        <div style={{ padding: "1px", borderRadius: "5px" }}>
+          <div style={{ display: "flex", gap: 6,alignItems:"center" }}>
+            <Link to={"/hr/employeeprofile"}>
+              <DriveFileRenameOutlineIcon style={{ color: "#fff" }} />
+              
+            </Link>
+            <span style={{ color: "#fff", fontSize: 15 }}>Profile</span>
+          </div>
+        </div>
+      ),
+    },
     {
       id: 3,
       text: (
-        <Button
-          variant="contained"
-          onClick={logout}
+        <div
           style={{
-            backgroundColor: "#b71c1c",
-            color: "#fff",
-            fontFamily: "garet",
-            fontWeight: "600",
-            margin: 5,
+            backgroundColor: "#eb1515",
+            padding: "8px",
+            borderRadius: "5px",
+            cursor: "pointer",
           }}
+          onClick={logout}
         >
-          Sign Out
-        </Button>
+          <div style={{ display: "flex", gap: 5 }}>
+            <LogoutIcon style={{ color: "#fff" }} />
+            <h3 style={{ color: "#fff", fontSize: 15 }}>Log Out</h3>
+          </div>
+        </div>
       ),
     },
   ];
