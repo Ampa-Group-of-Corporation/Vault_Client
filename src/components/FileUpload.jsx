@@ -165,7 +165,7 @@ const FileUpload = ({
     <Grid container spacing={3} justifyContent="center">
       {labels.map((label, index) => {
         const key = labelKeyMap[label];
-        const fileName = data[key]?.name || "";
+        const fileName = data[key] || data[key]?.name ||"";
         const errorMessage = errorText && errorText[key];
         return (
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12} key={index}>

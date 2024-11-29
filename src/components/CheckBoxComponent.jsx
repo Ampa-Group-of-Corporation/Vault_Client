@@ -18,6 +18,7 @@ const CheckBoxComponent = ({ name, checkLabel, checked, onChange, size ,onClick}
         control={
           <Checkbox
             checked={checked}
+            disableRipple
             onChange={handleCheckboxChange}
             sx={{ color: "#ffff",
               "&.Mui-checked": {

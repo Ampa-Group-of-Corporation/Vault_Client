@@ -1,10 +1,10 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { styled } from "@mui/material/styles";
 import Tabs from "@mui/material/Tabs";
 import Tab from "@mui/material/Tab";
 import Box from "@mui/material/Box";
 import { background_color, btn_color } from "../../utills/style";
-
+import Cookies from "universal-cookie";
 const AntTabs = styled(Tabs)({
 
 // "& .MuiBox-root .css-8atqhb":{
@@ -67,18 +67,30 @@ const AntTab = styled((props) => <Tab disableRipple {...props} />)(
 );
 
 const TabComponent = ({ data, setSelected }) => {
-  const [value, setValue] = useState(0);
 
-  const handleChange = (event, newValue) => {
-    setValue(newValue);
-    setSelected(newValue)
-  };
+    const cookies = new Cookies();
+    const [value, setValue] = useState(() => {
+      const cachedValue = cookies.get("selectedValue");
+      return cachedValue ? parseInt(cachedValue, 10) : 0;
+    });
+    
+    const handleChange = (event, newValue) => {
+      setValue(newValue);
+      setSelected(newValue);
+      cookies.set("selectedValue", newValue, { maxAge: 3600 });
+    };
+  
+    useEffect(() => {
+      const cachedValue = cookies.get("selectedValue");
+      if (cachedValue) {
+        setSelected(parseInt(cachedValue, 10));
+      }
+    }, []);
 
   return (
     <Box sx={{ width:"fit-content" }}>
       <Box sx={{ bgcolor:background_color,borderRadius:'5px',backdropFilter:'blur(10px)' }}>
         <AntTabs value={value} onChange={handleChange} aria-label="ant example">
-
          { data?.map((e,i)=><AntTab label={e.name} />)}
         </AntTabs>
       </Box>

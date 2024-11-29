@@ -368,7 +368,6 @@ const Application = () => {
     }))
    },[dispatch])
 
-
   useEffect(() => {
     setChitIds(getAllChits)
   })
@@ -436,8 +435,8 @@ const Application = () => {
       }));
     }
   };
-
-  const applicationChitMatch = applications?.filter((e) => {
+  const fillteredApp = applications?.filter((app) => app?.app_status !== "Application Transfered")
+  const applicationChitMatch = fillteredApp?.filter((e) => {
     const chitIdMatch = filterState.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
       : true;
@@ -597,19 +596,11 @@ const Application = () => {
   ];
 
 
-  const openApplicationModel = (rowData) => {
-    setSelectedRowData(rowData);
-    setShowForm(true);
-  };
   useEffect(() => {
     setShowForm(false);
   }, [selected]);
 
 
-  const goBackToTable = () => {
-    setShowForm(false);
-    setSelectedRowData(null);
-  };
 
   const openTransferModal = (rowData) => {
     setModalType("transfer");
@@ -830,7 +821,10 @@ console.log(filteredData,"get Applicantion identifiers");
                     borderColor: "white",
                   },
                 }}
-                onClick={() => setSelectedRowData(false)}
+                onClick={() => {
+                  setSelectedRowData(false);
+                  setShowForm(false); 
+                }}
               >
                 Back
               </Button>
@@ -919,7 +913,7 @@ console.log(filteredData,"get Applicantion identifiers");
                     hoverIndex={hoverIndex}
                     setHoverIndex={setHoverIndex}
                     selectedData={selectedRowData}
-                    goBackToTable={goBackToTable}
+                    // goBackToTable={goBackToTable}
                     modelApplication
                   />
                 )
@@ -1044,13 +1038,13 @@ console.log(filteredData,"get Applicantion identifiers");
                           >
                             Reset
                           </Button>
-                          {getapplicantids?.length !== 0 || filteredData !== undefined && (
+                          {getapplicantids?.length !== 0  && (
                             <Box onClick={handleConvert} sx={{ marginTop: '1.2rem' }}>
                               <TouchButton text={"Convert"} />
                             </Box>
                           )}
                         </Box>
-                      </Box>
+                      </Box> 
                       {
                         loading ? (
                           <Dialog
