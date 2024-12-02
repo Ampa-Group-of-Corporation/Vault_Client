@@ -115,8 +115,8 @@ const ModalComponent = ({
   });
 
   const cookies = new Cookies();
-  // const role = cookies.get("emp_role");
-  const role = "senior_manager"
+  const role = cookies.get("emp_role");
+ 
   const [proposedCreation, setProposedCreation] = useState({
     proposed_date: "",
     amount: "",
