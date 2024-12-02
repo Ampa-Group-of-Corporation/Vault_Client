@@ -8,3 +8,4 @@ export const font_color="#e4bb6d" //gold color
 // forms  background colors
 export const background_color="rgba(255, 255, 255, 0.13)";
 export const btn_color='rgb(228, 187, 109)';
+export const delete_bg_color='#eb1515';
