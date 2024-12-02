@@ -80,8 +80,6 @@ const TableComponent = ({
     date: {},
   });
 
-
- 
   const handleSearchChange = (field, value) => {
     setFilters((prev) => ({
       ...prev,
@@ -574,7 +572,7 @@ const TableComponent = ({
                     fontFamily: "Garet",
                   }}
                 >
-                 <EmptyComponent/>
+                  <EmptyComponent />
                 </TableCell>
               </TableRow>
             )}

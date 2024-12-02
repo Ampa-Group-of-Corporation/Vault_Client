@@ -50,6 +50,7 @@ import { toast } from "react-toastify";
 import Cookies from "universal-cookie";
 import NavigationButton from "./NavigationButton";
 
+
 const Container = styled.div`
   width: 100%;
   display: flex;
@@ -468,9 +469,33 @@ const ApplicationForm = ({
   const [rejectedInputValue, setRejectedInputValue] = useState("");
   const [paymentSurety, setPaymentSurety] = useState(false);
   const [selectedProperties, setSelectedProperties] = useState(null);
+  const {
+    duration,
+    next_auction_date,
+    bankDetails = {},
+    rocDetails = {},
+    // updated_tax = [],
+    // groupDetails={}
+  } = selectedData || {};
+  const updated_tax = selectedData?.updated_tax || "[]"; 
+  let recentTaxDetails = [];
+  
+  try {
+    recentTaxDetails = JSON.parse(updated_tax);
+  } catch (error) {
+    console.error("Error parsing updated_tax:", error);
+  }
+  
+  const latestUpdate = recentTaxDetails?.length
+    ? recentTaxDetails.reduce((latest, current) => {
+        return new Date(latest?.updateAt) > new Date(current?.updateAt) ? latest : current;
+      })
+    : null;
+  const [rocData, setRocData] = useState(rocDetails[0] || {registration_office_name:'',nearest_police_station:'',pso_no:'',pso_date:'',registration_no:'',registration_date:'',pso_doc:{},registration_doc:{}});
+  const [taxData, setTaxData] = useState(latestUpdate || {});
   const [lot, setLOT] = useState(false);
   const cookies = new Cookies();
-  // const role = cookies.get("emp_role");
+ 
   const role = "genral_manager";
 
   const { navigate } = useNavigate();
@@ -662,7 +687,7 @@ const ApplicationForm = ({
         ...prevData,
         [key]: file,
       }));
-    } else {
+    } else if( formType==="roc_file") {
       setRocData((prevData) => ({
         ...prevData,
         [key]: file,
@@ -670,7 +695,6 @@ const ApplicationForm = ({
     }
     // validateFields();
   };
-
   const handleSuretyChange = (e) => {
     // if (role === "senior_manager") return;
 
@@ -1189,13 +1213,7 @@ const ApplicationForm = ({
     container: "swal-container-custom",
   };
 
-  const {
-    duration,
-    next_auction_date,
-    bankDetails = {},
-    rocDetails = {},
-    // updated_tax = [],
-  } = selectedData || {};
+ 
 
   const {
     account_no,
@@ -1205,31 +1223,27 @@ const ApplicationForm = ({
     deposit_type,
     maturity_date,
   } = bankDetails[0] ? bankDetails[0] : {};
+const[allAuctions,setAllAuctions]=useState([])
 
-  const getSecondAuctionDate = async (date) => {
-    const formatedDate = date;
-    console.log("testing...", formatedDate);
-    const payload = {
-      duration: editGroupCreation.duration,
-      chit_id: editGroupCreation.chit_id,
-      amount: editGroupCreation.amount,
-      group_id: editGroupCreation.group_id,
-    };
-    try {
-      const response = await instance.post(
-        `/getSecondAuctionDate?commencement_date=${formatedDate}`,
-        payload
-      );
-      if (response.status === 200) {
-        setNextAuctionDate(
-          new Date(response.data[1]?.auction_date).toISOString()
-        );
-      }
-    } catch (e) {
-      console.log(e);
-    }
-  };
-  console.log("nextaction date...", nextAuctionDate);
+const getSecondAuctionDate=async(date)=>{
+  const formatedDate=date
+  console.log("testing...",formatedDate)
+  const payload={
+    duration:editGroupCreation.duration,
+    chit_id:editGroupCreation.chit_id,
+    amount:editGroupCreation.amount,
+    group_id:editGroupCreation.group_id
+  }
+   try{
+const response =await instance.post(`/getSecondAuctionDate?commencement_date=${formatedDate}`,payload)
+if(response.status===200){
+  setAllAuctions(response.data)
+  setNextAuctionDate(new Date( response.data[1]?.auction_date).toISOString());
+}
+   }catch(e){
+    console.log(e)
+   }
+}
   const handleCommencement = (date) => {
     const { value } = date?.target;
     getSecondAuctionDate(value);
@@ -1239,6 +1253,7 @@ const ApplicationForm = ({
     };
 
     const formattedDate = formatDateToKolkata(value);
+
     setEditGroupCreation({
       ...editGroupCreation,
       commencement_date: formattedDate,
@@ -1340,24 +1355,7 @@ const ApplicationForm = ({
       }));
     }
   };
-  const updated_tax = selectedData?.updated_tax || "[]";
-  let recentTaxDetails = [];
-
-  try {
-    recentTaxDetails = JSON.parse(updated_tax);
-  } catch (error) {
-    console.error("Error parsing updated_tax:", error);
-  }
-
-  const latestUpdate = recentTaxDetails?.length
-    ? recentTaxDetails.reduce((latest, current) => {
-        return new Date(latest?.updateAt) > new Date(current?.updateAt)
-          ? latest
-          : current;
-      })
-    : null;
-
-  const [taxData, setTaxData] = useState(latestUpdate);
+ 
 
   const handleApplicationEdit = (e) => {
     // if (role === "senior_manager") return;
@@ -1469,6 +1467,7 @@ const ApplicationForm = ({
         ? nextAuctionDate
         : editGroupCreation.next_auction_date, // must channge when auction api
       bid_range: `${sliderValue[0]}-${sliderValue[1]}`,
+      auction_data:allAuctions,
       ...filteredTaxData,
     };
 
@@ -1560,7 +1559,6 @@ const ApplicationForm = ({
     }
   };
 
-  const [rocData, setRocData] = useState(rocDetails[0] || {});
 
   const handleRocChange = (event) => {
     const { name, value } = event.target;
@@ -1658,6 +1656,8 @@ const ApplicationForm = ({
       next_auction_date: date.target.value,
     });
   };
+
+
   return (
     <>
       {modalForm && (
@@ -1744,47 +1744,47 @@ const ApplicationForm = ({
            
            <Grid container spacing={2}  p={3}>
              <Grid item xl={6} lg={6} md={6}sm={12}xs={12}>
-<InputComponent isLabel label={'Chit Id'} size={"small"}/>
+<InputComponent isLabel label={'Chit Id'} size={"small"} value={editGroupCreation.chit_id} />
 
              </Grid>
              <Grid item xl={6} lg={6} md={6}sm={12}xs={12}>
-<InputComponent isLabel label={'Amount'} size={"small"}/>
+<InputComponent isLabel label={'Amount'} size={"small"} value={editGroupCreation.amount}/>
 
              </Grid>
              <Grid item xl={6} lg={6} md={6}sm={12}xs={12}>
-<InputComponent isLabel label={'Total Members'} size={"small"}/>
+<InputComponent isLabel label={'Total Members'} size={"small"} value={editGroupCreation.groupDetails.member}/>
 
              </Grid>
              <Grid item xl={6} lg={6} md={6}sm={12}xs={12}>
-<InputComponent isLabel label={'Duration'} size={"small"}/>
+<InputComponent isLabel label={'Duration'} size={"small"}  value={editGroupCreation.groupDetails.duration}/>
 
              </Grid>
              <Grid item xl={6} lg={6} md={6}sm={12}xs={12}>
-<InputComponent isLabel label={'Auction Date'} size={"small"}/>
+<DateComponent  label={'Auction Date'} size={"small"} value={ editGroupCreation.auction_date} disabled/>
+
+             </Grid>
+             <Grid item xl={6} lg={6} md={6} sm={12}xs={12}>
+<TimeComponent   timeLabel={'Start time'} value={ editGroupCreation.groupDetails.auction_start_time} disabled />
+
+             </Grid>
+             <Grid item xl={6} lg={6} md={6} sm={12}xs={12}>
+<TimeComponent timeLabel={'End Time'} size={"small"} value={ editGroupCreation.groupDetails.auction_end_time} disabled/>
 
              </Grid>
              <Grid item xl={6} lg={6} md={6}sm={12}xs={12}>
-<InputComponent isLabel label={'Start time'} size={"small"}/>
+<InputComponent isLabel label={'Min Bid Amount'} size={"small"} value={ editGroupCreation.groupDetails.min_bid_amount}/>
 
              </Grid>
              <Grid item xl={6} lg={6} md={6}sm={12}xs={12}>
-<InputComponent isLabel label={'End Time'} size={"small"}/>
+<InputComponent isLabel label={'Max Bid Amount'} size={"small"} value={ editGroupCreation.groupDetails.max_bid_amount}/>
 
              </Grid>
              <Grid item xl={6} lg={6} md={6}sm={12}xs={12}>
-<InputComponent isLabel label={'Min Bid Amount'} size={"small"}/>
+<InputComponent isLabel label={'Min Prize Amount'} size={"small"} value={ editGroupCreation.groupDetails.min_prize_amount}/>
 
              </Grid>
              <Grid item xl={6} lg={6} md={6}sm={12}xs={12}>
-<InputComponent isLabel label={'Max Bid Amount'} size={"small"}/>
-
-             </Grid>
-             <Grid item xl={6} lg={6} md={6}sm={12}xs={12}>
-<InputComponent isLabel label={'Min Prize Amount'} size={"small"}/>
-
-             </Grid>
-             <Grid item xl={6} lg={6} md={6}sm={12}xs={12}>
-<InputComponent isLabel label={'Max Prize Amount'} size={"small"}/>
+<InputComponent isLabel label={'Max Prize Amount'} size={"small"} value={ editGroupCreation.groupDetails.max_prize_amount}/>
 
              </Grid>
            </Grid>
@@ -1982,9 +1982,9 @@ const ApplicationForm = ({
                       <DateComponent
                         label={"Tax Announcement Date"}
                         name={"tax_announcement_date"}
-                        // format={"DD-MM-YYYY"}
-                        value={taxData?.tax_announcement_date}
-                        // value={taxData.tax_announcement_date}
+                       
+                        value={taxData?.tax_announcement_date }
+                     
                         onChange={handleEditTax}
                       />
                     </Grid>

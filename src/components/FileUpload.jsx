@@ -115,7 +115,7 @@ const UploadField = ({ fileName, onFileChange }) => {
                 whiteSpace: "nowrap",
                 overflow: "hidden",
                 textOverflow: "ellipsis",
-                color:'#ffff',
+                color: "#ffff",
                 maxWidth: window.innerWidth <= 250 ? "180px" : "200px",
               }}
             >
@@ -184,10 +184,15 @@ const FileUpload = ({
               onFileChange={(file) => {
                 if (pathname === "/hr") {
                   onFileChange("newHrData", key, file);
-                } else if (pathname === "/hr/employeelist" || pathname === "/development/application"){
+                } else if (
+                  pathname === "/hr/employeelist" ||
+                  pathname === "/development/application"
+                ) {
                   onFileChange("editDetails", key, file);
-                } else if (pathname === "/development/application") {  
-                  onFileChange("newApplicationForm", key, file); 
+                } else if (pathname === "/development/application") {
+                  onFileChange("newApplicationForm", key, file);
+                } else {
+                  onFileChange("roc_file", key, file);
                 }
                 // if (file) {
                 //   setErrorMessage((prevErrors) => ({

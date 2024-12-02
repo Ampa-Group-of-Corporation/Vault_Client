@@ -575,7 +575,7 @@
   .css-nxo287-MuiInputBase-input-MuiOutlinedInput-input {
     padding: 7.7px 14px;
     font-size: 15px;
-    width: 200px;
+    width: 100%;
     color: "#ffff" !important;
     font-weight: 600;
     font-family: 'garet';
