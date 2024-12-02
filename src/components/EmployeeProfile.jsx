@@ -10,8 +10,7 @@ import {
 } from "../redux/resourceSlice";
 import { useDispatch, useSelector } from "react-redux";
 import Cookies from "universal-cookie";
-import FileSaver from "file-saver";
-import { saveAs } from "file-saver";
+import { IoSettings } from "react-icons/io5";
 
 const EmployeeProfile = () => {
   const currentDate = moment(new Date()).format("DD-MM-YYYY");
@@ -165,7 +164,7 @@ const EmployeeProfile = () => {
                   color: "#ffff",
                   padding: 20,
                   lineHeight: "28.96%",
-                  marginLeft:"6.1rem"
+                  marginLeft: "6.1rem",
                 }}
               >
                 Employee Profile
@@ -198,12 +197,11 @@ const EmployeeProfile = () => {
                   height: "200px",
                   boxShadow: "3px 3px 3px",
                   margin: 15,
-                  marginLeft:"6.1rem"
+                  marginLeft: "7rem",
                 }}
               >
                 <img
                   src={fillteredEmail[0]?.personal_photo}
-                  // src="https://cdn-icons-png.flaticon.com/512/622/622850.png"
                   alt="Avatar"
                   style={{
                     width: "100%",
@@ -294,25 +292,88 @@ const EmployeeProfile = () => {
                   color: "#ffff",
                   padding: 0,
                   margin: 8,
-                  marginLeft:"6.1rem"
+                  marginLeft: "7rem",
                 }}
               >
-                <h2>Joining Date :{fillteredEmail[0]?.date_of_joining}</h2>
-                <h2>Branch{fillteredEmail[0]?.branch}</h2>
-                <h2>
-                  Department&nbsp;&nbsp; : &nbsp;
-                  {fillteredEmail[0]?.department}
+                <h2
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "12px",
+                    letterSpacing: "1px",
+                  }}
+                >
+                  <span>Joining Date</span>
+                  <span>:</span>
+                  <span>
+                    {fillteredEmail[0]?.date_of_joining
+                      ? new Date(fillteredEmail[0].date_of_joining)
+                          .toISOString()
+                          .split("T")[0]
+                      : "N/A"}
+                  </span>
                 </h2>
-                <h2>
-                  Designation&nbsp;&nbsp; : &nbsp;
-                  {fillteredEmail[0]?.designation}
+                <h2
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "12px",
+                    letterSpacing: "1px",
+                  }}
+                >
+                  <span>Branch</span>
+                  <span>:</span>
+                  <span>{fillteredEmail[0]?.branch}</span>
                 </h2>
-                <h2>
-                  Email Id&nbsp;&nbsp; : &nbsp;{fillteredEmail[0]?.email_id}
+
+                <h2
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "12px",
+                    letterSpacing: "1px",
+                  }}
+                >
+                  <span>Department</span>
+                  <span>:</span>
+                  <span>{fillteredEmail[0]?.department}</span>
                 </h2>
-                <h2>
-                  Contact No&nbsp;&nbsp; : &nbsp;
-                  {fillteredEmail[0]?.mobile_no}
+                <h2
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "12px",
+                    letterSpacing: "1px",
+                  }}
+                >
+                  <span> Designation</span>
+                  <span> : </span>
+                  <span>{fillteredEmail[0]?.designation}</span>
+                </h2>
+                <h2
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "12px",
+                    letterSpacing: "1px",
+                  }}
+                >
+                  <span> Email Id</span>
+                  <span> : </span>
+                  <span> {fillteredEmail[0]?.email_id}</span>
+                </h2>
+                <h2
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "12px",
+                    letterSpacing: "1px",
+                    letterSpacing: "1px",
+                  }}
+                >
+                  <span> Contact No </span>
+                  <span>: </span>
+                  <span> {fillteredEmail[0]?.mobile_no}</span>
                 </h2>
                 <div style={{ display: "flex", gap: 5, margin: 8 }}>
                   <FaFileDownload
@@ -349,7 +410,7 @@ const EmployeeProfile = () => {
                 <h2
                   style={{
                     color: "#E4BB6D",
-                    fontSize: 15,
+                    fontSize: 24,
                     fontWeight: "400",
                     lineHeight: "21.72px",
                     fontFamily: "cambria",
