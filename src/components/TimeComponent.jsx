@@ -23,9 +23,9 @@ const theme = createTheme({
     MuiClockNumber: {
       styleOverrides: {
         root: {
-          color:'#ffff',
-          fontSize: 14, 
-          fontFamily: 'garet',
+          color: "#ffff",
+          fontSize: 14,
+          fontFamily: "garet",
           fontWeight: 600,
         },
       },
@@ -48,24 +48,36 @@ const theme = createTheme({
   },
 });
 
-const TimeComponent = ({ timeLabel, value, onChange }) => {
-  const dayjsValue = typeof value === 'string' ? dayjs(value, "hh:mm A") : value;
+const TimeComponent = ({ timeLabel, value, onChange, disabled }) => {
+  const dayjsValue =
+    typeof value === "string" ? dayjs(value, "hh:mm A") : value;
 
   return (
     <ThemeProvider theme={theme}>
       <label style={{ color: "rgb(177, 208, 224)" }}>{timeLabel}</label>
-      <LocalizationProvider dateAdapter={AdapterDayjs}>
-        <DemoContainer components={["TimePicker"]}>
-          <TimePicker
+      <LocalizationProvider dateAdapter={AdapterDayjs} >
+        <DemoContainer components={["TimePicker"]} >
+          <TimePicker 
             className="custom-time-picker"
-            value={dayjsValue} 
-            onChange={onChange} 
+            value={dayjsValue}
+            onChange={onChange}
             viewRenderers={{
               hours: renderTimeViewClock,
               minutes: renderTimeViewClock,
               seconds: renderTimeViewClock,
             }}
-            sx={{fontSize:15,fontWeight:600,fontFamily:'garet'}}
+            disabled={disabled}
+            sx={{
+              fontSize: 15,
+              fontWeight: 600,
+              fontFamily: "garet",
+              ".MuiInputBase-input": {
+                color: "#ffffff !important",
+                fontSize: "14px",
+                fontWeight: "700",
+                WebkitTextFillColor: "#ffffff !important",
+              },
+            }}
           />
         </DemoContainer>
       </LocalizationProvider>

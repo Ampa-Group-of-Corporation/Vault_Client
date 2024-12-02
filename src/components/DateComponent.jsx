@@ -4,11 +4,11 @@ import { DemoContainer } from "@mui/x-date-pickers/internals/demo";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import moment from "moment";
 
 const DateComponent = ({ name, value = "", onChange, label, disabled }) => {
   const parsedValue = value ? dayjs(value) : null;
 
-  console.log("values....", value, parsedValue);
   const datePickerStyles = {
     width: "100%",
     height: "37px",
@@ -29,10 +29,10 @@ const DateComponent = ({ name, value = "", onChange, label, disabled }) => {
       overflow: "hidden",
     },
     ".MuiInputBase-input": {
-      color: disabled ? "#ffffff" : "#e5e5e5",
+      color: "#ffffff !important",
       fontSize: "14px",
       fontWeight: "700",
-      WebkitTextFillColor: disabled ? "#ffffff" : "#e5e5e5",
+      WebkitTextFillColor: "#ffffff !important",
     },
     ".MuiStack-root": {
       paddingTop: "2px",
@@ -71,7 +71,15 @@ const DateComponent = ({ name, value = "", onChange, label, disabled }) => {
       WebkitTextFillColor: "#ffffff",
     },
   };
+  const handleChange = (date) => {
+    const formattedValue = date
+      ? moment(date).utcOffset(330).format("YYYY-MM-DDTHH:mm:ss.SSSZ")
+      : null;
 
+    onChange({
+      target: { name, value: formattedValue },
+    });
+  };
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
       <label style={{ color: "#b1d0e0" }}>{label}</label>
@@ -82,11 +90,7 @@ const DateComponent = ({ name, value = "", onChange, label, disabled }) => {
           name={name}
           format="DD-MM-YYYY"
           value={parsedValue}
-          onChange={(date) => {
-            onChange({
-              target: { name, value: date ? date.toISOString() : null },
-            });
-          }}
+          onChange={handleChange}
           slotProps={{
             popper: {
               sx: popperStyles,
