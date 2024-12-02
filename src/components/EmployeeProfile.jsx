@@ -1,16 +1,14 @@
 import { Box, Card, Grid } from "@mui/material";
 import React, { useEffect } from "react";
-import { background_color } from "../utills/style";
 import moment from "moment";
 import { FaFileDownload } from "react-icons/fa";
 import {
-  createDynamicResource,
   fetchDynamicResource,
   selectAllEmployees,
 } from "../redux/resourceSlice";
 import { useDispatch, useSelector } from "react-redux";
 import Cookies from "universal-cookie";
-import { IoSettings } from "react-icons/io5";
+
 
 const EmployeeProfile = () => {
   const currentDate = moment(new Date()).format("DD-MM-YYYY");
