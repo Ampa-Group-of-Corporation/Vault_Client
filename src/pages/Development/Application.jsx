@@ -363,6 +363,13 @@ const Application = () => {
   }, [dispatch]);
 
 
+  useEffect(()=>{
+    dispatch(fetchDynamicResource({
+     resourceType:"getAllBranches"
+    }))
+   },[dispatch])
+
+
   useEffect(() => {
     setChitIds(getAllChits)
   })
