@@ -72,13 +72,10 @@ const DateComponent = ({ name, value = "", onChange, label, disabled }) => {
     },
   };
   const handleChange = (date) => {
-    const formattedValue = date
-      ? moment(date).utcOffset(330).format("YYYY-MM-DDTHH:mm:ss.SSSZ")
-      : null;
-
     onChange({
-      target: { name, value: formattedValue },
+      target: { name, value:date ? date.toISOString() : null  },
     });
+  
   };
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
