@@ -1461,11 +1461,11 @@ if(response.status===200){
     const updatedPayload = {
       ...filteredEditGroupCreation,
       is_transferfee: editGroupCreation.is_transferfee,
-      commencement_date: editGroupCreation.commencement_date,
-      first_auction_date: editGroupCreation.commencement_date,
+      commencement_date: moment(editGroupCreation.commencement_date).format(),
+      first_auction_date: moment(editGroupCreation.commencement_date).format(),
       next_auction_date: nextAuctionDate
-        ? nextAuctionDate
-        : editGroupCreation.next_auction_date, // must channge when auction api
+        ? moment( nextAuctionDate).format()
+        :moment( editGroupCreation.next_auction_date).format(), // must channge when auction api
       bid_range: `${sliderValue[0]}-${sliderValue[1]}`,
       auction_data:allAuctions,
       ...filteredTaxData,
@@ -1473,7 +1473,7 @@ if(response.status===200){
 
     return updatedPayload;
   };
-
+console.log("allauction data...",allAuctions)
   const updateGroupDetails = async () => {
     try {
       const payload = filterPayload();
@@ -1656,7 +1656,8 @@ if(response.status===200){
       next_auction_date: date.target.value,
     });
   };
-
+const testingCommencementDate=moment(editGroupCreation.commencement_date).format()
+console.log("applicaton date..",testingCommencementDate)
 
   return (
     <>
@@ -1740,7 +1741,7 @@ if(response.status===200){
                 },
               }}
             >
-              {/* {(selected==='auction_basic_details'&&pathname==='/auction/future')&&
+              {(selected==='auction_basic_details'&&pathname==='/auction/future')&&
            
            <Grid container spacing={2}  p={3}>
              <Grid item xl={6} lg={6} md={6}sm={12}xs={12}>
@@ -1790,7 +1791,7 @@ if(response.status===200){
            </Grid>
       
          
-         } */}
+         }
 
               {selected === "group_basic_details" && (
                 <Grid container spacing={2} p={3}>
