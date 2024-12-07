@@ -4,7 +4,7 @@ import moment from "moment";
 import { FaFileDownload } from "react-icons/fa";
 import {
   fetchDynamicResource,
-  selectAllEmployees,
+  getResourceCode,
 } from "../redux/resourceSlice";
 import { useDispatch, useSelector } from "react-redux";
 import Cookies from "universal-cookie";
@@ -12,7 +12,7 @@ import Cookies from "universal-cookie";
 
 const EmployeeProfile = () => {
   const currentDate = moment(new Date()).format("DD-MM-YYYY");
-  const employeeList = useSelector(selectAllEmployees);
+  const employeeList = useSelector((state) => getResourceCode(state,"getAllEmployees"));
   const [day, month, year] = currentDate.split("-");
   const months = {
     1: "Jan",

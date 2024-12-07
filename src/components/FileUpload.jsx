@@ -152,20 +152,19 @@ const FileUpload = ({
     "Voter ID": "voter_id",
     "Smart Card": "smart_card",
     "Sign Img": "signature",
-    "Pass Port": "passport",
+    "Passport": "passport",
     "Registration Document": "registration_doc",
     "PSO Document": "pso_doc",
     "Others Document": "others_document",
     "Surety Attachment": "surety_attachment",
   };
-
   const { pathname } = useLocation();
-
   return (
     <Grid container spacing={3} justifyContent="center">
       {labels.map((label, index) => {
         const key = labelKeyMap[label];
-        const fileName = data[key] || data[key]?.name ||"";
+        const fileName = data[key]?.name || data[key] || "";
+        const displayName = typeof fileName === "string" ? fileName : "";
         const errorMessage = errorText && errorText[key];
         return (
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12} key={index}>
@@ -180,13 +179,14 @@ const FileUpload = ({
               {label}
             </label>
             <UploadField
-              fileName={fileName}
+              fileName={displayName}
               onFileChange={(file) => {
                 if (pathname === "/hr") {
                   onFileChange("newHrData", key, file);
                 } else if (
                   pathname === "/hr/employeelist" ||
-                  pathname === "/development/application"
+                  (pathname === "/development/application" &&
+                    data?.created_by !== undefined)
                 ) {
                   onFileChange("editDetails", key, file);
                 } else if (pathname === "/development/application") {

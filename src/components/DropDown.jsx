@@ -78,7 +78,7 @@ const DropDown = ({
   const filteredOptions = data?.filter((item) =>
     item?.name?.toLowerCase().includes(search?.toLowerCase() || "")
   );
- 
+
   return (
     <Box sx={{ minWidth: 120 }}>
       {isLabel && (

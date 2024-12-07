@@ -38,6 +38,7 @@ const Dashboard = () => {
   const cookies = new Cookies();
 
   let logoutTimer;
+  
   const EIGHT_HOURS_IN_MS = 8 * 60 * 60 * 1000;
 
   const role = cookies.get("emp_role");

@@ -24,7 +24,7 @@ import ModalComponent from "../../components/ModalComponent";
 import Dialog from "@mui/material/Dialog";
 import Loader from "../../components/loader/Loader";
 import { useDispatch, useSelector } from "react-redux";
-import { createDynamicResource, fetchDynamicResource, selectAllApplications, selectAllBranch, selectAllChits, selectAllMainApplication, selectTransferedApplications } from "../../redux/resourceSlice";
+import { createDynamicResource, fetchDynamicResource, getResourceCode } from "../../redux/resourceSlice";
 import { CheckBox } from "@mui/icons-material";
 import CheckBoxComponent from "../../components/CheckBoxComponent";
 import DropDown from "../../components/DropDown";
@@ -318,11 +318,11 @@ const Application = () => {
   const [loadedTabs, setLoadedTabs] = useState({});
   const [showForm, setShowForm] = useState(false);
   const [selectedRowData, setSelectedRowData] = useState(false);
-  const getAllBranch = useSelector(selectAllBranch)
-  const applications = useSelector(selectAllApplications)
-  const getMainApplication = useSelector(selectAllMainApplication)
-  const getAllChits = useSelector(selectAllChits)
-  const getTransferedApplications = useSelector(selectTransferedApplications)
+  const getAllBranch = useSelector((state) => getResourceCode(state,"getAllApplications"))
+  const applications = useSelector((state) => getResourceCode(state,"getAllApplications"))
+  const getMainApplication = useSelector((state) => getResourceCode(state,"getMainApplication"))
+  const getAllChits = useSelector((state) => getResourceCode(state,"getAllChits"))
+  const getTransferedApplications = useSelector((state) => getResourceCode(state,"getAllTransferedApplications"))
   const dispatch = useDispatch();
   const [selectedDate, setSelectedDate] = useState("");
   const [filteredChitIds, setFilteredChitIds] = useState("");
@@ -345,31 +345,20 @@ const Application = () => {
     searchFilter: "",
   })
 
-
   useEffect(() => {
-    dispatch(fetchDynamicResource({ resourceType: 'getAllChits' }));
+    const resourceTypes = [
+      'getAllChits',
+      'getAllApplications',
+      'getMainApplication',
+      'getAllTransferedApplications',
+      'getAllBranches',
+    ];
+  
+    resourceTypes.forEach((resourceType) => {
+      dispatch(fetchDynamicResource({ resourceType }));
+    });
   }, [dispatch]);
-
-  useEffect(() => {
-    dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
-  }, [dispatch]);
-
-  useEffect(() => {
-    dispatch(fetchDynamicResource({ resourceType: "getMainApplication" }));
-  }, [dispatch]);
-
-  useEffect(() => {
-    dispatch(fetchDynamicResource({ resourceType: "getAllTransferedApplications" }));
-  }, [dispatch]);
-
-
-  useEffect(()=>{
-    dispatch(fetchDynamicResource({
-     resourceType:"getAllBranches"
-    }))
-   },[dispatch])
-
-
+  
   useEffect(() => {
     setChitIds(getAllChits)
   })
@@ -915,7 +904,6 @@ console.log(filteredData,"get Applicantion identifiers");
                     hoverIndex={hoverIndex}
                     setHoverIndex={setHoverIndex}
                     selectedData={selectedRowData}
-                    // goBackToTable={goBackToTable}
                     modelApplication
                   />
                 )

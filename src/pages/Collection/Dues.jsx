@@ -10,42 +10,20 @@ import { BsCollectionFill } from "react-icons/bs";
 import ModalComponent from "../../components/ModalComponent";
 import SearchComponent from "../../components/SearchComponent";
 import DropDown from "../../components/DropDown";
-import { useSelector } from "react-redux";
-import { selectAllChits } from "../../redux/resourceSlice";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchDynamicResource, getResourceCode } from "../../redux/resourceSlice";
+import { IoIosArrowBack } from "react-icons/io";
 
 const allAplicationHeading = [
-  { id: 1, head: "S No" },
-  { id: 2, head: "Branch" },
-  { id: 3, head: "Chit Id" },
-  { id: 4, head: "Member Name" },
-  { id: 5, head: "No Of Ins Dues" },
-  { id: 6, head: "Net Due" },
-  { id: 7, head: "Excess" },
-  { id: 8, head: "Un Approved" },
+  { id: 1, head: "id", change : () => "S No"},
+  { id: 2, head: "branch" },
+  { id: 3, head: "chit_id" },
+  { id: 4, head: "full_name" ,change : () => "Member Name"},
+  { id: 5, head: "ins_no"},
+  { id: 6, head: "lot_no" },
+  { id: 7, head: "ins_due" },
 ];
 
-const applicationDummy = [
-  {
-    s_no: 1,
-    chit_id: "20000/514/25",
-    member_name: "John Doe",
-    branch: "chennai",
-    no_of_ins_dues: 1,
-    net_due: 3750,
-    excess: 0,
-    un_approved: 0,
-  },
-  {
-    s_no: 2,
-    chit_id: "20000/513/25",
-    member_name: "Smith",
-    branch: "pondichery",
-    no_of_ins_dues: 1,
-    net_due: 5000,
-    excess: 0,
-    un_approved: 3750,
-  },
-];
 
 export default function Dues() {
   const [DueShowForm, setDueShowForm] = useState(false);
@@ -54,7 +32,9 @@ export default function Dues() {
   const [selectedRowData, setSelectedRowData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [hoverIndex, setHoverIndex] = useState(null);
-  const getAllChits = useSelector(selectAllChits);
+  const getAllChits = useSelector((state) => getResourceCode(state,"getAllChits"));
+  const getAllUnpaid = useSelector((state) => getResourceCode(state,"getAllUnpaidDues"));
+  const dispatch = useDispatch();
   const [filterState, setFilterState] = useState({
     filteredall: "",
     searchFilter: "",
@@ -87,7 +67,9 @@ export default function Dues() {
     }
   }, []);
 
-  const applicationChitMatch = applicationDummy?.filter((e) => {
+  useEffect(()=> {dispatch(fetchDynamicResource({resourceType:"getAllUnpaidDues"}))},[dispatch])
+
+  const applicationChitMatch = getAllUnpaid?.installments?.filter((e) => {
     const chitIdMatch = filterState.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
       : true;
@@ -113,10 +95,6 @@ export default function Dues() {
   const openApplicationModel = (rowData) => {
     setSelectedRowData(rowData);
     setDueShowForm(true);
-  };
-  const goBackToTable = () => {
-    setDueShowForm(false);
-    setSelectedRowData(null);
   };
   const closeModal = () => {
     setModalOpen(false);
@@ -149,7 +127,7 @@ export default function Dues() {
           color="rgb(228, 187, 109)"
         />
       ),
-      name: "reports",
+      name: "records",
     },
   ];
   return (
@@ -241,16 +219,33 @@ export default function Dues() {
             )}
 
             {DueShowForm && (
+             <Box p={3}>
+               <Button
+              variant="outlined"
+              startIcon={<IoIosArrowBack />}
+              sx={{
+                borderColor: "white",
+                color: "white",
+                "&:hover": {
+                  borderColor: "white",
+                },
+              }}
+              onClick={() => {
+                setDueShowForm(false);
+              }}
+            >
+              Back
+            </Button>
               <ApplicationForm
                 data={arr}
                 hoverIndex={hoverIndex}
                 setHoverIndex={setHoverIndex}
                 selectedData={selectedRowData}
-                goBackToTable={goBackToTable}
                 modelDues
                 modalForm
                 openTransferModal={openTransferModal}
               />
+             </Box>
             )}
           </Box>
         </Grid>
