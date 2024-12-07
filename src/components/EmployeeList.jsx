@@ -5,7 +5,7 @@ import SearchComponent from "./SearchComponent";
 import DateComponent from "./DateComponent";
 import DropDown from "./DropDown";
 import { background_color } from "../utills/style";
-import { createDynamicResource, fetchDynamicResource, selectAllEmployees } from "../redux/resourceSlice";
+import { createDynamicResource, fetchDynamicResource, getResourceCode } from "../redux/resourceSlice";
 import { useDispatch, useSelector } from "react-redux";
 import dayjs from "dayjs";
 import moment from "moment/moment";
@@ -103,7 +103,7 @@ const EmployeeList = () => {
     },
   ];
 
-  const employee = useSelector(selectAllEmployees);
+  const employee = useSelector((state) => getResourceCode(state,"getAllEmployees"));
 
   const dispatch = useDispatch();
 
@@ -115,10 +115,6 @@ const EmployeeList = () => {
     setShowForm(false);
   }, []);
 
-  const goBackToTable = () => {
-    setShowForm(false);
-
-  };
 
   useEffect(() => {
     if (loading) {
@@ -261,7 +257,6 @@ const EmployeeList = () => {
                 hoverIndex={hoverIndex}
                 setHoverIndex={setHoverIndex}
                 selectedData={selectedSeries}
-                goBackToTable={goBackToTable}
                 modelApplication
               />
             </Box>

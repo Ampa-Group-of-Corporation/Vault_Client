@@ -17,6 +17,7 @@ import PrivateRoute from "./PrivateRoute";
 import UserList from "../pages/User/UserList";
 import Proposed from "../components/Proposed";
 import EmployeeProfile from "../components/EmployeeProfile";
+import DashboardLayout from "../pages/DashboardLayout";
 
 const Router = () => {
   return useRoutes([
@@ -24,7 +25,7 @@ const Router = () => {
     { path: "/forgetPassword", element: <ForgetPassword /> },
     {
       path: "/",
-      element: <ProtectedRoute />,
+      element: <DashboardLayout />,
       children: [
         { path: "groupSeries", element: <GroupSeries /> },
         { path: "/home", element: <Home /> },
@@ -43,7 +44,7 @@ const Router = () => {
               ]}
             >
               <Application />
-            </PrivateRoute>
+             </PrivateRoute>
           ),
         },
         {

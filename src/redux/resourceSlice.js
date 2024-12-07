@@ -155,11 +155,13 @@ const ResourceSlice = createSlice({
   initialState: {
     resources: {
       getAllApplications: [], 
-      getAllChits:[],
-      getMainApplication:[],
-      getAllEmployees:[],
-      getAllTransferedApplications:[],
-      getAllBranches:[],
+      getAllChits: [],
+      getMainApplication: [],
+      getAllEmployees: [],
+      getAllTransferedApplications: [],
+      getAllBranches: [],
+      getAllUnpaidDues: [],
+      getAllPaidInstallments:[],
     },
     loading: false,
     error: null,
@@ -229,11 +231,6 @@ const ResourceSlice = createSlice({
       });
   },
 });
-export const selectAllChits = (state) => state.resource.resources.getAllChits;
-export const selectAllBranch = (state) => state.resource.resources.getAllBranches;
-export const selectAllApplications = (state) => state.resource.resources.getAllApplications;
-export const selectAllMainApplication = (state) => state.resource.resources.getMainApplication;
-export const selectTransferedApplications = (state) => state.resource.resources.getAllTransferedApplications;
-export const selectAllEmployees = (state) => state.resource.resources.getAllEmployees;
+export const getResourceCode = (state, resourceType) => state.resource.resources[resourceType] ;
 export const { setResource } = ResourceSlice.actions;
 export default ResourceSlice.reducer;

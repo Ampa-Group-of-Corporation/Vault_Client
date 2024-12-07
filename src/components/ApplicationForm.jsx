@@ -21,9 +21,7 @@ import {
   fetchDynamicResource,
   createDynamicResource,
   updateDynamicResource,
-  selectAllChits,
-  selectAllBranch,
-  selectAllApplications,
+  getResourceCode,
 } from "../redux/resourceSlice";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -49,7 +47,6 @@ import { GoPlusCircle } from "react-icons/go";
 import { toast } from "react-toastify";
 import Cookies from "universal-cookie";
 import NavigationButton from "./NavigationButton";
-
 
 const Container = styled.div`
   width: 100%;
@@ -110,14 +107,19 @@ const Age = styled.p`
 `;
 
 const installmentDues = [
-  { id: 1, head: "Ins No" },
-  { id: 2, head: "Divedend" },
-  { id: 3, head: "Due Date" },
-  { id: 4, head: "Charges" },
-  { id: 5, head: "Disc" },
-  { id: 6, head: "Net Due" },
-  { id: 7, head: "Ins Amount" },
-  { id: 8, head: "Details" },
+  { id: 1, head: "ins_no" },
+  { id: 2, head: "ins_dividend", change: () => "Dividend" },
+  {
+    id: 3,
+    head: "ins_due_date",
+    change: () => "Paid Date",
+    transform: (e) => {
+      return moment(e).format("DD-MM-YYYY");
+    },
+  },
+  { id: 4, head: "ins_due" },
+  { id: 6, head: "ins_status", change: () => "Status" },
+  { id: 7, head: "ins_approval_status", change: () => "Approved Details" },
 ];
 
 const paidHeadings = [
@@ -136,30 +138,6 @@ const commonApplicationLabels = [
   { id: 7, name: "Smart Card", key: "smart_card" },
   { id: 8, name: "Sign Img", key: "signature" },
 ];
-
-const installmentDueDummy = [
-  {
-    ins_no: 1,
-    divedend: 5000,
-    due_date: "10/10/2024",
-    charges: 0,
-    disc: 0,
-    net_due: 3750,
-    ins_amount: 3750,
-    details: "Chit Subscribtion Recieved",
-  },
-  {
-    ins_no: 2,
-    divedend: 5000,
-    due_date: "12/11/2024",
-    charges: 0,
-    disc: 0,
-    net_due: 15000,
-    ins_amount: 15000,
-    details: "Chit Subscribtion Recieved",
-  },
-];
-
 const reciptHeading = [
   { id: 1, head: "Mode Of Pay" },
   { id: 2, head: "Deposit Bank" },
@@ -412,7 +390,6 @@ const ApplicationForm = ({
   hoverIndex,
   setHoverIndex,
   modalForm,
-  goBackToTable,
   modelApplication,
   modelEmployee,
   selectedData,
@@ -438,6 +415,7 @@ const ApplicationForm = ({
   const [selectedPersonalProperty, setSelectedPersonalProperty] =
     useState(null);
   const [selectedDocuments, setSelectedDocuments] = useState([]);
+  const [editSelectedDocuments, setEditSelectedDocuments] = useState([]);
   const [searchValue, setSearchValue] = useState(null);
   const [suretyData, setSuretyData] = useState(null);
   const [triggerSuretyAlert, setTriggerSuretyAlert] = React.useState(false);
@@ -448,9 +426,6 @@ const ApplicationForm = ({
   const [triggerRejectedtAlert, setTriggerRejectedtAlert] =
     React.useState(false);
   const [editApplication, setEditApplication] = useState(selectedData);
-  const [selectedMode, setSelectedMode] = useState("Cash");
-  const [dropdownValue, setDropdownValue] = useState("");
-  const [selectedChargedValue, setSelectedChargedValue] = useState(false);
   const [error, setError] = useState(false);
   const [ErrorMessage, setErrorMessage] = useState({});
   const [editGroupCreation, setEditGroupCreation] = useState(selectedData);
@@ -458,17 +433,24 @@ const ApplicationForm = ({
   const [terminationDate, setTerminationDate] = useState("");
   const [firstAuctionDate, setFirstAuctionDate] = useState("");
   const [nextAuctionDate, setNextAuctionDate] = useState("");
-  const getAllApplications = useSelector(selectAllApplications);
-  const getAllBranch = useSelector(selectAllBranch);
+  const getAllApplications = useSelector((state) =>
+    getResourceCode(state, "getAllApplications")
+  );
+  const getAllBranch = useSelector((state) =>
+    getResourceCode(state, "getAllBranches")
+  );
   const { pathname } = useLocation();
   const currentIndex = data.findIndex((item) => item.name === selected);
-  const getAllChits = useSelector(selectAllChits);
+  const getAllChits = useSelector((state) =>
+    getResourceCode(state, "getAllChits")
+  );
   const [isAddTaxDetailsOpen, setIsAddTaxDetailsOpen] = useState(false);
   const dispatch = useDispatch();
   const [reconsiderInputValue, setReconsiderInputValue] = useState("");
   const [rejectedInputValue, setRejectedInputValue] = useState("");
   const [paymentSurety, setPaymentSurety] = useState(false);
   const [selectedProperties, setSelectedProperties] = useState(null);
+  const [singleInstalment, setSingleInstalment] = useState([]);
   const {
     duration,
     next_auction_date,
@@ -477,25 +459,45 @@ const ApplicationForm = ({
     // updated_tax = [],
     // groupDetails={}
   } = selectedData || {};
-  const updated_tax = selectedData?.updated_tax || "[]"; 
+  const updated_tax = selectedData?.updated_tax || "[]";
   let recentTaxDetails = [];
-  
+
   try {
     recentTaxDetails = JSON.parse(updated_tax);
   } catch (error) {
     console.error("Error parsing updated_tax:", error);
   }
-  
+
   const latestUpdate = recentTaxDetails?.length
     ? recentTaxDetails.reduce((latest, current) => {
-        return new Date(latest?.updateAt) > new Date(current?.updateAt) ? latest : current;
+        return new Date(latest?.updateAt) > new Date(current?.updateAt)
+          ? latest
+          : current;
       })
     : null;
-  const [rocData, setRocData] = useState(rocDetails[0] || {registration_office_name:'',nearest_police_station:'',pso_no:'',pso_date:'',registration_no:'',registration_date:'',pso_doc:{},registration_doc:{}});
+  const [rocData, setRocData] = useState(
+    rocDetails[0] || {
+      registration_office_name: "",
+      nearest_police_station: "",
+      pso_no: "",
+      pso_date: "",
+      registration_no: "",
+      registration_date: "",
+      pso_doc: {},
+      registration_doc: {},
+    }
+  );
   const [taxData, setTaxData] = useState(latestUpdate || {});
   const [lot, setLOT] = useState(false);
+  const [collectState, setCollectState] = useState({
+    selectedMode: "",
+    dropdownValue: "",
+    selectedDeposit: "",
+    selectedChargedValue: false,
+  });
+
   const cookies = new Cookies();
- 
+
   const role = "genral_manager";
 
   const { navigate } = useNavigate();
@@ -528,7 +530,6 @@ const ApplicationForm = ({
   const [newHrData, setNewHrData] = useState({
     ...defaultQuery,
     ref_amt: "",
-    age: "",
     ot_applicable: "",
     emp_rights: "",
     is_active: true,
@@ -564,35 +565,137 @@ const ApplicationForm = ({
     ref_code: "DRT2343",
     employee_share: "",
     alt_mobile_no: "",
-    created_by: role,
     updated_by: "",
     canvasser_comment: "",
   });
+
+  console.log("new Application..", newApplicationForm);
   const [collectionDetails, setCollectionDetails] = useState({
-    ins_no: "",
+    ins_no: editApplication?.ins_no,
     ins_paid_date: "",
+    amount_type: "",
+    charge_type: "",
+    mode_of_payment: "",
+    chit_id: "",
+    lot_no: "",
+    available_amount: editApplication?.ins_due,
+    payment_type: {
+      deposit_bank: "",
+      source_bank: "",
+      cheque_trans_no: "",
+      cheque_trans_date: "",
+    },
+    cashier_comment: "",
+    cashier_executive: "",
   });
-  const handleCollectionChange = (e) => {
-    const { name, value } = e.target;
-    if (name === "payment_mode") {
-      setSelectedChargedValue(value === "Charges");
+
+  const handleCollectionChange = ({ target: { name, value } }) => {
+    if (name.startsWith("payment_type.")) {
+      const fieldName = name.split(".")[1];
+      setCollectionDetails((prev) => ({
+        ...prev,
+        payment_type: {
+          ...prev.payment_type,
+          [fieldName]: value,
+        },
+      }));
+    } else {
+      setCollectState((prev) => ({
+        ...prev,
+        selectedChargedValue:
+          name === "amount_type"
+            ? value === "charges"
+            : prev.selectedChargedValue,
+        selectedMode: name === "mode_of_payment" ? value : prev.selectedMode,
+        dropdownValue: name === "charge_type" ? value : prev.dropdownValue,
+      }));
+
+      setCollectionDetails((prev) => ({
+        ...prev,
+        [name]: value,
+      }));
     }
-    if (name === "mode_of_payment") {
-      setSelectedMode(value);
-    }
-    setCollectionDetails((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
   };
 
-  const handleDropdownChange = (e) => {
-    const { name, value } = e.target;
-    setDropdownValue(value);
-    setCollectionDetails((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+  const getAllProposed = async () => {
+    try {
+      const response = await instance.get(
+        `getInstallmentsById?applicant_id=${editApplication?.applicant_id}`
+      );
+      setSingleInstalment(response?.data?.installments);
+      console.log(response?.data);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  };
+  useEffect(() => {
+    getAllProposed();
+  }, []);
+
+  const handleSaveCollection = async () => {
+    const payload = {
+      ins_no: collectionDetails.ins_no,
+      ins_paid_date: collectionDetails.ins_paid_date,
+      amount_type: collectionDetails.amount_type,
+      mode_of_payment: collectionDetails.mode_of_payment,
+      ...(collectionDetails.amount_type === "charges" && {
+        charge_type: collectionDetails.charge_type,
+      }),
+      ...(["NEFT", "IMPS", "Cheque"].includes(
+        collectionDetails.mode_of_payment
+      ) && {
+        payment_type: {
+          deposit_bank: collectionDetails.payment_type.deposit_bank,
+          cheque_trans_no: collectionDetails.payment_type.cheque_trans_no,
+          cheque_trans_date: collectionDetails.payment_type.cheque_trans_date,
+          ...(collectionDetails.mode_of_payment === "Cheque" && {
+            source_bank: collectionDetails.payment_type.source_bank,
+          }),
+        },
+      }),
+      ...(collectionDetails.mode_of_payment === "Prize Money Adjustment" && {
+        chit_id: collectionDetails.chit_id,
+        lot_no: collectionDetails.lot_no,
+      }),
+      available_amount: collectionDetails.available_amount,
+      cashier_executive: collectionDetails.cashier_executive,
+      cashier_comment: collectionDetails.cashier_comment,
+    };
+    console.log(payload);
+    try {
+      await dispatch(
+        createDynamicResource({
+          resourceType: "markInstallmentAsPaid",
+          applicantId: selectedData?.applicant_id,
+          data: payload,
+          successMessage: "Collection saved successfully",
+          errorMessage: "Failed to save collection",
+        })
+      ).unwrap();
+      await dispatch(
+        fetchDynamicResource({ resourceType: "getAllUnpaidDues" })
+      ).unwrap();
+      setCollectionDetails({
+        ins_no: "",
+        ins_paid_date: "",
+        amount_type: "",
+        charge_type: "",
+        mode_of_payment: "",
+        chit_id: "",
+        lot_no: "",
+        available_amount: "",
+        payment_type: {
+          deposit_bank: "",
+          source_bank: "",
+          cheque_trans_no: "",
+          cheque_trans_date: "",
+        },
+        cashier_comment: "",
+        cashier_executive: "",
+      });
+    } catch (e) {
+      console.log("Error: " + e.message);
+    }
   };
 
   const branchLists = getAllBranch?.branches?.map((item) => ({
@@ -607,7 +710,6 @@ const ApplicationForm = ({
       const numericValue = parseInt(numberPart[0], 10);
       const valueInBase = numericValue * 1000;
       const resultValue = valueInBase * multiplier;
-
       return resultValue;
     }
 
@@ -671,30 +773,6 @@ const ApplicationForm = ({
     }
   };
 
-  const handleFileChange = (formType, key, file) => {
-    if (formType === "newHrData") {
-      setNewHrData((prevData) => ({
-        ...prevData,
-        [key]: file,
-      }));
-    } else if (formType === "newApplicationForm") {
-      setNewApplicationForm((prevData) => ({
-        ...prevData,
-        [key]: file,
-      }));
-    } else if (formType === "editDetails") {
-      setEditApplication((prevData) => ({
-        ...prevData,
-        [key]: file,
-      }));
-    } else if( formType==="roc_file") {
-      setRocData((prevData) => ({
-        ...prevData,
-        [key]: file,
-      }));
-    }
-    // validateFields();
-  };
   const handleSuretyChange = (e) => {
     // if (role === "senior_manager") return;
 
@@ -759,8 +837,6 @@ const ApplicationForm = ({
       loadMoreItems();
     }
   };
-
-
 
   const handleSaveSurety = async () => {
     const postData = {
@@ -1066,49 +1142,22 @@ const ApplicationForm = ({
       setSuretyData({ member_name: "", surety_id: "" });
     }
   };
-  useEffect(() => {
-    if (editApplication) {
-      const matchedLabels = commonApplicationLabels.filter((label) => {
-        const key = label.key;
-        return editApplication[key];
-      });
-
-      setSelectedDocuments(matchedLabels.map((label) => label.name));
-    }
-  }, [editApplication, commonApplicationLabels]);
-
-  const handleDocumentChange = (event) => {
-    const { name, value } = event.target;
-
-    if (value.length < 4) {
-      setError(true);
-    } else {
-      setError(false);
-    }
-
-    const updatedApplication = { ...newApplicationForm };
-
-    commonApplicationLabels.forEach((label) => {
-      const key = label.key;
-      if (value.includes(label.name)) {
-        updatedApplication[key] = editApplication?.[key] || null;
-      } else {
-        updatedApplication[key] = undefined;
-      }
-    });
-
-    setSelectedDocuments(value);
-    setNewApplicationForm(updatedApplication);
-  };
 
   const handleSaveApplication = async () => {
-    if (!Array.isArray(selectedDocuments) || selectedDocuments.length !== 4) {
+    if (!Array.isArray(selectedDocuments) || selectedDocuments.length < 4) {
       toast.info("Fill all mandatory fields and upload at least 4 documents");
       return;
-  }
+    }
+    // const isValid =
+    //   validateFields("personal_details") && validateFields("other_details");
 
+    // if (!isValid) {
+    //   toast.info("Fill all mandatory fields");
+    //   return;
+    // }
     const postData = {
       ...newApplicationForm,
+      created_by: role,
       ...(newApplicationForm.introducer_type === "employee"
         ? {
             agent_name: undefined,
@@ -1119,6 +1168,7 @@ const ApplicationForm = ({
             employee_share: undefined,
           }),
     };
+    console.log("file images..", postData);
 
     try {
       await dispatch(
@@ -1179,12 +1229,77 @@ const ApplicationForm = ({
 
   const formLabel = isHRPath
     ? commonApplicationLabels.map((label) => label.name)
-    : [...commonApplicationLabels, { id: 9, name: "Passport" }];
+    : [
+        ...commonApplicationLabels,
+        { id: 9, name: "Passport", key: "passport" },
+      ];
+  const handleFileChange = (formType, key, file) => {
+    const updateState = (setStateFunction) => {
+      setStateFunction((prevData) => {
+        const updatedData = {
+          ...prevData,
+          [key]: file || null,
+        };
+        return updatedData;
+      });
+    };
+    if (formType === "newHrData") {
+      updateState(setNewHrData);
+    } else if (formType === "newApplicationForm") {
+      updateState(setNewApplicationForm);
+    } else if (formType === "editDetails") {
+      updateState(setEditApplication);
+    } else if (formType === "roc_file") {
+      updateState(setRocData);
+    }
+  };
+
+  const handleDocumentChange = (event) => {
+    const { value } = event.target;
+    const newSelectedDocuments = [...value];
+    const editNewDocuments = [...value];
+    const updatedApplication = { ...newApplicationForm };
+    const updateEditApplication = { ...editApplication };
+
+    formLabel.forEach((label) => {
+      const key = label.key;
+
+      if (!newSelectedDocuments.includes(label.name)) {
+        updatedApplication[key] = null;
+        handleFileChange("newApplicationForm", key, null);
+      }
+
+      if (!editNewDocuments.includes(label.name)) {
+        updateEditApplication[key] = null;
+        handleFileChange("editDetails", key, null);
+      }
+    });
+    setSelectedDocuments(newSelectedDocuments);
+    setNewApplicationForm(updatedApplication);
+
+    if (editNewDocuments.length === 0) {
+      setEditApplication({});
+      setEditSelectedDocuments([]);
+    } else {
+      setEditApplication(updateEditApplication);
+      setEditSelectedDocuments(editNewDocuments);
+    }
+  };
+
+  useEffect(() => {
+    if (editApplication) {
+      const matchedLabels = formLabel.filter((label) => {
+        const key = label.key;
+        return editApplication[key];
+      });
+      setEditSelectedDocuments(matchedLabels.map((label) => label.name));
+    }
+  }, []);
 
   const paymentMode = [
-    { id: 1, name: "Subscription" },
-    { id: 2, name: "Charges" },
-    { id: 3, name: "Others" },
+    { id: 1, name: "monthly_subscription", change: () => "Subscription" },
+    { id: 2, name: "charges", change: () => "Charges" },
+    { id: 3, name: "others" },
   ];
   const chargeTypes = [
     { id: 1, name: "Application Fees" },
@@ -1213,8 +1328,6 @@ const ApplicationForm = ({
     container: "swal-container-custom",
   };
 
- 
-
   const {
     account_no,
     deposit_amount,
@@ -1223,27 +1336,32 @@ const ApplicationForm = ({
     deposit_type,
     maturity_date,
   } = bankDetails[0] ? bankDetails[0] : {};
-const[allAuctions,setAllAuctions]=useState([])
+  const [allAuctions, setAllAuctions] = useState([]);
 
-const getSecondAuctionDate=async(date)=>{
-  const formatedDate=date
-  console.log("testing...",formatedDate)
-  const payload={
-    duration:editGroupCreation.duration,
-    chit_id:editGroupCreation.chit_id,
-    amount:editGroupCreation.amount,
-    group_id:editGroupCreation.group_id
-  }
-   try{
-const response =await instance.post(`/getSecondAuctionDate?commencement_date=${formatedDate}`,payload)
-if(response.status===200){
-  setAllAuctions(response.data)
-  setNextAuctionDate(new Date( response.data[1]?.auction_date).toISOString());
-}
-   }catch(e){
-    console.log(e)
-   }
-}
+  const getSecondAuctionDate = async (date) => {
+    const formatedDate = date;
+    console.log("testing...", formatedDate);
+    const payload = {
+      duration: editGroupCreation.duration,
+      chit_id: editGroupCreation.chit_id,
+      amount: editGroupCreation.amount,
+      group_id: editGroupCreation.group_id,
+    };
+    try {
+      const response = await instance.post(
+        `/getSecondAuctionDate?commencement_date=${formatedDate}`,
+        payload
+      );
+      if (response.status === 200) {
+        setAllAuctions(response.data);
+        setNextAuctionDate(
+          new Date(response.data[1]?.auction_date).toISOString()
+        );
+      }
+    } catch (e) {
+      console.log(e);
+    }
+  };
   const handleCommencement = (date) => {
     const { value } = date?.target;
     getSecondAuctionDate(value);
@@ -1355,7 +1473,6 @@ if(response.status===200){
       }));
     }
   };
- 
 
   const handleApplicationEdit = (e) => {
     // if (role === "senior_manager") return;
@@ -1461,19 +1578,19 @@ if(response.status===200){
     const updatedPayload = {
       ...filteredEditGroupCreation,
       is_transferfee: editGroupCreation.is_transferfee,
-      commencement_date: moment(editGroupCreation.commencement_date).format(),
-      first_auction_date: moment(editGroupCreation.commencement_date).format(),
+      commencement_date: editGroupCreation.commencement_date,
+      first_auction_date: editGroupCreation.commencement_date,
       next_auction_date: nextAuctionDate
-        ? moment( nextAuctionDate).format()
-        :moment( editGroupCreation.next_auction_date).format(), // must channge when auction api
+        ? nextAuctionDate
+        : editGroupCreation.next_auction_date, // must channge when auction api
       bid_range: `${sliderValue[0]}-${sliderValue[1]}`,
-      auction_data:allAuctions,
+      auction_data: allAuctions,
       ...filteredTaxData,
     };
 
     return updatedPayload;
   };
-console.log("allauction data...",allAuctions)
+  console.log("allauction data...", allAuctions);
   const updateGroupDetails = async () => {
     try {
       const payload = filterPayload();
@@ -1558,7 +1675,6 @@ console.log("allauction data...",allAuctions)
       console.error("Error saving changes:", error);
     }
   };
-
 
   const handleRocChange = (event) => {
     const { name, value } = event.target;
@@ -1656,8 +1772,6 @@ console.log("allauction data...",allAuctions)
       next_auction_date: date.target.value,
     });
   };
-const testingCommencementDate=moment(editGroupCreation.commencement_date).format()
-console.log("applicaton date..",testingCommencementDate)
 
   return (
     <>
@@ -1741,57 +1855,100 @@ console.log("applicaton date..",testingCommencementDate)
                 },
               }}
             >
-              {(selected==='auction_basic_details'&&pathname==='/auction/future')&&
-           
-           <Grid container spacing={2}  p={3}>
-             <Grid item xl={6} lg={6} md={6}sm={12}xs={12}>
-<InputComponent isLabel label={'Chit Id'} size={"small"} value={editGroupCreation.chit_id} />
-
-             </Grid>
-             <Grid item xl={6} lg={6} md={6}sm={12}xs={12}>
-<InputComponent isLabel label={'Amount'} size={"small"} value={editGroupCreation.amount}/>
-
-             </Grid>
-             <Grid item xl={6} lg={6} md={6}sm={12}xs={12}>
-<InputComponent isLabel label={'Total Members'} size={"small"} value={editGroupCreation.groupDetails.member}/>
-
-             </Grid>
-             <Grid item xl={6} lg={6} md={6}sm={12}xs={12}>
-<InputComponent isLabel label={'Duration'} size={"small"}  value={editGroupCreation.groupDetails.duration}/>
-
-             </Grid>
-             <Grid item xl={6} lg={6} md={6}sm={12}xs={12}>
-<DateComponent  label={'Auction Date'} size={"small"} value={ editGroupCreation.auction_date} disabled/>
-
-             </Grid>
-             <Grid item xl={6} lg={6} md={6} sm={12}xs={12}>
-<TimeComponent   timeLabel={'Start time'} value={ editGroupCreation.groupDetails.auction_start_time} disabled />
-
-             </Grid>
-             <Grid item xl={6} lg={6} md={6} sm={12}xs={12}>
-<TimeComponent timeLabel={'End Time'} size={"small"} value={ editGroupCreation.groupDetails.auction_end_time} disabled/>
-
-             </Grid>
-             <Grid item xl={6} lg={6} md={6}sm={12}xs={12}>
-<InputComponent isLabel label={'Min Bid Amount'} size={"small"} value={ editGroupCreation.groupDetails.min_bid_amount}/>
-
-             </Grid>
-             <Grid item xl={6} lg={6} md={6}sm={12}xs={12}>
-<InputComponent isLabel label={'Max Bid Amount'} size={"small"} value={ editGroupCreation.groupDetails.max_bid_amount}/>
-
-             </Grid>
-             <Grid item xl={6} lg={6} md={6}sm={12}xs={12}>
-<InputComponent isLabel label={'Min Prize Amount'} size={"small"} value={ editGroupCreation.groupDetails.min_prize_amount}/>
-
-             </Grid>
-             <Grid item xl={6} lg={6} md={6}sm={12}xs={12}>
-<InputComponent isLabel label={'Max Prize Amount'} size={"small"} value={ editGroupCreation.groupDetails.max_prize_amount}/>
-
-             </Grid>
-           </Grid>
-      
-         
-         }
+              {selected === "auction_basic_details" &&
+                pathname === "/auction/future" && (
+                  <Grid container spacing={2} p={3}>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Chit Id"}
+                        size={"small"}
+                        value={editGroupCreation.chit_id}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Amount"}
+                        size={"small"}
+                        value={editGroupCreation.amount}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Total Members"}
+                        size={"small"}
+                        value={editGroupCreation.groupDetails.member}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Duration"}
+                        size={"small"}
+                        value={editGroupCreation.groupDetails.duration}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <DateComponent
+                        label={"Auction Date"}
+                        size={"small"}
+                        value={editGroupCreation.auction_date}
+                        disabled
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <TimeComponent
+                        timeLabel={"Start time"}
+                        value={
+                          editGroupCreation.groupDetails.auction_start_time
+                        }
+                        disabled
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <TimeComponent
+                        timeLabel={"End Time"}
+                        size={"small"}
+                        value={editGroupCreation.groupDetails.auction_end_time}
+                        disabled
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Min Bid Amount"}
+                        size={"small"}
+                        value={editGroupCreation.groupDetails.min_bid_amount}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Max Bid Amount"}
+                        size={"small"}
+                        value={editGroupCreation.groupDetails.max_bid_amount}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Min Prize Amount"}
+                        size={"small"}
+                        value={editGroupCreation.groupDetails.min_prize_amount}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Max Prize Amount"}
+                        size={"small"}
+                        value={editGroupCreation.groupDetails.max_prize_amount}
+                      />
+                    </Grid>
+                  </Grid>
+                )}
 
               {selected === "group_basic_details" && (
                 <Grid container spacing={2} p={3}>
@@ -1983,9 +2140,7 @@ console.log("applicaton date..",testingCommencementDate)
                       <DateComponent
                         label={"Tax Announcement Date"}
                         name={"tax_announcement_date"}
-                       
-                        value={taxData?.tax_announcement_date }
-                     
+                        value={taxData?.tax_announcement_date}
                         onChange={handleEditTax}
                       />
                     </Grid>
@@ -2507,21 +2662,6 @@ console.log("applicaton date..",testingCommencementDate)
                             value={newHrData?.dob}
                             onChange={handleInputChange}
                             error={ErrorMessage.dob}
-                          />
-                        </Grid>
-                      )}
-                      {pathname == "/hr" && (
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <InputComponent
-                            label={"Age"}
-                            isLabel
-                            size={"small"}
-                            name={"age"}
-                            value={newHrData?.age}
-                            onChange={handleInputChange}
-                            helperText={ErrorMessage.age}
-                            number
-                            maxLength={3}
                           />
                         </Grid>
                       )}
@@ -3414,13 +3554,30 @@ console.log("applicaton date..",testingCommencementDate)
                           mt={3}
                           paddingLeft={"16px"}
                         >
-                          <Grid item xl={11} lg={11} md={11} sm={12} xs={12}>
-                            <FileUpload
-                              labels={selectedDocuments}
-                              data={formData}
-                              onFileChange={handleFileChange}
-                            />
-                          </Grid>
+                          {formLabel.map((label) => {
+                            const key = label.key;
+
+                            if (selectedDocuments.includes(label.name)) {
+                              return (
+                                <Grid
+                                  item
+                                  xl={11}
+                                  lg={11}
+                                  md={11}
+                                  sm={12}
+                                  xs={12}
+                                  key={key}
+                                >
+                                  <FileUpload
+                                    labels={[label.name]}
+                                    data={newApplicationForm}
+                                    onFileChange={handleFileChange}
+                                  />
+                                </Grid>
+                              );
+                            }
+                            return null;
+                          })}
                         </Grid>
                       </Grid>
                     )}
@@ -5489,7 +5646,7 @@ console.log("applicaton date..",testingCommencementDate)
                             label="Select Documents"
                             data={formLabel}
                             name="documents"
-                            value={selectedDocuments}
+                            value={editSelectedDocuments}
                             onChange={handleDocumentChange}
                             multiple
                           />
@@ -5510,13 +5667,30 @@ console.log("applicaton date..",testingCommencementDate)
                           mt={3}
                           paddingLeft={"16px"}
                         >
-                          <Grid item xl={11} lg={11} md={11} sm={12} xs={12}>
-                            <FileUpload
-                              labels={selectedDocuments}
-                              data={editApplication}
-                              onFileChange={handleFileChange}
-                            />
-                          </Grid>
+                          {formLabel.map((label) => {
+                            const key = label.key;
+
+                            if (editSelectedDocuments.includes(label.name)) {
+                              return (
+                                <Grid
+                                  item
+                                  xl={11}
+                                  lg={11}
+                                  md={11}
+                                  sm={12}
+                                  xs={12}
+                                  key={key}
+                                >
+                                  <FileUpload
+                                    labels={[label.name]}
+                                    data={editApplication}
+                                    onFileChange={handleFileChange}
+                                  />
+                                </Grid>
+                              );
+                            }
+                            return null;
+                          })}
                         </Grid>
                       </Grid>
                     )}
@@ -5601,18 +5775,18 @@ console.log("applicaton date..",testingCommencementDate)
                   {selected === "dues_latest_details" && (
                     <Grid container spacing={2} p={3}>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
+                        <DateComponent
                           isLabel
                           label={"Transaction Date"}
-                          // value={selectedData?.branch}
-                          size={"small"}
+                          value={editApplication?.ins_due_date}
+                          disabled
                         />
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <InputComponent
                           isLabel
                           label={"Chit ID"}
-                          value={selectedData?.chit_id}
+                          value={editApplication?.chit_id}
                           size={"small"}
                         />
                       </Grid>
@@ -5620,7 +5794,7 @@ console.log("applicaton date..",testingCommencementDate)
                         <InputComponent
                           isLabel
                           label={"Lot No"}
-                          // value={selectedData?.branch}
+                          value={editApplication?.lot_no}
                           size={"small"}
                         />
                       </Grid>
@@ -5628,7 +5802,7 @@ console.log("applicaton date..",testingCommencementDate)
                         <InputComponent
                           isLabel
                           label={"Full Name"}
-                          value={selectedData?.member_name}
+                          value={editApplication?.full_name}
                           size={"small"}
                         />
                       </Grid>
@@ -5636,7 +5810,7 @@ console.log("applicaton date..",testingCommencementDate)
                         <InputComponent
                           isLabel
                           label={"Branch"}
-                          value={selectedData?.branch}
+                          value={editApplication?.branch}
                           size={"small"}
                         />
                       </Grid>
@@ -5644,7 +5818,7 @@ console.log("applicaton date..",testingCommencementDate)
                         <InputComponent
                           isLabel
                           label={"No Of Ins Dues"}
-                          // value={selectedData?.branch}
+                          value={editApplication?.ins_no}
                           size={"small"}
                         />
                       </Grid>
@@ -5652,15 +5826,16 @@ console.log("applicaton date..",testingCommencementDate)
                         <InputComponent
                           isLabel
                           label={"Excess Amount"}
-                          // value={selectedData?.branch}
+                          // value={editApplication?.branch}
                           size={"small"}
+                          disabled
                         />
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <InputComponent
                           isLabel
                           label={"No Of Ins Due Amount"}
-                          // value={selectedData?.branch}
+                          value={editApplication?.ins_due}
                           size={"small"}
                         />
                       </Grid>
@@ -5668,8 +5843,9 @@ console.log("applicaton date..",testingCommencementDate)
                         <InputComponent
                           isLabel
                           label={"Winner Status"}
-                          // value={selectedData?.branch}
+                          // value={editApplication?.branch}
                           size={"small"}
+                          disabled
                         />
                       </Grid>
                     </Grid>
@@ -5679,7 +5855,8 @@ console.log("applicaton date..",testingCommencementDate)
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <DateComponent
                           label="Collection / Paid Date"
-                          name="transaction_date"
+                          name="ins_paid_date"
+                          value={collectionDetails.ins_paid_date}
                           onChange={handleCollectionChange}
                         />
                       </Grid>
@@ -5688,6 +5865,7 @@ console.log("applicaton date..",testingCommencementDate)
                           isLabel
                           label="No Of Ins Due"
                           name="ins_no"
+                          value={editApplication?.ins_no}
                           onChange={handleCollectionChange}
                           size="small"
                         />
@@ -5697,19 +5875,20 @@ console.log("applicaton date..",testingCommencementDate)
                           isLabel
                           label="Amount Paid For"
                           data={paymentMode}
-                          name="payment_mode"
+                          name="amount_type"
+                          value={collectionDetails.amount_type}
                           onChange={handleCollectionChange}
                         />
                       </Grid>
-                      {selectedChargedValue && (
+                      {collectState.selectedChargedValue && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <DropDown
                             label="Charge Type"
                             isLabel
                             data={chargeTypes}
                             name="charge_type"
-                            onChange={handleDropdownChange}
-                            value={dropdownValue}
+                            value={collectState.dropdownValue}
+                            onChange={handleCollectionChange}
                           />
                         </Grid>
                       )}
@@ -5718,30 +5897,36 @@ console.log("applicaton date..",testingCommencementDate)
                           label="Mode Of Type"
                           isLabel
                           data={modeOfPayment}
-                          onChange={handleCollectionChange}
-                          value={selectedMode}
                           name="mode_of_payment"
+                          value={collectState.selectedMode}
+                          onChange={handleCollectionChange}
                         />
                       </Grid>
-                      {(selectedMode === "Cheque" ||
-                        selectedMode === "NEFT" ||
-                        selectedMode === "IMPS") && (
+                      {(collectState.selectedMode === "Cheque" ||
+                        collectState.selectedMode === "NEFT" ||
+                        collectState.selectedMode === "IMPS") && (
                         <>
                           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                             <DropDown
                               label="Deposit Bank"
                               isLabel
                               data={depositBank}
-                              onChange={handleDropdownChange}
-                              value={dropdownValue}
+                              name={"payment_type.deposit_bank"}
+                              onChange={handleCollectionChange}
+                              value={
+                                collectionDetails.payment_type.deposit_bank
+                              }
                             />
                           </Grid>
-                          {selectedMode === "Cheque" && (
+                          {collectState.selectedMode === "Cheque" && (
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                               <InputComponent
                                 isLabel
                                 label="Source Bank"
-                                name="source_bank"
+                                name="payment_type.source_bank"
+                                value={
+                                  collectionDetails.payment_type.source_bank
+                                }
                                 size="small"
                                 onChange={handleCollectionChange}
                               />
@@ -5751,7 +5936,10 @@ console.log("applicaton date..",testingCommencementDate)
                             <InputComponent
                               isLabel
                               label="Cheque/Trans No"
-                              name="cheque_trans_no"
+                              name="payment_type.cheque_trans_no"
+                              value={
+                                collectionDetails.payment_type.cheque_trans_no
+                              }
                               size="small"
                               onChange={handleCollectionChange}
                             />
@@ -5759,19 +5947,24 @@ console.log("applicaton date..",testingCommencementDate)
                           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                             <DateComponent
                               label="Cheque/Trans Date"
-                              name="cheque_transaction_date"
+                              name="payment_type.cheque_trans_date"
+                              value={
+                                collectionDetails.payment_type.cheque_trans_date
+                              }
                               onChange={handleCollectionChange}
                             />
                           </Grid>
                         </>
                       )}
-                      {selectedMode === "Prize Money Adjustment" && (
+                      {collectState.selectedMode ===
+                        "Prize Money Adjustment" && (
                         <>
                           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                             <DropDown
                               isLabel
                               label="Chit ID"
                               name="chit_id"
+                              value={collectionDetails.chit_id}
                               data={getallChit}
                               onChange={handleCollectionChange}
                               isSearch
@@ -5781,16 +5974,8 @@ console.log("applicaton date..",testingCommencementDate)
                             <InputComponent
                               isLabel
                               label="Lot No"
-                              name="ticket_no"
-                              size="small"
-                              onChange={handleCollectionChange}
-                            />
-                          </Grid>
-                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                            <InputComponent
-                              isLabel
-                              label="Available Prize Amount"
-                              name="available_prize_amount"
+                              name="lot_no"
+                              value={collectionDetails.lot_no}
                               size="small"
                               onChange={handleCollectionChange}
                             />
@@ -5801,7 +5986,8 @@ console.log("applicaton date..",testingCommencementDate)
                         <InputComponent
                           isLabel
                           label="Amount"
-                          name="amount"
+                          name="available_amount"
+                          value={editApplication?.ins_due}
                           size="small"
                           onChange={handleCollectionChange}
                         />
@@ -5810,7 +5996,8 @@ console.log("applicaton date..",testingCommencementDate)
                         <InputComponent
                           isLabel
                           label="Cashier Name"
-                          name="cashier_name"
+                          name="cashier_executive"
+                          value={collectionDetails.cashier_executive}
                           size="small"
                           onChange={handleCollectionChange}
                         />
@@ -5819,14 +6006,15 @@ console.log("applicaton date..",testingCommencementDate)
                         <InputComponent
                           isLabel
                           label="Cashier Comments"
-                          name="denomination_details_comments"
+                          name="cashier_comment"
+                          value={collectionDetails.cashier_comment}
                           size="small"
                           onChange={handleCollectionChange}
                         />
                       </Grid>
                     </Grid>
                   )}
-                  {selected === "reports" && (
+                  {selected === "records" && (
                     <Grid
                       sx={{
                         display: "flex",
@@ -5834,7 +6022,7 @@ console.log("applicaton date..",testingCommencementDate)
                         gap: "1rem",
                       }}
                     >
-                      <Box>
+                      <Box sx={{ padding: "1rem" }}>
                         <div
                           style={{
                             display: "flex",
@@ -5853,8 +6041,8 @@ console.log("applicaton date..",testingCommencementDate)
                           >
                             Installment Due Track
                           </h1>
-                          <TouchButton
-                            text={"Add"}
+                          {/* <TouchButton /...update later don't distrub.../
+                            text={"Add"} 
                             sx={{ float: "right" }}
                             onClick={openTransferModal}
                             touchStyle={{
@@ -5864,43 +6052,15 @@ console.log("applicaton date..",testingCommencementDate)
                                   background: "#32a852",
                                 },
                             }}
-                          />
+                          /> */}
                         </div>
-
                         <TableComponent
                           heading={installmentDues}
-                          rows={installmentDueDummy}
-                        />
-                      </Box>
-                      <Box>
-                        <div
-                          style={{
-                            display: "flex",
-                            justifyContent: "flex-start",
-                            padding: "0.5rem",
-                          }}
-                        >
-                          <h1
-                            style={{
-                              fontSize: "16px",
-                              fontWeight: 600,
-                              color: "rgb(177, 208, 224)",
-                              fontFamily: "Garet",
-                            }}
-                          >
-                            Recipt Track
-                          </h1>
-                        </div>
-
-                        <TableComponent
-                          heading={reciptHeading}
-                          rows={reciptDummyData}
-                          selectedPagination
+                          rows={singleInstalment}
                         />
                       </Box>
                     </Grid>
                   )}
-
                   <Box
                     sx={{
                       width: "100%",
@@ -5912,7 +6072,10 @@ console.log("applicaton date..",testingCommencementDate)
                   >
                     <Box>
                       {selected === "collection_details" && (
-                        <SubmitButton text={"Collect"} />
+                        <SubmitButton
+                          text={"Collect"}
+                          onClick={handleSaveCollection}
+                        />
                       )}
                     </Box>
                   </Box>
@@ -5923,26 +6086,18 @@ console.log("applicaton date..",testingCommencementDate)
                   {selected === "collecting_details" && (
                     <Grid container spacing={2} p={3}>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Recipt Number"}
-                          // value={selectedData?.branch}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
+                        <DateComponent
                           isLabel
                           label={"Collection / Paid Date"}
-                          // value={selectedData?.branch}
-                          size={"small"}
+                          value={editApplication?.ins_paid_date}
+                          disabled
                         />
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <InputComponent
                           isLabel
                           label={"Chit ID"}
-                          value={selectedData?.chit_id}
+                          value={editApplication?.chit_id}
                           size={"small"}
                         />
                       </Grid>
@@ -5950,7 +6105,7 @@ console.log("applicaton date..",testingCommencementDate)
                         <InputComponent
                           isLabel
                           label={"Lot No"}
-                          // value={selectedData?.branch}
+                          value={editApplication?.lot_no}
                           size={"small"}
                         />
                       </Grid>
@@ -5958,7 +6113,7 @@ console.log("applicaton date..",testingCommencementDate)
                         <InputComponent
                           isLabel
                           label={"Member Name"}
-                          value={selectedData?.member_name}
+                          value={editApplication?.full_name}
                           size={"small"}
                         />
                       </Grid>
@@ -5966,7 +6121,7 @@ console.log("applicaton date..",testingCommencementDate)
                         <InputComponent
                           isLabel
                           label={"No Of Ins Paid"}
-                          // value={selectedData?.branch}
+                          value={editApplication?.ins_no}
                           size={"small"}
                         />
                       </Grid>
@@ -5974,7 +6129,7 @@ console.log("applicaton date..",testingCommencementDate)
                         <InputComponent
                           isLabel
                           label={"Amount Paid"}
-                          // value={selectedData?.branch}
+                          value={editApplication?.ins_due}
                           size={"small"}
                         />
                       </Grid>
@@ -5982,7 +6137,7 @@ console.log("applicaton date..",testingCommencementDate)
                         <InputComponent
                           isLabel
                           label={"Status"}
-                          // value={selectedData?.branch}
+                          value={editApplication?.ins_approval_status}
                           size={"small"}
                         />
                       </Grid>
@@ -5990,15 +6145,7 @@ console.log("applicaton date..",testingCommencementDate)
                         <InputComponent
                           isLabel
                           label={"Collection Executive"}
-                          // value={selectedData?.branch}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Amount Paid For"}
-                          // value={selectedData?.branch}
+                          value={editApplication?.cashier_executive}
                           size={"small"}
                         />
                       </Grid>
@@ -6006,7 +6153,7 @@ console.log("applicaton date..",testingCommencementDate)
                         <InputComponent
                           isLabel
                           label={"Cashier Comments"}
-                          // value={selectedData?.branch}
+                          value={editApplication?.cashier_comment}
                           size={"small"}
                         />
                       </Grid>
@@ -6039,7 +6186,7 @@ console.log("applicaton date..",testingCommencementDate)
                     </Grid>
                   )}
 
-                  {selected === "payment_track & recipt_track" && (
+                  {selected === "payment & receipt_records" && (
                     <Grid
                       sx={{
                         display: "flex",
@@ -6083,32 +6230,6 @@ console.log("applicaton date..",testingCommencementDate)
                         <TableComponent
                           heading={paidHeadings}
                           rows={paidDetails}
-                          selectedPagination
-                        />
-                      </Box>
-                      <Box>
-                        <div
-                          style={{
-                            display: "flex",
-                            justifyContent: "flex-start",
-                            padding: "0.5rem",
-                          }}
-                        >
-                          <h1
-                            style={{
-                              fontSize: "16px",
-                              fontWeight: 600,
-                              color: "rgb(177, 208, 224)",
-                              fontFamily: "Garet",
-                            }}
-                          >
-                            Receipt Track
-                          </h1>
-                        </div>
-
-                        <TableComponent
-                          heading={reciptHeading}
-                          rows={reciptDummyData}
                           selectedPagination
                         />
                       </Box>
@@ -6212,8 +6333,8 @@ console.log("applicaton date..",testingCommencementDate)
               selected !== "collection_details" &&
               selected !== "dues_latest_details" &&
               selected !== "collecting_details" &&
-              selected !== "payment_track & recipt_track" &&
-              selected !== "reports" && (
+              selected !== "payment & receipt_records" &&
+              selected !== "records" && (
                 <TouchButton
                   text={"Save"}
                   onClick={() =>
