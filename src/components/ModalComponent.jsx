@@ -1,5 +1,13 @@
-import { Box, Button, Card, Grid, Modal, Typography } from "@mui/material";
-import React, { useEffect, useState } from "react";
+import {
+  Box,
+  Button,
+  Card,
+  Dialog,
+  Grid,
+  Modal,
+  Typography,
+} from "@mui/material";
+import React, { Fragment, useEffect, useState } from "react";
 import InputComponent from "./InputComponent";
 import DropDown from "./DropDown";
 import { background_color, font_color, text_color } from "../utills/style";
@@ -11,10 +19,16 @@ import TableComponent from "./TableComponent";
 import { toast } from "react-toastify";
 import Cookies from "universal-cookie";
 import Helpers from "../utills/Helpers";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import {
   createDynamicResource,
+  fetchDynamicResource,
+  getResourceCode,
+  
 } from "../redux/resourceSlice";
+import Loader from "./loader/Loader";
+import { RiDeleteBin6Line } from "react-icons/ri";
+import { BsFillPlusCircleFill } from "react-icons/bs";
 
 const ModalComponent = ({
   // ticketNumber = 234,
@@ -27,6 +41,9 @@ const ModalComponent = ({
   removalCretion,
   suretyCreations,
   proposedCretion,
+  addBranchCretion,
+  updateBranchCretion,
+  deleteBranchCretion,
   selectedData,
   chargesDiscountCretion,
   paymentTrackCretion,
@@ -35,13 +52,16 @@ const ModalComponent = ({
   update,
   dropDownData = [],
   applications,
+  handleAddBranch,
+  // branchList,
+  // branchUpdate,
+  // handleBranchUpdate,
+  handleBranchUpdateSave,
   // transferedByName = [],
   // setSelectedChit,
   // getSelectedApplication
 }) => {
-  const Branch = [
-    { id: 1, name: "Mayiladuturai Head Office" },
-  ];
+  const Branch = [{ id: 1, name: "Mayiladuturai Head Office" }];
   const mainType = [
     { id: 1, name: "Charges" },
     { id: 2, name: "Discounts" },
@@ -98,6 +118,14 @@ const ModalComponent = ({
     { id: 13, name: "Transfer Charges" },
   ];
 
+  const branchList = [
+    { id: 1, name: "Chennai" },
+    { id: 2, name: "TNagar" },
+    { id: 3, name: "Trichy" },
+    { id: 4, name: "Madurai" },
+    { id: 5, name: "Karaikudi" },
+  ];
+
   const duration = [
     { id: 1, name: "Monthly" },
     { id: 2, name: "Weekly" },
@@ -113,8 +141,8 @@ const ModalComponent = ({
   });
 
   const cookies = new Cookies();
-  // const role = cookies.get("emp_role");
-  const role = "general_manager"
+  const role = cookies.get("emp_role");
+
   const [proposedCreation, setProposedCreation] = useState({
     proposed_date: "",
     amount: "",
@@ -151,186 +179,173 @@ const ModalComponent = ({
   };
 
   const mainTypes = convertChitIdsToMainType(chitList);
-
   const [convertAmount, setConvertAmount] = useState("");
   const [alphabetCount, setAlphabetCount] = useState(0);
   const [alreadyConverted, setAlreadyConverted] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [selectedMembers, setSelectedMembers] = useState(2);
-  const [mustSpin, setMustSpin] = useState(false);
-  const [prizeNumber, setPrizeNumber] = useState(0);
-  const [transferQuery, setTransferQuery] = useState({
-    chit_id: "",
-    full_name: "",
-    lot_no: "",
-    applicant_id: "",
-    amount: "",
-    received_amount: "",
-    remaining_amount: "",
-    installment_due: "",
-    duration: "",
-    latest_paid_insNo: "",
-    created_by:"",
-    updated_by:"",
-  });
+  // const [selectedMembers, setSelectedMembers] = useState(2);
+  // const [mustSpin, setMustSpin] = useState(false);
+  // const [prizeNumber, setPrizeNumber] = useState(0);
+  const [inputFields, setInputFields] = useState([{ id: 1, value: "" }]);
+  const getAllBranch = useSelector((state) => getResourceCode(state, "getAllBranches"));
 
-  const handleTransferChange = (e) => {
-    const { name, value } = e.target;
+  // const handleTransferChange = (e) => {
+  //   const { name, value } = e.target;
 
-    if (name === "chit_id") {
-      const selectedChitId = value;
-      const filteredApplications = applications.filter(
-        (application) =>
-          application.chit_id?.toLowerCase() === selectedChitId?.toLowerCase()
-      );
+  //   if (name === "chit_id") {
+  //     const selectedChitId = value;
+  //     const filteredApplications = applications.filter(
+  //       (application) =>
+  //         application.chit_id?.toLowerCase() === selectedChitId?.toLowerCase()
+  //     );
 
-      const applicantOptions = filteredApplications.map((application, index) => ({
-        id: index,
-        name: application.full_name,
-      }));
-       console.log(applicantOptions,"applicantOptions");
-      setApplicantData(applicantOptions);
-      setTransferQuery((prev) =>({
-        ...prev,
-        chit_id: selectedChitId,
-        applicant_id: "",
-        full_name: "",
-        lot_no: "",
-        amount: "",
-        duration: "",
-        received_amount: "",
-        remaining_amount: "",
-        installment_due: "",
-        latest_paid_insNo: "-",
-      }));
+  //     const applicantOptions = filteredApplications.map((application, index) => ({
+  //       id: index,
+  //       name: application.full_name,
+  //     }));
+  //      console.log(applicantOptions,"applicantOptions");
+  //     setApplicantData(applicantOptions);
+  //     setTransferQuery((prev) =>({
+  //       ...prev,
+  //       chit_id: selectedChitId,
+  //       applicant_id: "",
+  //       full_name: "",
+  //       lot_no: "",
+  //       amount: "",
+  //       duration: "",
+  //       received_amount: "",
+  //       remaining_amount: "",
+  //       installment_due: "",
+  //       latest_paid_insNo: "-",
+  //     }));
 
-    }
-    if (name === "full_name") {
-      const selectedChitId = transferQuery.chit_id;
-      const selectedApplicantName = value;
+  //   }
+  //   if (name === "full_name") {
+  //     const selectedChitId = transferQuery.chit_id;
+  //     const selectedApplicantName = value;
 
-      if (!selectedChitId) {
-        setTransferQuery((prev) => ({
-          ...prev,
-          full_name: selectedApplicantName,
-        }));
-        return;
-      }
-      const filteredApplication = applications.find(
-        (application) =>
-          application.chit_id?.toLowerCase() === selectedChitId?.toLowerCase() &&
-          application.full_name?.toLowerCase() === selectedApplicantName?.toLowerCase()
-      );
+  //     if (!selectedChitId) {
+  //       setTransferQuery((prev) => ({
+  //         ...prev,
+  //         full_name: selectedApplicantName,
+  //       }));
+  //       return;
+  //     }
+  //     const filteredApplication = applications.find(
+  //       (application) =>
+  //         application.chit_id?.toLowerCase() === selectedChitId?.toLowerCase() &&
+  //         application.full_name?.toLowerCase() === selectedApplicantName?.toLowerCase()
+  //     );
      
-      if (filteredApplication) {
-        const receivedAmount = filteredApplication?.installment_dues?.reduce(
-          (sum, item) => sum + (item.ins_actual_due || 0),
-          0
-        );
+  //     if (filteredApplication) {
+  //       const receivedAmount = filteredApplication?.installment_dues?.reduce(
+  //         (sum, item) => sum + (item.ins_actual_due || 0),
+  //         0
+  //       );
 
-        const remainingAmount = filteredApplication?.installment_dues?.reduce(
-          (sum, item) => sum + (item.ins_due || 0),
-          0
-        );
+  //       const remainingAmount = filteredApplication?.installment_dues?.reduce(
+  //         (sum, item) => sum + (item.ins_due || 0),
+  //         0
+  //       );
 
-        const latestPaidInstallment = filteredApplication?.installment_dues?.find(
-          (item) => item.ins_paid === "paid"
-        );
+  //       const latestPaidInstallment = filteredApplication?.installment_dues?.find(
+  //         (item) => item.ins_paid === "paid"
+  //       );
         
-        const latestPaidIndexToShow = latestPaidInstallment?.ins_no ?? 0;
+  //       const latestPaidIndexToShow = latestPaidInstallment?.ins_no ?? 0;
         
 
-        const chitId = filteredApplication?.chit_id || "";
-        const match = chitId.match(/^MC(\d+[A-Za-z]+)\/.*/);
-        let chitAmount = 0;
-        if (match) {
-          const valueToConvert = match[1];
-          chitAmount = Helpers.convertValue(valueToConvert);
-        }
+  //       const chitId = filteredApplication?.chit_id || "";
+  //       const match = chitId.match(/^MC(\d+[A-Za-z]+)\/.*/);
+  //       let chitAmount = 0;
+  //       if (match) {
+  //         const valueToConvert = match[1];
+  //         chitAmount = Helpers.convertValue(valueToConvert);
+  //       }
 
-        const duration =
-          filteredApplication?.installment_dues?.length > 0
-            ? filteredApplication?.installment_dues?.length - 1
-            : 0;
+  //       const duration =
+  //         filteredApplication?.installment_dues?.length > 0
+  //           ? filteredApplication?.installment_dues?.length - 1
+  //           : 0;
 
-        setTransferQuery((prev) => ({
-          ...prev,
-          full_name: selectedApplicantName,
-          applicant_id: filteredApplication?.applicant_id,
-          lot_no: filteredApplication?.lot_no,
-          amount: chitAmount,
-          duration: duration,
-          received_amount: receivedAmount,
-          remaining_amount: remainingAmount,
-          installment_due: filteredApplication?.installment_dues?.[0]?.ins_due || 0,
-          latest_paid_insNo: latestPaidIndexToShow,
-          created_by:role
-        }));
-      } else {
+  //       setTransferQuery((prev) => ({
+  //         ...prev,
+  //         full_name: selectedApplicantName,
+  //         applicant_id: filteredApplication?.applicant_id,
+  //         lot_no: filteredApplication?.lot_no,
+  //         amount: chitAmount,
+  //         duration: duration,
+  //         received_amount: receivedAmount,
+  //         remaining_amount: remainingAmount,
+  //         installment_due: filteredApplication?.installment_dues?.[0]?.ins_due || 0,
+  //         latest_paid_insNo: latestPaidIndexToShow,
+  //         created_by:role
+  //       }));
+  //     } else {
 
-        setTransferQuery((prev) => ({
-          ...prev,
-          full_name: value,
-          applicant_id: "",
-          lot_no: "",
-          amount: "",
-          duration: "",
-          received_amount: "",
-          remaining_amount: "",
-          installment_due: 0,
-          latest_paid_insNo: "-",
-        }));
-      }
-    }
-    setTransferQuery((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
+  //       setTransferQuery((prev) => ({
+  //         ...prev,
+  //         full_name: value,
+  //         applicant_id: "",
+  //         lot_no: "",
+  //         amount: "",
+  //         duration: "",
+  //         received_amount: "",
+  //         remaining_amount: "",
+  //         installment_due: 0,
+  //         latest_paid_insNo: "-",
+  //       }));
+  //     }
+  //   }
+  //   setTransferQuery((prev) => ({
+  //     ...prev,
+  //     [name]: value,
+  //   }));
+  // };
 
-   const handleCancelRequest = () => setTransferQuery({ chit_id: "", full_name: "" });
+  //  const handleCancelRequest = () => setTransferQuery({ chit_id: "", full_name: "" });
 
-    const transferSubmit = async () => {
-      if (
-        !transferQuery.applicant_id ||
-        !transferQuery.chit_id ||
-        !transferQuery.installment_due ||
-        !transferQuery.lot_no ||
-        !transferQuery.received_amount ||
-        !transferQuery.remaining_amount ||
-        !transferQuery.amount ||
-        !transferQuery.full_name ||
-        !transferQuery.latest_paid_insNo ||
-        !transferQuery.duration
-      ) {
-        toast.error("fill all the fields!");
-      } else {
-        console.log(transferQuery,"transferQuery==");
-        dispatch(createDynamicResource({
-          resourceType: 'createTransfer',
-          customHeader: {
-            "Content-Type": "application/json",
-          },
-          data: transferQuery,
-          successMessage: "Transfer created successfully",
-          errorMessage: "Failed to create transfer",
-        }))
-        setTransferQuery({
-          applicant_id: "",
-          chit_id: "",
-          full_name: "",
-          lot_no: "",
-          amount: "",
-          received_amount: "",
-          remaining_amount: "",
-          installment_due: "",
-          duration: "",
-          latest_paid_insNo: "",
-          created_by:""
-        })
-        onClose(false);
-      }
-    };
+  //   const transferSubmit = async () => {
+  //     if (
+  //       !transferQuery.applicant_id ||
+  //       !transferQuery.chit_id ||
+  //       !transferQuery.installment_due ||
+  //       !transferQuery.lot_no ||
+  //       !transferQuery.received_amount ||
+  //       !transferQuery.remaining_amount ||
+  //       !transferQuery.amount ||
+  //       !transferQuery.full_name ||
+  //       !transferQuery.latest_paid_insNo ||
+  //       !transferQuery.duration
+  //     ) {
+  //       toast.error("fill all the fields!");
+  //     } else {
+  //       console.log(transferQuery,"transferQuery==");
+  //       dispatch(createDynamicResource({
+  //         resourceType: 'createTransfer',
+  //         customHeader: {
+  //           "Content-Type": "application/json",
+  //         },
+  //         data: transferQuery,
+  //         successMessage: "Transfer created successfully",
+  //         errorMessage: "Failed to create transfer",
+  //       }))
+  //       setTransferQuery({
+  //         applicant_id: "",
+  //         chit_id: "",
+  //         full_name: "",
+  //         lot_no: "",
+  //         amount: "",
+  //         received_amount: "",
+  //         remaining_amount: "",
+  //         installment_due: "",
+  //         duration: "",
+  //         latest_paid_insNo: "",
+  //         created_by:""
+  //       })
+  //       onClose(false);
+  //     }
+  //   };
  
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -406,17 +421,23 @@ const ModalComponent = ({
   };
 
   const handleSubmit = async () => {
+    setLoading(true);
     try {
+      setLoading(true);
       const updatedData = {
         ...seriesCreation,
         chit_id: `MC${seriesCreation.chit_id}`.toUpperCase(),
         amount: convertAmount,
         created_by: role,
+        updated_by: role,
         is_group_fee: true,
-        is_transferfee: true
+        is_transferfee: true,
       };
       const response = await instance.post("createGroup", updatedData);
+      const responseData = await instance.get("getGroups");
+      console.log("Group created", responseData);
       if (response.status === 200) {
+        setLoading(true);
         setSeriesCreation({
           chit_id: "",
           amount: "",
@@ -430,6 +451,7 @@ const ModalComponent = ({
         update();
       }
     } catch (error) {
+      setLoading(false);
       console.error("Error submitting form:", error);
       toast.error("please cheking all the fields!");
     }
@@ -447,9 +469,13 @@ const ModalComponent = ({
         errorMessage: "Failed to approve admin",
       })
     );
+    const responseData = await instance.get("getGroups");
+    console.log("Group created", responseData);
     if (response?.payload?.status === 200) {
+      setLoading(true);
       onClose();
     } else {
+      setLoading(false);
       console.error("Failed to approve admin");
     }
   };
@@ -496,713 +522,1262 @@ const ModalComponent = ({
     }));
   };
 
-    return (
-      <Modal
-        open={open}
-        onClose={onClose}
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          "& .css-i9fmh8-MuiBackdrop-root-MuiModal-backdrop": {
-            backgroundColor: "rgba(0, 10, 73, 0.70)",
-          },
-        }}
-      >
-        <Card
-          sx={{
-            background: background_color,
-            backdropFilter: "blur(10px)",
-            width: { width },
-            padding: "10px",
-          }}
-        >
-          <Typography
-            sx={{
-              textAlign: "center",
-              fontWeight: "600",
-              fontSize: "18px",
-              color: "#b1d0e0",
-              margin: "8px",
-            }}
-          >
-            {title}
-          </Typography>
-          {suretyCreations && (
-            <Grid container spacing={2}>
-              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <InputComponent
-                  value={selectedData?.surety_info}
-                  isLabel
-                  label={"Surety Information"}
-                  size={"small"}
-                />
-              </Grid>
-              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <InputComponent
-                  value={selectedData?.full_name}
-                  isLabel
-                  label={"Full Name"}
-                  size={"small"}
-                />
-              </Grid>
-              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <InputComponent
-                  value={selectedData?.member_name}
-                  isLabel
-                  label={"Member Name"}
-                  size={"small"}
-                />
-              </Grid>
-              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <InputComponent
-                  value={selectedData?.created_by}
-                  isLabel
-                  label={"created_by"}
-                  size={"small"}
-                />
-              </Grid>
-              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <InputComponent
-                  value={selectedData?.surety_id}
-                  isLabel
-                  label={"Surety Id"}
-                  size={"small"}
-                />
-              </Grid>
-              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <Box
-                  sx={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    flexWrap: "wrap",
-                  }}
-                >
-                  <TouchButton text={"ReConsider"} error onClick={onClose} />
-                  <TouchButton text={"Approved"} />
-                </Box>
-              </Grid>
-            </Grid>
-          )}
-          {chargesDiscountCretion && (
-            <Grid
-              container
-              spacing={2}
-              padding={3}
-              sx={{
-                height: "80vh",
-                overflow: "hidden",
-                overflowY: "scroll",
-                marginTop: "0.5rem",
+  const [transferQuery, setTransferQuery] = useState({
+    chit_id: "",
+    full_name: "",
+    lot_no: "",
+    applicant_id: "",
+    amount: "",
+    received_amount: "",
+    remaining_amount: "",
+    installment_due: "",
+    duration: "",
+    latest_paid_insNo: "",
+  });
 
-                "& .css-1ic19cg-MuiGrid-root": {
-                  width: "100%",
-                },
-                "&::-webkit-scrollbar": {
-                  width: "0px",
-                },
-                "&::-webkit-scrollbar-thumb": {
-                  backgroundColor: "#888",
-                  borderRadius: "10px",
-                },
-                "&::-webkit-scrollbar-thumb:hover": {
-                  backgroundColor: "#555",
-                },
-                "&::-webkit-scrollbar-track": {
-                  backgroundColor: "transparent",
-                },
-              }}
-            >
-              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <DropDown
-                  isSearch
-                  isLabel
-                  label={"Chit ID"}
-                  data={Branch}
-                  onChange={handleChange}
-                  name={"branch"}
-                />
-              </Grid>
-              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <DateComponent
-                  isLabel
-                  label={"Transaction Date"}
-                  onChange={handleChange}
-                  isSearch
-                />
-              </Grid>
-              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <DropDown
-                  isSearch
-                  isLabel
-                  label={"Main Type"}
-                  data={mainType}
-                  onChange={handleChange}
-                  name={"branch"}
-                />
-              </Grid>
-              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <DropDown
-                  isSearch
-                  isLabel
-                  label={"Sub Types"}
-                  data={chargesList}
-                  onChange={handleChange}
-                  name={"branch"}
-                />
-              </Grid>
-              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <InputComponent
-                  isLabel
-                  label={"GST"}
-                  name={"gst"}
-                  size={"small"}
-                />
-              </Grid>
-              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <InputComponent
-                  isLabel
-                  label={"SGST"}
-                  name={"sgst"}
-                  size={"small"}
-                />
-              </Grid>
-              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <InputComponent
-                  isLabel
-                  label={"CGST"}
-                  name={"cgst"}
-                  size={"small"}
-                />
-              </Grid>
-              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <InputComponent
-                  isLabel
-                  label={"IGST"}
-                  name={"igst"}
-                  size={"small"}
-                />
-              </Grid>
-              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <InputComponent
-                  isLabel
-                  label={"Amount"}
-                  name={"amount"}
-                  size={"small"}
-                />
-              </Grid>
-              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <DropDown
-                  isSearch
-                  isLabel
-                  label={"Install No"}
-                  data={installList}
-                  onChange={handleChange}
-                  name={"branch"}
-                />
-              </Grid>
-              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <TextAreaComponent
-                  textAreaLabel={"Reason"}
-                  name={"reason"}
-                  size={"small"}
-                />
-              </Grid>
-              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <Box
-                  sx={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    flexWrap: "wrap",
-                    marginBlockStart: "2rem",
-                  }}
-                >
-                  <TouchButton text={"Cancel"} error onClick={onClose} />
-                  <TouchButton text={"Save"} />
-                </Box>
-              </Grid>
-            </Grid>
-          )}
-          {paymentTrackCretion && (
-            <TableComponent
-              heading={trackStatus}
-              rows={trackDummyData}
-              selectedPagination
-            />
-          )}
-          {userCreation && (
-            <Grid
-              container
-              spacing={2}
-              sx={{
-                maxHeight: "80vh",
-                overflowY: "scroll",
-                scrollbarWidth: "none",
-                msOverflowStyle: "none",
-                "&::-webkit-scrollbar": {
-                  width: "0",
-                },
-              }}
-            >
-              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <InputComponent
-                  value={selectedData.branch}
-                  isLabel
-                  label="Branch"
-                  sx={{ colors: "white" }}
-                  size="small"
-                />
-              </Grid>
-              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <InputComponent
-                  value={selectedData.user_name}
-                  isLabel
-                  label="User Name"
-                  sx={{ colors: "white" }}
-                  size="small"
-                />
-              </Grid>
-              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <InputComponent
-                  value={selectedData.no_of_chits}
-                  isLabel
-                  label="No of Chits"
-                  sx={{ colors: "white" }}
-                  size="small"
-                />
-              </Grid>
-              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <DropDown
-                  isSearch
-                  isLabel
-                  label="Chit No"
-                  value={chitId}
-                  onChange={handleSelectChit}
-                  data={mainTypes}
-                />
-              </Grid>
-              {chitDetails && (
-                <>
-                  <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                    <InputComponent
-                      value={chitDetails.chit_status}
-                      isLabel
-                      label="Chit Status"
-                      sx={{ colors: "white" }}
-                      size="small"
-                    />
-                  </Grid>
-                  <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                    <InputComponent
-                      value={chitDetails.chit_value}
-                      isLabel
-                      label="Chit Value"
-                      sx={{ colors: "white" }}
-                      size="small"
-                    />
-                  </Grid>
-                  <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                    <InputComponent
-                      value={chitDetails.amount_pending}
-                      isLabel
-                      label="Amount Pending"
-                      sx={{ colors: "white" }}
-                      size="small"
-                    />
-                  </Grid>
-                  <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                    <InputComponent
-                      value={chitDetails.total_duration}
-                      isLabel
-                      label="Total Duration"
-                      sx={{ colors: "white" }}
-                      size="small"
-                    />
-                  </Grid>
-                  <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                    <InputComponent
-                      value={chitDetails.remaining_duration}
-                      isLabel
-                      label="Remaining Duration"
-                      sx={{ colors: "white" }}
-                      size="small"
-                    />
-                  </Grid>
-                </>
-              )}
-            </Grid>
-          )}
-          {seriesCretion && (
-            <Grid container spacing={2}>
-              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <DropDown
-                  isSearch
-                  isLabel
-                  label={"Branch"}
-                  data={Branch}
-                  onChange={handleChange}
-                  name={"branch"}
-                  value={selectedData?.branch || seriesCreation?.branch}
-                />
-              </Grid>
-              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <InputComponent
-                  name={"chit_id"}
-                  value={
-                    selectedData?.chit_id || seriesCreation.chit_id.toUpperCase()
-                  }
-                  isLabel
-                  label={"Series"}
-                  onChange={StringToNumberic}
-                  prefix={selectedData?.chit_id ? "" : "MC"}
-                  sx={{ colors: "white" }}
-                  size={"small"}
-                />
-              </Grid>
-              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <InputComponent
-                  isLabel
-                  label={"Amount"}
-                  value={selectedData?.amount || convertAmount}
-                  size={"small"}
-                  // onChange={handleChange}
-                  name={"amount"}
-                />
-              </Grid>
-              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <InputComponent
-                  isLabel
-                  label={"Monthly Due"}
-                  value={selectedData?.monthly_due || seriesCreation.monthly_due}
-                  number
-                  size={"small"}
-                  onChange={handleChange}
-                  name={"monthly_due"}
-                />
-              </Grid>
-              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <DropDown
-                  isLabel
-                  label={"Duration Type"}
-                  data={duration}
-                  name={"duration_type"}
-                  disabled
-                  onChange={handleChange}
-                  value={
-                    selectedData?.duration_type || seriesCreation.duration_type
-                  }
-                />
-              </Grid>
-              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <InputComponent
-                  label={"Member"}
-                  isLabel
-                  size={"small"}
-                  onChange={handleChange}
-                  name={"member"}
-                  number
-                  value={selectedData?.member || seriesCreation.member}
-                />
-              </Grid>
+  const handleTransferChange = (e) => {
+    const { name, value } = e.target;
 
-              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <Box
-                  sx={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    flexWrap: "wrap",
-                  }}
-                >
-                  {role === "admin" && selectedData ? (
-                    <>
-                      <TouchButton text={"Reject"} error onClick={onClose} />
-                      <TouchButton text={"Accept"} onClick={handleApprovedDev} />
-                    </>
-                  ) : (
-                    <>
-                      <TouchButton text={"Cancel"} error onClick={onClose} />
-                      <TouchButton text={"Submit"} onClick={handleSubmit} />
-                    </>
-                  )}
-                </Box>
-              </Grid>
-            </Grid>
-          )}
-          {transferCretion && (
-            <Grid container spacing={2}>
-              <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                <DropDown
-                  isSearch
-                  isLabel
-                  label={"Chit Id"}
-                  data={dropDownData}
-                  name={"chit_id"}
-                  value={transferQuery?.chit_id || selectedData?.chit_id}
-                  onChange={handleTransferChange}
+    if (name === "chit_id") {
+      const selectedChitId = value;
+      const filteredApplications = applications.filter(
+        (application) =>
+          application.chit_id?.toLowerCase() === selectedChitId?.toLowerCase()
+      );
 
-                />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                 <DropDown
-                  isSearch
-                  isLabel
-                  label={"Transferd by"}
-                  data={applicantData}
-                  name={"full_name"}
-                  value={transferQuery?.full_name || selectedData?.full_name || ""}
-                  onChange={handleTransferChange}
-                /> 
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                <InputComponent
-                  label={"Lot No"}
-                  isLabel
-                  size={"small"}
-                  name={"lot_no"}
-                  value={transferQuery?.lot_no || selectedData?.lot_no || ""}
-                  disabled
-                />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                <InputComponent
-                  label={"Applicant ID"}
-                  isLabel
-                  size={"small"}
-                  name={"applicant_id"}
-                  value={transferQuery?.applicant_id || selectedData?.applicant_id || ""}
-                  disabled
-                />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                <InputComponent
-                  label={"Total Amount"}
-                  isLabel
-                  size={"small"}
-                  name={"amount"}
-                  value={transferQuery?.amount || selectedData?.amount || ""}
-                  disabled
-                  number
-                />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                <InputComponent
-                  label={"Received Amount"}
-                  isLabel
-                  size={"small"}
-                  name={"received_amount"}
-                  value={transferQuery?.received_amount || selectedData?.received_amount || ""}
-                  disabled
-                  number
-                />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                <InputComponent
-                  label={"Remaining Amount"}
-                  isLabel
-                  size={"small"}
-                  name={"remaining_amount"}
-                  value={transferQuery?.remaining_amount || selectedData?.remaining_amount || ""}
-                  disabled
-                  number
-                />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                <InputComponent
-                  label={"Monthly Due"}
-                  isLabel
-                  size={"small"}
-                  name={"installment_due"}
-                  value={transferQuery?.installment_due || selectedData?.installment_due || ""}
-                  disabled
-                  number
-                />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                <Grid container spacing={2}>
-                  <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                    <InputComponent
-                      size={"small"}
-                      label={"Duration"}
-                      isLabel name={"duration"}
-                      value={transferQuery?.duration || selectedData?.duration || ""}
-                      disabled
-                    />
-                  </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                    <InputComponent size={"small"} label={"Ins No"} isLabel name={"latest_paid_insNo"} value={transferQuery?.latest_paid_insNo || selectedData?.latest_paid_insNo || ""} disabled />
-                  </Grid>
-                </Grid>
-              </Grid>
-              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <Box
-                  sx={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    flexWrap: "wrap",
-                  }}
-                >
-                  <Box onClick={handleCancelRequest}>
-                    <TouchButton text={"Cancel"} error onClick={onClose} />
-                  </Box>
-                  {(["emp_id", "associates", "manager","general_manager"].includes(role) && !selectedData?.chit_id) && (
-                    <TouchButton text={"Submit"} onClick={transferSubmit} />
-                  )}
-                  {(role == "general_manager" && selectedData?.transfer_first_approval == false) && (
-                    <TouchButton text={"first Approved"} onClick={handleTransferApproved} />
-                  )}
-                  {(role == "senior_manager" && selectedData?.transfer_final_approval == false) && (
-                    <TouchButton text={"final Approved"} onClick={handleTransferApproved} />
-                  )}
-                </Box>
-              </Grid>
-            </Grid>
-          )}
-          {removalCretion && (
-            <Grid container spacing={2}>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <DropDown isSearch isLabel label={"Branch"} data={Branch} />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <DropDown isSearch isLabel label={"Chit Id"} data={Branch} />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <InputComponent label={"Member Name"} isLabel size={"small"} />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <InputComponent label={"Lot No"} isLabel size={"small"} />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <InputComponent label={"Total Amount"} isLabel size={"small"} />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <InputComponent
-                  label={"Received Amount"}
-                  isLabel
-                  size={"small"}
-                />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <div>
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-around",
-                      gap: 2,
-                    }}
-                  >
-                    <InputComponent label={"Remaining"} isLabel size={"small"} />
-                    <InputComponent label={"Total"} isLabel size={"small"} />
-                  </div>
-                </div>
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <InputComponent
-                  label={"Installment Due"}
-                  isLabel
-                  size={"small"}
-                />
-              </Grid>
-              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <InputComponent label={"Reason"} isLabel size={"small"} />
-              </Grid>
-              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <Box
-                  sx={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    flexWrap: "wrap",
-                  }}
-                >
-                  <TouchButton text={"Cancel"} error onClick={onClose} />
-                  <TouchButton text={"Submit"} />
-                </Box>
-              </Grid>
-            </Grid>
-          )}
-          {proposedCretion && (
-            <Grid container spacing={2}>
-              <h2
-                style={{
-                  color: text_color,
-                  fontSize: 18,
-                  textAlign: "center",
-                  marginLeft: 120,
-                  padding: 5,
-                  fontFamily: "garet",
-                }}
-              >
-                Proposed Details
-              </h2>
-              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <DateComponent
-                  name={"proposed_date"}
-                  label={"Target Date"}
-                  defaultValue={
-                    selectedData?.proposed_date || proposedCreation.proposed_date
-                  }
-                  onChange={handleProposedChange}
-                />
-              </Grid>
-              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <InputComponent
-                  name={"amount"}
-                  isLabel
-                  label={"Chit Amonut"}
-                  value={selectedData?.amount || proposedCreation.amount}
-                  onChange={handleProposedChange}
-                  sx={{ colors: "white" }}
-                  size={"small"}
-                  number
-                />
-              </Grid>
-              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <InputComponent
-                  name={"members"}
-                  isLabel
-                  label={"No of Members"}
-                  value={selectedData?.members || proposedCreation.members}
-                  onChange={handleProposedChange}
-                  size={"small"}
-                  number
-                />
-              </Grid>
-              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <InputComponent
-                  name={"comments"}
-                  isLabel
-                  label={"Comments"}
-                  value={selectedData?.comments || proposedCreation.comments}
-                  onChange={handleProposedChange}
-                  size={"small"}
-                />
-              </Grid>
+      const applicantOptions = filteredApplications.map(
+        (application, index) => ({
+          id: index,
+          name: application.full_name,
+        })
+      );
 
-              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <Box
-                  sx={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    flexWrap: "wrap",
-                    zIndex: 55555,
-                  }}
-                >
-                  <TouchButton text={"Cancel"} error onClick={onClose} />
-                  <Box onClick={handleProposedGroup}>
-                    <TouchButton text={"Submit"} />
-                  </Box>
-                </Box>
-              </Grid>
-            </Grid>
-          )}
-        </Card>
-      </Modal>
-    );
+      setApplicantData(applicantOptions);
+      console.log(transferQuery, "before chit_id chnages");
+      setTransferQuery((prev) => ({
+        ...prev,
+        chit_id: selectedChitId,
+        applicant_id: "",
+        full_name: "",
+        lot_no: "",
+        amount: "",
+        duration: "",
+        received_amount: "",
+        remaining_amount: "",
+        installment_due: "",
+        latest_paid_insNo: "-",
+      }));
+    }
+    console.log(transferQuery, "after chit_id chnages");
+    if (name === "full_name") {
+      const selectedChitId = transferQuery.chit_id;
+      const selectedApplicantName = value;
+
+      if (!selectedChitId) {
+        setTransferQuery((prev) => ({
+          ...prev,
+          full_name: selectedApplicantName,
+        }));
+        return;
+      }
+      console.log(applications, "applications faild");
+      const filteredApplication = applications.find(
+        (application) =>
+          application.chit_id?.toLowerCase() ===
+            selectedChitId?.toLowerCase() &&
+          application.full_name?.toLowerCase() ===
+            selectedApplicantName?.toLowerCase()
+      );
+
+      if (filteredApplication) {
+        const receivedAmount = filteredApplication?.installment_dues?.reduce(
+          (sum, item) => sum + (item.ins_actual_due || 0),
+          0
+        );
+
+        const remainingAmount = filteredApplication?.installment_dues?.reduce(
+          (sum, item) => sum + (item.ins_due || 0),
+          0
+        );
+
+        const latestPaidInstallment =
+          filteredApplication?.installment_dues?.find(
+            (item) => item.ins_paid === "paid"
+          );
+
+        const latestPaidIndexToShow = latestPaidInstallment?.ins_no ?? 0;
+
+        const chitId = filteredApplication?.chit_id || "";
+        const match = chitId.match(/^MC(\d+[A-Za-z]+)\/.*/);
+        let chitAmount = 0;
+        if (match) {
+          const valueToConvert = match[1];
+          chitAmount = Helpers.convertValue(valueToConvert);
+        }
+
+        const duration =
+          filteredApplication?.installment_dues?.length > 0
+            ? filteredApplication?.installment_dues?.length - 1
+            : 0;
+
+        setTransferQuery((prev) => ({
+          ...prev,
+          full_name: selectedApplicantName,
+          applicant_id: filteredApplication?.applicant_id,
+          lot_no: filteredApplication?.lot_no,
+          amount: chitAmount,
+          duration: duration,
+          received_amount: receivedAmount,
+          remaining_amount: remainingAmount,
+          installment_due:
+            filteredApplication?.installment_dues?.[0]?.ins_due || 0,
+          latest_paid_insNo: latestPaidIndexToShow,
+        }));
+      } else {
+        setTransferQuery((prev) => ({
+          ...prev,
+          full_name: value,
+          applicant_id: "",
+          lot_no: "",
+          amount: "",
+          duration: "",
+          received_amount: "",
+          remaining_amount: "",
+          installment_due: 0,
+          latest_paid_insNo: "-",
+        }));
+      }
+    }
+    setTransferQuery((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
   };
 
-  export default ModalComponent;
+  const handleCancelRequest = () =>
+    setTransferQuery({ chit_id: "", full_name: "" });
+
+  const transferSubmit = async () => {
+    if (
+      !transferQuery.applicant_id ||
+      !transferQuery.chit_id ||
+      !transferQuery.installment_due ||
+      !transferQuery.lot_no ||
+      !transferQuery.received_amount ||
+      !transferQuery.remaining_amount ||
+      !transferQuery.amount ||
+      !transferQuery.full_name ||
+      !transferQuery.latest_paid_insNo ||
+      !transferQuery.duration
+    ) {
+      toast.error("fill all the fields!");
+    } else {
+      dispatch(
+        createDynamicResource({
+          resourceType: "createTransfer",
+          customHeader: {
+            "Content-Type": "application/json",
+          },
+          data: transferQuery,
+          successMessage: "Transfer created successfully",
+          errorMessage: "Failed to create transfer",
+        })
+      );
+      setTransferQuery({
+        applicant_id: "",
+        chit_id: "",
+        full_name: "",
+        lot_no: "",
+        amount: "",
+        received_amount: "",
+        remaining_amount: "",
+        installment_due: "",
+        duration: "",
+        latest_paid_insNo: "",
+      });
+      onClose(false);
+    }
+  };
+
+  {
+    loading && (
+      <Fragment>
+        <Dialog
+          open={true}
+          sx={{
+            "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
+              backgroundColor: "#ffffff4f",
+            },
+          }}
+        >
+          <Loader />
+        </Dialog>
+      </Fragment>
+    );
+  }
+
+  const handleAddInput = () => {
+    setInputFields([...inputFields, { id: inputFields.length + 1, value: "" }]);
+  };
+
+  const handleRemoveInput = (id) => {
+    setInputFields(inputFields.filter((field) => field.id !== id));
+  };
+
+  const handleInputChange = (id, newValue) => {
+    setInputFields(
+      inputFields.map((field) =>
+        field.id === id ? { ...field, value: newValue } : field
+      )
+    );
+  };
+  const [branchUpdate, setBranchUpdate] = useState([]);
+  const [branchId, setBranchId] = useState();
+  const [branchDelete, setBranchDelete] = useState();
+
+  const handleBranchUpdate = (e) => {
+    console.log(e, "update branch");
+    const selectedBranch = e.target.value;
+    setBranchUpdate(selectedBranch);
+  };
+
+  useEffect(() => {
+    dispatch(
+      fetchDynamicResource({
+        resourceType: "getAllBranches",
+      })
+    );
+  }, [dispatch]);
+
+  const handleBranchAdd = async () => {
+    const newBranch = {
+      branches: [inputFields[0].value],
+    };
+    try {
+      await dispatch(
+        createDynamicResource({
+          resourceType: "branchCreate",
+          customHeader: {
+            "Content-Type": "application/json",
+          },
+          data: newBranch,
+          successMessage: "Branch created successfully",
+          errorMessage: "Failed to create branch",
+        })
+      ).unwrap();
+      await dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllBranches",
+        })
+      ).unwrap();
+    } catch (error) {
+      console.error("Error fetching branch:", error);
+    }
+    setInputFields([{ id: 1, value: "" }]);
+    onClose(false);
+  };
+
+  const getAllBranchList = getAllBranch?.branches?.map((item) => ({
+    id: item.id,
+    name: item.branch,
+  }));
+  useEffect(() => {
+    if (branchUpdate) {
+      const matchedBranchId = getAllBranch?.branches?.find(
+        (item) => item.branch === branchUpdate
+      )?.branch_id;
+
+      if (matchedBranchId) {
+        setBranchId(matchedBranchId);
+      }
+    }
+  }, [branchUpdate, getAllBranch]);
+
+  const handleBranchupdate = async () => {
+    const updatedBranch = {
+      branch: branchUpdate,
+    };
+
+    try {
+      await dispatch(
+        createDynamicResource({
+          resourceType: "updateBranch",
+          data: updatedBranch,
+          branchId: branchId,
+          customHeader: {
+            "Content-Type": "application/json",
+          },
+          successMessage: "Branch updated successfully",
+          errorMessage: "Failed to update branch",
+        })
+      ).unwrap();
+      await dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllBranches",
+        })
+      ).unwrap();
+    } catch (error) {
+      console.error("Error fetching branch:", error);
+    }
+    setBranchUpdate("");
+    onClose(false);
+  };
+
+  useEffect(() => {
+    if (branchUpdate) {
+      const matchedBranchId = getAllBranch?.branches?.find(
+        (item) => item.branch === branchUpdate
+      )?.branch_id;
+
+      if (matchedBranchId) {
+        setBranchDelete(matchedBranchId);
+      }
+    }
+  }, [branchUpdate, getAllBranch]);
+
+  const handleBranchDelete = async () => {
+    const deleteBranch = {
+      branch: branchUpdate,
+    };
+    const response = await instance.delete(
+      `deleteBranch?branch_id=${branchId}`,
+      { data: deleteBranch }
+    );
+    console.log(response, "deleteBranch");
+
+    // try {
+    //   await dispatch(
+    //     createDynamicResource({
+    //       resourceType: "deleteBranch",
+    //       data: { deleteBranch },
+    //       branchId: branchDelete,
+    //       customHeader: {
+    //         "Content-Type": "application/json",
+    //       },
+    //       successMessage: "Branch deleted successfully",
+    //       errorMessage: "Failed to delete branch",
+    //     })  
+    //   ).unwrap();
+    //   await dispatch(
+    //     fetchDynamicResource({
+    //       resourceType: "getAllBranches",
+    //     })
+    //   ).unwrap();
+    // } catch (error) {
+    //   console.error("Error fetching branch:", error);
+    // }
+    onClose(false);
+  };
+
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        "& .css-i9fmh8-MuiBackdrop-root-MuiModal-backdrop": {
+          backgroundColor: "rgba(0, 10, 73, 0.70)",
+        },
+      }}
+    >
+      <Card
+        sx={{
+          background: background_color,
+          backdropFilter: "blur(10px)",
+          width: { width },
+          padding: "10px",
+        }}
+      >
+        <Typography
+          sx={{
+            textAlign: "center",
+            fontWeight: "600",
+            fontSize: "18px",
+            color: "#b1d0e0",
+            margin: "8px",
+          }}
+        >
+          {title}
+        </Typography>
+        {suretyCreations && (
+          <Grid container spacing={2}>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent
+                value={selectedData?.surety_info}
+                isLabel
+                label={"Surety Information"}
+                size={"small"}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent
+                value={selectedData?.full_name}
+                isLabel
+                label={"Full Name"}
+                size={"small"}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent
+                value={selectedData?.member_name}
+                isLabel
+                label={"Member Name"}
+                size={"small"}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent
+                value={selectedData?.created_by}
+                isLabel
+                label={"created_by"}
+                size={"small"}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent
+                value={selectedData?.surety_id}
+                isLabel
+                label={"Surety Id"}
+                size={"small"}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                }}
+              >
+                <TouchButton text={"ReConsider"} error onClick={onClose} />
+                <TouchButton text={"Approved"} />
+              </Box>
+            </Grid>
+          </Grid>
+        )}
+        {chargesDiscountCretion && (
+          <Grid
+            container
+            spacing={2}
+            padding={3}
+            sx={{
+              height: "80vh",
+              overflow: "hidden",
+              overflowY: "scroll",
+              marginTop: "0.5rem",
+
+              "& .css-1ic19cg-MuiGrid-root": {
+                width: "100%",
+              },
+              "&::-webkit-scrollbar": {
+                width: "0px",
+              },
+              "&::-webkit-scrollbar-thumb": {
+                backgroundColor: "#888",
+                borderRadius: "10px",
+              },
+              "&::-webkit-scrollbar-thumb:hover": {
+                backgroundColor: "#555",
+              },
+              "&::-webkit-scrollbar-track": {
+                backgroundColor: "transparent",
+              },
+            }}
+          >
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <DropDown
+                isSearch
+                isLabel
+                label={"Chit ID"}
+                data={Branch}
+                onChange={handleChange}
+                name={"branch"}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <DateComponent
+                isLabel
+                label={"Transaction Date"}
+                onChange={handleChange}
+                isSearch
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <DropDown
+                isSearch
+                isLabel
+                label={"Main Type"}
+                data={mainType}
+                onChange={handleChange}
+                name={"branch"}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <DropDown
+                isSearch
+                isLabel
+                label={"Sub Types"}
+                data={chargesList}
+                onChange={handleChange}
+                name={"branch"}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent
+                isLabel
+                label={"GST"}
+                name={"gst"}
+                size={"small"}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent
+                isLabel
+                label={"SGST"}
+                name={"sgst"}
+                size={"small"}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent
+                isLabel
+                label={"CGST"}
+                name={"cgst"}
+                size={"small"}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent
+                isLabel
+                label={"IGST"}
+                name={"igst"}
+                size={"small"}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent
+                isLabel
+                label={"Amount"}
+                name={"amount"}
+                size={"small"}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <DropDown
+                isSearch
+                isLabel
+                label={"Install No"}
+                data={installList}
+                onChange={handleChange}
+                name={"branch"}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <TextAreaComponent
+                textAreaLabel={"Reason"}
+                name={"reason"}
+                size={"small"}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  marginBlockStart: "2rem",
+                }}
+              >
+                <TouchButton text={"Cancel"} error onClick={onClose} />
+                <TouchButton text={"Save"} />
+              </Box>
+            </Grid>
+          </Grid>
+        )}
+        {paymentTrackCretion && (
+          <TableComponent
+            heading={trackStatus}
+            rows={trackDummyData}
+            selectedPagination
+          />
+        )}
+        {userCreation && (
+          <Grid
+            container
+            spacing={2}
+            sx={{
+              maxHeight: "80vh",
+              overflowY: "scroll",
+              scrollbarWidth: "none",
+              msOverflowStyle: "none",
+              "&::-webkit-scrollbar": {
+                width: "0",
+              },
+            }}
+          >
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent
+                value={selectedData.branch}
+                isLabel
+                label="Branch"
+                sx={{ colors: "white" }}
+                size="small"
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent
+                value={selectedData.user_name}
+                isLabel
+                label="User Name"
+                sx={{ colors: "white" }}
+                size="small"
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent
+                value={selectedData.no_of_chits}
+                isLabel
+                label="No of Chits"
+                sx={{ colors: "white" }}
+                size="small"
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <DropDown
+                isSearch
+                isLabel
+                label="Chit No"
+                value={chitId}
+                onChange={handleSelectChit}
+                data={mainTypes}
+              />
+            </Grid>
+            {chitDetails && (
+              <>
+                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                  <InputComponent
+                    value={chitDetails.chit_status}
+                    isLabel
+                    label="Chit Status"
+                    sx={{ colors: "white" }}
+                    size="small"
+                  />
+                </Grid>
+                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                  <InputComponent
+                    value={chitDetails.chit_value}
+                    isLabel
+                    label="Chit Value"
+                    sx={{ colors: "white" }}
+                    size="small"
+                  />
+                </Grid>
+                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                  <InputComponent
+                    value={chitDetails.amount_pending}
+                    isLabel
+                    label="Amount Pending"
+                    sx={{ colors: "white" }}
+                    size="small"
+                  />
+                </Grid>
+                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                  <InputComponent
+                    value={chitDetails.total_duration}
+                    isLabel
+                    label="Total Duration"
+                    sx={{ colors: "white" }}
+                    size="small"
+                  />
+                </Grid>
+                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                  <InputComponent
+                    value={chitDetails.remaining_duration}
+                    isLabel
+                    label="Remaining Duration"
+                    sx={{ colors: "white" }}
+                    size="small"
+                  />
+                </Grid>
+              </>
+            )}
+          </Grid>
+        )}
+        {seriesCretion && (
+          <Grid container spacing={2}>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <DropDown
+                isSearch
+                isLabel
+                label={"Branch"}
+                data={Branch}
+                onChange={handleChange}
+                name={"branch"}
+                value={selectedData?.branch || seriesCreation?.branch}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent
+                name={"chit_id"}
+                value={
+                  selectedData?.chit_id || seriesCreation.chit_id.toUpperCase()
+                }
+                isLabel
+                label={"Series"}
+                onChange={StringToNumberic}
+                prefix={selectedData?.chit_id ? "" : "MC"}
+                sx={{ colors: "white" }}
+                size={"small"}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent
+                isLabel
+                label={"Amount"}
+                value={selectedData?.amount || convertAmount}
+                size={"small"}
+                // onChange={handleChange}
+                name={"amount"}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent
+                isLabel
+                label={"Monthly Due"}
+                value={selectedData?.monthly_due || seriesCreation.monthly_due}
+                number
+                size={"small"}
+                onChange={handleChange}
+                name={"monthly_due"}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <DropDown
+                isLabel
+                label={"Duration Type"}
+                data={duration}
+                name={"duration_type"}
+                disabled
+                onChange={handleChange}
+                value={
+                  selectedData?.duration_type || seriesCreation.duration_type
+                }
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent
+                label={"Member"}
+                isLabel
+                size={"small"}
+                onChange={handleChange}
+                name={"member"}
+                number
+                value={selectedData?.member || seriesCreation.member}
+              />
+            </Grid>
+
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                }}
+              >
+                {role === "admin" && selectedData ? (
+                  <>
+                    <TouchButton text={"Reject"} error onClick={onClose} />
+                    <TouchButton text={"Accept"} onClick={handleApprovedDev} />
+                  </>
+                ) : (
+                  <>
+                    <TouchButton text={"Cancel"} error onClick={onClose} />
+                    <TouchButton text={"Submit"} onClick={handleSubmit} />
+                  </>
+                )}
+              </Box>
+            </Grid>
+          </Grid>
+        )}
+        {transferCretion && (
+          <Grid container spacing={2}>
+            <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+              <DropDown
+                isSearch
+                isLabel
+                label={"Chit Id"}
+                data={dropDownData}
+                name={"chit_id"}
+                value={transferQuery?.chit_id || selectedData?.chit_id}
+                onChange={handleTransferChange}
+              />
+            </Grid>
+            <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+              <DropDown
+                isSearch
+                isLabel
+                label={"Transferd by"}
+                data={applicantData}
+                name={"full_name"}
+                value={
+                  transferQuery?.full_name || selectedData?.full_name || ""
+                }
+                onChange={handleTransferChange}
+              />
+            </Grid>
+            <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+              <InputComponent
+                label={"Lot No"}
+                isLabel
+                size={"small"}
+                name={"lot_no"}
+                value={transferQuery?.lot_no || selectedData?.lot_no || ""}
+                disabled
+              />
+            </Grid>
+            <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+              <InputComponent
+                label={"Applicant ID"}
+                isLabel
+                size={"small"}
+                name={"applicant_id"}
+                value={
+                  transferQuery?.applicant_id ||
+                  selectedData?.applicant_id ||
+                  ""
+                }
+                disabled
+              />
+            </Grid>
+            <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+              <InputComponent
+                label={"Total Amount"}
+                isLabel
+                size={"small"}
+                name={"amount"}
+                value={transferQuery?.amount || selectedData?.amount || ""}
+                disabled
+                number
+              />
+            </Grid>
+            <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+              <InputComponent
+                label={"Received Amount"}
+                isLabel
+                size={"small"}
+                name={"received_amount"}
+                value={
+                  transferQuery?.received_amount ||
+                  selectedData?.received_amount ||
+                  ""
+                }
+                disabled
+                number
+              />
+            </Grid>
+            <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+              <InputComponent
+                label={"Remaining Amount"}
+                isLabel
+                size={"small"}
+                name={"remaining_amount"}
+                value={
+                  transferQuery?.remaining_amount ||
+                  selectedData?.remaining_amount ||
+                  ""
+                }
+                disabled
+                number
+              />
+            </Grid>
+            <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+              <InputComponent
+                label={"Monthly Due"}
+                isLabel
+                size={"small"}
+                name={"installment_due"}
+                value={
+                  transferQuery?.installment_due ||
+                  selectedData?.installment_due ||
+                  ""
+                }
+                disabled
+                number
+              />
+            </Grid>
+            <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+              <Grid container spacing={2}>
+                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                  <InputComponent
+                    size={"small"}
+                    label={"Duration"}
+                    isLabel
+                    name={"duration"}
+                    value={
+                      transferQuery?.duration || selectedData?.duration || ""
+                    }
+                    disabled
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                  <InputComponent
+                    size={"small"}
+                    label={"Ins No"}
+                    isLabel
+                    name={"latest_paid_insNo"}
+                    value={
+                      transferQuery?.latest_paid_insNo ||
+                      selectedData?.latest_paid_insNo ||
+                      ""
+                    }
+                    disabled
+                  />
+                </Grid>
+              </Grid>
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                }}
+              >
+                <Box onClick={handleCancelRequest}>
+                  <TouchButton text={"Cancel"} error onClick={onClose} />
+                </Box>
+                {["emp_id", "associates", "manager"].includes(role) &&
+                  !selectedData?.chit_id && (
+                    <TouchButton text={"Submit"} onClick={transferSubmit} />
+                  )}
+                {role == "general_manager" &&
+                  selectedData?.transfer_first_approval == false && (
+                    <TouchButton
+                      text={"first Approved"}
+                      onClick={handleTransferApproved}
+                    />
+                  )}
+                {role == "senior_manager" &&
+                  selectedData?.transfer_final_approval == false && (
+                    <TouchButton
+                      text={"final Approved"}
+                      onClick={handleTransferApproved}
+                    />
+                  )}
+              </Box>
+            </Grid>
+          </Grid>
+        )}
+        {removalCretion && (
+          <Grid container spacing={2}>
+            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+              <DropDown isSearch isLabel label={"Branch"} data={Branch} />
+            </Grid>
+            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+              <DropDown isSearch isLabel label={"Chit Id"} data={Branch} />
+            </Grid>
+            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+              <InputComponent label={"Member Name"} isLabel size={"small"} />
+            </Grid>
+            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+              <InputComponent label={"Lot No"} isLabel size={"small"} />
+            </Grid>
+            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+              <InputComponent label={"Total Amount"} isLabel size={"small"} />
+            </Grid>
+            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+              <InputComponent
+                label={"Received Amount"}
+                isLabel
+                size={"small"}
+              />
+            </Grid>
+            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+              <div>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-around",
+                    gap: 2,
+                  }}
+                >
+                  <InputComponent label={"Remaining"} isLabel size={"small"} />
+                  <InputComponent label={"Total"} isLabel size={"small"} />
+                </div>
+              </div>
+            </Grid>
+            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+              <InputComponent
+                label={"Installment Due"}
+                isLabel
+                size={"small"}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent label={"Reason"} isLabel size={"small"} />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                }}
+              >
+                <TouchButton text={"Cancel"} error onClick={onClose} />
+                <TouchButton text={"Submit"} />
+              </Box>
+            </Grid>
+          </Grid>
+        )}
+        {proposedCretion && (
+          <Grid container spacing={2}>
+            <h2
+              style={{
+                color: text_color,
+                fontSize: 18,
+                textAlign: "center",
+                marginLeft: 120,
+                padding: 5,
+                fontFamily: "garet",
+              }}
+            >
+              Proposed Details
+            </h2>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <DateComponent
+                name={"proposed_date"}
+                label={"Target Date"}
+                defaultValue={
+                  selectedData?.proposed_date || proposedCreation.proposed_date
+                }
+                onChange={handleProposedChange}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent
+                name={"amount"}
+                isLabel
+                label={"Chit Amonut"}
+                value={selectedData?.amount || proposedCreation.amount}
+                onChange={handleProposedChange}
+                sx={{ colors: "white" }}
+                size={"small"}
+                number
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent
+                name={"members"}
+                isLabel
+                label={"No of Members"}
+                value={selectedData?.members || proposedCreation.members}
+                onChange={handleProposedChange}
+                size={"small"}
+                number
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent
+                name={"comments"}
+                isLabel
+                label={"Comments"}
+                value={selectedData?.comments || proposedCreation.comments}
+                onChange={handleProposedChange}
+                size={"small"}
+              />
+            </Grid>
+
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  zIndex: 55555,
+                }}
+              >
+                <TouchButton text={"Cancel"} error onClick={onClose} />
+                <Box onClick={handleProposedGroup}>
+                  <TouchButton text={"Submit"} />
+                </Box>
+              </Box>
+            </Grid>
+          </Grid>
+        )}
+        {addBranchCretion && (
+          <Grid container spacing={2}>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "flex-end",
+                  marginRight: 30,
+                  marginTop: -32,
+                  marginRight: 70,
+                }}
+              >
+                <BsFillPlusCircleFill
+                  size={23}
+                  color="#fff"
+                  cursor={"pointer"}
+                  onClick={handleAddInput}
+                />
+              </div>
+              {inputFields.map((field) => (
+                <div
+                  key={field.id}
+                  style={{
+                    display: "flex",
+                    gap: 8,
+                    padding: 4,
+                    alignItems: "center",
+                  }}
+                >
+                  <InputComponent
+                    name={`branch-${field.id}`}
+                    isLabel
+                    label={"New Branch"}
+                    sx={{ colors: "white" }}
+                    size={"small"}
+                    style={{ width: 300 }}
+                    value={field.value}
+                    onChange={(e) =>
+                      handleInputChange(field.id, e.target.value)
+                    }
+                  />
+                  <div
+                    style={{
+                      display: "grid",
+                      alignItems: "center",
+                      marginTop: 28,
+                    }}
+                  >
+                    <RiDeleteBin6Line
+                      size={23}
+                      color={inputFields.length === 1 ? "#999" : "#fff"}
+                      cursor={
+                        inputFields.length === 1 ? "not-allowed" : "pointer"
+                      }
+                      onClick={() => handleRemoveInput(field.id)}
+                      style={{
+                        pointerEvents:
+                          inputFields.length === 1 ? "none" : "auto",
+                      }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  zIndex: 55555,
+                }}
+              >
+                <TouchButton text={"Cancel"} error onClick={onClose} />
+                <Box>
+                  <TouchButton text={"Add"} onClick={handleBranchAdd} />
+                </Box>
+              </Box>
+            </Grid>
+          </Grid>
+        )}
+        {updateBranchCretion && (
+          <Grid container spacing={2}>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <DropDown
+                isLabel
+                label={"Branch"}
+                data={getAllBranchList}
+                value={branchUpdate}
+                onChange={handleBranchUpdate}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent
+                name={"editbranch"}
+                isLabel
+                label={"Edit Branch"}
+                sx={{ colors: "white" }}
+                size={"small"}
+                value={branchUpdate}
+                onChange={(e) => handleBranchUpdate(e)}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  zIndex: 55555,
+                }}
+              >
+                <TouchButton text={"Cancel"} error onClick={onClose} />
+                <Box>
+                  <TouchButton text={"Update"} onClick={handleBranchupdate} />
+                </Box>
+              </Box>
+            </Grid>
+          </Grid>
+        )}
+        {deleteBranchCretion && (
+          <Grid container spacing={2}>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <DropDown
+                isLabel
+                label={"Branch"}
+                data={getAllBranchList}
+                value={branchUpdate}
+                onChange={handleBranchUpdate}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent
+                name={"deletebranch"}
+                isLabel
+                label={"Delete Branch"}
+                sx={{ colors: "white" }}
+                size={"small"}
+                value={branchUpdate}
+                onChange={(e) => setBranchUpdate(e.target.value)}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  zIndex: 55555,
+                }}
+              >
+                <TouchButton text={"Cancel"} error onClick={onClose} />
+                <Box>
+                  <TouchButton text={"Delete"} onClick={handleBranchDelete} />
+                </Box>
+              </Box>
+            </Grid>
+          </Grid>
+        )}
+      </Card>
+    </Modal>
+  );
+};
+
+export default ModalComponent;

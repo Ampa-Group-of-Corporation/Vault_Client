@@ -7,7 +7,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo, useRef } from "react";
 import SideBarTab from "./SideBarTab";
 import InputComponent from "./InputComponent";
 import DropDown from "./DropDown";
@@ -47,6 +47,7 @@ import { GoPlusCircle } from "react-icons/go";
 import { toast } from "react-toastify";
 import Cookies from "universal-cookie";
 import NavigationButton from "./NavigationButton";
+import { IoArrowBackCircle } from "react-icons/io5";
 
 const Container = styled.div`
   width: 100%;
@@ -488,6 +489,7 @@ const ApplicationForm = ({
     }
   );
   const [taxData, setTaxData] = useState(latestUpdate || {});
+
   const [lot, setLOT] = useState(false);
   const [collectState, setCollectState] = useState({
     selectedMode: "",
@@ -1410,6 +1412,9 @@ const ApplicationForm = ({
     }
   }, [editGroupCreation?.commencement_date, duration]);
 
+  console.log("editGroupCreation....", editGroupCreation);
+  
+
   const [timeError, setTimeError] = useState("");
 
   const handleStartTimeChange = (time) => {
@@ -1575,6 +1580,7 @@ const ApplicationForm = ({
       ...filteredEditGroupCreation
     } = editGroupCreation;
 
+    
     const updatedPayload = {
       ...filteredEditGroupCreation,
       is_transferfee: editGroupCreation.is_transferfee,
@@ -1587,7 +1593,7 @@ const ApplicationForm = ({
       auction_data: allAuctions,
       ...filteredTaxData,
     };
-
+    
     return updatedPayload;
   };
   console.log("allauction data...", allAuctions);
@@ -1599,6 +1605,11 @@ const ApplicationForm = ({
         `updateGroup?group_id=${editGroupCreation.group_id}`,
         payload
       );
+      const responseData = await instance.post(
+        `addTaxDetails?group_id=${editGroupCreation.group_id}`,
+        taxData
+      );
+      console.log("Success", responseData);     
       if (response.status === 200) {
         toast.success("Group details created successfully!");
         closeModal(false);
@@ -1609,24 +1620,25 @@ const ApplicationForm = ({
     }
   };
 
-  const handleAddTaxDetailsOpen = () => {
-    if (!isAddTaxDetailsOpen) {
-      setTaxData({
-        tax_announcement_date: "",
-        group_fee_amt: "",
-        group_gst_amt: "",
-        transfer_fee_amt: "",
-        transfer_gst_amt: "",
-      });
-    } else {
-      handleTaxEdit();
-    }
-    setIsAddTaxDetailsOpen(!isAddTaxDetailsOpen);
+  const ref = useRef({ ...taxData });
+
+  const handleCloseTaxDetails = () => {
+    setTaxData({ ...ref.current });
+    setIsAddTaxDetailsOpen(false);
   };
 
-  const handleOpenTaxDetails = () => {
+  const handleAddTaxDetailsOpen = () => {
+    setTaxData({
+      ...taxData,
+      tax_announcement_date: "",
+      group_fee_amt: "",
+      group_gst_amt: "",
+      transfer_fee_amt: "",
+      transfer_gst_amt: "",
+    });
     setIsAddTaxDetailsOpen(true);
   };
+
   const heading = [
     {
       id: 1,
@@ -1665,12 +1677,17 @@ const ApplicationForm = ({
     }));
     // setIsAddTaxDetailsOpen(true);
   };
-  const handleTaxEdit = async () => {
+
+  const addTaxDetails = async () => {
     try {
       const response = await instance.post(
-        `updateGroupTaxDetails?group_id=${editGroupCreation.group_id}&id=${editGroupCreation.id}`,
+        `addTaxDetails?group_id=${editGroupCreation.group_id}`,
         taxData
       );
+      
+      if (response.status === 200) {
+        toast.success("Tax details updated successfully!");
+      }
     } catch (error) {
       console.error("Error saving changes:", error);
     }
@@ -1841,7 +1858,7 @@ const ApplicationForm = ({
                   width: "100%",
                 },
                 "&::-webkit-scrollbar": {
-                  width: "2px",
+                  width: "1px",
                 },
                 "&::-webkit-scrollbar-thumb": {
                   backgroundColor: background_color,
@@ -2050,7 +2067,7 @@ const ApplicationForm = ({
                       label={"Commencement Date"}
                       // format={"DD-MM-YYYY"}
                       name={"commencement_date"}
-                      value={editGroupCreation.commencement_date}
+                      value={editGroupCreation?.commencement_date}
                       onChange={handleCommencement}
                     />
                   </Grid>
@@ -2058,7 +2075,7 @@ const ApplicationForm = ({
                     <DateComponent
                       label={"Termination Date"}
                       name="termination_date"
-                      value={editGroupCreation.termination_date}
+                      value={editGroupCreation?.termination_date}
                       disabled
                     />
                   </Grid>
@@ -2070,14 +2087,14 @@ const ApplicationForm = ({
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                       <TimeComponent
                         timeLabel={"Auction Start Time"}
-                        value={editGroupCreation.auction_start_time}
+                        value={editGroupCreation?.auction_start_time}
                         onChange={handleStartTimeChange}
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                       <TimeComponent
                         timeLabel={"Auction End Time"}
-                        value={editGroupCreation.auction_end_time}
+                        value={editGroupCreation?.auction_end_time}
                         onChange={handleEndTimeChange}
                       />
                       {timeError && (
@@ -2089,7 +2106,7 @@ const ApplicationForm = ({
                         label={"First Auction Date"}
                         name={"first_auction_date"}
                         disabled
-                        value={editGroupCreation.commencement_date}
+                        value={editGroupCreation?.commencement_date}
                         // onChange={handleGroupEdit}
                       />
                     </Grid>
@@ -2100,7 +2117,7 @@ const ApplicationForm = ({
                         value={
                           nextAuctionDate
                             ? nextAuctionDate
-                            : editGroupCreation.next_auction_date
+                            : editGroupCreation?.next_auction_date
                         }
                         onChange={handleNextAuctiondate}
                       />
@@ -2112,6 +2129,43 @@ const ApplicationForm = ({
                         rangeLabel={"Min Bid - Max Bid"}
                       />
                     </Grid>
+                    {/* <Grid
+                      container
+                      spacing={2}
+                      sx={{ width: "100%" }}
+                      p={1}
+                      mt={-2}
+                      ml={1}
+                    >
+                      <Grid
+                        item
+                        xl={6}
+                        lg={6}
+                        md={6}
+                        sm={12}
+                        xs={12}
+                        mt={7}
+                        onClick={handlePrev}
+                      >
+                        <TouchButton text={"Prev"} style={{ marginTop: 1 }} />
+                      </Grid>
+                      <Grid
+                        item
+                        xl={6}
+                        lg={6}
+                        md={6}
+                        sm={12}
+                        xs={12}
+                        ml={38}
+                        mt={-11}
+                      >
+                        <TouchButton
+                          text={"Save"}
+                          onClick={handleNext}
+                          style={{ marginTop: 4.5, float: "right" }}
+                        />
+                      </Grid>
+                    </Grid> */}
                   </Grid>
                 </div>
               )}
@@ -2126,13 +2180,34 @@ const ApplicationForm = ({
                     ml={-1}
                   >
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12} ml={25}>
-                      <GoPlusCircle
-                        onClick={handleAddTaxDetailsOpen}
-                        style={{ float: "right" }}
-                        size={25}
-                        color="#ffff"
-                        cursor={"pointer"}
-                      />
+                      {isAddTaxDetailsOpen ? (
+                        <div>
+                          <TouchButton
+                            text={"Save"}
+                            onClick={addTaxDetails}
+                            style={{
+                              float: "right",
+                              marginTop: 0,
+                              marginLeft: 2,
+                            }}
+                          />
+                          <IoArrowBackCircle
+                            onClick={handleCloseTaxDetails}
+                            style={{ float: "right" }}
+                            size={30}
+                            color="#ffff"
+                            cursor={"pointer"}
+                          />
+                        </div>
+                      ) : (
+                        <GoPlusCircle
+                          onClick={handleAddTaxDetailsOpen}
+                          style={{ float: "right" }}
+                          size={25}
+                          color="#ffff"
+                          cursor={"pointer"}
+                        />
+                      )}
                     </Grid>
                   </Grid>
                   <Grid container spacing={2} p={3}>
@@ -2237,15 +2312,11 @@ const ApplicationForm = ({
                     </Grid>
                   </Grid>
                   {isAddTaxDetailsOpen && (
-                    <Box p={1} onClick={handleOpenTaxDetails}>
-                      <TableComponent
-                        heading={heading}
-                        rows={JSON?.parse(updated_tax)}
-                        // openModal
-                        // selectedData={setTaxData}
-                        selectedPagination={selected}
-                      />
-                    </Box>
+                    <TableComponent
+                      heading={heading}
+                      rows={JSON?.parse(updated_tax)}
+                      // selectedPagination={selected}
+                    />
                   )}
                   {/* <Grid
                     container
@@ -2322,6 +2393,44 @@ const ApplicationForm = ({
                       disabled
                     />
                   </Grid>
+
+                  {/* <Grid
+                      container
+                      spacing={2}
+                      sx={{ width: "100%" }}
+                      p={1}
+                      mt={-2}
+                      ml={1}
+                    >
+                      <Grid
+                        item
+                        xl={6}
+                        lg={6}
+                        md={6}
+                        sm={12}
+                        xs={12}
+                        mt={7}
+                        onClick={handlePrev}
+                      >
+                        <TouchButton text={"Prev"} style={{ marginTop: 1 }} />
+                      </Grid>
+                      <Grid
+                        item
+                        xl={6}
+                        lg={6}
+                        md={6}
+                        sm={12}
+                        xs={12}
+                        ml={35}
+                        mt={-11}
+                      >
+                        <TouchButton
+                          text={"Save"}
+                          onClick={handleNext}
+                          style={{ marginTop: 4.5, float: "right" }}
+                        />
+                      </Grid>
+                    </Grid> */}
                 </Grid>
               )}
               {selected === "group_roc_details" && (
@@ -6310,16 +6419,53 @@ const ApplicationForm = ({
                 />
               )}
             </Grid>
+            {/* <Grid
+              container
+              spacing={2}
+              sx={{ width: "100%" }}
+              p={1}
+              mt={-2}
+              ml={5}
+            >
+              <Grid
+                item
+                xl={6}
+                lg={6}
+                md={6}
+                sm={12}
+                xs={12}
+                // mt={7}
+              >
+                <GrCaretPrevious
+                  size={23}
+                  color={currentIndex === 0 ? "#aaa" : "#fff"}
+                  cursor={currentIndex === 0 ? "not-allowed" : "pointer"}
+                  onClick={currentIndex === 0 ? null : handlePrev}
+                />
+              </Grid>
+              <Grid item xl={6} lg={6} md={6} sm={12} xs={12} ml={60} mt={-5}>
+                <GrCaretNext
+                  size={23}
+                  color={currentIndex === data.length - 1 ? "#aaa" : "#fff"}
+                  cursor={
+                    currentIndex === data.length - 1 ? "not-allowed" : "pointer"
+                  }
+                  onClick={currentIndex === data.length - 1 ? null : handleNext}
+                />
+              </Grid>
+            </Grid> */}
           </Grid>
           <Grid item xl={7} lg={7} md={7} sm={4} xs={4}>
-            <NavigationButton
-              currentIndex={currentIndex}
-              totalIndex={data?.length}
-              setSelected={setSelected}
-              data={data}
-              validateFields={validateFields}
-              selectedData={selectedData}
-            />
+            {!isAddTaxDetailsOpen && (
+              <NavigationButton
+                currentIndex={currentIndex}
+                totalIndex={data?.length}
+                setSelected={setSelected}
+                data={data}
+                validateFields={validateFields}
+                selectedData={selectedData}
+              />
+            )}
           </Grid>
           <Grid item xl={4.2} lg={4.2} md={4.2} sm={6.7} xs={6.7}>
             {selected !== "group_basic_details" &&
@@ -6333,15 +6479,19 @@ const ApplicationForm = ({
               selected !== "collection_details" &&
               selected !== "dues_latest_details" &&
               selected !== "collecting_details" &&
-              selected !== "payment & receipt_records" &&
-              selected !== "records" && (
-                <TouchButton
-                  text={"Save"}
-                  onClick={() =>
-                    handleConfiguration(configrationText, currentIndex)
-                  }
-                  style={{ float: "right", marginBottom: "15px" }}
-                />
+              selected !== "payment_track & recipt_track" &&
+              selected !== "reports" && (
+                <>
+                  {!isAddTaxDetailsOpen && (
+                    <TouchButton
+                      text={"Save"}
+                      onClick={() =>
+                        handleConfiguration(configrationText, currentIndex)
+                      }
+                      style={{ float: "right", marginBottom: "15px" }}
+                    />
+                  )}
+                </>
               )}
           </Grid>
         </Grid>
