@@ -1,10 +1,15 @@
 import { Box, Card } from "@mui/material";
 import React, { useState } from "react";
 import { FaUser } from "react-icons/fa";
-const SideBarTab = ({ tabs, hoverIndex, setHoverIndex,setSelectedtab,sidebarStyle }) => {
-
-
-  const mouseEnter = (index,e) => {
+const SideBarTab = ({
+  tabs,
+  hoverIndex,
+  setHoverIndex,
+  setSelectedtab,
+  sidebarStyle,
+  gridRef,
+}) => {
+  const mouseEnter = (index, e) => {
     setHoverIndex(index);
     e.currentTarget.style.boxShadow =
       //   "0 3px 6px rgba(0,0,0,0.16), 0 3px 6px rgba(0,0,0,0.23)";
@@ -16,9 +21,10 @@ const SideBarTab = ({ tabs, hoverIndex, setHoverIndex,setSelectedtab,sidebarStyl
     e.currentTarget.style.boxShadow = "none";
   };
 
-  const selectedForm=(event)=>{
-    setSelectedtab(event)
-  }
+  const selectedForm = (even) => {
+    setSelectedtab(even);
+  };
+  
   return (
     <div>
       <Box>
@@ -27,13 +33,14 @@ const SideBarTab = ({ tabs, hoverIndex, setHoverIndex,setSelectedtab,sidebarStyl
             width: "100px",
             background: "rgba(255, 255, 255, 0.13)",
             backdropFilter: "blur(10px)",
-            marginTop:1,
-             height:'110vh',
-             ...sidebarStyle,
+            marginTop: 1,
+            height: "110vh",
+            ...sidebarStyle,
           }}
         >
-          {tabs?.map((e,i) => (
-            <Box key={i}
+          {tabs?.map((e, i) => (
+            <Box
+              key={i}
               sx={{
                 width: "100%",
                 minHeight: "100px",
@@ -44,22 +51,22 @@ const SideBarTab = ({ tabs, hoverIndex, setHoverIndex,setSelectedtab,sidebarStyl
             >
               <span
                 style={{
-                    padding: "10px",
-                    borderRadius: "50%",
-                    cursor: "pointer",
-                    transition: "transform 0.3s ease, box-shadow 0.3s ease",
-                    transform: hoverIndex === i ? "scale(1.2)" : "scale(1)",
-                    boxShadow:
-                      hoverIndex === i
-                        // ? "0 3px 6px rgb(228, 187, 109, 0.25)"
-                        ?""
-                        : "none",
-                  }}
+                  padding: "10px",
+                  borderRadius: "50%",
+                  cursor: "pointer",
+                  transition: "transform 0.3s ease, box-shadow 0.3s ease",
+                  transform: hoverIndex === i ? "scale(1.2)" : "scale(1)",
+                  boxShadow: hoverIndex === i ? "" : "none",
+                }}
                 onMouseEnter={(event) => mouseEnter(i, event)}
                 onMouseLeave={mouseLeave}
-                onClick={()=>selectedForm(e.name)}
+                onClick={() => {
+                  if (gridRef?.current) {
+                    gridRef.current.scrollTo({ top: 0, behavior: "smooth" }); 
+                  }
+                 selectedForm(e.name); 
+                }}
               >
-                {/* <FaUser size={isHover?25:20} color="rgb(228, 187, 109)"  /> */}
                 {e.icon}
               </span>
             </Box>
