@@ -32,17 +32,35 @@ body{
   --c-card-main: #b1d0e090;
   --c-card-side: #b1d0e040;
 }
-.section{
-  width: 100%;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-start;
+
+.home {
+  display: grid;
+  grid-template-columns: 50% 45%;
+  place-items: center;
+  gap: 5rem;
+  overflow: hidden;
+  padding-inline: 3rem;
 }
+
+.description {
+  animation: fadeUp 0.5s linear 1 forwards;
+  animation-delay: calc(0.2s * var(--i));
+  opacity: 0;
+  padding: 0 2rem;
+}
+
+.description p {
+  font-family: "Nunito", sans-serif;
+  font-size: clamp(0.9rem, 3vw, 1.1rem);
+  line-height: 1.5;
+  margin-bottom: 30px;
+}
+
 .users-color-container {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   grid-template-rows: repeat(3, 1fr);
-  gap: 1.5rem;
+  gap: 20px;
 }
 
 .item {
@@ -55,12 +73,6 @@ body{
   opacity: 0;
   padding: 0.5rem;
 }
-.description{
-  animation: fadeUp 0.5s linear 1 forwards;
-  animation-delay: calc(0.2s * var(--i));
-  opacity: 0;
-}
-
 
 .item:nth-child(1) {
   background-color: #E4BB6D;
@@ -68,8 +80,8 @@ body{
 }
 
 .item:nth-child(2) {
-  border-radius: 50% 50% 0 0;
   background-color: #E4BB6D;
+  border-radius: 50% 50% 0 0;
 }
 
 .item:nth-child(3) {
@@ -78,13 +90,13 @@ body{
 }
 
 .item:nth-child(4) {
-  border-radius: 0 0 0 50%;
   background-color: #E4BB6D;
+  border-radius: 0 0 0 50%;
 }
 
 .item:nth-child(5) {
-  border-radius: 0 50% 50% 0;
   background-color: #E4BB6D;
+  border-radius: 0 50% 50% 0;
 }
 
 .item:nth-child(6) {
@@ -93,8 +105,8 @@ body{
 }
 
 .item:nth-child(7) {
-  border-radius: 50% 50% 0 50%;
   background-color: #E4BB6D;
+  border-radius: 50% 50% 0 50%;
 }
 
 .item:nth-child(8) {
@@ -108,8 +120,8 @@ body{
 }
 
 .item:nth-child(10) {
-  border-radius: 50%;
   background-color: #E4BB6D;
+  border-radius: 50%;
 }
 
 .item:nth-child(11) {
@@ -118,8 +130,8 @@ body{
 }
 
 .item:nth-child(12) {
-  border-radius: 50% 0 0 0;
   background-color: #E4BB6D;
+  border-radius: 50% 0 0 0;
 }
 .item:nth-child(13) {
   border-radius: 50%;
@@ -136,7 +148,7 @@ body{
   background-color: #E4BB6D;
 }
 .item:nth-child(16) {
-  border-radius: 50% 0 0 0;
+  border-radius: 50% 50% 0 50%;
   background-color: #E4BB6D;
 }
 
@@ -161,17 +173,18 @@ body{
     transform: scale(1);
   }
 }
-
-
-@media screen and (max-width:900px) {
-  .section{
-    align-items: center;
-    justify-content: center;
-  }
-}
-
-@media screen and (max-width: 500px) {
+@media screen and (max-width: 1080px) {
   .item {
     max-width: 80px;
   }
+}
+@media (max-width: 900px) {
+  .home {
+    grid-template-columns: 100%;
+    gap: 2rem;
+  }
+  .item {
+    max-width: 120px;
+  }
+
 }

@@ -32,15 +32,17 @@ const SweetAlert = ({
       cancelButtonText: cancelButtonText,
       input: input,
       inputPlaceholder: inputPlaceholder,
-      inputValue: inputState,
       customClass: { },
+      inputValue: inputState || "", 
       preConfirm: (value) => {
-        if (!value) {
-          Swal.showValidationMessage('Please enter a reason');
-          return false; 
+        if (input && !value) {
+          Swal.showValidationMessage("Please enter a reason");
+          return false;
         }
-        setInputState(value); 
-        return value; 
+        if (setInputState) {
+          setInputState(value); // Only call setInputState if it exists
+        }
+        return value;
       },
     }).then((result) => {
       if (result.isConfirmed) {

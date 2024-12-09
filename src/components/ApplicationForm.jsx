@@ -406,6 +406,7 @@ const ApplicationForm = ({
   const [selected, setSelected] = useState(data[0].name);
   const [sliderValue, setSliderValue] = useState([5, 30]);
   const [selectedStatus, setSelectedStatus] = useState(null);
+  const [introducerType,setIntroducerType] = useState(null);
   const [isGroupFee, setIsGroupFee] = useState(true);
   const [isTransferFee, setIsTransferFee] = useState(true);
   const [itemsToShow, setItemsToShow] = useState(5);
@@ -499,7 +500,7 @@ const ApplicationForm = ({
   });
 
   const cookies = new Cookies();
-
+  const gridRef = useRef(null);
   const role = "genral_manager";
 
   const { navigate } = useNavigate();
@@ -728,6 +729,9 @@ const ApplicationForm = ({
         if (name === "marital_status") {
           setSelectedStatus(value);
         }
+        if (name === "introducer_type"){
+          setIntroducerType(value);
+        }
         setNewHrData((prev) => ({
           ...prev,
           [name]: value,
@@ -754,6 +758,9 @@ const ApplicationForm = ({
           }
           if (name === "marital_status") {
             setSelectedStatus(value);
+          }
+          if (name === "introducer_type") {
+            setIntroducerType(value);
           }
           return {
             ...prev,
@@ -1071,15 +1078,17 @@ const ApplicationForm = ({
           ]
         : [];
 
-    const specificAddressFields = [
-      "email",
-      "nominee_relation",
-      "nominee_name",
-      "nominee_address",
-      "introducer_type",
-      "nominee_contact",
-      "alt_mobile_no",
-    ];
+        const specificAddressFields = [
+          "email",
+          "nominee_relation",
+          "nominee_name",
+          "nominee_address",
+          "introducer_type",
+          "nominee_contact",
+          "alt_mobile_no",
+          ...(introducerType === "employee" ? ["employee_name","employee_share"] : []),
+          ...(introducerType === "agent" ? ["agent_name", "agent_commission"] : []),
+        ];        
 
     const specificRolesFields = pathname === "/hr" ? [] : [];
     const requiredFields = {
@@ -1146,17 +1155,14 @@ const ApplicationForm = ({
   };
 
   const handleSaveApplication = async () => {
-    if (!Array.isArray(selectedDocuments) || selectedDocuments.length < 4) {
+
+    const isValid = validateFields("personal_details") && validateFields("other_details");
+
+    if (!isValid || (Array.isArray(selectedDocuments) && selectedDocuments.length < 4)) {
       toast.info("Fill all mandatory fields and upload at least 4 documents");
       return;
     }
-    // const isValid =
-    //   validateFields("personal_details") && validateFields("other_details");
-
-    // if (!isValid) {
-    //   toast.info("Fill all mandatory fields");
-    //   return;
-    // }
+    
     const postData = {
       ...newApplicationForm,
       created_by: role,
@@ -1170,7 +1176,6 @@ const ApplicationForm = ({
             employee_share: undefined,
           }),
     };
-    console.log("file images..", postData);
 
     try {
       await dispatch(
@@ -1184,13 +1189,11 @@ const ApplicationForm = ({
           errorMessage: "Failed to create application",
         })
       ).unwrap();
-
       dispatch(
         fetchDynamicResource({
           resourceType: "getAllApplications",
         })
       );
-
       setNewApplicationForm({
         ...defaultQuery,
         smart_card_no: "",
@@ -1444,7 +1447,9 @@ const ApplicationForm = ({
       year: "numeric",
     });
   };
-
+  const handleRequestClick = () => {
+    setTriggerRequestAlert(true)
+  }
   const handleGroupEdit = (event, newValue = null, field = null) => {
     if (field === "groupFee") {
       setIsGroupFee((prev) => !prev);
@@ -1509,8 +1514,10 @@ const ApplicationForm = ({
     if (name === "marital_status") {
       setSelectedStatus(value);
     }
+    if (name === "introducer_type") {
+      setIntroducerType(value);
+    }
   };
-
   const handleEdtiAppUpdate = async () => {
     const postData = {
       ...editApplication,
@@ -1842,6 +1849,9 @@ const ApplicationForm = ({
               setHoverIndex={setHoverIndex}
               tabs={data}
               setSelectedtab={setSelected}
+              gridRef={gridRef}
+              validateFields={validateFields}
+              selectedData={selectedData}
               sidebarStyle={{
                 ".css-13llpr4": {
                   minHeight: 90,
@@ -1851,6 +1861,7 @@ const ApplicationForm = ({
           </Grid>
           <Grid item xl={10} lg={10} md={10} sm={12} xs={12}>
             <Grid
+              ref={gridRef}
               sx={{
                 height: "68vh",
                 overflow: "auto",
@@ -2877,6 +2888,7 @@ const ApplicationForm = ({
                             name={"smart_card_no"}
                             onChange={handleInputChange}
                             helperText={ErrorMessage.smart_card_no}
+                            smart
                           />
                         </Grid>
                       )}
@@ -3566,7 +3578,7 @@ const ApplicationForm = ({
                             sm={6}
                             xs={6}
                             mt={8}
-                            // onClick={handleRequestClick}
+                            onClick={handleRequestClick}
                           >
                             <Box sx={{ float: "right" }}>
                               <SubmitButton text={"Request"} />
@@ -4123,6 +4135,7 @@ const ApplicationForm = ({
                             value={editApplication?.smart_card_no}
                             name={"smart_card_no"}
                             onChange={handleApplicationEdit}
+                            smart
                           />
                         </Grid>
                       )}
@@ -4647,6 +4660,7 @@ const ApplicationForm = ({
                               value={editApplication?.employee_name || ""}
                               onChange={handleApplicationEdit}
                               disabled
+                              helperText={ErrorMessage.employee_name}
                             />
                           ) : editApplication?.introducer_type === "agent" ? (
                             <InputComponent
@@ -4657,6 +4671,7 @@ const ApplicationForm = ({
                               value={editApplication?.agent_name || ""}
                               onChange={handleApplicationEdit}
                               disabled
+                              helperText={ErrorMessage.agent_name}
                             />
                           ) : (
                             <InputComponent
@@ -4694,6 +4709,7 @@ const ApplicationForm = ({
                               onChange={handleApplicationEdit}
                               number
                               disabled
+                              helperText={ErrorMessage.employee_share}
                             />
                           </Grid>
                         )}
@@ -4708,6 +4724,7 @@ const ApplicationForm = ({
                               value={editApplication?.agent_commission}
                               onChange={handleApplicationEdit}
                               disabled
+                              helperText={ErrorMessage.agent_commission}
                             />
                           </Grid>
                         )}
@@ -5634,7 +5651,7 @@ const ApplicationForm = ({
                             Surety's Information
                           </p>
                           <Grid item xl={8} lg={8} md={8} sm={12} xs={12}>
-                            <DropDown data={suretyDataType} />
+                            <DropDown data={suretyDataType} onChange={(e) => e.value}/>
                           </Grid>
                         </div>
                       </Grid>
@@ -5677,7 +5694,7 @@ const ApplicationForm = ({
                             sm={6}
                             xs={6}
                             mt={8}
-                            // onClick={handleRequestClick}
+                            onClick={handleRequestClick}
                           >
                             <Box sx={{ float: "right" }}>
                               <SubmitButton text={"Request"} />
@@ -6479,19 +6496,16 @@ const ApplicationForm = ({
               selected !== "collection_details" &&
               selected !== "dues_latest_details" &&
               selected !== "collecting_details" &&
-              selected !== "payment_track & recipt_track" &&
-              selected !== "reports" && (
-                <>
-                  {!isAddTaxDetailsOpen && (
-                    <TouchButton
-                      text={"Save"}
-                      onClick={() =>
-                        handleConfiguration(configrationText, currentIndex)
-                      }
-                      style={{ float: "right", marginBottom: "15px" }}
-                    />
-                  )}
-                </>
+              selected !== "payment & receipt_records" &&
+              selected !== "surety_to_others" &&
+              selected !== "records" && (
+                <TouchButton
+                  text={"Save"}
+                  onClick={() =>
+                    handleConfiguration(configrationText, currentIndex)
+                  }
+                  style={{ float: "right", marginBottom: "15px" }}
+                />
               )}
           </Grid>
         </Grid>

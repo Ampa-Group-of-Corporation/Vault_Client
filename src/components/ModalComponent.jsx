@@ -189,163 +189,164 @@ const ModalComponent = ({
   const [inputFields, setInputFields] = useState([{ id: 1, value: "" }]);
   const getAllBranch = useSelector((state) => getResourceCode(state, "getAllBranches"));
 
-  // const handleTransferChange = (e) => {
-  //   const { name, value } = e.target;
+  const handleTransferChange = (e) => {
+    const { name, value } = e.target;
 
-  //   if (name === "chit_id") {
-  //     const selectedChitId = value;
-  //     const filteredApplications = applications.filter(
-  //       (application) =>
-  //         application.chit_id?.toLowerCase() === selectedChitId?.toLowerCase()
-  //     );
+    if (name === "chit_id") {
+      const selectedChitId = value;
+      const filteredApplications = applications.filter(
+        (application) =>
+          application.chit_id?.toLowerCase() === selectedChitId?.toLowerCase()
+      );
 
-  //     const applicantOptions = filteredApplications.map((application, index) => ({
-  //       id: index,
-  //       name: application.full_name,
-  //     }));
-  //      console.log(applicantOptions,"applicantOptions");
-  //     setApplicantData(applicantOptions);
-  //     setTransferQuery((prev) =>({
-  //       ...prev,
-  //       chit_id: selectedChitId,
-  //       applicant_id: "",
-  //       full_name: "",
-  //       lot_no: "",
-  //       amount: "",
-  //       duration: "",
-  //       received_amount: "",
-  //       remaining_amount: "",
-  //       installment_due: "",
-  //       latest_paid_insNo: "-",
-  //     }));
+      const applicantOptions = filteredApplications.map((application, index) => ({
+        id: index,
+        name: application.full_name,
+      }));
+       console.log(applicantOptions,"applicantOptions");
+      setApplicantData(applicantOptions);
+      setTransferQuery((prev) =>({
+        ...prev,
+        chit_id: selectedChitId,
+        applicant_id: "",
+        full_name: "",
+        lot_no: "",
+        amount: "",
+        duration: "",
+        received_amount: "",
+        remaining_amount: "",
+        installment_due: "",
+        latest_paid_insNo: "-",
+      }));
 
-  //   }
-  //   if (name === "full_name") {
-  //     const selectedChitId = transferQuery.chit_id;
-  //     const selectedApplicantName = value;
+    }
+    if (name === "full_name") {
+      const selectedChitId = transferQuery.chit_id;
+      const selectedApplicantName = value;
 
-  //     if (!selectedChitId) {
-  //       setTransferQuery((prev) => ({
-  //         ...prev,
-  //         full_name: selectedApplicantName,
-  //       }));
-  //       return;
-  //     }
-  //     const filteredApplication = applications.find(
-  //       (application) =>
-  //         application.chit_id?.toLowerCase() === selectedChitId?.toLowerCase() &&
-  //         application.full_name?.toLowerCase() === selectedApplicantName?.toLowerCase()
-  //     );
+      if (!selectedChitId) {
+        setTransferQuery((prev) => ({
+          ...prev,
+          full_name: selectedApplicantName,
+        }));
+        return;
+      }
+      const filteredApplication = applications.find(
+        (application) =>
+          application.chit_id?.toLowerCase() === selectedChitId?.toLowerCase() &&
+          application.full_name?.toLowerCase() === selectedApplicantName?.toLowerCase()
+      );
      
-  //     if (filteredApplication) {
-  //       const receivedAmount = filteredApplication?.installment_dues?.reduce(
-  //         (sum, item) => sum + (item.ins_actual_due || 0),
-  //         0
-  //       );
+      if (filteredApplication) {
+        const receivedAmount = filteredApplication?.installment_dues?.reduce(
+          (sum, item) => sum + (item.ins_actual_due || 0),
+          0
+        );
 
-  //       const remainingAmount = filteredApplication?.installment_dues?.reduce(
-  //         (sum, item) => sum + (item.ins_due || 0),
-  //         0
-  //       );
+        const remainingAmount = filteredApplication?.installment_dues?.reduce(
+          (sum, item) => sum + (item.ins_due || 0),
+          0
+        );
 
-  //       const latestPaidInstallment = filteredApplication?.installment_dues?.find(
-  //         (item) => item.ins_paid === "paid"
-  //       );
+        const latestPaidInstallment = filteredApplication?.installment_dues?.find(
+          (item) => item.ins_paid === "paid"
+        );
         
-  //       const latestPaidIndexToShow = latestPaidInstallment?.ins_no ?? 0;
+        const latestPaidIndexToShow = latestPaidInstallment?.ins_no ?? 0;
         
 
-  //       const chitId = filteredApplication?.chit_id || "";
-  //       const match = chitId.match(/^MC(\d+[A-Za-z]+)\/.*/);
-  //       let chitAmount = 0;
-  //       if (match) {
-  //         const valueToConvert = match[1];
-  //         chitAmount = Helpers.convertValue(valueToConvert);
-  //       }
+        const chitId = filteredApplication?.chit_id || "";
+        const match = chitId.match(/^MC(\d+[A-Za-z]+)\/.*/);
+        let chitAmount = 0;
+        if (match) {
+          const valueToConvert = match[1];
+          chitAmount = Helpers.convertValue(valueToConvert);
+        }
 
-  //       const duration =
-  //         filteredApplication?.installment_dues?.length > 0
-  //           ? filteredApplication?.installment_dues?.length - 1
-  //           : 0;
+        const duration =
+          filteredApplication?.installment_dues?.length > 0
+            ? filteredApplication?.installment_dues?.length - 1
+            : 0;
 
-  //       setTransferQuery((prev) => ({
-  //         ...prev,
-  //         full_name: selectedApplicantName,
-  //         applicant_id: filteredApplication?.applicant_id,
-  //         lot_no: filteredApplication?.lot_no,
-  //         amount: chitAmount,
-  //         duration: duration,
-  //         received_amount: receivedAmount,
-  //         remaining_amount: remainingAmount,
-  //         installment_due: filteredApplication?.installment_dues?.[0]?.ins_due || 0,
-  //         latest_paid_insNo: latestPaidIndexToShow,
-  //         created_by:role
-  //       }));
-  //     } else {
+        setTransferQuery((prev) => ({
+          ...prev,
+          full_name: selectedApplicantName,
+          applicant_id: filteredApplication?.applicant_id,
+          lot_no: filteredApplication?.lot_no,
+          amount: chitAmount,
+          duration: duration,
+          received_amount: receivedAmount,
+          remaining_amount: remainingAmount,
+          installment_due: filteredApplication?.installment_dues?.[0]?.ins_due || 0,
+          latest_paid_insNo: latestPaidIndexToShow,
+          created_by:role
+        }));
+      } else {
 
-  //       setTransferQuery((prev) => ({
-  //         ...prev,
-  //         full_name: value,
-  //         applicant_id: "",
-  //         lot_no: "",
-  //         amount: "",
-  //         duration: "",
-  //         received_amount: "",
-  //         remaining_amount: "",
-  //         installment_due: 0,
-  //         latest_paid_insNo: "-",
-  //       }));
-  //     }
-  //   }
-  //   setTransferQuery((prev) => ({
-  //     ...prev,
-  //     [name]: value,
-  //   }));
-  // };
+        setTransferQuery((prev) => ({
+          ...prev,
+          full_name: value,
+          applicant_id: "",
+          lot_no: "",
+          amount: "",
+          duration: "",
+          received_amount: "",
+          remaining_amount: "",
+          installment_due: 0,
+          latest_paid_insNo: "-",
+        }));
+      }
+    }
+    setTransferQuery((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
 
-  //  const handleCancelRequest = () => setTransferQuery({ chit_id: "", full_name: "" });
 
-  //   const transferSubmit = async () => {
-  //     if (
-  //       !transferQuery.applicant_id ||
-  //       !transferQuery.chit_id ||
-  //       !transferQuery.installment_due ||
-  //       !transferQuery.lot_no ||
-  //       !transferQuery.received_amount ||
-  //       !transferQuery.remaining_amount ||
-  //       !transferQuery.amount ||
-  //       !transferQuery.full_name ||
-  //       !transferQuery.latest_paid_insNo ||
-  //       !transferQuery.duration
-  //     ) {
-  //       toast.error("fill all the fields!");
-  //     } else {
-  //       console.log(transferQuery,"transferQuery==");
-  //       dispatch(createDynamicResource({
-  //         resourceType: 'createTransfer',
-  //         customHeader: {
-  //           "Content-Type": "application/json",
-  //         },
-  //         data: transferQuery,
-  //         successMessage: "Transfer created successfully",
-  //         errorMessage: "Failed to create transfer",
-  //       }))
-  //       setTransferQuery({
-  //         applicant_id: "",
-  //         chit_id: "",
-  //         full_name: "",
-  //         lot_no: "",
-  //         amount: "",
-  //         received_amount: "",
-  //         remaining_amount: "",
-  //         installment_due: "",
-  //         duration: "",
-  //         latest_paid_insNo: "",
-  //         created_by:""
-  //       })
-  //       onClose(false);
-  //     }
-  //   };
+   const handleCancelRequest = () => setTransferQuery({ chit_id: "", full_name: "" });
+
+    const transferSubmit = async () => {
+      if (
+        !transferQuery.applicant_id ||
+        !transferQuery.chit_id ||
+        !transferQuery.installment_due ||
+        !transferQuery.lot_no ||
+        !transferQuery.received_amount ||
+        !transferQuery.remaining_amount ||
+        !transferQuery.amount ||
+        !transferQuery.full_name ||
+        !transferQuery.latest_paid_insNo ||
+        !transferQuery.duration
+      ) {
+        toast.error("fill all the fields!");
+      } else {
+        console.log(transferQuery,"transferQuery==");
+        dispatch(createDynamicResource({
+          resourceType: 'createTransfer',
+          customHeader: {
+            "Content-Type": "application/json",
+          },
+          data: transferQuery,
+          successMessage: "Transfer created successfully",
+          errorMessage: "Failed to create transfer",
+        }))
+        setTransferQuery({
+          applicant_id: "",
+          chit_id: "",
+          full_name: "",
+          lot_no: "",
+          amount: "",
+          received_amount: "",
+          remaining_amount: "",
+          installment_due: "",
+          duration: "",
+          latest_paid_insNo: "",
+          created_by:""
+        })
+        onClose(false);
+      }
+    };
  
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -535,169 +536,9 @@ const ModalComponent = ({
     latest_paid_insNo: "",
   });
 
-  const handleTransferChange = (e) => {
-    const { name, value } = e.target;
 
-    if (name === "chit_id") {
-      const selectedChitId = value;
-      const filteredApplications = applications.filter(
-        (application) =>
-          application.chit_id?.toLowerCase() === selectedChitId?.toLowerCase()
-      );
 
-      const applicantOptions = filteredApplications.map(
-        (application, index) => ({
-          id: index,
-          name: application.full_name,
-        })
-      );
-
-      setApplicantData(applicantOptions);
-      console.log(transferQuery, "before chit_id chnages");
-      setTransferQuery((prev) => ({
-        ...prev,
-        chit_id: selectedChitId,
-        applicant_id: "",
-        full_name: "",
-        lot_no: "",
-        amount: "",
-        duration: "",
-        received_amount: "",
-        remaining_amount: "",
-        installment_due: "",
-        latest_paid_insNo: "-",
-      }));
-    }
-    console.log(transferQuery, "after chit_id chnages");
-    if (name === "full_name") {
-      const selectedChitId = transferQuery.chit_id;
-      const selectedApplicantName = value;
-
-      if (!selectedChitId) {
-        setTransferQuery((prev) => ({
-          ...prev,
-          full_name: selectedApplicantName,
-        }));
-        return;
-      }
-      console.log(applications, "applications faild");
-      const filteredApplication = applications.find(
-        (application) =>
-          application.chit_id?.toLowerCase() ===
-            selectedChitId?.toLowerCase() &&
-          application.full_name?.toLowerCase() ===
-            selectedApplicantName?.toLowerCase()
-      );
-
-      if (filteredApplication) {
-        const receivedAmount = filteredApplication?.installment_dues?.reduce(
-          (sum, item) => sum + (item.ins_actual_due || 0),
-          0
-        );
-
-        const remainingAmount = filteredApplication?.installment_dues?.reduce(
-          (sum, item) => sum + (item.ins_due || 0),
-          0
-        );
-
-        const latestPaidInstallment =
-          filteredApplication?.installment_dues?.find(
-            (item) => item.ins_paid === "paid"
-          );
-
-        const latestPaidIndexToShow = latestPaidInstallment?.ins_no ?? 0;
-
-        const chitId = filteredApplication?.chit_id || "";
-        const match = chitId.match(/^MC(\d+[A-Za-z]+)\/.*/);
-        let chitAmount = 0;
-        if (match) {
-          const valueToConvert = match[1];
-          chitAmount = Helpers.convertValue(valueToConvert);
-        }
-
-        const duration =
-          filteredApplication?.installment_dues?.length > 0
-            ? filteredApplication?.installment_dues?.length - 1
-            : 0;
-
-        setTransferQuery((prev) => ({
-          ...prev,
-          full_name: selectedApplicantName,
-          applicant_id: filteredApplication?.applicant_id,
-          lot_no: filteredApplication?.lot_no,
-          amount: chitAmount,
-          duration: duration,
-          received_amount: receivedAmount,
-          remaining_amount: remainingAmount,
-          installment_due:
-            filteredApplication?.installment_dues?.[0]?.ins_due || 0,
-          latest_paid_insNo: latestPaidIndexToShow,
-        }));
-      } else {
-        setTransferQuery((prev) => ({
-          ...prev,
-          full_name: value,
-          applicant_id: "",
-          lot_no: "",
-          amount: "",
-          duration: "",
-          received_amount: "",
-          remaining_amount: "",
-          installment_due: 0,
-          latest_paid_insNo: "-",
-        }));
-      }
-    }
-    setTransferQuery((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
-  const handleCancelRequest = () =>
-    setTransferQuery({ chit_id: "", full_name: "" });
-
-  const transferSubmit = async () => {
-    if (
-      !transferQuery.applicant_id ||
-      !transferQuery.chit_id ||
-      !transferQuery.installment_due ||
-      !transferQuery.lot_no ||
-      !transferQuery.received_amount ||
-      !transferQuery.remaining_amount ||
-      !transferQuery.amount ||
-      !transferQuery.full_name ||
-      !transferQuery.latest_paid_insNo ||
-      !transferQuery.duration
-    ) {
-      toast.error("fill all the fields!");
-    } else {
-      dispatch(
-        createDynamicResource({
-          resourceType: "createTransfer",
-          customHeader: {
-            "Content-Type": "application/json",
-          },
-          data: transferQuery,
-          successMessage: "Transfer created successfully",
-          errorMessage: "Failed to create transfer",
-        })
-      );
-      setTransferQuery({
-        applicant_id: "",
-        chit_id: "",
-        full_name: "",
-        lot_no: "",
-        amount: "",
-        received_amount: "",
-        remaining_amount: "",
-        installment_due: "",
-        duration: "",
-        latest_paid_insNo: "",
-      });
-      onClose(false);
-    }
-  };
+  
 
   {
     loading && (
