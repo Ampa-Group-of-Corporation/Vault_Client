@@ -406,7 +406,7 @@ const ApplicationForm = ({
   const [selected, setSelected] = useState(data[0].name);
   const [sliderValue, setSliderValue] = useState([5, 30]);
   const [selectedStatus, setSelectedStatus] = useState(null);
-  const [introducerType,setIntroducerType] = useState(null);
+  const [introducerType, setIntroducerType] = useState(null);
   const [isGroupFee, setIsGroupFee] = useState(true);
   const [isTransferFee, setIsTransferFee] = useState(true);
   const [itemsToShow, setItemsToShow] = useState(5);
@@ -500,9 +500,8 @@ const ApplicationForm = ({
   });
 
   const cookies = new Cookies();
+  const role = cookies.get("emp_role");
   const gridRef = useRef(null);
-  const role = "genral_manager";
-
   const { navigate } = useNavigate();
 
   const defaultQuery = {
@@ -729,7 +728,7 @@ const ApplicationForm = ({
         if (name === "marital_status") {
           setSelectedStatus(value);
         }
-        if (name === "introducer_type"){
+        if (name === "introducer_type") {
           setIntroducerType(value);
         }
         setNewHrData((prev) => ({
@@ -1078,17 +1077,19 @@ const ApplicationForm = ({
           ]
         : [];
 
-        const specificAddressFields = [
-          "email",
-          "nominee_relation",
-          "nominee_name",
-          "nominee_address",
-          "introducer_type",
-          "nominee_contact",
-          "alt_mobile_no",
-          ...(introducerType === "employee" ? ["employee_name","employee_share"] : []),
-          ...(introducerType === "agent" ? ["agent_name", "agent_commission"] : []),
-        ];        
+    const specificAddressFields = [
+      "email",
+      "nominee_relation",
+      "nominee_name",
+      "nominee_address",
+      "introducer_type",
+      "nominee_contact",
+      "alt_mobile_no",
+      ...(introducerType === "employee"
+        ? ["employee_name", "employee_share"]
+        : []),
+      ...(introducerType === "agent" ? ["agent_name", "agent_commission"] : []),
+    ];
 
     const specificRolesFields = pathname === "/hr" ? [] : [];
     const requiredFields = {
@@ -1155,14 +1156,17 @@ const ApplicationForm = ({
   };
 
   const handleSaveApplication = async () => {
+    const isValid =
+      validateFields("personal_details") && validateFields("other_details");
 
-    const isValid = validateFields("personal_details") && validateFields("other_details");
-
-    if (!isValid || (Array.isArray(selectedDocuments) && selectedDocuments.length < 4)) {
+    if (
+      !isValid ||
+      (Array.isArray(selectedDocuments) && selectedDocuments.length < 4)
+    ) {
       toast.info("Fill all mandatory fields and upload at least 4 documents");
       return;
     }
-    
+
     const postData = {
       ...newApplicationForm,
       created_by: role,
@@ -1345,7 +1349,6 @@ const ApplicationForm = ({
 
   const getSecondAuctionDate = async (date) => {
     const formatedDate = date;
-    console.log("testing...", formatedDate);
     const payload = {
       duration: editGroupCreation.duration,
       chit_id: editGroupCreation.chit_id,
@@ -1415,8 +1418,7 @@ const ApplicationForm = ({
     }
   }, [editGroupCreation?.commencement_date, duration]);
 
-  console.log("editGroupCreation....", editGroupCreation);
-  
+  console.log("commancement_date...", editGroupCreation.commencement_date);
 
   const [timeError, setTimeError] = useState("");
 
@@ -1448,8 +1450,8 @@ const ApplicationForm = ({
     });
   };
   const handleRequestClick = () => {
-    setTriggerRequestAlert(true)
-  }
+    setTriggerRequestAlert(true);
+  };
   const handleGroupEdit = (event, newValue = null, field = null) => {
     if (field === "groupFee") {
       setIsGroupFee((prev) => !prev);
@@ -1587,7 +1589,6 @@ const ApplicationForm = ({
       ...filteredEditGroupCreation
     } = editGroupCreation;
 
-    
     const updatedPayload = {
       ...filteredEditGroupCreation,
       is_transferfee: editGroupCreation.is_transferfee,
@@ -1600,27 +1601,52 @@ const ApplicationForm = ({
       auction_data: allAuctions,
       ...filteredTaxData,
     };
-    
     return updatedPayload;
   };
-  console.log("allauction data...", allAuctions);
+  useEffect(() => {
+    if (editGroupCreation?.bid_range) {
+      const savedRange = editGroupCreation.bid_range.split("-").map(Number);
+      setSliderValue(savedRange);
+    }
+  }, [editGroupCreation]);
+
   const updateGroupDetails = async () => {
     try {
-      const payload = filterPayload();
-      console.log("payload...", payload);
-      const response = await instance.post(
-        `updateGroup?group_id=${editGroupCreation.group_id}`,
-        payload
-      );
-      const responseData = await instance.post(
-        `addTaxDetails?group_id=${editGroupCreation.group_id}`,
-        taxData
-      );
-      console.log("Success", responseData);     
-      if (response.status === 200) {
-        toast.success("Group details created successfully!");
-        closeModal(false);
-        updateApi();
+      const payload = {
+        ...filterPayload(),
+        updated_by: role,
+      };
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "updateGroup",
+          group_id: editGroupCreation?.group_id,
+          data: payload,
+          successMessage: "Group details updated successfully",
+          errorMessage: "Error saving changes",
+        })
+      ).unwrap();
+      const responseData = await dispatch(
+        createDynamicResource({
+          resourceType: "addTaxDetails",
+          group_id: editGroupCreation?.group_id,
+          data: taxData,
+          successMessage: "Tax details updated successfully",
+          errorMessage: "Error saving changes",
+        })
+      ).unwrap();
+      if (response?.status === 200) {
+        // closeModal(false);
+        // updateApi();
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getGroups",
+          })
+        );
+      } else {
+        console.error(
+          "Error saving changes:",
+          response?.message || "Unknown error"
+        );
       }
     } catch (error) {
       console.error("Error saving changes:", error);
@@ -1691,9 +1717,9 @@ const ApplicationForm = ({
         `addTaxDetails?group_id=${editGroupCreation.group_id}`,
         taxData
       );
-      
+
       if (response.status === 200) {
-        toast.success("Tax details updated successfully!");
+        toast.success("Tax details created successfully!");
       }
     } catch (error) {
       console.error("Error saving changes:", error);
@@ -2135,7 +2161,11 @@ const ApplicationForm = ({
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                       <RangeSlider
-                        onChange={(event, newValue) => setSliderValue(newValue)}
+                        onChange={(event, newValue) =>
+                          setSliderValue(
+                            newValue || editGroupCreation?.bid_range
+                          )
+                        }
                         value={sliderValue}
                         rangeLabel={"Min Bid - Max Bid"}
                       />
@@ -5651,7 +5681,10 @@ const ApplicationForm = ({
                             Surety's Information
                           </p>
                           <Grid item xl={8} lg={8} md={8} sm={12} xs={12}>
-                            <DropDown data={suretyDataType} onChange={(e) => e.value}/>
+                            <DropDown
+                              data={suretyDataType}
+                              onChange={(e) => e.value}
+                            />
                           </Grid>
                         </div>
                       </Grid>
