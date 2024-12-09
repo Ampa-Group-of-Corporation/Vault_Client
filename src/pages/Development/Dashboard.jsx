@@ -15,14 +15,17 @@ import Loader from "../../components/loader/Loader";
 import Swal from "sweetalert2";
 import Cookies from "universal-cookie";
 import moment from "moment";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  fetchDynamicResource,
+  getResourceCode,
+} from "../../redux/resourceSlice";
 
 const Dashboard = () => {
   const [hoverIndex, setHoverIndex] = useState(null);
   const [selectedSeries, setSelectedSeries] = useState(false);
-  const [seriesCreation, setSeriesCreation] = useState();
   const [modelCreation, setModelCreation] = useState(false);
   const [adminModal, setAdminModal] = useState(false);
-  const [loading, setLoading] = useState(true);
   const [chitIds, setChitIds] = useState([]);
   const [filteredChitIds, setFilteredChitIds] = useState("");
   const [selectedDate, setSelectedDate] = useState(null);
@@ -30,6 +33,9 @@ const Dashboard = () => {
   const [adminOpen, setAdminOpen] = useState(false);
   const [filteredStatus, setFilteredStatus] = useState("");
   const [filterDate, setFilterDate] = useState(false);
+  const dispatch = useDispatch();
+  const loadingRedux = useSelector((state) => state.resource.loading);
+  const getGroups = useSelector((state) => getResourceCode(state, "getGroups"));
 
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
@@ -49,6 +55,7 @@ const Dashboard = () => {
       transform: (e) => {
         if (role === "admin" && selectedSeries.approved_status === "PENDING") {
           setAdminOpen(true);
+          // setLoading(true);
         }
         if (selectedSeries && selectedSeries.approved_status === "PENDING") {
           setSelectedSeries(false);
@@ -112,23 +119,16 @@ const Dashboard = () => {
       console.error("Error fetching chit IDs:", error);
     }
   };
-  const getAllGroups = async () => {
-    setLoading(true);
-    try {
-      const response = await instance.get("getGroups");
-      if (response.status === 200) {
-        setSeriesCreation(response?.data);
-        fetchChitIds();
-        setLoading(false);
-      }
-    } catch (error) {
-      console.error("Error fetching data:", error);
-      setLoading(false);
-    }
-  };
 
   useEffect(() => {
-    getAllGroups();
+    dispatch(
+      fetchDynamicResource({
+        resourceType: "getGroups",
+      })
+    );
+  }, [dispatch]);
+
+  useEffect(() => {
     fetchChitIds();
   }, []);
 
@@ -143,7 +143,7 @@ const Dashboard = () => {
     [day, month, year] = value.split("-");
   }
 
-  const filterData = seriesCreation?.filter((e) => {
+  const filterData = getGroups?.filter((e) => {
     const dateMatch =
       day && month && year
         ? e?.created_date?.toLowerCase()?.includes(`${day}/${month}/${year}`)
@@ -287,12 +287,25 @@ const Dashboard = () => {
           </Grid>
 
           <Box p={1}>
-            <TableComponent
-              heading={heading}
-              rows={filterData}
-              selectedData={handleAdminOpen}
-              openModal
-            />
+            {loadingRedux ? (
+              <Dialog
+                open={true}
+                sx={{
+                  "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
+                    backgroundColor: "#ffffff4f",
+                  },
+                }}
+              >
+                <Loader />
+              </Dialog>
+            ) : (
+              <TableComponent
+                heading={heading}
+                rows={filterData}
+                selectedData={handleAdminOpen}
+                openModal
+              />
+            )}
           </Box>
 
           <ModalComponent
@@ -302,7 +315,7 @@ const Dashboard = () => {
             seriesCretion
             // selectedData={modelCreation}
             width={"400px"}
-            update={getAllGroups}
+            update={getGroups}
           />
           {role === "admin" && (
             <ModalComponent
@@ -312,7 +325,7 @@ const Dashboard = () => {
               seriesCretion
               selectedData={selectedAdmin}
               width={"400px"}
-              update={getAllGroups}
+              update={getGroups}
             />
           )}
         </Box>
@@ -349,24 +362,10 @@ const Dashboard = () => {
             modalForm
             selectedData={selectedSeries}
             closeModal={setSelectedSeries}
-            updateApi={getAllGroups}
+            updateApi={getGroups}
           />
         </Card>
       </Modal>
-      {loading && (
-        <Fragment>
-          <Dialog
-            open={true}
-            sx={{
-              "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
-                backgroundColor: "#ffffff4f",
-              },
-            }}
-          >
-            <Loader />
-          </Dialog>
-        </Fragment>
-      )}
     </div>
   );
 };

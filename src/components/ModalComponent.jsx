@@ -24,7 +24,6 @@ import {
   createDynamicResource,
   fetchDynamicResource,
   getResourceCode,
-  
 } from "../redux/resourceSlice";
 import Loader from "./loader/Loader";
 import { RiDeleteBin6Line } from "react-icons/ri";
@@ -187,7 +186,9 @@ const ModalComponent = ({
   // const [mustSpin, setMustSpin] = useState(false);
   // const [prizeNumber, setPrizeNumber] = useState(0);
   const [inputFields, setInputFields] = useState([{ id: 1, value: "" }]);
-  const getAllBranch = useSelector((state) => getResourceCode(state, "getAllBranches"));
+  const getAllBranch = useSelector((state) =>
+    getResourceCode(state, "getAllBranches")
+  );
 
   const handleTransferChange = (e) => {
     const { name, value } = e.target;
@@ -199,13 +200,15 @@ const ModalComponent = ({
           application.chit_id?.toLowerCase() === selectedChitId?.toLowerCase()
       );
 
-      const applicantOptions = filteredApplications.map((application, index) => ({
-        id: index,
-        name: application.full_name,
-      }));
-       console.log(applicantOptions,"applicantOptions");
+      const applicantOptions = filteredApplications.map(
+        (application, index) => ({
+          id: index,
+          name: application.full_name,
+        })
+      );
+      console.log(applicantOptions, "applicantOptions");
       setApplicantData(applicantOptions);
-      setTransferQuery((prev) =>({
+      setTransferQuery((prev) => ({
         ...prev,
         chit_id: selectedChitId,
         applicant_id: "",
@@ -218,7 +221,6 @@ const ModalComponent = ({
         installment_due: "",
         latest_paid_insNo: "-",
       }));
-
     }
     if (name === "full_name") {
       const selectedChitId = transferQuery.chit_id;
@@ -233,10 +235,12 @@ const ModalComponent = ({
       }
       const filteredApplication = applications.find(
         (application) =>
-          application.chit_id?.toLowerCase() === selectedChitId?.toLowerCase() &&
-          application.full_name?.toLowerCase() === selectedApplicantName?.toLowerCase()
+          application.chit_id?.toLowerCase() ===
+            selectedChitId?.toLowerCase() &&
+          application.full_name?.toLowerCase() ===
+            selectedApplicantName?.toLowerCase()
       );
-     
+
       if (filteredApplication) {
         const receivedAmount = filteredApplication?.installment_dues?.reduce(
           (sum, item) => sum + (item.ins_actual_due || 0),
@@ -248,12 +252,12 @@ const ModalComponent = ({
           0
         );
 
-        const latestPaidInstallment = filteredApplication?.installment_dues?.find(
-          (item) => item.ins_paid === "paid"
-        );
-        
+        const latestPaidInstallment =
+          filteredApplication?.installment_dues?.find(
+            (item) => item.ins_paid === "paid"
+          );
+
         const latestPaidIndexToShow = latestPaidInstallment?.ins_no ?? 0;
-        
 
         const chitId = filteredApplication?.chit_id || "";
         const match = chitId.match(/^MC(\d+[A-Za-z]+)\/.*/);
@@ -277,12 +281,12 @@ const ModalComponent = ({
           duration: duration,
           received_amount: receivedAmount,
           remaining_amount: remainingAmount,
-          installment_due: filteredApplication?.installment_dues?.[0]?.ins_due || 0,
+          installment_due:
+            filteredApplication?.installment_dues?.[0]?.ins_due || 0,
           latest_paid_insNo: latestPaidIndexToShow,
-          created_by:role
+          created_by: role,
         }));
       } else {
-
         setTransferQuery((prev) => ({
           ...prev,
           full_name: value,
@@ -303,51 +307,53 @@ const ModalComponent = ({
     }));
   };
 
+  const handleCancelRequest = () =>
+    setTransferQuery({ chit_id: "", full_name: "" });
 
-   const handleCancelRequest = () => setTransferQuery({ chit_id: "", full_name: "" });
-
-    const transferSubmit = async () => {
-      if (
-        !transferQuery.applicant_id ||
-        !transferQuery.chit_id ||
-        !transferQuery.installment_due ||
-        !transferQuery.lot_no ||
-        !transferQuery.received_amount ||
-        !transferQuery.remaining_amount ||
-        !transferQuery.amount ||
-        !transferQuery.full_name ||
-        !transferQuery.latest_paid_insNo ||
-        !transferQuery.duration
-      ) {
-        toast.error("fill all the fields!");
-      } else {
-        console.log(transferQuery,"transferQuery==");
-        dispatch(createDynamicResource({
-          resourceType: 'createTransfer',
+  const transferSubmit = async () => {
+    if (
+      !transferQuery.applicant_id ||
+      !transferQuery.chit_id ||
+      !transferQuery.installment_due ||
+      !transferQuery.lot_no ||
+      !transferQuery.received_amount ||
+      !transferQuery.remaining_amount ||
+      !transferQuery.amount ||
+      !transferQuery.full_name ||
+      !transferQuery.latest_paid_insNo ||
+      !transferQuery.duration
+    ) {
+      toast.error("fill all the fields!");
+    } else {
+      console.log(transferQuery, "transferQuery==");
+      dispatch(
+        createDynamicResource({
+          resourceType: "createTransfer",
           customHeader: {
             "Content-Type": "application/json",
           },
           data: transferQuery,
           successMessage: "Transfer created successfully",
           errorMessage: "Failed to create transfer",
-        }))
-        setTransferQuery({
-          applicant_id: "",
-          chit_id: "",
-          full_name: "",
-          lot_no: "",
-          amount: "",
-          received_amount: "",
-          remaining_amount: "",
-          installment_due: "",
-          duration: "",
-          latest_paid_insNo: "",
-          created_by:""
         })
-        onClose(false);
-      }
-    };
- 
+      );
+      setTransferQuery({
+        applicant_id: "",
+        chit_id: "",
+        full_name: "",
+        lot_no: "",
+        amount: "",
+        received_amount: "",
+        remaining_amount: "",
+        installment_due: "",
+        duration: "",
+        latest_paid_insNo: "",
+        created_by: "",
+      });
+      onClose(false);
+    }
+  };
+
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -421,24 +427,64 @@ const ModalComponent = ({
     }
   };
 
+  // const handleSubmit = async () => {
+  //   setLoading(true);
+  //   try {
+  //     setLoading(true);
+  //     const updatedData = {
+  //       ...seriesCreation,
+  //       chit_id: `MC${seriesCreation.chit_id}`.toUpperCase(),
+  //       amount: convertAmount,
+  //       created_by: role,
+  //       updated_by: role,
+  //       is_group_fee: true,
+  //       is_transferfee: true,
+  //     };
+  //     const response = await instance.post("createGroup", updatedData);
+  //     // const responseData = await instance.get("getGroups");
+  //     // console.log("Group created", responseData);
+  //     if (response.status === 200) {
+  //       setLoading(true);
+  //       setSeriesCreation({
+  //         chit_id: "",
+  //         amount: "",
+  //         monthly_due: "",
+  //         member: "",
+  //         duration_type: "",
+  //         branch: "",
+  //       });
+  //       onClose();
+  //       toast.success("Group created Successfully !");
+  //       update();
+  //     }
+  //   } catch (error) {
+  //     setLoading(false);
+  //     console.error("Error submitting form:", error);
+  //     toast.error("Please fill all the mandatory fields!");
+  //   }
+  // };
+
   const handleSubmit = async () => {
     setLoading(true);
+    const updatedData = {
+      ...seriesCreation,
+      chit_id: `MC${seriesCreation.chit_id}`.toUpperCase(),
+      amount: convertAmount,
+      created_by: role,
+      updated_by: role,
+      is_group_fee: true,
+      is_transferfee: true,
+    };
     try {
-      setLoading(true);
-      const updatedData = {
-        ...seriesCreation,
-        chit_id: `MC${seriesCreation.chit_id}`.toUpperCase(),
-        amount: convertAmount,
-        created_by: role,
-        updated_by: role,
-        is_group_fee: true,
-        is_transferfee: true,
-      };
-      const response = await instance.post("createGroup", updatedData);
-      const responseData = await instance.get("getGroups");
-      console.log("Group created", responseData);
-      if (response.status === 200) {
-        setLoading(true);
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "createGroup",
+          data: updatedData,
+          successMessage: "Group created Successfully",
+          errorMessage: "Please fill all the mandatory fields!",
+        })
+      ).unwrap();
+      if (response?.status === 200) {
         setSeriesCreation({
           chit_id: "",
           amount: "",
@@ -447,50 +493,77 @@ const ModalComponent = ({
           duration_type: "",
           branch: "",
         });
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getGroups",
+          })
+        );
+        setLoading(false);
         onClose();
-        toast.success("Group created Successfully !");
         update();
+      } else {
+        setLoading(false);
+        console.error(
+          "Error submitting form:",
+          response?.message || "Unknown error"
+        );
       }
     } catch (error) {
       setLoading(false);
       console.error("Error submitting form:", error);
-      toast.error("please cheking all the fields!");
     }
   };
-  
+
   const handleApprovedDev = async () => {
-    const response = await dispatch(
-      createDynamicResource({
-        resourceType: "adminDecision",
-        group_id: selectedData?.group_id,
-        data: {
-          is_admin_decision: true,
-        },
-        successMessage: "Admin approved successfully",
-        errorMessage: "Failed to approve admin",
-      })
-    );
-    const responseData = await instance.get("getGroups");
-    console.log("Group created", responseData);
-    if (response?.payload?.status === 200) {
-      setLoading(true);
-      onClose();
-    } else {
+    setLoading(true);
+    try {
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "adminDecision",
+          group_id: selectedData?.group_id,
+          data: {
+            is_admin_decision: true,
+          },
+          successMessage: "Admin approved successfully",
+          errorMessage: "Failed to approve admin",
+        })
+      ).unwrap();
+      if (response?.status === 200) {
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getGroups",
+          })
+        );
+        setLoading(false);
+        onClose();
+      } else {
+        setLoading(false);
+        console.error(
+          "Failed to approve admin:",
+          response?.message || "Unknown error"
+        );
+      }
+    } catch (error) {
       setLoading(false);
-      console.error("Failed to approve admin");
+      console.error("Error while approving admin:", error);
     }
   };
 
   const handleTransferApproved = async () => {
     const PostData = {
       updated_by: role,
-      ...(role === "general_manager" ? { transfer_first_approval: true } : { transfer_final_approval: true })
+      ...(role === "general_manager"
+        ? { transfer_first_approval: true }
+        : { transfer_final_approval: true }),
     };
     const response = await dispatch(
       createDynamicResource({
-        resourceType:role === "general_manager" ? "transferFirstApproval" : "transferFinalApproval",
+        resourceType:
+          role === "general_manager"
+            ? "transferFirstApproval"
+            : "transferFinalApproval",
         applicantId: selectedData?.applicant_id,
-        data:PostData,
+        data: PostData,
         successMessage: "Transfer approved successfully",
         errorMessage: "Failed to approve transfer",
       })
@@ -535,10 +608,6 @@ const ModalComponent = ({
     duration: "",
     latest_paid_insNo: "",
   });
-
-
-
-  
 
   {
     loading && (
@@ -697,7 +766,7 @@ const ModalComponent = ({
     //       },
     //       successMessage: "Branch deleted successfully",
     //       errorMessage: "Failed to delete branch",
-    //     })  
+    //     })
     //   ).unwrap();
     //   await dispatch(
     //     fetchDynamicResource({
