@@ -1,18 +1,19 @@
 import { Box, Card, Grid } from "@mui/material";
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import moment from "moment";
 import { FaFileDownload } from "react-icons/fa";
-import {
-  fetchDynamicResource,
-  getResourceCode,
-} from "../redux/resourceSlice";
+import { fetchDynamicResource, getResourceCode } from "../redux/resourceSlice";
 import { useDispatch, useSelector } from "react-redux";
 import Cookies from "universal-cookie";
-
+import { instance } from "../utills/instance";
+import { IoSettings } from "react-icons/io5";
+import { Link } from "react-router-dom";
 
 const EmployeeProfile = () => {
   const currentDate = moment(new Date()).format("DD-MM-YYYY");
-  const employeeList = useSelector((state) => getResourceCode(state,"getAllEmployees"));
+  const employeeList = useSelector((state) =>
+    getResourceCode(state, "getSelectedEmployee")
+  );
   const [day, month, year] = currentDate.split("-");
   const months = {
     1: "Jan",
@@ -31,7 +32,8 @@ const EmployeeProfile = () => {
 
   const cookies = new Cookies();
   const role = cookies.get("email");
-  console.log("role:", role);
+  const empId = cookies.get("emp_id");
+  console.log("empId...", empId);
 
   const dispatch = useDispatch();
 
@@ -39,8 +41,24 @@ const EmployeeProfile = () => {
     dispatch(fetchDynamicResource({ resourceType: "getAllEmployees" }));
   }, [dispatch]);
 
-  const fillteredEmail = employeeList?.filter((item) => item.email_id === role);
-  console.log(employeeList[0], "employeeList");
+  const [employe, setEmploye] = useState("");
+  console.log("employe...", employe);
+
+  useEffect(() => {
+    const selectedEmployee = async () => {
+      try {
+        const response = await instance.get(
+          `getSelectedEmployee?emp_id=${empId}`,
+          employe
+        );
+        console.log("Employee group created:", response.data);
+        setEmploye(response.data);
+      } catch (error) {
+        console.error("Error in handling employee:", error.message);
+      }
+    };
+    selectedEmployee();
+  }, [empId]);
 
   const files = [
     "aadhar_card",
@@ -134,7 +152,7 @@ const EmployeeProfile = () => {
       }
     }
   };
-  console.log(fillteredEmail[0]?.personal_photo, "profile phot");
+
   return (
     <div>
       <Card
@@ -199,7 +217,7 @@ const EmployeeProfile = () => {
                 }}
               >
                 <img
-                  src={fillteredEmail[0]?.personal_photo}
+                  src={employe?.personal_photo}
                   alt="Avatar"
                   style={{
                     width: "100%",
@@ -219,7 +237,8 @@ const EmployeeProfile = () => {
               sx={{ background: "#D9D9D91C" }}
             >
               <div style={{ marginLeft: -30 }}>
-                <h2
+               <div style={{display:"flex",justifyContent:"space-around"}}>
+               <h2
                   style={{
                     color: "#ffff",
                     fontFamily: "garet",
@@ -229,6 +248,10 @@ const EmployeeProfile = () => {
                     marginLeft: 80,
                   }}
                 >{`${months[new Date().getMonth() + 1]},${day}`}</h2>
+                <Link to={"/changePassword"}>
+                <IoSettings size={25} cursor={"pointer"} color="#fff"/>
+                </Link>
+               </div>
                 <div style={{ display: "flex", gap: "10px" }}>
                   <h2
                     style={{
@@ -243,7 +266,7 @@ const EmployeeProfile = () => {
                       marginLeft: 10,
                     }}
                   >
-                    {fillteredEmail[0]?.full_name}
+                    {employe?.full_name}
                   </h2>
                 </div>
                 <div>
@@ -259,7 +282,7 @@ const EmployeeProfile = () => {
                       textAlign: "center",
                     }}
                   >
-                    &nbsp;&nbsp;{fillteredEmail[0]?.emp_id}
+                    &nbsp;&nbsp;{employe?.emp_id}
                   </h2>
                 </div>
                 <div>
@@ -275,7 +298,7 @@ const EmployeeProfile = () => {
                       textAlign: "center",
                     }}
                   >
-                    &nbsp;&nbsp;{fillteredEmail[0]?.ref_code}
+                    &nbsp;&nbsp;{employee?.ref_code}
                   </h2>
                 </div>
               </div>
@@ -304,8 +327,8 @@ const EmployeeProfile = () => {
                   <span>Joining Date</span>
                   <span>:</span>
                   <span>
-                    {fillteredEmail[0]?.date_of_joining
-                      ? new Date(fillteredEmail[0].date_of_joining)
+                    {employe?.date_of_joining
+                      ? new Date(employe.date_of_joining)
                           .toISOString()
                           .split("T")[0]
                       : "N/A"}
@@ -321,7 +344,7 @@ const EmployeeProfile = () => {
                 >
                   <span>Branch</span>
                   <span>:</span>
-                  <span>{fillteredEmail[0]?.branch}</span>
+                  <span>{employe?.branch}</span>
                 </h2>
 
                 <h2
@@ -334,7 +357,7 @@ const EmployeeProfile = () => {
                 >
                   <span>Department</span>
                   <span>:</span>
-                  <span>{fillteredEmail[0]?.department}</span>
+                  <span>{employe?.department}</span>
                 </h2>
                 <h2
                   style={{
@@ -346,7 +369,7 @@ const EmployeeProfile = () => {
                 >
                   <span> Designation</span>
                   <span> : </span>
-                  <span>{fillteredEmail[0]?.designation}</span>
+                  <span>{employe?.designation}</span>
                 </h2>
                 <h2
                   style={{
@@ -358,7 +381,7 @@ const EmployeeProfile = () => {
                 >
                   <span> Email Id</span>
                   <span> : </span>
-                  <span> {fillteredEmail[0]?.email_id}</span>
+                  <span> {employe?.email}</span>
                 </h2>
                 <h2
                   style={{
@@ -371,7 +394,7 @@ const EmployeeProfile = () => {
                 >
                   <span> Contact No </span>
                   <span>: </span>
-                  <span> {fillteredEmail[0]?.mobile_no}</span>
+                  <span> {employee?.mobile_no}</span>
                 </h2>
                 <div style={{ display: "flex", gap: 5, margin: 8 }}>
                   <FaFileDownload
@@ -417,7 +440,7 @@ const EmployeeProfile = () => {
                     textAlign: "center",
                   }}
                 >
-                  {fillteredEmail[0]?.ref_amt}
+                  {employe?.ref_amt}
                 </h2>
                 <hr style={{ color: "#E4BB6D" }} />
                 <h2
@@ -446,7 +469,7 @@ const EmployeeProfile = () => {
                     textAlign: "center",
                   }}
                 >
-                  {fillteredEmail[0]?.id}
+                  {employee?.id}
                 </h2>
               </div>
             </Grid>
