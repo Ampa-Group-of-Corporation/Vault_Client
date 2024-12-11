@@ -377,14 +377,14 @@ const introducerName = [
   { id: 4, name: "Sivakannan" },
 ];
 
-const RegistrationOffice = [
-  { id: 1, name: "Deputy Register of Chits,Mayiladurai" },
-];
 const chitList = [
   { id: 1, name: "1.5L/2024/0001" },
   { id: 2, name: "5L/2024/0003" },
 ];
-const nearestPolice = [{ id: 1, name: "Mayiladurai" }];
+const nearestPolice = [{ id: 1, name: "Mayiladuturai" }];
+const registrationOffice = [
+  { id: 1, name: "Deputy Register of Chits,Mayiladuturai" },
+];
 
 const ApplicationForm = ({
   data,
@@ -1371,6 +1371,7 @@ const ApplicationForm = ({
     }
   };
   const handleCommencement = (date) => {
+    if (role === "admin") return;
     const { value } = date?.target;
     getSecondAuctionDate(value);
     const formatDateToKolkata = (value) => {
@@ -1412,13 +1413,14 @@ const ApplicationForm = ({
 
       setEditGroupCreation({
         ...editGroupCreation,
-        termination_date: updatedTerminationDate?.toISOString(),
+        termination_date: moment(updatedTerminationDate).format(),
+        // termination_date: updatedTerminationDate?.toISOString(),
       });
       setTerminationDate(updatedTerminationDate);
     }
   }, [editGroupCreation?.commencement_date, duration]);
 
-  console.log("commancement_date...", editGroupCreation.commencement_date);
+  console.log("commancement_date...", editGroupCreation?.commencement_date);
 
   const [timeError, setTimeError] = useState("");
 
@@ -1487,7 +1489,7 @@ const ApplicationForm = ({
   };
 
   const handleApplicationEdit = (e) => {
-    // if (role === "senior_manager") return;
+    if (role === "senior_manager") return;
 
     const { name, value } = e.target;
     const booleanFields = ["replacement_for_transfer"];
@@ -1569,7 +1571,9 @@ const ApplicationForm = ({
 
     const filteredTaxData = {};
     if (tax_announcement_date)
-      filteredTaxData.tax_announcement_date = tax_announcement_date;
+      filteredTaxData.tax_announcement_date = moment(
+        tax_announcement_date
+      ).format();
     if (group_fee_amt) filteredTaxData.group_fee_amt = group_fee_amt;
     if (group_gst_amt) filteredTaxData.group_gst_amt = group_gst_amt;
     if (transfer_fee_amt) filteredTaxData.transfer_fee_amt = transfer_fee_amt;
@@ -1592,11 +1596,11 @@ const ApplicationForm = ({
     const updatedPayload = {
       ...filteredEditGroupCreation,
       is_transferfee: editGroupCreation.is_transferfee,
-      commencement_date: editGroupCreation.commencement_date,
-      first_auction_date: editGroupCreation.commencement_date,
+      commencement_date: moment(editGroupCreation.commencement_date).format(),
+      first_auction_date: moment(editGroupCreation.commencement_date).format(),
       next_auction_date: nextAuctionDate
-        ? nextAuctionDate
-        : editGroupCreation.next_auction_date, // must channge when auction api
+        ? moment(nextAuctionDate).format()
+        : moment(editGroupCreation.next_auction_date).format(), // must channge when auction api
       bid_range: `${sliderValue[0]}-${sliderValue[1]}`,
       auction_data: allAuctions,
       ...filteredTaxData,
@@ -1611,6 +1615,7 @@ const ApplicationForm = ({
   }, [editGroupCreation]);
 
   const updateGroupDetails = async () => {
+    if (role === "admin") return;
     try {
       const payload = {
         ...filterPayload(),
@@ -1625,18 +1630,9 @@ const ApplicationForm = ({
           errorMessage: "Error saving changes",
         })
       ).unwrap();
-      const responseData = await dispatch(
-        createDynamicResource({
-          resourceType: "addTaxDetails",
-          group_id: editGroupCreation?.group_id,
-          data: taxData,
-          successMessage: "Tax details updated successfully",
-          errorMessage: "Error saving changes",
-        })
-      ).unwrap();
       if (response?.status === 200) {
-        // closeModal(false);
-        // updateApi();
+        closeModal(false);
+        updateApi();
         await dispatch(
           fetchDynamicResource({
             resourceType: "getGroups",
@@ -1703,6 +1699,7 @@ const ApplicationForm = ({
   };
 
   const handleEditTax = (e) => {
+    if (role === "admin") return;
     const { name, value } = e.target;
     setTaxData((prevTax) => ({
       ...prevTax,
@@ -1712,6 +1709,7 @@ const ApplicationForm = ({
   };
 
   const addTaxDetails = async () => {
+    if (role === "admin") return;
     try {
       const response = await instance.post(
         `addTaxDetails?group_id=${editGroupCreation.group_id}`,
@@ -1727,6 +1725,7 @@ const ApplicationForm = ({
   };
 
   const handleRocChange = (event) => {
+    if (role === "admin") return;
     const { name, value } = event.target;
     setRocData((prevData) => ({
       ...prevData,
@@ -1741,12 +1740,17 @@ const ApplicationForm = ({
   };
 
   const handleRocSubmit = async () => {
+    if (role === "admin") return;
+    const payload = {
+      ...rocData,
+      pso_date: moment(rocData.pso_date).format(),
+      registration_date: moment(rocData.registration_date).format(),
+    };
     if (rocDetails.length > 0) {
       try {
         const response = await instance.post(
           `/updateRocDetails?group_id=${editGroupCreation.group_id}`,
-
-          rocData,
+          payload,
           { headers: { "Content-Type": "multipart/form-data" } }
         );
         if (response.status === 200) {
@@ -1762,12 +1766,11 @@ const ApplicationForm = ({
       try {
         const response = await instance.post(
           `/createRocDetail?group_id=${editGroupCreation.group_id}`,
-
-          rocData,
+          payload,
           { headers: { "Content-Type": "multipart/form-data" } }
         );
         if (response.status === 200) {
-          toast.success("ROC details created successfullyb !");
+          toast.success("ROC details created successfully !");
           closeModal(false);
           updateApi();
         }
@@ -2478,10 +2481,19 @@ const ApplicationForm = ({
                 <div>
                   <Grid container spacing={2} p={3}>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                      <InputComponent
+                      {/* <InputComponent
                         label={"Registration Office"}
                         isLabel
                         size={"small"}
+                        name={"registration_office_name"}
+                        value={rocData?.registration_office_name}
+                        onChange={handleRocChange}
+                      /> */}
+                      <DropDown
+                        isLabel
+                        label={"Registration Office"}
+                        isSearch
+                        data={registrationOffice}
                         name={"registration_office_name"}
                         value={rocData?.registration_office_name}
                         onChange={handleRocChange}
@@ -3732,8 +3744,7 @@ const ApplicationForm = ({
                         </Grid>
                       </Grid>
                     )}
-                  {selected === "change_password" && (
-                    // <ChangePassword />
+                  {/* {selected === "change_password" && (
                     <div>
                       <Grid container spacing={2} p={3}>
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -3803,7 +3814,7 @@ const ApplicationForm = ({
                         </Grid>
                       </Grid>
                     </div>
-                  )}
+                  )} */}
                   {pathname !== "/collection/dues" &&
                     pathname !== "/collection/paid" &&
                     selected !== "surety_to_others" &&
@@ -6532,13 +6543,17 @@ const ApplicationForm = ({
               selected !== "payment & receipt_records" &&
               selected !== "surety_to_others" &&
               selected !== "records" && (
-                <TouchButton
-                  text={"Save"}
-                  onClick={() =>
-                    handleConfiguration(configrationText, currentIndex)
-                  }
-                  style={{ float: "right", marginBottom: "15px" }}
-                />
+                <>
+                  {!isAddTaxDetailsOpen && role !== "admin" && (
+                    <TouchButton
+                      text={"Save"}
+                      onClick={() =>
+                        handleConfiguration(configrationText, currentIndex)
+                      }
+                      style={{ float: "right", marginBottom: "15px" }}
+                    />
+                  )}
+                </>
               )}
           </Grid>
         </Grid>

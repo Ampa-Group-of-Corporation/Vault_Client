@@ -120,13 +120,16 @@ const Dashboard = () => {
     }
   };
 
-  useEffect(() => {
-    dispatch(
+  const getAllGroupsDetails = async () => {
+    await dispatch(
       fetchDynamicResource({
         resourceType: "getGroups",
       })
     );
-  }, [dispatch]);
+  };
+  useEffect(() => {
+    getAllGroupsDetails();
+  }, []);
 
   useEffect(() => {
     fetchChitIds();
@@ -315,7 +318,7 @@ const Dashboard = () => {
             seriesCretion
             // selectedData={modelCreation}
             width={"400px"}
-            update={getGroups}
+            update={getAllGroupsDetails}
           />
           {role === "admin" && (
             <ModalComponent
@@ -325,7 +328,7 @@ const Dashboard = () => {
               seriesCretion
               selectedData={selectedAdmin}
               width={"400px"}
-              update={getGroups}
+              update={getAllGroupsDetails}
             />
           )}
         </Box>
@@ -362,7 +365,7 @@ const Dashboard = () => {
             modalForm
             selectedData={selectedSeries}
             closeModal={setSelectedSeries}
-            updateApi={getGroups}
+            updateApi={getAllGroupsDetails}
           />
         </Card>
       </Modal>
