@@ -325,7 +325,6 @@ const ModalComponent = ({
     ) {
       toast.error("fill all the fields!");
     } else {
-      console.log(transferQuery, "transferQuery==");
       dispatch(
         createDynamicResource({
           resourceType: "createTransfer",
@@ -778,7 +777,6 @@ const ModalComponent = ({
     // }
     onClose(false);
   };
-
   return (
     <Modal
       open={open}
@@ -1134,7 +1132,7 @@ const ModalComponent = ({
               <InputComponent
                 name={"chit_id"}
                 value={
-                  selectedData?.chit_id || seriesCreation.chit_id.toUpperCase()
+                  selectedData?.chit_id || seriesCreation?.chit_id.toUpperCase()
                 }
                 isLabel
                 label={"Series"}
@@ -1158,7 +1156,7 @@ const ModalComponent = ({
               <InputComponent
                 isLabel
                 label={"Monthly Due"}
-                value={selectedData?.monthly_due || seriesCreation.monthly_due}
+                value={selectedData?.monthly_due || seriesCreation?.monthly_due}
                 number
                 size={"small"}
                 onChange={handleChange}
@@ -1174,7 +1172,7 @@ const ModalComponent = ({
                 disabled
                 onChange={handleChange}
                 value={
-                  selectedData?.duration_type || seriesCreation.duration_type
+                  selectedData?.duration_type || seriesCreation?.duration_type
                 }
               />
             </Grid>
@@ -1186,7 +1184,7 @@ const ModalComponent = ({
                 onChange={handleChange}
                 name={"member"}
                 number
-                value={selectedData?.member || seriesCreation.member}
+                value={selectedData?.member || seriesCreation?.member}
               />
             </Grid>
 
@@ -1362,7 +1360,7 @@ const ModalComponent = ({
                 <Box onClick={handleCancelRequest}>
                   <TouchButton text={"Cancel"} error onClick={onClose} />
                 </Box>
-                {["emp_id", "associates", "manager"].includes(role) &&
+                {["emp_id", "associates","manager","general_manager","hr"].includes(role) &&
                   !selectedData?.chit_id && (
                     <TouchButton text={"Submit"} onClick={transferSubmit} />
                   )}

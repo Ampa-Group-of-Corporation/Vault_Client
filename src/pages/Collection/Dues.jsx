@@ -30,7 +30,7 @@ export default function Dues() {
   const [modalOpen, setModalOpen] = useState(false);
   const [modalType, setModalType] = useState("");
   const [selectedRowData, setSelectedRowData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const loading = useSelector((state) => state.resource.loading);
   const [hoverIndex, setHoverIndex] = useState(null);
   const getAllChits = useSelector((state) => getResourceCode(state,"getAllChits"));
   const getAllUnpaid = useSelector((state) => getResourceCode(state,"getAllUnpaidDues"));
@@ -53,19 +53,6 @@ export default function Dues() {
       searchFilter: searchValue.toLowerCase(),
     }));
   };
-
-  useEffect(() => {
-    if (loading) {
-      setLoading(true);
-      setDueShowForm(false);
-      const timer = setTimeout(() => {
-        setLoading(false);
-      }, 3000);
-      return () => clearTimeout(timer);
-    } else {
-      setLoading(false);
-    }
-  }, []);
 
   useEffect(()=> {dispatch(fetchDynamicResource({resourceType:"getAllUnpaidDues"}))},[dispatch])
 
@@ -142,19 +129,6 @@ export default function Dues() {
         <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
           <Box>
             {!DueShowForm && (
-              <>
-                {loading ? (
-                  <Dialog
-                    open={true}
-                    sx={{
-                      "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
-                        backgroundColor: "#ffffff4f",
-                      },
-                    }}
-                  >
-                    <Loader />
-                  </Dialog>
-                ) : (
                   <Box>
                     <Grid
                       container
@@ -207,17 +181,27 @@ export default function Dues() {
                         </Button>
                       </Box>
                     </Grid>
+                    {loading ? (
+                  <Dialog
+                    open={true}
+                    sx={{
+                      "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
+                        backgroundColor: "#ffffff4f",
+                      },
+                    }}
+                  >
+                    <Loader />
+                  </Dialog>
+                ) : (
                     <TableComponent
                       heading={allAplicationHeading}
                       rows={applicationChitMatch}
                       openModal={true}
                       selectedData={openApplicationModel}
                     />
+                  )}
                   </Box>
-                )}
-              </>
             )}
-
             {DueShowForm && (
              <Box p={3}>
                <Button

@@ -184,7 +184,7 @@ body{
     gap: 2rem;
   }
   .item {
-    max-width: 120px;
+    max-width: 100px;
   }
 
 }
