@@ -1,6 +1,6 @@
 import { Box, Button, Card, Dialog, Grid } from "@mui/material";
 import TableComponent from "../../components/TableComponent";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { background_color } from "../../utills/style";
 import Loader from "../../components/loader/Loader";
 import ApplicationForm from "../../components/ApplicationForm";
@@ -34,6 +34,8 @@ export default function Dues() {
   const [hoverIndex, setHoverIndex] = useState(null);
   const getAllChits = useSelector((state) => getResourceCode(state,"getAllChits"));
   const getAllUnpaid = useSelector((state) => getResourceCode(state,"getAllUnpaidDues"));
+  const application = useSelector((state) => getResourceCode(state,"getAllApplications"));
+
   const dispatch = useDispatch();
   const [filterState, setFilterState] = useState({
     filteredall: "",
@@ -53,9 +55,41 @@ export default function Dues() {
       searchFilter: searchValue.toLowerCase(),
     }));
   };
-
+  useEffect(()=>{dispatch(fetchDynamicResource({resourceType:"getAllApplications"}))},[dispatch])
   useEffect(()=> {dispatch(fetchDynamicResource({resourceType:"getAllUnpaidDues"}))},[dispatch])
 
+  const getPreApplication = useMemo(() => {
+    return application
+      .filter(
+        (item) =>
+          item?.app_final_approval === true &&
+          Array.isArray(item?.installment_dues) &&
+          item.installment_dues.length === 0
+      )
+      .map((item) => ({
+        applicantId: item.applicant_id,
+        chitId: item.chit_id,
+      }));
+  }, [application]);
+  
+console.log(getPreApplication,"getPreApplication==");
+let timeout;
+useEffect(() => {
+  if (getPreApplication.length > 0) {
+    clearTimeout(timeout);
+    timeout = setTimeout(() => {
+      getPreApplication.forEach(({ applicantId, chitId }) => {
+        dispatch(
+          fetchDynamicResource({
+            resourceType: `preApplication?applicant_id=${applicantId}&chit_id=${chitId}`,
+          })
+        );
+      });
+    }, 300); 
+  }
+}, [dispatch, getPreApplication]);
+
+  
   const applicationChitMatch = getAllUnpaid?.installments?.filter((e) => {
     const chitIdMatch = filterState.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())

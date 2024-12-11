@@ -38,6 +38,7 @@ import SearchComponent from "../../components/SearchComponent";
 import { applicationData } from "../../utills/testingArr";
 import { IoIosArrowBack } from "react-icons/io";
 import { toast } from "react-toastify";
+import Helpers from "../../utills/Helpers";
 // import { useLoader } from "../../components/loader/UseLoader";
 
 const tabNames = [
@@ -50,27 +51,7 @@ const tabNames = [
   { id: 7, name: "Surety" },
 ];
 
-const allAplicationHeading = [
-  {
-    id: 1,
-    head: "id",
-    change: (e) => {
-      return (e.applicant_id = "S.No");
-    },
-  },
-  { id: 2, head: "chit_id" },
-  { id: 6, head: "branch" },
-  {
-    id: 5,
-    head: "full_name",
-    change: (e) => {
-      return (e.full_name = "Introducer Name");
-    },
-  },
-  { id: 7, head: "customer_type" },
-  { id: 8, head: "created_by" },
-  { id: 9, head: "app_status" },
-];
+
 
 const suretyHeadings = [
   { id: 1, head: "S No" },
@@ -385,6 +366,29 @@ const Application = () => {
     }
   }, [selected, dispatch]);
 
+  const allAplicationHeading = [
+    {
+      id: 1,
+      head: "id",
+      change: (e) => {
+        return (e.applicant_id = "S.No");
+      },
+    },
+    { id: 2, head: "chit_id" },
+    { id: 6, head: "branch" },
+    {
+      id: 5,
+      head: "full_name",
+      change: (e) => {
+        return (e.full_name = "Introducer Name");
+      },
+    },
+    { id: 7, head: "customer_type" },
+    { id: 8, head: "created_by",transform:(e) => {
+      return Helpers.transformString(e)
+    }},
+    { id: 9, head: "app_status" },
+  ];
   useEffect(() => {
     setChitIds(getAllChits);
   });
