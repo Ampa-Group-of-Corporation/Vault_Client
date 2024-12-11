@@ -34,7 +34,7 @@ export default function Paid() {
   const [selectedRowData, setSelectedRowData] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalType, setModalType] = useState("");
-  const [loading, setLoading] = useState(true);
+  const loading = useSelector((state) => state.resource.loading);
   const [hoverIndex, setHoverIndex] = useState(null);
   const getAllChits = useSelector((state) => getResourceCode(state,"getAllChits"));
   const getPaid = useSelector((state) => getResourceCode(state,"getAllPaidInstallments"));
@@ -78,19 +78,7 @@ export default function Paid() {
     });
   }; 
   useEffect (() => { dispatch(fetchDynamicResource({resourceType:"getAllPaidInstallments"}))},[dispatch])
-  useEffect(() => {
-    if (loading) {
-      setLoading(true);
-      setPaidShowForm(false);
-      const timer = setTimeout(() => {
-        setLoading(false);
-      }, 3000);
-      return () => clearTimeout(timer);
-    } else {
-      setLoading(false);
-    }
-  }, []);
-
+ 
   const openTransferModal = () => {
     setModalType("payment_track");
     setModalOpen(true);
@@ -137,19 +125,6 @@ export default function Paid() {
         <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
           <Box>
             {!PaidShowForm && (
-              <>
-                {loading ? (
-                  <Dialog
-                    open={true}
-                    sx={{
-                      "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
-                        backgroundColor: "#ffffff4f",
-                      },
-                    }}
-                  >
-                    <Loader />
-                  </Dialog>
-                ) : (
                   <Box>
                     <Grid
                       container
@@ -202,17 +177,27 @@ export default function Paid() {
                         </Button>
                       </Box>
                     </Grid>
+                    {loading ? (
+                  <Dialog
+                    open={true}
+                    sx={{
+                      "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
+                        backgroundColor: "#ffffff4f",
+                      },
+                    }}
+                  >
+                    <Loader />
+                  </Dialog>
+                ) : (
                     <TableComponent
                       heading={paidHeading}
                       rows={applicationChitMatch}
                       openModal={true}
                       selectedData={openApplicationModel}
                     />
+                  )}
                   </Box>
-                )}
-              </>
             )}
-
             {PaidShowForm && (
               <Box p={3}>
                 <Button

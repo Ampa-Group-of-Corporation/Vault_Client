@@ -348,6 +348,7 @@ const Application = () => {
     getResourceCode(state, "getAllTransferedApplications")
   );
   const loadingRedux = useSelector((state)=> state.resource.loading)
+
   const dispatch = useDispatch();
   const [selectedDate, setSelectedDate] = useState("");
   const [filteredChitIds, setFilteredChitIds] = useState("");
@@ -369,12 +370,6 @@ const Application = () => {
     filteredall: "",
     searchFilter: "",
   });
-  useEffect(() => {
-    const initialResources = ["getAllChits", "getAllBranches"];
-    initialResources.forEach((resourceType) => {
-      dispatch(fetchDynamicResource({ resourceType }));
-    });
-  }, [dispatch]);
 
   useEffect(() => {
     const resourceMapping = {

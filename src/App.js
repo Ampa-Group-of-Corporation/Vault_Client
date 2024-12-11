@@ -4,14 +4,15 @@ import Router from "./utills/Router";
 import { ToastContainer } from 'react-toastify';
 import "./App.css";
 import "react-toastify/dist/ReactToastify.css";
+import { GlobalDataProvider } from "./redux/GlobalDataContext"
 function App() {
   return (
     <div>
       <BrowserRouter>
-    
+       <GlobalDataProvider>
         <Router />
         <ToastContainer/>
-       
+        </GlobalDataProvider>
       </BrowserRouter>
     </div>
   );
