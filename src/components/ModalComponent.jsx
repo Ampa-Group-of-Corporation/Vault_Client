@@ -574,16 +574,41 @@ const ModalComponent = ({
     }
   };
 
+  // const handleProposedGroup = async () => {
+  //   try {
+  //     const response = await instance.post("proposedGroups", proposedCreation);
+  //     console.log("Proposed group created:", response.data);
+  //     const proposed = await instance.get("getAllProposedGroups");
+  //     console.log("All proposed groups:", proposed.data);
+  //   } catch (error) {
+  //     console.error("Error in handling proposed group:", error.message);
+  //   }
+  // };
+
   const handleProposedGroup = async () => {
     try {
-      const response = await instance.post("proposedGroups", proposedCreation);
-      console.log("Proposed group created:", response.data);
-      const proposed = await instance.get("getAllProposedGroups");
-      console.log("All proposed groups:", proposed.data);
+      await dispatch(
+        createDynamicResource({
+          resourceType: "proposedGroups",
+          customHeader: {
+            "Content-Type": "application/json",
+          },
+          data: proposedCreation,
+          successMessage: "Proposed created successfully",
+          errorMessage: "Failed to create branch",
+        })
+      ).unwrap();
+      await dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllProposedGroups",
+        })
+      ).unwrap();
     } catch (error) {
-      console.error("Error in handling proposed group:", error.message);
+      console.error("Error fetching proposed:", error);
     }
+    onClose(false);
   };
+
 
   const handleProposedChange = (e) => {
     const { name, value } = e.target;
@@ -744,38 +769,39 @@ const ModalComponent = ({
     }
   }, [branchUpdate, getAllBranch]);
 
-  const handleBranchDelete = async () => {
-    const deleteBranch = {
-      branch: branchUpdate,
-    };
-    const response = await instance.delete(
-      `deleteBranch?branch_id=${branchId}`,
-      { data: deleteBranch }
-    );
-    console.log(response, "deleteBranch");
+  // const handleBranchDelete = async () => {
+  //   const deleteBranch = {
+  //     branch: branchUpdate,
+  //   };
+  //   const response = await instance.delete(
+  //     `deleteBranch?branch_id=${branchId}`,
+  //   );
+  //   console.log(response, "deleteBranch");
+  //   const responseData = await instance.post("getAllBranches", branchUpdate);
 
-    // try {
-    //   await dispatch(
-    //     createDynamicResource({
-    //       resourceType: "deleteBranch",
-    //       data: { deleteBranch },
-    //       branchId: branchDelete,
-    //       customHeader: {
-    //         "Content-Type": "application/json",
-    //       },
-    //       successMessage: "Branch deleted successfully",
-    //       errorMessage: "Failed to delete branch",
-    //     })
-    //   ).unwrap();
-    //   await dispatch(
-    //     fetchDynamicResource({
-    //       resourceType: "getAllBranches",
-    //     })
-    //   ).unwrap();
-    // } catch (error) {
-    //   console.error("Error fetching branch:", error);
-    // }
-    onClose(false);
+  //   onClose(false);
+  // };
+
+  const handleBranchDelete = async () => {
+    try {
+      const deleteBranch = {
+        branch: branchUpdate,
+      };
+      const response = await instance.delete(
+        `deleteBranch?branch_id=${branchId}`
+      );
+      if (response?.status === 200) {
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getAllBranches",
+          })
+        ).unwrap();
+        console.log(response, "deleteBranch");
+        onClose(false);
+      }
+    } catch (error) {
+      console.error("Error deleting branch:", error);
+    }
   };
   return (
     <Modal

@@ -72,11 +72,12 @@ const DateComponent = ({ name, value = "", onChange, label, disabled }) => {
     },
   };
   const handleChange = (date) => {
+    const dateValue=date?.toISOString()
     onChange({
-      target: { name, value:date ? date.toISOString() : null  },
+      target: { name, value:date ? moment(dateValue).format() : null  },
     });
-  
   };
+  
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
       <label style={{ color: "#b1d0e0" }}>{label}</label>
