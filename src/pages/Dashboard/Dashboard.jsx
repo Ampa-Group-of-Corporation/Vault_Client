@@ -38,7 +38,7 @@ const Dashboard = () => {
   const cookies = new Cookies();
 
   let logoutTimer;
-  
+
   const EIGHT_HOURS_IN_MS = 8 * 60 * 60 * 1000;
 
   const role = cookies.get("emp_role");
@@ -114,15 +114,14 @@ const Dashboard = () => {
     {
       id: 2,
       text: (
-        <div style={{ padding: "1px", borderRadius: "5px" }}>
-          <div style={{ display: "flex", gap: 6,alignItems:"center" }}>
-            <Link to={"/hr/employeeprofile"}>
+        <Link to={"/hr/employeeprofile"}>
+          <div style={{ padding: "1px", borderRadius: "5px" }}>
+            <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
               <DriveFileRenameOutlineIcon style={{ color: "#fff" }} />
-              
-            </Link>
-            <span style={{ color: "#fff", fontSize: 15 }}>Profile</span>
+              <span style={{ color: "#fff", fontSize: 15 }}>Profile</span>
+            </div>
           </div>
-        </div>
+        </Link>
       ),
     },
     {
