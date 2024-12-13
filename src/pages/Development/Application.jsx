@@ -329,7 +329,7 @@ const Application = () => {
     getResourceCode(state, "getAllTransferedApplications")
   );
   const loadingRedux = useSelector((state)=> state.resource.loading)
-
+  const [devApplication,setDevApplication] = useState(applications)
   const dispatch = useDispatch();
   const [selectedDate, setSelectedDate] = useState("");
   const [filteredChitIds, setFilteredChitIds] = useState("");
@@ -366,6 +366,27 @@ const Application = () => {
     }
   }, [selected, dispatch]);
 
+  const updateData = async () => {
+    try {
+      const response = await instance.get("getAllApplications");
+      if (response?.data) {
+        setDevApplication(response?.data)
+        if (selectedRowData) {
+          const updatedSelected = response.data.find(
+            (row) => row.id === selectedRowData.id
+          );
+          setSelectedRowData(updatedSelected || {});
+        }
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+  
+useEffect(()=>{
+   updateData()
+},[])
+
   const allAplicationHeading = [
     {
       id: 1,
@@ -393,10 +414,9 @@ const Application = () => {
     setChitIds(getAllChits);
   });
   const insNoOneApplications = getMainApplication?.applications?.filter(
-    (item) => item?.ins_first_approval && item.ins_final_approval === true
+    (item) => (item.ins_no === 1) && (item?.ins_first_approval && item.ins_final_approval) === true
   );
-  const rejectedApp = applications.filter((item) => item.reject_app === true);
-
+  const rejectedApp = devApplication.filter((item) => item.reject_app === true);
   const handleChitId = (e) => {
     const chitId = e.target.value;
     setFilteredChitIds(chitId);
@@ -457,7 +477,7 @@ const Application = () => {
       }));
     }
   };
-  const fillteredApp = applications?.filter(
+  const fillteredApp = devApplication?.filter(
     (app) => app?.app_status !== "Application Transfered"
   );
   const applicationChitMatch = fillteredApp?.filter((e) => {
@@ -721,8 +741,9 @@ const Application = () => {
   });
 
   const handleConvert = async () => {
-    if (getapplicantids?.length === 0) return;
 
+    if (getapplicantids?.length === 0) return;
+    
     const postData = {
       applicant_id: getapplicantids,
     };
@@ -939,6 +960,7 @@ const Application = () => {
                   setHoverIndex={setHoverIndex}
                   selectedData={selectedRowData}
                   modelApplication
+                  updateData={updateData}
                 />
               )}
               {selected === 1 && (
