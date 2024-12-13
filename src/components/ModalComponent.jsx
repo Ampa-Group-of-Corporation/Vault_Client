@@ -151,6 +151,7 @@ const ModalComponent = ({
   const [chitId, setChitId] = useState("");
   const [chitDetails, setChitDetails] = useState(null);
   const [applicantData, setApplicantData] = useState(null);
+  const [transfered, setTransfered] = useState([]);
   const dispatch = useDispatch();
 
   useEffect(() => {
@@ -182,13 +183,37 @@ const ModalComponent = ({
   const [alphabetCount, setAlphabetCount] = useState(0);
   const [alreadyConverted, setAlreadyConverted] = useState(false);
   const [loading, setLoading] = useState(true);
+
   // const [selectedMembers, setSelectedMembers] = useState(2);
   // const [mustSpin, setMustSpin] = useState(false);
   // const [prizeNumber, setPrizeNumber] = useState(0);
+  const [transferQuery, setTransferQuery] = useState({
+    chit_id: "",
+    full_name: "",
+    lot_no: "",
+    applicant_id: "",
+    amount: "",
+    received_amount: "",
+    remaining_amount: "",
+    installment_due: "",
+    duration: "",
+    latest_paid_insNo: "",
+  });
   const [inputFields, setInputFields] = useState([{ id: 1, value: "" }]);
   const getAllBranch = useSelector((state) =>
     getResourceCode(state, "getAllBranches")
   );
+  const getTransferapplication = async () => {
+    try {
+      const response = await instance.get("getAllTransferedApplications");
+      setTransfered(response?.data?.data, "transferApplication");
+    } catch (error) {
+      console.error("Error fetching transfer applications:", error);
+    }
+  };
+  useEffect(() => {
+    getTransferapplication();
+  }, []);
 
   const handleTransferChange = (e) => {
     const { name, value } = e.target;
@@ -206,7 +231,6 @@ const ModalComponent = ({
           name: application.full_name,
         })
       );
-      console.log(applicantOptions, "applicantOptions");
       setApplicantData(applicantOptions);
       setTransferQuery((prev) => ({
         ...prev,
@@ -219,7 +243,7 @@ const ModalComponent = ({
         received_amount: "",
         remaining_amount: "",
         installment_due: "",
-        latest_paid_insNo: "-",
+        latest_paid_insNo: "",
       }));
     }
     if (name === "full_name") {
@@ -242,6 +266,14 @@ const ModalComponent = ({
       );
 
       if (filteredApplication) {
+        console.log(filteredApplication, "filteredApplication==");
+        const chitId = filteredApplication?.chit_id || "";
+        const match = chitId.match(/^MC(\d+[A-Za-z]+)\/.*/);
+        let chitAmount = 0;
+        if (match) {
+          const valueToConvert = match[1];
+          chitAmount = Helpers.convertValue(valueToConvert);
+        }
         const receivedAmount = filteredApplication?.installment_dues?.reduce(
           (sum, item) => sum + (item.ins_actual_due || 0),
           0
@@ -252,26 +284,23 @@ const ModalComponent = ({
           0
         );
 
-        const latestPaidInstallment =
-          filteredApplication?.installment_dues?.find(
-            (item) => item.ins_paid === "paid"
-          );
-
-        const latestPaidIndexToShow = latestPaidInstallment?.ins_no ?? 0;
-
-        const chitId = filteredApplication?.chit_id || "";
-        const match = chitId.match(/^MC(\d+[A-Za-z]+)\/.*/);
-        let chitAmount = 0;
-        if (match) {
-          const valueToConvert = match[1];
-          chitAmount = Helpers.convertValue(valueToConvert);
-        }
-
+        const latestPaidInstallment = filteredApplication?.installment_dues?.find((item) => {
+          if (item?.ins_paid === "paid") {
+            const isTransferred = transfered?.some(
+              (transferItem) =>
+                transferItem.latest_paid_insNo === item.ins_no &&
+                transferItem.is_transfered_member === true
+            );
+            return !isTransferred; 
+          }
+          return false; 
+        });
+        
+        
         const duration =
           filteredApplication?.installment_dues?.length > 0
             ? filteredApplication?.installment_dues?.length - 1
             : 0;
-
         setTransferQuery((prev) => ({
           ...prev,
           full_name: selectedApplicantName,
@@ -283,7 +312,7 @@ const ModalComponent = ({
           remaining_amount: remainingAmount,
           installment_due:
             filteredApplication?.installment_dues?.[0]?.ins_due || 0,
-          latest_paid_insNo: latestPaidIndexToShow,
+          latest_paid_insNo: latestPaidInstallment?.ins_no,
           created_by: role,
         }));
       } else {
@@ -297,7 +326,7 @@ const ModalComponent = ({
           received_amount: "",
           remaining_amount: "",
           installment_due: 0,
-          latest_paid_insNo: "-",
+          latest_paid_insNo: "",
         }));
       }
     }
@@ -320,12 +349,12 @@ const ModalComponent = ({
       !transferQuery.remaining_amount ||
       !transferQuery.amount ||
       !transferQuery.full_name ||
-      !transferQuery.latest_paid_insNo ||
+      // (!selectedData?.latest_paid_insNo||""||transferQuery.latest_paid_insNo) ||
       !transferQuery.duration
     ) {
       toast.error("fill all the fields!");
     } else {
-      dispatch(
+     const response = await dispatch(
         createDynamicResource({
           resourceType: "createTransfer",
           customHeader: {
@@ -336,20 +365,11 @@ const ModalComponent = ({
           errorMessage: "Failed to create transfer",
         })
       );
-      setTransferQuery({
-        applicant_id: "",
-        chit_id: "",
-        full_name: "",
-        lot_no: "",
-        amount: "",
-        received_amount: "",
-        remaining_amount: "",
-        installment_due: "",
-        duration: "",
-        latest_paid_insNo: "",
-        created_by: "",
-      });
-      onClose(false);
+      if (response.status === 200) {
+        await dispatch(fetchDynamicResource({resourceType: "getAllTransferedApplications"}))
+        setTransferQuery({ chit_id: "", full_name: "" });
+        onClose(false);
+      }
     }
   };
 
@@ -425,7 +445,6 @@ const ModalComponent = ({
       }
     }
   };
-
   // const handleSubmit = async () => {
   //   setLoading(true);
   //   try {
@@ -619,19 +638,6 @@ const ModalComponent = ({
       [name]: parsedValue,
     }));
   };
-
-  const [transferQuery, setTransferQuery] = useState({
-    chit_id: "",
-    full_name: "",
-    lot_no: "",
-    applicant_id: "",
-    amount: "",
-    received_amount: "",
-    remaining_amount: "",
-    installment_due: "",
-    duration: "",
-    latest_paid_insNo: "",
-  });
 
   {
     loading && (
@@ -1365,8 +1371,8 @@ const ModalComponent = ({
                     isLabel
                     name={"latest_paid_insNo"}
                     value={
-                      transferQuery?.latest_paid_insNo ||
-                      selectedData?.latest_paid_insNo ||
+                      selectedData?.latest_paid_insNo ??
+                      transferQuery?.latest_paid_insNo ??
                       ""
                     }
                     disabled
@@ -1386,7 +1392,13 @@ const ModalComponent = ({
                 <Box onClick={handleCancelRequest}>
                   <TouchButton text={"Cancel"} error onClick={onClose} />
                 </Box>
-                {["emp_id", "associates","manager","general_manager","hr"].includes(role) &&
+                {[
+                  "emp_id",
+                  "associates",
+                  "manager",
+                  "general_manager",
+                  "hr",
+                ].includes(role) &&
                   !selectedData?.chit_id && (
                     <TouchButton text={"Submit"} onClick={transferSubmit} />
                   )}

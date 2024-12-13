@@ -34,7 +34,6 @@ const InputComponent = ({
   letter,
   maxLength,
   pan,
-  smart
 }) => {
   const [isvisible, setIsVisible] = useState(false);
   const [isTouched, setIsTouched] = useState(false);
@@ -74,9 +73,6 @@ const InputComponent = ({
     }
     if (pan) {
       value = value.replace(/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/, "").toUpperCase().slice(0, maxLength);
-    }
-    if(smart){
-      value = value.replace(/^[A-Z0-9]{10,12}$/)
     }
     onChange({ target: { name, value } });
   };
@@ -218,3 +214,4 @@ const InputComponent = ({
 };
 
 export default InputComponent;
+

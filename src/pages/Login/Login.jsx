@@ -42,7 +42,7 @@ const Login = () => {
       if (response.status === 200) {
         cookies.set("emp_role", response.data.emp_role,{path:'/'});
         cookies.set("department", response.data.department,{path:'/'});
-
+        cookies.set("emp_id", response.data.emp_id,{path:'/'});
         setEmpRole(response.data);
       }
 

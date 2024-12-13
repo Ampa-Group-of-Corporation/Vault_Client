@@ -13,6 +13,7 @@ import SearchComponent from "../../components/SearchComponent";
 import DropDown from "../../components/DropDown";
 import { IoIosArrowBack } from "react-icons/io";
 import moment from "moment";
+import { instance } from "../../utills/instance";
 
 const paidHeading = [
   { id: 1, head: "id",change:() => "S No"  },
@@ -38,6 +39,8 @@ export default function Paid() {
   const [hoverIndex, setHoverIndex] = useState(null);
   const getAllChits = useSelector((state) => getResourceCode(state,"getAllChits"));
   const getPaid = useSelector((state) => getResourceCode(state,"getAllPaidInstallments"));
+  const [devApplication,setDevApplication] = useState(getPaid)
+
   const dispatch = useDispatch()
 
   const [filterState, setFilterState] = useState({
@@ -59,7 +62,7 @@ export default function Paid() {
     }));
   };
 
-  const applicationChitMatch = getPaid?.installments?.filter((e) => {
+  const applicationChitMatch = devApplication?.installments?.filter((e) => {
     const chitIdMatch = filterState.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
       : true;
@@ -78,7 +81,27 @@ export default function Paid() {
     });
   }; 
   useEffect (() => { dispatch(fetchDynamicResource({resourceType:"getAllPaidInstallments"}))},[dispatch])
- 
+
+  const updateData = async () => {
+    try {
+      const response = await instance.get("getAllPaidInstallments");
+      if (response?.data) {
+        setDevApplication(response?.data)
+        if (selectedRowData) {
+          const updatedSelected = response?.data?.installments?.find(
+            (row) => row.id === selectedRowData.id
+          );
+          setSelectedRowData(updatedSelected || {});
+        }
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+  useEffect(()=>{
+    updateData()
+  },[])
+
   const openTransferModal = () => {
     setModalType("payment_track");
     setModalOpen(true);
@@ -92,7 +115,9 @@ export default function Paid() {
     setModalOpen(false);
     setModalType("");
   };
-
+  const backwardModal = () => {
+    setPaidShowForm(false);
+  }
   const arr = [
     {
       icon: (
@@ -224,6 +249,8 @@ export default function Paid() {
                   modelPaid
                   modalForm
                   openTransferModal={openTransferModal}
+                  back={backwardModal}
+                  updateData={updateData}
                 />
               </Box>
             )}

@@ -398,6 +398,8 @@ const ApplicationForm = ({
   updateApi,
   configrationText,
   branchList,
+  updateData,
+  back,
 }) => {
   const [selected, setSelected] = useState(data[0].name);
   const [sliderValue, setSliderValue] = useState([5, 30]);
@@ -419,14 +421,14 @@ const ApplicationForm = ({
   const [triggerSuretyAlert, setTriggerSuretyAlert] = React.useState(false);
   const [triggerErrorAlert, setTriggerErrorAlert] = React.useState(false);
   const [triggerRequestAlert, setTriggerRequestAlert] = React.useState(false);
-  const [refCode,setRefCode] = useState(null);
+  const [refCode, setRefCode] = useState(null);
   const [getLotno, setGetLotno] = useState(null);
   const [triggerReconsidertAlert, setTriggerReconsiderAlert] =
     React.useState(false);
   const [triggerRejectedtAlert, setTriggerRejectedtAlert] =
     React.useState(false);
   const [editApplication, setEditApplication] = useState(selectedData);
-  console.log(selectedData,"selectedData+=form data base");
+  console.log(selectedData, "selectedData+=form data base");
   const [error, setError] = useState(false);
   const [ErrorMessage, setErrorMessage] = useState({});
   const [editGroupCreation, setEditGroupCreation] = useState(selectedData);
@@ -434,7 +436,9 @@ const ApplicationForm = ({
   const [terminationDate, setTerminationDate] = useState("");
   const [firstAuctionDate, setFirstAuctionDate] = useState("");
   const [nextAuctionDate, setNextAuctionDate] = useState("");
-  const employeeList = useSelector((state) => getResourceCode(state,"getAllEmployees"));
+  const employeeList = useSelector((state) =>
+    getResourceCode(state, "getAllEmployees")
+  );
   const getAllApplications = useSelector((state) =>
     getResourceCode(state, "getAllApplications")
   );
@@ -492,7 +496,7 @@ const ApplicationForm = ({
   const [taxData, setTaxData] = useState(latestUpdate || {});
 
   const [lot, setLOT] = useState(false);
-  const [lotList,setLotList] = useState(null)
+  const [lotList, setLotList] = useState(null);
   const [collectState, setCollectState] = useState({
     selectedMode: "",
     dropdownValue: "",
@@ -502,7 +506,7 @@ const ApplicationForm = ({
 
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
-  console.log(role,"role...");
+  console.log(role, "role...");
   const gridRef = useRef(null);
   const { navigate } = useNavigate();
 
@@ -591,9 +595,8 @@ const ApplicationForm = ({
     cashier_comment: "",
     cashier_executive: "",
   });
-  
-  
-const handleCollectionChange = ({ target: { name, value } }) => {
+
+  const handleCollectionChange = ({ target: { name, value } }) => {
     if (name.startsWith("payment_type.")) {
       const fieldName = name.split(".")[1];
       setCollectionDetails((prev) => ({
@@ -676,10 +679,10 @@ const handleCollectionChange = ({ target: { name, value } }) => {
           errorMessage: "Failed to save collection",
         })
       ).unwrap();
-       if (response.status === 200) {
+      if (response.status === 200) {
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllUnpaidDues" })
-        )
+        );
         setCollectionDetails({
           ins_no: "",
           ins_paid_date: "",
@@ -712,7 +715,7 @@ const handleCollectionChange = ({ target: { name, value } }) => {
   const convertToValue = (inputString) => {
     const match = inputString.match(/(\d+(\.\d+)?)([kKlLcC])/);
     if (match) {
-      const numericValue = parseFloat(match[1]); 
+      const numericValue = parseFloat(match[1]);
       const suffix = match[3].toLowerCase();
       const multipliers = {
         k: 1000,
@@ -721,11 +724,11 @@ const handleCollectionChange = ({ target: { name, value } }) => {
       };
       const multiplier = multipliers[suffix] || 1;
       const value = numericValue * multiplier;
-      return Math.round(value * 0.05);
+      return Math.round(value * 0.005);
     }
-      return 0;
+    return 0;
   };
-  
+
   const handleInputChange = (e) => {
     // if (role === "senior_manager") return;
     const { name, value } = e.target || {};
@@ -762,9 +765,9 @@ const handleCollectionChange = ({ target: { name, value } }) => {
           if (name === "replacement_for_transfer") {
             const isReplacement = parsedValue === true;
             setLOT(parsedValue);
-          
+
             if (isReplacement) {
-              setGetLotno(value); 
+              setGetLotno(value);
             } else {
               setGetLotno("");
             }
@@ -775,10 +778,10 @@ const handleCollectionChange = ({ target: { name, value } }) => {
             setLOT(parsedValue);
           }
           if (name === "employee_name") {
-            setRefCode(value)
+            setRefCode(value);
           }
-          if (name === "lot_no"){
-            setGetLotno(value)
+          if (name === "lot_no") {
+            setGetLotno(value);
           }
           if (name === "marital_status") {
             setSelectedStatus(value);
@@ -787,7 +790,7 @@ const handleCollectionChange = ({ target: { name, value } }) => {
             setIntroducerType(value);
           }
           if (name === "replacement_for_transfer" && !parsedValue) {
-            delete newApplicationForm.lot_no; 
+            delete newApplicationForm.lot_no;
           }
           return {
             ...prev,
@@ -804,12 +807,12 @@ const handleCollectionChange = ({ target: { name, value } }) => {
           ...prev,
           employee_share: convertToValue(value),
         }));
-        setLotList(value)
+        setLotList(value);
       }
       if (name === "introducer_type") setSelectedState(value);
     }
   };
-  
+
   const handleSuretyChange = (e) => {
     // if (role === "senior_manager") return;
 
@@ -877,6 +880,7 @@ const handleCollectionChange = ({ target: { name, value } }) => {
 
   const handleSaveSurety = async () => {
     const postData = {
+      updated_by: role,
       surety_type: editApplication.surety_type,
       surety_comment: editApplication.surety_comment,
 
@@ -916,7 +920,7 @@ const handleCollectionChange = ({ target: { name, value } }) => {
     };
 
     try {
-     const response = await dispatch(
+      const response = await dispatch(
         createDynamicResource({
           resourceType: `updateSuretyDetails/${editApplication?.applicant_id}`,
           data: postData,
@@ -927,13 +931,9 @@ const handleCollectionChange = ({ target: { name, value } }) => {
           errorMessage: "Failed to fetch Surety Details",
         })
       ).unwrap();
-      if(response.status === 200){
-        await dispatch(
-          fetchDynamicResource({
-            resourceType: "getAllApplications",
-          })
-        );
-        setSelected(data[0].name)
+      if (response.status === 200) {
+        setSelected(data[0].name);
+        await updateData();
       }
     } catch (error) {
       console.error("Error updating surety details:", error);
@@ -941,32 +941,28 @@ const handleCollectionChange = ({ target: { name, value } }) => {
   };
 
   const handleFirstApproval = async () => {
-   try{
-    const response = await dispatch(
-      createDynamicResource({
-        resourceType: "firstApplicationApproval",
-        customHeaders: {
-          "Content-Type": "application/json",
-        },
-        applicantId: selectedData?.applicant_id,
-        data: {
-          app_first_approval: true,
-        },
-        successMessage: "Application First Approved updated successfully",
-        errorMessage: "Failed to update application first approved ",
-      })
-    );
-    if(response.status === 200){
-      await dispatch(
-        fetchDynamicResource({
-          resourceType: "getAllApplications",
+    try {
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "firstApplicationApproval",
+          customHeaders: {
+            "Content-Type": "application/json",
+          },
+          applicantId: selectedData?.applicant_id,
+          data: {
+            app_first_approval: true,
+          },
+          successMessage: "Application First Approved updated successfully",
+          errorMessage: "Failed to update application first approved ",
         })
       );
-      setSelected(data[0].name)
+      if (response.status === 200) {
+        setSelected(data[0].name);
+        await updateData();
+      }
+    } catch (e) {
+      Helpers.notifyError(e);
     }
-   }catch(e){
-    Helpers.notifyError(e)
-   }
   };
 
   const handleReconsider = async (inputValue) => {
@@ -974,36 +970,32 @@ const handleCollectionChange = ({ target: { name, value } }) => {
       reconsider_app: true,
       reconsider_reason: inputValue,
     };
-   try{
-    const response = await dispatch(
-      createDynamicResource({
-        resourceType: "firstApplicationApproval",
-        applicantId: selectedData?.applicant_id,
-        customHeaders: {
-          "Content-Type": "application/json",
-        },
-        data: updatedReconsiderData,
-        successMessage: "Application status updated successfully",
-        errorMessage: "Failed to update application status",
-      })
-    );
-    setTriggerReconsiderAlert(false);
-    setReconsiderInputValue("");
-    if(response.status === 200){
-      await dispatch(
-        fetchDynamicResource({
-          resourceType: "getAllApplications",
+    try {
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "firstApplicationApproval",
+          applicantId: selectedData?.applicant_id,
+          customHeaders: {
+            "Content-Type": "application/json",
+          },
+          data: updatedReconsiderData,
+          successMessage: "Application status updated successfully",
+          errorMessage: "Failed to update application status",
         })
       );
-      setSelected(data[0].name)
+      setTriggerReconsiderAlert(false);
+      setReconsiderInputValue("");
+      if (response.status === 200) {
+        setSelected(data[0].name);
+        await updateData();
+      }
+    } catch (e) {
+      Helpers.notifyError(e);
     }
-   }catch(e){
-    Helpers.notifyError(e)
-   }
   };
 
   const handleFinalApproval = async () => {
-    try{
+    try {
       const response = await dispatch(
         createDynamicResource({
           resourceType: "finalApplicationApproval",
@@ -1018,16 +1010,68 @@ const handleCollectionChange = ({ target: { name, value } }) => {
           errorMessage: "Failed to update application final approved ",
         })
       );
-      if(response.status === 200) {
-        await dispatch(
-          fetchDynamicResource({
-            resourceType: "getAllApplications",
-          })
-        );
-        setSelected(data[0].name)
+      if (response.status === 200) {
+        setSelected(data[0].name);
+        await updateData();
       }
-    }catch(e){
-     Helpers.notifyError(e)
+    } catch (e) {
+      Helpers.notifyError(e);
+    }
+  };
+  
+  const handlePaidFirstApproval = async () => {
+    const postData = {
+      ins_no: editApplication?.ins_no,
+      ins_first_approval: true,
+      updated_by:role
+    }
+    try {
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "firstInstallmentApproval",
+          customHeaders: {
+            "Content-Type": "application/json",
+          },
+          applicantId: editApplication?.applicant_id,
+          data: postData,
+          successMessage: "Ins Paid First Approved updated successfully",
+          errorMessage: "Failed to update ins Paid first approved ",
+        })
+      );
+      if (response.payload.status === 200) {
+        setSelected(data[0].name);
+         await updateData()
+      }
+    } catch (e) {
+      Helpers.notifyError(e);
+    }
+  };
+
+  const handlePaidFinalApproval = async () => {
+    const postData = {
+      ins_no: editApplication?.ins_no,
+      ins_final_approval: true,
+      updated_by:role
+    }
+    try {
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "finalInstallmentApproval",
+          customHeaders: {
+            "Content-Type": "application/json",
+          },
+          applicantId: editApplication?.applicant_id,
+          data:postData,
+          successMessage: "Ins Paid Final Approved updated successfully",
+          errorMessage: "Failed to update ins paid final approved ",
+        })
+      );
+      if (response.payload.status === 200) {
+        setSelected(data[0].name);
+         await updateData()
+      }
+    } catch (e) {
+      Helpers.notifyError(e);
     }
   };
 
@@ -1036,42 +1080,38 @@ const handleCollectionChange = ({ target: { name, value } }) => {
       reject_app: true,
       reject_reason: inputValue,
     };
-   try{ 
-    const response = await dispatch(
-    createDynamicResource({
-      resourceType: "finalApplicationApproval",
-      customHeaders: {
-        "Content-Type": "application/json",
-      },
-      applicantId: selectedData?.applicant_id,
-      data: updatedRejectedData,
-      successMessage: "Application status updated successfully",
-      errorMessage: "Failed to update application status",
-    })
-  );
-  if(response.status === 200) {
-    await dispatch(
-      fetchDynamicResource({
-        resourceType: "getAllApplications",
-      })
-    );
-    setSelected(data[0].name)
-    setTriggerRejectedtAlert(false);
-    setRejectedInputValue("");
-  }
-   }catch(e){
-    Helpers.notifyError(e)
-   }
-   
+    try {
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "finalApplicationApproval",
+          customHeaders: {
+            "Content-Type": "application/json",
+          },
+          applicantId: selectedData?.applicant_id,
+          data: updatedRejectedData,
+          successMessage: "Application status updated successfully",
+          errorMessage: "Failed to update application status",
+        })
+      );
+      if (response.status === 200) {
+        setSelected(data[0].name);
+        await updateData();
+        setTriggerRejectedtAlert(false);
+        setRejectedInputValue("");
+      }
+    } catch (e) {
+      Helpers.notifyError(e);
+    }
   };
 
   const handleSubmit = () => {
+    if (!validateHrData()) return;
     const postData = {
       ...newHrData,
       created_by: role,
       ref_amt: 0,
-      is_active:true
-    }
+      is_active: true,
+    };
     dispatch(
       createDynamicResource({
         resourceType: "createEmployee",
@@ -1235,13 +1275,14 @@ const handleCollectionChange = ({ target: { name, value } }) => {
     }
   };
 
-  const getIntroducer = employeeList.map((e,index) => ({
-    id:index + 1,
-    name: e.full_name
-  }))
+  const getIntroducer = employeeList.map((e, index) => ({
+    id: index + 1,
+    name: e.full_name,
+  }));
 
-  const getrefCode = employeeList?.find((e) => e.full_name === refCode)?.ref_code;
-
+  const getrefCode = employeeList?.find(
+    (e) => e.full_name === refCode
+  )?.ref_code;
 
   useEffect(() => {
     dispatch(fetchDynamicResource({ resourceType: "getAllEmployees" }));
@@ -1303,7 +1344,7 @@ const handleCollectionChange = ({ target: { name, value } }) => {
         handleFileChange("editDetails", key, null);
       }
     });
-    setSelectedDocuments(newSelectedDocuments );
+    setSelectedDocuments(newSelectedDocuments);
     setNewApplicationForm(updatedApplication);
 
     if (editNewDocuments.length === 0) {
@@ -1325,20 +1366,60 @@ const handleCollectionChange = ({ target: { name, value } }) => {
     }
   }, []);
 
+  const validateData = (data, rules) => {
+    for (const { field, label, length, customMessage } of rules) {
+      if (data[field] && data[field].length !== length) {
+        const message = customMessage || `${label} must be ${length} digits`;
+        toast.error(message);
+        return false;
+      }
+    }
+    return true;
+  };
+  const validateApplicationForm = () => {
+    const applicationRules = [
+      { field: "aadhar_no", label: "Aadhar number", length: 14 },
+      { field: "pincode", label: "Pincode", length: 6 },
+      { field: "smart_card_no", label: "Smart Card number", length: 12 },
+      { field: "mobile_no", label: "Mobile", length: 10 },
+      { field: "alt_mobile_no", label: "Alt mobile", length: 10 },
+      { field: "nominee_contact", label: "Nominee contact", length: 10 },
+    ];
+
+    return validateData(newApplicationForm, applicationRules);
+  };
+  const validateHrData = () => {
+    const hrRules = [
+      { field: "aadhar_no", label: "Aadhar number", length: 14 },
+      { field: "mobile_no", label: "Mobile", length: 10 },
+      { field: "alter_mobile_no", label: "Alt mobile", length: 10 },
+      {
+        field: "pan_number",
+        label: "PAN Number",
+        length: 10,
+        customMessage: "PAN Card must be exactly 10 characters",
+      },
+    ];
+    return validateData(newHrData, hrRules);
+  };
+
   const handleSaveApplication = async () => {
+    if (!validateApplicationForm()) return;
+    const isValid =
+      validateFields("personal_details") && validateFields("other_details");
 
-    const isValid = validateFields("personal_details") && validateFields("other_details");
-
-    if (!isValid || (Array.isArray(selectedDocuments) && selectedDocuments.length < 4)) {
+    if (
+      !isValid ||
+      (Array.isArray(selectedDocuments) && selectedDocuments.length < 4)
+    ) {
       toast.info("Fill all mandatory fields and upload at least 4 documents");
       return;
     }
-
     const postData = {
       ...newApplicationForm,
       ...(lot === true ? { lot_no: getLotno } : {}),
       created_by: role,
-      ref_code:getrefCode,
+      ref_code: getrefCode,
       ...(newApplicationForm.introducer_type === "employee"
         ? {
             agent_name: undefined,
@@ -1367,8 +1448,8 @@ const handleCollectionChange = ({ target: { name, value } }) => {
           resourceType: "getAllApplications",
         })
       );
-      setSelected(data[0].name)
-      setSelectedDocuments([])
+      setSelected(data[0].name);
+      setSelectedDocuments([]);
       setNewApplicationForm({
         ...defaultQuery,
         smart_card_no: "",
@@ -1587,9 +1668,9 @@ const handleCollectionChange = ({ target: { name, value } }) => {
     const { name, value } = e.target;
     const booleanFields = ["replacement_for_transfer"];
     const integerFields = [];
-  
+
     let parsedValue = value;
-  
+
     if (booleanFields.includes(name)) {
       parsedValue = value === "Yes" ? true : value === "No" ? false : value;
 
@@ -1602,7 +1683,7 @@ const handleCollectionChange = ({ target: { name, value } }) => {
           setGetLotno("");
           setEditApplication((prev) => {
             const updatedApp = { ...prev };
-            delete updatedApp.lot_no; 
+            delete updatedApp.lot_no;
             return updatedApp;
           });
         }
@@ -1615,7 +1696,7 @@ const handleCollectionChange = ({ target: { name, value } }) => {
       setEditApplication((prev) => ({
         ...prev,
         chit_id: value,
-        employee_share: convertToValue(value), 
+        employee_share: convertToValue(value),
       }));
     }
     if (name === "employee_name") {
@@ -1630,52 +1711,55 @@ const handleCollectionChange = ({ target: { name, value } }) => {
     if (name === "introducer_type") {
       setIntroducerType(value);
     }
-  
+
     setEditApplication((prevState) => ({
       ...prevState,
       [name]: parsedValue,
     }));
   };
-  
-
+ console.log(editApplication,"edit==");
   const getLotList = getAllApplications
-  .filter((app) => app.chit_id === lotList)
-  .map((app, index) => ({
-    id: index + 1,
-    name: app.lot_no,
-  }));
-  
+    .filter((app) => app.chit_id === lotList)
+    .map((app, index) => ({
+      id: index + 1,
+      name: app.lot_no,
+    }));
+
   const handleEdtiAppUpdate = async () => {
     const postData = {
       ...editApplication,
       ...(lot === true ? { lot_no: getLotno } : {}),
       updated_by: role,
     };
-   try{
-   let response =  await dispatch(
-    createDynamicResource({
-      resourceType: isHRPath ? "updateEmployee" : "updateApplication",
-      data: postData,
-      applicantId: !isHRPath ? editApplication?.applicant_id : null,
-      emp_id: isHRPath ? editApplication?.emp_id : null,
-      customHeaders: {
-        "Content-Type": "multipart/form-data",
-      },
-      successMessage: isHRPath
-        ? "Employee updated successfully"
-        : "Application updated successfully",
-      errorMessage: isHRPath
-        ? "Failed to update employee"
-        : "Failed to update application",
-    })
-  ).unwrap();
-  if(response.status === 200) {
-    await dispatch(fetchDynamicResource({resourceType:  isHRPath ? "getAllEmployees" : "getAllApplications"}))
-    setSelected(data[0].name)
-  }
-   }catch(e){
-    console.log(e.message);
-   }
+    try {
+      let response = await dispatch(
+        createDynamicResource({
+          resourceType: isHRPath ? "updateEmployee" : "updateApplication",
+          data: postData,
+          applicantId: !isHRPath ? editApplication?.applicant_id : null,
+          emp_id: isHRPath ? editApplication?.emp_id : null,
+          customHeaders: {
+            "Content-Type": "multipart/form-data",
+          },
+          successMessage: isHRPath
+            ? "Employee updated successfully"
+            : "Application updated successfully",
+          errorMessage: isHRPath
+            ? "Failed to update employee"
+            : "Failed to update application",
+        })
+      ).unwrap();
+      if (response.status === 200) {
+        await (!isHRPath
+          ? updateData()
+          : dispatch(
+              fetchDynamicResource({ resourceType: "getAllEmployees" })
+            ));
+        setSelected(data[0].name);
+      }
+    } catch (e) {
+      console.log(e.message);
+    }
   };
 
   const filterPayload = () => {
@@ -2898,8 +2982,9 @@ const handleCollectionChange = ({ target: { name, value } }) => {
                             name={"aadhar_no"}
                             value={newApplicationForm.aadhar_no}
                             onChange={handleInputChange}
-                            adhar={true}
+                            adhar
                             helperText={ErrorMessage.aadhar_no}
+                            errorText={"invalid aadhar_no"}
                           />
                         </Grid>
                       )}
@@ -3002,6 +3087,7 @@ const handleCollectionChange = ({ target: { name, value } }) => {
                             onChange={handleInputChange}
                             adhar={true}
                             helperText={ErrorMessage.aadhar_no}
+                            errorText={"Aadhar Card Error"}
                           />
                         </Grid>
                       )}
@@ -4224,6 +4310,8 @@ const handleCollectionChange = ({ target: { name, value } }) => {
                             value={editApplication?.aadhar_no}
                             onChange={handleApplicationEdit}
                             adhar
+                            errorText={"Aadhar Card is not valid. Please"}
+                            
                           />
                         </Grid>
                       )}
@@ -4267,6 +4355,7 @@ const handleCollectionChange = ({ target: { name, value } }) => {
                             value={editApplication?.aadhar_no}
                             onChange={handleApplicationEdit}
                             adhar
+                            errorText={"Aadhar Card Error"}
                           />
                         </Grid>
                       )}
@@ -5581,67 +5670,84 @@ const handleCollectionChange = ({ target: { name, value } }) => {
                       <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                         {selectedData?.app_final_approval !== true && (
                           <Grid container spacing={2}>
-                          <Grid item xl={6} lg={6} md={6} sm={6} xs={6} mt={8}>
-                            {(role === "senior_manager" && editApplication?.app_final_approval !== true ) ? (
-                              <Box
-                                sx={{ float: "left" }}
-                                onClick={() => setTriggerRejectedtAlert(true)}
-                              >
-                                <SubmitButton text={"Rejected"} />
-                              </Box>
-                            ) : (role === "general_manager" && selectedData?.surety_type !== null || "" && editApplication?.app_first_approval !== true  ) ? (
-                              <Box
-                                sx={{ float: "left" }}
-                                onClick={() => setTriggerReconsiderAlert(true)}
-                              >
-                                <SubmitButton text={"Reconsider"} />
-                              </Box>
-                            ) : role === "general_manager" ? (
-                              <Box
-                                sx={{ float: "left" }}
-                                onClick={() => setSelected(data[0].name)}
-                              >
-                                <SubmitButton text={"Cancel"} />
-                              </Box>
-                            ) : (
-                            null
-                            )}
-                            
+                            <Grid
+                              item
+                              xl={6}
+                              lg={6}
+                              md={6}
+                              sm={6}
+                              xs={6}
+                              mt={8}
+                            >
+                              {role === "senior_manager" &&
+                              editApplication?.app_final_approval !== true ? (
+                                <Box
+                                  sx={{ float: "left" }}
+                                  onClick={() => setTriggerRejectedtAlert(true)}
+                                >
+                                  <SubmitButton text={"Rejected"} />
+                                </Box>
+                              ) : (role === "general_manager" &&
+                                  selectedData?.surety_type !== null) ||
+                                ("" &&
+                                  editApplication?.app_first_approval !==
+                                    true) ? (
+                                <Box
+                                  sx={{ float: "left" }}
+                                  onClick={() =>
+                                    setTriggerReconsiderAlert(true)
+                                  }
+                                >
+                                  <SubmitButton text={"Reconsider"} />
+                                </Box>
+                              ) : role === "general_manager" ? (
+                                <Box
+                                  sx={{ float: "left" }}
+                                  onClick={() => setSelected(data[0].name)}
+                                >
+                                  <SubmitButton text={"Cancel"} />
+                                </Box>
+                              ) : null}
+                            </Grid>
+                            <Grid
+                              item
+                              xl={6}
+                              lg={6}
+                              md={6}
+                              sm={6}
+                              xs={6}
+                              mt={8}
+                              // onClick={handleRequestClick}
+                            >
+                              {role === "senior_manager" &&
+                              editApplication?.app_final_approval !== true ? (
+                                <Box
+                                  sx={{ float: "right" }}
+                                  onClick={handleFinalApproval}
+                                >
+                                  <SubmitButton text={"Approved"} />
+                                </Box>
+                              ) : (role === "general_manager" &&
+                                  selectedData?.surety_type !== null) ||
+                                ("" &&
+                                  editApplication?.app_first_approval !==
+                                    true) ? (
+                                <Box
+                                  sx={{ float: "right" }}
+                                  onClick={handleFirstApproval}
+                                >
+                                  <SubmitButton text={"Approved"} />
+                                </Box>
+                              ) : role === "general_manager" ? (
+                                <Box
+                                  sx={{ float: "right" }}
+                                  onClick={handleSaveSurety}
+                                >
+                                  <SubmitButton text={"Submit"} />
+                                </Box>
+                              ) : null}
+                            </Grid>
                           </Grid>
-                          <Grid
-                            item
-                            xl={6}
-                            lg={6}
-                            md={6}
-                            sm={6}
-                            xs={6}
-                            mt={8}
-                            // onClick={handleRequestClick}
-                          >
-                            {(role === "senior_manager" && editApplication?.app_final_approval !== true ) ? (
-                              <Box
-                                sx={{ float: "right" }}
-                                onClick={handleFinalApproval}
-                              >
-                                <SubmitButton text={"Approved"} />
-                              </Box>
-                            ) : (role === "general_manager" && selectedData?.surety_type !== null || "" && editApplication?.app_first_approval !== true )  ? (
-                              <Box
-                                sx={{ float: "right" }}
-                                onClick={handleFirstApproval}
-                              >
-                                <SubmitButton text={"Approved"} />
-                              </Box>
-                            ) : role === "general_manager" ? (
-                              <Box
-                                sx={{ float: "right" }}
-                                onClick={handleSaveSurety}
-                              >
-                                <SubmitButton text={"Submit"} />
-                              </Box>
-                            ) : null}
-                          </Grid>
-                        </Grid>
                         )}
                       </Grid>
                     </Grid>
@@ -6089,7 +6195,6 @@ const handleCollectionChange = ({ target: { name, value } }) => {
                           label={"Chit ID"}
                           value={editApplication?.chit_id}
                           size={"small"}
-                          
                         />
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -6471,7 +6576,7 @@ const handleCollectionChange = ({ target: { name, value } }) => {
                         }}
                       >
                         <Box>
-                          <TouchButton error text={"Close"} />
+                          <TouchButton error text={"Close"} onClick={back} />
                         </Box>
                         <Box
                           sx={{
@@ -6481,9 +6586,23 @@ const handleCollectionChange = ({ target: { name, value } }) => {
                             gap: "0.5rem",
                           }}
                         >
-                          <SubmitButton text={"Approved"} />
-                          <SubmitButton text={"Rejected"} />
-                          <SubmitButton text={"Cancel"} />
+                          <TouchButton
+                            text={
+                              role === "general_manager"
+                              ? "First Level Approval"
+                              : role === "senior_manager"
+                              ? "Final Level Approval"
+                              : null
+                            }
+                            onClick={
+                              role === "general_manager"
+                                ? handlePaidFirstApproval
+                                : role === "senior_manager"
+                                ? handlePaidFinalApproval
+                                : null
+                            }
+                          />
+                          <TouchButton text={"Rejected"} />
                         </Box>
                       </Box>
                     </Grid>
@@ -6658,6 +6777,7 @@ const handleCollectionChange = ({ target: { name, value } }) => {
                 data={data}
                 validateFields={validateFields}
                 selectedData={selectedData}
+                gridRef={gridRef}
               />
             )}
           </Grid>
