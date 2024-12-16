@@ -349,7 +349,6 @@ const ModalComponent = ({
       !transferQuery.remaining_amount ||
       !transferQuery.amount ||
       !transferQuery.full_name ||
-      // (!selectedData?.latest_paid_insNo||""||transferQuery.latest_paid_insNo) ||
       !transferQuery.duration
     ) {
       toast.error("fill all the fields!");
@@ -365,7 +364,8 @@ const ModalComponent = ({
           errorMessage: "Failed to create transfer",
         })
       );
-      if (response.status === 200) {
+      console.log(response, "success message");
+      if (response.payload.status === 200) {
         await dispatch(fetchDynamicResource({resourceType: "getAllTransferedApplications"}))
         setTransferQuery({ chit_id: "", full_name: "" });
         onClose(false);
@@ -572,14 +572,18 @@ const ModalComponent = ({
       updated_by: role,
       ...(role === "general_manager"
         ? { transfer_first_approval: true }
-        : { transfer_final_approval: true }),
+        : role === "senior_manager"
+        ? { transfer_final_approval: true }
+        : null),
     };
     const response = await dispatch(
       createDynamicResource({
         resourceType:
           role === "general_manager"
             ? "transferFirstApproval"
-            : "transferFinalApproval",
+            : role === "senior_manager"
+            ? "transferFinalApproval"
+            : null,
         applicantId: selectedData?.applicant_id,
         data: PostData,
         successMessage: "Transfer approved successfully",
@@ -1402,15 +1406,15 @@ const ModalComponent = ({
                   !selectedData?.chit_id && (
                     <TouchButton text={"Submit"} onClick={transferSubmit} />
                   )}
-                {role == "general_manager" &&
-                  selectedData?.transfer_first_approval == false && (
+                {(role == "general_manager" &&
+                  selectedData?.transfer_first_approval == false) && (
                     <TouchButton
                       text={"first Approved"}
                       onClick={handleTransferApproved}
                     />
                   )}
-                {role == "senior_manager" &&
-                  selectedData?.transfer_final_approval == false && (
+                {(role == "senior_manager" &&
+                  selectedData?.transfer_final_approval == false) && (
                     <TouchButton
                       text={"final Approved"}
                       onClick={handleTransferApproved}

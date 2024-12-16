@@ -366,23 +366,24 @@ const Application = () => {
     }
   }, [selected, dispatch]);
 
-  const updateData = async () => {
+  const updateData = async (endpoint) => {
     try {
-      const response = await instance.get("getAllApplications");
+      const response = await instance.get(endpoint); // Use the dynamic endpoint
       if (response?.data) {
-        setDevApplication(response?.data)
+        setDevApplication(response?.data); // Update the application state
         if (selectedRowData) {
           const updatedSelected = response.data.find(
             (row) => row.id === selectedRowData.id
           );
-          setSelectedRowData(updatedSelected || {});
+          setSelectedRowData(updatedSelected || {}); // Update the selected row data
         }
       }
     } catch (err) {
-      console.error(err);
+      console.error(`Error fetching data from ${endpoint}:`, err);
     }
   };
   
+ 
 useEffect(()=>{
    updateData()
 },[])

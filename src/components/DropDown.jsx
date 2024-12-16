@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import {
   Box,
   Chip,
+  CircularProgress,
   FormControl,
   InputLabel,
   ListSubheader,
@@ -24,6 +25,7 @@ const DropDown = ({
   disabled,
   error,
   onScroll,
+  loading,
 }) => {
   const [search, setSearch] = useState("");
 
@@ -55,9 +57,11 @@ const DropDown = ({
         scrollbarWidth: "thin",
         scrollbarColor: "#888 rgba(0, 0, 0, 0.1)",
       },
+      onScroll:onScroll
     },
     autoFocus: false,
     disableAutoFocusItem: true,
+   
   };
 
   const handleChange = (event) => {
@@ -67,7 +71,6 @@ const DropDown = ({
   };
 
   const handleSearchChange = (e) => {
-    
     setSearch(e.target.value);
   };
   const handleDelete = (val, e) => {
@@ -195,7 +198,7 @@ const DropDown = ({
                 placeholder="Search..."
                 fullWidth
                 autoFocus
-              onKeyDown={(e) => e.stopPropagation()} //----- (dont remove this commant)----- Prevent Select from intercepting key events
+                onKeyDown={(e) => e.stopPropagation()} //----- (dont remove this commant)----- Prevent Select from intercepting key events
               />
             </ListSubheader>
           )}
@@ -204,7 +207,7 @@ const DropDown = ({
               <MenuItem
                 disabled={
                   disabled &&
-                  (item.name === "Weekly" || item.name === "fortnight)")
+                  (item.name === "Weekly" || item.name === "fortnight")
                 }
                 value={item.name}
                 key={item.id}
@@ -213,18 +216,30 @@ const DropDown = ({
                   fontWeight: "300",
                   fontFamily: "Cambria",
                 }}
-                onMouseMove={onScroll}
+               
               >
                 {item?.change
                   ? item?.change(item?.change)
                   : Helpers.transformString(item?.name)}
-                {/* {item.name} */}
               </MenuItem>
             ))
           ) : (
             <MenuItem disabled>No options found</MenuItem>
           )}
+           {loading && (
+        <div
+          style={{
+            position: "absolute",
+            bottom: "10px",
+            width: "100%",
+            textAlign: "center",
+          }}
+        >
+          <CircularProgress size={24} sx={{color:"white"}}/>
+        </div>
+      )}
         </Select>
+       
         {error && (
           <Box
             sx={{
