@@ -411,6 +411,7 @@ const ApplicationForm = ({
   const [isFetching, setIsFetching] = useState(false);
   const [selectedState, setSelectedState] = useState(null);
   const [selectedSurity, setSelectedSurity] = useState(null);
+  const [loading, setLoading] = useState(false);
   const [selectedPersonalSurety, setSelectedPersonalSurety] = useState(null);
   const [selectedPersonalProperty, setSelectedPersonalProperty] =
     useState(null);
@@ -860,20 +861,39 @@ const ApplicationForm = ({
     name: application.lot_no,
   }));
 
-  const loadMoreItems = () => {
-    if (itemsToShow < cachedData?.length) {
-      setIsFetching(true);
-      setTimeout(() => {
-        setItemsToShow((prev) => prev + 5);
-        setIsFetching(false);
-      }, 1000);
-    }
-  };
+  // const loadMoreItems = () => {
+  //   if (itemsToShow < cachedData?.length) {
+  //     setIsFetching(true);
+  //     setTimeout(() => {
+  //       setItemsToShow((prev) => prev + 5);
+  //       setIsFetching(false);
+  //     }, 1000);
+  //   }
+  // };
 
+  // const handleScroll = (e) => {
+  //   const bottom =
+  //     e.target.scrollHeight - e.target.scrollTop === e.target.clientHeight;
+  //   if (bottom && !isFetching) {
+  //     loadMoreItems();
+  //   }
+  // };
+
+  const loadMoreItems = () => {
+    if (isFetching || loading || itemsToShow >= cachedData?.length) return;
+    setIsFetching(true);
+    setLoading(true);
+      setTimeout(() => {
+      setItemsToShow((prev) => Math.min(prev + 5, cachedData?.length));
+      setIsFetching(false);
+      setLoading(false);
+    }, 1000); 
+  };
+  
   const handleScroll = (e) => {
     const bottom =
-      e.target.scrollHeight - e.target.scrollTop === e.target.clientHeight;
-    if (bottom && !isFetching) {
+      e.target.scrollHeight - e.target.scrollTop <= e.target.clientHeight + 50; 
+    if (bottom && !isFetching && !loading) {
       loadMoreItems();
     }
   };
@@ -1420,6 +1440,7 @@ const ApplicationForm = ({
       ...(lot === true ? { lot_no: getLotno } : {}),
       created_by: role,
       ref_code: getrefCode,
+      aadhar_no:newApplicationForm.aadhar_no.replace(/\s/g, ''),
       ...(newApplicationForm.introducer_type === "employee"
         ? {
             agent_name: undefined,
@@ -1430,7 +1451,6 @@ const ApplicationForm = ({
             employee_share: undefined,
           }),
     };
-
     try {
       await dispatch(
         createDynamicResource({
@@ -1751,7 +1771,7 @@ const ApplicationForm = ({
       ).unwrap();
       if (response.status === 200) {
         await (!isHRPath
-          ? updateData()
+          ? updateData("getAllApplications")
           : dispatch(
               fetchDynamicResource({ resourceType: "getAllEmployees" })
             ));
@@ -2826,6 +2846,7 @@ const ApplicationForm = ({
                             error={ErrorMessage.chit_id}
                             isSearch
                             onScroll={handleScroll}
+                            loading={loading}
                           />
                         </Grid>
                       )}
@@ -5679,19 +5700,14 @@ const ApplicationForm = ({
                               xs={6}
                               mt={8}
                             >
-                              {role === "senior_manager" &&
-                              editApplication?.app_final_approval !== true ? (
+                              {(role === "senior_manager" && selectedData?.surety_type !== null && editApplication?.app_final_approval == false )  ? (
                                 <Box
                                   sx={{ float: "left" }}
                                   onClick={() => setTriggerRejectedtAlert(true)}
                                 >
                                   <SubmitButton text={"Rejected"} />
                                 </Box>
-                              ) : (role === "general_manager" &&
-                                  selectedData?.surety_type !== null) ||
-                                ("" &&
-                                  editApplication?.app_first_approval !==
-                                    true) ? (
+                              ) : (role === "general_manager" && selectedData?.surety_type !== null && editApplication?.app_first_approval == false) ? (
                                 <Box
                                   sx={{ float: "left" }}
                                   onClick={() =>
@@ -5700,7 +5716,7 @@ const ApplicationForm = ({
                                 >
                                   <SubmitButton text={"Reconsider"} />
                                 </Box>
-                              ) : role === "general_manager" ? (
+                              ) : (role === "general_manager" &&  editApplication?.surety_type == null) ? (
                                 <Box
                                   sx={{ float: "left" }}
                                   onClick={() => setSelected(data[0].name)}
@@ -5719,26 +5735,21 @@ const ApplicationForm = ({
                               mt={8}
                               // onClick={handleRequestClick}
                             >
-                              {role === "senior_manager" &&
-                              editApplication?.app_final_approval !== true ? (
+                              {(role === "senior_manager" && selectedData?.surety_type !== null && editApplication?.app_final_approval == false) ? (
                                 <Box
                                   sx={{ float: "right" }}
                                   onClick={handleFinalApproval}
                                 >
                                   <SubmitButton text={"Approved"} />
                                 </Box>
-                              ) : (role === "general_manager" &&
-                                  selectedData?.surety_type !== null) ||
-                                ("" &&
-                                  editApplication?.app_first_approval !==
-                                    true) ? (
+                              ) :  (role === "general_manager" && selectedData?.surety_type !== null && editApplication?.app_first_approval == false) ? (
                                 <Box
                                   sx={{ float: "right" }}
                                   onClick={handleFirstApproval}
                                 >
                                   <SubmitButton text={"Approved"} />
                                 </Box>
-                              ) : role === "general_manager" ? (
+                              ) : (role === "general_manager" &&  editApplication?.surety_type == null) ? (
                                 <Box
                                   sx={{ float: "right" }}
                                   onClick={handleSaveSurety}
