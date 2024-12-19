@@ -41,6 +41,7 @@ const Dashboard = () => {
 
   const EIGHT_HOURS_IN_MS = 8 * 60 * 60 * 1000;
 
+
   const role = cookies.get("emp_role");
 
   const logout = async () => {
@@ -66,6 +67,7 @@ const Dashboard = () => {
         await auth.signOut();
         cookies.remove("emp_role");
         cookies.remove("department");
+        cookies.remove("emp_id");
         navigation("/login");
       }
     } catch (error) {
@@ -82,7 +84,7 @@ const Dashboard = () => {
     }, EIGHT_HOURS_IN_MS);
   };
 
-  accessCookieAndScheduleLogout();
+ accessCookieAndScheduleLogout();
 
   const arr = [
     {

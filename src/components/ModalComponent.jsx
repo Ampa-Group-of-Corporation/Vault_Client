@@ -151,7 +151,7 @@ const ModalComponent = ({
   const [chitId, setChitId] = useState("");
   const [chitDetails, setChitDetails] = useState(null);
   const [applicantData, setApplicantData] = useState(null);
-  const [transfered, setTransfered] = useState([]);
+  const transferedData = useSelector((state) => state.resource.globalStore.getAllTransferedApplications)
   const dispatch = useDispatch();
 
   useEffect(() => {
@@ -203,17 +203,14 @@ const ModalComponent = ({
   const getAllBranch = useSelector((state) =>
     getResourceCode(state, "getAllBranches")
   );
-  const getTransferapplication = async () => {
-    try {
-      const response = await instance.get("getAllTransferedApplications");
-      setTransfered(response?.data?.data, "transferApplication");
-    } catch (error) {
-      console.error("Error fetching transfer applications:", error);
-    }
-  };
-  useEffect(() => {
-    getTransferapplication();
-  }, []);
+ 
+  // useEffect(() => {
+  //   if(!transferedData){
+  //     dispatch(fetchDynamicResource({
+  //       resourceType: "getAllTransferedApplications",
+  //     }))
+  //   }
+  // }, [transferedData]);
 
   const handleTransferChange = (e) => {
     const { name, value } = e.target;
@@ -286,7 +283,7 @@ const ModalComponent = ({
 
         const latestPaidInstallment = filteredApplication?.installment_dues?.find((item) => {
           if (item?.ins_paid === "paid") {
-            const isTransferred = transfered?.some(
+            const isTransferred = transferedData?.data?.data?.some(
               (transferItem) =>
                 transferItem.latest_paid_insNo === item.ins_no &&
                 transferItem.is_transfered_member === true
@@ -445,43 +442,7 @@ const ModalComponent = ({
       }
     }
   };
-  // const handleSubmit = async () => {
-  //   setLoading(true);
-  //   try {
-  //     setLoading(true);
-  //     const updatedData = {
-  //       ...seriesCreation,
-  //       chit_id: `MC${seriesCreation.chit_id}`.toUpperCase(),
-  //       amount: convertAmount,
-  //       created_by: role,
-  //       updated_by: role,
-  //       is_group_fee: true,
-  //       is_transferfee: true,
-  //     };
-  //     const response = await instance.post("createGroup", updatedData);
-  //     // const responseData = await instance.get("getGroups");
-  //     // console.log("Group created", responseData);
-  //     if (response.status === 200) {
-  //       setLoading(true);
-  //       setSeriesCreation({
-  //         chit_id: "",
-  //         amount: "",
-  //         monthly_due: "",
-  //         member: "",
-  //         duration_type: "",
-  //         branch: "",
-  //       });
-  //       onClose();
-  //       toast.success("Group created Successfully !");
-  //       update();
-  //     }
-  //   } catch (error) {
-  //     setLoading(false);
-  //     console.error("Error submitting form:", error);
-  //     toast.error("Please fill all the mandatory fields!");
-  //   }
-  // };
-
+ 
   const handleSubmit = async () => {
     setLoading(true);
     const updatedData = {
@@ -516,6 +477,7 @@ const ModalComponent = ({
             resourceType: "getGroups",
           })
         );
+        await dispatch(fetchDynamicResource({ resourceType: "getAllChits" }));
         setLoading(false);
         onClose();
         update();
@@ -685,14 +647,6 @@ const ModalComponent = ({
     setBranchUpdate(selectedBranch);
   };
 
-  useEffect(() => {
-    dispatch(
-      fetchDynamicResource({
-        resourceType: "getAllBranches",
-      })
-    );
-  }, [dispatch]);
-
   const handleBranchAdd = async () => {
     const newBranch = {
       branches: [inputFields[0].value],
@@ -709,11 +663,8 @@ const ModalComponent = ({
           errorMessage: "Failed to create branch",
         })
       ).unwrap();
-      await dispatch(
-        fetchDynamicResource({
-          resourceType: "getAllBranches",
-        })
-      ).unwrap();
+      await dispatch(fetchDynamicResource({resourceType: "getAllBranches"}))
+     .unwrap();
     } catch (error) {
       console.error("Error fetching branch:", error);
     }
@@ -725,6 +676,7 @@ const ModalComponent = ({
     id: item.id,
     name: item.branch,
   }));
+
   useEffect(() => {
     if (branchUpdate) {
       const matchedBranchId = getAllBranch?.branches?.find(
@@ -755,11 +707,8 @@ const ModalComponent = ({
           errorMessage: "Failed to update branch",
         })
       ).unwrap();
-      await dispatch(
-        fetchDynamicResource({
-          resourceType: "getAllBranches",
-        })
-      ).unwrap();
+      await dispatch(fetchDynamicResource({resourceType: "getAllBranches"}))
+     .unwrap();
     } catch (error) {
       console.error("Error fetching branch:", error);
     }
@@ -779,19 +728,6 @@ const ModalComponent = ({
     }
   }, [branchUpdate, getAllBranch]);
 
-  // const handleBranchDelete = async () => {
-  //   const deleteBranch = {
-  //     branch: branchUpdate,
-  //   };
-  //   const response = await instance.delete(
-  //     `deleteBranch?branch_id=${branchId}`,
-  //   );
-  //   console.log(response, "deleteBranch");
-  //   const responseData = await instance.post("getAllBranches", branchUpdate);
-
-  //   onClose(false);
-  // };
-
   const handleBranchDelete = async () => {
     try {
       const deleteBranch = {
@@ -801,11 +737,8 @@ const ModalComponent = ({
         `deleteBranch?branch_id=${branchId}`
       );
       if (response?.status === 200) {
-        await dispatch(
-          fetchDynamicResource({
-            resourceType: "getAllBranches",
-          })
-        ).unwrap();
+        await dispatch(fetchDynamicResource({resourceType: "getAllBranches"}))
+       .unwrap();
         console.log(response, "deleteBranch");
         onClose(false);
       }

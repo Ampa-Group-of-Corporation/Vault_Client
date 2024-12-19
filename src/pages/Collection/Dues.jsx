@@ -32,9 +32,10 @@ export default function Dues() {
   const [selectedRowData, setSelectedRowData] = useState(null);
   const loading = useSelector((state) => state.resource.loading);
   const [hoverIndex, setHoverIndex] = useState(null);
-  const getAllChits = useSelector((state) => getResourceCode(state,"getAllChits"));
-  const getAllUnpaid = useSelector((state) => getResourceCode(state,"getAllUnpaidDues"));
-  const application = useSelector((state) => getResourceCode(state,"getAllApplications"));
+  const getAllChits = useSelector((state) => state.resource.globalStore.getAllChits)
+  const getAllUnpaid = useSelector((state) => state.resource.globalStore.getAllUnpaidDues);
+  // const getAllUnpaid = useSelector((state) => getResourceCode(state,"getAllUnpaidDues"));
+  const application = useSelector((state) => state.resource.globalStore.getAllApplications);
 
   const dispatch = useDispatch();
   const [filterState, setFilterState] = useState({
@@ -55,12 +56,43 @@ export default function Dues() {
       searchFilter: searchValue.toLowerCase(),
     }));
   };
-  useEffect(()=>{dispatch(fetchDynamicResource({resourceType:"getAllApplications"}))},[dispatch])
-  useEffect(()=> {dispatch(fetchDynamicResource({resourceType:"getAllUnpaidDues"}))},[dispatch])
+
+  const getInstaments = async (applicant_id) => {
+    if (!applicant_id) return;
+    try {
+      await dispatch(
+        fetchDynamicResource({
+          resourceType: "getInstallmentsById",
+          applicantId: applicant_id,
+        })
+      );
+    } catch (e) {
+      console.error("Error fetching installments:", e);
+    }
+  };
+
+  const openApplicationModel = (rowData) => {
+    setSelectedRowData(rowData); 
+    setDueShowForm(true); 
+    if (rowData?.applicant_id) {
+      getInstaments(rowData.applicant_id); 
+    }
+  };
+  
+  useEffect(()=>{
+    if(!application)
+    dispatch(fetchDynamicResource({resourceType:"getAllApplications"}))
+  },[application])
+
+  useEffect(()=> {
+    if(!getAllUnpaid){
+      dispatch(fetchDynamicResource({resourceType:"getAllUnpaidDues"}))
+    }
+  },[getAllUnpaid])
 
   const getPreApplication = useMemo(() => {
     return application
-      .filter(
+      ?.filter(
         (item) =>
           item?.app_final_approval === true &&
           Array.isArray(item?.installment_dues) &&
@@ -72,13 +104,13 @@ export default function Dues() {
       }));
   }, [application]);
   
-console.log(getPreApplication,"getPreApplication==");
+
 let timeout;
 useEffect(() => {
-  if (getPreApplication.length > 0) {
+  if (getPreApplication?.length > 0) {
     clearTimeout(timeout);
     timeout = setTimeout(() => {
-      getPreApplication.forEach(({ applicantId, chitId }) => {
+      getPreApplication?.forEach(({ applicantId, chitId }) => {
         dispatch(
           fetchDynamicResource({
             resourceType: `preApplication?applicant_id=${applicantId}&chit_id=${chitId}`,
@@ -91,12 +123,12 @@ useEffect(() => {
 
   
   const applicationChitMatch = getAllUnpaid?.installments?.filter((e) => {
-    const chitIdMatch = filterState.filteredall
+    const chitIdMatch = filterState?.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
       : true;
 
-    const filterdName = filterState.searchFilter
-      ? e.member_name?.toLowerCase().includes(filterState.searchFilter)
+    const filterdName = filterState?.searchFilter
+      ? e.full_name?.toLowerCase().includes(filterState.searchFilter)
       : true;
 
     return chitIdMatch && filterdName;
@@ -113,10 +145,10 @@ useEffect(() => {
     setModalType("charges & discount");
     setModalOpen(true);
   };
-  const openApplicationModel = (rowData) => {
-    setSelectedRowData(rowData);
-    setDueShowForm(true);
-  };
+  // const openApplicationModel = (rowData) => {
+  //   setSelectedRowData(rowData);
+  //   setDueShowForm(true);
+  // };
   const closeModal = () => {
     setModalOpen(false);
     setModalType("");
@@ -227,12 +259,19 @@ useEffect(() => {
                     <Loader />
                   </Dialog>
                 ) : (
+                    // <TableComponent
+                    //   heading={allAplicationHeading}
+                    //   rows={applicationChitMatch}
+                    //   openModal={true}
+                    //   selectedData={openApplicationModel}
+                    // />
                     <TableComponent
-                      heading={allAplicationHeading}
-                      rows={applicationChitMatch}
-                      openModal={true}
-                      selectedData={openApplicationModel}
-                    />
+  heading={allAplicationHeading}
+  rows={applicationChitMatch}
+  openModal={true} // or pass `true` if needed
+  selectedData={openApplicationModel} // Pass the row data to the function
+/>
+
                   )}
                   </Box>
             )}
@@ -261,7 +300,8 @@ useEffect(() => {
                 selectedData={selectedRowData}
                 modelDues
                 modalForm
-                openTransferModal={openTransferModal}
+                openTransferModal
+                getIns={getInstaments}
               />
              </Box>
             )}

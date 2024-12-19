@@ -7,7 +7,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import React, { useEffect, useState, useMemo, useRef } from "react";
+import React, { useEffect, useState, useMemo, useRef, useCallback } from "react";
 import SideBarTab from "./SideBarTab";
 import InputComponent from "./InputComponent";
 import DropDown from "./DropDown";
@@ -398,8 +398,8 @@ const ApplicationForm = ({
   updateApi,
   configrationText,
   branchList,
-  updateData,
   back,
+  getIns
 }) => {
   const [selected, setSelected] = useState(data[0].name);
   const [sliderValue, setSliderValue] = useState([5, 30]);
@@ -437,12 +437,14 @@ const ApplicationForm = ({
   const [terminationDate, setTerminationDate] = useState("");
   const [firstAuctionDate, setFirstAuctionDate] = useState("");
   const [nextAuctionDate, setNextAuctionDate] = useState("");
-  const employeeList = useSelector((state) =>
-    getResourceCode(state, "getAllEmployees")
-  );
-  const getAllApplications = useSelector((state) =>
-    getResourceCode(state, "getAllApplications")
-  );
+  const employeeList = useSelector((state) => state.resource.globalStore.getAllEmployees);
+  // const getAllApplications = useSelector((state) =>
+  //   getResourceCode(state, "getAllApplications")
+  // );
+  const getAllApplications  = useSelector((state) => state.resource.globalStore.getAllApplications)
+  // const employeeList = useSelector((state) =>
+  //   getResourceCode(state, "getAllEmployees")
+  // );
   const getAllBranch = useSelector((state) =>
     getResourceCode(state, "getAllBranches")
   );
@@ -451,13 +453,16 @@ const ApplicationForm = ({
   const getAllChits = useSelector((state) =>
     getResourceCode(state, "getAllChits")
   );
+  const getSingleInstallment = useSelector((state) =>
+    getResourceCode(state, "getInstallmentsById")
+  );
   const [isAddTaxDetailsOpen, setIsAddTaxDetailsOpen] = useState(false);
   const dispatch = useDispatch();
   const [reconsiderInputValue, setReconsiderInputValue] = useState("");
   const [rejectedInputValue, setRejectedInputValue] = useState("");
   const [paymentSurety, setPaymentSurety] = useState(false);
   const [selectedProperties, setSelectedProperties] = useState(null);
-  const [singleInstalment, setSingleInstalment] = useState([]);
+
   const {
     duration,
     next_auction_date,
@@ -495,7 +500,6 @@ const ApplicationForm = ({
     }
   );
   const [taxData, setTaxData] = useState(latestUpdate || {});
-
   const [lot, setLOT] = useState(false);
   const [lotList, setLotList] = useState(null);
   const [collectState, setCollectState] = useState({
@@ -507,7 +511,7 @@ const ApplicationForm = ({
 
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
-  console.log(role, "role...");
+  const cashierExecutive = cookies.get("emp_name")
   const gridRef = useRef(null);
   const { navigate } = useNavigate();
 
@@ -590,55 +594,62 @@ const ApplicationForm = ({
     payment_type: {
       deposit_bank: "",
       source_bank: "",
-      cheque_trans_no: "",
-      cheque_trans_date: "",
+      "cheque-trans_no": "",
+      "cheque-trans_date": "",
     },
     cashier_comment: "",
     cashier_executive: "",
   });
 
   const handleCollectionChange = ({ target: { name, value } }) => {
-    if (name.startsWith("payment_type.")) {
-      const fieldName = name.split(".")[1];
-      setCollectionDetails((prev) => ({
-        ...prev,
-        payment_type: {
-          ...prev.payment_type,
-          [fieldName]: value,
-        },
-      }));
-    } else {
-      setCollectState((prev) => ({
-        ...prev,
-        selectedChargedValue:
-          name === "amount_type"
-            ? value === "charges"
-            : prev.selectedChargedValue,
-        selectedMode: name === "mode_of_payment" ? value : prev.selectedMode,
-        dropdownValue: name === "charge_type" ? value : prev.dropdownValue,
-      }));
-
-      setCollectionDetails((prev) => ({
-        ...prev,
-        [name]: value,
-      }));
-    }
-  };
-
-  const getAllProposed = async () => {
     try {
-      const response = await instance.get(
-        `getInstallmentsById?applicant_id=${editApplication?.applicant_id}`
-      );
-      setSingleInstalment(response?.data?.installments);
-      console.log(response?.data);
+      if (name.startsWith("payment_type.")) {
+        const fieldName = name.split(".")[1];   
+        setCollectionDetails((prev) => ({
+          ...prev,
+          payment_type: {
+            ...prev.payment_type,
+            [fieldName]: value,
+          },
+        }));
+      } else {
+        setCollectState((prev) => ({
+          ...prev,
+          selectedChargedValue: 
+            name === "amount_type"
+              ? value === "charges"
+              : prev.selectedChargedValue,
+          selectedMode: 
+            name === "mode_of_payment" 
+              ? value 
+              : prev.selectedMode,
+          dropdownValue: 
+            name === "charge_type" 
+              ? value 
+              : prev.dropdownValue,
+        }));
+  
+        setCollectionDetails((prev) => ({
+          ...prev,
+          [name]: value,
+        }));
+      }
     } catch (error) {
-      console.error("Error fetching data:", error);
+      console.error('Error in form handling:', error);
     }
   };
-  useEffect(() => {
-    getAllProposed();
-  }, []);
+
+  // useEffect(() => {
+  //   if (selected === "records" ) {
+  //    dispatch(fetchDynamicResource({
+  //     resourceType:`getInstallmentsById`,
+  //     applicantId:editApplication?.applicant_id
+  //    }))
+  //   }
+  // }, [selected]);
+
+  
+
 
   const handleSaveCollection = async () => {
     const payload = {
@@ -654,8 +665,8 @@ const ApplicationForm = ({
       ) && {
         payment_type: {
           deposit_bank: collectionDetails.payment_type.deposit_bank,
-          cheque_trans_no: collectionDetails.payment_type.cheque_trans_no,
-          cheque_trans_date: collectionDetails.payment_type.cheque_trans_date,
+          "cheque-trans_no": collectionDetails.payment_type["cheque-trans_no"],
+          "cheque-trans_date": collectionDetails.payment_type["cheque-trans_date"],
           ...(collectionDetails.mode_of_payment === "Cheque" && {
             source_bank: collectionDetails.payment_type.source_bank,
           }),
@@ -666,7 +677,7 @@ const ApplicationForm = ({
         lot_no: collectionDetails.lot_no,
       }),
       available_amount: collectionDetails.available_amount,
-      cashier_executive: collectionDetails.cashier_executive,
+      cashier_executive:cashierExecutive,
       cashier_comment: collectionDetails.cashier_comment,
     };
     console.log(payload);
@@ -696,8 +707,8 @@ const ApplicationForm = ({
           payment_type: {
             deposit_bank: "",
             source_bank: "",
-            cheque_trans_no: "",
-            cheque_trans_date: "",
+            "cheque-trans_no": "",
+            "cheque-trans_date": "",
           },
           cashier_comment: "",
           cashier_executive: "",
@@ -850,13 +861,13 @@ const ApplicationForm = ({
     name: chit.name,
   }));
 
-  const filteredApplications = getAllApplications.filter(
+  const filteredApplications = getAllApplications?.filter(
     (application) =>
       application.chit_id?.toLowerCase() ===
       editApplication?.surety_chit_id?.toLowerCase()
   );
 
-  const applicantOptions = filteredApplications.map((application, index) => ({
+  const applicantOptions = filteredApplications?.map((application, index) => ({
     id: index,
     name: application.lot_no,
   }));
@@ -898,6 +909,12 @@ const ApplicationForm = ({
     }
   };
 
+  // useEffect(()=>{
+  //   if(modelDues){
+  //     getIns(editApplication?.applicant_id)
+  //   }
+  // },[])
+   
   const handleSaveSurety = async () => {
     const postData = {
       updated_by: role,
@@ -953,7 +970,7 @@ const ApplicationForm = ({
       ).unwrap();
       if (response.status === 200) {
         setSelected(data[0].name);
-        await updateData();
+        await dispatch(fetchDynamicResource({resourceType:"getAllApplications"}))
       }
     } catch (error) {
       console.error("Error updating surety details:", error);
@@ -978,7 +995,7 @@ const ApplicationForm = ({
       );
       if (response.status === 200) {
         setSelected(data[0].name);
-        await updateData();
+        await dispatch(fetchDynamicResource({resourceType:"getAllApplications"}))
       }
     } catch (e) {
       Helpers.notifyError(e);
@@ -1007,7 +1024,7 @@ const ApplicationForm = ({
       setReconsiderInputValue("");
       if (response.status === 200) {
         setSelected(data[0].name);
-        await updateData();
+        await dispatch(fetchDynamicResource({resourceType:"getAllApplications"}))
       }
     } catch (e) {
       Helpers.notifyError(e);
@@ -1032,7 +1049,7 @@ const ApplicationForm = ({
       );
       if (response.status === 200) {
         setSelected(data[0].name);
-        await updateData();
+        await dispatch(fetchDynamicResource({resourceType:"getAllApplications"}))
       }
     } catch (e) {
       Helpers.notifyError(e);
@@ -1060,7 +1077,8 @@ const ApplicationForm = ({
       );
       if (response.payload.status === 200) {
         setSelected(data[0].name);
-         await updateData()
+        await dispatch(fetchDynamicResource({resourceType:"getAllApplications"}))
+
       }
     } catch (e) {
       Helpers.notifyError(e);
@@ -1088,7 +1106,7 @@ const ApplicationForm = ({
       );
       if (response.payload.status === 200) {
         setSelected(data[0].name);
-         await updateData()
+        await dispatch(fetchDynamicResource({resourceType:"getAllApplications"}))
       }
     } catch (e) {
       Helpers.notifyError(e);
@@ -1115,7 +1133,7 @@ const ApplicationForm = ({
       );
       if (response.status === 200) {
         setSelected(data[0].name);
-        await updateData();
+        await dispatch(fetchDynamicResource({resourceType:"getAllApplications"}))
         setTriggerRejectedtAlert(false);
         setRejectedInputValue("");
       }
@@ -1295,18 +1313,26 @@ const ApplicationForm = ({
     }
   };
 
-  const getIntroducer = employeeList.map((e, index) => ({
+  const getIntroducer = employeeList?.map((e, index) => ({
     id: index + 1,
     name: e.full_name,
   }));
-
+  console.log(employeeList,"employeeList");
   const getrefCode = employeeList?.find(
     (e) => e.full_name === refCode
   )?.ref_code;
 
+  // const handleGetemployee = useCallback(()=>{
+  //   if(!employeeList){
+  //   dispatch(fetchDynamicResource({ resourceType: "getAllEmployees" }))
+  //   }
+  // },[employeeList])
+ 
   useEffect(() => {
-    dispatch(fetchDynamicResource({ resourceType: "getAllEmployees" }));
-  }, [dispatch]);
+    if(!employeeList){
+      dispatch(fetchDynamicResource({ resourceType: "getAllEmployees" }));
+    }
+  }, [employeeList]);
 
   const isHRPath = pathname === "/hr" || pathname === "/hr/employeelist";
 
@@ -1737,10 +1763,9 @@ const ApplicationForm = ({
       [name]: parsedValue,
     }));
   };
- console.log(editApplication,"edit==");
   const getLotList = getAllApplications
-    .filter((app) => app.chit_id === lotList)
-    .map((app, index) => ({
+    ?.filter((app) => app.chit_id === lotList)
+    ?.map((app, index) => ({
       id: index + 1,
       name: app.lot_no,
     }));
@@ -1769,12 +1794,9 @@ const ApplicationForm = ({
             : "Failed to update application",
         })
       ).unwrap();
+      console.log(response);
       if (response.status === 200) {
-        await (!isHRPath
-          ? updateData("getAllApplications")
-          : dispatch(
-              fetchDynamicResource({ resourceType: "getAllEmployees" })
-            ));
+        await dispatch(fetchDynamicResource({resourceType:"getAllApplications"}))
         setSelected(data[0].name);
       }
     } catch (e) {
@@ -5700,14 +5722,14 @@ const ApplicationForm = ({
                               xs={6}
                               mt={8}
                             >
-                              {(role === "senior_manager" && selectedData?.surety_type !== null && editApplication?.app_final_approval == false )  ? (
+                              {(role === "senior_manager" && editApplication?.surety_type !== null && editApplication?.app_final_approval == false )  ? (
                                 <Box
                                   sx={{ float: "left" }}
                                   onClick={() => setTriggerRejectedtAlert(true)}
                                 >
                                   <SubmitButton text={"Rejected"} />
                                 </Box>
-                              ) : (role === "general_manager" && selectedData?.surety_type !== null && editApplication?.app_first_approval == false) ? (
+                              ) : (role === "general_manager" && editApplication?.surety_type !== null && editApplication?.app_first_approval == false) ? (
                                 <Box
                                   sx={{ float: "left" }}
                                   onClick={() =>
@@ -5735,14 +5757,14 @@ const ApplicationForm = ({
                               mt={8}
                               // onClick={handleRequestClick}
                             >
-                              {(role === "senior_manager" && selectedData?.surety_type !== null && editApplication?.app_final_approval == false) ? (
+                              {(role === "senior_manager" && editApplication?.surety_type !== null && editApplication?.app_final_approval == false) ? (
                                 <Box
                                   sx={{ float: "right" }}
                                   onClick={handleFinalApproval}
                                 >
                                   <SubmitButton text={"Approved"} />
                                 </Box>
-                              ) :  (role === "general_manager" && selectedData?.surety_type !== null && editApplication?.app_first_approval == false) ? (
+                              ) :  (role === "general_manager" && editApplication?.surety_type !== null && editApplication?.app_first_approval == false) ? (
                                 <Box
                                   sx={{ float: "right" }}
                                   onClick={handleFirstApproval}
@@ -5818,7 +5840,7 @@ const ApplicationForm = ({
                             data={getIntroducer}
                             name={"reporting_manager"}
                             value={editApplication.reporting_manager}
-                            onChange={handleApplicationEdit}
+                            onChange={handleInputChange}
                           />
                         </Grid>
                       )}
@@ -6354,9 +6376,9 @@ const ApplicationForm = ({
                             <InputComponent
                               isLabel
                               label="Cheque/Trans No"
-                              name="payment_type.cheque_trans_no"
+                              name="payment_type.cheque-trans_no"
                               value={
-                                collectionDetails.payment_type.cheque_trans_no
+                                collectionDetails.payment_type["cheque-trans_no"]
                               }
                               size="small"
                               onChange={handleCollectionChange}
@@ -6365,9 +6387,9 @@ const ApplicationForm = ({
                           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                             <DateComponent
                               label="Cheque/Trans Date"
-                              name="payment_type.cheque_trans_date"
+                              name="payment_type.cheque-trans_date"
                               value={
-                                collectionDetails.payment_type.cheque_trans_date
+                                collectionDetails.payment_type["cheque-trans_date"]
                               }
                               onChange={handleCollectionChange}
                             />
@@ -6416,9 +6438,10 @@ const ApplicationForm = ({
                           isLabel
                           label="Cashier Name"
                           name="cashier_executive"
-                          value={collectionDetails.cashier_executive}
+                          value={cashierExecutive}
                           size="small"
                           onChange={handleCollectionChange}
+                          disabled
                         />
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -6475,7 +6498,7 @@ const ApplicationForm = ({
                         </div>
                         <TableComponent
                           heading={installmentDues}
-                          rows={singleInstalment}
+                          rows={getSingleInstallment?.installments}
                         />
                       </Box>
                     </Grid>

@@ -26,7 +26,7 @@ const Dashboard = () => {
   const [selectedSeries, setSelectedSeries] = useState(false);
   const [modelCreation, setModelCreation] = useState(false);
   const [adminModal, setAdminModal] = useState(false);
-  const [chitIds, setChitIds] = useState([]);
+  const allChits = useSelector((state) => state.resource.globalStore.getAllChits )
   const [filteredChitIds, setFilteredChitIds] = useState("");
   const [selectedDate, setSelectedDate] = useState(null);
   const [selectedAdmin, setSelectedAdmin] = useState(false);
@@ -109,16 +109,7 @@ const Dashboard = () => {
     { id: 6, head: "active_status" },
   ];
 
-  const fetchChitIds = async () => {
-    try {
-      const response = await instance.get("getAllChits");
-      if (response.status === 200) {
-        setChitIds(response?.data);
-      }
-    } catch (error) {
-      console.error("Error fetching chit IDs:", error);
-    }
-  };
+
 
   const getAllGroupsDetails = async () => {
     await dispatch(
@@ -129,10 +120,6 @@ const Dashboard = () => {
   };
   useEffect(() => {
     getAllGroupsDetails();
-  }, []);
-
-  useEffect(() => {
-    fetchChitIds();
   }, []);
 
   const date = selectedDate
@@ -239,7 +226,7 @@ const Dashboard = () => {
                 isLabel
                 label={"Chit Id"}
                 isSearch
-                data={chitIds}
+                data={allChits}
                 value={filteredChitIds}
                 onChange={(e) => setFilteredChitIds(e.target.value)}
               />

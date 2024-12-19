@@ -313,18 +313,15 @@ const Application = () => {
   const [modalType, setModalType] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [selectedRowData, setSelectedRowData] = useState(false);
-  const getAllBranch = useSelector((state) =>
-    getResourceCode(state, "getAllApplications")
-  );
-  const applications = useSelector((state) =>
-    getResourceCode(state, "getAllApplications")
-  );
+
+  // const applications = useSelector((state) =>
+  //   getResourceCode(state, "getAllApplications")
+  // );
+  const applications = useSelector((state) => state.resource.globalStore.getAllApplications)
   const getMainApplication = useSelector((state) =>
     getResourceCode(state, "getMainApplication")
   );
-  const getAllChits = useSelector((state) =>
-    getResourceCode(state, "getAllChits")
-  );
+  const getAllChits = useSelector((state) => state.resource.globalStore.getAllChits)
   const getTransferedApplications = useSelector((state) =>
     getResourceCode(state, "getAllTransferedApplications")
   );
@@ -354,7 +351,6 @@ const Application = () => {
 
   useEffect(() => {
     const resourceMapping = {
-      0: ["getAllApplications"],
       2: ["getAllTransferedApplications"],
       3: ["getMainApplication"],
     };
@@ -366,27 +362,33 @@ const Application = () => {
     }
   }, [selected, dispatch]);
 
-  const updateData = async (endpoint) => {
-    try {
-      const response = await instance.get(endpoint); // Use the dynamic endpoint
-      if (response?.data) {
-        setDevApplication(response?.data); // Update the application state
-        if (selectedRowData) {
-          const updatedSelected = response.data.find(
-            (row) => row.id === selectedRowData.id
-          );
-          setSelectedRowData(updatedSelected || {}); // Update the selected row data
-        }
-      }
-    } catch (err) {
-      console.error(`Error fetching data from ${endpoint}:`, err);
+  useEffect(()=>{
+    if(!applications){
+      dispatch(fetchDynamicResource({resourceType:"getAllApplications"}))
     }
-  };
+  },[applications])
+
+  // const updateData = async () => {
+  //   try {
+  //     const response = await dispatch(fetchDynamicResource({resourceType:"getAllApplications"}));
+  //     if (response?.payload?.data) {
+  //       setDevApplication(response?.payload?.data)
+  //       if (selectedRowData) {
+  //         const updatedSelected = response?.payload?.data.find(
+  //           (row) => row.id === selectedRowData.id
+  //         );
+  //         setSelectedRowData(updatedSelected || {});
+  //       }
+  //     }
+  //   } catch (err) {
+  //     console.error(err);
+  //   }
+  // };
   
- 
-useEffect(()=>{
-   updateData()
-},[])
+// useEffect(()=>{
+//    updateData()
+// },[])
+
 
   const allAplicationHeading = [
     {
@@ -402,7 +404,7 @@ useEffect(()=>{
       id: 5,
       head: "full_name",
       change: (e) => {
-        return (e.full_name = "Introducer Name");
+        return (e.full_name = "Name");
       },
     },
     { id: 7, head: "customer_type" },
@@ -417,7 +419,7 @@ useEffect(()=>{
   const insNoOneApplications = getMainApplication?.applications?.filter(
     (item) => (item.ins_no === 1) && (item?.ins_first_approval && item.ins_final_approval) === true
   );
-  const rejectedApp = devApplication.filter((item) => item.reject_app === true);
+  const rejectedApp = devApplication?.filter((item) => item.reject_app === true);
   const handleChitId = (e) => {
     const chitId = e.target.value;
     setFilteredChitIds(chitId);
@@ -478,7 +480,8 @@ useEffect(()=>{
       }));
     }
   };
-  const fillteredApp = devApplication?.filter(
+
+  const fillteredApp = applications?.filter(
     (app) => app?.app_status !== "Application Transfered"
   );
   const applicationChitMatch = fillteredApp?.filter((e) => {
@@ -514,7 +517,7 @@ useEffect(()=>{
         })
       : [];
 
-  const rejectdFilter = rejectedApp.filter((e) => {
+  const rejectdFilter = rejectedApp?.filter((e) => {
     const chitIdMatch = rejectState.filteredall
       ? e.chit_id?.toLowerCase().includes(rejectState.filteredall.toLowerCase())
       : true;
@@ -759,7 +762,7 @@ useEffect(()=>{
       })
     );
   };
-  const separatedData = applications.map(({ id, full_name, lot_no }) => {
+  const separatedData = applications?.map(({ id, full_name, lot_no }) => {
     return {
       id,
       name: `${full_name} (${lot_no})`,
@@ -892,8 +895,8 @@ useEffect(()=>{
                       <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
                         <SearchComponent
                           isLabel
-                          labelSearch={"Introducer Name"}
-                          placeholder="Search Introducername"
+                          labelSearch={"Full Name"}
+                          placeholder="Search Fullname"
                           value={filterState.searchFilter}
                           onChange={handleSearch}
                         />
@@ -961,7 +964,7 @@ useEffect(()=>{
                   setHoverIndex={setHoverIndex}
                   selectedData={selectedRowData}
                   modelApplication
-                  updateData={updateData}
+                  // updateData={updateData}
                 />
               )}
               {selected === 1 && (
