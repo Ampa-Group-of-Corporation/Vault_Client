@@ -72,7 +72,8 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
       width:'220px',
       minWidth:'200px',
       border: 'none',
-      whiteSpace:'nowrap'
+      whiteSpace:'nowrap',
+      height:"100vh"
     }}
     rootStyles={{
       [`.css-dip3t8`]: {
@@ -124,10 +125,7 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
         <div
           className="sideBar-scroll"
           ref={scrollTopRef}
-          style={{
-            height: "80vh",
-            overflow: "auto",
-          }}
+          
         >
           {navItems?.map((item, index) => (
             <div key={item.id} onClick={() => handleMenuClick(item)}>
@@ -209,8 +207,6 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
             </div>
           ))}
         </div>
-
-        <span className="expander iconoir-arrow-right"></span>
       </div>
   </Sidebar>
   

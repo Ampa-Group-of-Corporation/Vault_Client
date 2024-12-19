@@ -38,7 +38,8 @@ export default function Paid() {
   const loading = useSelector((state) => state.resource.loading);
   const [hoverIndex, setHoverIndex] = useState(null);
   const getAllChits = useSelector((state) => getResourceCode(state,"getAllChits"));
-  const getPaid = useSelector((state) => getResourceCode(state,"getAllPaidInstallments"));
+  const getPaid = useSelector((state) => state.resource.globalStore.getAllPaidInstallments);
+  // const getPaid = useSelector((state) => getResourceCode(state,"getAllPaidInstallments"));
   const [devApplication,setDevApplication] = useState(getPaid)
 
   const dispatch = useDispatch()
@@ -62,25 +63,26 @@ export default function Paid() {
     }));
   };
 
-  const applicationChitMatch = devApplication?.installments?.filter((e) => {
+  const applicationChitMatch = getPaid?.installments?.filter((e) => {
     const chitIdMatch = filterState.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
       : true;
 
     const filterdName = filterState.searchFilter
-      ? e.member_name?.toLowerCase().includes(filterState.searchFilter)
+      ? e.full_name?.toLowerCase().includes(filterState.searchFilter)
       : true;
-
     return chitIdMatch && filterdName;
   });
-
   const handleReset = () => {
     setFilterState({
       filteredall: "",
       searchFilter: "",
     });
   }; 
-  useEffect (() => { dispatch(fetchDynamicResource({resourceType:"getAllPaidInstallments"}))},[dispatch])
+  useEffect (() => { 
+    if(!getPaid)
+    dispatch(fetchDynamicResource({resourceType:"getAllPaidInstallments"}))
+  },[getPaid])
 
   const updateData = async () => {
     try {
@@ -98,9 +100,9 @@ export default function Paid() {
       console.error(err);
     }
   };
-  useEffect(()=>{
-    updateData()
-  },[])
+  // useEffect(()=>{
+  //   updateData()
+  // },[])
 
   const openTransferModal = () => {
     setModalType("payment_track");

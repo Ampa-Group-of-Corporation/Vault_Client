@@ -3,7 +3,7 @@ import { instance } from "../utills/instance";
 import Helpers from "../utills/Helpers";
 
 // Fetch resource API
-async function getResource({ resourceType, group_id = null, id = null }) {
+async function getResource({ resourceType, group_id = null, id = null, applicantId = null}) {
   let url = `${resourceType}`;
   if (group_id && id) {
     url += `?group_id=${group_id}&id=${id}`;
@@ -11,6 +11,8 @@ async function getResource({ resourceType, group_id = null, id = null }) {
     url += `?group_id=${group_id}`;
   } else if (id) {
     url += `?id=${id}`;
+  } else if (applicantId){
+    url += `?applicant_id=${applicantId}`;
   }
   try {
     const response = await instance.get(url);
@@ -90,9 +92,9 @@ async function putResource({ resourceType, data, id, group_id = null,applicantId
 // AsyncThunk for fetching data
 export const fetchDynamicResource = createAsyncThunk(
   "resource/fetchDynamic",
-  async ({ resourceType }, { rejectWithValue }) => {
+  async ({ resourceType ,applicantId}, { rejectWithValue }) => {
     try {
-      const data = await getResource({ resourceType });
+      const data = await getResource({ resourceType, applicantId});
       return { resourceType, data };
     } catch (error) {
       return rejectWithValue(error.message);
@@ -162,7 +164,10 @@ const ResourceSlice = createSlice({
       getAllBranches: [],
       getAllUnpaidDues: [],
       getAllPaidInstallments:[],
+      getGroups:[],
+      getInstallmentsById:[]
     },
+    globalStore: {}, 
     loading: false,
     error: null,
   },
@@ -170,6 +175,10 @@ const ResourceSlice = createSlice({
     setResource(state, action) {
       const { resourceType, data } = action.payload;
       state.resources[resourceType] = [...state.resources[resourceType], ...data];
+    },
+    storeFetchedData(state, action) {
+      const { key, data } = action.payload;
+      state.globalStore[key] = data; 
     },
   },
   extraReducers: (builder) => {
@@ -182,6 +191,7 @@ const ResourceSlice = createSlice({
         const { resourceType, data } = action.payload;
         state.loading = false;
         state.resources[resourceType] = data;
+        state.globalStore[resourceType] = data;
       })
       .addCase(fetchDynamicResource.rejected, (state, action) => {
         state.loading = false;
@@ -199,6 +209,7 @@ const ResourceSlice = createSlice({
           state.resources[resourceType] = [];
         }
         state.resources[resourceType].push(data);
+        state.globalStore[resourceType] = state.resources[resourceType];
       })
       .addCase(createDynamicResource.rejected, (state, action) => {
         state.loading = false;
@@ -224,6 +235,7 @@ const ResourceSlice = createSlice({
         } else {
           state.resources[resourceType].push(data);
         }
+        state.globalStore[resourceType] = state.resources[resourceType];
       })
       .addCase(updateDynamicResource.rejected, (state, action) => {
         state.loading = false;
@@ -232,5 +244,6 @@ const ResourceSlice = createSlice({
   },
 });
 export const getResourceCode = (state, resourceType) => state.resource.resources[resourceType] ;
-export const { setResource } = ResourceSlice.actions;
+
+export const { setResource, storeFetchedData } = ResourceSlice.actions;
 export default ResourceSlice.reducer;

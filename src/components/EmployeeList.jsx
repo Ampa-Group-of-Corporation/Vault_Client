@@ -16,6 +16,7 @@ import ApplicationForm from "./ApplicationForm";
 import { FaAddressCard, FaTv, FaUser } from "react-icons/fa";
 import { IoDocumentAttach, IoSettings } from "react-icons/io5";
 import { IoIosArrowBack } from "react-icons/io";
+import { instance } from "../utills/instance";
 
 const branchList = [
   { id: 1, name: "tambram" },
@@ -51,11 +52,16 @@ const EmployeeList = () => {
   const [selectedSeries, setSelectedSeries] = useState(false);
   const [subModules, setSubModules] = useState("");
   const [showForm, setShowForm] = useState(false);
-  const [loading, setLoading] = useState(true);
+  // const employee = useSelector((state) => getResourceCode(state,"getAllEmployees"));
+  const employee = useSelector((state) => state.resource.globalStore.getAllEmployees)
+  const [devApplication,setDevApplication] = useState(employee)
+  const loading = useSelector((state) => state.resource.loading)
+  // const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState(null);
   const [selectedYear, setSelectedYear] = useState(null);
   const [hoverIndex, setHoverIndex] = useState(null);
-
+  const dispatch = useDispatch();
+  
   const arr = [
     {
       icon: (
@@ -103,33 +109,36 @@ const EmployeeList = () => {
     },
   ];
 
-  const employee = useSelector((state) => getResourceCode(state,"getAllEmployees"));
-
-  const dispatch = useDispatch();
-
-  useEffect(() => {
-    dispatch(fetchDynamicResource({ resourceType: 'getAllEmployees' }));
-  }, [dispatch]);
-
   useEffect(() => {
     setShowForm(false);
   }, []);
 
+  const updateData = async () => {
+      try {
+        const response = await dispatch(fetchDynamicResource({ resourceType: 'getAllEmployees' }));
+        if (response?.payload?.data) {
+          setDevApplication(response?.payload?.data)
+          if (selectedSeries) {
+            const updatedSelected = response?.payload?.data.find(
+              (row) => row.id === selectedSeries.id
+            );
+            setSelectedSeries(updatedSelected || {});
+          }
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    };
 
-  useEffect(() => {
-    if (loading) {
-      setLoading(true);
-      setShowForm(false);
-      const timer = setTimeout(() => {
-        setLoading(false);
-      }, 3000);
-      return () => clearTimeout(timer);
-    } else {
-      setLoading(false);
-    }
-  }, []);
+     useEffect(()=>{
+        if(!employee){
+          dispatch(fetchDynamicResource({
+            resourceType:"getAllEmployees"
+           }))
+         }
+       },[employee])
 
-  const filteredUsers = employee?.filter((user) => {
+  const filteredUsers = devApplication?.filter((user) => {
     const BranchList =
       !subModules || subModules === "All" || user.branch === subModules;
     const EmployeeNames =
@@ -258,6 +267,7 @@ const EmployeeList = () => {
                 setHoverIndex={setHoverIndex}
                 selectedData={selectedSeries}
                 modelApplication
+                updateData={updateData}
               />
             </Box>
           )
