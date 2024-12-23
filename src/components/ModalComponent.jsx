@@ -24,6 +24,7 @@ import {
   createDynamicResource,
   fetchDynamicResource,
   getResourceCode,
+  updateDynamicResource,
 } from "../redux/resourceSlice";
 import Loader from "./loader/Loader";
 import { RiDeleteBin6Line } from "react-icons/ri";
@@ -43,6 +44,15 @@ const ModalComponent = ({
   addBranchCretion,
   updateBranchCretion,
   deleteBranchCretion,
+  designationCretion,
+  departmentCretion,
+  updateDepartmentCretion,
+  updateDesignationCretion,
+  updateRoleCretion,
+  deleteDepartmentCretion,
+  deleteDesignationCretion,
+  deleteRolesCretion,
+  rolesCretion,
   selectedData,
   chargesDiscountCretion,
   paymentTrackCretion,
@@ -200,6 +210,7 @@ const ModalComponent = ({
     latest_paid_insNo: "",
   });
   const [inputFields, setInputFields] = useState([{ id: 1, value: "" }]);
+  const [department, setDepartment] = useState();
   const getAllBranch = useSelector((state) =>
     getResourceCode(state, "getAllBranches")
   );
@@ -405,7 +416,7 @@ const ModalComponent = ({
     const { value, name } = e.target;
 
     if (name === "chit_id") {
-      if (/\s/.test(value)) {
+      if (/\s/.attributeUpdate(value)) {
         return;
       }
 
@@ -422,14 +433,14 @@ const ModalComponent = ({
         return;
       }
 
-      if (/^[0-9]*\.?[0-9]*[a-zA-Z]?$/.test(value)) {
+      if (/^[0-9]*\.?[0-9]*[a-zA-Z]?$/.attributeUpdate(value)) {
         setSeriesCreation({ ...seriesCreation, [name]: value });
         setAlphabetCount(currentAlphabets.length);
       }
 
       if (
         currentAlphabets.length === 1 &&
-        /^[0-9]*\.?[0-9]*[a-zA-Z]{1}$/.test(value) &&
+        /^[0-9]*\.?[0-9]*[a-zA-Z]{1}$/.attributeUpdate(value) &&
         !alreadyConverted
       ) {
         const convertedValue = convertToNumericValue(value);
@@ -559,17 +570,6 @@ const ModalComponent = ({
     }
   };
 
-  // const handleProposedGroup = async () => {
-  //   try {
-  //     const response = await instance.post("proposedGroups", proposedCreation);
-  //     console.log("Proposed group created:", response.data);
-  //     const proposed = await instance.get("getAllProposedGroups");
-  //     console.log("All proposed groups:", proposed.data);
-  //   } catch (error) {
-  //     console.error("Error in handling proposed group:", error.message);
-  //   }
-  // };
-
   const handleProposedGroup = async () => {
     try {
       await dispatch(
@@ -593,7 +593,6 @@ const ModalComponent = ({
     }
     onClose(false);
   };
-
 
   const handleProposedChange = (e) => {
     const { name, value } = e.target;
@@ -637,6 +636,7 @@ const ModalComponent = ({
       )
     );
   };
+
   const [branchUpdate, setBranchUpdate] = useState([]);
   const [branchId, setBranchId] = useState();
   const [branchDelete, setBranchDelete] = useState();
@@ -746,6 +746,241 @@ const ModalComponent = ({
       console.error("Error deleting branch:", error);
     }
   };
+
+  const handleDepartmentChange = (e) => {
+    setDepartment(e.target.value);
+  };
+
+  const handleAddDepartments = async () => {
+    const payload = {
+      department: [department],
+    };
+    try {
+      await dispatch(
+        createDynamicResource({
+          resourceType: "createEmployeeAttributes",
+          customHeader: {
+            "Content-Type": "application/json",
+          },
+          data: payload,
+          successMessage: "Department created successfully",
+          errorMessage: "Failed to create department",
+        })
+      ).unwrap();
+      await dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllEmployeeAttributes",
+        })
+      ).unwrap();
+    } catch (error) {
+      console.error("Error fetching department:", error);
+    }
+    setDepartment("");
+    onClose(false);
+  };
+  const handleAddDesignation = async () => {
+    const payload = {
+      designation: [department],
+    };
+    try {
+      await dispatch(
+        createDynamicResource({
+          resourceType: "createEmployeeAttributes",
+          customHeader: {
+            "Content-Type": "application/json",
+          },
+          data: payload,
+          successMessage: "Designation created successfully",
+          errorMessage: "Failed to create designation",
+        })
+      ).unwrap();
+      await dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllEmployeeAttributes",
+        })
+      ).unwrap();
+    } catch (error) {
+      console.error("Error fetching designation:", error);
+    }
+    setDepartment("");
+    onClose(false);
+  };
+
+  const handleAddRoles = async () => {
+    const payload = {
+      emp_role: [department],
+    };
+    try {
+      await dispatch(
+        createDynamicResource({
+          resourceType: "createEmployeeAttributes",
+          customHeader: {
+            "Content-Type": "application/json",
+          },
+          data: payload,
+          successMessage: "Emp Roles created successfully",
+          errorMessage: "Failed to create designation",
+        })
+      ).unwrap();
+      await dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllEmployeeAttributes",
+        })
+      ).unwrap();
+    } catch (error) {
+      console.error("Error fetching emp roles:", error);
+    }
+    setDepartment("");
+    onClose(false);
+  };
+
+  const [roles, setRoles] = useState(null);
+  const [updateDepartment, setUpdateDepartment] = useState(null);
+  const [getAttributeList, setGetAttributeList] = useState([]);
+  const [attributeUpdate, setAttributeUpdate] = useState();
+  const [getDeparts, setGetDeparts] = useState([]);
+
+  const handleAttributeUpdate = (e) => {
+    const selectedId = e.target.value;
+    setAttributeUpdate(selectedId);
+    setUpdateDepartment(selectedId);
+  };
+
+  let currentRole = "";
+  
+  if (updateDepartmentCretion || deleteDepartmentCretion) {
+    currentRole = "department";
+  } else if (updateDesignationCretion || deleteDesignationCretion) {
+    currentRole = "designation";
+  } else if (updateRoleCretion || deleteRolesCretion) {
+    currentRole = "emp_role";
+  }
+
+  useEffect(() => {
+    if (currentRole) {
+      setRoles(currentRole);
+      setUpdateDepartment(null);
+      setAttributeUpdate(null);
+    }
+  }, [currentRole]);
+
+  const handleDepartment = async () => {
+    if (roles) {
+      try {
+        const response = await instance.get(
+          `getEmployeeAttributes?attribute=${roles}`
+        );
+
+        if (response.status === 200) {
+          const departmentData = response.data.department || [];
+          const designationData = response.data.designation || [];
+          const empRoleData = response.data.emp_role || [];
+
+          const formattedDepartment = departmentData.map((item, index) => ({
+            id: index + 1,
+            name: item,
+          }));
+
+          const formattedDesignation = designationData.map((item, index) => ({
+            id: index + 1,
+            name: item,
+          }));
+
+          const formattedEmpRole = empRoleData.map((item, index) => ({
+            id: index + 1,
+            name: item,
+          }));
+
+          const combinedFormattedData = {
+            department: formattedDepartment,
+            designation: formattedDesignation,
+            empRole: formattedEmpRole,
+          };
+          setGetDeparts(
+            roles == "department"
+              ? formattedDepartment
+              : roles === "designation"
+              ? formattedDesignation
+              : roles === "empRole"
+              ? formattedEmpRole
+              : null
+          );
+          setGetAttributeList(combinedFormattedData);
+        }
+      } catch (error) {
+        console.error("Error fetching employee attributes:", error);
+      }
+    }
+  };
+
+  useEffect(() => {
+    if (roles) {
+      handleDepartment();
+    }
+  }, [roles]);
+
+  const [departId, setDepartId] = useState();
+
+  useEffect(() => {
+    if (updateDepartment) {
+      const matchedDepartId = getDeparts?.find(
+        (item) => item.name === updateDepartment
+      )?.id;
+      if (matchedDepartId) {
+        setDepartId(matchedDepartId);
+      }
+    }
+  }, [updateDepartment, attributeUpdate]);
+
+  const handleUpdateAttribute = async () => {
+    const updatedAttribute = {
+      attribute: roles,
+      newValue: attributeUpdate,
+    };
+    try {
+      await dispatch(
+        updateDynamicResource({
+          resourceType: "updateEmployeeAttributes",
+          data: updatedAttribute,
+          id: departId,
+          customHeader: {
+            "Content-Type": "application/json",
+          },
+          successMessage: "Departments updated successfully",
+          errorMessage: "Failed to update department",
+        })
+      ).unwrap();
+      await dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllEmployeeAttributes",
+        })
+      ).unwrap();
+    } catch (error) {
+      console.error("Error fetching branch:", error);
+    }
+    setAttributeUpdate("");
+    onClose(false);
+  };
+
+  const handleAttributeDelete = async () => {
+    try {
+      const response = await instance.delete(
+        `deleteEmployeeAttribute?attribute=${roles}&value=${updateDepartment}`
+      );
+      if (response?.status === 200) {
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getAllEmployeeAttributes",
+          })
+        ).unwrap();
+        console.log(response, "deleteDepartment");
+        onClose(false);
+      }
+    } catch (error) {
+      console.error("Error deleting department:", error);
+    }
+  };
+
   return (
     <Modal
       open={open}
@@ -1306,7 +1541,7 @@ const ModalComponent = ({
                     size={"small"}
                     label={"Ins No"}
                     isLabel
-                    name={"latest_paid_insNo"}
+                    name={"laattributeUpdate_paid_insNo"}
                     value={
                       selectedData?.latest_paid_insNo ??
                       transferQuery?.latest_paid_insNo ??
@@ -1653,6 +1888,513 @@ const ModalComponent = ({
                 <TouchButton text={"Cancel"} error onClick={onClose} />
                 <Box>
                   <TouchButton text={"Delete"} onClick={handleBranchDelete} />
+                </Box>
+              </Box>
+            </Grid>
+          </Grid>
+        )}
+        {departmentCretion && (
+          <Grid container spacing={2}>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "flex-end",
+                  marginRight: 30,
+                  marginTop: -32,
+                  marginRight: 70,
+                }}
+              >
+                <BsFillPlusCircleFill
+                  size={23}
+                  color="#fff"
+                  cursor={"pointer"}
+                  onClick={handleAddInput}
+                />
+              </div>
+              {inputFields.map((field) => (
+                <div
+                  key={field.id}
+                  style={{
+                    display: "flex",
+                    gap: 8,
+                    padding: 4,
+                    alignItems: "center",
+                  }}
+                >
+                  <InputComponent
+                    name={"department"}
+                    isLabel
+                    label={"New Departments"}
+                    sx={{ colors: "white" }}
+                    size={"small"}
+                    style={{ width: 300 }}
+                    value={department}
+                    onChange={handleDepartmentChange}
+                    // value={field.value}
+                    // onChange={(e) =>
+                    //   handleInputChange(field.id, e.target.value)
+                    // }
+                  />
+                  <div
+                    style={{
+                      display: "grid",
+                      alignItems: "center",
+                      marginTop: 28,
+                    }}
+                  >
+                    <RiDeleteBin6Line
+                      size={23}
+                      color={inputFields.length === 1 ? "#999" : "#fff"}
+                      cursor={
+                        inputFields.length === 1 ? "not-allowed" : "pointer"
+                      }
+                      onClick={() => handleRemoveInput(field.id)}
+                      style={{
+                        pointerEvents:
+                          inputFields.length === 1 ? "none" : "auto",
+                      }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  zIndex: 55555,
+                }}
+              >
+                <TouchButton text={"Cancel"} error onClick={onClose} />
+                <Box>
+                  <TouchButton text={"Add"} onClick={handleAddDepartments} />
+                </Box>
+              </Box>
+            </Grid>
+          </Grid>
+        )}
+        {designationCretion && (
+          <Grid container spacing={2}>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "flex-end",
+                  marginRight: 30,
+                  marginTop: -32,
+                  marginRight: 70,
+                }}
+              >
+                <BsFillPlusCircleFill
+                  size={23}
+                  color="#fff"
+                  cursor={"pointer"}
+                  onClick={handleAddInput}
+                />
+              </div>
+              {inputFields.map((field) => (
+                <div
+                  key={field.id}
+                  style={{
+                    display: "flex",
+                    gap: 8,
+                    padding: 4,
+                    alignItems: "center",
+                  }}
+                >
+                  <InputComponent
+                    name={"designations"}
+                    isLabel
+                    label={"New Designations"}
+                    sx={{ colors: "white" }}
+                    size={"small"}
+                    style={{ width: 300 }}
+                    value={department}
+                    onChange={handleDepartmentChange}
+                  />
+                  <div
+                    style={{
+                      display: "grid",
+                      alignItems: "center",
+                      marginTop: 28,
+                    }}
+                  >
+                    <RiDeleteBin6Line
+                      size={23}
+                      color={inputFields.length === 1 ? "#999" : "#fff"}
+                      cursor={
+                        inputFields.length === 1 ? "not-allowed" : "pointer"
+                      }
+                      onClick={() => handleRemoveInput(field.id)}
+                      style={{
+                        pointerEvents:
+                          inputFields.length === 1 ? "none" : "auto",
+                      }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  zIndex: 55555,
+                }}
+              >
+                <TouchButton text={"Cancel"} error onClick={onClose} />
+                <Box>
+                  <TouchButton text={"Add"} onClick={handleAddDesignation} />
+                </Box>
+              </Box>
+            </Grid>
+          </Grid>
+        )}
+        {rolesCretion && (
+          <Grid container spacing={2}>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "flex-end",
+                  marginRight: 30,
+                  marginTop: -32,
+                  marginRight: 70,
+                }}
+              >
+                <BsFillPlusCircleFill
+                  size={23}
+                  color="#fff"
+                  cursor={"pointer"}
+                  onClick={handleAddInput}
+                />
+              </div>
+              {inputFields.map((field) => (
+                <div
+                  key={field.id}
+                  style={{
+                    display: "flex",
+                    gap: 8,
+                    padding: 4,
+                    alignItems: "center",
+                  }}
+                >
+                  <InputComponent
+                    name={"emp_role"}
+                    isLabel
+                    label={"New Roles"}
+                    sx={{ colors: "white" }}
+                    size={"small"}
+                    style={{ width: 300 }}
+                    value={department}
+                    onChange={handleDepartmentChange}
+                    // value={field.value}
+                    // onChange={(e) =>
+                    //   handleInputChange(field.id, e.target.value)
+                    // }
+                  />
+                  <div
+                    style={{
+                      display: "grid",
+                      alignItems: "center",
+                      marginTop: 28,
+                    }}
+                  >
+                    <RiDeleteBin6Line
+                      size={23}
+                      color={inputFields.length === 1 ? "#999" : "#fff"}
+                      cursor={
+                        inputFields.length === 1 ? "not-allowed" : "pointer"
+                      }
+                      onClick={() => handleRemoveInput(field.id)}
+                      style={{
+                        pointerEvents:
+                          inputFields.length === 1 ? "none" : "auto",
+                      }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  zIndex: 55555,
+                }}
+              >
+                <TouchButton text={"Cancel"} error onClick={onClose} />
+                <Box>
+                  <TouchButton text={"Add"} onClick={handleAddRoles} />
+                </Box>
+              </Box>
+            </Grid>
+          </Grid>
+        )}
+        {updateDepartmentCretion && (
+          <Grid container spacing={2}>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <DropDown
+                isLabel
+                name={"department"}
+                label={"Update Departments"}
+                data={getAttributeList?.department}
+                value={updateDepartment}
+                onChange={handleAttributeUpdate}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent
+                name={"department"}
+                isLabel
+                label={"Edit Departments"}
+                sx={{ colors: "white" }}
+                size={"small"}
+                value={attributeUpdate}
+                onChange={(e) => setAttributeUpdate(e.target.value)}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  zIndex: 55555,
+                }}
+              >
+                <TouchButton text={"Cancel"} error onClick={onClose} />
+                <Box>
+                  <TouchButton
+                    text={"Update"}
+                    onClick={handleUpdateAttribute}
+                  />
+                </Box>
+              </Box>
+            </Grid>
+          </Grid>
+        )}
+        {updateDesignationCretion && (
+          <Grid container spacing={2}>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <DropDown
+                isLabel
+                label={"Update Designation"}
+                data={getAttributeList?.designation}
+                value={updateDepartment}
+                onChange={handleAttributeUpdate}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent
+                name={"editbranch"}
+                isLabel
+                label={"Edit Designation"}
+                sx={{ colors: "white" }}
+                size={"small"}
+                value={attributeUpdate}
+                onChange={(e) => setAttributeUpdate(e.target.value)}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  zIndex: 55555,
+                }}
+              >
+                <TouchButton text={"Cancel"} error onClick={onClose} />
+                <Box>
+                  <TouchButton
+                    text={"Update"}
+                    onClick={handleUpdateAttribute}
+                  />
+                </Box>
+              </Box>
+            </Grid>
+          </Grid>
+        )}
+        {updateRoleCretion && (
+          <Grid container spacing={2}>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <DropDown
+                isLabel
+                label={"Role Designation"}
+                data={getAttributeList?.empRole}
+                value={updateDepartment}
+                onChange={handleAttributeUpdate}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent
+                name={"editbranch"}
+                isLabel
+                label={"Role Designation"}
+                sx={{ colors: "white" }}
+                size={"small"}
+                value={attributeUpdate}
+                onChange={(e) => setAttributeUpdate(e.target.value)}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  zIndex: 55555,
+                }}
+              >
+                <TouchButton text={"Cancel"} error onClick={onClose} />
+                <Box>
+                  <TouchButton
+                    text={"Update"}
+                    onClick={handleUpdateAttribute}
+                  />
+                </Box>
+              </Box>
+            </Grid>
+          </Grid>
+        )}
+        {deleteDepartmentCretion && (
+          <Grid container spacing={2}>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <DropDown
+                isLabel
+                label={"Departments"}
+                data={getAttributeList?.department}
+                value={updateDepartment}
+                onChange={handleAttributeUpdate}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent
+                name={"deletebranch"}
+                isLabel
+                label={"Delete Departments"}
+                sx={{ colors: "white" }}
+                size={"small"}
+                value={attributeUpdate}
+                onChange={(e) => setAttributeUpdate(e.target.value)}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  zIndex: 55555,
+                }}
+              >
+                <TouchButton text={"Cancel"} error onClick={onClose} />
+                <Box>
+                  <TouchButton
+                    text={"Delete"}
+                    onClick={handleAttributeDelete}
+                  />
+                </Box>
+              </Box>
+            </Grid>
+          </Grid>
+        )}
+        {deleteDesignationCretion && (
+          <Grid container spacing={2}>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <DropDown
+                isLabel
+                label={"Designation"}
+                data={getAttributeList?.designation}
+                value={updateDepartment}
+                onChange={handleAttributeUpdate}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent
+                name={"deletebranch"}
+                isLabel
+                label={"Delete Designation"}
+                sx={{ colors: "white" }}
+                size={"small"}
+                value={attributeUpdate}
+                onChange={(e) => setAttributeUpdate(e.target.value)}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  zIndex: 55555,
+                }}
+              >
+                <TouchButton text={"Cancel"} error onClick={onClose} />
+                <Box>
+                  <TouchButton
+                    text={"Delete"}
+                    onClick={handleAttributeDelete}
+                  />
+                </Box>
+              </Box>
+            </Grid>
+          </Grid>
+        )}
+        {deleteRolesCretion && (
+          <Grid container spacing={2}>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <DropDown
+                isLabel
+                label={"Roles"}
+                data={getAttributeList?.empRole}
+                value={updateDepartment}
+                onChange={handleAttributeUpdate}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <InputComponent
+                name={"deletebranch"}
+                isLabel
+                label={"Delete Roles"}
+                sx={{ colors: "white" }}
+                size={"small"}
+                value={attributeUpdate}
+                onChange={(e) => setAttributeUpdate(e.target.value)}
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  zIndex: 55555,
+                }}
+              >
+                <TouchButton text={"Cancel"} error onClick={onClose} />
+                <Box>
+                  <TouchButton
+                    text={"Delete"}
+                    onClick={handleAttributeDelete}
+                  />
                 </Box>
               </Box>
             </Grid>

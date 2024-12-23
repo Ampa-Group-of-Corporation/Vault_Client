@@ -24,7 +24,19 @@ async function getResource({ resourceType, group_id = null, id = null, applicant
 }
 
 // Post resource API
-async function postResource({ resourceType, data, id, group_id = null,chit_id =null,emp_id = null, applicantId =null, customHeaders = {}, successMessage = null, errorMessage =null}) {
+async function postResource({
+  resourceType,
+  data,
+  id,
+  group_id = null,
+  chit_id = null,
+  emp_id = null,
+  applicantId = null,
+  branchId = null,
+  customHeaders = {},
+  successMessage = null,
+  errorMessage = null,
+}) {
   let url = `${resourceType}`;
   if (group_id && id) {
     url += `?group_id=${group_id}&id=${id}`;
@@ -32,31 +44,45 @@ async function postResource({ resourceType, data, id, group_id = null,chit_id =n
     url += `?group_id=${group_id}`;
   } else if (id) {
     url += `?id=${id}`;
-  }else if (applicantId){
+  } else if (applicantId) {
     url += `?applicant_id=${applicantId}`;
-  }else if(chit_id){
+  } else if (chit_id) {
     url += `?chit_id=${chit_id}`;
-  }
-  else if(emp_id){
+  } else if (emp_id) {
     url += `?emp_id=${emp_id}`;
+  }else if (branchId){
+    url += `?branch_id=${branchId}`;
   }
   try {
     const response = await instance.post(url, data, {
       headers: {
         ...customHeaders,
-        successMessage, 
-        errorMessage 
+        successMessage,
+        errorMessage,
       },
     });
 
     return { data: response.data, status: response.status };
   } catch (error) {
-    let errorMessageToReturn = "An error occurred: " + (error.response?.data.message || error.message);
+    let errorMessageToReturn =
+      "An error occurred: " + (error.response?.data.message || error.message);
     throw new Error(errorMessageToReturn);
   }
 }
 
-async function putResource({ resourceType, data, id, group_id = null,applicantId =null,chit_id =null,emp_id = null, name = null, customHeaders = {}, successMessage = null, errorMessage = null }) {
+async function putResource({
+  resourceType,
+  data,
+  id,
+  group_id = null,
+  applicantId = null,
+  chit_id = null,
+  emp_id = null,
+  name = null,
+  customHeaders = {},
+  successMessage = null,
+  errorMessage = null,
+}) {
   let url = `${resourceType}`;
   if (group_id && id) {
     url += `?group_id=${group_id}&id=${id}`;
@@ -64,12 +90,11 @@ async function putResource({ resourceType, data, id, group_id = null,applicantId
     url += `?group_id=${group_id}`;
   } else if (id) {
     url += `?id=${id}`;
-  }else if (applicantId){
+  } else if (applicantId) {
     url += `?applicant_id=${applicantId}`;
-  }else if(chit_id){
+  } else if (chit_id) {
     url += `?chit_id=${chit_id}`;
-  }
-  else if(emp_id){
+  } else if (emp_id) {
     url += `?emp_id=${emp_id}`;
   }
   try {
@@ -84,7 +109,8 @@ async function putResource({ resourceType, data, id, group_id = null,applicantId
 
     return { data: response.data, status: response.status };
   } catch (error) {
-    let errorMessageToReturn = "An error occurred: " + (error.response?.data.message || error.message);
+    let errorMessageToReturn =
+      "An error occurred: " + (error.response?.data.message || error.message);
     throw new Error(errorMessageToReturn);
   }
 }
@@ -104,32 +130,66 @@ export const fetchDynamicResource = createAsyncThunk(
 
 export const createDynamicResource = createAsyncThunk(
   "resource/createDynamic",
-  async ({ resourceType, data, group_id = null,chit_id =null, emp_id = null, name = null, customHeaders = {}, applicantId =null, successMessage = null, errorMessage =null, }, { rejectWithValue }) => {
+  async ({ ...query }, { rejectWithValue }) => {
+    const {
+      resourceType,
+      data,
+      successMessage,
+      errorMessage,
+      group_id,
+      applicantId,
+      emp_id,
+      name,
+      chit_id,
+      branchId,
+      customHeaders,
+      id
+    } = query;
     try {
       const responseData = await postResource({
         resourceType,
         data,
         group_id,
-        successMessage, 
-        errorMessage ,
+        successMessage,
+        errorMessage,
         applicantId,
         customHeaders,
         emp_id,
         name,
-        chit_id
+        chit_id,
+        branchId,
+        id
       });
       Helpers.notifySuccess(successMessage || responseData.message);
-      return { resourceType, data: responseData.data, status: responseData.status };
+      return {
+        resourceType,
+        data: responseData.data,
+        status: responseData.status,
+      };
     } catch (error) {
       Helpers.notifyError(errorMessage || error.message);
-      return rejectWithValue({ message: error.message, status: 'error' });
+      return rejectWithValue({ message: error.message, status: "error" });
     }
   }
 );
 
 export const updateDynamicResource = createAsyncThunk(
   "resource/updateDynamic",
-  async ({ resourceType, data,id, group_id = null, name = null,applicantId = null,emp_id =null, customHeaders = {}, successMessage = null, errorMessage = null }, { rejectWithValue }) => {
+  async (
+    {
+      resourceType,
+      data,
+      id,
+      group_id = null,
+      name = null,
+      applicantId = null,
+      emp_id = null,
+      customHeaders = {},
+      successMessage = null,
+      errorMessage = null,
+    },
+    { rejectWithValue }
+  ) => {
     try {
       const responseData = await putResource({
         resourceType,
@@ -143,14 +203,17 @@ export const updateDynamicResource = createAsyncThunk(
         errorMessage,
       });
       Helpers.notifySuccess(successMessage || responseData.message);
-      return { resourceType, data: responseData.data, status: responseData.status };
+      return {
+        resourceType,
+        data: responseData.data,
+        status: responseData.status,
+      };
     } catch (error) {
       Helpers.notifyError(errorMessage || error.message);
-      return rejectWithValue({ message: error.message, status: 'error' });
+      return rejectWithValue({ message: error.message, status: "error" });
     }
   }
 );
-
 
 const ResourceSlice = createSlice({
   name: "resource",
@@ -165,7 +228,8 @@ const ResourceSlice = createSlice({
       getAllUnpaidDues: [],
       getAllPaidInstallments:[],
       getGroups:[],
-      getInstallmentsById:[]
+      getInstallmentsById:[],
+      getAllAttributes: [],
     },
     globalStore: {}, 
     loading: false,
@@ -174,7 +238,10 @@ const ResourceSlice = createSlice({
   reducers: {
     setResource(state, action) {
       const { resourceType, data } = action.payload;
-      state.resources[resourceType] = [...state.resources[resourceType], ...data];
+      state.resources[resourceType] = [
+        ...state.resources[resourceType],
+        ...data,
+      ];
     },
     storeFetchedData(state, action) {
       const { key, data } = action.payload;
@@ -220,16 +287,16 @@ const ResourceSlice = createSlice({
         state.error = null;
       })
       .addCase(updateDynamicResource.fulfilled, (state, action) => {
-        const { resourceType, data } = action.payload; 
+        const { resourceType, data } = action.payload;
         state.loading = false;
         if (!state.resources[resourceType]) {
           state.resources[resourceType] = [];
         }
-      
+
         const index = state.resources[resourceType]?.findIndex(
           (item) => item?.id === data?.id
         );
-      
+
         if (index !== -1) {
           state.resources[resourceType][index] = data;
         } else {
