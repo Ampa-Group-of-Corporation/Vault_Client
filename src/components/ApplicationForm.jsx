@@ -581,6 +581,8 @@ const ApplicationForm = ({
     cashier_executive: "",
   });
 
+  
+
   const handleCollectionChange = ({ target: { name, value } }) => {
     try {
       if (name.startsWith("payment_type.")) {
@@ -667,7 +669,7 @@ const ApplicationForm = ({
         })
       ).unwrap();
       console.log(response);
-      if (response.status === 200) {
+      if (response.status === 200 || response.payload.status === 200) {
         await dispatch(
           fetchDynamicResource({ 
             resourceType: "getInstallmentsById",
@@ -1133,7 +1135,7 @@ const ApplicationForm = ({
   };
 
   const handleSubmit = async () => {
-    if (!validateHrData()) return;
+    // if (!validateHrData()) return;
     const postData = {
       ...newHrData,
       created_by: role,
@@ -1554,45 +1556,47 @@ const ApplicationForm = ({
             "Content-Type": "multipart/form-data",
           },
           successMessage: "Application created successfully",
-          errorMessage: "Failed to create application",
+         
         })
       ).unwrap();
-       if(response.payload.status === 200 ){
-        dispatch(
+       if(response.payload.status === 200 || response.status === 200 ){
+        await dispatch(
           fetchDynamicResource({
             resourceType: "getAllApplications",
           })
         );
+        setSelected(data[0].name);
+        setSelectedDocuments([]);
+        setNewApplicationForm({
+          ...defaultQuery,
+          smart_card_no: "",
+          replacement_for_transfer: false,
+          chit_id: "",
+          email: "",
+          spouse_name: "",
+          occupation: "",
+          source_income: "",
+          monthly_income: "",
+          other_income: "",
+          nominee_name: "",
+          nominee_relation: "",
+          nominee_contact: "",
+          nominee_address: "",
+          introducer_type: "",
+          employee_name: "",
+          ref_code: "",
+          employee_share: "",
+          alt_mobile_no: "",
+          created_by: "",
+          updated_by: "",
+          canvasser_comment: "",
+          lot_no: "",
+        });
        }
-      setSelected(data[0].name);
-      setSelectedDocuments([]);
-      setNewApplicationForm({
-        ...defaultQuery,
-        smart_card_no: "",
-        replacement_for_transfer: false,
-        chit_id: "",
-        email: "",
-        spouse_name: "",
-        occupation: "",
-        source_income: "",
-        monthly_income: "",
-        other_income: "",
-        nominee_name: "",
-        nominee_relation: "",
-        nominee_contact: "",
-        nominee_address: "",
-        introducer_type: "",
-        employee_name: "",
-        ref_code: "",
-        employee_share: "",
-        alt_mobile_no: "",
-        created_by: "",
-        updated_by: "",
-        canvasser_comment: "",
-        lot_no: "",
-      });
+    
     } catch (error) {
       console.error("Error creating application:", error);
+      toast.error("Failed to create application");
     }
   };
   const paymentMode = [
@@ -2156,6 +2160,7 @@ const ApplicationForm = ({
       </Dialog>
     );
   }
+  console.log("editApplication?.ins_no..",editApplication?.ins_no);
 
   return (
     <>
@@ -4081,77 +4086,6 @@ const ApplicationForm = ({
                         </Grid>
                       </Grid>
                     )}
-                  {/* {selected === "change_password" && (
-                    <div>
-                      <Grid container spacing={2} p={3}>
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <InputComponent
-                            label={"Old Password"}
-                            isLabel
-                            size={"small"}
-                            labelStyle={{
-                              margin: 5,
-                              color: "#b1d0e0",
-                              fontSize: 16,
-                              fontWeight: 600,
-                            }}
-                          />
-                        </Grid>
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <InputComponent
-                            label={"New Password"}
-                            isLabel
-                            size={"small"}
-                            labelStyle={{
-                              margin: 5,
-                              color: "#b1d0e0",
-                              fontSize: 16,
-                              fontWeight: 600,
-                            }}
-                          />
-                        </Grid>
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <InputComponent
-                            label={"Confirm Password"}
-                            isLabel
-                            size={"small"}
-                            labelStyle={{
-                              margin: 5,
-                              color: "#b1d0e0",
-                              fontSize: 16,
-                              fontWeight: 600,
-                            }}
-                          />
-                        </Grid>
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <InputComponent
-                            label={"Change Mobile NO"}
-                            isLabel
-                            size={"small"}
-                            labelStyle={{
-                              margin: 5,
-                              color: "#b1d0e0",
-                              fontSize: 16,
-                              fontWeight: 600,
-                            }}
-                          />
-                        </Grid>
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <InputComponent
-                            label={"Change Email ID"}
-                            isLabel
-                            size={"small"}
-                            labelStyle={{
-                              margin: 5,
-                              color: "#b1d0e0",
-                              fontSize: 16,
-                              fontWeight: 600,
-                            }}
-                          />
-                        </Grid>
-                      </Grid>
-                    </div>
-                  )} */}
                   {pathname !== "/collection/dues" &&
                     pathname !== "/collection/paid" &&
                     selected !== "surety_to_others" &&
@@ -6391,7 +6325,6 @@ const ApplicationForm = ({
                         <InputComponent
                           isLabel
                           label="No Of Ins Due"
-                          name="ins_no"
                           value={editApplication?.ins_no}
                           onChange={handleCollectionChange}
                           size="small"
@@ -6717,7 +6650,7 @@ const ApplicationForm = ({
                                 ? "First Level Approval"
                                 : role === "senior_manager"
                                 ? "Final Level Approval"
-                                : null
+                                : "View Only"
                             }
                             onClick={
                               role === "general_manager"
