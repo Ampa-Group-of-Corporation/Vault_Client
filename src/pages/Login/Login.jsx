@@ -1,15 +1,16 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import "./login.css";
 import Bg from "../../components/assets/Images/01.jpg";
 import LoginImg1 from "../../components/assets/vault_image.png";
 import InputComponent from "../../components/InputComponent";
 import { instance } from "../../utills/instance";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "../../utills/firebase_config";
 import { notifySuccess } from "../../components/NotificationService/Notification";
 import Cookies from "universal-cookie";
 import Loader from "../../components/loader/Loader";
+import { Dialog } from "@mui/material";
 
 const Login = () => {
   const [state, setState] = useState({ emp_id: "", pwd: "", error: "" });
@@ -40,22 +41,23 @@ const Login = () => {
       });
 
       if (response.status === 200) {
-        cookies.set("emp_role", response.data.emp_role,{path:'/'});
-        cookies.set("department", response.data.department,{path:'/'});
-        cookies.set("emp_id", response.data.emp_id,{path:'/'});
-        cookies.set("emp_name", response.data.full_name,{path:'/'});
+        cookies.set("emp_role", response.data.emp_role, { path: "/" });
+        cookies.set("department", response.data.department, { path: "/" });
+        cookies.set("designation", response.data.designation, { path: "/" });
+        cookies.set("email", response.data.email, { path: "/" });
+        cookies.set("emp_rights", response.data.emp_rights, { path: "/" });
+        cookies.set("emp_id", response.data.emp_id, { path: "/" });
+        cookies.set("emp_name", response.data.full_name, { path: "/" });
         setEmpRole(response.data);
       }
-
       return { data: response.data, status: response.status };
     } catch (error) {
       setEmp_idError({ ...emp_idError, error: error.response.data.error });
     }
   };
- 
 
   const handleLogInSubmit = async (e) => {
-    
+    setLoading(true);
     try {
       const auth_response = await auth_creditials();
       if (auth_response.status === 200) {
@@ -79,9 +81,7 @@ const Login = () => {
             if (response) {
               window.location.href = "/home";
               notifySuccess("Login successfully");
-            
             }
-          
           }
         } catch (firebaseError) {
           setLoading(false);
@@ -111,36 +111,6 @@ const Login = () => {
     }
   };
 
-  // const logout = async () => {
-  //   try {
-  //     const currentUser = auth.currentUser;
-  //     if (!currentUser) {
-  //       console.error("No current user is logged in");
-  //       return;
-  //     }
-  //     const idToken = await currentUser.getIdToken(true);
-
-  //     const response = await instance.post(
-  //       "/logout",
-
-  //       {
-  //         headers: {
-  //           Authorization: `Bearer ${idToken}`,
-  //         },
-  //       }
-  //     );
-
-  //     if (response.status === 200) {
-  //       await auth.signOut();
-  //       console.log("User signed out successfully");
-  //       navigation("/development/group");
-  //     }
-  //   } catch (error) {
-  //     console.log("Front end error during logout...", error);
-  //   }
-  // };
-
-  // console.log("current user=====>",auth.currentUser)
   return (
     <div style={{ width: "100%", height: "100vh", position: "relative" }}>
       <div
@@ -187,9 +157,6 @@ const Login = () => {
           errorText={state.error}
           onKeyPress={handleKeyPress}
         />
-        {/* <button className="login_btn" onClick={handleLogInSubmit}>
-          Log In
-        </button> */}
 
         <button
           className="login_btn"
@@ -203,7 +170,18 @@ const Login = () => {
           <p onClick={() => navigation("/forgetPassword")}>Forgot password?</p>
         </div> */}
       </div>
-      {loading&&<Loader/>}
+      {loading && (
+        <Dialog
+          open={true}
+          sx={{
+            "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
+              backgroundColor: "#ffffff4f",
+            },
+          }}
+        >
+          <Loader />
+        </Dialog>
+      )}
     </div>
   );
 };

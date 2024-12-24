@@ -159,10 +159,10 @@ const EmployeeProfile = () => {
               >
                 <div
                   style={{
-                    borderRadius: 120,
+                    borderRadius: "70%",
                     width: "200px",
-                    height: "200px",
-                    boxShadow: "3px 3px 3px",
+                    // height: '10px',
+                    boxShadow: "2px 2px 2px",
                     margin: 15,
                     marginLeft: "7rem",
                   }}
@@ -172,8 +172,9 @@ const EmployeeProfile = () => {
                     alt="Avatar"
                     style={{
                       width: "100%",
-                      height: "100%",
+                      height: "200px",
                       borderRadius: "50%",
+                      objectFit: "cover",
                     }}
                   />
                 </div>
@@ -210,160 +211,207 @@ const EmployeeProfile = () => {
                       />
                     </div>
                   </div>
-                  <div style={{ display: "flex", gap: "10px" }}>
-                    <h2
-                      style={{
-                        display: "inline",
-                        margin: 0,
-                        fontFamily: "garet",
-                        color: "#E4BB6D",
-                        fontWeight: "800",
-                        fontSize: 20,
-                        lineHeight: 2,
-                        textAlign: "center",
-                        marginLeft: 10,
-                      }}
-                    >
-                      {empList?.full_name}
-                    </h2>
-                  </div>
-                  <div>
-                    <h2
-                      style={{
-                        display: "inline",
-                        margin: 0,
-                        fontFamily: "garet",
-                        color: "#E4BB6D",
-                        fontWeight: "400",
-                        fontSize: 18,
-                        lineHeight: 2,
-                        textAlign: "center",
-                      }}
-                    >
-                      &nbsp;&nbsp;{empList?.emp_id}
-                    </h2>
-                  </div>
-                  <div>
-                    <h2
-                      style={{
-                        display: "inline",
-                        margin: 0,
-                        fontFamily: "garet",
-                        color: "#E4BB6D",
-                        fontWeight: "400",
-                        fontSize: 18,
-                        lineHeight: 2,
-                        textAlign: "center",
-                      }}
-                    >
-                      &nbsp;&nbsp;{empList?.ref_code}
-                    </h2>
-                  </div>
+                  <Grid
+                    container
+                    style={{
+                      color: "#E4BB6D",
+                      padding: "16px",
+                      borderRadius: "8px",
+                      textAlign: "center",
+                    }}
+                  >
+                    <Grid item xs={12} style={{ marginBottom: "8px" }}>
+                      <h2
+                        style={{
+                          fontFamily: "garet",
+                          fontWeight: "800",
+                          fontSize: "20px",
+                          lineHeight: "2",
+                          margin: "0",
+                        }}
+                      >
+                        {empList?.full_name
+                          ? empList.full_name
+                              .split("_")
+                              .map(
+                                (word) =>
+                                  word.charAt(0).toUpperCase() + word.slice(1)
+                              )
+                              .join(" ")
+                          : "N/A"}
+                      </h2>
+                    </Grid>
+                    <Grid item xs={12} style={{ marginBottom: "8px" }}>
+                      <h2
+                        style={{
+                          fontFamily: "garet",
+                          fontWeight: "400",
+                          fontSize: "18px",
+                          lineHeight: "2",
+                          margin: "0",
+                        }}
+                      >
+                        {empList?.emp_id || "N/A"}
+                      </h2>
+                    </Grid>
+                    <Grid item xs={12}>
+                      <h2
+                        style={{
+                          fontFamily: "garet",
+                          fontWeight: "400",
+                          fontSize: "18px",
+                          lineHeight: "2",
+                          margin: "0",
+                        }}
+                      >
+                        {empList?.ref_code || "N/A"}
+                      </h2>
+                    </Grid>
+                  </Grid>
                 </div>
               </Grid>
               <Grid item xl={8} lg={8} md={8} sm={12} xs={12}>
                 <div
                   style={{
-                    fontSize: 9,
-                    fontFamily: "cambria",
-                    fontWeight: "400",
-                    lineHeight: "20px",
-                    color: "#ffff",
-                    padding: 0,
-                    margin: 8,
-                    marginLeft: "7rem",
+                    marginTop: 16,
+                    backgroundColor: "transparent",
+                    width: "60%",
                   }}
                 >
-                  <h2
+                  <table
                     style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "12px",
-                      letterSpacing: "1px",
+                      width: "100%",
+                      borderCollapse: "collapse",
+                      color: "#fff",
                     }}
                   >
-                    <span>Joining Date</span>
-                    <span>:</span>
-                    <span>
-                      {empList?.date_of_joining
-                        ? new Date(empList.date_of_joining)
-                            .toISOString()
-                            .split("T")[0]
-                        : "N/A"}
-                    </span>
-                  </h2>
-                  <h2
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "12px",
-                      letterSpacing: "1px",
-                    }}
-                  >
-                    <span>Branch</span>
-                    <span>:</span>
-                    <span>{empList?.branch}</span>
-                  </h2>
-
-                  <h2
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "12px",
-                      letterSpacing: "1px",
-                    }}
-                  >
-                    <span>Department</span>
-                    <span>:</span>
-                    <span>{empList?.department}</span>
-                  </h2>
-                  <h2
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "12px",
-                      letterSpacing: "1px",
-                    }}
-                  >
-                    <span> Designation</span>
-                    <span> : </span>
-                    <span>{empList?.designation}</span>
-                  </h2>
-                  <h2
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "12px",
-                      letterSpacing: "1px",
-                    }}
-                  >
-                    <span> Email Id</span>
-                    <span> : </span>
-                    <span> {empList?.email}</span>
-                  </h2>
-                  <h2
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "12px",
-                      letterSpacing: "1px",
-                      letterSpacing: "1px",
-                    }}
-                  >
-                    <span> Contact No </span>
-                    <span>: </span>
-                    <span> {empList?.mobile_no}</span>
-                  </h2>
-                  <div style={{ display: "flex", gap: 5, margin: 8 }}>
-                    <FaFileDownload
-                      size={20}
-                      cursor={"pointer"}
-                      onClick={handleDownload}
-                    />
-                    <h2 style={{ color: "#ffff" }}>View Documents</h2>
-                  </div>
+                    <thead>
+                      <tr>
+                        <th
+                          style={{
+                            padding: "8px",
+                            textAlign: "left",
+                            fontWeight: "bold",
+                          }}
+                        ></th>
+                        <th
+                          style={{
+                            padding: "8px",
+                            textAlign: "left",
+                            fontWeight: "bold",
+                          }}
+                        ></th>
+                        <th
+                          style={{
+                            padding: "8px",
+                            textAlign: "left",
+                            fontWeight: "bold",
+                          }}
+                        ></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {[
+                        {
+                          label: "Joining Date",
+                          value: empList?.date_of_joining
+                            ? moment(empList.date_of_joining).format(
+                                "DD-MM-YYYY"
+                              )
+                            : "N/A",
+                          example: ":",
+                        },
+                        {
+                          label: "Branch",
+                          value: empList?.branch || "N/A",
+                          example: ":",
+                        },
+                        {
+                          label: "Department",
+                          value: empList?.department || "N/A",
+                          example: ":",
+                        },
+                        {
+                          label: "Designation",
+                          value: empList?.designation || "N/A",
+                          example: ":",
+                        },
+                        {
+                          label: "Email Id",
+                          value: empList?.email || "N/A",
+                          example: ":",
+                        },
+                        {
+                          label: "Contact No",
+                          value: empList?.mobile_no || "N/A",
+                          example: ":",
+                        },
+                        {
+                          label: "Actions",
+                          value: (
+                            <div
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 8,
+                              }}
+                            >
+                              <FaFileDownload
+                                size={20}
+                                cursor="pointer"
+                                color="#fff"
+                                onClick={handleDownload}
+                              />
+                              <span>View Documents</span>
+                            </div>
+                          ),
+                          example: ":",
+                        },
+                      ].map((row, index) => (
+                        <tr key={index}>
+                          <td
+                            style={{
+                              padding: "8px",
+                              fontSize: "15px",
+                              fontFamily: "garet",
+                            }}
+                          >
+                            {row.label}
+                          </td>
+                          <td
+                            style={{
+                              padding: "8px",
+                              fontSize: "15px",
+                              fontFamily: "garet",
+                            }}
+                          >
+                            {row.example}
+                          </td>
+                          <td
+                            style={{
+                              padding: "8px",
+                              fontSize: "15px",
+                              fontFamily: "garet",
+                            }}
+                          >
+                            {typeof row.value === "string"
+                              ? row.value
+                                  .split("_")
+                                  .map(
+                                    (word) =>
+                                      word.charAt(0).toUpperCase() +
+                                      word.slice(1)
+                                  )
+                                  .join(" ")
+                              : row.value}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               </Grid>
+
               <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
                 <div
                   style={{

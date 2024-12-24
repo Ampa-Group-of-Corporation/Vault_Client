@@ -36,8 +36,7 @@ const InputComponent = ({
   pan,
 }) => {
   const [isvisible, setIsVisible] = useState(false);
-  const [localError, setLocalError] = useState(null); 
-
+  const [localError, setLocalError] = useState(null);
 
   const emailValidation =
     /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
@@ -51,10 +50,10 @@ const InputComponent = ({
     let { value } = event?.target || {};
     if (!event?.target) return;
 
-    let validationError = null; 
+    let validationError = null;
 
     if (adhar) {
-      value = value?.replace(/[^0-9]/g, "").slice(0, 12); 
+      value = value?.replace(/[^0-9]/g, "").slice(0, 12);
       if (value.length !== 12) {
         validationError = "Aadhaar must be 12 digits long";
       }
@@ -68,7 +67,7 @@ const InputComponent = ({
       value = value?.charAt(0).toUpperCase() + value.slice(1);
     }
     if (number) {
-      value = value.replace(/[^0-9]/g, ""); 
+      value = value.replace(/[^0-9]/g, "");
       if (maxLength) {
         if (value.length < maxLength) {
           validationError = `Number must be ${maxLength} digits long`;
@@ -81,7 +80,10 @@ const InputComponent = ({
     }
     if (pan) {
       const panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
-      value = value.replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 10); 
+      value = value
+        .replace(/[^A-Za-z0-9]/g, "")
+        .toUpperCase()
+        .slice(0, 10);
       if (!panRegex.test(value) && value.length === 10) {
         validationError = "Invalid PAN format (e.g., AAAAA1234A)";
       }
@@ -145,7 +147,7 @@ const InputComponent = ({
               {
                 borderColor: "transparent",
               },
-              "&.Mui-disabled": {
+            "&.Mui-disabled": {
               color: text_color,
               fontSize: 18,
               fontWeight: 700,
@@ -207,4 +209,3 @@ const InputComponent = ({
 };
 
 export default InputComponent;
-
