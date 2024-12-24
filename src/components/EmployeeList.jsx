@@ -5,31 +5,20 @@ import SearchComponent from "./SearchComponent";
 import DateComponent from "./DateComponent";
 import DropDown from "./DropDown";
 import { background_color } from "../utills/style";
-import { createDynamicResource, fetchDynamicResource, getResourceCode } from "../redux/resourceSlice";
+import {
+  createDynamicResource,
+  fetchDynamicResource,
+  getResourceCode,
+} from "../redux/resourceSlice";
 import { useDispatch, useSelector } from "react-redux";
 import dayjs from "dayjs";
 import moment from "moment/moment";
-import TouchButton from "./Buttons/TouchButton";
 import SubmitButton from "./Buttons/SubmitButton";
 import Loader from "./loader/Loader";
 import ApplicationForm from "./ApplicationForm";
 import { FaAddressCard, FaTv, FaUser } from "react-icons/fa";
 import { IoDocumentAttach, IoSettings } from "react-icons/io5";
 import { IoIosArrowBack } from "react-icons/io";
-import { instance } from "../utills/instance";
-
-const branchList = [
-  { id: 1, name: "tambram" },
-  { id: 2, name: "chennai" },
-  { id: 3, name: "pondichery" },
-  { id: 4, name: "coimbathore" },
-  { id: 5, name: "salem" },
-  { id: 6, name: "T-nager" },
-  { id: 7, name: "Sivakasi" },
-  { id: 8, name: "salem" },
-  { id: 9, name: "Madurai" },
-  { id: 10, name: "Thirunelveli" },
-];
 
 const headings = [
   { id: 1, head: "branch" },
@@ -52,16 +41,25 @@ const EmployeeList = () => {
   const [selectedSeries, setSelectedSeries] = useState(false);
   const [subModules, setSubModules] = useState("");
   const [showForm, setShowForm] = useState(false);
-  // const employee = useSelector((state) => getResourceCode(state,"getAllEmployees"));
-  const employee = useSelector((state) => state.resource.globalStore.getAllEmployees)
-  const [devApplication,setDevApplication] = useState(employee)
-  const loading = useSelector((state) => state.resource.loading)
+  const getALlbranches = useSelector(
+    (state) => state.resource.globalStore.getAllBranches
+  );
+  const employee = useSelector(
+    (state) => state.resource.globalStore.getAllEmployees
+  );
+
+  const loading = useSelector((state) => state.resource.loading);
   // const [loading, setLoading] = useState(true);
+  const [selectedDate, setSelectedDate] = useState(null);
+  const [filterDate, setFilterDate] = useState(false);
   const [search, setSearch] = useState(null);
-  const [selectedYear, setSelectedYear] = useState(null);
   const [hoverIndex, setHoverIndex] = useState(null);
   const dispatch = useDispatch();
-  
+
+  const branchList = getALlbranches?.branches?.map((item) => ({
+    id: item.id,
+    name: item.branch,
+  }));
   const arr = [
     {
       icon: (
@@ -81,10 +79,7 @@ const EmployeeList = () => {
 
     {
       icon: (
-        <FaTv
-          size={hoverIndex === 2 ? 25 : 20}
-          color="rgb(228, 187, 109)"
-        />
+        <FaTv size={hoverIndex === 2 ? 25 : 20} color="rgb(228, 187, 109)" />
       ),
       name: "roles&rights",
     },
@@ -113,43 +108,51 @@ const EmployeeList = () => {
     setShowForm(false);
   }, []);
 
-  const updateData = async () => {
-      try {
-        const response = await dispatch(fetchDynamicResource({ resourceType: 'getAllEmployees' }));
-        if (response?.payload?.data) {
-          setDevApplication(response?.payload?.data)
-          if (selectedSeries) {
-            const updatedSelected = response?.payload?.data.find(
-              (row) => row.id === selectedSeries.id
-            );
-            setSelectedSeries(updatedSelected || {});
-          }
-        }
-      } catch (err) {
-        console.error(err);
-      }
-    };
+  useEffect(() => {
+    if (!employee) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllEmployees",
+        })
+      );
+    }
+  }, [employee]);
 
-     useEffect(()=>{
-        if(!employee){
-          dispatch(fetchDynamicResource({
-            resourceType:"getAllEmployees"
-           }))
-         }
-       },[employee])
+  const date = selectedDate
+    ? moment(selectedDate?.target?.value).format("DD-MM-YYYY")
+    : selectedDate;
 
-  const filteredUsers = devApplication?.filter((user) => {
-    const BranchList =
-      !subModules || subModules === "All" || user.branch === subModules;
-    const EmployeeNames =
-      !search || user.full_name.toLowerCase().includes(search.toLowerCase());
-    const joiningDate = selectedYear
-      ? dayjs(user.date_of_joining).isSame(dayjs(selectedYear), "year")
+  const value = date;
+  let day, month, year;
+
+  if (value) {
+    [day, month, year] = value.split("-");
+  }
+ 
+
+  const handleDateChange = (date) => {
+    if (date?.target?.value) {
+      setSelectedDate(moment(date.target.value).format("YYYY-MM-DD"));
+    } else {
+      setSelectedDate(moment(date).format("YYYY-MM-DD"));
+    }
+  };
+  
+  const filteredUsers = employee?.filter((e) => {
+    const formattedDate = selectedDate
+      ? moment(selectedDate).format("DD-MM-YYYY")
+      : null;
+    const joiningDate = formattedDate
+      ? moment(e?.date_of_joining).format("DD-MM-YYYY") === formattedDate
       : true;
-
+      const BranchList =
+      !subModules || subModules === "All" || e.branch === subModules;
+    const EmployeeNames =
+      !search || e.full_name.toLowerCase().includes(search.toLowerCase());
+  
     return BranchList && EmployeeNames && joiningDate;
   });
-
+  
   const handleSubModuleChange = (e) => {
     setSubModules(e.target.value);
   };
@@ -157,14 +160,11 @@ const EmployeeList = () => {
   const handleInputSearch = (e) => {
     setSearch(e.target.value);
   };
-  const handleDateChange = (date) => {
-    setSelectedYear(date);
-  };
 
   const handleReset = () => {
     setSubModules("");
     setSearch("");
-    setSelectedYear(null);
+    setSelectedDate(null);
   };
 
   return (
@@ -206,36 +206,41 @@ const EmployeeList = () => {
                 <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
                   <DateComponent
                     label={"Date"}
-                    picker={"year"}
-                    value={selectedYear}
-                    onChange={handleDateChange}
+                    reset={filterDate}
+                    setDate={setFilterDate}
+                    value={selectedDate}
+                    onChange={handleDateChange} 
                   />
                 </Grid>
                 <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
                   <SubmitButton text={"Reset"} onClick={handleReset} />
                 </Grid>
               </Grid>
-              {
-                loading ? (
-                  <Dialog open={true} sx={{
-                    '& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop': {
-                      backgroundColor: "#ffffff4f"
-                    }
-                  }}>
-                    <Loader />
-                  </Dialog>
-                ) : (
-                  <Box p={1}>
-                    <TableComponent
-                      heading={headings}
-                      rows={filteredUsers}
-                      selectedData={(e) => { setSelectedSeries(e); setShowForm(true) }}
-                      openModal
-                      checkBox
-                    />
-                  </Box>
-                )
-              }
+              {loading ? (
+                <Dialog
+                  open={true}
+                  sx={{
+                    "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
+                      backgroundColor: "#ffffff4f",
+                    },
+                  }}
+                >
+                  <Loader />
+                </Dialog>
+              ) : (
+                <Box p={1}>
+                  <TableComponent
+                    heading={headings}
+                    rows={filteredUsers}
+                    selectedData={(e) => {
+                      setSelectedSeries(e);
+                      setShowForm(true);
+                    }}
+                    openModal
+                    checkBox
+                  />
+                </Box>
+              )}
             </Box>
           )}
 
@@ -267,11 +272,9 @@ const EmployeeList = () => {
                 setHoverIndex={setHoverIndex}
                 selectedData={selectedSeries}
                 modelApplication
-                updateData={updateData}
               />
             </Box>
-          )
-          }
+          )}
         </Box>
       </Card>
     </div>

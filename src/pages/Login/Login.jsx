@@ -43,6 +43,7 @@ const Login = () => {
         cookies.set("emp_role", response.data.emp_role,{path:'/'});
         cookies.set("department", response.data.department,{path:'/'});
         cookies.set("emp_id", response.data.emp_id,{path:'/'});
+        cookies.set("emp_name", response.data.full_name,{path:'/'});
         setEmpRole(response.data);
       }
 

@@ -230,6 +230,7 @@ const ResourceSlice = createSlice({
       getGroups:[],
       getInstallmentsById:[],
       getAllAttributes: [],
+      getAllEmployeeAttributes:[],
     },
     globalStore: {}, 
     loading: false,

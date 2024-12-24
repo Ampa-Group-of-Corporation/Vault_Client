@@ -11,6 +11,7 @@ const AddEmployee = () => {
   const getAllBranch = useSelector(
     (state) => state.resource.globalStore.getAllBranch
   );
+  const getAllAttribute = useSelector((state) => state.resource.globalStore.getAllEmployeeAttributes); 
   const dispatch = useDispatch();
   const [hoverIndex, setHoverIndex] = useState(null);
 
@@ -88,6 +89,7 @@ const AddEmployee = () => {
           setHoverIndex={setHoverIndex}
           modalForm
           branchList={branchList}
+          getAllAttribute={getAllAttribute}
         />
       </Card>
     </div>

@@ -40,7 +40,7 @@ const SweetAlert = ({
           return false;
         }
         if (setInputState) {
-          setInputState(value); // Only call setInputState if it exists
+          setInputState(value); 
         }
         return value;
       },

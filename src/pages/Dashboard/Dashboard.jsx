@@ -68,6 +68,7 @@ const Dashboard = () => {
         cookies.remove("emp_role");
         cookies.remove("department");
         cookies.remove("emp_id");
+        localStorage.removeItem("logoutExpiry");
         navigation("/login");
       }
     } catch (error) {
@@ -75,16 +76,68 @@ const Dashboard = () => {
     }
   };
 
-  const accessCookieAndScheduleLogout = () => {
+//   const accessCookieAndScheduleLogout = () => {
+//     if (logoutTimer) {
+//       clearTimeout(logoutTimer);
+//     }
+//     logoutTimer = setTimeout(() => {
+//       logout();
+//     }, EIGHT_HOURS_IN_MS);
+//   };
+
+//  accessCookieAndScheduleLogout();
+
+  const scheduleLogout = () => {
+    const expiryTime = Date.now() + EIGHT_HOURS_IN_MS;
+    localStorage.setItem("logoutExpiry", expiryTime);
+
     if (logoutTimer) {
       clearTimeout(logoutTimer);
     }
+
     logoutTimer = setTimeout(() => {
       logout();
     }, EIGHT_HOURS_IN_MS);
   };
 
- accessCookieAndScheduleLogout();
+  const checkAndAdjustLogout = () => {
+    const storedExpiry = localStorage.getItem("logoutExpiry");
+    if (storedExpiry) {
+      const remainingTime = parseInt(storedExpiry, 10) - Date.now();
+
+      if (remainingTime <= 0) {
+        logout();
+      } else {
+        if (logoutTimer) {
+          clearTimeout(logoutTimer);
+        }
+
+        logoutTimer = setTimeout(() => {
+          logout();
+        }, remainingTime);
+      }
+    } else {
+      scheduleLogout();
+    }
+  };
+
+  useEffect(() => {
+    scheduleLogout();
+    const handleResume = () => {
+      console.log("App resumed, checking logout timing...");
+      checkAndAdjustLogout();
+    };
+
+    window.addEventListener("focus", handleResume);
+
+    return () => {
+      if (logoutTimer) {
+        clearTimeout(logoutTimer);
+      }
+      window.removeEventListener("focus", handleResume);
+    };
+  }, []);
+
 
   const arr = [
     {
@@ -146,6 +199,7 @@ const Dashboard = () => {
       ),
     },
   ];
+  
   const arr1 = [
     {
       text: (
@@ -239,6 +293,7 @@ const Dashboard = () => {
   const handleSidebarLeave = () => {
     setIsSidebarVisible(false);
   };
+  
   return (
     <main className={`dashboard-container ${isSearchActive ? "search" : ""}`}>
       {isSidebarVisible && (
@@ -317,15 +372,7 @@ const Dashboard = () => {
                           {item.icon}
                         </span>
                         &nbsp;{" "}
-                        <span
-                          className="desc"
-                          // style={{
-                          //   opacity: selectedSubMenu?.length ? 1 : 0,
-                          //   visibility: selectedSubMenu?.length
-                          //     ? "visible"
-                          //     : "hidden",
-                          // }}
-                        >
+                        <span className="desc">
                           {item.name}
                         </span>
                       </Link>
