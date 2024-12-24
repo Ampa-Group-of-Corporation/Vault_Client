@@ -30,13 +30,11 @@ const EmployeeProfile = () => {
   const empId = cookies.get("emp_id");
 
   const [open, setOpen] = useState(false);
+  const [empList, setEmpList] = useState("");
 
   const handleClick = () => {
     setOpen((prevState) => !prevState);
   };
-
-  const [empList, setEmpList] = useState("");
-  console.log("empList...", empList);
 
   useEffect(() => {
     const selectedEmployee = async () => {
@@ -65,34 +63,9 @@ const EmployeeProfile = () => {
     "voter_id",
   ];
 
-  const employee = {
-    aadhar_card:
-      "https://support.staffbase.com/hc/en-us/article_attachments/360009197031/username.csv",
-    aadhar_no: "78906543217",
-    address: "tnager",
-    age: 20,
-    alter_mobile_no: "1234567890",
-    bank_passbook:
-      "https://sample-files.com/downloads/documents/txt/simple.txt",
-    branch: "tambram",
-    city: "chennai",
-    country: "India",
-    created_by: "gowtham",
-    driving_license:
-      "https://cdn.pixabay.com/photo/2022/11/09/00/44/aadhaar-card-7579588_1280.png",
-    pan_card:
-      "https://cdn.pixabay.com/photo/2022/11/09/00/44/aadhaar-card-7579588_1280.png",
-    personal_photo: "https://img.lovepik.com/element/40217/4143.png_1200.png",
-    signature: "https://5.imimg.com/data5/DK/FJ/MY-13991498/tn-ration-card.jpg",
-    smart_card:
-      "https://support.staffbase.com/hc/en-us/article_attachments/360009197031/username.csv",
-    voter_id:
-      "https://support.staffbase.com/hc/en-us/article_attachments/360009197031/username.csv",
-  };
-
   const fileUrls = files.reduce((result, key) => {
-    if (employee[key]) {
-      result.push({ key, url: employee[key] });
+    if (empList?.[key]) {
+      result.push({ key, url: empList[key] });
     }
     return result;
   }, []);
@@ -105,34 +78,19 @@ const EmployeeProfile = () => {
 
     for (const { url, key } of fileUrls) {
       try {
-        const response = await fetch(url);
+        const response = await fetch(url, { method: "GET" });
+
         if (!response.ok) {
           console.error(`Failed to fetch file for key: ${key}`);
           continue;
         }
 
-        let blob;
         const contentType = response.headers.get("Content-Type");
-        if (contentType && contentType.includes("text")) {
-          const textContent = await response.text();
-          blob = new Blob([textContent], { type: "text/plain;charset=utf-8" });
-        } else if (contentType && contentType.includes("csv")) {
-          const csvContent = await response.text();
-          blob = new Blob([csvContent], { type: "text/csv;charset=utf-8" });
-        } else {
-          blob = await response.blob();
-        }
-        let fileExtension = contentType.split("/")[1];
-        let fileName = `${key}_file`;
-        if (contentType.includes("text")) {
-          fileExtension = "txt";
-          fileName = `${key}_file.${fileExtension}`;
-        } else if (contentType.includes("csv")) {
-          fileExtension = "csv";
-          fileName = `${key}_file.${fileExtension}`;
-        } else {
-          fileName = `${key}_file.${fileExtension}`;
-        }
+        const blob = await response.blob();
+
+        const fileExtension = contentType?.split("/")[1] || "file";
+        const fileName = `${key}.${fileExtension}`;
+
         const link = document.createElement("a");
         link.href = URL.createObjectURL(blob);
         link.download = fileName;
@@ -469,7 +427,7 @@ const EmployeeProfile = () => {
                       textAlign: "center",
                     }}
                   >
-                    {employee?.id}
+                    {empList?.id}
                   </h2>
                 </div>
               </Grid>
@@ -477,7 +435,10 @@ const EmployeeProfile = () => {
           </Box>
         ) : (
           <div>
-            <ChangePassword reset={() => setOpen(false)} />
+            <ChangePassword
+              reset={() => setOpen(false)}
+              selectedData={empList}
+            />
           </div>
         )}
       </Card>

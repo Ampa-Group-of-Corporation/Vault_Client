@@ -161,7 +161,18 @@ const ModalComponent = ({
   const [chitId, setChitId] = useState("");
   const [chitDetails, setChitDetails] = useState(null);
   const [applicantData, setApplicantData] = useState(null);
-  const transferedData = useSelector((state) => state.resource.globalStore.getAllTransferedApplications)
+  const transferedData = useSelector(
+    (state) => state.resource.globalStore.getAllTransferedApplications
+  );
+  const [branchUpdate, setBranchUpdate] = useState([]);
+  const [branchId, setBranchId] = useState();
+  const [branchDelete, setBranchDelete] = useState();
+  const [roles, setRoles] = useState(null);
+  const [updateDepartment, setUpdateDepartment] = useState(null);
+  const [getAttributeList, setGetAttributeList] = useState([]);
+  const [attributeUpdate, setAttributeUpdate] = useState();
+  const [departId, setDepartId] = useState();
+  const [getDeparts, setGetDeparts] = useState([]);
   const dispatch = useDispatch();
 
   useEffect(() => {
@@ -214,7 +225,7 @@ const ModalComponent = ({
   const getAllBranch = useSelector((state) =>
     getResourceCode(state, "getAllBranches")
   );
- 
+
   // useEffect(() => {
   //   if(!transferedData){
   //     dispatch(fetchDynamicResource({
@@ -274,7 +285,6 @@ const ModalComponent = ({
       );
 
       if (filteredApplication) {
-        console.log(filteredApplication, "filteredApplication==");
         const chitId = filteredApplication?.chit_id || "";
         const match = chitId.match(/^MC(\d+[A-Za-z]+)\/.*/);
         let chitAmount = 0;
@@ -292,19 +302,19 @@ const ModalComponent = ({
           0
         );
 
-        const latestPaidInstallment = filteredApplication?.installment_dues?.find((item) => {
-          if (item?.ins_paid === "paid") {
-            const isTransferred = transferedData?.data?.data?.some(
-              (transferItem) =>
-                transferItem.latest_paid_insNo === item.ins_no &&
-                transferItem.is_transfered_member === true
-            );
-            return !isTransferred; 
-          }
-          return false; 
-        });
-        
-        
+        const latestPaidInstallment =
+          filteredApplication?.installment_dues?.find((item) => {
+            if (item?.ins_paid === "paid") {
+              const isTransferred = transferedData?.data?.data?.some(
+                (transferItem) =>
+                  transferItem.latest_paid_insNo === item.ins_no &&
+                  transferItem.is_transfered_member === true
+              );
+              return !isTransferred;
+            }
+            return false;
+          });
+
         const duration =
           filteredApplication?.installment_dues?.length > 0
             ? filteredApplication?.installment_dues?.length - 1
@@ -361,7 +371,7 @@ const ModalComponent = ({
     ) {
       toast.error("fill all the fields!");
     } else {
-     const response = await dispatch(
+      const response = await dispatch(
         createDynamicResource({
           resourceType: "createTransfer",
           customHeader: {
@@ -374,7 +384,9 @@ const ModalComponent = ({
       );
       console.log(response, "success message");
       if (response.payload.status === 200) {
-        await dispatch(fetchDynamicResource({resourceType: "getAllTransferedApplications"}))
+        await dispatch(
+          fetchDynamicResource({ resourceType: "getAllTransferedApplications" })
+        );
         setTransferQuery({ chit_id: "", full_name: "" });
         onClose(false);
       }
@@ -453,7 +465,7 @@ const ModalComponent = ({
       }
     }
   };
- 
+
   const handleSubmit = async () => {
     setLoading(true);
     const updatedData = {
@@ -637,12 +649,7 @@ const ModalComponent = ({
     );
   };
 
-  const [branchUpdate, setBranchUpdate] = useState([]);
-  const [branchId, setBranchId] = useState();
-  const [branchDelete, setBranchDelete] = useState();
-
   const handleBranchUpdate = (e) => {
-    console.log(e, "update branch");
     const selectedBranch = e.target.value;
     setBranchUpdate(selectedBranch);
   };
@@ -663,8 +670,9 @@ const ModalComponent = ({
           errorMessage: "Failed to create branch",
         })
       ).unwrap();
-      await dispatch(fetchDynamicResource({resourceType: "getAllBranches"}))
-     .unwrap();
+      await dispatch(
+        fetchDynamicResource({ resourceType: "getAllBranches" })
+      ).unwrap();
     } catch (error) {
       console.error("Error fetching branch:", error);
     }
@@ -707,8 +715,9 @@ const ModalComponent = ({
           errorMessage: "Failed to update branch",
         })
       ).unwrap();
-      await dispatch(fetchDynamicResource({resourceType: "getAllBranches"}))
-     .unwrap();
+      await dispatch(
+        fetchDynamicResource({ resourceType: "getAllBranches" })
+      ).unwrap();
     } catch (error) {
       console.error("Error fetching branch:", error);
     }
@@ -737,8 +746,9 @@ const ModalComponent = ({
         `deleteBranch?branch_id=${branchId}`
       );
       if (response?.status === 200) {
-        await dispatch(fetchDynamicResource({resourceType: "getAllBranches"}))
-       .unwrap();
+        await dispatch(
+          fetchDynamicResource({ resourceType: "getAllBranches" })
+        ).unwrap();
         console.log(response, "deleteBranch");
         onClose(false);
       }
@@ -834,12 +844,6 @@ const ModalComponent = ({
     onClose(false);
   };
 
-  const [roles, setRoles] = useState(null);
-  const [updateDepartment, setUpdateDepartment] = useState(null);
-  const [getAttributeList, setGetAttributeList] = useState([]);
-  const [attributeUpdate, setAttributeUpdate] = useState();
-  const [getDeparts, setGetDeparts] = useState([]);
-
   const handleAttributeUpdate = (e) => {
     const selectedId = e.target.value;
     setAttributeUpdate(selectedId);
@@ -847,7 +851,7 @@ const ModalComponent = ({
   };
 
   let currentRole = "";
-  
+
   if (updateDepartmentCretion || deleteDepartmentCretion) {
     currentRole = "department";
   } else if (updateDesignationCretion || deleteDesignationCretion) {
@@ -918,8 +922,6 @@ const ModalComponent = ({
       handleDepartment();
     }
   }, [roles]);
-
-  const [departId, setDepartId] = useState();
 
   useEffect(() => {
     if (updateDepartment) {
@@ -1574,15 +1576,15 @@ const ModalComponent = ({
                   !selectedData?.chit_id && (
                     <TouchButton text={"Submit"} onClick={transferSubmit} />
                   )}
-                {(role == "general_manager" &&
-                  selectedData?.transfer_first_approval == false) && (
+                {role == "general_manager" &&
+                  selectedData?.transfer_first_approval == false && (
                     <TouchButton
                       text={"first Approved"}
                       onClick={handleTransferApproved}
                     />
                   )}
-                {(role == "senior_manager" &&
-                  selectedData?.transfer_final_approval == false) && (
+                {role == "senior_manager" &&
+                  selectedData?.transfer_final_approval == false && (
                     <TouchButton
                       text={"final Approved"}
                       onClick={handleTransferApproved}
