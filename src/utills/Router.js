@@ -18,18 +18,22 @@ import UserList from "../pages/User/UserList";
 import Proposed from "../components/Proposed";
 import EmployeeProfile from "../components/EmployeeProfile";
 import Branch from "../components/Branch";
+import ChangePassword from "../components/ChangePassword";
+import Attributes from "../components/Attributes";
 
 const Router = () => {
   return useRoutes([
     { path: "/login", element: <Login /> },
     { path: "/forgetPassword", element: <ForgetPassword /> },
+   
+
     {
       path: "/",
       element: <ProtectedRoute />,
       children: [
         { path: "groupSeries", element: <GroupSeries /> },
         { path: "/home", element: <Home /> },
-
+        { path: "/changePassword", element: <ChangePassword /> },
         {
           path: "development/application",
           element: (
@@ -110,6 +114,7 @@ const Router = () => {
             </PrivateRoute>
           ),
         },
+        
         {
           path: "/collection/dues",
           element: (
@@ -159,7 +164,7 @@ const Router = () => {
         {
           path: "/hr/employeelist",
           element: (
-            <PrivateRoute allowedRoles={["hr"]}>
+            <PrivateRoute allowedRoles={["hr","admin","super_admin"]}>
               <EmployeeList />
             </PrivateRoute>
           ),
@@ -167,8 +172,16 @@ const Router = () => {
         {
           path: "/hr",
           element: (
-            <PrivateRoute allowedRoles={["hr"]}>
+            <PrivateRoute allowedRoles={["hr","admin","super_admin"]}>
               <AddEmployee />
+            </PrivateRoute>
+          ),
+        },
+        {
+          path: "/hr/attributes",
+          element: (
+            <PrivateRoute allowedRoles={["hr","admin","super_admin"]}>
+              <Attributes />
             </PrivateRoute>
           ),
         },

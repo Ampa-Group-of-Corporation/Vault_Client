@@ -109,7 +109,6 @@ export default function Dues() {
           Array.isArray(item?.installment_dues) &&
           item.installment_dues.length === 0
       );
-    console.log(filteredApplications,"filteredApplications===");
       if (filteredApplications.length > 0) {
         clearTimeout(timeout);
         timeout = setTimeout(() => {
@@ -118,7 +117,11 @@ export default function Dues() {
               fetchDynamicResource({
                 resourceType: `preApplication?applicant_id=${applicant_id}&chit_id=${chit_id}`,
               })
-            );
+            ).then((response) => {
+              if (response?.status === 200) {
+                dispatch(fetchDynamicResource({ resourceType: "getAllUnpaidDues" }));
+              }
+            });
           });
         }, 300);
       }
