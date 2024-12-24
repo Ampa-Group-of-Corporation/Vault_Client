@@ -1,16 +1,21 @@
 import React, { useEffect, useState } from "react";
 import { Box, Card, Grid } from "@mui/material";
-import { background_color, text_color } from "../utills/style";
-import DropDown from "./DropDown";
+import {
+  background_color,
+  btn_color,
+  delete_bg_color,
+  success,
+  text_color,
+} from "../utills/style";
 import SubmitButton from "./Buttons/SubmitButton";
-import InputComponent from "./InputComponent";
 import TableComponent from "./TableComponent";
 import ModalComponent from "./ModalComponent";
 import { fetchDynamicResource, getResourceCode } from "../redux/resourceSlice";
 import { useDispatch, useSelector } from "react-redux";
+import TouchButton from "./Buttons/TouchButton";
 
 const branchList = [
-  { id: 1, head: "id" ,change:() => "S No"},
+  { id: 1, head: "id", change: () => "S No" },
   { id: 2, head: "id" },
   { id: 3, head: "branch" },
   { id: 4, head: "created_by" },
@@ -24,9 +29,10 @@ const Branch = () => {
   const [modalType, setModalType] = useState("");
   const [branchUpdate, setBranchUpdate] = useState("");
   const [selectedBranchId, setSelectedBranchId] = useState(null);
-  const getAllBranch = useSelector((state)=>getResourceCode(state,"getAllBranches"));
+  const getAllBranch = useSelector((state) =>
+    getResourceCode(state, "getAllBranches")
+  );
 
-  console.log(getAllBranch,"getAllBranch...")
   const dispatch = useDispatch();
   const [branchData, setBranchData] = useState(getAllBranch?.branches);
 
@@ -50,16 +56,6 @@ const Branch = () => {
     handleModalClose();
   };
 
-  const handleBranchUpdate = (e) => {
-    const selectedBranch = branchData.find(
-      (branch) => branch.id === parseInt(e.target.value)
-    );
-    if (selectedBranch) {
-      setSelectedBranchId(selectedBranch.id);
-      setBranchUpdate(selectedBranch.branch);
-    }
-  };
-
   const handleBranchUpdateSave = () => {
     setBranchData((prevData) =>
       prevData.map((branch) =>
@@ -69,7 +65,7 @@ const Branch = () => {
       )
     );
 
-    handleModalClose(); 
+    handleModalClose();
   };
 
   const handleModalOpen = (type) => {
@@ -107,24 +103,42 @@ const Branch = () => {
           </div>
           <Grid container spacing={2} mt={1} p={1}>
             <Grid item xl={2} lg={4} md={4} sm={12} xs={12}>
-              <SubmitButton
+              <TouchButton
                 text={"Add Branch"}
-                buttonStyle={{ width: 150 }}
                 onClick={() => handleModalOpen("add")}
+                touchStyle={{
+                  width: 150,
+                  background: btn_color,
+                  "&:hover": {
+                    background: btn_color,
+                  },
+                }}
               />
             </Grid>
             <Grid item xl={2} lg={4} md={4} sm={12} xs={12}>
-              <SubmitButton
+              <TouchButton
                 text={"Update Branch"}
-                buttonStyle={{ width: 150 }}
                 onClick={() => handleModalOpen("update")}
+                touchStyle={{
+                  width: 150,
+                  background: success,
+                  "&:hover": {
+                    background: success,
+                  },
+                }}
               />
             </Grid>
             <Grid item xl={2} lg={4} md={4} sm={12} xs={12}>
-              <SubmitButton
+              <TouchButton
                 text={"Delete Branch"}
-                buttonStyle={{ width: 150 }}
                 onClick={() => handleModalOpen("delete")}
+                touchStyle={{
+                  width: 150,
+                  background: delete_bg_color,
+                  "&:hover": {
+                    background: delete_bg_color,
+                  },
+                }}
               />
             </Grid>
           </Grid>
@@ -134,7 +148,6 @@ const Branch = () => {
             heading={branchList}
             rows={getAllBranch?.branches}
             selectedData
-            //   openModal
           />
         </Box>
         <ModalComponent
@@ -154,7 +167,6 @@ const Branch = () => {
           deleteBranchCretion={modalType === "delete"}
           width={"400px"}
           handleAddBranch={handleAddBranch}
-        //   handleBranchUpdate={handleBranchUpdate}
           handleBranchUpdateSave={handleBranchUpdateSave}
         />
       </Card>
