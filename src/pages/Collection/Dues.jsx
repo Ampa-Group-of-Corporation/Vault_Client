@@ -11,19 +11,21 @@ import ModalComponent from "../../components/ModalComponent";
 import SearchComponent from "../../components/SearchComponent";
 import DropDown from "../../components/DropDown";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchDynamicResource, getResourceCode } from "../../redux/resourceSlice";
+import {
+  fetchDynamicResource,
+  getResourceCode,
+} from "../../redux/resourceSlice";
 import { IoIosArrowBack } from "react-icons/io";
 
 const allAplicationHeading = [
-  { id: 1, head: "id", change : () => "S No"},
+  { id: 1, head: "id", change: () => "S No" },
   { id: 2, head: "branch" },
   { id: 3, head: "chit_id" },
-  { id: 4, head: "full_name" ,change : () => "Member Name"},
-  { id: 5, head: "ins_no"},
+  { id: 4, head: "full_name", change: () => "Member Name" },
+  { id: 5, head: "ins_no" },
   { id: 6, head: "lot_no" },
   { id: 7, head: "ins_due" },
 ];
-
 
 export default function Dues() {
   const [DueShowForm, setDueShowForm] = useState(false);
@@ -32,10 +34,16 @@ export default function Dues() {
   const [selectedRowData, setSelectedRowData] = useState(null);
   const loading = useSelector((state) => state.resource.loading);
   const [hoverIndex, setHoverIndex] = useState(null);
-  const getAllChits = useSelector((state) => state.resource.globalStore.getAllChits)
-  const getAllUnpaid = useSelector((state) => state.resource.globalStore.getAllUnpaidDues);
+  const getAllChits = useSelector(
+    (state) => state.resource.globalStore.getAllChits
+  );
+  const getAllUnpaid = useSelector(
+    (state) => state.resource.globalStore.getAllUnpaidDues
+  );
   // const getAllUnpaid = useSelector((state) => getResourceCode(state,"getAllUnpaidDues"));
-  const application = useSelector((state) => state.resource.globalStore.getAllApplications);
+  const application = useSelector(
+    (state) => state.resource.globalStore.getAllApplications
+  );
 
   const dispatch = useDispatch();
   const [filterState, setFilterState] = useState({
@@ -72,55 +80,50 @@ export default function Dues() {
   };
 
   const openApplicationModel = (rowData) => {
-    setSelectedRowData(rowData); 
-    setDueShowForm(true); 
+    setSelectedRowData(rowData);
+    setDueShowForm(true);
     if (rowData?.applicant_id) {
-      getInstaments(rowData.applicant_id); 
+      getInstaments(rowData.applicant_id);
     }
   };
-  
-  useEffect(()=>{
-    if(!application)
-    dispatch(fetchDynamicResource({resourceType:"getAllApplications"}))
-  },[application])
 
-  useEffect(()=> {
-    if(!getAllUnpaid){
-      dispatch(fetchDynamicResource({resourceType:"getAllUnpaidDues"}))
+  useEffect(() => {
+    if (!application)
+      dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
+  }, [application]);
+
+  useEffect(() => {
+    if (!getAllUnpaid) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllUnpaidDues" }));
     }
-  },[getAllUnpaid])
+  }, [getAllUnpaid]);
 
-  const getPreApplication = useMemo(() => {
-    return application
-      ?.filter(
+  let timeout ;
+
+  useEffect(() => {
+    if (application?.length > 0) {
+      const filteredApplications = application.filter(
         (item) =>
+          item?.app_first_approval === true &&
           item?.app_final_approval === true &&
           Array.isArray(item?.installment_dues) &&
           item.installment_dues.length === 0
-      )
-      .map((item) => ({
-        applicantId: item.applicant_id,
-        chitId: item.chit_id,
-      }));
-  }, [application]);
-  
-
-let timeout;
-useEffect(() => {
-  if (getPreApplication?.length > 0) {
-    clearTimeout(timeout);
-    timeout = setTimeout(() => {
-      getPreApplication?.forEach(({ applicantId, chitId }) => {
-        dispatch(
-          fetchDynamicResource({
-            resourceType: `preApplication?applicant_id=${applicantId}&chit_id=${chitId}`,
-          })
-        );
-      });
-    }, 300); 
-  }
-}, [dispatch, getPreApplication]);
-
+      );
+    console.log(filteredApplications,"filteredApplications===");
+      if (filteredApplications.length > 0) {
+        clearTimeout(timeout);
+        timeout = setTimeout(() => {
+          filteredApplications.forEach(({ applicant_id, chit_id }) => {
+            dispatch(
+              fetchDynamicResource({
+                resourceType: `preApplication?applicant_id=${applicant_id}&chit_id=${chit_id}`,
+              })
+            );
+          });
+        }, 300);
+      }
+    }
+  }, [application, dispatch]);
   
   const applicationChitMatch = getAllUnpaid?.installments?.filter((e) => {
     const chitIdMatch = filterState?.filteredall
@@ -195,59 +198,59 @@ useEffect(() => {
         <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
           <Box>
             {!DueShowForm && (
-                  <Box>
-                    <Grid
-                      container
-                      spacing={2}
-                      p={1}
+              <Box>
+                <Grid
+                  container
+                  spacing={2}
+                  p={1}
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "1rem",
+                  }}
+                >
+                  <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                    <DropDown
+                      isLabel
+                      label="Chit Id"
+                      isSearch
+                      data={getAllChits}
+                      value={filterState.filteredall}
+                      onChange={handleAll}
+                    />
+                  </Grid>
+                  <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                    <SearchComponent
+                      isLabel
+                      labelSearch={"User Name"}
+                      placeholder="Search Username"
+                      value={filterState.searchFilter}
+                      onChange={handleSearch}
+                    />
+                  </Grid>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "2rem",
+                    }}
+                  >
+                    <Button
+                      variant="contained"
+                      onClick={handleReset}
                       sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "1rem",
+                        marginTop: 5,
+                        background: "red",
+                        "&:hover": {
+                          background: "red",
+                        },
                       }}
                     >
-                      <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                        <DropDown
-                          isLabel
-                          label="Chit Id"
-                          isSearch
-                          data={getAllChits}
-                          value={filterState.filteredall}
-                          onChange={handleAll}
-                        />
-                      </Grid>
-                      <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                        <SearchComponent
-                          isLabel
-                          labelSearch={"User Name"}
-                          placeholder="Search Username"
-                          value={filterState.searchFilter}
-                          onChange={handleSearch}
-                        />
-                      </Grid>
-                      <Box
-                        sx={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "2rem",
-                        }}
-                      >
-                        <Button
-                          variant="contained"
-                          onClick={handleReset}
-                          sx={{
-                            marginTop: 5,
-                            background: "red",
-                            "&:hover": {
-                              background: "red",
-                            },
-                          }}
-                        >
-                          Reset
-                        </Button>
-                      </Box>
-                    </Grid>
-                    {loading ? (
+                      Reset
+                    </Button>
+                  </Box>
+                </Grid>
+                {loading ? (
                   <Dialog
                     open={true}
                     sx={{
@@ -259,51 +262,50 @@ useEffect(() => {
                     <Loader />
                   </Dialog>
                 ) : (
-                    // <TableComponent
-                    //   heading={allAplicationHeading}
-                    //   rows={applicationChitMatch}
-                    //   openModal={true}
-                    //   selectedData={openApplicationModel}
-                    // />
-                    <TableComponent
-  heading={allAplicationHeading}
-  rows={applicationChitMatch}
-  openModal={true} // or pass `true` if needed
-  selectedData={openApplicationModel} // Pass the row data to the function
-/>
-
-                  )}
-                  </Box>
+                  // <TableComponent
+                  //   heading={allAplicationHeading}
+                  //   rows={applicationChitMatch}
+                  //   openModal={true}
+                  //   selectedData={openApplicationModel}
+                  // />
+                  <TableComponent
+                    heading={allAplicationHeading}
+                    rows={applicationChitMatch}
+                    openModal={true}
+                    selectedData={openApplicationModel} // Pass the row data to the function
+                  />
+                )}
+              </Box>
             )}
             {DueShowForm && (
-             <Box p={3}>
-               <Button
-              variant="outlined"
-              startIcon={<IoIosArrowBack />}
-              sx={{
-                borderColor: "white",
-                color: "white",
-                "&:hover": {
-                  borderColor: "white",
-                },
-              }}
-              onClick={() => {
-                setDueShowForm(false);
-              }}
-            >
-              Back
-            </Button>
-              <ApplicationForm
-                data={arr}
-                hoverIndex={hoverIndex}
-                setHoverIndex={setHoverIndex}
-                selectedData={selectedRowData}
-                modelDues
-                modalForm
-                openTransferModal
-                getIns={getInstaments}
-              />
-             </Box>
+              <Box p={3}>
+                <Button
+                  variant="outlined"
+                  startIcon={<IoIosArrowBack />}
+                  sx={{
+                    borderColor: "white",
+                    color: "white",
+                    "&:hover": {
+                      borderColor: "white",
+                    },
+                  }}
+                  onClick={() => {
+                    setDueShowForm(false);
+                  }}
+                >
+                  Back
+                </Button>
+                <ApplicationForm
+                  data={arr}
+                  hoverIndex={hoverIndex}
+                  setHoverIndex={setHoverIndex}
+                  selectedData={selectedRowData}
+                  modelDues
+                  modalForm
+                  openTransferModal
+                  getIns={getInstaments}
+                />
+              </Box>
             )}
           </Box>
         </Grid>

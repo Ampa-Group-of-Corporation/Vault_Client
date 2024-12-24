@@ -110,7 +110,6 @@ const Dashboard = () => {
   ];
 
 
-
   const getAllGroupsDetails = async () => {
     await dispatch(
       fetchDynamicResource({
@@ -118,6 +117,7 @@ const Dashboard = () => {
       })
     );
   };
+
   useEffect(() => {
     getAllGroupsDetails();
   }, []);

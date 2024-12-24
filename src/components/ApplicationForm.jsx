@@ -3,11 +3,18 @@ import {
   Button,
   Card,
   Checkbox,
+  Dialog,
   Grid,
   TextField,
   Typography,
 } from "@mui/material";
-import React, { useEffect, useState, useMemo, useRef, useCallback } from "react";
+import React, {
+  useEffect,
+  useState,
+  useMemo,
+  useRef,
+  useCallback,
+} from "react";
 import SideBarTab from "./SideBarTab";
 import InputComponent from "./InputComponent";
 import DropDown from "./DropDown";
@@ -327,45 +334,13 @@ const personalSurety = [
   { id: 3, name: "spouse_surety" },
   { id: 4, name: "pensioner_surety" },
 ];
-const designationType = [
-  { id: 1, name: "fullStack_developer" },
-  { id: 2, name: "designer" },
-  { id: 3, name: "accountant" },
-  { id: 4, name: "cashier" },
-  { id: 5, name: "financial_analyst" },
-  { id: 6, name: "recruitment" },
-  { id: 7, name: "pay&salary" },
-  { id: 8, name: "development_team" },
-  { id: 9, name: "admin" },
-  { id: 10, name: "super_admin" },
-  { id: 11, name: "hr" },
-];
 
-const departmentType = [
-  { id: 1, name: "technical" },
-  { id: 2, name: "development" },
-  { id: 3, name: "accounts" },
-  { id: 4, name: "hr" },
-  { id: 5, name: "banking" },
-  { id: 6, name: "admin" },
-  { id: 7, name: "super_admin" },
-  { id: 8, name: "hr" },
-];
-
-const employeeRole = [
-  { id: 1, name: "senior_manager" },
-  { id: 2, name: "general_manager" },
-  { id: 3, name: "manager" },
-  { id: 4, name: "associates" },
-  { id: 5, name: "admin" },
-  { id: 6, name: "super_admin" },
-  { id: 7, name: "hr" },
-];
 const employeeRights = [
   { id: 1, name: "first_approval" },
   { id: 2, name: "final_approval" },
   { id: 3, name: "no_rights" },
 ];
+
 const source_income = [
   { id: 1, name: "current_employment" },
   { id: 2, name: "current_business" },
@@ -399,7 +374,7 @@ const ApplicationForm = ({
   configrationText,
   branchList,
   back,
-  getIns
+  getAllAttribute,
 }) => {
   const [selected, setSelected] = useState(data[0].name);
   const [sliderValue, setSliderValue] = useState([5, 30]);
@@ -437,14 +412,19 @@ const ApplicationForm = ({
   const [terminationDate, setTerminationDate] = useState("");
   const [firstAuctionDate, setFirstAuctionDate] = useState("");
   const [nextAuctionDate, setNextAuctionDate] = useState("");
-  const employeeList = useSelector((state) => state.resource.globalStore.getAllEmployees);
+  const employeeList = useSelector(
+    (state) => state.resource.globalStore.getAllEmployees
+  );
   // const getAllApplications = useSelector((state) =>
   //   getResourceCode(state, "getAllApplications")
   // );
-  const getAllApplications  = useSelector((state) => state.resource.globalStore.getAllApplications)
+  const getAllApplications = useSelector(
+    (state) => state.resource.globalStore.getAllApplications
+  );
   // const employeeList = useSelector((state) =>
   //   getResourceCode(state, "getAllEmployees")
   // );
+  const loadingRedux = useSelector((state) => state.resource.loading);
   const getAllBranch = useSelector((state) =>
     getResourceCode(state, "getAllBranches")
   );
@@ -511,7 +491,7 @@ const ApplicationForm = ({
 
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
-  const cashierExecutive = cookies.get("emp_name")
+  const cashierExecutive = cookies.get("emp_name");
   const gridRef = useRef(null);
   const { navigate } = useNavigate();
 
@@ -604,7 +584,7 @@ const ApplicationForm = ({
   const handleCollectionChange = ({ target: { name, value } }) => {
     try {
       if (name.startsWith("payment_type.")) {
-        const fieldName = name.split(".")[1];   
+        const fieldName = name.split(".")[1];
         setCollectionDetails((prev) => ({
           ...prev,
           payment_type: {
@@ -615,41 +595,35 @@ const ApplicationForm = ({
       } else {
         setCollectState((prev) => ({
           ...prev,
-          selectedChargedValue: 
+          selectedChargedValue:
             name === "amount_type"
               ? value === "charges"
               : prev.selectedChargedValue,
-          selectedMode: 
-            name === "mode_of_payment" 
-              ? value 
-              : prev.selectedMode,
-          dropdownValue: 
-            name === "charge_type" 
-              ? value 
-              : prev.dropdownValue,
+          selectedMode: name === "mode_of_payment" ? value : prev.selectedMode,
+          dropdownValue: name === "charge_type" ? value : prev.dropdownValue,
         }));
-  
+
         setCollectionDetails((prev) => ({
           ...prev,
           [name]: value,
         }));
       }
     } catch (error) {
-      console.error('Error in form handling:', error);
+      console.error("Error in form handling:", error);
     }
   };
-
-  // useEffect(() => {
-  //   if (selected === "records" ) {
-  //    dispatch(fetchDynamicResource({
-  //     resourceType:`getInstallmentsById`,
-  //     applicantId:editApplication?.applicant_id
-  //    }))
-  //   }
-  // }, [selected]);
-
-  
-
+  const departmentType = getAllAttribute?.departments?.map((depart) => ({
+    id: depart?.id,
+    name: depart?.department,
+  }));
+  const designationType = getAllAttribute?.designations?.map((desc) => ({
+    id: desc?.id,
+    name: desc?.designation,
+  }));
+  const employeeRole = getAllAttribute?.emp_roles?.map((emp) => ({
+    id: emp?.id,
+    name: emp?.emp_role,
+  }));
 
   const handleSaveCollection = async () => {
     const payload = {
@@ -666,7 +640,8 @@ const ApplicationForm = ({
         payment_type: {
           deposit_bank: collectionDetails.payment_type.deposit_bank,
           "cheque-trans_no": collectionDetails.payment_type["cheque-trans_no"],
-          "cheque-trans_date": collectionDetails.payment_type["cheque-trans_date"],
+          "cheque-trans_date":
+            collectionDetails.payment_type["cheque-trans_date"],
           ...(collectionDetails.mode_of_payment === "Cheque" && {
             source_bank: collectionDetails.payment_type.source_bank,
           }),
@@ -677,7 +652,7 @@ const ApplicationForm = ({
         lot_no: collectionDetails.lot_no,
       }),
       available_amount: collectionDetails.available_amount,
-      cashier_executive:cashierExecutive,
+      cashier_executive: cashierExecutive,
       cashier_comment: collectionDetails.cashier_comment,
     };
     console.log(payload);
@@ -691,9 +666,18 @@ const ApplicationForm = ({
           errorMessage: "Failed to save collection",
         })
       ).unwrap();
+      console.log(response);
       if (response.status === 200) {
         await dispatch(
-          fetchDynamicResource({ resourceType: "getAllUnpaidDues" })
+          fetchDynamicResource({ 
+            resourceType: "getInstallmentsById",
+            applicantId:selectedData?.applicant_id 
+          })
+        );
+        await dispatch(
+          fetchDynamicResource({ 
+            resourceType: "getAllUnpaidDues",
+          })
         );
         setCollectionDetails({
           ins_no: "",
@@ -894,33 +878,26 @@ const ApplicationForm = ({
     if (isFetching || loading || itemsToShow >= cachedData?.length) return;
     setIsFetching(true);
     setLoading(true);
-      setTimeout(() => {
+    setTimeout(() => {
       setItemsToShow((prev) => Math.min(prev + 5, cachedData?.length));
       setIsFetching(false);
       setLoading(false);
-    }, 1000); 
+    }, 1000);
   };
-  
+
   const handleScroll = (e) => {
     const bottom =
-      e.target.scrollHeight - e.target.scrollTop <= e.target.clientHeight + 50; 
+      e.target.scrollHeight - e.target.scrollTop <= e.target.clientHeight + 50;
     if (bottom && !isFetching && !loading) {
       loadMoreItems();
     }
   };
 
-  // useEffect(()=>{
-  //   if(modelDues){
-  //     getIns(editApplication?.applicant_id)
-  //   }
-  // },[])
-   
   const handleSaveSurety = async () => {
     const postData = {
       updated_by: role,
       surety_type: editApplication.surety_type,
       surety_comment: editApplication.surety_comment,
-
       ...([
         "chit_undertaking",
         "full_settlement",
@@ -970,7 +947,9 @@ const ApplicationForm = ({
       ).unwrap();
       if (response.status === 200) {
         setSelected(data[0].name);
-        await dispatch(fetchDynamicResource({resourceType:"getAllApplications"}))
+        await dispatch(
+          fetchDynamicResource({ resourceType: "getAllApplications" })
+        );
       }
     } catch (error) {
       console.error("Error updating surety details:", error);
@@ -993,15 +972,17 @@ const ApplicationForm = ({
           errorMessage: "Failed to update application first approved ",
         })
       );
-      if (response.status === 200) {
+      if (response.payload.status === 200) {
         setSelected(data[0].name);
-        await dispatch(fetchDynamicResource({resourceType:"getAllApplications"}))
+        await dispatch(
+          fetchDynamicResource({ resourceType: "getAllApplications" })
+        );
       }
     } catch (e) {
       Helpers.notifyError(e);
     }
   };
-
+  
   const handleReconsider = async (inputValue) => {
     const updatedReconsiderData = {
       reconsider_app: true,
@@ -1022,9 +1003,11 @@ const ApplicationForm = ({
       );
       setTriggerReconsiderAlert(false);
       setReconsiderInputValue("");
-      if (response.status === 200) {
+      if (response.payload.status === 200) {
         setSelected(data[0].name);
-        await dispatch(fetchDynamicResource({resourceType:"getAllApplications"}))
+        await dispatch(
+          fetchDynamicResource({ resourceType: "getAllApplications" })
+        );
       }
     } catch (e) {
       Helpers.notifyError(e);
@@ -1047,21 +1030,23 @@ const ApplicationForm = ({
           errorMessage: "Failed to update application final approved ",
         })
       );
-      if (response.status === 200) {
+      if (response.payload.status === 200) {
         setSelected(data[0].name);
-        await dispatch(fetchDynamicResource({resourceType:"getAllApplications"}))
+        await dispatch(
+          fetchDynamicResource({ resourceType: "getAllApplications" })
+        );
       }
     } catch (e) {
       Helpers.notifyError(e);
     }
   };
-  
+
   const handlePaidFirstApproval = async () => {
     const postData = {
       ins_no: editApplication?.ins_no,
       ins_first_approval: true,
-      updated_by:role
-    }
+      updated_by: role,
+    };
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -1077,8 +1062,9 @@ const ApplicationForm = ({
       );
       if (response.payload.status === 200) {
         setSelected(data[0].name);
-        await dispatch(fetchDynamicResource({resourceType:"getAllApplications"}))
-
+        await dispatch(
+          fetchDynamicResource({ resourceType: "getAllApplications" })
+        );
       }
     } catch (e) {
       Helpers.notifyError(e);
@@ -1089,8 +1075,8 @@ const ApplicationForm = ({
     const postData = {
       ins_no: editApplication?.ins_no,
       ins_final_approval: true,
-      updated_by:role
-    }
+      updated_by: role,
+    };
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -1099,14 +1085,16 @@ const ApplicationForm = ({
             "Content-Type": "application/json",
           },
           applicantId: editApplication?.applicant_id,
-          data:postData,
+          data: postData,
           successMessage: "Ins Paid Final Approved updated successfully",
           errorMessage: "Failed to update ins paid final approved ",
         })
       );
       if (response.payload.status === 200) {
         setSelected(data[0].name);
-        await dispatch(fetchDynamicResource({resourceType:"getAllApplications"}))
+        await dispatch(
+          fetchDynamicResource({ resourceType: "getAllApplications" })
+        );
       }
     } catch (e) {
       Helpers.notifyError(e);
@@ -1131,9 +1119,11 @@ const ApplicationForm = ({
           errorMessage: "Failed to update application status",
         })
       );
-      if (response.status === 200) {
+      if (response.payload.status === 200) {
         setSelected(data[0].name);
-        await dispatch(fetchDynamicResource({resourceType:"getAllApplications"}))
+        await dispatch(
+          fetchDynamicResource({ resourceType: "getAllApplications" })
+        );
         setTriggerRejectedtAlert(false);
         setRejectedInputValue("");
       }
@@ -1142,7 +1132,7 @@ const ApplicationForm = ({
     }
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!validateHrData()) return;
     const postData = {
       ...newHrData,
@@ -1150,31 +1140,43 @@ const ApplicationForm = ({
       ref_amt: 0,
       is_active: true,
     };
-    dispatch(
-      createDynamicResource({
-        resourceType: "createEmployee",
-        data: postData,
-        customHeaders: {
-          "Content-Type": "multipart/form-data",
-        },
-        successMessage: "HR section created successfully",
-        errorMessage: "Failed to create HR section",
-      })
-    );
-    setNewHrData({
-      ...defaultQuery,
-      ot_applicable: "",
-      emp_rights: "",
-      is_active: true,
-      emp_role: "",
-      reporting_manager: "",
-      date_of_joining: "",
-      designation: "",
-      department: "",
-      password: "",
-      epf_number: "",
-      pan_number: "",
-    });
+    try {
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "createEmployee",
+          data: postData,
+          customHeaders: {
+            "Content-Type": "multipart/form-data",
+          },
+          successMessage: "HR section created successfully",
+          errorMessage: "Failed to create HR section",
+        })
+      );
+      if (response.payload.status === 200) {
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getAllEmployees",
+          })
+        );
+        setSelected(data[0].name);
+        setNewHrData({
+          ...defaultQuery,
+          ot_applicable: "",
+          emp_rights: "",
+          is_active: true,
+          emp_role: "",
+          reporting_manager: "",
+          date_of_joining: "",
+          designation: "",
+          department: "",
+          password: "",
+          epf_number: "",
+          pan_number: "",
+        });
+      }
+    } catch (e) {
+      console.log(e);
+    }
   };
 
   const validateFields = (section) => {
@@ -1317,7 +1319,7 @@ const ApplicationForm = ({
     id: index + 1,
     name: e.full_name,
   }));
-  console.log(employeeList,"employeeList");
+  console.log(employeeList, "employeeList");
   const getrefCode = employeeList?.find(
     (e) => e.full_name === refCode
   )?.ref_code;
@@ -1327,9 +1329,9 @@ const ApplicationForm = ({
   //   dispatch(fetchDynamicResource({ resourceType: "getAllEmployees" }))
   //   }
   // },[employeeList])
- 
+
   useEffect(() => {
-    if(!employeeList){
+    if (!employeeList) {
       dispatch(fetchDynamicResource({ resourceType: "getAllEmployees" }));
     }
   }, [employeeList]);
@@ -1413,32 +1415,98 @@ const ApplicationForm = ({
   }, []);
 
   const validateData = (data, rules) => {
-    for (const { field, label, length, customMessage } of rules) {
-      if (data[field] && data[field].length !== length) {
-        const message = customMessage || `${label} must be ${length} digits`;
+    for (const {
+      field,
+      label,
+      regex,
+      requiredCondition,
+      customMessage,
+      length,
+      userLength,
+    } of rules) {
+      const value = data[field] || "";
+
+      if (requiredCondition && !value) {
+        const message = customMessage || `${label} is required`;
+        toast.error(message);
+        return false;
+      }
+
+      if (regex && !regex.test(value)) {
+        const message = customMessage || `${label} is not valid`;
+        toast.error(message);
+        return false;
+      }
+
+      if (length && value.length !== length) {
+        const message =
+          customMessage || `${label} must be ${userLength || length} digits`;
         toast.error(message);
         return false;
       }
     }
     return true;
   };
+
   const validateApplicationForm = () => {
     const applicationRules = [
-      { field: "aadhar_no", label: "Aadhar number", length: 14 },
-      { field: "pincode", label: "Pincode", length: 6 },
+      {
+        field: "spouse_name",
+        label: "Spouse Name",
+        requiredCondition:
+          selectedStatus === "married" || selectedStatus === "widowed",
+        customMessage:
+          "Spouse name is required for Married or Widowed marital status",
+      },
+      {
+        field: "aadhar_no",
+        label: "Aadhar number",
+        length: 14,
+        userLength: 12,
+      },
       { field: "smart_card_no", label: "Smart Card number", length: 12 },
-      { field: "mobile_no", label: "Mobile", length: 10 },
-      { field: "alt_mobile_no", label: "Alt mobile", length: 10 },
+      { field: "pincode", label: "Pincode", length: 6 },
+      { field: "mobile_no", label: "Mobile No", length: 10 },
+      { field: "alt_mobile_no", label: "Alter mobile No", length: 10 },
+      {
+        field: "email",
+        label: "Email",
+        regex:
+          /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/,
+        customMessage: "Please enter a valid email address",
+      },
       { field: "nominee_contact", label: "Nominee contact", length: 10 },
     ];
 
     return validateData(newApplicationForm, applicationRules);
   };
+
   const validateHrData = () => {
     const hrRules = [
-      { field: "aadhar_no", label: "Aadhar number", length: 14 },
-      { field: "mobile_no", label: "Mobile", length: 10 },
-      { field: "alter_mobile_no", label: "Alt mobile", length: 10 },
+      {
+        field: "spouse_name",
+        label: "Spouse Name",
+        requiredCondition:
+          selectedStatus === "married" || selectedStatus === "widowed",
+        customMessage:
+          "Spouse name is required for Married or Widowed marital status",
+      },
+      {
+        field: "aadhar_no",
+        label: "Aadhar number",
+        length: 14,
+        userLength: 12,
+      },
+      {
+        field: "email",
+        label: "Email",
+        regex:
+          /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/,
+        customMessage: "Please enter a valid email address",
+      },
+      { field: "pincode", label: "Pincode", length: 6 },
+      { field: "mobile_no", label: "Mobile No", length: 10 },
+      { field: "alter_mobile_no", label: "Alt mobile no", length: 10 },
       {
         field: "pan_number",
         label: "PAN Number",
@@ -1446,6 +1514,7 @@ const ApplicationForm = ({
         customMessage: "PAN Card must be exactly 10 characters",
       },
     ];
+
     return validateData(newHrData, hrRules);
   };
 
@@ -1453,12 +1522,11 @@ const ApplicationForm = ({
     if (!validateApplicationForm()) return;
     const isValid =
       validateFields("personal_details") && validateFields("other_details");
-
     if (
       !isValid ||
       (Array.isArray(selectedDocuments) && selectedDocuments.length < 4)
     ) {
-      toast.info("Fill all mandatory fields and upload at least 4 documents");
+      toast.error("Fill all mandatory fields and upload at least 4 documents");
       return;
     }
     const postData = {
@@ -1466,7 +1534,7 @@ const ApplicationForm = ({
       ...(lot === true ? { lot_no: getLotno } : {}),
       created_by: role,
       ref_code: getrefCode,
-      aadhar_no:newApplicationForm.aadhar_no.replace(/\s/g, ''),
+      aadhar_no: newApplicationForm.aadhar_no.replace(/\s/g, ""),
       ...(newApplicationForm.introducer_type === "employee"
         ? {
             agent_name: undefined,
@@ -1478,7 +1546,7 @@ const ApplicationForm = ({
           }),
     };
     try {
-      await dispatch(
+     const response = await dispatch(
         createDynamicResource({
           resourceType: "createApplication",
           data: postData,
@@ -1489,11 +1557,13 @@ const ApplicationForm = ({
           errorMessage: "Failed to create application",
         })
       ).unwrap();
-      dispatch(
-        fetchDynamicResource({
-          resourceType: "getAllApplications",
-        })
-      );
+       if(response.payload.status === 200 ){
+        dispatch(
+          fetchDynamicResource({
+            resourceType: "getAllApplications",
+          })
+        );
+       }
       setSelected(data[0].name);
       setSelectedDocuments([]);
       setNewApplicationForm({
@@ -1777,7 +1847,7 @@ const ApplicationForm = ({
       updated_by: role,
     };
     try {
-      let response = await dispatch(
+      const response = await dispatch(
         createDynamicResource({
           resourceType: isHRPath ? "updateEmployee" : "updateApplication",
           data: postData,
@@ -1794,9 +1864,10 @@ const ApplicationForm = ({
             : "Failed to update application",
         })
       ).unwrap();
-      console.log(response);
-      if (response.status === 200) {
-        await dispatch(fetchDynamicResource({resourceType:"getAllApplications"}))
+      if (response.payload.status === 200) {
+        await dispatch(
+          fetchDynamicResource({ resourceType: "getAllApplications" })
+        );
         setSelected(data[0].name);
       }
     } catch (e) {
@@ -2069,6 +2140,21 @@ const ApplicationForm = ({
       next_auction_date: date.target.value,
     });
   };
+
+  if (loadingRedux) {
+    return (
+      <Dialog
+        open={true}
+        sx={{
+          "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
+            backgroundColor: "#ffffff4f",
+          },
+        }}
+      >
+        <Loader />
+      </Dialog>
+    );
+  }
 
   return (
     <>
@@ -2936,7 +3022,7 @@ const ApplicationForm = ({
                             name={"full_name"}
                             value={newApplicationForm.full_name}
                             onChange={handleInputChange}
-                            capital={true}
+                            capital
                             helperText={ErrorMessage.full_name}
                             letter
                           />
@@ -3040,7 +3126,7 @@ const ApplicationForm = ({
                             name={"full_name"}
                             value={newHrData?.full_name}
                             onChange={handleInputChange}
-                            capital={true}
+                            capital
                             helperText={ErrorMessage.full_name}
                             letter
                           />
@@ -3110,7 +3196,8 @@ const ApplicationForm = ({
                             name={"spouse_name"}
                             value={newHrData?.spouse_name}
                             onChange={handleInputChange}
-                            capital={true}
+                            capital
+                            letter
                             partnername
                             disabled={["unmarried", "divorced"]
                               .filter((e) => e === selectedStatus)
@@ -3720,7 +3807,7 @@ const ApplicationForm = ({
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <InputComponent
                             isLabel
-                            label={"EMF Number"}
+                            label={"PF Number"}
                             size={"small"}
                             name={"epf_number"}
                             value={newHrData?.epf_number}
@@ -4207,6 +4294,7 @@ const ApplicationForm = ({
                             onChange={handleApplicationEdit}
                             value={editApplication?.full_name}
                             letter
+                            capital
                           />
                         </Grid>
                       )}
@@ -4220,6 +4308,7 @@ const ApplicationForm = ({
                             onChange={handleApplicationEdit}
                             value={editApplication?.full_name}
                             letter
+                            capital
                           />
                         </Grid>
                       )}
@@ -4329,20 +4418,6 @@ const ApplicationForm = ({
                           />
                         </Grid>
                       )}
-                      {pathname == "/hr/employeelist" && (
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <InputComponent
-                            label={"Age"}
-                            isLabel
-                            size={"small"}
-                            name={"age"}
-                            value={editApplication?.age}
-                            onChange={handleApplicationEdit}
-                            number
-                            maxLength={3}
-                          />
-                        </Grid>
-                      )}
                       {pathname !== "/hr/employeelist" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <InputComponent
@@ -4354,7 +4429,6 @@ const ApplicationForm = ({
                             onChange={handleApplicationEdit}
                             adhar
                             errorText={"Aadhar Card is not valid. Please"}
-                            
                           />
                         </Grid>
                       )}
@@ -5722,14 +5796,18 @@ const ApplicationForm = ({
                               xs={6}
                               mt={8}
                             >
-                              {(role === "senior_manager" && editApplication?.surety_type !== null && editApplication?.app_final_approval == false )  ? (
+                              {role === "senior_manager" &&
+                              selectedData?.surety_type !== null &&
+                              selectedData?.app_final_approval == false ? (
                                 <Box
                                   sx={{ float: "left" }}
                                   onClick={() => setTriggerRejectedtAlert(true)}
                                 >
                                   <SubmitButton text={"Rejected"} />
                                 </Box>
-                              ) : (role === "general_manager" && editApplication?.surety_type !== null && editApplication?.app_first_approval == false) ? (
+                              ) : role === "general_manager" &&
+                                selectedData?.surety_type !== null &&
+                                selectedData?.app_first_approval == false ? (
                                 <Box
                                   sx={{ float: "left" }}
                                   onClick={() =>
@@ -5738,7 +5816,8 @@ const ApplicationForm = ({
                                 >
                                   <SubmitButton text={"Reconsider"} />
                                 </Box>
-                              ) : (role === "general_manager" &&  editApplication?.surety_type == null) ? (
+                              ) : role === "general_manager" &&
+                                selectedData?.surety_type == null ? (
                                 <Box
                                   sx={{ float: "left" }}
                                   onClick={() => setSelected(data[0].name)}
@@ -5757,21 +5836,26 @@ const ApplicationForm = ({
                               mt={8}
                               // onClick={handleRequestClick}
                             >
-                              {(role === "senior_manager" && editApplication?.surety_type !== null && editApplication?.app_final_approval == false) ? (
+                              {role === "senior_manager" &&
+                              selectedData?.surety_type !== null &&
+                              selectedData?.app_final_approval == false ? (
                                 <Box
                                   sx={{ float: "right" }}
                                   onClick={handleFinalApproval}
                                 >
                                   <SubmitButton text={"Approved"} />
                                 </Box>
-                              ) :  (role === "general_manager" && editApplication?.surety_type !== null && editApplication?.app_first_approval == false) ? (
+                              ) : role === "general_manager" &&
+                                selectedData?.surety_type !== null &&
+                                selectedData?.app_first_approval == false ? (
                                 <Box
                                   sx={{ float: "right" }}
                                   onClick={handleFirstApproval}
                                 >
                                   <SubmitButton text={"Approved"} />
                                 </Box>
-                              ) : (role === "general_manager" &&  editApplication?.surety_type == null) ? (
+                              ) : role === "general_manager" &&
+                                selectedData?.surety_type == null ? (
                                 <Box
                                   sx={{ float: "right" }}
                                   onClick={handleSaveSurety}
@@ -5886,10 +5970,10 @@ const ApplicationForm = ({
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <InputComponent
                             isLabel
-                            label={"EMF Number"}
+                            label={"PF Number"}
                             size={"small"}
-                            name={"emf_number"}
-                            value={editApplication?.emf_number}
+                            name={"epf_number"}
+                            value={editApplication?.epf_number}
                             onChange={handleApplicationEdit}
                           />
                         </Grid>
@@ -6378,7 +6462,9 @@ const ApplicationForm = ({
                               label="Cheque/Trans No"
                               name="payment_type.cheque-trans_no"
                               value={
-                                collectionDetails.payment_type["cheque-trans_no"]
+                                collectionDetails.payment_type[
+                                  "cheque-trans_no"
+                                ]
                               }
                               size="small"
                               onChange={handleCollectionChange}
@@ -6389,7 +6475,9 @@ const ApplicationForm = ({
                               label="Cheque/Trans Date"
                               name="payment_type.cheque-trans_date"
                               value={
-                                collectionDetails.payment_type["cheque-trans_date"]
+                                collectionDetails.payment_type[
+                                  "cheque-trans_date"
+                                ]
                               }
                               onChange={handleCollectionChange}
                             />
@@ -6623,10 +6711,10 @@ const ApplicationForm = ({
                           <TouchButton
                             text={
                               role === "general_manager"
-                              ? "First Level Approval"
-                              : role === "senior_manager"
-                              ? "Final Level Approval"
-                              : null
+                                ? "First Level Approval"
+                                : role === "senior_manager"
+                                ? "Final Level Approval"
+                                : null
                             }
                             onClick={
                               role === "general_manager"
