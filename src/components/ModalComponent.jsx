@@ -428,7 +428,7 @@ const ModalComponent = ({
     const { value, name } = e.target;
 
     if (name === "chit_id") {
-      if (/\s/.attributeUpdate(value)) {
+      if (/\s/.test(value)) {
         return;
       }
 
@@ -445,14 +445,14 @@ const ModalComponent = ({
         return;
       }
 
-      if (/^[0-9]*\.?[0-9]*[a-zA-Z]?$/.attributeUpdate(value)) {
+      if (/^[0-9]*\.?[0-9]*[a-zA-Z]?$/.test(value)) {
         setSeriesCreation({ ...seriesCreation, [name]: value });
         setAlphabetCount(currentAlphabets.length);
       }
 
       if (
         currentAlphabets.length === 1 &&
-        /^[0-9]*\.?[0-9]*[a-zA-Z]{1}$/.attributeUpdate(value) &&
+        /^[0-9]*\.?[0-9]*[a-zA-Z]{1}$/.test(value) &&
         !alreadyConverted
       ) {
         const convertedValue = convertToNumericValue(value);
