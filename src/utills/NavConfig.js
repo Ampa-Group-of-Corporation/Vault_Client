@@ -29,7 +29,7 @@ export const navItems = [
           submenu: [
             { id: 3, route: "/hr", text: "Add Employee" },
             { id: 4, route: "/hr/employeelist", text: "Employee List" },
-            // { id: 5, route: "/hr/employeeprofile", text: "Employee Profile" },
+            { id: 5, route: "/hr/attributes", text: "Attributes" },
           ],
         },
       ]
@@ -52,6 +52,36 @@ export const navItems = [
             { id: 10, route: "/development/proposed", text: "Proposed" },
             { id: 11, route: "/development/reports", text: "Reports" },
             { id: 12, route: "/development/branch", text: "Branch" },
+          ],
+        },
+        {
+          id: 20,
+          // route: "/collection",
+          name: "Collections",
+          icon: <MdCollectionsBookmark />,
+          submenu: [
+            { id: 21, route: "/collection/dues", text: "Dues" },
+            { id: 22, route: "/collection/paid", text: "Paid" },
+          ],
+        },
+        {
+          id: 23,
+          route: "/suit",
+          name: "Suit",
+          icon: <RiMoneyRupeeCircleLine />,
+          submenu: [
+            { id: 24, route: "/suit/recovery", text: "Suit & Recovery" },
+            { id: 25, route: "/suit/removal", text: "Removal" },
+          ],
+        },
+        {
+          id: 70,
+          name: "HR",
+          icon: <RiGalleryView2 />,
+          submenu: [
+            { id: 71, route: "/hr", text: "Add Employee" },
+            { id: 72, route: "/hr/employeelist", text: "Employee List" },
+            { id: 73, route: "/hr/attributes", text: "Attributes" },
           ],
         },
       ]
