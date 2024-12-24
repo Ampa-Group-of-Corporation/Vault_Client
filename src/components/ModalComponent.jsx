@@ -517,6 +517,9 @@ const ModalComponent = ({
     }
   };
 
+  console.log("Loading...");
+  
+
   const handleApprovedDev = async () => {
     setLoading(true);
     try {
