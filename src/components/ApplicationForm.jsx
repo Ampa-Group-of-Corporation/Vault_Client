@@ -1864,10 +1864,11 @@ const ApplicationForm = ({
             : "Failed to update application",
         })
       ).unwrap();
-      if (response.payload.status === 200) {
-        await dispatch(
-          fetchDynamicResource({ resourceType: "getAllApplications" })
-        );
+      console.log(response);
+      if (response.status === 200) {
+        !isHRPath ? 
+        await dispatch(fetchDynamicResource({resourceType:"getAllApplications"})) : 
+        await dispatch(fetchDynamicResource({resourceType:"getAllEmployees", }));
         setSelected(data[0].name);
       }
     } catch (e) {
@@ -2069,7 +2070,7 @@ const ApplicationForm = ({
           { headers: { "Content-Type": "multipart/form-data" } }
         );
         if (response.status === 200) {
-          toast.success("ROC details updated successfullyb !");
+          toast.success("ROC details updated successfully..!");
           closeModal(false);
           updateApi();
         }
@@ -2345,7 +2346,7 @@ const ApplicationForm = ({
                       isLabel
                       size={"small"}
                       name={"branch"}
-                      value={editGroupCreation?.branch}
+                      value={editGroupCreation?.branch }
                     />
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -2844,6 +2845,7 @@ const ApplicationForm = ({
                       <InputComponent
                         label={"PSO No"}
                         isLabel
+                        number
                         size={"small"}
                         name={"pso_no"}
                         value={rocData?.pso_no}
@@ -2862,6 +2864,7 @@ const ApplicationForm = ({
                       <InputComponent
                         label={"Registration No"}
                         isLabel
+                        number
                         size={"small"}
                         name={"registration_no"}
                         value={rocData?.registration_no}

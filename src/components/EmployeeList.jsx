@@ -41,22 +41,20 @@ const EmployeeList = () => {
   const [selectedSeries, setSelectedSeries] = useState(false);
   const [subModules, setSubModules] = useState("");
   const [showForm, setShowForm] = useState(false);
-  const getALlbranches = useSelector(
+  const getAllbranches = useSelector(
     (state) => state.resource.globalStore.getAllBranches
   );
   const employee = useSelector(
     (state) => state.resource.globalStore.getAllEmployees
   );
-
   const loading = useSelector((state) => state.resource.loading);
-  // const [loading, setLoading] = useState(true);
   const [selectedDate, setSelectedDate] = useState(null);
   const [filterDate, setFilterDate] = useState(false);
   const [search, setSearch] = useState(null);
   const [hoverIndex, setHoverIndex] = useState(null);
   const dispatch = useDispatch();
 
-  const branchList = getALlbranches?.branches?.map((item) => ({
+  const branchList = getAllbranches?.branches?.map((item) => ({
     id: item.id,
     name: item.branch,
   }));
