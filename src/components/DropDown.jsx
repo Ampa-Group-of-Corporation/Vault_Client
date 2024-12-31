@@ -26,8 +26,10 @@ const DropDown = ({
   error,
   onScroll,
   loading,
+  resetOnOpen,
 }) => {
   const [search, setSearch] = useState("");
+  const [tempValue, setTempValue] = useState(value);
 
   const ITEM_HEIGHT = 48;
   const ITEM_PADDING_TOP = 8;
@@ -57,19 +59,30 @@ const DropDown = ({
         scrollbarWidth: "thin",
         scrollbarColor: "#888 rgba(0, 0, 0, 0.1)",
       },
-      onScroll:onScroll
+      onScroll: onScroll,
     },
     autoFocus: false,
     disableAutoFocusItem: true,
-   
+  };
+  const handleOpen = () => {
+    if (resetOnOpen) {
+      setTempValue("");
+    }
+    setSearch("");
+  };
+
+  const handleClose = () => {
+    if (resetOnOpen && tempValue === "") {
+      onChange({ target: { name, value: "" } });
+    }
   };
 
   const handleChange = (event) => {
     const selectedValue = event.target.value;
-    onChange({ target: { name, value: selectedValue } }); // Pass name and value to onChange
-    setSearch(""); // Reset search on selection
+    onChange({ target: { name, value: selectedValue } });
+    setTempValue(selectedValue);
+    setSearch("");
   };
-
   const handleSearchChange = (e) => {
     setSearch(e.target.value);
   };
@@ -126,7 +139,7 @@ const DropDown = ({
         <Select
           labelId="demo-simple-select-label"
           id="demo-simple-select"
-          value={value}
+          value={tempValue || value || "Select an option"}
           name={name}
           label="Name"
           onChange={handleChange}
@@ -150,6 +163,8 @@ const DropDown = ({
               selected || "Select an option"
             )
           }
+          onOpen={handleOpen}
+          onClose={handleClose}
           sx={{
             display: "block",
             background: "rgba(255,255,255,0.07)",
@@ -216,7 +231,6 @@ const DropDown = ({
                   fontWeight: "300",
                   fontFamily: "Cambria",
                 }}
-               
               >
                 {item?.change
                   ? item?.change(item?.change)
@@ -226,20 +240,20 @@ const DropDown = ({
           ) : (
             <MenuItem disabled>No options found</MenuItem>
           )}
-           {loading && (
-        <div
-          style={{
-            position: "absolute",
-            bottom: "10px",
-            width: "100%",
-            textAlign: "center",
-          }}
-        >
-          <CircularProgress size={24} sx={{color:"white"}}/>
-        </div>
-      )}
+          {loading && (
+            <div
+              style={{
+                position: "absolute",
+                bottom: "10px",
+                width: "100%",
+                textAlign: "center",
+              }}
+            >
+              <CircularProgress size={24} sx={{ color: "white" }} />
+            </div>
+          )}
         </Select>
-       
+
         {error && (
           <Box
             sx={{

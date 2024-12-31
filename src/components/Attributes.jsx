@@ -79,7 +79,6 @@ const Attributes = () => {
     })) || []),
   ];
 
-
   const handleAttributeChange = (e) => {
     const selectedValue = e.target.value;
     setSelectedAttribute(selectedValue);
@@ -105,6 +104,7 @@ const Attributes = () => {
 
   const handleAddChange = (e) => {
     const selectedValue = e.target.value;
+
     setSelectedDesignation(selectedValue);
 
     if (selectedValue === "Designations") {
@@ -118,6 +118,10 @@ const Attributes = () => {
       setModelCreation(true);
     }
   };
+
+  console.log("Modal Type...", modalType);
+  console.log("Model Creation...", modelCreation);
+
   const handleUpdateChange = (e) => {
     const selectedValue = e.target.value;
     setSelectedDesignation(selectedValue);
@@ -177,6 +181,7 @@ const Attributes = () => {
                 label={"Adding Attributes"}
                 data={designationList}
                 onChange={handleAddChange}
+                resetOnOpen
               />
             </Grid>
             <Grid item xl={2} lg={3} md={3} sm={12} xs={12}>
@@ -185,6 +190,7 @@ const Attributes = () => {
                 label={"Update Attributes"}
                 data={designationList}
                 onChange={handleUpdateChange}
+                resetOnOpen
               />
             </Grid>
             <Grid item xl={2} lg={3} md={3} sm={12} xs={12}>
@@ -193,6 +199,7 @@ const Attributes = () => {
                 label={"Delete Attributes"}
                 data={designationList}
                 onChange={handleDeleteChange}
+                resetOnOpen
               />
             </Grid>
             <Grid item xl={2} lg={3} md={3} sm={12} xs={12}>

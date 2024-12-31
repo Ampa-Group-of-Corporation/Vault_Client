@@ -1,19 +1,27 @@
-import { toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 class Helpers {
   transform = (head) => {
-    return head
-      ?.toLowerCase()
-      ?.replace(/ /g, "_")
-      ?.replace(/[^a-z_]/g, ""); 
+    // return head
+    //   ?.toLowerCase()
+    //   ?.replace(/ /g, "_")
+    //   ?.replace(/[^a-z_]/g, "");
+    return head?.match(/[^a-z_]/g)
+      ? head
+      : head
+          ?.toLowerCase()
+          ?.replace(/ /g, "_")
+          ?.replace(/[^a-z_]/g, "");
   };
 
   transformString = (input) => {
-    let words = input?.split('_');
-    let transformed = words?.map(word => word?.charAt(0)?.toUpperCase() + word?.slice(1))?.join(' ');
+    let words = input?.split("_");
+    let transformed = words
+      ?.map((word) => word?.charAt(0)?.toUpperCase() + word?.slice(1))
+      ?.join(" ");
     return transformed;
-  }
+  };
 
   constructor() {
     this.defaultOptions = {
@@ -24,8 +32,8 @@ class Helpers {
       pauseOnHover: true,
       draggable: true,
       style: {
-        width: '300px',
-        height: '60px',
+        width: "300px",
+        height: "60px",
       },
     };
 
@@ -36,76 +44,81 @@ class Helpers {
 
   notifySuccess(message, options = {}) {
     toast.success(message, {
-      ...this.defaultOptions,  
-      ...options, 
+      ...this.defaultOptions,
+      ...options,
     });
   }
 
   notifyError(message, options = {}) {
     toast.error(message, {
-      ...this.defaultOptions,  
+      ...this.defaultOptions,
       ...options,
     });
   }
 
   notifyInfo(message, options = {}) {
     toast.info(message, {
-      ...this.defaultOptions,  
+      ...this.defaultOptions,
       ...options,
     });
   }
   convertValue = (value) => {
     const ConversionValue = {
-      'L': 100000,
-      'l': 100000,
-      'K': 1000,
-      'k': 1000,
-      'C': 10000000,
-      'c': 10000000
+      L: 100000,
+      l: 100000,
+      K: 1000,
+      k: 1000,
+      C: 10000000,
+      c: 10000000,
     };
-  
+
     if (value.length <= 1) {
       return value;
     }
     let PointValue = parseFloat(value);
-  
+
     const insertionValue = value.charAt(value.length - 1);
     if (ConversionValue.hasOwnProperty(insertionValue)) {
       PointValue *= ConversionValue[insertionValue];
     }
     return PointValue;
-  }
-  
+  };
+
   toolTipValue = (value) => {
     let statuses = {
-      'Rejected' :'Your request is Rejected.please contact admin',
-      'Pending' : 'Request is pending for approval',
-    }
-      return statuses[value] || "" ;
-  }  
+      Rejected: "Your request is Rejected.please contact admin",
+      Pending: "Request is pending for approval",
+    };
+    return statuses[value] || "";
+  };
   getProfileImage = (age, gender) => {
-    let imageUrl = '';
+    let imageUrl = "";
 
     if (age >= 0 && age <= 12) {
-      imageUrl = gender === 'female'
-        ? 'https://icon-library.com/images/girl-icon-png/girl-icon-png-28.jpg'
-        : 'https://cdn-icons-png.flaticon.com/512/7515/7515335.png';
+      imageUrl =
+        gender === "female"
+          ? "https://icon-library.com/images/girl-icon-png/girl-icon-png-28.jpg"
+          : "https://cdn-icons-png.flaticon.com/512/7515/7515335.png";
     } else if (age >= 12 && age <= 18) {
-      imageUrl = gender === 'female'
-        ? 'https://secureservercdn.net/198.71.233.86/ljl.55b.myftpupload.com/wp-content/uploads/2018/07/Donielle-Nyland.png?time=1647878635'
-        : 'https://cdn-icons-png.flaticon.com/512/194/194828.png';
+      imageUrl =
+        gender === "female"
+          ? "https://secureservercdn.net/198.71.233.86/ljl.55b.myftpupload.com/wp-content/uploads/2018/07/Donielle-Nyland.png?time=1647878635"
+          : "https://cdn-icons-png.flaticon.com/512/194/194828.png";
     } else if (age >= 18 && age <= 35) {
-      imageUrl = gender === 'female'
-        ? 'https://creazilla-store.fra1.digitaloceanspaces.com/icons/7914213/woman-icon-sm.png'
-        : 'https://creazilla-store.fra1.digitaloceanspaces.com/icons/7915246/male-icon-md.png';
+      imageUrl =
+        gender === "female"
+          ? "https://creazilla-store.fra1.digitaloceanspaces.com/icons/7914213/woman-icon-sm.png"
+          : "https://creazilla-store.fra1.digitaloceanspaces.com/icons/7915246/male-icon-md.png";
     } else if (age >= 35 && age <= 50) {
-      imageUrl = gender === 'female'
-        ? 'https://cdn1.iconfinder.com/data/icons/user-pictures/100/female1-512.png'
-        : 'https://cdn0.iconfinder.com/data/icons/user-pictures/100/matureman1-512.png';
+      imageUrl =
+        gender === "female"
+          ? "https://cdn1.iconfinder.com/data/icons/user-pictures/100/female1-512.png"
+          : "https://cdn0.iconfinder.com/data/icons/user-pictures/100/matureman1-512.png";
     } else {
-      imageUrl = gender === 'female'
-        ? 'https://cdn.icon-icons.com/icons2/1736/PNG/512/4043254-avatar-elderly-grandma-nanny_113280.png'
-        : 'https://cdn4.iconfinder.com/data/icons/avatar-circle-1-1/72/36-1024.png';
+      imageUrl =
+        gender === "female"
+          ? "https://cdn.icon-icons.com/icons2/1736/PNG/512/4043254-avatar-elderly-grandma-nanny_113280.png"
+          : "https://cdn4.iconfinder.com/data/icons/avatar-circle-1-1/72/36-1024.png";
     }
 
     return imageUrl;
