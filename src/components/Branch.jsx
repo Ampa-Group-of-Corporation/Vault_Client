@@ -13,6 +13,8 @@ import ModalComponent from "./ModalComponent";
 import { fetchDynamicResource, getResourceCode } from "../redux/resourceSlice";
 import { useDispatch, useSelector } from "react-redux";
 import TouchButton from "./Buttons/TouchButton";
+import Cookies from "universal-cookie";
+import { format } from "date-fns";
 
 const branchList = [
   { id: 1, head: "id", change: () => "S No" },
@@ -20,7 +22,10 @@ const branchList = [
   { id: 3, head: "branch" },
   { id: 4, head: "created_by" },
   { id: 5, head: "updated_by" },
-  { id: 6, head: "createdAt" },
+  {
+    id: 6,
+    head: "createdAt",
+  },
   { id: 7, head: "updatedAt" },
 ];
 
@@ -34,7 +39,26 @@ const Branch = () => {
   );
 
   const dispatch = useDispatch();
-  const [branchData, setBranchData] = useState(getAllBranch?.branches);
+  const [branchData, setBranchData] = useState([]);
+
+  const cookies = new Cookies();
+  const role = cookies.get("emp_role");
+
+  const formatDate = (date) => format(new Date(date), "MM/dd/yyyy");
+
+  useEffect(() => {
+    if (getAllBranch?.branches) {
+      const transformedData = getAllBranch?.branches?.map((branch, index) => ({
+        id: index + 1,
+        branch: branch.branch || "N/A",
+        created_by: role || "Unknown",
+        createdAt: branch?.createdAt ? formatDate(branch?.createdAt) : "N/A",
+        updatedAt: branch?.updatedAt ? formatDate(branch?.updatedAt) : "N/A",
+        updated_by: role || "Unknown",
+      }));
+      setBranchData(transformedData);
+    }
+  }, [getAllBranch]);
 
   useEffect(() => {
     dispatch(
@@ -144,11 +168,7 @@ const Branch = () => {
           </Grid>
         </Box>
         <Box p={1}>
-          <TableComponent
-            heading={branchList}
-            rows={getAllBranch?.branches}
-            selectedData
-          />
+          <TableComponent heading={branchList} rows={branchData} selectedData />
         </Box>
         <ModalComponent
           title={

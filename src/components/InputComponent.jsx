@@ -41,6 +41,8 @@ const InputComponent = ({
   const emailValidation =
     /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
 
+  const passwordValidation = /^[a-zA-Z]{6}$/;
+
   const handleInputChange = (event) => {
     if (typeof onChange !== "function") {
       console.error("onChange prop is not a function");
@@ -94,6 +96,16 @@ const InputComponent = ({
 
     if (email && !emailValidation.test(value)) {
       validationError = errorText || "Invalid email format";
+    }
+
+    if (password) {
+      if (!passwordValidation.test(value)) {
+        if (value.length === 5) {
+          validationError = "Password must be exactly 6 characters long";
+        } else if (value.length < 5) {
+          validationError = "Password must be at least 6 characters long";
+        }
+      }
     }
 
     setLocalError(validationError);
