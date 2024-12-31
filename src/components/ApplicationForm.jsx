@@ -1,20 +1,5 @@
-import {
-  Box,
-  Button,
-  Card,
-  Checkbox,
-  Dialog,
-  Grid,
-  TextField,
-  Typography,
-} from "@mui/material";
-import React, {
-  useEffect,
-  useState,
-  useMemo,
-  useRef,
-  useCallback,
-} from "react";
+import { Box, Checkbox, Dialog, Grid, Typography } from "@mui/material";
+import React, { useEffect, useState, useMemo, useRef } from "react";
 import SideBarTab from "./SideBarTab";
 import InputComponent from "./InputComponent";
 import DropDown from "./DropDown";
@@ -44,9 +29,7 @@ import RangeSlider from "./RangeSlider";
 import TimeComponent from "./TimeComponent";
 import SweetAlert from "./SweetAlert";
 import styled from "styled-components";
-import axios from "axios";
 import TableComponent from "./TableComponent";
-import ModalComponent from "./ModalComponent";
 import TouchButton from "./Buttons/TouchButton";
 import { instance } from "../utills/instance";
 import moment from "moment";
@@ -148,24 +131,6 @@ const commonApplicationLabels = [
   { id: 7, name: "Smart Card", key: "smart_card" },
   { id: 8, name: "Sign Img*", key: "signature" },
 ];
-const reciptHeading = [
-  { id: 1, head: "Mode Of Pay" },
-  { id: 2, head: "Deposit Bank" },
-  { id: 3, head: "Cheque No" },
-  { id: 4, head: "Cheque Bank" },
-  { id: 5, head: "Amount" },
-  { id: 6, head: "Comments" },
-];
-const reciptDummyData = [
-  {
-    mode_of_pay: "Cheque",
-    deposit_bank: "City Union Bank LTD-939743",
-    cheque_no: "pI3243",
-    cheque_bank: "CUB",
-    amount: 5000,
-    comments: "Cheque recived successfully",
-  },
-];
 
 const getAllSuretyMembers = [
   {
@@ -220,11 +185,7 @@ const salutation = [
   { id: 2, name: "mrs" },
   { id: 3, name: "mis" },
 ];
-const LotNumber = [
-  { id: 1, name: "1" },
-  { id: 2, name: "2" },
-  { id: 3, name: "3" },
-];
+
 const bool = [
   { id: 1, name: "Yes" },
   { id: 2, name: "No" },
@@ -347,13 +308,7 @@ const source_income = [
   { id: 1, name: "current_employment" },
   { id: 2, name: "current_business" },
 ];
-const RegistrationOffice = [
-  { id: 1, name: "Deputy Register of Chits,Mayiladurai" },
-];
-const chitList = [
-  { id: 1, name: "1.5L/2024/0001" },
-  { id: 2, name: "5L/2024/0003" },
-];
+
 const nearestPolice = [{ id: 1, name: "Mayiladuturai" }];
 const registrationOffice = [
   { id: 1, name: "Deputy Register of Chits,Mayiladuturai" },
@@ -410,7 +365,6 @@ const ApplicationForm = ({
   const [error, setError] = useState(false);
   const [ErrorMessage, setErrorMessage] = useState({});
   const [editGroupCreation, setEditGroupCreation] = useState(selectedData);
-  const [commencementDate, setCommencementDate] = useState(new Date());
   const [terminationDate, setTerminationDate] = useState("");
   const [firstAuctionDate, setFirstAuctionDate] = useState("");
   const [nextAuctionDate, setNextAuctionDate] = useState("");
@@ -445,14 +399,7 @@ const ApplicationForm = ({
   const [paymentSurety, setPaymentSurety] = useState(false);
   const [selectedProperties, setSelectedProperties] = useState(null);
 
-  const {
-    duration,
-    next_auction_date,
-    bankDetails = {},
-    rocDetails = {},
-    // updated_tax = [],
-    // groupDetails={}
-  } = selectedData || {};
+  const { duration, bankDetails = {}, rocDetails = {} } = selectedData || {};
 
   const recentTaxDetails = (() => {
     try {
@@ -506,7 +453,6 @@ const ApplicationForm = ({
   const role = cookies.get("emp_role");
   const cashierExecutive = cookies.get("emp_name");
   const gridRef = useRef(null);
-  const { navigate } = useNavigate();
 
   const defaultQuery = {
     full_name: "",
@@ -668,7 +614,6 @@ const ApplicationForm = ({
       cashier_executive: cashierExecutive,
       cashier_comment: collectionDetails.cashier_comment,
     };
-    console.log(payload);
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -1028,7 +973,7 @@ const ApplicationForm = ({
   };
 
   const handleFinalApproval = async () => {
-    if(editApplication?.app_first_approval == false){
+    if (editApplication?.app_first_approval == false) {
       Swal.fire({
         title: "Warning",
         text: "First approval not approved yet!",
@@ -1094,7 +1039,7 @@ const ApplicationForm = ({
   };
 
   const handlePaidFinalApproval = async () => {
-    if(editApplication?.ins_first_approval == false){
+    if (editApplication?.ins_first_approval == false) {
       Swal.fire({
         title: "Warning",
         text: "First level approval not approved yet!",
@@ -1286,7 +1231,7 @@ const ApplicationForm = ({
               ? ["agent_name", "agent_commission"]
               : []),
           ]
-        :[];
+        : [];
 
     // const specificRolesFields = pathname === "/hr" ? [] : [];
     const requiredFields = {
@@ -1612,7 +1557,7 @@ const ApplicationForm = ({
             "Content-Type": "multipart/form-data",
           },
           successMessage: "Application created successfully",
-          errorMessage:"Application creation failed"
+          errorMessage: "Application creation failed",
         })
       ).unwrap();
       if (response.payload.status === 200 || response.status === 200) {
@@ -1650,7 +1595,7 @@ const ApplicationForm = ({
         });
       }
     } catch (error) {
-     console.log("Failed to create application");
+      console.log("Failed to create application");
     }
   };
   const paymentMode = [
@@ -1768,8 +1713,6 @@ const ApplicationForm = ({
     }
   }, [editGroupCreation?.commencement_date, duration]);
 
-  console.log("commancement_date...", editGroupCreation?.commencement_date);
-
   const [timeError, setTimeError] = useState("");
 
   const handleStartTimeChange = (time) => {
@@ -1792,48 +1735,8 @@ const ApplicationForm = ({
     setTimeError("");
   };
 
-  const handlDayChange = (time) => {
-    return new Date(time).toLocaleDateString([], {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-    });
-  };
   const handleRequestClick = () => {
     setTriggerRequestAlert(true);
-  };
-  const handleGroupEdit = (event, newValue = null, field = null) => {
-    if (field === "groupFee") {
-      setIsGroupFee((prev) => !prev);
-      // setEditGroupCreation((prevState) => ({
-      //   ...prevState,
-      //   is_group_fee: !groupFee ? "yes" : "no",
-      // }));
-    } else if (field === "transferFee") {
-      setIsTransferFee((prev) => !prev);
-      setEditGroupCreation((prevState) => ({
-        ...prevState,
-        is_transferfee: !isTransferFee ? "yes" : "no",
-      }));
-    } else if (field === "slider") {
-      setSliderValue(newValue);
-      setEditGroupCreation((prevState) => ({
-        ...prevState,
-        bid_range: `${newValue[0]}-${newValue[1]}`,
-      }));
-    } else {
-      const { name, value } = event.target;
-      if (name === "group_fee_amt" && value) {
-        setIsGroupFee(false);
-      }
-      if (name === "transfer_fee_amt" && value) {
-        setIsTransferFee(false);
-      }
-      setEditGroupCreation((prevState) => ({
-        ...prevState,
-        [name]: value,
-      }));
-    }
   };
 
   const handleApplicationEdit = (e) => {
@@ -2118,12 +2021,6 @@ const ApplicationForm = ({
       [name]: value,
     }));
   };
-  const handleDateChange = (name, value) => {
-    setRocData((prevState) => ({
-      ...prevState,
-      [name]: value,
-    }));
-  };
 
   const handleRocSubmit = async () => {
     if (role === "admin") return;
@@ -2205,7 +2102,6 @@ const ApplicationForm = ({
   }
 
   const handleNextAuctiondate = (date) => {
-    // toast.success("sfjshkjdhkjdsf")
     setEditGroupCreation({
       ...editGroupCreation,
       next_auction_date: date.target.value,
@@ -2226,7 +2122,6 @@ const ApplicationForm = ({
       </Dialog>
     );
   }
-  console.log("editApplication?.ins_no..", editApplication?.ins_no);
 
   return (
     <>
@@ -2549,7 +2444,6 @@ const ApplicationForm = ({
                         name={"first_auction_date"}
                         disabled
                         value={editGroupCreation?.commencement_date}
-                        // onChange={handleGroupEdit}
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -2575,43 +2469,6 @@ const ApplicationForm = ({
                         rangeLabel={"Min Bid - Max Bid"}
                       />
                     </Grid>
-                    {/* <Grid
-                      container
-                      spacing={2}
-                      sx={{ width: "100%" }}
-                      p={1}
-                      mt={-2}
-                      ml={1}
-                    >
-                      <Grid
-                        item
-                        xl={6}
-                        lg={6}
-                        md={6}
-                        sm={12}
-                        xs={12}
-                        mt={7}
-                        onClick={handlePrev}
-                      >
-                        <TouchButton text={"Prev"} style={{ marginTop: 1 }} />
-                      </Grid>
-                      <Grid
-                        item
-                        xl={6}
-                        lg={6}
-                        md={6}
-                        sm={12}
-                        xs={12}
-                        ml={38}
-                        mt={-11}
-                      >
-                        <TouchButton
-                          text={"Save"}
-                          onClick={handleNext}
-                          style={{ marginTop: 4.5, float: "right" }}
-                        />
-                      </Grid>
-                    </Grid> */}
                   </Grid>
                 </div>
               )}
@@ -2766,22 +2623,6 @@ const ApplicationForm = ({
                       // selectedPagination={selected}
                     />
                   )}
-                  {/* <Grid
-                    container
-                    spacing={2}
-                    sx={{ width: "100%" }}
-                    p={1}
-                    mt={-2}
-                    ml={-1}
-                  >
-                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12} ml={25}>
-                      <TouchButton
-                        text={"Savejhhjhihi"}
-                        onClick={updateGroupDetails}
-                        style={{ marginTop: 3, float: "right" }}
-                      />
-                    </Grid>
-                  </Grid> */}
                 </div>
               )}
               {selected === "group_deposit_details" && (
@@ -2841,58 +2682,12 @@ const ApplicationForm = ({
                       disabled
                     />
                   </Grid>
-
-                  {/* <Grid
-                      container
-                      spacing={2}
-                      sx={{ width: "100%" }}
-                      p={1}
-                      mt={-2}
-                      ml={1}
-                    >
-                      <Grid
-                        item
-                        xl={6}
-                        lg={6}
-                        md={6}
-                        sm={12}
-                        xs={12}
-                        mt={7}
-                        onClick={handlePrev}
-                      >
-                        <TouchButton text={"Prev"} style={{ marginTop: 1 }} />
-                      </Grid>
-                      <Grid
-                        item
-                        xl={6}
-                        lg={6}
-                        md={6}
-                        sm={12}
-                        xs={12}
-                        ml={35}
-                        mt={-11}
-                      >
-                        <TouchButton
-                          text={"Save"}
-                          onClick={handleNext}
-                          style={{ marginTop: 4.5, float: "right" }}
-                        />
-                      </Grid>
-                    </Grid> */}
                 </Grid>
               )}
               {selected === "group_roc_details" && (
                 <div>
                   <Grid container spacing={2} p={3}>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                      {/* <InputComponent
-                        label={"Registration Office"}
-                        isLabel
-                        size={"small"}
-                        name={"registration_office_name"}
-                        value={rocData?.registration_office_name}
-                        onChange={handleRocChange}
-                      /> */}
                       <DropDown
                         isLabel
                         label={"Registration Office"}
@@ -2967,22 +2762,6 @@ const ApplicationForm = ({
                       />
                     </Grid>
                   </Grid>
-                  {/* <Grid
-                    container
-                    spacing={2}
-                    sx={{ width: "100%" }}
-                    p={1}
-                    mt={-2}
-                    ml={-1}
-                  >
-                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12} ml={25}>
-                      <TouchButton
-                        text={"Save"}
-                        onClick={handleRocSubmit}
-                        style={{ marginTop: 3, float: "right" }}
-                      />
-                    </Grid>
-                  </Grid> */}
                 </div>
               )}
               {!modelApplication && (
@@ -4191,7 +3970,7 @@ const ApplicationForm = ({
                         </Grid>
                       </Grid>
                     )}
-                 
+
                   {pathname !== "/collection/dues" &&
                     pathname !== "/collection/paid" &&
                     selected !== "surety_to_others" &&
@@ -6087,7 +5866,10 @@ const ApplicationForm = ({
                                   sx={{ float: "right" }}
                                   onClick={handleFinalApproval}
                                 >
-                                  <SubmitButton text={"Approved"} buttonStyle={{background:success}}/>
+                                  <SubmitButton
+                                    text={"Approved"}
+                                    buttonStyle={{ background: success }}
+                                  />
                                 </Box>
                               ) : role === "general_manager" &&
                                 selectedData?.surety_type !== null &&
@@ -6898,7 +6680,12 @@ const ApplicationForm = ({
                                       setTriggerRejectedtAlert(true)
                                     }
                                   >
-                                    <SubmitButton text={"Rejected"} buttonStyle={{background:delete_bg_color}}/>
+                                    <SubmitButton
+                                      text={"Rejected"}
+                                      buttonStyle={{
+                                        background: delete_bg_color,
+                                      }}
+                                    />
                                   </Box>
                                 ) : role === "general_manager" &&
                                   selectedData?.surety_type !== null &&
@@ -6938,7 +6725,10 @@ const ApplicationForm = ({
                                     sx={{ float: "right" }}
                                     onClick={handleFinalApproval}
                                   >
-                                    <SubmitButton text={"Approved"} buttonStyle={{background:success}}/>
+                                    <SubmitButton
+                                      text={"Approved"}
+                                      buttonStyle={{ background: success }}
+                                    />
                                   </Box>
                                 ) : role === "general_manager" &&
                                   selectedData?.surety_type !== null &&
@@ -6947,7 +6737,10 @@ const ApplicationForm = ({
                                     sx={{ float: "right" }}
                                     onClick={handleFirstApproval}
                                   >
-                                    <SubmitButton text={"Approved"} buttonStyle={{background:success}}/>
+                                    <SubmitButton
+                                      text={"Approved"}
+                                      buttonStyle={{ background: success }}
+                                    />
                                   </Box>
                                 ) : role === "general_manager" &&
                                   selectedData?.surety_type == null ? (
