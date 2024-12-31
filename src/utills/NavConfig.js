@@ -52,6 +52,7 @@ export const navItems = [
             { id: 10, route: "/development/proposed", text: "Proposed" },
             { id: 11, route: "/development/reports", text: "Reports" },
             { id: 12, route: "/development/branch", text: "Branch" },
+            { id: 13, route: "/development/spinner", text: "Spinner" },
           ],
         },
         {
@@ -98,6 +99,8 @@ export const navItems = [
             { id: 15, route: "/development/application", text: "Application" },
             { id: 16, route: "/development/proposed", text: "Proposed" },
             { id: 17, route: "/development/reports", text: "Reports" },
+            { id: 13, route: "/development/spinner", text: "Spinner" },
+
           ],
         },
         {
@@ -141,7 +144,7 @@ export const navItems = [
             { id: 28, route: "/development/application", text: "Application" },
             { id: 29, route: "/development/proposed", text: "Proposed" },
             { id: 30, route: "/development/reports", text: "Reports" },
-           
+            { id: 13, route: "/development/spinner", text: "Spinner" },
           ],
         },
         {
@@ -184,7 +187,7 @@ export const navItems = [
             { id: 41, route: "/development/application", text: "Application" },
             { id: 42, route: "/development/proposed", text: "Proposed" },
             { id: 43, route: "/development/reports", text: "Reports" },
-            
+            { id: 13, route: "/development/spinner", text: "Spinner" },
           ],
         },
         {
@@ -227,7 +230,7 @@ export const navItems = [
             { id: 54, route: "/development/application", text: "Application" },
             { id: 55, route: "/development/proposed", text: "Proposed" },
             { id: 56, route: "/development/reports", text: "Reports" },
-            
+            { id: 13, route: "/development/spinner", text: "Spinner" },
           ],
         },
         {

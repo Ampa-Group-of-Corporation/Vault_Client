@@ -20,12 +20,12 @@ import EmployeeProfile from "../components/EmployeeProfile";
 import Branch from "../components/Branch";
 import ChangePassword from "../components/ChangePassword";
 import Attributes from "../components/Attributes";
+import Spinner from "../components/Spinner";
 
 const Router = () => {
   return useRoutes([
     { path: "/login", element: <Login /> },
     { path: "/forgetPassword", element: <ForgetPassword /> },
-   
 
     {
       path: "/",
@@ -48,7 +48,7 @@ const Router = () => {
               ]}
             >
               <Application />
-             </PrivateRoute>
+            </PrivateRoute>
           ),
         },
         {
@@ -105,16 +105,12 @@ const Router = () => {
         {
           path: "development/branch",
           element: (
-            <PrivateRoute
-              allowedRoles={[
-                "admin"
-              ]}
-            >
+            <PrivateRoute allowedRoles={["admin"]}>
               <Branch />
             </PrivateRoute>
           ),
         },
-        
+
         {
           path: "/collection/dues",
           element: (
@@ -152,11 +148,17 @@ const Router = () => {
         {
           path: "/hr/employeeprofile",
           element: (
-            <PrivateRoute allowedRoles={["hr","admin","super_admin",
+            <PrivateRoute
+              allowedRoles={[
+                "hr",
+                "admin",
+                "super_admin",
                 "associates",
                 "manager",
                 "general_manager",
-                "senior_manager",]}>
+                "senior_manager",
+              ]}
+            >
               <EmployeeProfile />
             </PrivateRoute>
           ),
@@ -164,7 +166,7 @@ const Router = () => {
         {
           path: "/hr/employeelist",
           element: (
-            <PrivateRoute allowedRoles={["hr","admin","super_admin"]}>
+            <PrivateRoute allowedRoles={["hr", "admin", "super_admin"]}>
               <EmployeeList />
             </PrivateRoute>
           ),
@@ -172,7 +174,7 @@ const Router = () => {
         {
           path: "/hr",
           element: (
-            <PrivateRoute allowedRoles={["hr","admin","super_admin"]}>
+            <PrivateRoute allowedRoles={["hr", "admin", "super_admin"]}>
               <AddEmployee />
             </PrivateRoute>
           ),
@@ -180,8 +182,26 @@ const Router = () => {
         {
           path: "/hr/attributes",
           element: (
-            <PrivateRoute allowedRoles={["hr","admin","super_admin"]}>
+            <PrivateRoute allowedRoles={["hr", "admin", "super_admin"]}>
               <Attributes />
+            </PrivateRoute>
+          ),
+        },
+        {
+          path: "development/spinner",
+          element: (
+            <PrivateRoute
+              allowedRoles={[
+                "hr",
+                "admin",
+                "super_admin",
+                "associates",
+                "manager",
+                "general_manager",
+                "senior_manager",
+              ]}
+            >
+              <Spinner />
             </PrivateRoute>
           ),
         },

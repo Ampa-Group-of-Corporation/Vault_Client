@@ -1,12 +1,4 @@
-import {
-  Box,
-  Button,
-  Card,
-  Dialog,
-  Grid,
-  Modal,
-  Typography,
-} from "@mui/material";
+import { Box, Card, Dialog, Grid, Modal, Typography } from "@mui/material";
 import React, { Fragment, useEffect, useState } from "react";
 import InputComponent from "./InputComponent";
 import DropDown from "./DropDown";
@@ -31,13 +23,11 @@ import { RiDeleteBin6Line } from "react-icons/ri";
 import { BsFillPlusCircleFill } from "react-icons/bs";
 
 const ModalComponent = ({
-  // ticketNumber = 234,
   open,
   onClose,
   title,
   seriesCretion,
   transferCretion,
-  spinCretion,
   removalCretion,
   suretyCreations,
   proposedCretion,
@@ -61,11 +51,6 @@ const ModalComponent = ({
   update,
   dropDownData = [],
   applications,
-  handleAddBranch,
-  // branchList,
-  // branchUpdate,
-  // handleBranchUpdate,
-  handleBranchUpdateSave,
   // transferedByName = [],
   // setSelectedChit,
   // getSelectedApplication
@@ -127,14 +112,6 @@ const ModalComponent = ({
     { id: 13, name: "Transfer Charges" },
   ];
 
-  const branchList = [
-    { id: 1, name: "Chennai" },
-    { id: 2, name: "TNagar" },
-    { id: 3, name: "Trichy" },
-    { id: 4, name: "Madurai" },
-    { id: 5, name: "Karaikudi" },
-  ];
-
   const duration = [
     { id: 1, name: "Monthly" },
     { id: 2, name: "Weekly" },
@@ -171,7 +148,7 @@ const ModalComponent = ({
   const [updateDepartment, setUpdateDepartment] = useState(null);
   const [getAttributeList, setGetAttributeList] = useState([]);
   const [attributeUpdate, setAttributeUpdate] = useState();
-  const [departId, setDepartId] = useState();
+  const [departId, setDepartId] = useState(null);
   const [getDeparts, setGetDeparts] = useState([]);
   const dispatch = useDispatch();
 
@@ -204,10 +181,6 @@ const ModalComponent = ({
   const [alphabetCount, setAlphabetCount] = useState(0);
   const [alreadyConverted, setAlreadyConverted] = useState(false);
   const [loading, setLoading] = useState(true);
-
-  // const [selectedMembers, setSelectedMembers] = useState(2);
-  // const [mustSpin, setMustSpin] = useState(false);
-  // const [prizeNumber, setPrizeNumber] = useState(0);
   const [transferQuery, setTransferQuery] = useState({
     chit_id: "",
     full_name: "",
@@ -221,7 +194,6 @@ const ModalComponent = ({
     latest_paid_insNo: "",
   });
   const [inputFields, setInputFields] = useState([{ id: 1, value: "" }]);
-  const [department, setDepartment] = useState();
   const getAllBranch = useSelector((state) =>
     getResourceCode(state, "getAllBranches")
   );
@@ -382,7 +354,6 @@ const ModalComponent = ({
           errorMessage: "Failed to create transfer",
         })
       );
-      console.log(response, "success message");
       if (response.payload.status === 200) {
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllTransferedApplications" })
@@ -516,9 +487,6 @@ const ModalComponent = ({
       console.error("Error submitting form:", error);
     }
   };
-
-  console.log("Loading...");
-  
 
   const handleApprovedDev = async () => {
     setLoading(true);
@@ -742,9 +710,6 @@ const ModalComponent = ({
 
   const handleBranchDelete = async () => {
     try {
-      const deleteBranch = {
-        branch: branchUpdate,
-      };
       const response = await instance.delete(
         `deleteBranch?branch_id=${branchId}`
       );
@@ -752,21 +717,17 @@ const ModalComponent = ({
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllBranches" })
         ).unwrap();
-        console.log(response, "deleteBranch");
         onClose(false);
+        toast.success(response, "Branch deleted successfully")
       }
     } catch (error) {
-      console.error("Error deleting branch:", error);
+      toast.error(error,"Error deleting branch:")
     }
-  };
-
-  const handleDepartmentChange = (e) => {
-    setDepartment(e.target.value);
   };
 
   const handleAddDepartments = async () => {
     const payload = {
-      department: [department],
+      department: inputFields.map((field) => field.value),
     };
     try {
       await dispatch(
@@ -788,12 +749,12 @@ const ModalComponent = ({
     } catch (error) {
       console.error("Error fetching department:", error);
     }
-    setDepartment("");
+    setInputFields([{ id: 1, value: "" }]);
     onClose(false);
   };
   const handleAddDesignation = async () => {
     const payload = {
-      designation: [department],
+      designation: inputFields.map((field) => field.value),
     };
     try {
       await dispatch(
@@ -815,13 +776,13 @@ const ModalComponent = ({
     } catch (error) {
       console.error("Error fetching designation:", error);
     }
-    setDepartment("");
+    setInputFields([{ id: 1, value: "" }]);
     onClose(false);
   };
 
   const handleAddRoles = async () => {
     const payload = {
-      emp_role: [department],
+      emp_role: inputFields.map((field) => field.value),
     };
     try {
       await dispatch(
@@ -843,7 +804,7 @@ const ModalComponent = ({
     } catch (error) {
       console.error("Error fetching emp roles:", error);
     }
-    setDepartment("");
+    setInputFields([{ id: 1, value: "" }]);
     onClose(false);
   };
 
@@ -874,30 +835,26 @@ const ModalComponent = ({
   const handleDepartment = async () => {
     if (roles) {
       try {
-        const response = await instance.get(
-          `getEmployeeAttributes?attribute=${roles}`
-        );
-
+        const response = await instance.get(`getAllEmployeeAttributes`);
         if (response.status === 200) {
-          const departmentData = response.data.department || [];
-          const designationData = response.data.designation || [];
-          const empRoleData = response.data.emp_role || [];
+          const departmentData = response.data.departments || [];
+          const designationData = response.data.designations || [];
+          const empRoleData = response.data.emp_roles || [];
 
           const formattedDepartment = departmentData.map((item, index) => ({
-            id: index + 1,
-            name: item,
+            id: item.id,
+            name: item.department,
           }));
 
           const formattedDesignation = designationData.map((item, index) => ({
-            id: index + 1,
-            name: item,
+            id: item.id,
+            name: item.designation,
           }));
 
           const formattedEmpRole = empRoleData.map((item, index) => ({
-            id: index + 1,
-            name: item,
+            id: item.id,
+            name: item.emp_role,
           }));
-
           const combinedFormattedData = {
             department: formattedDepartment,
             designation: formattedDesignation,
@@ -925,7 +882,6 @@ const ModalComponent = ({
       handleDepartment();
     }
   }, [roles]);
-
   useEffect(() => {
     if (updateDepartment) {
       const matchedDepartId = getDeparts?.find(
@@ -938,7 +894,7 @@ const ModalComponent = ({
   }, [updateDepartment, attributeUpdate]);
 
   const handleUpdateAttribute = async () => {
-    const updatedAttribute = {
+    const updated = {
       attribute: roles,
       newValue: attributeUpdate,
     };
@@ -946,7 +902,7 @@ const ModalComponent = ({
       await dispatch(
         updateDynamicResource({
           resourceType: "updateEmployeeAttributes",
-          data: updatedAttribute,
+          data: updated,
           id: departId,
           customHeader: {
             "Content-Type": "application/json",
@@ -978,11 +934,11 @@ const ModalComponent = ({
             resourceType: "getAllEmployeeAttributes",
           })
         ).unwrap();
-        console.log(response, "deleteDepartment");
+        toast.success(response,' deleted successfully')
         onClose(false);
       }
     } catch (error) {
-      console.error("Error deleting department:", error);
+      toast.error(error,"Error deleting department:")
     }
   };
 
@@ -1394,6 +1350,7 @@ const ModalComponent = ({
                 name={"member"}
                 number
                 value={selectedData?.member || seriesCreation?.member}
+                // value={selectedData?.member || convertAmount/seriesCreation?.monthly_due}
               />
             </Grid>
 
@@ -1930,16 +1887,17 @@ const ModalComponent = ({
                   <InputComponent
                     name={"department"}
                     isLabel
-                    label={"New Departments"}
+                    label={`New Department ${field.id}`}
                     sx={{ colors: "white" }}
                     size={"small"}
                     style={{ width: 300 }}
-                    value={department}
-                    onChange={handleDepartmentChange}
-                    // value={field.value}
-                    // onChange={(e) =>
-                    //   handleInputChange(field.id, e.target.value)
-                    // }
+                    capital
+                    // value={department}
+                    // onChange={handleDepartmentChange}
+                    value={field.value}
+                    onChange={(e) =>
+                      handleInputChange(field.id, e.target.value)
+                    }
                   />
                   <div
                     style={{
@@ -2014,12 +1972,17 @@ const ModalComponent = ({
                   <InputComponent
                     name={"designations"}
                     isLabel
-                    label={"New Designations"}
+                    label={`New Designations ${field.id}`}
                     sx={{ colors: "white" }}
                     size={"small"}
                     style={{ width: 300 }}
-                    value={department}
-                    onChange={handleDepartmentChange}
+                    capital
+                    // value={department}
+                    // onChange={handleDepartmentChange}
+                    value={field.value}
+                    onChange={(e) =>
+                      handleInputChange(field.id, e.target.value)
+                    }
                   />
                   <div
                     style={{
@@ -2094,16 +2057,17 @@ const ModalComponent = ({
                   <InputComponent
                     name={"emp_role"}
                     isLabel
-                    label={"New Roles"}
+                    label={`New Roles ${field.id}`}
                     sx={{ colors: "white" }}
                     size={"small"}
                     style={{ width: 300 }}
-                    value={department}
-                    onChange={handleDepartmentChange}
-                    // value={field.value}
-                    // onChange={(e) =>
-                    //   handleInputChange(field.id, e.target.value)
-                    // }
+                    // value={department}
+                    // onChange={handleDepartmentChange}
+                    capital
+                    value={field.value}
+                    onChange={(e) =>
+                      handleInputChange(field.id, e.target.value)
+                    }
                   />
                   <div
                     style={{

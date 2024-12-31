@@ -37,7 +37,7 @@ const AntTabs = styled(Tabs)({
 const AntTab = styled((props) => <Tab disableRipple {...props} />)(
   ({ theme }) => ({
     textTransform: "none",
-    width: 96,
+    width: 108,
     minHeight: 32,
     borderRadius: 4,
     padding: 0,
@@ -89,8 +89,8 @@ const TabComponent = ({ data, setSelected }) => {
 
   return (
     <Box sx={{ width:"fit-content" }}>
-      <Box sx={{ bgcolor:background_color,borderRadius:'5px',backdropFilter:'blur(10px)' }}>
-        <AntTabs value={value} onChange={handleChange} aria-label="ant example">
+      <Box sx={{ bgcolor:background_color,borderRadius:'5px',backdropFilter:'blur(10px)'}}>
+        <AntTabs value={value} onChange={handleChange} aria-label="ant example" >
          { data?.map((e,i)=><AntTab label={e.name} />)}
         </AntTabs>
       </Box>

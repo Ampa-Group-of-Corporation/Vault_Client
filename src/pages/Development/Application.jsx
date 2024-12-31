@@ -49,9 +49,8 @@ const tabNames = [
   { id: 5, name: "Removed" },
   { id: 6, name: "Rejected" },
   { id: 7, name: "Surety" },
+  { id: 8, name: "ReConsider" },
 ];
-
-
 
 const suretyHeadings = [
   { id: 1, head: "S No" },
@@ -63,6 +62,29 @@ const suretyHeadings = [
   { id: 7, head: "Applicant ID" },
   { id: 8, head: "Surety ID" },
   { id: 9, head: "Surety Info" },
+];
+
+const reConsiderHeadings = [
+  { id: 1, head: "S No" },
+  { id: 3, head: "Chit ID" },
+  { id: 4, head: "Branch" },
+  {
+    id: 5,
+    head: "full_name",
+    change: (e) => {
+      return (e.full_name = "Name");
+    },
+  },
+  { id: 6, head: "Customer Type" },
+  {
+    id: 8,
+    head: "created_by",
+    transform: (e) => {
+      return Helpers.transformString(e);
+    },
+  },
+  { id: 8, head: "App Status" },
+  { id: 9, head: "reconsider_reason" },
 ];
 
 const transferCreation = [
@@ -317,16 +339,20 @@ const Application = () => {
   // const applications = useSelector((state) =>
   //   getResourceCode(state, "getAllApplications")
   // );
-  const applications = useSelector((state) => state.resource.globalStore.getAllApplications)
+  const applications = useSelector(
+    (state) => state.resource.globalStore.getAllApplications
+  );
   const getMainApplication = useSelector((state) =>
     getResourceCode(state, "getMainApplication")
   );
-  const getAllChits = useSelector((state) => state.resource.globalStore.getAllChits)
+  const getAllChits = useSelector(
+    (state) => state.resource.globalStore.getAllChits
+  );
   const getTransferedApplications = useSelector((state) =>
     getResourceCode(state, "getAllTransferedApplications")
   );
-  const loadingRedux = useSelector((state)=> state.resource.loading)
-  const [devApplication,setDevApplication] = useState(applications)
+  const loadingRedux = useSelector((state) => state.resource.loading);
+  const [devApplication, setDevApplication] = useState(applications);
   const dispatch = useDispatch();
   const [selectedDate, setSelectedDate] = useState("");
   const [filteredChitIds, setFilteredChitIds] = useState("");
@@ -362,11 +388,11 @@ const Application = () => {
     }
   }, [selected, dispatch]);
 
-  useEffect(()=>{
-    if(!applications){
-      dispatch(fetchDynamicResource({resourceType:"getAllApplications"}))
+  useEffect(() => {
+    if (!applications) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
     }
-  },[applications])
+  }, [applications]);
 
   // const updateData = async () => {
   //   try {
@@ -384,11 +410,10 @@ const Application = () => {
   //     console.error(err);
   //   }
   // };
-  
-// useEffect(()=>{
-//    updateData()
-// },[])
 
+  // useEffect(()=>{
+  //    updateData()
+  // },[])
 
   const allAplicationHeading = [
     {
@@ -408,18 +433,26 @@ const Application = () => {
       },
     },
     { id: 7, head: "customer_type" },
-    { id: 8, head: "created_by",transform:(e) => {
-      return Helpers.transformString(e)
-    }},
+    {
+      id: 8,
+      head: "created_by",
+      transform: (e) => {
+        return Helpers.transformString(e);
+      },
+    },
     { id: 9, head: "app_status" },
   ];
   useEffect(() => {
     setChitIds(getAllChits);
   });
   const insNoOneApplications = getMainApplication?.applications?.filter(
-    (item) => (item.ins_no === 1) && (item?.ins_first_approval && item.ins_final_approval) === true
+    (item) =>
+      item.ins_no === 1 &&
+      (item?.ins_first_approval && item.ins_final_approval) === true
   );
-  const rejectedApp = devApplication?.filter((item) => item.reject_app === true);
+  const rejectedApp = devApplication?.filter(
+    (item) => item.reject_app === true
+  );
   const handleChitId = (e) => {
     const chitId = e.target.value;
     setFilteredChitIds(chitId);
@@ -482,7 +515,7 @@ const Application = () => {
   };
 
   const fillteredApp = applications?.filter(
-    (app) => app?.app_status !== "Application Transfered"
+    (app) => app?.app_status !== "Application Transfered",
   );
   const applicationChitMatch = fillteredApp?.filter((e) => {
     const chitIdMatch = filterState.filteredall
@@ -663,6 +696,7 @@ const Application = () => {
     setSelectedRowData(rowData);
     setModalOpen(true);
   };
+
   const closeModal = () => {
     setModalOpen(false);
     setModalType("");
@@ -736,6 +770,10 @@ const Application = () => {
     // },
   ];
 
+  const ReconsiderApp = applications?.filter(
+    (app) => app?.reconsider_app == true
+  );
+console.log(ReconsiderApp,"ReconsiderApp")
   const filterData = insNoOneApplications?.filter((e) => {
     const chitIdMatch = filteredChitIds
       ? e.chit_id?.toLowerCase().includes(filteredChitIds?.toLowerCase())
@@ -745,9 +783,8 @@ const Application = () => {
   });
 
   const handleConvert = async () => {
-
     if (getapplicantids?.length === 0) return;
-    
+
     const postData = {
       applicant_id: getapplicantids,
     };
@@ -1054,16 +1091,15 @@ const Application = () => {
                       >
                         <Loader />
                       </Dialog>
-                    ) : ( 
+                    ) : (
                       <TableComponent
-                      heading={transferCreation}
-                      style={{ marginTop: 1 }}
-                      rows={filteringData}
-                      selectedData={openTransferModal}
-                      openModal
-                    />
+                        heading={transferCreation}
+                        style={{ marginTop: 1 }}
+                        rows={filteringData}
+                        selectedData={openTransferModal}
+                        openModal
+                      />
                     )}
-                    
                   </>
                 </Box>
               )}
@@ -1370,6 +1406,83 @@ const Application = () => {
                         openModal
                         selectedData={openSuretyModel}
                         rows={suretyFilter}
+                      />
+                    )}
+                  </Box>
+                </>
+              )}
+              {selected === 7 && !showForm && (
+                <>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      flexDirection: "column",
+                      padding: "1rem",
+                      gap: "1rem",
+                    }}
+                  >
+                    <Grid
+                      container
+                      spacing={2}
+                      p={1}
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "1rem",
+                      }}
+                    >
+                      <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                        <SearchComponent
+                          isLabel
+                          labelSearch={"Name"}
+                          placeholder="Search name"
+                          value={suretyState.searchFilter}
+                          onChange={handleSearch}
+                        />
+                      </Grid>
+                      <Box
+                        sx={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "2rem",
+                        }}
+                      >
+                        <Button
+                          variant="contained"
+                          onClick={handleReset}
+                          sx={{
+                            marginTop: 5,
+                            background: "red",
+                            "&:hover": {
+                              background: "red",
+                            },
+                          }}
+                        >
+                          Reset
+                        </Button>
+                      </Box>
+                    </Grid>
+                    {loadingRedux ? (
+                      <Dialog
+                        open={true}
+                        sx={{
+                          "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
+                            backgroundColor: "#ffffff4f",
+                          },
+                        }}
+                      >
+                        <Loader />
+                      </Dialog>
+                    ) : (
+                      <TableComponent
+                        heading={reConsiderHeadings}
+                        style={{ marginTop: 1 }}
+                        rows={ReconsiderApp}
+                        openModal
+                        selectedData={(e) => {
+                          setSelectedRowData(e);
+                          setShowForm(true);
+                        }}
                       />
                     )}
                   </Box>

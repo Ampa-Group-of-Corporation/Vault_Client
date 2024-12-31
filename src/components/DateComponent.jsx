@@ -6,7 +6,15 @@ import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import moment from "moment";
 
-const DateComponent = ({ name, value = "", onChange, label, disabled }) => {
+const DateComponent = ({
+  name,
+  value,
+  onChange,
+  label,
+  disabled,
+  minDate,
+  maxDate,
+}) => {
   const parsedValue = value ? dayjs(value) : null;
 
   const datePickerStyles = {
@@ -72,12 +80,12 @@ const DateComponent = ({ name, value = "", onChange, label, disabled }) => {
     },
   };
   const handleChange = (date) => {
-    const dateValue=date?.toISOString()
+    const dateValue = date?.toISOString();
     onChange({
-      target: { name, value:date ? moment(dateValue).format() : null  },
+      target: { name, value: date ? moment(dateValue).format() : null },
     });
   };
-  
+
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
       <label style={{ color: "#b1d0e0" }}>{label}</label>
@@ -88,6 +96,8 @@ const DateComponent = ({ name, value = "", onChange, label, disabled }) => {
           name={name}
           format="DD-MM-YYYY"
           value={parsedValue}
+          minDate={minDate}
+          maxDate={maxDate}
           onChange={handleChange}
           slotProps={{
             popper: {

@@ -48,15 +48,6 @@ const AddEmployee = () => {
       ),
       name: "document_details",
     },
-    {
-      icon: (
-        <IoSettings
-          size={hoverIndex === 4 ? 25 : 20}
-          color="rgb(228, 187, 109)"
-        />
-      ),
-      name: "change_password",
-    },
   ];
   useEffect(() => {
     if (!getAllBranch) {
