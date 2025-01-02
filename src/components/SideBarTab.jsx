@@ -24,7 +24,7 @@ const SideBarTab = ({
   const selectedForm = (even) => {
     setSelectedtab(even);
   };
-  
+  // console.log("tabs in sidebar --=>", tabs);
   return (
     <div>
       <Box>
@@ -61,10 +61,13 @@ const SideBarTab = ({
                 onMouseEnter={(event) => mouseEnter(i, event)}
                 onMouseLeave={mouseLeave}
                 onClick={() => {
-                  if (gridRef?.current) {
-                    gridRef.current.scrollTo({ top: 0, behavior: "smooth" }); 
+                  if (e.transform) {
+                    e.transform();
                   }
-                 selectedForm(e.name); 
+                  if (gridRef?.current) {
+                    gridRef.current.scrollTo({ top: 0, behavior: "smooth" });
+                  }
+                  selectedForm(e.name);
                 }}
               >
                 {e.icon}

@@ -332,6 +332,7 @@ const ApplicationForm = ({
   branchList,
   back,
   getAllAttribute,
+  groupedData
 }) => {
   const [selected, setSelected] = useState(data[0].name);
   const [sliderValue, setSliderValue] = useState([5, 30]);
@@ -362,6 +363,7 @@ const ApplicationForm = ({
     React.useState(false);
   const [editApplication, setEditApplication] = useState(selectedData);
   console.log(selectedData, "selectedData+=form data base");
+  // console.log("groupedData",groupedData);
   const [error, setError] = useState(false);
   const [ErrorMessage, setErrorMessage] = useState({});
   const [editGroupCreation, setEditGroupCreation] = useState(selectedData);
@@ -583,6 +585,9 @@ const ApplicationForm = ({
     id: emp?.id,
     name: emp?.emp_role,
   }));
+  // useEffect(() => {
+  //   getAllProposed();
+  // }, []);
 
   const handleSaveCollection = async () => {
     const payload = {
@@ -614,6 +619,7 @@ const ApplicationForm = ({
       cashier_executive: cashierExecutive,
       cashier_comment: collectionDetails.cashier_comment,
     };
+    // console.log(payload);
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -913,6 +919,8 @@ const ApplicationForm = ({
       console.error("Error updating surety details:", error);
     }
   };
+// console.log("data in applicationfrom--=>",data)
+// console.log("data in appli--=>",selected)
 
   const handleFirstApproval = async () => {
     try {
@@ -2303,7 +2311,21 @@ const ApplicationForm = ({
                     </Grid>
                   </Grid>
                 )}
-
+{selected==='participants_details'&&pathname==="/auction/future"&&(
+  <>
+  <TableComponent heading={groupedData?.participants_heading} rows={groupedData?.participants}/>
+  </>
+)}
+{selected==='auction_rejected_tender'&&pathname==="/auction/future"&&(
+  <>
+  <TableComponent heading={groupedData?.rejected_heading} rows={groupedData?.rejected}/>
+  </>
+)}
+{selected==='winner_details'&&pathname==="/auction/future"&&(
+  <>
+  <TableComponent heading={groupedData?.winner_heading} rows={groupedData?.winner}/>
+  </>
+)}
               {selected === "group_basic_details" && (
                 <Grid container spacing={2} p={3}>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>

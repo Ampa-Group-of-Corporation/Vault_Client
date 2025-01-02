@@ -35,7 +35,7 @@ const Dashboard = () => {
   const [filterDate, setFilterDate] = useState(false);
   const dispatch = useDispatch();
   const loadingRedux = useSelector((state) => state.resource.loading);
-  const getGroups = useSelector((state) => getResourceCode(state, "getGroups"));
+  const getGroups = useSelector((state) => getResourceCode(state, "getGroups"))||[];
 
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
@@ -169,6 +169,9 @@ const Dashboard = () => {
     setFilteredStatus("");
   };
 
+
+
+ 
   const arr = [
     {
       icon: (
@@ -216,6 +219,8 @@ const Dashboard = () => {
       name: "group_roc_details",
     },
   ];
+
+  console.log("loading...",loadingRedux,filterData.length)
   return (
     <div>
       <Card sx={{ background: background_color }}>
@@ -239,7 +244,7 @@ const Dashboard = () => {
                 value={selectedDate?.target.value}
                 onChange={setSelectedDate}
               />
-            </Grid>
+            </Grid> 
             <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
               <DropDown
                 isLabel
@@ -277,7 +282,7 @@ const Dashboard = () => {
           </Grid>
 
           <Box p={1}>
-            {loadingRedux ? (
+            {loadingRedux&&filterData.length===0 ? (
               <Dialog
                 open={true}
                 sx={{

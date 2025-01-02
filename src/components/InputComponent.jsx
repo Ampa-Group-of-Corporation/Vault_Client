@@ -21,7 +21,7 @@ const InputComponent = ({
   capital,
   email,
   errorText,
-  style,
+  style={},
   labelStyle,
   multiline,
   disabled,
@@ -111,7 +111,6 @@ const InputComponent = ({
     setLocalError(validationError);
     onChange({ target: { name, value } });
   };
-
   return (
     <div
       style={{
@@ -145,9 +144,11 @@ const InputComponent = ({
           fontSize: "14px",
           fontWeight: "300",
           fontFamily: "Cambria",
+          // borderColor:style?.borderColor,
           "& .MuiOutlinedInput-root": {
             "& fieldset": {
               borderColor: disabled ? "rgba(0, 0, 0, 0.3)" : "transparent",
+              // borderColor:disabled? "rgba(0, 0, 0, 0.3)": style?style:"transparent"
             },
             "&:hover fieldset": {
               borderColor: "transparent",
@@ -179,6 +180,7 @@ const InputComponent = ({
           },
           "& .css-1gejjct-MuiFormControl-root-MuiTextField-root": {
             height: "auto",
+           
           },
           "& input:-webkit-autofill": {
             WebkitBoxShadow: "0 0 0 1000px transparent inset",

@@ -16,7 +16,6 @@ const DateComponent = ({
   maxDate,
 }) => {
   const parsedValue = value ? dayjs(value) : null;
-
   const datePickerStyles = {
     width: "100%",
     height: "37px",

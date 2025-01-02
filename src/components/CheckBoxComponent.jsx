@@ -24,8 +24,12 @@ const CheckBoxComponent = ({ name, checkLabel, checked, onChange, size ,onClick}
               "&.Mui-checked": {
                 color: "#ffff", 
               },
+             
+                padding:"0px !important",
+                // ,"&.css-i4bv87-MuiSvgIcon-root":{ fontSize:'1rem'}
+              
              }}
-            size={size}
+            size={"small"}
             onClick={onClick}
           />
         }

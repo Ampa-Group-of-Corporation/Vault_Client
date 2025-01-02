@@ -261,4 +261,40 @@ export const navItems = [
         },
       ]
     : []),
+
+    ...(role==='associates'&&department==='auction'?[
+      {
+        id: 57,
+        // route: "/home",
+        name: "Development",
+        icon: <IoHomeOutline />,
+        submenu: [
+          { id: 59, route: "/development/groups", text: "Groups" },
+          { id: 60, route: "/development/application", text: "Application" },
+          { id: 61, route: "/development/proposed", text: "Proposed" },
+          { id: 62, route: "/development/reports", text: "Reports" },
+        ],
+      },
+      {
+        id: 58,
+        // route: "/home",
+        name: "Auction",
+        icon: <IoHomeOutline />,
+        submenu: [
+          { id: 63, route: "/auction/future", text: "Future" },
+          { id: 64, route: "/auction/completed", text: "Completed" },
+         
+        ],
+      },
+      {
+        id: 59,
+        // route: "/collection",
+        name: "Collections",
+        icon: <MdCollectionsBookmark />,
+        submenu: [
+          { id: 60, route: "/collection/dues", text: "Dues" },
+          { id: 61, route: "/collection/paid", text: "Paid" },
+        ],
+      },
+    ]:[])
 ];
