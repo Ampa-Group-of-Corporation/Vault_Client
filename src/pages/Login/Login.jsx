@@ -30,6 +30,7 @@ const Login = () => {
   };
   let current_pwd;
   const auth_creditials = async () => {
+    setLoading(true)
     if (state.pwd === "") {
       setState({ ...state, error: "Please enter the password !" });
     }
@@ -166,9 +167,9 @@ const Login = () => {
           {loading ? <span className="spinner"></span> : "Log In"}
         </button>
 
-        {/* <div>
+        <div>
           <p onClick={() => navigation("/forgetPassword")}>Forgot password?</p>
-        </div> */}
+        </div>
       </div>
       {loading && (
         <Dialog

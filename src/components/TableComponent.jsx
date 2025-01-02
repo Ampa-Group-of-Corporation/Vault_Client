@@ -66,6 +66,11 @@ const TableComponent = ({
   value,
   filterOptions = {},
   selectedPagination,
+  setSelectedRowData,
+  disSelect,
+  setDisSelect,
+  checkedArray = [],
+  checkString
 }) => {
   const [currentPage, setCurrentPage] = React.useState(1);
   const [rowsPerPage, setRowsPerPage] = React.useState(5);
@@ -79,7 +84,8 @@ const TableComponent = ({
     dropdown: {},
     date: {},
   });
-
+  const result = checkedArray?.map((e) => e.applicant_id);
+  console.log("checkedArray----=>", result);
   const handleSearchChange = (field, value) => {
     setFilters((prev) => ({
       ...prev,
@@ -162,7 +168,6 @@ const TableComponent = ({
     }
     return filteredRows;
   }, [filteredRows, sortConfig]);
-
   const paginatedRows = sortedFilteredRows.slice(
     (currentPage - 1) * rowsPerPage,
     currentPage * rowsPerPage
@@ -179,22 +184,39 @@ const TableComponent = ({
   const handleSelectAll = () => {
     const isAllSelected = selected.length === paginatedRows.length;
     if (!isAllSelected) {
-      setSelected(paginatedRows.map((row) => row.s_no));
+      setSelectedRowData(paginatedRows);
+      setSelected(paginatedRows.map((row) => row._id));
+      console.log(paginatedRows);
     } else {
+      setSelectedRowData([]);
       setSelected([]);
     }
   };
-  const handleSelectRow = (rowSNo) => {
+  const handleSelectRow = (data, rowSNo) => {
+    console.log("table component data--=>", data, rowSNo);
     setSelected((prevSelected) => {
+      console.log("prevSelected--=>", prevSelected);
       if (prevSelected.includes(rowSNo)) {
-        // If the row is already selected, remove it
-        return prevSelected.filter((id) => id !== rowSNo);
+        const updatedSelected = prevSelected.filter((_id) => _id !== rowSNo);
+        setSelectedRowData((prevRowData) =>
+          prevRowData.filter((row) => row._id !== rowSNo)
+        );
+        return updatedSelected;
       } else {
-        // If not selected, add it
+        setSelectedRowData((prevRowData) => [...prevRowData, data]);
         return [...prevSelected, rowSNo];
       }
     });
   };
+  console.log("selected data from table---=>", selected);
+
+  //   React.useEffect(()=>{
+  // if(disSelect){
+  //   setSelected([])
+  //   setDisSelect(false)
+  // }
+  //   },[disSelect])
+  // console.log("selected data from table---=>",selected)
 
   return (
     <div style={{ width: "100%" }} className="table-pagenation">
@@ -314,56 +336,106 @@ const TableComponent = ({
         <Table stickyHeader aria-label="sticky table">
           <TableHead>
             <TableRow>
-              {heading?.map((item, index) => (
-                <TableCell
-                  size="small"
-                  key={item.id}
-                  sx={{
-                    color: "#e5e5e5",
-                    fontWeight: 600,
-                    borderBottom: "none",
-                    background: bg_color,
-                    cursor: "pointer",
-                    fontFamily: "Garet",
-                    fontSize: 12,
-                    borderRight:
-                      index === item.length - 1
-                        ? "none"
-                        : "0.5px solid rgb(255 255 255 / 50%)",
-                    "&:last-child": {
-                      borderRight: 0,
-                    },
-                  }}
-                  align="left"
-                >
-                  {Helpers.transform(item.head) === "s_no" ? (
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "4px",
-                      }}
-                    >
+              {heading?.map((item, index) => {
+                return (
+                  <TableCell
+                    size="small"
+                    key={item._id}
+                    sx={{
+                      color: "#e5e5e5",
+                      fontWeight: 600,
+                      borderBottom: "none",
+                      background: bg_color,
+                      cursor: "pointer",
+                      fontFamily: "Garet",
+                      fontSize: 12,
+                      borderRight:
+                        index === item.length - 1
+                          ? "none"
+                          : "0.5px solid rgb(255 255 255 / 50%)",
+                      "&:last-child": {
+                        borderRight: 0,
+                      },
+                    }}
+                    align="left"
+                  >
+                    {Helpers.transform(item.head) === "_id" ? (
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "4px",
+                        }}
+                      >
+                        <div
+                          onClick={() =>
+                            handleSort(Helpers.transform(item.head))
+                          }
+                          style={{
+                            display: "flex",
+                            gap: "4px",
+                          }}
+                        >
+                          {checkBox && (
+                            <CheckBoxComponent
+                              sx={{
+                                color: "#fff",
+                                position: "relative",
+                                left: "1rem",
+                              }}
+                              // ||result.length===paginatedRows.length
+                              checked={
+                                selected.length === paginatedRows.length ||
+                                result.length === paginatedRows.length
+                              }
+                              onChange={handleSelectAll}
+                              onClick={(e) => e.stopPropagation()}
+                            />
+                          )}
+                          S.No
+                          {sortConfig.key === Helpers.transform(item.head) ? (
+                            sortConfig.direction === "asc" ? (
+                              <SyncAltIcon
+                                style={{
+                                  marginLeft: "5px",
+                                  transform: "rotate(90deg)",
+                                  fontSize: "18px",
+                                }}
+                              />
+                            ) : (
+                              <SyncAltIcon
+                                style={{
+                                  marginLeft: "5px",
+                                  transform: "rotate(90deg)",
+                                  fontSize: "18px",
+                                }}
+                              />
+                            )
+                          ) : (
+                            <SyncAltIcon
+                              style={{
+                                opacity: 0.5,
+                                marginLeft: "5px",
+                                transform: "rotate(90deg)",
+                                fontSize: "16px",
+                              }}
+                            />
+                          )}
+                        </div>
+                      </div>
+                    ) : (
                       <div
                         onClick={() => handleSort(Helpers.transform(item.head))}
                         style={{
                           display: "flex",
+                          alignItems: "center",
                           gap: "4px",
+                          minWidth: "120px",
                         }}
                       >
-                        {checkBox && (
-                          <CheckBoxComponent
-                            sx={{
-                              color: "#fff",
-                              position: "relative",
-                              left: "1rem",
-                            }}
-                            checked={selected.length === paginatedRows.length}
-                            onChange={handleSelectAll}
-                            onClick={(e) => e.stopPropagation()}
-                          />
-                        )}
-                        S.No
+                        {item?.change
+                          ? item?.change(item?.change)
+                          : Helpers.transformString(item?.head)}
                         {sortConfig.key === Helpers.transform(item.head) ? (
                           sortConfig.direction === "asc" ? (
                             <SyncAltIcon
@@ -393,52 +465,10 @@ const TableComponent = ({
                           />
                         )}
                       </div>
-                    </div>
-                  ) : (
-                    <div
-                      onClick={() => handleSort(Helpers.transform(item.head))}
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "4px",
-                        minWidth: "120px",
-                      }}
-                    >
-                      {item?.change
-                        ? item?.change(item?.change)
-                        : Helpers.transformString(item?.head)}
-                      {sortConfig.key === Helpers.transform(item.head) ? (
-                        sortConfig.direction === "asc" ? (
-                          <SyncAltIcon
-                            style={{
-                              marginLeft: "5px",
-                              transform: "rotate(90deg)",
-                              fontSize: "18px",
-                            }}
-                          />
-                        ) : (
-                          <SyncAltIcon
-                            style={{
-                              marginLeft: "5px",
-                              transform: "rotate(90deg)",
-                              fontSize: "18px",
-                            }}
-                          />
-                        )
-                      ) : (
-                        <SyncAltIcon
-                          style={{
-                            opacity: 0.5,
-                            marginLeft: "5px",
-                            transform: "rotate(90deg)",
-                            fontSize: "16px",
-                          }}
-                        />
-                      )}
-                    </div>
-                  )}
-                </TableCell>
-              ))}
+                    )}
+                  </TableCell>
+                );
+              })}
             </TableRow>
           </TableHead>
           <TableBody>
@@ -460,6 +490,7 @@ const TableComponent = ({
                   {heading?.map((e, cellIndex) => (
                     <TableCell
                       key={cellIndex}
+                      size="small"
                       align="left"
                       sx={{
                         color: "#e5e5e5",
@@ -475,7 +506,7 @@ const TableComponent = ({
                             : "0.5px solid rgb(255 255 255 / 50%)",
                       }}
                     >
-                      {Helpers.transform(e.head) === "s_no" ? (
+                      {Helpers.transform(e.head) === "_id" ? (
                         <div
                           style={{
                             display: "flex",
@@ -485,9 +516,16 @@ const TableComponent = ({
                         >
                           {checkBox && (
                             <CheckBoxComponent
+                              // .css-i4bv87-MuiSvgIcon-root
+                              // ||row?.[checkedString]
                               sx={{ color: "#fff" }}
-                              checked={selected.includes(row.s_no)}
-                              onChange={() => handleSelectRow(row.s_no)}
+                              // checked={result.includes(row._id)}
+                              // ||result.includes(row._id)
+                              checked={
+                                selected.includes(row._id) ||
+                                result.includes(row[checkString])
+                              }
+                              onChange={() => handleSelectRow(row, row._id)}
                               onClick={(e) => e.stopPropagation()}
                             />
                           )}
@@ -539,7 +577,7 @@ const TableComponent = ({
                           </Typography>
                         </div>
                       ) : e?.transform ? (
-                        e?.transform(row[e.head], rowIndex + 1)
+                        e?.transform(row[e.head], rowIndex)
                       ) : (
                         row?.[Helpers.transform(e.head)]
                       )}

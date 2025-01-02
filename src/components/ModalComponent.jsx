@@ -54,6 +54,11 @@ const ModalComponent = ({
   // transferedByName = [],
   // setSelectedChit,
   // getSelectedApplication
+  selectedProp = "",
+  text,
+  height,
+  padding,
+  onSubmit,
 }) => {
   const Branch = [{ id: 1, name: "Mayiladuturai Head Office" }];
   const mainType = [
@@ -128,7 +133,6 @@ const ModalComponent = ({
 
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
-
   const [proposedCreation, setProposedCreation] = useState({
     proposed_date: "",
     amount: "",
@@ -375,6 +379,7 @@ const ModalComponent = ({
   };
 
   const convertToNumericValue = (value) => {
+    console.log("-=-=-=-=-=-=-=->", value);
     const numericPart = parseFloat(value);
 
     const suffix = value.match(/[a-zA-Z]$/);
@@ -718,10 +723,10 @@ const ModalComponent = ({
           fetchDynamicResource({ resourceType: "getAllBranches" })
         ).unwrap();
         onClose(false);
-        toast.success(response, "Branch deleted successfully")
+        toast.success(response, "Branch deleted successfully");
       }
     } catch (error) {
-      toast.error(error,"Error deleting branch:")
+      toast.error(error, "Error deleting branch:");
     }
   };
 
@@ -934,13 +939,22 @@ const ModalComponent = ({
             resourceType: "getAllEmployeeAttributes",
           })
         ).unwrap();
-        toast.success(response,' deleted successfully')
+        toast.success(response, " deleted successfully");
         onClose(false);
       }
     } catch (error) {
-      toast.error(error,"Error deleting department:")
+      toast.error(error, "Error deleting department:");
     }
   };
+  //   // console.log("selectedData-----=>",selectedData)
+
+  //  const result=selectedData?.chit_id.split('/')[0]?.slice(2)
+  // //  const re=result?.slice(2)
+  //  console.log("re-----===>",result)
+  // const calCompanyCommission=()=>{
+  //   return selectedData?.bid_amount* (groupedValues?.company_commission/100) }
+
+  //   console.log("calculatuion---=>",calCompanyCommission())
 
   return (
     <Modal
@@ -960,7 +974,16 @@ const ModalComponent = ({
           background: background_color,
           backdropFilter: "blur(10px)",
           width: { width },
-          padding: "10px",
+          height: height ? height : "500px",
+
+          padding: padding ? padding : "10px",
+          overflowY: "scroll",
+          scrollbarWidth: "none",
+          msOverflowStyle: "none",
+          "&::-webkit-scrollbar": {
+            width: "0",
+          },
+          // position:'relative'
         }}
       >
         <Typography
@@ -974,6 +997,149 @@ const ModalComponent = ({
         >
           {title}
         </Typography>
+        <Typography
+          sx={{
+            textAlign: "center",
+            fontWeight: "300",
+            fontSize: "12px",
+            color: "#b1d0e0",
+            // margin: "8px",
+          }}
+        >
+          {text}
+        </Typography>
+        {selectedProp === "auction_winner_details" && (
+          <div
+            style={{
+              height: "68vh",
+              overflow: "auto",
+              scrollbarWidth: "none",
+              msOverflowStyle: "none",
+              "&::-webkit-scrollbar": {
+                width: "0",
+              },
+            }}
+          >
+            <Grid container spacing={2}>
+              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                <InputComponent
+                  value={selectedData?.full_name}
+                  isLabel
+                  label={"Name"}
+                  size={"small"}
+                />
+              </Grid>
+              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                <InputComponent
+                  value={selectedData?.ticket_id}
+                  isLabel
+                  label={"Ticket No"}
+                  size={"small"}
+                />
+              </Grid>
+              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                <InputComponent
+                  value={selectedData?.member_id}
+                  isLabel
+                  label={"Member Id"}
+                  size={"small"}
+                />
+              </Grid>
+              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                <InputComponent
+                  value={selectedData?.chit_amount}
+                  isLabel
+                  label={"Chit Amount"}
+                  size={"small"}
+                />
+              </Grid>
+              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                <InputComponent
+                  value={selectedData?.bid_amount}
+                  isLabel
+                  label={"Bid Amount"}
+                  size={"small"}
+                />
+              </Grid>
+              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                <InputComponent
+                  value={selectedData?.prize_amount}
+                  isLabel
+                  label={"Prize Amount"}
+                  size={"small"}
+                />
+              </Grid>
+              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                <InputComponent
+                  value={selectedData?.company_commission}
+                  isLabel
+                  label={"Commission"}
+                  size={"small"}
+                />
+              </Grid>
+              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                <InputComponent
+                  value={selectedData?.bid_amount}
+                  isLabel
+                  label={"Dividend"}
+                  size={"small"}
+                />
+              </Grid>
+              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                <InputComponent
+                  value={selectedData?.u_dividend_B_F}
+                  isLabel
+                  label={"U.Dividend B/F"}
+                  size={"small"}
+                />
+              </Grid>
+              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                <InputComponent
+                  value={selectedData?.dividend}
+                  isLabel
+                  label={"Net Dividend"}
+                  size={"small"}
+                />
+              </Grid>
+              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                <InputComponent
+                  value={selectedData?.u_dividend_B_F}
+                  isLabel
+                  label={"U.Dividend C/F"}
+                  size={"small"}
+                />
+              </Grid>
+              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                <InputComponent
+                  value={selectedData?.dividend_per_person}
+                  isLabel
+                  label={"Dividend Per Person"}
+                  size={"small"}
+                />
+              </Grid>
+              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                <InputComponent
+                  value={selectedData?.ins_due}
+                  isLabel
+                  label={"Installment"}
+                  size={"small"}
+                />
+              </Grid>
+              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                <InputComponent
+                  value={selectedData?.status}
+                  isLabel
+                  label={"Status"}
+                  size={"small"}
+                />
+              </Grid>
+              {/* <Grid item xl={12} lg={12} md={12} sm={12} xs={12} sx={{  position:'sticky',
+                  bottom:'0',background:'rgba(255, 255, 255, 0.13)', backdropFilter: "blur(10px)"}}>
+              
+            </Grid> */}
+            </Grid>
+          </div>
+        )}
         {suretyCreations && (
           <Grid container spacing={2}>
             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -2368,6 +2534,27 @@ const ModalComponent = ({
               </Box>
             </Grid>
           </Grid>
+        )}
+        {selectedProp === "confirmation_modal" && (
+          <>
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                flexWrap: "wrap",
+                padding: "15px",
+              }}
+            >
+              <TouchButton
+                text={"Cancel"}
+                error
+                onClick={onClose}
+                size={"small"}
+              />
+              <TouchButton text={"Confirm"} size={"small"} onClick={onSubmit} />
+            </Box>
+          </>
         )}
       </Card>
     </Modal>

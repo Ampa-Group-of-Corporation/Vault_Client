@@ -34,13 +34,13 @@ const AntTabs = styled(Tabs)({
   },
 });
 
-const AntTab = styled((props) => <Tab disableRipple {...props} />)(
+const AntTab = styled((props) => <Tab disableRipple {...props}/>)(
   ({ theme }) => ({
     textTransform: "none",
-    width: 108,
+    // width: 96,
     minHeight: 32,
     borderRadius: 4,
-    padding: 0,
+    padding: "9px",
     [theme.breakpoints.up("sm")]: {
       minWidth: 0,
     },
@@ -66,7 +66,7 @@ const AntTab = styled((props) => <Tab disableRipple {...props} />)(
   })
 );
 
-const TabComponent = ({ data, setSelected }) => {
+const TabComponent = ({ data, setSelected,selected,variable }) => {
 
     const cookies = new Cookies();
     const [value, setValue] = useState(() => {
@@ -75,23 +75,34 @@ const TabComponent = ({ data, setSelected }) => {
     });
     
     const handleChange = (event, newValue) => {
+      // console.log("event--=>",event,newValue)
       setValue(newValue);
       setSelected(newValue);
       cookies.set("selectedValue", newValue, { maxAge: 3600 });
     };
-  
+  // console.log("selected state in tab--=>",selected)
     useEffect(() => {
       const cachedValue = cookies.get("selectedValue");
+     
       if (cachedValue) {
         setSelected(parseInt(cachedValue, 10));
       }
     }, []);
 
+    useEffect(()=>{
+      if(selected){
+        // console.log("testing---=>",selected)
+        
+        // setSelected(selected)
+        handleChange(null,selected)
+      }
+    },[selected])
+
   return (
     <Box sx={{ width:"fit-content" }}>
-      <Box sx={{ bgcolor:background_color,borderRadius:'5px',backdropFilter:'blur(10px)'}}>
-        <AntTabs value={value} onChange={handleChange} aria-label="ant example" >
-         { data?.map((e,i)=><AntTab label={e.name} />)}
+      <Box sx={{ bgcolor:background_color,borderRadius:'5px',backdropFilter:'blur(10px)' }}>
+        <AntTabs value={value} onChange={handleChange} aria-label="ant example">
+         { data?.map((e,i)=>e.transform?<AntTab label={e.name} onClick={()=>e?.transform()}/>:<AntTab label={e.name} />)}
         </AntTabs>
       </Box>
     </Box>

@@ -12,6 +12,8 @@ import EmployeeList from "../components/EmployeeList";
 import ForgetPassword from "../pages/Login/ForgetPassword";
 import Dues from "../pages/Collection/Dues";
 import Paid from "../pages/Collection/Paid";
+import Future from "../pages/Auction/Future";
+import Completed from "../pages/Auction/Completed";
 import ProtectedRoute from "./ProtectedRoute";
 import PrivateRoute from "./PrivateRoute";
 import UserList from "../pages/User/UserList";
@@ -34,6 +36,12 @@ const Router = () => {
         { path: "groupSeries", element: <GroupSeries /> },
         { path: "/home", element: <Home /> },
         { path: "/changePassword", element: <ChangePassword /> },
+        { path: "development", element: <>Development Dashboard</> },
+        { path: "development/groups", element: <Groups /> },
+        { path: "development/application", element: <Application /> },
+        { path: "development/reports", element: <Reports /> },
+        { path: "auction/future", element: <Future /> },
+        { path: "auction/completed", element: <Completed /> },
         {
           path: "development/application",
           element: (
