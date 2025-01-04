@@ -133,6 +133,8 @@ const ModalComponent = ({
 
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
+  console.log("role", role);
+  
   const [proposedCreation, setProposedCreation] = useState({
     proposed_date: "",
     amount: "",
@@ -633,6 +635,7 @@ const ModalComponent = ({
   const handleBranchAdd = async () => {
     const newBranch = {
       branches: [inputFields[0].value],
+      created_by:role
     };
     try {
       await dispatch(
@@ -676,6 +679,7 @@ const ModalComponent = ({
   const handleBranchupdate = async () => {
     const updatedBranch = {
       branch: branchUpdate,
+      updated_by: role,
     };
 
     try {
@@ -733,6 +737,7 @@ const ModalComponent = ({
   const handleAddDepartments = async () => {
     const payload = {
       department: inputFields.map((field) => field.value),
+      created_by:role
     };
     try {
       await dispatch(
@@ -760,6 +765,7 @@ const ModalComponent = ({
   const handleAddDesignation = async () => {
     const payload = {
       designation: inputFields.map((field) => field.value),
+      created_by:role
     };
     try {
       await dispatch(
@@ -788,6 +794,7 @@ const ModalComponent = ({
   const handleAddRoles = async () => {
     const payload = {
       emp_role: inputFields.map((field) => field.value),
+      created_by:role
     };
     try {
       await dispatch(
@@ -902,6 +909,8 @@ const ModalComponent = ({
     const updated = {
       attribute: roles,
       newValue: attributeUpdate,
+      updated_by: role,
+      
     };
     try {
       await dispatch(

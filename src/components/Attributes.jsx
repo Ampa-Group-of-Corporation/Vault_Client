@@ -1,20 +1,20 @@
 import React, { useEffect, useState } from "react";
 import { Box, Card, Grid } from "@mui/material";
-import { background_color, text_color } from "../utills/style";
+import { background_color, bg_color, text_color } from "../utills/style";
 import TableComponent from "./TableComponent";
 import ModalComponent from "./ModalComponent";
 import { fetchDynamicResource, getResourceCode } from "../redux/resourceSlice";
 import { useDispatch, useSelector } from "react-redux";
 import DropDown from "./DropDown";
 import Cookies from "universal-cookie";
-import { create } from "@mui/material/styles/createTransitions";
-import SearchComponent from "./SearchComponent";
+import TouchButton from "./Buttons/TouchButton";
 
 const EmployeeAttribute = [
   { id: 1, head: "id" },
   { id: 2, head: "attribute" },
   { id: 3, head: "value" },
   { id: 4, head: "created_by" },
+  { id: 4, head: "updated_by" },
   { id: 5, head: "createdAt" },
 ];
 
@@ -27,10 +27,14 @@ const designationList = [
 const Attributes = () => {
   const [modelCreation, setModelCreation] = useState(false);
   const [modalType, setModalType] = useState("");
-  const [selectedDesignation, setSelectedDesignation] = useState("");
+  const [selectedValue, setSelectedValue] = useState({
+    addAttribute: "",
+    updateAttribute: "",
+    deleteAttribute: "",
+    selectAttribute: "",
+  });
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedAttribute, setSelectedAttribute] = useState("");
-
+  const [selectedAttribute, setSelectedAttribute] = useState(null);
   const getAllAttributes = useSelector((state) =>
     getResourceCode(state, "getAllEmployeeAttributes")
   );
@@ -51,48 +55,66 @@ const Attributes = () => {
   const handleModalClose = () => {
     setModelCreation(false);
     setModalType("");
-    setSelectedDesignation("");
+    // setSelectedDesignation("");
   };
 
-  let idCounter = 1;
+  const formatDate = (date) => {
+    if (!date) return "N/A";
+    console.log("date", date);
+    
+    return new Date(date).toLocaleDateString("en-US", {
+      month: "2-digit",
+      day: "2-digit",
+      year: "numeric",
+    });
+  };
   const transformedRows = [
     ...(getAllAttributes?.departments?.map((department) => ({
-      id: `${idCounter++}`,
+      id: department?.id,
       attribute: "Department",
-      value: department.name || department.department || "Unknown",
-      created_by: role,
-      createdAt: department.createdAt,
+      value: department.department ,
+      created_by: department?.created_by,
+      updated_by: department?.updated_by,
+      createdAt: department.createdAt ? formatDate(department.createdAt) : "N/A",
     })) || []),
     ...(getAllAttributes?.designations?.map((designation) => ({
-      id: `${idCounter++}`,
+      id: designation?.id,
       attribute: "Designation",
-      value: designation.name || designation.designation || "Unknown",
-      created_by: role,
-      createdAt: designation.createdAt,
+      value: designation?.designation,
+      created_by: designation?.created_by,
+      updated_by: designation?.updated_by,
+      createdAt: designation.createdAt ? formatDate(designation.createdAt) : "N/A",
+
     })) || []),
     ...(getAllAttributes?.emp_roles?.map((roles) => ({
-      id: `${idCounter++}`,
+      id:roles?.id,
       attribute: "Employee Role",
-      value: roles.emp_role || "Unknown",
-      created_by: role,
-      createdAt: roles.createdAt,
+      value: roles?.emp_role ,
+      created_by: roles?.created_by,
+      updated_by: roles?.updated_by,
+      createdAt: roles.createdAt ? formatDate(roles.createdAt) : "N/A",
+
     })) || []),
   ];
 
   const handleAttributeChange = (e) => {
-    const selectedValue = e.target.value;
-    setSelectedAttribute(selectedValue);
+    const value = e.target.value;
+    setSelectedValue((prev) => ({
+      ...prev,
+      selectAttribute: value,
+    }));
+    setSelectedAttribute(value);
   };
 
   const filteredRows = transformedRows
     .filter((row) => {
-      if (selectedAttribute === "Departments") {
+      if (selectedValue.selectAttribute === "Departments") {
         return row.attribute === "Department";
       }
-      if (selectedAttribute === "Designations") {
+      if (selectedValue.selectAttribute === "Designations") {
         return row.attribute === "Designation";
       }
-      if (selectedAttribute === "Roles") {
+      if (selectedValue.selectAttribute === "Roles") {
         return row.attribute === "Employee Role";
       }
       return true;
@@ -102,53 +124,63 @@ const Attributes = () => {
       return row.value.toLowerCase().includes(searchQuery.toLowerCase());
     });
 
-  const handleAddChange = (e) => {
-    const selectedValue = e.target.value;
+  const handleChange = (value, actionType) => {
+    const modalMapping = {
+      Designations: {
+        add: "designations",
+        update: "designation",
+        delete: "designationss",
+      },
+      Departments: {
+        add: "departments",
+        update: "department",
+        delete: "departmentss",
+      },
+      Roles: {
+        add: "roles",
+        update: "role",
+        delete: "roless",
+      },
+    };
 
-    setSelectedDesignation(selectedValue);
-
-    if (selectedValue === "Designations") {
-      setModalType("designations");
-      setModelCreation(true);
-    } else if (selectedValue === "Departments") {
-      setModalType("departments");
-      setModelCreation(true);
-    } else if (selectedValue === "Roles") {
-      setModalType("roles");
+    const modalType = modalMapping[value]?.[actionType];
+    if (modalType) {
+      setModalType(modalType);
       setModelCreation(true);
     }
   };
 
-  console.log("Modal Type...", modalType);
-  console.log("Model Creation...", modelCreation);
+  const handleAddChange = (e) => {
+    const value = e.target.value;
+    setSelectedValue((prev) => ({
+      ...prev,
+      addAttribute: value,
+    }));
+    handleChange(value, "add");
+  };
 
   const handleUpdateChange = (e) => {
-    const selectedValue = e.target.value;
-    setSelectedDesignation(selectedValue);
-    if (selectedValue === "Designations") {
-      setModalType("designation");
-      setModelCreation(true);
-    } else if (selectedValue === "Departments") {
-      setModalType("department");
-      setModelCreation(true);
-    } else if (selectedValue === "Roles") {
-      setModalType("role");
-      setModelCreation(true);
-    }
+    const value = e.target.value;
+    setSelectedValue((prev) => ({
+      ...prev,
+      updateAttribute: value,
+    }));
+    handleChange(value, "update");
   };
+
   const handleDeleteChange = (e) => {
-    const selectedValue = e.target.value;
-    setSelectedDesignation(selectedValue);
-    if (selectedValue === "Designations") {
-      setModalType("designationss");
-      setModelCreation(true);
-    } else if (selectedValue === "Departments") {
-      setModalType("departmentss");
-      setModelCreation(true);
-    } else if (selectedValue === "Roles") {
-      setModalType("roless");
-      setModelCreation(true);
-    }
+    const value = e.target.value;
+    setSelectedValue((prev) => ({
+      ...prev,
+      deleteAttribute: value,
+    }));
+    handleChange(value, "delete");
+  };
+
+  const handleReset = () => {
+    setSelectedAttribute("");
+    setSelectedValue("");
+    setSearchQuery("");
   };
 
   return (
@@ -180,8 +212,8 @@ const Attributes = () => {
                 isLabel
                 label={"Adding Attributes"}
                 data={designationList}
+                value={selectedValue.addAttribute}
                 onChange={handleAddChange}
-                resetOnOpen
               />
             </Grid>
             <Grid item xl={2} lg={3} md={3} sm={12} xs={12}>
@@ -189,8 +221,8 @@ const Attributes = () => {
                 isLabel
                 label={"Update Attributes"}
                 data={designationList}
+                value={selectedValue.updateAttribute}
                 onChange={handleUpdateChange}
-                resetOnOpen
               />
             </Grid>
             <Grid item xl={2} lg={3} md={3} sm={12} xs={12}>
@@ -198,8 +230,8 @@ const Attributes = () => {
                 isLabel
                 label={"Delete Attributes"}
                 data={designationList}
+                value={selectedValue.deleteAttribute}
                 onChange={handleDeleteChange}
-                resetOnOpen
               />
             </Grid>
             <Grid item xl={2} lg={3} md={3} sm={12} xs={12}>
@@ -207,7 +239,21 @@ const Attributes = () => {
                 isLabel
                 label={"Select Attribute"}
                 data={designationList}
+                value={selectedValue.selectAttribute}
                 onChange={handleAttributeChange}
+              />
+            </Grid>
+            <Grid item xl={2} lg={3} md={3} sm={12} xs={12}>
+              <TouchButton
+                text={"Reset"}
+                onClick={handleReset}
+                touchStyle={{
+                  width: 150,
+                  background: bg_color,
+                  "&:hover": {
+                    background: bg_color,
+                  },
+                }}
               />
             </Grid>
           </Grid>
@@ -253,6 +299,7 @@ const Attributes = () => {
           open={modelCreation}
           onClose={handleModalClose}
           width={"400px"}
+          height={200}
         />
       </Card>
     </div>
