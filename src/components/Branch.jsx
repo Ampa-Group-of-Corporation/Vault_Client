@@ -44,17 +44,26 @@ const Branch = () => {
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
 
-  const formatDate = (date) => format(new Date(date), "MM/dd/yyyy");
+  // const formatDate = (date) => format(new Date(date), "MM/dd/yyyy");
+
+  const formatDate = (date) => {
+    if (!date) return "N/A";    
+    return new Date(date).toLocaleDateString("en-US", {
+      month: "2-digit",
+      day: "2-digit",
+      year: "numeric",
+    });
+  };
 
   useEffect(() => {
     if (getAllBranch?.branches) {
       const transformedData = getAllBranch?.branches?.map((branch, index) => ({
         id: index + 1,
         branch: branch.branch || "N/A",
-        created_by: role || "Unknown",
+        created_by: branch?.created_by,
         createdAt: branch?.createdAt ? formatDate(branch?.createdAt) : "N/A",
         updatedAt: branch?.updatedAt ? formatDate(branch?.updatedAt) : "N/A",
-        updated_by: role || "Unknown",
+        updated_by: branch?.updated_by,
       }));
       setBranchData(transformedData);
     }

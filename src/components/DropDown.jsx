@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Box,
   Chip,
@@ -27,9 +27,10 @@ const DropDown = ({
   onScroll,
   loading,
   resetOnOpen,
+  resetTrigger,
 }) => {
   const [search, setSearch] = useState("");
-  const [tempValue, setTempValue] = useState(value);
+  const [tempValue, setTempValue] = useState(value || "");
 
   const ITEM_HEIGHT = 48;
   const ITEM_PADDING_TOP = 8;
@@ -64,25 +65,31 @@ const DropDown = ({
     autoFocus: false,
     disableAutoFocusItem: true,
   };
-  const handleOpen = () => {
-    if (resetOnOpen) {
-      setTempValue("");
-    }
-    setSearch("");
-  };
+  // useEffect(() => {
+  //   setTempValue("");
+  //   setSearch("");
+  // }, [resetTrigger]);
 
-  const handleClose = () => {
-    if (resetOnOpen && tempValue === "") {
-      onChange({ target: { name, value: "" } });
-    }
-  };
+  // const handleOpen = () => {
+  //   if (resetOnOpen) {
+  //     setTempValue("");
+  //   }
+  //   setSearch("");
+  // };
+
+  // const handleClose = () => {
+  //   if (resetOnOpen && tempValue === "") {
+  //     onChange({ target: { name, value: null } });
+  //   }
+  // };
 
   const handleChange = (event) => {
-    const selectedValue = event.target.value;
+    const selectedValue = event.target.value || null;
     onChange({ target: { name, value: selectedValue } });
     setTempValue(selectedValue);
     setSearch("");
   };
+
   const handleSearchChange = (e) => {
     setSearch(e.target.value);
   };
@@ -139,7 +146,7 @@ const DropDown = ({
         <Select
           labelId="demo-simple-select-label"
           id="demo-simple-select"
-          value={tempValue || value || "Select an option"}
+          value={value || "Select an option"}
           name={name}
           label="Name"
           onChange={handleChange}
@@ -153,7 +160,7 @@ const DropDown = ({
                   <Chip
                     key={val}
                     label={val}
-                    onDelete={(e) => handleDelete(val, e)}
+                    onDelete={(e) => handleDelete(val.name, e)}
                     onMouseDown={(e) => e.stopPropagation()}
                     sx={{ margin: "2px", color: "#b1d0e0" }}
                   />
@@ -163,8 +170,8 @@ const DropDown = ({
               selected || "Select an option"
             )
           }
-          onOpen={handleOpen}
-          onClose={handleClose}
+          // onOpen={handleOpen}
+          // onClose={handleClose}
           sx={{
             display: "block",
             background: "rgba(255,255,255,0.07)",
