@@ -59,6 +59,7 @@ const ModalComponent = ({
   height,
   padding,
   onSubmit,
+  rejectSubmit
 }) => {
   const Branch = [{ id: 1, name: "Mayiladuturai Head Office" }];
   const mainType = [
@@ -2562,6 +2563,27 @@ const ModalComponent = ({
                 size={"small"}
               />
               <TouchButton text={"Confirm"} size={"small"} onClick={onSubmit} />
+            </Box>
+          </>
+        )}
+         {selectedProp === "auction_winner_details" && (
+          <>
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                flexWrap: "wrap",
+                padding: "9px",
+              }}
+            >
+              <TouchButton
+                text={"Reject"}
+                error
+                onClick={rejectSubmit}
+                size={"small"}
+              />
+              <TouchButton text={"Approved"} size={"small"} onClick={onSubmit} />
             </Box>
           </>
         )}
