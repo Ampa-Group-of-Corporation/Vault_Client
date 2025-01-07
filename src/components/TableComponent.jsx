@@ -70,7 +70,8 @@ const TableComponent = ({
   disSelect,
   setDisSelect,
   checkedArray = [],
-  checkString
+  checkString,
+  selectedCheckRowData,
 }) => {
   const [currentPage, setCurrentPage] = React.useState(1);
   const [rowsPerPage, setRowsPerPage] = React.useState(5);
@@ -79,14 +80,17 @@ const TableComponent = ({
     direction: "asc",
   });
   const result = checkedArray?.map((e) => e[checkString]);
-
   const [selected, setSelected] = React.useState([]);
   const [filters, setFilters] = React.useState({
     search: "",
     dropdown: {},
     date: {},
   });
-  React.useEffect(() => {if(result){setSelected(result)}},[result.length>0])
+  React.useEffect(() => {
+    if (result) {
+      setSelected(result);
+    }
+  }, [result.length > 0]);
   const handleSearchChange = (field, value) => {
     setFilters((prev) => ({
       ...prev,
@@ -139,7 +143,6 @@ const TableComponent = ({
       date: {},
     });
   };
-  // console.log("filterRowsss..",filteredRows)
   const totalPages = Math.ceil(filteredRows?.length / rowsPerPage);
 
   const handlePageChange = (newPage) => {
@@ -187,17 +190,13 @@ const TableComponent = ({
     if (!isAllSelected) {
       setSelectedRowData(paginatedRows);
       setSelected(paginatedRows.map((row) => row[checkString]));
-      console.log(paginatedRows);
     } else {
       setSelectedRowData([]);
       setSelected([]);
     }
   };
   const handleSelectRow = (data, rowSNo) => {
-    console.log("table component data--=>", data, rowSNo);
-  
     setSelected((prevSelected) => {
-      console.log("prevSelected--=>", prevSelected);
       if (prevSelected?.includes(rowSNo)) {
         const updatedSelected = prevSelected?.filter((_id) => _id !== rowSNo);
         setSelectedRowData((prevRowData) =>
@@ -210,7 +209,6 @@ const TableComponent = ({
       }
     });
   };
-  // console.log("selected data from table---=>", selected);
 
   //   React.useEffect(()=>{
   // if(disSelect){
@@ -218,7 +216,6 @@ const TableComponent = ({
   //   setDisSelect(false)
   // }
   //   },[disSelect])
-  // console.log("selected data from table---=>",selected)
 
   return (
     <div style={{ width: "100%" }} className="table-pagenation">
@@ -524,11 +521,13 @@ const TableComponent = ({
                               // checked={result.includes(row._id)}
                               // ||result.includes(row._id)
                               checked={
-                                selected.includes(row[checkString]) 
+                                selected.includes(row[checkString])
                                 // ||
                                 // result.includes(row[checkString])
                               }
-                              onChange={() => handleSelectRow(row, row[checkString])}
+                              onChange={() =>
+                                handleSelectRow(row, row[checkString])
+                              }
                               onClick={(e) => e.stopPropagation()}
                             />
                           )}

@@ -59,7 +59,7 @@ const ModalComponent = ({
   height,
   padding,
   onSubmit,
-  rejectSubmit
+  rejectSubmit,
 }) => {
   const Branch = [{ id: 1, name: "Mayiladuturai Head Office" }];
   const mainType = [
@@ -134,8 +134,7 @@ const ModalComponent = ({
 
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
-  console.log("role", role);
-  
+
   const [proposedCreation, setProposedCreation] = useState({
     proposed_date: "",
     amount: "",
@@ -382,7 +381,6 @@ const ModalComponent = ({
   };
 
   const convertToNumericValue = (value) => {
-    console.log("-=-=-=-=-=-=-=->", value);
     const numericPart = parseFloat(value);
 
     const suffix = value.match(/[a-zA-Z]$/);
@@ -636,7 +634,7 @@ const ModalComponent = ({
   const handleBranchAdd = async () => {
     const newBranch = {
       branches: [inputFields[0].value],
-      created_by:role
+      created_by: role,
     };
     try {
       await dispatch(
@@ -738,7 +736,7 @@ const ModalComponent = ({
   const handleAddDepartments = async () => {
     const payload = {
       department: inputFields.map((field) => field.value),
-      created_by:role
+      created_by: role,
     };
     try {
       await dispatch(
@@ -766,7 +764,7 @@ const ModalComponent = ({
   const handleAddDesignation = async () => {
     const payload = {
       designation: inputFields.map((field) => field.value),
-      created_by:role
+      created_by: role,
     };
     try {
       await dispatch(
@@ -795,7 +793,7 @@ const ModalComponent = ({
   const handleAddRoles = async () => {
     const payload = {
       emp_role: inputFields.map((field) => field.value),
-      created_by:role
+      created_by: role,
     };
     try {
       await dispatch(
@@ -911,7 +909,6 @@ const ModalComponent = ({
       attribute: roles,
       newValue: attributeUpdate,
       updated_by: role,
-      
     };
     try {
       await dispatch(
@@ -956,16 +953,6 @@ const ModalComponent = ({
       toast.error(error, "Error deleting department:");
     }
   };
-  //   // console.log("selectedData-----=>",selectedData)
-
-  //  const result=selectedData?.chit_id.split('/')[0]?.slice(2)
-  // //  const re=result?.slice(2)
-  //  console.log("re-----===>",result)
-  // const calCompanyCommission=()=>{
-  //   return selectedData?.bid_amount* (groupedValues?.company_commission/100) }
-
-  //   console.log("calculatuion---=>",calCompanyCommission())
-
   return (
     <Modal
       open={open}
@@ -2566,7 +2553,7 @@ const ModalComponent = ({
             </Box>
           </>
         )}
-         {selectedProp === "auction_winner_details" && (
+        {selectedProp === "auction_winner_details" && (
           <>
             <Box
               sx={{
@@ -2583,7 +2570,11 @@ const ModalComponent = ({
                 onClick={rejectSubmit}
                 size={"small"}
               />
-              <TouchButton text={"Approved"} size={"small"} onClick={onSubmit} />
+              <TouchButton
+                text={"Approved"}
+                size={"small"}
+                onClick={onSubmit}
+              />
             </Box>
           </>
         )}
