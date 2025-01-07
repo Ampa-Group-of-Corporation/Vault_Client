@@ -196,7 +196,6 @@ const Completed = () => {
       name: "special_member_permissions",
     },
   ];
-  console.log("selectedAuctionWinner", selectedAuctionWinner);
   const reset = () => {
     setSelectedAuctionWinner(false);
   };

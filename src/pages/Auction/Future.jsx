@@ -453,10 +453,12 @@ const Future = () => {
 
   const [disSelect, setDisSelect] = useState(false);
   const selectedApplicantId = getAllParticipants?.map((e) => e.applicant_id);
-
   const validateSelectedParticipants = () => {
     const updatedSelectedRowData = selectedRowData.filter(
-      (row) => !selectedApplicantId.includes(row.applicant_id)
+      
+      (row) =>{ if(selectedTab===1){
+       setSelectedRowData([])
+      }else{return !selectedApplicantId.includes(row.applicant_id)}}
     );
     return updatedSelectedRowData;
   };
@@ -467,10 +469,9 @@ const Future = () => {
     );
     return updatedSelectedRowData;
   };
-console.log("removeParticipants_data",removeSelectedParticipants())
   const addMemberToHall = async () => {
     if (validateSelectedParticipants().length === 0) {
-      return;
+      return toast.error("Please select Members ");
     }
     const payload = validateSelectedParticipants()?.map((res) => {
       return {
@@ -504,7 +505,6 @@ console.log("removeParticipants_data",removeSelectedParticipants())
         setSelectedTab(1);
         getAllParticipantDetails();
       }
-      console.log("auctionhall payload---=>", payload);
     } catch (error) {
       console.log("error while Move member", error);
       toast.error("Something went to wrong!");
@@ -541,7 +541,7 @@ console.log("removeParticipants_data",removeSelectedParticipants())
   //       return { ...data, ...data.installment_dues[0] };
   //     }
   //   });
-  // console.log("rejectedParticipantsDetails....",rejectedParticipantsDetails)
+ 
   const auction_details_arr = [
     {
       icon: (
@@ -693,7 +693,6 @@ console.log("removeParticipants_data",removeSelectedParticipants())
 
   const winnerRejected = () => {
     if (!winnerStatus) {
-      console.log("gowthAM-------=>", "rejected");
       setWinnerStatus("rejected");
     }
   };
@@ -719,8 +718,6 @@ console.log("removeParticipants_data",removeSelectedParticipants())
   //     console.log("error:", error);
   //   }
   // };
-  // console.log("todayAuctions", auctionInstallmentSummary);
-
   return (
     <>
       <Card sx={{ background: background_color, padding: "12px" }}>
@@ -774,13 +771,14 @@ console.log("removeParticipants_data",removeSelectedParticipants())
             {selectedTab === 0 && (
               <Box sx={{ paddingTop: "8px" }}>
                 <TableComponent
+                  checkBox
                   heading={allAuctionsHeading}
                   rows={auctionInstallmentSummary}
                   checkedArray={getAllParticipants}
                   setSelectedRowData={setSelectedRowData}
+                  selectedCheckRowData={selectedRowData}
                   checkString={"applicant_id"}
                   // rows={segmentChangedAuction}
-                  checkBox
                   // disSelect={disSelect}
                   // setDisSelect={setDisSelect}
                 />

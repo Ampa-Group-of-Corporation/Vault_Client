@@ -362,8 +362,6 @@ const ApplicationForm = ({
   const [triggerRejectedtAlert, setTriggerRejectedtAlert] =
     React.useState(false);
   const [editApplication, setEditApplication] = useState(selectedData);
-  // console.log(selectedData, "selectedData+=form data base");
-  // console.log("groupedData",groupedData);
   const [error, setError] = useState(false);
   const [ErrorMessage, setErrorMessage] = useState({});
   const [editGroupCreation, setEditGroupCreation] = useState(selectedData);
@@ -619,7 +617,6 @@ const ApplicationForm = ({
       cashier_executive: cashierExecutive,
       cashier_comment: collectionDetails.cashier_comment,
     };
-    // console.log(payload);
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -630,7 +627,6 @@ const ApplicationForm = ({
           errorMessage: "Failed to save collection",
         })
       ).unwrap();
-      console.log(response);
       if (response.status === 200 || response.payload.status === 200) {
         await dispatch(
           fetchDynamicResource({
@@ -919,8 +915,7 @@ const ApplicationForm = ({
       console.error("Error updating surety details:", error);
     }
   };
-  // console.log("data in applicationfrom--=>",data)
-  // console.log("data in appli--=>",selected)
+  
 
   const handleFirstApproval = async () => {
     try {
@@ -1330,7 +1325,6 @@ const ApplicationForm = ({
     id: index + 1,
     name: e.full_name,
   }));
-  // console.log(employeeList, "employeeList");
   const getrefCode = employeeList?.find(
     (e) => e.full_name === refCode
   )?.ref_code;
@@ -1833,7 +1827,6 @@ const ApplicationForm = ({
             : "Failed to update application",
         })
       ).unwrap();
-      console.log(response);
       if (response.status === 200) {
         !isHRPath
           ? await dispatch(
@@ -2049,7 +2042,6 @@ const ApplicationForm = ({
           closeModal(false);
           updateApi();
         }
-        console.log("Changes saved:", response.data);
       } catch (error) {
         console.error("Error saving changes:", error);
       }
@@ -6926,7 +6918,6 @@ const ApplicationForm = ({
                           <FileUpload
                             labels={formLabel}
                             data={editApplication}
-                            // (file)=>console.log("files..",file,newHrData)
                             onFileChange={handleFileChange}
                             errorText={ErrorMessage}
                             setErrorMessage={setErrorMessage}
