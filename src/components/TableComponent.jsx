@@ -78,14 +78,15 @@ const TableComponent = ({
     key: "s_no",
     direction: "asc",
   });
+  const result = checkedArray?.map((e) => e[checkString]);
+
   const [selected, setSelected] = React.useState([]);
   const [filters, setFilters] = React.useState({
     search: "",
     dropdown: {},
     date: {},
   });
-  const result = checkedArray?.map((e) => e.applicant_id);
-  console.log("checkedArray----=>", result);
+  React.useEffect(() => {if(result){setSelected(result)}},[result.length>0])
   const handleSearchChange = (field, value) => {
     setFilters((prev) => ({
       ...prev,
@@ -185,7 +186,7 @@ const TableComponent = ({
     const isAllSelected = selected.length === paginatedRows.length;
     if (!isAllSelected) {
       setSelectedRowData(paginatedRows);
-      setSelected(paginatedRows.map((row) => row._id));
+      setSelected(paginatedRows.map((row) => row[checkString]));
       console.log(paginatedRows);
     } else {
       setSelectedRowData([]);
@@ -194,12 +195,13 @@ const TableComponent = ({
   };
   const handleSelectRow = (data, rowSNo) => {
     console.log("table component data--=>", data, rowSNo);
+  
     setSelected((prevSelected) => {
       console.log("prevSelected--=>", prevSelected);
-      if (prevSelected.includes(rowSNo)) {
-        const updatedSelected = prevSelected.filter((_id) => _id !== rowSNo);
+      if (prevSelected?.includes(rowSNo)) {
+        const updatedSelected = prevSelected?.filter((_id) => _id !== rowSNo);
         setSelectedRowData((prevRowData) =>
-          prevRowData.filter((row) => row._id !== rowSNo)
+          prevRowData?.filter((row) => row[checkString] !== rowSNo)
         );
         return updatedSelected;
       } else {
@@ -208,7 +210,7 @@ const TableComponent = ({
       }
     });
   };
-  console.log("selected data from table---=>", selected);
+  // console.log("selected data from table---=>", selected);
 
   //   React.useEffect(()=>{
   // if(disSelect){
@@ -522,10 +524,11 @@ const TableComponent = ({
                               // checked={result.includes(row._id)}
                               // ||result.includes(row._id)
                               checked={
-                                selected.includes(row._id) ||
-                                result.includes(row[checkString])
+                                selected.includes(row[checkString]) 
+                                // ||
+                                // result.includes(row[checkString])
                               }
-                              onChange={() => handleSelectRow(row, row._id)}
+                              onChange={() => handleSelectRow(row, row[checkString])}
                               onClick={(e) => e.stopPropagation()}
                             />
                           )}

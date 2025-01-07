@@ -332,7 +332,7 @@ const ApplicationForm = ({
   branchList,
   back,
   getAllAttribute,
-  groupedData
+  groupedData,
 }) => {
   const [selected, setSelected] = useState(data[0].name);
   const [sliderValue, setSliderValue] = useState([5, 30]);
@@ -362,7 +362,7 @@ const ApplicationForm = ({
   const [triggerRejectedtAlert, setTriggerRejectedtAlert] =
     React.useState(false);
   const [editApplication, setEditApplication] = useState(selectedData);
-  console.log(selectedData, "selectedData+=form data base");
+  // console.log(selectedData, "selectedData+=form data base");
   // console.log("groupedData",groupedData);
   const [error, setError] = useState(false);
   const [ErrorMessage, setErrorMessage] = useState({});
@@ -919,8 +919,8 @@ const ApplicationForm = ({
       console.error("Error updating surety details:", error);
     }
   };
-// console.log("data in applicationfrom--=>",data)
-// console.log("data in appli--=>",selected)
+  // console.log("data in applicationfrom--=>",data)
+  // console.log("data in appli--=>",selected)
 
   const handleFirstApproval = async () => {
     try {
@@ -1330,7 +1330,7 @@ const ApplicationForm = ({
     id: index + 1,
     name: e.full_name,
   }));
-  console.log(employeeList, "employeeList");
+  // console.log(employeeList, "employeeList");
   const getrefCode = employeeList?.find(
     (e) => e.full_name === refCode
   )?.ref_code;
@@ -2218,7 +2218,7 @@ const ApplicationForm = ({
               }}
             >
               {selected === "auction_basic_details" &&
-                pathname === "/auction/future" && (
+               ( pathname === "/auction/future"||  pathname === "/auction/completed") && (
                   <Grid container spacing={2} p={3}>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                       <InputComponent
@@ -2311,21 +2311,33 @@ const ApplicationForm = ({
                     </Grid>
                   </Grid>
                 )}
-{selected==='participants_details'&&pathname==="/auction/future"&&(
-  <>
-  <TableComponent heading={groupedData?.participants_heading} rows={groupedData?.participants}/>
-  </>
-)}
-{selected==='auction_rejected_tender'&&pathname==="/auction/future"&&(
-  <>
-  <TableComponent heading={groupedData?.rejected_heading} rows={groupedData?.rejected}/>
-  </>
-)}
-{selected==='winner_details'&&pathname==="/auction/future"&&(
-  <>
-  <TableComponent heading={groupedData?.winner_heading} rows={groupedData?.winner}/>
-  </>
-)}
+              {selected === "participants_details" &&
+              (  pathname === "/auction/future"||  pathname === "/auction/completed") && (
+                  <>
+                    <TableComponent
+                      heading={groupedData?.participants_heading}
+                      rows={groupedData?.participants}
+                    />
+                  </>
+                )}
+              {selected === "auction_rejected_tender" &&
+               ( pathname === "/auction/future" ||  pathname === "/auction/completed")&& (
+                  <>
+                    <TableComponent
+                      heading={groupedData?.rejected_heading}
+                      rows={groupedData?.rejected}
+                    />
+                  </>
+                )}
+              {selected === "winner_details" &&
+               ( pathname === "/auction/future"||  pathname === "/auction/completed") && (
+                  <>
+                    <TableComponent
+                      heading={groupedData?.winner_heading}
+                      rows={groupedData?.winner}
+                    />
+                  </>
+                )}
               {selected === "group_basic_details" && (
                 <Grid container spacing={2} p={3}>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
