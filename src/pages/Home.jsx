@@ -53,7 +53,7 @@ const Home = () => {
           <p
             style={{
               letterSpacing: "0.25px",
-              fontSize: "16px",
+              // fontSize: "16px",
               fontWeight: 500,
               "--i": 3,
             }}
@@ -80,7 +80,7 @@ const Home = () => {
           <p
             style={{
               letterSpacing: "0.25px",
-              fontSize: "16px",
+              // fontSize: "16px",
               fontWeight: 500,
               "--i": 5,
             }}

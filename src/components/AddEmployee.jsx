@@ -5,13 +5,15 @@ import { IoDocumentAttach, IoSettings } from "react-icons/io5";
 import { Card } from "@mui/material";
 import { background_color } from "../utills/style";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchDynamicResource, getResourceCode } from "../redux/resourceSlice";
+import { fetchDynamicResource } from "../redux/resourceSlice";
 
 const AddEmployee = () => {
   const getAllBranch = useSelector(
     (state) => state.resource.globalStore.getAllBranch
   );
-  const getAllAttribute = useSelector((state) => state.resource.globalStore.getAllEmployeeAttributes); 
+  const getAllAttribute = useSelector(
+    (state) => state.resource.globalStore.getAllEmployeeAttributes
+  );
   const dispatch = useDispatch();
   const [hoverIndex, setHoverIndex] = useState(null);
 
@@ -31,7 +33,6 @@ const AddEmployee = () => {
       ),
       name: "address_details",
     },
-
     {
       icon: (
         <FaTv size={hoverIndex === 2 ? 25 : 20} color="rgb(228, 187, 109)" />
@@ -49,6 +50,15 @@ const AddEmployee = () => {
       name: "document_details",
     },
   ];
+  
+  useEffect(() => {
+    if (!getAllAttribute) {
+      dispatch(
+        fetchDynamicResource({ resourceType: "getAllEmployeeAttributes" })
+      );
+    }
+  }, [getAllAttribute]);
+
   useEffect(() => {
     if (!getAllBranch) {
       dispatch(

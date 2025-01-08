@@ -1,7 +1,7 @@
 import React from "react";
 import "./style.css";
 import { Dialog } from "@mui/material";
-import loading from '../assets/loading.png'
+
 const Loader = () => {
   return (
     <Dialog

@@ -144,14 +144,14 @@ const FileUpload = ({
   setErrorMessage,
 }) => {
   const labelKeyMap = {
-    "Personal Photo": "personal_photo",
-    "Aadhar Card": "aadhar_card",
+    "Personal Photo*": "personal_photo",
+    "Aadhar Card*": "aadhar_card",
     "Pan Card": "pan_card",
-    "Bank Passbook": "bank_passbook",
+    "Bank Passbook*": "bank_passbook",
     "Driving License": "driving_license",
     "Voter ID": "voter_id",
     "Smart Card": "smart_card",
-    "Sign Img": "signature",
+    "Sign Img*": "signature",
     "Passport": "passport",
     "Registration Document": "registration_doc",
     "PSO Document": "pso_doc",
@@ -159,6 +159,7 @@ const FileUpload = ({
     "Surety Attachment": "surety_attachment",
   };
   const { pathname } = useLocation();
+  const isDynamicGroupPath = pathname.startsWith("/development/groups/");
   return (
     <Grid container spacing={3} justifyContent="center">
       {labels.map((label, index) => {
@@ -184,9 +185,10 @@ const FileUpload = ({
                 if (pathname === "/hr") {
                   onFileChange("newHrData", key, file);
                 } else if (
-                  pathname === "/hr/employeelist" ||
+                  pathname === "/hr/employeelist"
+                   ||
                   (pathname === "/development/application" &&
-                    data?.created_by !== undefined)
+                    data?.created_by !== undefined) || isDynamicGroupPath
                 ) {
                   onFileChange("editDetails", key, file);
                 } else if (pathname === "/development/application") {
@@ -223,3 +225,4 @@ const FileUpload = ({
   );
 };
 export default FileUpload;
+

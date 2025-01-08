@@ -3,9 +3,6 @@ import TableComponent from "../../components/TableComponent";
 import { useEffect, useState } from "react";
 import { background_color } from "../../utills/style";
 import Loader from "../../components/loader/Loader";
-import ApplicationForm from "../../components/ApplicationForm";
-import { BsCollectionFill } from "react-icons/bs";
-import { FaMoneyCheck } from "react-icons/fa";
 import ModalComponent from "../../components/ModalComponent";
 import SearchComponent from "../../components/SearchComponent";
 import DropDown from "../../components/DropDown";
@@ -14,7 +11,7 @@ import DropDown from "../../components/DropDown";
 const paidHeading = [
     { id: 1, head: "s_no" },
     { id: 1, head: "user_name" },
-    { id: 2, head: "Branch" },
+    { id: 2, head: "branch" },
     { id: 3, head: "introducer_name" },
     { id: 4, head: "no_of_chits" },
     { id: 5, head: "active_status" },
@@ -85,7 +82,7 @@ export default function UserList() {
                     lot_no: 3,
                     chit_value: 11500,
                     amount_recived: 4,
-                    amount_pending: 50000,
+                    amount_pending: 1250000,
                     total_duration: 30,
                     remaining_duration: 12,
                     chit_status: "Pending"
@@ -95,7 +92,7 @@ export default function UserList() {
                     lot_no: 4,
                     chit_value: 5150000,
                     amount_recived: 4,
-                    amount_pending: 200000,
+                    amount_pending: 34200000,
                     total_duration: 50,
                     remaining_duration: 12,
                     chit_status: "Completed"
@@ -107,7 +104,6 @@ export default function UserList() {
 
     useEffect(() => {
         const currentYear = new Date().getFullYear();
-
         const updatedData = dummyPaidData.map((item) => {
             const itemYear = new Date(item.create_at).getFullYear();
             if (itemYear === currentYear) {
@@ -139,9 +135,10 @@ export default function UserList() {
             searchFilter: searchValue.toLowerCase(),
         }));
     }
-    const handleReset = () =>{
+    const handleReset = () => {
         setFilterState({ filteredall: "", searchFilter: "" });
-      }
+      };
+
 
       const applicationChitMatch = dummyPaidData?.filter((e) => {
         const chitIdMatch = filterState.filteredall

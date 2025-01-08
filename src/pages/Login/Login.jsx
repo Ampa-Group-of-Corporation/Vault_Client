@@ -160,7 +160,7 @@ const Login = () => {
         />
 
         <button
-          className="login_btn"
+          className={!loading ? "login_btn" : "login_btn_loading"}
           onClick={handleLogInSubmit}
           disabled={loading}
         >
@@ -171,18 +171,6 @@ const Login = () => {
           <p onClick={() => navigation("/forgetPassword")}>Forgot password?</p>
         </div>
       </div>
-      {loading && (
-        <Dialog
-          open={true}
-          sx={{
-            "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
-              backgroundColor: "#ffffff4f",
-            },
-          }}
-        >
-          <Loader />
-        </Dialog>
-      )}
     </div>
   );
 };

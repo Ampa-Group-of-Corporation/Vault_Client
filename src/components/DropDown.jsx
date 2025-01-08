@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState,useMemo } from "react";
 import {
   Box,
   Chip,
@@ -26,11 +26,10 @@ const DropDown = ({
   error,
   onScroll,
   loading,
-  resetOnOpen,
   resetTrigger,
+  itemsToShow
 }) => {
   const [search, setSearch] = useState("");
-  const [tempValue, setTempValue] = useState(value || "");
 
   const ITEM_HEIGHT = 48;
   const ITEM_PADDING_TOP = 8;
@@ -65,29 +64,18 @@ const DropDown = ({
     autoFocus: false,
     disableAutoFocusItem: true,
   };
-  // useEffect(() => {
-  //   setTempValue("");
-  //   setSearch("");
-  // }, [resetTrigger]);
 
-  // const handleOpen = () => {
-  //   if (resetOnOpen) {
-  //     setTempValue("");
-  //   }
-  //   setSearch("");
-  // };
-
-  // const handleClose = () => {
-  //   if (resetOnOpen && tempValue === "") {
-  //     onChange({ target: { name, value: null } });
-  //   }
-  // };
 
   const handleChange = (event) => {
-    const selectedValue = event.target.value || null;
-    onChange({ target: { name, value: selectedValue } });
-    setTempValue(selectedValue);
+    const selected = event.target.value || null;
+    onChange({ target: { name, value: selected } }); 
     setSearch("");
+  };
+
+  const handleMouseDown = () => {
+    if (resetTrigger) {
+      onChange({ target: { value: null } }); 
+    }
   };
 
   const handleSearchChange = (e) => {
@@ -98,10 +86,25 @@ const DropDown = ({
     const newSelectedValues = value?.filter((v) => v !== val);
     onChange({ target: { name, value: newSelectedValues } });
   };
-  const filteredOptions = data?.filter((item) =>
-    item?.name?.toLowerCase().includes(search?.toLowerCase() || "")
-  );
+  const filteredOptions = useMemo(() => {
+    return data?.filter((item) =>
+      item?.name?.toLowerCase().includes(search?.toLowerCase() || "")
+    );
+  }, [data, search]); 
 
+  let chits;
+  if (itemsToShow) {
+    chits = filteredOptions.slice(0, itemsToShow)?.map((chit) => ({
+      id: chit.id,
+      name: chit.name,
+    }));
+  } else {
+    chits = filteredOptions?.map((chit) => ({
+      id: chit.id,
+      name: chit.name,
+    }));
+  }
+  
   return (
     <Box sx={{ minWidth: 120 }}>
       {isLabel && (
@@ -151,6 +154,7 @@ const DropDown = ({
           label="Name"
           onChange={handleChange}
           multiple={multiple}
+          onMouseDown={handleMouseDown}
           MenuProps={MenuProps}
           defaultValue={!value && "Select an option"}
           renderValue={(selected) =>
@@ -224,8 +228,8 @@ const DropDown = ({
               />
             </ListSubheader>
           )}
-          {filteredOptions?.length > 0 ? (
-            filteredOptions?.map((item) => (
+          {chits?.length > 0 ? (
+            chits?.map((item) => (
               <MenuItem
                 disabled={
                   disabled &&

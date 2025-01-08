@@ -214,6 +214,7 @@ const Attributes = () => {
                 data={designationList}
                 value={selectedValue.addAttribute}
                 onChange={handleAddChange}
+                resetTrigger
               />
             </Grid>
             <Grid item xl={2} lg={3} md={3} sm={12} xs={12}>
@@ -223,6 +224,7 @@ const Attributes = () => {
                 data={designationList}
                 value={selectedValue.updateAttribute}
                 onChange={handleUpdateChange}
+                resetTrigger
               />
             </Grid>
             <Grid item xl={2} lg={3} md={3} sm={12} xs={12}>
@@ -232,6 +234,7 @@ const Attributes = () => {
                 data={designationList}
                 value={selectedValue.deleteAttribute}
                 onChange={handleDeleteChange}
+                resetTrigger
               />
             </Grid>
             <Grid item xl={2} lg={3} md={3} sm={12} xs={12}>
@@ -241,6 +244,7 @@ const Attributes = () => {
                 data={designationList}
                 value={selectedValue.selectAttribute}
                 onChange={handleAttributeChange}
+                
               />
             </Grid>
             <Grid item xl={2} lg={3} md={3} sm={12} xs={12}>

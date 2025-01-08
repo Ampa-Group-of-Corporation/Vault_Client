@@ -23,6 +23,7 @@ import Branch from "../components/Branch";
 import ChangePassword from "../components/ChangePassword";
 import Attributes from "../components/Attributes";
 import Spinner from "../components/Spinner";
+import GetSingleChit from "../pages/Development/GetSingleChit";
 
 const Router = () => {
   return useRoutes([
@@ -38,6 +39,7 @@ const Router = () => {
         { path: "/changePassword", element: <ChangePassword /> },
         { path: "development", element: <>Development Dashboard</> },
         { path: "development/groups", element: <Groups /> },
+        { path: "development/groups/:id", element: <GetSingleChit /> },
         { path: "development/application", element: <Application /> },
         { path: "development/reports", element: <Reports /> },
         { path: "auction/future", element: <Future /> },
@@ -216,8 +218,8 @@ const Router = () => {
         { path: "/user", element: <UserList /> },
       ],
     },
-    { path: "/404", element: <NotFoundPage /> },
-    { path: "*", element: <Navigate to="/404" replace /> },
+    // { path: "/404", element: <NotFoundPage /> },
+    // { path: "*", element: <Navigate to="/404" replace /> },
   ]);
 };
 

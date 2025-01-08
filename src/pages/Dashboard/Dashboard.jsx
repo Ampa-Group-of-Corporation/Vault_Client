@@ -284,7 +284,9 @@ const Dashboard = () => {
     (seg) => seg.charAt(0).toUpperCase() + seg.slice(1).toLowerCase()
   );
 
-  const formattedPath = formattedSegments.join(" / ");
+  const formattedPath = formattedSegments.some(segment => segment.includes('%')) 
+  ? decodeURIComponent(formattedSegments.join(" / ")) 
+  : formattedSegments.join(" / ");
 
   const handleSidebarHover = () => {
     setIsSidebarVisible(true);

@@ -23,7 +23,7 @@ import { IoIosArrowBack } from "react-icons/io";
 const headings = [
   { id: 1, head: "branch" },
   { id: 2, head: "full_name" },
-  { id: 3, head: "email_id" },
+  { id: 3, head: "email" },
   { id: 5, head: "mobile_no" },
   { id: 6, head: "department" },
   { id: 7, head: "designation" },
@@ -218,7 +218,6 @@ const EmployeeList = () => {
                   <Loader />
                 </Dialog>
               ) : (
-                <Box p={1}>
                   <TableComponent
                     heading={headings}
                     rows={filteredUsers}
@@ -229,7 +228,6 @@ const EmployeeList = () => {
                     openModal
                     checkBox
                   />
-                </Box>
               )}
             </Box>
           )}

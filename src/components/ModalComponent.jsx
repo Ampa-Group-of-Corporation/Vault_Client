@@ -21,7 +21,7 @@ import {
 import Loader from "./loader/Loader";
 import { RiDeleteBin6Line } from "react-icons/ri";
 import { BsFillPlusCircleFill } from "react-icons/bs";
-
+import NavigationButton from "./NavigationButton";
 const ModalComponent = ({
   open,
   onClose,
@@ -211,7 +211,14 @@ const ModalComponent = ({
   //     }))
   //   }
   // }, [transferedData]);
+  const [currentPage, setCurrentPage] = useState(0); 
+  const handleNextPage = () => {
+    setCurrentPage(currentPage + 1);
+  };
 
+  const handlePrevPage = () => {
+    setCurrentPage(currentPage - 1);
+  };
   const handleTransferChange = (e) => {
     const { name, value } = e.target;
 
@@ -264,24 +271,23 @@ const ModalComponent = ({
 
       if (filteredApplication) {
         const chitId = filteredApplication?.chit_id || "";
-        const match = chitId.match(/^MC(\d+[A-Za-z]+)\/.*/);
         let chitAmount = 0;
-        if (match) {
-          const valueToConvert = match[1];
-          chitAmount = Helpers.convertValue(valueToConvert);
+        if (chitId) {
+          chitAmount = Helpers.convertValue(chitId);
         }
         const receivedAmount = filteredApplication?.installment_dues?.reduce(
-          (sum, item) => sum + (item.ins_actual_due || 0),
+          (sum, item) => {
+            if (item.ins_paid === "paid") {
+              return sum + (item.ins_due || 0);
+            }
+            return sum;
+          },
           0
         );
 
-        const remainingAmount = filteredApplication?.installment_dues?.reduce(
-          (sum, item) => sum + (item.ins_due || 0),
-          0
-        );
-
-        const latestPaidInstallment =
-          filteredApplication?.installment_dues?.find((item) => {
+        const remainingAmount = chitAmount - receivedAmount;
+        const latestPaidInstallment = filteredApplication?.installment_dues
+          ?.filter((item) => {
             if (item?.ins_paid === "paid") {
               const isTransferred = transferedData?.data?.data?.some(
                 (transferItem) =>
@@ -291,7 +297,9 @@ const ModalComponent = ({
               return !isTransferred;
             }
             return false;
-          });
+          })
+          ?.sort((a, b) => b.ins_no - a.ins_no)
+          ?.shift();
 
         const duration =
           filteredApplication?.installment_dues?.length > 0
@@ -1341,7 +1349,7 @@ const ModalComponent = ({
             selectedPagination
           />
         )}
-        {userCreation && (
+        {/* {userCreation && (
           <Grid
             container
             spacing={2}
@@ -1440,6 +1448,164 @@ const ModalComponent = ({
                   />
                 </Grid>
               </>
+            )}
+          </Grid>
+        )} */}
+        {userCreation && (
+          <Grid
+            container
+            spacing={2}
+            sx={{
+              maxHeight: "80vh",
+              overflowY: "scroll",
+              scrollbarWidth: "none",
+              msOverflowStyle: "none",
+              "&::-webkit-scrollbar": {
+                width: "0",
+              },
+            }}
+          >
+            {currentPage === 0 && (
+              <Grid
+                container
+                padding={2}
+                gap={2}
+                sx={{
+                  maxHeight: "65vh",
+                  overflowY: "scroll",
+                  scrollbarWidth: "none",
+                  msOverflowStyle: "none",
+                  "&::-webkit-scrollbar": {
+                    width: "0",
+                  },
+                }}
+              >
+                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                  <InputComponent
+                    value={selectedData.branch}
+                    isLabel
+                    label="Branch"
+                    sx={{ colors: "white" }}
+                    size="small"
+                  />
+                </Grid>
+                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                  <InputComponent
+                    value={selectedData.user_name}
+                    isLabel
+                    label="User Name"
+                    sx={{ colors: "white" }}
+                    size="small"
+                  />
+                </Grid>
+                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                  <InputComponent
+                    value={selectedData.no_of_chits}
+                    isLabel
+                    label="No of Chits"
+                    sx={{ colors: "white" }}
+                    size="small"
+                  />
+                </Grid>
+                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                  <div
+                    style={{
+                      position: "absolute",
+                      bottom: "24px",
+                      right: "24px",
+                    }}
+                  >
+                    <TouchButton text={"Next"} onClick={handleNextPage} />
+                  </div>
+                </Grid>
+              </Grid>
+            )}
+            {currentPage === 1 && (
+              <Grid
+                container
+                padding={2}
+                gap={2}
+                sx={{
+                  maxHeight: "65vh",
+                  overflowY: "scroll",
+                  scrollbarWidth: "none",
+                  msOverflowStyle: "none",
+                  "&::-webkit-scrollbar": {
+                    width: "0",
+                  },
+                }}
+              >
+                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                  <DropDown
+                    isSearch
+                    isLabel
+                    label="Chit No"
+                    value={chitId}
+                    onChange={handleSelectChit}
+                    data={mainTypes}
+                  />
+                </Grid>
+                {chitDetails && (
+                  <>
+                    <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                      <InputComponent
+                        value={chitDetails.chit_status}
+                        isLabel
+                        label="Chit Status"
+                        sx={{ colors: "white" }}
+                        size="small"
+                      />
+                    </Grid>
+                    <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                      <InputComponent
+                        value={chitDetails.chit_value}
+                        isLabel
+                        label="Chit Value"
+                        sx={{ colors: "white" }}
+                        size="small"
+                      />
+                    </Grid>
+                    <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                      <InputComponent
+                        value={chitDetails.amount_pending}
+                        isLabel
+                        label="Amount Pending"
+                        sx={{ colors: "white" }}
+                        size="small"
+                      />
+                    </Grid>
+                    <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                      <InputComponent
+                        value={chitDetails.total_duration}
+                        isLabel
+                        label="Total Duration"
+                        sx={{ colors: "white" }}
+                        size="small"
+                      />
+                    </Grid>
+                    <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                      <InputComponent
+                        value={chitDetails.remaining_duration}
+                        isLabel
+                        label="Remaining Duration"
+                        sx={{ colors: "white" }}
+                        size="small"
+                      />
+                    </Grid>
+                  </>
+                )}
+                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                  <div
+                    style={{
+                      position: "absolute",
+                      bottom: "24px",
+                      right: "24px",
+                    }}
+                  >
+                    <TouchButton text={"Previous"} onClick={handlePrevPage} />
+                  </div>
+                </Grid>
+              </Grid>
             )}
           </Grid>
         )}

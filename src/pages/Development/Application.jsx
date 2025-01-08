@@ -53,21 +53,22 @@ const tabNames = [
 ];
 
 const suretyHeadings = [
-  { id: 1, head: "S No" },
-  { id: 2, head: "Created By" },
-  { id: 3, head: "Final Level Status" },
-  { id: 4, head: "First Level Status" },
-  { id: 5, head: "Full Name" },
-  { id: 6, head: "Member Name" },
-  { id: 7, head: "Applicant ID" },
-  { id: 8, head: "Surety ID" },
-  { id: 9, head: "Surety Info" },
+  { id: 1, head: "s_no" },
+  { id: 2, head: "full_name" },
+  { id: 3, head: "member_name" },
+  { id: 4, head: "applicant_id" },
+  { id: 5, head: "surety_id" },
+  { id: 6, head: "surety_info" },
+  { id: 8, head: "first_level_status" },
+  { id: 9, head: "final_level_status" },
+  { id: 7, head: "created_by" },
 ];
 
 const reConsiderHeadings = [
-  { id: 1, head: "S No" },
-  { id: 3, head: "Chit ID" },
-  { id: 4, head: "Branch" },
+  { id: 1, head: "id" },
+  { id: 2, head: "lot_no" },
+  { id: 3, head: "chit_id" },
+  { id: 4, head: "branch" },
   {
     id: 5,
     head: "full_name",
@@ -75,7 +76,7 @@ const reConsiderHeadings = [
       return (e.full_name = "Name");
     },
   },
-  { id: 6, head: "Customer Type" },
+  { id: 6, head: "customer_type" },
   {
     id: 8,
     head: "created_by",
@@ -83,13 +84,14 @@ const reConsiderHeadings = [
       return Helpers.transformString(e);
     },
   },
-  { id: 8, head: "App Status" },
+  { id: 8, head: "app_status" },
   { id: 9, head: "reconsider_reason" },
 ];
 
 const transferCreation = [
-  { id: 1, head: "lot_no" },
-  { id: 2, head: "chit_id" },
+  { id: 1, head: "id" },
+  { id: 2, head: "lot_no" },
+  { id: 3, head: "chit_id" },
   { id: 4, head: "full_name" },
   {
     id: 5,
@@ -116,28 +118,16 @@ const transferCreation = [
     },
   },
 ];
-const branchList = [
-  { id: 1, name: "Mayiladurai" },
-  { id: 2, name: "chennai" },
-  { id: 3, name: "pondichery" },
-  { id: 4, name: "coimbathore" },
-  { id: 5, name: "salem" },
-  { id: 6, name: "T-nager" },
-  { id: 7, name: "Sivakasi" },
-  { id: 8, name: "salem" },
-  { id: 9, name: "Madurai" },
-  { id: 10, name: "Thirunelveli" },
-];
 
 const removalCreation = [
-  { id: 1, head: "Lot No" },
-  { id: 2, head: "Branch" },
-  { id: 3, head: "Chit Id" },
-  { id: 4, head: "Name" },
-  { id: 5, head: "Removal Date" },
-  { id: 6, head: "Total Duration" },
-  { id: 7, head: "Remaining Duration" },
-  { id: 8, head: "Due Amount" },
+  { id: 1, head: "lot_no" },
+  { id: 2, head: "branch" },
+  { id: 3, head: "chit_id" },
+  { id: 4, head: "name" },
+  { id: 5, head: "removal_date" },
+  { id: 6, head: "total_duration" },
+  { id: 7, head: "remaining_duration" },
+  { id: 8, head: "due_amount" },
 ];
 
 const formattedData = [
@@ -272,6 +262,7 @@ const formattedData = [
 ];
 const rejectedHeadings = [
   { id: 1, head: "id" },
+  { id: 1, head: "lot_no" },
   { id: 2, head: "branch" },
   { id: 3, head: "chit_id" },
   { id: 4, head: "applicant_id" },
@@ -335,22 +326,27 @@ const Application = () => {
   const [modalType, setModalType] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [selectedRowData, setSelectedRowData] = useState(false);
-
-  // const applications = useSelector((state) =>
-  //   getResourceCode(state, "getAllApplications")
-  // );
+  const employeeList = useSelector(
+    (state) => state.resource.globalStore.getAllEmployees
+  );
   const applications = useSelector(
     (state) => state.resource.globalStore.getAllApplications
   );
   const getMainApplication = useSelector((state) =>
     getResourceCode(state, "getMainApplication")
   );
+  const getAllBranch = useSelector((state) =>
+    getResourceCode(state, "getAllBranches")
+  );
+
+
   const getAllChits = useSelector(
     (state) => state.resource.globalStore.getAllChits
   );
   const getTransferedApplications = useSelector((state) =>
     getResourceCode(state, "getAllTransferedApplications")
   );
+
   const loadingRedux = useSelector((state) => state.resource.loading);
   const [devApplication, setDevApplication] = useState(applications);
   const dispatch = useDispatch();
@@ -389,42 +385,26 @@ const Application = () => {
   }, [selected, dispatch]);
 
   useEffect(() => {
+    if (!employeeList) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllEmployees" }));
+    }
+  }, [employeeList]);
+
+  useEffect(() => {
     if (!applications) {
       dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
     }
   }, [applications]);
 
-  // const updateData = async () => {
-  //   try {
-  //     const response = await dispatch(fetchDynamicResource({resourceType:"getAllApplications"}));
-  //     if (response?.payload?.data) {
-  //       setDevApplication(response?.payload?.data)
-  //       if (selectedRowData) {
-  //         const updatedSelected = response?.payload?.data.find(
-  //           (row) => row.id === selectedRowData.id
-  //         );
-  //         setSelectedRowData(updatedSelected || {});
-  //       }
-  //     }
-  //   } catch (err) {
-  //     console.error(err);
-  //   }
-  // };
-
-  // useEffect(()=>{
-  //    updateData()
-  // },[])
-
+  const branchList = getAllBranch.branches?.map((item) => ({
+    id: item?.id,
+    name: item?.branch,
+  }));
   const allAplicationHeading = [
-    {
-      id: 1,
-      head: "id",
-      change: (e) => {
-        return (e.applicant_id = "S.No");
-      },
-    },
-    { id: 2, head: "chit_id" },
-    { id: 6, head: "branch" },
+    { id: 1, head: "id"},
+    { id:2,  head:"lot_no"},
+    { id: 3, head: "chit_id" },
+    { id: 4, head: "branch" },
     {
       id: 5,
       head: "full_name",
@@ -442,14 +422,17 @@ const Application = () => {
     },
     { id: 9, head: "app_status" },
   ];
+
   useEffect(() => {
     setChitIds(getAllChits);
   });
+
   const insNoOneApplications = getMainApplication?.applications?.filter(
     (item) =>
       item.ins_no === 1 &&
       (item?.ins_first_approval && item.ins_final_approval) === true
   );
+
   const rejectedApp = devApplication?.filter(
     (item) => item.reject_app === true
   );
@@ -531,7 +514,7 @@ const Application = () => {
 
   const removalFilter =
     selected === 2
-      ? getTransferedApplications.data
+      ? getTransferedApplications?.data
       : selected === 4
       ? formattedData?.filter((e) => {
           const chitIdMatch = removalState.filteredall
@@ -561,7 +544,6 @@ const Application = () => {
 
     return chitIdMatch && filterdName; // Match both conditions
   });
-
   const suretyFilter = suretyDetailsList.filter((e) => {
     const filterdName = suretyState.searchFilter
       ? e.created_by?.toLowerCase().includes(suretyState.searchFilter)
@@ -629,7 +611,7 @@ const Application = () => {
               filteredIds.length > 0
             }
           />
-          <span>S.No</span>
+          <span>id</span>
         </div>
       ),
       transform: (value) => (
@@ -643,6 +625,7 @@ const Application = () => {
         </div>
       ),
     },
+    { id: 2, head: "lot_no" },
     { id: 2, head: "chit_id" },
     {
       id: 3,
@@ -703,7 +686,6 @@ const Application = () => {
   };
 
   const [hoverIndex, setHoverIndex] = useState(null);
-
   const arr1 = [
     {
       icon: (
@@ -773,7 +755,6 @@ const Application = () => {
   const ReconsiderApp = applications?.filter(
     (app) => app?.reconsider_app == true
   );
-console.log(ReconsiderApp,"ReconsiderApp")
   const filterData = insNoOneApplications?.filter((e) => {
     const chitIdMatch = filteredChitIds
       ? e.chit_id?.toLowerCase().includes(filteredChitIds?.toLowerCase())
@@ -827,7 +808,7 @@ console.log(ReconsiderApp,"ReconsiderApp")
     [day, month, year] = value.split("-");
   }
 
-  const filteringData = getTransferedApplications.data?.filter((e) => {
+  const filteringData = getTransferedApplications?.data?.filter((e) => {
     const dateMatch =
       day && month && year
         ? e?.transfer_on?.toLowerCase()?.includes(`${day}-${month}-${year}`)
@@ -1001,7 +982,6 @@ console.log(ReconsiderApp,"ReconsiderApp")
                   setHoverIndex={setHoverIndex}
                   selectedData={selectedRowData}
                   modelApplication
-                  // updateData={updateData}
                 />
               )}
               {selected === 1 && (
@@ -1011,6 +991,7 @@ console.log(ReconsiderApp,"ReconsiderApp")
                   hoverIndex={hoverIndex}
                   setHoverIndex={setHoverIndex}
                   modalForm
+                  employeeList={employeeList}
                 />
               )}
               {selected === 2 && (
