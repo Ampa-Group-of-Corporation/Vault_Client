@@ -262,7 +262,7 @@ export const navItems = [
       ]
     : []),
 
-    ...(role==='associates'&&department==='auction'?[
+    ...((role==='associates'||role==='general_manager'||role==='senior_manager')&&department==='auction'?[
       {
         id: 57,
         // route: "/home",
