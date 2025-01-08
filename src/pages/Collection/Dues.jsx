@@ -1,6 +1,6 @@
 import { Box, Button, Card, Dialog, Grid } from "@mui/material";
 import TableComponent from "../../components/TableComponent";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { background_color } from "../../utills/style";
 import Loader from "../../components/loader/Loader";
 import ApplicationForm from "../../components/ApplicationForm";
@@ -18,13 +18,14 @@ import {
 import { IoIosArrowBack } from "react-icons/io";
 
 const allAplicationHeading = [
-  { id: 1, head: "id", change: () => "S No" },
-  { id: 2, head: "branch" },
-  { id: 3, head: "chit_id" },
-  { id: 4, head: "full_name", change: () => "Member Name" },
-  { id: 5, head: "ins_no" },
-  { id: 6, head: "lot_no" },
-  { id: 7, head: "ins_due" },
+  { id: 1, head: "id" },
+  { id: 2, head: "lot_no" },
+  { id: 3, head: "branch" },
+  { id: 4, head: "chit_id" },
+  { id: 5, head: "full_name", change: () => "Member Name" },
+  { id: 6, head: "ins_no" },
+  { id: 7, head: "lot_no" },
+  { id: 8, head: "ins_due" },
 ];
 
 export default function Dues() {
@@ -40,7 +41,6 @@ export default function Dues() {
   const getAllUnpaid = useSelector(
     (state) => state.resource.globalStore.getAllUnpaidDues
   );
-  // const getAllUnpaid = useSelector((state) => getResourceCode(state,"getAllUnpaidDues"));
   const application = useSelector(
     (state) => state.resource.globalStore.getAllApplications
   );
@@ -98,36 +98,6 @@ export default function Dues() {
     }
   }, [getAllUnpaid]);
 
-  let timeout ;
-
-  useEffect(() => {
-    if (application?.length > 0) {
-      const filteredApplications = application.filter(
-        (item) =>
-          item?.app_first_approval === true &&
-          item?.app_final_approval === true &&
-          Array.isArray(item?.installment_dues) &&
-          item.installment_dues.length === 0
-      );
-      if (filteredApplications.length > 0) {
-        clearTimeout(timeout);
-        timeout = setTimeout(() => {
-          filteredApplications.forEach(({ applicant_id, chit_id }) => {
-            dispatch(
-              fetchDynamicResource({
-                resourceType: `preApplication?applicant_id=${applicant_id}&chit_id=${chit_id}`,
-              })
-            ).then((response) => {
-              if (response?.status === 200) {
-                dispatch(fetchDynamicResource({ resourceType: "getAllUnpaidDues" }));
-              }
-            });
-          });
-        }, 300);
-      }
-    }
-  }, [application, dispatch]);
-  
   const applicationChitMatch = getAllUnpaid?.installments?.filter((e) => {
     const chitIdMatch = filterState?.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())

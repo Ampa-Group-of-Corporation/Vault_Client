@@ -20,30 +20,37 @@ import {
   fetchDynamicResource,
   getResourceCode,
 } from "../../redux/resourceSlice";
+import { Link, useNavigate, useParams } from "react-router-dom";
 
 const Dashboard = () => {
   const [hoverIndex, setHoverIndex] = useState(null);
   const [selectedSeries, setSelectedSeries] = useState(false);
   const [modelCreation, setModelCreation] = useState(false);
   const [adminModal, setAdminModal] = useState(false);
-  const allChits = useSelector((state) => state.resource.globalStore.getAllChits )
+  const allChits = useSelector(
+    (state) => state.resource.globalStore.getAllChits
+  );
   const [filteredChitIds, setFilteredChitIds] = useState("");
   const [selectedDate, setSelectedDate] = useState(null);
   const [selectedAdmin, setSelectedAdmin] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
   const [filteredStatus, setFilteredStatus] = useState("");
   const [filterDate, setFilterDate] = useState(false);
+  const [matchedStatus, setMatchedStatus] = useState(null);
   const dispatch = useDispatch();
   const loadingRedux = useSelector((state) => state.resource.loading);
-  const getGroups = useSelector((state) => getResourceCode(state, "getGroups"))||[];
+  const getGroups =
+    useSelector((state) => getResourceCode(state, "getGroups")) || [];
 
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
+
   const status = [
     { id: 1, name: "PENDING" },
     { id: 2, name: "APPROVED" },
     { id: 3, name: "REJECTED" },
   ];
+
   const heading = [
     { id: 1, head: "chit_id" },
     { id: 2, head: "member" },
@@ -107,8 +114,39 @@ const Dashboard = () => {
       },
     },
     { id: 6, head: "active_status" },
-  ];
+    {
+      id: 8,
+      head: "chit_id",
+      change: () => {
+        return "View";
+      },
+      transform: (rowData) => {
+        const matchedGroup = getGroups?.find((item) => {
+          console.log(item, "item of group list changed");
+          return item?.chit_id === rowData && item?.active_status === "Started";
+        });
 
+        if (matchedGroup) {
+          const encodedValue = encodeURIComponent(matchedGroup?.chit_id);
+          return (
+            <a
+              href={`/development/groups/${encodedValue}`}
+              style={{
+                color: "#21abcd",
+                fontWeight: "bold",
+                fontSize: "1rem",
+                padding: "0.5rem",
+                cursor: "pointer",
+              }}
+            >
+              View App's
+            </a>
+          );
+        }
+        return null;
+      },
+    },
+  ];
 
   const getAllGroupsDetails = async () => {
     await dispatch(
@@ -169,9 +207,6 @@ const Dashboard = () => {
     setFilteredStatus("");
   };
 
-
-
- 
   const arr = [
     {
       icon: (
@@ -220,7 +255,6 @@ const Dashboard = () => {
     },
   ];
 
-  console.log("loading...",loadingRedux,filterData.length)
   return (
     <div>
       <Card sx={{ background: background_color }}>
@@ -244,7 +278,7 @@ const Dashboard = () => {
                 value={selectedDate?.target.value}
                 onChange={setSelectedDate}
               />
-            </Grid> 
+            </Grid>
             <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
               <DropDown
                 isLabel
@@ -280,9 +314,8 @@ const Dashboard = () => {
               </Box>
             </Grid>
           </Grid>
-
           <Box p={1}>
-            {loadingRedux&&filterData.length===0 ? (
+            {loadingRedux && filterData.length === 0 ? (
               <Dialog
                 open={true}
                 sx={{
@@ -302,7 +335,6 @@ const Dashboard = () => {
               />
             )}
           </Box>
-
           <ModalComponent
             title={"Create Group"}
             open={modelCreation}

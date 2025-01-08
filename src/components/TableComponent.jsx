@@ -496,6 +496,7 @@ const TableComponent = ({
                         fontWeight: 600,
                         borderBottom: "none",
                         verticalAlign: "middle",
+                        padding: "16px",
                         fontSize: "14px",
                         fontFamily: "Garet",
                         cursor: "pointer",

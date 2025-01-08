@@ -12,7 +12,6 @@ export const GlobalDataProvider = ({ children }) => {
     if (!hasFetchedData) {
       dispatch(fetchDynamicResource({ resourceType: "getAllChits" }));
       dispatch(fetchDynamicResource({ resourceType: "getAllBranches" }));
-      dispatch(fetchDynamicResource({ resourceType: "getAllEmployeeAttributes" }));
       setHasFetchedData(true); 
     }
   }, [dispatch, hasFetchedData]);

@@ -16,17 +16,18 @@ import moment from "moment";
 import { instance } from "../../utills/instance";
 
 const paidHeading = [
-  { id: 1, head: "id",change:() => "S No"  },
-  { id: 1, head: "ins_due_date",change:() => "Transation Date" ,transform: (e) => {
+  { id: 1, head: "id"},
+  { id: 2, head: "lot_no" },
+  { id: 3, head: "ins_due_date",change:() => "Transation Date" ,transform: (e) => {
     return moment(e).format("DD-MM-YYYY");
   }},
-  { id: 2, head: "branch" },
-  { id: 3, head: "chit_id" },
-  { id: 4, head: "full_name",change : () => "Member Name" },
-  { id: 5, head: "ins_due" ,change : () => "Amount" },  
-  { id: 6, head: "Ins Paid" },
-  { id: 7, head: "ins_status",change : () => "Status" },
-  { id: 8, head: "ins_approval_status",change : () => "Approval Status" },
+  { id: 4, head: "branch" },
+  { id: 5, head: "chit_id" },
+  { id: 6, head: "full_name",change : () => "Member Name" },
+  { id: 7, head: "ins_due" ,change : () => "Amount" },  
+  { id: 8, head: "ins_paid" },
+  { id: 9, head: "ins_status",change : () => "Status" },
+  { id: 10, head: "ins_approval_status",change : () => "Approval Status" },
 
 ];
 

@@ -68,8 +68,8 @@ sequenceNumber=(length)=>{
       ...options,
     });
   }
-  convertValue = (value) => {
-    console.log("convert value---=>",value)
+
+  convertValue = (chitId) => {
     const ConversionValue = {
       L: 100000,
       l: 100000,
@@ -78,20 +78,17 @@ sequenceNumber=(length)=>{
       C: 10000000,
       c: 10000000,
     };
-
-    if (value.length <= 1) {
-      return value;
-    }
-    let PointValue = parseFloat(value);
-
-    const insertionValue = value.charAt(value.length - 1);
-    if (ConversionValue.hasOwnProperty(insertionValue)) {
-      PointValue *= ConversionValue[insertionValue];
-    }
-
+    const match = chitId.match(/^MC(\d+(\.\d+)?)([A-Za-z])\/.*/);
+    if (match) {
+      const numericPart = parseFloat(match[1]); 
+      const unit = match[3]; 
   
-    return PointValue;
-  }
+      if (ConversionValue.hasOwnProperty(unit)) {
+        return numericPart * ConversionValue[unit];
+      }
+    }
+    return null;
+  };
   
    convertToNumericValue = (value) => {
     console.log("-=-=-=-=-=-=-=->",value)

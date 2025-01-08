@@ -1,4 +1,4 @@
-import { Box, Card, Grid } from "@mui/material";
+import { Box, Card, Dialog, Grid } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import moment from "moment";
 import { FaFileDownload } from "react-icons/fa";
@@ -6,10 +6,13 @@ import Cookies from "universal-cookie";
 import { instance } from "../utills/instance";
 import { IoSettings } from "react-icons/io5";
 import ChangePassword from "./ChangePassword";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchDynamicResource } from "../redux/resourceSlice";
+import Loader from "./loader/Loader";
 
 const EmployeeProfile = () => {
   const currentDate = moment(new Date()).format("DD-MM-YYYY");
-
+  const dispatch = useDispatch();
   const [day, month, year] = currentDate.split("-");
   const months = {
     1: "Jan",
@@ -31,26 +34,22 @@ const EmployeeProfile = () => {
 
   const [open, setOpen] = useState(false);
   const [empList, setEmpList] = useState("");
-
+  const loadingRedux = useSelector((state) => state.resource.loading);
   const handleClick = () => {
     setOpen((prevState) => !prevState);
   };
 
   useEffect(() => {
-    const selectedEmployee = async () => {
+    const fetchData = async () => {
       try {
-        const response = await instance.get(
-          `getSelectedEmployee?emp_id=${empId}`,
-          empList
-        );
-        console.log("Employee group created:", response.data);
-        setEmpList(response.data);
-      } catch (error) {
-        console.error("Error in handling employee:", error.message);
+        const response = await dispatch(fetchDynamicResource({ resourceType: `getSelectedEmployee?emp_id=${empId}` }))
+        setEmpList(response.payload.data);
+      }catch (error) {
+        console.log("error",error.message);
       }
-    };
-    selectedEmployee();
-  }, [empId]);
+    }
+    fetchData();
+  },[empId]);
 
   const files = [
     "aadhar_card",
@@ -102,6 +101,21 @@ const EmployeeProfile = () => {
       }
     }
   };
+
+  if (loadingRedux) {
+    return (
+      <Dialog
+        open={true}
+        sx={{
+          "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
+            backgroundColor: "#ffffff4f",
+          },
+        }}
+      >
+        <Loader />
+      </Dialog>
+    );
+  }
 
   return (
     <div>
