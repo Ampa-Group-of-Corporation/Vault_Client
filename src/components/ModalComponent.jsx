@@ -134,7 +134,6 @@ const ModalComponent = ({
 
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
-
   const [proposedCreation, setProposedCreation] = useState({
     proposed_date: "",
     amount: "",
@@ -149,7 +148,6 @@ const ModalComponent = ({
   );
   const [branchUpdate, setBranchUpdate] = useState([]);
   const [branchId, setBranchId] = useState();
-  const [branchDelete, setBranchDelete] = useState();
   const [roles, setRoles] = useState(null);
   const [updateDepartment, setUpdateDepartment] = useState(null);
   const [getAttributeList, setGetAttributeList] = useState([]);
@@ -634,15 +632,11 @@ const ModalComponent = ({
     );
   };
 
-  const handleBranchUpdate = (e) => {
-    const selectedBranch = e.target.value;
-    setBranchUpdate(selectedBranch);
-  };
 
   const handleBranchAdd = async () => {
     const newBranch = {
-      branches: [inputFields[0].value],
-      created_by: role,
+      branches: inputFields.map((field) => field.value),
+      created_by:role
     };
     try {
       await dispatch(
@@ -665,14 +659,21 @@ const ModalComponent = ({
     setInputFields([{ id: 1, value: "" }]);
     onClose(false);
   };
-
+const [updatee,setUpdatee] = useState()
+ 
   const getAllBranchList = getAllBranch?.branches?.map((item) => ({
     id: item.id,
     name: item.branch,
   }));
 
+  const handleBranchUpdate = (e) => {
+    const selectedBranch = e.target.value;
+    setBranchUpdate(selectedBranch);
+    setUpdatee(selectedBranch);
+  };
+
   useEffect(() => {
-    if (branchUpdate) {
+    if (updatee) {
       const matchedBranchId = getAllBranch?.branches?.find(
         (item) => item.branch === branchUpdate
       )?.branch_id;
@@ -681,11 +682,11 @@ const ModalComponent = ({
         setBranchId(matchedBranchId);
       }
     }
-  }, [branchUpdate, getAllBranch]);
+  }, [branchUpdate, updatee]);
 
   const handleBranchupdate = async () => {
     const updatedBranch = {
-      branch: branchUpdate,
+      branch: updatee,
       updated_by: role,
     };
 
@@ -719,12 +720,16 @@ const ModalComponent = ({
       )?.branch_id;
 
       if (matchedBranchId) {
-        setBranchDelete(matchedBranchId);
+        setBranchId(matchedBranchId);
       }
     }
   }, [branchUpdate, getAllBranch]);
 
   const handleBranchDelete = async () => {
+    if (!branchId) {
+      toast.error("Please select a branch to delete.");
+      return;
+    }
     try {
       const response = await instance.delete(
         `deleteBranch?branch_id=${branchId}`
@@ -2122,8 +2127,8 @@ const ModalComponent = ({
                 label={"Edit Branch"}
                 sx={{ colors: "white" }}
                 size={"small"}
-                value={branchUpdate}
-                onChange={(e) => handleBranchUpdate(e)}
+                value={updatee}
+                onChange={(e) => setUpdatee(e.target.value)}
               />
             </Grid>
             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -2156,7 +2161,7 @@ const ModalComponent = ({
               />
             </Grid>
             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-              <InputComponent
+              {/* <InputComponent
                 name={"deletebranch"}
                 isLabel
                 label={"Delete Branch"}
@@ -2164,7 +2169,7 @@ const ModalComponent = ({
                 size={"small"}
                 value={branchUpdate}
                 onChange={(e) => setBranchUpdate(e.target.value)}
-              />
+              /> */}
             </Grid>
             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
               <Box
@@ -2251,7 +2256,7 @@ const ModalComponent = ({
                 </div>
               ))}
             </Grid>
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12} mt={6}>
               <Box
                 sx={{
                   display: "flex",
@@ -2261,9 +2266,9 @@ const ModalComponent = ({
                   zIndex: 55555,
                 }}
               >
-                <TouchButton text={"Cancel"} error onClick={onClose} />
+                <TouchButton text={"Cancel"} error onClick={onClose} style={{marginLeft:1}}/>
                 <Box>
-                  <TouchButton text={"Add"} onClick={handleAddDepartments} />
+                  <TouchButton text={"Add"} onClick={handleAddDepartments} style={{marginLeft:-13}}/>
                 </Box>
               </Box>
             </Grid>
@@ -2336,7 +2341,7 @@ const ModalComponent = ({
                 </div>
               ))}
             </Grid>
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12} mt={6}>
               <Box
                 sx={{
                   display: "flex",
@@ -2348,7 +2353,7 @@ const ModalComponent = ({
               >
                 <TouchButton text={"Cancel"} error onClick={onClose} />
                 <Box>
-                  <TouchButton text={"Add"} onClick={handleAddDesignation} />
+                  <TouchButton text={"Add"} onClick={handleAddDesignation} style={{marginLeft:-13}}/>
                 </Box>
               </Box>
             </Grid>
@@ -2421,7 +2426,7 @@ const ModalComponent = ({
                 </div>
               ))}
             </Grid>
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12} mt={6}>
               <Box
                 sx={{
                   display: "flex",
@@ -2433,7 +2438,7 @@ const ModalComponent = ({
               >
                 <TouchButton text={"Cancel"} error onClick={onClose} />
                 <Box>
-                  <TouchButton text={"Add"} onClick={handleAddRoles} />
+                  <TouchButton text={"Add"} onClick={handleAddRoles} style={{marginLeft:-13}}/>
                 </Box>
               </Box>
             </Grid>
@@ -2462,7 +2467,7 @@ const ModalComponent = ({
                 onChange={(e) => setAttributeUpdate(e.target.value)}
               />
             </Grid>
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12} >
               <Box
                 sx={{
                   display: "flex",
@@ -2485,7 +2490,7 @@ const ModalComponent = ({
         )}
         {updateDesignationCretion && (
           <Grid container spacing={2}>
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12} >
               <DropDown
                 isLabel
                 label={"Update Designation"}
@@ -2505,7 +2510,7 @@ const ModalComponent = ({
                 onChange={(e) => setAttributeUpdate(e.target.value)}
               />
             </Grid>
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12} >
               <Box
                 sx={{
                   display: "flex",
@@ -2548,7 +2553,7 @@ const ModalComponent = ({
                 onChange={(e) => setAttributeUpdate(e.target.value)}
               />
             </Grid>
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12} >
               <Box
                 sx={{
                   display: "flex",
@@ -2591,7 +2596,7 @@ const ModalComponent = ({
                 onChange={(e) => setAttributeUpdate(e.target.value)}
               />
             </Grid>
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12} >
               <Box
                 sx={{
                   display: "flex",
@@ -2634,7 +2639,7 @@ const ModalComponent = ({
                 onChange={(e) => setAttributeUpdate(e.target.value)}
               />
             </Grid>
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12} >
               <Box
                 sx={{
                   display: "flex",
@@ -2677,7 +2682,7 @@ const ModalComponent = ({
                 onChange={(e) => setAttributeUpdate(e.target.value)}
               />
             </Grid>
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12} >
               <Box
                 sx={{
                   display: "flex",

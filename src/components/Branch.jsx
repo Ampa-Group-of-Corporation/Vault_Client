@@ -58,7 +58,7 @@ const Branch = () => {
   useEffect(() => {
     if (getAllBranch?.branches) {
       const transformedData = getAllBranch?.branches?.map((branch, index) => ({
-        id: index + 1,
+        id: branch.id,
         branch: branch.branch || "N/A",
         created_by: branch?.created_by,
         createdAt: branch?.createdAt ? formatDate(branch?.createdAt) : "N/A",
