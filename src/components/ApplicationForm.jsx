@@ -1851,7 +1851,7 @@ const ApplicationForm = ({
 
   const handleEditAppUpdate = async () => {
     if (role !== "General Manager-Development" || rights !== "first_approval") {
-      Swal.alert({
+      Swal.fire({
         title: "Warning",
         text: "You are not authorized to create an application",
         icon: "warning",

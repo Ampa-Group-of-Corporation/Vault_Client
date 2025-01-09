@@ -31,6 +31,9 @@ const Router = () => {
     "General Manager-Development",
     "Assistant Manager-Development",
     "Associates-Development",
+    "general_manager",
+    "senior_manager",
+    "manager",
   ];
 
   const collection = ["Branch Manager-Collection", "Cashier-Collection"];
