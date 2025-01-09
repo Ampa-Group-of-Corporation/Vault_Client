@@ -426,6 +426,7 @@ const ApplicationForm = ({
 
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
+  const rights = cookies.get("emp_rights");
   const cashierExecutive = cookies.get("emp_name");
   const gridRef = useRef(null);
 
@@ -462,6 +463,7 @@ const ApplicationForm = ({
     is_active: "",
     created_by: "",
     email: "",
+    age:"",
     emp_role: "",
     reporting_manager: "",
     date_of_joining: "",
@@ -802,6 +804,15 @@ const ApplicationForm = ({
   };
 
   const handleSaveSurety = async () => {
+    if (role !== "General Manager-Development" && rights !== "first_approval") {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to create an application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     const postData = {
       updated_by: role,
       surety_type: editApplication.surety_type,
@@ -865,6 +876,15 @@ const ApplicationForm = ({
   };
 
   const handleFirstApproval = async () => {
+    if (role !== "General Manager-Development" && rights !== "first_approval") {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to create an application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -892,6 +912,15 @@ const ApplicationForm = ({
   };
 
   const handleReconsider = async (inputValue) => {
+    if (role !== "General Manager-Development" && rights !== "first_approval") {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to create an application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     const updatedReconsiderData = {
       reconsider_app: true,
       reconsider_reason: inputValue,
@@ -923,6 +952,15 @@ const ApplicationForm = ({
   };
 
   const handleFinalApproval = async () => {
+    if (role !== "Senior Manager-Development" || rights !== "final_approval") {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to approve an application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     if (editApplication?.app_first_approval == false) {
       Swal.fire({
         title: "Warning",
@@ -967,6 +1005,15 @@ const ApplicationForm = ({
   };
 
   const handlePaidFirstApproval = async () => {
+    if (role !== "General Manager-Development" && rights !== "first_approval") {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to create an application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     const postData = {
       ins_no: editApplication?.ins_no,
       ins_first_approval: true,
@@ -997,6 +1044,15 @@ const ApplicationForm = ({
   };
 
   const handlePaidFinalApproval = async () => {
+    if (role !== "Senior Manager-Development" || rights !== "final_approval") {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to create an application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     if (editApplication?.ins_first_approval == false) {
       Swal.fire({
         title: "Warning",
@@ -1036,6 +1092,15 @@ const ApplicationForm = ({
   };
 
   const handleRejected = async (inputValue) => {
+    if (role !== "Senior Manager-Development" || rights !== "final_approval") {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to rejected the application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     const updatedRejectedData = {
       reject_app: true,
       reject_reason: inputValue,
@@ -1065,8 +1130,17 @@ const ApplicationForm = ({
       Helpers.notifyError(e);
     }
   };
-
+  console.log(selectedData,"selectedData===");
   const handleSubmit = async () => {
+    if (role !== "hr" || rights !== "first_approval") {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to create an application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }  
     if (!validateHrData()) return;
     const postData = {
       ...newHrData,
@@ -1479,9 +1553,21 @@ const ApplicationForm = ({
   };
 
   const handleSaveApplication = async () => {
+    if (role !== "General Manager-Development" && rights !== "first_approval") {
+      Swal.alert({
+        title: "Warning",
+        text: "You are not authorized to create an application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
+  
     if (!validateApplicationForm()) return;
+  
     const isValid =
       validateFields("personal_details") && validateFields("other_details");
+  
     if (
       !isValid ||
       (Array.isArray(selectedDocuments) && selectedDocuments.length < 4)
@@ -1489,9 +1575,10 @@ const ApplicationForm = ({
       toast.error("Fill all mandatory fields and upload at least 4 documents");
       return;
     }
+  
     const postData = {
       ...newApplicationForm,
-      ...(lot === true ? { lot_no: getLotno } : {}),
+      ...(lot ? { lot_no: getLotno } : {}),
       created_by: role,
       ref_code: getrefCode,
       aadhar_no: newApplicationForm.aadhar_no.replace(/\s/g, ""),
@@ -1505,6 +1592,7 @@ const ApplicationForm = ({
             employee_share: undefined,
           }),
     };
+  
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -1517,44 +1605,47 @@ const ApplicationForm = ({
           errorMessage: "Application creation failed",
         })
       ).unwrap();
-      if (response.payload.status === 200 || response.status === 200) {
-        await dispatch(
-          fetchDynamicResource({
-            resourceType: "getAllApplications",
-          })
-        );
-        setSelected(data[0].name);
-        setSelectedDocuments([]);
-        setNewApplicationForm({
-          ...defaultQuery,
-          smart_card_no: "",
-          replacement_for_transfer: false,
-          chit_id: "",
-          email: "",
-          spouse_name: "",
-          occupation: "",
-          source_income: "",
-          monthly_income: "",
-          other_income: "",
-          nominee_name: "",
-          nominee_relation: "",
-          nominee_contact: "",
-          nominee_address: "",
-          introducer_type: "",
-          employee_name: "",
-          ref_code: "",
-          employee_share: "",
-          alt_mobile_no: "",
-          created_by: "",
-          updated_by: "",
-          canvasser_comment: "",
-          lot_no: "",
-        });
+  
+      if (response?.payload?.status === 200 || response?.status === 200) {
+        await dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
+        resetForm();
       }
     } catch (error) {
-      console.log("Failed to create application");
+      console.error("Failed to create application", error);
     }
   };
+  
+  const resetForm = () => {
+    setSelected(data[0]?.name || "");
+    setSelectedDocuments([]);
+    setNewApplicationForm({
+      ...defaultQuery,
+      smart_card_no: "",
+      replacement_for_transfer: false,
+      chit_id: "",
+      email: "",
+      spouse_name: "",
+      occupation: "",
+      source_income: "",
+      monthly_income: "",
+      other_income: "",
+      nominee_name: "",
+      nominee_relation: "",
+      nominee_contact: "",
+      nominee_address: "",
+      introducer_type: "",
+      employee_name: "",
+      ref_code: "",
+      employee_share: "",
+      alt_mobile_no: "",
+      created_by: "",
+      updated_by: "",
+      canvasser_comment: "",
+      lot_no: "",
+    });
+  };
+  
+
   const paymentMode = [
     { id: 1, name: "monthly_subscription", change: () => "Subscription" },
     { id: 2, name: "charges", change: () => "Charges" },
@@ -1759,6 +1850,16 @@ const ApplicationForm = ({
     }));
 
   const handleEditAppUpdate = async () => {
+    if (role !== "General Manager-Development" || rights !== "first_approval") {
+      Swal.alert({
+        title: "Warning",
+        text: "You are not authorized to create an application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
+  
     const postData = {
       ...editApplication,
       ...(lot === true ? { lot_no: getLotno } : {}),
@@ -3098,7 +3199,7 @@ const ApplicationForm = ({
                           />
                         </Grid>
                       )}
-
+                     
                       {pathname !== "/hr" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <InputComponent
@@ -4484,6 +4585,20 @@ const ApplicationForm = ({
                           />
                         </Grid>
                       )}
+                      {pathname == "/hr/employeelist" && (
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <InputComponent
+                            isLabel
+                            label={"Age"}
+                            size={"small"}
+                            name={"age"}
+                            value={editApplication?.age}
+                            onChange={handleApplicationEdit}
+                            required
+                            errorText="Invalid age"
+                          />
+                        </Grid>
+                      )}
                       {pathname !== "/hr/employeelist" && (
                         <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                           <TextAreaComponent
@@ -5007,7 +5122,7 @@ const ApplicationForm = ({
                             name={"password"}
                             maxLength={6}
                             number
-                            letter
+                            // letter
                             value={editApplication?.password}
                             onChange={handleApplicationEdit}
                           />
@@ -5784,7 +5899,7 @@ const ApplicationForm = ({
                               xs={6}
                               mt={8}
                             >
-                              {role === "senior_manager" &&
+                              {role === "Senior Manager-Development" &&
                               selectedData?.surety_type !== null &&
                               selectedData?.app_final_approval == false ? (
                                 <Box
@@ -5793,7 +5908,7 @@ const ApplicationForm = ({
                                 >
                                   <SubmitButton text={"Rejected"} />
                                 </Box>
-                              ) : role === "general_manager" &&
+                              ) : role === "General Manager-Development" &&
                                 selectedData?.surety_type !== null &&
                                 selectedData?.app_first_approval == false ? (
                                 <Box
@@ -5804,7 +5919,7 @@ const ApplicationForm = ({
                                 >
                                   <SubmitButton text={"Reconsider"} />
                                 </Box>
-                              ) : role === "general_manager" &&
+                              ) : role === "General Manager-Development" &&
                                 selectedData?.surety_type == null ? (
                                 <Box
                                   sx={{ float: "left" }}
@@ -5824,7 +5939,7 @@ const ApplicationForm = ({
                               mt={8}
                               // onClick={handleRequestClick}
                             >
-                              {role === "senior_manager" &&
+                              {role === "Senior Manager-Development" &&
                               selectedData?.surety_type !== null &&
                               selectedData?.app_final_approval == false ? (
                                 <Box
@@ -5836,7 +5951,7 @@ const ApplicationForm = ({
                                     buttonStyle={{ background: success }}
                                   />
                                 </Box>
-                              ) : role === "general_manager" &&
+                              ) : role === "General Manager-Development" &&
                                 selectedData?.surety_type !== null &&
                                 selectedData?.app_first_approval == false ? (
                                 <Box
@@ -5848,7 +5963,7 @@ const ApplicationForm = ({
                                   buttonStyle={{ background: success }}
                                   />
                                 </Box>
-                              ) : role === "general_manager" &&
+                              ) : role === "General Manager-Development" &&
                                 selectedData?.surety_type == null ? (
                                 <Box
                                   sx={{ float: "right" }}
@@ -6671,7 +6786,7 @@ const ApplicationForm = ({
                                 mt={8}
                                 // onClick={handleRequestClick}
                               >
-                                {role === "senior_manager" &&
+                                {role === "Senior Manager-Development" &&
                                 selectedData?.surety_type !== null &&
                                 selectedData?.app_final_approval == false ? (
                                   <Box
@@ -6683,7 +6798,7 @@ const ApplicationForm = ({
                                       buttonStyle={{ background: success }}
                                     />
                                   </Box>
-                                ) : role === "general_manager" &&
+                                ) : role === "General Manager-Development" &&
                                   selectedData?.surety_type !== null &&
                                   selectedData?.app_first_approval == false ? (
                                   <Box
@@ -6695,7 +6810,7 @@ const ApplicationForm = ({
                                       buttonStyle={{ background: success }}
                                     />
                                   </Box>
-                                ) : role === "general_manager" &&
+                                ) : role === "General Manager-Development" &&
                                   selectedData?.surety_type == null ? (
                                   <Box
                                     sx={{ float: "right" }}
