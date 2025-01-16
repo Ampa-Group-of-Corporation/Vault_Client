@@ -53,10 +53,11 @@ const Login = () => {
       }
       return { data: response.data, status: response.status };
     } catch (error) {
+      console.log("error", error);
       setEmp_idError({ ...emp_idError, error: error.response.data.error });
     }
   };
-
+console.log("employee",emp_idError)
   const handleLogInSubmit = async (e) => {
     setLoading(true);
     try {
