@@ -663,7 +663,7 @@ const Future = () => {
         status = "rejected";
       }
       if (role === "associates" && winnerStatus !== "rejected") {
-        status = "createdsssssss";
+        status = "created";
       } else if (role === "general_manager" && winnerStatus !== "rejected") {
         status = "first_approval";
       } else if (role === "senior_manager" && winnerStatus !== "rejected") {
