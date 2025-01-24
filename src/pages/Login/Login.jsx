@@ -135,7 +135,7 @@ console.log("employee",emp_idError)
         <img src={LoginImg1} alt="login_image" style={{ width: "100%" }} />
       </div>
       <div className="form">
-        <h3>Login</h3>
+        <h3 style={{fontFamily:"garet",fontWeight:"700",letterSpacing:5}}>Login</h3>
         <InputComponent
           label={"Emp-ID"}
           placeholder={"Enter your Emp Id"}

@@ -1130,9 +1130,8 @@ const ApplicationForm = ({
       Helpers.notifyError(e);
     }
   };
-  console.log(selectedData,"selectedData===");
   const handleSubmit = async () => {
-    if (role !== "hr" || rights !== "first_approval") {
+    if (role !== "Senior Manager-Human Resource" && role !== "Admin") {
       Swal.fire({
         title: "Warning",
         text: "You are not authorized to create an application",
@@ -1348,7 +1347,6 @@ const ApplicationForm = ({
       setSuretyData({ member_name: "", surety_id: "" });
     }
   };
-
   const getIntroducer = employeeList?.map((e, index) => ({
     id: index + 1,
     name: e.full_name,
@@ -1554,7 +1552,7 @@ const ApplicationForm = ({
 
   const handleSaveApplication = async () => {
     if (role !== "General Manager-Development" && rights !== "first_approval") {
-      Swal.alert({
+      Swal.fire({
         title: "Warning",
         text: "You are not authorized to create an application",
         icon: "warning",
@@ -1712,7 +1710,7 @@ const ApplicationForm = ({
     }
   };
   const handleCommencement = (date) => {
-    if (role === "admin") return;
+    if (role === "Admin") return;
     const { value } = date?.target;
     getSecondAuctionDate(value);
     const formatDateToKolkata = (value) => {
@@ -1788,7 +1786,7 @@ const ApplicationForm = ({
   };
 
   const handleApplicationEdit = (e) => {
-    if (role === "senior_manager") return;
+    if (role === "Senior Manager-Development") return;
 
     const { name, value } = e.target;
     const booleanFields = ["replacement_for_transfer"];
@@ -1865,7 +1863,6 @@ const ApplicationForm = ({
       ...(lot === true ? { lot_no: getLotno } : {}),
       updated_by: role,
     };
-    console.log(postData, "postData...");
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -2038,7 +2035,7 @@ const ApplicationForm = ({
   };
 
   const handleEditTax = (e) => {
-    if (role === "admin") return;
+    if (role === "Admin") return;
     const { name, value } = e.target;
     setTaxData((prevTax) => ({
       ...prevTax,
@@ -2055,7 +2052,7 @@ const ApplicationForm = ({
   const today = dayjs();
 
   const addTaxDetails = async () => {
-    if (role === "admin") return;
+    if (role === "Admin") return;
     try {
       const response = await instance.post(
         `addTaxDetails?group_id=${editGroupCreation.group_id}`,
@@ -2071,7 +2068,7 @@ const ApplicationForm = ({
   };
 
   const handleRocChange = (event) => {
-    if (role === "admin") return;
+    if (role === "Admin") return;
     const { name, value } = event.target;
     setRocData((prevData) => ({
       ...prevData,
@@ -2080,7 +2077,7 @@ const ApplicationForm = ({
   };
 
   const handleRocSubmit = async () => {
-    if (role === "admin") return;
+    if (role === "Admin") return;
     const payload = {
       ...rocData,
       pso_date: moment(rocData.pso_date).format(),
@@ -3818,17 +3815,18 @@ const ApplicationForm = ({
                           </Grid>
                         )} */}
                       {pathname == "/hr" && (
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12} ml={2}>
                           <h2
                             style={{
                               color: text_color,
                               fontFamily: "Garet",
                               fontSize: "14px",
+                              marginLeft: "-13px",
                             }}
                           >
                             Over Time
                           </h2>
-                          <div style={{ display: "flex", gap: 5 }}>
+                          <div style={{ display: "flex", gap: 5,padding:5 }}>
                             <CheckBoxComponent
                               name="ot_applicable"
                               checkLabel="Yes"
@@ -5995,7 +5993,7 @@ const ApplicationForm = ({
                           </Box>
                         </Box>
                       )} */}
-                        {role === "senior_manager" && paymentSurety && (
+                        {role === "Senior Manager-Development" && paymentSurety && (
                           <Grid container spacing={2} p={3}>
                             {pathname !== "/hr/employeelist" && (
                               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -6739,7 +6737,7 @@ const ApplicationForm = ({
                                 xs={6}
                                 mt={8}
                               >
-                                {role === "senior_manager" &&
+                                {role === "Senior Manager-Development" &&
                                 selectedData?.surety_type !== null &&
                                 selectedData?.app_final_approval == false ? (
                                   <Box
@@ -6755,7 +6753,7 @@ const ApplicationForm = ({
                                       }}
                                     />
                                   </Box>
-                                ) : role === "general_manager" &&
+                                ) : role === "General Manager-Development" &&
                                   selectedData?.surety_type !== null &&
                                   selectedData?.app_first_approval == false ? (
                                   <Box
@@ -6766,7 +6764,7 @@ const ApplicationForm = ({
                                   >
                                     <SubmitButton text={"Reconsider"} />
                                   </Box>
-                                ) : role === "general_manager" &&
+                                ) : role === "General Manager-Development" &&
                                   selectedData?.surety_type == null ? (
                                   <Box
                                     sx={{ float: "left" }}
@@ -7442,16 +7440,16 @@ const ApplicationForm = ({
                         >
                           <TouchButton
                             text={
-                              role === "general_manager"
+                              role === "General Manager-Development"
                                 ? "First Level Approval"
-                                : role === "senior_manager"
+                                : role === "Senior Manager-Development"
                                 ? "Final Level Approval"
                                 : "View Only"
                             }
                             onClick={
-                              role === "general_manager"
+                              role === "General Manager-Development"
                                 ? handlePaidFirstApproval
-                                : role === "senior_manager"
+                                : role === "Senior Manager-Development"
                                 ? handlePaidFinalApproval
                                 : null
                             }
@@ -7651,7 +7649,7 @@ const ApplicationForm = ({
               selected !== "surety_to_others" &&
               selected !== "records" && (
                 <>
-                  {!isAddTaxDetailsOpen && role !== "admin" && (
+                  {!isAddTaxDetailsOpen && (role == "Associates-Development" || "Admin") && (
                     <TouchButton
                       text={"Save"}
                       onClick={() =>

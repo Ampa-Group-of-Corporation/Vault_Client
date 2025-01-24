@@ -2,10 +2,11 @@ import React, { useEffect, useState } from "react";
 import SubmitButton from "./Buttons/SubmitButton";
 import InputComponent from "./InputComponent";
 import { Card, Grid } from "@mui/material";
-import { background_color, text_color } from "../utills/style";
+import {text_color } from "../utills/style";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import {
   createDynamicResource,
   fetchDynamicResource,
@@ -22,7 +23,7 @@ const ChangePassword = ({ reset, selectedData }) => {
   });
   const [ErrorMessage, setErrorMessage] = useState({});
   const dispatch = useDispatch();
-
+  const navigate = useNavigate();
   const cookies = new Cookies();
   const empId = cookies.get("emp_id");
 
@@ -125,10 +126,10 @@ const ChangePassword = ({ reset, selectedData }) => {
       <Card
         sx={{
           borderRadius: 3,
-          boxShadow: "0px 2px 4px rgba(0, 0, 0, 0.1)",
           width: "100%",
           padding: 2,
-          backgroundColor: background_color,
+          background: "#04195EFA",
+          boxShadow:"none",
         }}
       >
         <h2
@@ -251,7 +252,7 @@ const ChangePassword = ({ reset, selectedData }) => {
               text={"Cancel"}
               buttonStyle={{ marginTop: 10 }}
               onClick={() => {
-                reset();
+                navigate("/hr/employeeprofile");
               }}
             />
           </Grid>

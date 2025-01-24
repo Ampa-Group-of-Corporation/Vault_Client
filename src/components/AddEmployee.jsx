@@ -14,6 +14,9 @@ const AddEmployee = () => {
   const getAllAttribute = useSelector(
     (state) => state.resource.globalStore.getAllEmployeeAttributes
   );
+    const employeeList = useSelector(
+      (state) => state.resource.globalStore.getAllEmployees
+    );
   const dispatch = useDispatch();
   const [hoverIndex, setHoverIndex] = useState(null);
 
@@ -69,6 +72,12 @@ const AddEmployee = () => {
     }
   }, [getAllBranch]);
 
+    useEffect(() => {
+      if (!employeeList) {
+        dispatch(fetchDynamicResource({ resourceType: "getAllEmployees" }));
+      }
+    }, [employeeList]);
+
   const branchList = getAllBranch?.branches?.map((item) => ({
     id: `${item.id}`,
     name: `${item.branch}`,
@@ -91,6 +100,7 @@ const AddEmployee = () => {
           modalForm
           branchList={branchList}
           getAllAttribute={getAllAttribute}
+          employeeList={employeeList}
         />
       </Card>
     </div>

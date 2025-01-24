@@ -1,9 +1,6 @@
 import React from "react";
 import { IoHomeOutline } from "react-icons/io5";
-import {
-  RiGalleryView2,
-  RiMoneyRupeeCircleLine,
-} from "react-icons/ri";
+import { RiGalleryView2, RiMoneyRupeeCircleLine } from "react-icons/ri";
 import { MdCollectionsBookmark } from "react-icons/md";
 import Cookies from "universal-cookie";
 
@@ -64,7 +61,7 @@ const humanResource = [
   "hr",
 ];
 
-const adminResource = ["Admin", "Super Admin"];
+const adminResource = ["Admin", "Super Admin","admin"];
 
 const developmentRoute = [
   {
@@ -144,8 +141,17 @@ const adminRoute = [
       { id: 13, route: "/development/spinner", text: "Spinner" },
     ],
   },
+  {
+    id: 2,
+    name: "HR",
+    icon: <RiGalleryView2 />,
+    submenu: [
+      { id: 3, route: "/hr", text: "Add Employee" },
+      { id: 4, route: "/hr/employeelist", text: "Employee List" },
+      { id: 5, route: "/hr/attributes", text: "Attributes" },
+    ],
+  },
 ];
-
 
 const filterRoutesByRole = (role, roleMap) => {
   return Object.keys(roleMap)
@@ -160,13 +166,12 @@ const filterRoutesByRole = (role, roleMap) => {
 //     for (let i = 0; i < roles.length; i++) {
 //       if (roles[i] === role) {
 //         matchedRoutes.push(...roleMap[key].routes);
-//         break; 
+//         break;
 //       }
 //     }
 //   }
 //   return matchedRoutes;
 // };
-
 
 const roleToRouteMap = {
   development: {
@@ -192,7 +197,7 @@ const roleToRouteMap = {
     ],
   },
   suitRecovery: { roles: suitRecovery, routes: suitRecoveryRoute },
-  hrRoute: { roles: humanResource, routes: hrRoute },
+  hrRoute: { roles: humanResource, routes: [...hrRoute] },
   adminRoute: {
     roles: adminResource,
     routes: [...adminRoute],
