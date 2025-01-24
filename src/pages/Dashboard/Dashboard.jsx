@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import "./Dashboard.css";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { navItems } from "../../utills/NavConfig";
-import { Box, Button, Divider, Grid, IconButton } from "@mui/material";
+import { Box, Button, Dialog, Divider, Grid, IconButton } from "@mui/material";
 import Badge from "@mui/material/Badge";
 import NotificationsIcon from "@mui/icons-material/Notifications";
 import Avatar from "@mui/material/Avatar";
@@ -20,6 +20,8 @@ import Loader from "../../components/loader/Loader";
 import { auth } from "../../utills/firebase_config";
 import { instance } from "../../utills/instance";
 import Cookies from "universal-cookie";
+import { GiSettingsKnobs } from "react-icons/gi";
+import { CgProfile } from "react-icons/cg";
 
 const Dashboard = () => {
   const [currentMenuItem, setCurrentMenuItem] = useState("");
@@ -40,7 +42,6 @@ const Dashboard = () => {
   let logoutTimer;
 
   const EIGHT_HOURS_IN_MS = 8 * 60 * 60 * 1000;
-
 
   const role = cookies.get("emp_role");
 
@@ -76,16 +77,16 @@ const Dashboard = () => {
     }
   };
 
-//   const accessCookieAndScheduleLogout = () => {
-//     if (logoutTimer) {
-//       clearTimeout(logoutTimer);
-//     }
-//     logoutTimer = setTimeout(() => {
-//       logout();
-//     }, EIGHT_HOURS_IN_MS);
-//   };
+  //   const accessCookieAndScheduleLogout = () => {
+  //     if (logoutTimer) {
+  //       clearTimeout(logoutTimer);
+  //     }
+  //     logoutTimer = setTimeout(() => {
+  //       logout();
+  //     }, EIGHT_HOURS_IN_MS);
+  //   };
 
-//  accessCookieAndScheduleLogout();
+  //  accessCookieAndScheduleLogout();
 
   const scheduleLogout = () => {
     const expiryTime = Date.now() + EIGHT_HOURS_IN_MS;
@@ -124,7 +125,6 @@ const Dashboard = () => {
   useEffect(() => {
     scheduleLogout();
     const handleResume = () => {
-      console.log("App resumed, checking logout timing...");
       checkAndAdjustLogout();
     };
 
@@ -137,7 +137,6 @@ const Dashboard = () => {
       window.removeEventListener("focus", handleResume);
     };
   }, []);
-
 
   const arr = [
     {
@@ -152,16 +151,76 @@ const Dashboard = () => {
             fontFamily: "garet",
           }}
         >
-          {role === "admin" && "super_admin"
+          {role === "Admin" && "Super Admin"
             ? "Admin"
-            : role === "associates"
-            ? "Associates"
-            : role === "manager"
-            ? "Manager"
-            : role === "general_manager"
-            ? "General Manager"
-            : role === "senior_manager"
+            : role === "Senior Manager-Development"
             ? "Senior Manager"
+            : role === "General Manager-Development"
+            ? "General Manager"
+            : role === "Assistant Manager-Development"
+            ? "Assistant Manager"
+            : role === "Associates-Development"
+            ? "Associates"
+            : role === "Branch Manager-Collection"
+            ? "Branch Manager"
+            : role === "Cashier-Collection"
+            ? "Cashier-Collection"
+            : role === "Senior Manager-Individual"
+            ? "Senior Manager-Individual"
+            : role === "General Manager-Individual"
+            ? "General Manager-Individual"
+            : role === "Senior Manager-Auction"
+            ? "Senior Manager-Auction"
+            : role === "General Manager-Auction"
+            ? "General Manager-Auction"
+            : role === "Assistant Manager-Auction"
+            ? "Assistant Manager-Auction"
+            : role === "Associates-Auction"
+            ? "Associates-Auction"
+            : role === "Senior Manager-Payment"
+            ? "Senior Manager-Payment"
+            : role === "General Manager-Payment"
+            ? "General Manager-Payment"
+            : role === "Assistant Manager-Payment"
+            ? "Assistant Manager-Payment"
+            : role === "Associates-Payment"
+            ? "Associates-Payment"
+            : role === "Senior Manager-Suit & Recovery"
+            ? "Senior Manager-Suit & Recovery"
+            : role === "General Manager-Suit & Recovery"
+            ? "General Manager-Suit & Recovery"
+            : role === "Assistant Manager-Suit & Recovery"
+            ? "Assistant Manager-Suit & Recovery"
+            : role === "Associates-Suit & Recovery"
+            ? "Associates-Suit & Recovery"
+            : role === "Senior Manager-Accounts"
+            ? "Senior Manager-Accounts"
+            : role === "General Manager-Accounts"
+            ? "General Manager-Accounts"
+            : role === "Assistant Manager-Accounts"
+            ? "Assistant Manager-Accounts"
+            : role === "Associates-Accounts"
+            ? "Associates-Accounts"
+            : role === "Senior Manager-Banking"
+            ? "Senior Manager-Banking"
+            : role === "General Manager-Banking"
+            ? "General Manager-Banking"
+            : role === "Assistant Manager-Banking"
+            ? "Assistant Manager-Banking"
+            : role === "Associates-Banking"
+            ? "Associates-Banking"
+            : role === "Senior Manager-Human Resource"
+            ? "Senior Manager-Human Resource"
+            : role === "General Manager-Human Resource"
+            ? "General Manager-Human Resource"
+            : role === "Assistant Manager-Human Resource"
+            ? "Assistant Manager-Human Resource"
+            : role === "Associates-Human Resource"
+            ? "Associates-Human Resource"
+            : role === "Trainee"
+            ? "Trainee"
+            : role === "Executives"
+            ? "Executives"
             : "User"}
         </div>
       ),
@@ -172,7 +231,10 @@ const Dashboard = () => {
         <Link to={"/hr/employeeprofile"}>
           <div style={{ padding: "1px", borderRadius: "5px" }}>
             <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-              <DriveFileRenameOutlineIcon style={{ color: "#fff" }} />
+              <CgProfile
+                style={{ color: "#fff", fontWeight: "700" }}
+                size={23}
+              />
               <span style={{ color: "#fff", fontSize: 15 }}>Profile</span>
             </div>
           </div>
@@ -181,6 +243,22 @@ const Dashboard = () => {
     },
     {
       id: 3,
+      text: (
+        <Link to={"/changepassword"}>
+          <div style={{ padding: "1px", borderRadius: "5px" }}>
+            <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+              <GiSettingsKnobs
+                style={{ color: "#fff", fontWeight: "700" }}
+                size={23}
+              />
+              <span style={{ color: "#fff", fontSize: 15 }}>Settings</span>
+            </div>
+          </div>
+        </Link>
+      ),
+    },
+    {
+      id: 4,
       text: (
         <div
           style={{
@@ -199,7 +277,7 @@ const Dashboard = () => {
       ),
     },
   ];
-  
+
   const arr1 = [
     {
       text: (
@@ -212,6 +290,13 @@ const Dashboard = () => {
       ),
     },
   ];
+
+  const [isBlurred, setIsBlurred] = useState(false);
+
+  const handleIconClick = () => {
+    setIsBlurred(!isBlurred);
+  };
+
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (outSideRef.current && !outSideRef.current.contains(event.target)) {
@@ -284,9 +369,11 @@ const Dashboard = () => {
     (seg) => seg.charAt(0).toUpperCase() + seg.slice(1).toLowerCase()
   );
 
-  const formattedPath = formattedSegments.some(segment => segment.includes('%')) 
-  ? decodeURIComponent(formattedSegments.join(" / ")) 
-  : formattedSegments.join(" / ");
+  const formattedPath = formattedSegments.some((segment) =>
+    segment.includes("%")
+  )
+    ? decodeURIComponent(formattedSegments.join(" / "))
+    : formattedSegments.join(" / ");
 
   const handleSidebarHover = () => {
     setIsSidebarVisible(true);
@@ -295,14 +382,14 @@ const Dashboard = () => {
   const handleSidebarLeave = () => {
     setIsSidebarVisible(false);
   };
-  
+
   return (
     <main className={`dashboard-container ${isSearchActive ? "search" : ""}`}>
       {isSidebarVisible && (
         <div className="mobile_sideBar">
           <SideBarComponent
             isSidebarVisible={isSidebarVisible}
-            toggleSidebar={handleOpenBar} // Pass toggle function to child
+            toggleSidebar={handleOpenBar}
           />
         </div>
       )}
@@ -373,10 +460,7 @@ const Dashboard = () => {
                         <span style={{ color: "rgb(228, 187, 109" }}>
                           {item.icon}
                         </span>
-                        &nbsp;{" "}
-                        <span className="desc">
-                          {item.name}
-                        </span>
+                        &nbsp; <span className="desc">{item.name}</span>
                       </Link>
                     }
                   />
@@ -477,10 +561,19 @@ const Dashboard = () => {
                       <Avatar
                         alt="Remy Sharp"
                         src="/static/images/avatar/2.jpg"
-                        style={{ width: "minContent" }}
+                        style={{ width: "minContent", cursor: "pointer" }}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleIconClick();
+                        }}
                       />
                     }
                     content={arr}
+                    sx={{
+                      "& .MuiPopover-paper": {
+                        zIndex: 1500,
+                      },
+                    }}
                   />
                 </Box>
               </div>
@@ -492,8 +585,15 @@ const Dashboard = () => {
         <Box sx={{ width: "100%", height: "100vh" }} className="cont_1">
           <Box className="sidebar-content" sx={{ flexGrow: 1, p: 1 }}>
             <DrawerHeader />
-            {/* <Loader/> */}
-            <Outlet />
+            <div
+              style={{
+                filter: isBlurred ? "blur(4px)" : "none",
+                transition: "filter 0.3s ease-in-out",
+                position: "relative",
+              }}
+            >
+              <Outlet />
+            </div>
           </Box>
         </Box>
       </div>

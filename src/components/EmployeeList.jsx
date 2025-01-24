@@ -260,6 +260,7 @@ const EmployeeList = () => {
                 setHoverIndex={setHoverIndex}
                 selectedData={selectedSeries}
                 modelApplication
+                employeeList={employee}
               />
             </Box>
           )}

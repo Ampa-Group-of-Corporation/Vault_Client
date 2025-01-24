@@ -10,7 +10,6 @@ import { GrDocument, GrDocumentStore } from "react-icons/gr";
 import DateComponent from "../../components/DateComponent";
 import TouchButton from "../../components/Buttons/TouchButton";
 import ModalComponent from "../../components/ModalComponent";
-import { instance } from "../../utills/instance";
 import Loader from "../../components/loader/Loader";
 import Swal from "sweetalert2";
 import Cookies from "universal-cookie";
@@ -20,7 +19,6 @@ import {
   fetchDynamicResource,
   getResourceCode,
 } from "../../redux/resourceSlice";
-import { Link, useNavigate, useParams } from "react-router-dom";
 
 const Dashboard = () => {
   const [hoverIndex, setHoverIndex] = useState(null);
@@ -36,7 +34,6 @@ const Dashboard = () => {
   const [adminOpen, setAdminOpen] = useState(false);
   const [filteredStatus, setFilteredStatus] = useState("");
   const [filterDate, setFilterDate] = useState(false);
-  const [matchedStatus, setMatchedStatus] = useState(null);
   const dispatch = useDispatch();
   const loadingRedux = useSelector((state) => state.resource.loading);
   const getGroups =
@@ -60,14 +57,14 @@ const Dashboard = () => {
       id: 5,
       head: "approved_status",
       transform: (e) => {
-        if (role === "admin" && selectedSeries.approved_status === "PENDING") {
+        if (role === "Admin" && selectedSeries.approved_status === "PENDING") {
           setAdminOpen(true);
           // setLoading(true);
         }
         if (selectedSeries && selectedSeries.approved_status === "PENDING") {
           setSelectedSeries(false);
           {
-            role === "admin"
+            role === "Admin"
               ? setAdminModal(true)
               : Swal.fire({
                   title: "Warning",
@@ -122,7 +119,6 @@ const Dashboard = () => {
       },
       transform: (rowData) => {
         const matchedGroup = getGroups?.find((item) => {
-          console.log(item, "item of group list changed");
           return item?.chit_id === rowData && item?.active_status === "Started";
         });
 
@@ -149,6 +145,20 @@ const Dashboard = () => {
   ];
 
   const getAllGroupsDetails = async () => {
+    if (loadingRedux) {
+      <>
+        <Dialog
+          open={true}
+          sx={{
+            "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
+              backgroundColor: "#ffffff4f",
+            },
+          }}
+        >
+          <Loader />
+        </Dialog>
+      </>;
+    }
     await dispatch(
       fetchDynamicResource({
         resourceType: "getGroups",
@@ -291,11 +301,13 @@ const Dashboard = () => {
             <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
               <Box sx={{ display: "flex" }}>
                 {" "}
-                <TouchButton
-                  text={"Add"}
-                  onClick={handleSeriesModalOpen}
-                  style={{ marginTop: 3 }}
-                />
+                {role !== "Admin" && (
+                  <TouchButton
+                    text={"Add"}
+                    onClick={handleSeriesModalOpen}
+                    style={{ marginTop: 3 }}
+                  />
+                )}
                 &nbsp; &nbsp;
                 <Button
                   variant="contained"
@@ -344,7 +356,7 @@ const Dashboard = () => {
             width={"400px"}
             update={getAllGroupsDetails}
           />
-          {role === "admin" && (
+          {role === "Admin" && (
             <ModalComponent
               title={"Admin Approval Status"}
               open={adminOpen}

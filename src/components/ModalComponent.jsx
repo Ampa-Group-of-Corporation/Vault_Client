@@ -22,6 +22,8 @@ import Loader from "./loader/Loader";
 import { RiDeleteBin6Line } from "react-icons/ri";
 import { BsFillPlusCircleFill } from "react-icons/bs";
 import NavigationButton from "./NavigationButton";
+import Swal from "sweetalert2";
+import zIndex from "@mui/material/styles/zIndex";
 const ModalComponent = ({
   open,
   onClose,
@@ -155,6 +157,8 @@ const ModalComponent = ({
   const [departId, setDepartId] = useState(null);
   const [getDeparts, setGetDeparts] = useState([]);
   const dispatch = useDispatch();
+  const loadingRedux = useSelector((state) => state.resource.loading);
+  
 
   useEffect(() => {
     setChitId("");
@@ -184,7 +188,7 @@ const ModalComponent = ({
   const [convertAmount, setConvertAmount] = useState("");
   const [alphabetCount, setAlphabetCount] = useState(0);
   const [alreadyConverted, setAlreadyConverted] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const loading = useSelector((state) => state.resource.loading);
   const [transferQuery, setTransferQuery] = useState({
     chit_id: "",
     full_name: "",
@@ -209,7 +213,7 @@ const ModalComponent = ({
   //     }))
   //   }
   // }, [transferedData]);
-  const [currentPage, setCurrentPage] = useState(0); 
+  const [currentPage, setCurrentPage] = useState(0);
   const handleNextPage = () => {
     setCurrentPage(currentPage + 1);
   };
@@ -450,7 +454,20 @@ const ModalComponent = ({
   };
 
   const handleSubmit = async () => {
-    setLoading(true);
+    if (loadingRedux) {
+      <>
+        <Dialog
+          open={true}
+          sx={{
+            "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
+              backgroundColor: "#ffffff4f",
+            },
+          }}
+        >
+          <Loader />
+        </Dialog>
+      </>;
+    }
     const updatedData = {
       ...seriesCreation,
       chit_id: `MC${seriesCreation.chit_id}`.toUpperCase(),
@@ -484,24 +501,35 @@ const ModalComponent = ({
           })
         );
         await dispatch(fetchDynamicResource({ resourceType: "getAllChits" }));
-        setLoading(false);
+
         onClose();
         update();
       } else {
-        setLoading(false);
         console.error(
           "Error submitting form:",
           response?.message || "Unknown error"
         );
       }
     } catch (error) {
-      setLoading(false);
       console.error("Error submitting form:", error);
     }
   };
 
   const handleApprovedDev = async () => {
-    setLoading(true);
+    if (loadingRedux) {
+      <>
+        <Dialog
+          open={true}
+          sx={{
+            "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
+              backgroundColor: "#ffffff4f",
+            },
+          }}
+        >
+          <Loader />
+        </Dialog>
+      </>;
+    }
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -520,17 +548,15 @@ const ModalComponent = ({
             resourceType: "getGroups",
           })
         );
-        setLoading(false);
+
         onClose();
       } else {
-        setLoading(false);
         console.error(
           "Failed to approve admin:",
           response?.message || "Unknown error"
         );
       }
     } catch (error) {
-      setLoading(false);
       console.error("Error while approving admin:", error);
     }
   };
@@ -538,18 +564,18 @@ const ModalComponent = ({
   const handleTransferApproved = async () => {
     const PostData = {
       updated_by: role,
-      ...(role === "general_manager"
+      ...(role === "General Manager-Development"
         ? { transfer_first_approval: true }
-        : role === "senior_manager"
+        : role === "Senior Manager-Development"
         ? { transfer_final_approval: true }
         : null),
     };
     const response = await dispatch(
       createDynamicResource({
         resourceType:
-          role === "general_manager"
+          role === "General Manager-Development"
             ? "transferFirstApproval"
-            : role === "senior_manager"
+            : role === "Senior Manager-Development"
             ? "transferFinalApproval"
             : null,
         applicantId: selectedData?.applicant_id,
@@ -599,23 +625,6 @@ const ModalComponent = ({
     }));
   };
 
-  {
-    loading && (
-      <Fragment>
-        <Dialog
-          open={true}
-          sx={{
-            "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
-              backgroundColor: "#ffffff4f",
-            },
-          }}
-        >
-          <Loader />
-        </Dialog>
-      </Fragment>
-    );
-  }
-
   const handleAddInput = () => {
     setInputFields([...inputFields, { id: inputFields.length + 1, value: "" }]);
   };
@@ -632,11 +641,10 @@ const ModalComponent = ({
     );
   };
 
-
   const handleBranchAdd = async () => {
     const newBranch = {
       branches: inputFields.map((field) => field.value),
-      created_by:role
+      created_by: role,
     };
     try {
       await dispatch(
@@ -659,8 +667,8 @@ const ModalComponent = ({
     setInputFields([{ id: 1, value: "" }]);
     onClose(false);
   };
-const [updatee,setUpdatee] = useState()
- 
+  const [updatee, setUpdatee] = useState();
+
   const getAllBranchList = getAllBranch?.branches?.map((item) => ({
     id: item.id,
     name: item.branch,
@@ -966,6 +974,21 @@ const [updatee,setUpdatee] = useState()
       toast.error(error, "Error deleting department:");
     }
   };
+
+  if (loading) {
+    <>
+      <Dialog
+        open={true}
+        sx={{
+          "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
+            backgroundColor: "#ffffff4f",
+          },
+        }}
+      >
+        <Loader />
+      </Dialog>
+    </>;
+  }
   return (
     <Modal
       open={open}
@@ -1697,7 +1720,7 @@ const [updatee,setUpdatee] = useState()
                   flexWrap: "wrap",
                 }}
               >
-                {role === "admin" && selectedData ? (
+                {role === "Admin" && selectedData ? (
                   <>
                     <TouchButton text={"Reject"} error onClick={onClose} />
                     <TouchButton text={"Accept"} onClick={handleApprovedDev} />
@@ -1862,22 +1885,22 @@ const [updatee,setUpdatee] = useState()
                 </Box>
                 {[
                   "emp_id",
-                  "associates",
-                  "manager",
-                  "general_manager",
-                  "hr",
+                  "Associates-Development",
+                  "Assistant Manager-Development",
+                  "General Manager-Development",
+                  "Senior Manager-Human Resource",
                 ].includes(role) &&
                   !selectedData?.chit_id && (
                     <TouchButton text={"Submit"} onClick={transferSubmit} />
                   )}
-                {role == "general_manager" &&
+                {role == "General Manager-Development" &&
                   selectedData?.transfer_first_approval == false && (
                     <TouchButton
                       text={"first Approved"}
                       onClick={handleTransferApproved}
                     />
                   )}
-                {role == "senior_manager" &&
+                {role == "Senior Manager-Development" &&
                   selectedData?.transfer_final_approval == false && (
                     <TouchButton
                       text={"final Approved"}
@@ -2266,9 +2289,18 @@ const [updatee,setUpdatee] = useState()
                   zIndex: 55555,
                 }}
               >
-                <TouchButton text={"Cancel"} error onClick={onClose} style={{marginLeft:1}}/>
+                <TouchButton
+                  text={"Cancel"}
+                  error
+                  onClick={onClose}
+                  style={{ marginLeft: 1 }}
+                />
                 <Box>
-                  <TouchButton text={"Add"} onClick={handleAddDepartments} style={{marginLeft:-13}}/>
+                  <TouchButton
+                    text={"Add"}
+                    onClick={handleAddDepartments}
+                    style={{ marginLeft: -13 }}
+                  />
                 </Box>
               </Box>
             </Grid>
@@ -2353,7 +2385,11 @@ const [updatee,setUpdatee] = useState()
               >
                 <TouchButton text={"Cancel"} error onClick={onClose} />
                 <Box>
-                  <TouchButton text={"Add"} onClick={handleAddDesignation} style={{marginLeft:-13}}/>
+                  <TouchButton
+                    text={"Add"}
+                    onClick={handleAddDesignation}
+                    style={{ marginLeft: -13 }}
+                  />
                 </Box>
               </Box>
             </Grid>
@@ -2438,7 +2474,11 @@ const [updatee,setUpdatee] = useState()
               >
                 <TouchButton text={"Cancel"} error onClick={onClose} />
                 <Box>
-                  <TouchButton text={"Add"} onClick={handleAddRoles} style={{marginLeft:-13}}/>
+                  <TouchButton
+                    text={"Add"}
+                    onClick={handleAddRoles}
+                    style={{ marginLeft: -13 }}
+                  />
                 </Box>
               </Box>
             </Grid>
@@ -2467,7 +2507,7 @@ const [updatee,setUpdatee] = useState()
                 onChange={(e) => setAttributeUpdate(e.target.value)}
               />
             </Grid>
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12} >
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
               <Box
                 sx={{
                   display: "flex",
@@ -2490,7 +2530,7 @@ const [updatee,setUpdatee] = useState()
         )}
         {updateDesignationCretion && (
           <Grid container spacing={2}>
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12} >
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
               <DropDown
                 isLabel
                 label={"Update Designation"}
@@ -2510,7 +2550,7 @@ const [updatee,setUpdatee] = useState()
                 onChange={(e) => setAttributeUpdate(e.target.value)}
               />
             </Grid>
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12} >
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
               <Box
                 sx={{
                   display: "flex",
@@ -2553,7 +2593,7 @@ const [updatee,setUpdatee] = useState()
                 onChange={(e) => setAttributeUpdate(e.target.value)}
               />
             </Grid>
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12} >
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
               <Box
                 sx={{
                   display: "flex",
@@ -2596,7 +2636,7 @@ const [updatee,setUpdatee] = useState()
                 onChange={(e) => setAttributeUpdate(e.target.value)}
               />
             </Grid>
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12} >
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
               <Box
                 sx={{
                   display: "flex",
@@ -2639,7 +2679,7 @@ const [updatee,setUpdatee] = useState()
                 onChange={(e) => setAttributeUpdate(e.target.value)}
               />
             </Grid>
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12} >
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
               <Box
                 sx={{
                   display: "flex",
@@ -2682,7 +2722,7 @@ const [updatee,setUpdatee] = useState()
                 onChange={(e) => setAttributeUpdate(e.target.value)}
               />
             </Grid>
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12} >
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
               <Box
                 sx={{
                   display: "flex",
