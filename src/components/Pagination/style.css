@@ -168,3 +168,8 @@ a {
 .navigation .next{
   border-left: 10px solid transparent;
 }
+@media screen and (max-width:500px) {
+  .pagination a {
+    width: 21px;
+  }
+}

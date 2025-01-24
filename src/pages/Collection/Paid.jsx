@@ -254,6 +254,7 @@ export default function Paid() {
                   openTransferModal={openTransferModal}
                   back={backwardModal}
                   updateData={updateData}
+                  setShowForm={setPaidShowForm}
                 />
               </Box>
             )}

@@ -19,6 +19,7 @@ import {
   Box,
   Grid,
   Checkbox,
+  useTheme
 } from "@mui/material";
 import Loader from "./loader/Loader";
 import DropDown from "./DropDown";
@@ -86,6 +87,7 @@ const TableComponent = ({
     dropdown: {},
     date: {},
   });
+  const theme = useTheme();
   React.useEffect(() => {
     if (result) {
       setSelected(result);
@@ -621,8 +623,8 @@ const TableComponent = ({
         </Table>
       </StyledTableContainer>
       {!selectedPagination && (
-        <div
-          style={{
+        <Box
+          sx={{
             display: "flex",
             justifyContent: "flex-end",
             alignItems: "center",
@@ -632,6 +634,12 @@ const TableComponent = ({
             fontWeight: 400,
             color: "whitesmoke",
             gap: "0.5rem",
+            width:"auto",
+            [theme.breakpoints.down(650)]:{
+              flexDirection:"column",
+              marginTop:"1rem",
+              gap:"1rem"
+            }
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
@@ -667,7 +675,7 @@ const TableComponent = ({
             totalPages={totalPages}
             onPageChange={handlePageChange}
           />
-        </div>
+        </Box>
       )}
     </div>
   );

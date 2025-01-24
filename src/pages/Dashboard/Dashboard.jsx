@@ -417,7 +417,7 @@ const Dashboard = () => {
               style={{ width: 120, height: 50, marginLeft: 2 }}
               alt="Avatar"
             />
-            <span
+             <span
               className="name"
               style={{ paddingLeft: "10px", color: font_color }}
             >
@@ -512,8 +512,11 @@ const Dashboard = () => {
               className={`current`}
               style={{
                 textAlign: "center",
-                marginLeft: isSidebarVisible ? "12rem" : "4rem", // Dynamic margin
+                marginLeft: isSidebarVisible ? "12rem" : "4rem", 
+                marginTop:".5rem",
                 transition: "margin-left 0.3s",
+                fontSize:"16px",
+                fontFamily:"Garet"
               }}
             >
               {formattedPath}

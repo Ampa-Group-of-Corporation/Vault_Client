@@ -23,6 +23,7 @@ import Attributes from "../components/Attributes";
 import Spinner from "../components/Spinner";
 import GetSingleChit from "../pages/Development/GetSingleChit";
 import ChangePassword from "../components/ChangePassword";
+// import DashboardLayout from "../pages/DashboardLayout";
 
 const Router = () => {
   const development = [
@@ -65,7 +66,8 @@ const Router = () => {
 
     {
       path: "/",
-      element: <ProtectedRoute />,
+      // element: <ProtectedRoute />,
+      element:<DashboardLayout/>,
       children: [
         // { path: "groupSeries", element: <GroupSeries /> },
         { path: "/home", element: <Home /> },

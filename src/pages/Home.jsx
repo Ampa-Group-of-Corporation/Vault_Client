@@ -1,13 +1,13 @@
 import React from "react";
-import { bg_color, font_color } from "../utills/style";
 import primary_logo from "../components/assets/primary_Logo.png";
-import { Box, Grid } from "@mui/material";
+import { Box } from "@mui/material";
 import img from "../components/assets/Vector (1).png";
 import img_1 from "../components/assets/sack-dollar-solid 1.png";
 import img_2 from "../components/assets/coins-solid 1.png";
 import img_3 from "../components/assets/circle-dollar-to-slot-solid 1.png";
 import img_4 from "../components/assets/piggy-bank-solid 1.png";
 import img_5 from "../components/assets/Vector (2).png";
+
 const Home = () => {
   return (
     <section class="home">
@@ -17,7 +17,7 @@ const Home = () => {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          gap: "1rem",
+          gap: "2rem",
         }}
       >
         <Box
@@ -28,14 +28,14 @@ const Home = () => {
             alignItems: "center",
           }}
         >
-          <Box sx={{ width: "625px" ,marginTop:"-2rem"}}>
+          <div className="primary_img">
             <img
               src={primary_logo}
               alt="primary_logo"
               style={{ width: "100%", "--i": 1 }}
               className="description"
             />
-          </Box>
+          </div>
         </Box>
         <Box
           sx={{
@@ -53,7 +53,6 @@ const Home = () => {
           <p
             style={{
               letterSpacing: "0.25px",
-              // fontSize: "16px",
               fontWeight: 500,
               "--i": 3,
             }}
@@ -80,7 +79,6 @@ const Home = () => {
           <p
             style={{
               letterSpacing: "0.25px",
-              // fontSize: "16px",
               fontWeight: 500,
               "--i": 5,
             }}

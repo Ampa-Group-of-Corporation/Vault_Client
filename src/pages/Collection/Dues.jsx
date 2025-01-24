@@ -16,6 +16,7 @@ import {
   getResourceCode,
 } from "../../redux/resourceSlice";
 import { IoIosArrowBack } from "react-icons/io";
+import Helpers from "../../utills/Helpers";
 
 const allAplicationHeading = [
   { id: 1, head: "id" },
@@ -32,6 +33,7 @@ export default function Dues() {
   const [DueShowForm, setDueShowForm] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalType, setModalType] = useState("");
+  const [installment, setIntallment] = useState([]);
   const [selectedRowData, setSelectedRowData] = useState(null);
   const loading = useSelector((state) => state.resource.loading);
   const [hoverIndex, setHoverIndex] = useState(null);
@@ -68,12 +70,13 @@ export default function Dues() {
   const getInstaments = async (applicant_id) => {
     if (!applicant_id) return;
     try {
-      await dispatch(
+      const response = await dispatch(
         fetchDynamicResource({
           resourceType: "getInstallmentsById",
           applicantId: applicant_id,
         })
       );
+      setIntallment(response.payload.data.installments);
     } catch (e) {
       console.error("Error fetching installments:", e);
     }
@@ -159,6 +162,18 @@ export default function Dues() {
       name: "records",
     },
   ];
+
+  const calculateExcessAmount = (chit_id, installment) => {
+    if (!chit_id || !installment || !installment.length) return 0;
+    const getInsTotal = Helpers.convertValue(chit_id);
+    const paidDueTotal = installment.reduce(
+      (acc, item) => (item.ins_paid === "paid" ? acc + item.ins_due : acc),
+      0
+    );
+    return Math.round(getInsTotal - paidDueTotal);
+  };
+  
+
   return (
     <div>
       <Card
@@ -235,17 +250,11 @@ export default function Dues() {
                     <Loader />
                   </Dialog>
                 ) : (
-                  // <TableComponent
-                  //   heading={allAplicationHeading}
-                  //   rows={applicationChitMatch}
-                  //   openModal={true}
-                  //   selectedData={openApplicationModel}
-                  // />
                   <TableComponent
                     heading={allAplicationHeading}
                     rows={applicationChitMatch}
                     openModal={true}
-                    selectedData={openApplicationModel} // Pass the row data to the function
+                    selectedData={openApplicationModel}
                   />
                 )}
               </Box>
@@ -276,7 +285,11 @@ export default function Dues() {
                   modelDues
                   modalForm
                   openTransferModal
-                  getIns={getInstaments}
+                  getInstallment={installment}
+                  excessAmount={(chit_id, installment) =>
+                    calculateExcessAmount(chit_id, installment)
+                  }
+                  setShowForm={setDueShowForm}
                 />
               </Box>
             )}

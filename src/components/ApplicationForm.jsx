@@ -316,7 +316,10 @@ const ApplicationForm = ({
   getAllAttribute,
   groupedData,
   updateData,
-  employeeList
+  employeeList,
+  setShowForm,
+  getInstallment,
+  excessAmount
 }) => {
   const [selected, setSelected] = useState(data[0].name);
   const [sliderValue, setSliderValue] = useState([5, 30]);
@@ -361,11 +364,7 @@ const ApplicationForm = ({
   );
   const { pathname } = useLocation();
   const currentIndex = data.findIndex((item) => item.name === selected);
-  const getAllChits = useSelector((state) =>
-    getResourceCode(state, "getAllChits")
-  );
-  const getSingleInstallment = useSelector((state) =>
-    getResourceCode(state, "getInstallmentsById")
+  const getAllChits = useSelector((state) => state.resource.globalStore.getAllChits
   );
   const [isAddTaxDetailsOpen, setIsAddTaxDetailsOpen] = useState(false);
   const {id} = useParams();
@@ -605,6 +604,7 @@ const ApplicationForm = ({
         })
       ).unwrap();
       if (response.status === 200 || response.payload.status === 200) {
+        setShowForm(false)
         await dispatch(
           fetchDynamicResource({
             resourceType: "getInstallmentsById",
@@ -766,9 +766,15 @@ const ApplicationForm = ({
     }));
   };
 
+  useEffect(()=>{
+    if(!getAllChits){
+      dispatch(fetchDynamicResource({resourceType:"getAllChits"}))
+    }
+  },[dispatch,getAllChits])
+
   const cachedData = useMemo(() => getAllChits, []);
 
-  const getallChit = cachedData.map((chit) => ({
+  const getallChit = cachedData?.map((chit) => ({
     id: chit.id,
     name: chit.name,
   }));
@@ -865,7 +871,7 @@ const ApplicationForm = ({
         })
       ).unwrap();
       if (response.status === 200) {
-        setSelected(data[0].name);
+        setShowForm(false);
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllApplications" })
         );
@@ -901,7 +907,7 @@ const ApplicationForm = ({
         })
       );
       if (response.payload.status === 200) {
-        setSelected(data[0].name);
+        setShowForm(false);
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllApplications" })
         );
@@ -941,7 +947,7 @@ const ApplicationForm = ({
       setTriggerReconsiderAlert(false);
       setReconsiderInputValue("");
       if (response.payload.status === 200) {
-        setSelected(data[0].name);
+        setShowForm(false);
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllApplications" })
         );
@@ -987,7 +993,7 @@ const ApplicationForm = ({
       );
     
       if (approvalResponse.payload.status === 200) {
-        setSelected(data[0].name);
+        setShowForm(false);
         await dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
         const preAppResponse = await dispatch(
           fetchDynamicResource({
@@ -1033,10 +1039,13 @@ const ApplicationForm = ({
         })
       );
       if (response.payload.status === 200) {
-        setSelected(data[0].name);
+        setShowForm(false);
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllApplications" })
         );
+        await dispatch(
+          fetchDynamicResource({resourceType : "getAllPaidInstallments"})
+        )
       }
     } catch (e) {
       Helpers.notifyError(e);
@@ -1081,10 +1090,13 @@ const ApplicationForm = ({
         })
       );
       if (response.payload.status === 200) {
-        setSelected(data[0].name);
+        setShowForm(false);
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllApplications" })
         );
+        await dispatch(
+          fetchDynamicResource({resourceType : "getAllPaidInstallments"})
+        )
       }
     } catch (e) {
       Helpers.notifyError(e);
@@ -1119,7 +1131,7 @@ const ApplicationForm = ({
         })
       );
       if (response.payload.status === 200) {
-        setSelected(data[0].name);
+        setShowForm(false);
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllApplications" })
         );
@@ -1165,7 +1177,7 @@ const ApplicationForm = ({
             resourceType: "getAllEmployees",
           })
         );
-        setSelected(data[0].name);
+        setShowForm(false);
         setNewHrData({
           ...defaultQuery,
           ot_applicable: "",
@@ -1351,10 +1363,10 @@ const ApplicationForm = ({
     id: index + 1,
     name: e.full_name,
   }));
+
   const getrefCode = employeeList?.find(
     (e) => e.full_name === refCode
   )?.ref_code;
-
 
   const isHRPath = pathname === "/hr" || pathname === "/hr/employeelist";
 
@@ -1377,7 +1389,7 @@ const ApplicationForm = ({
   ];
 
   const formLabel = isHRPath
-    ? commonApplicationLabels.map((label) => label.name)
+    ? commonApplicationLabels?.map((label) => label.name)
     : [
         ...commonApplicationLabels,
         { id: 9, name: "Passport", key: "passport" },
@@ -1442,7 +1454,7 @@ const ApplicationForm = ({
         const key = label.key;
         return editApplication[key];
       });
-      setEditSelectedDocuments(matchedLabels.map((label) => label.name));
+      setEditSelectedDocuments(matchedLabels?.map((label) => label.name));
     }
   }, []);
 
@@ -1600,16 +1612,21 @@ const ApplicationForm = ({
             "Content-Type": "multipart/form-data",
           },
           successMessage: "Application created successfully",
-          errorMessage: "Application creation failed",
+          // errorMessage: "Application creation failed",
         })
       ).unwrap();
-  
       if (response?.payload?.status === 200 || response?.status === 200) {
         await dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
         resetForm();
       }
     } catch (error) {
-      console.error("Failed to create application", error);
+      Helpers.notifyError( error,{
+          style: {
+            height: "150px",
+            width: "450px", 
+          },
+      });
+  
     }
   };
   
@@ -1881,14 +1898,18 @@ const ApplicationForm = ({
             : "Failed to update application",
         })
       ).unwrap();
+      console.log(response, "response...");
+
       if (response.status === 200) {
+        setShowForm(false);
         if (!isHRPath) {
           await dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
         } else {
           await dispatch(fetchDynamicResource({ resourceType: "getAllEmployees" }));
         }
         updateData();
-        setSelected(data[0].name);
+        ;
+        
       }
     } catch (e) {
       console.log(e.message);
@@ -1944,7 +1965,7 @@ const ApplicationForm = ({
   };
   useEffect(() => {
     if (editGroupCreation?.bid_range) {
-      const savedRange = editGroupCreation.bid_range.split("-").map(Number);
+      const savedRange = editGroupCreation.bid_range.split("-")?.map(Number);
       setSliderValue(savedRange);
     }
   }, [editGroupCreation]);
@@ -2058,7 +2079,6 @@ const ApplicationForm = ({
         `addTaxDetails?group_id=${editGroupCreation.group_id}`,
         taxData
       );
-
       if (response.status === 200) {
         toast.success("Tax details created successfully!");
       }
@@ -2160,6 +2180,8 @@ const ApplicationForm = ({
       next_auction_date: date.target.value,
     });
   };
+  
+
 
   if (loadingRedux) {
     return (
@@ -2175,7 +2197,6 @@ const ApplicationForm = ({
       </Dialog>
     );
   }
-
   return (
     <>
       {modalForm && (
@@ -4023,7 +4044,7 @@ const ApplicationForm = ({
                           mt={3}
                           paddingLeft={"16px"}
                         >
-                          {formLabel.map((label) => {
+                          {formLabel?.map((label) => {
                             const key = label.key;
 
                             if (selectedDocuments.includes(label.name)) {
@@ -5720,6 +5741,7 @@ const ApplicationForm = ({
                                 name={"undertaking_months"}
                                 value={editApplication?.undertaking_months}
                                 onChange={handleSuretyChange}
+                                number
                               />
                             </Grid>
                           )}
@@ -5921,11 +5943,11 @@ const ApplicationForm = ({
                                 selectedData?.surety_type == null ? (
                                 <Box
                                   sx={{ float: "left" }}
-                                  onClick={() => setSelected(data[0].name)}
+                                  onClick={() => setShowForm(false)}
                                 >
                                   <SubmitButton text={"Cancel"} />
                                 </Box>
-                              ) : null}
+                              ) : null }
                             </Grid>
                             <Grid
                               item
@@ -6527,6 +6549,7 @@ const ApplicationForm = ({
                                   name={"undertaking_months"}
                                   value={editApplication?.undertaking_months}
                                   onChange={handleSuretyChange}
+                                  number
                                 />
                               </Grid>
                             )}
@@ -6768,7 +6791,7 @@ const ApplicationForm = ({
                                   selectedData?.surety_type == null ? (
                                   <Box
                                     sx={{ float: "left" }}
-                                    onClick={() => setSelected(data[0].name)}
+                                    onClick={() => setShowForm(false)}
                                   >
                                     <SubmitButton text={"Cancel"} />
                                   </Box>
@@ -6995,7 +7018,7 @@ const ApplicationForm = ({
                           mt={3}
                           paddingLeft={"16px"}
                         >
-                          {formLabel.map((label) => {
+                          {formLabel?.map((label) => {
                             const key = label.key;
                             if (editSelectedDocuments.includes(label.name)) {
                               return (
@@ -7071,15 +7094,20 @@ const ApplicationForm = ({
                         <InputComponent
                           isLabel
                           label={"No Of Ins Dues"}
-                          value={editApplication?.ins_no}
+                          value={String(editApplication.ins_no)}
                           size={"small"}
+                          disabled
                         />
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <InputComponent
                           isLabel
                           label={"Excess Amount"}
-                          // value={editApplication?.branch}
+                          value={
+                            getInstallment?.length > 0
+                              ? excessAmount(getInstallment[0]?.chit_id, getInstallment)
+                              : ""
+                          }
                           size={"small"}
                           disabled
                         />
@@ -7088,7 +7116,7 @@ const ApplicationForm = ({
                         <InputComponent
                           isLabel
                           label={"No Of Ins Due Amount"}
-                          value={editApplication?.ins_due}
+                          value={String(editApplication?.ins_due)}
                           size={"small"}
                         />
                       </Grid>
@@ -7117,7 +7145,7 @@ const ApplicationForm = ({
                         <InputComponent
                           isLabel
                           label="No Of Ins Due"
-                          value={editApplication?.ins_no}
+                          value={String(editApplication?.ins_no)}
                           onChange={handleCollectionChange}
                           size="small"
                         />
@@ -7246,7 +7274,7 @@ const ApplicationForm = ({
                           isLabel
                           label="Amount"
                           name="available_amount"
-                          value={editApplication?.ins_due}
+                          value={String(editApplication?.ins_due)}
                           size="small"
                           onChange={handleCollectionChange}
                         />
@@ -7316,7 +7344,7 @@ const ApplicationForm = ({
                         </div>
                         <TableComponent
                           heading={installmentDues}
-                          rows={getSingleInstallment?.installments}
+                          rows={getInstallment}
                         />
                       </Box>
                     </Grid>

@@ -41,6 +41,10 @@ body{
   overflow: hidden;
   padding-inline: 3rem;
 }
+.primary_img{
+  width: 625px;
+  height: 260px;
+}
 
 .description {
   animation: fadeUp 0.5s linear 1 forwards;
@@ -192,7 +196,21 @@ body{
   }
 
 }
+@media screen and (max-width:539px){
+  .users-color-container{
+    display: none;
+  }
+  .primary_img{
+    width: 500px;
+    height: 220px;
+  }
+}
 
+@media screen and (max-width:400px){
+  .primary_img{
+    width: 450px;
+  }
+}
 
 @keyframes spinner-fade9234 {
   0% {

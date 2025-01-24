@@ -94,7 +94,7 @@ const DropDown = ({
 
   let chits;
   if (itemsToShow) {
-    chits = filteredOptions.slice(0, itemsToShow)?.map((chit) => ({
+    chits = filteredOptions?.slice(0, itemsToShow)?.map((chit) => ({
       id: chit.id,
       name: chit.name,
     }));

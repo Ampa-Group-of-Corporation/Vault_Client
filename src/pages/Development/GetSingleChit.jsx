@@ -72,7 +72,7 @@ export default function GetSingleChit() {
     }
   }, [getAllBranch]);
 
-  const branch = getAllBranch.branches?.map((item) => ({
+  const branch = getAllBranch?.branches?.map((item) => ({
     id: item?.id,
     name: item?.branch,
   }));
@@ -172,13 +172,13 @@ export default function GetSingleChit() {
   },[]);
 
   const fillteredApp = selectedChitList?.filter(
-    (app) => app?.app_status !== "Application Transfered"
+    (app) => (app?.app_status !== "Application Transfered" && app.app_final_approval === true)
   );
   const applicationChitMatch = fillteredApp?.filter((e) => {
     const filterdName = filterState.searchFilter
       ? e.full_name?.toLowerCase().includes(filterState.searchFilter)
       : true;
-      const branchMatch = filterState.filteredall
+      const branchMatch = filterState?.filteredall
       ? e.branch?.toLowerCase().includes(filterState.filteredall.toLowerCase())
       : true;
 
@@ -354,6 +354,7 @@ export default function GetSingleChit() {
                   selectedData={selectedRowData}
                   modelApplication
                   updateData={updateData}
+                  setShowForm={setShowForm}
                 />
               )}
             </Box>

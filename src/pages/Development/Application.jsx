@@ -982,6 +982,7 @@ const Application = () => {
                   setHoverIndex={setHoverIndex}
                   selectedData={selectedRowData}
                   modelApplication
+                  setShowForm={setShowForm}
                 />
               )}
               {selected === 1 && (
