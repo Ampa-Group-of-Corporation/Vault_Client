@@ -291,11 +291,16 @@ const Dashboard = () => {
     },
   ];
 
-  const [isBlurred, setIsBlurred] = useState(false);
+  // const [isBlurred, setIsBlurred] = useState(false);
+  // const location = useLocation();
 
-  const handleIconClick = () => {
-    setIsBlurred(!isBlurred);
-  };
+  // const handleIconClick = () => {
+  //   setIsBlurred(!isBlurred);
+  // };
+
+  // useEffect(() => {
+  //   setIsBlurred(false);
+  // }, [location.pathname]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -417,7 +422,7 @@ const Dashboard = () => {
               style={{ width: 120, height: 50, marginLeft: 2 }}
               alt="Avatar"
             />
-            <span
+             <span
               className="name"
               style={{ paddingLeft: "10px", color: font_color }}
             >
@@ -512,8 +517,11 @@ const Dashboard = () => {
               className={`current`}
               style={{
                 textAlign: "center",
-                marginLeft: isSidebarVisible ? "12rem" : "4rem", // Dynamic margin
+                marginLeft: isSidebarVisible ? "12rem" : "4rem", 
+                marginTop:".5rem",
                 transition: "margin-left 0.3s",
+                fontSize:"16px",
+                fontFamily:"Garet"
               }}
             >
               {formattedPath}
@@ -564,7 +572,6 @@ const Dashboard = () => {
                         style={{ width: "minContent", cursor: "pointer" }}
                         onClick={(e) => {
                           e.stopPropagation();
-                          handleIconClick();
                         }}
                       />
                     }
@@ -585,15 +592,16 @@ const Dashboard = () => {
         <Box sx={{ width: "100%", height: "100vh" }} className="cont_1">
           <Box className="sidebar-content" sx={{ flexGrow: 1, p: 1 }}>
             <DrawerHeader />
-            <div
+            {/* <div
               style={{
                 filter: isBlurred ? "blur(4px)" : "none",
                 transition: "filter 0.3s ease-in-out",
                 position: "relative",
               }}
-            >
+              onClick={() => setIsBlurred(false)}
+            > */}
               <Outlet />
-            </div>
+            {/* </div> */}
           </Box>
         </Box>
       </div>

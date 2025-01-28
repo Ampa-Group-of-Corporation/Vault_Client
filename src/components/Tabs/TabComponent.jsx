@@ -2,19 +2,15 @@ import React, { useEffect, useState } from "react";
 import { styled } from "@mui/material/styles";
 import Tabs from "@mui/material/Tabs";
 import Tab from "@mui/material/Tab";
-import Box from "@mui/material/Box";
+import { Box, useTheme } from "@mui/material";
 import { background_color, btn_color } from "../../utills/style";
 import Cookies from "universal-cookie";
-const AntTabs = styled(Tabs)({
-  // "& .MuiBox-root .css-8atqhb":{
-  // width:'fitContent'
-  // },
 
+const AntTabs = styled(Tabs)({
   "& .MuiTabs-indicator": {
     backgroundColor: "transparent",
   },
   "& .MuiTabs-flexContainer": {
-    // border: "1px solid black",
     width: "auto",
     padding: "10px 7px",
     borderRadius: 4,
@@ -36,7 +32,6 @@ const AntTabs = styled(Tabs)({
 const AntTab = styled((props) => <Tab disableRipple {...props} />)(
   ({ theme }) => ({
     textTransform: "none",
-    // width: 96,
     minHeight: 32,
     borderRadius: 4,
     padding: "9px",
@@ -71,6 +66,7 @@ const TabComponent = ({ data, setSelected, selected, variable }) => {
     const cachedValue = cookies.get("selectedValue");
     return cachedValue ? parseInt(cachedValue, 10) : 0;
   });
+  const theme = useTheme();
 
   const handleChange = (event, newValue) => {
     setValue(newValue);
@@ -92,12 +88,14 @@ const TabComponent = ({ data, setSelected, selected, variable }) => {
   }, [selected]);
 
   return (
-    <Box sx={{ width: "fit-content" }}>
       <Box
         sx={{
           bgcolor: background_color,
           borderRadius: "5px",
           backdropFilter: "blur(10px)",
+          maxWidth: {
+            sm: "fit-content", 
+          },
         }}
       >
         <AntTabs value={value} onChange={handleChange} aria-label="ant example">
@@ -110,7 +108,6 @@ const TabComponent = ({ data, setSelected, selected, variable }) => {
           )}
         </AntTabs>
       </Box>
-    </Box>
   );
 };
 export default TabComponent;

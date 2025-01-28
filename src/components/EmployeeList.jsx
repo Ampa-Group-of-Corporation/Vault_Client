@@ -261,6 +261,7 @@ const EmployeeList = () => {
                 selectedData={selectedSeries}
                 modelApplication
                 employeeList={employee}
+                setShowForm={setShowForm}
               />
             </Box>
           )}
