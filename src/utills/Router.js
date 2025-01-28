@@ -66,8 +66,8 @@ const Router = () => {
 
     {
       path: "/",
-      // element: <ProtectedRoute />,
-      element:<DashboardLayout/>,
+      element: <ProtectedRoute />,
+      // element:<DashboardLayout/>,
       children: [
         // { path: "groupSeries", element: <GroupSeries /> },
         { path: "/home", element: <Home /> },

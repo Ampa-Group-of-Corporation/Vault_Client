@@ -39,7 +39,7 @@ import { applicationData } from "../../utills/testingArr";
 import { IoIosArrowBack } from "react-icons/io";
 import { toast } from "react-toastify";
 import Helpers from "../../utills/Helpers";
-// import { useLoader } from "../../components/loader/UseLoader";
+import Cookies from "universal-cookie";
 
 const tabNames = [
   { id: 1, name: "All" },
@@ -326,6 +326,8 @@ const Application = () => {
   const [modalType, setModalType] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [selectedRowData, setSelectedRowData] = useState(false);
+  const Cookie = new Cookies()
+  const role = Cookie.get("emp_role")
   const employeeList = useSelector(
     (state) => state.resource.globalStore.getAllEmployees
   );
@@ -338,7 +340,17 @@ const Application = () => {
   const getAllBranch = useSelector((state) =>
     getResourceCode(state, "getAllBranches")
   );
-
+ 
+  const tabNames = [
+    { id: 1, name: "All" },
+    { id: 2, name: "Add" },
+    { id: 3, name: "Transfer" },
+    { id: 4, name: "Convert" },
+    { id: 5, name: "Removed" },
+    { id: 6, name: "Rejected" },
+    { id: 7, name: "Surety" },
+    ...(role === "Associates-Development" ? [{ id: 8, name: "ReConsider" }] : []),
+  ];  
 
   const getAllChits = useSelector(
     (state) => state.resource.globalStore.getAllChits
@@ -433,7 +445,7 @@ const Application = () => {
       (item?.ins_first_approval && item.ins_final_approval) === true
   );
 
-  const rejectedApp = devApplication?.filter(
+  const rejectedApp = applications?.filter(
     (item) => item.reject_app === true
   );
   const handleChitId = (e) => {
@@ -472,6 +484,7 @@ const Application = () => {
       }));
     }
   };
+
   const handleSearch = (e) => {
     const searchValue = e.target.value;
     if (selected === 0) {
@@ -498,8 +511,9 @@ const Application = () => {
   };
 
   const fillteredApp = applications?.filter(
-    (app) => app?.app_status !== "Application Transfered",
+    (app) => app?.app_status !== "Application Transfered" && app?.app_status !== "Application Reconsider" && app.app_status !== "Application Rejected",
   );
+
   const applicationChitMatch = fillteredApp?.filter((e) => {
     const chitIdMatch = filterState.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())

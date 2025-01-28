@@ -291,11 +291,16 @@ const Dashboard = () => {
     },
   ];
 
-  const [isBlurred, setIsBlurred] = useState(false);
+  // const [isBlurred, setIsBlurred] = useState(false);
+  // const location = useLocation();
 
-  const handleIconClick = () => {
-    setIsBlurred(!isBlurred);
-  };
+  // const handleIconClick = () => {
+  //   setIsBlurred(!isBlurred);
+  // };
+
+  // useEffect(() => {
+  //   setIsBlurred(false);
+  // }, [location.pathname]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -567,7 +572,6 @@ const Dashboard = () => {
                         style={{ width: "minContent", cursor: "pointer" }}
                         onClick={(e) => {
                           e.stopPropagation();
-                          handleIconClick();
                         }}
                       />
                     }
@@ -588,15 +592,16 @@ const Dashboard = () => {
         <Box sx={{ width: "100%", height: "100vh" }} className="cont_1">
           <Box className="sidebar-content" sx={{ flexGrow: 1, p: 1 }}>
             <DrawerHeader />
-            <div
+            {/* <div
               style={{
                 filter: isBlurred ? "blur(4px)" : "none",
                 transition: "filter 0.3s ease-in-out",
                 position: "relative",
               }}
-            >
+              onClick={() => setIsBlurred(false)}
+            > */}
               <Outlet />
-            </div>
+            {/* </div> */}
           </Box>
         </Box>
       </div>

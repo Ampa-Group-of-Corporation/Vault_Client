@@ -19,6 +19,7 @@ import {
   fetchDynamicResource,
   getResourceCode,
 } from "../../redux/resourceSlice";
+import { Link } from "react-router-dom";
 
 const Dashboard = () => {
   const [hoverIndex, setHoverIndex] = useState(null);
@@ -130,7 +131,7 @@ const Dashboard = () => {
               background:"#6082b6"
             }}}/>
             </Link>
-          );
+          )
         }
         return null;
       },

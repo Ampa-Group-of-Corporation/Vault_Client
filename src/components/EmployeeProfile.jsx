@@ -1,4 +1,4 @@
-import { Box, Card, Dialog, Grid } from "@mui/material";
+import { Box, Card, Dialog, Grid, useTheme } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import moment from "moment";
 import { FaFileDownload } from "react-icons/fa";
@@ -14,6 +14,7 @@ const EmployeeProfile = () => {
   const currentDate = moment(new Date()).format("DD-MM-YYYY");
   const dispatch = useDispatch();
   const [day, month, year] = currentDate.split("-");
+  const theme = useTheme();
   const months = {
     1: "Jan",
     2: "Feb",
@@ -42,14 +43,18 @@ const EmployeeProfile = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await dispatch(fetchDynamicResource({ resourceType: `getSelectedEmployee?emp_id=${empId}` }))
+        const response = await dispatch(
+          fetchDynamicResource({
+            resourceType: `getSelectedEmployee?emp_id=${empId}`,
+          })
+        );
         setEmpList(response.payload.data);
-      }catch (error) {
-        console.log("error",error.message);
+      } catch (error) {
+        console.log("error", error.message);
       }
-    }
+    };
     fetchData();
-  },[empId]);
+  }, [empId]);
 
   const files = [
     "aadhar_card",
@@ -138,18 +143,6 @@ const EmployeeProfile = () => {
           >
             <Grid container spacing={2} sx={{ width: "100%" }} ml={0.1}>
               <Grid item xl={8} lg={8} md={8} sm={12} xs={12}>
-                <h2
-                  style={{
-                    fontFamily: "garet",
-                    fontWeight: "700",
-                    color: "#ffff",
-                    padding: 20,
-                    lineHeight: "28.96%",
-                    marginLeft: "6.1rem",
-                  }}
-                >
-                  Employee Profile
-                </h2>
               </Grid>
               <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
                 <div
@@ -166,19 +159,25 @@ const EmployeeProfile = () => {
                 xl={8}
                 lg={8}
                 md={8}
-                sm={12}
-                xs={12}
+                sm={6}
+                xs={6}
                 sx={{ background: "#D9D9D91C" }}
                 // p={1}
               >
-                <div
-                  style={{
+                <Box
+                  sx={{
                     borderRadius: "70%",
+                    height:"200px",
                     width: "200px",
                     // height: '10px',
                     boxShadow: "2px 2px 2px",
                     margin: 15,
                     marginLeft: "7rem",
+                    [theme.breakpoints.down(540)]:{
+                      marginLeft:"1rem",
+                      width:"125px",
+                      height:"125px"
+                    }
                   }}
                 >
                   <img
@@ -186,26 +185,22 @@ const EmployeeProfile = () => {
                     alt="Avatar"
                     style={{
                       width: "100%",
-                      height: "200px",
+                      height: "100%",
                       borderRadius: "50%",
                       objectFit: "cover",
                     }}
                   />
-                </div>
+                </Box>
               </Grid>
               <Grid
                 item
                 xl={4}
                 lg={4}
                 md={4}
-                sm={12}
-                xs={12}
+                sm={6}
+                xs={6}
                 sx={{ background: "#D9D9D91C" }}
               >
-                <div style={{ marginLeft: -30 }}>
-                  <div
-                    style={{ display: "flex", justifyContent: "space-around" }}
-                  >
                     <h2
                       style={{
                         color: "#ffff",
@@ -213,18 +208,10 @@ const EmployeeProfile = () => {
                         fontWeight: "400",
                         fontSize: 20,
                         lineHeight: 2,
-                        marginLeft: 80,
                       }}
-                    >{`${months[new Date().getMonth() + 1]},${day}`}</h2>
-                    <div>
-                      <IoSettings
-                        size={25}
-                        cursor="pointer"
-                        color="#fff"
-                        onClick={handleClick}
-                      />
-                    </div>
-                  </div>
+                    >
+                    {`${months[new Date().getMonth() + 1]},${day}`}
+                    </h2>
                   <Grid
                     container
                     style={{
@@ -252,7 +239,7 @@ const EmployeeProfile = () => {
                                   word.charAt(0).toUpperCase() + word.slice(1)
                               )
                               .join(" ")
-                          : "N/A"}
+                          : ""}
                       </h2>
                     </Grid>
                     <Grid item xs={12} style={{ marginBottom: "8px" }}>
@@ -265,7 +252,7 @@ const EmployeeProfile = () => {
                           margin: "0",
                         }}
                       >
-                        {empList?.emp_id || "N/A"}
+                        {empList?.emp_id}
                       </h2>
                     </Grid>
                     <Grid item xs={12}>
@@ -278,11 +265,10 @@ const EmployeeProfile = () => {
                           margin: "0",
                         }}
                       >
-                        {empList?.ref_code || "N/A"}
+                        {empList?.ref_code}
                       </h2>
                     </Grid>
                   </Grid>
-                </div>
               </Grid>
               <Grid item xl={8} lg={8} md={8} sm={12} xs={12}>
                 <div
@@ -381,6 +367,16 @@ const EmployeeProfile = () => {
                           ),
                           example: ":",
                         },
+                        {
+                          label: "Share point",
+                          value: empList?.ref_amt || "-",
+                          example: ":",
+                        },
+                        {
+                          label: "Application Count",
+                          value: empList?.id || "-",
+                          example: ":",
+                        },
                       ].map((row, index) => (
                         <tr key={index}>
                           <td
@@ -425,8 +421,7 @@ const EmployeeProfile = () => {
                   </table>
                 </div>
               </Grid>
-
-              <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
+              {/* <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
                 <div
                   style={{
                     background: "#D9D9D91C",
@@ -492,7 +487,7 @@ const EmployeeProfile = () => {
                     {empList?.id}
                   </h2>
                 </div>
-              </Grid>
+              </Grid> */}
             </Grid>
           </Box>
         ) : (
