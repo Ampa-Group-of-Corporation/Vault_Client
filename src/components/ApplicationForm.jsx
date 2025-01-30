@@ -1145,7 +1145,11 @@ const ApplicationForm = ({
     }
   };
   const handleSubmit = async () => {
-    if (role !== "Senior Manager-Human Resource" && role !== "Admin") {
+    if (
+      role !== "Senior Manager-Human Resource" &&
+      role !== "Admin" &&
+      role !== "Associates-Development"
+    ) {
       Swal.fire({
         title: "Warning",
         text: "You are not authorized to create an application",
@@ -1566,7 +1570,13 @@ const ApplicationForm = ({
   };
 
   const handleSaveApplication = async () => {
-    if (role !== "General Manager-Development" && rights !== "first_approval") {
+    if (
+      role !== "Senior Manager-Development" &&
+      role !== "General Manager-Development" &&
+      role !== "Associates-Development" &&
+      role !== "Assistant Manager-Development" &&
+      rights !== "first_approval"
+    ) {
       Swal.fire({
         title: "Warning",
         text: "You are not authorized to create an application",
@@ -5960,7 +5970,7 @@ const ApplicationForm = ({
                                 >
                                   <SubmitButton text={"Cancel"} />
                                 </Box>
-                              ) : null }
+                              ) : null}
                             </Grid>
                             <Grid
                               item
@@ -6004,12 +6014,10 @@ const ApplicationForm = ({
                                   <SubmitButton text={"Submit"} />
                                 </Box>
                               ) : role === "Associates-Development" ? (
-                                <Box
-                                  sx={{ float: "right" }}
-                                >
+                                <Box sx={{ float: "right" }}>
                                   <SubmitButton text={"Submit"} />
                                 </Box>
-                              ) : null }
+                              ) : null}
                             </Grid>
                           </Grid>
                         )}
