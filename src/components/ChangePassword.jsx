@@ -127,7 +127,8 @@ const ChangePassword = ({ reset, selectedData }) => {
         sx={{
           borderRadius: 3,
           width: "100%",
-          padding: 2,
+          height: "600px",
+          padding: 8,
           background: "#04195EFA",
           boxShadow:"none",
         }}
@@ -142,7 +143,7 @@ const ChangePassword = ({ reset, selectedData }) => {
         >
           Change Password
         </h2>
-        <Grid container spacing={2} p={3}>
+        <Grid container spacing={2} p={3} mt={5}>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <InputComponent
               label={"Old Password"}
@@ -247,6 +248,7 @@ const ChangePassword = ({ reset, selectedData }) => {
             sm={12}
             xs={12}
             sx={{ float: "left" }}
+            mt={5}
           >
             <SubmitButton
               text={"Cancel"}
@@ -264,6 +266,7 @@ const ChangePassword = ({ reset, selectedData }) => {
             sm={12}
             xs={12}
             sx={{ display: "flex", justifyContent: "end" }}
+            mt={5}
           >
             <SubmitButton
               text={"Update"}
