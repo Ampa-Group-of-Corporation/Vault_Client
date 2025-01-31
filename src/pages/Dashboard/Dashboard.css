@@ -94,37 +94,28 @@ main .mobile-menu:active {
 .dashboard-container .menu .avatar {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 1px;
   margin: 10px;
-  /* margin-left: 10px; */
-  /* width: 100px; */
-  /* margin-top: 10px;
-    margin-bottom: 50px; */
-  /* background: rgba(255, 255, 255, 0.13); */
   height: 139px;
-  /* position: sticky;
-    top: 0;
-    width: 100%;
-    backdrop-filter:blur(10px) ; */
 }
 .dashboard-container .menu .avatar .thumb {
   border-radius: 50%;
   width: 100%;
   max-width: 55px;
-  /* margin-left: 50px; */
 }
-.dashboard-container .menu .avatar .name {
+.dashboard-container .menu .avatar-name {
+display: grid;
+}
+.dashboard-container .menu .avatar-name .name {
   color: var(--c-elements);
   font-weight: 500;
   white-space: nowrap;
-  /* opacity: 0;
-    visibility: hidden; */
   transition: all 0.2s ease;
   user-select: none;
-  /* margin-left: 28px; */
+
 }
-.dashboard-container .menu:hover .avatar .name,
-main .menu:active .avatar .name {
+.dashboard-container .menu:hover .avatar-name .name,
+main .menu:active .avatar-name .name {
   opacity: 1;
   visibility: visible;
 }

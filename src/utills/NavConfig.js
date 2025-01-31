@@ -1,7 +1,8 @@
 import React from "react";
-import { IoHomeOutline } from "react-icons/io5";
-import { RiGalleryView2, RiMoneyRupeeCircleLine } from "react-icons/ri";
-import { MdCollectionsBookmark } from "react-icons/md";
+import { TbHomeFilled } from "react-icons/tb";
+import { MdOutlineAddBusiness, MdAccountTree, MdAccountBalance } from "react-icons/md";
+import { GiReceiveMoney ,GiPayMoney, GiTakeMyMoney, GiThroneKing } from "react-icons/gi";
+import { RiSecurePaymentFill,RiDeviceRecoverLine } from "react-icons/ri";
 import Cookies from "universal-cookie";
 
 const cookies = new Cookies();
@@ -67,7 +68,7 @@ const developmentRoute = [
   {
     id: 26,
     name: "Development",
-    icon: <IoHomeOutline />,
+    icon: <MdOutlineAddBusiness />,
     submenu: [
       { id: 27, route: "/development/groups", text: "Groups" },
       { id: 28, route: "/development/application", text: "Application" },
@@ -81,7 +82,7 @@ const collectionRoute = [
   {
     id: 46,
     name: "Collections",
-    icon: <MdCollectionsBookmark />,
+    icon: <GiReceiveMoney />    ,
     submenu: [
       { id: 47, route: "/collection/dues", text: "Dues" },
       { id: 48, route: "/collection/paid", text: "Paid" },
@@ -94,7 +95,7 @@ const suitRecoveryRoute = [
     id: 49,
     route: "/suit",
     name: "Suit",
-    icon: <RiMoneyRupeeCircleLine />,
+    icon: <RiDeviceRecoverLine />,
     submenu: [
       { id: 50, route: "/suit/recovery", text: "Suit & Recovery" },
       { id: 51, route: "/suit/removal", text: "Removal" },
@@ -106,7 +107,7 @@ const auctionRoute = [
   {
     id: 58,
     name: "Auction",
-    icon: <IoHomeOutline />,
+    icon: <GiPayMoney />    ,
     submenu: [
       { id: 63, route: "/auction/future", text: "Future" },
       { id: 64, route: "/auction/completed", text: "Completed" },
@@ -118,7 +119,7 @@ const hrRoute = [
   {
     id: 2,
     name: "HR",
-    icon: <RiGalleryView2 />,
+    icon: <GiThroneKing />,
     submenu: [
       { id: 3, route: "/hr", text: "Add Employee" },
       { id: 4, route: "/hr/employeelist", text: "Employee List" },
@@ -131,7 +132,7 @@ const adminRoute = [
   {
     id: 7,
     name: "Development",
-    icon: <RiGalleryView2 />,
+    icon: <MdOutlineAddBusiness />,
     submenu: [
       { id: 8, route: "/development/groups", text: "Groups" },
       { id: 9, route: "/development/application", text: "Application" },
@@ -144,7 +145,7 @@ const adminRoute = [
   {
     id: 2,
     name: "HR",
-    icon: <RiGalleryView2 />,
+    icon: <GiThroneKing />,
     submenu: [
       { id: 3, route: "/hr", text: "Add Employee" },
       { id: 4, route: "/hr/employeelist", text: "Employee List" },
@@ -153,11 +154,11 @@ const adminRoute = [
   },
 ];
 
-const filterRoutesByRole = (role, roleMap) => {
-  return Object.keys(roleMap)
-    .filter((key) => roleMap[key].roles.includes(role))
-    .flatMap((key) => roleMap[key].routes);
-};
+// const filterRoutesByRole = (role, roleMap) => {
+//   return Object.keys(roleMap)
+//     .filter((key) => roleMap[key].roles.includes(role))
+//     .flatMap((key) => roleMap[key].routes);
+// };
 
 // const filterRoutesByRole = (role, roleMap) => {
 //   const matchedRoutes = [];
@@ -172,6 +173,18 @@ const filterRoutesByRole = (role, roleMap) => {
 //   }
 //   return matchedRoutes;
 // };
+
+const filterRoutesByRole = (role, roleMap) => {
+  // If the user is Admin or Super Admin, return all available routes
+  if (adminResource.includes(role)) {
+    return Object.values(roleMap).flatMap((item) => item.routes);
+  }
+
+  // Otherwise, filter routes based on the role
+  return Object.keys(roleMap)
+    .filter((key) => roleMap[key].roles.includes(role))
+    .flatMap((key) => roleMap[key].routes);
+};
 
 const roleToRouteMap = {
   development: {
@@ -213,7 +226,7 @@ export const navItems = [
     id: 1,
     route: "/home",
     name: "Home",
-    icon: <IoHomeOutline />,
+    icon: <TbHomeFilled />,
   },
   ...filterRoutesByRole(role, roleToRouteMap),
 ];
