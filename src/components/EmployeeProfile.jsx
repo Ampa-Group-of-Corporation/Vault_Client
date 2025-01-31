@@ -131,8 +131,9 @@ const EmployeeProfile = () => {
       <Card
         sx={{
           background: "#04195EFA",
-          height: 490,
-          width: "100%",
+          height:"580px",
+          width: "90%",
+          marginLeft:"55px",
           overflow: "auto",
           "&::-webkit-scrollbar": {
             width: "1px",
@@ -176,14 +177,14 @@ const EmployeeProfile = () => {
                   borderRadius: "70%",
                   height: "200px",
                   width: "200px",
-                  // height: '10px',
                   boxShadow: "2px 2px 2px",
                   margin: 2,
-                  marginLeft: "7rem",
+                  marginLeft: "2rem",
                   [theme.breakpoints.down(540)]: {
-                    marginLeft: "1rem",
-                    width: "125px",
-                    height: "125px",
+                    height: "140px",
+                    width: "140px",
+                    margin: "16px",
+                    marginLeft: "0rem",
                   },
                 }}
               >
@@ -234,9 +235,9 @@ const EmployeeProfile = () => {
                 <Grid item xs={12} style={{ marginBottom: "8px" }}>
                   <h2
                     style={{
-                      fontFamily: "garet",
+                      fontFamily: "cambria",
                       fontWeight: "800",
-                      fontSize: "20px",
+                      fontSize: "30px",
                       lineHeight: "2",
                       margin: "0",
                     }}
@@ -449,15 +450,15 @@ const EmployeeProfile = () => {
                 style={{
                   background: isMobile ? "none" : "#D9D9D91C",
                   width: "120px",
-                  height: "242px",
+                  height: "270px",
                 }}
               >
                 <h2
                   style={{
                     color: "#FBF9F9",
-                    fontWeight: "400",
-                    lineHeight: "23.17px",
-                    fontFamily: "cambria",
+                    fontWeight: "800",
+                    lineHeight: "30px",
+                    fontFamily: "garet",
                     padding: 12,
                     margin: 2,
                     textAlign: "center",
@@ -470,9 +471,9 @@ const EmployeeProfile = () => {
                   style={{
                     color: "#E4BB6D",
                     fontSize: 24,
-                    fontWeight: "400",
+                    fontWeight: "800",
                     lineHeight: "21.72px",
-                    fontFamily: "cambria",
+                    fontFamily: "garet",
                     padding: 6,
                     margin: 3,
                     textAlign: "center",
@@ -480,21 +481,21 @@ const EmployeeProfile = () => {
                 >
                   {empList?.ref_amt}
                 </h2>
-                <hr
+                {/* <hr
                   style={{
                     color: "#E4BB6D",
                     marginTop: "0px",
                     display: isMobile ? "none" : "block",
                   }}
-                />
+                /> */}
                 <h2
                   style={{
                     color: "#FBF9F9",
                     fontSize: 15,
-                    fontWeight: "400",
+                    fontWeight: "800",
                     lineHeight: "23.17px",
-                    fontFamily: "cambria",
-                    padding: 4,
+                    fontFamily: "garet",
+                    padding: 12,
                     marginTop: 10,
                     textAlign: "center",
                   }}
@@ -505,10 +506,10 @@ const EmployeeProfile = () => {
                   style={{
                     color: "#E4BB6D",
                     fontSize: 24,
-                    fontWeight: "400",
+                    fontWeight: "800",
                     lineHeight: "21.72px",
-                    fontFamily: "cambria",
-                    padding: 3,
+                    fontFamily: "garet",
+                    padding: 12,
                     margin: 1,
                     textAlign: "center",
                   }}
