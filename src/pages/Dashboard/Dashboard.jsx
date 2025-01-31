@@ -360,15 +360,23 @@ const Dashboard = () => {
             <img
               className="thumb"
               src={MfcIcon}
-              style={{ width: 120, height: 50, marginLeft: 2 }}
+              style={{ width: 120, height: 50, marginLeft: 2.7 }}
               alt="Avatar"
             />
+            <div className="avatar-name">
             <span
               className="name"
-              style={{ paddingLeft: "10px", color: font_color }}
+              style={{ paddingLeft: "0px", color: font_color, fontSize:"28px" }}
             >
-              @MFC
+              MFC
             </span>
+            <span
+              className="name"
+              style={{ paddingLeft: "0px", color: font_color,fontSize:"11px",letterSpacing:'0.7px'}}
+            >
+              A Unit Of AMPA Groups
+            </span>
+          </div>
           </div>
         </div>
         <div
