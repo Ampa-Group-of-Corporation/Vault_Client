@@ -38,7 +38,7 @@ body{
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  height: 85vh;
+  height: 75vh;
   display: grid;
   grid-template-columns: 50% 45%;
   place-items: center;
@@ -193,6 +193,16 @@ body{
 @media screen and (max-width: 1080px) {
   .item {
     max-width: 80px;
+  }
+}
+@media screen and (max-width: 1920px) {
+  .home {
+    height: 90vh;
+  }
+}
+@media screen and (max-width: 1440px) {
+  .home {
+    height: 82vh;
   }
 }
 @media (max-width: 900px) {
