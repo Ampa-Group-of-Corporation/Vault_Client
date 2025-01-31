@@ -1615,11 +1615,26 @@ const ApplicationForm = ({
             employee_share: undefined,
           }),
     };
+
+   
+
+    const formData = new FormData();
+
+    Object.entries(postData).forEach(([key, value]) => {
+      if (Array.isArray(value) && value.every((file) => file instanceof File)) {
+        value.forEach((file) => formData.append(key, file, file.name));
+      } else if (value instanceof File) {
+        formData.append(key, value, value.name);
+      } else {
+        formData.append(key, value);
+      }
+    });
+
     try {
       const response = await dispatch(
         createDynamicResource({
           resourceType: "createApplication",
-          data: postData,
+          data: formData,
           customHeaders: {
             "Content-Type": "multipart/form-data",
           },
@@ -4078,7 +4093,11 @@ const ApplicationForm = ({
                                     labels={[label.name]}
                                     data={newApplicationForm}
                                     onFileChange={handleFileChange}
+
+                                    formType={"newApplicationForm"}
+
                                     // formType="newApplicationForm"
+
                                   />
                                 </Grid>
                               );
