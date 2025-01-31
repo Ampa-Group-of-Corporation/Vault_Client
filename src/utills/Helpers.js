@@ -39,7 +39,7 @@ sequenceNumber=(length)=>{
       draggable: true,
       style: {
         width: "300px",
-        height: "60px",
+        height: "auto",
       },
     };
 
@@ -52,6 +52,7 @@ sequenceNumber=(length)=>{
     toast.success(message, {
       ...this.defaultOptions,
       ...options,
+      
     });
   }
 

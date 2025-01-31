@@ -1,11 +1,8 @@
-import { Box, Card, Dialog, Grid } from "@mui/material";
+import { Box, Card, Dialog, Grid, useTheme } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import moment from "moment";
 import { FaFileDownload } from "react-icons/fa";
 import Cookies from "universal-cookie";
-import { instance } from "../utills/instance";
-import { IoSettings } from "react-icons/io5";
-import ChangePassword from "./ChangePassword";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchDynamicResource } from "../redux/resourceSlice";
 import Loader from "./loader/Loader";
@@ -14,6 +11,7 @@ const EmployeeProfile = () => {
   const currentDate = moment(new Date()).format("DD-MM-YYYY");
   const dispatch = useDispatch();
   const [day, month, year] = currentDate.split("-");
+  const theme = useTheme();
   const months = {
     1: "Jan",
     2: "Feb",
@@ -31,25 +29,38 @@ const EmployeeProfile = () => {
 
   const cookies = new Cookies();
   const empId = cookies.get("emp_id");
-
-  const [open, setOpen] = useState(false);
   const [empList, setEmpList] = useState("");
   const loadingRedux = useSelector((state) => state.resource.loading);
-  const handleClick = () => {
-    setOpen((prevState) => !prevState);
-  };
+  const [isMobile, setIsMobile] = useState(false);
+  
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 768);
+    };
+
+    handleResize();
+    window.addEventListener("resize", handleResize);
+
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await dispatch(fetchDynamicResource({ resourceType: `getSelectedEmployee?emp_id=${empId}` }))
+        const response = await dispatch(
+          fetchDynamicResource({
+            resourceType: `getSelectedEmployee?emp_id=${empId}`,
+          })
+        );
+
         setEmpList(response.payload.data);
-      }catch (error) {
-        console.log("error",error.message);
+      } catch (error) {
+        console.log("error", error.message);
       }
-    }
+    };
+
     fetchData();
-  },[empId]);
+  }, [empId]);
 
   const files = [
     "aadhar_card",
@@ -66,6 +77,7 @@ const EmployeeProfile = () => {
     if (empList?.[key]) {
       result.push({ key, url: empList[key] });
     }
+
     return result;
   }, []);
 
@@ -78,7 +90,6 @@ const EmployeeProfile = () => {
     for (const { url, key } of fileUrls) {
       try {
         const response = await fetch(url, { method: "GET" });
-
         if (!response.ok) {
           console.error(`Failed to fetch file for key: ${key}`);
           continue;
@@ -86,10 +97,8 @@ const EmployeeProfile = () => {
 
         const contentType = response.headers.get("Content-Type");
         const blob = await response.blob();
-
         const fileExtension = contentType?.split("/")[1] || "file";
         const fileName = `${key}.${fileExtension}`;
-
         const link = document.createElement("a");
         link.href = URL.createObjectURL(blob);
         link.download = fileName;
@@ -128,381 +137,388 @@ const EmployeeProfile = () => {
           "&::-webkit-scrollbar": {
             width: "1px",
           },
+          "@media (max-width: 768px)": {
+            overflowY: "auto",
+          },
         }}
       >
-        {!open ? (
-          <Box
-            sx={{
-              borderRadius: "1px",
-            }}
-          >
-            <Grid container spacing={2} sx={{ width: "100%" }} ml={0.1}>
-              <Grid item xl={8} lg={8} md={8} sm={12} xs={12}>
-                <h2
-                  style={{
-                    fontFamily: "garet",
-                    fontWeight: "700",
-                    color: "#ffff",
-                    padding: 20,
-                    lineHeight: "28.96%",
-                    marginLeft: "6.1rem",
-                  }}
-                >
-                  Employee Profile
-                </h2>
-              </Grid>
-              <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-                <div
-                  style={{
-                    background: "#D9D9D91C",
-                    width: "120px",
-                    height: "45px",
-                    textAlign: "left",
-                  }}
-                ></div>
-              </Grid>
-              <Grid
-                item
-                xl={8}
-                lg={8}
-                md={8}
-                sm={12}
-                xs={12}
-                sx={{ background: "#D9D9D91C" }}
-                // p={1}
-              >
-                <div
-                  style={{
-                    borderRadius: "70%",
-                    width: "200px",
-                    // height: '10px',
-                    boxShadow: "2px 2px 2px",
-                    margin: 15,
-                    marginLeft: "7rem",
-                  }}
-                >
-                  <img
-                    src={empList?.personal_photo}
-                    alt="Avatar"
-                    style={{
-                      width: "100%",
-                      height: "200px",
-                      borderRadius: "50%",
-                      objectFit: "cover",
-                    }}
-                  />
-                </div>
-              </Grid>
-              <Grid
-                item
-                xl={4}
-                lg={4}
-                md={4}
-                sm={12}
-                xs={12}
-                sx={{ background: "#D9D9D91C" }}
-              >
-                <div style={{ marginLeft: -30 }}>
-                  <div
-                    style={{ display: "flex", justifyContent: "space-around" }}
-                  >
-                    <h2
-                      style={{
-                        color: "#ffff",
-                        fontFamily: "garet",
-                        fontWeight: "400",
-                        fontSize: 20,
-                        lineHeight: 2,
-                        marginLeft: 80,
-                      }}
-                    >{`${months[new Date().getMonth() + 1]},${day}`}</h2>
-                    <div>
-                      <IoSettings
-                        size={25}
-                        cursor="pointer"
-                        color="#fff"
-                        onClick={handleClick}
-                      />
-                    </div>
-                  </div>
-                  <Grid
-                    container
-                    style={{
-                      color: "#E4BB6D",
-                      padding: "16px",
-                      borderRadius: "8px",
-                      textAlign: "center",
-                    }}
-                  >
-                    <Grid item xs={12} style={{ marginBottom: "8px" }}>
-                      <h2
-                        style={{
-                          fontFamily: "garet",
-                          fontWeight: "800",
-                          fontSize: "20px",
-                          lineHeight: "2",
-                          margin: "0",
-                        }}
-                      >
-                        {empList?.full_name
-                          ? empList.full_name
-                              .split("_")
-                              .map(
-                                (word) =>
-                                  word.charAt(0).toUpperCase() + word.slice(1)
-                              )
-                              .join(" ")
-                          : "N/A"}
-                      </h2>
-                    </Grid>
-                    <Grid item xs={12} style={{ marginBottom: "8px" }}>
-                      <h2
-                        style={{
-                          fontFamily: "garet",
-                          fontWeight: "400",
-                          fontSize: "18px",
-                          lineHeight: "2",
-                          margin: "0",
-                        }}
-                      >
-                        {empList?.emp_id || "N/A"}
-                      </h2>
-                    </Grid>
-                    <Grid item xs={12}>
-                      <h2
-                        style={{
-                          fontFamily: "garet",
-                          fontWeight: "400",
-                          fontSize: "18px",
-                          lineHeight: "2",
-                          margin: "0",
-                        }}
-                      >
-                        {empList?.ref_code || "N/A"}
-                      </h2>
-                    </Grid>
-                  </Grid>
-                </div>
-              </Grid>
-              <Grid item xl={8} lg={8} md={8} sm={12} xs={12}>
-                <div
-                  style={{
-                    marginTop: 16,
-                    backgroundColor: "transparent",
-                    width: "60%",
-                  }}
-                >
-                  <table
-                    style={{
-                      width: "100%",
-                      borderCollapse: "collapse",
-                      color: "#fff",
-                    }}
-                  >
-                    <thead>
-                      <tr>
-                        <th
-                          style={{
-                            padding: "8px",
-                            textAlign: "left",
-                            fontWeight: "bold",
-                          }}
-                        ></th>
-                        <th
-                          style={{
-                            padding: "8px",
-                            textAlign: "left",
-                            fontWeight: "bold",
-                          }}
-                        ></th>
-                        <th
-                          style={{
-                            padding: "8px",
-                            textAlign: "left",
-                            fontWeight: "bold",
-                          }}
-                        ></th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {[
-                        {
-                          label: "Joining Date",
-                          value: empList?.date_of_joining
-                            ? moment(empList.date_of_joining).format(
-                                "DD-MM-YYYY"
-                              )
-                            : "N/A",
-                          example: ":",
-                        },
-                        {
-                          label: "Branch",
-                          value: empList?.branch || "N/A",
-                          example: ":",
-                        },
-                        {
-                          label: "Department",
-                          value: empList?.department || "N/A",
-                          example: ":",
-                        },
-                        {
-                          label: "Designation",
-                          value: empList?.designation || "N/A",
-                          example: ":",
-                        },
-                        {
-                          label: "Email Id",
-                          value: empList?.email || "N/A",
-                          example: ":",
-                        },
-                        {
-                          label: "Contact No",
-                          value: empList?.mobile_no || "N/A",
-                          example: ":",
-                        },
-                        {
-                          label: "Actions",
-                          value: (
-                            <div
-                              style={{
-                                display: "flex",
-                                alignItems: "center",
-                                gap: 8,
-                              }}
-                            >
-                              <FaFileDownload
-                                size={20}
-                                cursor="pointer"
-                                color="#fff"
-                                onClick={handleDownload}
-                              />
-                              <span>View Documents</span>
-                            </div>
-                          ),
-                          example: ":",
-                        },
-                      ].map((row, index) => (
-                        <tr key={index}>
-                          <td
-                            style={{
-                              padding: "8px",
-                              fontSize: "15px",
-                              fontFamily: "garet",
-                            }}
-                          >
-                            {row.label}
-                          </td>
-                          <td
-                            style={{
-                              padding: "8px",
-                              fontSize: "15px",
-                              fontFamily: "garet",
-                            }}
-                          >
-                            {row.example}
-                          </td>
-                          <td
-                            style={{
-                              padding: "8px",
-                              fontSize: "15px",
-                              fontFamily: "garet",
-                            }}
-                          >
-                            {typeof row.value === "string"
-                              ? row.value
-                                  .split("_")
-                                  .map(
-                                    (word) =>
-                                      word.charAt(0).toUpperCase() +
-                                      word.slice(1)
-                                  )
-                                  .join(" ")
-                              : row.value}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </Grid>
+        <Box
+          sx={{
+            borderRadius: "1px",
+          }}
+        >
+          <Grid container spacing={2} sx={{ width: "100%" }} ml={0.1}>
+            <Grid item xl={8} lg={8} md={8} sm={12} xs={12}></Grid>
+            <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
+              <div
+                style={{
+                  background: isMobile ? "none" : "#D9D9D91C",
+                  width: "120px",
+                  height: "45px",
+                  textAlign: "left",
+                }}
+              ></div>
+            </Grid>
 
-              <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-                <div
+            <Grid
+              item
+              xl={8}
+              lg={8}
+              md={8}
+              sm={6}
+              xs={6}
+              sx={{ background: "#D9D9D91C" }}
+
+              // p={1}
+            >
+              <Box
+                sx={{
+                  borderRadius: "70%",
+                  height: "200px",
+                  width: "200px",
+                  // height: '10px',
+                  boxShadow: "2px 2px 2px",
+                  margin: 2,
+                  marginLeft: "7rem",
+                  [theme.breakpoints.down(540)]: {
+                    marginLeft: "1rem",
+                    width: "125px",
+                    height: "125px",
+                  },
+                }}
+              >
+                <img
+                  src={empList?.personal_photo}
+                  alt="Avatar"
                   style={{
-                    background: "#D9D9D91C",
-                    width: "120px",
-                    height: "182px",
+                    width: "100%",
+                    height: "100%",
+                    borderRadius: "50%",
+                    objectFit: "cover",
                   }}
-                >
+                />
+              </Box>
+            </Grid>
+
+            <Grid
+              item
+              xl={4}
+              lg={4}
+              md={4}
+              sm={6}
+              xs={6}
+              sx={{ background: "#D9D9D91C" }}
+            >
+              <h2
+                style={{
+                  color: "#ffff",
+                  fontFamily: "garet",
+                  fontWeight: "400",
+                  fontSize: 20,
+                  lineHeight: 2,
+                }}
+              >
+                {`${months[new Date().getMonth() + 1]},${day}`}
+              </h2>
+
+              <Grid
+                container
+                style={{
+                  color: "#E4BB6D",
+                  padding: "16px",
+                  borderRadius: "8px",
+                  textAlign: "left",
+                  marginLeft:-30
+                }}
+              >
+                <Grid item xs={12} style={{ marginBottom: "8px" }}>
                   <h2
                     style={{
-                      color: "#FBF9F9",
-                      fontWeight: "400",
-                      lineHeight: "23.17px",
-                      fontFamily: "cambria",
-                      padding: 12,
-                      margin: 2,
-                      textAlign: "center",
-                      marginTop: "-16px",
+                      fontFamily: "garet",
+                      fontWeight: "800",
+                      fontSize: "20px",
+                      lineHeight: "2",
+                      margin: "0",
                     }}
                   >
-                    Share point
+                    {empList?.full_name
+                      ? empList.full_name
+                          .split("_")
+                          .map(
+                            (word) =>
+                              word.charAt(0).toUpperCase() + word.slice(1)
+                          )
+                          .join(" ")
+                      : ""}
                   </h2>
+                </Grid>
+
+                <Grid item xs={12} style={{ marginBottom: "8px" }}>
                   <h2
                     style={{
-                      color: "#E4BB6D",
-                      fontSize: 24,
+                      fontFamily: "garet",
                       fontWeight: "400",
-                      lineHeight: "21.72px",
-                      fontFamily: "cambria",
-                      padding: 6,
-                      margin: 3,
-                      textAlign: "center",
+                      fontSize: "18px",
+                      lineHeight: "2",
+                      margin: "0",
                     }}
                   >
-                    {empList?.ref_amt}
+                    {empList?.emp_id}
                   </h2>
-                  <hr style={{ color: "#E4BB6D" }} />
+                </Grid>
+
+                <Grid item xs={12}>
                   <h2
                     style={{
-                      color: "#FBF9F9",
-                      fontSize: 15,
+                      fontFamily: "garet",
                       fontWeight: "400",
-                      lineHeight: "23.17px",
-                      fontFamily: "cambria",
-                      padding: 4,
-                      margin: 1,
-                      textAlign: "center",
+                      fontSize: "18px",
+                      lineHeight: "2",
+                      margin: "0",
                     }}
                   >
-                    Application Count
+                    {empList?.ref_code}
                   </h2>
-                  <h2
-                    style={{
-                      color: "#E4BB6D",
-                      fontSize: 24,
-                      fontWeight: "400",
-                      lineHeight: "21.72px",
-                      fontFamily: "cambria",
-                      padding: 3,
-                      margin: 1,
-                      textAlign: "center",
-                    }}
-                  >
-                    {empList?.id}
-                  </h2>
-                </div>
+                </Grid>
               </Grid>
             </Grid>
-          </Box>
-        ) : (
-          <div>
-            <ChangePassword
-              reset={() => setOpen(false)}
-              selectedData={empList}
-            />
-          </div>
-        )}
+
+            <Grid item xl={8} lg={8} md={8} sm={12} xs={12}>
+              <div
+                style={{
+                  marginTop: 1,
+                  backgroundColor: "transparent",
+                  width: "53%",
+                }}
+              >
+                <table
+                  style={{
+                    width: "100%",
+                    borderCollapse: "collapse",
+                    color: "#fff",
+                  }}
+                >
+                  <thead>
+                    <tr>
+                      <th
+                        style={{
+                          padding: "1px",
+                          textAlign: "left",
+                          fontWeight: "bold",
+                        }}
+                      ></th>
+                      <th
+                        style={{
+                          // padding: "1px",
+                          textAlign: "left",
+                          fontWeight: "bold",
+                        }}
+                      ></th>
+                      <th
+                        style={{
+                          // padding: "1px",
+                          textAlign: "left",
+                          fontWeight: "bold",
+                        }}
+                      ></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[
+                      {
+                        label: "Joining Date",
+                        value: empList?.date_of_joining
+                          ? moment(empList.date_of_joining).format("DD-MM-YYYY")
+                          : "-",
+                        example: ":",
+                      },
+                      {
+                        label: "Branch",
+                        value: empList?.branch || "-",
+                        example: ":",
+                      },
+                      {
+                        label: "Department",
+                        value: empList?.department || "-",
+                        example: ":",
+                      },
+                      {
+                        label: "Designation",
+                        value: empList?.designation || "-",
+                        example: ":",
+                      },
+                      {
+                        label: "Email Id",
+                        value: empList?.email || "-",
+                        example: ":",
+                      },
+                      {
+                        label: "Contact No",
+                        value: empList?.mobile_no || "-",
+                        example: ":",
+                      },
+                      {
+                        label: "Actions",
+                        value: (
+                          <div
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: 8,
+                            }}
+                          >
+                            <FaFileDownload
+                              size={20}
+                              cursor="pointer"
+                              color="#fff"
+                              onClick={handleDownload}
+                            />
+                            <span>View Documents</span>
+                          </div>
+                        ),
+                        example: ":",
+                      },
+                      {
+                        label: "Share point",
+                        value: empList?.ref_amt || "-",
+                        example: ":",
+                        responsive: true,
+                      },
+                      {
+                        label: "Application Count",
+                        value: empList?.id || "-",
+                        example: ":",
+                        responsive: true,
+                      },
+                    ].map((row, index) => (
+                      <tr
+                        key={index}
+                        style={{
+                          display: row.responsive
+                            ? isMobile
+                              ? "table-row"
+                              : "none"
+                            : "table-row",
+                        }}
+                      >
+                        <td
+                          style={{
+                            padding: "5px",
+                            fontSize: "15px",
+                            fontFamily: "garet",
+                            marginLeft: "30px",
+                          }}
+                        >
+                          {row.label}
+                        </td>
+                        <td
+                          style={{
+                            padding: "1px",
+                            fontSize: "15px",
+                            fontFamily: "garet",
+                          }}
+                        >
+                          {row.example}
+                        </td>
+                        <td
+                          style={{
+                            padding: "3px",
+                            fontSize: "15px",
+                            fontFamily: "garet",
+                          }}
+                        >
+                          {typeof row.value === "string"
+                            ? row.value
+                                .split("_")
+                                .map(
+                                  (word) =>
+                                    word.charAt(0).toUpperCase() + word.slice(1)
+                                )
+                                .join(" ")
+                            : row.value}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Grid>
+            {!isMobile ? 
+            <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
+              <div
+                style={{
+                  background: isMobile ? "none" : "#D9D9D91C",
+                  width: "120px",
+                  height: "242px",
+                }}
+              >
+                <h2
+                  style={{
+                    color: "#FBF9F9",
+                    fontWeight: "400",
+                    lineHeight: "23.17px",
+                    fontFamily: "cambria",
+                    padding: 12,
+                    margin: 2,
+                    textAlign: "center",
+                    marginTop: "-16px",
+                  }}
+                >
+                  Share point
+                </h2>
+                <h2
+                  style={{
+                    color: "#E4BB6D",
+                    fontSize: 24,
+                    fontWeight: "400",
+                    lineHeight: "21.72px",
+                    fontFamily: "cambria",
+                    padding: 6,
+                    margin: 3,
+                    textAlign: "center",
+                  }}
+                >
+                  {empList?.ref_amt}
+                </h2>
+                <hr
+                  style={{
+                    color: "#E4BB6D",
+                    marginTop: "0px",
+                    display: isMobile ? "none" : "block",
+                  }}
+                />
+                <h2
+                  style={{
+                    color: "#FBF9F9",
+                    fontSize: 15,
+                    fontWeight: "400",
+                    lineHeight: "23.17px",
+                    fontFamily: "cambria",
+                    padding: 4,
+                    marginTop: 10,
+                    textAlign: "center",
+                  }}
+                >
+                  Application Count
+                </h2>
+                <h2
+                  style={{
+                    color: "#E4BB6D",
+                    fontSize: 24,
+                    fontWeight: "400",
+                    lineHeight: "21.72px",
+                    fontFamily: "cambria",
+                    padding: 3,
+                    margin: 1,
+                    textAlign: "center",
+                  }}
+                >
+                  {empList?.id}
+                </h2>
+              </div>
+            </Grid> : null }
+          </Grid>
+        </Box>
       </Card>
     </div>
   );

@@ -19,6 +19,7 @@ import {
   fetchDynamicResource,
   getResourceCode,
 } from "../../redux/resourceSlice";
+import { Link } from "react-router-dom";
 
 const Dashboard = () => {
   const [hoverIndex, setHoverIndex] = useState(null);
@@ -125,19 +126,12 @@ const Dashboard = () => {
         if (matchedGroup) {
           const encodedValue = encodeURIComponent(matchedGroup?.chit_id);
           return (
-            <a
-              href={`/development/groups/${encodedValue}`}
-              style={{
-                color: "#21abcd",
-                fontWeight: "bold",
-                fontSize: "1rem",
-                padding: "0.5rem",
-                cursor: "pointer",
-              }}
-            >
-              View App's
-            </a>
-          );
+            <Link to={`/development/groups/${encodedValue}`}>
+            <TouchButton text={"View App's"} touchStyle={{background:"#6082b6 ","&:hover":{
+              background:"#6082b6"
+            }}}/>
+            </Link>
+          )
         }
         return null;
       },

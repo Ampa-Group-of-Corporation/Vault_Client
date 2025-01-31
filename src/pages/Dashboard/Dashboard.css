@@ -426,7 +426,7 @@ main .content {
   flex-direction: column;
   gap: 2px;
   font-size: 11px;
-  color: var(--c-elements);
+  color: #ffd27e;
   /* margin: 5px 0; */
 }
 .dashboard-container .wrapper .content .items .item .more span {

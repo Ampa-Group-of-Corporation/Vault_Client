@@ -249,16 +249,6 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
                     style={{ width: 120, height: 90, marginLeft: 2 }}
                     alt="Avatar"
                   />
-                  <span
-                    className="name"
-                    style={{
-                      paddingLeft: "10px",
-                      color: "#e4bb6d",
-                      fontWeight: 700,
-                    }}
-                  >
-                    @MFC
-                  </span>
                 </div>
               </div>
               <div onClick={toggleSidebar}>
