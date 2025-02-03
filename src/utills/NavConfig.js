@@ -224,7 +224,7 @@ const roleToRouteMap = {
 export const navItems = [
   {
     id: 1,
-    route: "/home",
+    route: "/",
     name: "Home",
     icon: <TbHomeFilled />,
   },

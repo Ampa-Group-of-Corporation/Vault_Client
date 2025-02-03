@@ -32,7 +32,6 @@ const EmployeeProfile = () => {
   const [empList, setEmpList] = useState("");
   const loadingRedux = useSelector((state) => state.resource.loading);
   const [isMobile, setIsMobile] = useState(false);
-  
   useEffect(() => {
     const handleResize = () => {
       setIsMobile(window.innerWidth <= 768);
@@ -131,9 +130,9 @@ const EmployeeProfile = () => {
       <Card
         sx={{
           background: "#04195EFA",
-          height:"580px",
-          width: "90%",
-          marginLeft:"55px",
+          height: "100vh",
+          width: "100%",
+          // marginLeft:"55px",
           overflow: "auto",
           "&::-webkit-scrollbar": {
             width: "1px",
@@ -141,6 +140,16 @@ const EmployeeProfile = () => {
           "@media (max-width: 768px)": {
             overflowY: "auto",
           },
+          // "@media (min-width: 1366px)": {
+          //   minHeight: "600px",
+          // },
+          // "@media (min-width: 1920px)": {
+          //   minHeight: "860px",
+          //   margin: "auto",
+          // },
+          // "@media (min-width: 2560px)": {
+          //   minHeight: "900px",
+          // },
         }}
       >
         <Box
@@ -154,8 +163,8 @@ const EmployeeProfile = () => {
               <div
                 style={{
                   background: isMobile ? "none" : "#D9D9D91C",
-                  width: "120px",
-                  height: "45px",
+                  width: "150px",
+                  height: "15vh",
                   textAlign: "left",
                 }}
               ></div>
@@ -179,7 +188,7 @@ const EmployeeProfile = () => {
                   width: "200px",
                   boxShadow: "2px 2px 2px",
                   margin: 2,
-                  marginLeft: "2rem",
+                  marginLeft: "8rem",
                   [theme.breakpoints.down(540)]: {
                     height: "140px",
                     width: "140px",
@@ -217,9 +226,10 @@ const EmployeeProfile = () => {
                   fontWeight: "400",
                   fontSize: 20,
                   lineHeight: 2,
+                  marginLeft: "38px",
                 }}
               >
-                {`${months[new Date().getMonth() + 1]},${day}`}
+                {`${day}, ${months[parseInt(month)]}, ${year}`}
               </h2>
 
               <Grid
@@ -228,8 +238,8 @@ const EmployeeProfile = () => {
                   color: "#E4BB6D",
                   padding: "16px",
                   borderRadius: "8px",
-                  textAlign: "left",
-                  marginLeft:-30
+                  // textAlign: "left",
+                  marginLeft: -40,
                 }}
               >
                 <Grid item xs={12} style={{ marginBottom: "8px" }}>
@@ -264,7 +274,7 @@ const EmployeeProfile = () => {
                       margin: "0",
                     }}
                   >
-                    {empList?.emp_id}
+                    Emp ID: {empList?.emp_id?.split("_").pop()}
                   </h2>
                 </Grid>
 
@@ -278,7 +288,7 @@ const EmployeeProfile = () => {
                       margin: "0",
                     }}
                   >
-                    {empList?.ref_code}
+                    Emp Code: {empList?.ref_code?.split("_").pop()}
                   </h2>
                 </Grid>
               </Grid>
@@ -290,6 +300,7 @@ const EmployeeProfile = () => {
                   marginTop: 1,
                   backgroundColor: "transparent",
                   width: "53%",
+                  marginLeft: "6rem",
                 }}
               >
                 <table
@@ -444,80 +455,81 @@ const EmployeeProfile = () => {
                 </table>
               </div>
             </Grid>
-            {!isMobile ? 
-            <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-              <div
-                style={{
-                  background: isMobile ? "none" : "#D9D9D91C",
-                  width: "120px",
-                  height: "270px",
-                }}
-              >
-                <h2
+            {!isMobile ? (
+              <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
+                <div
                   style={{
-                    color: "#FBF9F9",
-                    fontWeight: "800",
-                    lineHeight: "30px",
-                    fontFamily: "garet",
-                    padding: 12,
-                    margin: 2,
-                    textAlign: "center",
-                    marginTop: "-16px",
+                    background: isMobile ? "none" : "#D9D9D91C",
+                    width: "150px",
+                    height: "50vh",
                   }}
                 >
-                  Share point
-                </h2>
-                <h2
-                  style={{
-                    color: "#E4BB6D",
-                    fontSize: 24,
-                    fontWeight: "800",
-                    lineHeight: "21.72px",
-                    fontFamily: "garet",
-                    padding: 6,
-                    margin: 3,
-                    textAlign: "center",
-                  }}
-                >
-                  {empList?.ref_amt}
-                </h2>
-                {/* <hr
-                  style={{
-                    color: "#E4BB6D",
-                    marginTop: "0px",
-                    display: isMobile ? "none" : "block",
-                  }}
-                /> */}
-                <h2
-                  style={{
-                    color: "#FBF9F9",
-                    fontSize: 15,
-                    fontWeight: "800",
-                    lineHeight: "23.17px",
-                    fontFamily: "garet",
-                    padding: 12,
-                    marginTop: 10,
-                    textAlign: "center",
-                  }}
-                >
-                  Application Count
-                </h2>
-                <h2
-                  style={{
-                    color: "#E4BB6D",
-                    fontSize: 24,
-                    fontWeight: "800",
-                    lineHeight: "21.72px",
-                    fontFamily: "garet",
-                    padding: 12,
-                    margin: 1,
-                    textAlign: "center",
-                  }}
-                >
-                  {empList?.id}
-                </h2>
-              </div>
-            </Grid> : null }
+                  <h2
+                    style={{
+                      color: "#FBF9F9",
+                      fontWeight: "800",
+                      lineHeight: "30px",
+                      fontFamily: "garet",
+                      padding: 12,
+                      margin: 2,
+                      textAlign: "center",
+                      marginTop: "-16px",
+                    }}
+                  >
+                    Share point
+                  </h2>
+                  <h2
+                    style={{
+                      color: "#E4BB6D",
+                      fontSize: 24,
+                      fontWeight: "800",
+                      lineHeight: "21.72px",
+                      fontFamily: "garet",
+                      padding: 6,
+                      margin: 3,
+                      textAlign: "center",
+                    }}
+                  >
+                    {empList?.ref_amt}
+                  </h2>
+                  <hr
+                    style={{
+                      color: "#E4BB6D",
+                      marginTop: "0px",
+                      display: isMobile ? "none" : "block",
+                    }}
+                  />
+                  <h2
+                    style={{
+                      color: "#FBF9F9",
+                      fontSize: 15,
+                      fontWeight: "800",
+                      lineHeight: "23.17px",
+                      fontFamily: "garet",
+                      padding: 12,
+                      marginTop: 10,
+                      textAlign: "center",
+                    }}
+                  >
+                    Application Count
+                  </h2>
+                  <h2
+                    style={{
+                      color: "#E4BB6D",
+                      fontSize: 24,
+                      fontWeight: "800",
+                      lineHeight: "21.72px",
+                      fontFamily: "garet",
+                      padding: 12,
+                      margin: 1,
+                      textAlign: "center",
+                    }}
+                  >
+                    {empList?.id}
+                  </h2>
+                </div>
+              </Grid>
+            ) : null}
           </Grid>
         </Box>
       </Card>
