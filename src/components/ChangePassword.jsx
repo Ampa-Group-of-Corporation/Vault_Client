@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
 import SubmitButton from "./Buttons/SubmitButton";
 import InputComponent from "./InputComponent";
-import { Card, Grid } from "@mui/material";
-import {text_color } from "../utills/style";
+import { Box, Card, Grid } from "@mui/material";
+import { text_color } from "../utills/style";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { useDispatch } from "react-redux";
@@ -119,30 +119,35 @@ const ChangePassword = ({ reset, selectedData }) => {
       toast.error("Failed to update password.");
     }
   };
-
+  console.log(window.innerHeight, window.innerWidth);
   return (
     <div>
       <ToastContainer />
       <Card
         sx={{
           borderRadius: 3,
-          width: "100%",
-          height: "600px",
-          padding: 8,
+          width: "95%",
+          height: "80vh",
           background: "#04195EFA",
-          boxShadow:"none",
+          boxShadow: "none",
+          marginTop: "3rem",
+          marginLeft: "1rem",
+          "@media (max-width: 768px)": {
+            overflowY: "auto",
+            // marginLeft: "10rem",
+          },
+          "@media (min-width: 1366px)": {
+            minHeight: "600px",
+          },
+          "@media (min-width: 1920px)": {
+            marginLeft: "10rem",
+            width: "80%",
+          },
+          "@media (min-width: 2560px)": {
+            minHeight: "900px",
+          },
         }}
       >
-        <h2
-          style={{
-            textAlign: "center",
-            color: text_color,
-            fontFamily: "garet",
-            margin: 5,
-          }}
-        >
-          Change Password
-        </h2>
         <Grid container spacing={2} p={3} mt={5}>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <InputComponent
@@ -239,40 +244,33 @@ const ChangePassword = ({ reset, selectedData }) => {
               error={!!ErrorMessage.email}
             />
           </Grid>
-          <Grid item xl={6} lg={6} md={6} sm={12} xs={12} />
-          <Grid
-            item
-            xl={6}
-            lg={6}
-            md={6}
-            sm={12}
-            xs={12}
-            sx={{ float: "left" }}
-            mt={5}
-          >
-            <SubmitButton
-              text={"Cancel"}
-              buttonStyle={{ marginTop: 10 }}
-              onClick={() => {
-                navigate("/hr/employeeprofile");
+
+          <Grid item lg={12} md={12} sm={12} xs={12}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
               }}
-            />
-          </Grid>
-          <Grid
-            item
-            xl={6}
-            lg={6}
-            md={6}
-            sm={12}
-            xs={12}
-            sx={{ display: "flex", justifyContent: "end" }}
-            mt={5}
-          >
-            <SubmitButton
-              text={"Update"}
-              buttonStyle={{ marginTop: 10 }}
-              onClick={handleUpdatePassword}
-            />
+            >
+              <Box>
+                <SubmitButton
+                  text={"Cancel"}
+                  buttonStyle={{ marginTop: 10 }}
+                  onClick={() => {
+                    navigate("/hr/employeeprofile");
+                  }}
+                />
+              </Box>
+
+              <Box>
+                <SubmitButton
+                  text={"Update"}
+                  buttonStyle={{ marginTop: 10 }}
+                  onClick={handleUpdatePassword}
+                />
+              </Box>
+            </div>
           </Grid>
         </Grid>
       </Card>

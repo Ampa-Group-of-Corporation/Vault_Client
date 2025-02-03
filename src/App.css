@@ -33,18 +33,20 @@ body{
   --c-card-side: #b1d0e040;
 }
 
+
 .home {
   background-image: url("../src/components/assets/Images/02.png");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  height: 75vh;
+  height: 95vh;
   display: grid;
   grid-template-columns: 50% 45%;
   place-items: center;
   gap: 5rem;
   overflow: hidden;
   padding-inline: 3rem;
+  font-family: "cambria";
 }
 .primary_img{
   width: 625px;
@@ -158,6 +160,9 @@ body{
   background-color: #edc27f;
 } 
 
+
+
+
 @keyframes fadeUp {
   0% {
     opacity: 0;
@@ -195,7 +200,7 @@ body{
     max-width: 80px;
   }
 }
-@media screen and (max-width: 1920px) {
+/* @media screen and (max-width: 1920px) {
   .home {
     height: 90vh;
   }
@@ -204,7 +209,7 @@ body{
   .home {
     height: 82vh;
   }
-}
+} */
 @media (max-width: 900px) {
   .home {
     grid-template-columns: 100%;
@@ -238,5 +243,17 @@ body{
 
   100% {
     background-color: transparent;
+  }
+}
+
+/* Hide rows by default */
+.mobile-only {
+  display: none;
+}
+
+/* Show rows only on mobile devices */
+@media (max-width: 768px) {
+  .mobile-only {
+    display: table-row;
   }
 }

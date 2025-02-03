@@ -2,28 +2,22 @@ import React, { useState, useRef, useEffect } from "react";
 import "./Dashboard.css";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { navItems } from "../../utills/NavConfig";
-import { Box, Button, Dialog, Divider, Grid, IconButton } from "@mui/material";
-import Badge from "@mui/material/Badge";
-import NotificationsIcon from "@mui/icons-material/Notifications";
+import { Box, Divider, Grid, IconButton } from "@mui/material";
 import Avatar from "@mui/material/Avatar";
-// import BreadCrumbs from "../BreadCrumbs";
 import MenuOutlinedIcon from "@mui/icons-material/MenuOutlined";
-import { styled, useTheme } from "@mui/material/styles";
+import { styled } from "@mui/material/styles";
 import MfcIcon from "../../../src/components/assets/Images/login-img.png";
-import { Settings } from "@mui/icons-material";
-import DriveFileRenameOutlineIcon from "@mui/icons-material/DriveFileRenameOutline";
 import LogoutIcon from "@mui/icons-material/Logout";
 import PopOver from "../../components/PopOver";
 import SideBarComponent from "../../components/SideBarComponent";
-import { background_color, bg_color, font1, font3, font_color } from "../../utills/style";
-import Loader from "../../components/loader/Loader";
+import { font1, font3, font_color } from "../../utills/style";
 import { auth } from "../../utills/firebase_config";
 import { instance } from "../../utills/instance";
 import Cookies from "universal-cookie";
 import { GiSettingsKnobs } from "react-icons/gi";
 import { CgProfile } from "react-icons/cg";
 import { fetchDynamicResource } from "../../redux/resourceSlice";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 
 const Dashboard = () => {
   const [currentMenuItem, setCurrentMenuItem] = useState("");
@@ -38,7 +32,7 @@ const Dashboard = () => {
   const navigation = useNavigate();
   const { pathname } = useLocation();
   const scrollTopRef = useRef(null);
-  const sidebarRef = useRef(null);
+  const sidebprofileContentef = useRef(null);
   const outSideRef = useRef(null);
 
   const cookies = new Cookies();
@@ -158,7 +152,7 @@ const Dashboard = () => {
     };
   }, []);
 
-  const arr = [
+  const profileContent = [
     {
       id: 2,
       text: (
@@ -169,7 +163,14 @@ const Dashboard = () => {
                 style={{ color: "#fff", fontWeight: "700" }}
                 size={23}
               />
-              <span style={{ color: "#fff", fontSize: 15, marginLeft: "10px",fontFamily:font3 }}>
+              <span
+                style={{
+                  color: "#fff",
+                  fontSize: 15,
+                  marginLeft: "10px",
+                  fontFamily: font3,
+                }}
+              >
                 Profile
               </span>
             </div>
@@ -187,7 +188,14 @@ const Dashboard = () => {
                 style={{ color: "#fff", fontWeight: "700" }}
                 size={23}
               />
-              <span style={{ color: "#fff", fontSize: 15, marginLeft: "10px",fontFamily:font3 }}>
+              <span
+                style={{
+                  color: "#fff",
+                  fontSize: 15,
+                  marginLeft: "10px",
+                  fontFamily: font3,
+                }}
+              >
                 Settings
               </span>
             </div>
@@ -200,7 +208,6 @@ const Dashboard = () => {
       text: (
         <div
           style={{
-            // backgroundColor: "#eb1515",
             padding: "8px",
             borderRadius: "0px",
             cursor: "pointer",
@@ -208,24 +215,18 @@ const Dashboard = () => {
           }}
           onClick={logout}
         >
-          <div style={{ display: "flex", gap: 6 }}>
+          <div style={{ display: "flex", gap: 5 }}>
             <LogoutIcon style={{ color: "#fff" }} />
-            <h3 style={{ color: "#fff", fontSize: 15, marginLeft: "10px",fontFamily:font3 }}>
+            <h3
+              style={{
+                color: "#fff",
+                fontSize: 15,
+                marginLeft: "10px",
+                fontFamily: font3,
+              }}
+            >
               Log Out
             </h3>
-          </div>
-        </div>
-      ),
-    },
-  ];
-
-  const arr1 = [
-    {
-      text: (
-        <div>
-          <div style={{ display: "flex", justifyContent: "space-around" }}>
-            <h3 style={{ color: "#fff", fontSize: 15 }}>Message(1)</h3>
-            <Settings style={{ color: "#fff" }} />
           </div>
         </div>
       ),
@@ -291,13 +292,11 @@ const Dashboard = () => {
     color: "#b1d0e0",
     cursor: "pointer",
   };
-  // const theme = useTheme();
   const DrawerHeader = styled("div")(({ theme }) => ({
     display: "flex",
     alignItems: "center",
     justifyContent: "flex-end",
     padding: theme.spacing(0, 1),
-    // necessary for content to be below app bar
     ...theme.mixins.toolbar,
   }));
   const handleClickOutside = () => {
@@ -320,7 +319,11 @@ const Dashboard = () => {
   )
     ? decodeURIComponent(formattedSegments.join(" / "))
     : formattedSegments.join(" / ");
-
+  // const lastSegment = formattedPath.split("/").pop();
+  const routeName = formattedPath
+    .split("/")
+    .filter((segment) => segment !== "")
+    .join(" - ");
   const handleSidebarHover = () => {
     setIsSidebarVisible(true);
   };
@@ -341,7 +344,7 @@ const Dashboard = () => {
       )}
 
       <div
-        ref={sidebarRef}
+        ref={sidebprofileContentef}
         className="menu"
         onMouseEnter={handleSidebarHover}
         onMouseLeave={handleSidebarLeave}
@@ -364,19 +367,28 @@ const Dashboard = () => {
               alt="Avatar"
             />
             <div className="avatar-name">
-            <span
-              className="name"
-              style={{ paddingLeft: "0px", color: font_color, fontSize:"28px" }}
-            >
-              MFC
-            </span>
-            <span
-              className="name"
-              style={{ paddingLeft: "0px", color: font_color,fontSize:"11px",letterSpacing:'0.7px'}}
-            >
-              A Unit Of AMPA Groups
-            </span>
-          </div>
+              <span
+                className="name"
+                style={{
+                  paddingLeft: "0px",
+                  color: font_color,
+                  fontSize: "28px",
+                }}
+              >
+                MFC
+              </span>
+              <span
+                className="name"
+                style={{
+                  paddingLeft: "0px",
+                  color: font_color,
+                  fontSize: "11px",
+                  letterSpacing: "0.7px",
+                }}
+              >
+                A Unit Of AMPA Groups
+              </span>
+            </div>
           </div>
         </div>
         <div
@@ -443,7 +455,7 @@ const Dashboard = () => {
             </div>
           ))}
         </div>
-        <span className="expander iconoir-arrow-right"></span>
+        <span className="expander iconoir-profileContentow-right"></span>
       </div>
       <div className="topbar" onMouseDown={handleClickOutside}>
         <Grid container spacing={2} sx={{ paddingTop: "11px" }}>
@@ -473,7 +485,7 @@ const Dashboard = () => {
                 fontFamily: font1,
               }}
             >
-              {formattedPath}
+              {routeName}
             </h1>
           </Grid>
           <Grid
@@ -516,7 +528,6 @@ const Dashboard = () => {
                         </h3>
                       </div>
                     }
-                    // content={arr1}
                   />
 
                   <PopOver
@@ -544,8 +555,9 @@ const Dashboard = () => {
                       minWidth: "130px",
                       minHeight: "60px",
                       pointerEvents: "auto",
+                      filter: "drop-shadow(0 3px 5px #000)",
                     }}
-                    content={arr}
+                    content={profileContent}
                   />
                 </Box>
               </div>

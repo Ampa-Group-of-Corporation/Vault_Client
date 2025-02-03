@@ -70,7 +70,7 @@ const Router = () => {
       // element:<DashboardLayout/>,
       children: [
         // { path: "groupSeries", element: <GroupSeries /> },
-        { path: "/home", element: <Home /> },
+        { path: "/", element: <Home /> },
         { path: "/changePassword", element: <ChangePassword /> },
         // { path: "development", element: <>Development Dashboard</> },
         // { path: "development/groups", element: <Groups /> },
