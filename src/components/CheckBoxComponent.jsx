@@ -1,7 +1,14 @@
 import { Box, Checkbox, FormControlLabel, Typography } from "@mui/material";
 import React from "react";
 
-const CheckBoxComponent = ({ name, checkLabel, checked, onChange, size ,onClick}) => {
+const CheckBoxComponent = ({
+  name,
+  checkLabel,
+  checked,
+  onChange,
+  size,
+  onClick,
+}) => {
   const handleCheckboxChange = () => {
     onChange({ target: { name, value: checkLabel === "Yes" ? "yes" : "no" } });
   };
@@ -20,16 +27,18 @@ const CheckBoxComponent = ({ name, checkLabel, checked, onChange, size ,onClick}
             checked={checked}
             disableRipple
             onChange={handleCheckboxChange}
-            sx={{ color: "#ffff",
+            sx={{
+              color: "#ffff",
               "&.Mui-checked": {
-                color: "#ffff", 
+                color: "#ffff",
               },
-             
-                padding:"0px !important",
-                // ,"&.css-i4bv87-MuiSvgIcon-root":{ fontSize:'1rem'}
-              
-             }}
-            size={"small"}
+
+              padding: "0px !important",
+              "& .MuiSvgIcon-root": {
+                fontSize: "1.5rem", 
+              },
+            }}
+            size={size}
             onClick={onClick}
           />
         }
@@ -39,11 +48,11 @@ const CheckBoxComponent = ({ name, checkLabel, checked, onChange, size ,onClick}
           fontSize: 1,
           "& .css-1aoddnl-MuiButtonBase-root-MuiCheckbox-root": {
             padding: 0,
-          },"& .MuiFormControlLabel-label": {
-            fontSize: "12px", 
-            padding:"1px"
-          }
-          
+          },
+          "& .MuiFormControlLabel-label": {
+            fontSize: "16px",
+            padding: "1px",
+          },
         }}
       />
     </Box>
