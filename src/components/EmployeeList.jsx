@@ -5,37 +5,17 @@ import SearchComponent from "./SearchComponent";
 import DateComponent from "./DateComponent";
 import DropDown from "./DropDown";
 import { background_color } from "../utills/style";
-import {
-  createDynamicResource,
-  fetchDynamicResource,
-  getResourceCode,
-} from "../redux/resourceSlice";
+import { fetchDynamicResource } from "../redux/resourceSlice";
 import { useDispatch, useSelector } from "react-redux";
-import dayjs from "dayjs";
 import moment from "moment/moment";
 import SubmitButton from "./Buttons/SubmitButton";
 import Loader from "./loader/Loader";
 import ApplicationForm from "./ApplicationForm";
 import { FaAddressCard, FaTv, FaUser } from "react-icons/fa";
-import { IoDocumentAttach, IoSettings } from "react-icons/io5";
+import { IoDocumentAttach } from "react-icons/io5";
 import { IoIosArrowBack } from "react-icons/io";
+import local from "../utills/LocalDatabase"
 
-const headings = [
-  { id: 1, head: "branch" },
-  { id: 2, head: "full_name" },
-  { id: 3, head: "email" },
-  { id: 5, head: "mobile_no" },
-  { id: 6, head: "department" },
-  { id: 7, head: "designation" },
-  { id: 8, head: "emp_role" },
-  {
-    id: 9,
-    head: "date_of_joining",
-    transform: (e) => {
-      return moment(e).format("DD-MM-YYYY");
-    },
-  },
-];
 
 const EmployeeList = () => {
   const [selectedSeries, setSelectedSeries] = useState(false);
@@ -219,7 +199,7 @@ const EmployeeList = () => {
                 </Dialog>
               ) : (
                   <TableComponent
-                    heading={headings}
+                    heading={local.empheadings}
                     rows={filteredUsers}
                     selectedData={(e) => {
                       setSelectedSeries(e);

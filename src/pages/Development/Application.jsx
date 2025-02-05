@@ -40,283 +40,8 @@ import { IoIosArrowBack } from "react-icons/io";
 import { toast } from "react-toastify";
 import Helpers from "../../utills/Helpers";
 import Cookies from "universal-cookie";
+import local from "../../utills/LocalDatabase";
 
-const tabNames = [
-  { id: 1, name: "All" },
-  { id: 2, name: "Add" },
-  { id: 3, name: "Transfer" },
-  { id: 4, name: "Convert" },
-  { id: 5, name: "Removed" },
-  { id: 6, name: "Rejected" },
-  { id: 7, name: "Surety" },
-  { id: 8, name: "ReConsider" },
-];
-
-const suretyHeadings = [
-  { id: 1, head: "s_no" },
-  { id: 2, head: "full_name" },
-  { id: 3, head: "member_name" },
-  { id: 4, head: "applicant_id" },
-  { id: 5, head: "surety_id" },
-  { id: 6, head: "surety_info" },
-  { id: 8, head: "first_level_status" },
-  { id: 9, head: "final_level_status" },
-  { id: 7, head: "created_by" },
-];
-
-const reConsiderHeadings = [
-  { id: 1, head: "id" },
-  { id: 2, head: "lot_no" },
-  { id: 3, head: "chit_id" },
-  { id: 4, head: "branch" },
-  {
-    id: 5,
-    head: "full_name",
-    change: (e) => {
-      return (e.full_name = "Name");
-    },
-  },
-  { id: 6, head: "customer_type" },
-  {
-    id: 8,
-    head: "created_by",
-    transform: (e) => {
-      return Helpers.transformString(e);
-    },
-  },
-  { id: 8, head: "app_status" },
-  { id: 9, head: "reconsider_reason" },
-];
-
-const transferCreation = [
-  { id: 1, head: "id" },
-  { id: 2, head: "lot_no" },
-  { id: 3, head: "chit_id" },
-  { id: 4, head: "full_name" },
-  {
-    id: 5,
-    head: "amount",
-    change: (e) => {
-      return (e.amount = "Total Amount");
-    },
-  },
-  { id: 6, head: "received_amount" },
-  { id: 7, head: "remaining_amount" },
-  { id: 8, head: "duration" },
-  {
-    id: 9,
-    head: "latest_paid_insNo",
-    transform: (e) => {
-      return e;
-    },
-  },
-  {
-    id: 10,
-    head: "transfer_status",
-    change: (e) => {
-      return (e.amount = "Status");
-    },
-  },
-];
-
-const removalCreation = [
-  { id: 1, head: "lot_no" },
-  { id: 2, head: "branch" },
-  { id: 3, head: "chit_id" },
-  { id: 4, head: "name" },
-  { id: 5, head: "removal_date" },
-  { id: 6, head: "total_duration" },
-  { id: 7, head: "remaining_duration" },
-  { id: 8, head: "due_amount" },
-];
-
-const formattedData = [
-  {
-    lot_no: 1,
-    chit_id: "625/218/80",
-    branch: "chennai",
-    transfer_at: "Main Branch",
-    transfer_by: "John Doe",
-    transfer_on: "05-01-2023",
-    transfer_to: "Jane Smith",
-    total_amount: "50,000",
-    received_amount: "35,000",
-    due_amount: "5000",
-    total_duration: "24 months",
-    remaining_duration: "6 months",
-    removal_date: "26-04-2024",
-    name: "Sabari Nanthan",
-  },
-  {
-    lot_no: 2,
-    chit_id: "20000/514/25",
-    branch: "chennai",
-    transfer_at: "LA Branch",
-    transfer_by: "Alice Wong",
-    transfer_on: "20-02-2024",
-    transfer_to: "Bob Johnson",
-    total_amount: "50,000",
-    received_amount: "35,000",
-    due_amount: "5000",
-    total_duration: "36 months",
-    remaining_duration: "12 months",
-    removal_date: "26-11-2023",
-    name: "Muthu kumar",
-  },
-  {
-    lot_no: 3,
-    chit_id: "20000/515/25",
-    branch: "chennai",
-    transfer_at: "Chi Branch",
-    transfer_by: "Mark Lee",
-    transfer_on: "21-12-2015",
-    transfer_to: "Emily Davis",
-    total_amount: "60,000",
-    received_amount: "50,000",
-    due_amount: "2500",
-    total_duration: "30 months",
-    remaining_duration: "9 months",
-    removal_date: "26-01-2024",
-    name: "Ramanathan",
-  },
-  {
-    lot_no: 4,
-    chit_id: "20000/516/25",
-    branch: "chennai",
-    transfer_at: "Houston Branch",
-    transfer_by: "James Green",
-    transfer_on: "04-03-2024",
-    transfer_to: "Chris Brown",
-    total_amount: "60,000",
-    received_amount: "45,500",
-    due_amount: "15,500",
-    total_duration: "18 months",
-    remaining_duration: "3 months",
-    removal_date: "26-05-2023",
-    name: "pollart",
-  },
-  {
-    lot_no: 5,
-    chit_id: "20000/517/25",
-    branch: "chennai",
-    transfer_at: "Miami Branch",
-    transfer_by: "Patricia Lee",
-    transfer_on: "01-04-2020",
-    transfer_to: "Michael White",
-    total_amount: "12,0000",
-    received_amount: "10,000",
-    due_amount: "5,000",
-    total_duration: "48 months",
-    remaining_duration: "24 months",
-    removal_date: "26-04-2023",
-    name: "Smith",
-  },
-  {
-    lot_no: 6,
-    chit_id: "20000/518/25",
-    branch: "salem",
-    transfer_at: "SF Branch",
-    transfer_by: "Rachel Adams",
-    transfer_on: "02-05-2010",
-    transfer_to: "Kevin Brown",
-    total_amount: "80,500",
-    received_amount: "60,500",
-    due_amount: "6000",
-    total_duration: "30 months",
-    remaining_duration: "10 months",
-    removal_date: "26-05-2023",
-    name: "John Smith",
-  },
-  {
-    lot_no: 7,
-    chit_id: "20000/519/25",
-    branch: "pondichery",
-    transfer_at: "Boston Branch",
-    transfer_by: "Susan Clark",
-    transfer_on: "04-06-2022",
-    transfer_to: "Linda Wright",
-    total_amount: "90,000",
-    received_amount: "70,000",
-    due_amount: "2000",
-    total_duration: "36 months",
-    remaining_duration: "18 months",
-    removal_date: "26-08-2023",
-    name: "Latham",
-  },
-  {
-    lot_no: 8,
-    chit_id: "20000/520/25",
-    branch: "coimbathore",
-    transfer_at: "Seattle Branch",
-    transfer_by: "David King",
-    transfer_on: "08-07-2025",
-    transfer_to: "Tom Harris",
-    total_amount: "1,10,000",
-    received_amount: "90,000",
-    due_amount: "2,000",
-    total_duration: "42 months",
-    remaining_duration: "15 months",
-    removal_date: "26-08-2024",
-    name: "Tom",
-  },
-];
-const rejectedHeadings = [
-  { id: 1, head: "id" },
-  { id: 1, head: "lot_no" },
-  { id: 2, head: "branch" },
-  { id: 3, head: "chit_id" },
-  { id: 4, head: "applicant_id" },
-  { id: 5, head: "full_name" },
-  { id: 6, head: "created_by" },
-  { id: 7, head: "updated_by" },
-  { id: 8, head: "reject_reason" },
-];
-const suretyDetailsList = [
-  {
-    applicant_id: "AP12345",
-    created_by: "Admin",
-    final_level_status: "Pending",
-    first_level_status: "Approved",
-    full_name: "John Doe",
-    member_name: "Jane Doe",
-    s_no: 1,
-    surety_id: "SURETY001",
-    surety_info: "House as Surety",
-  },
-  {
-    applicant_id: "AP67890",
-    created_by: "User123",
-    final_level_status: "Approved",
-    first_level_status: "Pending",
-    full_name: "Alex Smith",
-    member_name: "Sam Smith",
-    s_no: 2,
-    surety_id: "SURETY002",
-    surety_info: "Car as Surety",
-  },
-  {
-    applicant_id: "AP11223",
-    created_by: "Officer007",
-    final_level_status: "Approved",
-    first_level_status: "Approved",
-    full_name: "Chris Evans",
-    member_name: "Rebecca Evans",
-    s_no: 3,
-    surety_id: "SURETY003",
-    surety_info: "Bank Guarantee as Surety",
-  },
-  {
-    applicant_id: "AP44556",
-    created_by: "Clerk789",
-    final_level_status: "Pending",
-    first_level_status: "Approved",
-    full_name: "Sophia Brown",
-    member_name: "Henry Brown",
-    s_no: 4,
-    surety_id: "SURETY004",
-    surety_info: "Gold as Surety",
-  },
-];
 
 const Application = () => {
   const [selectedTransferedBy, setSelectedTransferedBy] = useState([]);
@@ -530,7 +255,7 @@ const Application = () => {
     selected === 2
       ? getTransferedApplications?.data
       : selected === 4
-      ? formattedData?.filter((e) => {
+      ? local.formattedData?.filter((e) => {
           const chitIdMatch = removalState.filteredall
             ? e.branch
                 ?.toLowerCase()
@@ -558,7 +283,7 @@ const Application = () => {
 
     return chitIdMatch && filterdName; // Match both conditions
   });
-  const suretyFilter = suretyDetailsList.filter((e) => {
+  const suretyFilter = local.suretyDetailsList.filter((e) => {
     const filterdName = suretyState.searchFilter
       ? e.created_by?.toLowerCase().includes(suretyState.searchFilter)
       : true;
@@ -1089,7 +814,7 @@ const Application = () => {
                       </Dialog>
                     ) : (
                       <TableComponent
-                        heading={transferCreation}
+                        heading={local.transferCreation}
                         style={{ marginTop: 1 }}
                         rows={filteringData}
                         selectedData={openTransferModal}
@@ -1250,7 +975,7 @@ const Application = () => {
                     </Dialog>
                   ) : (
                     <TableComponent
-                      heading={removalCreation}
+                      heading={local.removalCreation}
                       rows={removalFilter}
                       style={{ marginTop: 1 }}
                     />
@@ -1326,7 +1051,7 @@ const Application = () => {
                     </Dialog>
                   ) : (
                     <TableComponent
-                      heading={rejectedHeadings}
+                      heading={local.rejectedHeadings}
                       rows={rejectdFilter}
                       style={{ marginTop: 1 }}
                     />
@@ -1397,7 +1122,7 @@ const Application = () => {
                       </Dialog>
                     ) : (
                       <TableComponent
-                        heading={suretyHeadings}
+                        heading={local.suretyHeadings}
                         style={{ marginTop: 1 }}
                         openModal
                         selectedData={openSuretyModel}
@@ -1471,7 +1196,7 @@ const Application = () => {
                       </Dialog>
                     ) : (
                       <TableComponent
-                        heading={reConsiderHeadings}
+                        heading={local.reConsiderHeadings}
                         style={{ marginTop: 1 }}
                         rows={ReconsiderApp}
                         openModal

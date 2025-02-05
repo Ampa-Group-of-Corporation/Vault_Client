@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import styled from "styled-components";
 import { Grid, Box } from "@mui/material";
 import { text_color } from "../utills/style";
-import { useLocation } from "react-router-dom";
 
 const FileUploadContainer = styled.div`
   display: block;
@@ -99,7 +98,6 @@ const UploadField = ({ fileNames, onFilesChange, multiple = false }) => {
       <FileUploadContainer className="selectedfile">
         <FileSelect className={selectedFileNames ? "active" : ""}>
           <FileSelectButton>Browse</FileSelectButton>
-
           <FileSelectName
             style={{
               fontSize: 12,
@@ -124,7 +122,6 @@ const UploadField = ({ fileNames, onFilesChange, multiple = false }) => {
               : "No file chosen..."}
             </div>
           </FileSelectName>
-
           <FileInput
             type="file"
             name="chooseFile"
@@ -163,9 +160,6 @@ const FileUpload = ({
  return (
     <Grid container spacing={3} justifyContent="center">
       {labels.map((label, index) => {
-        // const key = labelKeyMap[label];
-        // const fileName = data[key] || data[key]?.name ||"";
-        // const displayName = typeof fileName == "string" ? fileName : ""
         const key = labelKeyMap[label];
         const fileData = data[key] || [];
         const fileNames = Array.isArray(fileData)
@@ -189,31 +183,6 @@ const FileUpload = ({
             >
               {label}
             </label>
-            {/* <UploadField
-              fileName={displayName}
-              onFileChange={(file) => {
-                if (pathname === "/hr") {
-                  onFileChange("newHrData", key, file);
-                } else if (
-                  pathname === "/hr/employeelist"
-                   ||
-                  (pathname === "/development/application" &&
-                    data?.created_by !== undefined) || isDynamicGroupPath
-                ) {
-                  onFileChange("editDetails", key, file);
-                } else if (pathname === "/development/application") {
-                  onFileChange("newApplicationForm", key, file);
-                } else {
-                  onFileChange("roc_file", key, file);
-                }
-                if (file) {
-                  setErrorMessage((prevErrors) => ({
-                    ...prevErrors,
-                    [key]: undefined // Clear specific error
-                  }));
-                }
-              }}
-            /> */}
             <UploadField
               fileNames={fileNames}
               onFilesChange={(files) => onFileChange(formType, key, files)}

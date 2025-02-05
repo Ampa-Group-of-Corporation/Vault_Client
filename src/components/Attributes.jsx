@@ -8,21 +8,7 @@ import { useDispatch, useSelector } from "react-redux";
 import DropDown from "./DropDown";
 import Cookies from "universal-cookie";
 import TouchButton from "./Buttons/TouchButton";
-
-const EmployeeAttribute = [
-  { id: 1, head: "id" },
-  { id: 2, head: "attribute" },
-  { id: 3, head: "value" },
-  { id: 4, head: "created_by" },
-  { id: 4, head: "updated_by" },
-  { id: 5, head: "createdAt" },
-];
-
-const designationList = [
-  { id: 1, name: "Departments" },
-  { id: 2, name: "Designations" },
-  { id: 3, name: "Roles" },
-];
+import local from "../utills/LocalDatabase"
 
 const Attributes = () => {
   const [modelCreation, setModelCreation] = useState(false);
@@ -211,7 +197,7 @@ const Attributes = () => {
               <DropDown
                 isLabel
                 label={"Adding Attributes"}
-                data={designationList}
+                data={local.designationList}
                 value={selectedValue.addAttribute}
                 onChange={handleAddChange}
                 resetTrigger
@@ -221,7 +207,7 @@ const Attributes = () => {
               <DropDown
                 isLabel
                 label={"Update Attributes"}
-                data={designationList}
+                data={local.designationList}
                 value={selectedValue.updateAttribute}
                 onChange={handleUpdateChange}
                 resetTrigger
@@ -231,7 +217,7 @@ const Attributes = () => {
               <DropDown
                 isLabel
                 label={"Delete Attributes"}
-                data={designationList}
+                data={local.designationList}
                 value={selectedValue.deleteAttribute}
                 onChange={handleDeleteChange}
                 resetTrigger
@@ -241,7 +227,7 @@ const Attributes = () => {
               <DropDown
                 isLabel
                 label={"Select Attribute"}
-                data={designationList}
+                data={local.designationList}
                 value={selectedValue.selectAttribute}
                 onChange={handleAttributeChange}
                 
@@ -264,7 +250,7 @@ const Attributes = () => {
         </Box>
         <Box p={1}>
           <TableComponent
-            heading={EmployeeAttribute}
+            heading={local.EmployeeAttribute}
             rows={filteredRows}
             selectedData
           />

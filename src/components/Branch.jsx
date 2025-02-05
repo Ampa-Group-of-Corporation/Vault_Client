@@ -15,19 +15,7 @@ import { useDispatch, useSelector } from "react-redux";
 import TouchButton from "./Buttons/TouchButton";
 import Cookies from "universal-cookie";
 import { format } from "date-fns";
-
-const branchList = [
-  { id: 1, head: "id", change: () => "S No" },
-  { id: 2, head: "id" },
-  { id: 3, head: "branch" },
-  { id: 4, head: "created_by" },
-  { id: 5, head: "updated_by" },
-  {
-    id: 6,
-    head: "createdAt",
-  },
-  { id: 7, head: "updatedAt" },
-];
+import local from "../utills/LocalDatabase"
 
 const Branch = () => {
   const [modelCreation, setModelCreation] = useState(false);
@@ -177,7 +165,7 @@ const Branch = () => {
           </Grid>
         </Box>
         <Box p={1}>
-          <TableComponent heading={branchList} rows={branchData} selectedData />
+          <TableComponent heading={local.branchList} rows={branchData} selectedData />
         </Box>
         <ModalComponent
           title={
