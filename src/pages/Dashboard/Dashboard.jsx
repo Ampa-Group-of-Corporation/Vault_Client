@@ -50,10 +50,8 @@ const Dashboard = () => {
         return;
       }
       const idToken = await currentUser.getIdToken(true);
-
       const response = await instance.post(
         "/logout",
-
         {
           headers: {
             Authorization: `Bearer ${idToken}`,
@@ -81,15 +79,20 @@ const Dashboard = () => {
             resourceType: `getSelectedEmployee?emp_id=${empId}`,
           })
         );
-
         setEmpList(response.payload.data);
       } catch (error) {
         console.log("error", error.message);
       }
     };
-
     fetchData();
   }, [empId]);
+
+  useEffect(() => {
+    if (role !== "" || role !== null) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllChits" }));
+      dispatch(fetchDynamicResource({ resourceType: "getAllBranches" }));
+    }
+  },[dispatch,role]);
 
   //   const accessCookieAndScheduleLogout = () => {
   //     if (logoutTimer) {

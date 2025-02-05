@@ -7,11 +7,10 @@ import SubmitButton from "./Buttons/SubmitButton";
 import FileUpload from "./FileUpload";
 import Helpers from "../utills/Helpers";
 import DateComponent from "./DateComponent";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import {
   fetchDynamicResource,
   createDynamicResource,
-  updateDynamicResource,
   getResourceCode,
 } from "../redux/resourceSlice";
 import { useDispatch, useSelector } from "react-redux";
@@ -41,6 +40,7 @@ import { IoArrowBackCircle } from "react-icons/io5";
 import dayjs from "dayjs";
 import Swal from "sweetalert2";
 import { Button } from "antd";
+import local from "../utills/LocalDatabase"
 
 const Container = styled.div`
   width: 100%;
@@ -99,211 +99,6 @@ const ProfileImage = styled.img`
 const Age = styled.p`
   margin: 0;
 `;
-
-const installmentDues = [
-  { id: 1, head: "ins_no" },
-  { id: 2, head: "ins_dividend", change: () => "Dividend" },
-  {
-    id: 3,
-    head: "ins_due_date",
-    change: () => "Paid Date",
-    transform: (e) => {
-      return moment(e).format("DD-MM-YYYY");
-    },
-  },
-  { id: 4, head: "ins_due" },
-  { id: 6, head: "ins_status", change: () => "Status" },
-  { id: 7, head: "ins_approval_status", change: () => "Approved Details" },
-];
-
-const paidHeadings = [
-  { id: 1, head: "Ins No" },
-  { id: 2, head: "Amount" },
-  { id: 3, head: "Details" },
-];
-const paidDetails = [];
-
-const getAllSuretyMembers = [
-  {
-    aadhar_no: "2345 5678 8653",
-    member_name: "Aravind",
-    surety_id: "SWE1214",
-  },
-  {
-    aadhar_no: "9874 1234 5678",
-    member_name: "Meena",
-    surety_id: "SWE2345",
-  },
-  {
-    aadhar_no: "1234 5678 9101",
-    member_name: "Kumar",
-  },
-  {
-    aadhar_no: "4532 5678 9123",
-    member_name: "Ravi",
-    surety_id: "SWE3456",
-  },
-  {
-    aadhar_no: "6789 1234 8765",
-    member_name: "Lakshmi",
-    surety_id: "SWE4567",
-  },
-  {
-    aadhar_no: "8765 4321 2345",
-    member_name: "Rohit",
-  },
-  {
-    aadhar_no: "5647 8974 1234",
-    member_name: "Suresh",
-    surety_id: "SWE5678",
-  },
-  {
-    aadhar_no: "7894 5643 2190",
-    member_name: "Priya",
-  },
-  {
-    aadhar_no: "9087 6543 1234",
-    member_name: "Rahul",
-    surety_id: "SWE6789",
-  },
-  {
-    aadhar_no: "1298 7654 8976",
-    member_name: "Deepa",
-  },
-];
-const salutation = [
-  { id: 1, name: "mr" },
-  { id: 2, name: "mrs" },
-  { id: 3, name: "mis" },
-];
-
-const bool = [
-  { id: 1, name: "Yes" },
-  { id: 2, name: "No" },
-];
-const gender = [
-  { id: 1, name: "male" },
-  { id: 2, name: "female" },
-  { id: 3, name: "others" },
-];
-const marital_status = [
-  { id: 1, name: "married" },
-  { id: 2, name: "unmarried" },
-  { id: 3, name: "divorced" },
-  { id: 4, name: "widowed" },
-];
-
-const introducer_type = [
-  { id: 1, name: "employee" },
-  { id: 2, name: "agent" },
-];
-const nominee_relationship = [
-  { id: 1, name: "Father" },
-  { id: 2, name: "Mother" },
-  { id: 3, name: "Brother" },
-  { id: 4, name: "Sister" },
-  { id: 5, name: "Spouse" },
-  { id: 6, name: "Daughter" },
-  { id: 7, name: "Son" },
-  { id: 8, name: "Father_In_Law" },
-  { id: 9, name: "Mother_In_Lawe" },
-  { id: 10, name: "Son_In_Law" },
-  { id: 11, name: "Daughter_In_Law" },
-  { id: 12, name: "Brother_In_Law" },
-  { id: 13, name: "Sister_In_Law" },
-  { id: 14, name: "Grand_Father" },
-  { id: 15, name: "Grand_Mother" },
-  { id: 16, name: "Grand_Son" },
-  { id: 13, name: "Grand_Daughter" },
-  { id: 14, name: "Niece" },
-  { id: 15, name: "Nephew" },
-];
-const suretyDataType = [
-  { id: 1, name: "Surety To" },
-  { id: 2, name: "Surety From" },
-];
-const dropdown = [
-  { id: 1, name: "yes" },
-  { id: 2, name: "no" },
-];
-const surety_type = [
-  {
-    id: 1,
-    name: "undertaking",
-  },
-  {
-    id: 2,
-    name: "property_security",
-  },
-  {
-    id: 3,
-    name: "personal_surety",
-  },
-  {
-    id: 4,
-    name: "chit_undertaking",
-  },
-  {
-    id: 5,
-    name: "full_settlement",
-  },
-  {
-    id: 6,
-    name: "final_settlement",
-  },
-  {
-    id: 7,
-    name: "continuous_property",
-  },
-  {
-    id: 8,
-    name: "others",
-  },
-];
-const pricedType = [
-  { id: 1, name: "Non-Priced" },
-  { id: 2, name: "Priced" },
-];
-const otherstype = [
-  { id: 1, name: "bank_guarantee" },
-  { id: 2, name: "own_signature" },
-  { id: 3, name: "lic_policy" },
-  { id: 4, name: "sip_guarantee" },
-  { id: 5, name: "gold_guarantee" },
-];
-const employeeType = [
-  { id: 1, name: "government_sector" },
-  { id: 2, name: "private_sector" },
-];
-const PropertySecurity = [
-  { id: 1, name: "house_property(terraced)" },
-  { id: 2, name: "house_property(tiled)" },
-  { id: 3, name: "vacant_site" },
-  { id: 4, name: "flat_apartment" },
-  { id: 5, name: "commercial_property" },
-];
-const personalSurety = [
-  { id: 1, name: "employee_surety" },
-  { id: 2, name: "business_surety" },
-  { id: 3, name: "spouse_surety" },
-  { id: 4, name: "pensioner_surety" },
-];
-
-const employeeRights = [
-  { id: 1, name: "first_approval" },
-  { id: 2, name: "final_approval" },
-  { id: 3, name: "no_rights" },
-];
-
-const source_income = [
-  { id: 1, name: "current_employment" },
-  { id: 2, name: "current_business" },
-];
-
-const nearestPolice = [{ id: 1, name: "Mayiladuturai" }];
-const registrationOffice = [
-  { id: 1, name: "Deputy Register of Chits,Mayiladuturai" },
-];
 
 const ApplicationForm = ({
   data,
@@ -909,15 +704,15 @@ const ApplicationForm = ({
   };
 
   const handleSaveSurety = async () => {
-    // if (role !== "General Manager-Development" && rights !== "first_approval") {
-    //   Swal.fire({
-    //     title: "Warning",
-    //     text: "You are not authorized to create an application",
-    //     icon: "warning",
-    //     confirmButtonText: "Ok",
-    //   });
-    //   return;
-    // }
+    if (role !== "General Manager-Development" && rights !== "first_approval") {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to create an application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     const postData = {
       updated_by: role,
       surety_type: editApplication.surety_type,
@@ -1057,15 +852,15 @@ const ApplicationForm = ({
   };
 
   const handleFinalApproval = async () => {
-    // if (role !== "Senior Manager-Development" || rights !== "final_approval") {
-    //   Swal.fire({
-    //     title: "Warning",
-    //     text: "You are not authorized to approve an application",
-    //     icon: "warning",
-    //     confirmButtonText: "Ok",
-    //   });
-    //   return;
-    // }
+    if (role !== "Senior Manager-Development" || rights !== "final_approval") {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to approve an application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     if (editApplication?.app_first_approval == false) {
       Swal.fire({
         title: "Warning",
@@ -1112,7 +907,15 @@ const ApplicationForm = ({
   };
 
   const handlePaidFirstApproval = async () => {
-
+    if (role !== "General Manager-Development" && rights !== "first_approval") {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to create an application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     const postData = {
       ins_no: editApplication?.ins_no,
       ins_first_approval: true,
@@ -1131,7 +934,6 @@ const ApplicationForm = ({
           
         })
       );
-      console.log(response,"response");
       if (response.payload.status === 200) {
         toast.error(response.payload.message)
         setShowForm(false);
@@ -1148,7 +950,15 @@ const ApplicationForm = ({
   };
 
   const handlePaidFinalApproval = async () => {
-
+    if (role !== "Senior Manager-Development" || rights !== "final_approval") {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to create an application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     if (editApplication?.ins_first_approval == false) {
       Swal.fire({
         title: "Warning",
@@ -1190,7 +1000,6 @@ const ApplicationForm = ({
       Helpers.notifyError(e);
     }
   };
-  console.log(editApplication?.property_value, "property_value");
   const handleRejected = async (inputValue) => {
     if (role !== "Senior Manager-Development" || rights !== "final_approval") {
       Swal.fire({
@@ -1423,13 +1232,11 @@ const ApplicationForm = ({
     setErrorMessage({});
     return true;
   };
-
   const handleSelectedSurety = (e) => {
     const input = e.target.value;
     setSearchValue(input);
-
     if (input.length === 14) {
-      const matchedSurety = getAllSuretyMembers.find(
+      const matchedSurety = local.getAllSuretyMembers.find(
         (surety) => surety.aadhar_no === input
       );
       if (matchedSurety) {
@@ -1471,21 +1278,10 @@ const ApplicationForm = ({
       ? editApplication
       : newApplicationForm;
 
-  const commonApplicationLabels = [
-    { id: 1, name: "Personal Photo*", key: "personal_photo" },
-    { id: 2, name: "Aadhar Card*", key: "aadhar_card" },
-    { id: 3, name: "Pan Card", key: "pan_card" },
-    { id: 4, name: "Bank Passbook*", key: "bank_passbook" },
-    { id: 5, name: "Driving License", key: "driving_license" },
-    { id: 6, name: "Voter ID", key: "voter_id" },
-    { id: 7, name: "Smart Card", key: "smart_card" },
-    { id: 8, name: "Sign Img*", key: "signature" },
-  ];
-
   const formLabel = isHRPath
-    ? commonApplicationLabels?.map((label) => label.name)
+    ? local.commonApplicationLabels?.map((label) => label.name)
     : [
-        ...commonApplicationLabels,
+        ...local.commonApplicationLabels,
         { id: 9, name: "Passport", key: "passport" },
       ];
 
@@ -1495,7 +1291,7 @@ const ApplicationForm = ({
         const updatedData = {
           ...prevData,
           [key]: file || null,
-          // [key]: Array.isArray(file) ? file : [file],
+       // [key]: Array.isArray(file) ? file : [file],
         };
         return updatedData;
       });
@@ -1765,35 +1561,6 @@ const ApplicationForm = ({
     });
   };
 
-  const paymentMode = [
-    { id: 1, name: "monthly_subscription", change: () => "Subscription" },
-    { id: 2, name: "charges", change: () => "Charges" },
-    { id: 3, name: "others" },
-  ];
-
-  const chargeTypes = [
-    { id: 1, name: "Application Fees" },
-    { id: 2, name: "Transfer Fees" },
-    { id: 3, name: "Bank Charges" },
-    { id: 4, name: "Document Charges" },
-    { id: 5, name: "Notice Charges" },
-    { id: 6, name: "Chit Payment Charges Fees" },
-    { id: 7, name: "GST" },
-    { id: 8, name: "Others" },
-  ];
-  const modeOfPayment = [
-    { id: 1, name: "Cash" },
-    { id: 1, name: "Cheque" },
-    { id: 1, name: "NEFT" },
-    { id: 1, name: "IMPS" },
-    { id: 1, name: "Prize Money Adjustment" },
-  ];
-  const depositBank = [
-    { id: 1, name: "Karur Vice Bank" },
-    { id: 2, name: "State Bank India" },
-    { id: 3, name: "Indian Overseas Bank" },
-    { id: 4, name: "Axis Bank" },
-  ];
   const customClass = {
     container: "swal-container-custom",
   };
@@ -1970,15 +1737,15 @@ const ApplicationForm = ({
     }));
 
   const handleEditAppUpdate = async () => {
-    // if (role !== "General Manager-Development" || rights !== "first_approval") {
-    //   Swal.fire({
-    //     title: "Warning",
-    //     text: "You are not authorized to create an application",
-    //     icon: "warning",
-    //     confirmButtonText: "Ok",
-    //   });
-    //   return;
-    // }
+    if (role !== "General Manager-Development" || rights !== "first_approval") {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to create an application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
 
     const postData = {
       ...editApplication,
@@ -2132,33 +1899,6 @@ const ApplicationForm = ({
     setIsAddTaxDetailsOpen(true);
   };
 
-  const heading = [
-    {
-      id: 1,
-      head: "tax_announcement_date",
-      change: () => "Tax Announcement",
-      transform: (e) => {
-        return moment(e).format("DD-MM-YYYY");
-      },
-    },
-    { id: 2, head: "group_fee_amt" },
-    {
-      id: 3,
-      head: "group_gst_amt",
-      change: (e) => {
-        return "group Gst Fee";
-      },
-    },
-    { id: 4, head: "transfer_fee_amt" },
-    {
-      id: 5,
-      head: "transfer_gst_amt",
-      change: (e) => {
-        return "Transfer Gst Fee";
-      },
-    },
-  ];
-
   const handlePaymentSurety = () => {
     setPaymentSurety(!paymentSurety);
   };
@@ -2247,14 +1987,6 @@ const ApplicationForm = ({
     }
   };
 
-  const propertyTypes = [
-    "house_property(terraced)",
-    "house_property(tiled)",
-    "vacant_site",
-    "flat_apartment",
-    "commercial_property",
-  ];
-
   function handleConfiguration(configrationText, index) {
     if (
       configrationText === "group_update" &&
@@ -2307,10 +2039,7 @@ const ApplicationForm = ({
       </Dialog>
     );
   }
-  console.log(
-    editApplication?.other_surety_type,
-    "editApplication?.other_surety_type"
-  );
+
   return (
     <>
       {modalForm && (
@@ -2836,7 +2565,7 @@ const ApplicationForm = ({
                   </Grid>
                   {isAddTaxDetailsOpen && (
                     <TableComponent
-                      heading={heading}
+                      heading={local.heading}
                       rows={recentTaxDetails}
                       // selectedPagination={selected}
                     />
@@ -2910,7 +2639,7 @@ const ApplicationForm = ({
                         isLabel
                         label={"Registration Office"}
                         isSearch
-                        data={registrationOffice}
+                        data={local.registrationOffice}
                         name={"registration_office_name"}
                         value={rocData?.registration_office_name}
                         onChange={handleRocChange}
@@ -2921,7 +2650,7 @@ const ApplicationForm = ({
                         isLabel
                         label={"Nearest Police Station"}
                         isSearch
-                        data={nearestPolice}
+                        data={local.nearestPolice}
                         name={"nearest_police_station"}
                         value={rocData?.nearest_police_station}
                         onChange={handleRocChange}
@@ -3039,12 +2768,12 @@ const ApplicationForm = ({
                           <DropDown
                             isLabel
                             label={"Replacement for Transfer"}
-                            data={bool}
+                            data={local.dropdown}
                             name={"replacement_for_transfer"}
                             value={
                               newApplicationForm.replacement_for_transfer
-                                ? "Yes"
-                                : "No"
+                                ? "yes"
+                                : "no"
                             }
                             onChange={handleInputChange}
                           />
@@ -3069,7 +2798,7 @@ const ApplicationForm = ({
                             isLabel
                             label={"Salutation"}
                             name="salutation"
-                            data={salutation}
+                            data={local.salutation}
                             value={newApplicationForm.salutation}
                             onChange={handleInputChange}
                             error={ErrorMessage.salutation}
@@ -3082,7 +2811,7 @@ const ApplicationForm = ({
                             isLabel
                             label={"Salutation"}
                             name="salutation"
-                            data={salutation}
+                            data={local.salutation}
                             value={newHrData?.salutation}
                             onChange={handleInputChange}
                             error={ErrorMessage.salutation}
@@ -3109,7 +2838,7 @@ const ApplicationForm = ({
                           <DropDown
                             isLabel
                             label={"Gender"}
-                            data={gender}
+                            data={local.gender}
                             name={"gender"}
                             value={newApplicationForm.gender}
                             onChange={handleInputChange}
@@ -3124,7 +2853,7 @@ const ApplicationForm = ({
                             isLabel
                             label={"Marital status"}
                             isSearch
-                            data={marital_status}
+                            data={local.marital_status}
                             name={"marital_status"}
                             value={newApplicationForm.marital_status}
                             onChange={handleInputChange}
@@ -3226,7 +2955,7 @@ const ApplicationForm = ({
                           <DropDown
                             isLabel
                             label={"Gender"}
-                            data={gender}
+                            data={local.gender}
                             name={"gender"}
                             value={newHrData?.gender}
                             onChange={handleInputChange}
@@ -3264,7 +2993,7 @@ const ApplicationForm = ({
                           <DropDown
                             isLabel
                             label={"Marital Status"}
-                            data={marital_status}
+                            data={local.marital_status}
                             name={"marital_status"}
                             value={newHrData?.marital_status}
                             onChange={handleInputChange}
@@ -3373,7 +3102,7 @@ const ApplicationForm = ({
                           <DropDown
                             label={"Source Of Income"}
                             isLabel
-                            data={source_income}
+                            data={local.source_income}
                             size={"small"}
                             value={newApplicationForm.source_income}
                             name={"source_income"}
@@ -3567,7 +3296,7 @@ const ApplicationForm = ({
                             isLabel
                             label={"Nominee Relationship"}
                             size={"small"}
-                            data={nominee_relationship}
+                            data={local.nominee_relationship}
                             name={"nominee_relation"}
                             value={newApplicationForm.nominee_relation}
                             onChange={handleInputChange}
@@ -3608,7 +3337,7 @@ const ApplicationForm = ({
                           <DropDown
                             isLabel
                             label={"Introducer Type"}
-                            data={introducer_type}
+                            data={local.introducer_type}
                             // onChange={handleChange}
                             name={"introducer_type"}
                             value={newApplicationForm.introducer_type}
@@ -3879,7 +3608,7 @@ const ApplicationForm = ({
                           <DropDown
                             isLabel
                             label={"Employee Rights"}
-                            data={employeeRights}
+                            data={local.employeeRights}
                             name={"emp_rights"}
                             value={newHrData?.emp_rights}
                             onChange={handleInputChange}
@@ -4024,7 +3753,7 @@ const ApplicationForm = ({
                             Surety's Information
                           </p>
                           <Grid item xl={8} lg={8} md={8} sm={12} xs={12}>
-                            <DropDown data={suretyDataType} />
+                            <DropDown data={local.suretyDataType} />
                           </Grid>
                         </div>
                       </Grid>
@@ -4281,13 +4010,13 @@ const ApplicationForm = ({
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <DropDown
                             isLabel
-                            data={bool}
+                            data={local.dropdown}
                             label={"Replacement for Transfer"}
                             name={"replacement_for_transfer"}
                             value={
                               editApplication?.replacement_for_transfer
-                                ? "Yes"
-                                : "No"
+                                ? "yes"
+                                : "no"
                             }
                             onChange={handleApplicationEdit}
                           />
@@ -4313,7 +4042,7 @@ const ApplicationForm = ({
                             isLabel
                             label={"Salutation"}
                             name="salutation"
-                            data={salutation}
+                            data={local.salutation}
                             value={editApplication?.salutation}
                             onChange={handleApplicationEdit}
                           />
@@ -4325,7 +4054,7 @@ const ApplicationForm = ({
                             isLabel
                             label={"Salutation"}
                             name="salutation"
-                            data={salutation}
+                            data={local.salutation}
                             value={editApplication?.salutation}
                             onChange={handleApplicationEdit}
                           />
@@ -4364,7 +4093,7 @@ const ApplicationForm = ({
                           <DropDown
                             isLabel
                             label={"Gender"}
-                            data={gender}
+                            data={local.gender}
                             name={"gender"}
                             value={editApplication?.gender}
                             onChange={handleApplicationEdit}
@@ -4376,7 +4105,7 @@ const ApplicationForm = ({
                           <DropDown
                             isLabel
                             label={"Gender"}
-                            data={gender}
+                            data={local.gender}
                             name={"gender"}
                             value={editApplication?.gender}
                             onChange={handleApplicationEdit}
@@ -4390,7 +4119,7 @@ const ApplicationForm = ({
                             isLabel
                             size={"small"}
                             name={"marital_status"}
-                            data={marital_status}
+                            data={local.marital_status}
                             value={editApplication?.marital_status}
                             onChange={handleApplicationEdit}
                           />
@@ -4403,7 +4132,7 @@ const ApplicationForm = ({
                             isLabel
                             size={"small"}
                             name={"marital_status"}
-                            data={marital_status}
+                            data={local.marital_status}
                             value={editApplication?.marital_status}
                             onChange={handleApplicationEdit}
                           />
@@ -4677,7 +4406,7 @@ const ApplicationForm = ({
                           <DropDown
                             label={"Source Of Income"}
                             isLabel
-                            data={source_income}
+                            data={local.source_income}
                             size={"small"}
                             value={editApplication?.source_income}
                             name={"source_income"}
@@ -4986,10 +4715,10 @@ const ApplicationForm = ({
                             isLabel
                             label={"Final Approval"}
                             size={"small"}
-                            data={bool}
+                            data={local.dropdown}
                             name={"appFinalApproval"}
                             value={
-                              editApplication?.appFinalApproval ? "Yes" : "No"
+                              editApplication?.appFinalApproval ? "yes" : "no"
                             }
                             disabled
                           />
@@ -5053,7 +4782,7 @@ const ApplicationForm = ({
                             label={"Nominee Relationship"}
                             size={"small"}
                             name={"nominee_relation"}
-                            data={nominee_relationship}
+                            data={local.nominee_relationship}
                             value={editApplication?.nominee_relation}
                             onChange={handleApplicationEdit}
                           />
@@ -5092,7 +4821,7 @@ const ApplicationForm = ({
                             label={"Introducer Type"}
                             name={"introducer_type"}
                             size={"small"}
-                            data={introducer_type}
+                            data={local.introducer_type}
                             value={editApplication?.introducer_type}
                             onChange={handleApplicationEdit}
                             disabled={true}
@@ -5246,7 +4975,7 @@ const ApplicationForm = ({
                           <DropDown
                             isLabel
                             label={"Employee Rights"}
-                            data={employeeRights}
+                            data={local.employeeRights}
                             name={"emp_rights"}
                             value={editApplication.emp_rights}
                             onChange={handleApplicationEdit}
@@ -5391,7 +5120,7 @@ const ApplicationForm = ({
                                 <DropDown
                                   isLabel
                                   label={"Surety Type"}
-                                  data={surety_type}
+                                  data={local.surety_type}
                                   name={"surety_type"}
                                   value={editApplication?.surety_type}
                                   onChange={handleSuretyChange}
@@ -5404,17 +5133,17 @@ const ApplicationForm = ({
                                   <DropDown
                                     isLabel
                                     label={"Property Type"}
-                                    data={PropertySecurity}
+                                    data={local.PropertySecurity}
                                     name={"property_type"}
                                     value={editApplication?.property_type}
                                     onChange={handleSuretyChange}
                                   />
                                 </Grid>
                               )}
-                              {(propertyTypes.includes(
+                              {(local.propertyTypes.includes(
                                 selectedPersonalProperty
                               ) ||
-                                propertyTypes.includes(
+                                local.propertyTypes.includes(
                                   editApplication?.property_type
                                 )) &&
                                 editApplication?.surety_type ===
@@ -5842,7 +5571,7 @@ const ApplicationForm = ({
                                   <DropDown
                                     isLabel
                                     label={"Others"}
-                                    data={otherstype}
+                                    data={local.otherstype}
                                     name={"other_surety_type"}
                                     value={editApplication?.other_surety_type}
                                     onChange={handleSuretyChange}
@@ -6436,7 +6165,7 @@ const ApplicationForm = ({
                                   <DropDown
                                     isLabel
                                     label={"Personal / Business Type"}
-                                    data={personalSurety}
+                                    data={local.personalSurety}
                                     name={"personal_surety"}
                                     value={editApplication?.personal_surety}
                                     onChange={handleSuretyChange}
@@ -6473,7 +6202,7 @@ const ApplicationForm = ({
                                             <DropDown
                                               isLabel
                                               label="Employee Type"
-                                              data={employeeType}
+                                              data={local.employeeType}
                                               name="employee_type"
                                               value={
                                                 editApplication?.employee_type
@@ -6754,7 +6483,7 @@ const ApplicationForm = ({
                                             <DropDown
                                               isLabel
                                               label="Business IT Paper"
-                                              data={dropdown}
+                                              data={local.dropdown}
                                               onChange={handleSuretyChange}
                                             />
                                           </Grid>
@@ -6774,7 +6503,7 @@ const ApplicationForm = ({
                                             <DropDown
                                               isLabel
                                               label="Salary Slip"
-                                              data={dropdown}
+                                              data={local.dropdown}
                                               onChange={handleSuretyChange}
                                             />
                                           </Grid>
@@ -6834,7 +6563,7 @@ const ApplicationForm = ({
                                         <DropDown
                                           isLabel
                                           label={"Priced Type"}
-                                          data={pricedType}
+                                          data={local.pricedType}
                                           value={pricedValue}
                                           onChange={(e) =>
                                             setPricedValue(e.target.value)
@@ -7160,7 +6889,7 @@ const ApplicationForm = ({
                           <DropDown
                             isLabel
                             label={"Surety Type"}
-                            data={surety_type}
+                            data={local.surety_type}
                             name={"surety_type"}
                             value={editApplication?.surety_type}
                             onChange={handleSuretyChange}
@@ -7173,15 +6902,15 @@ const ApplicationForm = ({
                             <DropDown
                               isLabel
                               label={"Property Type"}
-                              data={PropertySecurity}
+                              data={local.PropertySecurity}
                               name={"property_type"}
                               value={editApplication?.property_type}
                               onChange={handleSuretyChange}
                             />
                           </Grid>
                         )}
-                        {(propertyTypes.includes(selectedPersonalProperty) ||
-                          propertyTypes.includes(
+                        {(local.propertyTypes.includes(selectedPersonalProperty) ||
+                          local.propertyTypes.includes(
                             editApplication?.property_type
                           )) &&
                           editApplication?.surety_type ===
@@ -7301,7 +7030,7 @@ const ApplicationForm = ({
                             <DropDown
                               isLabel
                               label={"Others"}
-                              data={otherstype}
+                              data={local.otherstype}
                               name={"other_surety_type"}
                               value={editApplication?.other_surety_type}
                               onChange={handleSuretyChange}
@@ -7315,7 +7044,7 @@ const ApplicationForm = ({
                             <DropDown
                               isLabel
                               label={"Personal / Business Type"}
-                              data={personalSurety}
+                              data={local.personalSurety}
                               name={"personal_surety"}
                               value={editApplication?.personal_surety}
                               onChange={handleSuretyChange}
@@ -7337,7 +7066,7 @@ const ApplicationForm = ({
                                   <DropDown
                                     isLabel
                                     label="Employee Type"
-                                    data={employeeType}
+                                    data={local.employeeType}
                                     name="employee_type"
                                     value={editApplication?.employee_type}
                                     onChange={handleSuretyChange}
@@ -7583,7 +7312,7 @@ const ApplicationForm = ({
                                   <DropDown
                                     isLabel
                                     label={"Surety Type"}
-                                    data={surety_type}
+                                    data={local.surety_type}
                                     name={"surety_type"}
                                     value={editApplication?.surety_type}
                                     onChange={handleSuretyChange}
@@ -7605,17 +7334,17 @@ const ApplicationForm = ({
                                     <DropDown
                                       isLabel
                                       label={"Property Type"}
-                                      data={PropertySecurity}
+                                      data={local.PropertySecurity}
                                       name={"property_type"}
                                       value={editApplication?.property_type}
                                       onChange={handleSuretyChange}
                                     />
                                   </Grid>
                                 )}
-                              {(propertyTypes.includes(
+                              {(local.propertyTypes.includes(
                                 selectedPersonalProperty
                               ) ||
-                                propertyTypes.includes(
+                                local.propertyTypes.includes(
                                   editApplication?.property_type
                                 )) &&
                                 editApplication?.surety_type ===
@@ -7763,7 +7492,7 @@ const ApplicationForm = ({
                                     <DropDown
                                       isLabel
                                       label={"Others"}
-                                      data={otherstype}
+                                      data={local.otherstype}
                                       name={"other_surety_type"}
                                       value={editApplication?.other_surety_type}
                                       onChange={handleSuretyChange}
@@ -7805,7 +7534,7 @@ const ApplicationForm = ({
                                     <DropDown
                                       isLabel
                                       label={"Personal / Business Type"}
-                                      data={personalSurety}
+                                      data={local.personalSurety}
                                       name={"personal_surety"}
                                       value={editApplication?.personal_surety}
                                       onChange={handleSuretyChange}
@@ -7919,13 +7648,12 @@ const ApplicationForm = ({
                             <DropDown
                               isLabel
                               label={"Surety Type"}
-                              data={surety_type}
+                              data={local.surety_type}
                               name={"surety_type"}
                               value={editApplication?.surety_type}
                               onChange={handleSuretyChange}
                             />
                           </Grid>
-
                           {(selectedSurity === "property_security" ||
                             editApplication?.surety_type ===
                               "property_security") && (
@@ -7933,15 +7661,15 @@ const ApplicationForm = ({
                               <DropDown
                                 isLabel
                                 label={"Property Type"}
-                                data={PropertySecurity}
+                                data={local.PropertySecurity}
                                 name={"property_type"}
                                 value={editApplication?.property_type}
                                 onChange={handleSuretyChange}
                               />
                             </Grid>
                           )}
-                          {(propertyTypes.includes(selectedPersonalProperty) ||
-                            propertyTypes.includes(
+                          {(local.propertyTypes.includes(selectedPersonalProperty) ||
+                            local.propertyTypes.includes(
                               editApplication?.property_type
                             )) &&
                             editApplication?.surety_type ===
@@ -8065,7 +7793,7 @@ const ApplicationForm = ({
                               <DropDown
                                 isLabel
                                 label={"Others"}
-                                data={otherstype}
+                                data={local.otherstype}
                                 name={"other_surety_type"}
                                 value={editApplication?.other_surety_type}
                                 onChange={handleSuretyChange}
@@ -8090,7 +7818,7 @@ const ApplicationForm = ({
                               <DropDown
                                 isLabel
                                 label={"Personal / Business Type"}
-                                data={personalSurety}
+                                data={local.personalSurety}
                                 name={"personal_surety"}
                                 value={editApplication?.personal_surety}
                                 onChange={handleSuretyChange}
@@ -8283,7 +8011,7 @@ const ApplicationForm = ({
                             </p>
                             <Grid item xl={8} lg={8} md={8} sm={12} xs={12}>
                               <DropDown
-                                data={suretyDataType}
+                                data={local.suretyDataType}
                                 onChange={(e) => e.value}
                               />
                             </Grid>
@@ -8577,7 +8305,7 @@ const ApplicationForm = ({
                         <DropDown
                           isLabel
                           label="Amount Paid For"
-                          data={paymentMode}
+                          data={local.paymentMode}
                           name="amount_type"
                           value={collectionDetails.amount_type}
                           onChange={handleCollectionChange}
@@ -8588,7 +8316,7 @@ const ApplicationForm = ({
                           <DropDown
                             label="Charge Type"
                             isLabel
-                            data={chargeTypes}
+                            data={local.chargeTypes}
                             name="charge_type"
                             value={collectState.dropdownValue}
                             onChange={handleCollectionChange}
@@ -8599,7 +8327,7 @@ const ApplicationForm = ({
                         <DropDown
                           label="Mode Of Type"
                           isLabel
-                          data={modeOfPayment}
+                          data={local.modeOfPayment}
                           name="mode_of_payment"
                           value={collectState.selectedMode}
                           onChange={handleCollectionChange}
@@ -8613,7 +8341,7 @@ const ApplicationForm = ({
                             <DropDown
                               label="Deposit Bank"
                               isLabel
-                              data={depositBank}
+                              data={local.depositBank}
                               name={"payment_type.deposit_bank"}
                               onChange={handleCollectionChange}
                               value={
@@ -8766,7 +8494,7 @@ const ApplicationForm = ({
                           /> */}
                         </div>
                         <TableComponent
-                          heading={installmentDues}
+                          heading={local.installmentDues}
                           rows={getInstallment}
                         />
                       </Box>
@@ -8957,8 +8685,8 @@ const ApplicationForm = ({
                         </div>
 
                         <TableComponent
-                          heading={paidHeadings}
-                          rows={paidDetails}
+                          heading={local.paidHeadings}
+                          rows={local.paidDetails}
                           selectedPagination
                         />
                       </Box>

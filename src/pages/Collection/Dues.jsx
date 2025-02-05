@@ -12,22 +12,11 @@ import SearchComponent from "../../components/SearchComponent";
 import DropDown from "../../components/DropDown";
 import { useDispatch, useSelector } from "react-redux";
 import {
-  fetchDynamicResource,
-  getResourceCode,
+  fetchDynamicResource
 } from "../../redux/resourceSlice";
 import { IoIosArrowBack } from "react-icons/io";
 import Helpers from "../../utills/Helpers";
-
-const allAplicationHeading = [
-  { id: 1, head: "id" },
-  { id: 2, head: "lot_no" },
-  { id: 3, head: "branch" },
-  { id: 4, head: "chit_id" },
-  { id: 5, head: "full_name", change: () => "Member Name" },
-  { id: 6, head: "ins_no" },
-  { id: 7, head: "lot_no" },
-  { id: 8, head: "ins_due" },
-];
+import local from "../../utills/LocalDatabase"
 
 export default function Dues() {
   const [DueShowForm, setDueShowForm] = useState(false);
@@ -251,7 +240,7 @@ export default function Dues() {
                   </Dialog>
                 ) : (
                   <TableComponent
-                    heading={allAplicationHeading}
+                    heading={local.allAplicationHeading}
                     rows={applicationChitMatch}
                     openModal={true}
                     selectedData={openApplicationModel}

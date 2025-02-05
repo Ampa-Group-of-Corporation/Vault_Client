@@ -23,47 +23,13 @@ import Attributes from "../components/Attributes";
 import Spinner from "../components/Spinner";
 import GetSingleChit from "../pages/Development/GetSingleChit";
 import ChangePassword from "../components/ChangePassword";
-// import DashboardLayout from "../pages/DashboardLayout";
+import local from "../utills/LocalDatabase"
 
 const Router = () => {
-  const development = [
-    "Senior Manager-Development",
-    "General Manager-Development",
-    "Assistant Manager-Development",
-    "Associates-Development",
-    "general_manager",
-    "senior_manager",
-    "manager",
-  ];
-
-  const collection = ["Branch Manager-Collection", "Cashier-Collection"];
-
-  const auction = [
-    "Senior Manager-Auction",
-    "General Manager-Auction",
-    "Assistant Manager-Auction",
-    "Associates-Auction",
-  ];
-
-  const individual = [
-    "Senior Manager-Individual",
-    "General Manager-Individual",
-  ];
-
-  const humanResource = [
-    "Senior Manager-Human Resource",
-    "General Manager-Human Resource",
-    "Assistant Manager-Human Resource",
-    "Associates-Human Resource",
-    "hr",
-  ];
-
-  const adminRoute = ["Admin", "Super Admin","admin"];
 
   return useRoutes([
     { path: "/login", element: <Login /> },
     { path: "/forgetPassword", element: <ForgetPassword /> },
-
     {
       path: "/",
       element: <ProtectedRoute />,
@@ -83,11 +49,11 @@ const Router = () => {
           element: (
             <PrivateRoute
               allowedRoles={[
-                ...development,
-                ...individual[1],
-                ...collection,
-                ...auction,
-                ...adminRoute,
+                ...local.development,
+                ...local.individual[1],
+                ...local.collection,
+                ...local.auction,
+                ...local.adminResource,
               ]}
             >
               <Application />
@@ -99,11 +65,11 @@ const Router = () => {
           element: (
             <PrivateRoute
               allowedRoles={[
-                ...development,
-                ...individual[1],
-                ...collection,
-                ...auction,
-                ...adminRoute,
+                ...local.development,
+                ...local.individual[1],
+                ...local.collection,
+                ...local.auction,
+                ...local.adminResource,
               ]}
             >
               <GetSingleChit />
@@ -115,11 +81,11 @@ const Router = () => {
           element: (
             <PrivateRoute
               allowedRoles={[
-                ...development,
-                ...individual[1],
-                ...collection,
-                ...auction,
-                ...adminRoute,
+                ...local.development,
+                ...local.individual[1],
+                ...local.collection,
+                ...local.auction,
+                ...local.adminResource,
               ]}
             >
               <Groups />
@@ -131,11 +97,11 @@ const Router = () => {
           element: (
             <PrivateRoute
               allowedRoles={[
-                ...development,
-                ...individual[1],
-                ...collection,
-                ...auction,
-                ...adminRoute,
+                ...local.development,
+                ...local.individual[1],
+                ...local.collection,
+                ...local.auction,
+                ...local.adminResource,
               ]}
             >
               <Proposed />
@@ -147,11 +113,11 @@ const Router = () => {
           element: (
             <PrivateRoute
               allowedRoles={[
-                ...development,
-                ...individual[1],
-                ...collection,
-                ...auction,
-                ...adminRoute,
+                ...local.development,
+                ...local.individual[1],
+                ...local.collection,
+                ...local.auction,
+                ...local.adminResource,
               ]}
             >
               <Reports />
@@ -161,7 +127,7 @@ const Router = () => {
         {
           path: "development/branch",
           element: (
-            <PrivateRoute allowedRoles={[...adminRoute]}>
+            <PrivateRoute allowedRoles={[...local.adminResource]}>
               <Branch />
             </PrivateRoute>
           ),
@@ -171,7 +137,7 @@ const Router = () => {
           path: "/collection/dues",
           element: (
             <PrivateRoute
-              allowedRoles={[...collection, ...development, ...auction]}
+              allowedRoles={[...local.collection, ...local.development, ...local.auction]}
             >
               <Dues />
             </PrivateRoute>
@@ -181,7 +147,7 @@ const Router = () => {
           path: "/collection/paid",
           element: (
             <PrivateRoute
-              allowedRoles={[...collection, ...development, ...auction]}
+              allowedRoles={[...local.collection, ...local.development, ...local.auction]}
             >
               <Paid />
             </PrivateRoute>
@@ -191,7 +157,7 @@ const Router = () => {
           path: "auction/future",
           element: (
             <PrivateRoute
-              allowedRoles={[...auction, ...collection, ...development]}
+              allowedRoles={[...local.auction, ...local.collection, ...local.development]}
             >
               <Future />
             </PrivateRoute>
@@ -201,7 +167,7 @@ const Router = () => {
           path: "auction/completed",
           element: (
             <PrivateRoute
-              allowedRoles={[...auction, ...collection, ...development]}
+              allowedRoles={[...local.auction, ...local.collection, ...local.development]}
             >
               <Completed />
             </PrivateRoute>
@@ -212,12 +178,12 @@ const Router = () => {
           element: (
             <PrivateRoute
               allowedRoles={[
-                ...humanResource,
-                ...development,
-                ...individual[1],
-                ...collection,
-                ...auction,
-                ...adminRoute,
+                ...local.humanResource,
+                ...local.development,
+                ...local.individual[1],
+                ...local.collection,
+                ...local.auction,
+                ...local.adminResource,
               ]}
             >
               <EmployeeProfile />
@@ -227,7 +193,7 @@ const Router = () => {
         {
           path: "/hr/employeelist",
           element: (
-            <PrivateRoute allowedRoles={[...humanResource, ...adminRoute]}>
+            <PrivateRoute allowedRoles={[...local.humanResource, ...local.adminResource]}>
               <EmployeeList />
             </PrivateRoute>
           ),
@@ -235,7 +201,7 @@ const Router = () => {
         {
           path: "/hr",
           element: (
-            <PrivateRoute allowedRoles={[...humanResource, ...adminRoute]}>
+            <PrivateRoute allowedRoles={[...local.humanResource, ...local.adminResource]}>
               <AddEmployee />
             </PrivateRoute>
           ),
@@ -243,7 +209,7 @@ const Router = () => {
         {
           path: "/hr/attributes",
           element: (
-            <PrivateRoute allowedRoles={[...adminRoute, ...humanResource]}>
+            <PrivateRoute allowedRoles={[...local.adminResource, ...local.humanResource]}>
               <Attributes />
             </PrivateRoute>
           ),
@@ -252,7 +218,7 @@ const Router = () => {
           path: "development/spinner",
           element: (
             <PrivateRoute
-              allowedRoles={[...development, ...individual[1], ...collection]}
+              allowedRoles={[...local.development, ...local.individual[1], ...local.collection]}
             >
               <Spinner />
             </PrivateRoute>

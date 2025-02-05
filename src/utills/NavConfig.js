@@ -1,68 +1,13 @@
 import React from "react";
 import { TbHomeFilled } from "react-icons/tb";
-import { MdOutlineAddBusiness, MdAccountTree, MdAccountBalance } from "react-icons/md";
-import { GiReceiveMoney ,GiPayMoney, GiTakeMyMoney, GiThroneKing } from "react-icons/gi";
-import { RiSecurePaymentFill,RiDeviceRecoverLine } from "react-icons/ri";
+import { MdOutlineAddBusiness} from "react-icons/md";
+import { GiReceiveMoney ,GiPayMoney, GiThroneKing } from "react-icons/gi";
+import { RiDeviceRecoverLine } from "react-icons/ri";
 import Cookies from "universal-cookie";
+import local from "../utills/LocalDatabase"
 
 const cookies = new Cookies();
 const role = cookies.get("emp_role");
-
-const development = [
-  "Senior Manager-Development",
-  "General Manager-Development",
-  "Assistant Manager-Development",
-  "Associates-Development",
-  "general_manager",
-  "senior_manager",
-  "manager",
-];
-
-const individual = ["Senior Manager-Individual", "General Manager-Individual"];
-const collection = ["Branch Manager-Collection", "Cashier-Collection"];
-
-const auction = [
-  "Senior Manager-Auction",
-  "General Manager-Auction",
-  "Assistant Manager-Auction",
-  "Associates-Auction",
-];
-
-const payment = [
-  "Senior Manager-Payment",
-  "General Manager-Payment",
-  "Assistant Manager-Payment",
-  "Associates-Payment",
-];
-const suitRecovery = [
-  "Senior Manager-Suit Recovery",
-  "General Manager-Suit Recovery",
-  "Assistant Manager-Suit Recovery",
-  "Associates-Suit Recovery",
-];
-const accounts = [
-  "Senior Manager-Accounts",
-  "General Manager-Accounts",
-  "Assistant Manager-Accounts",
-  "Associates-Accounts",
-];
-
-const bankings = [
-  "Senior Manager-Banking",
-  "General Manager-Banking",
-  "Assistant Manager-Banking",
-  "Associates-Banking",
-];
-
-const humanResource = [
-  "Senior Manager-Human Resource",
-  "General Manager-Human Resource",
-  "Assistant Manager-Human Resource",
-  "Associates-Human Resource",
-  "hr",
-];
-
-const adminResource = ["Admin", "Super Admin","admin"];
 
 const developmentRoute = [
   {
@@ -154,11 +99,11 @@ const adminRoute = [
   },
 ];
 
-// const filterRoutesByRole = (role, roleMap) => {
-//   return Object.keys(roleMap)
-//     .filter((key) => roleMap[key].roles.includes(role))
-//     .flatMap((key) => roleMap[key].routes);
-// };
+const filterRoutesByRole = (role, roleMap) => {
+  return Object.keys(roleMap)
+    .filter((key) => roleMap[key].roles.includes(role))
+    .flatMap((key) => roleMap[key].routes);
+};
 
 // const filterRoutesByRole = (role, roleMap) => {
 //   const matchedRoutes = [];
@@ -174,21 +119,11 @@ const adminRoute = [
 //   return matchedRoutes;
 // };
 
-const filterRoutesByRole = (role, roleMap) => {
-  // If the user is Admin or Super Admin, return all available routes
-  if (adminResource.includes(role)) {
-    return Object.values(roleMap).flatMap((item) => item.routes);
-  }
 
-  // Otherwise, filter routes based on the role
-  return Object.keys(roleMap)
-    .filter((key) => roleMap[key].roles.includes(role))
-    .flatMap((key) => roleMap[key].routes);
-};
 
 const roleToRouteMap = {
   development: {
-    roles: development,
+    roles: local.development,
     routes: [
       ...developmentRoute,
       ...collectionRoute,
@@ -197,11 +132,11 @@ const roleToRouteMap = {
     ],
   },
   collection: {
-    roles: collection,
+    roles: local.collection,
     routes: [...developmentRoute, ...collectionRoute],
   },
   auction: {
-    roles: auction,
+    roles: local.auction,
     routes: [
       ...developmentRoute,
       ...collectionRoute,
@@ -209,16 +144,16 @@ const roleToRouteMap = {
       ...auctionRoute,
     ],
   },
-  suitRecovery: { roles: suitRecovery, routes: suitRecoveryRoute },
-  hrRoute: { roles: humanResource, routes: [...hrRoute] },
+  suitRecovery: { roles: local.suitRecovery, routes: suitRecoveryRoute },
+  hrRoute: { roles: local.humanResource, routes: [...hrRoute] },
   adminRoute: {
-    roles: adminResource,
+    roles: local.adminResource,
     routes: [...adminRoute],
   },
-  individualRoute: { roles: individual, routes: [] },
-  paymentRoute: { roles: payment, routes: [] },
-  accountsRoute: { roles: accounts, routes: [] },
-  bankingsRoute: { roles: bankings, routes: [] },
+  individualRoute: { roles: local.individual, routes: [] },
+  paymentRoute: { roles: local.payment, routes: [] },
+  accountsRoute: { roles: local.accounts, routes: [] },
+  bankingsRoute: { roles: local.bankings, routes: [] },
 };
 
 export const navItems = [

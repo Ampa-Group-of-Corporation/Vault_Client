@@ -19,16 +19,21 @@ import TouchButton from "../../components/Buttons/TouchButton";
 import ModalComponent from "../../components/ModalComponent";
 import { IoIosArrowBack } from "react-icons/io";
 import Cookies from "universal-cookie";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchDynamicResource } from "../../redux/resourceSlice";
 
 const Future = () => {
-  const [chits, setChits] = useState([]);
   // const [selectedChit, setSelectedChit] = useState(false);
   const [hoverIndex, setHoverIndex] = useState(null);
   // const [selectedBidAmount, setselectedBidAmount] = useState([]);
   const [selectedAuction, setSelectedAuction] = useState(false);
   const [allAuctions, setAllAuctions] = useState([]);
   const [getAllParticipants, setGetAllParticipants] = useState([]);
+  const getAllChits = useSelector(
+      (state) => state.resource.globalStore.getAllChits
+    );
   const [selectedRowData, setSelectedRowData] = useState([]);
+  const dispatch = useDispatch()
   // Helpers.sequenceNumber(filteredData.length)
   const heading = [
     { id: 1, head: "id", change: (e) => "S.No" },
@@ -53,6 +58,7 @@ const Future = () => {
     // { id: 10, head: "company_commission" },
     // { id: 11, head: "ins_devidened" },
   ];
+  
   const allAuctionsHeading = [
     {
       id: 1,
@@ -302,18 +308,11 @@ const Future = () => {
       toast.error("something went to wrong!");
     }
   };
-  const getAllChits = async () => {
-    try {
-      const response = await instance.get("getAllChits");
-      if (response.status === 200) {
-        setChits(response.data);
-      }
-    } catch (e) {
-      console.log("eeeee", e);
-    }
-  };
+  
   useEffect(() => {
-    getAllChits();
+   if (!getAllChits) {
+     dispatch(fetchDynamicResource({ resourceType: "getAllChits" }));
+    }
     getAllAuctions();
   }, []);
 
@@ -854,7 +853,6 @@ const Future = () => {
                 text={"Today Auctions"}
               />
             </div>
-
             <ApplicationForm
               data={auction_details_arr}
               hoverIndex={hoverIndex}
@@ -875,7 +873,7 @@ const Future = () => {
                 <DropDown
                   isLabel
                   label={"Chit Id"}
-                  data={chits}
+                  data={getAllChits}
                   isSearch
                   value={dropDownValue}
                   onChange={(e) => {

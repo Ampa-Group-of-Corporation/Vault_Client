@@ -22,34 +22,13 @@ import { useDispatch, useSelector } from "react-redux";
 import Helpers from "../../utills/Helpers";
 import Loader from "../../components/loader/Loader";
 import {
-  fetchDynamicResource,
-  getResourceCode,
+  fetchDynamicResource
 } from "../../redux/resourceSlice";
 import ApplicationForm from "../../components/ApplicationForm";
 import TableComponent from "../../components/TableComponent";
+import local from "../../utills/LocalDatabase"
 
-const allAplicationHeading = [
-  { id: 1, head: "id" },
-  { id: 2, head: "lot_no" },
-  { id: 3, head: "chit_id" },
-  { id: 4, head: "branch" },
-  {
-    id: 5,
-    head: "full_name",
-    change: (e) => {
-      return (e.full_name = "Name");
-    },
-  },
-  { id: 7, head: "customer_type" },
-  {
-    id: 8,
-    head: "created_by",
-    transform: (e) => {
-      return Helpers.transformString(e);
-    },
-  },
-  { id: 9, head: "app_status" },
-];
+
 export default function GetSingleChit() {
   const { id } = useParams();
   const [hoverIndex, setHoverIndex] = useState(null);
@@ -332,7 +311,7 @@ export default function GetSingleChit() {
                       </Dialog>
                     ) : (
                       <TableComponent
-                        heading={allAplicationHeading}
+                        heading={local.getsingleappHeading}
                         rows={applicationChitMatch}
                         openModal
                         selectedData={(e) => {
