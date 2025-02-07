@@ -40,7 +40,7 @@ import { IoArrowBackCircle } from "react-icons/io5";
 import dayjs from "dayjs";
 import Swal from "sweetalert2";
 import { Button } from "antd";
-import local from "../utills/LocalDatabase"
+import local from "../utills/LocalDatabase";
 
 const Container = styled.div`
   width: 100%;
@@ -88,6 +88,7 @@ const ProfileInfo = styled.div`
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
+  font-family: "garet";
 `;
 
 const ProfileImage = styled.img`
@@ -220,8 +221,8 @@ const ApplicationForm = ({
       pso_date: "",
       registration_no: "",
       registration_date: "",
-      pso_doc: {},
-      registration_doc: {},
+      pso_doc: "",
+      registration_doc: "",
     }
   );
   const [taxData, setTaxData] = useState(latestUpdate || {});
@@ -455,7 +456,7 @@ const ApplicationForm = ({
   // }, []);
 
   const handleSaveCollection = async () => {
-    if(role !== "Cashier-Collection") return ;
+    if (role !== "Cashier-Collection") return;
     const payload = {
       ins_no: collectionDetails.ins_no,
       ins_paid_date: collectionDetails.ins_paid_date,
@@ -751,8 +752,8 @@ const ApplicationForm = ({
         other_surety_type: editApplication.other_surety_type,
       }),
     };
-    
-    const formData = Helpers.createFormData(postData)
+
+    const formData = Helpers.createFormData(postData);
 
     try {
       const response = await dispatch(
@@ -891,10 +892,11 @@ const ApplicationForm = ({
         const preAppResponse = await dispatch(
           fetchDynamicResource({
             resourceType: `preApplication?applicant_id=${selectedData?.applicant_id}&chit_id=${selectedData?.chit_id}`,
-          }));
-          await dispatch(
-            fetchDynamicResource({ resourceType: "getAllApplications" })
-          );
+          })
+        );
+        await dispatch(
+          fetchDynamicResource({ resourceType: "getAllApplications" })
+        );
         if (preAppResponse.payload.status === 200) {
           await dispatch(
             fetchDynamicResource({ resourceType: "getAllUnpaidDues" })
@@ -907,7 +909,7 @@ const ApplicationForm = ({
   };
 
   const handlePaidFirstApproval = async () => {
-    if (role !== "General Manager-Development" && rights !== "first_approval") {
+    if (role !== "Cashier-Collection") {
       Swal.fire({
         title: "Warning",
         text: "You are not authorized to create an application",
@@ -931,11 +933,10 @@ const ApplicationForm = ({
           applicantId: editApplication?.applicant_id,
           data: postData,
           successMessage: "Ins Paid First Approved updated successfully",
-          
         })
       );
       if (response.payload.status === 200) {
-        toast.error(response.payload.message)
+        toast.error(response.payload.message);
         setShowForm(false);
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllApplications" })
@@ -950,7 +951,7 @@ const ApplicationForm = ({
   };
 
   const handlePaidFinalApproval = async () => {
-    if (role !== "Senior Manager-Development" || rights !== "final_approval") {
+    if (role !== "Branch Manager-Collection") {
       Swal.fire({
         title: "Warning",
         text: "You are not authorized to create an application",
@@ -983,11 +984,10 @@ const ApplicationForm = ({
           applicantId: editApplication?.applicant_id,
           data: postData,
           successMessage: "Ins Paid Final Approved updated successfully",
-         
         })
       );
       if (response.payload.status === 200) {
-        toast.error(response.payload.message)
+        toast.error(response.payload.message);
         setShowForm(false);
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllApplications" })
@@ -1060,7 +1060,7 @@ const ApplicationForm = ({
       is_active: true,
     };
 
-    const formData = Helpers.createFormData(postData)
+    const formData = Helpers.createFormData(postData);
 
     try {
       const response = await dispatch(
@@ -1291,7 +1291,7 @@ const ApplicationForm = ({
         const updatedData = {
           ...prevData,
           [key]: file || null,
-       // [key]: Array.isArray(file) ? file : [file],
+          // [key]: Array.isArray(file) ? file : [file],
         };
         return updatedData;
       });
@@ -1306,8 +1306,7 @@ const ApplicationForm = ({
       updateState(setRocData);
     }
   };
-  
- 
+
   const handleDocumentChange = (event) => {
     const { value } = event.target;
     const newSelectedDocuments = [...value];
@@ -1501,34 +1500,41 @@ const ApplicationForm = ({
       //     }),
     };
 
-    const formData = Helpers.createFormData(postData)
+    const formData = Helpers.createFormData(postData);
 
     try {
-      const response = await dispatch(
-        createDynamicResource({
-          resourceType: "createApplication",
-          data: formData,
-          customHeaders: {
-            "Content-Type": "multipart/form-data",
-          },
-          successMessage: "Application created successfully",
-          // errorMessage: "Application creation failed",
-        })
-      ).unwrap();
-      if (response?.payload?.status === 200 || response?.status === 200) {
+      setLoading(true);
+      const response = await instance.post("createApplication", formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
+
+      if (response.status === 200) {
+        toast.success("Application created successfully");
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllApplications" })
         );
         resetForm();
       }
-    } catch (error) {
-      Helpers.notifyError(error, {
-        style: {
-          height: "150px",
-          width: "450px",
-        },
+    } catch (e) {
+      let errorMessage =
+        "The application with the same Aadhaar Number already exist. Try with another chit";
+
+      if (e.response && e.response.data && e.response.data.message) {
+        errorMessage = e.response.data.message;
+      } else if (e.message) {
+        errorMessage = e.message;
+      }
+
+      Swal.fire({
+        title: "Warning",
+        text: errorMessage,
+        icon: "warning",
+        confirmButtonText: "Ok",
       });
     }
+    setLoading(false);
   };
 
   const resetForm = () => {
@@ -1574,6 +1580,7 @@ const ApplicationForm = ({
     maturity_date,
   } = bankDetails[0] ? bankDetails[0] : {};
   const [allAuctions, setAllAuctions] = useState([]);
+  console.log("editGroupCreation...", editGroupCreation);
 
   const getSecondAuctionDate = async (date) => {
     const formatedDate = date;
@@ -1582,7 +1589,11 @@ const ApplicationForm = ({
       chit_id: editGroupCreation.chit_id,
       amount: editGroupCreation.amount,
       group_id: editGroupCreation.group_id,
+      auction_start_time: editGroupCreation.auction_start_time,
+      auction_end_time: editGroupCreation.auction_end_time,
+      bid_range: editGroupCreation.bid_range,
     };
+
     try {
       const response = await instance.post(
         `/getSecondAuctionDate?commencement_date=${formatedDate}`,
@@ -1625,7 +1636,7 @@ const ApplicationForm = ({
 
     setNextAuctionDate(nextAuction);
   };
-
+  8069390476;
   useEffect(() => {
     if (editGroupCreation?.commencement_date && duration && !isNaN(duration)) {
       const calculateTerminationDate = () => {
@@ -1753,8 +1764,8 @@ const ApplicationForm = ({
       updated_by: role,
     };
 
-    const formData = Helpers.createFormData(postData)
-    
+    const formData = Helpers.createFormData(postData);
+
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -1952,7 +1963,7 @@ const ApplicationForm = ({
       registration_date: moment(rocData.registration_date).format(),
     };
 
-    const formData = Helpers.createFormData(postData)
+    const formData = Helpers.createFormData(postData);
 
     if (rocDetails.length > 0) {
       try {
@@ -3881,7 +3892,7 @@ const ApplicationForm = ({
                             <Typography
                               color="error"
                               variant="body2"
-                              sx={{ fontWeight: 600 }}
+                              sx={{ fontWeight: 600, fontFamily: "garet" }}
                             >
                               Please select at least 4 documents.
                             </Typography>
@@ -4198,6 +4209,7 @@ const ApplicationForm = ({
                               style={{
                                 color: "#f3de05",
                                 fontSize: "12px",
+                                fontFamily: "garet",
                                 lineHeight: 1,
                                 letterSpacing: 1.5,
                               }}
@@ -4254,6 +4266,7 @@ const ApplicationForm = ({
                               style={{
                                 color: "#f3de05",
                                 fontSize: "12px",
+                                fontFamily: "garet",
                                 lineHeight: 1,
                                 letterSpacing: 1.5,
                               }}
@@ -6747,14 +6760,21 @@ const ApplicationForm = ({
                                   )}
                                 </Grid>
                               )}
-                              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                                  <FileUpload
-                                        labels={["Surety Attachment"]}
-                                        //  newHrData={newHrData}
-                                        onFileChange={handleFileChange}
-                                        data={editApplication}
-                                      />
-                                  </Grid>
+                              <Grid
+                                item
+                                xl={12}
+                                lg={12}
+                                md={12}
+                                sm={12}
+                                xs={12}
+                              >
+                                <FileUpload
+                                  labels={["Surety Attachment"]}
+                                  //  newHrData={newHrData}
+                                  onFileChange={handleFileChange}
+                                  data={editApplication}
+                                />
+                              </Grid>
                               <Grid
                                 item
                                 xl={12}
@@ -6864,8 +6884,7 @@ const ApplicationForm = ({
                                           buttonStyle={{ background: success }}
                                         />
                                       </Box>
-                                    ) : role ===
-                                        "Associates-Development" &&
+                                    ) : role === "Associates-Development" &&
                                       selectedData?.surety_type == null ? (
                                       <Box
                                         sx={{ float: "right" }}
@@ -6909,7 +6928,9 @@ const ApplicationForm = ({
                             />
                           </Grid>
                         )}
-                        {(local.propertyTypes.includes(selectedPersonalProperty) ||
+                        {(local.propertyTypes.includes(
+                          selectedPersonalProperty
+                        ) ||
                           local.propertyTypes.includes(
                             editApplication?.property_type
                           )) &&
@@ -7154,18 +7175,18 @@ const ApplicationForm = ({
                             </Grid>
                           </Grid>
                         )}
-                         {(selectedSurity === "others" ||
-                            editApplication?.surety_type === "others") && (
-                            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                              <FileUpload
-                                labels={["Surety Attachment"]}
-                                //  newHrData={newHrData}
-                                onFileChange={handleFileChange}
-                                data={editApplication}
-                                formType={"editDetails"}
-                              />
-                            </Grid>
-                          )}
+                        {(selectedSurity === "others" ||
+                          editApplication?.surety_type === "others") && (
+                          <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                            <FileUpload
+                              labels={["Surety Attachment"]}
+                              //  newHrData={newHrData}
+                              onFileChange={handleFileChange}
+                              data={editApplication}
+                              formType={"editDetails"}
+                            />
+                          </Grid>
+                        )}
                         <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                           <TextAreaComponent
                             isLabel
@@ -7178,15 +7199,6 @@ const ApplicationForm = ({
                         </Grid>
                       </Grid>
                       <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                      <Box
-                                  sx={{ float: "right" }}
-                                  onClick={handleFinalApproval}
-                                >
-                                  <SubmitButton
-                                    text={"Approve"}
-                                    buttonStyle={{ background: success }}
-                                  />
-                                </Box>
                         {selectedData?.app_final_approval !== true && (
                           <Grid container spacing={2}>
                             <Grid
@@ -7668,7 +7680,9 @@ const ApplicationForm = ({
                               />
                             </Grid>
                           )}
-                          {(local.propertyTypes.includes(selectedPersonalProperty) ||
+                          {(local.propertyTypes.includes(
+                            selectedPersonalProperty
+                          ) ||
                             local.propertyTypes.includes(
                               editApplication?.property_type
                             )) &&
@@ -7881,7 +7895,7 @@ const ApplicationForm = ({
                               </Grid>
                             </Grid>
                           )}
-                          
+
                           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                             <TextAreaComponent
                               isLabel
@@ -8502,23 +8516,23 @@ const ApplicationForm = ({
                   )}
                   {role === "Cashier-Collection" && (
                     <Box
-                    sx={{
-                      width: "100%",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "flex-end",
-                      padding: "24px",
-                    }}
-                  >
-                    <Box>
-                      {selected === "collection_details" && (
-                        <SubmitButton
-                          text={"Collect"}
-                          onClick={handleSaveCollection}
-                        />
-                      )}
+                      sx={{
+                        width: "100%",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "flex-end",
+                        padding: "24px",
+                      }}
+                    >
+                      <Box>
+                        {selected === "collection_details" && (
+                          <SubmitButton
+                            text={"Collect"}
+                            onClick={handleSaveCollection}
+                          />
+                        )}
+                      </Box>
                     </Box>
-                  </Box>
                   )}
                 </>
               )}
@@ -8598,48 +8612,47 @@ const ApplicationForm = ({
                           size={"small"}
                         />
                       </Grid>
-                       {(role === "Cashier-Collection" || role === "Branch Manager-Collection") && (
-                        <Box
-                        sx={{
-                          width: "100%",
-                          display: "flex",
-                          alignItems: "center", 
-                          justifyContent: "space-between",
-                          paddingBlockStart: "24px",
-                          paddingInlineStart: "16px",
-                        }}
-                      >
-                        <Box>
-                          <TouchButton error text={"Close"} onClick={back} />
-                        </Box>
+                      {(role === "Cashier-Collection" ||
+                        role === "Branch Manager-Collection") && (
                         <Box
                           sx={{
+                            width: "100%",
                             display: "flex",
                             alignItems: "center",
-                            flexWrap: "wrap",
-                            gap: "0.5rem",
+                            justifyContent: "flex-end",
+                            paddingBlockStart: "24px",
+                            paddingInlineStart: "16px",
                           }}
                         >
-                          <TouchButton
-                            text={
-                              role === "Cashier-Collection"
-                                ? "Approve"
-                                : role === "Branch Manager-Collection"
-                                ? "Approve"
-                                : null
-                            }
-                            onClick={
-                              role === "Cashier-Collection"
-                                ? handlePaidFirstApproval
-                                : role === "Branch Manager-Collection"
-                                ? handlePaidFinalApproval
-                                : null
-                            }
-                          />
-                          {/* <TouchButton text={"Rejected"} /> */}
+                         
+                          <Box
+                            sx={{
+                              display: "flex",
+                              alignItems: "center",
+                              flexWrap: "wrap",
+                              gap: "0.5rem",
+                            }}
+                          >
+                            <TouchButton
+                              text={
+                               (role === "Cashier-Collection" && editApplication?.ins_first_approval === false)
+                                  ? "Approve"
+                                  : (role === "Branch Manager-Collection" && editApplication?.ins_final_approval === false)
+                                  ? "Approve"
+                                  : null
+                              }
+                              onClick={
+                                (role === "Cashier-Collection" && editApplication?.ins_first_approval === false)
+                                  ? handlePaidFirstApproval
+                                  : (role === "Branch Manager-Collection" && editApplication?.ins_final_approval === false)
+                                  ? handlePaidFinalApproval
+                                  : null
+                              }
+                            />
+                            {/* <TouchButton text={"Rejected"} /> */}
+                          </Box>
                         </Box>
-                      </Box>
-                       )}
+                      )}
                     </Grid>
                   )}
 
