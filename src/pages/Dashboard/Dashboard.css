@@ -157,7 +157,7 @@ main .menu:active .avatar-name .name {
 }
 .dashboard-container .menu .primary .menu-item span:first-child,
 .dashboard-container .mobile-menu .primary .menu-item span:first-child {
-  font-size: 21px;
+  font-size: 24px;
 }
 
 .dashboard-container .menu .primary .menu-item .desc {
