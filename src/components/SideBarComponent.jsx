@@ -3,15 +3,16 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Sidebar } from "react-pro-sidebar";
 import CloseIcon from "@mui/icons-material/Close";
 import "../pages/Dashboard/Dashboard.css";
-import { Avatar, Divider } from "@mui/material";
+import { Divider } from "@mui/material";
 import MfcIcon from "../components/assets/Images/login-img.png";
 import PopOver from "../components/PopOver";
 import { navItems } from "../utills/NavConfig";
 import Cookies from "universal-cookie";
-import DriveFileRenameOutlineIcon from "@mui/icons-material/DriveFileRenameOutline";
 import LogoutIcon from "@mui/icons-material/Logout";
 import { instance } from "../utills/instance";
 import { auth } from "../utills/firebase_config";
+import { CgProfile } from "react-icons/cg";
+import { GiSettingsKnobs } from "react-icons/gi";
 
 const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
   const [currentMenuItem, setCurrentMenuItem] = useState("");
@@ -140,53 +141,6 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
     cursor: "pointer",
   };
 
-  const arr = [
-    {
-      id: 1,
-      text: (
-        <div
-          style={{
-            padding: "10px",
-            borderRadius: "5px",
-            backgroundColor: "#3e4675",
-            color: "#fff",
-            fontFamily: "garet",
-          }}
-        >
-          {role === "admin" || role === "super_admin"
-            ? "Admin"
-            : role === "associates"
-            ? "Associates"
-            : role === "manager"
-            ? "Manager"
-            : role === "general_manager"
-            ? "General Manager"
-            : role === "senior_manager"
-            ? "Senior Manager"
-            : "User"}
-        </div>
-      ),
-    },
-    {
-      id: 3,
-      text: (
-        <div
-          style={{
-            backgroundColor: "#eb1515",
-            padding: "8px",
-            borderRadius: "5px",
-            cursor: "pointer",
-          }}
-          onClick={logout}
-        >
-          <div style={{ display: "flex", gap: 5 }}>
-            <LogoutIcon style={{ color: "#fff" }} />
-          </div>
-        </div>
-      ),
-    },
-  ];
-
   return (
     <div>
       {isSidebarVisible && (
@@ -249,16 +203,6 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
                     style={{ width: 120, height: 90, marginLeft: 2 }}
                     alt="Avatar"
                   />
-                  <span
-                    className="name"
-                    style={{
-                      paddingLeft: "10px",
-                      color: "#e4bb6d",
-                      fontWeight: 700,
-                    }}
-                  >
-                    @MFC
-                  </span>
                 </div>
               </div>
               <div onClick={toggleSidebar}>
@@ -335,8 +279,23 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
               </div>
             </div>
             <div style={{ position: "absolute", bottom: 0, right: 0 }}>
-              <div style={{ display: "flex", gap: 5,cursor:"pointer" }} onClick={logout}>
-                <LogoutIcon style={{ color: "#fff",fontSize:"30px" }}/>
+              <div style={{ display: "flex", gap: 45, cursor: "pointer" }}>
+                <Link to={"/hr/employeeprofile"}>
+                  <CgProfile
+                    style={{ color: "#fff", fontWeight: "700" }}
+                    size={28}
+                  />
+                </Link>
+                <Link to={"/changepassword"}>
+                  <GiSettingsKnobs
+                    style={{ color: "#fff", fontWeight: "700" }}
+                    size={28}
+                  />
+                </Link>
+                <LogoutIcon
+                  style={{ color: "#fff", fontSize: "30px" }}
+                  onClick={logout}
+                />
               </div>
             </div>
           </Sidebar>

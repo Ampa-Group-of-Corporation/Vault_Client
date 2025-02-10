@@ -1,73 +1,19 @@
 import React from "react";
-import { IoHomeOutline } from "react-icons/io5";
-import { RiGalleryView2, RiMoneyRupeeCircleLine } from "react-icons/ri";
-import { MdCollectionsBookmark } from "react-icons/md";
+import { TbHomeFilled } from "react-icons/tb";
+import { MdOutlineAddBusiness} from "react-icons/md";
+import { GiReceiveMoney ,GiPayMoney, GiThroneKing } from "react-icons/gi";
+import { RiDeviceRecoverLine } from "react-icons/ri";
 import Cookies from "universal-cookie";
+import local from "../utills/LocalDatabase"
 
 const cookies = new Cookies();
 const role = cookies.get("emp_role");
-
-const development = [
-  "Senior Manager-Development",
-  "General Manager-Development",
-  "Assistant Manager-Development",
-  "Associates-Development",
-  "general_manager",
-  "senior_manager",
-  "manager",
-];
-
-const individual = ["Senior Manager-Individual", "General Manager-Individual"];
-const collection = ["Branch Manager-Collection", "Cashier-Collection"];
-
-const auction = [
-  "Senior Manager-Auction",
-  "General Manager-Auction",
-  "Assistant Manager-Auction",
-  "Associates-Auction",
-];
-
-const payment = [
-  "Senior Manager-Payment",
-  "General Manager-Payment",
-  "Assistant Manager-Payment",
-  "Associates-Payment",
-];
-const suitRecovery = [
-  "Senior Manager-Suit Recovery",
-  "General Manager-Suit Recovery",
-  "Assistant Manager-Suit Recovery",
-  "Associates-Suit Recovery",
-];
-const accounts = [
-  "Senior Manager-Accounts",
-  "General Manager-Accounts",
-  "Assistant Manager-Accounts",
-  "Associates-Accounts",
-];
-
-const bankings = [
-  "Senior Manager-Banking",
-  "General Manager-Banking",
-  "Assistant Manager-Banking",
-  "Associates-Banking",
-];
-
-const humanResource = [
-  "Senior Manager-Human Resource",
-  "General Manager-Human Resource",
-  "Assistant Manager-Human Resource",
-  "Associates-Human Resource",
-  "hr",
-];
-
-const adminResource = ["Admin", "Super Admin","admin"];
 
 const developmentRoute = [
   {
     id: 26,
     name: "Development",
-    icon: <IoHomeOutline />,
+    icon: <MdOutlineAddBusiness />,
     submenu: [
       { id: 27, route: "/development/groups", text: "Groups" },
       { id: 28, route: "/development/application", text: "Application" },
@@ -81,7 +27,7 @@ const collectionRoute = [
   {
     id: 46,
     name: "Collections",
-    icon: <MdCollectionsBookmark />,
+    icon: <GiReceiveMoney />    ,
     submenu: [
       { id: 47, route: "/collection/dues", text: "Dues" },
       { id: 48, route: "/collection/paid", text: "Paid" },
@@ -94,7 +40,7 @@ const suitRecoveryRoute = [
     id: 49,
     route: "/suit",
     name: "Suit",
-    icon: <RiMoneyRupeeCircleLine />,
+    icon: <RiDeviceRecoverLine />,
     submenu: [
       { id: 50, route: "/suit/recovery", text: "Suit & Recovery" },
       { id: 51, route: "/suit/removal", text: "Removal" },
@@ -106,7 +52,7 @@ const auctionRoute = [
   {
     id: 58,
     name: "Auction",
-    icon: <IoHomeOutline />,
+    icon: <GiPayMoney />    ,
     submenu: [
       { id: 63, route: "/auction/future", text: "Future" },
       { id: 64, route: "/auction/completed", text: "Completed" },
@@ -118,7 +64,7 @@ const hrRoute = [
   {
     id: 2,
     name: "HR",
-    icon: <RiGalleryView2 />,
+    icon: <GiThroneKing />,
     submenu: [
       { id: 3, route: "/hr", text: "Add Employee" },
       { id: 4, route: "/hr/employeelist", text: "Employee List" },
@@ -131,7 +77,7 @@ const adminRoute = [
   {
     id: 7,
     name: "Development",
-    icon: <RiGalleryView2 />,
+    icon: <MdOutlineAddBusiness />,
     submenu: [
       { id: 8, route: "/development/groups", text: "Groups" },
       { id: 9, route: "/development/application", text: "Application" },
@@ -144,7 +90,7 @@ const adminRoute = [
   {
     id: 2,
     name: "HR",
-    icon: <RiGalleryView2 />,
+    icon: <GiThroneKing />,
     submenu: [
       { id: 3, route: "/hr", text: "Add Employee" },
       { id: 4, route: "/hr/employeelist", text: "Employee List" },
@@ -173,9 +119,11 @@ const filterRoutesByRole = (role, roleMap) => {
 //   return matchedRoutes;
 // };
 
+
+
 const roleToRouteMap = {
   development: {
-    roles: development,
+    roles: local.development,
     routes: [
       ...developmentRoute,
       ...collectionRoute,
@@ -184,11 +132,11 @@ const roleToRouteMap = {
     ],
   },
   collection: {
-    roles: collection,
+    roles: local.collection,
     routes: [...developmentRoute, ...collectionRoute],
   },
   auction: {
-    roles: auction,
+    roles: local.auction,
     routes: [
       ...developmentRoute,
       ...collectionRoute,
@@ -196,24 +144,24 @@ const roleToRouteMap = {
       ...auctionRoute,
     ],
   },
-  suitRecovery: { roles: suitRecovery, routes: suitRecoveryRoute },
-  hrRoute: { roles: humanResource, routes: [...hrRoute] },
+  suitRecovery: { roles: local.suitRecovery, routes: suitRecoveryRoute },
+  hrRoute: { roles: local.humanResource, routes: [...hrRoute] },
   adminRoute: {
-    roles: adminResource,
+    roles: local.adminResource,
     routes: [...adminRoute],
   },
-  individualRoute: { roles: individual, routes: [] },
-  paymentRoute: { roles: payment, routes: [] },
-  accountsRoute: { roles: accounts, routes: [] },
-  bankingsRoute: { roles: bankings, routes: [] },
+  individualRoute: { roles: local.individual, routes: [] },
+  paymentRoute: { roles: local.payment, routes: [] },
+  accountsRoute: { roles: local.accounts, routes: [] },
+  bankingsRoute: { roles: local.bankings, routes: [] },
 };
 
 export const navItems = [
   {
     id: 1,
-    route: "/home",
+    route: "/",
     name: "Home",
-    icon: <IoHomeOutline />,
+    icon: <TbHomeFilled />,
   },
   ...filterRoutesByRole(role, roleToRouteMap),
 ];

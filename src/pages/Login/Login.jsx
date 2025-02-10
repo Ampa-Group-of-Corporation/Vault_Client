@@ -11,6 +11,7 @@ import { notifySuccess } from "../../components/NotificationService/Notification
 import Cookies from "universal-cookie";
 import Loader from "../../components/loader/Loader";
 import { Dialog } from "@mui/material";
+import Swal from "sweetalert2";
 
 const Login = () => {
   const [state, setState] = useState({ emp_id: "", pwd: "", error: "" });
@@ -29,10 +30,26 @@ const Login = () => {
     }
   };
   let current_pwd;
+  const showAlert = (title, text) => {
+    Swal.fire({
+      icon: "error",
+      title: title,
+      text: text,
+      confirmButtonColor: "#d33",
+      confirmButtonText: "Try Again",
+    });
+  };
   const auth_creditials = async () => {
     setLoading(true)
+    if (state.emp_id === "") {
+      showAlert("Invalid Employee ID", "Please enter your Employee ID.");
+      setLoading(false);
+      return;
+    }
     if (state.pwd === "") {
-      setState({ ...state, error: "Please enter the password !" });
+      showAlert("Invalid Password", "Please enter your password.");
+      setLoading(false);
+      return;
     }
     try {
       current_pwd = state.pwd;
@@ -55,9 +72,9 @@ const Login = () => {
     } catch (error) {
       console.log("error", error);
       setEmp_idError({ ...emp_idError, error: error.response.data.error });
+      showAlert("Login Failed", error.response?.data?.error || "Invalid credentials!");
     }
   };
-console.log("employee",emp_idError)
   const handleLogInSubmit = async (e) => {
     setLoading(true);
     try {
@@ -81,7 +98,7 @@ console.log("employee",emp_idError)
               body: JSON.stringify({ email }),
             });
             if (response) {
-              window.location.href = "/home";
+              window.location.href = "/";
               notifySuccess("Login successfully");
             }
           }
@@ -89,8 +106,15 @@ console.log("employee",emp_idError)
           setLoading(false);
           setState({
             ...state,
-            error: firebaseError?.code?.split("/")[1],
+            error: "Invalid email or password!",
             pwd: "",
+          });
+            Swal.fire({
+            icon: "error",
+            title: "Login Failed",
+            text: "Invalid Password!",
+            confirmButtonColor: "#d33",
+            confirmButtonText: "Try Again",
           });
         }
       }
@@ -101,11 +125,19 @@ console.log("employee",emp_idError)
           ...state,
           error: error.response.data.message || "Something went wrong!",
         });
+          Swal.fire({
+          icon: "error",
+          title: "Login Failed",
+          text: error.response.data.message || "Something went wrong!",
+          confirmButtonColor: "#d33",
+          confirmButtonText: "Try Again",
+        });
       } else {
         console.log("Unexpected error:", error);
       }
     }
   };
+  
   const handleKeyPress = (e) => {
     if (e.key === "Enter") {
       e.preventDefault();

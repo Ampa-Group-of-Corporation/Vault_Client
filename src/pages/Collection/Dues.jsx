@@ -12,26 +12,17 @@ import SearchComponent from "../../components/SearchComponent";
 import DropDown from "../../components/DropDown";
 import { useDispatch, useSelector } from "react-redux";
 import {
-  fetchDynamicResource,
-  getResourceCode,
+  fetchDynamicResource
 } from "../../redux/resourceSlice";
 import { IoIosArrowBack } from "react-icons/io";
-
-const allAplicationHeading = [
-  { id: 1, head: "id" },
-  { id: 2, head: "lot_no" },
-  { id: 3, head: "branch" },
-  { id: 4, head: "chit_id" },
-  { id: 5, head: "full_name", change: () => "Member Name" },
-  { id: 6, head: "ins_no" },
-  { id: 7, head: "lot_no" },
-  { id: 8, head: "ins_due" },
-];
+import Helpers from "../../utills/Helpers";
+import local from "../../utills/LocalDatabase"
 
 export default function Dues() {
   const [DueShowForm, setDueShowForm] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalType, setModalType] = useState("");
+  const [installment, setIntallment] = useState([]);
   const [selectedRowData, setSelectedRowData] = useState(null);
   const loading = useSelector((state) => state.resource.loading);
   const [hoverIndex, setHoverIndex] = useState(null);
@@ -68,12 +59,13 @@ export default function Dues() {
   const getInstaments = async (applicant_id) => {
     if (!applicant_id) return;
     try {
-      await dispatch(
+      const response = await dispatch(
         fetchDynamicResource({
           resourceType: "getInstallmentsById",
           applicantId: applicant_id,
         })
       );
+      setIntallment(response.payload.data.installments);
     } catch (e) {
       console.error("Error fetching installments:", e);
     }
@@ -159,6 +151,18 @@ export default function Dues() {
       name: "records",
     },
   ];
+
+  const calculateExcessAmount = (chit_id, installment) => {
+    if (!chit_id || !installment || !installment.length) return 0;
+    const getInsTotal = Helpers.convertValue(chit_id);
+    const paidDueTotal = installment.reduce(
+      (acc, item) => (item.ins_paid === "paid" ? acc + item.ins_due : acc),
+      0
+    );
+    return Math.round(getInsTotal - paidDueTotal);
+  };
+  
+
   return (
     <div>
       <Card
@@ -235,17 +239,11 @@ export default function Dues() {
                     <Loader />
                   </Dialog>
                 ) : (
-                  // <TableComponent
-                  //   heading={allAplicationHeading}
-                  //   rows={applicationChitMatch}
-                  //   openModal={true}
-                  //   selectedData={openApplicationModel}
-                  // />
                   <TableComponent
-                    heading={allAplicationHeading}
+                    heading={local.allAplicationHeading}
                     rows={applicationChitMatch}
                     openModal={true}
-                    selectedData={openApplicationModel} // Pass the row data to the function
+                    selectedData={openApplicationModel}
                   />
                 )}
               </Box>
@@ -276,7 +274,11 @@ export default function Dues() {
                   modelDues
                   modalForm
                   openTransferModal
-                  getIns={getInstaments}
+                  getInstallment={installment}
+                  excessAmount={(chit_id, installment) =>
+                    calculateExcessAmount(chit_id, installment)
+                  }
+                  setShowForm={setDueShowForm}
                 />
               </Box>
             )}

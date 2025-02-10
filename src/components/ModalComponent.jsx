@@ -21,9 +21,8 @@ import {
 import Loader from "./loader/Loader";
 import { RiDeleteBin6Line } from "react-icons/ri";
 import { BsFillPlusCircleFill } from "react-icons/bs";
-import NavigationButton from "./NavigationButton";
-import Swal from "sweetalert2";
-import zIndex from "@mui/material/styles/zIndex";
+import local from "../utills/LocalDatabase"
+
 const ModalComponent = ({
   open,
   onClose,
@@ -63,68 +62,7 @@ const ModalComponent = ({
   onSubmit,
   rejectSubmit,
 }) => {
-  const Branch = [{ id: 1, name: "Mayiladuturai Head Office" }];
-  const mainType = [
-    { id: 1, name: "Charges" },
-    { id: 2, name: "Discounts" },
-  ];
-  const installList = [
-    { id: 1, name: "1" },
-    { id: 2, name: "2" },
-    { id: 3, name: "3" },
-    { id: 4, name: "4" },
-    { id: 5, name: "5" },
-    { id: 6, name: "6" },
-    { id: 7, name: "7" },
-    { id: 8, name: "8" },
-  ];
-  const trackStatus = [
-    { id: 1, head: "Performed By" },
-    { id: 2, head: "Performed Date" },
-    { id: 3, head: "Description" },
-    { id: 4, head: "Comments" },
-  ];
-  const trackDummyData = [
-    {
-      performed_by: 36073239,
-      performed_date: "2024-09-29",
-      description: "UnApproved",
-      comments: "",
-    },
-    {
-      performed_by: 38873239,
-      performed_date: "2024-09-31",
-      description: "First Level Approved",
-      comments: "",
-    },
-    {
-      performed_by: 39073239,
-      performed_date: "2024-10-02",
-      description: "Final Level Approved",
-      comments: "",
-    },
-  ];
-  const chargesList = [
-    { id: 1, name: "Application Fees" },
-    { id: 2, name: "Bank Charges" },
-    { id: 3, name: "Bounce Charge" },
-    { id: 4, name: "Cgst" },
-    { id: 5, name: "Chit Payment Processing" },
-    { id: 6, name: "Document Charge" },
-    { id: 7, name: "Gst" },
-    { id: 8, name: "Notice Charges" },
-    { id: 9, name: "Others" },
-    { id: 10, name: "Prize Money Gst" },
-    { id: 11, name: "Sgst" },
-    { id: 12, name: "Suit Charges" },
-    { id: 13, name: "Transfer Charges" },
-  ];
-
-  const duration = [
-    { id: 1, name: "Monthly" },
-    { id: 2, name: "Weekly" },
-    { id: 3, name: "fortnight)" },
-  ];
+ 
   const [seriesCreation, setSeriesCreation] = useState({
     chit_id: "",
     amount: "",
@@ -159,7 +97,6 @@ const ModalComponent = ({
   const dispatch = useDispatch();
   const loadingRedux = useSelector((state) => state.resource.loading);
   
-
   useEffect(() => {
     setChitId("");
     setChitDetails(null);
@@ -1264,7 +1201,7 @@ const ModalComponent = ({
                 isSearch
                 isLabel
                 label={"Chit ID"}
-                data={Branch}
+                data={local.Branch}
                 onChange={handleChange}
                 name={"branch"}
               />
@@ -1282,7 +1219,7 @@ const ModalComponent = ({
                 isSearch
                 isLabel
                 label={"Main Type"}
-                data={mainType}
+                data={local.mainType}
                 onChange={handleChange}
                 name={"branch"}
               />
@@ -1292,7 +1229,7 @@ const ModalComponent = ({
                 isSearch
                 isLabel
                 label={"Sub Types"}
-                data={chargesList}
+                data={local.chargesList}
                 onChange={handleChange}
                 name={"branch"}
               />
@@ -1342,7 +1279,7 @@ const ModalComponent = ({
                 isSearch
                 isLabel
                 label={"Install No"}
-                data={installList}
+                data={local.installList}
                 onChange={handleChange}
                 name={"branch"}
               />
@@ -1372,8 +1309,8 @@ const ModalComponent = ({
         )}
         {paymentTrackCretion && (
           <TableComponent
-            heading={trackStatus}
-            rows={trackDummyData}
+            heading={local.trackStatus}
+            rows={local.trackDummyData}
             selectedPagination
           />
         )}
@@ -1644,7 +1581,7 @@ const ModalComponent = ({
                 isSearch
                 isLabel
                 label={"Branch"}
-                data={Branch}
+                data={local.Branch}
                 onChange={handleChange}
                 name={"branch"}
                 value={selectedData?.branch || seriesCreation?.branch}
@@ -1689,7 +1626,7 @@ const ModalComponent = ({
               <DropDown
                 isLabel
                 label={"Duration Type"}
-                data={duration}
+                data={local.duration}
                 name={"duration_type"}
                 disabled
                 onChange={handleChange}
@@ -1914,10 +1851,10 @@ const ModalComponent = ({
         {removalCretion && (
           <Grid container spacing={2}>
             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-              <DropDown isSearch isLabel label={"Branch"} data={Branch} />
+              <DropDown isSearch isLabel label={"Branch"} data={local.Branch} />
             </Grid>
             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-              <DropDown isSearch isLabel label={"Chit Id"} data={Branch} />
+              <DropDown isSearch isLabel label={"Chit Id"} data={local.Branch} />
             </Grid>
             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
               <InputComponent label={"Member Name"} isLabel size={"small"} />

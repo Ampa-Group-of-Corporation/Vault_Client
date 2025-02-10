@@ -2,26 +2,22 @@ import React, { useState, useRef, useEffect } from "react";
 import "./Dashboard.css";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { navItems } from "../../utills/NavConfig";
-import { Box, Button, Dialog, Divider, Grid, IconButton } from "@mui/material";
-import Badge from "@mui/material/Badge";
-import NotificationsIcon from "@mui/icons-material/Notifications";
+import { Box, Divider, Grid, IconButton } from "@mui/material";
 import Avatar from "@mui/material/Avatar";
-// import BreadCrumbs from "../BreadCrumbs";
 import MenuOutlinedIcon from "@mui/icons-material/MenuOutlined";
-import { styled, useTheme } from "@mui/material/styles";
+import { styled } from "@mui/material/styles";
 import MfcIcon from "../../../src/components/assets/Images/login-img.png";
-import { Settings } from "@mui/icons-material";
-import DriveFileRenameOutlineIcon from "@mui/icons-material/DriveFileRenameOutline";
 import LogoutIcon from "@mui/icons-material/Logout";
 import PopOver from "../../components/PopOver";
 import SideBarComponent from "../../components/SideBarComponent";
-import { font_color } from "../../utills/style";
-import Loader from "../../components/loader/Loader";
+import { font1, font3, font_color } from "../../utills/style";
 import { auth } from "../../utills/firebase_config";
 import { instance } from "../../utills/instance";
 import Cookies from "universal-cookie";
 import { GiSettingsKnobs } from "react-icons/gi";
 import { CgProfile } from "react-icons/cg";
+import { fetchDynamicResource } from "../../redux/resourceSlice";
+import { useDispatch } from "react-redux";
 
 const Dashboard = () => {
   const [currentMenuItem, setCurrentMenuItem] = useState("");
@@ -31,19 +27,20 @@ const Dashboard = () => {
   const [scrollTop, setScrollTop] = useState(0);
   const [dulicateContent, setDulicateContent] = useState([]);
   const [route, setRoute] = useState("");
+  const [empList, setEmpList] = useState("");
+  const dispatch = useDispatch();
   const navigation = useNavigate();
   const { pathname } = useLocation();
   const scrollTopRef = useRef(null);
-  const sidebarRef = useRef(null);
+  const sidebprofileContentef = useRef(null);
   const outSideRef = useRef(null);
 
   const cookies = new Cookies();
-
   let logoutTimer;
-
   const EIGHT_HOURS_IN_MS = 8 * 60 * 60 * 1000;
 
   const role = cookies.get("emp_role");
+  const empId = cookies.get("emp_id");
 
   const logout = async () => {
     try {
@@ -53,10 +50,8 @@ const Dashboard = () => {
         return;
       }
       const idToken = await currentUser.getIdToken(true);
-
       const response = await instance.post(
         "/logout",
-
         {
           headers: {
             Authorization: `Bearer ${idToken}`,
@@ -76,6 +71,28 @@ const Dashboard = () => {
       console.log("Front end error during logout...", error);
     }
   };
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const response = await dispatch(
+          fetchDynamicResource({
+            resourceType: `getSelectedEmployee?emp_id=${empId}`,
+          })
+        );
+        setEmpList(response.payload.data);
+      } catch (error) {
+        console.log("error", error.message);
+      }
+    };
+    fetchData();
+  }, [empId]);
+
+  useEffect(() => {
+    if (role !== "" || role !== null) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllChits" }));
+      dispatch(fetchDynamicResource({ resourceType: "getAllBranches" }));
+    }
+  },[dispatch,role]);
 
   //   const accessCookieAndScheduleLogout = () => {
   //     if (logoutTimer) {
@@ -138,104 +155,27 @@ const Dashboard = () => {
     };
   }, []);
 
-  const arr = [
-    {
-      id: 1,
-      text: (
-        <div
-          style={{
-            padding: "10px",
-            borderRadius: "5px",
-            backgroundColor: "#3e4675",
-            color: "#fff",
-            fontFamily: "garet",
-          }}
-        >
-          {role === "Admin" && "Super Admin"
-            ? "Admin"
-            : role === "Senior Manager-Development"
-            ? "Senior Manager"
-            : role === "General Manager-Development"
-            ? "General Manager"
-            : role === "Assistant Manager-Development"
-            ? "Assistant Manager"
-            : role === "Associates-Development"
-            ? "Associates"
-            : role === "Branch Manager-Collection"
-            ? "Branch Manager"
-            : role === "Cashier-Collection"
-            ? "Cashier-Collection"
-            : role === "Senior Manager-Individual"
-            ? "Senior Manager-Individual"
-            : role === "General Manager-Individual"
-            ? "General Manager-Individual"
-            : role === "Senior Manager-Auction"
-            ? "Senior Manager-Auction"
-            : role === "General Manager-Auction"
-            ? "General Manager-Auction"
-            : role === "Assistant Manager-Auction"
-            ? "Assistant Manager-Auction"
-            : role === "Associates-Auction"
-            ? "Associates-Auction"
-            : role === "Senior Manager-Payment"
-            ? "Senior Manager-Payment"
-            : role === "General Manager-Payment"
-            ? "General Manager-Payment"
-            : role === "Assistant Manager-Payment"
-            ? "Assistant Manager-Payment"
-            : role === "Associates-Payment"
-            ? "Associates-Payment"
-            : role === "Senior Manager-Suit & Recovery"
-            ? "Senior Manager-Suit & Recovery"
-            : role === "General Manager-Suit & Recovery"
-            ? "General Manager-Suit & Recovery"
-            : role === "Assistant Manager-Suit & Recovery"
-            ? "Assistant Manager-Suit & Recovery"
-            : role === "Associates-Suit & Recovery"
-            ? "Associates-Suit & Recovery"
-            : role === "Senior Manager-Accounts"
-            ? "Senior Manager-Accounts"
-            : role === "General Manager-Accounts"
-            ? "General Manager-Accounts"
-            : role === "Assistant Manager-Accounts"
-            ? "Assistant Manager-Accounts"
-            : role === "Associates-Accounts"
-            ? "Associates-Accounts"
-            : role === "Senior Manager-Banking"
-            ? "Senior Manager-Banking"
-            : role === "General Manager-Banking"
-            ? "General Manager-Banking"
-            : role === "Assistant Manager-Banking"
-            ? "Assistant Manager-Banking"
-            : role === "Associates-Banking"
-            ? "Associates-Banking"
-            : role === "Senior Manager-Human Resource"
-            ? "Senior Manager-Human Resource"
-            : role === "General Manager-Human Resource"
-            ? "General Manager-Human Resource"
-            : role === "Assistant Manager-Human Resource"
-            ? "Assistant Manager-Human Resource"
-            : role === "Associates-Human Resource"
-            ? "Associates-Human Resource"
-            : role === "Trainee"
-            ? "Trainee"
-            : role === "Executives"
-            ? "Executives"
-            : "User"}
-        </div>
-      ),
-    },
+  const profileContent = [
     {
       id: 2,
       text: (
         <Link to={"/hr/employeeprofile"}>
-          <div style={{ padding: "1px", borderRadius: "5px" }}>
+          <div style={{ padding: "0px", borderRadius: "0px", margin: "5px" }}>
             <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
               <CgProfile
                 style={{ color: "#fff", fontWeight: "700" }}
                 size={23}
               />
-              <span style={{ color: "#fff", fontSize: 15 }}>Profile</span>
+              <span
+                style={{
+                  color: "#fff",
+                  fontSize: 15,
+                  marginLeft: "10px",
+                  fontFamily: font3,
+                }}
+              >
+                Profile
+              </span>
             </div>
           </div>
         </Link>
@@ -245,13 +185,22 @@ const Dashboard = () => {
       id: 3,
       text: (
         <Link to={"/changepassword"}>
-          <div style={{ padding: "1px", borderRadius: "5px" }}>
+          <div style={{ padding: "1px", borderRadius: "0px", margin: "5px" }}>
             <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
               <GiSettingsKnobs
                 style={{ color: "#fff", fontWeight: "700" }}
                 size={23}
               />
-              <span style={{ color: "#fff", fontSize: 15 }}>Settings</span>
+              <span
+                style={{
+                  color: "#fff",
+                  fontSize: 15,
+                  marginLeft: "10px",
+                  fontFamily: font3,
+                }}
+              >
+                Settings
+              </span>
             </div>
           </div>
         </Link>
@@ -262,40 +211,41 @@ const Dashboard = () => {
       text: (
         <div
           style={{
-            backgroundColor: "#eb1515",
             padding: "8px",
-            borderRadius: "5px",
+            borderRadius: "0px",
             cursor: "pointer",
+            margin: "5px",
           }}
           onClick={logout}
         >
           <div style={{ display: "flex", gap: 5 }}>
             <LogoutIcon style={{ color: "#fff" }} />
-            <h3 style={{ color: "#fff", fontSize: 15 }}>Log Out</h3>
+            <h3
+              style={{
+                color: "#fff",
+                fontSize: 15,
+                marginLeft: "10px",
+                fontFamily: font3,
+              }}
+            >
+              Log Out
+            </h3>
           </div>
         </div>
       ),
     },
   ];
 
-  const arr1 = [
-    {
-      text: (
-        <div>
-          <div style={{ display: "flex", justifyContent: "space-around" }}>
-            <h3 style={{ color: "#fff", fontSize: 15 }}>Message(1)</h3>
-            <Settings style={{ color: "#fff" }} />
-          </div>
-        </div>
-      ),
-    },
-  ];
+  // const [isBlurred, setIsBlurred] = useState(false);
+  // const location = useLocation();
 
-  const [isBlurred, setIsBlurred] = useState(false);
+  // const handleIconClick = () => {
+  //   setIsBlurred(!isBlurred);
+  // };
 
-  const handleIconClick = () => {
-    setIsBlurred(!isBlurred);
-  };
+  // useEffect(() => {
+  //   setIsBlurred(false);
+  // }, [location.pathname]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -345,13 +295,11 @@ const Dashboard = () => {
     color: "#b1d0e0",
     cursor: "pointer",
   };
-  // const theme = useTheme();
   const DrawerHeader = styled("div")(({ theme }) => ({
     display: "flex",
     alignItems: "center",
     justifyContent: "flex-end",
     padding: theme.spacing(0, 1),
-    // necessary for content to be below app bar
     ...theme.mixins.toolbar,
   }));
   const handleClickOutside = () => {
@@ -374,7 +322,11 @@ const Dashboard = () => {
   )
     ? decodeURIComponent(formattedSegments.join(" / "))
     : formattedSegments.join(" / ");
-
+  // const lastSegment = formattedPath.split("/").pop();
+  const routeName = formattedPath
+    .split("/")
+    .filter((segment) => segment !== "")
+    .join(" - ");
   const handleSidebarHover = () => {
     setIsSidebarVisible(true);
   };
@@ -395,7 +347,7 @@ const Dashboard = () => {
       )}
 
       <div
-        ref={sidebarRef}
+        ref={sidebprofileContentef}
         className="menu"
         onMouseEnter={handleSidebarHover}
         onMouseLeave={handleSidebarLeave}
@@ -414,15 +366,32 @@ const Dashboard = () => {
             <img
               className="thumb"
               src={MfcIcon}
-              style={{ width: 120, height: 50, marginLeft: 2 }}
+              style={{ width: 120, height: 50, marginLeft: 2.7 }}
               alt="Avatar"
             />
-            <span
-              className="name"
-              style={{ paddingLeft: "10px", color: font_color }}
-            >
-              @MFC
-            </span>
+            <div className="avatar-name">
+              <span
+                className="name"
+                style={{
+                  paddingLeft: "0px",
+                  color: font_color,
+                  fontSize: "28px",
+                }}
+              >
+                MFC
+              </span>
+              <span
+                className="name"
+                style={{
+                  paddingLeft: "0px",
+                  color: font_color,
+                  fontSize: "11px",
+                  letterSpacing: "0.7px",
+                }}
+              >
+                A Unit Of AMPA Groups
+              </span>
+            </div>
           </div>
         </div>
         <div
@@ -489,7 +458,7 @@ const Dashboard = () => {
             </div>
           ))}
         </div>
-        <span className="expander iconoir-arrow-right"></span>
+        <span className="expander iconoir-profileContentow-right"></span>
       </div>
       <div className="topbar" onMouseDown={handleClickOutside}>
         <Grid container spacing={2} sx={{ paddingTop: "11px" }}>
@@ -512,11 +481,14 @@ const Dashboard = () => {
               className={`current`}
               style={{
                 textAlign: "center",
-                marginLeft: isSidebarVisible ? "12rem" : "4rem", // Dynamic margin
+                marginLeft: isSidebarVisible ? "12rem" : "4rem",
+                marginTop: ".5rem",
                 transition: "margin-left 0.3s",
+                fontSize: "16px",
+                fontFamily: font1,
               }}
             >
-              {formattedPath}
+              {routeName}
             </h1>
           </Grid>
           <Grid
@@ -538,21 +510,27 @@ const Dashboard = () => {
                   <PopOver
                     placeMent={"bottomRight"}
                     activeIcon={
-                      <Badge
-                        badgeContent={20}
-                        color={!true ? "primary" : "error"}
-                        style={{
-                          marginTop: "10px",
-                          fontSize: "35px",
-                          cursor: "pointer",
-                        }}
-                      >
-                        <NotificationsIcon
-                          sx={{ color: "white", fontSize: 30 }}
-                        />
-                      </Badge>
+                      <div>
+                        <h2
+                          style={{
+                            color: "#ffff",
+                            fontSize: 18,
+                            fontFamily: font3,
+                          }}
+                        >
+                          {empList?.full_name}
+                        </h2>
+                        <h3
+                          style={{
+                            color: "#ffff",
+                            fontSize: 12,
+                            fontFamily: font1,
+                          }}
+                        >
+                          {role}
+                        </h3>
+                      </div>
                     }
-                    content={arr1}
                   />
 
                   <PopOver
@@ -560,20 +538,29 @@ const Dashboard = () => {
                     activeIcon={
                       <Avatar
                         alt="Remy Sharp"
-                        src="/static/images/avatar/2.jpg"
+                        src={
+                          empList?.personal_photo &&
+                          empList?.personal_photo !==
+                            "/static/images/avatar/2.jpg"
+                            ? empList.personal_photo
+                            : null
+                        }
                         style={{ width: "minContent", cursor: "pointer" }}
                         onClick={(e) => {
                           e.stopPropagation();
-                          handleIconClick();
                         }}
                       />
                     }
-                    content={arr}
-                    sx={{
-                      "& .MuiPopover-paper": {
-                        zIndex: 1500,
-                      },
+                    popHoverStyle={{
+                      boxShadow: "0px 0px 45px 1px rgba(255, 255, 255, 0.13)",
+                      padding: "10px",
+                      margin: "0px",
+                      minWidth: "130px",
+                      minHeight: "60px",
+                      pointerEvents: "auto",
+                      filter: "drop-shadow(0 3px 5px #000)",
                     }}
+                    content={profileContent}
                   />
                 </Box>
               </div>
@@ -585,15 +572,16 @@ const Dashboard = () => {
         <Box sx={{ width: "100%", height: "100vh" }} className="cont_1">
           <Box className="sidebar-content" sx={{ flexGrow: 1, p: 1 }}>
             <DrawerHeader />
-            <div
+            {/* <div
               style={{
                 filter: isBlurred ? "blur(4px)" : "none",
                 transition: "filter 0.3s ease-in-out",
                 position: "relative",
               }}
-            >
-              <Outlet />
-            </div>
+              onClick={() => setIsBlurred(false)}
+            > */}
+            <Outlet />
+            {/* </div> */}
           </Box>
         </Box>
       </div>
