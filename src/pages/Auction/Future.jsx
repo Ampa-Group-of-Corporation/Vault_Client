@@ -1,4 +1,4 @@
-import { Box, Button, Card, Grid } from "@mui/material";
+import { Box, Button, Card, Grid, Typography } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import DropDown from "../../components/DropDown";
 import InputComponent from "../../components/InputComponent";
@@ -19,6 +19,8 @@ import TouchButton from "../../components/Buttons/TouchButton";
 import ModalComponent from "../../components/ModalComponent";
 import { IoIosArrowBack } from "react-icons/io";
 import Cookies from "universal-cookie";
+import dayjs from "dayjs";
+import AuctionWinnerDetails from "../../components/AuctionWinnerDetails";
 
 const Future = () => {
   const [chits, setChits] = useState([]);
@@ -30,6 +32,54 @@ const Future = () => {
   const [getAllParticipants, setGetAllParticipants] = useState([]);
   const [selectedRowData, setSelectedRowData] = useState([]);
   // Helpers.sequenceNumber(filteredData.length)
+  const [todayParticipants, setTodayParticipant] = useState([]);
+  // console.log("selectedAuction------=>",selectedAuction)
+  const [selectedAuctionDetails, setSelectedAuctionDetails] = useState({
+    chit_id: "",
+    auction_no: "",
+  });
+  const [condition, setCondition] = useState([]);
+  const [style, setStyle] = useState({});
+  const [winner, setWinner] = useState([]);
+  // console.log('selectedAuction before  ----=>',selectedAuction)
+  const[todayAuctionBidAmount,setTodayAuctionAmount]=useState(false)
+  const [confirmationModal, setConfirmationModal] = useState(false);
+  const [todayAuctions, setTodayAuctions] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [dropDownValue, setDropDownValue] = useState("");
+  const [todayAuctionDropDownValue, setTodayAuctionDropDownValue] =
+    useState("");
+  const [auctionHall, setAuctionHall] = useState(false);
+  const [selectedTab, setSelectedTab] = useState(0);
+  const [selectedAuctionPayload, setSelectedAuctionPayload] = useState({
+    auction_no: "",
+    ins_no: "",
+    chit_id: "",
+  });
+  const [fetchTodayAuctionParticipant, setFetchAuctionParticipant] = useState(
+    []
+  );
+  const [test, setTest] = useState(false);
+  const [auctionInstallmentSummary, setAuctionInstallmentSummary] = useState(
+    []
+  );
+  const [rejectConfirmation, setRejectConfirmation] = useState(false);
+
+  const [todayParticipantPayload, setTodayParticipantPayload] = useState(
+  //   {
+  //   auction_no: "",
+  //   ins_no: "",
+  //   chit_id: "",
+  // }
+  false
+);
+const [rejectedParticipants, setRejectedParticipants] = useState([]);
+const [winnerDetails, setWinnerdetails] = useState([]);
+const [state, setState] = useState(false);
+const [openWinner, setOpenWinner] = useState(false);
+const [removeConfirmation, setRemoveConfirmation] = useState(false);
+const [disSelect, setDisSelect] = useState(false);
+
   const heading = [
     { id: 1, head: "id", change: (e) => "S.No" },
     { id: 2, head: "chit_id" },
@@ -101,36 +151,100 @@ const Future = () => {
     // },
     { id: 7, head: "bid_amount" },
   ];
-  const [condition, setCondition] = useState([]);
-  const [style, setStyle] = useState({});
-  const [winner, setWinner] = useState([]);
-  const handleBidAmountChange = (e, index) => {
-    // const newParticipants = [...selectedBidAmount];
-    const newParticipants = [...getAllParticipants];
-    const newStyles = { ...style };
-    const newConditions = [...condition];
-    if (newParticipants[index]?.participant_id) {
-      const bidAmount = Number(e.target.value);
-      newParticipants[index].bid_amount = e.target.value;
-      if (bidAmount < selectedAuction?.groupDetails.min_bid_amount) {
-        newStyles[index] = "red";
-      } else if (bidAmount > selectedAuction?.groupDetails.max_bid_amount) {
-        newStyles[index] = "red";
-      } else {
-        newStyles[index] = "green";
-      }
-      setStyle(newStyles);
 
-      const prize_amount =
-        bidAmount > 0 ? Number(newParticipants[index].amount) - bidAmount : 0;
-      newParticipants[index].prize_amount = String(prize_amount);
-      setCondition(newConditions);
-      // setselectedBidAmount(newParticipants);
-      setGetAllParticipants(newParticipants);
+  const getSelectedTodayAuctionDetails = async (data) => {
+    const { chit_id, auction_no } = data;
+    setSelectedAuctionDetails({ chit_id, auction_no });
+    setLoading(true);
+    try {
+      // setSelectedAuctionPayload({
+      //   ...selectedAuctionPayload,
+      //   auction_no: data.auction_no,
+      //   chit_id: data.chit_id,
+      //   ins_no: data.auction_no,
+      // });
+      const response = await instance.get(
+        `getSelectedAuction?auction_no=${data.auction_no}&chit_id=${data.chit_id}`
+      );
+      if (response.status === 200) {
+        // setSelectedAuction(response.data);
+        setLoading(false);
+        setTodayAuctionAmount(response.data)
+      }
+    } catch (error) {
+      toast.error("something went to wrong!");
     }
   };
 
-  const [confirmationModal, setConfirmationModal] = useState(false);
+console.log("todayAuctionBidAmount======>",todayAuctionBidAmount)
+  // const handleBidAmountChange = (e, index) => {
+  //   // const newParticipants = [...selectedBidAmount];
+  //   console.log('selectedAuction while calling inside  the table input ----=>',selectedAuction)
+  //   const newParticipants = [...getAllParticipants];
+  //   const newStyles = { ...style };
+  //   const newConditions = [...condition];
+  //   if (newParticipants[index]?.participant_id) {
+  //     const bidAmount = Number(e.target.value);
+  //     newParticipants[index].bid_amount = e.target.value;      
+  //     if (bidAmount <selectedAuction?.groupDetails.min_bid_amount) {
+  //       newStyles[index] = "red";
+  //     } 
+  //     else if (bidAmount > selectedAuction?.groupDetails.max_bid_amount) {
+  //       newStyles[index] = "red";
+  //     } else {
+  //       newStyles[index] = "green";
+  //     }
+  //     setStyle(newStyles);
+
+  //     const prize_amount =
+  //       bidAmount > 0 ? Number(newParticipants[index].amount) - bidAmount : 0;
+  //     newParticipants[index].prize_amount = String(prize_amount);
+  //     setCondition(newConditions);
+  //     // setselectedBidAmount(newParticipants);
+  //     setGetAllParticipants(newParticipants);
+  //   }
+  // };
+  const handleBidAmountChange = (e, index) => {
+    console.log('selectedAuction while calling inside the table input ----=>', selectedAuction);
+  
+    const newParticipants = [...getAllParticipants];
+    const newStyles = { ...style };
+    const newConditions = [...condition];
+  
+    if (newParticipants[index]?.participant_id) {
+      const bidAmount = Number(e.target.value);
+      newParticipants[index].bid_amount = e.target.value;
+  
+      const todayMinBidAmount = todayAuctionBidAmount?.groupDetails?.min_bid_amount || 0;
+      const todayMaxBidAmount = todayAuctionBidAmount?.groupDetails?.max_bid_amount || Infinity;
+  
+      const selectedMinBidAmount = selectedAuction?.groupDetails?.min_bid_amount || 0;
+      const selectedMaxBidAmount = selectedAuction?.groupDetails?.max_bid_amount || Infinity;
+  
+      let styleColor = "green"; 
+  
+      if (bidAmount < todayMinBidAmount || bidAmount > todayMaxBidAmount) {
+        styleColor = "red";
+      }
+  
+      if (bidAmount < selectedMinBidAmount || bidAmount > selectedMaxBidAmount) {
+        styleColor = "red";
+      }if(bidAmount===0){
+        styleColor="none"
+      }
+  
+      newStyles[index] = styleColor;
+      setStyle(newStyles);
+  
+      const participantAmount = Number(newParticipants[index].amount) || 0;
+      const prize_amount = bidAmount > 0 ? participantAmount - bidAmount : 0;
+      newParticipants[index].prize_amount = String(prize_amount);
+  
+      setCondition(newConditions);
+      setGetAllParticipants(newParticipants);
+    }
+  };
+  
   const findauctionWinner = () => {
     if (getAllParticipants?.length === 0) {
       return { max: 0, winner_details: null };
@@ -149,10 +263,7 @@ const Future = () => {
     );
   };
 
-  const [selectedAuctionDetails, setSelectedAuctionDetails] = useState({
-    chit_id: "",
-    auction_no: "",
-  });
+
 
   const handleSubmit = () => {
     setWinner(findauctionWinner());
@@ -165,6 +276,7 @@ const Future = () => {
     );
   };
   const createAuctionWinner = async () => {
+    console.log("auctionInstallmentSummary====>",auctionInstallmentSummary)
     const installmentRes = auctionInstallmentSummary?.filter(
       (r) => r?.applicant_id === winner?.winner_details?.applicant_id
     );
@@ -221,7 +333,6 @@ const Future = () => {
       toast.error("something went to wrong!");
     }
   };
-  const [winnerDetails, setWinnerdetails] = useState([]);
   const getAuctionWinnersDetail = async () => {
     try {
       const response = await instance.get(
@@ -290,6 +401,8 @@ const Future = () => {
     },
   ];
 
+  // const [todayAuctionsData,setTodayAuctionData]=useState([])
+
   const getAllAuctions = async () => {
     setLoading(true);
     try {
@@ -317,15 +430,6 @@ const Future = () => {
     getAllAuctions();
   }, []);
 
-  const [loading, setLoading] = useState(false);
-  const [dropDownValue, setDropDownValue] = useState("");
-  const [auctionHall, setAuctionHall] = useState(false);
-  const [selectedTab, setSelectedTab] = useState(0);
-  const [selectedAuctionPayload, setSelectedAuctionPayload] = useState({
-    auction_no: "",
-    ins_no: "",
-    chit_id: "",
-  });
 
   const getSelectedAuctionDetails = async (data) => {
     const { chit_id, auction_no } = data;
@@ -351,6 +455,9 @@ const Future = () => {
   };
   const reset = () => {
     setSelectedAuction(false);
+    // setSelectedAuctionPayload([])
+   setSelectedAuction(false)
+
   };
 
   const filteredData = allAuctions.filter((e) => {
@@ -359,30 +466,52 @@ const Future = () => {
       : true;
     return auctionFiltered;
   });
+  const todayAuctionFilterData = todayAuctions.filter((e) => {
+    const auctionFiltered = todayAuctionDropDownValue
+      ? e.chit_id
+          ?.toLowerCase()
+          .includes(todayAuctionDropDownValue?.toLowerCase())
+      : true;
+    return auctionFiltered;
+  });
+
   const presentAuctions = allAuctions.filter(
     (e) => e.auction_status !== "Future" && e.auction_status !== "future"
   );
 
-  const [todayAuctions, setTodayAuctions] = useState([]);
   const resetAuctionHall = () => {
     setTodayAuctions([]);
     setAuctionHall(false);
+    setFetchAuctionParticipant([]);
+    setState(false);
+    // setSelectedAuctionPayload([])
   };
-  const [auctionInstallmentSummary, setAuctionInstallmentSummary] = useState(
-    []
-  );
+
   // let filter_payload = "rejected_id";
-  const getSelectedAuctionValidation = async () => {
+
+  const getSelectedAuctionValidation = async (data = {}) => {
     setLoading(true);
     const { chit_id, auction_no, ins_no } = selectedAuctionPayload;
     try {
       // const response = await instance.get(
       //   `getAllApplicationByChitId?chit_id=${chit_id}&ins_no=${ins_no}&auction_no=${auction_no}&filter=${filter_payload}`
       // );
+      console.log(
+        "inside  the getSelectedAuctionValidation-->",
+        selectedAuctionPayload,
+        "data===>",
+        data
+      );
       const response = await instance.get(
-        `fetchAuctionApplications?chit_id=${chit_id}&ins_no=${ins_no}&auction_no=${auction_no}`
+        `fetchAuctionApplications?chit_id=${chit_id || data.chit_id}&ins_no=${
+          ins_no || data.auction_no
+        }&auction_no=${auction_no || data.auction_no}`
       );
       if (response.status === 200) {
+        // if (todayAuctions.length > 0) {
+        //   // alert(JSON.stringify(response.data))
+        //   setFetchAuctionParticipant(response.data);
+        // }
         setAuctionInstallmentSummary(response.data);
         setLoading(false);
       }
@@ -390,46 +519,22 @@ const Future = () => {
       console.log("error:", error);
     }
   };
-  const [rejectConfirmation, setRejectConfirmation] = useState(false);
+  
+ 
 
-  const rejectAuctionParticipant = async () => {
-    try {
-      // const response = await instance.post(
-      //   `rejectAuctionParticipant?id=${selectedRowData[0].id}&auction_no=${selectedRowData[0].auction_no}`,
-      //   { rejected_ids: filteredAplicantId }
-      // );
-      const payload = selectedRowData.map((row) => ({
-        applicant_id: row.applicant_id,
-        chit_id: row.chit_id,
-        auction_no: row.auction_no,
-        full_name: row.full_name,
-        chit_amount: row.amount,
-        bid_amount: row.bid_amount || 0,
-        comment: "rejected",
-      }));
-
-      const response = await instance.post(`rejectAuctionParticipant`, {
-        reject_trender: payload,
-      });
-      if (response.status === 200) {
-        getSelectedAuctionValidation();
-        toast.success("Member Rejected  successfully");
-        setSelectedRowData([]);
-        setDisSelect(true);
-        setRejectConfirmation(false);
-      }
-    } catch (error) {
-      console.log("error while rejected member", error);
-      toast.error("Something went to wrong!");
-    }
-  };
-
-  const getAllParticipantDetails = async () => {
+  console.log("todayParticipantPayload--=>",todayParticipantPayload,test)
+  const getAllParticipantDetails = async (data = {}) => {
+    // console.log(" inside getAllParticipantDetails", selectedAuction);
     try {
       const response = await instance.get(
-        `getAllParticipants?chit_id=${selectedAuction?.chit_id}&auction_no=${selectedAuction?.auction_no}`
+        `getAllParticipants?chit_id=${
+          selectedAuction?.chit_id || data.chit_id
+        }&auction_no=${selectedAuction?.auction_no || data.auction_no}`
       );
       if (response.status === 200) {
+        // if(todayAuctions.length>0){
+        // setTodayParticipant(response.data)
+        // }
         setGetAllParticipants(response?.data);
         // setselectedBidAmount(response?.data);
       }
@@ -437,7 +542,7 @@ const Future = () => {
       console.log("error while fetching data--==>", error);
     }
   };
-
+console.log("setGetAllParticipants",getAllParticipants)
   const auctionTab = [
     {
       id: 1,
@@ -451,15 +556,15 @@ const Future = () => {
     },
   ];
 
-  const [disSelect, setDisSelect] = useState(false);
   const selectedApplicantId = getAllParticipants?.map((e) => e.applicant_id);
   const validateSelectedParticipants = () => {
-    const updatedSelectedRowData = selectedRowData.filter(
-      
-      (row) =>{ if(selectedTab===1){
-       setSelectedRowData([])
-      }else{return !selectedApplicantId.includes(row.applicant_id)}}
-    );
+    const updatedSelectedRowData = selectedRowData.filter((row) => {
+      if (selectedTab === 1) {
+        setSelectedRowData([]);
+      } else {
+        return !selectedApplicantId.includes(row.applicant_id);
+      }
+    });
     return updatedSelectedRowData;
   };
 
@@ -469,49 +574,7 @@ const Future = () => {
     );
     return updatedSelectedRowData;
   };
-  const addMemberToHall = async () => {
-    if (validateSelectedParticipants().length === 0) {
-      return toast.error("Please select Members ");
-    }
-    const payload = validateSelectedParticipants()?.map((res) => {
-      return {
-        full_name: res?.full_name,
-        chit_id: res?.chit_id,
-        auction_no: res?.auction_no,
-        auction_date: res.auction_date,
-        amount: res?.amount,
-        max_bid_amount: 0,
-        min_bid_amount: 0,
-        bid_amount: res?.bid_amount ? res?.bid_amount : 0,
-        prize_amount: 0,
-        applicant_id: res?.applicant_id,
-        branch: res?.branch,
-      };
-    });
 
-    try {
-      // const response = await instance.post(
-      //   `moveAuctionParticipantIntoHall?id=${selectedRowData[0].id}&auction_no=${selectedRowData[0].auction_no}`,
-      //   { participants_id: filteredAplicantId }
-      // );
-      const response = await instance.post(`moveAuctionParticipantIntoHall`, {
-        participantsData: payload,
-      });
-      if (response.status === 200) {
-        getSelectedAuctionValidation();
-        toast.success("Member Moved   successfully");
-        setSelectedRowData([]);
-        setDisSelect(true);
-        setSelectedTab(1);
-        getAllParticipantDetails();
-      }
-    } catch (error) {
-      console.log("error while Move member", error);
-      toast.error("Something went to wrong!");
-    }
-  };
-
-  const [rejectedParticipants, setRejectedParticipants] = useState([]);
   const getrejectedParticipants = async () => {
     setLoading(true);
     const { chit_id, auction_no, ins_no } = selectedAuctionPayload;
@@ -541,7 +604,7 @@ const Future = () => {
   //       return { ...data, ...data.installment_dues[0] };
   //     }
   //   });
- 
+
   const auction_details_arr = [
     {
       icon: (
@@ -610,8 +673,8 @@ const Future = () => {
     winner_heading: [...winner_heading],
     winner: [...winnerDetails],
   };
-  const [openWinner, setOpenWinner] = useState(false);
-  const [removeConfirmation, setRemoveConfirmation] = useState(false);
+
+
   const removeParticipant = async () => {
     try {
       const response = await instance.post(`removeParticipant`, {
@@ -718,10 +781,152 @@ const Future = () => {
   //     console.log("error:", error);
   //   }
   // };
+  const todayAuctionDetails = async () => {
+    const text = "Ready to Start".split(" ").join("_");
+
+    // setState(true)
+    try {
+      // moment(dateValue).format()
+      const response = await instance.get(
+        `getAllAuctions?auction_status=${text}`
+      );
+      if (response.status === 200) {
+        // getSelectedAuctionDetails(res)
+        // console.log("response in getaa------------=>",response.data)
+        if(response.data.length===0){
+          toast.error("No auctions available for today.")
+        
+        }
+        setTodayAuctions(response.data);
+       
+      }
+      // console.log("response...",response?.data[0])
+    } catch (error) {
+      console.log(
+        "Error while fetching auction based on query parameters",
+        error
+      );
+    }
+  };
+  // console.log("response auction-->",todayAuctions)
+
+  // console.log("payload---=>",todayParticipantPayload)
+  // useEffect(() => {
+  //   if (todayAuctions.length) {
+  //     getAllParticipantDetails(todayParticipantPayload);
+  //     getSelectedAuctionValidation(todayParticipantPayload);
+  //   }
+  // }, [todayParticipantPayload.chit_id]);
+
+  const rejectAuctionParticipant = async () => {
+    try {
+      // const response = await instance.post(
+      //   `rejectAuctionParticipant?id=${selectedRowData[0].id}&auction_no=${selectedRowData[0].auction_no}`,
+      //   { rejected_ids: filteredAplicantId }
+      // );
+      const payload = selectedRowData.map((row) => ({
+        applicant_id: row.applicant_id,
+        chit_id: row.chit_id,
+        auction_no: row.auction_no,
+        full_name: row.full_name,
+        chit_amount: row.amount,
+        bid_amount: row.bid_amount || 0,
+        comment: "rejected",
+      }));
+
+      const response = await instance.post(`rejectAuctionParticipant`, {
+        reject_trender: payload,
+      });
+      if (response.status === 200) {
+        getSelectedAuctionValidation(todayParticipantPayload);
+        toast.success("Member Rejected  successfully");
+        setSelectedRowData([]);
+        setDisSelect(true);
+        setRejectConfirmation(false);
+      }
+    } catch (error) {
+      console.log("error while rejected member", error);
+      toast.error("Something went to wrong!");
+    }
+  };
+  const addMemberToHall = async () => {
+    if (validateSelectedParticipants().length === 0) {
+      return toast.error("Please select Members ");
+    }
+    const payload = validateSelectedParticipants()?.map((res) => {
+      return {
+        full_name: res?.full_name,
+        chit_id: res?.chit_id,
+        auction_no: res?.auction_no,
+        auction_date: res.auction_date,
+        amount: res?.amount,
+        max_bid_amount: 0,
+        min_bid_amount: 0,
+        bid_amount: res?.bid_amount ? res?.bid_amount : 0,
+        prize_amount: 0,
+        applicant_id: res?.applicant_id,
+        branch: res?.branch,
+      };
+    });
+
+    try {
+      // const response = await instance.post(
+      //   `moveAuctionParticipantIntoHall?id=${selectedRowData[0].id}&auction_no=${selectedRowData[0].auction_no}`,
+      //   { participants_id: filteredAplicantId }
+      // );
+      const response = await instance.post(`moveAuctionParticipantIntoHall`, {
+        participantsData: payload,
+      });
+      if (response.status === 200) {
+        getSelectedAuctionValidation(todayParticipantPayload);
+        toast.success("Member Moved   successfully");
+        setSelectedRowData([]);
+        setDisSelect(true);
+        setSelectedTab(1);
+        getAllParticipantDetails(todayParticipantPayload);
+      }
+    } catch (error) {
+      console.log("error while Move member", error);
+      toast.error("Something went to wrong!");
+    }
+  };
+
+  // console.log("fetchTodayAuctionParticipant.length<=0",fetchTodayAuctionParticipant.length<0)
+  // console.log("todayAuctions----=>",todayAuctions,selectedAuction)
+
+  const getSelectedParticipantPayload = (data) => {
+    console.log("data inside ",data?.auction_no)
+    setTodayParticipantPayload(data
+    //   {
+    //   ...todayParticipantPayload,
+    //   auction_no: data.auction_no,
+    //   chit_id: data.chit_id,
+    //   ins_no: data.auction_no,
+    // }
+  );
+    getSelectedAuctionValidation({...data,ins_no:data.auction_no})
+    getAllParticipantDetails(data)
+    getSelectedTodayAuctionDetails(data)
+  };
+  // const testing = (data) => {
+  //   console.log("data in callback function...", data);
+  //   setTest(data);
+  //   getSelectedAuctionValidation({...data,ins_no:data.auction_no})
+  // };
+  console.log("testing---=>", test);
+
+  const directResetTodayAuction = () => {
+    setTest(false);
+    setTodayParticipantPayload(false)
+  };
+
   return (
     <>
       <Card sx={{ background: background_color, padding: "12px" }}>
-        {auctionHall || todayAuctions.length > 0 ? (
+        {auctionHall ? (
+          // || todayAuctions.length > 0
+          // ||fetchTodayAuctionParticipant.length>0
+          // ||selectedAuction
           <>
             <Box>
               {/* <Button variant="contained" onClick={resetAuctionHall}>
@@ -814,7 +1019,29 @@ const Future = () => {
               </>
             )}
           </>
+        ) : todayParticipantPayload ? (
+          <>
+            <AuctionWinnerDetails
+              resetAuctionHall={directResetTodayAuction}
+              auctionTab={auctionTab}
+              setSelectedTab={setSelectedTab}
+              selectedTab={selectedTab}
+              allAuctionsHeading={allAuctionsHeading}
+              auctionInstallmentSummary={auctionInstallmentSummary}
+              getAllParticipants={getAllParticipants}
+              setSelectedRowData={setSelectedRowData}
+              selectedRowData={selectedRowData}
+              setRejectConfirmation={setRejectConfirmation}
+              addMemberToHall={addMemberToHall}
+              AuctionsHallHeading={AuctionsHallHeading}
+              disSelect={disSelect}
+              setDisSelect={setDisSelect}
+              handleSubmit={handleSubmit}
+
+            />
+          </>
         ) : selectedAuction ? (
+          // &&fetchTodayAuctionParticipant.length<0
           <>
             <Button
               variant="outlined"
@@ -867,7 +1094,84 @@ const Future = () => {
             />
           </>
         ) : todayAuctions.length > 0 ? (
-          <></>
+          // &&selectedAuction
+          <>
+            <Box>
+              <Button
+                variant="outlined"
+                startIcon={<IoIosArrowBack />}
+                sx={{
+                  borderColor: "white",
+                  color: "white",
+                  "&:hover": {
+                    borderColor: "white",
+                  },
+                }}
+                onClick={resetAuctionHall}
+              >
+                {/* Back */}
+              </Button>
+              <Typography
+                variant="h6"
+                textAlign={"center"}
+                sx={{ color: "white" }}
+              >
+                Today Auctions Details
+              </Typography>
+            </Box>
+            <br />
+            <Grid container spacing={2}>
+              <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
+                <DropDown
+                  isLabel
+                  label={"Chit Id"}
+                  data={chits}
+                  isSearch
+                  value={todayAuctionDropDownValue}
+                  onChange={(e) => {
+                    // setLoading(true);
+                    if (e.target.value) {
+                      // setTimeout(() => {
+                      // setLoading(false);
+                      setTodayAuctionDropDownValue(e.target.value);
+                      // }, 300);
+                    }
+                  }}
+                />
+              </Grid>
+              <Grid
+                item
+                xl={8}
+                lg={8}
+                md={8}
+                sm={12}
+                xs={12}
+                sx={{
+                  display: "flex",
+                  justifyContent: "flex-start",
+                  alignItems: "center",
+                  padding: "12px",
+                }}
+              >
+                <div style={{ paddingTop: "27px" }}>
+                  <TouchButton
+                    warning
+                    text={"Reset"}
+                    onClick={() => setTodayAuctionDropDownValue("")}
+                  />
+                </div>
+              </Grid>
+            </Grid>
+            <TableComponent
+              heading={heading}
+              rows={todayAuctionFilterData}
+              openModal
+              // selectedData={getSelectedAuctionDetails}
+              selectedData={getSelectedParticipantPayload}
+              // selectedData={testing}
+              
+            />
+          </>
         ) : (
           <>
             <Grid container spacing={2}>
@@ -922,16 +1226,15 @@ const Future = () => {
                     onClick={() => setDropDownValue("")}
                   />
                 </div>
-                {/* <div style={{ paddingTop: "27px", paddingLeft: "12px" }}>
+                <div style={{ paddingTop: "27px", paddingLeft: "12px" }}>
                   <TouchButton
                     success
                     variant="contained"
-                    onClick={() => setTodayAuctions(presentAuctions)}
-                    // onClick={getTodayAuction}
+                    // onClick={() => setTodayAuctions(presentAuctions)}
+                    onClick={todayAuctionDetails}
                     text={"Today Auctions"}
                   />
-                  
-                </div> */}
+                </div>
               </Grid>
             </Grid>
 
@@ -940,6 +1243,7 @@ const Future = () => {
                 heading={heading}
                 rows={filteredData}
                 openModal
+                onClick={() => setState(true)}
                 selectedData={getSelectedAuctionDetails}
               />
             </Box>
