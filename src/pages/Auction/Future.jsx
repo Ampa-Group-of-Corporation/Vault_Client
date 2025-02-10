@@ -1124,7 +1124,7 @@ console.log("setGetAllParticipants",getAllParticipants)
                 <DropDown
                   isLabel
                   label={"Chit Id"}
-                  data={chits}
+                  data={getAllChits}
                   isSearch
                   value={todayAuctionDropDownValue}
                   onChange={(e) => {
