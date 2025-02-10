@@ -86,6 +86,7 @@ const DropDown = ({
     const newSelectedValues = value?.filter((v) => v !== val);
     onChange({ target: { name, value: newSelectedValues } });
   };
+
   const filteredOptions = useMemo(() => {
     return data?.filter((item) =>
       item?.name?.toLowerCase().includes(search?.toLowerCase() || "")
@@ -164,7 +165,7 @@ const DropDown = ({
                   <Chip
                     key={val}
                     label={val}
-                    onDelete={(e) => handleDelete(val.name, e)}
+                    onDelete={(e) => handleDelete(val, e)}
                     onMouseDown={(e) => e.stopPropagation()}
                     sx={{ margin: "2px", color: "#b1d0e0" }}
                   />
@@ -174,8 +175,6 @@ const DropDown = ({
               selected || "Select an option"
             )
           }
-          // onOpen={handleOpen}
-          // onClose={handleClose}
           sx={{
             display: "block",
             background: "rgba(255,255,255,0.07)",
@@ -264,7 +263,6 @@ const DropDown = ({
             </div>
           )}
         </Select>
-
         {error && (
           <Box
             sx={{

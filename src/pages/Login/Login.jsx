@@ -9,15 +9,16 @@ import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "../../utills/firebase_config";
 import { notifySuccess } from "../../components/NotificationService/Notification";
 import Cookies from "universal-cookie";
-import Loader from "../../components/loader/Loader";
-import { Dialog } from "@mui/material";
+import {fetchDynamicResource} from "../../redux/resourceSlice"
 import Swal from "sweetalert2";
+import { useDispatch } from "react-redux";
 
 const Login = () => {
   const [state, setState] = useState({ emp_id: "", pwd: "", error: "" });
   const [emp_idError, setEmp_idError] = useState({});
   const [empRole, setEmpRole] = useState([]);
   const [loading, setLoading] = useState(false);
+  const dispatch = useDispatch()
   const navigation = useNavigate();
   const cookies = new Cookies();
   const handlechange = (e) => {
@@ -67,6 +68,7 @@ const Login = () => {
         cookies.set("emp_id", response.data.emp_id, { path: "/" });
         cookies.set("emp_name", response.data.full_name, { path: "/" });
         setEmpRole(response.data);
+
       }
       return { data: response.data, status: response.status };
     } catch (error) {

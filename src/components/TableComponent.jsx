@@ -60,16 +60,10 @@ const TableComponent = ({
   selectedData,
   checkBox,
   openModal,
-  size,
   style,
-  data,
-  onChange,
-  value,
   filterOptions = {},
   selectedPagination,
   setSelectedRowData,
-  disSelect,
-  setDisSelect,
   checkedArray = [],
   checkString,
   selectedCheckRowData,
@@ -212,13 +206,6 @@ const TableComponent = ({
       }
     });
   };
-
-  //   React.useEffect(()=>{
-  // if(disSelect){
-  //   setSelected([])
-  //   setDisSelect(false)
-  // }
-  //   },[disSelect])
 
   return (
     <div style={{ width: "100%" }} className="table-pagenation">

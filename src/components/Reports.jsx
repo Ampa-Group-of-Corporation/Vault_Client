@@ -15,7 +15,7 @@ const Reports = () => {
   const handleSubModuleChange = (e) => {
     const selectedSubModule = e.target.value;
     setSubModules(selectedSubModule);
-    const filtered = Reports.find(
+    const filtered = local.Reports.find(
       (report) => report.category === selectedSubModule
     );
     setFilteredReports(filtered ? filtered.items : []);

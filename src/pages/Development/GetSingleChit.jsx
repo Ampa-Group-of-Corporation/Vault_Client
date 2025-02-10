@@ -185,6 +185,7 @@ export default function GetSingleChit() {
       searchFilter: "",
     });
   };
+  console.log(local.getsingleappHeading);
   return (
     <>
       <Card
