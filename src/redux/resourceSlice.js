@@ -61,7 +61,6 @@ async function postResource({
         errorMessage,
       },
     });
-
     return { data: response.data, status: response.status };
   } catch (error) {
     let errorMessageToReturn =
@@ -201,6 +200,7 @@ export const updateDynamicResource = createAsyncThunk(
         applicantId,
         successMessage,
         errorMessage,
+        customHeaders
       });
       Helpers.notifySuccess(successMessage || responseData.message);
       return {

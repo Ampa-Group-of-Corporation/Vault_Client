@@ -5,9 +5,6 @@ import "../pages/Dashboard/Dashboard.css";
 import { Link, useLocation } from "react-router-dom";
 
 const PopOver = ({
-  isOpen,
-  setIsOpen,
-  isDisplay,
   activeIcon,
   content,
   placeMent,

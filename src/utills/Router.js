@@ -24,7 +24,8 @@ import Spinner from "../components/Spinner";
 import GetSingleChit from "../pages/Development/GetSingleChit";
 import ChangePassword from "../components/ChangePassword";
 import local from "../utills/LocalDatabase"
-
+import PaymentDues from "../pages/Payment/Dues"
+import PaymentPaid from "../pages/Payment/Paid";
 const Router = () => {
 
   return useRoutes([
@@ -150,6 +151,26 @@ const Router = () => {
               allowedRoles={[...local.collection, ...local.development, ...local.auction]}
             >
               <Paid />
+            </PrivateRoute>
+          ),
+        },
+        {
+          path: "/payment/dues",
+          element: (
+            <PrivateRoute
+              allowedRoles={[...local.payment, ...local.development,...local.auction]}
+            >
+              <PaymentDues />
+            </PrivateRoute>
+          ),
+        },
+        {
+          path: "/payment/paid",
+          element: (
+            <PrivateRoute
+              allowedRoles={[...local.payment, ...local.development,...local.auction]}
+            >
+              <PaymentPaid />
             </PrivateRoute>
           ),
         },

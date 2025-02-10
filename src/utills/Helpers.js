@@ -153,9 +153,9 @@ sequenceNumber=(length)=>{
 
     return imageUrl;
   };
+
   createFormData(postData) {
     const formData = new FormData();
-
     Object.entries(postData).forEach(([key, value]) => {
       if (Array.isArray(value) && value.every((file) => file instanceof File)) {
         value.forEach((file) => formData.append(key, file, file.name));
@@ -165,7 +165,6 @@ sequenceNumber=(length)=>{
         formData.append(key, value);
       }
     });
-  
     return formData;
   }
 }

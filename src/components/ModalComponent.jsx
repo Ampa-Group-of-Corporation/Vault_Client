@@ -405,6 +405,7 @@ const ModalComponent = ({
         </Dialog>
       </>;
     }
+
     const updatedData = {
       ...seriesCreation,
       chit_id: `MC${seriesCreation.chit_id}`.toUpperCase(),
@@ -926,6 +927,7 @@ const ModalComponent = ({
       </Dialog>
     </>;
   }
+  console.log(selectedData,"selected data...");
   return (
     <Modal
       open={open}

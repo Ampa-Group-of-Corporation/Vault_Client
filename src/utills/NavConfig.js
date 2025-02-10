@@ -35,6 +35,18 @@ const collectionRoute = [
   },
 ];
 
+const paymentRoute = [
+  {
+    id: 65,
+    name: "Payment",
+    icon: <GiReceiveMoney />    ,
+    submenu: [
+      { id: 66, route: "/payment/dues", text: "Dues" },
+      { id: 67, route: "/payment/paid", text: "Paid" },
+    ],
+  },
+];
+
 const suitRecoveryRoute = [
   {
     id: 49,
@@ -142,6 +154,7 @@ const roleToRouteMap = {
       ...collectionRoute,
       ...suitRecoveryRoute,
       ...auctionRoute,
+      ...paymentRoute
     ],
   },
   suitRecovery: { roles: local.suitRecovery, routes: suitRecoveryRoute },
@@ -151,7 +164,7 @@ const roleToRouteMap = {
     routes: [...adminRoute],
   },
   individualRoute: { roles: local.individual, routes: [] },
-  paymentRoute: { roles: local.payment, routes: [] },
+  paymentRoute: { roles: local.payment, routes: [...paymentRoute] },
   accountsRoute: { roles: local.accounts, routes: [] },
   bankingsRoute: { roles: local.bankings, routes: [] },
 };
