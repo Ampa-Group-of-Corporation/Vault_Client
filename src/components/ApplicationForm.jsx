@@ -1589,9 +1589,9 @@ const ApplicationForm = ({
       chit_id: editGroupCreation.chit_id,
       amount: editGroupCreation.amount,
       group_id: editGroupCreation.group_id,
-      auction_start_time: editGroupCreation.auction_start_time,
-      auction_end_time: editGroupCreation.auction_end_time,
-      bid_range: editGroupCreation.bid_range,
+      bid_range:editGroupCreation?.bid_range,
+      auction_start_time:editGroupCreation?.auction_start_time,
+      auction_end_time:editGroupCreation.auction_end_time
     };
 
     try {

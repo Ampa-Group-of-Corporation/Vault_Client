@@ -73,6 +73,7 @@ const TableComponent = ({
   checkedArray = [],
   checkString,
   selectedCheckRowData,
+  onClick
 }) => {
   const [currentPage, setCurrentPage] = React.useState(1);
   const [rowsPerPage, setRowsPerPage] = React.useState(5);
@@ -493,6 +494,7 @@ const TableComponent = ({
                       key={cellIndex}
                       size="small"
                       align="left"
+                      onClick={onClick}
                       sx={{
                         color: "#e5e5e5",
                         fontWeight: 600,
