@@ -779,7 +779,7 @@ const ApplicationForm = ({
   };
 
   const handleFirstApproval = async () => {
-    if (role !== "General Manager-Development" && rights !== "first_approval") {
+    if (role !== "General Manager-Development") {
       Swal.fire({
         title: "Warning",
         text: "You are not authorized to create an application",
@@ -814,7 +814,7 @@ const ApplicationForm = ({
     }
   };
   const handleReconsider = async (inputValue) => {
-    if (role !== "General Manager-Development" && rights !== "first_approval") {
+    if (role !== "General Manager-Development") {
       Swal.fire({
         title: "Warning",
         text: "You are not authorized to create an application",
@@ -853,7 +853,7 @@ const ApplicationForm = ({
   };
 
   const handleFinalApproval = async () => {
-    if (role !== "Senior Manager-Development" || rights !== "final_approval") {
+    if (role !== "Senior Manager-Development") {
       Swal.fire({
         title: "Warning",
         text: "You are not authorized to approve an application",
@@ -1001,7 +1001,7 @@ const ApplicationForm = ({
     }
   };
   const handleRejected = async (inputValue) => {
-    if (role !== "Senior Manager-Development" || rights !== "final_approval") {
+    if (role !== "Senior Manager-Development") {
       Swal.fire({
         title: "Warning",
         text: "You are not authorized to rejected the application",
@@ -1636,7 +1636,7 @@ const ApplicationForm = ({
 
     setNextAuctionDate(nextAuction);
   };
-  8069390476;
+
   useEffect(() => {
     if (editGroupCreation?.commencement_date && duration && !isNaN(duration)) {
       const calculateTerminationDate = () => {
@@ -7230,21 +7230,6 @@ const ApplicationForm = ({
                                 >
                                   <SubmitButton text={"Reconsider"} />
                                 </Box>
-                              ) : role === "General Manager-Development" &&
-                                selectedData?.surety_type == null ? (
-                                <Box
-                                  sx={{ float: "left" }}
-                                  onClick={() => setShowForm(false)}
-                                >
-                                  <SubmitButton text={"Cancel"} />
-                                </Box>
-                              ) : role === "Associates-Development" ? (
-                                <Box
-                                  sx={{ float: "left" }}
-                                  onClick={() => setShowForm(false)}
-                                >
-                                  <SubmitButton text={"Cancel"} />
-                                </Box>
                               ) : null}
                             </Grid>
                             <Grid
@@ -7280,16 +7265,12 @@ const ApplicationForm = ({
                                     buttonStyle={{ background: success }}
                                   />
                                 </Box>
-                              ) : role === "Associates-Development" &&
+                              ) : role === "General Manager-Development" &&
                                 selectedData?.surety_type == null ? (
                                 <Box
                                   sx={{ float: "right" }}
                                   onClick={handleSaveSurety}
                                 >
-                                  <SubmitButton text={"Submit"} />
-                                </Box>
-                              ) : role === "Associates-Development" ? (
-                                <Box sx={{ float: "right" }}>
                                   <SubmitButton text={"Submit"} />
                                 </Box>
                               ) : null}
@@ -8624,7 +8605,6 @@ const ApplicationForm = ({
                             paddingInlineStart: "16px",
                           }}
                         >
-                         
                           <Box
                             sx={{
                               display: "flex",
@@ -8635,16 +8615,22 @@ const ApplicationForm = ({
                           >
                             <TouchButton
                               text={
-                               (role === "Cashier-Collection" && editApplication?.ins_first_approval === false)
+                                role === "Cashier-Collection" &&
+                                editApplication?.ins_first_approval === false
                                   ? "Approve"
-                                  : (role === "Branch Manager-Collection" && editApplication?.ins_final_approval === false)
+                                  : role === "Branch Manager-Collection" &&
+                                    editApplication?.ins_final_approval ===
+                                      false
                                   ? "Approve"
                                   : null
                               }
                               onClick={
-                                (role === "Cashier-Collection" && editApplication?.ins_first_approval === false)
+                                role === "Cashier-Collection" &&
+                                editApplication?.ins_first_approval === false
                                   ? handlePaidFirstApproval
-                                  : (role === "Branch Manager-Collection" && editApplication?.ins_final_approval === false)
+                                  : role === "Branch Manager-Collection" &&
+                                    editApplication?.ins_final_approval ===
+                                      false
                                   ? handlePaidFinalApproval
                                   : null
                               }
