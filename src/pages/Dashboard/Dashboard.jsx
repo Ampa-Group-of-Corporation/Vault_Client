@@ -414,7 +414,7 @@ const Dashboard = () => {
                     dulicateContent={dulicateContent}
                     route={setRoute}
                     setSelectedSubMenu={setSelectedSubMenu}
-                    popHoverStyle={{ textAlign: "center" }}
+                    popHoverStyle={{ textAlign: "left",marginLeft:"15px" }}
                     activeIcon={
                       <Link
                         href={item.route}
