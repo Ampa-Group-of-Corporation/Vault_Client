@@ -1,6 +1,4 @@
 import { Box, Card } from "@mui/material";
-import React, { useState } from "react";
-import { FaUser } from "react-icons/fa";
 const SideBarTab = ({
   tabs,
   hoverIndex,
@@ -24,7 +22,6 @@ const SideBarTab = ({
   const selectedForm = (even) => {
     setSelectedtab(even);
   };
-  // console.log("tabs in sidebar --=>", tabs);
   return (
     <div>
       <Box>
@@ -34,7 +31,7 @@ const SideBarTab = ({
             background: "rgba(255, 255, 255, 0.13)",
             backdropFilter: "blur(10px)",
             marginTop: 1,
-            height: "110vh",
+            height: "75vh",
             ...sidebarStyle,
           }}
         >
@@ -43,7 +40,7 @@ const SideBarTab = ({
               key={i}
               sx={{
                 width: "100%",
-                minHeight: "100px",
+                minHeight: "75px",
                 display: "flex",
                 justifyContent: "center",
                 alignItems: "center",

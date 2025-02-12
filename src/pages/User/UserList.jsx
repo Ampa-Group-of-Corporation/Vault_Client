@@ -6,6 +6,8 @@ import Loader from "../../components/loader/Loader";
 import ModalComponent from "../../components/ModalComponent";
 import SearchComponent from "../../components/SearchComponent";
 import DropDown from "../../components/DropDown";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchDynamicResource } from "../../redux/resourceSlice";
 
 
 const paidHeading = [
@@ -35,6 +37,8 @@ export default function UserList() {
     const [modalOpen, setModalOpen] = useState(false);
     const [modalType, setModalType] = useState("");
     const [loading, setLoading] = useState(true);
+    const getUser = useSelector((state) => state.resource.globalStore.getAllUsers)
+    const dispatch = useDispatch() ;
     const [filterState, setFilterState] = useState({
         filteredall: "",
         searchFilter: "",
@@ -101,6 +105,12 @@ export default function UserList() {
             create_at: "2022-09-31"
         },
     ]);
+
+    useEffect(()=>{
+        dispatch(fetchDynamicResource({
+            resourceType:"getAllUsers"
+        }))
+    },[dispatch])
 
     useEffect(() => {
         const currentYear = new Date().getFullYear();
@@ -173,7 +183,6 @@ export default function UserList() {
         setModalOpen(false);
         setModalType("");
     };
-
 
     return (
         <div>

@@ -17,8 +17,6 @@ import { PiWalletFill } from "react-icons/pi";
 import { GiWallet } from "react-icons/gi";
 import { MdFamilyRestroom } from "react-icons/md";
 import { IoDocuments } from "react-icons/io5";
-import InputComponent from "../../components/InputComponent";
-import DateComponent from "../../components/DateComponent";
 import TouchButton from "../../components/Buttons/TouchButton";
 import ModalComponent from "../../components/ModalComponent";
 import Dialog from "@mui/material/Dialog";
@@ -29,15 +27,9 @@ import {
   fetchDynamicResource,
   getResourceCode,
 } from "../../redux/resourceSlice";
-import { CheckBox } from "@mui/icons-material";
-import CheckBoxComponent from "../../components/CheckBoxComponent";
 import DropDown from "../../components/DropDown";
-import { instance } from "../../utills/instance";
-import SubmitButton from "../../components/Buttons/SubmitButton";
 import SearchComponent from "../../components/SearchComponent";
-import { applicationData } from "../../utills/testingArr";
 import { IoIosArrowBack } from "react-icons/io";
-import { toast } from "react-toastify";
 import Helpers from "../../utills/Helpers";
 import Cookies from "universal-cookie";
 import local from "../../utills/LocalDatabase";
@@ -281,14 +273,14 @@ const Application = () => {
       ? e.name?.toLowerCase().includes(rejectState.searchFilter)
       : true;
 
-    return chitIdMatch && filterdName; // Match both conditions
+    return chitIdMatch && filterdName;
   });
   const suretyFilter = local.suretyDetailsList.filter((e) => {
     const filterdName = suretyState.searchFilter
       ? e.created_by?.toLowerCase().includes(suretyState.searchFilter)
       : true;
 
-    return filterdName; // Match both conditions
+    return filterdName; 
   });
 
   const filteredIds = filteredData?.map((item) => item.id) || [];
@@ -585,7 +577,8 @@ const Application = () => {
     setFilteredChitIds("");
   };
   return (
-    <div>
+    <div> 
+      {loadingRedux && <Loader/>}
       <Card
         sx={{
           background: background_color,
@@ -687,18 +680,6 @@ const Application = () => {
                         </Button>
                       </Box>
                     </Grid>
-                    {loadingRedux ? (
-                      <Dialog
-                        open={true}
-                        sx={{
-                          "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
-                            backgroundColor: "#ffffff4f",
-                          },
-                        }}
-                      >
-                        <Loader />
-                      </Dialog>
-                    ) : (
                       <TableComponent
                         heading={allAplicationHeading}
                         rows={applicationChitMatch}
@@ -708,7 +689,6 @@ const Application = () => {
                           setShowForm(true);
                         }}
                       />
-                    )}
                   </Box>
                 </>
               )}
@@ -784,7 +764,7 @@ const Application = () => {
                               }}
                             />
                           </Grid>
-                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12} pl={0}>
                             <Button
                               variant="contained"
                               onClick={handleReset}
@@ -801,18 +781,6 @@ const Application = () => {
                         </Grid>
                       </Grid>
                     </Grid>
-                    {loadingRedux ? (
-                      <Dialog
-                        open={true}
-                        sx={{
-                          "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
-                            backgroundColor: "#ffffff4f",
-                          },
-                        }}
-                      >
-                        <Loader />
-                      </Dialog>
-                    ) : (
                       <TableComponent
                         heading={local.transferCreation}
                         style={{ marginTop: 1 }}
@@ -820,7 +788,6 @@ const Application = () => {
                         selectedData={openTransferModal}
                         openModal
                       />
-                    )}
                   </>
                 </Box>
               )}
@@ -876,18 +843,6 @@ const Application = () => {
                         )}
                       </Box>
                     </Box>
-                    {loadingRedux ? (
-                      <Dialog
-                        open={true}
-                        sx={{
-                          "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
-                            backgroundColor: "#ffffff4f",
-                          },
-                        }}
-                      >
-                        <Loader />
-                      </Dialog>
-                    ) : (
                       <TableComponent
                         heading={convertHeading}
                         style={{ marginTop: 1 }}
@@ -895,7 +850,6 @@ const Application = () => {
                         selectedData={openSuretyModel}
                         rows={filterData}
                       />
-                    )}
                   </Box>
                 </>
               )}
@@ -962,24 +916,11 @@ const Application = () => {
                       </Button>
                     </Box>
                   </Grid>
-                  {loadingRedux ? (
-                    <Dialog
-                      open={true}
-                      sx={{
-                        "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
-                          backgroundColor: "#ffffff4f",
-                        },
-                      }}
-                    >
-                      <Loader />
-                    </Dialog>
-                  ) : (
                     <TableComponent
                       heading={local.removalCreation}
                       rows={removalFilter}
                       style={{ marginTop: 1 }}
                     />
-                  )}
                 </Box>
               )}
               {selected === 5 && (
@@ -1038,24 +979,11 @@ const Application = () => {
                       </Button>
                     </Box>
                   </Grid>
-                  {loadingRedux ? (
-                    <Dialog
-                      open={true}
-                      sx={{
-                        "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
-                          backgroundColor: "#ffffff4f",
-                        },
-                      }}
-                    >
-                      <Loader />
-                    </Dialog>
-                  ) : (
                     <TableComponent
                       heading={local.rejectedHeadings}
                       rows={rejectdFilter}
                       style={{ marginTop: 1 }}
                     />
-                  )}
                 </Box>
               )}
               {selected === 6 && (
@@ -1109,18 +1037,6 @@ const Application = () => {
                         </Button>
                       </Box>
                     </Grid>
-                    {loadingRedux ? (
-                      <Dialog
-                        open={true}
-                        sx={{
-                          "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
-                            backgroundColor: "#ffffff4f",
-                          },
-                        }}
-                      >
-                        <Loader />
-                      </Dialog>
-                    ) : (
                       <TableComponent
                         heading={local.suretyHeadings}
                         style={{ marginTop: 1 }}
@@ -1128,7 +1044,6 @@ const Application = () => {
                         selectedData={openSuretyModel}
                         rows={suretyFilter}
                       />
-                    )}
                   </Box>
                 </>
               )}
@@ -1183,18 +1098,6 @@ const Application = () => {
                         </Button>
                       </Box>
                     </Grid>
-                    {loadingRedux ? (
-                      <Dialog
-                        open={true}
-                        sx={{
-                          "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
-                            backgroundColor: "#ffffff4f",
-                          },
-                        }}
-                      >
-                        <Loader />
-                      </Dialog>
-                    ) : (
                       <TableComponent
                         heading={local.reConsiderHeadings}
                         style={{ marginTop: 1 }}
@@ -1205,7 +1108,6 @@ const Application = () => {
                           setShowForm(true);
                         }}
                       />
-                    )}
                   </Box>
                 </>
               )}

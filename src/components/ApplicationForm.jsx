@@ -41,6 +41,7 @@ import dayjs from "dayjs";
 import Swal from "sweetalert2";
 import { Button } from "antd";
 import local from "../utills/LocalDatabase";
+import useValidation from "../middleware/useValidation"
 
 const Container = styled.div`
   width: 100%;
@@ -107,12 +108,7 @@ const ApplicationForm = ({
   setHoverIndex,
   modalForm,
   modelApplication,
-  modelEmployee,
   selectedData,
-  modelDues,
-  modelPaid,
-  modelPaymentDues,
-  modelPaymentPaid,
   openTransferModal,
   resetBtn,
   closeModal,
@@ -187,6 +183,7 @@ const ApplicationForm = ({
   const [GuarantyData, setGuarantyData] = useState([]);
   const [numberOfSurety, setNumberOfSurety] = useState(0);
   const [SuretysetData, setSuretysetData] = useState([]);
+
   const { duration, bankDetails = {}, rocDetails = {} } = selectedData || {};
   const isDynamicGroupPath = pathname.startsWith("/development/groups/");
   const recentTaxDetails = (() => {
@@ -305,9 +302,6 @@ const ApplicationForm = ({
     nominee_contact: "",
     nominee_address: "",
     introducer_type: "",
-    employee_name: "",
-    ref_code: "",
-    employee_share: "",
     alt_mobile_no: "",
     updated_by: "",
     canvasser_comment: "",
@@ -1040,6 +1034,7 @@ const ApplicationForm = ({
       Helpers.notifyError(e);
     }
   };
+
   const handleSubmit = async () => {
     if (
       role !== "Senior Manager-Human Resource" &&
@@ -1054,7 +1049,22 @@ const ApplicationForm = ({
       });
       return;
     }
-    if (!validateHrData()) return;
+
+    const isValid = validationData(
+      newHrData,
+      [
+        "spouse_name",
+        "aadhar_no",
+        "email",
+        "pincode",
+        "mobile_no",
+        "pan_number",
+      ],
+      { selectedStatus }
+    );
+
+    if (!isValid) return;
+
     const postData = {
       ...newHrData,
       created_by: role,
@@ -1073,7 +1083,7 @@ const ApplicationForm = ({
             "Content-Type": "multipart/form-data",
           },
           successMessage: "HR section created successfully",
-          errorMessage: "Please fill all the required fields with valid values",
+          // errorMessage: "Please fill all the required fields with valid values",
         })
       );
       if (response.payload.status === 200) {
@@ -1351,109 +1361,7 @@ const ApplicationForm = ({
     }
   }, []);
 
-  const validateData = (data, rules) => {
-    for (const {
-      field,
-      label,
-      regex,
-      requiredCondition,
-      customMessage,
-      length,
-      userLength,
-    } of rules) {
-      const value = data[field] || "";
-
-      if (requiredCondition && !value) {
-        const message = customMessage || `${label} is required`;
-        toast.error(message);
-        return false;
-      }
-
-      if (regex && !regex.test(value)) {
-        const message = customMessage || `${label} is not valid`;
-        toast.error(message);
-        return false;
-      }
-
-      if (length && value.length !== length) {
-        const message =
-          customMessage || `${label} must be ${userLength || length} digits`;
-        toast.error(message);
-        return false;
-      }
-    }
-    return true;
-  };
-
-  const validateApplicationForm = () => {
-    const applicationRules = [
-      {
-        field: "spouse_name",
-        label: "Spouse Name",
-        requiredCondition:
-          selectedStatus === "married" || selectedStatus === "widowed",
-        customMessage:
-          "Spouse name is required for Married or Widowed marital status",
-      },
-      {
-        field: "aadhar_no",
-        label: "Aadhar number",
-        length: 14,
-        userLength: 12,
-      },
-      { field: "smart_card_no", label: "Smart Card number", length: 12 },
-      { field: "pincode", label: "Pincode", length: 6 },
-      { field: "mobile_no", label: "Mobile No", length: 10 },
-      { field: "alt_mobile_no", label: "Alter mobile No", length: 10 },
-      {
-        field: "email",
-        label: "Email",
-        regex:
-          /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/,
-        customMessage: "Please enter a valid email address",
-      },
-      { field: "nominee_contact", label: "Nominee contact", length: 10 },
-    ];
-
-    return validateData(newApplicationForm, applicationRules);
-  };
-
-  const validateHrData = () => {
-    const hrRules = [
-      {
-        field: "spouse_name",
-        label: "Spouse Name",
-        requiredCondition:
-          selectedStatus === "married" || selectedStatus === "widowed",
-        customMessage:
-          "Spouse name is required for Married or Widowed marital status",
-      },
-      {
-        field: "aadhar_no",
-        label: "Aadhar number",
-        length: 14,
-        userLength: 12,
-      },
-      {
-        field: "email",
-        label: "Email",
-        regex:
-          /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/,
-        customMessage: "Please enter a valid email address",
-      },
-      { field: "pincode", label: "Pincode", length: 6 },
-      { field: "mobile_no", label: "Mobile No", length: 10 },
-      { field: "alter_mobile_no", label: "Alt mobile no", length: 10 },
-      {
-        field: "pan_number",
-        label: "PAN Number",
-        length: 10,
-        customMessage: "PAN Card must be exactly 10 characters",
-      },
-    ];
-
-    return validateData(newHrData, hrRules);
-  };
+  const { validationData } = useValidation();
 
   const handleSaveApplication = async () => {
     if (
@@ -1471,11 +1379,24 @@ const ApplicationForm = ({
       });
       return;
     }
+    const isValidation = validationData(
+      newApplicationForm,
+      [
+        "spouse_name",
+        "aadhar_no",
+        "smart_card_no",
+        "pincode",
+        "mobile_no",
+        "alt_mobile_no",
+        "email",
+        "nominee_contact",
+      ],
+      { selectedStatus }
+    );
 
-    if (!validateApplicationForm()) return;
+    if (!isValidation) return;
 
-    const isValid =
-      validateFields("personal_details") && validateFields("other_details");
+    const isValid = validateFields("personal_details") && validateFields("other_details");
 
     if (
       !isValid ||
@@ -1484,22 +1405,24 @@ const ApplicationForm = ({
       toast.error("Fill all mandatory fields and upload at least 4 documents");
       return;
     }
-
+  
     const postData = {
       ...newApplicationForm,
       ...(lot ? { lot_no: getLotno } : {}),
       created_by: role,
-      ref_code: getrefCode,
       aadhar_no: newApplicationForm.aadhar_no.replace(/\s/g, ""),
-      // ...(newApplicationForm.introducer_type === "employee"
-      //   ? {
-      //       agent_name: null,
-      //       agent_commission: null,
-      //     }
-      //   : {
-      //       employee_name: null,
-      //       employee_share: null,
-      //     }),
+      ...(newApplicationForm.introducer_type === "employee"
+        ? {
+            employee_name: newApplicationForm.employee_name,
+            employee_share: newApplicationForm.employee_share,
+            ref_code: getrefCode,
+          }
+        : newApplicationForm.introducer_type === "agent"
+        ? {
+            agent_name: newApplicationForm.agent_name,
+            agent_commission: newApplicationForm.agent_commission,
+          }
+        : {})
     };
 
     const formData = Helpers.createFormData(postData);
@@ -1591,9 +1514,9 @@ const ApplicationForm = ({
       chit_id: editGroupCreation.chit_id,
       amount: editGroupCreation.amount,
       group_id: editGroupCreation.group_id,
-      bid_range:editGroupCreation?.bid_range,
-      auction_start_time:editGroupCreation?.auction_start_time,
-      auction_end_time:editGroupCreation.auction_end_time
+      bid_range: editGroupCreation?.bid_range,
+      auction_start_time: editGroupCreation?.auction_start_time,
+      auction_end_time: editGroupCreation.auction_end_time,
     };
 
     try {
@@ -2089,7 +2012,7 @@ const ApplicationForm = ({
               "&.css-13llpr4": {
                 minHeight: 80,
               },
-              "& .css-19tfdls-MuiPaper-root-MuiCard-root": {
+              "& .MuiPaper-root": {
                 display: {
                   xs: "none",
                   sm: "none",
@@ -2725,6 +2648,145 @@ const ApplicationForm = ({
                   </Grid>
                 </div>
               )}
+               <>
+                  {selected === "payment_due_details" && (
+                    <Grid container spacing={2} p={3}>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <DateComponent
+                          isLabel
+                          label={"Payment Due Date"}
+                          value={editApplication?.due_date}
+                          disabled
+                        />
+                      </Grid>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <InputComponent
+                          isLabel
+                          label={"Payment Type"}
+                          value={editApplication?.payment_type}
+                          size={"small"}
+                        />
+                      </Grid>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <InputComponent
+                          isLabel
+                          label={"Chit ID"}
+                          value={editApplication?.chit_id}
+                          size={"small"}
+                        />
+                      </Grid>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <InputComponent
+                          isLabel
+                          label={"Member Name"}
+                          value={editApplication?.member_name}
+                          size={"small"}
+                        />
+                      </Grid>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <InputComponent
+                          isLabel
+                          label={"Ticket No"}
+                          value={editApplication?.ticket}
+                          size={"small"}
+                        />
+                      </Grid>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <InputComponent
+                          isLabel
+                          label={"Auction No"}
+                          value={editApplication?.auction}
+                          size={"small"}
+                        />
+                      </Grid>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <InputComponent
+                          isLabel
+                          label={"Prized Amount"}
+                          value={editApplication?.prized_amount}
+                          size={"small"}
+                        />
+                      </Grid>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <InputComponent
+                          isLabel
+                          label={"Total to Pay Amount"}
+                          value={editApplication?.total_pay_amount}
+                          size={"small"}
+                        />
+                      </Grid>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <InputComponent
+                          isLabel
+                          label={"Status"}
+                          value={editApplication?.status}
+                          size={"small"}
+                        />
+                      </Grid>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <InputComponent
+                          isLabel
+                          label={"CEO Comments"}
+                          value={editApplication?.cashier_comment}
+                          size={"small"}
+                        />
+                      </Grid>
+                      {(role === "Cashier-Collection" ||
+                        role === "Branch Manager-Collection") && (
+                        <Box
+                          sx={{
+                            width: "100%",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            paddingBlockStart: "24px",
+                            paddingInlineStart: "16px",
+                          }}
+                        >
+                          <Box
+                            sx={{
+                              display: "flex",
+                              alignItems: "center",
+                              flexWrap: "wrap",
+                              gap: "0.5rem",
+                            }}
+                          >
+                            <TouchButton
+                              text={
+                                role === "Cashier-Collection"
+                                  ? "Approve"
+                                  : role === "Branch Manager-Collection"
+                                  ? "Approve"
+                                  : null
+                              }
+                              onClick={
+                                role === "Cashier-Collection"
+                                  ? handlePaidFirstApproval
+                                  : role === "Branch Manager-Collection"
+                                  ? handlePaidFinalApproval
+                                  : null
+                              }
+                            />
+                          </Box>
+                        </Box>
+                      )}
+                    </Grid>
+                  )}
+                  {selected === "payment_track" && (
+                    <Grid
+                      sx={{
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: "1rem",
+                      }}
+                    >
+                      <TableComponent
+                        heading={local.paymentTrackHeading}
+                        rows={local.paymentTrackData}
+                      />
+                    </Grid>
+                  )}
+                </>
               {!modelApplication && (
                 <>
                   {selected === "personal_details" && (
@@ -3262,7 +3324,7 @@ const ApplicationForm = ({
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <InputComponent
                             isLabel
-                            label={"Alternative mobile_no"}
+                            label={"Alternative Mobile No"}
                             size={"small"}
                             name={"alt_mobile_no"}
                             value={newApplicationForm.alt_mobile_no}
@@ -3969,7 +4031,7 @@ const ApplicationForm = ({
                     )}
                 </>
               )}
-              {modelApplication && (
+               {modelApplication && ( 
                 <>
                   {selected === "personal_details" && (
                     <Grid container spacing={2} p={3}>
@@ -8189,8 +8251,7 @@ const ApplicationForm = ({
                       </Grid>
                     )}
                 </>
-              )}
-              {modelDues && (
+               )} 
                 <>
                   {selected === "dues_latest_details" && (
                     <Grid container spacing={2} p={3}>
@@ -8517,149 +8578,6 @@ const ApplicationForm = ({
                     </Box>
                   )}
                 </>
-              )}
-              {modelPaymentDues && (
-                <>
-                  {selected === "payment_due_details" && (
-                    <Grid container spacing={2} p={3}>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <DateComponent
-                          isLabel
-                          label={"Payment Due Date"}
-                          value={editApplication?.due_date}
-                          disabled
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Payment Type"}
-                          value={editApplication?.payment_type}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Chit ID"}
-                          value={editApplication?.chit_id}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Member Name"}
-                          value={editApplication?.member_name}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Ticket No"}
-                          value={editApplication?.ticket}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Auction No"}
-                          value={editApplication?.auction}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Prized Amount"}
-                          value={editApplication?.prized_amount}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Total to Pay Amount"}
-                          value={editApplication?.total_pay_amount}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Status"}
-                          value={editApplication?.status}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"CEO Comments"}
-                          value={editApplication?.cashier_comment}
-                          size={"small"}
-                        />
-                      </Grid>
-                      {(role === "Cashier-Collection" ||
-                        role === "Branch Manager-Collection") && (
-                        <Box
-                          sx={{
-                            width: "100%",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "space-between",
-                            paddingBlockStart: "24px",
-                            paddingInlineStart: "16px",
-                          }}
-                        >
-                          <Box
-                            sx={{
-                              display: "flex",
-                              alignItems: "center",
-                              flexWrap: "wrap",
-                              gap: "0.5rem",
-                            }}
-                          >
-                            <TouchButton
-                              text={
-                                role === "Cashier-Collection"
-                                  ? "Approve"
-                                  : role === "Branch Manager-Collection"
-                                  ? "Approve"
-                                  : null
-                              }
-                              onClick={
-                                role === "Cashier-Collection"
-                                  ? handlePaidFirstApproval
-                                  : role === "Branch Manager-Collection"
-                                  ? handlePaidFinalApproval
-                                  : null
-                              }
-                            />
-                          </Box>
-                        </Box>
-                      )}
-                    </Grid>
-                  )}
-                  {selected === "payment_track" && (
-                    <Grid
-                      sx={{
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: "1rem",
-                      }}
-                    >
-                      <TableComponent
-                        heading={local.paymentTrackHeading}
-                        rows={local.paymentTrackData}
-                      />
-                    </Grid>
-                  )}
-                </>
-              )}
-              {modelPaid && (
                 <>
                   {selected === "collecting_details" && (
                     <Grid container spacing={2} p={3}>
@@ -8755,15 +8673,15 @@ const ApplicationForm = ({
                               gap: "0.5rem",
                             }}
                           >
-                            {(role === "Cashier-Collection" &&
-                              editApplication?.ins_first_approval === false) && (
+                            {role === "Cashier-Collection" &&
+                              editApplication?.ins_first_approval === false && (
                                 <SubmitButton
                                   text={"Approve"}
                                   onClick={handlePaidFirstApproval}
                                 />
                               )}
-                            {(role === "Branch Manager-Collection" &&
-                              editApplication?.ins_final_approval === false) && (
+                            {role === "Branch Manager-Collection" &&
+                              editApplication?.ins_final_approval === false && (
                                 <SubmitButton
                                   text={"Approve"}
                                   onClick={handlePaidFinalApproval}
@@ -8824,8 +8742,6 @@ const ApplicationForm = ({
                     </Grid>
                   )}
                 </>
-              )}
-              {modelPaymentPaid && (
                 <>
                   {selected === "payment_paid_detail" && (
                     <Grid container spacing={2} p={3}>
@@ -8984,7 +8900,6 @@ const ApplicationForm = ({
                     </Grid>
                   )}
                 </>
-              )}
               {triggerReconsidertAlert && (
                 <SweetAlert
                   title="Surety Details Reconsider"

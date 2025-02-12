@@ -26,6 +26,7 @@ import ChangePassword from "../components/ChangePassword";
 import local from "../utills/LocalDatabase"
 import PaymentDues from "../pages/Payment/Dues"
 import PaymentPaid from "../pages/Payment/Paid";
+import Surety from "../pages/Payment/Surety";
 const Router = () => {
 
   return useRoutes([
@@ -155,26 +156,6 @@ const Router = () => {
           ),
         },
         {
-          path: "/payment/dues",
-          element: (
-            <PrivateRoute
-              allowedRoles={[...local.payment, ...local.development,...local.auction]}
-            >
-              <PaymentDues />
-            </PrivateRoute>
-          ),
-        },
-        {
-          path: "/payment/paid",
-          element: (
-            <PrivateRoute
-              allowedRoles={[...local.payment, ...local.development,...local.auction]}
-            >
-              <PaymentPaid />
-            </PrivateRoute>
-          ),
-        },
-        {
           path: "auction/future",
           element: (
             <PrivateRoute
@@ -245,9 +226,41 @@ const Router = () => {
             </PrivateRoute>
           ),
         },
+        
+        {
+          path: "/payment/dues",
+          element: (
+            <PrivateRoute
+              allowedRoles={[...local.payment, ...local.development,...local.auction]}
+            >
+              <PaymentDues />
+            </PrivateRoute>
+          ),
+        },
+        {
+          path: "/payment/paid",
+          element: (
+            <PrivateRoute
+              allowedRoles={[...local.payment, ...local.development,...local.auction]}
+            >
+              <PaymentPaid />
+            </PrivateRoute>
+          ),
+        },
+        {
+          path: "/payment/surety",
+          element: (
+            <PrivateRoute
+              allowedRoles={[...local.payment, ...local.development,...local.auction]}
+            >
+              <Surety />
+            </PrivateRoute>
+          ),
+        },
         { path: "/user", element: <UserList /> },
       ],
     },
+    
     { path: "/404", element: <NotFoundPage /> },
     { path: "*", element: <Navigate to="/404" replace /> },
   ]);
