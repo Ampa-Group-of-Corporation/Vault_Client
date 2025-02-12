@@ -1,10 +1,12 @@
 import React from "react";
 import { TbHomeFilled } from "react-icons/tb";
-import { MdOutlineAddBusiness} from "react-icons/md";
-import { GiReceiveMoney ,GiPayMoney, GiThroneKing } from "react-icons/gi";
-import { RiDeviceRecoverLine } from "react-icons/ri";
+import { MdOutlineAddBusiness, MdAccountTree, MdAccountBalance } from "react-icons/md";
+import { FaUsers } from "react-icons/fa";
+import { GiReceiveMoney ,GiPayMoney, GiTakeMyMoney, GiThroneKing } from "react-icons/gi";
+import { RiSecurePaymentFill,RiDeviceRecoverLine } from "react-icons/ri";
 import Cookies from "universal-cookie";
 import local from "../utills/LocalDatabase"
+import UserList from "../pages/User/UserList";
 
 const cookies = new Cookies();
 const role = cookies.get("emp_role");
@@ -35,18 +37,6 @@ const collectionRoute = [
   },
 ];
 
-const paymentRoute = [
-  {
-    id: 65,
-    name: "Payment",
-    icon: <GiReceiveMoney />    ,
-    submenu: [
-      { id: 66, route: "/payment/dues", text: "Dues" },
-      { id: 67, route: "/payment/paid", text: "Paid" },
-    ],
-  },
-];
-
 const suitRecoveryRoute = [
   {
     id: 49,
@@ -66,8 +56,8 @@ const auctionRoute = [
     name: "Auction",
     icon: <GiPayMoney />    ,
     submenu: [
-      { id: 63, route: "/auction/future", text: "Future" },
-      { id: 64, route: "/auction/completed", text: "Completed" },
+      { id: 59, route: "/auction/future", text: "Future" },
+      { id: 60, route: "/auction/completed", text: "Completed" },
     ],
   },
 ];
@@ -81,6 +71,18 @@ const hrRoute = [
       { id: 3, route: "/hr", text: "Add Employee" },
       { id: 4, route: "/hr/employeelist", text: "Employee List" },
       { id: 5, route: "/hr/attributes", text: "Attributes" },
+    ],
+  },
+];
+const paymentRoute = [
+  {
+    id: 65,
+    name: "Payment",
+    icon: <RiSecurePaymentFill /> ,
+    submenu: [
+      { id: 66, route: "/payment/dues", text: "Dues" },
+      { id: 67, route: "/payment/paid", text: "Paid" },
+      { id: 68, route: "/payment/surety", text:"Surety" }
     ],
   },
 ];
@@ -98,17 +100,7 @@ const adminRoute = [
       { id: 12, route: "/development/branch", text: "Branch" },
       { id: 13, route: "/development/spinner", text: "Spinner" },
     ],
-  },
-  {
-    id: 2,
-    name: "HR",
-    icon: <GiThroneKing />,
-    submenu: [
-      { id: 3, route: "/hr", text: "Add Employee" },
-      { id: 4, route: "/hr/employeelist", text: "Employee List" },
-      { id: 5, route: "/hr/attributes", text: "Attributes" },
-    ],
-  },
+  }
 ];
 
 const filterRoutesByRole = (role, roleMap) => {
@@ -130,8 +122,6 @@ const filterRoutesByRole = (role, roleMap) => {
 //   }
 //   return matchedRoutes;
 // };
-
-
 
 const roleToRouteMap = {
   development: {
@@ -161,7 +151,7 @@ const roleToRouteMap = {
   hrRoute: { roles: local.humanResource, routes: [...hrRoute] },
   adminRoute: {
     roles: local.adminResource,
-    routes: [...adminRoute],
+    routes: [...adminRoute,...hrRoute],
   },
   individualRoute: { roles: local.individual, routes: [] },
   paymentRoute: { roles: local.payment, routes: [...paymentRoute] },
@@ -177,4 +167,10 @@ export const navItems = [
     icon: <TbHomeFilled />,
   },
   ...filterRoutesByRole(role, roleToRouteMap),
+  {
+    id:2,
+    route:"/user",
+    name:"User",
+    icon: <FaUsers  />,
+  }
 ];

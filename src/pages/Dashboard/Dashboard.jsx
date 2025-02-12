@@ -50,14 +50,11 @@ const Dashboard = () => {
         return;
       }
       const idToken = await currentUser.getIdToken(true);
-      const response = await instance.post(
-        "/logout",
-        {
-          headers: {
-            Authorization: `Bearer ${idToken}`,
-          },
-        }
-      );
+      const response = await instance.post("/logout", {
+        headers: {
+          Authorization: `Bearer ${idToken}`,
+        },
+      });
 
       if (response.status === 200) {
         await auth.signOut();
@@ -92,7 +89,7 @@ const Dashboard = () => {
       dispatch(fetchDynamicResource({ resourceType: "getAllChits" }));
       dispatch(fetchDynamicResource({ resourceType: "getAllBranches" }));
     }
-  },[dispatch,role]);
+  }, [dispatch, role]);
 
   //   const accessCookieAndScheduleLogout = () => {
   //     if (logoutTimer) {
@@ -414,7 +411,7 @@ const Dashboard = () => {
                     dulicateContent={dulicateContent}
                     route={setRoute}
                     setSelectedSubMenu={setSelectedSubMenu}
-                    popHoverStyle={{ textAlign: "left",marginLeft:"15px" }}
+                    popHoverStyle={{ textAlign: "left", marginLeft: "15px" }}
                     activeIcon={
                       <Link
                         href={item.route}
@@ -580,7 +577,16 @@ const Dashboard = () => {
               }}
               onClick={() => setIsBlurred(false)}
             > */}
-            <Outlet />
+            <div
+              style={{
+                height: "86vh",
+                overflowY: "scroll",
+                scrollbarWidth: "none",
+                msOverflowStyle: "none" 
+              }}
+            >
+              <Outlet />
+            </div>
             {/* </div> */}
           </Box>
         </Box>
