@@ -58,14 +58,15 @@ const Dashboard = () => {
       id: 5,
       head: "approved_status",
       transform: (e) => {
-        if (role === "Admin" && selectedSeries.approved_status === "PENDING") {
+        if ((role === "Admin" || role === "admin" )&& selectedSeries.approved_status === "PENDING") {
           setAdminOpen(true);
           // setLoading(true);
         }
         if (selectedSeries && selectedSeries.approved_status === "PENDING") {
           setSelectedSeries(false);
           {
-            role === "Admin"
+            // role === "Admin"
+            (role === "Admin" || role === "admin" )
               ? setAdminModal(true)
               : Swal.fire({
                   title: "Warning",
@@ -127,11 +128,17 @@ const Dashboard = () => {
           const encodedValue = encodeURIComponent(matchedGroup?.chit_id);
           return (
             <Link to={`/development/groups/${encodedValue}`}>
-            <TouchButton text={"View App's"} touchStyle={{background:"#6082b6 ","&:hover":{
-              background:"#6082b6"
-            }}}/>
+              <TouchButton
+                text={"View App's"}
+                touchStyle={{
+                  background: "#6082b6 ",
+                  "&:hover": {
+                    background: "#6082b6",
+                  },
+                }}
+              />
             </Link>
-          )
+          );
         }
         return null;
       },
@@ -139,20 +146,6 @@ const Dashboard = () => {
   ];
 
   const getAllGroupsDetails = async () => {
-    if (loadingRedux) {
-      <>
-        <Dialog
-          open={true}
-          sx={{
-            "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
-              backgroundColor: "#ffffff4f",
-            },
-          }}
-        >
-          <Loader />
-        </Dialog>
-      </>;
-    }
     await dispatch(
       fetchDynamicResource({
         resourceType: "getGroups",
@@ -261,6 +254,7 @@ const Dashboard = () => {
 
   return (
     <div>
+      {loadingRedux && <Loader /> }
       <Card sx={{ background: background_color }}>
         <Box>
           <Grid container spacing={2} p={1}>
@@ -320,26 +314,13 @@ const Dashboard = () => {
               </Box>
             </Grid>
           </Grid>
-          <Box p={1}>
-            {loadingRedux && filterData.length === 0 ? (
-              <Dialog
-                open={true}
-                sx={{
-                  "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
-                    backgroundColor: "#ffffff4f",
-                  },
-                }}
-              >
-                <Loader />
-              </Dialog>
-            ) : (
+          <Box p={1}>  
               <TableComponent
                 heading={heading}
                 rows={filterData}
                 selectedData={handleAdminOpen}
                 openModal
               />
-            )}
           </Box>
           <ModalComponent
             title={"Create Group"}
@@ -350,7 +331,7 @@ const Dashboard = () => {
             width={"400px"}
             update={getAllGroupsDetails}
           />
-          {role === "Admin" && (
+          {(role === "Admin" || role === "admin" ) && (
             <ModalComponent
               title={"Admin Approval Status"}
               open={adminOpen}
