@@ -166,7 +166,7 @@ export const createDynamicResource = createAsyncThunk(
         status: responseData.status,
       };
     } catch (error) {
-      Helpers.notifyError(errorMessage || error.message);
+      Helpers.notifyError(errorMessage);
       return rejectWithValue({ message: error.message, status: "error" });
     }
   }
@@ -231,6 +231,7 @@ const ResourceSlice = createSlice({
       getInstallmentsById:[],
       getAllAttributes: [],
       getAllEmployeeAttributes:[],
+      getAllUsers:[]
     },
     globalStore: {}, 
     loading: false,

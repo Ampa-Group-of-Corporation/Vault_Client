@@ -243,7 +243,7 @@ export default function Paid() {
                   hoverIndex={hoverIndex}
                   setHoverIndex={setHoverIndex}
                   selectedData={selectedRowData}
-                  modelPaymentPaid
+                  // modelPaymentPaid
                   modalForm
                   openTransferModal={openTransferModal}
                   back={backwardModal}
@@ -259,7 +259,7 @@ export default function Paid() {
         open={modalOpen}
         selectedData={selectedRowData}
         onClose={closeModal}
-        paymentTrackCretion={modalType === "payment_track"}
+        selectedProp={modalType === "payment_track" ? "paymentTrack" : ""}
         title={modalType === "payment_track" ? "Payment Track" : ""}
         width={"50%"}
       />

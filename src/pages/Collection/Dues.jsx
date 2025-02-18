@@ -109,10 +109,10 @@ export default function Dues() {
     });
   };
 
-  const openTransferModal = () => {
-    setModalType("charges & discount");
-    setModalOpen(true);
-  };
+  // const openTransferModal = () => {
+  //   setModalType("charges & discount");
+  //   setModalOpen(true);
+  // };
   // const openApplicationModel = (rowData) => {
   //   setSelectedRowData(rowData);
   //   setDueShowForm(true);
@@ -289,7 +289,7 @@ export default function Dues() {
         open={modalOpen}
         selectedData={selectedRowData}
         onClose={closeModal}
-        chargesDiscountCretion={modalType === "charges & discount"}
+        selectedProp={modalType === "charges & discount" ? "chargeCreation" : ""}
         title={modalType === "charges & discount" ? "Charges & Discounts" : ""}
         width={"50%"}
       />

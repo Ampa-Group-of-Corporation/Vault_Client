@@ -250,7 +250,7 @@ export default function Paid() {
         open={modalOpen}
         selectedData={selectedRowData}
         onClose={closeModal}
-        paymentTrackCretion={modalType === "payment_track"}
+        selectedProp={modalType === "payment_track" ? "paymentTrack" : ""}
         title={modalType === "payment_track" ? "Payment Track" : ""}
         width={"50%"}
       />

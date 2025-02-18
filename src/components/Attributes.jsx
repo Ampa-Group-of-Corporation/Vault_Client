@@ -8,7 +8,7 @@ import { useDispatch, useSelector } from "react-redux";
 import DropDown from "./DropDown";
 import Cookies from "universal-cookie";
 import TouchButton from "./Buttons/TouchButton";
-import local from "../utills/LocalDatabase"
+import local from "../utills/LocalDatabase";
 
 const Attributes = () => {
   const [modelCreation, setModelCreation] = useState(false);
@@ -47,7 +47,7 @@ const Attributes = () => {
   const formatDate = (date) => {
     if (!date) return "N/A";
     console.log("date", date);
-    
+
     return new Date(date).toLocaleDateString("en-US", {
       month: "2-digit",
       day: "2-digit",
@@ -58,10 +58,12 @@ const Attributes = () => {
     ...(getAllAttributes?.departments?.map((department) => ({
       id: department?.id,
       attribute: "Department",
-      value: department.department ,
+      value: department.department,
       created_by: department?.created_by,
       updated_by: department?.updated_by,
-      createdAt: department.createdAt ? formatDate(department.createdAt) : "N/A",
+      createdAt: department.createdAt
+        ? formatDate(department.createdAt)
+        : "N/A",
     })) || []),
     ...(getAllAttributes?.designations?.map((designation) => ({
       id: designation?.id,
@@ -69,17 +71,17 @@ const Attributes = () => {
       value: designation?.designation,
       created_by: designation?.created_by,
       updated_by: designation?.updated_by,
-      createdAt: designation.createdAt ? formatDate(designation.createdAt) : "N/A",
-
+      createdAt: designation.createdAt
+        ? formatDate(designation.createdAt)
+        : "N/A",
     })) || []),
     ...(getAllAttributes?.emp_roles?.map((roles) => ({
-      id:roles?.id,
+      id: roles?.id,
       attribute: "Employee Role",
-      value: roles?.emp_role ,
+      value: roles?.emp_role,
       created_by: roles?.created_by,
       updated_by: roles?.updated_by,
       createdAt: roles.createdAt ? formatDate(roles.createdAt) : "N/A",
-
     })) || []),
   ];
 
@@ -113,19 +115,19 @@ const Attributes = () => {
   const handleChange = (value, actionType) => {
     const modalMapping = {
       Designations: {
-        add: "designations",
-        update: "designation",
-        delete: "designationss",
+        add: "desgCreate",
+        update: "desgUpdate",
+        delete: "desgDelete",
       },
       Departments: {
-        add: "departments",
-        update: "department",
-        delete: "departmentss",
+        add: "deptCreate",
+        update: "deptUpdate",
+        delete: "deptDelete",
       },
       Roles: {
-        add: "roles",
-        update: "role",
-        delete: "roless",
+        add: "roleCreate",
+        update: "roleUpdate",
+        delete: "roleDelete",
       },
     };
 
@@ -169,6 +171,30 @@ const Attributes = () => {
     setSearchQuery("");
   };
 
+  const modalTitles = {
+    desgCreate: "Add Designations",
+    deptCreate: "Add Departments",
+    roleCreate: "Add Roles",
+    deptUpdate: "Update Departments",
+    desgUpdate: "Update Designations",
+    roleUpdate: "Update Roles",
+    deptDelete: "Delete Departments",
+    desgDelete: "Delete Designations",
+    roleDelete: "Delete Roles",
+  };
+
+  const selectedProps = {
+    deptCreate: "deptCreation",
+    deptUpdate: "deptUpdate",
+    deptDelete: "deptDeletion",
+    desgCreate: "desgCreation",
+    desgUpdate: "desgUpdate",
+    desgDelete: "desgDeletion",
+    roleCreate: "roleCreation",
+    roleUpdate: "roleUpdate",
+    roleDelete: "roleDeletion",
+  };
+  const height = ["deptCreate", "desgCreate", "roleCreate"].includes(modalType) ? "300px" : "auto";
   return (
     <div>
       <Card
@@ -230,7 +256,6 @@ const Attributes = () => {
                 data={local.designationList}
                 value={selectedValue.selectAttribute}
                 onChange={handleAttributeChange}
-                
               />
             </Grid>
             <Grid item xl={2} lg={3} md={3} sm={12} xs={12}>
@@ -256,40 +281,12 @@ const Attributes = () => {
           />
         </Box>
         <ModalComponent
-          title={
-            modalType === "designations"
-              ? "Add Designations"
-              : modalType === "departments"
-              ? "Add Departments"
-              : modalType === "roles"
-              ? "Add Roles"
-              : modalType === "department"
-              ? "Update Departments"
-              : modalType === "designation"
-              ? "Update Designations"
-              : modalType === "role"
-              ? "Update Roles"
-              : modalType === "departmentss"
-              ? "Delete Departments"
-              : modalType === "designationss"
-              ? "Delete Designations"
-              : modalType === "roless"
-              ? "Delete Roles"
-              : ""
-          }
-          departmentCretion={modalType === "departments"}
-          designationCretion={modalType === "designations"}
-          rolesCretion={modalType === "roles"}
-          updateDepartmentCretion={modalType === "department"}
-          updateDesignationCretion={modalType === "designation"}
-          updateRoleCretion={modalType === "role"}
-          deleteDepartmentCretion={modalType === "departmentss"}
-          deleteDesignationCretion={modalType === "designationss"}
-          deleteRolesCretion={modalType === "roless"}
+          title={modalTitles[modalType] || ""}
+          selectedProp={selectedProps[modalType] || ""}
           open={modelCreation}
           onClose={handleModalClose}
           width={"400px"}
-          height={200}
+          height={height}          
         />
       </Card>
     </div>

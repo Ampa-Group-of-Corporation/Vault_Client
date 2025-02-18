@@ -14,6 +14,7 @@ import SweetAlert from "./SweetAlert";
 const Proposed = () => {
   const [modelCreation, setModelCreation] = useState(false);
   const [selectedYear, setSelectedYear] = useState(null);
+  const [selectedOgYear, setSelectedOgYear] = useState(null);
   const [proposedCreation, setProposedCreation] = useState();
   const [loading, setLoading] = useState(true);
   const [selectedRowData, setSelectedRowData] = useState([]);
@@ -120,12 +121,11 @@ const Proposed = () => {
   const handleYearChange = (date) => {
     const { value } = date?.target;
     setSelectedYear(value);
+    setSelectedOgYear(dayjs(value).year())
   };
-
   const proposedFilterData = proposedCreation?.data?.filter((entry) => {
-    const targetDate = dayjs(entry.proposed_date).format("DD-MM-YYYY");
-    const targetYear = dayjs(targetDate, "DD-MM-YYYY").year();
-    return selectedYear ? String(targetYear) === selectedYear : true;
+    const targetYear = dayjs(entry.proposed_date).year();
+    return selectedOgYear ? targetYear === selectedOgYear : true;
   });
 
   const handleDeleteRows = async () => {
@@ -149,6 +149,10 @@ const Proposed = () => {
     }
   };
 
+  const handleResetDate = () => {
+    setSelectedYear(null);
+    setSelectedOgYear(null)
+  };
   if (loading) {
     return (
       <Dialog
@@ -167,36 +171,35 @@ const Proposed = () => {
     <div>
       <Card sx={{ background: background_color }}>
         <Box>
-          <Box
-            sx={{
-              borderRadius: "1px",
-            }}
-          >
-            <Grid
-              container
-              spacing={2}
-              sx={{ width: "100%" }}
-              p={1}
-              mt={-2}
-              ml={-1}
-            >
-              <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
+          <>
+            <Grid container spacing={2} p={2}>
+              <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
                 <DateComponent
-                  label={"Select Year"}
-                  picker={"year"}
-                  format={"YYYY"}
-                  defaultValue={selectedYear}
+                  label="Select Year"
+                  views={["year"]}
+                  format="YYYY"
+                  value={selectedYear}
                   onChange={handleYearChange}
                 />
               </Grid>
-              <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
+              <Grid
+                item
+                xl={9}
+                lg={9}
+                md={9}
+                sm={6}
+                xs={12}
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "1rem",
+                }}
+              >
                 <TouchButton
                   text={"Add"}
                   onClick={handleSeriesModalOpen}
                   style={{ marginTop: 3 }}
                 />
-              </Grid>
-              <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
                 <TouchButton
                   text={"Delete"}
                   style={{ marginTop: 3 }}
@@ -211,23 +214,29 @@ const Proposed = () => {
                     },
                   }}
                 />
-                {proposedAlert && (
-                  <SweetAlert
-                    title="Proposed Details "
-                    text="Are You Sure"
-                    icon="error"
-                    showConfirmButton={true}
-                    confirmButtonText="Confirm"
-                    showCancelButton={true}
-                    cancelButtonText="Cancel"
-                    onConfirm={(id) => handleDeleteRows(id)}
-                    onCancel={() => setProposedAlert(false)}
-                    trigger={true}
-                  />
-                )}
+                <TouchButton
+                  text={"Reset"}
+                  onClick={handleResetDate}
+                  warning
+                  style={{ marginTop: 3 }}
+                />
               </Grid>
+              {proposedAlert && (
+                <SweetAlert
+                  title="Proposed Details "
+                  text="Are You Sure"
+                  icon="error"
+                  showConfirmButton={true}
+                  confirmButtonText="Confirm"
+                  showCancelButton={true}
+                  cancelButtonText="Cancel"
+                  onConfirm={(id) => handleDeleteRows(id)}
+                  onCancel={() => setProposedAlert(false)}
+                  trigger={true}
+                />
+              )}
             </Grid>
-          </Box>
+          </>
           <Box p={1}>
             <TableComponent
               heading={heading}
@@ -236,11 +245,10 @@ const Proposed = () => {
               openModal
             />
           </Box>
-
           <ModalComponent
             open={modelCreation}
             onClose={handleonCloseModal}
-            proposedCretion
+            selectedProp="proposedCreation"
             selectedData={selectedRowData}
             width={"400px"}
           />

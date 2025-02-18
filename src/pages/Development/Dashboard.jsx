@@ -183,7 +183,7 @@ const Dashboard = () => {
 
     return dateMatch && chitIdMatch && statusMatch;
   });
-
+ console.log(filterData,"filterData===");
   const handleAdminOpen = (data) => {
     setSelectedSeries(data);
     setSelectedAdmin(data);
@@ -326,7 +326,7 @@ const Dashboard = () => {
             title={"Create Group"}
             open={modelCreation}
             onClose={handleonCloseModal}
-            seriesCretion
+            selectedProp = "seriesCretion"
             // selectedData={modelCreation}
             width={"400px"}
             update={getAllGroupsDetails}
@@ -336,7 +336,7 @@ const Dashboard = () => {
               title={"Admin Approval Status"}
               open={adminOpen}
               onClose={() => setAdminOpen(false)}
-              seriesCretion
+              selectedProp = "seriesCretion"
               selectedData={selectedAdmin}
               width={"400px"}
               update={getAllGroupsDetails}

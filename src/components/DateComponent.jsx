@@ -14,7 +14,9 @@ const DateComponent = ({
   disabled,
   minDate,
   maxDate,
-}) => {
+  views,
+  format
+}) => {  
   const parsedValue = value ? dayjs(value) : null;
   const datePickerStyles = {
     width: "100%",
@@ -93,10 +95,11 @@ const DateComponent = ({
           sx={datePickerStyles}
           disabled={disabled}
           name={name}
-          format="DD-MM-YYYY"
+          format={format || "DD-MM-YYYY"}
           value={parsedValue}
           minDate={minDate}
           maxDate={maxDate}
+          views={views}
           onChange={handleChange}
           slotProps={{
             popper: {
