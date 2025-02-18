@@ -260,8 +260,7 @@ export default function UserList() {
                 open={modalOpen}
                 selectedData={selectedRowData}
                 onClose={closeModal}
-
-                userCreation={modalType === "user_list"}
+                selectedProp={modalType === "user_list" ? "userCreation" : ""}
                 title={
                     modalType === "user_list"
                         ? "User Details"

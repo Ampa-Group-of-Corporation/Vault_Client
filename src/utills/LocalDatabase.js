@@ -606,7 +606,7 @@ const transferCreation = [
 ];
 
 const removalCreation = [
-  { id: 1, head: "lot_no" },
+  { id: 1, head: "s_no"},
   { id: 2, head: "branch" },
   { id: 3, head: "chit_id" },
   { id: 4, head: "name" },
@@ -618,7 +618,7 @@ const removalCreation = [
 
 const formattedData = [
   {
-    lot_no: 1,
+    s_no: 1,
     chit_id: "625/218/80",
     branch: "chennai",
     transfer_at: "Main Branch",
@@ -634,7 +634,7 @@ const formattedData = [
     name: "Sabari Nanthan",
   },
   {
-    lot_no: 2,
+    s_no: 2,
     chit_id: "20000/514/25",
     branch: "chennai",
     transfer_at: "LA Branch",
@@ -650,7 +650,7 @@ const formattedData = [
     name: "Muthu kumar",
   },
   {
-    lot_no: 3,
+    s_no: 3,
     chit_id: "20000/515/25",
     branch: "chennai",
     transfer_at: "Chi Branch",
@@ -666,7 +666,7 @@ const formattedData = [
     name: "Ramanathan",
   },
   {
-    lot_no: 4,
+    s_no: 4,
     chit_id: "20000/516/25",
     branch: "chennai",
     transfer_at: "Houston Branch",
@@ -682,7 +682,7 @@ const formattedData = [
     name: "pollart",
   },
   {
-    lot_no: 5,
+    s_no: 5,
     chit_id: "20000/517/25",
     branch: "chennai",
     transfer_at: "Miami Branch",
@@ -698,7 +698,7 @@ const formattedData = [
     name: "Smith",
   },
   {
-    lot_no: 6,
+    s_no: 6,
     chit_id: "20000/518/25",
     branch: "salem",
     transfer_at: "SF Branch",
@@ -714,7 +714,7 @@ const formattedData = [
     name: "John Smith",
   },
   {
-    lot_no: 7,
+    s_no: 7,
     chit_id: "20000/519/25",
     branch: "pondichery",
     transfer_at: "Boston Branch",
@@ -730,7 +730,7 @@ const formattedData = [
     name: "Latham",
   },
   {
-    lot_no: 8,
+    s_no: 8,
     chit_id: "20000/520/25",
     branch: "coimbathore",
     transfer_at: "Seattle Branch",

@@ -7,21 +7,16 @@ import {
   success,
   text_color,
 } from "../utills/style";
-import SubmitButton from "./Buttons/SubmitButton";
 import TableComponent from "./TableComponent";
 import ModalComponent from "./ModalComponent";
 import { fetchDynamicResource, getResourceCode } from "../redux/resourceSlice";
 import { useDispatch, useSelector } from "react-redux";
 import TouchButton from "./Buttons/TouchButton";
-import Cookies from "universal-cookie";
-import { format } from "date-fns";
 import local from "../utills/LocalDatabase"
 
 const Branch = () => {
   const [modelCreation, setModelCreation] = useState(false);
   const [modalType, setModalType] = useState("");
-  const [branchUpdate, setBranchUpdate] = useState("");
-  const [selectedBranchId, setSelectedBranchId] = useState(null);
   const getAllBranch = useSelector((state) =>
     getResourceCode(state, "getAllBranches")
   );
@@ -29,13 +24,8 @@ const Branch = () => {
   const dispatch = useDispatch();
   const [branchData, setBranchData] = useState([]);
 
-  const cookies = new Cookies();
-  const role = cookies.get("emp_role");
-
-  // const formatDate = (date) => format(new Date(date), "MM/dd/yyyy");
-
   const formatDate = (date) => {
-    if (!date) return "N/A";    
+    if (!date) return "";    
     return new Date(date).toLocaleDateString("en-US", {
       month: "2-digit",
       day: "2-digit",
@@ -47,10 +37,10 @@ const Branch = () => {
     if (getAllBranch?.branches) {
       const transformedData = getAllBranch?.branches?.map((branch, index) => ({
         id: branch.id,
-        branch: branch.branch || "N/A",
+        branch: branch.branch || "",
         created_by: branch?.created_by,
-        createdAt: branch?.createdAt ? formatDate(branch?.createdAt) : "N/A",
-        updatedAt: branch?.updatedAt ? formatDate(branch?.updatedAt) : "N/A",
+        createdAt: branch?.createdAt ? formatDate(branch?.createdAt) : "",
+        updatedAt: branch?.updatedAt ? formatDate(branch?.updatedAt) : "",
         updated_by: branch?.updated_by,
       }));
       setBranchData(transformedData);
@@ -65,29 +55,6 @@ const Branch = () => {
     );
   }, [dispatch]);
 
-  const handleAddBranch = (newBranch) => {
-    setBranchData((prevData) => [
-      ...prevData,
-      {
-        id: prevData.length + 1,
-        sNo: prevData.length + 1,
-        ...newBranch,
-      },
-    ]);
-    handleModalClose();
-  };
-
-  const handleBranchUpdateSave = () => {
-    setBranchData((prevData) =>
-      prevData.map((branch) =>
-        branch.id === selectedBranchId
-          ? { ...branch, branch: branchUpdate }
-          : branch
-      )
-    );
-
-    handleModalClose();
-  };
 
   const handleModalOpen = (type) => {
     setModalType(type);
@@ -96,9 +63,16 @@ const Branch = () => {
   const handleModalClose = () => {
     setModelCreation(false);
     setModalType("");
-    setBranchUpdate("");
-    setSelectedBranchId(null);
   };
+  const selectedProp =
+  modalType === "add"
+    ? "branchCreation"
+    : modalType === "update"
+    ? "branchUpdate" 
+    : modalType === "delete"
+    ? "branchDeletion" 
+    : "";
+
   return (
     <div>
       <Card
@@ -122,8 +96,19 @@ const Branch = () => {
               Branch
             </h2>
           </div>
-          <Grid container spacing={2} mt={1} p={1}>
-            <Grid item xl={2} lg={4} md={4} sm={12} xs={12}>
+          <Grid 
+          container 
+          spacing={2} 
+          mt={1} 
+          sx={{
+            display:"flex",
+            alignItems:"center",
+            justifyContent:"space-between",
+            flexWrap:"wrap",
+            padding:"1rem 1.5rem",
+            gap:"1rem"
+          }}
+          >
               <TouchButton
                 text={"Add Branch"}
                 onClick={() => handleModalOpen("add")}
@@ -135,8 +120,6 @@ const Branch = () => {
                   },
                 }}
               />
-            </Grid>
-            <Grid item xl={2} lg={4} md={4} sm={12} xs={12}>
               <TouchButton
                 text={"Update Branch"}
                 onClick={() => handleModalOpen("update")}
@@ -148,8 +131,6 @@ const Branch = () => {
                   },
                 }}
               />
-            </Grid>
-            <Grid item xl={2} lg={4} md={4} sm={12} xs={12}>
               <TouchButton
                 text={"Delete Branch"}
                 onClick={() => handleModalOpen("delete")}
@@ -161,7 +142,6 @@ const Branch = () => {
                   },
                 }}
               />
-            </Grid>
           </Grid>
         </Box>
         <Box p={1}>
@@ -178,13 +158,14 @@ const Branch = () => {
               : ""
           }
           open={modelCreation}
+          height={
+            modalType === "add"
+              ? "300px"
+              : "auto"
+          }      
           onClose={handleModalClose}
-          addBranchCretion={modalType === "add"}
-          updateBranchCretion={modalType === "update"}
-          deleteBranchCretion={modalType === "delete"}
+          selectedProp={selectedProp}
           width={"400px"}
-          handleAddBranch={handleAddBranch}
-          handleBranchUpdateSave={handleBranchUpdateSave}
         />
       </Card>
     </div>

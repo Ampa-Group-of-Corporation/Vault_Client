@@ -30,11 +30,10 @@ const predefinedRules = {
 const useValidation = () => {
   const validationData  = (data, fieldsToValidate = [], extraData = {}) => {
     for (const field of fieldsToValidate) {
+
       const rule = predefinedRules[field];
-      console.log(rule,"rule");
       if (!rule) continue;
       const value = data[field] || "";
-
       const isRequired =
       typeof rule.requiredCondition === "function"
         ? rule.requiredCondition({ ...data, ...extraData }) 

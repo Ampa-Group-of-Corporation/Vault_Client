@@ -34,7 +34,6 @@ import Helpers from "../../utills/Helpers";
 import Cookies from "universal-cookie";
 import local from "../../utills/LocalDatabase";
 
-
 const Application = () => {
   const [selectedTransferedBy, setSelectedTransferedBy] = useState([]);
   const [selectedChit, setSelectedChit] = useState("");
@@ -43,8 +42,8 @@ const Application = () => {
   const [modalType, setModalType] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [selectedRowData, setSelectedRowData] = useState(false);
-  const Cookie = new Cookies()
-  const role = Cookie.get("emp_role")
+  const Cookie = new Cookies();
+  const role = Cookie.get("emp_role");
   const employeeList = useSelector(
     (state) => state.resource.globalStore.getAllEmployees
   );
@@ -57,7 +56,7 @@ const Application = () => {
   const getAllBranch = useSelector((state) =>
     getResourceCode(state, "getAllBranches")
   );
- 
+
   const tabNames = [
     { id: 1, name: "All" },
     { id: 2, name: "Add" },
@@ -66,8 +65,10 @@ const Application = () => {
     { id: 5, name: "Removed" },
     { id: 6, name: "Rejected" },
     { id: 7, name: "Surety" },
-    ...(role === "Associates-Development" ? [{ id: 8, name: "ReConsider" }] : []),
-  ];  
+    ...(role === "Associates-Development"
+      ? [{ id: 8, name: "ReConsider" }]
+      : []),
+  ];
 
   const getAllChits = useSelector(
     (state) => state.resource.globalStore.getAllChits
@@ -130,8 +131,8 @@ const Application = () => {
     name: item?.branch,
   }));
   const allAplicationHeading = [
-    { id: 1, head: "id"},
-    { id:2,  head:"lot_no"},
+    { id: 1, head: "id" },
+    { id: 2, head: "lot_no" },
     { id: 3, head: "chit_id" },
     { id: 4, head: "branch" },
     {
@@ -162,9 +163,7 @@ const Application = () => {
       (item?.ins_first_approval && item.ins_final_approval) === true
   );
 
-  const rejectedApp = applications?.filter(
-    (item) => item.reject_app === true
-  );
+  const rejectedApp = applications?.filter((item) => item.reject_app === true);
   const handleChitId = (e) => {
     const chitId = e.target.value;
     setFilteredChitIds(chitId);
@@ -227,8 +226,45 @@ const Application = () => {
     }
   };
 
+    const handleTransferApproved = async (id) => {
+      const PostData = {
+        updated_by: role,
+        ...(role === "General Manager-Development"
+          ? { transfer_first_approval: true }
+          : role === "Senior Manager-Development"
+          ? { transfer_final_approval: true }
+          : null),
+      };
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType:
+            role === "General Manager-Development"
+              ? "transferFirstApproval"
+              : role === "Senior Manager-Development"
+              ? "transferFinalApproval"
+              : null,
+          applicantId: id,
+          data: PostData,
+          successMessage: "Transfer approved successfully",
+          errorMessage: "Failed to approve transfer",
+        })
+      );
+      if (response?.payload?.status === 200) {
+        setModalOpen(false);
+        setModalType("");
+        await dispatch(fetchDynamicResource({
+          resourceType:"getAllTransferedApplications"
+        }))
+      } else {
+        console.error("Failed to approve transfer");
+      }
+    };
+
   const fillteredApp = applications?.filter(
-    (app) => app?.app_status !== "Application Transfered" && app?.app_status !== "Application Reconsider" && app.app_status !== "Application Rejected",
+    (app) =>
+      app?.app_status !== "Application Transfered" &&
+      app?.app_status !== "Application Reconsider" &&
+      app.app_status !== "Application Rejected"
   );
 
   const applicationChitMatch = fillteredApp?.filter((e) => {
@@ -280,7 +316,7 @@ const Application = () => {
       ? e.created_by?.toLowerCase().includes(suretyState.searchFilter)
       : true;
 
-    return filterdName; 
+    return filterdName;
   });
 
   const filteredIds = filteredData?.map((item) => item.id) || [];
@@ -576,9 +612,17 @@ const Application = () => {
     setSelectedDate(null);
     setFilteredChitIds("");
   };
+  const selectedProp =
+    modalType === "transfer"
+      ? "transferCreation"
+      : modalType === "removal"
+      ? "removalCreation"
+      : modalType === "surety"
+      ? "suretyCreation"
+      : "";
   return (
-    <div> 
-      {loadingRedux && <Loader/>}
+    <div>
+      {loadingRedux && <Loader />}
       <Card
         sx={{
           background: background_color,
@@ -680,15 +724,15 @@ const Application = () => {
                         </Button>
                       </Box>
                     </Grid>
-                      <TableComponent
-                        heading={allAplicationHeading}
-                        rows={applicationChitMatch}
-                        openModal
-                        selectedData={(e) => {
-                          setSelectedRowData(e);
-                          setShowForm(true);
-                        }}
-                      />
+                    <TableComponent
+                      heading={allAplicationHeading}
+                      rows={applicationChitMatch}
+                      openModal
+                      selectedData={(e) => {
+                        setSelectedRowData(e);
+                        setShowForm(true);
+                      }}
+                    />
                   </Box>
                 </>
               )}
@@ -718,7 +762,7 @@ const Application = () => {
                 <Box>
                   <>
                     <Grid container spacing={2} pt={2}>
-                      <Grid item xl={2.4} lg={2.4} md={2.4} sm={12} xs={12}>
+                      <Grid item xl={3.5} lg={3.5} md={3.5} sm={3.5} xs={12}>
                         <DropDown
                           isSearch
                           isLabel
@@ -739,55 +783,56 @@ const Application = () => {
                         </Grid> */}
                       <Grid
                         item
-                        xl={2.4}
-                        lg={2.4}
-                        md={2.4}
-                        sm={12}
+                        xl={8.5}
+                        lg={8.5}
+                        md={8.5}
+                        sm={8.5}
                         xs={12}
-                        mt={3}
+                        sx={{
+                          display: "flex",
+                          justifyContent: "flex-start",
+                          alignItems: "center",
+                          padding: "12px",
+                          marginTop: "25px",
+                          gap: "1rem",
+                        }}
                       >
-                        <Grid container spacing={2}>
-                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                            <TouchButton
-                              text={"Add"}
-                              sx={{ float: "right" }}
-                              onClick={openTransferModal}
-                              touchStyle={{
-                                background: success,
-                                "& .css-6h10dy-MuiButtonBase-root-MuiButton-root:hover":
-                                  {
-                                    background: "#32a852",
-                                  },
-                                "&:hover": {
-                                  background: "#32a852",
-                                },
-                              }}
-                            />
-                          </Grid>
-                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12} pl={0}>
-                            <Button
-                              variant="contained"
-                              onClick={handleReset}
-                              sx={{
-                                background: "red",
-                                "&:hover": {
-                                  background: "red",
-                                },
-                              }}
-                            >
-                              Reset
-                            </Button>
-                          </Grid>
-                        </Grid>
+                        <TouchButton
+                          text={"Add"}
+                          sx={{ float: "right" }}
+                          onClick={openTransferModal}
+                          touchStyle={{
+                            background: success,
+                            "& .css-6h10dy-MuiButtonBase-root-MuiButton-root:hover":
+                              {
+                                background: "#32a852",
+                              },
+                            "&:hover": {
+                              background: "#32a852",
+                            },
+                          }}
+                        />
+                        <Button
+                          variant="contained"
+                          onClick={handleReset}
+                          sx={{
+                            background: "red",
+                            "&:hover": {
+                              background: "red",
+                            },
+                          }}
+                        >
+                          Reset
+                        </Button>
                       </Grid>
                     </Grid>
-                      <TableComponent
-                        heading={local.transferCreation}
-                        style={{ marginTop: 1 }}
-                        rows={filteringData}
-                        selectedData={openTransferModal}
-                        openModal
-                      />
+                    <TableComponent
+                      heading={local.transferCreation}
+                      style={{ marginTop: 1 }}
+                      rows={filteringData}
+                      selectedData={openTransferModal}
+                      openModal
+                    />
                   </>
                 </Box>
               )}
@@ -843,13 +888,13 @@ const Application = () => {
                         )}
                       </Box>
                     </Box>
-                      <TableComponent
-                        heading={convertHeading}
-                        style={{ marginTop: 1 }}
-                        openModal
-                        selectedData={openSuretyModel}
-                        rows={filterData}
-                      />
+                    <TableComponent
+                      heading={convertHeading}
+                      style={{ marginTop: 1 }}
+                      // openModal
+                      // selectedData={openSuretyModel}
+                      rows={filterData}
+                    />
                   </Box>
                 </>
               )}
@@ -916,11 +961,11 @@ const Application = () => {
                       </Button>
                     </Box>
                   </Grid>
-                    <TableComponent
-                      heading={local.removalCreation}
-                      rows={removalFilter}
-                      style={{ marginTop: 1 }}
-                    />
+                  <TableComponent
+                    heading={local.removalCreation}
+                    rows={removalFilter}
+                    style={{ marginTop: 1 }}
+                  />
                 </Box>
               )}
               {selected === 5 && (
@@ -979,11 +1024,11 @@ const Application = () => {
                       </Button>
                     </Box>
                   </Grid>
-                    <TableComponent
-                      heading={local.rejectedHeadings}
-                      rows={rejectdFilter}
-                      style={{ marginTop: 1 }}
-                    />
+                  <TableComponent
+                    heading={local.rejectedHeadings}
+                    rows={rejectdFilter}
+                    style={{ marginTop: 1 }}
+                  />
                 </Box>
               )}
               {selected === 6 && (
@@ -1037,13 +1082,13 @@ const Application = () => {
                         </Button>
                       </Box>
                     </Grid>
-                      <TableComponent
-                        heading={local.suretyHeadings}
-                        style={{ marginTop: 1 }}
-                        openModal
-                        selectedData={openSuretyModel}
-                        rows={suretyFilter}
-                      />
+                    <TableComponent
+                      heading={local.suretyHeadings}
+                      style={{ marginTop: 1 }}
+                      openModal
+                      selectedData={openSuretyModel}
+                      rows={suretyFilter}
+                    />
                   </Box>
                 </>
               )}
@@ -1098,16 +1143,16 @@ const Application = () => {
                         </Button>
                       </Box>
                     </Grid>
-                      <TableComponent
-                        heading={local.reConsiderHeadings}
-                        style={{ marginTop: 1 }}
-                        rows={ReconsiderApp}
-                        openModal
-                        selectedData={(e) => {
-                          setSelectedRowData(e);
-                          setShowForm(true);
-                        }}
-                      />
+                    <TableComponent
+                      heading={local.reConsiderHeadings}
+                      style={{ marginTop: 1 }}
+                      rows={ReconsiderApp}
+                      openModal
+                      selectedData={(e) => {
+                        setSelectedRowData(e);
+                        setShowForm(true);
+                      }}
+                    />
                   </Box>
                 </>
               )}
@@ -1122,22 +1167,15 @@ const Application = () => {
         open={modalOpen}
         selectedData={selectedRowData}
         onClose={closeModal}
-        transferCretion={modalType === "transfer"}
-        removalCretion={modalType === "removal"}
-        seriesCretion={modalType === "series"}
-        suretyCreations={modalType === "surety"}
-        proposedCretion={modalType === "proposed"}
+        selectedProp={selectedProp}
+        onSubmit={() => handleTransferApproved(selectedRowData?.applicant_id)}
         title={
           modalType === "transfer"
             ? "Transfer Details"
             : modalType === "removal"
             ? "Removal Details"
-            : modalType === "series"
-            ? "Series Creation Details"
             : modalType === "surety"
             ? "Surety Details"
-            : modalType === "proposed"
-            ? "Proposed Details"
             : ""
         }
         width={"400px"}
