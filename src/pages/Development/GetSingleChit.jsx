@@ -63,7 +63,7 @@ export default function GetSingleChit() {
           resourceType: `getAllApplicationByChitId?chit_id=${id}`,
         })
       );
-      setSelectedChitList(response.payload.data);
+      setSelectedChitList([response.payload.data]);
     } catch (e) {
       console.log(e);
     }
@@ -138,7 +138,7 @@ export default function GetSingleChit() {
             (row) => row.id === selectedRowData.id
           );
           setSelectedRowData(updatedSelected || {});
-          setSelectedChitList(response.payload.data);
+          setSelectedChitList([response.payload.data]);
         }
       }
     } catch (err) {
