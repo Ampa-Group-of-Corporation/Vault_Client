@@ -120,17 +120,19 @@ const [disSelect, setDisSelect] = useState(false);
     { id: 3, head: "chit_id" },
     // { id: 4, head: "auction_no" },
     { id: 4, head: "full_name" },
-    // { id: 6, head: "bid_amount" },
+    { id: 6, head: "lot_no" },
 
     {
       id: 5,
-      // head: "comment",
       head: "installment_dues",
-      change: (e) => "status",
-      transform: (e) =>
-        e?.length > 0 ? Helpers.toCapitalize(e[0].ins_paid) : "Pending",
-      // transform: (e) => (e ? Helpers.toCapitalize(e) : "-"),
-    },
+      change: (e) => "Due Status",
+      transform: (e) => {
+        const approvedInstallment = e?.find(
+          (item) => item.ins_approval_status === "final_level_approved"
+        );
+        return approvedInstallment ? "Paid" : "Pending";     
+       },    
+      },
     // { id: 6, head: "ins_paid",change:(e)=>"status" },
   ];
 
@@ -150,6 +152,7 @@ const [disSelect, setDisSelect] = useState(false);
     { id: 4, head: "branch" },
     { id: 5, head: "auction_no" },
     { id: 6, head: "full_name" },
+    { id: 8, head: "lot_no" },
     // {
     //   id: 6,
     //   head: "ins_paid",
@@ -359,6 +362,7 @@ console.log("todayAuctionBidAmount======>",todayAuctionBidAmount)
     { id: 3, head: "chit_id" },
     { id: 4, head: "auction_no" },
     { id: 6, head: "full_name" },
+    { id: 9, head: "lot_no" },
     {
       id: 7,
       head: "bid_amount",
@@ -658,6 +662,7 @@ console.log("setGetAllParticipants",getAllParticipants)
   const winner_heading = [
     // { id: 1, head: "winner_id", change: (e) => "S.No" },
     { id: 1, head: "full_name" },
+    { id: 7, head: "lot_no" },
     { id: 2, head: "applicant_id" },
     // { id: 3, head: "chit_amount" },
     { id: 3, head: "prize_amount" },
@@ -829,9 +834,10 @@ console.log("setGetAllParticipants",getAllParticipants)
         chit_id: row.chit_id,
         auction_no: row.auction_no,
         full_name: row.full_name,
+        lot_no:row.lot_no,
         chit_amount: row.amount,
         bid_amount: row.bid_amount || 0,
-        comment: "rejected",
+        comment: "Tender rejected",
       }));
 
       const response = await instance.post(`rejectAuctionParticipant`, {
@@ -856,6 +862,7 @@ console.log("setGetAllParticipants",getAllParticipants)
     const payload = validateSelectedParticipants()?.map((res) => {
       return {
         full_name: res?.full_name,
+        lot_no:res?.lot_no,
         chit_id: res?.chit_id,
         auction_no: res?.auction_no,
         auction_date: res.auction_date,
@@ -1078,7 +1085,7 @@ console.log("setGetAllParticipants",getAllParticipants)
                   setAuctionHall(true);
                   // }, 300);
                 }}
-                text={"Today Auctions"}
+                text={"Update Bids"}
               />
             </div>
             <ApplicationForm
