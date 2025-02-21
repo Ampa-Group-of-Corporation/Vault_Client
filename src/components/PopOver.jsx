@@ -35,7 +35,7 @@ const PopOver = ({
     }
   }, [scrollTop > 0]);
 
-   const handleCloseMenu = (e) => {
+  const handleCloseMenu = (e) => {
     if (route) {
       route(e.route);
     }
@@ -64,6 +64,7 @@ const PopOver = ({
                 setOpen(!open);
               }}
               trigger="click"
+              
               title={contentToRender?.map((e) => {
                 return (
                   <div
@@ -72,17 +73,16 @@ const PopOver = ({
                       color: "#b1d0e0",
                       cursor: "pointer",
                       // width:100,
-                      ...popHoverStyle,
-                      textAlign:'left'
+                      textAlign: "left",
+                      ...popHoverStyle
                     }}
                     onMouseEnter={handleMouseEnter}
                     onMouseLeave={handleMouseLeave}
                   >
                     <Link
                       to={e.route}
-                      style={{ color: "#b1d0e0" ,fontFamily:'Cambria'}}
+                      style={{ color: "#b1d0e0", fontFamily: "Cambria" }}
                       onClick={() => handleCloseMenu(e)}
-                    
                     >
                       {e.text}
                     </Link>

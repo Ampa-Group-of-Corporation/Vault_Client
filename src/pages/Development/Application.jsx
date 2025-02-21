@@ -50,6 +50,7 @@ const Application = () => {
   const applications = useSelector(
     (state) => state.resource.globalStore.getAllApplications
   );
+ 
   const getMainApplication = useSelector((state) =>
     getResourceCode(state, "getMainApplication")
   );
@@ -84,6 +85,7 @@ const Application = () => {
   const [filteredChitIds, setFilteredChitIds] = useState("");
   const [selectedIds, setSelectedIds] = useState([]);
   const [chitIds, setChitIds] = useState();
+  const [selectedRemoval, setSelectedRemoval] = useState(false);
   const [filterState, setFilterState] = useState({
     filteredall: "",
     searchFilter: "",
@@ -131,7 +133,9 @@ const Application = () => {
     name: item?.branch,
   }));
   const allAplicationHeading = [
-    { id: 1, head: "id" },
+    { id: 1, head: "s_no" ,transform: (index) => {
+      return index + 1;
+    }},
     { id: 2, head: "lot_no" },
     { id: 3, head: "chit_id" },
     { id: 4, head: "branch" },
@@ -156,7 +160,6 @@ const Application = () => {
   useEffect(() => {
     setChitIds(getAllChits);
   });
-
   const insNoOneApplications = getMainApplication?.applications?.filter(
     (item) =>
       item.ins_no === 1 &&
@@ -278,6 +281,67 @@ const Application = () => {
 
     return chitIdMatch && filterdName;
   });
+
+  const handleApprovalOpen = (data) => {
+    setSelectedRemoval(data);
+  };
+
+  // const RemovalApp = applications?.filter((app) => app?.removal_status == true);
+
+  const getRemoval =
+    useSelector((state) =>
+      getResourceCode(state, "getOneRemovedApplication")
+    ) || [];
+
+  useEffect(() => {
+    dispatch(
+      fetchDynamicResource({
+        resourceType: "getOneRemovedApplication",
+      })
+    );
+  }, [dispatch]);
+
+  const dummyData = [
+    {
+      id: 1,
+      chit_id: "CHIT123",
+      full_name: "John Doe",
+      removal_date: "2024-02-11",
+      reason: "Payment default",
+      amount: 100,
+      received_amount: 100,
+      remaining_amount: 100,
+      duration: 5,
+      lot_no: 123,
+      removal_status: "final approval success",
+    },
+    {
+      id: 2,
+      chit_id: "CHIT456",
+      full_name: "Jane Smith",
+      removal_date: "2024-02-10",
+      reason: "Voluntary exit",
+      amount: 100,
+      received_amount: 100,
+      remaining_amount: 100,
+      duration: 5,
+      lot_no: 123,
+      removal_status: "first approval success",
+    },
+    {
+      id: 3,
+      chit_id: "CHIT789",
+      full_name: "Alice Johnson",
+      removal_date: "2024-02-09",
+      reason: "Policy violation",
+      amount: 100,
+      received_amount: 100,
+      remaining_amount: 100,
+      duration: 5,
+      lot_no: 123,
+      removal_status: "first approval success",
+    },
+  ];
 
   const removalFilter =
     selected === 2
@@ -536,7 +600,6 @@ const Application = () => {
     const postData = {
       applicant_id: getapplicantids,
     };
-    console.log(filteredData, "get Applicantion identifiers");
     await dispatch(
       createDynamicResource({
         resourceType: "convertMainApplication",
@@ -693,6 +756,7 @@ const Application = () => {
                           placeholder="Search Fullname"
                           value={filterState.searchFilter}
                           onChange={handleSearch}
+                          size={"small"}
                         />
                       </Grid>
                       {/* <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
@@ -924,8 +988,19 @@ const Application = () => {
                       />
                     </Grid>
                     <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                      <DropDown
+                        isLabel
+                        label="Chit Id"
+                        isSearch
+                        data={chitIds}
+                        value={removalState.filteredall}
+                        onChange={handleAll}
+                      />
+                    </Grid>
+                    <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
                       <SearchComponent
                         isLabel
+                        size={"small"}
                         labelSearch={"Name"}
                         placeholder="Search Name"
                         value={removalState.searchFilter}
@@ -961,11 +1036,38 @@ const Application = () => {
                       </Button>
                     </Box>
                   </Grid>
-                  <TableComponent
-                    heading={local.removalCreation}
-                    rows={removalFilter}
-                    style={{ marginTop: 1 }}
-                  />
+                  {loadingRedux ? (
+                    <Dialog
+                      open={true}
+                      sx={{
+                        "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
+                          backgroundColor: "#ffffff4f",
+                        },
+                      }}
+                    >
+                      <Loader />
+                    </Dialog>
+                  ) : (
+                    <TableComponent
+                      heading={local.removalCreation}
+                      // rows={RemovalApp}
+                      rows={dummyData}
+                      selectedData={handleApprovalOpen}
+                      openModal
+                      style={{ marginTop: 1 }}
+                    />
+                  )}
+                  <Box>
+                    <ModalComponent
+                      title={"Application Removal"}
+                      open={selectedRemoval}
+                      onClose={() => setSelectedRemoval(false)}
+                      selectedProp="suitRemovalCreation"
+                      selectedData={selectedRemoval}
+                      width={"440px"}
+                      // update={getRemoval}
+                    />
+                  </Box>
                 </Box>
               )}
               {selected === 5 && (
@@ -996,6 +1098,7 @@ const Application = () => {
                     <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
                       <SearchComponent
                         isLabel
+                        size={"small"}
                         labelSearch={"Full Name"}
                         placeholder="Search Fullname"
                         value={rejectState.searchFilter}
@@ -1054,6 +1157,7 @@ const Application = () => {
                       <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
                         <SearchComponent
                           isLabel
+                          size={"small"}
                           labelSearch={"Creater Name"}
                           placeholder="Search Creatername"
                           value={suretyState.searchFilter}
@@ -1116,6 +1220,7 @@ const Application = () => {
                         <SearchComponent
                           isLabel
                           labelSearch={"Name"}
+                          size={"small"}
                           placeholder="Search name"
                           value={suretyState.searchFilter}
                           onChange={handleSearch}

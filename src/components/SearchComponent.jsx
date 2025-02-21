@@ -18,8 +18,8 @@ const StyledInput = styled.input`
   &::placeholder {
     color: #ccc;
     font-size: ${(props) => (props.size === "small" ? "12px" : "15px")};
-    font-weight: 500;
-    font-family: "Cambria";
+    font-weight: 800;
+    font-family: "garet";
   }
 `;
 

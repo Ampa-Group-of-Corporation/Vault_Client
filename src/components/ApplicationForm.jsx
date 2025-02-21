@@ -858,7 +858,8 @@ const ApplicationForm = ({
       });
       return;
     }
-    if (editApplication?.app_first_approval == false) {
+  
+    if (editApplication?.app_first_approval === false) {
       Swal.fire({
         title: "Warning",
         text: "First approval not approved yet!",
@@ -867,42 +868,51 @@ const ApplicationForm = ({
       });
       return;
     }
+  
     try {
-      const approvalResponse = await dispatch(
-        createDynamicResource({
-          resourceType: "finalApplicationApproval",
-          customHeaders: {
-            "Content-Type": "application/json",
-          },
-          applicantId: selectedData?.applicant_id,
-          data: {
-            app_final_approval: true,
-          },
-          successMessage: "Application Final Approved updated successfully",
-          errorMessage: "Failed to update application final approved",
-        })
-      );
-
-      if (approvalResponse.payload.status === 200) {
+      const response = await instance.post(`finalApplicationApproval?applicant_id=${selectedData?.applicant_id}`, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+        data: {
+          app_final_approval: true,
+        },
+      });
+  
+      if (response.status === 200) {
+        Swal.fire({
+          title: "Success",
+          text: "Application Final Approval updated successfully",
+          icon: "success",
+          confirmButtonText: "OK",
+        });
+  
         setShowForm(false);
+  
         const preAppResponse = await dispatch(
           fetchDynamicResource({
             resourceType: `preApplication?applicant_id=${selectedData?.applicant_id}&chit_id=${selectedData?.chit_id}`,
           })
         );
-        await dispatch(
-          fetchDynamicResource({ resourceType: "getAllApplications" })
-        );
-        if (preAppResponse.payload.status === 200) {
-          await dispatch(
-            fetchDynamicResource({ resourceType: "getAllUnpaidDues" })
-          );
+  
+        await dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
+  
+        if (preAppResponse.status === 200) {
+          await dispatch(fetchDynamicResource({ resourceType: "getAllUnpaidDues" }));
         }
       }
     } catch (error) {
       console.error("An error occurred:", error);
+  
+      Swal.fire({
+        title: "Error",
+        text: error.response?.data?.message || error.message || "Something went wrong. Please try again.",
+        icon: "error",
+        confirmButtonText: "OK",
+      });
     }
   };
+  
 
   const handlePaidFirstApproval = async () => {
     if (role !== "Cashier-Collection") {
@@ -1035,83 +1045,6 @@ const ApplicationForm = ({
     }
   };
 
-  const handleSubmit = async () => {
-    if (
-      role !== "Senior Manager-Human Resource" &&
-      role !== "Admin" &&
-      role !== "Associates-Development"
-    ) {
-      Swal.fire({
-        title: "Warning",
-        text: "You are not authorized to create an application",
-        icon: "warning",
-        confirmButtonText: "Ok",
-      });
-      return;
-    }
-
-    const isValid = validationData(
-      newHrData,
-      [
-        "spouse_name",
-        "aadhar_no",
-        "email",
-        "pincode",
-        "mobile_no",
-        "pan_number",
-      ],
-      { selectedStatus }
-    );
-
-    if (!isValid) return;
-
-    const postData = {
-      ...newHrData,
-      created_by: role,
-      ref_amt: 0,
-      is_active: true,
-    };
-
-    const formData = Helpers.createFormData(postData);
-
-    try {
-      const response = await dispatch(
-        createDynamicResource({
-          resourceType: "createEmployee",
-          data: formData,
-          customHeaders: {
-            "Content-Type": "multipart/form-data",
-          },
-          successMessage: "HR section created successfully",
-          // errorMessage: "Please fill all the required fields with valid values",
-        })
-      );
-      if (response.payload.status === 200) {
-        await dispatch(
-          fetchDynamicResource({
-            resourceType: "getAllEmployees",
-          })
-        );
-        setShowForm(false);
-        setNewHrData({
-          ...defaultQuery,
-          ot_applicable: "",
-          emp_rights: "",
-          is_active: true,
-          emp_role: "",
-          reporting_manager: "",
-          date_of_joining: "",
-          designation: "",
-          department: "",
-          password: "",
-          epf_number: "",
-          pan_number: "",
-        });
-      }
-    } catch (e) {
-      console.log(e);
-    }
-  };
 
   const validateFields = (section) => {
     const newErrors = {};
@@ -1362,7 +1295,84 @@ const ApplicationForm = ({
   }, []);
 
   const { validationData } = useValidation();
+  const handleSubmit = async () => {
+    if (
+      role !== "Senior Manager-Human Resource" &&
+      role !== "Admin" &&
+      role !== "Associates-Development"
+    ) {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to create an application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
 
+    const isValid = validationData(
+      newHrData,
+      [
+        "spouse_name",
+        "aadhar_no",
+        "email",
+        "pincode",
+        "mobile_no",
+        "pan_number",
+      ],
+      { selectedStatus }
+    );
+
+    if (!isValid) return;
+
+    const postData = {
+      ...newHrData,
+      created_by: role,
+      ref_amt: 0,
+      is_active: true,
+    };
+
+    const formData = Helpers.createFormData(postData);
+
+    try {
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "createEmployee",
+          data: formData,
+          customHeaders: {
+            "Content-Type": "multipart/form-data",
+          },
+          successMessage: "HR section created successfully",
+          // errorMessage: "Please fill all the required fields with valid values",
+        })
+      );
+      if (response.payload.status === 200) {
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getAllEmployees",
+          })
+        );
+        setSelected(data[0]?.name || "");
+        setSelectedDocuments([]);
+        setNewHrData({
+          ...defaultQuery,
+          ot_applicable: "",
+          emp_rights: "",
+          is_active: true,
+          emp_role: "",
+          reporting_manager: "",
+          date_of_joining: "",
+          designation: "",
+          department: "",
+          password: "",
+          epf_number: "",
+          pan_number: "",
+        });
+      }
+    } catch (e) {
+      console.log(e);
+    }
+  };
   const handleSaveApplication = async () => {
     if (
       role !== "Senior Manager-Development" &&
@@ -1451,7 +1461,6 @@ const ApplicationForm = ({
       } else if (e.message) {
         errorMessage = e.message;
       }
-
       Swal.fire({
         title: "Warning",
         text: errorMessage,
@@ -1505,7 +1514,6 @@ const ApplicationForm = ({
     maturity_date,
   } = bankDetails[0] ? bankDetails[0] : {};
   const [allAuctions, setAllAuctions] = useState([]);
-  console.log("editGroupCreation...", editGroupCreation);
 
   const getSecondAuctionDate = async (date) => {
     const formatedDate = date;
@@ -1673,7 +1681,12 @@ const ApplicationForm = ({
     }));
 
   const handleEditAppUpdate = async () => {
-    if (role !== "General Manager-Development" || rights !== "first_approval") {
+    if (
+      role !== "General Manager-Development" &&
+      role !== "Associates-Development" &&
+      role!== "Senior Manager-Development" &&
+      role!== "Admin"
+    ) {
       Swal.fire({
         title: "Warning",
         text: "You are not authorized to create an application",
@@ -1682,7 +1695,6 @@ const ApplicationForm = ({
       });
       return;
     }
-
     const postData = {
       ...editApplication,
       ...(lot === true ? { lot_no: getLotno } : {}),
@@ -2340,7 +2352,7 @@ const ApplicationForm = ({
                         onChange={handleNextAuctiondate}
                       />
                     </Grid>
-                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <>
                       <RangeSlider
                         onChange={(event, newValue) =>
                           setSliderValue(
@@ -2350,7 +2362,7 @@ const ApplicationForm = ({
                         value={sliderValue}
                         rangeLabel={"Min Bid - Max Bid"}
                       />
-                    </Grid>
+                      </>
                   </Grid>
                 </div>
               )}
@@ -8750,7 +8762,7 @@ const ApplicationForm = ({
                         <InputComponent
                           isLabel
                           label={"No Of Ins Paid"}
-                          value={editApplication?.ins_no}
+                          value={editApplication?.ins_no || selectedData?.ins_no || "0" }
                           size={"small"}
                         />
                       </Grid>
@@ -8758,7 +8770,7 @@ const ApplicationForm = ({
                         <InputComponent
                           isLabel
                           label={"Amount Paid"}
-                          value={editApplication?.ins_due}
+                          value={editApplication?.ins_due || selectedData?.ins_due || "0"}
                           size={"small"}
                         />
                       </Grid>

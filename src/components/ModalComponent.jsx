@@ -2628,6 +2628,20 @@ const ModalComponent = ({
     duration: "",
     latest_paid_insNo: "",
   });
+
+  const [removalQuery, setRemovalQuery] = useState({
+    chit_id: "",
+    full_name: "",
+    amount: "",
+    received_amount: "",
+    remaining_amount: "",
+    applicant_id: "",
+    latest_paid_insNo: "",
+    duration: "",
+    lot_no: "",
+    removal_reason: "",
+  });
+
   const [inputFields, setInputFields] = useState([{ id: 1, value: "" }]);
   const getAllBranch = useSelector((state) =>
     getResourceCode(state, "getAllBranches")
@@ -2641,6 +2655,7 @@ const ModalComponent = ({
   const handlePrevPage = () => {
     setCurrentPage(currentPage - 1);
   };
+
   const handleTransferChange = (e) => {
     const { name, value } = e.target;
     if (name === "chit_id") {
@@ -2758,10 +2773,147 @@ const ModalComponent = ({
       [name]: value,
     }));
   };
+  const [removalData, setRemovalData] = useState([]);
+
+  const getAllChits = useSelector(
+    (state) => state.resource.globalStore.getAllChits
+  );
+  const handleRemovalChange = (e) => {
+    const { name, value } = e.target;
+    setRemovalQuery((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+
+    if (name === "chit_id") {
+      const selectedChitId = value;
+      const filteredApplications = applications?.filter(
+        (application) =>
+          application.chit_id?.toLowerCase() === selectedChitId?.toLowerCase()
+      );
+
+      const applicantOptions = filteredApplications?.map(
+        (application, index) => ({
+          id: index,
+          name: `${application.full_name} (${application.lot_no})`,
+        })
+      );
+
+      setRemovalData(applicantOptions);
+
+      setRemovalQuery((prev) => ({
+        ...prev,
+        chit_id: selectedChitId,
+        full_name: "",
+        amount: "",
+        received_amount: "",
+        remaining_amount: "",
+        duration: "",
+        lot_no: "",
+        removal_reason: "",
+        applicant_id: "",
+        latest_paid_insNo: "0",
+      }));
+    }
+
+    if (name === "full_name") {
+      const selectedMember = removalData.find(
+        (member) => member.name === value
+      );
+
+      if (selectedMember) {
+        const filteredApplication = applications.find(
+          (application) =>
+            application.full_name === selectedMember.name.split(" (")[0] &&
+            application.lot_no ===
+              selectedMember.name.split(" (")[1]?.replace(")", "")
+        );
+
+        if (filteredApplication) {
+          const chitAmount = Helpers.convertValue(filteredApplication.chit_id);
+          const receivedAmount = filteredApplication?.installment_dues?.reduce(
+            (sum, item) =>
+              item.ins_paid === "paid" ? sum + (item.ins_due || 0) : sum,
+            0
+          );
+
+          const remainingAmount = chitAmount - receivedAmount;
+          const duration =
+            filteredApplication?.installment_dues?.length === 0
+              ? 0
+              : filteredApplication?.installment_dues?.length - 1;
+          console.log("remainingAmount===", remainingAmount);
+
+          const latestPaidIns = filteredApplication?.installment_dues
+            ?.filter((item) => {
+              if (item?.ins_paid === "paid") {
+                const isTransferred = transferedData?.data?.data?.some(
+                  (transferItem) =>
+                    transferItem.latest_paid_insNo === item.ins_no
+                );
+                return !isTransferred;
+              }
+              return false;
+            })
+            ?.sort((a, b) => b.ins_no - a.ins_no)
+            ?.shift();
+
+          setRemovalQuery((prev) => ({
+            ...prev,
+            full_name: value,
+            lot_no: filteredApplication.lot_no,
+            amount: chitAmount,
+            received_amount: receivedAmount,
+            remaining_amount: remainingAmount,
+            duration: duration,
+            applicant_id: filteredApplication.applicant_id,
+            latest_paid_insNo: latestPaidIns?.ins_no ?? "NIL",
+          }));
+        }
+      }
+    }
+  };
+
+  console.log(removalQuery, "removalQuery");
+  const handleRemovalSubmit = async () => {
+    if (
+      !removalQuery.chit_id ||
+      !removalQuery.full_name ||
+      !removalQuery.amount ||
+      !removalQuery.received_amount ||
+      !removalQuery.remaining_amount ||
+      !removalQuery.applicant_id ||
+      !removalQuery.duration ||
+      !removalQuery.lot_no ||
+      !removalQuery.removal_reason
+    ) {
+      toast.error("fill all the fields!");
+    } else {
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "removeApplication",
+          customHeader: {
+            "Content-Type": "application/json",
+          },
+          data: removalQuery,
+          successMessage: "Removal created successfully",
+          errorMessage: "Failed to create Removal",
+        })
+      );
+      if (response.payload.status === 200) {
+        await dispatch(
+          fetchDynamicResource({ resourceType: "getAllRemovedApplication" })
+        );
+        setRemovalQuery({ chit_id: "", full_name: "" });
+        onClose(false);
+      }
+    }
+  };
 
   const handleCancelRequest = () => {
     setTransferQuery({ chit_id: "", full_name: "" });
-    onClose();
+    setRemovalQuery({ chit_id: "", full_name: "" });
+    onClose(false);
   };
 
   const transferSubmit = async () => {
@@ -2832,6 +2984,20 @@ const ModalComponent = ({
   };
 
   const handleSubmit = async () => {
+    if (
+      role !== "Senior Manager-Development" &&
+      role !== "General Manager-Development" &&
+      role !== "Associates-Development" &&
+      role !== "Assistant Manager-Development"
+    ) {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to create an application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     const updatedData = {
       ...seriesCreation,
       chit_id: `MC${seriesCreation.chit_id}`.toUpperCase(),
@@ -2955,12 +3121,18 @@ const ModalComponent = ({
     );
   };
 
-  const handleAddEntity = async (entityType, resourceType, fetchResourceType, successMessage, errorMessage) => {
+  const handleAddEntity = async (
+    entityType,
+    resourceType,
+    fetchResourceType,
+    successMessage,
+    errorMessage
+  ) => {
     const payload = {
       [entityType]: inputFields.map((field) => field.value),
       created_by: role,
     };
-  
+
     try {
       await dispatch(
         createDynamicResource({
@@ -2971,7 +3143,7 @@ const ModalComponent = ({
           errorMessage,
         })
       ).unwrap();
-  
+
       await dispatch(
         fetchDynamicResource({
           resourceType: fetchResourceType,
@@ -2980,11 +3152,11 @@ const ModalComponent = ({
     } catch (error) {
       console.error(`Error creating ${entityType}:`, error);
     }
-  
+
     setInputFields([{ id: 1, value: "" }]);
     onClose(false);
   };
-  
+
   const handleAddDepartments = () =>
     handleAddEntity(
       "department",
@@ -2993,7 +3165,7 @@ const ModalComponent = ({
       "Department created successfully",
       "Failed to create department"
     );
-  
+
   const handleAddDesignation = () =>
     handleAddEntity(
       "designation",
@@ -3002,7 +3174,7 @@ const ModalComponent = ({
       "Designation created successfully",
       "Failed to create designation"
     );
-  
+
   const handleAddRoles = () =>
     handleAddEntity(
       "emp_role",
@@ -3011,7 +3183,7 @@ const ModalComponent = ({
       "Emp Roles created successfully",
       "Failed to create roles"
     );
-  
+
   const handleBranchAdd = () =>
     handleAddEntity(
       "branches",
@@ -3105,7 +3277,7 @@ const ModalComponent = ({
       toast.error(error, "Error deleting branch:");
     }
   };
-  
+
   const handleAttributeUpdate = (e) => {
     const selectedId = e.target.value;
     setAttributeUpdate(selectedId);
@@ -3242,19 +3414,61 @@ const ModalComponent = ({
     }
   };
 
+  const handleFirstRemoval = () => {
+    alert("First Removal");
+  };
+  const handleFinalRemoval = () => {
+    alert("Final Removal");
+  };
   const getCancelText = (selectedProp, role) => {
+    const suitRemoveProps  = selectedData ? Object.keys(selectedData).length : 0
     const specialCases = {
       auction_winner_details: "Rejected",
       suretyCreation: "ReConsider",
       seriesCretion: role === "Admin" ? "Reject" : "Cancel",
+      suitRemovalCreation: suitRemoveProps === 0 ? "Cancel" : "Reject" ,
+      
     };
-
     return specialCases[selectedProp] || "Cancel";
   };
 
   const getActionText = (selectedProp, role, selectedData) => {
-    if (selectedProp === "seriesCretion") return role === "Admin" ? "Accept" : "Submit";
-  
+    if (selectedProp === "seriesCretion")
+      return role === "Admin" ? "Accept" : "Submit";
+
+    if (selectedProp === "suitRemovalCreation") {
+      const isDevRole = [
+        "emp_id",
+        "Associates-Development",
+        "Assistant Manager-Development",
+        "General Manager-Development",
+        "Senior Manager-Development",
+      ].includes(role);
+    
+      if (isDevRole && !selectedData?.chit_id) return "Submit";
+    
+      if (
+        role === "General Manager-Development" &&
+        !selectedData?.removal_first_approval
+      ) {
+        return "Accept";
+      }
+    
+      if (
+        role === "Senior Manager-Development" &&
+        !selectedData?.removal_final_approval
+      ) {
+        return "Accept";
+      }
+    
+      if (
+        role === "General Manager-Development" ||
+        role === "Senior Manager-Development"
+      ) {
+        return "Cancel";
+      }
+    }
+    
     if (selectedProp === "transferCreation") {
       const isDevRole = [
         "emp_id",
@@ -3263,42 +3477,56 @@ const ModalComponent = ({
         "General Manager-Development",
         "Senior Manager-Development",
       ].includes(role);
-  
+
       if (isDevRole && !selectedData?.chit_id) return "Submit";
-      if (role === "General Manager-Development" && !selectedData?.transfer_first_approval) return "First Approve";
-      if (role === "Senior Manager-Development" && selectedData?.transfer_first_approval && !selectedData?.transfer_final_approval) return "Final Approve";
+      if (
+        role === "General Manager-Development" &&
+        !selectedData?.transfer_first_approval
+      )
+        return "First Approve";
+      if (
+        role === "Senior Manager-Development" &&
+        selectedData?.transfer_first_approval &&
+        !selectedData?.transfer_final_approval
+      )
+        return "Final Approve";
     }
-  
-    return {
-      auction_winner_details: "Approve",
-      confirmation_modal: "Confirm",
-      suretyCreation: "Approve",
-      chargeCreation: "Save",
-      removalCreation: "Submit",
-      proposedCreation: "Submit",
-      branchCreation: "Add",
-      branchUpdate: "Update",
-      branchDeletion: "Delete",
-      deptCreation: "Add",
-      desgCreation: "Add",
-      roleCreation: "Add",
-      deptUpdate: "Update",
-      desgUpdate: "Update",
-      roleUpdate: "Update",
-      deptDeletion: "Delete",
-      desgDeletion: "Delete",
-      roleDeletion: "Delete",
-    }[selectedProp] || "";
+
+    return (
+      {
+        auction_winner_details: "Approve",
+        confirmation_modal: "Confirm",
+        suretyCreation: "Approve",
+        chargeCreation: "Save",
+        removalCreation: "Submit",
+        proposedCreation: "Submit",
+        branchCreation: "Add",
+        branchUpdate: "Update",
+        branchDeletion: "Delete",
+        deptCreation: "Add",
+        desgCreation: "Add",
+        roleCreation: "Add",
+        deptUpdate: "Update",
+        desgUpdate: "Update",
+        roleUpdate: "Update",
+        deptDeletion: "Delete",
+        desgDeletion: "Delete",
+        roleDeletion: "Delete",
+      }[selectedProp] || ""
+    );
   };
-  
+
   const getCancelAction = (selectedProp) =>
-    selectedProp === "auction_winner_details" ? rejectSubmit
-      : selectedProp === "transferCreation" ? handleCancelRequest
+    selectedProp === "auction_winner_details"
+      ? rejectSubmit
+      : selectedProp === "transferCreation"
+      ? handleCancelRequest
       : onClose;
-  
+
   const getActionHandler = (selectedProp, role, selectedData) => {
-    if (selectedProp === "seriesCretion") return role === "Admin" ? handleApprovedDev : handleSubmit;
-  
+    if (selectedProp === "seriesCretion")
+      return role === "Admin" ? handleApprovedDev : handleSubmit;
+
     if (selectedProp === "transferCreation") {
       const isDevRole = [
         "emp_id",
@@ -3307,41 +3535,55 @@ const ModalComponent = ({
         "General Manager-Development",
         "Senior Manager-Human Resource",
       ].includes(role);
-  
+
       if (isDevRole && !selectedData?.chit_id) return transferSubmit;
-      if (role === "General Manager-Development" && !selectedData?.transfer_first_approval) return onSubmit;
-      if (role === "Senior Manager-Development" && selectedData?.transfer_first_approval && !selectedData?.transfer_final_approval) return onSubmit;
+      if (
+        role === "General Manager-Development" &&
+        !selectedData?.transfer_first_approval
+      )
+        return onSubmit;
+      if (
+        role === "Senior Manager-Development" &&
+        selectedData?.transfer_first_approval &&
+        !selectedData?.transfer_final_approval
+      )
+        return onSubmit;
     }
-  
-    return {
-      auction_winner_details: onSubmit,
-      confirmation_modal: onSubmit,
-      suretyCreation: null,
-      chargeCreation: null,
-      removalCreation: null,
-      proposedCreation: handleProposedGroup,
-      branchCreation: handleBranchAdd,
-      branchUpdate: handleBranchupdate,
-      branchDeletion: handleBranchDelete,
-      deptCreation: handleAddDepartments,
-      desgCreation: handleAddDesignation,
-      roleCreation: handleAddRoles,
-      deptUpdate: handleUpdateAttribute,
-      desgUpdate: handleUpdateAttribute,
-      roleUpdate: handleUpdateAttribute,
-      deptDeletion: handleAttributeDelete,
-      desgDeletion: handleAttributeDelete,
-      roleDeletion: handleAttributeDelete,
-    }[selectedProp] || null;
+
+    return (
+      {
+        auction_winner_details: onSubmit,
+        confirmation_modal: onSubmit,
+        suretyCreation: null,
+        chargeCreation: null,
+        removalCreation: null,
+        proposedCreation: handleProposedGroup,
+        branchCreation: handleBranchAdd,
+        branchUpdate: handleBranchupdate,
+        branchDeletion: handleBranchDelete,
+        deptCreation: handleAddDepartments,
+        desgCreation: handleAddDesignation,
+        roleCreation: handleAddRoles,
+        deptUpdate: handleUpdateAttribute,
+        desgUpdate: handleUpdateAttribute,
+        roleUpdate: handleUpdateAttribute,
+        deptDeletion: handleAttributeDelete,
+        desgDeletion: handleAttributeDelete,
+        roleDeletion: handleAttributeDelete,
+        suitRemovalCreation: handleRemovalSubmit
+          ? handleFinalRemoval
+          : handleFirstRemoval,
+      }[selectedProp] || null
+    );
   };
 
   const heightMapping = {
     branchCreation: "150px",
-    desgCreation : "150px",
-    deptCreation :"150px",
-    roleCreation :"150px",
+    desgCreation: "150px",
+    deptCreation: "150px",
+    roleCreation: "150px",
   };
-  
+
   const customHeight = heightMapping[selectedProp] || height || "60vh";
   return (
     <>
@@ -3572,11 +3814,7 @@ const ModalComponent = ({
               </Grid>
             )}
             {selectedProp === "chargeCreation" && (
-              <Grid
-                container
-                spacing={2}
-                padding={3}
-              >
+              <Grid container spacing={2} padding={3}>
                 <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                   <DropDown
                     isSearch
@@ -4199,7 +4437,7 @@ const ModalComponent = ({
                     style={{
                       display: "flex",
                       justifyContent: "flex-end",
-                      position:"absolute",
+                      position: "absolute",
                       marginTop: -33,
                       right: 85,
                     }}
@@ -4210,6 +4448,7 @@ const ModalComponent = ({
                       cursor={"pointer"}
                       onClick={handleAddInput}
                     />
+                    <InputComponent label={"Total"} isLabel size={"small"} />
                   </div>
                   {inputFields.map((field) => (
                     <div
@@ -4219,7 +4458,7 @@ const ModalComponent = ({
                         gap: 8,
                         padding: "6px 0px",
                         alignItems: "center",
-                        justifyContent:"space-between"
+                        justifyContent: "space-between",
                       }}
                     >
                       <InputComponent
@@ -4236,7 +4475,7 @@ const ModalComponent = ({
                       />
                       <div
                         style={{
-                          margin: "28px 0 0 28px"
+                          margin: "28px 0 0 28px",
                         }}
                       >
                         <RiDeleteBin6Line
@@ -4298,13 +4537,13 @@ const ModalComponent = ({
               <Grid container spacing={2}>
                 <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                   <div
-                   style={{
-                    display: "flex",
-                    justifyContent: "flex-end",
-                    position:"absolute",
-                    marginTop: -33,
-                    right: 85,
-                  }}
+                    style={{
+                      display: "flex",
+                      justifyContent: "flex-end",
+                      position: "absolute",
+                      marginTop: -33,
+                      right: 85,
+                    }}
                   >
                     <BsFillPlusCircleFill
                       size={23}
@@ -4338,7 +4577,7 @@ const ModalComponent = ({
                       />
                       <div
                         style={{
-                          margin: "28px 0 0 28px"
+                          margin: "28px 0 0 28px",
                         }}
                       >
                         <RiDeleteBin6Line
@@ -4363,13 +4602,13 @@ const ModalComponent = ({
               <Grid container spacing={2}>
                 <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                   <div
-                   style={{
-                    display: "flex",
-                    justifyContent: "flex-end",
-                    position:"absolute",
-                    marginTop: -33,
-                    right: 85,
-                  }}
+                    style={{
+                      display: "flex",
+                      justifyContent: "flex-end",
+                      position: "absolute",
+                      marginTop: -33,
+                      right: 85,
+                    }}
                   >
                     <BsFillPlusCircleFill
                       size={23}
@@ -4405,7 +4644,7 @@ const ModalComponent = ({
                       />
                       <div
                         style={{
-                          margin: "28px 0 0 28px"
+                          margin: "28px 0 0 28px",
                         }}
                       >
                         <RiDeleteBin6Line
@@ -4433,7 +4672,7 @@ const ModalComponent = ({
                     style={{
                       display: "flex",
                       justifyContent: "flex-end",
-                      position:"absolute",
+                      position: "absolute",
                       marginTop: -33,
                       right: 85,
                     }}
@@ -4472,7 +4711,7 @@ const ModalComponent = ({
                       />
                       <div
                         style={{
-                        margin: "28px 0 0 28px"
+                          margin: "28px 0 0 28px",
                         }}
                       >
                         <RiDeleteBin6Line
@@ -4614,6 +4853,172 @@ const ModalComponent = ({
                 </Grid>
               </Grid>
             )}
+            {selectedProp === "suitRemovalCreation" && (
+              <Grid container spacing={2}>
+                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                  <DropDown
+                    isSearch
+                    isLabel
+                    label={"Chit Id"}
+                    data={getAllChits}
+                    name={"chit_id"}
+                    value={removalQuery.chit_id || selectedData?.chit_id || ""}
+                    onChange={handleRemovalChange}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                  <DropDown
+                    isSearch
+                    isLabel
+                    label={"Member Name"}
+                    data={removalData}
+                    name={"full_name"}
+                    value={
+                      removalQuery.full_name || selectedData?.full_name || ""
+                    }
+                    onChange={handleRemovalChange}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                  <InputComponent
+                    label={"Total Amount"}
+                    isLabel
+                    size={"small"}
+                    name={"amount"}
+                    // value={String(
+                    //   removalQuery.amount ?? selectedData?.amount ?? "0"
+                    // )}
+                    value={removalQuery.amount || selectedData?.amount || ""}
+                    number
+                    disabled
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                  <InputComponent
+                    label={"Received Amount"}
+                    isLabel
+                    size={"small"}
+                    name={"received_amount"}
+                    // value={String(
+                    //   removalQuery.received_amount ??
+                    //     selectedData?.received_amount ??
+                    //     "0"
+                    // )}
+                    value={
+                      removalQuery.received_amount ||
+                      selectedData?.received_amount ||
+                      ""
+                    }
+                    number
+                    disabled
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                  <InputComponent
+                    label={"Remaining Amount"}
+                    isLabel
+                    size={"small"}
+                    name={"remaining_amount"}
+                    // value={String(
+                    //   removalQuery.remaining_amount ??
+                    //     selectedData?.remaining_amount ??
+                    //     "0"
+                    // )}
+                    value={
+                      removalQuery.remaining_amount ||
+                      selectedData?.remaining_amount ||
+                      ""
+                    }
+                    number
+                    disabled
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                  <InputComponent
+                    label={"Applicant Id"}
+                    isLabel
+                    size={"small"}
+                    name={"applicant_id"}
+                    // value={
+                    //   removalQuery.applicant_id ?? selectedData?.applicant_id
+                    // }
+                    value={
+                      removalQuery.applicant_id ||
+                      selectedData?.applicant_id ||
+                      ""
+                    }
+                    number
+                    disabled
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                  <InputComponent
+                    size={"small"}
+                    label={"Ins No"}
+                    isLabel
+                    name={"latest_paid_insNo"}
+                    // value={String(
+                    //   removalQuery.latest_paid_insNo ??
+                    //     selectedData?.latest_paid_insNo ??
+                    //     "NIL"
+                    // )}
+                    value={
+                      removalQuery.latest_paid_insNo ||
+                      selectedData?.latest_paid_insNo ||
+                      "" ||
+                      "NIL"
+                    }
+                    disabled
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                  <Grid container spacing={2}>
+                    <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                      <InputComponent
+                        size={"small"}
+                        label={"Duration"}
+                        isLabel
+                        name={"duration"}
+                        // value={String(
+                        //   removalQuery.duration ?? selectedData?.duration ?? "0"
+                        // )}
+                        value={
+                          removalQuery.duration || selectedData?.duration || ""
+                        }
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                      <InputComponent
+                        size={"small"}
+                        label={"Lot No"}
+                        isLabel
+                        name={"lot_no"}
+                        // value={removalQuery.lot_no}
+                        value={
+                          removalQuery.lot_no || selectedData?.lot_no || ""
+                        }
+                        disabled
+                      />
+                    </Grid>
+                  </Grid>
+                </Grid>
+                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                  <TextAreaComponent
+                    textAreaLabel={"Removal Reason"}
+                    isLabel
+                    size={"small"}
+                    onChange={handleRemovalChange}
+                    name={"removal_reason"}
+                    // value={removalQuery.removal_reason}
+                    value={
+                      removalQuery.removal_reason ||
+                      selectedData?.removal_reason ||
+                      ""
+                    }
+                  />
+                </Grid>
+              </Grid>
+            )}
             {selectedProp === "roleDeletion" && (
               <Grid container spacing={2}>
                 <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -4646,7 +5051,7 @@ const ModalComponent = ({
               alignItems: "center",
               flexWrap: "wrap",
               padding: "1rem 0px",
-              marginTop:"1rem",
+              marginTop: "1rem",
             }}
           >
             {getCancelText(selectedProp, role) && (

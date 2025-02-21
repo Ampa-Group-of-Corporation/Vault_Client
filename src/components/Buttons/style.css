@@ -1,11 +1,12 @@
 .bubbly-button {
-  font-family: var(--font);
+  /* font-family: var(--font); */
+  font-family: "garet";
   display: inline-block;
   font-size: 14px;
   font-weight: 600;
   font-variant: 10;
-  padding: .5rem;
- letter-spacing: 0.5px;
+  padding: 0.5rem;
+  letter-spacing: 0.5px;
   -webkit-appearance: none;
   appearance: none;
   font-weight: 600;
@@ -76,12 +77,17 @@
       rgb(227, 193, 128) 20%,
       transparent 20%
     ),
-    radial-gradient(circle, rgb(227,193,128) 20%, transparent 20%),
-    radial-gradient(circle, transparent 10%, rgb(227,193,128) 15%, transparent 20%),
-    radial-gradient(circle, rgb(227,193,128) 20%, transparent 20%),
-    radial-gradient(circle, rgb(227,193,128) 20%, transparent 20%),
-    radial-gradient(circle, rgb(227,193,128) 20%, transparent 20%),
-    radial-gradient(circle, rgb(227,193,128) 20%, transparent 20%);
+    radial-gradient(circle, rgb(227, 193, 128) 20%, transparent 20%),
+    radial-gradient(
+      circle,
+      transparent 10%,
+      rgb(227, 193, 128) 15%,
+      transparent 20%
+    ),
+    radial-gradient(circle, rgb(227, 193, 128) 20%, transparent 20%),
+    radial-gradient(circle, rgb(227, 193, 128) 20%, transparent 20%),
+    radial-gradient(circle, rgb(227, 193, 128) 20%, transparent 20%),
+    radial-gradient(circle, rgb(227, 193, 128) 20%, transparent 20%);
   background-size: 15% 15%, 20% 20%, 18% 18%, 20% 20%, 15% 15%, 10% 10%, 20% 20%;
 }
 

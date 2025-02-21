@@ -34,6 +34,7 @@ const InputComponent = ({
   letter,
   maxLength,
   pan,
+  inputProps
 }) => {
   const [isvisible, setIsVisible] = useState(false);
   const [localError, setLocalError] = useState(null);
@@ -213,6 +214,7 @@ const InputComponent = ({
               )}
             </InputAdornment>
           ),
+          ...inputProps,
         }}
         type={type === "password" && isvisible ? "text" : type}
         error={!!localError}
