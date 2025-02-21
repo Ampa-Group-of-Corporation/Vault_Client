@@ -1,111 +1,208 @@
-import React from 'react';
-import Box from '@mui/material/Box';
-import Slider from '@mui/material/Slider';
-import { styled } from '@mui/material/styles';
-import PropTypes from 'prop-types';
-import Tooltip from '@mui/material/Tooltip';
-
-const iOSBoxShadow =
-  '0 3px 1px rgba(0,0,0,0.1),0 4px 8px rgba(0,0,0,0.13),0 0 0 1px rgba(0,0,0,0.02)';
+import React, { useState } from "react";
+import Box from "@mui/material/Box";
+import Slider from "@mui/material/Slider";
+import { styled } from "@mui/material/styles";
+import Tooltip from "@mui/material/Tooltip";
+import InputComponent from "./InputComponent";
+import { Grid, TextField } from "@mui/material";
+import { background_color } from "../utills/style";
 
 const IOSSlider = styled(Slider)(({ theme }) => ({
-  color: '#007bff',
-  height: 5,
-  padding: '15px 0',
-  '& .MuiSlider-thumb': {
-    height: 20,
-    width: 20,
-    backgroundColor: '#fff',
-    boxShadow: '0 0 2px 0px rgba(0, 0, 0, 0.1)',
-    '&:focus, &:hover, &.Mui-active': {
-      boxShadow: '0px 0px 3px 1px rgba(0, 0, 0, 0.1)',
-      // Reset on touch devices, it doesn't add specificity
-      '@media (hover: none)': {
-        boxShadow: iOSBoxShadow,
-      },
-    },
-    '&:before': {
-      boxShadow:
-        '0px 0px 1px 0px rgba(0,0,0,0.2), 0px 0px 0px 0px rgba(0,0,0,0.14), 0px 0px 1px 0px rgba(0,0,0,0.12)',
+  color: "#FFFFFF",
+  height: 20,
+  "& .MuiSlider-thumb": {
+    height: 25,
+    width: 25,
+    boxShadow: "0 0 2px 0px rgba(0, 0, 0, 0.1)",
+    "&:focus, &:hover, &.Mui-active": {
+      boxShadow: "0px 0px 3px 1px rgba(0, 0, 0, 0.1)",
     },
   },
-  '& .MuiSlider-valueLabel': {
-    fontSize: 12,
-    fontWeight: 'normal',
-    top: -6,
-    backgroundColor: 'unset',
-    color: theme.palette.text.primary,
-    '&::before': {
-      display: 'none',
-    },
-    '& *': {
-      background: 'transparent',
-      color: '#000',
-      ...theme.applyStyles('dark', {
-        color: '#fff',
-      }),
-    },
+  "& .MuiSlider-track": {
+    border: "none",
+    height: 10,
   },
-  '& .MuiSlider-track': {
-    border: 'none',
-    height: 5,
-  },
-  '& .MuiSlider-rail': {
+  "& .MuiSlider-rail": {
     opacity: 0.5,
-    boxShadow: 'inset 0px 0px 4px -2px #000',
-    backgroundColor: '#d0d0d0',
+    backgroundColor: "#0A1450",
   },
-  ...theme.applyStyles('dark', {
-    color: '#0a84ff',
-  }),
+  "& .css-ttgsjq-MuiSlider-track": {
+    backgroundColor: "#bac1c796",
+    height: 14,
+  },
 }));
 
 function ValueLabelComponent(props) {
-    const { children, value } = props;
-  
-    return (
-      <Tooltip enterTouchDelay={0} placement="top" title={value}>
-        {children}
-      </Tooltip>
-    );
-  }
-  
-  ValueLabelComponent.propTypes = {
-    children: PropTypes.element.isRequired,
-    value: PropTypes.number.isRequired,
+  const { children, value } = props;
+  return (
+    <Tooltip enterTouchDelay={0} placement="top" title={`${value}%`}>
+      {children}
+    </Tooltip>
+  );
+}
+
+export default function RangeSlider({ onChange, rangeLabel, rangeStyle }) {
+  const [value, setValue] = useState(["0", 100]);
+
+  const handleSliderChange = (event, newValue) => {
+    setValue(newValue);
+    onChange && onChange(event, newValue);
   };
 
-  export default function RangeSlider({ value, onChange,rangeLabel,rangeStyle }) {
-    const handleChange = (event, newValue) => {
-      const newMin = Math.max(newValue[0], 5);
-      onChange(event, [newMin, 30]); 
-    };
-    return (
-      <Box sx={{ width: 200 }}>
-        <label style={{color: "#b1d0e0"}}>{rangeLabel}</label>
-        <Box sx={{
-          border:'2px solid rgb(118 122 148)',
-          borderRadius:'0.5rem',
-          padding:'0.25rem',
-          marginTop:'0.5rem',
-          '& .css-i0o23m-MuiSlider-root':{
-            color:'#0a1450'
-          }
-          }}>
-        <IOSSlider
-          value={[value[0], 30]} 
-          min={0} 
-          max={60} 
-          onChange={handleChange} 
-          valueLabelDisplay="auto"
-          aria-labelledby="range-slider"
-          disableSwap 
-          slots={{
-            valueLabel: ValueLabelComponent,
-          }}
-          style={rangeStyle}
-        />
-       </Box>
-      </Box>
+  const handleMinInputChange = (event) => {
+    const newMin = Math.max(
+      0,
+      Math.min(parseInt(event.target.value, 10), value[1] - 1)
     );
-  }
+    setValue([newMin, value[1]]);
+  };
+
+  const handleMaxInputChange = (event) => {
+    const newMax = Math.min(
+      100,
+      Math.max(parseInt(event.target.value, 10), value[0] + 1)
+    );
+    setValue([value[0], newMax]);
+  };
+  return (
+    <Box
+      pl={2}
+      pt={2}
+      width={"100%"}
+      display={"flex"}
+      flexDirection={"column"}
+      gap={2}
+    >
+      <label style={{ color: "#b1d0e0" }}>{rangeLabel}</label>
+      <Grid container spacing={2} gap={"40px"} pl={6}>
+        <Grid xl={6} lg={6} md={6} sm={6} xs={12}>
+          <IOSSlider
+            value={value}
+            min={0}
+            max={100}
+            onChange={handleSliderChange}
+            valueLabelDisplay="auto"
+            aria-labelledby="range-slider"
+            disableSwap
+            slots={{ valueLabel: ValueLabelComponent }}
+            style={{ marginTop: 18, ...rangeStyle }}
+          />
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              gap: "15px",
+            }}
+          >
+            <h2
+              style={{
+                color: "#ffff",
+                background: background_color,
+                borderRadius: 13,
+                width: 46,
+                fontSize: 11,
+                fontFamily: "garet",
+                fontWeight: "500",
+                padding: "5px 16px 2px",
+                margin: 1,
+              }}
+            >
+              0%
+            </h2>
+            <h2
+              style={{
+                color: "#ffff",
+                background: background_color,
+                borderRadius: 10,
+                width: 50,
+                fontSize: 11,
+                fontFamily: "garet",
+                fontWeight: "500",
+                padding: "4px 11px 2px",
+                margin: 1,
+              }}
+            >
+              100%
+            </h2>
+          </div>
+        </Grid>
+        <Grid xl={5} lg={5} md={5} sm={5} xs={12}>
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              marginTop: 2,
+            }}
+          >
+            <TextField
+              id="outlined-basic"
+              label="Min"
+              variant="outlined"
+              placeholder="Min"
+              size="small"
+              value={Number(value[0])}
+              inputProps={{ min: 0, max: value[1] - 1 }}
+              sx={{
+                backgroundColor: background_color,
+                borderRadius: "5px",
+                "& .MuiOutlinedInput-root": {
+                  height: "50px",
+                  width: "100px",
+                  padding: 3,
+                  color: "#fff",
+                  "& fieldset": {
+                    border: "none",
+                  },
+                },
+                "& .MuiInputLabel-root": {
+                  color: "#fff",
+                },
+
+                ".css-1jy569b-MuiFormLabel-root-MuiInputLabel-root": {
+                  position: "absolute",
+                  left: -9,
+                  top: "10px",
+                  fontSize: "14px",
+                  fontWeight: "500",
+                },
+              }}
+            />
+            <h3 style={{ margin: 11, padding: 2, color: "#fff" }}>-</h3>
+            <TextField
+              id="outlined-basic"
+              label="Max"
+              variant="outlined"
+              placeholder="Max"
+              size="small"
+              value={Number(value[1])}
+              inputProps={{ min: value[0] + 1, max: 100 }}
+              sx={{
+                backgroundColor: background_color,
+                borderRadius: "5px",
+                "& .MuiOutlinedInput-root": {
+                  height: "50px",
+                  width: "100px",
+                  padding: 2.7,
+                  color: "#fff",
+                  "& fieldset": {
+                    border: "none",
+                  },
+                },
+                "& .MuiInputLabel-root": {
+                  color: "#ffff",
+                },
+                ".css-1jy569b-MuiFormLabel-root-MuiInputLabel-root": {
+                  position: "absolute",
+                  left: -9,
+                  top: "10px",
+                  fontSize: "14px",
+                  fontWeight: "500",
+                },
+              }}
+            />
+          </Box>
+        </Grid>
+      </Grid>
+    </Box>
+  );
+}
