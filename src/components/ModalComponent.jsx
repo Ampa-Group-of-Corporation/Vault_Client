@@ -22,6 +22,7 @@ import Loader from "./loader/Loader";
 import { RiDeleteBin6Line } from "react-icons/ri";
 import { BsFillPlusCircleFill } from "react-icons/bs";
 import local from "../utills/LocalDatabase";
+import Swal from "sweetalert2";
 
 const ModalComponent = ({
   open,
