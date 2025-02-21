@@ -87,7 +87,7 @@ const [removeConfirmation, setRemoveConfirmation] = useState(false);
 const [disSelect, setDisSelect] = useState(false);
 
   const heading = [
-    { id: 1, head: "id", change: (e) => "S.No" },
+    { id: 1, head: "auction_id", change: (e) => "S.No" },
     { id: 2, head: "chit_id" },
     { id: 3, head: "auction_no" },
     {
@@ -113,7 +113,7 @@ const [disSelect, setDisSelect] = useState(false);
   const allAuctionsHeading = [
     {
       id: 1,
-      head: "_id",
+      head: "auction_id",
       change: (e) => "S.No",
     },
     { id: 2, head: "applicant_id" },
@@ -1243,7 +1243,6 @@ console.log("setGetAllParticipants",getAllParticipants)
                 </div>
               </Grid>
             </Grid>
-
             <Box sx={{ paddingTop: "8px" }}>
               <TableComponent
                 heading={heading}
@@ -1267,7 +1266,6 @@ console.log("setGetAllParticipants",getAllParticipants)
         selectedProp="auction_winner_details"
         selectedData={winnerDetails[0]}
         // groupedValues={selectedAuction}
-
         onSubmit={auctionsAuthorityDecision}
       />{" "}
       <ModalComponent

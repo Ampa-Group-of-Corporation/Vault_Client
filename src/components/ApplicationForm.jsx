@@ -1045,6 +1045,84 @@ const ApplicationForm = ({
     }
   };
 
+  const handleSubmit = async () => {
+    if (
+      role !== "Senior Manager-Human Resource" &&
+      role !== "Admin" &&
+      role !== "Associates-Development" && 
+      role !== "General Manager-Human Resource"
+    ) {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to create an application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
+
+    const isValid = validationData(
+      newHrData,
+      [
+        "spouse_name",
+        "aadhar_no",
+        "email",
+        "pincode",
+        "mobile_no",
+        "pan_number",
+      ],
+      { selectedStatus }
+    );
+
+    if (!isValid) return;
+
+    const postData = {
+      ...newHrData,
+      created_by: role,
+      ref_amt: 0,
+      is_active: true,
+    };
+
+    const formData = Helpers.createFormData(postData);
+
+    try {
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "createEmployee",
+          data: formData,
+          customHeaders: {
+            "Content-Type": "multipart/form-data",
+          },
+          successMessage: "HR section created successfully",
+          // errorMessage: "Please fill all the required fields with valid values",
+        })
+      );
+      if (response.payload.status === 200) {
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getAllEmployees",
+          })
+        );
+        setShowForm(false);
+        setNewHrData({
+          ...defaultQuery,
+          ot_applicable: "",
+          emp_rights: "",
+          is_active: true,
+          emp_role: "",
+          reporting_manager: "",
+          date_of_joining: "",
+          designation: "",
+          department: "",
+          password: "",
+          epf_number: "",
+          pan_number: "",
+        });
+      }
+    } catch (e) {
+      console.log(e);
+    }
+  };
 
   const validateFields = (section) => {
     const newErrors = {};
@@ -1209,7 +1287,7 @@ const ApplicationForm = ({
     id: index + 1,
     name: e.full_name,
   }));
-
+console.log(getIntroducer,"getIntroducer");
   const getrefCode = employeeList?.find(
     (e) => e.full_name === refCode
   )?.ref_code;
@@ -1295,84 +1373,7 @@ const ApplicationForm = ({
   }, []);
 
   const { validationData } = useValidation();
-  const handleSubmit = async () => {
-    if (
-      role !== "Senior Manager-Human Resource" &&
-      role !== "Admin" &&
-      role !== "Associates-Development"
-    ) {
-      Swal.fire({
-        title: "Warning",
-        text: "You are not authorized to create an application",
-        icon: "warning",
-        confirmButtonText: "Ok",
-      });
-      return;
-    }
-
-    const isValid = validationData(
-      newHrData,
-      [
-        "spouse_name",
-        "aadhar_no",
-        "email",
-        "pincode",
-        "mobile_no",
-        "pan_number",
-      ],
-      { selectedStatus }
-    );
-
-    if (!isValid) return;
-
-    const postData = {
-      ...newHrData,
-      created_by: role,
-      ref_amt: 0,
-      is_active: true,
-    };
-
-    const formData = Helpers.createFormData(postData);
-
-    try {
-      const response = await dispatch(
-        createDynamicResource({
-          resourceType: "createEmployee",
-          data: formData,
-          customHeaders: {
-            "Content-Type": "multipart/form-data",
-          },
-          successMessage: "HR section created successfully",
-          // errorMessage: "Please fill all the required fields with valid values",
-        })
-      );
-      if (response.payload.status === 200) {
-        await dispatch(
-          fetchDynamicResource({
-            resourceType: "getAllEmployees",
-          })
-        );
-        setSelected(data[0]?.name || "");
-        setSelectedDocuments([]);
-        setNewHrData({
-          ...defaultQuery,
-          ot_applicable: "",
-          emp_rights: "",
-          is_active: true,
-          emp_role: "",
-          reporting_manager: "",
-          date_of_joining: "",
-          designation: "",
-          department: "",
-          password: "",
-          epf_number: "",
-          pan_number: "",
-        });
-      }
-    } catch (e) {
-      console.log(e);
-    }
-  };
+  
   const handleSaveApplication = async () => {
     if (
       role !== "Senior Manager-Development" &&

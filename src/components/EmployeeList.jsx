@@ -27,6 +27,9 @@ const EmployeeList = () => {
   const employee = useSelector(
     (state) => state.resource.globalStore.getAllEmployees
   );
+  const getallAttribute = useSelector(
+    (state) => state.resource.globalStore.getAllEmployeeAttributes
+  );
   const loading = useSelector((state) => state.resource.loading);
   const [selectedDate, setSelectedDate] = useState(null);
   const [filterDate, setFilterDate] = useState(false);
@@ -87,6 +90,16 @@ const EmployeeList = () => {
       );
     }
   }, [employee]);
+
+  useEffect(() => {
+    if (!getallAttribute) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllEmployeeAttributes",
+        })
+      );
+    }
+  }, [getallAttribute]);
 
   const date = selectedDate
     ? moment(selectedDate?.target?.value).format("DD-MM-YYYY")
@@ -241,6 +254,7 @@ const EmployeeList = () => {
                 selectedData={selectedSeries}
                 modelApplication
                 employeeList={employee}
+                getAllAttribute={getallAttribute}
                 setShowForm={setShowForm}
               />
             </Box>
