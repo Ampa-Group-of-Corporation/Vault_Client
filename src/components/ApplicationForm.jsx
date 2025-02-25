@@ -868,17 +868,11 @@ const ApplicationForm = ({
       });
       return;
     }
-  
+    const payload = {
+       app_final_approval: true,
+    }
     try {
-      const response = await instance.post(`finalApplicationApproval?applicant_id=${selectedData?.applicant_id}`, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-        data: {
-          app_final_approval: true,
-        },
-      });
-  
+      const response = await instance.post(`finalApplicationApproval?applicant_id=${selectedData?.applicant_id}`,payload);
       if (response.status === 200) {
         Swal.fire({
           title: "Success",
@@ -886,17 +880,13 @@ const ApplicationForm = ({
           icon: "success",
           confirmButtonText: "OK",
         });
-  
         setShowForm(false);
-  
         const preAppResponse = await dispatch(
           fetchDynamicResource({
             resourceType: `preApplication?applicant_id=${selectedData?.applicant_id}&chit_id=${selectedData?.chit_id}`,
           })
         );
-  
         await dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
-  
         if (preAppResponse.status === 200) {
           await dispatch(fetchDynamicResource({ resourceType: "getAllUnpaidDues" }));
         }
