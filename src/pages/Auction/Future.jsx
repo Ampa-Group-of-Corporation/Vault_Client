@@ -309,11 +309,11 @@ console.log("todayAuctionBidAmount======>",todayAuctionBidAmount)
     const payload = {
       participant_details: getAllParticipants,
       ...winner?.winner_details,
-      status: "created",
-      created_by: "gowtham",
+      winner_status: "Winner created",
+      created_by: "gowtham", // need to change
       chit_amount: winner?.winner_details?.amount,
       company_commission: Math.round(calCompanyCommission()),
-      dividend: Math.round(
+      total_dividend: Math.round(
         winner?.winner_details?.bid_amount - calCompanyCommission()
       ),
       dividend_per_person: Math.round(
@@ -322,13 +322,10 @@ console.log("todayAuctionBidAmount======>",todayAuctionBidAmount)
       ),
       updated_by: "raj",
       ins_due: ins_due,
-      member_id: 0,
-      ticket_no: 0,
-      u_dividend_C_F: 0,
+     
       net_dividend: Math.round(
         winner?.winner_details?.bid_amount - calCompanyCommission()
       ),
-      u_dividend_B_F: 0,
     };
     try {
       const response = await instance.post(`createAuctionWinner`, payload);
@@ -668,7 +665,7 @@ console.log("setGetAllParticipants",getAllParticipants)
     { id: 3, head: "prize_amount" },
     { id: 4, head: "net_dividend" },
     { id: 5, head: "net_due", transform: (e) => (e ? e : "0") },
-    { id: 6, head: "status" },
+    { id: 6, head: "winner_status" },
   ];
   const groupedValues = {
     participants: [...getAllParticipants],
@@ -711,7 +708,7 @@ console.log("setGetAllParticipants",getAllParticipants)
         // chit_id,
         // created_by,
         // full_name,
-        status,
+        winner_status,
         winner_id,
         // updated_by,
       } = winnerDetails[0];
@@ -719,32 +716,32 @@ console.log("setGetAllParticipants",getAllParticipants)
       const payload = {
         ...winnerDetails[0],
         updated_by: role,
-        created_by: role === "associates" ? "associates" : null,
+        created_by: role === "Associates-Auction" ? "Associates-Auction" : null, //need to change
         role,
         auction_id: id,
         is_completed:
-          winnerStatus !== "rejected" && role === "senior_manager"
+          winnerStatus !== "Auction Rejected" && role === "Senior Manager-Auction"
             ? true
             : false,
       };
-      if (winnerStatus === "rejected") {
-        status = "rejected";
+      if (winnerStatus === "Auction Rejected") {
+        winner_status = "Auction Rejected";
       }
-      if (role === "associates" && winnerStatus !== "rejected") {
-        status = "created";
-      } else if (role === "general_manager" && winnerStatus !== "rejected") {
-        status = "first_approval";
-      } else if (role === "senior_manager" && winnerStatus !== "rejected") {
+      if (role === "Associates-Auction" && winnerStatus !== "Auction Rejected") {
+        winner_status = "Auction Created";
+      } else if (role === "General Manager-Auction" && winnerStatus !== "Auction Reconsider") {
+        winner_status = "auction_first_approval";
+      } else if (role === "Senior Manager-Auction" && winnerStatus !== "Auction Rejected") {
         payload.auction_status = "completed";
-        status = "final_approval";
+        winner_status = "auction_final_approval";
       }
       const response = await instance.post(
-        `/auctions/authority/decision?status=${status}&winner_id=${winner_id}`,
+        `/auctions/authority/decision?status=${winner_status}&winner_id=${winner_id}`,
         payload
       );
       if (response.status === 200) {
         getAuctionWinnersDetail();
-        if (winnerStatus === "rejected") {
+        if (winnerStatus === "Auction Rejected") {
           setWinnerStatus("");
           setOpenWinner(false);
           toast.success("reject updated successfully");
@@ -761,11 +758,11 @@ console.log("setGetAllParticipants",getAllParticipants)
 
   const winnerRejected = () => {
     if (!winnerStatus) {
-      setWinnerStatus("rejected");
+      setWinnerStatus("Auction Rejected");
     }
   };
   useEffect(() => {
-    if (winnerStatus === "rejected") {
+    if (winnerStatus === "Auction Rejected") {
       auctionsAuthorityDecision();
     }
   }, [winnerStatus]);

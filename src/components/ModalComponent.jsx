@@ -1143,9 +1143,9 @@ const ModalComponent = ({
                 </Grid>
                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                   <InputComponent
-                    value={selectedData?.ticket_id}
+                    value={selectedData?.lot_no}
                     isLabel
-                    label={"Ticket No"}
+                    label={"Lot No"}
                     size={"small"}
                   />
                 </Grid>
@@ -1239,7 +1239,7 @@ const ModalComponent = ({
                 </Grid>
                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                   <InputComponent
-                    value={selectedData?.status}
+                    value={selectedData?.winner_status}
                     isLabel
                     label={"Status"}
                     size={"small"}
