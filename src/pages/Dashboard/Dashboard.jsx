@@ -10,7 +10,7 @@ import MfcIcon from "../../../src/components/assets/Images/login-img.png";
 import LogoutIcon from "@mui/icons-material/Logout";
 import PopOver from "../../components/PopOver";
 import SideBarComponent from "../../components/SideBarComponent";
-import { font1, font3, font_color } from "../../utills/style";
+import { font_color } from "../../utills/style";
 import { auth } from "../../utills/firebase_config";
 import { instance } from "../../utills/instance";
 import Cookies from "universal-cookie";
@@ -482,7 +482,7 @@ const Dashboard = () => {
                 marginTop: ".5rem",
                 transition: "margin-left 0.3s",
                 fontSize: "16px",
-                fontFamily: font1,
+                fontFamily: "Garet",
               }}
             >
               {routeName}
@@ -512,7 +512,7 @@ const Dashboard = () => {
                           style={{
                             color: "#ffff",
                             fontSize: 18,
-                            fontFamily: font3,
+                            fontFamily: "Cambria",
                           }}
                         >
                           {empList?.full_name}
@@ -521,7 +521,7 @@ const Dashboard = () => {
                           style={{
                             color: "#ffff",
                             fontSize: 12,
-                            fontFamily: font1,
+                            fontFamily: "Garet",
                           }}
                         >
                           {role}

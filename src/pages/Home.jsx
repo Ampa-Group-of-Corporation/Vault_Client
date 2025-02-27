@@ -18,7 +18,7 @@ const Home = () => {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          gap: "2rem",
+          gap: "1rem",
         }}
       >
         <Box
@@ -52,7 +52,6 @@ const Home = () => {
           </h1>
           <p
             style={{
-              letterSpacing: "0.25px",
               fontWeight: 500,
               "--i": 3,
             }}
@@ -78,7 +77,6 @@ const Home = () => {
           </h1>
           <p
             style={{
-              letterSpacing: "0.25px",
               fontWeight: 500,
               "--i": 5,
             }}
