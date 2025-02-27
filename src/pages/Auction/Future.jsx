@@ -113,7 +113,7 @@ const [disSelect, setDisSelect] = useState(false);
   const allAuctionsHeading = [
     {
       id: 1,
-      head: "auction_id",
+      head: "_id",
       change: (e) => "S.No",
     },
     { id: 2, head: "applicant_id" },
