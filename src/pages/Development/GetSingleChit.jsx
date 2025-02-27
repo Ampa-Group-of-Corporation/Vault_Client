@@ -21,13 +21,10 @@ import SearchComponent from "../../components/SearchComponent";
 import { useDispatch, useSelector } from "react-redux";
 import Helpers from "../../utills/Helpers";
 import Loader from "../../components/loader/Loader";
-import {
-  fetchDynamicResource
-} from "../../redux/resourceSlice";
+import { fetchDynamicResource } from "../../redux/resourceSlice";
 import ApplicationForm from "../../components/ApplicationForm";
 import TableComponent from "../../components/TableComponent";
-import local from "../../utills/LocalDatabase"
-
+import local from "../../utills/LocalDatabase";
 
 export default function GetSingleChit() {
   const { id } = useParams();
@@ -131,7 +128,11 @@ export default function GetSingleChit() {
 
   const updateData = async () => {
     try {
-      const response = await dispatch(fetchDynamicResource({resourceType:`getAllApplicationByChitId?chit_id=${id}`}));
+      const response = await dispatch(
+        fetchDynamicResource({
+          resourceType: `getAllApplicationByChitId?chit_id=${id}`,
+        })
+      );
       if (response?.payload?.data) {
         if (selectedRowData) {
           const updatedSelected = response?.payload?.data.find(
@@ -145,24 +146,32 @@ export default function GetSingleChit() {
       console.error(err);
     }
   };
- 
-  useEffect(()=>{
-     updateData()
-  },[]);
 
-  const fillteredApp = selectedChitList?.filter(
-    (app) => (app?.app_status !== "Application Transfered" && app.app_final_approval === true)
-  );
-  const applicationChitMatch = fillteredApp?.filter((e) => {
-    const filterdName = filterState.searchFilter
-      ? e.full_name?.toLowerCase().includes(filterState.searchFilter)
-      : true;
+  useEffect(() => {
+    updateData();
+  }, []);
+  
+  const foremanApplication = selectedChitList[0]?.foremanApplications || [];
+  const filteredApp =
+    selectedChitList[0]?.applications?.filter(
+      (app) =>
+        app?.app_status !== "Application Transfered" &&
+        app?.app_final_approval === true
+    ) || [];
+  const applicationChitMatch = [...foremanApplication, ...filteredApp]?.filter(
+    (e) => {
+      const filterdName = filterState.searchFilter
+        ? e.full_name?.toLowerCase().includes(filterState.searchFilter)
+        : true;
       const branchMatch = filterState?.filteredall
-      ? e.branch?.toLowerCase().includes(filterState.filteredall.toLowerCase())
-      : true;
+        ? e.branch
+            ?.toLowerCase()
+            .includes(filterState.filteredall.toLowerCase())
+        : true;
 
-    return filterdName && branchMatch;
-  });
+      return filterdName && branchMatch;
+    }
+  );
 
   const handleAll = (e) => {
     const branch = e.target.value;
@@ -185,7 +194,6 @@ export default function GetSingleChit() {
       searchFilter: "",
     });
   };
-  console.log(local.getsingleappHeading);
   return (
     <>
       <Card

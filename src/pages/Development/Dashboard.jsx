@@ -121,7 +121,7 @@ const Dashboard = () => {
       },
       transform: (rowData) => {
         const matchedGroup = getGroups?.find((item) => {
-          return item?.chit_id === rowData && item?.active_status === "Started";
+          return item?.chit_id === rowData && (item?.active_status === "Ready to Start" || item?.active_status === "Started"); 
         });
 
         if (matchedGroup) {
