@@ -303,6 +303,11 @@ const Dashboard = () => {
                   sx={{
                     marginTop: 3,
                     background: "red",
+                    fontFamily:"Garet",
+                    fontWeight:500,
+                    fontSize:13,
+              
+  
 
                     "&:hover": {
                       background: "red",

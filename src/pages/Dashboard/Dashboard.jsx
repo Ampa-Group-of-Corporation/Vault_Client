@@ -168,7 +168,7 @@ const Dashboard = () => {
                   color: "#fff",
                   fontSize: 15,
                   marginLeft: "10px",
-                  fontFamily: font3,
+                  // fontFamily: font3,
                 }}
               >
                 Profile
@@ -193,7 +193,7 @@ const Dashboard = () => {
                   color: "#fff",
                   fontSize: 15,
                   marginLeft: "10px",
-                  fontFamily: font3,
+                  // fontFamily: font3,
                 }}
               >
                 Settings
@@ -222,7 +222,7 @@ const Dashboard = () => {
                 color: "#fff",
                 fontSize: 15,
                 marginLeft: "10px",
-                fontFamily: font3,
+                // fontFamily: font3,
               }}
             >
               Log Out
@@ -382,7 +382,7 @@ const Dashboard = () => {
                 style={{
                   paddingLeft: "0px",
                   color: font_color,
-                  fontSize: "11px",
+                  fontSize: "9.5px",
                   letterSpacing: "0.7px",
                 }}
               >

@@ -40,15 +40,14 @@ const Home = () => {
         </Box>
         <Box
           sx={{
-            width: "90%",
+            width: "93%",
             textAlign: "justify",
-            fontFamily: "Cambria",
             display: "flex",
             flexDirection: "column",
             gap: "0.25rem",
           }}
         >
-          <h1 className="description" style={{ "--i": 2 }}>
+          <h1 className="description-title" style={{ "--i": 2 }}>
             THE PERFECT CHOICE FOR CHIT FUNDS
           </h1>
           <p
@@ -68,14 +67,13 @@ const Home = () => {
         <Box
           sx={{
             textAlign: "justify",
-            width: "90%",
-            fontFamily: "Cambria",
+            width: "93%",
             display: "flex",
             flexDirection: "column",
             gap: "0.25rem",
           }}
         >
-          <h1 className="description" style={{ "--i": 4 }}>
+          <h1 className="description-title" style={{ "--i": 4 }}>
             WHEN YOU SHOULD THINK OF MFC
           </h1>
           <p

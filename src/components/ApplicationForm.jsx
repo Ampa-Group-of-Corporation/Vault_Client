@@ -8469,9 +8469,8 @@ console.log(getIntroducer,"getIntroducer");
                         <InputComponent
                           isLabel
                           label={"Winner Status"}
-                          // value={editApplication?.branch}
+                          value={editApplication?.is_auction_winner}
                           size={"small"}
-                          disabled
                         />
                       </Grid>
                     </Grid>
