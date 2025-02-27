@@ -4,19 +4,19 @@
   box-sizing: border-box;
 }
 @font-face {
-  font-family: Cambria;
-  src: url('https://fonts.googleapis.com/css2?family=Cambria:wght@700&display=swap')
+  font-family: 'Cambria';
+  src: url('../src/components/assets/Fonts/KaiseiTokumin-Regular.ttf') format('truetype');
 }
 @font-face {
   font-family: 'Garet';
-  src: url("../src/components/assets/Fonts/Garet-Book.ttf") format('truetype'); /* Specify format for better compatibility */
+  src: url("../src/components/assets/Fonts/ArsenalSC-Regular.ttf") format('truetype'); /* Specify format for better compatibility */
 }
 body{
-  font-family: 'Cambria';
+  /* font-family: 'Cambria'; */
   background: #000A49;
 }
 :root {
-  --font: "Garet", system-ui, sans-serif;
+  /* --font: "Garet", system-ui, sans-serif; */
   --max-width: 1400px;
   --i-padding: 0.6rem;
   --o-padding: 1.6rem;
@@ -39,26 +39,36 @@ body{
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  height: 95vh;
+  height: 86vh;
   display: grid;
   grid-template-columns: 50% 45%;
   place-items: center;
   gap: 5rem;
   overflow: hidden;
   padding-inline: 3rem;
-  font-family: "cambria";
+  font-family: "Garet";
 }
 .primary_img{
   width: 625px;
   height: 260px;
 }
 
-.description {
+.description{
+  animation: fadeUp 0.5s linear 1 forwards;
+  animation-delay: calc(0.2s * var(--i));
+  opacity: 0;
+  padding: 0 2rem;
+  font-size: 14px;
+  font-family: "Cambria";
+}
+.description-title {
   animation: fadeUp 0.5s linear 1 forwards;
   animation-delay: calc(0.2s * var(--i));
   opacity: 0;
   padding: 0 2rem;
   font-size: 16px;
+  font-family: "Garet";
+  padding-inline-start: 30px;
 }
 
 .users-color-container {
@@ -151,12 +161,12 @@ body{
 }
 
 .item:nth-child(15) {
-  border-radius: 50% 0 50% 50%;
+  border-radius: 0% 50% 0% 0%;
   background-color: #edc27f;
 }
 .item:nth-child(16) {
   
-  border-radius: 50% 0 0 0;
+  border-radius: 50% 0% 50% 0%;
   background-color: #edc27f;
 } 
 
@@ -186,13 +196,13 @@ body{
 }
 @media screen and (min-width: 1440px) {
   .description {
-    font-size: 32px;
+    font-size: 28px;
   }
 }
 
 @media screen and (min-width: 1366px) {
   .description {
-    font-size: 21px;
+    font-size: 18px;
   }
 }
 @media screen and (max-width: 1080px) {
