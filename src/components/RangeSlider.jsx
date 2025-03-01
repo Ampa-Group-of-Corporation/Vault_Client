@@ -10,9 +10,12 @@ import { background_color } from "../utills/style";
 const IOSSlider = styled(Slider)(({ theme }) => ({
   color: "#FFFFFF",
   height: 20,
+  marginLeft:-16,
+  width: 250,
   "& .MuiSlider-thumb": {
-    height: 25,
-    width: 25,
+    height: 22,
+    width: 22,
+    marginLeft: 5,
     boxShadow: "0 0 2px 0px rgba(0, 0, 0, 0.1)",
     "&:focus, &:hover, &.Mui-active": {
       boxShadow: "0px 0px 3px 1px rgba(0, 0, 0, 0.1)",
@@ -25,10 +28,14 @@ const IOSSlider = styled(Slider)(({ theme }) => ({
   "& .MuiSlider-rail": {
     opacity: 0.5,
     backgroundColor: "#0A1450",
+    // marginLeft:30,
+    width: 250,
   },
   "& .css-ttgsjq-MuiSlider-track": {
     backgroundColor: "#bac1c796",
-    height: 14,
+    height: 11,
+    width: 250,
+    // marginLeft:35,
   },
 }));
 
@@ -104,7 +111,7 @@ export default function RangeSlider({ onChange, rangeLabel, rangeStyle }) {
                 fontFamily: "garet",
                 fontWeight: "500",
                 padding: "5px 16px 2px",
-                margin: 1,
+                marginLeft: -35,
               }}
             >
               0%
@@ -119,7 +126,7 @@ export default function RangeSlider({ onChange, rangeLabel, rangeStyle }) {
                 fontFamily: "garet",
                 fontWeight: "500",
                 padding: "4px 11px 2px",
-                margin: 1,
+                marginRight: -2,
               }}
             >
               100%
@@ -142,13 +149,16 @@ export default function RangeSlider({ onChange, rangeLabel, rangeStyle }) {
               size="small"
               value={Number(value[0])}
               inputProps={{ min: 0, max: value[1] - 1 }}
+              style={{height:42}}
               sx={{
                 backgroundColor: background_color,
                 borderRadius: "5px",
                 "& .MuiOutlinedInput-root": {
-                  height: "50px",
-                  width: "100px",
-                  padding: 3,
+                  height: "40px",
+                  width: "70px",
+                  padding: 1,
+                  marginTop: "10px",
+                  marginLeft: "4px",
                   color: "#fff",
                   "& fieldset": {
                     border: "none",
@@ -176,13 +186,16 @@ export default function RangeSlider({ onChange, rangeLabel, rangeStyle }) {
               size="small"
               value={Number(value[1])}
               inputProps={{ min: value[0] + 1, max: 100 }}
+              style={{height:42}}
               sx={{
                 backgroundColor: background_color,
                 borderRadius: "5px",
                 "& .MuiOutlinedInput-root": {
-                  height: "50px",
-                  width: "100px",
-                  padding: 2.7,
+                  height: "40px",
+                  width: "71px",
+                  padding: 1,
+                  marginTop: "10px",
+                  marginLeft: "3px",
                   color: "#fff",
                   "& fieldset": {
                     border: "none",

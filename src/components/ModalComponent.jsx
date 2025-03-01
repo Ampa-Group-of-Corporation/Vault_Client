@@ -326,8 +326,6 @@ const ModalComponent = ({
             filteredApplication?.installment_dues?.length === 0
               ? 0
               : filteredApplication?.installment_dues?.length - 1;
-          console.log("remainingAmount===", remainingAmount);
-
           const latestPaidIns = filteredApplication?.installment_dues
             ?.filter((item) => {
               if (item?.ins_paid === "paid") {
@@ -357,8 +355,6 @@ const ModalComponent = ({
       }
     }
   };
-
-  console.log(removalQuery, "removalQuery");
   const handleRemovalSubmit = async () => {
     if (
       !removalQuery.chit_id ||
@@ -605,9 +601,14 @@ const ModalComponent = ({
     );
   };
 
-  const handleAddEntity = async (entityType, resourceType, fetchResourceType, successMessage, errorMessage) => {
-   
-    if (inputFields.some(field => !field?.value.trim())) {
+  const handleAddEntity = async (
+    entityType,
+    resourceType,
+    fetchResourceType,
+    successMessage,
+    errorMessage
+  ) => {
+    if (inputFields.some((field) => !field?.value.trim())) {
       return toast.error("Please fill in all the values");
     }
     const payload = {
@@ -615,7 +616,7 @@ const ModalComponent = ({
       created_by: role,
     };
     try {
-      console.log(payload,"payload uploaded");
+      console.log(payload, "payload uploaded");
       await dispatch(
         createDynamicResource({
           resourceType,
@@ -903,13 +904,12 @@ const ModalComponent = ({
     alert("Final Removal");
   };
   const getCancelText = (selectedProp, role) => {
-    const suitRemoveProps  = selectedData ? Object.keys(selectedData).length : 0
+    const suitRemoveProps = selectedData ? Object.keys(selectedData).length : 0;
     const specialCases = {
       auction_winner_details: "Rejected",
       suretyCreation: "ReConsider",
       seriesCretion: role === "Admin" ? "Reject" : "Cancel",
-      suitRemovalCreation: suitRemoveProps === 0 ? "Cancel" : "Reject" ,
-      
+      suitRemovalCreation: suitRemoveProps === 0 ? "Cancel" : "Reject",
     };
     return specialCases[selectedProp] || "Cancel";
   };
@@ -926,23 +926,23 @@ const ModalComponent = ({
         "General Manager-Development",
         "Senior Manager-Development",
       ].includes(role);
-    
+
       if (isDevRole && !selectedData?.chit_id) return "Submit";
-    
+
       if (
         role === "General Manager-Development" &&
         !selectedData?.removal_first_approval
       ) {
         return "Accept";
       }
-    
+
       if (
         role === "Senior Manager-Development" &&
         !selectedData?.removal_final_approval
       ) {
         return "Accept";
       }
-    
+
       if (
         role === "General Manager-Development" ||
         role === "Senior Manager-Development"
@@ -950,7 +950,7 @@ const ModalComponent = ({
         return "Cancel";
       }
     }
-    
+
     if (selectedProp === "transferCreation") {
       const isDevRole = [
         "emp_id",
@@ -2547,6 +2547,8 @@ const ModalComponent = ({
             )}
             {getActionText(selectedProp, role, selectedData) && (
               <TouchButton
+                success
+                variant="contained"
                 text={getActionText(selectedProp, role, selectedData)}
                 onClick={getActionHandler(selectedProp, role, selectedData)}
                 size="small"

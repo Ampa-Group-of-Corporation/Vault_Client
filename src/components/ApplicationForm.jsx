@@ -2351,7 +2351,7 @@ console.log(getIntroducer,"getIntroducer");
                           )
                         }
                         value={sliderValue}
-                        rangeLabel={"Min Bid - Max Bid"}
+                        rangeLabel={"Bid Range"}
                       />
                       </>
                   </Grid>

@@ -50,7 +50,7 @@ const Application = () => {
   const applications = useSelector(
     (state) => state.resource.globalStore.getAllApplications
   );
- 
+
   const getMainApplication = useSelector((state) =>
     getResourceCode(state, "getMainApplication")
   );
@@ -133,9 +133,13 @@ const Application = () => {
     name: item?.branch,
   }));
   const allAplicationHeading = [
-    { id: 1, head: "s_no" ,transform: (index) => {
-      return index + 1;
-    }},
+    {
+      id: 1,
+      head: "s_no",
+      transform: (index) => {
+        return index + 1;
+      },
+    },
     { id: 2, head: "lot_no" },
     { id: 3, head: "chit_id" },
     { id: 4, head: "branch" },
@@ -229,39 +233,41 @@ const Application = () => {
     }
   };
 
-    const handleTransferApproved = async (id) => {
-      const PostData = {
-        updated_by: role,
-        ...(role === "General Manager-Development"
-          ? { transfer_first_approval: true }
-          : role === "Senior Manager-Development"
-          ? { transfer_final_approval: true }
-          : null),
-      };
-      const response = await dispatch(
-        createDynamicResource({
-          resourceType:
-            role === "General Manager-Development"
-              ? "transferFirstApproval"
-              : role === "Senior Manager-Development"
-              ? "transferFinalApproval"
-              : null,
-          applicantId: id,
-          data: PostData,
-          successMessage: "Transfer approved successfully",
-          errorMessage: "Failed to approve transfer",
+  const handleTransferApproved = async (id) => {
+    const PostData = {
+      updated_by: role,
+      ...(role === "General Manager-Development"
+        ? { transfer_first_approval: true }
+        : role === "Senior Manager-Development"
+        ? { transfer_final_approval: true }
+        : null),
+    };
+    const response = await dispatch(
+      createDynamicResource({
+        resourceType:
+          role === "General Manager-Development"
+            ? "transferFirstApproval"
+            : role === "Senior Manager-Development"
+            ? "transferFinalApproval"
+            : null,
+        applicantId: id,
+        data: PostData,
+        successMessage: "Transfer approved successfully",
+        errorMessage: "Failed to approve transfer",
+      })
+    );
+    if (response?.payload?.status === 200) {
+      setModalOpen(false);
+      setModalType("");
+      await dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllTransferedApplications",
         })
       );
-      if (response?.payload?.status === 200) {
-        setModalOpen(false);
-        setModalType("");
-        await dispatch(fetchDynamicResource({
-          resourceType:"getAllTransferedApplications"
-        }))
-      } else {
-        console.error("Failed to approve transfer");
-      }
-    };
+    } else {
+      console.error("Failed to approve transfer");
+    }
+  };
 
   const fillteredApp = applications?.filter(
     (app) =>
@@ -862,19 +868,11 @@ const Application = () => {
                         }}
                       >
                         <TouchButton
-                          text={"Add"}
+                          success
+                          variant="contained"
                           sx={{ float: "right" }}
                           onClick={openTransferModal}
-                          touchStyle={{
-                            background: success,
-                            "& .css-6h10dy-MuiButtonBase-root-MuiButton-root:hover":
-                              {
-                                background: "#32a852",
-                              },
-                            "&:hover": {
-                              background: "#32a852",
-                            },
-                          }}
+                          text={"Add"}
                         />
                         <Button
                           variant="contained"
