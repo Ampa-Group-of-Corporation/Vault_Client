@@ -58,7 +58,10 @@ const Dashboard = () => {
       id: 5,
       head: "approved_status",
       transform: (e) => {
-        if ((role === "Admin" || role === "admin" )&& selectedSeries.approved_status === "PENDING") {
+        if (
+          (role === "Admin" || role === "admin") &&
+          selectedSeries.approved_status === "PENDING"
+        ) {
           setAdminOpen(true);
           // setLoading(true);
         }
@@ -66,7 +69,7 @@ const Dashboard = () => {
           setSelectedSeries(false);
           {
             // role === "Admin"
-            (role === "Admin" || role === "admin" )
+            role === "Admin" || role === "admin"
               ? setAdminModal(true)
               : Swal.fire({
                   title: "Warning",
@@ -183,7 +186,7 @@ const Dashboard = () => {
 
     return dateMatch && chitIdMatch && statusMatch;
   });
- console.log(filterData,"filterData===");
+  console.log(filterData, "filterData===");
   const handleAdminOpen = (data) => {
     setSelectedSeries(data);
     setSelectedAdmin(data);
@@ -254,7 +257,7 @@ const Dashboard = () => {
 
   return (
     <div>
-      {loadingRedux && <Loader /> }
+      {loadingRedux && <Loader />}
       <Card sx={{ background: background_color }}>
         <Box>
           <Grid container spacing={2} p={1}>
@@ -290,10 +293,17 @@ const Dashboard = () => {
               <Box sx={{ display: "flex" }}>
                 {" "}
                 {role !== "Admin" && (
+                  // <TouchButton
+                  //   text={"Add"}
+                  //   onClick={handleSeriesModalOpen}
+                  //   style={{ marginTop: 3 }}
+                  // />
                   <TouchButton
-                    text={"Add"}
-                    onClick={handleSeriesModalOpen}
+                    success
+                    variant="contained"
                     style={{ marginTop: 3 }}
+                    onClick={handleSeriesModalOpen}
+                    text={"Add"}
                   />
                 )}
                 &nbsp; &nbsp;
@@ -319,29 +329,29 @@ const Dashboard = () => {
               </Box>
             </Grid>
           </Grid>
-          <Box p={1}>  
-              <TableComponent
-                heading={heading}
-                rows={filterData}
-                selectedData={handleAdminOpen}
-                openModal
-              />
+          <Box p={1}>
+            <TableComponent
+              heading={heading}
+              rows={filterData}
+              selectedData={handleAdminOpen}
+              openModal
+            />
           </Box>
           <ModalComponent
             title={"Create Group"}
             open={modelCreation}
             onClose={handleonCloseModal}
-            selectedProp = "seriesCretion"
+            selectedProp="seriesCretion"
             // selectedData={modelCreation}
             width={"400px"}
             update={getAllGroupsDetails}
           />
-          {(role === "Admin" || role === "admin" ) && (
+          {(role === "Admin" || role === "admin") && (
             <ModalComponent
               title={"Admin Approval Status"}
               open={adminOpen}
               onClose={() => setAdminOpen(false)}
-              selectedProp = "seriesCretion"
+              selectedProp="seriesCretion"
               selectedData={selectedAdmin}
               width={"400px"}
               update={getAllGroupsDetails}
