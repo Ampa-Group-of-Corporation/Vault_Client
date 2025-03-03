@@ -6,9 +6,6 @@ const TouchButton = ({ disable, text, onClick, error, warning, success,style,tou
     <div>
       <Box
         sx={{
-          // marginTop: "23px",
-          // display: "flex",
-          // justifyContent: "flex-end",
           ...style,
         }}
       >
@@ -20,9 +17,10 @@ const TouchButton = ({ disable, text, onClick, error, warning, success,style,tou
           size={size}
           sx={{
             backgroundImage: 
-            error? " linear-gradient(315deg, #e42d34 0%, #d74e4e 74%)":
-            success?"linear-gradient(180deg, #32a852 0%, #1e7a39 50%)":warning?'linear-gradient(90deg, #B2BEB5 0%, #8E998E 100%)':
-             "linear-gradient(180deg, #32a852 0%, #1e7a39 50%)",
+            error? "linear-gradient(180deg, #e42d34 0%,rgb(172, 6, 6) 50%)":
+            success? "linear-gradient(180deg, #32a852 0%, #1e7a39 50%)":
+            warning? 'linear-gradient(180deg, #B2BEB5 0%,rgb(99, 98, 98) 50%)':
+             "linear-gradient(180deg, rgb(243 178 53) 0%, #cd7e03 50%)",
             fontWeight: "500",
             fontFamily:"Garet",
             textTransform: "capitalize",

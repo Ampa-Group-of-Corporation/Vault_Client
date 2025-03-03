@@ -105,13 +105,12 @@ export default function RangeSlider({ onChange, rangeLabel, rangeStyle }) {
               style={{
                 color: "#ffff",
                 background: background_color,
-                borderRadius: 13,
-                width: 46,
+                borderRadius: 3,
+                width: 40,
                 fontSize: 11,
-                fontFamily: "garet",
                 fontWeight: "500",
-                padding: "5px 16px 2px",
-                marginLeft: -35,
+                padding: "4px 12px 2px",
+                marginLeft:"-35px"
               }}
             >
               0%
@@ -120,13 +119,11 @@ export default function RangeSlider({ onChange, rangeLabel, rangeStyle }) {
               style={{
                 color: "#ffff",
                 background: background_color,
-                borderRadius: 10,
-                width: 50,
+                borderRadius: 3,
+                width: 40,
                 fontSize: 11,
-                fontFamily: "garet",
                 fontWeight: "500",
-                padding: "4px 11px 2px",
-                marginRight: -2,
+                padding: "4px 8px 2px",
               }}
             >
               100%
@@ -149,14 +146,14 @@ export default function RangeSlider({ onChange, rangeLabel, rangeStyle }) {
               size="small"
               value={Number(value[0])}
               inputProps={{ min: 0, max: value[1] - 1 }}
-              style={{height:42}}
+              style={{height:40}}
               sx={{
                 backgroundColor: background_color,
-                borderRadius: "5px",
+                borderRadius: "4px",
                 "& .MuiOutlinedInput-root": {
-                  height: "40px",
-                  width: "70px",
-                  padding: 1,
+                  height: "30px",
+                  width: "65px",
+                  padding: 0.9,
                   marginTop: "10px",
                   marginLeft: "4px",
                   color: "#fff",
@@ -164,16 +161,20 @@ export default function RangeSlider({ onChange, rangeLabel, rangeStyle }) {
                     border: "none",
                   },
                 },
+                "& .css-1n4twyu-MuiInputBase-input-MuiOutlinedInput-input":{
+                  fontFamily:"Garet",
+                },
                 "& .MuiInputLabel-root": {
                   color: "#fff",
                 },
 
                 ".css-1jy569b-MuiFormLabel-root-MuiInputLabel-root": {
                   position: "absolute",
-                  left: -9,
+                  left: -10,
                   top: "10px",
                   fontSize: "14px",
                   fontWeight: "500",
+                  fontFamily: "Garet",
                 },
               }}
             />
@@ -186,30 +187,34 @@ export default function RangeSlider({ onChange, rangeLabel, rangeStyle }) {
               size="small"
               value={Number(value[1])}
               inputProps={{ min: value[0] + 1, max: 100 }}
-              style={{height:42}}
+              style={{height:40}}
               sx={{
                 backgroundColor: background_color,
-                borderRadius: "5px",
+                borderRadius: "4px",
                 "& .MuiOutlinedInput-root": {
-                  height: "40px",
-                  width: "71px",
-                  padding: 1,
+                  height: "30px",
+                  width: "65px",
+                  padding: 0.7,
                   marginTop: "10px",
-                  marginLeft: "3px",
+                  marginLeft: "2px",
                   color: "#fff",
                   "& fieldset": {
                     border: "none",
                   },
+                },
+                "& .css-1n4twyu-MuiInputBase-input-MuiOutlinedInput-input":{
+                  fontFamily:"Garet",
                 },
                 "& .MuiInputLabel-root": {
                   color: "#ffff",
                 },
                 ".css-1jy569b-MuiFormLabel-root-MuiInputLabel-root": {
                   position: "absolute",
-                  left: -9,
+                  left: -10,
                   top: "10px",
                   fontSize: "14px",
                   fontWeight: "500",
+                  fontFamily: "Garet",
                 },
               }}
             />
