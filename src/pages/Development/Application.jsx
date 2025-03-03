@@ -135,7 +135,7 @@ const Application = () => {
   const allAplicationHeading = [
     {
       id: 1,
-      head: "s_no",
+      head: "applicant_id",
       transform: (index) => {
         return index + 1;
       },
@@ -239,8 +239,8 @@ const Application = () => {
       ...(role === "General Manager-Development"
         ? { transfer_first_approval: true }
         : role === "Senior Manager-Development"
-        ? { transfer_final_approval: true }
-        : null),
+          ? { transfer_final_approval: true }
+          : null),
     };
     const response = await dispatch(
       createDynamicResource({
@@ -248,8 +248,8 @@ const Application = () => {
           role === "General Manager-Development"
             ? "transferFirstApproval"
             : role === "Senior Manager-Development"
-            ? "transferFinalApproval"
-            : null,
+              ? "transferFinalApproval"
+              : null,
         applicantId: id,
         data: PostData,
         successMessage: "Transfer approved successfully",
@@ -353,22 +353,22 @@ const Application = () => {
     selected === 2
       ? getTransferedApplications?.data
       : selected === 4
-      ? local.formattedData?.filter((e) => {
+        ? local.formattedData?.filter((e) => {
           const chitIdMatch = removalState.filteredall
             ? e.branch
-                ?.toLowerCase()
-                .includes(removalState.filteredall.toLowerCase())
+              ?.toLowerCase()
+              .includes(removalState.filteredall.toLowerCase())
             : true;
 
           const filteredName = removalState.searchFilter
             ? e.name
-                ?.toLowerCase()
-                .includes(removalState.searchFilter.toLowerCase())
+              ?.toLowerCase()
+              .includes(removalState.searchFilter.toLowerCase())
             : true;
 
           return chitIdMatch && filteredName;
         })
-      : [];
+        : [];
 
   const rejectdFilter = rejectedApp?.filter((e) => {
     const chitIdMatch = rejectState.filteredall
@@ -685,10 +685,10 @@ const Application = () => {
     modalType === "transfer"
       ? "transferCreation"
       : modalType === "removal"
-      ? "removalCreation"
-      : modalType === "surety"
-      ? "suretyCreation"
-      : "";
+        ? "removalCreation"
+        : modalType === "surety"
+          ? "suretyCreation"
+          : "";
   return (
     <div>
       {loadingRedux && <Loader />}
@@ -765,33 +765,12 @@ const Application = () => {
                           size={"small"}
                         />
                       </Grid>
-                      {/* <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                          <DateComponent
-                            label={"Date"}
-                            format={"DD-MM-YYYY"}
-                            onChange={(date) => setSelectedDate(date)}
-                          />
-                        </Grid> */}
-                      <Box
-                        sx={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "2rem",
-                        }}
-                      >
-                        <Button
-                          variant="contained"
+                      <Box sx={{ display: "flex", alignItems: "center", gap: "2rem", marginTop: 5 }}>
+                        <TouchButton
+                          error
+                          text={"Reset"}
                           onClick={handleReset}
-                          sx={{
-                            marginTop: 5,
-                            background: "red",
-                            "&:hover": {
-                              background: "red",
-                            },
-                          }}
-                        >
-                          Reset
-                        </Button>
+                        />
                       </Box>
                     </Grid>
                     <TableComponent
@@ -874,18 +853,12 @@ const Application = () => {
                           onClick={openTransferModal}
                           text={"Add"}
                         />
-                        <Button
-                          variant="contained"
+                        <TouchButton
+                          error
+                          text={"Reset"}
                           onClick={handleReset}
-                          sx={{
-                            background: "red",
-                            "&:hover": {
-                              background: "red",
-                            },
-                          }}
-                        >
-                          Reset
-                        </Button>
+                        />
+
                       </Grid>
                     </Grid>
                     <TableComponent
@@ -921,32 +894,16 @@ const Application = () => {
                         />
                       </Box>
                       <Box
-                        sx={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "2rem",
-                        }}
-                      >
-                        <Button
-                          variant="contained"
+                        sx={{ display: "flex", alignItems: "center", gap: "2rem", marginTop: 3, }}>
+                        <TouchButton
+                          error
+                          text={"Reset"}
                           onClick={handleReset}
-                          sx={{
-                            marginTop: 3,
-                            background: "red",
-                            "&:hover": {
-                              background: "red",
-                            },
-                          }}
-                        >
-                          Reset
-                        </Button>
+                        />
                         {getapplicantids?.length !== 0 && (
-                          <Box
+                          <TouchButton text={"Convert"}
                             onClick={handleConvert}
-                            sx={{ marginTop: "1.2rem" }}
-                          >
-                            <TouchButton text={"Convert"} />
-                          </Box>
+                          />
                         )}
                       </Box>
                     </Box>
@@ -1005,34 +962,13 @@ const Application = () => {
                         onChange={handleSearch}
                       />
                     </Grid>
-                    {/* <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                          <DateComponent
-                            label={"Date"}
-                            format={"DD-MM-YYYY"}
-                            onChange={(date) => setSelectedDate(date)}
-                          />
-                        </Grid> */}
-                    <Box
-                      sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "2rem",
-                      }}
-                    >
-                      <Button
-                        variant="contained"
-                        onClick={handleReset}
-                        sx={{
-                          marginTop: 5,
-                          background: "red",
-                          "&:hover": {
-                            background: "red",
-                          },
-                        }}
-                      >
-                        Reset
-                      </Button>
-                    </Box>
+                      <Box sx={{ display: "flex", alignItems: "center", gap: "2rem", marginTop: 5 }}>
+                        <TouchButton
+                          error
+                          text={"Reset"}
+                          onClick={handleReset}
+                        />
+                      </Box>
                   </Grid>
                   {loadingRedux ? (
                     <Dialog
@@ -1063,7 +999,7 @@ const Application = () => {
                       selectedProp="suitRemovalCreation"
                       selectedData={selectedRemoval}
                       width={"440px"}
-                      // update={getRemoval}
+                    // update={getRemoval}
                     />
                   </Box>
                 </Box>
@@ -1103,27 +1039,13 @@ const Application = () => {
                         onChange={handleSearch}
                       />
                     </Grid>
-                    <Box
-                      sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "2rem",
-                      }}
-                    >
-                      <Button
-                        variant="contained"
-                        onClick={handleReset}
-                        sx={{
-                          marginTop: 5,
-                          background: "red",
-                          "&:hover": {
-                            background: "red",
-                          },
-                        }}
-                      >
-                        Reset
-                      </Button>
-                    </Box>
+                    <Box sx={{ display: "flex", alignItems: "center", gap: "2rem", marginTop: 5 }}>
+                        <TouchButton
+                          error
+                          text={"Reset"}
+                          onClick={handleReset}
+                        />
+                      </Box>
                   </Grid>
                   <TableComponent
                     heading={local.rejectedHeadings}
@@ -1162,26 +1084,12 @@ const Application = () => {
                           onChange={handleSearch}
                         />
                       </Grid>
-                      <Box
-                        sx={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "2rem",
-                        }}
-                      >
-                        <Button
-                          variant="contained"
+                      <Box sx={{ display: "flex", alignItems: "center", gap: "2rem", marginTop: 5 }}>
+                        <TouchButton
+                          error
+                          text={"Reset"}
                           onClick={handleReset}
-                          sx={{
-                            marginTop: 5,
-                            background: "red",
-                            "&:hover": {
-                              background: "red",
-                            },
-                          }}
-                        >
-                          Reset
-                        </Button>
+                        />
                       </Box>
                     </Grid>
                     <TableComponent
@@ -1224,26 +1132,12 @@ const Application = () => {
                           onChange={handleSearch}
                         />
                       </Grid>
-                      <Box
-                        sx={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "2rem",
-                        }}
-                      >
-                        <Button
-                          variant="contained"
+                      <Box sx={{ display: "flex", alignItems: "center", gap: "2rem", marginTop: 5 }}>
+                        <TouchButton
+                          error
+                          text={"Reset"}
                           onClick={handleReset}
-                          sx={{
-                            marginTop: 5,
-                            background: "red",
-                            "&:hover": {
-                              background: "red",
-                            },
-                          }}
-                        >
-                          Reset
-                        </Button>
+                        />
                       </Box>
                     </Grid>
                     <TableComponent
@@ -1276,10 +1170,10 @@ const Application = () => {
           modalType === "transfer"
             ? "Transfer Details"
             : modalType === "removal"
-            ? "Removal Details"
-            : modalType === "surety"
-            ? "Surety Details"
-            : ""
+              ? "Removal Details"
+              : modalType === "surety"
+                ? "Surety Details"
+                : ""
         }
         width={"400px"}
       />

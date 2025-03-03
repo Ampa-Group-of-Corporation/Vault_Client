@@ -72,11 +72,11 @@ const Dashboard = () => {
             role === "Admin" || role === "admin"
               ? setAdminModal(true)
               : Swal.fire({
-                  title: "Warning",
-                  text: "Admin need to accept for upcoming changes!",
-                  icon: "warning",
-                  confirmButtonText: "OK",
-                });
+                title: "Warning",
+                text: "Admin need to accept for upcoming changes!",
+                icon: "warning",
+                confirmButtonText: "OK",
+              });
           }
         } else if (
           (selectedSeries && selectedSeries.approved_status === "REJECTED") ||
@@ -104,8 +104,8 @@ const Dashboard = () => {
                     e === "APPROVED"
                       ? "#58e458"
                       : e === "REJECTED"
-                      ? "#dd2a2a"
-                      : "yellow",
+                        ? "#dd2a2a"
+                        : "yellow",
                 }}
               >
                 {e}
@@ -124,7 +124,7 @@ const Dashboard = () => {
       },
       transform: (rowData) => {
         const matchedGroup = getGroups?.find((item) => {
-          return item?.chit_id === rowData && (item?.active_status === "Ready to Start" || item?.active_status === "Started"); 
+          return item?.chit_id === rowData && (item?.active_status === "Started");
         });
 
         if (matchedGroup) {
@@ -134,9 +134,9 @@ const Dashboard = () => {
               <TouchButton
                 text={"View App's"}
                 touchStyle={{
-                  background: "#6082b6 ",
+                  background: "linear-gradient(180deg, rgb(243 178 53) 0%, #cd7e03 50%);",
                   "&:hover": {
-                    background: "#6082b6",
+                    background: "linear-gradient(180deg, rgb(243 178 53) 0%, #cd7e03 50%);",
                   },
                 }}
               />
@@ -290,42 +290,21 @@ const Dashboard = () => {
               />
             </Grid>
             <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
-              <Box sx={{ display: "flex" }}>
+              <Box sx={{ display: "flex", marginTop: 3 }}>
                 {" "}
                 {role !== "Admin" && (
-                  // <TouchButton
-                  //   text={"Add"}
-                  //   onClick={handleSeriesModalOpen}
-                  //   style={{ marginTop: 3 }}
-                  // />
                   <TouchButton
                     success
-                    variant="contained"
-                    style={{ marginTop: 3 }}
                     onClick={handleSeriesModalOpen}
                     text={"Add"}
                   />
                 )}
                 &nbsp; &nbsp;
-                <Button
-                  variant="contained"
+                <TouchButton
+                  error
+                  text={"Reset"}
                   onClick={handleReset}
-                  sx={{
-                    marginTop: 3,
-                    background: "red",
-                    fontFamily:"Garet",
-                    fontWeight:500,
-                    fontSize:13,
-              
-  
-
-                    "&:hover": {
-                      background: "red",
-                    },
-                  }}
-                >
-                  Reset
-                </Button>
+                />
               </Box>
             </Grid>
           </Grid>

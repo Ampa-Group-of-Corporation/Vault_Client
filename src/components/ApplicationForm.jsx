@@ -5261,6 +5261,7 @@ console.log(getIntroducer,"getIntroducer");
                                           fontSize: "1rem",
                                           color: "#b1d0e0",
                                           fontWeight: 400,
+                                          fontFamily:"Garet"
                                         }}
                                       >
                                         Registered Security Bond
@@ -5271,6 +5272,7 @@ console.log(getIntroducer,"getIntroducer");
                                         display: "flex",
                                         alignItems: "center",
                                         gap: "4px",
+                                         fontFamily:"Garet"
                                       }}
                                     >
                                       <Checkbox
@@ -5299,6 +5301,7 @@ console.log(getIntroducer,"getIntroducer");
                                         display: "flex",
                                         alignItems: "center",
                                         gap: "4px",
+                                         fontFamily:"Garet"
                                       }}
                                     >
                                       <Checkbox

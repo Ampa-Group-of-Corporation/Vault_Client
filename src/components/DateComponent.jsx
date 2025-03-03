@@ -23,8 +23,6 @@ const DateComponent = ({
     height: "37px",
     backgroundColor: "rgba(255,255,255,0.07)",
     color: "#fff",
-    fontSize: 18,
-    fontWeight: 700,
     cursor: "pointer",
     border: "white",
     borderRadius: "3px",
@@ -39,8 +37,9 @@ const DateComponent = ({
     },
     ".MuiInputBase-input": {
       color: "#ffffff !important",
-      fontSize: "14px",
+      fontSize: "10px",
       fontWeight: "700",
+      fontFamily:"cambria",
       WebkitTextFillColor: "#ffffff !important",
     },
     ".MuiStack-root": {
@@ -61,24 +60,38 @@ const DateComponent = ({
     "& .MuiPaper-root": {
       backgroundColor: "rgba(255, 255, 255, 0.13)",
       color: "#fff",
-      borderRadius: "8px",
+      borderRadius: "1px",
       padding: "10px",
       backdropFilter: "blur(10px)",
+          font:"Garet",
+
     },
     "& .MuiSvgIcon-root": {
       color: "#e5e5e5",
     },
     "& .css-rhmlg1-MuiTypography-root-MuiDayCalendar-weekDayLabel": {
       color: "rgb(228, 187, 109)",
+      fontFamily:"Garet",
+      fontWeight:"600"
     },
     "& .css-1wy8uaa-MuiButtonBase-root-MuiPickersDay-root": {
       color: "#e5e5e5",
-      fontWeight: "600",
+      fontWeight: "500",
+      fontFamily:"Cambria",
     },
     "& .MuiPickersDay-root.Mui-disabled": {
       color: "#ffffff",
       WebkitTextFillColor: "#ffffff",
     },
+    // "& .css-23p0if-MuiButtonBase-root-MuiPickersDay-root:not(.Mui-selected)": {
+    //   color: "#ffffff",
+    //   border:"1px rgb(228, 187, 109)",
+    //   borderRadius:"50%"
+    // },
+    "& .css-dplwbx-MuiPickersCalendarHeader-label": {
+    marginRight: 6,
+    fontFamily: 'Garet',
+}
   };
   const handleChange = (date) => {
     const dateValue = date?.toISOString();

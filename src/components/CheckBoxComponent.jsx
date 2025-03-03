@@ -50,9 +50,13 @@ const CheckBoxComponent = ({
             padding: 0,
           },
           "& .MuiFormControlLabel-label": {
-            fontSize: "16px",
+            fontSize: "13px",
             padding: "1px",
+            fontFamily:"Garet",
           },
+          "& .css-1gvi2va-MuiGrid-root":{
+            fontFamily:"Garet"
+          }
         }}
       />
     </Box>

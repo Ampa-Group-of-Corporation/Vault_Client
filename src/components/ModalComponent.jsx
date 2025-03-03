@@ -2532,8 +2532,8 @@ const ModalComponent = ({
               justifyContent: "space-between",
               alignItems: "center",
               flexWrap: "wrap",
-              padding: "1rem 0px",
-              marginTop: "1rem",
+              padding: "0.3rem 0px",
+              // marginTop: "1rem",
             }}
           >
             {getCancelText(selectedProp, role) && (

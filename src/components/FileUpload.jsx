@@ -6,8 +6,9 @@ import { text_color } from "../utills/style";
 const FileUploadContainer = styled.div`
   display: block;
   text-align: center;
-  font-family: Helvetica, Arial, sans-serif;
   font-size: 12px;
+  font-family:"Garet";
+  font-weight:600;
 `;
 
 const FileSelect = styled.div`
