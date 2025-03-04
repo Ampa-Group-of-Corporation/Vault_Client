@@ -1151,14 +1151,6 @@ const ModalComponent = ({
                 </Grid>
                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                   <InputComponent
-                    value={selectedData?.member_id}
-                    isLabel
-                    label={"Member Id"}
-                    size={"small"}
-                  />
-                </Grid>
-                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                  <InputComponent
                     value={selectedData?.chit_amount}
                     isLabel
                     label={"Chit Amount"}
@@ -1191,7 +1183,7 @@ const ModalComponent = ({
                 </Grid>
                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                   <InputComponent
-                    value={selectedData?.bid_amount}
+                    value={selectedData?.total_dividend}
                     isLabel
                     label={"Dividend"}
                     size={"small"}
@@ -1199,28 +1191,13 @@ const ModalComponent = ({
                 </Grid>
                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                   <InputComponent
-                    value={selectedData?.u_dividend_B_F}
-                    isLabel
-                    label={"U.Dividend B/F"}
-                    size={"small"}
-                  />
-                </Grid>
-                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                  <InputComponent
-                    value={selectedData?.dividend}
+                    value={selectedData?.total_dividend}
                     isLabel
                     label={"Net Dividend"}
                     size={"small"}
                   />
                 </Grid>
-                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                  <InputComponent
-                    value={selectedData?.u_dividend_B_F}
-                    isLabel
-                    label={"U.Dividend C/F"}
-                    size={"small"}
-                  />
-                </Grid>
+
                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                   <InputComponent
                     value={selectedData?.dividend_per_person}
@@ -1245,10 +1222,6 @@ const ModalComponent = ({
                     size={"small"}
                   />
                 </Grid>
-                {/* <Grid item xl={12} lg={12} md={12} sm={12} xs={12} sx={{  position:'sticky',
-                  bottom:'0',background:'rgba(255, 255, 255, 0.13)', backdropFilter: "blur(10px)"}}>
-              
-            </Grid> */}
               </Grid>
             )}
             {selectedProp === "suretyCreation" && (
