@@ -41,7 +41,7 @@ import dayjs from "dayjs";
 import Swal from "sweetalert2";
 import { Button } from "antd";
 import local from "../utills/LocalDatabase";
-import useValidation from "../middleware/useValidation"
+import useValidation from "../middleware/useValidation";
 
 const Container = styled.div`
   width: 100%;
@@ -858,7 +858,7 @@ const ApplicationForm = ({
       });
       return;
     }
-  
+
     if (editApplication?.app_first_approval === false) {
       Swal.fire({
         title: "Warning",
@@ -869,10 +869,13 @@ const ApplicationForm = ({
       return;
     }
     const payload = {
-       app_final_approval: true,
-    }
+      app_final_approval: true,
+    };
     try {
-      const response = await instance.post(`finalApplicationApproval?applicant_id=${selectedData?.applicant_id}`,payload);
+      const response = await instance.post(
+        `finalApplicationApproval?applicant_id=${selectedData?.applicant_id}`,
+        payload
+      );
       if (response.status === 200) {
         Swal.fire({
           title: "Success",
@@ -886,23 +889,29 @@ const ApplicationForm = ({
             resourceType: `preApplication?applicant_id=${selectedData?.applicant_id}&chit_id=${selectedData?.chit_id}`,
           })
         );
-        await dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
+        await dispatch(
+          fetchDynamicResource({ resourceType: "getAllApplications" })
+        );
         if (preAppResponse.status === 200) {
-          await dispatch(fetchDynamicResource({ resourceType: "getAllUnpaidDues" }));
+          await dispatch(
+            fetchDynamicResource({ resourceType: "getAllUnpaidDues" })
+          );
         }
       }
     } catch (error) {
       console.error("An error occurred:", error);
-  
+
       Swal.fire({
         title: "Error",
-        text: error.response?.data?.message || error.message || "Something went wrong. Please try again.",
+        text:
+          error.response?.data?.message ||
+          error.message ||
+          "Something went wrong. Please try again.",
         icon: "error",
         confirmButtonText: "OK",
       });
     }
   };
-  
 
   const handlePaidFirstApproval = async () => {
     if (role !== "Cashier-Collection") {
@@ -1039,7 +1048,7 @@ const ApplicationForm = ({
     if (
       role !== "Senior Manager-Human Resource" &&
       role !== "Admin" &&
-      role !== "Associates-Development" && 
+      role !== "Associates-Development" &&
       role !== "General Manager-Human Resource"
     ) {
       Swal.fire({
@@ -1277,7 +1286,7 @@ const ApplicationForm = ({
     id: index + 1,
     name: e.full_name,
   }));
-console.log(getIntroducer,"getIntroducer");
+  console.log(getIntroducer, "getIntroducer");
   const getrefCode = employeeList?.find(
     (e) => e.full_name === refCode
   )?.ref_code;
@@ -1363,7 +1372,7 @@ console.log(getIntroducer,"getIntroducer");
   }, []);
 
   const { validationData } = useValidation();
-  
+
   const handleSaveApplication = async () => {
     if (
       role !== "Senior Manager-Development" &&
@@ -1397,7 +1406,8 @@ console.log(getIntroducer,"getIntroducer");
 
     if (!isValidation) return;
 
-    const isValid = validateFields("personal_details") && validateFields("other_details");
+    const isValid =
+      validateFields("personal_details") && validateFields("other_details");
 
     if (
       !isValid ||
@@ -1406,7 +1416,7 @@ console.log(getIntroducer,"getIntroducer");
       toast.error("Fill all mandatory fields and upload at least 4 documents");
       return;
     }
-  
+
     const postData = {
       ...newApplicationForm,
       ...(lot ? { lot_no: getLotno } : {}),
@@ -1423,7 +1433,7 @@ console.log(getIntroducer,"getIntroducer");
             agent_name: newApplicationForm.agent_name,
             agent_commission: newApplicationForm.agent_commission,
           }
-        : {})
+        : {}),
     };
 
     const formData = Helpers.createFormData(postData);
@@ -1675,8 +1685,8 @@ console.log(getIntroducer,"getIntroducer");
     if (
       role !== "General Manager-Development" &&
       role !== "Associates-Development" &&
-      role!== "Senior Manager-Development" &&
-      role!== "Admin"
+      role !== "Senior Manager-Development" &&
+      role !== "Admin"
     ) {
       Swal.fire({
         title: "Warning",
@@ -1952,6 +1962,8 @@ console.log(getIntroducer,"getIntroducer");
       selected === "document_details"
     ) {
       handleSubmit();
+    } else if (configrationText === "auction_future_update") {
+      updateAuctionDetails();
     } else {
       console.log("Nothing is there!");
     }
@@ -1978,6 +1990,24 @@ console.log(getIntroducer,"getIntroducer");
       </Dialog>
     );
   }
+  const updateAuctionDetails = async () => {
+    try {
+      const response = await instance.post(
+        `updateAuctionDetails?auction_no=${editGroupCreation?.auction_no}&chit_id=${editGroupCreation?.chit_id}`,
+        {
+          auction_date: editGroupCreation?.auction_date,
+        }
+      );
+
+      if (response.status === 200) {
+        updateApi();
+        toast.success("Auction details updated!")
+      }
+    } catch (error) {
+      console.log("error while updating auctiondate :", error.message);
+      toast.error("error while updating auction details !");
+    }
+  };
   return (
     <>
       {modalForm && (
@@ -2105,7 +2135,13 @@ console.log(getIntroducer,"getIntroducer");
                         label={"Auction Date"}
                         size={"small"}
                         value={editGroupCreation.auction_date}
-                        disabled
+                        onChange={(e) => {
+                          setEditGroupCreation({
+                            ...editGroupCreation,
+                            auction_date: e?.target?.value,
+                          });
+                        }}
+                        // disabled
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -2343,7 +2379,7 @@ console.log(getIntroducer,"getIntroducer");
                         onChange={handleNextAuctiondate}
                       />
                     </Grid>
-                      <>
+                    <>
                       <RangeSlider
                         onChange={(event, newValue) =>
                           setSliderValue(
@@ -2353,7 +2389,7 @@ console.log(getIntroducer,"getIntroducer");
                         value={sliderValue}
                         rangeLabel={"Bid Range"}
                       />
-                      </>
+                    </>
                   </Grid>
                 </div>
               )}
@@ -2651,145 +2687,145 @@ console.log(getIntroducer,"getIntroducer");
                   </Grid>
                 </div>
               )}
-               <>
-                  {selected === "payment_due_details" && (
-                    <Grid container spacing={2} p={3}>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <DateComponent
-                          isLabel
-                          label={"Payment Due Date"}
-                          value={editApplication?.due_date}
-                          disabled
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Payment Type"}
-                          value={editApplication?.payment_type}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Chit ID"}
-                          value={editApplication?.chit_id}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Member Name"}
-                          value={editApplication?.member_name}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Ticket No"}
-                          value={editApplication?.ticket}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Auction No"}
-                          value={editApplication?.auction}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Prized Amount"}
-                          value={editApplication?.prized_amount}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Total to Pay Amount"}
-                          value={editApplication?.total_pay_amount}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Status"}
-                          value={editApplication?.status}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"CEO Comments"}
-                          value={editApplication?.cashier_comment}
-                          size={"small"}
-                        />
-                      </Grid>
-                      {(role === "Cashier-Collection" ||
-                        role === "Branch Manager-Collection") && (
-                        <Box
-                          sx={{
-                            width: "100%",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "space-between",
-                            paddingBlockStart: "24px",
-                            paddingInlineStart: "16px",
-                          }}
-                        >
-                          <Box
-                            sx={{
-                              display: "flex",
-                              alignItems: "center",
-                              flexWrap: "wrap",
-                              gap: "0.5rem",
-                            }}
-                          >
-                            <TouchButton
-                              text={
-                                role === "Cashier-Collection"
-                                  ? "Approve"
-                                  : role === "Branch Manager-Collection"
-                                  ? "Approve"
-                                  : null
-                              }
-                              onClick={
-                                role === "Cashier-Collection"
-                                  ? handlePaidFirstApproval
-                                  : role === "Branch Manager-Collection"
-                                  ? handlePaidFinalApproval
-                                  : null
-                              }
-                            />
-                          </Box>
-                        </Box>
-                      )}
-                    </Grid>
-                  )}
-                  {selected === "payment_track" && (
-                    <Grid
-                      sx={{
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: "1rem",
-                      }}
-                    >
-                      <TableComponent
-                        heading={local.paymentTrackHeading}
-                        rows={local.paymentTrackData}
+              <>
+                {selected === "payment_due_details" && (
+                  <Grid container spacing={2} p={3}>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <DateComponent
+                        isLabel
+                        label={"Payment Due Date"}
+                        value={editApplication?.due_date}
+                        disabled
                       />
                     </Grid>
-                  )}
-                </>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Payment Type"}
+                        value={editApplication?.payment_type}
+                        size={"small"}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Chit ID"}
+                        value={editApplication?.chit_id}
+                        size={"small"}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Member Name"}
+                        value={editApplication?.member_name}
+                        size={"small"}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Ticket No"}
+                        value={editApplication?.ticket}
+                        size={"small"}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Auction No"}
+                        value={editApplication?.auction}
+                        size={"small"}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Prized Amount"}
+                        value={editApplication?.prized_amount}
+                        size={"small"}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Total to Pay Amount"}
+                        value={editApplication?.total_pay_amount}
+                        size={"small"}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Status"}
+                        value={editApplication?.status}
+                        size={"small"}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"CEO Comments"}
+                        value={editApplication?.cashier_comment}
+                        size={"small"}
+                      />
+                    </Grid>
+                    {(role === "Cashier-Collection" ||
+                      role === "Branch Manager-Collection") && (
+                      <Box
+                        sx={{
+                          width: "100%",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          paddingBlockStart: "24px",
+                          paddingInlineStart: "16px",
+                        }}
+                      >
+                        <Box
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            flexWrap: "wrap",
+                            gap: "0.5rem",
+                          }}
+                        >
+                          <TouchButton
+                            text={
+                              role === "Cashier-Collection"
+                                ? "Approve"
+                                : role === "Branch Manager-Collection"
+                                ? "Approve"
+                                : null
+                            }
+                            onClick={
+                              role === "Cashier-Collection"
+                                ? handlePaidFirstApproval
+                                : role === "Branch Manager-Collection"
+                                ? handlePaidFinalApproval
+                                : null
+                            }
+                          />
+                        </Box>
+                      </Box>
+                    )}
+                  </Grid>
+                )}
+                {selected === "payment_track" && (
+                  <Grid
+                    sx={{
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "1rem",
+                    }}
+                  >
+                    <TableComponent
+                      heading={local.paymentTrackHeading}
+                      rows={local.paymentTrackData}
+                    />
+                  </Grid>
+                )}
+              </>
               {!modelApplication && (
                 <>
                   {selected === "personal_details" && (
@@ -4034,7 +4070,7 @@ console.log(getIntroducer,"getIntroducer");
                     )}
                 </>
               )}
-               {modelApplication && ( 
+              {modelApplication && (
                 <>
                   {selected === "personal_details" && (
                     <Grid container spacing={2} p={3}>
@@ -5261,7 +5297,7 @@ console.log(getIntroducer,"getIntroducer");
                                           fontSize: "1rem",
                                           color: "#b1d0e0",
                                           fontWeight: 400,
-                                          fontFamily:"Garet"
+                                          fontFamily: "Garet",
                                         }}
                                       >
                                         Registered Security Bond
@@ -5272,7 +5308,7 @@ console.log(getIntroducer,"getIntroducer");
                                         display: "flex",
                                         alignItems: "center",
                                         gap: "4px",
-                                         fontFamily:"Garet"
+                                        fontFamily: "Garet",
                                       }}
                                     >
                                       <Checkbox
@@ -5301,7 +5337,7 @@ console.log(getIntroducer,"getIntroducer");
                                         display: "flex",
                                         alignItems: "center",
                                         gap: "4px",
-                                         fontFamily:"Garet"
+                                        fontFamily: "Garet",
                                       }}
                                     >
                                       <Checkbox
@@ -5541,11 +5577,11 @@ console.log(getIntroducer,"getIntroducer");
                                       />
                                     </Grid>
                                     <Grid
-                                     sx={{
-                                      display: "flex",
-                                      alignItems: "center",
-                                      margin: "1.5rem",
-                                    }}
+                                      sx={{
+                                        display: "flex",
+                                        alignItems: "center",
+                                        margin: "1.5rem",
+                                      }}
                                       item
                                       xl={6}
                                       lg={6}
@@ -5569,7 +5605,7 @@ console.log(getIntroducer,"getIntroducer");
                                       >
                                         Charges
                                       </p> */}
-                                       <CheckBoxComponent
+                                      <CheckBoxComponent
                                         checked={checked}
                                         onChange={handleChangeCheck}
                                         checkLabel={"Charges"}
@@ -5759,7 +5795,7 @@ console.log(getIntroducer,"getIntroducer");
                                     spacing={2}
                                     paddingTop={2}
                                   >
-                                     <Grid
+                                    <Grid
                                       item
                                       xl={6}
                                       lg={6}
@@ -6549,22 +6585,22 @@ console.log(getIntroducer,"getIntroducer");
                                                 />
                                               </Grid>
                                               <Grid
-                                        item
-                                        xl={6}
-                                        lg={6}
-                                        md={6}
-                                        sm={12}
-                                        xs={12}
-                                      >
-                                        <InputComponent
-                                          isLabel
-                                          label="Member Annual Income"
-                                          size="small"
-                                          // name="no_of_guarantee"
-                                          // value={editApplication?.no_of_guarantee}
-                                          onChange={handleSuretyChange}
-                                        />
-                                      </Grid>
+                                                item
+                                                xl={6}
+                                                lg={6}
+                                                md={6}
+                                                sm={12}
+                                                xs={12}
+                                              >
+                                                <InputComponent
+                                                  isLabel
+                                                  label="Member Annual Income"
+                                                  size="small"
+                                                  // name="no_of_guarantee"
+                                                  // value={editApplication?.no_of_guarantee}
+                                                  onChange={handleSuretyChange}
+                                                />
+                                              </Grid>
                                             </Grid>
                                           )
                                         )}
@@ -6673,95 +6709,8 @@ console.log(getIntroducer,"getIntroducer");
                                       </Grid>
                                     )}
 
-                                {pricedValue === "Priced" && (
-                                   <Grid
-                                   item
-                                   xl={6}
-                                   lg={6}
-                                   md={6}
-                                   sm={12}
-                                   xs={12}
-                                 >
-                                  <InputComponent
-                                          isLabel
-                                          label="Number of Charges"
-                                          size="small"
-                                          value={numberOfGuaranty || ""}
-                                          onChange={(e) =>
-                                            setNumberOfGuaranty(
-                                              parseInt(e.target.value, 10) || 0
-                                            )
-                                          }
-                                        />
-                                 </Grid>
-                                )}
-                                {GuarantyData.map((guaranty, index) => (
-                               <Grid
-                               container
-                               paddingTop={2}
-                               spacing={2}
-                               key={index}
-                               sx={{
-                                 border: "2px solid #31396c",
-                                 padding: "10px",
-                                 margin: " 12px 0px 0px 16px",
-                               }}
-                             >
-                                
-                                <Grid
-                                   item
-                                   xl={6}
-                                   lg={6}
-                                   md={6}
-                                   sm={12}
-                                   xs={12}
-                                 >
-                                   <DropDown
-                                     isLabel
-                                     label={"Chit Id"}
-                                     data={getallChit}
-                                     name={"surety_chit_id"}
-                                     value={editApplication?.surety_chit_id}
-                                     onChange={handleSuretyChange}
-                                     isSearch
-                                     onScroll={handleScroll}
-                                     loading={loading}
-                                     itemsToShow={itemsToShow}
-                                   />
-                                 </Grid>
-                                 <Grid
-                                   item
-                                   xl={6}
-                                   lg={6}
-                                   md={6}
-                                   sm={12}
-                                   xs={12}
-                                 >
-                                   <DropDown
-                                     isLabel
-                                     label={"Lot No"}
-                                     data={applicantOptions}
-                                     name={"surety_lot_no"}
-                                     value={editApplication?.surety_lot_no}
-                                     onChange={handleSuretyChange}
-                                     isSearch
-                                   />
-                                 </Grid>
-                                 <Grid
-                                   item
-                                   xl={6}
-                                   lg={6}
-                                   md={6}
-                                   sm={12}
-                                   xs={12}
-                                 >
-                                   <DateComponent
-                                     label={"Termination Date"}
-                                     name={"termination_date"}
-                                     onChange={handleSuretyChange}
-                                   />
-                                 </Grid> 
-                                 <Grid
+                                  {pricedValue === "Priced" && (
+                                    <Grid
                                       item
                                       xl={6}
                                       lg={6}
@@ -6771,75 +6720,165 @@ console.log(getIntroducer,"getIntroducer");
                                     >
                                       <InputComponent
                                         isLabel
-                                        label={"Future Due"}
-                                        size={"small"}
-                                        name={"surety_future_due"}
-                                        value={
-                                          editApplication?.surety_future_due
+                                        label="Number of Charges"
+                                        size="small"
+                                        value={numberOfGuaranty || ""}
+                                        onChange={(e) =>
+                                          setNumberOfGuaranty(
+                                            parseInt(e.target.value, 10) || 0
+                                          )
                                         }
-                                        onChange={handleSuretyChange}
-                                        number
                                       />
                                     </Grid>
-                                  </Grid>
-                                ))}
-                                 {pricedValue !== "Priced" && (
-                                 <>
-                                  <Grid
-                                    item
-                                    xl={6}
-                                    lg={6}
-                                    md={6}
-                                    sm={12}
-                                    xs={12}
-                                  >
-                                    <DropDown
-                                      isLabel
-                                      label={"Chit Id"}
-                                      data={getallChit}
-                                      name={"surety_chit_id"}
-                                      value={editApplication?.surety_chit_id}
-                                      onChange={handleSuretyChange}
-                                      isSearch
-                                      onScroll={handleScroll}
-                                      loading={loading}
-                                      itemsToShow={itemsToShow}
-                                    />
-                                  </Grid>
-                                  <Grid
-                                    item
-                                    xl={6}
-                                    lg={6}
-                                    md={6}
-                                    sm={12}
-                                    xs={12}
-                                  >
-                                    <DropDown
-                                      isLabel
-                                      label={"Lot No"}
-                                      data={applicantOptions}
-                                      name={"surety_lot_no"}
-                                      value={editApplication?.surety_lot_no}
-                                      onChange={handleSuretyChange}
-                                      isSearch
-                                    />
-                                  </Grid>
-                                  <Grid
-                                    item
-                                    xl={6}
-                                    lg={6}
-                                    md={6}
-                                    sm={12}
-                                    xs={12}
-                                  >
-                                    <DateComponent
-                                      label={"Termination Date"}
-                                      name={"termination_date"}
-                                      onChange={handleSuretyChange}
-                                    />
-                                  </Grid>
-                                 </>
-                                 )}
+                                  )}
+                                  {GuarantyData.map((guaranty, index) => (
+                                    <Grid
+                                      container
+                                      paddingTop={2}
+                                      spacing={2}
+                                      key={index}
+                                      sx={{
+                                        border: "2px solid #31396c",
+                                        padding: "10px",
+                                        margin: " 12px 0px 0px 16px",
+                                      }}
+                                    >
+                                      <Grid
+                                        item
+                                        xl={6}
+                                        lg={6}
+                                        md={6}
+                                        sm={12}
+                                        xs={12}
+                                      >
+                                        <DropDown
+                                          isLabel
+                                          label={"Chit Id"}
+                                          data={getallChit}
+                                          name={"surety_chit_id"}
+                                          value={
+                                            editApplication?.surety_chit_id
+                                          }
+                                          onChange={handleSuretyChange}
+                                          isSearch
+                                          onScroll={handleScroll}
+                                          loading={loading}
+                                          itemsToShow={itemsToShow}
+                                        />
+                                      </Grid>
+                                      <Grid
+                                        item
+                                        xl={6}
+                                        lg={6}
+                                        md={6}
+                                        sm={12}
+                                        xs={12}
+                                      >
+                                        <DropDown
+                                          isLabel
+                                          label={"Lot No"}
+                                          data={applicantOptions}
+                                          name={"surety_lot_no"}
+                                          value={editApplication?.surety_lot_no}
+                                          onChange={handleSuretyChange}
+                                          isSearch
+                                        />
+                                      </Grid>
+                                      <Grid
+                                        item
+                                        xl={6}
+                                        lg={6}
+                                        md={6}
+                                        sm={12}
+                                        xs={12}
+                                      >
+                                        <DateComponent
+                                          label={"Termination Date"}
+                                          name={"termination_date"}
+                                          onChange={handleSuretyChange}
+                                        />
+                                      </Grid>
+                                      <Grid
+                                        item
+                                        xl={6}
+                                        lg={6}
+                                        md={6}
+                                        sm={12}
+                                        xs={12}
+                                      >
+                                        <InputComponent
+                                          isLabel
+                                          label={"Future Due"}
+                                          size={"small"}
+                                          name={"surety_future_due"}
+                                          value={
+                                            editApplication?.surety_future_due
+                                          }
+                                          onChange={handleSuretyChange}
+                                          number
+                                        />
+                                      </Grid>
+                                    </Grid>
+                                  ))}
+                                  {pricedValue !== "Priced" && (
+                                    <>
+                                      <Grid
+                                        item
+                                        xl={6}
+                                        lg={6}
+                                        md={6}
+                                        sm={12}
+                                        xs={12}
+                                      >
+                                        <DropDown
+                                          isLabel
+                                          label={"Chit Id"}
+                                          data={getallChit}
+                                          name={"surety_chit_id"}
+                                          value={
+                                            editApplication?.surety_chit_id
+                                          }
+                                          onChange={handleSuretyChange}
+                                          isSearch
+                                          onScroll={handleScroll}
+                                          loading={loading}
+                                          itemsToShow={itemsToShow}
+                                        />
+                                      </Grid>
+                                      <Grid
+                                        item
+                                        xl={6}
+                                        lg={6}
+                                        md={6}
+                                        sm={12}
+                                        xs={12}
+                                      >
+                                        <DropDown
+                                          isLabel
+                                          label={"Lot No"}
+                                          data={applicantOptions}
+                                          name={"surety_lot_no"}
+                                          value={editApplication?.surety_lot_no}
+                                          onChange={handleSuretyChange}
+                                          isSearch
+                                        />
+                                      </Grid>
+                                      <Grid
+                                        item
+                                        xl={6}
+                                        lg={6}
+                                        md={6}
+                                        sm={12}
+                                        xs={12}
+                                      >
+                                        <DateComponent
+                                          label={"Termination Date"}
+                                          name={"termination_date"}
+                                          onChange={handleSuretyChange}
+                                        />
+                                      </Grid>
+                                    </>
+                                  )}
                                   {selectedSurity === "full_settlement" &&
                                     editApplication?.surety_type ===
                                       "full_settlement" && (
@@ -6938,28 +6977,29 @@ console.log(getIntroducer,"getIntroducer");
                                       </Grid>
                                     </Grid>
                                   )}
-                                  {(pricedValue !== "Non-Priced" && pricedValue !== "Priced")  && (
-                                    <Grid
-                                      item
-                                      xl={6}
-                                      lg={6}
-                                      md={6}
-                                      sm={12}
-                                      xs={12}
-                                    >
-                                      <InputComponent
-                                        isLabel
-                                        label={"Futur Due"}
-                                        size={"small"}
-                                        name={"surety_future_due"}
-                                        value={
-                                          editApplication?.surety_future_due
-                                        }
-                                        onChange={handleSuretyChange}
-                                        number
-                                      />
-                                    </Grid>
-                                  )}
+                                  {pricedValue !== "Non-Priced" &&
+                                    pricedValue !== "Priced" && (
+                                      <Grid
+                                        item
+                                        xl={6}
+                                        lg={6}
+                                        md={6}
+                                        sm={12}
+                                        xs={12}
+                                      >
+                                        <InputComponent
+                                          isLabel
+                                          label={"Futur Due"}
+                                          size={"small"}
+                                          name={"surety_future_due"}
+                                          value={
+                                            editApplication?.surety_future_due
+                                          }
+                                          onChange={handleSuretyChange}
+                                          number
+                                        />
+                                      </Grid>
+                                    )}
                                 </Grid>
                               )}
                               <Grid
@@ -8391,291 +8431,284 @@ console.log(getIntroducer,"getIntroducer");
                       </Grid>
                     )}
                 </>
-               )} 
-                <>
-                  {selected === "dues_latest_details" && (
-                    <Grid container spacing={2} p={3}>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <DateComponent
-                          isLabel
-                          label={"Collection/Due Date"}
-                          value={editApplication?.ins_due_date}
-                          disabled
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Chit ID"}
-                          value={editApplication?.chit_id}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Lot No"}
-                          value={editApplication?.lot_no}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Full Name"}
-                          value={editApplication?.full_name}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Branch"}
-                          value={editApplication?.branch}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"No Of Ins Dues"}
-                          value={String(editApplication.ins_no)}
-                          size={"small"}
-                          disabled
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Excess Amount"}
-                          value={
-                            getInstallment?.length > 0
-                              ? excessAmount(
-                                  getInstallment[0]?.chit_id,
-                                  getInstallment
-                                )
-                              : ""
-                          }
-                          size={"small"}
-                          disabled
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"No Of Ins Due Amount"}
-                          value={String(editApplication?.ins_due)}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Winner Status"}
-                          value={editApplication?.is_auction_winner}
-                          size={"small"}
-                        />
-                      </Grid>
+              )}
+              <>
+                {selected === "dues_latest_details" && (
+                  <Grid container spacing={2} p={3}>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <DateComponent
+                        isLabel
+                        label={"Collection/Due Date"}
+                        value={editApplication?.ins_due_date}
+                        disabled
+                      />
                     </Grid>
-                  )}
-                  {selected === "collection_details" && (
-                    <Grid container spacing={2} p={3}>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <DateComponent
-                          label="Collection / Paid Date"
-                          name="ins_paid_date"
-                          value={collectionDetails.ins_paid_date}
-                          onChange={handleCollectionChange}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label="No Of Ins Due"
-                          value={String(editApplication?.ins_no)}
-                          onChange={handleCollectionChange}
-                          size="small"
-                        />
-                      </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Chit ID"}
+                        value={editApplication?.chit_id}
+                        size={"small"}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Lot No"}
+                        value={editApplication?.lot_no}
+                        size={"small"}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Full Name"}
+                        value={editApplication?.full_name}
+                        size={"small"}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Branch"}
+                        value={editApplication?.branch}
+                        size={"small"}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"No Of Ins Dues"}
+                        value={String(editApplication.ins_no)}
+                        size={"small"}
+                        disabled
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Excess Amount"}
+                        value={
+                          getInstallment?.length > 0
+                            ? excessAmount(
+                                getInstallment[0]?.chit_id,
+                                getInstallment
+                              )
+                            : ""
+                        }
+                        size={"small"}
+                        disabled
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"No Of Ins Due Amount"}
+                        value={String(editApplication?.ins_due)}
+                        size={"small"}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Winner Status"}
+                        value={editApplication?.is_auction_winner}
+                        size={"small"}
+                      />
+                    </Grid>
+                  </Grid>
+                )}
+                {selected === "collection_details" && (
+                  <Grid container spacing={2} p={3}>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <DateComponent
+                        label="Collection / Paid Date"
+                        name="ins_paid_date"
+                        value={collectionDetails.ins_paid_date}
+                        onChange={handleCollectionChange}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label="No Of Ins Due"
+                        value={String(editApplication?.ins_no)}
+                        onChange={handleCollectionChange}
+                        size="small"
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <DropDown
+                        isLabel
+                        label="Amount Paid For"
+                        data={local.paymentMode}
+                        name="amount_type"
+                        value={collectionDetails.amount_type}
+                        onChange={handleCollectionChange}
+                      />
+                    </Grid>
+                    {collectState.selectedChargedValue && (
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <DropDown
+                          label="Charge Type"
                           isLabel
-                          label="Amount Paid For"
-                          data={local.paymentMode}
-                          name="amount_type"
-                          value={collectionDetails.amount_type}
+                          data={local.chargeTypes}
+                          name="charge_type"
+                          value={collectState.dropdownValue}
                           onChange={handleCollectionChange}
                         />
                       </Grid>
-                      {collectState.selectedChargedValue && (
+                    )}
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <DropDown
+                        label="Mode Of Type"
+                        isLabel
+                        data={local.modeOfPayment}
+                        name="mode_of_payment"
+                        value={collectState.selectedMode}
+                        onChange={handleCollectionChange}
+                      />
+                    </Grid>
+                    {(collectState.selectedMode === "Cheque" ||
+                      collectState.selectedMode === "NEFT" ||
+                      collectState.selectedMode === "IMPS") && (
+                      <>
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <DropDown
-                            label="Charge Type"
+                            label="Deposit Bank"
                             isLabel
-                            data={local.chargeTypes}
-                            name="charge_type"
-                            value={collectState.dropdownValue}
+                            data={local.depositBank}
+                            name={"payment_type.deposit_bank"}
+                            onChange={handleCollectionChange}
+                            value={collectionDetails.payment_type.deposit_bank}
+                          />
+                        </Grid>
+                        {collectState.selectedMode === "Cheque" && (
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label="Source Bank"
+                              name="payment_type.source_bank"
+                              value={collectionDetails.payment_type.source_bank}
+                              size="small"
+                              onChange={handleCollectionChange}
+                            />
+                          </Grid>
+                        )}
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <InputComponent
+                            isLabel
+                            label="Cheque/Trans No"
+                            name="payment_type.cheque-trans_no"
+                            value={
+                              collectionDetails.payment_type["cheque-trans_no"]
+                            }
+                            size="small"
                             onChange={handleCollectionChange}
                           />
                         </Grid>
-                      )}
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <DropDown
-                          label="Mode Of Type"
-                          isLabel
-                          data={local.modeOfPayment}
-                          name="mode_of_payment"
-                          value={collectState.selectedMode}
-                          onChange={handleCollectionChange}
-                        />
-                      </Grid>
-                      {(collectState.selectedMode === "Cheque" ||
-                        collectState.selectedMode === "NEFT" ||
-                        collectState.selectedMode === "IMPS") && (
-                        <>
-                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                            <DropDown
-                              label="Deposit Bank"
-                              isLabel
-                              data={local.depositBank}
-                              name={"payment_type.deposit_bank"}
-                              onChange={handleCollectionChange}
-                              value={
-                                collectionDetails.payment_type.deposit_bank
-                              }
-                            />
-                          </Grid>
-                          {collectState.selectedMode === "Cheque" && (
-                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <InputComponent
-                                isLabel
-                                label="Source Bank"
-                                name="payment_type.source_bank"
-                                value={
-                                  collectionDetails.payment_type.source_bank
-                                }
-                                size="small"
-                                onChange={handleCollectionChange}
-                              />
-                            </Grid>
-                          )}
-                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                            <InputComponent
-                              isLabel
-                              label="Cheque/Trans No"
-                              name="payment_type.cheque-trans_no"
-                              value={
-                                collectionDetails.payment_type[
-                                  "cheque-trans_no"
-                                ]
-                              }
-                              size="small"
-                              onChange={handleCollectionChange}
-                            />
-                          </Grid>
-                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                            <DateComponent
-                              label="Cheque/Trans Date"
-                              name="payment_type.cheque-trans_date"
-                              value={
-                                collectionDetails.payment_type[
-                                  "cheque-trans_date"
-                                ]
-                              }
-                              onChange={handleCollectionChange}
-                            />
-                          </Grid>
-                        </>
-                      )}
-                      {collectState.selectedMode ===
-                        "Prize Money Adjustment" && (
-                        <>
-                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                            <DropDown
-                              isLabel
-                              label="Chit ID"
-                              name="chit_id"
-                              value={collectionDetails.chit_id}
-                              data={getallChit}
-                              onChange={handleCollectionChange}
-                              isSearch
-                              onScroll={handleScroll}
-                              loading={loading}
-                              itemsToShow={itemsToShow}
-                            />
-                          </Grid>
-                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                            <InputComponent
-                              isLabel
-                              label="Lot No"
-                              name="lot_no"
-                              value={collectionDetails.lot_no}
-                              size="small"
-                              onChange={handleCollectionChange}
-                            />
-                          </Grid>
-                        </>
-                      )}
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label="Amount"
-                          name="available_amount"
-                          value={String(editApplication?.ins_due)}
-                          size="small"
-                          onChange={handleCollectionChange}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label="Cashier Name"
-                          name="cashier_executive"
-                          value={cashierExecutive}
-                          size="small"
-                          onChange={handleCollectionChange}
-                          disabled
-                        />
-                      </Grid>
-                      <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                        <TextAreaComponent
-                          textAreaLabel="Cashier Comments"
-                          name="cashier_comment"
-                          value={collectionDetails.cashier_comment}
-                          size="small"
-                          onChange={handleCollectionChange}
-                        />
-                      </Grid>
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <DateComponent
+                            label="Cheque/Trans Date"
+                            name="payment_type.cheque-trans_date"
+                            value={
+                              collectionDetails.payment_type[
+                                "cheque-trans_date"
+                              ]
+                            }
+                            onChange={handleCollectionChange}
+                          />
+                        </Grid>
+                      </>
+                    )}
+                    {collectState.selectedMode === "Prize Money Adjustment" && (
+                      <>
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <DropDown
+                            isLabel
+                            label="Chit ID"
+                            name="chit_id"
+                            value={collectionDetails.chit_id}
+                            data={getallChit}
+                            onChange={handleCollectionChange}
+                            isSearch
+                            onScroll={handleScroll}
+                            loading={loading}
+                            itemsToShow={itemsToShow}
+                          />
+                        </Grid>
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <InputComponent
+                            isLabel
+                            label="Lot No"
+                            name="lot_no"
+                            value={collectionDetails.lot_no}
+                            size="small"
+                            onChange={handleCollectionChange}
+                          />
+                        </Grid>
+                      </>
+                    )}
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label="Amount"
+                        name="available_amount"
+                        value={String(editApplication?.ins_due)}
+                        size="small"
+                        onChange={handleCollectionChange}
+                      />
                     </Grid>
-                  )}
-                  {selected === "records" && (
-                    <Grid
-                      sx={{
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: "1rem",
-                      }}
-                    >
-                      <Box sx={{ padding: "1rem" }}>
-                        <div
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label="Cashier Name"
+                        name="cashier_executive"
+                        value={cashierExecutive}
+                        size="small"
+                        onChange={handleCollectionChange}
+                        disabled
+                      />
+                    </Grid>
+                    <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                      <TextAreaComponent
+                        textAreaLabel="Cashier Comments"
+                        name="cashier_comment"
+                        value={collectionDetails.cashier_comment}
+                        size="small"
+                        onChange={handleCollectionChange}
+                      />
+                    </Grid>
+                  </Grid>
+                )}
+                {selected === "records" && (
+                  <Grid
+                    sx={{
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "1rem",
+                    }}
+                  >
+                    <Box sx={{ padding: "1rem" }}>
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          padding: "0.5rem",
+                        }}
+                      >
+                        <h1
                           style={{
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "space-between",
-                            padding: "0.5rem",
+                            fontSize: "16px",
+                            fontWeight: 600,
+                            color: "rgb(177, 208, 224)",
+                            fontFamily: "Garet",
                           }}
                         >
-                          <h1
-                            style={{
-                              fontSize: "16px",
-                              fontWeight: 600,
-                              color: "rgb(177, 208, 224)",
-                              fontFamily: "Garet",
-                            }}
-                          >
-                            Installment Due Track
-                          </h1>
-                          {/* <TouchButton /...update later don't distrub.../
+                          Installment Due Track
+                        </h1>
+                        {/* <TouchButton /...update later don't distrub.../
                             text={"Add"} 
                             sx={{ float: "right" }}
                             onClick={openTransferModal}
@@ -8687,356 +8720,362 @@ console.log(getIntroducer,"getIntroducer");
                                 },
                             }}
                           /> */}
-                        </div>
-                        <TableComponent
-                          heading={local.installmentDues}
-                          rows={getInstallment}
-                        />
-                      </Box>
-                    </Grid>
-                  )}
-                  {role === "Cashier-Collection" && (
-                    <Box
-                      sx={{
-                        width: "100%",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "flex-end",
-                        padding: "24px",
-                      }}
-                    >
-                      <Box>
-                        {selected === "collection_details" && (
-                          <SubmitButton
-                            text={"Collect"}
-                            onClick={handleSaveCollection}
-                          />
-                        )}
-                      </Box>
-                    </Box>
-                  )}
-                </>
-                <>
-                  {selected === "collecting_details" && (
-                    <Grid container spacing={2} p={3}>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <DateComponent
-                          isLabel
-                          label={"Collection / Paid Date"}
-                          value={editApplication?.ins_paid_date}
-                          disabled
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Chit ID"}
-                          value={editApplication?.chit_id}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Lot No"}
-                          value={editApplication?.lot_no}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Member Name"}
-                          value={editApplication?.full_name}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"No Of Ins Paid"}
-                          value={editApplication?.ins_no || selectedData?.ins_no || "0" }
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Amount Paid"}
-                          value={editApplication?.ins_due || selectedData?.ins_due || "0"}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Status"}
-                          value={editApplication?.ins_approval_status}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Collection Executive"}
-                          value={editApplication?.cashier_executive}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                        <TextAreaComponent
-                          textAreaLabel={"Cashier Comments"}
-                          value={editApplication?.cashier_comment}
-                          size={"small"}
-                        />
-                      </Grid>
-                      {(role === "Cashier-Collection" ||
-                        role === "Branch Manager-Collection") && (
-                        <Box
-                          sx={{
-                            width: "100%",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "flex-end",
-                            paddingBlockStart: "24px",
-                            paddingInlineStart: "16px",
-                          }}
-                        >
-                          <Box
-                            sx={{
-                              display: "flex",
-                              alignItems: "center",
-                              flexWrap: "wrap",
-                              gap: "0.5rem",
-                            }}
-                          >
-                            {role === "Cashier-Collection" &&
-                              editApplication?.ins_first_approval === false && (
-                                <SubmitButton
-                                  text={"Approve"}
-                                  onClick={handlePaidFirstApproval}
-                                />
-                              )}
-                            {role === "Branch Manager-Collection" &&
-                              editApplication?.ins_final_approval === false && (
-                                <SubmitButton
-                                  text={"Approve"}
-                                  onClick={handlePaidFinalApproval}
-                                />
-                              )}
-                          </Box>
-                        </Box>
-                      )}
-                    </Grid>
-                  )}
-                  {selected === "payment & receipt_records" && (
-                    <Grid
-                      sx={{
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: "1rem",
-                      }}
-                    >
-                      <Box>
-                        <div
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "space-between",
-                            padding: "0.5rem",
-                          }}
-                        >
-                          <h1
-                            style={{
-                              fontSize: "16px",
-                              fontWeight: 600,
-                              color: "rgb(177, 208, 224)",
-                              fontFamily: "Garet",
-                            }}
-                          >
-                            Payments Track
-                          </h1>
-                          <TouchButton
-                            text={"Track"}
-                            sx={{ float: "right" }}
-                            onClick={openTransferModal}
-                            touchStyle={{
-                              background: success,
-                              "& .css-6h10dy-MuiButtonBase-root-MuiButton-root:hover":
-                                {
-                                  background: "#32a852",
-                                },
-                            }}
-                          />
-                        </div>
-
-                        <TableComponent
-                          heading={local.paidHeadings}
-                          rows={local.paidDetails}
-                          selectedPagination
-                        />
-                      </Box>
-                    </Grid>
-                  )}
-                </>
-                <>
-                  {selected === "payment_paid_detail" && (
-                    <Grid container spacing={2} p={3}>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <DateComponent
-                          isLabel
-                          label={"Payment Due Date"}
-                          value={editApplication?.due_date}
-                          disabled
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Payment Transaction Date"}
-                          value={editApplication?.transaction_date}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Chit ID"}
-                          value={editApplication?.chit_id}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Member Name"}
-                          value={editApplication?.member_name}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Ticket No"}
-                          value={editApplication?.ticket_no}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Auction No"}
-                          value={editApplication?.auction_no}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Prized Amount"}
-                          value={editApplication?.prize_amount}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"GST"}
-                          value={editApplication?.gst}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Settlement Amount"}
-                          value={String(editApplication?.settlement) ?? ""}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Due Amount"}
-                          value={editApplication?.due_amount}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Amount Paid"}
-                          value={editApplication?.amount_paid}
-                          size={"small"}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"CEO Comments"}
-                          value={editApplication?.comments}
-                          size={"small"}
-                        />
-                      </Grid>
-                      {(role === "Cashier-Collection" ||
-                        role === "Branch Manager-Collection") && (
-                        <Box
-                          sx={{
-                            width: "100%",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "space-between",
-                            paddingBlockStart: "24px",
-                            paddingInlineStart: "16px",
-                          }}
-                        >
-                          <Box>
-                            <TouchButton error text={"Close"} onClick={back} />
-                          </Box>
-                          <Box
-                            sx={{
-                              display: "flex",
-                              alignItems: "center",
-                              flexWrap: "wrap",
-                              gap: "0.5rem",
-                            }}
-                          >
-                            <TouchButton
-                              text={
-                                role === "Cashier-Collection"
-                                  ? "Approve"
-                                  : role === "Branch Manager-Collection"
-                                  ? "Approve"
-                                  : null
-                              }
-                              onClick={
-                                role === "Cashier-Collection"
-                                  ? handlePaidFirstApproval
-                                  : role === "Branch Manager-Collection"
-                                  ? handlePaidFinalApproval
-                                  : null
-                              }
-                            />
-                          </Box>
-                        </Box>
-                      )}
-                    </Grid>
-                  )}
-                  {selected === "payment_paid_track" && (
-                    <Grid
-                      sx={{
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: "1rem",
-                      }}
-                    >
+                      </div>
                       <TableComponent
-                        heading={local.paymentTrackHeading}
-                        rows={local.paymentTrackData}
+                        heading={local.installmentDues}
+                        rows={getInstallment}
+                      />
+                    </Box>
+                  </Grid>
+                )}
+                {role === "Cashier-Collection" && (
+                  <Box
+                    sx={{
+                      width: "100%",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "flex-end",
+                      padding: "24px",
+                    }}
+                  >
+                    <Box>
+                      {selected === "collection_details" && (
+                        <SubmitButton
+                          text={"Collect"}
+                          onClick={handleSaveCollection}
+                        />
+                      )}
+                    </Box>
+                  </Box>
+                )}
+              </>
+              <>
+                {selected === "collecting_details" && (
+                  <Grid container spacing={2} p={3}>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <DateComponent
+                        isLabel
+                        label={"Collection / Paid Date"}
+                        value={editApplication?.ins_paid_date}
+                        disabled
                       />
                     </Grid>
-                  )}
-                </>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Chit ID"}
+                        value={editApplication?.chit_id}
+                        size={"small"}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Lot No"}
+                        value={editApplication?.lot_no}
+                        size={"small"}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Member Name"}
+                        value={editApplication?.full_name}
+                        size={"small"}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"No Of Ins Paid"}
+                        value={
+                          editApplication?.ins_no || selectedData?.ins_no || "0"
+                        }
+                        size={"small"}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Amount Paid"}
+                        value={
+                          editApplication?.ins_due ||
+                          selectedData?.ins_due ||
+                          "0"
+                        }
+                        size={"small"}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Status"}
+                        value={editApplication?.ins_approval_status}
+                        size={"small"}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Collection Executive"}
+                        value={editApplication?.cashier_executive}
+                        size={"small"}
+                      />
+                    </Grid>
+                    <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                      <TextAreaComponent
+                        textAreaLabel={"Cashier Comments"}
+                        value={editApplication?.cashier_comment}
+                        size={"small"}
+                      />
+                    </Grid>
+                    {(role === "Cashier-Collection" ||
+                      role === "Branch Manager-Collection") && (
+                      <Box
+                        sx={{
+                          width: "100%",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "flex-end",
+                          paddingBlockStart: "24px",
+                          paddingInlineStart: "16px",
+                        }}
+                      >
+                        <Box
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            flexWrap: "wrap",
+                            gap: "0.5rem",
+                          }}
+                        >
+                          {role === "Cashier-Collection" &&
+                            editApplication?.ins_first_approval === false && (
+                              <SubmitButton
+                                text={"Approve"}
+                                onClick={handlePaidFirstApproval}
+                              />
+                            )}
+                          {role === "Branch Manager-Collection" &&
+                            editApplication?.ins_final_approval === false && (
+                              <SubmitButton
+                                text={"Approve"}
+                                onClick={handlePaidFinalApproval}
+                              />
+                            )}
+                        </Box>
+                      </Box>
+                    )}
+                  </Grid>
+                )}
+                {selected === "payment & receipt_records" && (
+                  <Grid
+                    sx={{
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "1rem",
+                    }}
+                  >
+                    <Box>
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          padding: "0.5rem",
+                        }}
+                      >
+                        <h1
+                          style={{
+                            fontSize: "16px",
+                            fontWeight: 600,
+                            color: "rgb(177, 208, 224)",
+                            fontFamily: "Garet",
+                          }}
+                        >
+                          Payments Track
+                        </h1>
+                        <TouchButton
+                          text={"Track"}
+                          sx={{ float: "right" }}
+                          onClick={openTransferModal}
+                          touchStyle={{
+                            background: success,
+                            "& .css-6h10dy-MuiButtonBase-root-MuiButton-root:hover":
+                              {
+                                background: "#32a852",
+                              },
+                          }}
+                        />
+                      </div>
+
+                      <TableComponent
+                        heading={local.paidHeadings}
+                        rows={local.paidDetails}
+                        selectedPagination
+                      />
+                    </Box>
+                  </Grid>
+                )}
+              </>
+              <>
+                {selected === "payment_paid_detail" && (
+                  <Grid container spacing={2} p={3}>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <DateComponent
+                        isLabel
+                        label={"Payment Due Date"}
+                        value={editApplication?.due_date}
+                        disabled
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Payment Transaction Date"}
+                        value={editApplication?.transaction_date}
+                        size={"small"}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Chit ID"}
+                        value={editApplication?.chit_id}
+                        size={"small"}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Member Name"}
+                        value={editApplication?.member_name}
+                        size={"small"}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Ticket No"}
+                        value={editApplication?.ticket_no}
+                        size={"small"}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Auction No"}
+                        value={editApplication?.auction_no}
+                        size={"small"}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Prized Amount"}
+                        value={editApplication?.prize_amount}
+                        size={"small"}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"GST"}
+                        value={editApplication?.gst}
+                        size={"small"}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Settlement Amount"}
+                        value={String(editApplication?.settlement) ?? ""}
+                        size={"small"}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Due Amount"}
+                        value={editApplication?.due_amount}
+                        size={"small"}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Amount Paid"}
+                        value={editApplication?.amount_paid}
+                        size={"small"}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"CEO Comments"}
+                        value={editApplication?.comments}
+                        size={"small"}
+                      />
+                    </Grid>
+                    {(role === "Cashier-Collection" ||
+                      role === "Branch Manager-Collection") && (
+                      <Box
+                        sx={{
+                          width: "100%",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          paddingBlockStart: "24px",
+                          paddingInlineStart: "16px",
+                        }}
+                      >
+                        <Box>
+                          <TouchButton error text={"Close"} onClick={back} />
+                        </Box>
+                        <Box
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            flexWrap: "wrap",
+                            gap: "0.5rem",
+                          }}
+                        >
+                          <TouchButton
+                            text={
+                              role === "Cashier-Collection"
+                                ? "Approve"
+                                : role === "Branch Manager-Collection"
+                                ? "Approve"
+                                : null
+                            }
+                            onClick={
+                              role === "Cashier-Collection"
+                                ? handlePaidFirstApproval
+                                : role === "Branch Manager-Collection"
+                                ? handlePaidFinalApproval
+                                : null
+                            }
+                          />
+                        </Box>
+                      </Box>
+                    )}
+                  </Grid>
+                )}
+                {selected === "payment_paid_track" && (
+                  <Grid
+                    sx={{
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "1rem",
+                    }}
+                  >
+                    <TableComponent
+                      heading={local.paymentTrackHeading}
+                      rows={local.paymentTrackData}
+                    />
+                  </Grid>
+                )}
+              </>
               {triggerReconsidertAlert && (
                 <SweetAlert
                   title="Surety Details Reconsider"

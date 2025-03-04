@@ -21,6 +21,7 @@ const AuctionWinnerDetails = ({
   disSelect,
   setDisSelect,
   handleSubmit,
+  handleWinnerDetails
 }) => {
   return (
     <div>
@@ -62,10 +63,7 @@ const AuctionWinnerDetails = ({
             <TouchButton
               success
               text={"Winner Details"}
-              //   onClick={() => {
-              //     getAuctionWinnersDetail();
-              //     setOpenWinner(true);
-              //   }}
+              onClick={handleWinnerDetails}
             />
           </Box>
           {/* } */}
