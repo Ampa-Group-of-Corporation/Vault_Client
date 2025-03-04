@@ -19,16 +19,13 @@ import TouchButton from "../../components/Buttons/TouchButton";
 import ModalComponent from "../../components/ModalComponent";
 import { IoIosArrowBack } from "react-icons/io";
 import Cookies from "universal-cookie";
-import dayjs from "dayjs";
 import AuctionWinnerDetails from "../../components/AuctionWinnerDetails";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchDynamicResource } from "../../redux/resourceSlice";
-
+import { useNavigate } from "react-router-dom";
 
 const Future = () => {
-  // const [selectedChit, setSelectedChit] = useState(false);
   const [hoverIndex, setHoverIndex] = useState(null);
-  // const [selectedBidAmount, setselectedBidAmount] = useState([]);
   const [selectedAuction, setSelectedAuction] = useState(false);
   const [allAuctions, setAllAuctions] = useState([]);
   const [getAllParticipants, setGetAllParticipants] = useState([]);
@@ -36,7 +33,7 @@ const Future = () => {
     (state) => state.resource.globalStore.getAllChits
   );
   const [selectedRowData, setSelectedRowData] = useState([]);
-  const dispatch = useDispatch()
+  const dispatch = useDispatch();
   const [todayParticipants, setTodayParticipant] = useState([]);
   const [selectedAuctionDetails, setSelectedAuctionDetails] = useState({
     chit_id: "",
@@ -45,7 +42,7 @@ const Future = () => {
   const [condition, setCondition] = useState([]);
   const [style, setStyle] = useState({});
   const [winner, setWinner] = useState([]);
-  const [todayAuctionBidAmount, setTodayAuctionAmount] = useState(false)
+  const [todayAuctionBidAmount, setTodayAuctionAmount] = useState(false);
   const [confirmationModal, setConfirmationModal] = useState(false);
   const [todayAuctions, setTodayAuctions] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -67,7 +64,11 @@ const Future = () => {
     []
   );
   const [rejectConfirmation, setRejectConfirmation] = useState(false);
-  const [todayParticipantPayload, setTodayParticipantPayload] = useState(false);
+
+  const [todayParticipantPayload, setTodayParticipantPayload] = useState(
+    
+    false
+  );
   const [rejectedParticipants, setRejectedParticipants] = useState([]);
   const [winnerDetails, setWinnerdetails] = useState([]);
   const [state, setState] = useState(false);
@@ -91,6 +92,7 @@ const Future = () => {
       head: "auction_status",
       transform: (e) => Helpers.toCapitalize(e),
     },
+    
   ];
 
   const allAuctionsHeading = [
@@ -122,6 +124,7 @@ const Future = () => {
       id: 1,
       head: "_id",
       change: (e) => "S.No",
+      
     },
     { id: 2, head: "applicant_id" },
     { id: 3, head: "chit_id" },
@@ -130,6 +133,8 @@ const Future = () => {
     { id: 6, head: "full_name" },
     { id: 8, head: "lot_no" },
     { id: 7, head: "bid_amount" },
+    { id: 8, head: "lot_no" },
+   
   ];
 
   const getSelectedTodayAuctionDetails = async (data) => {
@@ -137,22 +142,21 @@ const Future = () => {
     setSelectedAuctionDetails({ chit_id, auction_no });
     setLoading(true);
     try {
+      
       const response = await instance.get(
         `getSelectedAuction?auction_no=${data.auction_no}&chit_id=${data.chit_id}`
       );
       if (response.status === 200) {
         setLoading(false);
-        setTodayAuctionAmount(response.data)
+        setTodayAuctionAmount(response.data);
       }
     } catch (error) {
       toast.error("something went to wrong!");
     }
   };
 
-  console.log("todayAuctionBidAmount======>", todayAuctionBidAmount)
-
+ 
   const handleBidAmountChange = (e, index) => {
-    console.log('selectedAuction while calling inside the table input ----=>', selectedAuction);
 
     const newParticipants = [...getAllParticipants];
     const newStyles = { ...style };
@@ -162,11 +166,15 @@ const Future = () => {
       const bidAmount = Number(e.target.value);
       newParticipants[index].bid_amount = e.target.value;
 
-      const todayMinBidAmount = todayAuctionBidAmount?.groupDetails?.min_bid_amount || 0;
-      const todayMaxBidAmount = todayAuctionBidAmount?.groupDetails?.max_bid_amount || Infinity;
+      const todayMinBidAmount =
+        todayAuctionBidAmount?.groupDetails?.min_bid_amount || 0;
+      const todayMaxBidAmount =
+        todayAuctionBidAmount?.groupDetails?.max_bid_amount || Infinity;
 
-      const selectedMinBidAmount = selectedAuction?.groupDetails?.min_bid_amount || 0;
-      const selectedMaxBidAmount = selectedAuction?.groupDetails?.max_bid_amount || Infinity;
+      const selectedMinBidAmount =
+        selectedAuction?.groupDetails?.min_bid_amount || 0;
+      const selectedMaxBidAmount =
+        selectedAuction?.groupDetails?.max_bid_amount || Infinity;
 
       let styleColor = "green";
 
@@ -174,10 +182,14 @@ const Future = () => {
         styleColor = "red";
       }
 
-      if (bidAmount < selectedMinBidAmount || bidAmount > selectedMaxBidAmount) {
+      if (
+        bidAmount < selectedMinBidAmount ||
+        bidAmount > selectedMaxBidAmount
+      ) {
         styleColor = "red";
-      } if (bidAmount === 0) {
-        styleColor = "none"
+      }
+      if (bidAmount === 0) {
+        styleColor = "none";
       }
 
       newStyles[index] = styleColor;
@@ -191,7 +203,6 @@ const Future = () => {
       setGetAllParticipants(newParticipants);
     }
   };
-
   const findauctionWinner = () => {
     if (getAllParticipants?.length === 0) {
       return { max: 0, winner_details: null };
@@ -210,20 +221,22 @@ const Future = () => {
     );
   };
 
-
-
   const handleSubmit = () => {
     setWinner(findauctionWinner());
     setConfirmationModal(true);
   };
   const calCompanyCommission = () => {
+
     return (
-      winner?.winner_details?.bid_amount *
-      (selectedAuction?.company_commission / 100)
+      Number(winner?.winner_details?.bid_amount) *
+      (Number(
+        selectedAuction?.company_commission ||
+          todayAuctionBidAmount?.company_commission
+      ) /
+        100)
     );
   };
   const createAuctionWinner = async () => {
-    console.log("auctionInstallmentSummary====>", auctionInstallmentSummary)
     const installmentRes = auctionInstallmentSummary?.filter(
       (r) => r?.applicant_id === winner?.winner_details?.applicant_id
     );
@@ -243,7 +256,7 @@ const Future = () => {
         }
       }
     }
-    const totalDividend = Math.round(
+     const totalDividend = Math.round(
       winner?.winner_details?.bid_amount - calCompanyCommission());
     const adjustedTotalDividend = totalDividend % 2 !== 0 ? totalDividend - 1 : totalDividend;
     const lot_no = selectedAuction?.lot_no || "";
@@ -254,21 +267,24 @@ const Future = () => {
       lot_no:lot_no,
       auction_status: "Auction waiting for Approval",
       created_by: "gowtham", // need to change
-      chit_amount: winner?.winner_details?.amount,
+      chit_amount: Number( winner?.winner_details?.amount),
       company_commission: Math.round(calCompanyCommission()),
       total_dividend: adjustedTotalDividend,
       dividend_per_person: Math.round(
-        adjustedTotalDividend / selectedAuction?.groupDetails?.member),
-      updated_by: "raj", //need to change 
+        adjustedTotalDividend / selectedAuction?.groupDetails?.member||
+              todayAuctionBidAmount?.groupDetails?.member),
+      updated_by: "raj", //need to change
       ins_due: ins_due,
       net_dividend: Math.round(adjustedTotalDividend),
     };
     try {
       const response = await instance.post(`createAuctionWinner`, payload);
       if (response.status === 200) {
-        toast.success(
-          `${getAllParticipants[0]?.full_name} winner details updated!`
-        );
+        getAllParticipants.map((e) => {
+          if (e.is_winner) {
+            toast.success(`${e?.full_name} winner details updated!`);
+          }
+        });
         setConfirmationModal(false);
       }
     } catch (error) {
@@ -345,9 +361,11 @@ const Future = () => {
   const getAllAuctions = async () => {
     setLoading(true);
     try {
-      const response = await instance.get(`getAllAuctions?is_completed=false`);
+      const response = await instance.get(
+        `getAllAuctions?is_completed=false&page=1`
+      );
       if (response.status === 200) {
-        setAllAuctions(response.data);
+        setAllAuctions(response?.data?.data);
         setLoading(false);
       }
     } catch (error) {
@@ -361,7 +379,6 @@ const Future = () => {
     }
     getAllAuctions();
   }, []);
-
 
   const getSelectedAuctionDetails = async (data) => {
     const { chit_id, auction_no } = data;
@@ -387,8 +404,7 @@ const Future = () => {
   };
   const reset = () => {
     setSelectedAuction(false);
-    setSelectedAuction(false)
-
+    setSelectedAuction(false);
   };
 
   const filteredData = allAuctions.filter((e) => {
@@ -406,9 +422,7 @@ const Future = () => {
     return auctionFiltered;
   });
 
-  const presentAuctions = allAuctions.filter(
-    (e) => e.auction_status !== "Future" && e.auction_status !== "future"
-  );
+
 
   const resetAuctionHall = () => {
     setTodayAuctions([]);
@@ -417,10 +431,12 @@ const Future = () => {
     setState(false);
   };
 
+ 
   const getSelectedAuctionValidation = async (data = {}) => {
     setLoading(true);
     const { chit_id, auction_no, ins_no } = selectedAuctionPayload;
     try {
+   
       console.log(
         "inside  the getSelectedAuctionValidation-->",
         selectedAuctionPayload,
@@ -432,6 +448,7 @@ const Future = () => {
         }&auction_no=${auction_no || data.auction_no}`
       );
       if (response.status === 200) {
+        
         setAuctionInstallmentSummary(response.data);
         setLoading(false);
       }
@@ -440,9 +457,6 @@ const Future = () => {
     }
   };
 
-
-
-  console.log("todayParticipantPayload--=>", todayParticipantPayload, test)
   const getAllParticipantDetails = async (data = {}) => {
     try {
       const response = await instance.get(
@@ -450,13 +464,13 @@ const Future = () => {
         }&auction_no=${selectedAuction?.auction_no || data.auction_no}`
       );
       if (response.status === 200) {
+   
         setGetAllParticipants(response?.data);
       }
     } catch (error) {
       console.log("error while fetching data--==>", error);
     }
   };
-  console.log("setGetAllParticipants", getAllParticipants)
   const auctionTab = [
     {
       id: 1,
@@ -502,8 +516,6 @@ const Future = () => {
       console.log("error:", error);
     }
   };
-
-
   const auction_details_arr = [
     {
       icon: (
@@ -558,7 +570,6 @@ const Future = () => {
     { id: 1, head: "full_name" },
     { id: 7, head: "lot_no" },
     { id: 2, head: "applicant_id" },
-    // { id: 3, head: "chit_amount" },
     { id: 3, head: "prize_amount" },
     { id: 4, head: "net_dividend" },
     { id: 5, head: "net_due", transform: (e) => (e ? e : "0") },
@@ -572,7 +583,6 @@ const Future = () => {
     winner_heading: [...winner_heading],
     winner: [...winnerDetails],
   };
-
 
   const removeParticipant = async () => {
     try {
@@ -596,45 +606,61 @@ const Future = () => {
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
   const [winnerStatus, setWinnerStatus] = useState(null);
+  const navigate=useNavigate()
+
+ 
   const auctionsAuthorityDecision = async () => {
     try {
       let {
         winner_status,
         winner_id,
       } = winnerDetails[0];
-      const { auction_id } = selectedAuction;
+      const { id, auction_id } = selectedAuction || todayAuctionBidAmount;
       const payload = {
         ...winnerDetails[0],
         updated_by: role,
         created_by: role === "Associates-Auction" ? "Associates-Auction" : null,
         role,
-        auction_id: auction_id,
+        auction_id: id || auction_id,
+        auction_status:
+          winnerStatus !== "auction_rejected" &&
+          role === "Senior Manager-Auction" &&
+          "completed",
         is_completed:
-          winnerStatus !== "Auction Rejected" && role === "Senior Manager-Auction"
+          winnerStatus !== "auction_rejected" && role === "Senior Manager-Auction"
             ? true
             : false,
       };
-      if (winnerStatus === "Auction Rejected") {
-        winner_status = "Auction Rejected";
+      if (winnerStatus === "auction_rejected") {
+        winner_status = "auction_rejected";
       }
-      if (role === "Associates-Auction" && winnerStatus !== "Auction Rejected") {
-        winner_status = "Auction Created";
-      }
-      if (role === "Assistant Manager-Auction" && winnerStatus !== "Auction Rejected") {
-        winner_status = "Auction Created";
-      } else if (role === "General Manager-Auction" && winnerStatus !== "Auction Reconsider") {
-        winner_status = "auction_first_approval";
-      } else if (role === "Senior Manager-Auction" && winnerStatus !== "Auction Rejected") {
-        payload.auction_status = "completed";
+      if (role === "Associates-Auction" && winnerStatus !== "auction_rejected") {
+        winner_status = "created";
+      } else if (
+        role === "General Manager-Auction" &&
+        winnerStatus !== "auction_rejected"
+      ) {
+        winner_status = "first_approval";
+      } 
+      else if (
+        role === "Senior Manager-Auction" &&
+        winnerStatus !== "auction_rejected"
+      ) {
+       payload.auction_status = "completed";
         winner_status = "auction_final_approval";
       }
       const response = await instance.post(
-        `/auctions/authority/decision?status=${winner_status}&winner_id=${winner_id}`,
+        `/auctions/authority/decision?winner_status=${winner_status}&winner_id=${winner_id}`,
         payload
       );
       if (response.status === 200) {
         getAuctionWinnersDetail();
-        if (winnerStatus === "Auction Rejected") {
+        getAllAuctions()
+        if(  role === "Senior Manager-Auction" &&
+          winnerStatus !== "auction_rejected"){
+            navigate('/auction/completed')
+          }
+        if (winnerStatus === "auction_rejected") {
           setWinnerStatus("");
           setOpenWinner(false);
           toast.success("reject updated successfully");
@@ -651,11 +677,11 @@ const Future = () => {
 
   const winnerRejected = () => {
     if (!winnerStatus) {
-      setWinnerStatus("Auction Rejected");
+      setWinnerStatus("auction_rejected");
     }
   };
   useEffect(() => {
-    if (winnerStatus === "Auction Rejected") {
+    if (winnerStatus === "auction_rejected") {
       auctionsAuthorityDecision();
     }
   }, [winnerStatus]);
@@ -664,18 +690,15 @@ const Future = () => {
     const text = "Ready to Start".split(" ").join("_");
     try {
       const response = await instance.get(
-        `getAllAuctions?auction_status=${text}`
+        `getAllAuctions?auction_status=${text}&page=1`
       );
       if (response.status === 200) {
-
-        if (response.data.length === 0) {
-          toast.error("No auctions available for today.")
-
+       
+        if (response.data.data.length === 0) {
+          toast.error("No auctions available for today.");
         }
-        setTodayAuctions(response.data);
-
+        setTodayAuctions(response?.data?.data);
       }
-      // console.log("response...",response?.data[0])
     } catch (error) {
       console.log(
         "Error while fetching auction based on query parameters",
@@ -734,7 +757,6 @@ const Future = () => {
     });
 
     try {
- 
       const response = await instance.post(`moveAuctionParticipantIntoHall`, {
         participantsData: payload,
       });
@@ -752,32 +774,23 @@ const Future = () => {
     }
   };
   const getSelectedParticipantPayload = (data) => {
-    console.log("data inside ", data?.auction_no)
-    setTodayParticipantPayload(data
-    );
-    getSelectedAuctionValidation({ ...data, ins_no: data.auction_no })
-    getAllParticipantDetails(data)
-    getSelectedTodayAuctionDetails(data)
+    setTodayParticipantPayload(
+      data);
+    getSelectedAuctionValidation({ ...data, ins_no: data.auction_no });
+    getAllParticipantDetails(data);
+    getSelectedTodayAuctionDetails(data);
   };
-  console.log("testing---=>", test);
-
   const directResetTodayAuction = () => {
     setTest(false);
-    setTodayParticipantPayload(false)
+    setTodayParticipantPayload(false);
   };
 
   return (
     <>
       <Card sx={{ background: background_color, padding: "12px" }}>
         {auctionHall ? (
-          // || todayAuctions.length > 0
-          // ||fetchTodayAuctionParticipant.length>0
-          // ||selectedAuction
           <>
             <Box>
-              {/* <Button variant="contained" onClick={resetAuctionHall}>
-                Back
-              </Button> */}
               <Button
                 variant="outlined"
                 startIcon={<IoIosArrowBack />}
@@ -790,7 +803,6 @@ const Future = () => {
                 }}
                 onClick={resetAuctionHall}
               >
-                {/* Back */}
               </Button>
             </Box>
             &nbsp;
@@ -806,7 +818,6 @@ const Future = () => {
                 setSelected={setSelectedTab}
                 selected={selectedTab}
               />
-              {/* {winnerDetails.length>0&& */}
               <Box>
                 <TouchButton
                   success
@@ -817,7 +828,6 @@ const Future = () => {
                   }}
                 />
               </Box>
-              {/* } */}
             </Box>
             {selectedTab === 0 && (
               <Box sx={{ paddingTop: "8px" }}>
@@ -829,9 +839,6 @@ const Future = () => {
                   setSelectedRowData={setSelectedRowData}
                   selectedCheckRowData={selectedRowData}
                   checkString={"applicant_id"}
-                // rows={segmentChangedAuction}
-                // disSelect={disSelect}
-                // setDisSelect={setDisSelect}
                 />
                 <Box sx={{ display: "flex", gap: "5px" }}>
                   <TouchButton
@@ -844,11 +851,6 @@ const Future = () => {
                     text={"Add to hall"}
                     onClick={addMemberToHall}
                   />
-                  {/* <TouchButton
-                    warning
-                    text={"Remove participant"}
-                    onClick={() => setRemoveConfirmation(true)}
-                  /> */}
                 </Box>
               </Box>
             )}
@@ -883,11 +885,13 @@ const Future = () => {
               disSelect={disSelect}
               setDisSelect={setDisSelect}
               handleSubmit={handleSubmit}
-
+              handleWinnerDetails={() => {
+                getAuctionWinnersDetail();
+                setOpenWinner(true);
+              }}
             />
           </>
         ) : selectedAuction ? (
-          // &&fetchTodayAuctionParticipant.length<0
           <>
             <Button
               variant="outlined"
@@ -915,20 +919,16 @@ const Future = () => {
                 success
                 variant="contained"
                 onClick={() => {
-                  // alert("checking....")
-                  // setLoading(true);
-                  // setTimeout(() => {
-                  // setLoading(false);
                   getAllParticipantDetails();
                   getSelectedAuctionValidation();
                   setAuctionHall(true);
-                  // }, 300);
                 }}
                 text={"Update Bids"}
               />
             </div>
             <ApplicationForm
               data={auction_details_arr}
+              configrationText={"auction_future_update"}
               hoverIndex={hoverIndex}
               setHoverIndex={setHoverIndex}
               goBackToTable={reset}
@@ -936,10 +936,10 @@ const Future = () => {
               selectedData={selectedAuction}
               modalForm
               groupedData={groupedValues}
+              updateApi={getAllAuctions}
             />
           </>
         ) : todayAuctions.length > 0 ? (
-          // &&selectedAuction
           <>
             <Box>
               <Button
@@ -954,7 +954,6 @@ const Future = () => {
                 }}
                 onClick={resetAuctionHall}
               >
-                {/* Back */}
               </Button>
               <Typography
                 variant="h6"
@@ -974,12 +973,8 @@ const Future = () => {
                   isSearch
                   value={todayAuctionDropDownValue}
                   onChange={(e) => {
-                    // setLoading(true);
                     if (e.target.value) {
-                      // setTimeout(() => {
-                      // setLoading(false);
                       setTodayAuctionDropDownValue(e.target.value);
-                      // }, 300);
                     }
                   }}
                 />
@@ -1011,10 +1006,7 @@ const Future = () => {
               heading={heading}
               rows={todayAuctionFilterData}
               openModal
-              // selectedData={getSelectedAuctionDetails}
               selectedData={getSelectedParticipantPayload}
-            // selectedData={testing}
-
             />
           </>
         ) : (
@@ -1028,12 +1020,8 @@ const Future = () => {
                   isSearch
                   value={dropDownValue}
                   onChange={(e) => {
-                    // setLoading(true);
                     if (e.target.value) {
-                      // setTimeout(() => {
-                      // setLoading(false);
                       setDropDownValue(e.target.value);
-                      // }, 300);
                     }
                   }}
                 />
@@ -1086,20 +1074,17 @@ const Future = () => {
         open={openWinner}
         width={500}
         title={"Winner Details"}
-        // onClose={() => setOpenWinner(false)}
         rejectSubmit={winnerRejected}
         onClose={() => setOpenWinner(false)}
         selectedProp="auction_winner_details"
         selectedData={winnerDetails[0]}
-        // groupedValues={selectedAuction}
         onSubmit={auctionsAuthorityDecision}
       />{" "}
       <ModalComponent
         open={confirmationModal}
         width={350}
-        height={150}
+        height={"auto"}
         padding={"17px"}
-        // text={`Confirm submission for this ${winner?.winner_details?.applicant_id} and ${winner?.winner_details?.full_name} ?`}
         text={
           <>
             Confirm submission for this{" "}
@@ -1112,33 +1097,28 @@ const Future = () => {
         onClose={() => setConfirmationModal(false)}
         selectedProp="confirmation_modal"
         onSubmit={createAuctionWinner}
-      // selectedData={winner?.winner_details}
       />
       <ModalComponent
         open={rejectConfirmation}
         width={350}
         height={150}
         padding={"17px"}
-        // text={`Confirm submission for this ${winner?.winner_details?.applicant_id} and ${winner?.winner_details?.full_name} ?`}
         text={"Are you sure want reject this tender?"}
         title={"Reject Confirmation"}
         onClose={() => setRejectConfirmation(false)}
         selectedProp="confirmation_modal"
         onSubmit={rejectAuctionParticipant}
-      // selectedData={winner?.winner_details}
       />
       <ModalComponent
         open={removeConfirmation}
         width={350}
         height={150}
         padding={"17px"}
-        // text={`Confirm submission for this ${winner?.winner_details?.applicant_id} and ${winner?.winner_details?.full_name} ?`}
         text={"Are you sure want remove this participant?"}
         title={"Remove Participant Confirmation"}
         onClose={() => setRemoveConfirmation(false)}
         selectedProp="confirmation_modal"
         onSubmit={removeParticipant}
-      // selectedData={winner?.winner_details}
       />
     </>
   );

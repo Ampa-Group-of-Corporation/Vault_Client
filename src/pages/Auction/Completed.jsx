@@ -34,7 +34,7 @@ const Completed = () => {
     try {
       const response = await instance.get(`getAllAuctions?is_completed=true`);
       if (response.status === 200) {
-        setAllAuctions(response.data);
+        setAllAuctions(response.data.data);
       }
     } catch (error) {
       toast.error("something went to wrong!");
