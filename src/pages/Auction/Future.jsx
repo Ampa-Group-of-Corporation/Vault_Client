@@ -77,7 +77,7 @@ const Future = () => {
   const [disSelect, setDisSelect] = useState(false);
 
   const heading = [
-    { id: 1, head: "auction_id", change: (e) => "S.No" },
+    { id: 1, head: "_id", change: (e) => "S.No" },
     { id: 2, head: "chit_id" },
     { id: 3, head: "auction_no" },
     {
@@ -98,7 +98,7 @@ const Future = () => {
   const allAuctionsHeading = [
     {
       id: 1,
-      head: "_id",
+      head: "auction_id",
       change: (e) => "S.No",
     },
     { id: 2, head: "applicant_id" },

@@ -173,6 +173,13 @@ body{
   background-color: #edc27f;
 } 
 
+.ceo-background {
+  background-image: url("../src/components/assets/Group\ 16.png");
+  background-position: center;
+  background-size: cover;
+  /* height: 92vh; */
+  width: 100%;
+}
 
 
 

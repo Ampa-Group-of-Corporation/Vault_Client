@@ -172,5 +172,20 @@ export const navItems = [
     route:"/user",
     name:"User",
     icon: <FaUsers  />,
+  },
+  {
+    id:3,
+    route:"/ceo",
+    name:"CEO Dashboard",
+    icon: <MdAccountTree />,
+    submenu: [
+      { id: 8, route: "/ceo/analytics", text: "Analytics" },
+      { id: 9, route: "/ceo/pendings", text: "Pending" },
+      { id: 10, route: "/ceo/canvasserperform", text: "Canvasser Peroform" },
+      { id: 11, route: "/ceo/payments", text: "Payment" },
+      { id: 12, route: "/ceo/collection", text: "Collection" },
+      { id: 13, route: "/ceo/defaultrate", text: "Default Rate" },
+      { id: 14, route: "/ceo/business", text:"Business"}
+    ],
   }
 ];

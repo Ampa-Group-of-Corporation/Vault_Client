@@ -165,12 +165,25 @@ const employeeType = [
   { id: 1, name: "government_sector" },
   { id: 2, name: "private_sector" },
 ];
-const PropertySecurity = [
+const finalSecurityDrop = [
   { id: 1, name: "house_property(terraced)" },
   { id: 2, name: "house_property(tiled)" },
   { id: 3, name: "vacant_site" },
   { id: 4, name: "flat_apartment" },
   { id: 5, name: "commercial_property" },
+];
+const PropertySecurityDrop = [
+  { id: 1, name: "house_property" },
+  { id: 3, name: "vacant_site" },
+  { id: 4, name: "flat_apartment" },
+  { id: 5, name: "commercial_property" },
+];
+const finalSecurity = [
+  "house_property(terraced)",
+  "house_property(tiled)",
+  "vacant_site",
+  "flat_apartment",
+  "commercial_property",
 ];
 const personalSurety = [
   { id: 1, name: "employee_surety" },
@@ -1072,6 +1085,7 @@ export default {
   SubModule,
   duration,
   chargesList,
+  PropertySecurityDrop,
   trackDummyData,
   allAplicationHeading,
   trackStatus,
@@ -1088,7 +1102,8 @@ export default {
   pricedType,
   otherstype,
   employeeType,
-  PropertySecurity,
+  finalSecurity,
+  finalSecurityDrop,
   personalSurety,
   employeeRights,
   source_income,

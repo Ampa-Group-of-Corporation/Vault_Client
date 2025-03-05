@@ -1,0 +1,30 @@
+.circle-container {
+  position: relative;
+  width: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.circle-border {
+  width: 140px;
+  height: 140px;
+}
+
+.circle-content {
+  width: 110px;
+  height: 110px;
+  background-color: #33437b;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+}
+
+.circle-text {
+  color: white;
+  font-size: 18px;
+  font-weight: bold;
+  text-align: center;
+}
