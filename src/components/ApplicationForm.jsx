@@ -102,6 +102,13 @@ const Age = styled.p`
   margin: 0;
 `;
 
+const PropertySecurity = [
+  "house_property",
+  "vacant_site",
+  "flat_apartment",
+  "commercial_property",
+];
+
 const ApplicationForm = ({
   data,
   hoverIndex,
@@ -182,7 +189,7 @@ const ApplicationForm = ({
   const [numberOfGuaranty, setNumberOfGuaranty] = useState(0);
   const [GuarantyData, setGuarantyData] = useState([]);
   const [numberOfSurety, setNumberOfSurety] = useState(0);
-  const [SuretysetData, setSuretysetData] = useState([]);
+  const [SuretysetData, setSuretysetData] = useState([]); 
 
   const { duration, bankDetails = {}, rocDetails = {} } = selectedData || {};
   const isDynamicGroupPath = pathname.startsWith("/development/groups/");
@@ -626,24 +633,48 @@ const ApplicationForm = ({
     }
   };
 
-  const handleSuretyChange = (e) => {
-    // if (role === "senior_manager") return;
+  // const handleSuretyChange = (e) => {
+  //   // if (role === "senior_manager") return;
 
+  //   const { name, value } = e.target;
+
+  //   if (name === "property_value") {
+  //     setSelectedProperties(value);
+  //   }
+  //   if (name === "surety_type") {
+  //     setSelectedSurity(value);
+  //     setPricedValue(null);
+  //   }
+  //   if (name === "property_type") {
+  //     setSelectedPersonalProperty(value);
+  //   }
+  //   if (name === "personal_surety") {
+  //     setSelectedPersonalSurety(value);
+  //   }
+  //   if (name === "surety_chit_id") {
+  //     setEditApplication((prev) => ({
+  //       ...prev,
+  //       surety_lot_no: "",
+  //     }));
+  //   }
+
+  //   setEditApplication((prev) => ({
+  //     ...prev,
+  //     [name]: value,
+  //   }));
+
+  // };
+  const handleSuretyChange = (e) => {
     const { name, value } = e.target;
 
-    if (name === "property_value") {
-      setSelectedProperties(value);
-    }
+    if (name === "property_value") setSelectedProperties(value);
     if (name === "surety_type") {
       setSelectedSurity(value);
-      setPricedValue(null);
+      setPricedValue(null); 
     }
-    if (name === "property_type") {
-      setSelectedPersonalProperty(value);
-    }
-    if (name === "personal_surety") {
-      setSelectedPersonalSurety(value);
-    }
+    if (name === "property_type") setSelectedPersonalProperty(value);
+    if (name === "personal_surety") setSelectedPersonalSurety(value);
+
     if (name === "surety_chit_id") {
       setEditApplication((prev) => ({
         ...prev,
@@ -651,10 +682,27 @@ const ApplicationForm = ({
       }));
     }
 
-    setEditApplication((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    if (
+      [
+        "employee_type",
+        "annual_salary",
+        "no_of_guarantee",
+        "surety_address",
+      ].includes(name)
+    ) {
+      setEditApplication((prev) => ({
+        ...prev,
+        personal_surety_value: {
+          ...prev.personal_surety_value, 
+          [name]: value, 
+        },
+      }));
+    } else {
+      setEditApplication((prev) => ({
+        ...prev,
+        [name]: value,
+      }));
+    }
   };
 
   useEffect(() => {
@@ -732,33 +780,79 @@ const ApplicationForm = ({
         property_type: editApplication.property_type,
         property_value: editApplication.property_value,
       }),
-
+      //   ...(editApplication.surety_type === "personal_surety" && {
+      //     personal_surety_type: editApplication.personal_surety,
+      //     surety_address: editApplication.surety_address,
+      //     ...(["employee_surety", "business_surety"].includes(editApplication.personal_surety) && {
+      //         no_of_guarantee: editApplication.no_of_guarantee,
+      //         annual_salary: editApplication.annual_salary,
+      //     }),
+      //     ...(editApplication.personal_surety === "employee_surety" && {
+      //         employee_type: editApplication.employee_type,
+      //     })
+      // }),
+      // ...(editApplication.surety_type === "personal_surety" && {
+      //   personal_surety_type: editApplication?.personal_surety_type,
+      //   personal_surety_value: {
+      //     surety_address:
+      //       editApplication?.personal_surety_value?.surety_address,
+      //     ...(["employee_surety", "business_surety"].includes(
+      //       editApplication?.personal_surety_type
+      //     ) && {
+      //       no_of_guarantee:
+      //         editApplication?.personal_surety_value?.no_of_guarantee,
+      //       annual_salary:
+      //         editApplication?.personal_surety_value?.annual_salary,
+      //     }),
+      //     ...(editApplication?.personal_surety_type === "employee_surety" && {
+      //       employee_type:
+      //         editApplication?.personal_surety_value?.employee_type,
+      //     }),
+      //   },
+      // }),
       ...(editApplication.surety_type === "personal_surety" && {
-        personal_surety_type: editApplication.personal_surety,
-        surety_address: editApplication.surety_address,
-        ...((editApplication.personal_surety === "employee_surety" ||
-          editApplication.personal_surety === "business_surety") && {
-          employee_type: editApplication.employee_type,
-          no_of_guarantee: editApplication.no_of_guarantee,
-          annual_salary: editApplication.annual_salary,
-        }),
-      }),
+        personal_surety_type: editApplication?.personal_surety_type,
+        personal_surety_value: {
+            surety_address: editApplication?.personal_surety_value?.surety_address,
+     
+            ...(["employee_surety", "business_surety"].includes(editApplication?.personal_surety_type) 
+                ? { 
+                  no_of_guarantee: editApplication?.personal_surety_value?.no_of_guarantee,
+                    annual_salary: editApplication?.personal_surety_value?.annual_salary,
+                } 
+                : {}), 
+            
+            ...(editApplication?.personal_surety_type === "employee_surety" 
+                ? { employee_type: editApplication?.personal_surety_value?.employee_type } 
+                : {}),
+        },
+    }),
+    
       ...(editApplication.surety_type === "others" && {
         surety_attachment: editApplication.surety_attachment,
         other_surety_type: editApplication.other_surety_type,
       }),
     };
 
-    const formData = Helpers.createFormData(postData);
+    // const formData = Helpers.createFormData(postData);
+    // console.log(formData, "formData");
 
+    let finalData = postData; 
+    let headers = {}; 
+
+if (editApplication.surety_type === "others") {
+    finalData = Helpers.createFormData(postData);
+
+    headers = {
+        "Content-Type": "multipart/form-data"
+    };
+}
     try {
       const response = await dispatch(
         createDynamicResource({
           resourceType: `updateSuretyDetails/${editApplication?.applicant_id}`,
-          data: formData,
-          customHeaders: {
-            "Content-Type": "multipart/form-data",
-          },
+          data: postData,
+          customHeaders:headers,
           successMessage: "Surety Details Updated successfully",
           errorMessage: "Failed to fetch Surety Details",
         })
@@ -1739,7 +1833,7 @@ const ApplicationForm = ({
       console.log(e.message);
     }
   };
-
+  console.log(selectedData, "selectedData");
   const filterPayload = () => {
     const {
       tax_announcement_date,
@@ -1804,15 +1898,17 @@ const ApplicationForm = ({
       const response = await dispatch(
         createDynamicResource({
           resourceType: "updateGroup",
-          group_id: editGroupCreation?.group_id,
+          params: {
+            group_id: editGroupCreation?.group_id,
+          },
           data: payload,
-          successMessage: "Group details updated successfully",
-          errorMessage: "Error saving changes",
+          // successMessage: "Group details updated successfully",
+          // errorMessage: "Error saving changes",
         })
       ).unwrap();
-      if (response?.status === 200) {
+      console.log(response,"===");
+      if (response?.data?.status === 200) {
         closeModal(false);
-        updateApi();
         await dispatch(
           fetchDynamicResource({
             resourceType: "getGroups",
@@ -1892,6 +1988,11 @@ const ApplicationForm = ({
       [name]: value,
     }));
   };
+
+  console.log(
+    editApplication?.personal_surety_type,
+    "selected data from the surety"
+  );
 
   const handleRocSubmit = async () => {
     if (role === "Admin") return;
@@ -5248,17 +5349,17 @@ const ApplicationForm = ({
                                   <DropDown
                                     isLabel
                                     label={"Property Type"}
-                                    data={local.PropertySecurity}
+                                    data={local.finalSecurityDrop}
                                     name={"property_type"}
                                     value={editApplication?.property_type}
                                     onChange={handleSuretyChange}
                                   />
                                 </Grid>
                               )}
-                              {(local.propertyTypes.includes(
+                              {(local.finalSecurity.includes(
                                 selectedPersonalProperty
                               ) ||
-                                local.propertyTypes.includes(
+                                local.finalSecurity.includes(
                                   editApplication?.property_type
                                 )) &&
                                 editApplication?.surety_type ===
@@ -7163,17 +7264,15 @@ const ApplicationForm = ({
                             <DropDown
                               isLabel
                               label={"Property Type"}
-                              data={local.PropertySecurity}
+                              data={local.PropertySecurityDrop}
                               name={"property_type"}
                               value={editApplication?.property_type}
                               onChange={handleSuretyChange}
                             />
                           </Grid>
                         )}
-                        {(local.propertyTypes.includes(
-                          selectedPersonalProperty
-                        ) ||
-                          local.propertyTypes.includes(
+                        {(PropertySecurity.includes(selectedPersonalProperty) ||
+                          PropertySecurity.includes(
                             editApplication?.property_type
                           )) &&
                           editApplication?.surety_type ===
@@ -7306,24 +7405,21 @@ const ApplicationForm = ({
                           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                             <DropDown
                               isLabel
-                              label={"Personal / Business Type"}
+                              label={"Personal / Business Typse"}
                               data={local.personalSurety}
-                              name={"personal_surety"}
-                              value={editApplication?.personal_surety}
+                              name={"personal_surety_type"}
+                              value={editApplication?.personal_surety_type}
                               onChange={handleSuretyChange}
                             />
                           </Grid>
                         )}
-                        {(selectedSurity === "personal_surety" ||
+                        {/* {(selectedSurity === "personal_surety" ||
                           editApplication?.surety_type ===
                             "personal_surety") && (
                           <Grid container spacing={2} p={2}>
-                            {["employee_surety", "business_surety"].includes(
-                              selectedPersonalSurety
-                            ) ||
-                            ["employee_surety", "business_surety"].includes(
-                              editApplication?.personal_surety
-                            ) ? (
+                            {selectedPersonalSurety === "employee_surety" ||
+                            editApplication?.personal_surety_type ===
+                              "employee_surety" ? (
                               <>
                                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                   <DropDown
@@ -7331,7 +7427,7 @@ const ApplicationForm = ({
                                     label="Employee Type"
                                     data={local.employeeType}
                                     name="employee_type"
-                                    value={editApplication?.employee_type}
+                                    value={editApplication?.personal_surety_value?.employee_type}
                                     onChange={handleSuretyChange}
                                   />
                                 </Grid>
@@ -7341,25 +7437,163 @@ const ApplicationForm = ({
                                     label="Annual Salary"
                                     size="small"
                                     name="annual_salary"
-                                    value={editApplication?.annual_salary}
+                                    value={editApplication?.personal_surety_value?.annual_salary}
                                     onChange={handleSuretyChange}
                                     number
                                   />
                                 </Grid>
                               </>
                             ) : null}
+                            {selectedPersonalSurety === "business_surety" ||
+                            editApplication?.personal_surety_type ===
+                              "business_surety" ? (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label="Annual Income"
+                                  size="small"
+                                  name="annual_salary"
+                                  value={editApplication?.personal_surety_value?.annual_salary}
+                                  onChange={handleSuretyChange}
+                                  number
+                                />
+                              </Grid>
+                            ) : null}
+                             {(selectedPersonalSurety === "employee_surety" ||
+                              selectedPersonalSurety === "business_surety" ||
+                              editApplication?.personal_surety_type ===
+                                "employee_surety" ||
+                              editApplication?.personal_surety_type ===
+                                "business_surety") && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label="No. of Guaranty"
+                                  size="small"
+                                  name="no_of_guarantee"
+                                  value={editApplication?.personal_surety_value?.no_of_guarantee}
+                                  onChange={handleSuretyChange}
+                                  number
+                                />
+                              </Grid>
+                            )}
                             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                               <TextAreaComponent
                                 isLabel
                                 textAreaLabel="Address"
                                 size="small"
                                 name="surety_address"
-                                value={editApplication?.surety_address}
+                                value={editApplication?.personal_surety_value?.surety_address}
+                                onChange={handleSuretyChange}
+                              />
+                            </Grid>
+                          </Grid>
+                        )} */}
+                        {(selectedSurity === "personal_surety" ||
+                          editApplication?.surety_type ===
+                            "personal_surety") && (
+                          <Grid container spacing={2} pl={2} py={2}>
+                            {/* Employee Surety Fields */}
+                            {["employee_surety"].includes(
+                              selectedPersonalSurety
+                            ) ||
+                            ["employee_surety"].includes(
+                              editApplication?.personal_surety_type
+                            ) ? (
+                              <>
+                                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                  <DropDown
+                                    isLabel
+                                    label="Employee Type"
+                                    data={local.employeeType}
+                                    name="employee_type"
+                                    value={
+                                      editApplication?.personal_surety_value
+                                        ?.employee_type
+                                    }
+                                    onChange={handleSuretyChange}
+                                  />
+                                </Grid>
+                                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                  <InputComponent
+                                    isLabel
+                                    label="Annual Salary"
+                                    size="small"
+                                    name="annual_salary"
+                                    value={
+                                      editApplication?.personal_surety_value
+                                        ?.annual_salary
+                                    }
+                                    onChange={handleSuretyChange}
+                                    number
+                                  />
+                                </Grid>
+                              </>
+                            ) : null}
+
+                            {/* Business Surety Fields */}
+                            {["business_surety"].includes(
+                              selectedPersonalSurety
+                            ) ||
+                            ["business_surety"].includes(
+                              editApplication?.personal_surety_type
+                            ) ? (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label="Annual Income"
+                                  size="small"
+                                  name="annual_salary"
+                                  value={
+                                    editApplication?.personal_surety_value
+                                      ?.annual_salary
+                                  }
+                                  onChange={handleSuretyChange}
+                                  number
+                                />
+                              </Grid>
+                            ) : null}
+
+                            {/* No. of Guaranty (For both Employee & Business Surety) */}
+                            {["employee_surety", "business_surety"].includes(
+                              selectedPersonalSurety
+                            ) ||
+                            ["employee_surety", "business_surety"].includes(
+                              editApplication?.personal_surety_type
+                            ) ? (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label="No. of Guaranty"
+                                  size="small"
+                                  name="no_of_guarantee"
+                                  value={
+                                    editApplication?.personal_surety_value
+                                      ?.no_of_guarantee
+                                  }
+                                  onChange={handleSuretyChange}
+                                  number
+                                />
+                              </Grid>
+                            ) : null}
+
+                            {/* Address Field (Always Show) */}
+                            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                              <TextAreaComponent
+                                isLabel
+                                textAreaLabel="Address"
+                                size="small"
+                                name="surety_address"
+                                value={
+                                  editApplication?.personal_surety_value
+                                    ?.surety_address
+                                }
                                 onChange={handleSuretyChange}
                               />
                             </Grid>
                           </Grid>
                         )}
+
                         {([
                           "chit_undertaking",
                           "full_settlement",
@@ -7570,17 +7804,17 @@ const ApplicationForm = ({
                                     <DropDown
                                       isLabel
                                       label={"Property Type"}
-                                      data={local.PropertySecurity}
+                                      data={local.PropertySecurityDrop}
                                       name={"property_type"}
                                       value={editApplication?.property_type}
                                       onChange={handleSuretyChange}
                                     />
                                   </Grid>
                                 )}
-                              {(local.propertyTypes.includes(
+                              {(PropertySecurity.includes(
                                 selectedPersonalProperty
                               ) ||
-                                local.propertyTypes.includes(
+                                PropertySecurity.includes(
                                   editApplication?.property_type
                                 )) &&
                                 editApplication?.surety_type ===
@@ -7897,17 +8131,17 @@ const ApplicationForm = ({
                               <DropDown
                                 isLabel
                                 label={"Property Type"}
-                                data={local.PropertySecurity}
+                                data={local.PropertySecurityDrop}
                                 name={"property_type"}
                                 value={editApplication?.property_type}
                                 onChange={handleSuretyChange}
                               />
                             </Grid>
                           )}
-                          {(local.propertyTypes.includes(
+                          {(PropertySecurity.includes(
                             selectedPersonalProperty
                           ) ||
-                            local.propertyTypes.includes(
+                            PropertySecurity.includes(
                               editApplication?.property_type
                             )) &&
                             editApplication?.surety_type ===

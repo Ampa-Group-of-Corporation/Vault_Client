@@ -27,8 +27,14 @@ import local from "../utills/LocalDatabase"
 import PaymentDues from "../pages/Payment/Dues"
 import PaymentPaid from "../pages/Payment/Paid";
 import Surety from "../pages/Payment/Surety";
+import Analaytics from "../pages/CEO/Analytics";
+import PendingList from "../pages/CEO/Pending";
+import CanvasserPerform from "../pages/CEO/CanvasserPerform";
+import Payment from "../pages/CEO/Payment";
+import Collection from "../pages/CEO/Collection";
+import DeRate from "../pages/CEO/DefaultRate";
+import Business from "../pages/CEO/Business"
 const Router = () => {
-
   return useRoutes([
     { path: "/login", element: <Login /> },
     { path: "/forgetPassword", element: <ForgetPassword /> },
@@ -40,12 +46,13 @@ const Router = () => {
         // { path: "groupSeries", element: <GroupSeries /> },
         { path: "/", element: <Home /> },
         { path: "/changePassword", element: <ChangePassword /> },
-        // { path: "development", element: <>Development Dashboard</> },
-        // { path: "development/groups", element: <Groups /> },
-        // { path: "development/application", element: <Application /> },
-        // { path: "development/reports", element: <Reports /> },
-        // { path: "auction/future", element: <Future /> },
-        // { path: "auction/completed", element: <Completed /> },
+        { path: "/ceo/analytics", element: <Analaytics/> },
+        { path: "/ceo/pendings", element: <PendingList/> },
+        { path: "/ceo/canvasserperform", element: <CanvasserPerform /> },
+        { path: "/ceo/payments", element: <Payment /> },
+        { path: "/ceo/collection", element: <Collection /> },
+        { path: "/ceo/defaultrate", element: <DeRate /> },
+        { path: "/ceo/business", element: <Business/>},
         {
           path: "development/application",
           element: (
