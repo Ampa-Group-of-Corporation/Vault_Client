@@ -77,7 +77,7 @@ const Future = () => {
   const [disSelect, setDisSelect] = useState(false);
 
   const heading = [
-    { id: 1, head: "_id", change: (e) => "S.No" },
+    { id: 1, head: "auction_id", change: (e) => "S.No" },
     { id: 2, head: "chit_id" },
     { id: 3, head: "auction_no" },
     {
@@ -98,7 +98,7 @@ const Future = () => {
   const allAuctionsHeading = [
     {
       id: 1,
-      head: "auction_id",
+      head: "_id",
       change: (e) => "S.No",
     },
     { id: 2, head: "applicant_id" },
@@ -625,7 +625,7 @@ const Future = () => {
         auction_status:
           winnerStatus !== "auction_rejected" &&
           role === "Senior Manager-Auction" &&
-          "completed",
+          "Completed",
         is_completed:
           winnerStatus !== "auction_rejected" && role === "Senior Manager-Auction"
             ? true
@@ -646,7 +646,7 @@ const Future = () => {
         role === "Senior Manager-Auction" &&
         winnerStatus !== "auction_rejected"
       ) {
-       payload.auction_status = "completed";
+       payload.auction_status = "Completed";
         winner_status = "auction_final_approval";
       }
       const response = await instance.post(
