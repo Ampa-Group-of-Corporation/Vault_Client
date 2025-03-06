@@ -29,6 +29,7 @@ const Future = () => {
   const [selectedAuction, setSelectedAuction] = useState(false);
   const [allAuctions, setAllAuctions] = useState([]);
   const [getAllParticipants, setGetAllParticipants] = useState([]);
+  console.log("getAllParticipants...", getAllParticipants);
   const getAllChits = useSelector(
     (state) => state.resource.globalStore.getAllChits
   );
@@ -42,6 +43,8 @@ const Future = () => {
   const [condition, setCondition] = useState([]);
   const [style, setStyle] = useState({});
   const [winner, setWinner] = useState([]);
+  console.log("winner...", winner);
+
   const [todayAuctionBidAmount, setTodayAuctionAmount] = useState(false);
   const [confirmationModal, setConfirmationModal] = useState(false);
   const [todayAuctions, setTodayAuctions] = useState([]);
@@ -63,12 +66,11 @@ const Future = () => {
   const [auctionInstallmentSummary, setAuctionInstallmentSummary] = useState(
     []
   );
+  console.log("auctionInstallmentSummary..", auctionInstallmentSummary);
+
   const [rejectConfirmation, setRejectConfirmation] = useState(false);
 
-  const [todayParticipantPayload, setTodayParticipantPayload] = useState(
-    
-    false
-  );
+  const [todayParticipantPayload, setTodayParticipantPayload] = useState(false);
   const [rejectedParticipants, setRejectedParticipants] = useState([]);
   const [winnerDetails, setWinnerdetails] = useState([]);
   const [state, setState] = useState(false);
@@ -92,7 +94,6 @@ const Future = () => {
       head: "auction_status",
       transform: (e) => Helpers.toCapitalize(e),
     },
-    
   ];
 
   const allAuctionsHeading = [
@@ -104,10 +105,10 @@ const Future = () => {
     { id: 2, head: "applicant_id" },
     { id: 3, head: "chit_id" },
     { id: 4, head: "full_name" },
-    { id: 6, head: "lot_no" },
+    { id: 5, head: "lot_no" },
 
     {
-      id: 5,
+      id: 6,
       head: "installment_dues",
       change: (e) => "Due Status",
       transform: (e) => {
@@ -124,17 +125,14 @@ const Future = () => {
       id: 1,
       head: "_id",
       change: (e) => "S.No",
-      
     },
     { id: 2, head: "applicant_id" },
     { id: 3, head: "chit_id" },
     { id: 4, head: "branch" },
     { id: 5, head: "auction_no" },
     { id: 6, head: "full_name" },
-    { id: 8, head: "lot_no" },
     { id: 7, head: "bid_amount" },
     { id: 8, head: "lot_no" },
-   
   ];
 
   const getSelectedTodayAuctionDetails = async (data) => {
@@ -142,7 +140,6 @@ const Future = () => {
     setSelectedAuctionDetails({ chit_id, auction_no });
     setLoading(true);
     try {
-      
       const response = await instance.get(
         `getSelectedAuction?auction_no=${data.auction_no}&chit_id=${data.chit_id}`
       );
@@ -155,9 +152,7 @@ const Future = () => {
     }
   };
 
- 
   const handleBidAmountChange = (e, index) => {
-
     const newParticipants = [...getAllParticipants];
     const newStyles = { ...style };
     const newConditions = [...condition];
@@ -226,7 +221,6 @@ const Future = () => {
     setConfirmationModal(true);
   };
   const calCompanyCommission = () => {
-
     return (
       Number(winner?.winner_details?.bid_amount) *
       (Number(
@@ -256,23 +250,26 @@ const Future = () => {
         }
       }
     }
-     const totalDividend = Math.round(
-      winner?.winner_details?.bid_amount - calCompanyCommission());
-    const adjustedTotalDividend = totalDividend % 2 !== 0 ? totalDividend - 1 : totalDividend;
+    const totalDividend = Math.round(
+      winner?.winner_details?.bid_amount - calCompanyCommission()
+    );
+    const adjustedTotalDividend =
+      totalDividend % 2 !== 0 ? totalDividend - 1 : totalDividend;
     const lot_no = selectedAuction?.lot_no || "";
     const payload = {
       participant_details: getAllParticipants,
       ...winner?.winner_details,
       winner_status: "Winner created",
-      lot_no:lot_no,
+      lot_no: lot_no,
       auction_status: "Auction waiting for Approval",
       created_by: "gowtham", // need to change
-      chit_amount: Number( winner?.winner_details?.amount),
+      chit_amount: Number(winner?.winner_details?.amount),
       company_commission: Math.round(calCompanyCommission()),
       total_dividend: adjustedTotalDividend,
       dividend_per_person: Math.round(
-        adjustedTotalDividend / selectedAuction?.groupDetails?.member||
-              todayAuctionBidAmount?.groupDetails?.member),
+        adjustedTotalDividend / selectedAuction?.groupDetails?.member ||
+          todayAuctionBidAmount?.groupDetails?.member
+      ),
       updated_by: "raj", //need to change
       ins_due: ins_due,
       net_dividend: Math.round(adjustedTotalDividend),
@@ -288,7 +285,6 @@ const Future = () => {
         setConfirmationModal(false);
       }
     } catch (error) {
-      console.log("error create the auction winner details---=>", error);
       toast.error("something went to wrong!");
     }
   };
@@ -407,7 +403,7 @@ const Future = () => {
     setSelectedAuction(false);
   };
 
-  const filteredData = allAuctions.filter((e) => {
+  const filteredData = allAuctions?.filter((e) => {
     const auctionFiltered = dropDownValue
       ? e.chit_id?.toLowerCase().includes(dropDownValue?.toLowerCase())
       : true;
@@ -416,13 +412,11 @@ const Future = () => {
   const todayAuctionFilterData = todayAuctions.filter((e) => {
     const auctionFiltered = todayAuctionDropDownValue
       ? e.chit_id
-        ?.toLowerCase()
-        .includes(todayAuctionDropDownValue?.toLowerCase())
+          ?.toLowerCase()
+          .includes(todayAuctionDropDownValue?.toLowerCase())
       : true;
     return auctionFiltered;
   });
-
-
 
   const resetAuctionHall = () => {
     setTodayAuctions([]);
@@ -431,27 +425,21 @@ const Future = () => {
     setState(false);
   };
 
- 
   const getSelectedAuctionValidation = async (data = {}) => {
     setLoading(true);
     const { chit_id, auction_no, ins_no } = selectedAuctionPayload;
     try {
-   
-      console.log(
-        "inside  the getSelectedAuctionValidation-->",
-        selectedAuctionPayload,
-        "data===>",
-        data
-      );
       const response = await instance.get(
-        `fetchAuctionApplications?chit_id=${chit_id || data.chit_id}&ins_no=${ins_no || data.auction_no
+        `fetchAuctionApplications?chit_id=${chit_id || data.chit_id}&ins_no=${
+          ins_no || data.auction_no
         }&auction_no=${auction_no || data.auction_no}`
       );
+
       if (response.status === 200) {
-        
         setAuctionInstallmentSummary(response.data);
         setLoading(false);
       }
+      console.log("response...", response);
     } catch (error) {
       console.log("error:", error);
     }
@@ -460,11 +448,11 @@ const Future = () => {
   const getAllParticipantDetails = async (data = {}) => {
     try {
       const response = await instance.get(
-        `getAllParticipants?chit_id=${selectedAuction?.chit_id || data.chit_id
+        `getAllParticipants?chit_id=${
+          selectedAuction?.chit_id || data.chit_id
         }&auction_no=${selectedAuction?.auction_no || data.auction_no}`
       );
       if (response.status === 200) {
-   
         setGetAllParticipants(response?.data);
       }
     } catch (error) {
@@ -508,8 +496,9 @@ const Future = () => {
       const response = await instance.get(
         `fetchRejectedAuctionApplications?chit_id=${chit_id}&ins_no=${ins_no}&auction_no=${auction_no}`
       );
+      console.log(response, "response from rejectedd");
       if (response.status === 200) {
-        setRejectedParticipants(response.data);
+        setRejectedParticipants(response?.data);
         setLoading(false);
       }
     } catch (error) {
@@ -576,12 +565,20 @@ const Future = () => {
     { id: 6, head: "winner_status" },
   ];
   const groupedValues = {
-    participants: [...getAllParticipants],
-    rejected: [...rejectedParticipants],
-    rejected_heading: [...allAuctionsHeading],
-    participants_heading: [...auctionsParticipantHeading],
-    winner_heading: [...winner_heading],
-    winner: [...winnerDetails],
+    participants: Array.isArray(getAllParticipants)
+      ? [...getAllParticipants]
+      : [],
+    rejected: Array.isArray(rejectedParticipants)
+      ? [...rejectedParticipants]
+      : [],
+    rejected_heading: Array.isArray(allAuctionsHeading)
+      ? [...allAuctionsHeading]
+      : [],
+    participants_heading: Array.isArray(auctionsParticipantHeading)
+      ? [...auctionsParticipantHeading]
+      : [],
+    winner_heading: Array.isArray(winner_heading) ? [...winner_heading] : [],
+    winner: Array.isArray(winnerDetails) ? [...winnerDetails] : [],
   };
 
   const removeParticipant = async () => {
@@ -599,22 +596,17 @@ const Future = () => {
         setSelectedTab(0);
       }
     } catch (error) {
-      console.log("error while removing the participant", error);
       toast.error("Something went to wrong!");
     }
   };
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
   const [winnerStatus, setWinnerStatus] = useState(null);
-  const navigate=useNavigate()
+  const navigate = useNavigate();
 
- 
   const auctionsAuthorityDecision = async () => {
     try {
-      let {
-        winner_status,
-        winner_id,
-      } = winnerDetails[0];
+      let { winner_status, winner_id } = winnerDetails[0];
       const { id, auction_id } = selectedAuction || todayAuctionBidAmount;
       const payload = {
         ...winnerDetails[0],
@@ -627,22 +619,25 @@ const Future = () => {
           role === "Senior Manager-Auction" &&
           "Completed",
         is_completed:
-          winnerStatus !== "auction_rejected" && role === "Senior Manager-Auction"
+          winnerStatus !== "auction_rejected" &&
+          role === "Senior Manager-Auction"
             ? true
             : false,
       };
       if (winnerStatus === "auction_rejected") {
         winner_status = "auction_rejected";
       }
-      if (role === "Associates-Auction" && winnerStatus !== "auction_rejected") {
+      if (
+        role === "Associates-Auction" &&
+        winnerStatus !== "auction_rejected"
+      ) {
         winner_status = "created";
       } else if (
         role === "General Manager-Auction" &&
         winnerStatus !== "auction_rejected"
       ) {
         winner_status = "first_approval";
-      } 
-      else if (
+      } else if (
         role === "Senior Manager-Auction" &&
         winnerStatus !== "auction_rejected"
       ) {
@@ -655,11 +650,13 @@ const Future = () => {
       );
       if (response.status === 200) {
         getAuctionWinnersDetail();
-        getAllAuctions()
-        if(  role === "Senior Manager-Auction" &&
-          winnerStatus !== "auction_rejected"){
-            navigate('/auction/completed')
-          }
+        getAllAuctions();
+        if (
+          role === "Senior Manager-Auction" &&
+          winnerStatus !== "auction_rejected"
+        ) {
+          navigate("/auction/completed");
+        }
         if (winnerStatus === "auction_rejected") {
           setWinnerStatus("");
           setOpenWinner(false);
@@ -670,7 +667,6 @@ const Future = () => {
         }
       }
     } catch (error) {
-      console.log("error while change the decision", error);
       toast.error("Something went to wrong!");
     }
   };
@@ -693,7 +689,6 @@ const Future = () => {
         `getAllAuctions?auction_status=${text}&page=1`
       );
       if (response.status === 200) {
-       
         if (response.data.data.length === 0) {
           toast.error("No auctions available for today.");
         }
@@ -774,8 +769,7 @@ const Future = () => {
     }
   };
   const getSelectedParticipantPayload = (data) => {
-    setTodayParticipantPayload(
-      data);
+    setTodayParticipantPayload(data);
     getSelectedAuctionValidation({ ...data, ins_no: data.auction_no });
     getAllParticipantDetails(data);
     getSelectedTodayAuctionDetails(data);
@@ -802,8 +796,7 @@ const Future = () => {
                   },
                 }}
                 onClick={resetAuctionHall}
-              >
-              </Button>
+              ></Button>
             </Box>
             &nbsp;
             <Box
@@ -953,8 +946,7 @@ const Future = () => {
                   },
                 }}
                 onClick={resetAuctionHall}
-              >
-              </Button>
+              ></Button>
               <Typography
                 variant="h6"
                 textAlign={"center"}
@@ -1087,10 +1079,27 @@ const Future = () => {
         padding={"17px"}
         text={
           <>
-            Confirm submission for this{" "}
-            <strong style={{ fontSize: "13px" }}>
-              {winner?.winner_details?.applicant_id}
-            </strong>
+            <div>
+              Confirming submission for this <br />
+              Chit Id:{" "}
+              <strong style={{ fontSize: "13px" }}>
+                {winner?.winner_details?.chit_id}
+              </strong>
+            </div>
+
+            <div>
+              Auction No:{" "}
+              <strong style={{ fontSize: "13px" }}>
+                {winner?.winner_details?.auction_no}
+              </strong>
+            </div>
+
+            <div>
+              Winner Full Name:{" "}
+              <strong style={{ fontSize: "13px" }}>
+                {winner?.winner_details?.full_name}
+              </strong>
+            </div>
           </>
         }
         title={"Confirmation"}

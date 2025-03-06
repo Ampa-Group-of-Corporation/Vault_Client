@@ -1780,7 +1780,9 @@ if (editApplication.surety_type === "others") {
       role !== "General Manager-Development" &&
       role !== "Associates-Development" &&
       role !== "Senior Manager-Development" &&
-      role !== "Admin"
+      role !== "Admin" &&
+      role !== "Senior Manager-Human Resource" &&
+      role !== "General Manager-Human Resource"
     ) {
       Swal.fire({
         title: "Warning",
