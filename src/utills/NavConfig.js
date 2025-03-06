@@ -29,7 +29,7 @@ const collectionRoute = [
   {
     id: 46,
     name: "Collections",
-    icon: <GiReceiveMoney />    ,
+    icon: <GiReceiveMoney />,
     submenu: [
       { id: 47, route: "/collection/dues", text: "Dues" },
       { id: 48, route: "/collection/paid", text: "Paid" },
@@ -44,8 +44,8 @@ const suitRecoveryRoute = [
     name: "Suit",
     icon: <RiDeviceRecoverLine />,
     submenu: [
-      { id: 50, route: "/suit/recovery", text: "Suit & Recovery" },
-      { id: 51, route: "/suit/removal", text: "Removal" },
+      { id: 50, route: "/suit/removal", text: "Removal" },
+      { id: 51, route: "/suit/recovery", text: "Suit & Recovery" },
     ],
   },
 ];
@@ -54,7 +54,7 @@ const auctionRoute = [
   {
     id: 58,
     name: "Auction",
-    icon: <GiPayMoney />    ,
+    icon: <GiPayMoney />,
     submenu: [
       { id: 59, route: "/auction/future", text: "Future" },
       { id: 60, route: "/auction/completed", text: "Completed" },

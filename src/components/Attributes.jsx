@@ -1,6 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { Box, Card, Grid } from "@mui/material";
-import { background_color, bg_color, text_color } from "../utills/style";
+import {
+  background_color,
+  bg_color,
+  delete_bg_color,
+  text_color,
+} from "../utills/style";
 import TableComponent from "./TableComponent";
 import ModalComponent from "./ModalComponent";
 import { fetchDynamicResource, getResourceCode } from "../redux/resourceSlice";
@@ -46,8 +51,6 @@ const Attributes = () => {
 
   const formatDate = (date) => {
     if (!date) return "N/A";
-    console.log("date", date);
-
     return new Date(date).toLocaleDateString("en-US", {
       month: "2-digit",
       day: "2-digit",
@@ -59,8 +62,29 @@ const Attributes = () => {
       id: department?.id,
       attribute: "Department",
       value: department.department,
-      created_by: department?.created_by,
-      updated_by: department?.updated_by,
+      created_by: (
+        <span
+          style={{
+            display: "inline-block",
+            width: "100%",
+            textAlign: "center",
+          }}
+        >
+          {department?.created_by || "-"}
+        </span>
+      ),
+      updated_by: (
+        <span
+          style={{
+            display: "inline-block",
+            width: "100%",
+            textAlign: "center",
+          }}
+        >
+          {department?.updated_by || "-"}
+        </span>
+      ),
+
       createdAt: department.createdAt
         ? formatDate(department.createdAt)
         : "N/A",
@@ -69,8 +93,29 @@ const Attributes = () => {
       id: designation?.id,
       attribute: "Designation",
       value: designation?.designation,
-      created_by: designation?.created_by,
-      updated_by: designation?.updated_by,
+      created_by: (
+        <span
+          style={{
+            display: "inline-block",
+            width: "100%",
+            textAlign: "center",
+          }}
+        >
+          {designation?.created_by || "-"}
+        </span>
+      ),
+      updated_by: (
+        <span
+          style={{
+            display: "inline-block",
+            width: "100%",
+            textAlign: "center",
+          }}
+        >
+          {designation?.updated_by || "-"}
+        </span>
+      ),
+
       createdAt: designation.createdAt
         ? formatDate(designation.createdAt)
         : "N/A",
@@ -79,8 +124,28 @@ const Attributes = () => {
       id: roles?.id,
       attribute: "Employee Role",
       value: roles?.emp_role,
-      created_by: roles?.created_by,
-      updated_by: roles?.updated_by,
+      created_by: (
+        <span
+          style={{
+            display: "inline-block",
+            width: "100%",
+            textAlign: "center",
+          }}
+        >
+          {roles?.created_by || "-"}
+        </span>
+      ),
+      updated_by: (
+        <span
+          style={{
+            display: "inline-block",
+            width: "100%",
+            textAlign: "center",
+          }}
+        >
+          {roles?.updated_by || "-"}
+        </span>
+      ),
       createdAt: roles.createdAt ? formatDate(roles.createdAt) : "N/A",
     })) || []),
   ];
@@ -194,7 +259,9 @@ const Attributes = () => {
     roleUpdate: "roleUpdate",
     roleDelete: "roleDeletion",
   };
-  const height = ["deptCreate", "desgCreate", "roleCreate"].includes(modalType) ? "300px" : "auto";
+  const height = ["deptCreate", "desgCreate", "roleCreate"].includes(modalType)
+    ? "300px"
+    : "auto";
   return (
     <div>
       <Card
@@ -261,12 +328,13 @@ const Attributes = () => {
             <Grid item xl={2} lg={3} md={3} sm={12} xs={12}>
               <TouchButton
                 text={"Reset"}
+                error
                 onClick={handleReset}
                 touchStyle={{
                   width: 150,
-                  background: bg_color,
+                  background: delete_bg_color,
                   "&:hover": {
-                    background: bg_color,
+                    background: delete_bg_color,
                   },
                 }}
               />
@@ -286,7 +354,7 @@ const Attributes = () => {
           open={modelCreation}
           onClose={handleModalClose}
           width={"400px"}
-          height={height}          
+          height={height}
         />
       </Card>
     </div>
