@@ -4,7 +4,7 @@ import { Box, Button, Card, Dialog, Grid } from "@mui/material";
 import SearchComponent from "./SearchComponent";
 import DateComponent from "./DateComponent";
 import DropDown from "./DropDown";
-import { background_color } from "../utills/style";
+import { background_color, bg_color } from "../utills/style";
 import { fetchDynamicResource } from "../redux/resourceSlice";
 import { useDispatch, useSelector } from "react-redux";
 import moment from "moment/moment";
@@ -14,8 +14,8 @@ import ApplicationForm from "./ApplicationForm";
 import { FaAddressCard, FaTv, FaUser } from "react-icons/fa";
 import { IoDocumentAttach } from "react-icons/io5";
 import { IoIosArrowBack } from "react-icons/io";
-import local from "../utills/LocalDatabase"
-
+import local from "../utills/LocalDatabase";
+import TouchButton from "./Buttons/TouchButton";
 
 const EmployeeList = () => {
   const [selectedSeries, setSelectedSeries] = useState(false);
@@ -74,7 +74,6 @@ const EmployeeList = () => {
       ),
       name: "document_details",
     },
-    
   ];
 
   useEffect(() => {
@@ -111,7 +110,6 @@ const EmployeeList = () => {
   if (value) {
     [day, month, year] = value.split("-");
   }
- 
 
   const handleDateChange = (date) => {
     if (date?.target?.value) {
@@ -120,7 +118,7 @@ const EmployeeList = () => {
       setSelectedDate(moment(date).format("YYYY-MM-DD"));
     }
   };
-  
+
   const filteredUsers = employee?.filter((e) => {
     const formattedDate = selectedDate
       ? moment(selectedDate).format("DD-MM-YYYY")
@@ -128,14 +126,14 @@ const EmployeeList = () => {
     const joiningDate = formattedDate
       ? moment(e?.date_of_joining).format("DD-MM-YYYY") === formattedDate
       : true;
-      const BranchList =
+    const BranchList =
       !subModules || subModules === "All" || e.branch === subModules;
     const EmployeeNames =
       !search || e.full_name.toLowerCase().includes(search.toLowerCase());
-  
+
     return BranchList && EmployeeNames && joiningDate;
   });
-  
+
   const handleSubModuleChange = (e) => {
     setSubModules(e.target.value);
   };
@@ -192,11 +190,22 @@ const EmployeeList = () => {
                     reset={filterDate}
                     setDate={setFilterDate}
                     value={selectedDate}
-                    onChange={handleDateChange} 
+                    onChange={handleDateChange}
                   />
                 </Grid>
                 <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
-                  <SubmitButton text={"Reset"} onClick={handleReset} />
+                  <TouchButton
+                    text={"Reset"}
+                    error
+                    onClick={handleReset}
+                    touchStyle={{
+                      width: 150,
+                      background: bg_color,
+                      "&:hover": {
+                        background: bg_color,
+                      },
+                    }}
+                  />
                 </Grid>
               </Grid>
               {loading ? (
@@ -211,16 +220,16 @@ const EmployeeList = () => {
                   <Loader />
                 </Dialog>
               ) : (
-                  <TableComponent
-                    heading={local.empheadings}
-                    rows={filteredUsers}
-                    selectedData={(e) => {
-                      setSelectedSeries(e);
-                      setShowForm(true);
-                    }}
-                    openModal
-                    checkBox
-                  />
+                <TableComponent
+                  heading={local.empheadings}
+                  rows={filteredUsers}
+                  selectedData={(e) => {
+                    setSelectedSeries(e);
+                    setShowForm(true);
+                  }}
+                  openModal
+                  checkBox
+                />
               )}
             </Box>
           )}
