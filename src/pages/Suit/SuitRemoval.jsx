@@ -40,47 +40,6 @@ const SuitRemoval = () => {
     }));
   };
 
-  const dummyData = [
-    {
-      id: 1,
-      chit_id: "CHIT123",
-      full_name: "John Doe",
-      removal_date: "2024-02-11",
-      reason: "Payment default",
-      amount: 100,
-      received_amount: 100,
-      remaining_amount: 100,
-      duration: 5,
-      lot_no: 123,
-      removal_status:"final approval success",
-    },
-    {
-      id: 2,
-      chit_id: "CHIT456",
-      full_name: "Jane Smith",
-      removal_date: "2024-02-10",
-      reason: "Voluntary exit",
-      amount: 100,
-      received_amount: 100,
-      remaining_amount: 100,
-      duration: 5,
-      lot_no: 123,
-      removal_status:"first approval success"
-    },
-    {
-      id: 3,
-      chit_id: "CHIT789",
-      full_name: "Alice Johnson",
-      removal_date: "2024-02-09",
-      reason: "Policy violation",
-      amount: 100,
-      received_amount: 100,
-      remaining_amount: 100,
-      duration: 5,
-      lot_no: 123,
-      removal_status:"first approval success"
-    },
-  ];
 
   const handleRemovalOpen = () => {
     setModelCreation(true);
@@ -110,11 +69,13 @@ const SuitRemoval = () => {
     ) || [];
 
   useEffect(() => {
-    dispatch(
-      fetchDynamicResource({
-        resourceType: "getAllRemovedApplication",
-      })
-    );
+    if(!getRemoval){
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllRemovedApplication",
+        })
+      );
+    }
   }, [dispatch]);
 
   const handleApprovalOpen = (data) => {
@@ -195,8 +156,8 @@ const SuitRemoval = () => {
         </Grid>
         <TableComponent
           heading={local.removalCreation}
-          // rows={getRemoval.data}
-          rows={dummyData}
+          rows={getRemoval.data}
+          // rows={dummyData}
           selectedData={handleApprovalOpen}
           openModal
           style={{ marginTop: 1 }}

@@ -619,14 +619,45 @@ const transferCreation = [
 ];
 
 const removalCreation = [
-  { id: 1, head: "s_no"},
-  { id: 2, head: "branch" },
+  {
+    id: 1,
+    head: "s_no",
+    transform: (e, index) => {
+      return index + 1;
+    },
+    change: (e) => {
+      return (e = "S.No");
+    },
+  },
   { id: 3, head: "chit_id" },
-  { id: 4, head: "name" },
-  { id: 5, head: "removal_date" },
-  { id: 6, head: "total_duration" },
-  { id: 7, head: "remaining_duration" },
-  { id: 8, head: "due_amount" },
+  { id: 4, head: "full_name" },
+  {
+    id: 5,
+    head: "createdAt",
+    change: (e) => {
+      return (e.createdAt = "Removal Date");
+    },
+    transform: (e) => {
+      return moment(e).format("DD-MM-YYYY");
+    },
+  },
+  { id: 6, head: "duration" },
+  { id: 8, head: "received_amount" },
+  { id: 7, head: "remaining_amount" },
+  {
+    id: 9,
+    head: "amount",
+    change: (e) => {
+      return (e.amount = "Total Amount");
+    },
+  },
+  {
+    id: 10,
+    head: "removal_status",
+    change: (e) => {
+      return (e.removal_status = "Status");
+    },
+  },
 ];
 
 const formattedData = [
@@ -851,7 +882,7 @@ const paymentDummyData = [
     prized: "Yes",
     total_pay_amount: 50000,
     status: "Paid",
-    payment_type: "Online"
+    payment_type: "Online",
   },
   {
     id: 2,
@@ -864,7 +895,7 @@ const paymentDummyData = [
     prized: "No",
     total_pay_amount: 30000,
     status: "Pending",
-    payment_type: "Cash"
+    payment_type: "Cash",
   },
   {
     id: 3,
@@ -877,7 +908,7 @@ const paymentDummyData = [
     prized: "Yes",
     total_pay_amount: 75000,
     status: "Paid",
-    payment_type: "Bank Transfer"
+    payment_type: "Bank Transfer",
   },
   {
     id: 4,
@@ -890,7 +921,7 @@ const paymentDummyData = [
     prized: "No",
     total_pay_amount: 45000,
     status: "Overdue",
-    payment_type: "UPI"
+    payment_type: "UPI",
   },
   {
     id: 5,
@@ -903,8 +934,8 @@ const paymentDummyData = [
     prized: "Yes",
     total_pay_amount: 60000,
     status: "Paid",
-    payment_type: "Cheque"
-  }
+    payment_type: "Cheque",
+  },
 ];
 
 const paymentDummyHeading = [
@@ -917,7 +948,7 @@ const paymentDummyHeading = [
   { id: 7, head: "prized" },
   { id: 8, head: "total_pay_amount" },
   { id: 9, head: "status" },
-  { id: 10, head: "payment_type" }
+  { id: 10, head: "payment_type" },
 ];
 
 const paymentTrackHeading = [
@@ -927,7 +958,6 @@ const paymentTrackHeading = [
   { id: 4, head: "cheque_date" },
   { id: 5, head: "amount" },
   { id: 6, head: "cheque_holder_name" },
-  
 ];
 const paymentTrackData = [
   {
@@ -937,7 +967,7 @@ const paymentTrackData = [
     cheque_no: "123456",
     cheque_date: "2025-02-10",
     amount: 50000,
-    cheque_holder_name: "Rajesh Kumar"
+    cheque_holder_name: "Rajesh Kumar",
   },
   {
     id: 2,
@@ -946,7 +976,7 @@ const paymentTrackData = [
     cheque_no: null,
     cheque_date: null,
     amount: 30000,
-    cheque_holder_name: "Anita Sharma"
+    cheque_holder_name: "Anita Sharma",
   },
   {
     id: 3,
@@ -955,7 +985,7 @@ const paymentTrackData = [
     cheque_no: null,
     cheque_date: null,
     amount: 75000,
-    cheque_holder_name: "Vikram Singh"
+    cheque_holder_name: "Vikram Singh",
   },
   {
     id: 4,
@@ -964,7 +994,7 @@ const paymentTrackData = [
     cheque_no: "789012",
     cheque_date: "2025-02-25",
     amount: 45000,
-    cheque_holder_name: "Meera Nair"
+    cheque_holder_name: "Meera Nair",
   },
   {
     id: 5,
@@ -973,8 +1003,8 @@ const paymentTrackData = [
     cheque_no: null,
     cheque_date: null,
     amount: 60000,
-    cheque_holder_name: "Suresh Babu"
-  }
+    cheque_holder_name: "Suresh Babu",
+  },
 ];
 const paymentPaidData = [
   {
@@ -989,7 +1019,7 @@ const paymentPaidData = [
     settlement: 0,
     due_amount: 162200,
     amount_paid: 162200,
-    comments: "Payment settled in full"
+    comments: "Payment settled in full",
   },
   {
     due_date: "25/02/2025",
@@ -1003,7 +1033,7 @@ const paymentPaidData = [
     settlement: 0,
     due_amount: 197800,
     amount_paid: 197800,
-    comments: "Online transfer completed"
+    comments: "Online transfer completed",
   },
   {
     due_date: "15/03/2025",
@@ -1017,7 +1047,7 @@ const paymentPaidData = [
     settlement: 0,
     due_amount: 148300,
     amount_paid: 148300,
-    comments: "Cheque cleared successfully"
+    comments: "Cheque cleared successfully",
   },
   {
     due_date: "10/04/2025",
@@ -1031,7 +1061,7 @@ const paymentPaidData = [
     settlement: 0,
     due_amount: 173000,
     amount_paid: 173000,
-    comments: "Paid via UPI"
+    comments: "Paid via UPI",
   },
   {
     due_date: "30/05/2025",
@@ -1045,8 +1075,8 @@ const paymentPaidData = [
     settlement: 0,
     due_amount: 187900,
     amount_paid: 187900,
-    comments: "Cash payment received"
-  }
+    comments: "Cash payment received",
+  },
 ];
 const paymentPaidTitles = [
   { id: 1, head: "due_date" },
@@ -1060,7 +1090,7 @@ const paymentPaidTitles = [
   { id: 9, head: "settlement" },
   { id: 10, head: "due_amount" },
   { id: 11, head: "amount_paid" },
-  { id: 12, head: "comments" }
+  { id: 12, head: "comments" },
 ];
 export default {
   installList,

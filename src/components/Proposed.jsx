@@ -10,20 +10,28 @@ import Loader from "./loader/Loader";
 import { instance } from "../utills/instance";
 import moment from "moment/moment";
 import SweetAlert from "./SweetAlert";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  deleteDynamicResource,
+  fetchDynamicResource,
+  getResourceCode,
+} from "../redux/resourceSlice";
 
 const Proposed = () => {
   const [modelCreation, setModelCreation] = useState(false);
   const [selectedYear, setSelectedYear] = useState(null);
   const [selectedOgYear, setSelectedOgYear] = useState(null);
-  const [proposedCreation, setProposedCreation] = useState();
-  const [loading, setLoading] = useState(true);
+  const loadingRedux = useSelector((state) => state.resource.loading);
   const [selectedRowData, setSelectedRowData] = useState([]);
   const [selectedIds, setSelectedIds] = useState([]);
   const [proposedAlert, setProposedAlert] = useState(false);
-  const [idsToDelete, setIdsToDelete] = useState([]);
-
-  const allIds = Array.isArray(proposedCreation?.data)
-    ? proposedCreation.data.map((item) => item.id)
+  const dispatch = useDispatch();
+  const getProposedGroup = useSelector((state) =>
+    getResourceCode(state, "getAllProposedGroups")
+  );
+  const [proposedCreation, setProposedCreation] = useState([]);
+  const allIds = Array.isArray(proposedCreation)
+    ? proposedCreation?.map((item) => item.id)
     : [];
 
   const toggleSelectionAll = () => {
@@ -91,21 +99,6 @@ const Proposed = () => {
     { id: 5, head: "comments" },
   ];
 
-  const getAllProposed = async () => {
-    setLoading(true);
-    try {
-      const response = await instance.get("getAllProposedGroups");
-      setProposedCreation(response?.data);
-    } catch (error) {
-      console.error("Error fetching data:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
-  useEffect(() => {
-    getAllProposed();
-  }, []);
-
   const handleSeriesModalOpen = () => {
     setModelCreation(true);
   };
@@ -121,20 +114,52 @@ const Proposed = () => {
   const handleYearChange = (date) => {
     const { value } = date?.target;
     setSelectedYear(value);
-    setSelectedOgYear(dayjs(value).year())
+    setSelectedOgYear(dayjs(value).year());
   };
-  const proposedFilterData = proposedCreation?.data?.filter((entry) => {
-    const targetYear = dayjs(entry.proposed_date).year();
-    return selectedOgYear ? targetYear === selectedOgYear : true;
-  });
+
+  useEffect(() => {
+    if (!getProposedGroup) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllProposedGroups" }));
+    }
+  }, [dispatch, getProposedGroup]);
+
+  const handleUpdate = async () => {
+    try {
+      const updatedData = await dispatch(
+        fetchDynamicResource({ resourceType: "getAllProposedGroups" })
+      ).unwrap();
+
+      if (Array.isArray(updatedData?.data)) {
+        setProposedCreation(updatedData.data);
+      }
+    } catch (error) {
+      console.error("Error updating proposed groups:", error);
+    }
+  };
+
+  const proposedFilterData = proposedCreation?.length
+    ? proposedCreation.filter((entry) =>
+        selectedOgYear
+          ? dayjs(entry.proposed_date).year() === selectedOgYear
+          : true
+      )
+    : [];
 
   const handleDeleteRows = async () => {
     try {
-      for (const id of selectedIds) {
-        await instance.delete(`deleteProposedGroup/${id}`);
-      }
-      const response = await instance.get("getAllProposedGroups");
-      setProposedCreation(response?.data);
+      setProposedCreation((prev) =>
+        prev.filter((item) => !selectedIds.includes(item.id))
+      );
+      await Promise.all(
+        selectedIds.map((id) =>
+          dispatch(
+            deleteDynamicResource({ resourceType: `deleteProposedGroup/${id}` })
+          ).unwrap()
+        )
+      );
+      await dispatch(
+        fetchDynamicResource({ resourceType: "getAllProposedGroups" })
+      );
       setSelectedIds([]);
       setProposedAlert(false);
     } catch (error) {
@@ -142,33 +167,26 @@ const Proposed = () => {
     }
   };
 
+  useEffect(() => {
+    if (Array.isArray(getProposedGroup?.data)) {
+      setProposedCreation(getProposedGroup.data);
+    }
+  }, [getProposedGroup]);
+
   const handleDeleteAlert = () => {
     if (selectedIds.length > 0) {
-      setIdsToDelete(selectedIds);
       setProposedAlert(true);
     }
   };
 
   const handleResetDate = () => {
     setSelectedYear(null);
-    setSelectedOgYear(null)
+    setSelectedOgYear(null);
   };
-  if (loading) {
-    return (
-      <Dialog
-        open={true}
-        sx={{
-          "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
-            backgroundColor: "#ffffff4f",
-          },
-        }}
-      >
-        <Loader />
-      </Dialog>
-    );
-  }
+
   return (
     <div>
+      {loadingRedux && <Loader />}
       <Card sx={{ background: background_color }}>
         <Box>
           <>
@@ -248,6 +266,7 @@ const Proposed = () => {
           <ModalComponent
             open={modelCreation}
             onClose={handleonCloseModal}
+            update={handleUpdate}
             selectedProp="proposedCreation"
             selectedData={selectedRowData}
             width={"400px"}

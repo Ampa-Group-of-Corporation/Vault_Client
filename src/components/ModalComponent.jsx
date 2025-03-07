@@ -14,6 +14,7 @@ import Helpers from "../utills/Helpers";
 import { useDispatch, useSelector } from "react-redux";
 import {
   createDynamicResource,
+  deleteDynamicResource,
   fetchDynamicResource,
   getResourceCode,
   updateDynamicResource,
@@ -372,15 +373,11 @@ const ModalComponent = ({
       const response = await dispatch(
         createDynamicResource({
           resourceType: "removeApplication",
-          customHeader: {
-            "Content-Type": "application/json",
-          },
           data: removalQuery,
-          successMessage: "Removal created successfully",
-          errorMessage: "Failed to create Removal",
         })
       );
-      if (response.payload.status === 200) {
+      console.log(response,"response===");
+      if (response?.payload?.data?.status === 200) {
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllRemovedApplication" })
         );
@@ -413,15 +410,10 @@ const ModalComponent = ({
       const response = await dispatch(
         createDynamicResource({
           resourceType: "createTransfer",
-          customHeader: {
-            "Content-Type": "application/json",
-          },
           data: transferQuery,
-          successMessage: "Transfer created successfully",
-          errorMessage: "Failed to create transfer",
         })
       );
-      if (response.payload.status === 200) {
+      if (response?.payload?.data?.status === 200) {
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllTransferedApplications" })
         );
@@ -492,11 +484,9 @@ const ModalComponent = ({
         createDynamicResource({
           resourceType: "createGroup",
           data: updatedData,
-          successMessage: "Group created Successfully",
-          errorMessage: "Please fill all the mandatory fields!",
         })
       ).unwrap();
-      if (response?.status === 200) {
+      if (response?.data?.status === 200) {
         setSeriesCreation({
           chit_id: "",
           amount: "",
@@ -528,15 +518,15 @@ const ModalComponent = ({
       const response = await dispatch(
         createDynamicResource({
           resourceType: "adminDecision",
-          group_id: selectedData?.group_id,
+          params: {
+            group_id: selectedData?.group_id,
+          },
           data: {
             is_admin_decision: true,
-          },
-          successMessage: "Admin approved successfully",
-          errorMessage: "Failed to approve admin",
+          }
         })
       ).unwrap();
-      if (response?.status === 200) {
+      if (response?.data?.status === 200) {
         await dispatch(
           fetchDynamicResource({
             resourceType: "getGroups",
@@ -556,23 +546,25 @@ const ModalComponent = ({
 
   const handleProposedGroup = async () => {
     try {
-      await dispatch(
+      const response = await dispatch(
         createDynamicResource({
           resourceType: "proposedGroups",
           data: proposedCreation,
-          successMessage: "Proposed created successfully",
-          errorMessage: "Failed to create branch",
         })
       ).unwrap();
-      await dispatch(
-        fetchDynamicResource({
-          resourceType: "getAllProposedGroups",
+      if(response?.data?.status === 201){
+        onClose(false);
+        update();
+        setProposedCreation({
+          proposed_date: "",
+          amount: "",
+          members: "",
+          comments: "",
         })
-      ).unwrap();
+      }
     } catch (error) {
       console.error("Error fetching proposed:", error);
     }
-    onClose(false);
   };
 
   const handleProposedChange = (e) => {
@@ -605,8 +597,6 @@ const ModalComponent = ({
     entityType,
     resourceType,
     fetchResourceType,
-    successMessage,
-    errorMessage
   ) => {
     if (inputFields.some((field) => !field?.value.trim())) {
       return toast.error("Please fill in all the values");
@@ -616,28 +606,26 @@ const ModalComponent = ({
       created_by: role,
     };
     try {
-      console.log(payload, "payload uploaded");
-      await dispatch(
+      const response = await dispatch(
         createDynamicResource({
           resourceType,
-          customHeader: { "Content-Type": "application/json" },
           data: payload,
-          successMessage,
-          errorMessage,
         })
       ).unwrap();
-
-      await dispatch(
-        fetchDynamicResource({
-          resourceType: fetchResourceType,
-        })
-      ).unwrap();
+      if(response?.data?.status === 201){
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: fetchResourceType,
+          })
+        )
+        setInputFields([
+          { id: null, value: "" }
+        ])
+        onClose(false);
+      }
     } catch (error) {
       console.error(`Error creating ${entityType}:`, error);
     }
-
-    setInputFields([{ id: 1, value: "" }]);
-    onClose(false);
   };
 
   const handleAddDepartments = () =>
@@ -645,8 +633,6 @@ const ModalComponent = ({
       "department",
       "createEmployeeAttributes",
       "getAllEmployeeAttributes",
-      "Department created successfully",
-      "Failed to create department"
     );
 
   const handleAddDesignation = () =>
@@ -654,8 +640,6 @@ const ModalComponent = ({
       "designation",
       "createEmployeeAttributes",
       "getAllEmployeeAttributes",
-      "Designation created successfully",
-      "Failed to create designation"
     );
 
   const handleAddRoles = () =>
@@ -663,8 +647,6 @@ const ModalComponent = ({
       "emp_role",
       "createEmployeeAttributes",
       "getAllEmployeeAttributes",
-      "Emp Roles created successfully",
-      "Failed to create roles"
     );
 
   const handleBranchAdd = () =>
@@ -672,8 +654,6 @@ const ModalComponent = ({
       "branches",
       "branchCreate",
       "getAllBranches",
-      "Branch created successfully",
-      "Failed to create branch"
     );
 
   const getAllBranchList = getAllBranch?.branches?.map((item) => ({
@@ -710,12 +690,9 @@ const ModalComponent = ({
         createDynamicResource({
           resourceType: "updateBranch",
           data: updatedBranch,
-          branchId: branchId,
-          customHeader: {
-            "Content-Type": "application/json",
-          },
-          successMessage: "Branch updated successfully",
-          errorMessage: "Failed to update branch",
+          params:{
+            branch_id:branchId
+          }
         })
       ).unwrap();
       await dispatch(
@@ -746,15 +723,17 @@ const ModalComponent = ({
       return;
     }
     try {
-      const response = await instance.delete(
-        `deleteBranch?branch_id=${branchId}`
-      );
-      if (response?.status === 200) {
+      const response = await dispatch(deleteDynamicResource({
+        resourceType:"deleteBranch",
+        params:{
+          branch_id:branchId
+        }
+      }))
+      if (response?.payload?.data?.status === 200) {
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllBranches" })
         ).unwrap();
         onClose(false);
-        toast.success(response, "Branch deleted successfully");
       }
     } catch (error) {
       toast.error(error, "Error deleting branch:");
@@ -854,42 +833,42 @@ const ModalComponent = ({
       updated_by: role,
     };
     try {
-      await dispatch(
+     const response =  await dispatch(
         updateDynamicResource({
           resourceType: "updateEmployeeAttributes",
           data: updated,
-          id: departId,
-          customHeader: {
-            "Content-Type": "application/json",
-          },
-          successMessage: "Departments updated successfully",
-          errorMessage: "Failed to update department",
+          params:{
+            id: departId,
+          }
         })
       ).unwrap();
-      await dispatch(
-        fetchDynamicResource({
-          resourceType: "getAllEmployeeAttributes",
-        })
-      ).unwrap();
+      if(response?.data?.status === 200){
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getAllEmployeeAttributes",
+          })
+        )
+        setAttributeUpdate("");
+        onClose(false);
+      }
+      
     } catch (error) {
       console.error("Error fetching branch:", error);
     }
-    setAttributeUpdate("");
-    onClose(false);
   };
 
   const handleAttributeDelete = async () => {
     try {
-      const response = await instance.delete(
-        `deleteEmployeeAttribute?attribute=${roles}&value=${updateDepartment}`
-      );
-      if (response?.status === 200) {
+      const response = await dispatch(deleteDynamicResource({
+       resourceType:`deleteEmployeeAttribute?attribute=${roles}&value=${updateDepartment}`
+      }))
+      console.log(response,"response===");
+      if (response?.payload?.data?.status === 200) {
         await dispatch(
           fetchDynamicResource({
             resourceType: "getAllEmployeeAttributes",
           })
         ).unwrap();
-        toast.success(response, " deleted successfully");
         onClose(false);
       }
     } catch (error) {
@@ -1053,7 +1032,7 @@ const ModalComponent = ({
         desgDeletion: handleAttributeDelete,
         roleDeletion: handleAttributeDelete,
         suitRemovalCreation: handleRemovalSubmit
-          ? handleFinalRemoval
+          ? handleRemovalSubmit
           : handleFirstRemoval,
       }[selectedProp] || null
     );
@@ -1067,6 +1046,7 @@ const ModalComponent = ({
   };
 
   const customHeight = heightMapping[selectedProp] || height || "60vh";
+
   return (
     <>
       {loadingRedux && <Loader />}
@@ -1903,9 +1883,8 @@ const ModalComponent = ({
                       cursor={"pointer"}
                       onClick={handleAddInput}
                     />
-                    <InputComponent label={"Total"} isLabel size={"small"} />
                   </div>
-                  {inputFields.map((field) => (
+                  {inputFields.map((field,index) => (
                     <div
                       key={field.id}
                       style={{
@@ -1917,9 +1896,9 @@ const ModalComponent = ({
                       }}
                     >
                       <InputComponent
-                        name={`branch-${field.id}`}
+                        name={`branch`}
                         isLabel
-                        label={"New Branch"}
+                        label={`New Branch ${index + 1}`}
                         sx={{ colors: "white" }}
                         size={"small"}
                         style={{ width: 300 }}
@@ -2007,7 +1986,7 @@ const ModalComponent = ({
                       onClick={handleAddInput}
                     />
                   </div>
-                  {inputFields.map((field) => (
+                  {inputFields.map((field,index) => (
                     <div
                       key={field.id}
                       style={{
@@ -2015,12 +1994,13 @@ const ModalComponent = ({
                         gap: 8,
                         padding: "6px 0px",
                         alignItems: "center",
+                        justifyContent:"space-between"
                       }}
                     >
                       <InputComponent
                         name={"department"}
                         isLabel
-                        label={`New Department ${field.id}`}
+                        label={`New Department ${index + 1}`}
                         sx={{ colors: "white" }}
                         size={"small"}
                         style={{ width: 300 }}
@@ -2072,7 +2052,7 @@ const ModalComponent = ({
                       onClick={handleAddInput}
                     />
                   </div>
-                  {inputFields.map((field) => (
+                  {inputFields.map((field,index) => (
                     <div
                       key={field.id}
                       style={{
@@ -2080,12 +2060,13 @@ const ModalComponent = ({
                         gap: 8,
                         padding: "6px 0px",
                         alignItems: "center",
+                        justifyContent:"space-between"
                       }}
                     >
                       <InputComponent
                         name={"designations"}
                         isLabel
-                        label={`New Designations ${field.id}`}
+                        label={`New Designations ${index + 1}`}
                         sx={{ colors: "white" }}
                         size={"small"}
                         style={{ width: 300 }}
@@ -2139,7 +2120,7 @@ const ModalComponent = ({
                       onClick={handleAddInput}
                     />
                   </div>
-                  {inputFields.map((field) => (
+                  {inputFields.map((field,index) => (
                     <div
                       key={field.id}
                       style={{
@@ -2147,17 +2128,16 @@ const ModalComponent = ({
                         gap: 8,
                         padding: "6px 0px",
                         alignItems: "center",
+                        justifyContent:"space-between"
                       }}
                     >
                       <InputComponent
                         name={"emp_role"}
                         isLabel
-                        label={`New Roles ${field.id}`}
+                        label={`New Roles ${index + 1}`}
                         sx={{ colors: "white" }}
                         size={"small"}
                         style={{ width: 300 }}
-                        // value={department}
-                        // onChange={handleDepartmentChange}
                         capital
                         value={field.value}
                         onChange={(e) =>
@@ -2506,7 +2486,7 @@ const ModalComponent = ({
               alignItems: "center",
               flexWrap: "wrap",
               padding: "0.3rem 0px",
-              // marginTop: "1rem",
+              marginTop: "2rem",
             }}
           >
             {getCancelText(selectedProp, role) && (

@@ -21,7 +21,7 @@ import { IoIosArrowBack } from "react-icons/io";
 import Cookies from "universal-cookie";
 import AuctionWinnerDetails from "../../components/AuctionWinnerDetails";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchDynamicResource } from "../../redux/resourceSlice";
+import { fetchDynamicResource, getResourceCode } from "../../redux/resourceSlice";
 import { useNavigate } from "react-router-dom";
 
 const Future = () => {
@@ -29,9 +29,9 @@ const Future = () => {
   const [selectedAuction, setSelectedAuction] = useState(false);
   const [allAuctions, setAllAuctions] = useState([]);
   const [getAllParticipants, setGetAllParticipants] = useState([]);
-  console.log("getAllParticipants...", getAllParticipants);
-  const getAllChits = useSelector(
-    (state) => state.resource.globalStore.getAllChits
+  const getAllChits = useSelector((state) =>
+    getResourceCode(state,"getAllChits")
+    //  state.resource.globalStore.getAllChits
   );
   const [selectedRowData, setSelectedRowData] = useState([]);
   const dispatch = useDispatch();
@@ -143,7 +143,17 @@ const Future = () => {
       const response = await instance.get(
         `getSelectedAuction?auction_no=${data.auction_no}&chit_id=${data.chit_id}`
       );
+
+      // dispatch(fetchDynamicResource({
+      //   resourceType:"getSelectedAuction",
+      //   params:{
+      //     auction_no:data.auction_no,
+      //     chit_id:data.chit_id
+      //   }
+      // }))
+
       if (response.status === 200) {
+        console.log(response,"response===");
         setLoading(false);
         setTodayAuctionAmount(response.data);
       }
@@ -685,14 +695,17 @@ const Future = () => {
   const todayAuctionDetails = async () => {
     const text = "Ready to Start".split(" ").join("_");
     try {
-      const response = await instance.get(
-        `getAllAuctions?auction_status=${text}&page=1`
-      );
-      if (response.status === 200) {
-        if (response.data.data.length === 0) {
+      // const response = await instance.get(
+      //   `getAllAuctions?auction_status=${text}&page=1`
+      // );
+      const response = await dispatch(fetchDynamicResource({
+        resourceType:`getAllAuctions?auction_status=${text}&page=1`
+      }))
+      if (response?.payload?.data?.status) {
+        if (response.payload?.data?.data?.length === 0) {
           toast.error("No auctions available for today.");
         }
-        setTodayAuctions(response?.data?.data);
+        setTodayAuctions(response?.payload?.data?.data);
       }
     } catch (error) {
       console.log(

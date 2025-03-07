@@ -147,6 +147,7 @@ const ApplicationForm = ({
     useState(null);
   const [selectedDocuments, setSelectedDocuments] = useState([]);
   const [editSelectedDocuments, setEditSelectedDocuments] = useState([]);
+  const [getLotList, setGetLotList] = useState([]);
   const [searchValue, setSearchValue] = useState(null);
   const [suretyData, setSuretyData] = useState(null);
   const [triggerSuretyAlert, setTriggerSuretyAlert] = React.useState(false);
@@ -166,7 +167,8 @@ const ApplicationForm = ({
   const [firstAuctionDate, setFirstAuctionDate] = useState("");
   const [nextAuctionDate, setNextAuctionDate] = useState("");
   const getAllApplications = useSelector(
-    (state) => state.resource.globalStore.getAllApplications
+    (state) => getResourceCode(state, "getAllApplications")
+    // (state) => state.resource.globalStore.getAllApplications
   );
   const loadingRedux = useSelector((state) => state.resource.loading);
   const getAllBranch = useSelector((state) =>
@@ -175,7 +177,8 @@ const ApplicationForm = ({
   const { pathname } = useLocation();
   const currentIndex = data.findIndex((item) => item.name === selected);
   const getAllChits = useSelector(
-    (state) => state.resource.globalStore.getAllChits
+    (state) => getResourceCode(state, "getAllChits")
+    // state.resource.globalStore.getAllChits
   );
   const [isAddTaxDetailsOpen, setIsAddTaxDetailsOpen] = useState(false);
   const { id } = useParams();
@@ -189,7 +192,7 @@ const ApplicationForm = ({
   const [numberOfGuaranty, setNumberOfGuaranty] = useState(0);
   const [GuarantyData, setGuarantyData] = useState([]);
   const [numberOfSurety, setNumberOfSurety] = useState(0);
-  const [SuretysetData, setSuretysetData] = useState([]); 
+  const [SuretysetData, setSuretysetData] = useState([]);
 
   const { duration, bankDetails = {}, rocDetails = {} } = selectedData || {};
   const isDynamicGroupPath = pathname.startsWith("/development/groups/");
@@ -493,18 +496,20 @@ const ApplicationForm = ({
       const response = await dispatch(
         createDynamicResource({
           resourceType: "markInstallmentAsPaid",
-          applicantId: selectedData?.applicant_id,
+          params: {
+            applicant_id: selectedData?.applicant_id,
+          },
           data: payload,
-          successMessage: "Collection saved successfully",
-          errorMessage: "Failed to save collection",
         })
       ).unwrap();
-      if (response.status === 200 || response.payload.status === 200) {
+      if (response?.data?.status === 200) {
         setShowForm(false);
         await dispatch(
           fetchDynamicResource({
             resourceType: "getInstallmentsById",
-            applicantId: selectedData?.applicant_id,
+            params: {
+              applicant_id: selectedData?.applicant_id,
+            },
           })
         );
         await dispatch(
@@ -551,8 +556,8 @@ const ApplicationForm = ({
 
   const handleInputChange = (e) => {
     // if (role === "senior_manager") return;
+
     const { name, value } = e.target || {};
-    const booleanFields = ["replacement_for_transfer"];
     const integerFields = [];
 
     if (name) {
@@ -583,18 +588,8 @@ const ApplicationForm = ({
             }
           }
           if (name === "replacement_for_transfer") {
-            const isReplacement = parsedValue === true;
-            setLOT(parsedValue);
-
-            if (isReplacement) {
-              setGetLotno(value);
-            } else {
-              setGetLotno("");
-            }
-          }
-          if (booleanFields.includes(name)) {
             parsedValue =
-              value === "Yes" ? true : value === "No" ? false : prev[name];
+              value === "yes" ? true : value === "no" ? false : prev[name];
             setLOT(parsedValue);
           }
           if (name === "employee_name") {
@@ -623,11 +618,11 @@ const ApplicationForm = ({
         [name]: "",
       }));
       if (name === "chit_id") {
+        setLotList(value);
         setNewApplicationForm((prev) => ({
           ...prev,
           employee_share: convertToValue(value),
         }));
-        setLotList(value);
       }
       if (name === "introducer_type") setSelectedState(value);
     }
@@ -670,7 +665,7 @@ const ApplicationForm = ({
     if (name === "property_value") setSelectedProperties(value);
     if (name === "surety_type") {
       setSelectedSurity(value);
-      setPricedValue(null); 
+      setPricedValue(null);
     }
     if (name === "property_type") setSelectedPersonalProperty(value);
     if (name === "personal_surety") setSelectedPersonalSurety(value);
@@ -693,8 +688,8 @@ const ApplicationForm = ({
       setEditApplication((prev) => ({
         ...prev,
         personal_surety_value: {
-          ...prev.personal_surety_value, 
-          [name]: value, 
+          ...prev.personal_surety_value,
+          [name]: value,
         },
       }));
     } else {
@@ -712,11 +707,6 @@ const ApplicationForm = ({
   }, [dispatch, getAllChits]);
 
   const cachedData = useMemo(() => getAllChits, []);
-
-  const getallChit = cachedData?.map((chit) => ({
-    id: chit.id,
-    name: chit.name,
-  }));
 
   const filteredApplications = getAllApplications?.filter(
     (application) =>
@@ -813,21 +803,29 @@ const ApplicationForm = ({
       ...(editApplication.surety_type === "personal_surety" && {
         personal_surety_type: editApplication?.personal_surety_type,
         personal_surety_value: {
-            surety_address: editApplication?.personal_surety_value?.surety_address,
-     
-            ...(["employee_surety", "business_surety"].includes(editApplication?.personal_surety_type) 
-                ? { 
-                  no_of_guarantee: editApplication?.personal_surety_value?.no_of_guarantee,
-                    annual_salary: editApplication?.personal_surety_value?.annual_salary,
-                } 
-                : {}), 
-            
-            ...(editApplication?.personal_surety_type === "employee_surety" 
-                ? { employee_type: editApplication?.personal_surety_value?.employee_type } 
-                : {}),
+          surety_address:
+            editApplication?.personal_surety_value?.surety_address,
+
+          ...(["employee_surety", "business_surety"].includes(
+            editApplication?.personal_surety_type
+          )
+            ? {
+                no_of_guarantee:
+                  editApplication?.personal_surety_value?.no_of_guarantee,
+                annual_salary:
+                  editApplication?.personal_surety_value?.annual_salary,
+              }
+            : {}),
+
+          ...(editApplication?.personal_surety_type === "employee_surety"
+            ? {
+                employee_type:
+                  editApplication?.personal_surety_value?.employee_type,
+              }
+            : {}),
         },
-    }),
-    
+      }),
+
       ...(editApplication.surety_type === "others" && {
         surety_attachment: editApplication.surety_attachment,
         other_surety_type: editApplication.other_surety_type,
@@ -837,27 +835,25 @@ const ApplicationForm = ({
     // const formData = Helpers.createFormData(postData);
     // console.log(formData, "formData");
 
-    let finalData = postData; 
-    let headers = {}; 
+    let finalData = postData;
+    let headers = {};
 
-if (editApplication.surety_type === "others") {
-    finalData = Helpers.createFormData(postData);
+    if (editApplication.surety_type === "others") {
+      finalData = Helpers.createFormData(postData);
 
-    headers = {
-        "Content-Type": "multipart/form-data"
-    };
-}
+      headers = {
+        "Content-Type": "multipart/form-data",
+      };
+    }
     try {
       const response = await dispatch(
         createDynamicResource({
           resourceType: `updateSuretyDetails/${editApplication?.applicant_id}`,
           data: postData,
-          customHeaders:headers,
-          successMessage: "Surety Details Updated successfully",
-          errorMessage: "Failed to fetch Surety Details",
+          header: headers,
         })
       ).unwrap();
-      if (response.status === 200) {
+      if (response?.data?.status === 200) {
         setShowForm(false);
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllApplications" })
@@ -882,18 +878,15 @@ if (editApplication.surety_type === "others") {
       const response = await dispatch(
         createDynamicResource({
           resourceType: "firstApplicationApproval",
-          customHeaders: {
-            "Content-Type": "application/json",
+          params: {
+            applicant_id: selectedData?.applicant_id,
           },
-          applicantId: selectedData?.applicant_id,
           data: {
             app_first_approval: true,
           },
-          successMessage: "Application First Approved updated successfully",
-          errorMessage: "Failed to update application first approved ",
         })
       );
-      if (response.payload.status === 200) {
+      if (response?.payload?.data?.status === 200) {
         setShowForm(false);
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllApplications" })
@@ -922,16 +915,13 @@ if (editApplication.surety_type === "others") {
       const response = await dispatch(
         createDynamicResource({
           resourceType: "firstApplicationApproval",
-          applicantId: selectedData?.applicant_id,
-          customHeaders: {
-            "Content-Type": "application/json",
+          params: {
+            applicant_id: selectedData?.applicant_id,
           },
           data: updatedReconsiderData,
-          successMessage: "Application status updated successfully",
-          errorMessage: "Failed to update application status",
         })
       );
-      if (response.payload?.status === 200) {
+      if (response?.payload?.data?.status === 200) {
         setShowForm(false);
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllApplications" })
@@ -966,11 +956,16 @@ if (editApplication.surety_type === "others") {
       app_final_approval: true,
     };
     try {
-      const response = await instance.post(
-        `finalApplicationApproval?applicant_id=${selectedData?.applicant_id}`,
-        payload
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "finalApplicationApproval",
+          params: {
+            applicant_id: selectedData?.applicant_id,
+          },
+          data: payload,
+        })
       );
-      if (response.status === 200) {
+      if (response?.payload?.data?.status === 200) {
         Swal.fire({
           title: "Success",
           text: "Application Final Approval updated successfully",
@@ -980,13 +975,17 @@ if (editApplication.surety_type === "others") {
         setShowForm(false);
         const preAppResponse = await dispatch(
           fetchDynamicResource({
-            resourceType: `preApplication?applicant_id=${selectedData?.applicant_id}&chit_id=${selectedData?.chit_id}`,
+            resourceType: `preApplication`,
+            params: {
+              applicant_id: selectedData?.applicant_id,
+              chit_id: selectedData?.chit_id,
+            },
           })
         );
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllApplications" })
         );
-        if (preAppResponse.status === 200) {
+        if (preAppResponse?.payload?.data?.installments?.length > 0) {
           await dispatch(
             fetchDynamicResource({ resourceType: "getAllUnpaidDues" })
           );
@@ -1026,16 +1025,13 @@ if (editApplication.surety_type === "others") {
       const response = await dispatch(
         createDynamicResource({
           resourceType: "firstInstallmentApproval",
-          customHeaders: {
-            "Content-Type": "application/json",
+          params: {
+            applicant_id: editApplication?.applicant_id,
           },
-          applicantId: editApplication?.applicant_id,
           data: postData,
-          successMessage: "Ins Paid First Approved updated successfully",
         })
       );
-      if (response.payload.status === 200) {
-        toast.error(response.payload.message);
+      if (response?.payload?.data?.status === 200) {
         setShowForm(false);
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllApplications" })
@@ -1077,16 +1073,13 @@ if (editApplication.surety_type === "others") {
       const response = await dispatch(
         createDynamicResource({
           resourceType: "finalInstallmentApproval",
-          customHeaders: {
-            "Content-Type": "application/json",
+          params: {
+            applicant_id: editApplication?.applicant_id,
           },
-          applicantId: editApplication?.applicant_id,
           data: postData,
-          successMessage: "Ins Paid Final Approved updated successfully",
         })
       );
-      if (response.payload.status === 200) {
-        toast.error(response.payload.message);
+      if (response?.payload?.data?.status === 200) {
         setShowForm(false);
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllApplications" })
@@ -1118,16 +1111,13 @@ if (editApplication.surety_type === "others") {
       const response = await dispatch(
         createDynamicResource({
           resourceType: "finalApplicationApproval",
-          customHeaders: {
-            "Content-Type": "application/json",
+          params: {
+            applicant_id: selectedData?.applicant_id,
           },
-          applicantId: selectedData?.applicant_id,
           data: updatedRejectedData,
-          successMessage: "Application status updated successfully",
-          errorMessage: "Failed to update application status",
         })
       );
-      if (response.payload.status === 200) {
+      if (response?.payload?.data?.status === 200) {
         setShowForm(false);
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllApplications" })
@@ -1183,14 +1173,9 @@ if (editApplication.surety_type === "others") {
         createDynamicResource({
           resourceType: "createEmployee",
           data: formData,
-          customHeaders: {
-            "Content-Type": "multipart/form-data",
-          },
-          successMessage: "HR section created successfully",
-          // errorMessage: "Please fill all the required fields with valid values",
         })
       );
-      if (response.payload.status === 200) {
+      if (response.payload?.data?.status === 200) {
         await dispatch(
           fetchDynamicResource({
             resourceType: "getAllEmployees",
@@ -1483,33 +1468,33 @@ if (editApplication.surety_type === "others") {
       });
       return;
     }
-    const isValidation = validationData(
-      newApplicationForm,
-      [
-        "spouse_name",
-        "aadhar_no",
-        "smart_card_no",
-        "pincode",
-        "mobile_no",
-        "alt_mobile_no",
-        "email",
-        "nominee_contact",
-      ],
-      { selectedStatus }
-    );
+    // const isValidation = validationData(
+    //   newApplicationForm,
+    //   [
+    //     "spouse_name",
+    //     "aadhar_no",
+    //     "smart_card_no",
+    //     "pincode",
+    //     "mobile_no",
+    //     "alt_mobile_no",
+    //     "email",
+    //     "nominee_contact",
+    //   ],
+    //   { selectedStatus }
+    // );
 
-    if (!isValidation) return;
+    // if (!isValidation) return;
 
-    const isValid =
-      validateFields("personal_details") && validateFields("other_details");
+    // const isValid =
+    //   validateFields("personal_details") && validateFields("other_details");
 
-    if (
-      !isValid ||
-      (Array.isArray(selectedDocuments) && selectedDocuments.length < 4)
-    ) {
-      toast.error("Fill all mandatory fields and upload at least 4 documents");
-      return;
-    }
+    // if (
+    //   !isValid ||
+    //   (Array.isArray(selectedDocuments) && selectedDocuments.length < 4)
+    // ) {
+    //   toast.error("Fill all mandatory fields and upload at least 4 documents");
+    //   return;
+    // }
 
     const postData = {
       ...newApplicationForm,
@@ -1534,14 +1519,16 @@ if (editApplication.surety_type === "others") {
 
     try {
       setLoading(true);
-      const response = await instance.post("createApplication", formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      });
-
-      if (response.status === 200) {
-        toast.success("Application created successfully");
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "createApplication",
+          data: formData,
+          header: {
+            "Content-Type": "multipart/form-data",
+          },
+        })
+      );
+      if (response?.payload?.data?.status === 200) {
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllApplications" })
         );
@@ -1723,7 +1710,7 @@ if (editApplication.surety_type === "others") {
     let parsedValue = value;
 
     if (booleanFields.includes(name)) {
-      parsedValue = value === "Yes" ? true : value === "No" ? false : value;
+      parsedValue = value === "yes" ? true : value === "no" ? false : value;
 
       if (name === "replacement_for_transfer") {
         const isReplacement = parsedValue === true;
@@ -1739,9 +1726,10 @@ if (editApplication.surety_type === "others") {
           });
         }
       }
-    } else if (integerFields.includes(name)) {
+    } 
+     if (integerFields.includes(name)) {
       parsedValue = parseInt(value, 10);
-    }
+    }  
     if (name === "chit_id") {
       setLotList(value);
       setEditApplication((prev) => ({
@@ -1768,21 +1756,28 @@ if (editApplication.surety_type === "others") {
       [name]: parsedValue,
     }));
   };
-  const getLotList = getAllApplications
-    ?.filter((app) => app.chit_id === lotList)
-    ?.map((app, index) => ({
-      id: index + 1,
-      name: app.lot_no,
-    }));
+
+  useEffect(() => {
+    const chitId = editApplication?.chit_id || lotList; 
+    if (getAllApplications) {
+      const filteredList = getAllApplications
+        .filter((app) => app.chit_id === chitId)
+        .map((app, index) => ({
+          id: index + 1,
+          name: app.lot_no,
+        }));
+  
+      setGetLotList(filteredList); 
+    }
+  }, [editApplication, getAllApplications, lotList])
+
 
   const handleEditAppUpdate = async () => {
     if (
       role !== "General Manager-Development" &&
       role !== "Associates-Development" &&
       role !== "Senior Manager-Development" &&
-      role !== "Admin" &&
-      role !== "Senior Manager-Human Resource" &&
-      role !== "General Manager-Human Resource"
+      role !== "Admin"
     ) {
       Swal.fire({
         title: "Warning",
@@ -1805,20 +1800,16 @@ if (editApplication.surety_type === "others") {
         createDynamicResource({
           resourceType: isHRPath ? "updateEmployee" : "updateApplication",
           data: formData,
-          applicantId: !isHRPath ? editApplication?.applicant_id : null,
-          emp_id: isHRPath ? editApplication?.emp_id : null,
-          customHeaders: {
+          params: {
+            applicant_id: !isHRPath ? editApplication?.applicant_id : null,
+            emp_id: isHRPath ? editApplication?.emp_id : null,
+          },
+          header: {
             "Content-Type": "multipart/form-data",
           },
-          successMessage: isHRPath
-            ? "Employee updated successfully"
-            : "Application updated successfully",
-          errorMessage: isHRPath
-            ? "Failed to update employee"
-            : "Failed to update application",
         })
       ).unwrap();
-      if (response.status === 200) {
+      if (response?.data?.status === 200) {
         setShowForm(false);
         if (!isHRPath) {
           await dispatch(
@@ -1835,7 +1826,7 @@ if (editApplication.surety_type === "others") {
       console.log(e.message);
     }
   };
-  console.log(selectedData, "selectedData");
+
   const filterPayload = () => {
     const {
       tax_announcement_date,
@@ -1904,11 +1895,8 @@ if (editApplication.surety_type === "others") {
             group_id: editGroupCreation?.group_id,
           },
           data: payload,
-          // successMessage: "Group details updated successfully",
-          // errorMessage: "Error saving changes",
         })
       ).unwrap();
-      console.log(response,"===");
       if (response?.data?.status === 200) {
         closeModal(false);
         await dispatch(
@@ -2104,7 +2092,7 @@ if (editApplication.surety_type === "others") {
 
       if (response.status === 200) {
         updateApi();
-        toast.success("Auction details updated!")
+        toast.success("Auction details updated!");
       }
     } catch (error) {
       console.log("error while updating auctiondate :", error.message);
@@ -2966,7 +2954,7 @@ if (editApplication.surety_type === "others") {
                           <DropDown
                             isLabel
                             label={"Chit ID"}
-                            data={getallChit}
+                            data={getAllChits}
                             // data={chitList}
                             name={"chit_id"}
                             value={newApplicationForm.chit_id}
@@ -2987,9 +2975,10 @@ if (editApplication.surety_type === "others") {
                             data={local.dropdown}
                             name={"replacement_for_transfer"}
                             value={
-                              newApplicationForm.replacement_for_transfer
-                                ? "yes"
-                                : "no"
+                              newApplicationForm.replacement_for_transfer ===
+                              false
+                                ? "no"
+                                : "yes"
                             }
                             onChange={handleInputChange}
                           />
@@ -4213,7 +4202,7 @@ if (editApplication.surety_type === "others") {
                             name={"chit_id"}
                             value={editApplication?.chit_id}
                             size={"small"}
-                            data={getallChit}
+                            data={getAllChits}
                             onChange={handleApplicationEdit}
                             isSearch
                             onScroll={handleScroll}
@@ -4230,9 +4219,10 @@ if (editApplication.surety_type === "others") {
                             label={"Replacement for Transfer"}
                             name={"replacement_for_transfer"}
                             value={
-                              editApplication?.replacement_for_transfer
-                                ? "yes"
-                                : "no"
+                              editApplication?.replacement_for_transfer ===
+                              false
+                                ? "no"
+                                : "yes"
                             }
                             onChange={handleApplicationEdit}
                           />
@@ -5567,7 +5557,7 @@ if (editApplication.surety_type === "others") {
                                             isLabel
                                             label={"Pledged ChitID"}
                                             size={"small"}
-                                            data={getallChit}
+                                            data={getAllChits}
                                             onChange={handleSuretyChange}
                                           />
                                         </Grid>
@@ -5734,7 +5724,7 @@ if (editApplication.surety_type === "others") {
                                             isLabel
                                             label={"Pledged ChitID"}
                                             size={"small"}
-                                            data={getallChit}
+                                            data={getAllChits}
                                             onChange={handleSuretyChange}
                                           />
                                         </Grid>
@@ -6857,7 +6847,7 @@ if (editApplication.surety_type === "others") {
                                         <DropDown
                                           isLabel
                                           label={"Chit Id"}
-                                          data={getallChit}
+                                          data={getAllChits}
                                           name={"surety_chit_id"}
                                           value={
                                             editApplication?.surety_chit_id
@@ -6936,7 +6926,7 @@ if (editApplication.surety_type === "others") {
                                         <DropDown
                                           isLabel
                                           label={"Chit Id"}
-                                          data={getallChit}
+                                          data={getAllChits}
                                           name={"surety_chit_id"}
                                           value={
                                             editApplication?.surety_chit_id
@@ -7620,7 +7610,7 @@ if (editApplication.surety_type === "others") {
                               <DropDown
                                 isLabel
                                 label={"Chit Id"}
-                                data={getallChit}
+                                data={getAllChits}
                                 name={"surety_chit_id"}
                                 value={editApplication?.surety_chit_id}
                                 onChange={handleSuretyChange}
@@ -8045,7 +8035,7 @@ if (editApplication.surety_type === "others") {
                                       <DropDown
                                         isLabel
                                         label={"Chit Id"}
-                                        data={getallChit}
+                                        data={getAllChits}
                                         name={"surety_chit_id"}
                                         value={editApplication?.surety_chit_id}
                                         onChange={handleSuretyChange}
@@ -8323,7 +8313,7 @@ if (editApplication.surety_type === "others") {
                                 <DropDown
                                   isLabel
                                   label={"Chit Id"}
-                                  data={getallChit}
+                                  data={getAllChits}
                                   name={"surety_chit_id"}
                                   value={editApplication?.surety_chit_id}
                                   onChange={handleSuretyChange}
@@ -8865,7 +8855,7 @@ if (editApplication.surety_type === "others") {
                             label="Chit ID"
                             name="chit_id"
                             value={collectionDetails.chit_id}
-                            data={getallChit}
+                            data={getAllChits}
                             onChange={handleCollectionChange}
                             isSearch
                             onScroll={handleScroll}
