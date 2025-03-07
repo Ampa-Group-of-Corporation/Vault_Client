@@ -44,11 +44,13 @@ const Application = () => {
   const [selectedRowData, setSelectedRowData] = useState(false);
   const Cookie = new Cookies();
   const role = Cookie.get("emp_role");
-  const employeeList = useSelector(
-    (state) => state.resource.globalStore.getAllEmployees
+  const employeeList = useSelector((state) => 
+    getResourceCode(state, "getAllEmployees")
+    // state.resource.globalStore.getAllEmployees
   );
-  const applications = useSelector(
-    (state) => state.resource.globalStore.getAllApplications
+  const applications = useSelector((state) => 
+    getResourceCode(state, "getAllApplications")
+    // state.resource.globalStore.getAllApplications
   );
 
   const getMainApplication = useSelector((state) =>
@@ -71,8 +73,9 @@ const Application = () => {
       : []),
   ];
 
-  const getAllChits = useSelector(
-    (state) => state.resource.globalStore.getAllChits
+  const getAllChits = useSelector((state) => 
+    getResourceCode(state, "getAllChits")
+    // state.resource.globalStore.getAllChits
   );
   const getTransferedApplications = useSelector((state) =>
     getResourceCode(state, "getAllTransferedApplications")
@@ -128,10 +131,23 @@ const Application = () => {
     }
   }, [applications]);
 
-  const branchList = getAllBranch.branches?.map((item) => ({
+  useEffect(() => {
+    if (!getAllBranch) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllBranches" }));
+    }
+  }, [getAllBranch]);
+
+  useEffect(() => {
+    if (!getAllChits) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllChits" }));
+    }
+  }, [getAllChits]);
+
+  const branchList = getAllBranch?.branches?.map((item) => ({
     id: item?.id,
     name: item?.branch,
   }));
+
   const allAplicationHeading = [
     {
       id: 1,
@@ -250,13 +266,13 @@ const Application = () => {
             : role === "Senior Manager-Development"
               ? "transferFinalApproval"
               : null,
-        applicantId: id,
+        params:{
+          applicant_id: id,
+        },
         data: PostData,
-        successMessage: "Transfer approved successfully",
-        errorMessage: "Failed to approve transfer",
       })
     );
-    if (response?.payload?.status === 200) {
+    if (response?.payload?.data?.status === 200) {
       setModalOpen(false);
       setModalType("");
       await dispatch(
@@ -294,18 +310,18 @@ const Application = () => {
 
   // const RemovalApp = applications?.filter((app) => app?.removal_status == true);
 
-  const getRemoval =
-    useSelector((state) =>
-      getResourceCode(state, "getOneRemovedApplication")
-    ) || [];
+  // const getRemoval =
+  //   useSelector((state) =>
+  //     getResourceCode(state, "getOneRemovedApplication")
+  //   ) || [];
 
-  useEffect(() => {
-    dispatch(
-      fetchDynamicResource({
-        resourceType: "getOneRemovedApplication",
-      })
-    );
-  }, [dispatch]);
+  // useEffect(() => {
+  //   dispatch(
+  //     fetchDynamicResource({
+  //       resourceType: "getOneRemovedApplication",
+  //     })
+  //   );
+  // }, [dispatch]);
 
   const dummyData = [
     {
@@ -609,10 +625,10 @@ const Application = () => {
     await dispatch(
       createDynamicResource({
         resourceType: "convertMainApplication",
-        chit_id: filteredChitIds,
+        params:{
+          chit_id: filteredChitIds,
+        },
         data: postData,
-        successMessage: "Application Convert to Main successfully",
-        errorMessage: "Failed to update application convert to main",
       })
     );
   };

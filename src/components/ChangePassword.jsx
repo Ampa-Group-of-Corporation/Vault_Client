@@ -100,18 +100,18 @@ const ChangePassword = ({ reset, selectedData }) => {
       await dispatch(
         createDynamicResource({
           resourceType: "updateEmpSettings",
-          customHeader: {
-            "Content-Type": "application/json",
-          },
           data: empList,
-          emp_id: empId,
-          successMessage: "Employee password updated successfully",
-          errorMessage: "Failed to update password",
+          params:{
+            emp_id: empId,
+          }
         })
       ).unwrap();
       await dispatch(
         fetchDynamicResource({
-          resourceType: `getSelectedEmployee?emp_id=${empId}`,
+          resourceType:'getSelectedEmployee',
+          params:{
+            emp_id:empId
+          }
         })
       ).unwrap();
     } catch (error) {

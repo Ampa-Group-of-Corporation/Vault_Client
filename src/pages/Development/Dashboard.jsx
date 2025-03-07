@@ -26,9 +26,7 @@ const Dashboard = () => {
   const [selectedSeries, setSelectedSeries] = useState(false);
   const [modelCreation, setModelCreation] = useState(false);
   const [adminModal, setAdminModal] = useState(false);
-  const allChits = useSelector(
-    (state) => state.resource.globalStore.getAllChits
-  );
+  const getallChits = useSelector((state) => getResourceCode(state, "getAllChits")) ;
   const [filteredChitIds, setFilteredChitIds] = useState("");
   const [selectedDate, setSelectedDate] = useState(null);
   const [selectedAdmin, setSelectedAdmin] = useState(false);
@@ -37,8 +35,7 @@ const Dashboard = () => {
   const [filterDate, setFilterDate] = useState(false);
   const dispatch = useDispatch();
   const loadingRedux = useSelector((state) => state.resource.loading);
-  const getGroups =
-    useSelector((state) => getResourceCode(state, "getGroups")) || [];
+  const getGroups = useSelector((state) => getResourceCode(state, "getGroups")) ;
 
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
@@ -148,17 +145,15 @@ const Dashboard = () => {
     },
   ];
 
-  const getAllGroupsDetails = async () => {
+  useEffect(async() => {
+   if(!getGroups){
     await dispatch(
       fetchDynamicResource({
         resourceType: "getGroups",
       })
     );
-  };
-
-  useEffect(() => {
-    getAllGroupsDetails();
-  }, []);
+   }
+  }, [dispatch]);
 
   const date = selectedDate
     ? moment(selectedDate?.target?.value).format("DD-MM-YYYY")
@@ -266,7 +261,7 @@ const Dashboard = () => {
                 isLabel
                 label={"Chit Id"}
                 isSearch
-                data={allChits}
+                data={getallChits}
                 value={filteredChitIds}
                 onChange={(e) => setFilteredChitIds(e.target.value)}
               />
@@ -323,7 +318,7 @@ const Dashboard = () => {
             selectedProp="seriesCretion"
             // selectedData={modelCreation}
             width={"400px"}
-            update={getAllGroupsDetails}
+            update={getGroups}
           />
           {(role === "Admin" || role === "admin") && (
             <ModalComponent
@@ -333,7 +328,7 @@ const Dashboard = () => {
               selectedProp="seriesCretion"
               selectedData={selectedAdmin}
               width={"400px"}
-              update={getAllGroupsDetails}
+              update={getGroups}
             />
           )}
         </Box>
@@ -370,7 +365,6 @@ const Dashboard = () => {
             modalForm
             selectedData={selectedSeries}
             closeModal={setSelectedSeries}
-            updateApi={getAllGroupsDetails}
           />
         </Card>
       </Modal>

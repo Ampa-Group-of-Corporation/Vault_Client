@@ -9,7 +9,7 @@ import { fetchDynamicResource } from "../redux/resourceSlice";
 
 const AddEmployee = () => {
   const getAllBranch = useSelector(
-    (state) => state.resource.globalStore.getAllBranch
+    (state) => state.resource.globalStore.getAllBranches
   );
   const getAllAttribute = useSelector(
     (state) => state.resource.globalStore.getAllEmployeeAttributes

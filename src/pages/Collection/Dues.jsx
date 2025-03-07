@@ -62,10 +62,12 @@ export default function Dues() {
       const response = await dispatch(
         fetchDynamicResource({
           resourceType: "getInstallmentsById",
-          applicantId: applicant_id,
+          params:{
+            applicant_id: applicant_id,
+          }
         })
       );
-      setIntallment(response.payload.data.installments);
+      setIntallment(response?.payload?.data?.installments);
     } catch (e) {
       console.error("Error fetching installments:", e);
     }
