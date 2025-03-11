@@ -75,13 +75,13 @@ export default function Collection() {
        <Grid item  xs={12} md={12}
         sx={{
           [theme.breakpoints.down("xl")]: {
-            height: "275px",
+            height: "290px",
           },
           [theme.breakpoints.up("xl")]: {
             height: "500px",
           },
-          background:"#000a49",
-          borderRadius:"12px",
+          background:"#04195E",
+          borderRadius:"10px",
           boxShadow: "0px 4px 6px 0px rgb(196 199 215 / 63%)",
         }}
         p={2} 

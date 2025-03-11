@@ -9,7 +9,7 @@
 }
 @font-face {
   font-family: 'Garet';
-  src: url("../src/components/assets/Fonts/ArsenalSC-Regular.ttf") format('truetype'); /* Specify format for better compatibility */
+  src: url("../src/components/assets/Fonts/Arsenal-Italic.ttf") format('truetype'); /* Specify format for better compatibility */
 }
 body{
   /* font-family: 'Cambria'; */
@@ -46,7 +46,7 @@ body{
   column-gap: 2.7rem;
   overflow: hidden;
   padding-inline: 3rem;
-  font-family: "Garet";
+
 }
 .primary_img{
   width: 625px;
@@ -262,9 +262,6 @@ body{
   .description-title {
     font-size: 20px;
     letter-spacing: 0px;
-  }
-  .users-color-container{
-    /* display: none; */
   }
 
 }

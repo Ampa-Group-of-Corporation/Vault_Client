@@ -968,7 +968,7 @@ const ApplicationForm = ({
       if (response?.payload?.data?.status === 200) {
         Swal.fire({
           title: "Success",
-          text: "Application Final Approval updated successfully",
+          text: "Application Final Approval and Installment updated successfully",
           icon: "success",
           confirmButtonText: "OK",
         });
@@ -979,6 +979,7 @@ const ApplicationForm = ({
             params: {
               applicant_id: selectedData?.applicant_id,
               chit_id: selectedData?.chit_id,
+              replacement_for_transfer: selectedData?.replacement_for_transfer,
             },
           })
         );
