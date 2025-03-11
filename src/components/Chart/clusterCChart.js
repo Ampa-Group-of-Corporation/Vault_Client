@@ -30,6 +30,7 @@ const BarChart = () => {
     legend.labels.template.setAll({
         fontSize: 14, 
         fontWeight: "400", 
+        fontFamily:"Garet",
         fill: am5.color("#FFF"), 
     });
 
@@ -86,6 +87,7 @@ const BarChart = () => {
     xAxis.get("renderer").labels.template.setAll({
       fontSize: 14,
       fontWeight: "400", 
+      fontFamily:"Garet",
       fill: am5.color("#FFF"), 
       rotation:-60,
       centerX:am5.percent(100)

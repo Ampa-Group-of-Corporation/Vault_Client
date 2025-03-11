@@ -16,7 +16,9 @@ import {
 } from "../../redux/resourceSlice";
 import { IoIosArrowBack } from "react-icons/io";
 import Helpers from "../../utills/Helpers";
-import local from "../../utills/LocalDatabase"
+import local from "../../utills/LocalDatabase";
+import TouchButton from "../../components/Buttons/TouchButton";
+
 
 export default function Dues() {
   const [DueShowForm, setDueShowForm] = useState(false);
@@ -207,27 +209,13 @@ export default function Dues() {
                       onChange={handleSearch}
                     />
                   </Grid>
-                  <Box
-                    sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "2rem",
-                    }}
-                  >
-                    <Button
-                      variant="contained"
-                      onClick={handleReset}
-                      sx={{
-                        marginTop: 5,
-                        background: "red",
-                        "&:hover": {
-                          background: "red",
-                        },
-                      }}
-                    >
-                      Reset
-                    </Button>
-                  </Box>
+                  <Box sx={{ display: "flex", alignItems: "center", gap: "2rem", marginTop: 5 }}>
+                        <TouchButton
+                          error
+                          text={"Reset"}
+                          onClick={handleReset}
+                        />
+                      </Box>
                 </Grid>
                 {loading ? (
                   <Dialog
