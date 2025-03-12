@@ -148,6 +148,7 @@ const ApplicationForm = ({
   const [selectedDocuments, setSelectedDocuments] = useState([]);
   const [editSelectedDocuments, setEditSelectedDocuments] = useState([]);
   const [getLotList, setGetLotList] = useState([]);
+  const [transferdBy, setTransferedBy] = useState(null);
   const [searchValue, setSearchValue] = useState(null);
   const [suretyData, setSuretyData] = useState(null);
   const [triggerSuretyAlert, setTriggerSuretyAlert] = React.useState(false);
@@ -717,7 +718,7 @@ const ApplicationForm = ({
 
   const applicantOptions = filteredApplications?.map((application, index) => ({
     id: index,
-    name: application.lot_no,
+    name: `${application.lot_no}(${application.full_name})`,
   }));
 
   const loadMoreItems = () => {
@@ -1450,6 +1451,22 @@ const ApplicationForm = ({
 
   const { validationData } = useValidation();
 
+  useEffect(() => {
+    if (getAllApplications) {
+      const chitId = editApplication?.chit_id || lotList;
+      const filteredApplications = getAllApplications?.filter((app) => app.chit_id === chitId && app.transfered_member !== true);
+      setGetLotList(
+        filteredApplications?.map((app, index) => ({
+          id: index + 1,
+          name: app.lot_no,
+        }))
+      );
+      setTransferedBy(
+        filteredApplications?.find((app) => app.lot_no === newApplicationForm?.lot_no)?.full_name || ""
+      );
+    }
+  }, [editApplication, getAllApplications, lotList, newApplicationForm?.lot_no]); 
+
   const handleSaveApplication = async () => {
     if (
       role !== "Senior Manager-Development" &&
@@ -1466,37 +1483,42 @@ const ApplicationForm = ({
       });
       return;
     }
-    // const isValidation = validationData(
-    //   newApplicationForm,
-    //   [
-    //     "spouse_name",
-    //     "aadhar_no",
-    //     "smart_card_no",
-    //     "pincode",
-    //     "mobile_no",
-    //     "alt_mobile_no",
-    //     "email",
-    //     "nominee_contact",
-    //   ],
-    //   { selectedStatus }
-    // );
+    const isValidation = validationData(
+      newApplicationForm,
+      [
+        "spouse_name",
+        "aadhar_no",
+        "smart_card_no",
+        "pincode",
+        "mobile_no",
+        "alt_mobile_no",
+        "email",
+        "nominee_contact",
+      ],
+      { selectedStatus }
+    );
 
-    // if (!isValidation) return;
+    if (!isValidation) return;
 
-    // const isValid =
-    //   validateFields("personal_details") && validateFields("other_details");
+    const isValid =
+      validateFields("personal_details") && validateFields("other_details");
 
-    // if (
-    //   !isValid ||
-    //   (Array.isArray(selectedDocuments) && selectedDocuments.length < 4)
-    // ) {
-    //   toast.error("Fill all mandatory fields and upload at least 4 documents");
-    //   return;
-    // }
+    if (
+      !isValid ||
+      (Array.isArray(selectedDocuments) && selectedDocuments.length < 4)
+    ) {
+      toast.error("Fill all mandatory fields and upload at least 4 documents");
+      return;
+    }
 
     const postData = {
       ...newApplicationForm,
-      ...(lot ? { lot_no: getLotno } : {}),
+      ...(lot
+        ? {
+            lot_no: getLotno,
+            transfer_by: transferdBy,
+          }
+        : {}),
       created_by: role,
       aadhar_no: newApplicationForm.aadhar_no.replace(/\s/g, ""),
       ...(newApplicationForm.introducer_type === "employee"
@@ -1699,35 +1721,16 @@ const ApplicationForm = ({
   };
 
   const handleApplicationEdit = (e) => {
+
     if (role === "Senior Manager-Development") return;
 
     const { name, value } = e.target;
-    const booleanFields = ["replacement_for_transfer"];
     const integerFields = [];
-
     let parsedValue = value;
 
-    if (booleanFields.includes(name)) {
-      parsedValue = value === "yes" ? true : value === "no" ? false : value;
-
-      if (name === "replacement_for_transfer") {
-        const isReplacement = parsedValue === true;
-        setLOT(parsedValue);
-        if (isReplacement) {
-          setGetLotno(value);
-        } else {
-          setGetLotno("");
-          setEditApplication((prev) => {
-            const updatedApp = { ...prev };
-            delete updatedApp.lot_no;
-            return updatedApp;
-          });
-        }
-      }
-    } 
-     if (integerFields.includes(name)) {
+    if (integerFields.includes(name)) {
       parsedValue = parseInt(value, 10);
-    }  
+    }
     if (name === "chit_id") {
       setLotList(value);
       setEditApplication((prev) => ({
@@ -1754,21 +1757,6 @@ const ApplicationForm = ({
       [name]: parsedValue,
     }));
   };
-
-  useEffect(() => {
-    const chitId = editApplication?.chit_id || lotList; 
-    if (getAllApplications) {
-      const filteredList = getAllApplications
-        .filter((app) => app.chit_id === chitId)
-        .map((app, index) => ({
-          id: index + 1,
-          name: app.lot_no,
-        }));
-  
-      setGetLotList(filteredList); 
-    }
-  }, [editApplication, getAllApplications, lotList])
-
 
   const handleEditAppUpdate = async () => {
     if (
@@ -2080,21 +2068,25 @@ const ApplicationForm = ({
     );
   }
   const updateAuctionDetails = async () => {
+    const payload = {
+      auction_date: editGroupCreation?.auction_date,
+    };
     try {
-      const response = await instance.post(
-        `updateAuctionDetails?auction_no=${editGroupCreation?.auction_no}&chit_id=${editGroupCreation?.chit_id}`,
-        {
-          auction_date: editGroupCreation?.auction_date,
-        }
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "updateAuctionDetails",
+          params: {
+            auction_no: editGroupCreation?.auction_no,
+            chit_id: editGroupCreation?.chit_id,
+          },
+          data: payload,
+        })
       );
-
-      if (response.status === 200) {
+      if (response?.payload?.data?.status === 200) {
         updateApi();
-        toast.success("Auction details updated!");
       }
     } catch (error) {
       console.log("error while updating auctiondate :", error.message);
-      toast.error("error while updating auction details !");
     }
   };
   return (
@@ -2966,24 +2958,25 @@ const ApplicationForm = ({
                         </Grid>
                       )}
                       {pathname !== "/hr" && (
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <DropDown
-                            isLabel
-                            label={"Replacement for Transfer"}
-                            data={local.dropdown}
-                            name={"replacement_for_transfer"}
-                            value={
-                              newApplicationForm.replacement_for_transfer ===
-                              false
-                                ? "no"
-                                : "yes"
-                            }
-                            onChange={handleInputChange}
-                          />
-                        </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <DropDown
+                              isLabel
+                              label={"Replacement for Transfer"}
+                              data={local.dropdown}
+                              name={"replacement_for_transfer"}
+                              value={
+                                newApplicationForm.replacement_for_transfer ===
+                                false
+                                  ? "no"
+                                  : "yes"
+                              }
+                              onChange={handleInputChange}
+                            />
+                          </Grid>
                       )}
                       {lot && pathname !== "/hr" && (
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <DropDown
                             isLabel
                             label={"Lot No"}
@@ -2994,6 +2987,16 @@ const ApplicationForm = ({
                             error={ErrorMessage.lot_no}
                           />
                         </Grid>
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <InputComponent
+                            label={"Transfered By"}
+                            isLabel
+                            size={"small"}
+                            name={"transfer_by"}
+                            value={transferdBy}
+                          />
+                        </Grid>
+                        </>
                       )}
                       {pathname !== "/hr" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -4212,34 +4215,47 @@ const ApplicationForm = ({
                       )}
                       {pathname !== "/hr/employeelist" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <DropDown
+                          <InputComponent
+                            label={"Replacement For Transfer"}
                             isLabel
-                            data={local.dropdown}
-                            label={"Replacement for Transfer"}
+                            size={"small"}
                             name={"replacement_for_transfer"}
                             value={
-                              editApplication?.replacement_for_transfer ===
-                              false
+                             ( editApplication?.replacement_for_transfer === false ||
+                              editApplication?.replacement_for_transfer === null ||
+                              editApplication?.replacement_for_transfer === undefined )
                                 ? "no"
                                 : "yes"
                             }
-                            onChange={handleApplicationEdit}
+                            disabled
                           />
                         </Grid>
                       )}
                       {(editApplication?.replacement_for_transfer === true ||
                         lot) &&
                         pathname !== "/hr/employeelist" && (
-                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                            <DropDown
-                              isLabel
-                              label={"Lot No"}
-                              name="lot_no"
-                              data={getLotList}
-                              value={editApplication?.lot_no}
-                              onChange={handleApplicationEdit}
-                            />
-                          </Grid>
+                          <>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                isLabel
+                                label={"Lot No"}
+                                name="lot_no"
+                                size={"small"}
+                                value={editApplication?.lot_no}
+                                disabled
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                label={"Transfered By"}
+                                isLabel
+                                size={"small"}
+                                name={"transfer_by"}
+                                value={editApplication?.transfer_by}
+                                disabled
+                              />
+                            </Grid>
+                          </>
                         )}
                       {pathname !== "/hr/employeelist" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>

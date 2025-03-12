@@ -538,7 +538,7 @@ const paidHeading = [
   {
     id: 3,
     head: "ins_due_date",
-    change: () => "Transation Date",
+    change: () => "Paid Date",
     transform: (e) => {
       return moment(e).format("DD-MM-YYYY");
     },

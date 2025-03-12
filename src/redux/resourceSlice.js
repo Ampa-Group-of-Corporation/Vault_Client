@@ -19,7 +19,10 @@ function buildQueryParams(params, order = []) {
   });
 
   return sortedParams
-    .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
+    .map(
+      ([key, value]) =>
+        `${encodeURIComponent(key)}=${encodeURIComponent(value)}`
+    )
     .join("&");
 }
 
@@ -35,7 +38,14 @@ async function fetchResource({ resourceType, params = {}, order = [] }) {
     throw error;
   }
 }
-async function modifyResource({ method, resourceType, data, params = {}, headers = {}, order = [] }) {
+async function modifyResource({
+  method,
+  resourceType,
+  data,
+  params = {},
+  headers = {},
+  order = [],
+}) {
   const queryString = buildQueryParams(params, order);
   const url = queryString ? `${resourceType}?${queryString}` : resourceType;
 
@@ -62,7 +72,10 @@ export const fetchDynamicResource = createAsyncThunk(
 
 export const createDynamicResource = createAsyncThunk(
   "resource/createDynamic",
-  async ({ resourceType, data, params, headers, order }, { rejectWithValue }) => {
+  async (
+    { resourceType, data, params, headers, order },
+    { rejectWithValue }
+  ) => {
     try {
       const response = await modifyResource({
         method: "post",
@@ -72,12 +85,12 @@ export const createDynamicResource = createAsyncThunk(
         headers,
         order,
       });
-      Helpers.notifySuccess(`${response?.data?.message}`);
+      Helpers.notifySuccess(response?.data?.message || response?.data);
       return { resourceType, data: response };
     } catch (error) {
       Helpers.notifyError(
-        error.response?.data?.message || error.response?.data 
-      );      
+        error.response?.data?.message || error.response?.data
+      );
       return rejectWithValue(error.message);
     }
   }
@@ -85,7 +98,10 @@ export const createDynamicResource = createAsyncThunk(
 
 export const updateDynamicResource = createAsyncThunk(
   "resource/updateDynamic",
-  async ({ resourceType, data, params, headers, successMessage, order }, { rejectWithValue }) => {
+  async (
+    { resourceType, data, params, headers, successMessage, order },
+    { rejectWithValue }
+  ) => {
     try {
       const response = await modifyResource({
         method: "put",
@@ -106,7 +122,10 @@ export const updateDynamicResource = createAsyncThunk(
 
 export const deleteDynamicResource = createAsyncThunk(
   "resource/deleteDynamic",
-  async ({ resourceType, params, headers, successMessage, order }, { rejectWithValue }) => {
+  async (
+    { resourceType, params, headers, successMessage, order },
+    { rejectWithValue }
+  ) => {
     try {
       const response = await modifyResource({
         method: "delete",
@@ -140,7 +159,10 @@ const ResourceSlice = createSlice({
       if (!state.resources[resourceType]) {
         state.resources[resourceType] = [];
       }
-      state.resources[resourceType] = [...state.resources[resourceType], ...data];
+      state.resources[resourceType] = [
+        ...state.resources[resourceType],
+        ...data,
+      ];
     },
     storeFetchedData(state, action) {
       const { key, data } = action.payload;
@@ -174,7 +196,10 @@ const ResourceSlice = createSlice({
         if (!state.resources[resourceType]) {
           state.resources[resourceType] = [];
         }
-        state.resources[resourceType] = [...state.resources[resourceType], data];
+        state.resources[resourceType] = [
+          ...state.resources[resourceType],
+          data,
+        ];
         state.globalStore[resourceType] = state.resources[resourceType];
       })
       .addCase(createDynamicResource.rejected, (state, action) => {
@@ -192,11 +217,16 @@ const ResourceSlice = createSlice({
         if (!state.resources[resourceType]) {
           state.resources[resourceType] = [];
         }
-        const index = state.resources[resourceType].findIndex((item) => item.id === data.id);
+        const index = state.resources[resourceType].findIndex(
+          (item) => item.id === data.id
+        );
         if (index !== -1) {
           state.resources[resourceType][index] = data;
         } else {
-          state.resources[resourceType] = [...state.resources[resourceType], data];
+          state.resources[resourceType] = [
+            ...state.resources[resourceType],
+            data,
+          ];
         }
         state.globalStore[resourceType] = state.resources[resourceType];
       })
@@ -226,6 +256,7 @@ const ResourceSlice = createSlice({
   },
 });
 
-export const getResourceCode = (state, resourceType) => state.resource.resources[resourceType];
+export const getResourceCode = (state, resourceType) =>
+  state.resource.resources[resourceType];
 export const { setResource, storeFetchedData } = ResourceSlice.actions;
 export default ResourceSlice.reducer;
