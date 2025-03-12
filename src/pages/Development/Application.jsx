@@ -57,10 +57,10 @@ const Application = () => {
     { id: 1, name: "All" },
     { id: 2, name: "Add" },
     { id: 3, name: "Transfer" },
-    { id: 4, name: "Convert" },
+    // { id: 4, name: "Convert" },
     { id: 5, name: "Removed" },
     { id: 6, name: "Rejected" },
-    { id: 7, name: "Surety" },
+    // { id: 7, name: "Surety" },
     ...(role === "Associates-Development"
       ? [{ id: 8, name: "ReConsider" }]
       : []),
@@ -299,9 +299,7 @@ const Application = () => {
   const handleApprovalOpen = (data) => {
     setSelectedRemoval(data);
   };
-
-  const RemovalApp = applications?.filter((app) => app?.removal_status == true);
-
+  const RemovalApp = applications?.filter((app) => app?.remove_app == true);
   // const getRemoval =
   //   useSelector((state) =>
   //     getResourceCode(state, "getOneRemovedApplication")
@@ -378,6 +376,7 @@ const Application = () => {
   };
 
   const toggleSelection = (id) => {
+    console.log(id,"id=====");
     setSelectedIds((prevSelectedIds) => {
       const updatedSelectedIds = prevSelectedIds.includes(id)
         ? prevSelectedIds.filter((selectedId) => selectedId !== id)
@@ -387,7 +386,6 @@ const Application = () => {
       return updatedSelectedIds;
     });
   };
-
   const getapplicantids = filteredData
     ?.filter((item) => selectedIds?.includes(item.id))
     .map((filteredItem) => filteredItem.applicant_id);
@@ -569,18 +567,21 @@ const Application = () => {
   });
 
   const handleConvert = async () => {
+    
     if (getapplicantids?.length === 0) return;
 
-    const postData = {
-      applicant_id: getapplicantids,
-    };
+    // const postData = {
+      
+    // };
     await dispatch(
       createDynamicResource({
         resourceType: "convertMainApplication",
         params:{
           chit_id: filteredChitIds,
         },
-        data: postData,
+        data:{
+          applicant_id: getapplicantids,
+        }
       })
     );
   };

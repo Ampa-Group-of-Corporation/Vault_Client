@@ -270,6 +270,7 @@ const Proposed = () => {
             selectedProp="proposedCreation"
             selectedData={selectedRowData}
             width={"400px"}
+            title={"Proposed Details"}
           />
         </Box>
       </Card>

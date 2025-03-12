@@ -62,23 +62,32 @@ const SuitRemoval = () => {
     }
   }, [dispatch]);
 
-  const getRemoval =
-    useSelector((state) =>
-      getResourceCode(state, "getAllRemovedApplication")
-    ) || [];
-
+  const getRemoval = useSelector((state) =>
+    getResourceCode(state, "getAllRemovedApplication")
+  ) || { data: [] }; 
+  
+  console.log(getRemoval, "getRemoval");
+  
   useEffect(() => {
-    if(!getRemoval){
+    if (getRemoval?.data?.length === 0) {
       dispatch(
         fetchDynamicResource({
           resourceType: "getAllRemovedApplication",
         })
       );
     }
-  }, [dispatch]);
+  }, [getRemoval, dispatch]); 
+  
 
   const handleApprovalOpen = (data) => {
     setSelectedRemoval(data);
+  };
+
+  const handleFirstRemoval = () => {
+    alert("First Removal");
+  };
+  const handleFinalRemoval = () => {
+    alert("Final Removal");
   };
 
   return (
@@ -162,10 +171,17 @@ const SuitRemoval = () => {
               ? "Removal First Approval"
               : role === "Senior Manager-Development"
               ? "Removal Final Approval"
-              : "Removal Approval"
+              : null
           }
           open={selectedRemoval}
           onClose={() => setSelectedRemoval(false)}
+          onSubmit={
+            role === "General Manager-Development"
+            ? handleFirstRemoval
+            : role === "Senior Manager-Development"
+            ? handleFinalRemoval
+            : null
+          }
           selectedProp="suitRemovalCreation"
           selectedData={selectedRemoval}
           width={"400px"}

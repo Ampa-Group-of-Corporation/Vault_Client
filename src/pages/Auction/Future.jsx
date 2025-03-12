@@ -21,16 +21,23 @@ import { IoIosArrowBack } from "react-icons/io";
 import Cookies from "universal-cookie";
 import AuctionWinnerDetails from "../../components/AuctionWinnerDetails";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchDynamicResource, getResourceCode } from "../../redux/resourceSlice";
+import {
+  createDynamicResource,
+  fetchDynamicResource,
+  getResourceCode,
+} from "../../redux/resourceSlice";
 import { useNavigate } from "react-router-dom";
 
 const Future = () => {
   const [hoverIndex, setHoverIndex] = useState(null);
+  // const [currentPage,setCurrentPage] = useState(1)
+  // const [limit,setLimit] = useState(10)
+  // const [totalPages,setTotalPages] = useState (1)
   const [selectedAuction, setSelectedAuction] = useState(false);
   const [allAuctions, setAllAuctions] = useState([]);
   const [getAllParticipants, setGetAllParticipants] = useState([]);
-  const getAllChits = useSelector((state) =>
-    getResourceCode(state,"getAllChits")
+  const getAllChits = useSelector(
+    (state) => getResourceCode(state, "getAllChits")
     //  state.resource.globalStore.getAllChits
   );
   const [selectedRowData, setSelectedRowData] = useState([]);
@@ -66,7 +73,6 @@ const Future = () => {
   const [auctionInstallmentSummary, setAuctionInstallmentSummary] = useState(
     []
   );
-  console.log("auctionInstallmentSummary..", auctionInstallmentSummary);
 
   const [rejectConfirmation, setRejectConfirmation] = useState(false);
 
@@ -143,17 +149,7 @@ const Future = () => {
       const response = await instance.get(
         `getSelectedAuction?auction_no=${data.auction_no}&chit_id=${data.chit_id}`
       );
-
-      // dispatch(fetchDynamicResource({
-      //   resourceType:"getSelectedAuction",
-      //   params:{
-      //     auction_no:data.auction_no,
-      //     chit_id:data.chit_id
-      //   }
-      // }))
-
       if (response.status === 200) {
-        console.log(response,"response===");
         setLoading(false);
         setTodayAuctionAmount(response.data);
       }
@@ -169,7 +165,9 @@ const Future = () => {
 
     if (newParticipants[index]?.participant_id) {
       const bidAmount = Number(e.target.value);
-      newParticipants[index].bid_amount = e.target.value;
+      // newParticipants[index].bid_amount = e.target.value;
+     const updatedParticipants = [...newParticipants];
+     updatedParticipants[index] = { ...updatedParticipants[index], bid_amount: bidAmount };
 
       const todayMinBidAmount =
         todayAuctionBidAmount?.groupDetails?.min_bid_amount || 0;
@@ -200,12 +198,12 @@ const Future = () => {
       newStyles[index] = styleColor;
       setStyle(newStyles);
 
-      const participantAmount = Number(newParticipants[index].amount) || 0;
+      const participantAmount = Number(updatedParticipants[index].amount) || 0;
       const prize_amount = bidAmount > 0 ? participantAmount - bidAmount : 0;
-      newParticipants[index].prize_amount = String(prize_amount);
+      updatedParticipants[index].prize_amount = String(prize_amount);
 
       setCondition(newConditions);
-      setGetAllParticipants(newParticipants);
+      setGetAllParticipants(updatedParticipants);
     }
   };
   const findauctionWinner = () => {
@@ -286,6 +284,10 @@ const Future = () => {
     };
     try {
       const response = await instance.post(`createAuctionWinner`, payload);
+      // const response = await dispatch(createDynamicResource({
+      //   resourceType:'createAuctionWinner',
+      //   data:payload
+      // }))
       if (response.status === 200) {
         getAllParticipants.map((e) => {
           if (e.is_winner) {
@@ -397,11 +399,19 @@ const Future = () => {
         chit_id: data.chit_id,
         ins_no: data.auction_no,
       });
-      const response = await instance.get(
-        `getSelectedAuction?auction_no=${data.auction_no}&chit_id=${data.chit_id}`
+
+      const response = await dispatch(
+        fetchDynamicResource({
+          resourceType: "getSelectedAuction",
+          params: {
+            auction_no: data.auction_no,
+            chit_id: data.chit_id,
+          },
+        })
       );
-      if (response.status === 200) {
-        setSelectedAuction(response.data);
+
+      if (Object.keys(response?.payload.data).length > 0) {
+        setSelectedAuction(response?.payload?.data);
         setLoading(false);
       }
     } catch (error) {
@@ -439,17 +449,25 @@ const Future = () => {
     setLoading(true);
     const { chit_id, auction_no, ins_no } = selectedAuctionPayload;
     try {
-      const response = await instance.get(
-        `fetchAuctionApplications?chit_id=${chit_id || data.chit_id}&ins_no=${
-          ins_no || data.auction_no
-        }&auction_no=${auction_no || data.auction_no}`
+      // const response = await instance.get(
+      //   `fetchAuctionApplications?chit_id=${chit_id || data.chit_id}&ins_no=${
+      //     ins_no || data.auction_no
+      //   }&auction_no=${auction_no || data.auction_no}`
+      // );
+      const response = await dispatch(
+        fetchDynamicResource({
+          resourceType: "fetchAuctionApplications",
+          params: {
+            chit_id: chit_id || data.chit_id,
+            ins_no: ins_no || data.auction_no,
+            auction_no: auction_no || data.auction_no
+          },
+        })
       );
-
-      if (response.status === 200) {
-        setAuctionInstallmentSummary(response.data);
+      if (response?.payload?.data.length > 0) {
+        setAuctionInstallmentSummary(response?.payload?.data);
         setLoading(false);
       }
-      console.log("response...", response);
     } catch (error) {
       console.log("error:", error);
     }
@@ -457,13 +475,25 @@ const Future = () => {
 
   const getAllParticipantDetails = async (data = {}) => {
     try {
-      const response = await instance.get(
-        `getAllParticipants?chit_id=${
-          selectedAuction?.chit_id || data.chit_id
-        }&auction_no=${selectedAuction?.auction_no || data.auction_no}`
+      // const response = await instance.get(
+      //   `getAllParticipants?chit_id=${
+      //     selectedAuction?.chit_id || data.chit_id
+      //   }&auction_no=${selectedAuction?.auction_no || data.auction_no}`
+      // );
+      const response = await dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllParticipants",
+          params: {
+            chit_id: selectedAuction?.chit_id || data.chit_id,
+            auction_no: selectedAuction?.auction_no || data.auction_no
+          },
+        })
       );
-      if (response.status === 200) {
-        setGetAllParticipants(response?.data);
+      setGetAllParticipants(response?.payload?.data);
+      console.log("before set===",response?.payload?.data);
+      if (response.payload?.data?.length > 0) {
+        console.log("before set===",response?.payload?.data);
+        setGetAllParticipants(response?.payload?.data);
       }
     } catch (error) {
       console.log("error while fetching data--==>", error);
@@ -651,7 +681,7 @@ const Future = () => {
         role === "Senior Manager-Auction" &&
         winnerStatus !== "auction_rejected"
       ) {
-       payload.auction_status = "Completed";
+        payload.auction_status = "Completed";
         winner_status = "auction_final_approval";
       }
       const response = await instance.post(
@@ -698,14 +728,17 @@ const Future = () => {
       // const response = await instance.get(
       //   `getAllAuctions?auction_status=${text}&page=1`
       // );
-      const response = await dispatch(fetchDynamicResource({
-        resourceType:`getAllAuctions?auction_status=${text}&page=1`
-      }))
-      if (response?.payload?.data?.status) {
-        if (response.payload?.data?.data?.length === 0) {
-          toast.error("No auctions available for today.");
-        }
-        setTodayAuctions(response?.payload?.data?.data);
+      const response = await dispatch(
+        fetchDynamicResource({
+          resourceType: `getAllAuctions?auction_status=${text}&page=1`,
+        })
+      );
+
+      const auctions = response?.payload?.data?.data || [];
+      if (auctions.length === 0) {
+        toast.error("No auctions available for today.");
+      } else {
+        setTodayAuctions(auctions);
       }
     } catch (error) {
       console.log(

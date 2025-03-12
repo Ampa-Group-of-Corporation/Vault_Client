@@ -901,12 +901,7 @@ const ModalComponent = ({
     }
   };
 
-  const handleFirstRemoval = () => {
-    alert("First Removal");
-  };
-  const handleFinalRemoval = () => {
-    alert("Final Removal");
-  };
+
   const getCancelText = (selectedProp, role) => {
     const suitRemoveProps = selectedData ? Object.keys(selectedData).length : 0;
     const specialCases = {
@@ -1057,9 +1052,9 @@ const ModalComponent = ({
         deptDeletion: handleAttributeDelete,
         desgDeletion: handleAttributeDelete,
         roleDeletion: handleAttributeDelete,
-        suitRemovalCreation: handleRemovalSubmit
+        suitRemovalCreation: (handleRemovalSubmit && !selectedData)
           ? handleRemovalSubmit
-          : handleFirstRemoval,
+          : onSubmit,
       }[selectedProp] || null
     );
   };
@@ -1875,18 +1870,6 @@ const ModalComponent = ({
             )}
             {selectedProp === "proposedCreation" && (
               <Grid container spacing={2}>
-                <h2
-                  style={{
-                    color: text_color,
-                    fontSize: 18,
-                    textAlign: "center",
-                    marginLeft: 120,
-                    padding: 5,
-                    fontFamily: "garet",
-                  }}
-                >
-                  Proposed Details
-                </h2>
                 <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                   <DateComponent
                     name={"proposed_date"}

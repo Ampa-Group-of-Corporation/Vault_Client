@@ -42,7 +42,7 @@ export default function DateCalender() {
         sx={{
           color: "white",
           borderRadius: "10px",
-          padding: "0.5rem",
+          paddingInline: "0.5rem",
           textAlign: "center",
         }}
       >

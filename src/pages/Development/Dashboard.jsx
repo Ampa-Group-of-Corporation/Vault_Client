@@ -202,6 +202,15 @@ const Dashboard = () => {
     setFilteredStatus("");
   };
 
+  const groupAccess = [
+    "Admin",
+    "General Manager-Development",
+    "Senior Manager-Development",
+    "Assistant Manager-Development",
+    "Associates-Development",
+    "Super Admin"
+  ]
+
   const arr = [
     {
       icon: (
@@ -287,7 +296,7 @@ const Dashboard = () => {
             <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
               <Box sx={{ display: "flex", marginTop: 3 }}>
                 {" "}
-                {role !== "Admin" && (
+                {groupAccess.includes(role) && (
                   <TouchButton
                     success
                     onClick={handleSeriesModalOpen}
