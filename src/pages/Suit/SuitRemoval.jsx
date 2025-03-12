@@ -40,7 +40,6 @@ const SuitRemoval = () => {
     }));
   };
 
-
   const handleRemovalOpen = () => {
     setModelCreation(true);
   };
@@ -127,29 +126,13 @@ const SuitRemoval = () => {
               <TouchButton
                 text={"Add"}
                 onClick={handleRemovalOpen}
-                touchStyle={{
-                  background: success,
-                  "& .css-6h10dy-MuiButtonBase-root-MuiButton-root:hover": {
-                    background: "#32a852",
-                  },
-                  "&:hover": {
-                    background: "#32a852",
-                  },
-                }}
+                success
               />
               <TouchButton
                 text={"Reset"}
                 sx={{ float: "right" }}
                 onClick={handleReset}
-                touchStyle={{
-                  background: delete_bg_color,
-                  "& .css-14ckyj4-MuiButtonBase-root-MuiButton-root": {
-                    background: delete_bg_color,
-                  },
-                  "&:hover": {
-                    background: delete_bg_color,
-                  },
-                }}
+                error
               />
             </div>
           </Grid>

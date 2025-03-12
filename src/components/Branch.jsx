@@ -1,18 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { Box, Card, Grid } from "@mui/material";
-import {
-  background_color,
-  btn_color,
-  delete_bg_color,
-  success,
-  text_color,
-} from "../utills/style";
+import { background_color, text_color } from "../utills/style";
 import TableComponent from "./TableComponent";
 import ModalComponent from "./ModalComponent";
 import { fetchDynamicResource, getResourceCode } from "../redux/resourceSlice";
 import { useDispatch, useSelector } from "react-redux";
 import TouchButton from "./Buttons/TouchButton";
-import local from "../utills/LocalDatabase"
+import local from "../utills/LocalDatabase";
 
 const Branch = () => {
   const [modelCreation, setModelCreation] = useState(false);
@@ -25,7 +19,7 @@ const Branch = () => {
   const [branchData, setBranchData] = useState([]);
 
   const formatDate = (date) => {
-    if (!date) return "";    
+    if (!date) return "";
     return new Date(date).toLocaleDateString("en-US", {
       month: "2-digit",
       day: "2-digit",
@@ -38,10 +32,30 @@ const Branch = () => {
       const transformedData = getAllBranch?.branches?.map((branch, index) => ({
         id: branch.id,
         branch: branch.branch || "",
-        created_by: branch?.created_by,
-        createdAt: branch?.createdAt ? formatDate(branch?.createdAt) : "",
-        updatedAt: branch?.updatedAt ? formatDate(branch?.updatedAt) : "",
-        updated_by: branch?.updated_by,
+        created_by: (
+          <span
+            style={{
+              display: "inline-block",
+              width: "100%",
+              textAlign: "center",
+            }}
+          >
+            {branch?.created_by || "-"}
+          </span>
+        ),
+        createdAt: branch?.createdAt ? formatDate(branch?.createdAt) : "-",
+        updatedAt: branch?.updatedAt ? formatDate(branch?.updatedAt) : "-",
+        updated_by: (
+          <span
+            style={{
+              display: "inline-block",
+              width: "100%",
+              textAlign: "center",
+            }}
+          >
+            {branch?.updated_by || "-"}
+          </span>
+        ),
       }));
       setBranchData(transformedData);
     }
@@ -55,7 +69,6 @@ const Branch = () => {
     );
   }, [dispatch]);
 
-
   const handleModalOpen = (type) => {
     setModalType(type);
     setModelCreation(true);
@@ -65,13 +78,13 @@ const Branch = () => {
     setModalType("");
   };
   const selectedProp =
-  modalType === "add"
-    ? "branchCreation"
-    : modalType === "update"
-    ? "branchUpdate" 
-    : modalType === "delete"
-    ? "branchDeletion" 
-    : "";
+    modalType === "add"
+      ? "branchCreation"
+      : modalType === "update"
+      ? "branchUpdate"
+      : modalType === "delete"
+      ? "branchDeletion"
+      : "";
 
   return (
     <div>
@@ -96,56 +109,41 @@ const Branch = () => {
               Branch
             </h2>
           </div>
-          <Grid 
-          container 
-          spacing={2} 
-          mt={1} 
-          sx={{
-            display:"flex",
-            alignItems:"center",
-            justifyContent:"space-between",
-            flexWrap:"wrap",
-            padding:"1rem 1.5rem",
-            gap:"1rem"
-          }}
+          <Grid
+            container
+            spacing={2}
+            mt={1}
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              flexWrap: "wrap",
+              padding: "1rem 1.5rem",
+              gap: "1rem",
+            }}
           >
-              <TouchButton
-                text={"Add Branch"}
-                onClick={() => handleModalOpen("add")}
-                touchStyle={{
-                  width: 150,
-                  background: btn_color,
-                  "&:hover": {
-                    background: btn_color,
-                  },
-                }}
-              />
-              <TouchButton
-                text={"Update Branch"}
-                onClick={() => handleModalOpen("update")}
-                touchStyle={{
-                  width: 150,
-                  background: success,
-                  "&:hover": {
-                    background: success,
-                  },
-                }}
-              />
-              <TouchButton
-                text={"Delete Branch"}
-                onClick={() => handleModalOpen("delete")}
-                touchStyle={{
-                  width: 150,
-                  background: delete_bg_color,
-                  "&:hover": {
-                    background: delete_bg_color,
-                  },
-                }}
-              />
+            <TouchButton
+              text={"Add Branch"}
+              onClick={() => handleModalOpen("add")}
+              success
+            />
+            <TouchButton
+              text={"Update Branch"}
+              onClick={() => handleModalOpen("update")}
+            />
+            <TouchButton
+              text={"Delete Branch"}
+              onClick={() => handleModalOpen("delete")}
+              error
+            />
           </Grid>
         </Box>
         <Box p={1}>
-          <TableComponent heading={local.branchList} rows={branchData} selectedData />
+          <TableComponent
+            heading={local.branchList}
+            rows={branchData}
+            selectedData
+          />
         </Box>
         <ModalComponent
           title={
@@ -158,11 +156,7 @@ const Branch = () => {
               : ""
           }
           open={modelCreation}
-          height={
-            modalType === "add"
-              ? "300px"
-              : "auto"
-          }      
+          height={modalType === "add" ? "300px" : "auto"}
           onClose={handleModalClose}
           selectedProp={selectedProp}
           width={"400px"}

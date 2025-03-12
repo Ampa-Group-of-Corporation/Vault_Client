@@ -112,6 +112,7 @@ const ModalComponent = ({
     installment_due: "",
     duration: "",
     latest_paid_insNo: "",
+    transfer_reason: "",
   });
 
   const [removalQuery, setRemovalQuery] = useState({
@@ -168,6 +169,7 @@ const ModalComponent = ({
         remaining_amount: "",
         installment_due: "",
         latest_paid_insNo: "",
+        transfer_reason: "",
       }));
     }
     if (name === "full_name") {
@@ -205,20 +207,43 @@ const ModalComponent = ({
           0
         );
         const remainingAmount = chitAmount - receivedAmount;
-        const latestPaidInstallment = filteredApplication?.installment_dues
-          ?.filter((item) => {
-            if (item?.ins_paid === "paid") {
-              const isTransferred = transferedData?.data?.data?.some(
-                (transferItem) =>
-                  transferItem.latest_paid_insNo === item.ins_no &&
-                  transferItem.is_transfered_member === true
-              );
-              return !isTransferred;
-            }
-            return false;
-          })
-          ?.sort((a, b) => b.ins_no - a.ins_no)
-          ?.shift();
+
+        // const getLatestPaidInstallment = (key) =>
+        //   filteredApplication?.installment_dues
+        //     ?.filter(
+        //       (item) =>
+        //         item?.ins_paid === "paid" &&
+        //         !transferedData?.data?.data?.some(
+        //           (transferItem) =>
+        //             transferItem.latest_paid_insNo === item[key] &&
+        //             transferItem.is_transfered_member
+        //         )
+        //     )
+        //     ?.sort((a, b) => b[key] - a[key])
+        //     ?.shift();
+
+        // const latestPaidInstallment = getLatestPaidInstallment("ins_no");
+        // const latestPaidInsDue = getLatestPaidInstallment("ins_due");
+        const getLatestPaidInstallment = (key) => {
+          const paidInstallments = filteredApplication?.installment_dues
+            ?.filter(
+              (item) =>
+                item?.ins_paid === "paid" &&
+                !transferedData?.data?.data?.some(
+                  (transferItem) =>
+                    transferItem.latest_paid_insNo === item[key] &&
+                    transferItem.is_transfered_member
+                )
+            )
+            ?.sort((a, b) => b[key] - a[key]);
+
+          return paidInstallments?.length > 0
+            ? paidInstallments[0]
+            : { [key]: "-" };
+        };
+
+        const latestPaidInstallment = getLatestPaidInstallment("ins_no");
+        const latestPaidInsDue = getLatestPaidInstallment("ins_due");
 
         const duration =
           filteredApplication?.installment_dues?.length > 0
@@ -233,9 +258,9 @@ const ModalComponent = ({
           duration: duration,
           received_amount: receivedAmount,
           remaining_amount: remainingAmount,
-          installment_due:
-            filteredApplication?.installment_dues?.[0]?.ins_due || 0,
+          installment_due: latestPaidInsDue?.ins_due,
           latest_paid_insNo: latestPaidInstallment?.ins_no,
+          transfer_reason: transferQuery?.transfer_reason,
           created_by: role,
         }));
       } else {
@@ -250,6 +275,7 @@ const ModalComponent = ({
           remaining_amount: "",
           installment_due: 0,
           latest_paid_insNo: "",
+          transfer_reason: "",
         }));
       }
     }
@@ -350,7 +376,7 @@ const ModalComponent = ({
             remaining_amount: remainingAmount,
             duration: duration,
             applicant_id: filteredApplication.applicant_id,
-            latest_paid_insNo: latestPaidIns?.ins_no ?? "NIL",
+            latest_paid_insNo: latestPaidIns?.ins_no,
           }));
         }
       }
@@ -376,7 +402,6 @@ const ModalComponent = ({
           data: removalQuery,
         })
       );
-      console.log(response,"response===");
       if (response?.payload?.data?.status === 200) {
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllRemovedApplication" })
@@ -403,7 +428,8 @@ const ModalComponent = ({
       !transferQuery.remaining_amount ||
       !transferQuery.amount ||
       !transferQuery.full_name ||
-      !transferQuery.duration
+      !transferQuery.duration ||
+      !transferQuery.transfer_reason
     ) {
       toast.error("fill all the fields!");
     } else {
@@ -862,7 +888,6 @@ const ModalComponent = ({
       const response = await dispatch(deleteDynamicResource({
        resourceType:`deleteEmployeeAttribute?attribute=${roles}&value=${updateDepartment}`
       }))
-      console.log(response,"response===");
       if (response?.payload?.data?.status === 200) {
         await dispatch(
           fetchDynamicResource({
@@ -995,6 +1020,7 @@ const ModalComponent = ({
         "Assistant Manager-Development",
         "General Manager-Development",
         "Senior Manager-Human Resource",
+        "Senior Manager-Development",
       ].includes(role);
 
       if (isDevRole && !selectedData?.chit_id) return transferSubmit;
@@ -1131,6 +1157,14 @@ const ModalComponent = ({
                 </Grid>
                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                   <InputComponent
+                    value={selectedData?.member_id}
+                    isLabel
+                    label={"Member Id"}
+                    size={"small"}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent
                     value={selectedData?.chit_amount}
                     isLabel
                     label={"Chit Amount"}
@@ -1163,7 +1197,7 @@ const ModalComponent = ({
                 </Grid>
                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                   <InputComponent
-                    value={selectedData?.total_dividend}
+                    value={selectedData?.bid_amount}
                     isLabel
                     label={"Dividend"}
                     size={"small"}
@@ -1171,13 +1205,28 @@ const ModalComponent = ({
                 </Grid>
                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                   <InputComponent
-                    value={selectedData?.total_dividend}
+                    value={selectedData?.u_dividend_B_F}
+                    isLabel
+                    label={"U.Dividend B/F"}
+                    size={"small"}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent
+                    value={selectedData?.dividend}
                     isLabel
                     label={"Net Dividend"}
                     size={"small"}
                   />
                 </Grid>
-
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent
+                    value={selectedData?.u_dividend_B_F}
+                    isLabel
+                    label={"U.Dividend C/F"}
+                    size={"small"}
+                  />
+                </Grid>
                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                   <InputComponent
                     value={selectedData?.dividend_per_person}
@@ -1202,6 +1251,10 @@ const ModalComponent = ({
                     size={"small"}
                   />
                 </Grid>
+                {/* <Grid item xl={12} lg={12} md={12} sm={12} xs={12} sx={{  position:'sticky',
+                  bottom:'0',background:'rgba(255, 255, 255, 0.13)', backdropFilter: "blur(10px)"}}>
+              
+            </Grid> */}
               </Grid>
             )}
             {selectedProp === "suretyCreation" && (
@@ -1649,7 +1702,11 @@ const ModalComponent = ({
                     isLabel
                     size={"small"}
                     name={"amount"}
-                    value={transferQuery?.amount || selectedData?.amount || ""}
+                    value={
+                      transferQuery?.amount === 0
+                        ? "0"
+                        : transferQuery?.amount || selectedData?.amount || ""
+                    }
                     disabled
                     number
                   />
@@ -1661,9 +1718,9 @@ const ModalComponent = ({
                     size={"small"}
                     name={"received_amount"}
                     value={
-                      transferQuery?.received_amount ||
-                      selectedData?.received_amount ||
-                      ""
+                      transferQuery?.received_amount === 0
+                        ? "0"
+                        : transferQuery?.received_amount || selectedData?.received_amount 
                     }
                     disabled
                     number
@@ -1676,9 +1733,9 @@ const ModalComponent = ({
                     size={"small"}
                     name={"remaining_amount"}
                     value={
-                      transferQuery?.remaining_amount ||
-                      selectedData?.remaining_amount ||
-                      ""
+                      transferQuery?.remaining_amount === 0
+                        ? "0"
+                        : transferQuery?.remaining_amount || selectedData?.remaining_amount 
                     }
                     disabled
                     number
@@ -1691,9 +1748,9 @@ const ModalComponent = ({
                     size={"small"}
                     name={"installment_due"}
                     value={
-                      transferQuery?.installment_due ||
-                      selectedData?.installment_due ||
-                      ""
+                      transferQuery?.installment_due === 0
+                        ? "0"
+                        : transferQuery?.installment_due || selectedData?.installment_due 
                     }
                     disabled
                     number
@@ -1708,9 +1765,9 @@ const ModalComponent = ({
                         isLabel
                         name={"duration"}
                         value={
-                          transferQuery?.duration ||
-                          selectedData?.duration ||
-                          ""
+                          transferQuery?.duration === 0
+                            ? "0"
+                            : transferQuery?.duration || selectedData?.duration 
                         }
                         disabled
                       />
@@ -1720,16 +1777,27 @@ const ModalComponent = ({
                         size={"small"}
                         label={"Ins No"}
                         isLabel
-                        name={"laattributeUpdate_paid_insNo"}
+                        name={"latest_paid_insNo"}
                         value={
-                          selectedData?.latest_paid_insNo ??
-                          transferQuery?.latest_paid_insNo ??
-                          ""
+                          transferQuery?.latest_paid_insNo === 0
+                            ? "0"
+                            : transferQuery?.latest_paid_insNo || selectedData?.latest_paid_insNo 
                         }
                         disabled
                       />
                     </Grid>
                   </Grid>
+                </Grid>
+                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                  <TextAreaComponent
+                    name={"transfer_reason"}
+                    textAreaLabel={"Transfer Reason "}
+                    onChange={handleTransferChange}
+                    value={
+                      selectedData?.transfer_reason ||
+                      transferQuery?.transfer_reason
+                    }
+                  />
                 </Grid>
               </Grid>
             )}
