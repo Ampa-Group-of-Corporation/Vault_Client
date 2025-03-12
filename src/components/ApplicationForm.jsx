@@ -176,6 +176,7 @@ const ApplicationForm = ({
   );
   const { pathname } = useLocation();
   const currentIndex = data.findIndex((item) => item.name === selected);
+
   const getAllChits = useSelector(
     (state) => getResourceCode(state, "getAllChits")
     // state.resource.globalStore.getAllChits
@@ -832,9 +833,6 @@ const ApplicationForm = ({
       }),
     };
 
-    // const formData = Helpers.createFormData(postData);
-    // console.log(formData, "formData");
-
     let finalData = postData;
     let headers = {};
 
@@ -1366,7 +1364,6 @@ const ApplicationForm = ({
     id: index + 1,
     name: e.full_name,
   }));
-  console.log(getIntroducer, "getIntroducer");
   const getrefCode = employeeList?.find(
     (e) => e.full_name === refCode
   )?.ref_code;
@@ -1980,11 +1977,6 @@ const ApplicationForm = ({
     }));
   };
 
-  console.log(
-    editApplication?.personal_surety_type,
-    "selected data from the surety"
-  );
-
   const handleRocSubmit = async () => {
     if (role === "Admin") return;
     const postData = {
@@ -2056,6 +2048,11 @@ const ApplicationForm = ({
       handleSubmit();
     } else if (configrationText === "auction_future_update") {
       updateAuctionDetails();
+    } else if (
+      configrationText === "application_update" &&
+      selected === "relieving_details"
+    ) {
+      handleEditAppUpdate();
     } else {
       console.log("Nothing is there!");
     }
@@ -4070,6 +4067,7 @@ const ApplicationForm = ({
                       </Grid>
                     </Grid>
                   )}
+
                   {selected === "document_details" &&
                     pathname === "/development/application" && (
                       <Grid container spacing={2} mt={3}>
@@ -8599,6 +8597,44 @@ const ApplicationForm = ({
                         </Grid>
                       </Grid>
                     )}
+                  {selected === "relieving_details" &&
+                    pathname == "/hr/employeelist" && (
+                      <div>
+                        <Grid
+                          container
+                          spacing={2}
+                          p={1}
+                          mt={3}
+                          sx={{
+                            width: "96%",
+                          }}
+                        >
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <DateComponent
+                              isLabel
+                              label={"Relieving Date"}
+                              name={"relieving_date"}
+                              size={"small"}
+                              value={editApplication?.relieving_date}
+                              onChange={handleApplicationEdit}
+                              error={Boolean(ErrorMessage.dob)}
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <DropDown
+                              isLabel
+                              label={"Status"}
+                              // data={employeeTypes}
+                              // value={subModules}
+                              // onChange={handleSubModuleChange}
+                            />
+                          </Grid>
+                          <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                            <TextAreaComponent textAreaLabel={"Reason"} value={editApplication.reason}/>
+                          </Grid>
+                        </Grid>
+                      </div>
+                    )}
                   {selected === "document_details" &&
                     (pathname === "/development/application" ||
                       isDynamicGroupPath === true) && (
@@ -9446,7 +9482,9 @@ const ApplicationForm = ({
                   {!isAddTaxDetailsOpen &&
                     (role == "Associates-Development" || "Admin") && (
                       <TouchButton
-                        text={"Save"}
+                        text={
+                          selected == "relieving_details" ? "Submit" : "Save"
+                        }
                         onClick={() =>
                           handleConfiguration(configrationText, currentIndex)
                         }

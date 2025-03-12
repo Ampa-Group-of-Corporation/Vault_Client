@@ -1,14 +1,8 @@
-import { Box, Button, Card, Checkbox, Grid, Typography } from "@mui/material";
+import { Box, Button, Card, Checkbox, Grid } from "@mui/material";
 import React, { useState, useEffect } from "react";
 import TabComponent from "../../components/Tabs/TabComponent";
 import {
-  background,
   background_color,
-  bg_color,
-  side_bar_bg,
-  success,
-  text_color,
-  touchbtn_bg,
 } from "../../utills/style";
 import TableComponent from "../../components/TableComponent";
 import ApplicationForm from "../../components/ApplicationForm";
@@ -35,7 +29,6 @@ import Cookies from "universal-cookie";
 import local from "../../utills/LocalDatabase";
 
 const Application = () => {
-  const [selectedTransferedBy, setSelectedTransferedBy] = useState([]);
   const [selectedChit, setSelectedChit] = useState("");
   const [selected, setSelected] = useState(0);
   const [modalOpen, setModalOpen] = useState(false);
@@ -82,7 +75,6 @@ const Application = () => {
   );
 
   const loadingRedux = useSelector((state) => state.resource.loading);
-  const [devApplication, setDevApplication] = useState(applications);
   const dispatch = useDispatch();
   const [selectedDate, setSelectedDate] = useState("");
   const [filteredChitIds, setFilteredChitIds] = useState("");
@@ -308,7 +300,7 @@ const Application = () => {
     setSelectedRemoval(data);
   };
 
-  // const RemovalApp = applications?.filter((app) => app?.removal_status == true);
+  const RemovalApp = applications?.filter((app) => app?.removal_status == true);
 
   // const getRemoval =
   //   useSelector((state) =>
@@ -323,47 +315,7 @@ const Application = () => {
   //   );
   // }, [dispatch]);
 
-  const dummyData = [
-    {
-      id: 1,
-      chit_id: "CHIT123",
-      full_name: "John Doe",
-      removal_date: "2024-02-11",
-      reason: "Payment default",
-      amount: 100,
-      received_amount: 100,
-      remaining_amount: 100,
-      duration: 5,
-      lot_no: 123,
-      removal_status: "final approval success",
-    },
-    {
-      id: 2,
-      chit_id: "CHIT456",
-      full_name: "Jane Smith",
-      removal_date: "2024-02-10",
-      reason: "Voluntary exit",
-      amount: 100,
-      received_amount: 100,
-      remaining_amount: 100,
-      duration: 5,
-      lot_no: 123,
-      removal_status: "first approval success",
-    },
-    {
-      id: 3,
-      chit_id: "CHIT789",
-      full_name: "Alice Johnson",
-      removal_date: "2024-02-09",
-      reason: "Policy violation",
-      amount: 100,
-      received_amount: 100,
-      remaining_amount: 100,
-      duration: 5,
-      lot_no: 123,
-      removal_status: "first approval success",
-    },
-  ];
+
 
   const removalFilter =
     selected === 2
@@ -1000,8 +952,8 @@ const Application = () => {
                   ) : (
                     <TableComponent
                       heading={local.removalCreation}
-                      // rows={RemovalApp}
-                      rows={dummyData}
+                      rows={RemovalApp}
+                      // rows={dummyData}
                       selectedData={handleApprovalOpen}
                       openModal
                       style={{ marginTop: 1 }}
