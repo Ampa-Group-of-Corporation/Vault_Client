@@ -214,28 +214,20 @@ const Proposed = () => {
                 }}
               >
                 <TouchButton
+                  success
                   text={"Add"}
                   onClick={handleSeriesModalOpen}
                   style={{ marginTop: 3 }}
                 />
                 <TouchButton
-                  text={"Delete"}
+                  text={"Remove"}
                   style={{ marginTop: 3 }}
                   onClick={handleDeleteAlert}
-                  touchStyle={{
-                    background: delete_bg_color,
-                    "&:hover": {
-                      backgroundColor: delete_bg_color,
-                    },
-                    "&.MuiButton-root": {
-                      backgroundColor: delete_bg_color,
-                    },
-                  }}
                 />
                 <TouchButton
                   text={"Reset"}
                   onClick={handleResetDate}
-                  warning
+                  error
                   style={{ marginTop: 3 }}
                 />
               </Grid>

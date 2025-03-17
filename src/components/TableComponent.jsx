@@ -29,6 +29,7 @@ import SubmitButton from "./Buttons/SubmitButton";
 import dayjs from "dayjs";
 import CheckBoxComponent from "./CheckBoxComponent";
 import EmptyComponent from "./EmptyComponent";
+import TouchButton from "./Buttons/TouchButton";
 
 const StyledTableContainer = styled(TableContainer)`
   &::-webkit-scrollbar {
@@ -254,10 +255,13 @@ const TableComponent = ({
           {(filterOptions?.dropdownFields?.length ||
             filterOptions?.searchFields?.length ||
             filterOptions?.datePickerFields?.length) > 0 && (
-            <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
-              <SubmitButton text={"Reset"} onClick={handleReset} />
-            </Grid>
-          )}
+              <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
+                <TouchButton
+                  error
+                  text={"Reset"}
+                  onClick={handleReset} />
+              </Grid>
+            )}
         </Grid>
       </Box>
 
@@ -316,10 +320,13 @@ const TableComponent = ({
             {(filterOptions?.dropdownFields?.length ||
               filterOptions?.searchFields?.length ||
               filterOptions?.datePickerFields?.length) > 0 && (
-              <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
-                <SubmitButton text={"Reset"} onClick={handleReset} />
-              </Grid>
-            )}
+                <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
+                  <TouchButton
+                    error
+                    text={"Reset"}
+                    onClick={handleReset} />                
+                    </Grid>
+              )}
           </Grid>
         </Box>
         <Table stickyHeader aria-label="sticky table">
@@ -552,10 +559,10 @@ const TableComponent = ({
                                 row?.status === "Approved"
                                   ? "green"
                                   : row?.status === "Rejected"
-                                  ? "#cc0000"
-                                  : row?.status === "Pending"
-                                  ? "rgb(228, 187, 109)"
-                                  : null, // default color for undefined status
+                                    ? "#cc0000"
+                                    : row?.status === "Pending"
+                                      ? "rgb(228, 187, 109)"
+                                      : null, // default color for undefined status
                             }}
                           />
                           <Typography
@@ -623,11 +630,11 @@ const TableComponent = ({
             fontWeight: 400,
             color: "whitesmoke",
             gap: "0.5rem",
-            width:"auto",
-            [theme.breakpoints.down(650)]:{
-              flexDirection:"column",
-              marginTop:"1rem",
-              gap:"1rem"
+            width: "auto",
+            [theme.breakpoints.down(650)]: {
+              flexDirection: "column",
+              marginTop: "1rem",
+              gap: "1rem"
             }
           }}
         >
@@ -640,11 +647,11 @@ const TableComponent = ({
               size="small"
               sx={{
                 "& .css-jedpe8-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input":
-                  {
-                    padding: "3.5px 9px",
-                    border: "1px solid whitesmoke",
-                    color: "whitesmoke",
-                  },
+                {
+                  padding: "3.5px 9px",
+                  border: "1px solid whitesmoke",
+                  color: "whitesmoke",
+                },
                 "& .css-hfutr2-MuiSvgIcon-root-MuiSelect-icon": {
                   color: "whitesmoke",
                 },
