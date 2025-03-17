@@ -8,6 +8,7 @@ import SearchComponent from "../../components/SearchComponent";
 import DropDown from "../../components/DropDown";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchDynamicResource } from "../../redux/resourceSlice";
+import TouchButton from "../../components/Buttons/TouchButton";
 
 
 const paidHeading = [
@@ -217,21 +218,13 @@ export default function UserList() {
                             onChange={handleSearch}
                           />
                         </Grid>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
-                          <Button
-                            variant="contained"
-                            onClick={handleReset}
-                            sx={{
-                              marginTop: 5,
-                              background: "red",
-                              "&:hover": {
-                                background: "red",
-                              },
-                            }}
-                          >
-                            Reset
-                          </Button>
-                        </Box>
+                        <Box sx={{ display: "flex", alignItems: "center", gap: "2rem", marginTop: 5 }}>
+                        <TouchButton
+                          error
+                          text={"Reset"}
+                          onClick={handleReset}
+                        />
+                      </Box>
                       </Grid>
                             {
                                 loading ? (

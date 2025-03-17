@@ -25,6 +25,7 @@ import { fetchDynamicResource } from "../../redux/resourceSlice";
 import ApplicationForm from "../../components/ApplicationForm";
 import TableComponent from "../../components/TableComponent";
 import local from "../../utills/LocalDatabase";
+import TouchButton from "../../components/Buttons/TouchButton";
 
 export default function GetSingleChit() {
   const { id } = useParams();
@@ -285,26 +286,12 @@ export default function GetSingleChit() {
                           onChange={handleSearch}
                         />
                       </Grid>
-                      <Box
-                        sx={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "2rem",
-                        }}
-                      >
-                        <Button
-                          variant="contained"
+                      <Box sx={{ display: "flex", alignItems: "center", gap: "2rem", marginTop: 5 }}>
+                        <TouchButton
+                          error
+                          text={"Reset"}
                           onClick={handleReset}
-                          sx={{
-                            marginTop: 5,
-                            background: "red",
-                            "&:hover": {
-                              background: "red",
-                            },
-                          }}
-                        >
-                          Reset
-                        </Button>
+                        />
                       </Box>
                     </Grid>
                     {loadingRedux ? (

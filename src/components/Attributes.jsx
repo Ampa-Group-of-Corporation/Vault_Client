@@ -272,19 +272,6 @@ const Attributes = () => {
         }}
       >
         <Box>
-          <div>
-            <h2
-              style={{
-                textAlign: "center",
-                fontWeight: "600",
-                fontSize: "20px",
-                color: text_color,
-                fontFamily: "cambria",
-              }}
-            >
-              Attributes
-            </h2>
-          </div>
           <Grid container spacing={2} mt={1} p={1}>
             <Grid item xl={2} lg={3} md={3} sm={12} xs={12}>
               <DropDown
@@ -331,11 +318,6 @@ const Attributes = () => {
                 error
                 onClick={handleReset}
                 touchStyle={{
-                  width: 150,
-                  background: delete_bg_color,
-                  "&:hover": {
-                    background: delete_bg_color,
-                  },
                 }}
               />
             </Grid>

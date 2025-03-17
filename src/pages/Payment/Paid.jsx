@@ -17,6 +17,7 @@ import DropDown from "../../components/DropDown";
 import { IoIosArrowBack } from "react-icons/io";
 import { instance } from "../../utills/instance";
 import local from "../../utills/LocalDatabase";
+import TouchButton from "../../components/Buttons/TouchButton";
 
 export default function Paid() {
   const [showForm, setShowForm] = useState(false);
@@ -177,27 +178,13 @@ export default function Paid() {
                       onChange={handleSearch}
                     />
                   </Grid>
-                  <Box
-                    sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "2rem",
-                    }}
-                  >
-                    <Button
-                      variant="contained"
-                      onClick={handleReset}
-                      sx={{
-                        marginTop: 5,
-                        background: "red",
-                        "&:hover": {
-                          background: "red",
-                        },
-                      }}
-                    >
-                      Reset
-                    </Button>
-                  </Box>
+                  <Box sx={{ display: "flex", alignItems: "center", gap: "2rem", marginTop: 5 }}>
+                        <TouchButton
+                          error
+                          text={"Reset"}
+                          onClick={handleReset}
+                        />
+                      </Box>
                 </Grid>
                 {loading ? (
                   <Dialog

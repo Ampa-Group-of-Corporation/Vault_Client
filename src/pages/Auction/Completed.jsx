@@ -14,6 +14,7 @@ import { GiWallet } from "react-icons/gi";
 import { FaAddressCard, FaUser } from "react-icons/fa";
 import { IoIosArrowBack } from "react-icons/io";
 import Helpers from "../../utills/Helpers";
+import TouchButton from "../../components/Buttons/TouchButton";
 
 const Completed = () => {
   const [allAuctions, setAllAuctions] = useState([]);
@@ -306,12 +307,12 @@ const Completed = () => {
                 }}
               >
                 <div style={{ paddingTop: "27px" }}>
-                  <Button
+                  <TouchButton
+                  error
                     variant="contained"
                     onClick={() => setDropDownValue("")}
-                  >
-                    Reset
-                  </Button>
+                    text={"Reset"}
+                  />
                 </div>
               </Grid>
             </Grid>
