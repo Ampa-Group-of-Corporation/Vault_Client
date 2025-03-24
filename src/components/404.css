@@ -12,10 +12,6 @@
   --hue: calc(30deg - (30deg * var(--clr)));
 }
 
-body * {
-  transform-style: preserve-3d;
-}
-
 .cuboid {
   --size: 250;
   --height: var(--size);
@@ -26,6 +22,7 @@ body * {
   position: absolute;
   transform: rotateX(50deg) rotate(45deg);
   pointer-events: none;
+  transform-style: preserve-3d;
 }
 
 .cuboid .side {
@@ -75,6 +72,7 @@ body * {
   width: 100%;
   text-align: center;
   font-size: 2.25vmin;
+  font-family: "garet";
   transform: rotateX(21deg);
   transform-origin: 100% 50%;
   top: 10%;

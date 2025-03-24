@@ -2,6 +2,7 @@ import { IconButton, InputAdornment, TextField } from "@mui/material";
 import React, { useState } from "react";
 import { IoIosEye } from "react-icons/io";
 import { FaEyeSlash } from "react-icons/fa";
+import { text_color } from "../utills/style";
 
 const InputComponent = ({
   label,
@@ -20,65 +21,101 @@ const InputComponent = ({
   capital,
   email,
   errorText,
-  style,
+  style={},
   labelStyle,
   multiline,
   disabled,
+  noStyle,
+  pswdIcon,
+  prefix,
+  number,
+  helperText,
+  onKeyPress,
+  letter,
+  maxLength,
+  pan,
+  inputProps
 }) => {
   const [isvisible, setIsVisible] = useState(false);
+  const [localError, setLocalError] = useState(null);
 
-  // Email validation regex pattern
   const emailValidation =
     /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
 
+  const passwordValidation = /^[a-zA-Z]{6}$/;
+
   const handleInputChange = (event) => {
-    if (typeof onChange !== 'function') {
-      console.error('onChange prop is not a function');
+    if (typeof onChange !== "function") {
+      console.error("onChange prop is not a function");
       return;
     }
 
     let { value } = event?.target || {};
     if (!event?.target) return;
 
+    let validationError = null;
+
     if (adhar) {
-      value = value.replace(/[^0-9]/g, "").slice(0, 12);
+      value = value?.replace(/[^0-9]/g, "").slice(0, 12);
+      if (value.length !== 12) {
+        validationError = "Aadhaar must be 12 digits long";
+      }
       let parts = [];
       for (let i = 0; i < value.length; i += 4) {
         parts.push(value.substr(i, 4));
       }
       value = parts.join(" ");
-    } else if (capital) {
-      value = value.charAt(0).toUpperCase() + value.slice(1);
+    }
+    if (capital) {
+      value = value?.charAt(0).toUpperCase() + value.slice(1);
+    }
+    if (number) {
+      value = value.replace(/[^0-9]/g, "");
+      if (maxLength) {
+        if (value.length < maxLength) {
+          validationError = `Number must be ${maxLength} digits long`;
+        }
+        value = value.slice(0, maxLength);
+      }
+    }
+    if (letter) {
+      value = value?.replace(/[^a-zA-Z\s\.\,\-\']/g, "");
+    }
+    if (pan) {
+      const panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
+      value = value
+        .replace(/[^A-Za-z0-9]/g, "")
+        .toUpperCase()
+        .slice(0, 10);
+      if (!panRegex.test(value) && value.length === 10) {
+        validationError = "Invalid PAN format (e.g., AAAAA1234A)";
+      }
+      if (value.length < 10) {
+        validationError = "PAN must be 10 characters long";
+      }
     }
 
+    if (email && !emailValidation.test(value)) {
+      validationError = errorText || "Invalid email format";
+    }
+
+    if (password) {
+      if (!passwordValidation.test(value)) {
+        if (value.length === 5) {
+          validationError = "Password must be exactly 6 characters long";
+        } else if (value.length < 5) {
+          validationError = "Password must be at least 6 characters long";
+        }
+      }
+    }
+
+    setLocalError(validationError);
     onChange({ target: { name, value } });
-  };
-
-
-
-  const isValidAadhaar = (value) => {
-    const aadhaarValidation = /^[0-9]{12}$/;
-    return aadhaarValidation.test(value.replace(/\s+/g, "")); // Remove spaces before testing
-  };
-  const getHelperText = () => {
-    if (email && !emailValidation.test(String(value).toLowerCase())) {
-      return errorText || "Invalid email address";
-    }
-
-    if (adhar && !isValidAadhaar(value)) {
-      return "Aadhaar must be 12 digits long";
-    }
-
-    if (capital && value !== value.charAt(0).toUpperCase() + value.slice(1)) {
-      return "First letter must be capitalized";
-    }
-
-    return "";
   };
   return (
     <div
       style={{
-        marginTop: isLabel ? "3px" : "30px",
+        marginTop: noStyle ? "" : isLabel ? "3px" : "30px",
         marginLeft: isLabel ? "1px" : "",
       }}
     >
@@ -90,12 +127,13 @@ const InputComponent = ({
       <TextField
         fullWidth
         placeholder={placeholder}
-        value={value}
+        value={value || ""}
         size={size}
         name={name}
-        onChange={handleInputChange} // Use the internal onChange handler
+        onChange={handleInputChange}
         multiline={multiline}
         disabled={disabled}
+        onKeyPress={onKeyPress}
         rows={4}
         sx={{
           ...style,
@@ -103,14 +141,15 @@ const InputComponent = ({
           height: size === "small" ? "36px" : "50px",
           background: "rgba(255,255,255,0.07)",
           borderRadius: "3px",
-          padding: "0 10px",
           marginTop: "5.8px",
           fontSize: "14px",
           fontWeight: "300",
-          fontFamily: "garet",
+          fontFamily: "Cambria",
+          // borderColor:style?.borderColor,
           "& .MuiOutlinedInput-root": {
             "& fieldset": {
-              borderColor: "transparent",
+              borderColor: disabled ? "rgba(0, 0, 0, 0.3)" : "transparent",
+              // borderColor:disabled? "rgba(0, 0, 0, 0.3)": style?style:"transparent"
             },
             "&:hover fieldset": {
               borderColor: "transparent",
@@ -119,53 +158,70 @@ const InputComponent = ({
               borderColor: "transparent",
             },
             "&.css-154xyx0-MuiInputBase-root-MuiOutlinedInput-root.Mui-disabled .MuiOutlinedInput-notchedOutline":
-            {
+              {
+                borderColor: "transparent",
+              },
+            "&.Mui-disabled": {
+              color: text_color,
+              fontSize: 18,
+              fontWeight: 700,
+              WebkitTextFillColor: "#e5e5e5",
+            },
+            "&.Mui-disabled .MuiOutlinedInput-notchedOutline": {
               borderColor: "transparent",
             },
           },
-          "& .css-1gpwtpb-MuiFormControl-root-MuiTextField-root":{
-            marginTop:'2.8px'
-          },
-          input: { color: "#e5e5e5" },
+          input: { color: disabled ? "#b0b0b0" : "#e5e5e5" },
           "& .MuiFormHelperText-root": {
-            color: "red",
+            color: "#f3de05",
             lineHeight: "1",
             margin: 0,
+            letterSpacing: 1.5,
+            fontSize: 12,
           },
-          '& .css-1gejjct-MuiFormControl-root-MuiTextField-root': {
-            height: 'auto'
+          "& .css-1gejjct-MuiFormControl-root-MuiTextField-root": {
+            height: "auto",
+           
           },
           "& input:-webkit-autofill": {
-            WebkitBoxShadow: "0 0 0 1000px transparent inset", 
+            WebkitBoxShadow: "0 0 0 1000px transparent inset",
             WebkitTextFillColor: "#e5e5e5",
-            transition: "background-color 5000s ease-in-out 0s", 
+            transition: "background-color 5000s ease-in-out 0s",
           },
-        
+          "& .MuiInputBase-input.Mui-disabled": {
+            WebkitTextFillColor: "#ffff",
+          },
         }}
         InputProps={{
-          endAdornment: (
+          style: { fontSize: 14, fontWeight: 600, fontFamily: "garet" },
+          startAdornment: prefix && (
+            <InputAdornment position="start">
+              <span style={{ color: "#e5e5e5" }}>{prefix}</span>
+            </InputAdornment>
+          ),
+          endAdornment: pswdIcon && (
             <InputAdornment position="end">
-              {!password ? (
-                <IconButton sx={{ color: "red", fontSize: "20px", cursor: "none" }}>
-                  {email &&
-                    !emailValidation.test(String(value).toLowerCase()) &&
-                    error &&
-                    "!"}
-                </IconButton>
-              ) : (
+              {password ? (
                 <IconButton onClick={() => setIsVisible(!isvisible)}>
                   {isvisible ? <IoIosEye /> : <FaEyeSlash />}
+                </IconButton>
+              ) : (
+                <IconButton
+                  sx={{ color: "red", fontSize: "20px", cursor: "none" }}
+                >
+                  {errorText}
                 </IconButton>
               )}
             </InputAdornment>
           ),
+          ...inputProps,
         }}
         type={type === "password" && isvisible ? "text" : type}
-        helperText={getHelperText()}
+        error={!!localError}
+        helperText={localError || helperText}
       />
     </div>
   );
 };
 
 export default InputComponent;
-

@@ -1,20 +1,23 @@
 import React, { useState, useRef, useEffect } from "react";
 import "./Dashboard.css";
-import { Link, Outlet, useLocation } from "react-router-dom";
-import NavConfig from "../../utills/NavConfig";
-import { Box, Button, Divider, Grid, IconButton } from "@mui/material";
-import Badge from "@mui/material/Badge";
-import NotificationsIcon from "@mui/icons-material/Notifications";
+import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { navItems } from "../../utills/NavConfig";
+import { Box, Divider, Grid, IconButton } from "@mui/material";
 import Avatar from "@mui/material/Avatar";
-// import BreadCrumbs from "../BreadCrumbs";
 import MenuOutlinedIcon from "@mui/icons-material/MenuOutlined";
-import { styled, useTheme } from "@mui/material/styles";
+import { styled } from "@mui/material/styles";
 import MfcIcon from "../../../src/components/assets/Images/login-img.png";
-import { Settings } from "@mui/icons-material";
+import LogoutIcon from "@mui/icons-material/Logout";
 import PopOver from "../../components/PopOver";
 import SideBarComponent from "../../components/SideBarComponent";
 import { font_color } from "../../utills/style";
-import Loader from "../../components/loader/Loader";
+import { auth } from "../../utills/firebase_config";
+import { instance } from "../../utills/instance";
+import Cookies from "universal-cookie";
+import { GiSettingsKnobs } from "react-icons/gi";
+import { CgProfile } from "react-icons/cg";
+import { fetchDynamicResource } from "../../redux/resourceSlice";
+import { useDispatch } from "react-redux";
 
 const Dashboard = () => {
   const [currentMenuItem, setCurrentMenuItem] = useState("");
@@ -24,32 +27,223 @@ const Dashboard = () => {
   const [scrollTop, setScrollTop] = useState(0);
   const [dulicateContent, setDulicateContent] = useState([]);
   const [route, setRoute] = useState("");
-
+  const [empList, setEmpList] = useState("");
+  const dispatch = useDispatch();
+  const navigation = useNavigate();
   const { pathname } = useLocation();
   const scrollTopRef = useRef(null);
-  const sidebarRef = useRef(null);
+  const sidebprofileContentef = useRef(null);
   const outSideRef = useRef(null);
- 
-  const arr = [
-    { text: "gowtham@ampa.co.in" },
-    { text: "7904244346" },
-    { text: <Button>signout</Button> },
-  ];
-  const arr1 = [
+
+  const cookies = new Cookies();
+  let logoutTimer;
+  const EIGHT_HOURS_IN_MS = 8 * 60 * 60 * 1000;
+
+  const role = cookies.get("emp_role");
+  const empId = cookies.get("emp_id");
+
+  const logout = async () => {
+    try {
+      const currentUser = auth.currentUser;
+      if (!currentUser) {
+        console.error("No current user is logged in");
+        return;
+      }
+      const idToken = await currentUser.getIdToken(true);
+      const response = await instance.post("/logout", {
+        headers: {
+          Authorization: `Bearer ${idToken}`,
+        },
+      });
+
+      if (response.status === 200) {
+        await auth.signOut();
+        cookies.remove("emp_role");
+        cookies.remove("department");
+        cookies.remove("emp_id");
+        localStorage.removeItem("logoutExpiry");
+        navigation("/login");
+      }
+    } catch (error) {
+      console.log("Front end error during logout...", error);
+    }
+  };
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const response = await dispatch(
+          fetchDynamicResource({
+            resourceType: `getSelectedEmployee?emp_id=${empId}`,
+          })
+        );
+        setEmpList(response.payload.data);
+      } catch (error) {
+        console.log("error", error.message);
+      }
+    };
+    fetchData();
+  }, [empId]);
+
+  useEffect(() => {
+    if (role !== "" || role !== null) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllChits" }));
+      dispatch(fetchDynamicResource({ resourceType: "getAllBranches" }));
+    }
+  }, [dispatch, role]);
+
+  //   const accessCookieAndScheduleLogout = () => {
+  //     if (logoutTimer) {
+  //       clearTimeout(logoutTimer);
+  //     }
+  //     logoutTimer = setTimeout(() => {
+  //       logout();
+  //     }, EIGHT_HOURS_IN_MS);
+  //   };
+
+  //  accessCookieAndScheduleLogout();
+
+  const scheduleLogout = () => {
+    const expiryTime = Date.now() + EIGHT_HOURS_IN_MS;
+    localStorage.setItem("logoutExpiry", expiryTime);
+
+    if (logoutTimer) {
+      clearTimeout(logoutTimer);
+    }
+
+    logoutTimer = setTimeout(() => {
+      logout();
+    }, EIGHT_HOURS_IN_MS);
+  };
+
+  const checkAndAdjustLogout = () => {
+    const storedExpiry = localStorage.getItem("logoutExpiry");
+    if (storedExpiry) {
+      const remainingTime = parseInt(storedExpiry, 10) - Date.now();
+
+      if (remainingTime <= 0) {
+        logout();
+      } else {
+        if (logoutTimer) {
+          clearTimeout(logoutTimer);
+        }
+
+        logoutTimer = setTimeout(() => {
+          logout();
+        }, remainingTime);
+      }
+    } else {
+      scheduleLogout();
+    }
+  };
+
+  useEffect(() => {
+    scheduleLogout();
+    const handleResume = () => {
+      checkAndAdjustLogout();
+    };
+
+    window.addEventListener("focus", handleResume);
+
+    return () => {
+      if (logoutTimer) {
+        clearTimeout(logoutTimer);
+      }
+      window.removeEventListener("focus", handleResume);
+    };
+  }, []);
+
+  const profileContent = [
     {
+      id: 2,
       text: (
-        <div>
-          <div style={{ display: "flex", justifyContent: "space-around" }}>
-            <h3 style={{ color: "#fff", fontSize: 15 }}>Message(1)</h3>
-            <Settings style={{ color: "#fff" }} />
+        <Link to={"/hr/employeeprofile"}>
+          <div style={{ padding: "0px", borderRadius: "0px", margin: "5px" }}>
+            <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+              <CgProfile
+                style={{ color: "#fff", fontWeight: "700" }}
+                size={23}
+              />
+              <span
+                style={{
+                  color: "#fff",
+                  fontSize: 15,
+                  marginLeft: "10px",
+                  // fontFamily: font3,
+                }}
+              >
+                Profile
+              </span>
+            </div>
           </div>
-          {/* <div>
-            <h2 style={{color:'#fff',fontSize:13}}>Today</h2>
-          </div> */}
+        </Link>
+      ),
+    },
+    {
+      id: 3,
+      text: (
+        <Link to={"/changepassword"}>
+          <div style={{ padding: "1px", borderRadius: "0px", margin: "5px" }}>
+            <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+              <GiSettingsKnobs
+                style={{ color: "#fff", fontWeight: "700" }}
+                size={23}
+              />
+              <span
+                style={{
+                  color: "#fff",
+                  fontSize: 15,
+                  marginLeft: "10px",
+                  // fontFamily: font3,
+                }}
+              >
+                Settings
+              </span>
+            </div>
+          </div>
+        </Link>
+      ),
+    },
+    {
+      id: 4,
+      text: (
+        <div
+          style={{
+            padding: "8px",
+            borderRadius: "0px",
+            cursor: "pointer",
+            margin: "5px",
+          }}
+          onClick={logout}
+        >
+          <div style={{ display: "flex", gap: 5 }}>
+            <LogoutIcon style={{ color: "#fff" }} />
+            <h3
+              style={{
+                color: "#fff",
+                fontSize: 15,
+                marginLeft: "10px",
+                // fontFamily: font3,
+              }}
+            >
+              Log Out
+            </h3>
+          </div>
         </div>
       ),
     },
   ];
+
+  // const [isBlurred, setIsBlurred] = useState(false);
+  // const location = useLocation();
+
+  // const handleIconClick = () => {
+  //   setIsBlurred(!isBlurred);
+  // };
+
+  // useEffect(() => {
+  //   setIsBlurred(false);
+  // }, [location.pathname]);
+
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (outSideRef.current && !outSideRef.current.contains(event.target)) {
@@ -66,7 +260,6 @@ const Dashboard = () => {
       document.removeEventListener("mouseover", handleClickOutside);
     };
   }, [route]);
-  
 
   useEffect(() => {
     const handleScroll = () => {
@@ -99,13 +292,11 @@ const Dashboard = () => {
     color: "#b1d0e0",
     cursor: "pointer",
   };
-  // const theme = useTheme();
   const DrawerHeader = styled("div")(({ theme }) => ({
     display: "flex",
     alignItems: "center",
     justifyContent: "flex-end",
     padding: theme.spacing(0, 1),
-    // necessary for content to be below app bar
     ...theme.mixins.toolbar,
   }));
   const handleClickOutside = () => {
@@ -113,32 +304,50 @@ const Dashboard = () => {
       setDulicateContent([]);
     }
   };
- const handleOpenBar = () =>{
-  setIsSidebarVisible(!isSidebarVisible)
- }
- const path = pathname;
-  const segments = path.split('/').filter(Boolean);
- 
- 
-const formattedSegments = segments.map(seg =>
-  seg.charAt(0).toUpperCase() + seg.slice(1).toLowerCase()
-);
- 
-const formattedPath = formattedSegments.join(' / ');
+  const handleOpenBar = () => {
+    setIsSidebarVisible(!isSidebarVisible);
+  };
+  const path = pathname;
+  const segments = path.split("/").filter(Boolean);
+
+  const formattedSegments = segments.map(
+    (seg) => seg.charAt(0).toUpperCase() + seg.slice(1).toLowerCase()
+  );
+
+  const formattedPath = formattedSegments.some((segment) =>
+    segment.includes("%")
+  )
+    ? decodeURIComponent(formattedSegments.join(" / "))
+    : formattedSegments.join(" / ");
+  // const lastSegment = formattedPath.split("/").pop();
+  const routeName = formattedPath
+    .split("/")
+    .filter((segment) => segment !== "")
+    .join(" - ");
+  const handleSidebarHover = () => {
+    setIsSidebarVisible(true);
+  };
+
+  const handleSidebarLeave = () => {
+    setIsSidebarVisible(false);
+  };
+
   return (
     <main className={`dashboard-container ${isSearchActive ? "search" : ""}`}>
       {isSidebarVisible && (
         <div className="mobile_sideBar">
-          <SideBarComponent 
-            isSidebarVisible={isSidebarVisible} 
-            toggleSidebar={handleOpenBar} // Pass toggle function to child
+          <SideBarComponent
+            isSidebarVisible={isSidebarVisible}
+            toggleSidebar={handleOpenBar}
           />
         </div>
       )}
 
       <div
-        ref={sidebarRef}
+        ref={sidebprofileContentef}
         className="menu"
+        onMouseEnter={handleSidebarHover}
+        onMouseLeave={handleSidebarLeave}
         style={{
           borderRadius:
             selectedSubMenu?.length || dulicateContent.length
@@ -154,12 +363,32 @@ const formattedPath = formattedSegments.join(' / ');
             <img
               className="thumb"
               src={MfcIcon}
-              style={{ width: 120, height: 50, marginLeft: 2 }}
+              style={{ width: 120, height: 50, marginLeft: 2.7 }}
               alt="Avatar"
             />
-            <span className="name" style={{ paddingLeft: "10px",color:font_color }}>
-              @MFC
-            </span>
+            <div className="avatar-name">
+              <span
+                className="name"
+                style={{
+                  paddingLeft: "0px",
+                  color: font_color,
+                  fontSize: "28px",
+                }}
+              >
+                MFC
+              </span>
+              <span
+                className="name"
+                style={{
+                  paddingLeft: "0px",
+                  color: font_color,
+                  fontSize: "9.5px",
+                  letterSpacing: "0.7px",
+                }}
+              >
+                A Unit Of AMPA Groups
+              </span>
+            </div>
           </div>
         </div>
         <div
@@ -170,7 +399,7 @@ const formattedPath = formattedSegments.join(' / ');
             overflow: "auto",
           }}
         >
-          {NavConfig?.map((item, index) => (
+          {navItems?.map((item, index) => (
             <div key={item.id} onClick={() => handleMenuClick(item)}>
               <nav className="primary" ref={outSideRef}>
                 {item.submenu ? (
@@ -182,7 +411,7 @@ const formattedPath = formattedSegments.join(' / ');
                     dulicateContent={dulicateContent}
                     route={setRoute}
                     setSelectedSubMenu={setSelectedSubMenu}
-                    popHoverStyle={{textAlign:'center'}}
+                    popHoverStyle={{ textAlign: "left", marginLeft: "15px" }}
                     activeIcon={
                       <Link
                         href={item.route}
@@ -194,28 +423,16 @@ const formattedPath = formattedSegments.join(' / ');
                           setCurrentMenuItem(item.route);
                         }}
                       >
-                        <span style={{ color: "rgb(228, 187, 109", }} >
+                        <span style={{ color: "rgb(228, 187, 109" }}>
                           {item.icon}
                         </span>
-                        &nbsp;{" "}
-                        <span
-                          className="desc"
-                          // style={{
-                          //   opacity: selectedSubMenu?.length ? 1 : 0,
-                          //   visibility: selectedSubMenu?.length
-                          //     ? "visible"
-                          //     : "hidden",
-                          // }}
-                         
-                        >
-                          {item.name}
-                        </span>
+                        &nbsp; <span className="desc">{item.name}</span>
                       </Link>
                     }
                   />
                 ) : (
                   <Link
-                    href={item.route}
+                    to={item.route}
                     key={item.id}
                     className={`menu-item ${
                       currentMenuItem === item.name ? "active" : ""
@@ -230,18 +447,7 @@ const formattedPath = formattedSegments.join(' / ');
                     <span style={{ color: "rgb(228, 187, 109" }}>
                       {item.icon}
                     </span>
-                    &nbsp;{" "}
-                    <span
-                      className="desc"
-                      // style={{
-                      //   opacity: selectedSubMenu?.length ? 1 : 0,
-                      //   visibility: selectedSubMenu?.length
-                      //     ? "visible"
-                      //     : "hidden",
-                      // }}
-                    >
-                      {item.name}
-                    </span>
+                    &nbsp; <span className="desc">{item.name}</span>
                   </Link>
                 )}
               </nav>
@@ -249,8 +455,7 @@ const formattedPath = formattedSegments.join(' / ');
             </div>
           ))}
         </div>
-
-        <span className="expander iconoir-arrow-right"></span>
+        <span className="expander iconoir-profileContentow-right"></span>
       </div>
       <div className="topbar" onMouseDown={handleClickOutside}>
         <Grid container spacing={2} sx={{ paddingTop: "11px" }}>
@@ -268,12 +473,19 @@ const formattedPath = formattedSegments.join(' / ');
               <MenuOutlinedIcon style={{ color: "#b1d0e0" }} />
             </IconButton>
           </Grid>
-          <Grid item xl={6} lg={6} md={6} sm={4} xs={4} >
+          <Grid item xl={6} lg={6} md={6} sm={4} xs={4}>
             <h1
-              className="current"
-              style={{ textAlign: "center", paddingTop: "10px" }}
+              className={`current`}
+              style={{
+                textAlign: "center",
+                marginLeft: isSidebarVisible ? "12rem" : "4rem",
+                marginTop: ".5rem",
+                transition: "margin-left 0.3s",
+                fontSize: "16px",
+                fontFamily: "Garet",
+              }}
             >
-              {formattedPath}
+              {routeName}
             </h1>
           </Grid>
           <Grid
@@ -295,21 +507,27 @@ const formattedPath = formattedSegments.join(' / ');
                   <PopOver
                     placeMent={"bottomRight"}
                     activeIcon={
-                      <Badge
-                        badgeContent={20}
-                        color={!true ? "primary" : "error"}
-                        style={{
-                          marginTop: "10px",
-                          fontSize: "35px",
-                          cursor: "pointer",
-                        }}
-                      >
-                        <NotificationsIcon
-                          sx={{ color: "white", fontSize: 30 }}
-                        />
-                      </Badge>
+                      <div>
+                        <h2
+                          style={{
+                            color: "#ffff",
+                            fontSize: 18,
+                            fontFamily: "Cambria",
+                          }}
+                        >
+                          {empList?.full_name}
+                        </h2>
+                        <h3
+                          style={{
+                            color: "#ffff",
+                            fontSize: 12,
+                            fontFamily: "Garet",
+                          }}
+                        >
+                          {role}
+                        </h3>
+                      </div>
                     }
-                    content={arr1}
                   />
 
                   <PopOver
@@ -317,11 +535,29 @@ const formattedPath = formattedSegments.join(' / ');
                     activeIcon={
                       <Avatar
                         alt="Remy Sharp"
-                        src="/static/images/avatar/2.jpg"
-                        style={{ width: "minContent" }}
+                        src={
+                          empList?.personal_photo &&
+                          empList?.personal_photo !==
+                            "/static/images/avatar/2.jpg"
+                            ? empList.personal_photo
+                            : null
+                        }
+                        style={{ width: "minContent", cursor: "pointer" }}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                        }}
                       />
                     }
-                    content={arr}
+                    popHoverStyle={{
+                      boxShadow: "0px 0px 45px 1px rgba(255, 255, 255, 0.13)",
+                      padding: "10px",
+                      margin: "0px",
+                      minWidth: "130px",
+                      minHeight: "60px",
+                      pointerEvents: "auto",
+                      filter: "drop-shadow(0 3px 5px #000)",
+                    }}
+                    content={profileContent}
                   />
                 </Box>
               </div>
@@ -333,8 +569,25 @@ const formattedPath = formattedSegments.join(' / ');
         <Box sx={{ width: "100%", height: "100vh" }} className="cont_1">
           <Box className="sidebar-content" sx={{ flexGrow: 1, p: 1 }}>
             <DrawerHeader />
-            {/* <Loader/> */}
-            <Outlet />
+            {/* <div
+              style={{
+                filter: isBlurred ? "blur(4px)" : "none",
+                transition: "filter 0.3s ease-in-out",
+                position: "relative",
+              }}
+              onClick={() => setIsBlurred(false)}
+            > */}
+            <div
+              style={{
+                height: "86vh",
+                overflowY: "scroll",
+                scrollbarWidth: "none",
+                msOverflowStyle: "none" 
+              }}
+            >
+              <Outlet />
+            </div>
+            {/* </div> */}
           </Box>
         </Box>
       </div>

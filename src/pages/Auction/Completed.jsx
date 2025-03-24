@@ -1,0 +1,362 @@
+import React, { useEffect, useState } from "react";
+import TableComponent from "../../components/TableComponent";
+import { Box, Button, Card, Grid } from "@mui/material";
+import DropDown from "../../components/DropDown";
+import { instance } from "../../utills/instance";
+import Loader from "../../components/loader/Loader";
+import { toast } from "react-toastify";
+import moment from "moment";
+import { background_color } from "../../utills/style";
+import ApplicationForm from "../../components/ApplicationForm";
+import { MdFamilyRestroom } from "react-icons/md";
+import { PiWalletFill } from "react-icons/pi";
+import { GiWallet } from "react-icons/gi";
+import { FaAddressCard, FaUser } from "react-icons/fa";
+import { IoIosArrowBack } from "react-icons/io";
+import Helpers from "../../utills/Helpers";
+
+const Completed = () => {
+  const [allAuctions, setAllAuctions] = useState([]);
+  const [chits, setChits] = useState([]);
+  const [selectedAuctionWinner, setSelectedAuctionWinner] = useState(false);
+  const getAllChits = async () => {
+    try {
+      const response = await instance.get("getAllChits");
+      if (response.status === 200) {
+        setChits(response.data);
+      }
+    } catch (e) {
+      console.log("eeeee", e);
+    }
+  };
+
+  const getAllAuctions = async () => {
+    try {
+      const response = await instance.get(`getAllAuctions?is_completed=true`);
+      if (response.status === 200) {
+        setAllAuctions(response.data.data);
+      }
+    } catch (error) {
+      toast.error("something went to wrong!");
+    }
+  };
+  useEffect(() => {
+    getAllChits();
+    getAllAuctions();
+  }, []);
+
+  const [selectedAuctionPayload, setSelectedAuctionPayload] = useState({
+    auction_no: "",
+    ins_no: "",
+    chit_id: "",
+  });
+  const [selectedAuctionDetails, setSelectedAuctionDetails] = useState({
+    chit_id: "",
+    auction_no: "",
+  });
+  const getSelectedAuctionDetails = async (data) => {
+    const { chit_id, auction_no } = data;
+    setSelectedAuctionDetails({ chit_id, auction_no });
+    setLoading(true);
+    try {
+      setSelectedAuctionPayload({
+        ...selectedAuctionPayload,
+        auction_no: data.auction_no,
+        chit_id: data.chit_id,
+        ins_no: data.auction_no,
+      });
+      const response = await instance.get(
+        `getSelectedAuction?auction_no=${data.auction_no}&chit_id=${data.chit_id}`
+      );
+      if (response.status === 200) {
+        // setSelectedAuction(response.data);
+        setSelectedAuctionWinner(response.data);
+        setLoading(false);
+      }
+    } catch (error) {
+      toast.error("something went to wrong!");
+    }
+  };
+  const getrejectedParticipants = async () => {
+    setLoading(true);
+    const { chit_id, auction_no, ins_no } = selectedAuctionPayload;
+    try {
+      const response = await instance.get(
+        `fetchRejectedAuctionApplications?chit_id=${chit_id}&ins_no=${ins_no}&auction_no=${auction_no}`
+      );
+      if (response.status === 200) {
+        setRejectedParticipants(response.data);
+        setLoading(false);
+      }
+    } catch (error) {
+      console.log("error:", error);
+    }
+  };
+  const getAllParticipantDetails = async () => {
+    try {
+      const response = await instance.get(
+        `getAllParticipants?chit_id=${selectedAuctionWinner?.chit_id}&auction_no=${selectedAuctionWinner?.auction_no}`
+      );
+      if (response.status === 200) {
+        setGetAllParticipants(response?.data);
+        // setselectedBidAmount(response?.data);
+      }
+    } catch (error) {
+      console.log("error while fetching data--==>", error);
+    }
+  };
+  const getAuctionWinnersDetail = async () => {
+    try {
+      const response = await instance.get(
+        `getAuctionWinner?chit_id=${selectedAuctionDetails?.chit_id}&auction_no=${selectedAuctionDetails?.auction_no}`
+      );
+      if (response.status === 200) {
+        setWinnerdetails(response.data);
+      }
+    } catch (error) {
+      console.log("error while fecthing winner detail..");
+    }
+  };
+  const heading = [
+    { id: 1, head: "id", change: (e) => "S.No", transform: (e, i) => i },
+    { id: 2, head: "chit_id" },
+    { id: 3, head: "auction_no" },
+    { id: 4, head: "auction_winner" },
+    {
+      id: 5,
+      head: "auction_date",
+      transform: (e) => {
+        return moment(e).utc().format("DD-MM-YYYY");
+      },
+    },
+    { id: 6, head: "auction_status" },
+    // { id: 6, head: "auction_winner" },
+    // { id: 7, head: "bid_amount" },
+    // { id: 8, head: "price_amount" },
+    // { id: 9, head: "amount" },
+    // { id: 10, head: "company_commission" },
+    // { id: 11, head: "ins_devidened" },
+  ];
+  const [loading, setLoading] = useState(false);
+  const [dropDownValue, setDropDownValue] = useState("");
+  const filteredData = allAuctions.filter((e) => {
+    const test = dropDownValue
+      ? e.chit_id?.toLowerCase().includes(dropDownValue?.toLowerCase())
+      : true;
+    return test;
+  });
+  const [hoverIndex, setHoverIndex] = useState(null);
+
+  const auction_details_arr = [
+    {
+      icon: (
+        <FaUser size={hoverIndex === 0 ? 25 : 20} color="rgb(228, 187, 109)" />
+      ),
+      name: "auction_basic_details",
+    },
+    {
+      icon: (
+        <FaAddressCard
+          size={hoverIndex === 1 ? 25 : 20}
+          color="rgb(228, 187, 109)"
+        />
+      ),
+      name: "participants_details",
+      transform: () => getAllParticipantDetails(),
+    },
+
+    {
+      icon: (
+        <GiWallet
+          size={hoverIndex === 2 ? 25 : 20}
+          color="rgb(228, 187, 109)"
+        />
+      ),
+      name: "winner_details",
+      transform: () => getAuctionWinnersDetail(),
+    },
+
+    {
+      icon: (
+        <PiWalletFill
+          size={hoverIndex === 3 ? 25 : 20}
+          color="rgb(228, 187, 109)"
+        />
+      ),
+      name: "auction_rejected_tender",
+      transform: () => getrejectedParticipants(),
+    },
+    {
+      icon: (
+        <MdFamilyRestroom
+          size={hoverIndex === 4 ? 25 : 20}
+          color="rgb(228, 187, 109)"
+        />
+      ),
+      name: "special_member_permissions",
+    },
+  ];
+  const reset = () => {
+    setSelectedAuctionWinner(false);
+  };
+  const allAuctionsHeading = [
+    {
+      id: 1,
+      head: "_id",
+      change: (e) => "S.No",
+    },
+    { id: 2, head: "applicant_id" },
+    { id: 3, head: "chit_id" },
+    // { id: 4, head: "auction_no" },
+    { id: 4, head: "full_name" },
+    // { id: 6, head: "bid_amount" },
+
+    {
+      id: 5,
+      // head: "comment",
+      head: "installment_dues",
+      change: (e) => "status",
+      transform: (e) =>
+        e?.length > 0 ? Helpers.toCapitalize(e[0].ins_paid) : "Pending",
+      // transform: (e) => (e ? Helpers.toCapitalize(e) : "-"),
+    },
+    // { id: 6, head: "ins_paid",change:(e)=>"status" },
+  ];
+  const auctionsParticipantHeading = [
+    {
+      id: 1,
+      head: "_id",
+      change: (e) => "S.No",
+      //   ,transform:(e,i)=>{
+      //     return(
+      //     <div style={{display:'flex'}}>
+      //  <CheckBoxComponent size={"small"}/> {i}</div>
+      //  )}
+    },
+    { id: 2, head: "applicant_id" },
+    { id: 3, head: "chit_id" },
+    { id: 4, head: "branch" },
+    { id: 5, head: "auction_no" },
+    { id: 6, head: "full_name" },
+    // {
+    //   id: 6,
+    //   head: "ins_paid",
+    //   change: (e) => "Eligibility",
+    //   transform: (e) => (e ? Helpers.toCapitalize(e) : "-"),
+    // },
+    { id: 7, head: "bid_amount" },
+  ];
+  const winner_heading = [
+    // { id: 1, head: "winner_id", change: (e) => "S.No" },
+    { id: 1, head: "full_name" },
+    { id: 2, head: "applicant_id" },
+    // { id: 3, head: "chit_amount" },
+    { id: 3, head: "prize_amount" },
+    { id: 4, head: "net_dividend" },
+    { id: 5, head: "net_due", transform: (e) => (e ? e : "0") },
+    { id: 6, head: "status" },
+  ];
+  const [winnerDetails, setWinnerdetails] = useState([]);
+  const [getAllParticipants, setGetAllParticipants] = useState([]);
+  const [rejectedParticipants, setRejectedParticipants] = useState([]);
+  const groupedValues = {
+    participants: [...getAllParticipants],
+    rejected: [...rejectedParticipants],
+    rejected_heading: [...allAuctionsHeading],
+    participants_heading: [...auctionsParticipantHeading],
+    winner_heading: [...winner_heading],
+    winner: [...winnerDetails],
+  };
+
+  return (
+    <Card sx={{ background: background_color, padding: "12px" }}>
+      <>
+        {!selectedAuctionWinner ? (
+          <>
+            <Grid container spacing={2}>
+              <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
+                <DropDown
+                  isLabel
+                  label={"Chit Id"}
+                  data={chits}
+                  isSearch
+                  value={dropDownValue}
+                  onChange={(e) => {
+                    setLoading(true);
+                    if (e.target.value) {
+                      setTimeout(() => {
+                        setLoading(false);
+                        setDropDownValue(e.target.value);
+                      }, 300);
+                    }
+                  }}
+                />
+              </Grid>
+              <Grid
+                item
+                xl={8}
+                lg={8}
+                md={8}
+                sm={12}
+                xs={12}
+                sx={{
+                  display: "flex",
+                  justifyContent: "flex-start",
+                  alignItems: "center",
+                }}
+              >
+                <div style={{ paddingTop: "27px" }}>
+                  <Button
+                    variant="contained"
+                    onClick={() => setDropDownValue("")}
+                  >
+                    Reset
+                  </Button>
+                </div>
+              </Grid>
+            </Grid>
+
+            <Box sx={{ paddingTop: "8px" }}>
+              <TableComponent
+                heading={heading}
+                rows={filteredData}
+                openModal
+                selectedData={getSelectedAuctionDetails}
+              />
+            </Box>
+          </>
+        ) : (
+          <>
+            <Button
+              variant="outlined"
+              startIcon={<IoIosArrowBack />}
+              sx={{
+                borderColor: "white",
+                color: "white",
+                "&:hover": {
+                  borderColor: "white",
+                },
+              }}
+              onClick={reset}
+            >
+              Back
+            </Button>
+            <ApplicationForm
+              data={auction_details_arr}
+              hoverIndex={hoverIndex}
+              setHoverIndex={setHoverIndex}
+              // goBackToTable={reset}
+              // resetBtn
+              selectedData={selectedAuctionWinner}
+              modalForm
+              groupedData={groupedValues}
+            />
+          </>
+        )}
+      </>
+      {loading && <Loader />}
+    </Card>
+  );
+};
+
+export default Completed;

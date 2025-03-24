@@ -5,14 +5,11 @@ import "../pages/Dashboard/Dashboard.css";
 import { Link, useLocation } from "react-router-dom";
 
 const PopOver = ({
-  isOpen,
-  setIsOpen,
-  isDisplay,
   activeIcon,
   content,
   placeMent,
   popHoverStyle,
-  setSelectedSubMenu,
+  // setSelectedSubMenu,
   scrollTop,
   route,
   dulicateContent,
@@ -39,10 +36,11 @@ const PopOver = ({
   }, [scrollTop > 0]);
 
   const handleCloseMenu = (e) => {
-    route(e.route);
+    if (route) {
+      route(e.route);
+    }
     if (pathname) {
       setOpen(false);
-      setSelectedSubMenu([]);
     }
   };
   const contentToRender = content?.length ? content : dulicateContent;
@@ -66,6 +64,7 @@ const PopOver = ({
                 setOpen(!open);
               }}
               trigger="click"
+              
               title={contentToRender?.map((e) => {
                 return (
                   <div
@@ -74,14 +73,15 @@ const PopOver = ({
                       color: "#b1d0e0",
                       cursor: "pointer",
                       // width:100,
-                      ...popHoverStyle,
+                      textAlign: "left",
+                      ...popHoverStyle
                     }}
                     onMouseEnter={handleMouseEnter}
                     onMouseLeave={handleMouseLeave}
                   >
                     <Link
                       to={e.route}
-                      style={{ color: "#b1d0e0" }}
+                      style={{ color: "#b1d0e0", fontFamily: "Cambria" }}
                       onClick={() => handleCloseMenu(e)}
                     >
                       {e.text}

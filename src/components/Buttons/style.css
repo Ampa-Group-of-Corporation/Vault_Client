@@ -1,16 +1,16 @@
 .bubbly-button {
-  font-family: "Helvetica", "Arial", sans-serif;
+  /* font-family: var(--font); */
+  font-family: "garet";
   display: inline-block;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   font-variant: 10;
-  padding: 1em 2em;
-  /* margin-top: 100px; */
-  /* margin-bottom: 60px; */
+  padding: 0.5rem;
+  letter-spacing: 0.5px;
   -webkit-appearance: none;
   appearance: none;
   font-weight: 600;
-  background-image: linear-gradient(135deg, #e3c180, #c39f5b);
+  background-image: linear-gradient(180deg, #ffa600 0%, #c17e01 50%);
   color: #fff;
   border-radius: 4px;
   border: none;
@@ -77,12 +77,17 @@
       rgb(227, 193, 128) 20%,
       transparent 20%
     ),
-    radial-gradient(circle, rgb(227,193,128) 20%, transparent 20%),
-    radial-gradient(circle, transparent 10%, rgb(227,193,128) 15%, transparent 20%),
-    radial-gradient(circle, rgb(227,193,128) 20%, transparent 20%),
-    radial-gradient(circle, rgb(227,193,128) 20%, transparent 20%),
-    radial-gradient(circle, rgb(227,193,128) 20%, transparent 20%),
-    radial-gradient(circle, rgb(227,193,128) 20%, transparent 20%);
+    radial-gradient(circle, rgb(227, 193, 128) 20%, transparent 20%),
+    radial-gradient(
+      circle,
+      transparent 10%,
+      rgb(227, 193, 128) 15%,
+      transparent 20%
+    ),
+    radial-gradient(circle, rgb(227, 193, 128) 20%, transparent 20%),
+    radial-gradient(circle, rgb(227, 193, 128) 20%, transparent 20%),
+    radial-gradient(circle, rgb(227, 193, 128) 20%, transparent 20%),
+    radial-gradient(circle, rgb(227, 193, 128) 20%, transparent 20%);
   background-size: 15% 15%, 20% 20%, 18% 18%, 20% 20%, 15% 15%, 10% 10%, 20% 20%;
 }
 

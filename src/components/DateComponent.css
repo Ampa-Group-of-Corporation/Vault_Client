@@ -50,3 +50,10 @@
 .ant-picker-cell-in-view .ant-picker-cell-inner {
   opacity: 1;
 }
+
+.ant-picker-input input::placeholder {
+  color: rgba(255, 255, 255) !important;
+  opacity: 0.8 !important;
+  font-size: 10px;
+  font-weight: 600;
+} 

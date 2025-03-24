@@ -1,12 +1,13 @@
-import * as React from 'react';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import Typography from '@mui/material/Typography';
-import Modal from '@mui/material/Modal';
-import { TextField } from '@mui/material';
-import { keyframes, styled } from '@mui/material/styles';
+import React, { useEffect, useRef, useState } from "react";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Typography from "@mui/material/Typography";
+import Modal from "@mui/material/Modal";
+import { TextField } from "@mui/material";
+import { keyframes, styled } from "@mui/material/styles";
+import { instance } from "../utills/instance";
+import { notifyError, notifySuccess } from "./NotificationService/Notification";
 
-// Keyframe animations
 const shake = keyframes`
   0% { transform: translateX(0); }
   25% { transform: translateX(-5px); }
@@ -15,61 +16,30 @@ const shake = keyframes`
   100% { transform: translateX(0); }
 `;
 
-// Styled TextField component
 const StyledTextField = styled(TextField)(({ hasError, isShaking }) => ({
-  border: `1px solid ${hasError ? 'red' : '#ccc'}`,
-  animation: isShaking ? `${shake} 0.1s` : 'none',
+  border: `1px solid ${hasError ? "red" : "#ccc"}`,
+  animation: isShaking ? `${shake} 0.1s` : "none",
   borderRadius: 4,
   margin: 4,
 }));
 
-// Modal styles
 const style = {
-  position: 'absolute',
-  top: '50%',
-  left: '50%',
-  transform: 'translate(-50%, -50%)',
+  position: "absolute",
+  top: "50%",
+  left: "50%",
+  transform: "translate(-50%, -50%)",
   width: 400,
-  bgcolor: '#ffffff',
-  border: '2px solid #000',
+  bgcolor: "#ffffff",
   boxShadow: 24,
   p: 4,
+  borderRadius: 2,
 };
 
-const OtpConfirmation = () => {
-  const [open, setOpen] = React.useState(false);
-  const [timer, setTimer] = React.useState(120);
-  const [otp, setOtp] = React.useState(['', '', '', '']);
-  const [isTimerRunning, setIsTimerRunning] = React.useState(true);
-  const [isOtpIncorrect, setIsOtpIncorrect] = React.useState(false);
-  const inputRefs = React.useRef([]);
-
-  const handleOpen = () => {
-    setOpen(true);
-    setTimer(120);
-    setIsTimerRunning(true);
-    setIsOtpIncorrect(false);
-    setOtp(['', '', '', '']);
-  };
-
-  const handleClose = () => setOpen(false);
-
-  React.useEffect(() => {
-    if (!open || !isTimerRunning) return;
-
-    const interval = setInterval(() => {
-      setTimer((prev) => {
-        if (prev <= 0) {
-          setIsTimerRunning(false);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [open, isTimerRunning]);
-
+const OtpConfirmation = ({ modalopen, onClose, otp_value,setIsChangePwd,reset,time,resendOtp }) => {
+  const [otp, setOtp] = useState(["", "", "", ""]);
+  const [isOtpIncorrect, setIsOtpIncorrect] = useState(false);
+ 
+  const inputRefs = useRef([]);
   const handleChange = (event, index) => {
     const { value } = event.target;
     if (value.length > 1) return;
@@ -78,8 +48,7 @@ const OtpConfirmation = () => {
     newOtp[index] = value;
     setOtp(newOtp);
 
-    // If all inputs are cleared, remove the red highlight
-    if (newOtp.every(val => val === '')) {
+    if (newOtp.every((val) => val === "")) {
       setIsOtpIncorrect(false);
     }
 
@@ -88,53 +57,50 @@ const OtpConfirmation = () => {
     }
 
     if (index === otp.length - 1 && value) {
-      setTimeout(() => {
-        verifyOtp(newOtp);
-      }, 100);
+      verifyOtp(newOtp.join(""));
+      setIsOtpIncorrect(false)
     }
   };
 
   const handleKeyDown = (event, index) => {
-    if (event.key === 'Backspace' && !otp[index] && index > 0) {
+    if (event.key === "Backspace" && !otp[index] && index > 0) {
       inputRefs.current[index - 1].focus();
     }
   };
-
-  const verifyOtp = (enteredOtp) => {
-    const isValidOtp = enteredOtp.join('') === '1234'; // Replace '1234' with the correct OTP
-    if (isValidOtp) {
-      handleClose();
-      alert('OTP Verified Successfully!');
-    } else {
-      setIsOtpIncorrect(true);
-
-      setTimeout(() => {
-        // Keep the red border, but stop the shaking after 0.5 seconds
-        setIsOtpIncorrect(true);
-      }, 500);
+  const verifyOtp = async (enteredOtp) => {
+    try {
+      const otpVerify_response = await instance.post(
+        `/verifedOtp?otp=${enteredOtp}`
+      );
+      if (otpVerify_response.status === 200) {
+        notifySuccess("OTP verified successfully !");
+        setIsChangePwd(true)
+        onClose(false);
+        setOtp(["", "", "", ""]);
+        // reset((data)=>{
+        // return (
+        //   {...data,emp_id:"",email:''}
+        // )
+        // })
+      } 
+    } catch (error) {
+      setIsOtpIncorrect(true)
+      notifyError("Invalid OTP");
+      console.log("error in  while otp verified... in front end ..");
     }
   };
-
   const handleResendClick = () => {
-    setTimer(120);
-    setIsTimerRunning(true);
+    resendOtp()
     setIsOtpIncorrect(false);
-    setOtp(['', '', '', '']);
-    inputRefs.current[0].focus(); // Focus on the first input
-  };
-
-  const formatTime = (seconds) => {
-    const minutes = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    setOtp(["", "", "", ""]);
+    inputRefs.current[0].focus();
   };
 
   return (
     <div>
-      <Button onClick={handleOpen}>Open modal</Button>
       <Modal
-        open={open}
-        onClose={handleClose}
+        open={modalopen}
+        onClose={onClose}
         aria-labelledby="modal-modal-title"
         aria-describedby="modal-modal-description"
       >
@@ -142,7 +108,7 @@ const OtpConfirmation = () => {
           <Typography variant="h5" component="h2" gutterBottom>
             OTP Verification
           </Typography>
-          <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}>
+          <Box sx={{ display: "flex", justifyContent: "center", mb: 2 }}>
             {[0, 1, 2, 3].map((index) => (
               <StyledTextField
                 key={index}
@@ -151,8 +117,8 @@ const OtpConfirmation = () => {
                 onChange={(event) => handleChange(event, index)}
                 onKeyDown={(event) => handleKeyDown(event, index)}
                 hasError={isOtpIncorrect}
-                isShaking={isOtpIncorrect && otp.some(val => val !== '')}
-                sx={{ width: '45px', mr: 1 }}
+                isShaking={isOtpIncorrect}
+                sx={{ width: "45px", mr: 1 }}
                 inputProps={{ maxLength: 1 }}
                 variant="outlined"
                 size="small"
@@ -162,11 +128,11 @@ const OtpConfirmation = () => {
           </Box>
           <Typography
             id="modal-modal-description"
-            sx={{ mt: 2, color: timer <= 0 ? 'red' : 'inherit' }}
+            sx={{ mt: 2, color: time=== "00:00" ? "red" : "inherit" }}
           >
-            {timer <= 0 ? 'Timeout' : `Time remaining: ${formatTime(timer)}`}
+            {time ==="00:00" ? "Timeout" : `Time remaining: ${time}`}
           </Typography>
-          {timer <= 0 && (
+          {time=== "00:00" && (
             <Button
               variant="contained"
               color="primary"

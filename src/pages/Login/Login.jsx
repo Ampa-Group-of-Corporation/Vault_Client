@@ -1,45 +1,210 @@
 import React, { useState } from "react";
 import "./login.css";
-import LoginImg1 from "../../components/assets/valut_image.png";
+import Bg from "../../components/assets/Images/01.jpg";
+import LoginImg1 from "../../components/assets/vault_image.png";
 import InputComponent from "../../components/InputComponent";
-// import Coin from "../Coin/Coin";
+import { instance } from "../../utills/instance";
+import { useNavigate } from "react-router-dom";
+import { signInWithEmailAndPassword } from "firebase/auth";
+import { auth } from "../../utills/firebase_config";
+import { notifySuccess } from "../../components/NotificationService/Notification";
+import Cookies from "universal-cookie";
+import {fetchDynamicResource} from "../../redux/resourceSlice"
+import Swal from "sweetalert2";
+import { useDispatch } from "react-redux";
 
 const Login = () => {
-  const [test, setTest] = useState("");
+  const [state, setState] = useState({ emp_id: "", pwd: "", error: "" });
+  const [emp_idError, setEmp_idError] = useState({});
+  const [empRole, setEmpRole] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const dispatch = useDispatch()
+  const navigation = useNavigate();
+  const cookies = new Cookies();
+  const handlechange = (e) => {
+    const { name, value } = e.target;
+
+    setState({ ...state, [name]: value });
+    setEmp_idError({ ...emp_idError, error: "" });
+    if (state.error) {
+      setState({ ...state, error: "" });
+    }
+  };
+  let current_pwd;
+  const showAlert = (title, text) => {
+    Swal.fire({
+      icon: "error",
+      title: title,
+      text: text,
+      confirmButtonColor: "#d33",
+      confirmButtonText: "Try Again",
+    });
+  };
+  const auth_creditials = async () => {
+    setLoading(true)
+    if (state.emp_id === "") {
+      showAlert("Invalid Employee ID", "Please enter your Employee ID.");
+      setLoading(false);
+      return;
+    }
+    if (state.pwd === "") {
+      showAlert("Invalid Password", "Please enter your password.");
+      setLoading(false);
+      return;
+    }
+    try {
+      current_pwd = state.pwd;
+      const response = await instance.post(`/auth_creditials`, {
+        emp_id: `EMP_MFC_${state.emp_id}`,
+        pwd: state.pwd,
+      });
+
+      if (response.status === 200) {
+        cookies.set("emp_role", response.data.emp_role, { path: "/" });
+        cookies.set("department", response.data.department, { path: "/" });
+        cookies.set("designation", response.data.designation, { path: "/" });
+        cookies.set("email", response.data.email, { path: "/" });
+        cookies.set("emp_rights", response.data.emp_rights, { path: "/" });
+        cookies.set("emp_id", response.data.emp_id, { path: "/" });
+        cookies.set("emp_name", response.data.full_name, { path: "/" });
+        setEmpRole(response.data);
+
+      }
+      return { data: response.data, status: response.status };
+    } catch (error) {
+      console.log("error", error);
+      setEmp_idError({ ...emp_idError, error: error.response.data.error });
+      showAlert("Login Failed", error.response?.data?.error || "Invalid credentials!");
+    }
+  };
+  const handleLogInSubmit = async (e) => {
+    setLoading(true);
+    try {
+      const auth_response = await auth_creditials();
+      if (auth_response.status === 200) {
+        const email = auth_response?.data?.email;
+        try {
+          const userCredential = await signInWithEmailAndPassword(
+            auth,
+            auth_response?.data?.email,
+            state.pwd
+          );
+          const user = userCredential.user;
+          if (user) {
+            const idToken = await user.getIdToken();
+            const response = await instance.post("/login", {
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${idToken}`,
+              },
+              body: JSON.stringify({ email }),
+            });
+            if (response) {
+              window.location.href = "/";
+              notifySuccess("Login successfully");
+            }
+          }
+        } catch (firebaseError) {
+          setLoading(false);
+          setState({
+            ...state,
+            error: "Invalid email or password!",
+            pwd: "",
+          });
+            Swal.fire({
+            icon: "error",
+            title: "Login Failed",
+            text: "Invalid Password!",
+            confirmButtonColor: "#d33",
+            confirmButtonText: "Try Again",
+          });
+        }
+      }
+    } catch (error) {
+      setLoading(false);
+      if (error.response) {
+        setState({
+          ...state,
+          error: error.response.data.message || "Something went wrong!",
+        });
+          Swal.fire({
+          icon: "error",
+          title: "Login Failed",
+          text: error.response.data.message || "Something went wrong!",
+          confirmButtonColor: "#d33",
+          confirmButtonText: "Try Again",
+        });
+      } else {
+        console.log("Unexpected error:", error);
+      }
+    }
+  };
+  
+  const handleKeyPress = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleLogInSubmit();
+    }
+  };
+
   return (
-    <div style={{ width: "100%" }}>
+    <div style={{ width: "100%", height: "100vh", position: "relative" }}>
+      <div
+        className="background"
+        style={{
+          backgroundImage: `url(${Bg})`,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          position: "absolute",
+          top: 0,
+          left: 0,
+          width: "100%",
+          height: "100vh",
+          zIndex: -1,
+          opacity: " 25% ",
+        }}
+      ></div>
+      <div style={{ zIndex: 1, position: "relative" }}></div>
       <div style={{ width: "350px" }}>
         <img src={LoginImg1} alt="login_image" style={{ width: "100%" }} />
       </div>
-      <div>
-        <div class="background">
-          <div class="shape"></div>
-          <div class="shape"></div>
+      <div className="form">
+        <h3 style={{fontFamily:"Garet",fontWeight:"700",letterSpacing:5}}>Login</h3>
+        <InputComponent
+          label={"Emp-ID"}
+          placeholder={"Enter your Emp Id"}
+          prefix={state.emp_id.length > 0 && "EMP - "}
+          name={"emp_id"}
+          value={state.emp_id}
+          onChange={handlechange}
+          number
+          errorText={emp_idError.error}
+          onKeyPress={handleKeyPress}
+        />
+        <InputComponent
+          label={"Password"}
+          placeholder={"Password"}
+          type={"password"}
+          name={"pwd"}
+          value={state.pwd}
+          password
+          onChange={handlechange}
+          pswdIcon
+          errorText={state.error}
+          onKeyPress={handleKeyPress}
+        />
+
+        <button
+          className={!loading ? "login_btn" : "login_btn_loading"}
+          onClick={handleLogInSubmit}
+          disabled={loading}
+        >
+          {loading ? <span className="spinner"></span> : "Log In"}
+        </button>
+
+        <div>
+          <p onClick={() => navigation("/forgetPassword")}>Forgot password?</p>
         </div>
-        <form>
-          <h3>Login</h3>
-
-          <InputComponent
-            label={"User ID"}
-            placeholder={"Enter your UserId"}
-            email
-            value={test}
-            onChange={setTest}
-            errorText={"your email format is invalid !"}
-          />
-          <InputComponent
-            label={"Password"}
-            placeholder={"Password"}
-            type={"password"}
-            password
-          />
-
-          <button className="login_btn">Log In</button>
-
-          <div>
-            <p>Forgot password?</p>
-          </div>
-        </form>
       </div>
     </div>
   );

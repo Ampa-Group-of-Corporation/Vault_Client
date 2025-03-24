@@ -5,84 +5,17 @@ import DropDown from "./DropDown";
 import SubmitButton from "./Buttons/SubmitButton";
 import InputComponent from "./InputComponent";
 import DateComponent from "./DateComponent";
+import local from "../utills/LocalDatabase"
 
 const Reports = () => {
   const [subModules, setSubModules] = useState();
   const [filteredReports, setFilteredReports] = useState([]);
   const [reportValue, setReportValue] = useState();
 
-  const mainModule = [
-    { id: 1, name: "Chit" },
-    { id: 2, name: "Accounts" },
-    { id: 3, name: "Statutory" },
-    // { id: 4, name: "Banking" },
-  ];
-  const SubModule = [
-    { id: 1, name: "Application" },
-    { id: 2, name: "Development" },
-    { id: 3, name: "Group" },
-    { id: 4, name: "Ledger" },
-    { id: 5, name: "Receipt" },
-  ];
-  const ExportType = [
-    { id: 1, name: "PDF" },
-    { id: 2, name: "XLS" },
-  ];
-  const Reports = [
-    {
-      category: "Application",
-      items: [{ id: 1, name: "Application List" }],
-    },
-    {
-      category: "Development",
-      items: [
-        { id: 1, name: "Arrear Member List" },
-        { id: 2, name: "Budget Report" },
-        { id: 3, name: "Canvasser Report" },
-        { id: 4, name: "Closed Group Summery" },
-        { id: 5, name: "Commenced Groups Summery" },
-        { id: 6, name: "Future Closed Group Summery" },
-        { id: 7, name: "Retention List" },
-        { id: 8, name: "Subscribers Address List" },
-      ],
-    },
-    {
-      category: "Group",
-      items: [
-        { id: 1, name: "Branchwise Subscriber Statement" },
-        { id: 2, name: "Group List" },
-        { id: 3, name: "Groupwise opening balance" },
-        { id: 4, name: "Groupwise subscribers payments summary" },
-        { id: 5, name: "Groupwise subscribers Receipts summary" },
-        { id: 6, name: "Main balance sheet" },
-        { id: 7, name: "Subscriber Details summary" },
-        { id: 8, name: "Subscription Statement" },
-        { id: 9, name: "Substitute and transfer" },
-      ],
-    },
-    {
-      category: "Ledger",
-      items: [
-        { id: 1, name: "Individual ledger" },
-        { id: 2, name: "Individual ledger v2" },
-        { id: 3, name: "Passbook report" },
-        { id: 4, name: "Ticketwise vital summary report" },
-      ],
-    },
-    {
-      category: "Receipt",
-      items: [
-        { id: 1, name: "Collection dashboard" },
-        { id: 2, name: "Collection due details" },
-        { id: 3, name: "Collection paid details" },
-        { id: 4, name: "Daily report" },
-      ],
-    },
-  ];
   const handleSubModuleChange = (e) => {
     const selectedSubModule = e.target.value;
     setSubModules(selectedSubModule);
-    const filtered = Reports.find(
+    const filtered = local.Reports.find(
       (report) => report.category === selectedSubModule
     );
     setFilteredReports(filtered ? filtered.items : []);
@@ -113,13 +46,13 @@ const Reports = () => {
           </div>
           <Grid container spacing={2}>
             <Grid item xl={2} lg={4} md={4} sm={12} xs={12}>
-              <DropDown isLabel label={"Teams"} data={mainModule} />
+              <DropDown isLabel label={"Teams"} data={local.mainModule} onChange={handleSubModuleChange}/>
             </Grid>
             <Grid item xl={2} lg={4} md={4} sm={12} xs={12}>
               <DropDown
                 isLabel
                 label={"Categories"}
-                data={SubModule}
+                data={local.SubModule}
                 value={subModules}
                 onChange={handleSubModuleChange}
               />
@@ -147,7 +80,7 @@ const Reports = () => {
                 </Grid>
 
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-                  <DropDown isLabel label={"Export Type"} data={ExportType} />
+                  <DropDown isLabel label={"Export Type"} data={local.ExportType} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
                   <InputComponent
@@ -193,7 +126,7 @@ const Reports = () => {
                   <DateComponent label={"To Date"} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-                  <DropDown isLabel label={"Export Type"} data={ExportType} />
+                  <DropDown isLabel label={"Export Type"} data={local.ExportType} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
                   <InputComponent
@@ -238,7 +171,7 @@ const Reports = () => {
                   <DateComponent label={"To Date"} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-                  <DropDown isLabel label={"Export Type"} data={ExportType} />
+                  <DropDown isLabel label={"Export Type"} data={local.ExportType} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
                   <InputComponent
@@ -264,14 +197,14 @@ const Reports = () => {
                   <DropDown
                     isLabel
                     label={"Financial Year"}
-                    data={ExportType}
+                    data={local.ExportType}
                   />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
                   <DropDown
                     isLabel
                     label={"Order By Topper"}
-                    data={ExportType}
+                    data={local.ExportType}
                   />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
@@ -289,7 +222,7 @@ const Reports = () => {
                   <DateComponent label={"To Date"} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-                  <DropDown isLabel label={"Export Type"} data={ExportType} />
+                  <DropDown isLabel label={"Export Type"} data={local.ExportType} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
                   <InputComponent
@@ -334,7 +267,7 @@ const Reports = () => {
                   <DateComponent label={"To Date"} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-                  <DropDown isLabel label={"Export Type"} data={ExportType} />
+                  <DropDown isLabel label={"Export Type"} data={local.ExportType} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
                   <InputComponent
@@ -371,7 +304,7 @@ const Reports = () => {
                   <DateComponent label={"To Date"} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-                  <DropDown isLabel label={"Export Type"} data={ExportType} />
+                  <DropDown isLabel label={"Export Type"} data={local.ExportType} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
                   <InputComponent
@@ -408,7 +341,7 @@ const Reports = () => {
                   <DateComponent label={"To Date"} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-                  <DropDown isLabel label={"Export Type"} data={ExportType} />
+                  <DropDown isLabel label={"Export Type"} data={local.ExportType} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
                   <InputComponent
@@ -445,7 +378,7 @@ const Reports = () => {
                   <DateComponent label={"To Date"} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-                  <DropDown isLabel label={"Export Type"} data={ExportType} />
+                  <DropDown isLabel label={"Export Type"} data={local.ExportType} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
                   <InputComponent
@@ -476,7 +409,7 @@ const Reports = () => {
                   />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-                  <DropDown isLabel label={"Export Type"} data={ExportType} />
+                  <DropDown isLabel label={"Export Type"} data={local.ExportType} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
                   <InputComponent
@@ -507,7 +440,7 @@ const Reports = () => {
                   />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-                  <DropDown isLabel label={"Export Type"} data={ExportType} />
+                  <DropDown isLabel label={"Export Type"} data={local.ExportType} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
                   <InputComponent
@@ -530,13 +463,13 @@ const Reports = () => {
              {reportValue === "Group List" && (
               <>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-                <DropDown isLabel label={"Duration Type"} data={ExportType} />
+                <DropDown isLabel label={"Duration Type"} data={local.ExportType} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-                <DropDown isLabel label={"Group Status"} data={ExportType} />
+                <DropDown isLabel label={"Group Status"} data={local.ExportType} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-                  <DropDown isLabel label={"Export Type"} data={ExportType} />
+                  <DropDown isLabel label={"Export Type"} data={local.ExportType} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
                   <InputComponent
@@ -568,7 +501,7 @@ const Reports = () => {
                   />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-                  <DropDown isLabel label={"Export Type"} data={ExportType} />
+                  <DropDown isLabel label={"Export Type"} data={local.ExportType} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
                   <InputComponent
@@ -605,7 +538,7 @@ const Reports = () => {
                   <DateComponent label={"To Date"} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-                  <DropDown isLabel label={"Export Type"} data={ExportType} />
+                  <DropDown isLabel label={"Export Type"} data={local.ExportType} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
                   <InputComponent
@@ -628,10 +561,10 @@ const Reports = () => {
             {reportValue === "Groupwise subscribers Receipts summary" && (
               <>
               <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-                <DropDown isLabel label={"Group Status"} data={ExportType} />
+                <DropDown isLabel label={"Group Status"} data={local.ExportType} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-                <DropDown isLabel label={"Ticket Status"} data={ExportType} />
+                <DropDown isLabel label={"Ticket Status"} data={local.ExportType} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
                 <InputComponent
@@ -653,7 +586,7 @@ const Reports = () => {
                   <DateComponent label={"To Date"} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-                  <DropDown isLabel label={"Export Type"} data={ExportType} />
+                  <DropDown isLabel label={"Export Type"} data={local.ExportType} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
                   <InputComponent
@@ -693,7 +626,7 @@ const Reports = () => {
                   />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-                  <DropDown isLabel label={"Export Type"} data={ExportType} />
+                  <DropDown isLabel label={"Export Type"} data={local.ExportType} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
                   <InputComponent
@@ -733,7 +666,7 @@ const Reports = () => {
                   />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-                  <DropDown isLabel label={"Export Type"} data={ExportType} />
+                  <DropDown isLabel label={"Export Type"} data={local.ExportType} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
                   <InputComponent
@@ -778,7 +711,7 @@ const Reports = () => {
                   />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-                  <DropDown isLabel label={"Export Type"} data={ExportType} />
+                  <DropDown isLabel label={"Export Type"} data={local.ExportType} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
                   <InputComponent
@@ -809,7 +742,7 @@ const Reports = () => {
                   />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-                  <DropDown isLabel label={"Export Type"} data={ExportType} />
+                  <DropDown isLabel label={"Export Type"} data={local.ExportType} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
                   <InputComponent
@@ -848,7 +781,7 @@ const Reports = () => {
                   />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-                  <DropDown isLabel label={"Export Type"} data={ExportType} />
+                  <DropDown isLabel label={"Export Type"} data={local.ExportType} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
                   <InputComponent
@@ -887,7 +820,7 @@ const Reports = () => {
                   />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-                  <DropDown isLabel label={"Export Type"} data={ExportType} />
+                  <DropDown isLabel label={"Export Type"} data={local.ExportType} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
                   <InputComponent
@@ -926,7 +859,7 @@ const Reports = () => {
                   />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-                  <DropDown isLabel label={"Export Type"} data={ExportType} />
+                  <DropDown isLabel label={"Export Type"} data={local.ExportType} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
                   <InputComponent
@@ -973,7 +906,7 @@ const Reports = () => {
                   />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-                  <DropDown isLabel label={"Export Type"} data={ExportType} />
+                  <DropDown isLabel label={"Export Type"} data={local.ExportType} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
                   <InputComponent
@@ -1010,7 +943,7 @@ const Reports = () => {
                 <DateComponent label={"To Date"}/>
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-                  <DropDown isLabel label={"Export Type"} data={ExportType} />
+                  <DropDown isLabel label={"Export Type"} data={local.ExportType} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
                   <InputComponent
@@ -1063,10 +996,10 @@ const Reports = () => {
                 <DateComponent label={"To Date"}/>
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-                  <DropDown isLabel label={"Show Unadjusted"} data={ExportType} />
+                  <DropDown isLabel label={"Show Unadjusted"} data={local.ExportType} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-                  <DropDown isLabel label={"Export Type"} data={ExportType} />
+                  <DropDown isLabel label={"Export Type"} data={local.ExportType} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
                   <InputComponent
@@ -1119,10 +1052,10 @@ const Reports = () => {
                 <DateComponent label={"To Date"}/>
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-                  <DropDown isLabel label={"Show Unadjusted"} data={ExportType} />
+                  <DropDown isLabel label={"Show Unadjusted"} data={local.ExportType} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-                  <DropDown isLabel label={"Export Type"} data={ExportType} />
+                  <DropDown isLabel label={"Export Type"} data={local.ExportType} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
                   <InputComponent
@@ -1159,10 +1092,10 @@ const Reports = () => {
                 <DateComponent label={"To Date"}/>
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-                  <DropDown isLabel label={"Mode Of Pay"} data={ExportType} />
+                  <DropDown isLabel label={"Mode Of Pay"} data={local.ExportType} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-                  <DropDown isLabel label={"Export Type"} data={ExportType} />
+                  <DropDown isLabel label={"Export Type"} data={local.ExportType} />
                 </Grid>
                 <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
                   <InputComponent

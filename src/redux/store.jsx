@@ -1,9 +1,9 @@
 import { configureStore } from '@reduxjs/toolkit'
-import HrSectionReducer from './HrSectionSlice'
+import resourceReducer from './resourceSlice'
 
 const store = configureStore({
   reducer:{
-    hrSection:HrSectionReducer
+    resource:resourceReducer
   }
 })
 

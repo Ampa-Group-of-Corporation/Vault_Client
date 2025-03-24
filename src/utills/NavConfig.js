@@ -1,58 +1,191 @@
 import React from "react";
-import { FaUser } from "react-icons/fa";
-import { HiOutlineCollection } from "react-icons/hi";
-import { IoConstructOutline, IoHomeOutline } from "react-icons/io5";
-import { MdOutlinePayment } from "react-icons/md";
-import { PiUserList } from "react-icons/pi";
-import { RiAuctionLine, RiGalleryView2 } from "react-icons/ri";
+import { TbHomeFilled } from "react-icons/tb";
+import { MdOutlineAddBusiness, MdAccountTree, MdAccountBalance } from "react-icons/md";
+import { FaUsers } from "react-icons/fa";
+import { GiReceiveMoney ,GiPayMoney, GiTakeMyMoney, GiThroneKing } from "react-icons/gi";
+import { RiSecurePaymentFill,RiDeviceRecoverLine } from "react-icons/ri";
+import Cookies from "universal-cookie";
+import local from "../utills/LocalDatabase"
+import UserList from "../pages/User/UserList";
 
-const NavConfig = [
+const cookies = new Cookies();
+const role = cookies.get("emp_role");
+
+const developmentRoute = [
   {
-    id: 1,
-    route: "/home",
-    name: "Home",
-    icon: <IoHomeOutline />,
-  },
-  {
-    id: 2,
-    route: "/ceoDashboard",
-    name: "CEO Dashboard",
-    icon: <RiGalleryView2 />,
- 
-  },
-  {
-    id: 3,
-    route: "/development",
+    id: 26,
     name: "Development",
-    icon: <IoConstructOutline />,
+    icon: <MdOutlineAddBusiness />,
     submenu: [
-      { id: 33, route: "/development/groups", text: "Groups" },
-      { id: 34, route: "/development/application", text: "Application" },
-      { id: 35, route: "/development/proposed", text: "Proposed" },
-      { id: 36, route: "/development/reports", text: "Reports" },
+      { id: 27, route: "/development/groups", text: "Groups" },
+      { id: 28, route: "/development/application", text: "Application" },
+      { id: 29, route: "/development/proposed", text: "Proposed" },
+      { id: 30, route: "/development/reports", text: "Reports" },
+      { id: 13, route: "/development/spinner", text: "Spinner" },
     ],
   },
+];
+const collectionRoute = [
   {
-    id: 4,
-    route: "/hr",
-    name: "HR Section",
-    icon: <FaUser />,
+    id: 46,
+    name: "Collections",
+    icon: <GiReceiveMoney />,
     submenu: [
-      { id: 37, route: "/hr", text: "Add Empolyee" },
-      { id: 38, route: "/hr/employeelist", text: "Employee List" },
+      { id: 47, route: "/collection/dues", text: "Dues" },
+      { id: 48, route: "/collection/paid", text: "Paid" },
     ],
   },
-  {
-    id: 5,
-    route: "/collection",
-    name: "Collection",
-    icon: <HiOutlineCollection />,
-  },
-  { id: 6, route: "/auction", name: "Auction", icon: <RiAuctionLine /> },
-  { id: 7, route: "/payment", name: "Payment", icon: <MdOutlinePayment /> },
-  { id: 8, route: "/user List", name: "User List", icon: <PiUserList /> },
-  { id: 9, route: "/auction", name: "Auction", icon: <RiAuctionLine /> },
-  { id: 10, route: "/paymesnt", name: "Payment", icon: <MdOutlinePayment /> },
 ];
 
-export default NavConfig;
+const suitRecoveryRoute = [
+  {
+    id: 49,
+    route: "/suit",
+    name: "Suit",
+    icon: <RiDeviceRecoverLine />,
+    submenu: [
+      { id: 50, route: "/suit/removal", text: "Removal" },
+      { id: 51, route: "/suit/recovery", text: "Suit & Recovery" },
+    ],
+  },
+];
+
+const auctionRoute = [
+  {
+    id: 58,
+    name: "Auction",
+    icon: <GiPayMoney />,
+    submenu: [
+      { id: 59, route: "/auction/future", text: "Future" },
+      { id: 60, route: "/auction/completed", text: "Completed" },
+    ],
+  },
+];
+
+const hrRoute = [
+  {
+    id: 2,
+    name: "HR",
+    icon: <GiThroneKing />,
+    submenu: [
+      { id: 3, route: "/hr", text: "Add Employee" },
+      { id: 4, route: "/hr/employeelist", text: "Employee List" },
+      { id: 5, route: "/hr/attributes", text: "Attributes" },
+    ],
+  },
+];
+const paymentRoute = [
+  {
+    id: 65,
+    name: "Payment",
+    icon: <RiSecurePaymentFill /> ,
+    submenu: [
+      { id: 66, route: "/payment/dues", text: "Dues" },
+      { id: 67, route: "/payment/paid", text: "Paid" },
+      { id: 68, route: "/payment/surety", text:"Surety" }
+    ],
+  },
+];
+
+const adminRoute = [
+  {
+    id: 7,
+    name: "Development",
+    icon: <MdOutlineAddBusiness />,
+    submenu: [
+      { id: 8, route: "/development/groups", text: "Groups" },
+      { id: 9, route: "/development/application", text: "Application" },
+      { id: 10, route: "/development/proposed", text: "Proposed" },
+      { id: 11, route: "/development/reports", text: "Reports" },
+      { id: 12, route: "/development/branch", text: "Branch" },
+      { id: 13, route: "/development/spinner", text: "Spinner" },
+    ],
+  }
+];
+
+const filterRoutesByRole = (role, roleMap) => {
+  return Object.keys(roleMap)
+    .filter((key) => roleMap[key].roles.includes(role))
+    .flatMap((key) => roleMap[key].routes);
+};
+
+// const filterRoutesByRole = (role, roleMap) => {
+//   const matchedRoutes = [];
+//   for (const key in roleMap) {
+//     const roles = roleMap[key].roles;
+//     for (let i = 0; i < roles.length; i++) {
+//       if (roles[i] === role) {
+//         matchedRoutes.push(...roleMap[key].routes);
+//         break;
+//       }
+//     }
+//   }
+//   return matchedRoutes;
+// };
+
+const roleToRouteMap = {
+  development: {
+    roles: local.development,
+    routes: [
+      ...developmentRoute,
+      ...collectionRoute,
+      ...suitRecoveryRoute,
+      ...auctionRoute,
+    ],
+  },
+  collection: {
+    roles: local.collection,
+    routes: [...developmentRoute, ...collectionRoute],
+  },
+  auction: {
+    roles: local.auction,
+    routes: [
+      ...developmentRoute,
+      ...collectionRoute,
+      ...suitRecoveryRoute,
+      ...auctionRoute,
+      ...paymentRoute
+    ],
+  },
+  suitRecovery: { roles: local.suitRecovery, routes: suitRecoveryRoute },
+  hrRoute: { roles: local.humanResource, routes: [...hrRoute] },
+  adminRoute: {
+    roles: local.adminResource,
+    routes: [...adminRoute,...hrRoute],
+  },
+  individualRoute: { roles: local.individual, routes: [] },
+  paymentRoute: { roles: local.payment, routes: [...paymentRoute] },
+  accountsRoute: { roles: local.accounts, routes: [] },
+  bankingsRoute: { roles: local.bankings, routes: [] },
+};
+
+export const navItems = [
+  {
+    id: 1,
+    route: "/",
+    name: "Home",
+    icon: <TbHomeFilled />,
+  },
+  ...filterRoutesByRole(role, roleToRouteMap),
+  {
+    id:2,
+    route:"/user",
+    name:"User",
+    icon: <FaUsers  />,
+  },
+  {
+    id:3,
+    route:"/ceo",
+    name:"CEO Dashboard",
+    icon: <MdAccountTree />,
+    submenu: [
+      { id: 8, route: "/ceo/analytics", text: "Analytics" },
+      { id: 9, route: "/ceo/pendings", text: "Pending" },
+      { id: 10, route: "/ceo/canvasserperform", text: "Canvasser Peroform" },
+      { id: 11, route: "/ceo/payments", text: "Payment" },
+      { id: 12, route: "/ceo/collection", text: "Collection" },
+      { id: 13, route: "/ceo/defaultrate", text: "Default Rate" },
+      { id: 14, route: "/ceo/business", text:"Business"}
+    ],
+  }
+];

@@ -11,14 +11,15 @@ const StyledInput = styled.input`
   font-size: 18px;
   color: #fff;
   font-weight: 300;
-  font-family: "garet";
+  font-family: "Garet";
   border: none;
   outline: none;
 
   &::placeholder {
     color: #ccc;
     font-size: ${(props) => (props.size === "small" ? "12px" : "15px")};
-    font-weight: 300;
+    font-weight: 800;
+    font-family: "garet";
   }
 `;
 

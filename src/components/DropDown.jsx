@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import React, { useEffect, useState,useMemo } from "react";
 import {
   Box,
   Chip,
+  CircularProgress,
   FormControl,
   InputLabel,
   ListSubheader,
@@ -10,8 +11,24 @@ import {
   TextField,
 } from "@mui/material";
 import { background_color } from "../utills/style";
+import Helpers from "../utills/Helpers";
 
-const DropDown = ({ isLabel, label, isSearch, data, name, value, onChange ,multiple}) => {
+const DropDown = ({
+  isLabel,
+  label,
+  isSearch,
+  data,
+  name,
+  value,
+  onChange,
+  multiple,
+  disabled,
+  error,
+  onScroll,
+  loading,
+  resetTrigger,
+  itemsToShow
+}) => {
   const [search, setSearch] = useState("");
 
   const ITEM_HEIGHT = 48;
@@ -42,35 +59,64 @@ const DropDown = ({ isLabel, label, isSearch, data, name, value, onChange ,multi
         scrollbarWidth: "thin",
         scrollbarColor: "#888 rgba(0, 0, 0, 0.1)",
       },
+      onScroll: onScroll,
     },
     autoFocus: false,
     disableAutoFocusItem: true,
   };
 
+
   const handleChange = (event) => {
-    const selectedValue = event.target.value;
-    onChange({ target: { name, value: selectedValue } }); // Pass name and value to onChange
-    setSearch(""); // Reset search on selection
+    const selected = event.target.value || null;
+    onChange({ target: { name, value: selected } }); 
+    setSearch("");
+  };
+
+  const handleMouseDown = () => {
+    if (resetTrigger) {
+      onChange({ target: { value: null } }); 
+    }
   };
 
   const handleSearchChange = (e) => {
     setSearch(e.target.value);
   };
-const handleDelete = (val,e) =>{
+  const handleDelete = (val, e) => {
     e.stopPropagation();
-    const newSelectedValues = value.filter((v) => v !== val);
+    const newSelectedValues = value?.filter((v) => v !== val);
     onChange({ target: { name, value: newSelectedValues } });
-}
-  const filteredOptions = data?.filter((item) =>
-    item?.name?.toLowerCase().includes(search?.toLowerCase() || "")
-  );
-  console.log(data,'data get by thr applicationform')
+  };
+
+  const filteredOptions = useMemo(() => {
+    return data?.filter((item) =>
+      item?.name?.toLowerCase().includes(search?.toLowerCase() || "")
+    );
+  }, [data, search]); 
+
+  let chits;
+  if (itemsToShow) {
+    chits = filteredOptions?.slice(0, itemsToShow)?.map((chit) => ({
+      id: chit.id,
+      name: chit.name,
+    }));
+  } else {
+    chits = filteredOptions?.map((chit) => ({
+      id: chit.id,
+      name: chit.name,
+    }));
+  }
+  
   return (
     <Box sx={{ minWidth: 120 }}>
       {isLabel && (
         <InputLabel
           id="demo-multiple-chip-label"
-          sx={{ color: "#b1d0e0", fontFamily: 'garet' }}
+          sx={{
+            color: "#b1d0e0",
+            fontFamily: "Garet",
+            fontWeight: 600,
+            fontSize: "14px",
+          }}
         >
           {label}
         </InputLabel>
@@ -104,43 +150,51 @@ const handleDelete = (val,e) =>{
         <Select
           labelId="demo-simple-select-label"
           id="demo-simple-select"
-          value={value}
+          value={value || "Select an option"}
           name={name}
           label="Name"
-          onChange={onChange}
+          onChange={handleChange}
           multiple={multiple}
+          onMouseDown={handleMouseDown}
           MenuProps={MenuProps}
           defaultValue={!value && "Select an option"}
           renderValue={(selected) =>
-            multiple
-              ? 
-              <Box sx={{ display: 'flex', flexWrap: 'wrap' }}>
+            multiple ? (
+              <Box sx={{ display: "flex", flexWrap: "wrap" }}>
                 {selected.map((val) => (
                   <Chip
                     key={val}
                     label={val}
-                    onDelete={(e) => handleDelete(val, e)} 
-                    onMouseDown={(e) => e.stopPropagation()} 
+                    onDelete={(e) => handleDelete(val, e)}
+                    onMouseDown={(e) => e.stopPropagation()}
                     sx={{ margin: "2px", color: "#b1d0e0" }}
                   />
                 ))}
               </Box>
-              : selected || "Select an option"
+            ) : (
+              selected || "Select an option"
+            )
           }
           sx={{
             display: "block",
             background: "rgba(255,255,255,0.07)",
             borderRadius: "3px",
             padding: "0 10px",
-            marginTop: "1px",
+            marginTop: "6px",
             fontSize: "14px",
-            fontWeight: "300",
-            fontFamily: 'garet',
-            color: "#b1d0e0",
+            fontWeight: "600",
+            fontFamily: "garet",
+            color: "#ffff",
           }}
         >
           {isSearch && (
-            <ListSubheader sx={{ background: background_color }}>
+            <ListSubheader
+              sx={{
+                background: background_color,
+                position: "relative",
+                zIndex: 3,
+              }}
+            >
               <TextField
                 sx={{
                   "& .MuiOutlinedInput-root": {
@@ -153,15 +207,15 @@ const handleDelete = (val,e) =>{
                     "&.Mui-focused fieldset": {
                       borderColor: "transparent",
                     },
-                    "&..css-md26zr-MuiInputBase-root-MuiOutlinedInput-root":{
-                      height:0,
-                      padding: "14px 14px"
-                    }
+                    "&..css-md26zr-MuiInputBase-root-MuiOutlinedInput-root": {
+                      height: 0,
+                      padding: "14px 14px",
+                    },
                   },
                   input: { color: "white" },
                   fontSize: "14px",
                   fontWeight: "300",
-                  fontFamily: 'garet',
+                  fontFamily: "Cambria",
                 }}
                 size="small"
                 value={search}
@@ -169,28 +223,59 @@ const handleDelete = (val,e) =>{
                 placeholder="Search..."
                 fullWidth
                 autoFocus
-                onKeyDown={(e) => e.stopPropagation()} // Prevent Select from intercepting key events
+                onKeyDown={(e) => e.stopPropagation()} //----- (dont remove this commant)----- Prevent Select from intercepting key events
               />
             </ListSubheader>
           )}
-          {filteredOptions?.length > 0 ? (
-            filteredOptions?.map((item) => (
+          {chits?.length > 0 ? (
+            chits?.map((item) => (
               <MenuItem
+                disabled={
+                  disabled &&
+                  (item.name === "Weekly" || item.name === "fortnight")
+                }
                 value={item.name}
                 key={item.id}
                 sx={{
                   fontSize: "14px",
                   fontWeight: "300",
-                  fontFamily: "garet",
+                  fontFamily: "Cambria",
                 }}
               >
-                {item.name}
+                {item?.change
+                  ? item?.change(item?.change)
+                  : Helpers.transformString(item?.name)}
               </MenuItem>
             ))
           ) : (
             <MenuItem disabled>No options found</MenuItem>
           )}
+          {loading && (
+            <div
+              style={{
+                position: "absolute",
+                bottom: "10px",
+                width: "100%",
+                textAlign: "center",
+              }}
+            >
+              <CircularProgress size={24} sx={{ color: "white" }} />
+            </div>
+          )}
         </Select>
+        {error && (
+          <Box
+            sx={{
+              fontSize: "12px",
+              marginTop: "4px",
+              fontWeight: "500",
+              color: "#f3de05",
+              fontFamily: "Garet",
+            }}
+          >
+            {error}
+          </Box>
+        )}
       </FormControl>
     </Box>
   );
