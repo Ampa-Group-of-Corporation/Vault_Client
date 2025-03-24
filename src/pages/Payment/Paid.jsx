@@ -76,7 +76,7 @@ export default function Paid() {
       dispatch(
         fetchDynamicResource({ resourceType: "getAllPaidInstallments" })
       );
-  }, [getPaid]);
+  }, [dispatch,getPaid]);
 
   const updateData = async () => {
     try {

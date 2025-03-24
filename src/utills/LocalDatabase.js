@@ -58,7 +58,7 @@ const installmentDues = [
     head: "ins_due_date",
     change: () => "Paid Date",
     transform: (e) => {
-      return moment(e).format("DD-MM-YYYY");
+      return moment(e).utc().format("DD-MM-YYYY");
     },
   },
   { id: 4, head: "ins_due" },
@@ -262,7 +262,7 @@ const heading = [
     head: "tax_announcement_date",
     change: () => "Tax Announcement",
     transform: (e) => {
-      return moment(e).format("DD-MM-YYYY");
+      return moment(e).utc().format("DD-MM-YYYY");
     },
   },
   { id: 2, head: "group_fee_amt" },
@@ -386,7 +386,7 @@ const empheadings = [
     id: 9,
     head: "date_of_joining",
     transform: (e) => {
-      return moment(e).format("DD-MM-YYYY");
+      return moment(e).utc().format("DD-MM-YYYY");
     },
   },
 ];
@@ -451,7 +451,7 @@ const chargesList = [
 const duration = [
   { id: 1, name: "Monthly" },
   { id: 2, name: "Weekly" },
-  { id: 3, name: "fortnight)" },
+  { id: 3, name: "fortnight" },
 ];
 
 const mainModule = [
@@ -537,10 +537,10 @@ const paidHeading = [
   { id: 2, head: "lot_no" },
   {
     id: 3,
-    head: "ins_due_date",
+    head: "ins_paid_date",
     change: () => "Paid Date",
     transform: (e) => {
-      return moment(e).format("DD-MM-YYYY");
+      return moment(e).utc().format("DD-MM-YYYY");
     },
   },
   { id: 4, head: "branch" },
@@ -638,7 +638,7 @@ const removalCreation = [
       return (e.createdAt = "Removal Date");
     },
     transform: (e) => {
-      return moment(e).format("DD-MM-YYYY");
+      return moment(e).utc().format("DD-MM-YYYY");
     },
   },
   { id: 6, head: "duration" },
@@ -848,7 +848,11 @@ const suretyDetailsList = [
   },
 ];
 const getsingleappHeading = [
-  { id: 1, head: "id" },
+  { id: 1, head: "id" ,
+    transform: (e, index) => {
+      return index + 1;
+    },
+  },
   { id: 2, head: "lot_no" },
   { id: 3, head: "chit_id" },
   { id: 4, head: "branch" },

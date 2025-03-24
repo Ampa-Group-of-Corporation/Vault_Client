@@ -88,7 +88,7 @@ const EmployeeList = () => {
         })
       );
     }
-  }, [employee]);
+  }, [dispatch,employee]);
 
   useEffect(() => {
     if (!getallAttribute) {
@@ -98,7 +98,7 @@ const EmployeeList = () => {
         })
       );
     }
-  }, [getallAttribute]);
+  }, [dispatch,getallAttribute]);
 
   const date = selectedDate
     ? moment(selectedDate?.target?.value).format("DD-MM-YYYY")

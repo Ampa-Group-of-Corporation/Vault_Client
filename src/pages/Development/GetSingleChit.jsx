@@ -159,6 +159,7 @@ export default function GetSingleChit() {
         app?.app_final_approval === true
     ) || [];
   const applicationChitMatch = [...foremanApplication, ...filteredApp]?.filter(
+    // const applicationChitMatch = filteredApp?.filter(
     (e) => {
       const filterdName = filterState.searchFilter
         ? e.full_name?.toLowerCase().includes(filterState.searchFilter)

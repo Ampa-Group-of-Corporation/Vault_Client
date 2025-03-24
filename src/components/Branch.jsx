@@ -62,12 +62,14 @@ const Branch = () => {
   }, [getAllBranch]);
 
   useEffect(() => {
-    dispatch(
-      fetchDynamicResource({
-        resourceType: "getAllBranches",
-      })
-    );
-  }, [dispatch]);
+    if(!getAllBranch){
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllBranches",
+        })
+      );
+    }
+  }, [dispatch,getAllBranch]);
 
   const handleModalOpen = (type) => {
     setModalType(type);

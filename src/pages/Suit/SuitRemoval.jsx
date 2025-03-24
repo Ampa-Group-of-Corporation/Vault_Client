@@ -60,7 +60,7 @@ const SuitRemoval = () => {
         })
       );
     }
-  }, [dispatch]);
+  }, [dispatch,applications]);
 
   const getRemoval = useSelector((state) =>
     getResourceCode(state, "getAllRemovedApplication")

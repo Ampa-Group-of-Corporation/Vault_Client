@@ -60,7 +60,7 @@ const AddEmployee = () => {
         fetchDynamicResource({ resourceType: "getAllEmployeeAttributes" })
       );
     }
-  }, [getAllAttribute]);
+  }, [dispatch,getAllAttribute]);
 
   useEffect(() => {
     if (!getAllBranch) {
@@ -70,13 +70,13 @@ const AddEmployee = () => {
         })
       );
     }
-  }, [getAllBranch]);
+  }, [dispatch,getAllBranch]);
 
     useEffect(() => {
       if (!employeeList) {
         dispatch(fetchDynamicResource({ resourceType: "getAllEmployees" }));
       }
-    }, [employeeList]);
+    }, [dispatch,employeeList]);
 
   const branchList = getAllBranch?.branches?.map((item) => ({
     id: `${item.id}`,

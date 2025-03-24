@@ -80,16 +80,17 @@ export default function Surety() {
   };
 
   useEffect(() => {
-    if (!application)
+    if (!application){
       dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
-  }, [application]);
+    }
+  }, [dispatch,application]);
 
   useEffect(() => {
     if (!getAllUnpaid) {
       dispatch(fetchDynamicResource({ resourceType: "getAllUnpaidDues" }));
     }
-  }, [getAllUnpaid]);
-  console.log(local,"local.allAplicationHeading");
+  }, [dispatch,getAllUnpaid]);
+  
   const applicationChitMatch = local.paymentDummyData.filter((e) => {
     const chitIdMatch = filterState?.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())

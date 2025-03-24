@@ -386,7 +386,7 @@ const Future = () => {
       dispatch(fetchDynamicResource({ resourceType: "getAllChits" }));
     }
     getAllAuctions();
-  }, []);
+  }, [dispatch,getAllChits]);
 
   const getSelectedAuctionDetails = async (data) => {
     const { chit_id, auction_no } = data;

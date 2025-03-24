@@ -73,7 +73,8 @@ export default function CanvasserPerform() {
         })
       );
     }
-  }, [getAllBranch]);
+
+  }, [dispatch,getAllBranch]);
 
   const branchList = getAllBranch?.branches?.map((item) => ({
     id: `${item.id}`,

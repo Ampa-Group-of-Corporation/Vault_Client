@@ -6,25 +6,37 @@ import am5themes_Responsive from "@amcharts/amcharts5/themes/Responsive";
 
 const LineChart = () => {
   const chartRef = useRef(null);
+  const rootRef = useRef(null);
 
   useEffect(() => {
-    let root = am5.Root.new(chartRef.current);
+    if (!chartRef.current) return;
 
-    root.setThemes([am5themes_Animated.new(root), am5themes_Responsive.new(root)]);
-    root._logo.dispose();
+    let root = am5.Root.new(chartRef.current);
+    rootRef.current = root;
+
+    root.setThemes([
+      am5themes_Animated.new(root),
+      am5themes_Responsive.new(root),
+    ]);
+    if (root._logo) root._logo.dispose();
 
     let chart = root.container.children.push(
       am5xy.XYChart.new(root, {
         pinchZoomX: true,
         paddingLeft: 0,
-
       })
     );
 
-    let cursor = chart.set("cursor", am5xy.XYCursor.new(root, { behavior: "none" }));
-    cursor.lineY.setAll({ visible: false, });
-    cursor.lineX.setAll({ visible: true, stroke: am5.color("#FFFFFF"), strokeWidth: 2 });
-
+    let cursor = chart.set(
+      "cursor",
+      am5xy.XYCursor.new(root, { behavior: "none" })
+    );
+    cursor.lineY.setAll({ visible: false });
+    cursor.lineX.setAll({
+      visible: true,
+      stroke: am5.color("#FFFFFF"),
+      strokeWidth: 2,
+    });
 
     let data = [
       { district: "Chennai", values: 12000 },
@@ -69,30 +81,32 @@ const LineChart = () => {
     xAxis.data.setAll(data);
     xAxis.get("renderer").labels.template.setAll({
       fontSize: 14,
-      fontWeight: "400", 
-      fill: am5.color("#FFF"), 
-      rotation:-60,
-      centerX:am5.percent(100)
-
+      fontWeight: "400",
+      fill: am5.color("#FFF"),
+      rotation: -60,
+      centerX: am5.percent(100),
     });
-
 
     let yAxis = chart.yAxes.push(
       am5xy.ValueAxis.new(root, {
-        renderer: am5xy.AxisRendererY.new(root, { pan: "zoom" ,opposite:true ,stroke:"#FFFF",strokeOpacity:0.1}),
+        renderer: am5xy.AxisRendererY.new(root, {
+          pan: "zoom",
+          opposite: true,
+          stroke: "#FFFF",
+          strokeOpacity: 0.1,
+        }),
       })
     );
 
     yAxis.get("renderer").labels.template.setAll({
-          fontSize: 14,
-          fontWeight: "400", 
-          fill: am5.color("#FFF"), 
-          centerX:am5.percent(100),
-         
-        });
+      fontSize: 14,
+      fontWeight: "400",
+      fill: am5.color("#FFF"),
+      centerX: am5.percent(100),
+    });
 
-        xAxis.get("renderer").grid.template.setAll({ visible: false });
-        yAxis.get("renderer").grid.template.setAll({ visible: false });
+    xAxis.get("renderer").grid.template.setAll({ visible: false });
+    yAxis.get("renderer").grid.template.setAll({ visible: false });
 
     let series = chart.series.push(
       am5xy.LineSeries.new(root, {
@@ -109,20 +123,21 @@ const LineChart = () => {
       am5.Bullet.new(root, {
         sprite: am5.Circle.new(root, {
           radius: 5,
-          fill: am5.color(0xffffff), 
+          fill: am5.color(0xffffff),
         }),
       })
     );
 
     series.data.setAll(data);
 
-    // Animations
     series.appear(1000);
     chart.appear(1000, 100);
-    
 
     return () => {
-      root.dispose(); // Cleanup on unmount
+      if (rootRef.current) {
+        rootRef.current.dispose();
+        rootRef.current = null;
+      }
     };
   }, []);
 

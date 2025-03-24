@@ -11,7 +11,7 @@ import img_6 from "../components/assets/vec3.png";
 import img_7 from "../components/assets/vec4.png";
 const Home = () => {
   return (
-    <section class="home">
+    <section className="home">
       <div
         style={{
           display: "flex",
