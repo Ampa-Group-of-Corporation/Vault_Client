@@ -9,7 +9,7 @@ import {
 } from "../../redux/resourceSlice";
 import { useDispatch, useSelector } from "react-redux";
 import Loader from "../../components/loader/Loader";
-import { background_color, delete_bg_color, success } from "../../utills/style";
+import { background_color } from "../../utills/style";
 import InputComponent from "../../components/InputComponent";
 import TouchButton from "../../components/Buttons/TouchButton";
 import ModalComponent from "../../components/ModalComponent";
@@ -29,9 +29,12 @@ const SuitRemoval = () => {
   const applications = useSelector(
     (state) => state.resource.globalStore.getAllApplications
   );
+  console.log("applications..",applications);
+  
   const dispatch = useDispatch();
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
+
   const handleRemovalChange = (e) => {
     const { name, value } = e.target;
     setRemovalQuery((prev) => ({
@@ -60,7 +63,7 @@ const SuitRemoval = () => {
         })
       );
     }
-  }, [dispatch]);
+  }, [dispatch,applications]);
 
   const getRemoval = useSelector((state) =>
     getResourceCode(state, "getAllRemovedApplication")
@@ -76,7 +79,7 @@ const SuitRemoval = () => {
         })
       );
     }
-  }, [getRemoval, dispatch]); 
+  }, [dispatch, getRemoval.data.length>0]); 
   
 
   const handleApprovalOpen = (data) => {
@@ -149,7 +152,6 @@ const SuitRemoval = () => {
         <TableComponent
           heading={local.removalCreation}
           rows={getRemoval.data}
-          // rows={dummyData}
           selectedData={handleApprovalOpen}
           openModal
           style={{ marginTop: 1 }}

@@ -69,7 +69,7 @@ export default function Paid() {
   useEffect (() => { 
     if(!getPaid)
     dispatch(fetchDynamicResource({resourceType:"getAllPaidInstallments"}))
-  },[getPaid])
+  },[dispatch,getPaid])
 
   const updateData = async () => {
     try {

@@ -115,25 +115,25 @@ const Application = () => {
     if (!employeeList) {
       dispatch(fetchDynamicResource({ resourceType: "getAllEmployees" }));
     }
-  }, [employeeList]);
+  }, [dispatch,employeeList]);
 
   useEffect(() => {
     if (!applications) {
       dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
     }
-  }, [applications]);
+  }, [dispatch,applications]);
 
   useEffect(() => {
     if (!getAllBranch) {
       dispatch(fetchDynamicResource({ resourceType: "getAllBranches" }));
     }
-  }, [getAllBranch]);
+  }, [dispatch,getAllBranch]);
 
   useEffect(() => {
     if (!getAllChits) {
       dispatch(fetchDynamicResource({ resourceType: "getAllChits" }));
     }
-  }, [getAllChits]);
+  }, [dispatch,getAllChits]);
 
   const branchList = getAllBranch?.branches?.map((item) => ({
     id: item?.id,

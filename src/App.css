@@ -68,7 +68,7 @@ body{
   opacity: 0;
   padding: 0 2rem;
   font-size: 20px;
-  font-family: "Garet";
+  font-family: "'Cambria'";
   padding-inline-start: 40px;
   letter-spacing: 2.8px;
   font-weight: 800;
@@ -228,18 +228,18 @@ body{
     height: 250px;
   }
   .description {
-    font-size: 16px;
-    width:55vw;
+    font-size: 15.3px;
+    font-weight: 800;
+    width:56vw;
     padding-inline-start: 30px;
 
   }
   .description-title {
-    font-size: 24px;
+    font-size: 14px;
     letter-spacing: 1.5px;
     padding-inline-start: 30px;
-
+    font-family: "'Cambria'";
   }
-
 }
 
 @media (max-width: 1050px) {
@@ -257,11 +257,11 @@ body{
     font-size: 15px;
     width:50vw;
     padding-inline-start: 15px;
-
   }
   .description-title {
     font-size: 20px;
     letter-spacing: 0px;
+    font-family: "'Cambria'";
   }
 
 }
@@ -282,11 +282,11 @@ body{
     font-size: 15px;
     width:70vw;
     padding-inline-start: 15px;
-
   }
   .description-title {
     font-size: 20px;
     letter-spacing: 0px;
+    font-family: "'Cambria'";
   }
   .users-color-container{
     display: none;
@@ -305,11 +305,11 @@ body{
     font-size: 12px;
     width:90vw;
     padding-inline-start: 15px;
-
   }
   .description-title {
     font-size: 16px;
     letter-spacing: 0px;
+    font-family: "'Cambria'";
   }
 }
 
@@ -324,11 +324,12 @@ body{
     font-size: 10px;
     width:99vw;
     padding-inline-start: 20px;
-
+    
   }
   .description-title {
     font-size: 12px;
     letter-spacing: 1px;
+    font-family: "'Cambria'";
   }
   .users-color-container{
     display: none;
@@ -375,3 +376,44 @@ body{
     display: table-row;
   }
 }
+
+.arrow-icon {
+  position: absolute;
+  left: 437px; 
+  top: 45%;
+}
+.spin-btn{
+  position: absolute;
+  left: 490px; 
+  top: 46%;
+  background: #000A49;
+  border: none;
+  color: #fff;
+  cursor: pointer;
+  border-radius: 15;
+}
+
+@media screen and (max-width: 480px) {
+  .arrow-icon {
+    position: absolute;
+    left: 345px;
+    top: 18%;
+  }
+  .spin-btn{
+    position: absolute;
+    left: 230px; 
+    top: 41.5%;
+  }
+}
+
+.custom-swal-popup {
+  z-index: 999999 !important;
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+}
+.swal2-container {
+  z-index: 999999 !important;
+}
+

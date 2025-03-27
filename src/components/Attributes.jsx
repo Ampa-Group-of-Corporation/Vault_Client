@@ -36,12 +36,14 @@ const Attributes = () => {
   const role = cookies.get("emp_role");
 
   useEffect(() => {
-    dispatch(
-      fetchDynamicResource({
-        resourceType: "getAllEmployeeAttributes",
-      })
-    );
-  }, [dispatch]);
+    if(!getAllAttributes){
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllEmployeeAttributes",
+        })
+      );
+    }
+  }, [dispatch,getAllAttributes]);
 
   const handleModalClose = () => {
     setModelCreation(false);
