@@ -1,8 +1,7 @@
-import { Box, Card, Dialog, Grid, Modal, Typography } from "@mui/material";
-import React, { Fragment, useEffect, useState } from "react";
+import { Box, Card, Grid, Modal, Typography } from "@mui/material";
+import React, { useEffect, useState } from "react";
 import InputComponent from "./InputComponent";
 import DropDown from "./DropDown";
-import { background_color, font_color, text_color } from "../utills/style";
 import TouchButton from "./Buttons/TouchButton";
 import { instance } from "../utills/instance";
 import DateComponent from "./DateComponent";
@@ -24,6 +23,8 @@ import { RiDeleteBin6Line } from "react-icons/ri";
 import { BsFillPlusCircleFill } from "react-icons/bs";
 import local from "../utills/LocalDatabase";
 import Swal from "sweetalert2";
+import { background_color, bg_color, font3 } from "../utills/style";
+import Spinner from "./Spinner";
 
 const ModalComponent = ({
   open,
@@ -72,6 +73,7 @@ const ModalComponent = ({
   const [attributeUpdate, setAttributeUpdate] = useState();
   const [departId, setDepartId] = useState(null);
   const [getDeparts, setGetDeparts] = useState([]);
+  const [isOpen, setIsOpen] = useState(false);
   const dispatch = useDispatch();
   const loadingRedux = useSelector((state) => state.resource.loading);
 
@@ -347,7 +349,6 @@ const ModalComponent = ({
               item.ins_paid === "paid" ? sum + (item.ins_due || 0) : sum,
             0
           );
-
           const remainingAmount = chitAmount - receivedAmount;
           const duration =
             filteredApplication?.installment_dues?.length === 0
@@ -549,7 +550,7 @@ const ModalComponent = ({
           },
           data: {
             is_admin_decision: true,
-          }
+          },
         })
       ).unwrap();
       if (response?.data?.status === 200) {
@@ -578,7 +579,7 @@ const ModalComponent = ({
           data: proposedCreation,
         })
       ).unwrap();
-      if(response?.data?.status === 201){
+      if (response?.data?.status === 201) {
         onClose(false);
         update();
         setProposedCreation({
@@ -586,7 +587,7 @@ const ModalComponent = ({
           amount: "",
           members: "",
           comments: "",
-        })
+        });
       }
     } catch (error) {
       console.error("Error fetching proposed:", error);
@@ -622,7 +623,7 @@ const ModalComponent = ({
   const handleAddEntity = async (
     entityType,
     resourceType,
-    fetchResourceType,
+    fetchResourceType
   ) => {
     if (inputFields.some((field) => !field?.value.trim())) {
       return toast.error("Please fill in all the values");
@@ -638,15 +639,13 @@ const ModalComponent = ({
           data: payload,
         })
       ).unwrap();
-      if(response?.data?.status === 201){
+      if (response?.data?.status === 201) {
         await dispatch(
           fetchDynamicResource({
             resourceType: fetchResourceType,
           })
-        )
-        setInputFields([
-          { id: null, value: "" }
-        ])
+        );
+        setInputFields([{ id: null, value: "" }]);
         onClose(false);
       }
     } catch (error) {
@@ -658,29 +657,25 @@ const ModalComponent = ({
     handleAddEntity(
       "department",
       "createEmployeeAttributes",
-      "getAllEmployeeAttributes",
+      "getAllEmployeeAttributes"
     );
 
   const handleAddDesignation = () =>
     handleAddEntity(
       "designation",
       "createEmployeeAttributes",
-      "getAllEmployeeAttributes",
+      "getAllEmployeeAttributes"
     );
 
   const handleAddRoles = () =>
     handleAddEntity(
       "emp_role",
       "createEmployeeAttributes",
-      "getAllEmployeeAttributes",
+      "getAllEmployeeAttributes"
     );
 
   const handleBranchAdd = () =>
-    handleAddEntity(
-      "branches",
-      "branchCreate",
-      "getAllBranches",
-    );
+    handleAddEntity("branches", "branchCreate", "getAllBranches");
 
   const getAllBranchList = getAllBranch?.branches?.map((item) => ({
     id: item.id,
@@ -716,9 +711,9 @@ const ModalComponent = ({
         createDynamicResource({
           resourceType: "updateBranch",
           data: updatedBranch,
-          params:{
-            branch_id:branchId
-          }
+          params: {
+            branch_id: branchId,
+          },
         })
       ).unwrap();
       await dispatch(
@@ -749,12 +744,14 @@ const ModalComponent = ({
       return;
     }
     try {
-      const response = await dispatch(deleteDynamicResource({
-        resourceType:"deleteBranch",
-        params:{
-          branch_id:branchId
-        }
-      }))
+      const response = await dispatch(
+        deleteDynamicResource({
+          resourceType: "deleteBranch",
+          params: {
+            branch_id: branchId,
+          },
+        })
+      );
       if (response?.payload?.data?.status === 200) {
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllBranches" })
@@ -859,25 +856,24 @@ const ModalComponent = ({
       updated_by: role,
     };
     try {
-     const response =  await dispatch(
+      const response = await dispatch(
         updateDynamicResource({
           resourceType: "updateEmployeeAttributes",
           data: updated,
-          params:{
+          params: {
             id: departId,
-          }
+          },
         })
       ).unwrap();
-      if(response?.data?.status === 200){
+      if (response?.data?.status === 200) {
         await dispatch(
           fetchDynamicResource({
             resourceType: "getAllEmployeeAttributes",
           })
-        )
+        );
         setAttributeUpdate("");
         onClose(false);
       }
-      
     } catch (error) {
       console.error("Error fetching branch:", error);
     }
@@ -885,9 +881,11 @@ const ModalComponent = ({
 
   const handleAttributeDelete = async () => {
     try {
-      const response = await dispatch(deleteDynamicResource({
-       resourceType:`deleteEmployeeAttribute?attribute=${roles}&value=${updateDepartment}`
-      }))
+      const response = await dispatch(
+        deleteDynamicResource({
+          resourceType: `deleteEmployeeAttribute?attribute=${roles}&value=${updateDepartment}`,
+        })
+      );
       if (response?.payload?.data?.status === 200) {
         await dispatch(
           fetchDynamicResource({
@@ -900,7 +898,6 @@ const ModalComponent = ({
       toast.error(error, "Error deleting department:");
     }
   };
-
 
   const getCancelText = (selectedProp, role) => {
     const suitRemoveProps = selectedData ? Object.keys(selectedData).length : 0;
@@ -977,6 +974,7 @@ const ModalComponent = ({
       {
         auction_winner_details: "Approve",
         confirmation_modal: "Confirm",
+        bid_confirmation_modal: "Yes",
         suretyCreation: "Approve",
         chargeCreation: "Save",
         removalCreation: "Submit",
@@ -1036,6 +1034,7 @@ const ModalComponent = ({
       {
         auction_winner_details: onSubmit,
         confirmation_modal: onSubmit,
+        bid_confirmation_modal: onSubmit,
         suretyCreation: null,
         chargeCreation: null,
         removalCreation: null,
@@ -1052,9 +1051,8 @@ const ModalComponent = ({
         deptDeletion: handleAttributeDelete,
         desgDeletion: handleAttributeDelete,
         roleDeletion: handleAttributeDelete,
-        suitRemovalCreation: (handleRemovalSubmit && !selectedData)
-          ? handleRemovalSubmit
-          : onSubmit,
+        suitRemovalCreation:
+          handleRemovalSubmit && !selectedData ? handleRemovalSubmit : onSubmit,
       }[selectedProp] || null
     );
   };
@@ -1067,6 +1065,14 @@ const ModalComponent = ({
   };
 
   const customHeight = heightMapping[selectedProp] || height || "60vh";
+
+  const handlePreview = () => {
+    setIsOpen(true);
+  };
+
+  const closeModal = () => {
+    setIsOpen(false);
+  };
 
   return (
     <>
@@ -1149,7 +1155,7 @@ const ModalComponent = ({
                     label={"Lot No"}
                     size={"small"}
                   />
-                </Grid>               
+                </Grid>
                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                   <InputComponent
                     value={selectedData?.chit_amount}
@@ -1190,7 +1196,7 @@ const ModalComponent = ({
                     size={"small"}
                   />
                 </Grid>
-                
+
                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                   <InputComponent
                     value={selectedData?.total_dividend}
@@ -1222,6 +1228,50 @@ const ModalComponent = ({
                     label={"Status"}
                     size={"small"}
                   />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <div>
+                    <InputComponent
+                      isLabel
+                      label={"Screenshot"}
+                      size={"small"}
+                      onClick={handlePreview}
+                      placeholder={"Click to Preview Image"}
+                    />
+                    {isOpen && (
+                      <div
+                        style={{
+                          position: "fixed",
+                          top: 0,
+                          left: 0,
+                          width: "100%",
+                          height: "100%",
+                          background: "rgba(0,0,0,0.5)",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          zIndex: 1000,
+                        }}
+                        onClick={closeModal}
+                      >
+                        <div
+                          style={{
+                            background: "#fff",
+                            padding: "10px",
+                            borderRadius: "8px",
+                            position: "relative",
+                          }}
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <img
+                            src="https://img.mipon.org/wp-content/uploads/2019/12/14094031/logo-cover-website.png"
+                            alt="Preview"
+                            style={{ width: "500px", height: "auto" }}
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </Grid>
               </Grid>
             )}
@@ -1688,7 +1738,8 @@ const ModalComponent = ({
                     value={
                       transferQuery?.received_amount === 0
                         ? "0"
-                        : transferQuery?.received_amount || selectedData?.received_amount 
+                        : transferQuery?.received_amount ||
+                          selectedData?.received_amount
                     }
                     disabled
                     number
@@ -1703,7 +1754,8 @@ const ModalComponent = ({
                     value={
                       transferQuery?.remaining_amount === 0
                         ? "0"
-                        : transferQuery?.remaining_amount || selectedData?.remaining_amount 
+                        : transferQuery?.remaining_amount ||
+                          selectedData?.remaining_amount
                     }
                     disabled
                     number
@@ -1718,7 +1770,8 @@ const ModalComponent = ({
                     value={
                       transferQuery?.installment_due === 0
                         ? "0"
-                        : transferQuery?.installment_due || selectedData?.installment_due 
+                        : transferQuery?.installment_due ||
+                          selectedData?.installment_due
                     }
                     disabled
                     number
@@ -1735,7 +1788,7 @@ const ModalComponent = ({
                         value={
                           transferQuery?.duration === 0
                             ? "0"
-                            : transferQuery?.duration || selectedData?.duration 
+                            : transferQuery?.duration || selectedData?.duration
                         }
                         disabled
                       />
@@ -1749,7 +1802,8 @@ const ModalComponent = ({
                         value={
                           transferQuery?.latest_paid_insNo === 0
                             ? "0"
-                            : transferQuery?.latest_paid_insNo || selectedData?.latest_paid_insNo 
+                            : transferQuery?.latest_paid_insNo ||
+                              selectedData?.latest_paid_insNo
                         }
                         disabled
                       />
@@ -1908,7 +1962,7 @@ const ModalComponent = ({
                       onClick={handleAddInput}
                     />
                   </div>
-                  {inputFields.map((field,index) => (
+                  {inputFields.map((field, index) => (
                     <div
                       key={field.id}
                       style={{
@@ -2010,7 +2064,7 @@ const ModalComponent = ({
                       onClick={handleAddInput}
                     />
                   </div>
-                  {inputFields.map((field,index) => (
+                  {inputFields.map((field, index) => (
                     <div
                       key={field.id}
                       style={{
@@ -2018,7 +2072,7 @@ const ModalComponent = ({
                         gap: 8,
                         padding: "6px 0px",
                         alignItems: "center",
-                        justifyContent:"space-between"
+                        justifyContent: "space-between",
                       }}
                     >
                       <InputComponent
@@ -2076,7 +2130,7 @@ const ModalComponent = ({
                       onClick={handleAddInput}
                     />
                   </div>
-                  {inputFields.map((field,index) => (
+                  {inputFields.map((field, index) => (
                     <div
                       key={field.id}
                       style={{
@@ -2084,7 +2138,7 @@ const ModalComponent = ({
                         gap: 8,
                         padding: "6px 0px",
                         alignItems: "center",
-                        justifyContent:"space-between"
+                        justifyContent: "space-between",
                       }}
                     >
                       <InputComponent
@@ -2144,7 +2198,7 @@ const ModalComponent = ({
                       onClick={handleAddInput}
                     />
                   </div>
-                  {inputFields.map((field,index) => (
+                  {inputFields.map((field, index) => (
                     <div
                       key={field.id}
                       style={{
@@ -2152,7 +2206,7 @@ const ModalComponent = ({
                         gap: 8,
                         padding: "6px 0px",
                         alignItems: "center",
-                        justifyContent:"space-between"
+                        justifyContent: "space-between",
                       }}
                     >
                       <InputComponent
@@ -2513,15 +2567,16 @@ const ModalComponent = ({
               marginTop: "2rem",
             }}
           >
-            {getCancelText(selectedProp, role) && (
-              <TouchButton
-                text={getCancelText(selectedProp, role)}
-                error
-                onClick={getCancelAction(selectedProp)}
-                size="small"
-                touchStyle={{ padding: "6px 16px" }}
-              />
-            )}
+            {getCancelText(selectedProp, role) &&
+              selectedProp !== "spinnerModal" && (
+                <TouchButton
+                  text={getCancelText(selectedProp, role)}
+                  error
+                  onClick={getCancelAction(selectedProp)}
+                  size="small"
+                  touchStyle={{ padding: "6px 16px" }}
+                />
+              )}
             {getActionText(selectedProp, role, selectedData) && (
               <TouchButton
                 success

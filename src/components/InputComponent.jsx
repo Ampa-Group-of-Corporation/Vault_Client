@@ -34,7 +34,8 @@ const InputComponent = ({
   letter,
   maxLength,
   pan,
-  inputProps
+  inputProps,
+  onClick
 }) => {
   const [isvisible, setIsVisible] = useState(false);
   const [localError, setLocalError] = useState(null);
@@ -131,6 +132,7 @@ const InputComponent = ({
         size={size}
         name={name}
         onChange={handleInputChange}
+        onClick={onClick}
         multiline={multiline}
         disabled={disabled}
         onKeyPress={onKeyPress}
@@ -145,6 +147,7 @@ const InputComponent = ({
           fontSize: "14px",
           fontWeight: "300",
           fontFamily: "Cambria",
+          cursor: "pointer",
           // borderColor:style?.borderColor,
           "& .MuiOutlinedInput-root": {
             "& fieldset": {

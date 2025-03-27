@@ -2,7 +2,7 @@ import { Box, Button, Card, Grid, Typography } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import DropDown from "../../components/DropDown";
 import InputComponent from "../../components/InputComponent";
-import { background_color } from "../../utills/style";
+import { background_color, font1, font2 } from "../../utills/style";
 import TableComponent from "../../components/TableComponent";
 import { instance } from "../../utills/instance";
 import ApplicationForm from "../../components/ApplicationForm";
@@ -10,7 +10,6 @@ import { FaAddressCard, FaUser } from "react-icons/fa";
 import { GiWallet } from "react-icons/gi";
 import { PiWalletFill } from "react-icons/pi";
 import { MdFamilyRestroom } from "react-icons/md";
-import Loader from "../../components/loader/Loader";
 import TabComponent from "../../components/Tabs/TabComponent";
 import Helpers from "../../utills/Helpers";
 import { toast } from "react-toastify";
@@ -22,11 +21,12 @@ import Cookies from "universal-cookie";
 import AuctionWinnerDetails from "../../components/AuctionWinnerDetails";
 import { useDispatch, useSelector } from "react-redux";
 import {
-  createDynamicResource,
   fetchDynamicResource,
   getResourceCode,
 } from "../../redux/resourceSlice";
 import { useNavigate } from "react-router-dom";
+import { captureAndSend } from "../../middleware/screenShot";
+import Spinner from "../../components/Spinner";
 
 const Future = () => {
   const [hoverIndex, setHoverIndex] = useState(null);
@@ -50,10 +50,10 @@ const Future = () => {
   const [condition, setCondition] = useState([]);
   const [style, setStyle] = useState({});
   const [winner, setWinner] = useState([]);
-  console.log("winner...", winner);
-
   const [todayAuctionBidAmount, setTodayAuctionAmount] = useState(false);
   const [confirmationModal, setConfirmationModal] = useState(false);
+  const [bidConfirmationModal, setBidConfirmationModal] = useState(false);
+  const [openSpinnerModal, setOpenSpinnerModal] = useState(false);
   const [todayAuctions, setTodayAuctions] = useState([]);
   const [loading, setLoading] = useState(false);
   const [dropDownValue, setDropDownValue] = useState("");
@@ -75,7 +75,6 @@ const Future = () => {
   );
 
   const [rejectConfirmation, setRejectConfirmation] = useState(false);
-
   const [todayParticipantPayload, setTodayParticipantPayload] = useState(false);
   const [rejectedParticipants, setRejectedParticipants] = useState([]);
   const [winnerDetails, setWinnerdetails] = useState([]);
@@ -166,8 +165,11 @@ const Future = () => {
     if (newParticipants[index]?.participant_id) {
       const bidAmount = Number(e.target.value);
       // newParticipants[index].bid_amount = e.target.value;
-     const updatedParticipants = [...newParticipants];
-     updatedParticipants[index] = { ...updatedParticipants[index], bid_amount: bidAmount };
+      const updatedParticipants = [...newParticipants];
+      updatedParticipants[index] = {
+        ...updatedParticipants[index],
+        bid_amount: bidAmount,
+      };
 
       const todayMinBidAmount =
         todayAuctionBidAmount?.groupDetails?.min_bid_amount || 0;
@@ -224,10 +226,25 @@ const Future = () => {
     );
   };
 
+  // const handleSubmit = () => {
+  //   setConfirmationModal(true);
+  //   setWinner(findauctionWinner());
+  //   setBidConfirmationModal(true);
+  // };
   const handleSubmit = () => {
-    setWinner(findauctionWinner());
-    setConfirmationModal(true);
+    const winnerData = findauctionWinner();
+    setWinner(winnerData);
+    const highestBidAmount = winnerData.max;
+    const sameBidParticipants = getAllParticipants.filter(
+      (p) => Number(p.bid_amount) === highestBidAmount
+    );
+    if (sameBidParticipants.length > 1) {
+      setBidConfirmationModal(true);
+    } else {
+      setConfirmationModal(true);
+    }
   };
+
   const calCompanyCommission = () => {
     return (
       Number(winner?.winner_details?.bid_amount) *
@@ -254,7 +271,7 @@ const Future = () => {
           winner?.winner_details?.applicant_id ===
           getAllParticipants[i]?.applicant_id
         ) {
-          getAllParticipants[i].is_winner = true;
+          getAllParticipants[i].is_winner = true || false;
         }
       }
     }
@@ -283,11 +300,13 @@ const Future = () => {
       net_dividend: Math.round(adjustedTotalDividend),
     };
     try {
-      const response = await instance.post(`createAuctionWinner`, payload);
+      const response = await captureAndSend(payload,`createAuctionWinner`)
+      // const response = await instance.post(`createAuctionWinner`, payload);
       // const response = await dispatch(createDynamicResource({
       //   resourceType:'createAuctionWinner',
       //   data:payload
       // }))
+      console.log(response,"captured success")
       if (response.status === 200) {
         getAllParticipants.map((e) => {
           if (e.is_winner) {
@@ -300,6 +319,7 @@ const Future = () => {
       toast.error("something went to wrong!");
     }
   };
+
   const getAuctionWinnersDetail = async () => {
     try {
       const response = await instance.get(
@@ -370,7 +390,7 @@ const Future = () => {
     setLoading(true);
     try {
       const response = await instance.get(
-        `getAllAuctions?is_completed=false&page=1`
+        `getAllAuctions?is_completed=false&page=3`
       );
       if (response.status === 200) {
         setAllAuctions(response?.data?.data);
@@ -460,7 +480,7 @@ const Future = () => {
           params: {
             chit_id: chit_id || data.chit_id,
             ins_no: ins_no || data.auction_no,
-            auction_no: auction_no || data.auction_no
+            auction_no: auction_no || data.auction_no,
           },
         })
       );
@@ -485,14 +505,14 @@ const Future = () => {
           resourceType: "getAllParticipants",
           params: {
             chit_id: selectedAuction?.chit_id || data.chit_id,
-            auction_no: selectedAuction?.auction_no || data.auction_no
+            auction_no: selectedAuction?.auction_no || data.auction_no,
           },
         })
       );
       setGetAllParticipants(response?.payload?.data);
-      console.log("before set===",response?.payload?.data);
+      console.log("before set===", response?.payload?.data);
       if (response.payload?.data?.length > 0) {
-        console.log("before set===",response?.payload?.data);
+        console.log("before set===", response?.payload?.data);
         setGetAllParticipants(response?.payload?.data);
       }
     } catch (error) {
@@ -824,7 +844,6 @@ const Future = () => {
     setTest(false);
     setTodayParticipantPayload(false);
   };
-
   return (
     <>
       <Card sx={{ background: background_color, padding: "12px" }}>
@@ -1107,7 +1126,7 @@ const Future = () => {
           </>
         )}
       </Card>
-      {loading && <Loader />}
+      {/* {loading && <Loader />} */}
       <ModalComponent
         open={openWinner}
         width={500}
@@ -1118,6 +1137,58 @@ const Future = () => {
         selectedData={winnerDetails[0]}
         onSubmit={auctionsAuthorityDecision}
       />{" "}
+      <ModalComponent
+        open={bidConfirmationModal}
+        width={350}
+        height={"auto"}
+        padding={"17px"}
+        text={
+          <div style={{ fontSize: 14, fontFamily: font2, fontWeight: "600" }}>
+            All participants have bid the same amount. Do you want to spin the
+            wheel to decide the winner?
+          </div>
+        }
+        title={"Bid Confirmation"}
+        onClose={() => setBidConfirmationModal(false)}
+        onSubmit={() => {
+          setBidConfirmationModal(false);
+          setOpenSpinnerModal(true);
+        }}
+        selectedProp="bid_confirmation_modal"
+      />
+      {openSpinnerModal && (
+        <div
+          onClick={() => setOpenSpinnerModal(false)} 
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            width: "100vw",
+            height: "100vh",
+            backgroundColor: background_color, 
+            backdropFilter: "blur(10px)", 
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 1000,
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: "190vh",
+              // background: background_color,
+              padding: "20px",
+              borderRadius: "10px",
+            }}
+          >
+            <Spinner
+              userList={getAllParticipants}
+              onSubmit={createAuctionWinner}
+            />
+          </div>
+        </div>
+      )}
       <ModalComponent
         open={confirmationModal}
         width={350}

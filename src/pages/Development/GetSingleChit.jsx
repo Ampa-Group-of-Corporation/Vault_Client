@@ -47,7 +47,7 @@ export default function GetSingleChit() {
     if (!getAllBranch) {
       dispatch(fetchDynamicResource({ resourceType: "getAllBranches" }));
     }
-  }, [getAllBranch]);
+  }, [dispatch,getAllBranch]);
 
   const branch = getAllBranch?.branches?.map((item) => ({
     id: item?.id,
