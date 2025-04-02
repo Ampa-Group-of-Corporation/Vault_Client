@@ -533,7 +533,7 @@ const Application = () => {
           color="rgb(228, 187, 109)"
         />
       ),
-      name: "surety_to_others",
+      name: "final_payment_surety",
     },
     {
       icon: (
@@ -544,15 +544,6 @@ const Application = () => {
       ),
       name: "family_chit_details",
     },
-    // {
-    //   icon: (
-    //     <IoDocuments
-    //       size={hoverIndex === 5 ? 25 : 20}
-    //       color="rgb(228, 187, 109)"
-    //     />
-    //   ),
-    //   name: "document_details",
-    // },
   ];
 
   const ReconsiderApp = applications?.filter(

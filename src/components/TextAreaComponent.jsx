@@ -17,7 +17,7 @@ const TextAreaComponent = ({ textAreaLabel, size, labelStyle, error, name, value
         style={{
           width: "100%",
           display: "block",
-          background: "rgba(255,255,255,0.07)",
+          background: "rgb(49 57 108)",
           borderRadius: "3px",
           padding: "8px",
           marginTop: "5.8px",

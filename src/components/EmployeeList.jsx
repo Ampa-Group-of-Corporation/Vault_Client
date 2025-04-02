@@ -14,6 +14,7 @@ import ApplicationForm from "./ApplicationForm";
 import { FaAddressCard, FaTv, FaUser } from "react-icons/fa";
 import { IoDocumentAttach } from "react-icons/io5";
 import { IoIosArrowBack } from "react-icons/io";
+import { HiUserRemove } from "react-icons/hi";
 import local from "../utills/LocalDatabase";
 import TouchButton from "./Buttons/TouchButton";
 
@@ -32,7 +33,7 @@ const EmployeeList = () => {
   );
   const loading = useSelector((state) => state.resource.loading);
   const [selectedDate, setSelectedDate] = useState(null);
-  const [filterDate, setFilterDate] = useState(false);
+  const [employeeType, setEmployeeType] = useState(false);
   const [search, setSearch] = useState(null);
   const [hoverIndex, setHoverIndex] = useState(null);
   const dispatch = useDispatch();
@@ -41,6 +42,12 @@ const EmployeeList = () => {
     id: item.id,
     name: item.branch,
   }));
+
+  const employeeList = [
+    { id: 1, name: "Active Employee" },
+    { id: 2, name: "Relived Employee" },
+  ];
+
   const arr = [
     {
       icon: (
@@ -73,6 +80,15 @@ const EmployeeList = () => {
         />
       ),
       name: "document_details",
+    },
+    {
+      icon: (
+        <HiUserRemove
+          size={hoverIndex === 4 ? 25 : 20}
+          color="rgb(228, 187, 109)"
+        />
+      ),
+      name: "relieving_details",
     },
   ];
 
@@ -146,6 +162,7 @@ const EmployeeList = () => {
     setSubModules("");
     setSearch("");
     setSelectedDate(null);
+    setEmployeeType("")
   };
 
   return (
@@ -185,12 +202,13 @@ const EmployeeList = () => {
                   />
                 </Grid>
                 <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
-                  <DateComponent
-                    label={"Date"}
-                    reset={filterDate}
-                    setDate={setFilterDate}
-                    value={selectedDate}
-                    onChange={handleDateChange}
+                <DropDown
+                    isLabel
+                    label={"Employee Type"}
+                    isSearch
+                    data={employeeList}
+                    value={employeeType}
+                    onChange={(e) => setEmployeeType(e.target.value)}
                   />
                 </Grid>
                 <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
@@ -198,13 +216,6 @@ const EmployeeList = () => {
                     text={"Reset"}
                     error
                     onClick={handleReset}
-                    touchStyle={{
-                      width: 150,
-                      background: bg_color,
-                      "&:hover": {
-                        background: bg_color,
-                      },
-                    }}
                   />
                 </Grid>
               </Grid>

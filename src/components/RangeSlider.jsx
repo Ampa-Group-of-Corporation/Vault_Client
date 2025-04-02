@@ -48,29 +48,15 @@ function ValueLabelComponent(props) {
   );
 }
 
-export default function RangeSlider({ onChange, rangeLabel, rangeStyle }) {
-  const [value, setValue] = useState(["0", 100]);
+export default function RangeSlider({ onChange, rangeLabel, rangeStyle, sliderValue }) {
+  
+  const [value, setValue] = useState(sliderValue);
 
   const handleSliderChange = (event, newValue) => {
     setValue(newValue);
     onChange && onChange(event, newValue);
   };
 
-  const handleMinInputChange = (event) => {
-    const newMin = Math.max(
-      0,
-      Math.min(parseInt(event.target.value, 10), value[1] - 1)
-    );
-    setValue([newMin, value[1]]);
-  };
-
-  const handleMaxInputChange = (event) => {
-    const newMax = Math.min(
-      100,
-      Math.max(parseInt(event.target.value, 10), value[0] + 1)
-    );
-    setValue([value[0], newMax]);
-  };
   return (
     <Box
       pl={2}

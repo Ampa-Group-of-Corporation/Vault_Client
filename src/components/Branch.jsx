@@ -98,19 +98,6 @@ const Branch = () => {
         }}
       >
         <Box>
-          <div>
-            <h2
-              style={{
-                textAlign: "center",
-                fontWeight: "600",
-                fontSize: "20px",
-                color: text_color,
-                fontFamily: "cambria",
-              }}
-            >
-              Branch
-            </h2>
-          </div>
           <Grid
             container
             spacing={2}
