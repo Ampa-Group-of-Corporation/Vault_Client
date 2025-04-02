@@ -79,7 +79,7 @@ const Proposed = () => {
       id: 2,
       head: "proposed_date",
       transform: (e) => {
-        return moment(e).format("DD-MM-YYYY");
+        return moment(e).utc().format("DD-MM-YYYY");
       },
     },
     {

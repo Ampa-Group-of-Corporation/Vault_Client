@@ -300,6 +300,7 @@ const Application = () => {
     setSelectedRemoval(data);
   };
   const RemovalApp = applications?.filter((app) => app?.remove_app == true);
+
   // const getRemoval =
   //   useSelector((state) =>
   //     getResourceCode(state, "getOneRemovedApplication")
@@ -312,7 +313,6 @@ const Application = () => {
   //     })
   //   );
   // }, [dispatch]);
-
 
 
   const removalFilter =

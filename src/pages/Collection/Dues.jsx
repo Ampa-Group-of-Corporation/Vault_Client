@@ -84,15 +84,16 @@ export default function Dues() {
   };
 
   useEffect(() => {
-    if (!application)
+    if (!application){
       dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
-  }, [application]);
+    }
+  }, [dispatch,application]);
 
   useEffect(() => {
     if (!getAllUnpaid) {
       dispatch(fetchDynamicResource({ resourceType: "getAllUnpaidDues" }));
     }
-  }, [getAllUnpaid]);
+  }, [dispatch,getAllUnpaid]);
 
   const applicationChitMatch = getAllUnpaid?.installments?.filter((e) => {
     const chitIdMatch = filterState?.filteredall

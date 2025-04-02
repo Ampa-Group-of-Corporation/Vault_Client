@@ -80,8 +80,9 @@ export default function Dues() {
   };
 
   useEffect(() => {
-    if (!application)
+    if (!application){
       dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
+    }
   }, [dispatch,application]);
 
   useEffect(() => {
@@ -89,7 +90,7 @@ export default function Dues() {
       dispatch(fetchDynamicResource({ resourceType: "getAllUnpaidDues" }));
     }
   }, [dispatch,getAllUnpaid]);
-  console.log(local,"local.allAplicationHeading");
+  
   const applicationChitMatch = local.paymentDummyData.filter((e) => {
     const chitIdMatch = filterState?.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())

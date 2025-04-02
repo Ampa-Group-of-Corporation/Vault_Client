@@ -127,7 +127,7 @@ const Completed = () => {
       id: 5,
       head: "auction_date",
       transform: (e) => {
-        return moment(e).format("DD-MM-YYYY");
+        return moment(e).utc().format("DD-MM-YYYY");
       },
     },
     { id: 6, head: "auction_status" },

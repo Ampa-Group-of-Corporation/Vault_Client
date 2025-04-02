@@ -1,15 +1,16 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import * as am5 from "@amcharts/amcharts5";
 import * as am5xy from "@amcharts/amcharts5/xy";
 import am5themes_Animated from "@amcharts/amcharts5/themes/Animated";
 
 const ChartComponent = () => {
+  const chartRef = useRef(null);
+
   useEffect(() => {
-    let root = am5.Root.new("chartdiv");
-
-    root._logo.dispose();
-
+    if (!chartRef.current) return; 
+    let root = am5.Root.new(chartRef.current);
     root.setThemes([am5themes_Animated.new(root)]);
+    root._logo.dispose(); // Removes amCharts branding logo
 
     let chart = root.container.children.push(
       am5xy.XYChart.new(root, {
@@ -19,53 +20,12 @@ const ChartComponent = () => {
         layout: root.verticalLayout,
       })
     );
-
     let data = [
-      {
-        name: "Ananth",
-        pending: 10,
-        cancel: 3,
-        total_application: 50,
-        transferred: 15,
-        collected: 30,
-        distributed: 25,
-      },
-      {
-        name: "Kalai",
-        pending: 8,
-        cancel: 2,
-        total_application: 40,
-        transferred: 12,
-        collected: 28,
-        distributed: 20,
-      },
-      {
-        name: "Vasan",
-        pending: 12,
-        cancel: 4,
-        total_application: 55,
-        transferred: 18,
-        collected: 35,
-        distributed: 28,
-      },
-      {
-        name: "Gowtham",
-        pending: 9,
-        cancel: 5,
-        total_application: 45,
-        transferred: 10,
-        collected: 32,
-        distributed: 22,
-      },
-      {
-        name: "Nizaara",
-        pending: 7,
-        cancel: 3,
-        total_application: 38,
-        transferred: 14,
-        collected: 25,
-        distributed: 18,
-      },
+      { name: "Ananth", pending: 10, cancel: 3, transferred: 15, collected: 30, distributed: 25 },
+      { name: "Kalai", pending: 8, cancel: 2, transferred: 12, collected: 28, distributed: 20 },
+      { name: "Vasan", pending: 12, cancel: 4, transferred: 18, collected: 35, distributed: 28 },
+      { name: "Gowtham", pending: 9, cancel: 5, transferred: 10, collected: 32, distributed: 22 },
+      { name: "Nizaara", pending: 7, cancel: 3, transferred: 14, collected: 25, distributed: 18 },
     ];
 
     let yAxis = chart.yAxes.push(
@@ -82,30 +42,15 @@ const ChartComponent = () => {
 
     yAxis.data.setAll(data);
     yAxis.get("renderer").labels.template.setAll({
-        fill: am5.color("#FFFFFF"), 
-        fontSize:"14px",
-        fontWeight:400
-      });
-
-    // Create X-Axis (Numeric Values)
-    // let xAxis = chart.xAxes.push(
-    //   am5xy.ValueAxis.new(root, {
-    //     renderer: am5xy.AxisRendererX.new(root, {
-    //       strokeOpacity: 0.1,
-    //     }),
-    //     min: 0,
-    //   })
-    // );
+      fill: am5.color("#FFFFFF"),
+      fontSize: "14px",
+      fontWeight: 400,
+    });
 
     let xAxis = chart.xAxes.push(
       am5xy.ValueAxis.new(root, {
-        renderer: am5xy.AxisRendererX.new(root, {
-          strokeOpacity: 0,
-          minGridDistance: 30,
-          visible: false, 
-        }),
+        renderer: am5xy.AxisRendererX.new(root, { strokeOpacity: 0 }),
         min: 0,
-        visible: false, 
       })
     );
 
@@ -122,11 +67,8 @@ const ChartComponent = () => {
           valueXField: field,
           categoryYField: "name",
           sequencedInterpolation: true,
-          
         })
       );
-
-
 
       series.columns.template.setAll({
         height: am5.percent(100),
@@ -136,19 +78,10 @@ const ChartComponent = () => {
         cornerRadiusTR: 8,
         cornerRadiusBL: 0,
         cornerRadiusTL: 0,
-        tooltipText: "{categoryY}: {valueX}", 
+        tooltipText: "{categoryY}: {valueX}",
         tooltipY: am5.percent(10),
       });
 
-   
-
-      series.columns.template.adapters.add("fill", function (fill, target) {
-        let value = target.dataItem?.get("valueX") || 0;
-        return value > 0 ? am5.color(color) : fill; 
-      });
-      
-    
-     
       series.bullets.push(function () {
         return am5.Bullet.new(root, {
           locationX: 1,
@@ -166,11 +99,8 @@ const ChartComponent = () => {
 
       series.data.setAll(data);
       series.appear();
-
-      return series;
     }
-    
-    // createSeries("total_application", "Total Application", "#B59882");
+
     createSeries("pending", "Pending", "#E4BB6D");
     createSeries("cancel", "Cancel", "#9389FF");
     createSeries("transferred", "Transferred", "#FEF7FF");
@@ -184,20 +114,20 @@ const ChartComponent = () => {
         paddingTop: 20,
       })
     );
+
     legend.data.setAll(chart.series.values);
     legend.labels.template.setAll({
-        fill: am5.color("#fff"), 
-        fontSize: 14,               
-        fontWeight: "400",
-      });
+      fill: am5.color("#fff"),
+      fontSize: 14,
+      fontWeight: "400",
+    });
+
     return () => {
       root.dispose();
     };
   }, []);
 
-  return <div id="chartdiv" style={{ width: "100%", height: "100%"}}></div>;
+  return <div ref={chartRef} style={{ width: "100%", height: "100%" }}></div>;
 };
 
 export default ChartComponent;
-
-

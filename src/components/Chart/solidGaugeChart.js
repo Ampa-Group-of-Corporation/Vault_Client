@@ -1,12 +1,16 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import * as am5 from "@amcharts/amcharts5";
 import * as am5xy from "@amcharts/amcharts5/xy";
 import * as am5radar from "@amcharts/amcharts5/radar";
 import am5themes_Animated from "@amcharts/amcharts5/themes/Animated";
 
 const RadarChart = () => {
+  const chartRef = useRef(null);
+
   useEffect(() => {
-    let root = am5.Root.new("chartdiv");
+    if (!chartRef.current) return;
+
+    let root = am5.Root.new(chartRef.current);
     root._logo.dispose();
     root.setThemes([am5themes_Animated.new(root)]);
 
@@ -17,7 +21,6 @@ const RadarChart = () => {
         innerRadius: am5.percent(20),
         startAngle: -90,
         endAngle: 180,
-
       })
     );
 
@@ -32,12 +35,6 @@ const RadarChart = () => {
       { category: "Govt", value: 68, full: 100, color: "#3498DB" },
     ];
 
-    // let cursor = chart.set(
-    //   "cursor",
-    //   am5radar.RadarCursor.new(root, { behavior: "zoomX" })
-    // );
-    // cursor.lineY.set("visible", false);
-      
     let xRenderer = am5radar.AxisRendererCircular.new(root, {});
     xRenderer.labels.template.setAll({
       radius: 5,
@@ -77,20 +74,6 @@ const RadarChart = () => {
     );
     yAxis.data.setAll(data);
 
-    // Add colored circle before category labels
-    yAxis
-      .get("renderer")
-      .labels.template.adapters.add("text", (text, target) => {
-        let dataItem = target.dataItem;
-        if (dataItem && dataItem.dataContext) {
-          let color = dataItem.dataContext.color;
-          return `${text}   [#${color}] ⬤ [/]`;
-        }
-        return text;
-      });
-
-
-
     let series1 = chart.series.push(
       am5radar.RadarColumnSeries.new(root, {
         xAxis: xAxis,
@@ -121,7 +104,7 @@ const RadarChart = () => {
 
     series2.columns.template.adapters.add("fill", (fill, target) => {
       let dataItem = target.dataItem;
-      if (dataItem && dataItem.dataContext && dataItem.dataContext.color) {
+      if (dataItem?.dataContext?.color) {
         return am5.color(dataItem.dataContext.color);
       }
       return fill;
@@ -129,7 +112,7 @@ const RadarChart = () => {
 
     series2.columns.template.adapters.add("stroke", (stroke, target) => {
       let dataItem = target.dataItem;
-      if (dataItem && dataItem.dataContext && dataItem.dataContext.color) {
+      if (dataItem?.dataContext?.color) {
         return am5.color(dataItem.dataContext.color);
       }
       return stroke;
@@ -146,30 +129,15 @@ const RadarChart = () => {
     series1.appear(1000);
     series2.appear(1000);
     chart.appear(1000, 100);
-    // Add center label
 
-// let centerLabel = chart.plotContainer.children.push(
-//     am5.Label.new(root, {
-//       text: "Chit Prize Payable", // Title Text
-//       fontSize: 16,
-//       fontWeight: "bold",
-//       fill: am5.color("#3498DB"), // White color for visibility
-//       textAlign: "center",
-//       x: am5.percent(38), // Center X
-//       y: am5.p50, // Center Y
-//       centerX: am5.percent(45),
-//       centerY: am5.p50,
-//     })
-//   );
-  
     return () => {
-      root.dispose();
+      if (root) {
+        root.dispose();
+      }
     };
   }, []);
 
-  return <div id="chartdiv" style={{ width: "100%", height: "100%" }}></div>;
+  return <div ref={chartRef} style={{ width: "100%", height: "100%" }} />;
 };
 
 export default RadarChart;
-
-

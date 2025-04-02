@@ -8,7 +8,6 @@ import SearchComponent from "../../components/SearchComponent";
 import DropDown from "../../components/DropDown";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchDynamicResource } from "../../redux/resourceSlice";
-import TouchButton from "../../components/Buttons/TouchButton";
 
 const paidHeading = [
   { id: 1, head: "s_no" },

@@ -44,9 +44,12 @@ body{
   grid-template-columns: 50% 47%;
   place-items: center;
   column-gap: 2.7rem;
-  overflow: hidden;
+  overflow: auto;
   padding-inline: 3rem;
 
+}
+.home::-webkit-scrollbar{
+  width: 0;
 }
 .primary_img{
   width: 625px;
