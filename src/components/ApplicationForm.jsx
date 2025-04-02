@@ -354,6 +354,11 @@ const ApplicationForm = ({
     property_reg_number: "",
     property_reg_date: "",
     final_personal_surety: "",
+    final_amount: "",
+    final_divident: "",
+    remaining_duration: "",
+    final_total: "",
+    settle_amount: "",
     employee_type: "",
     salary_slip:"",
     business_it_paper:"",
@@ -375,9 +380,8 @@ const ApplicationForm = ({
     }));
   };
 
-  console.log(finalSelectedSurity, "finalPersonalSurety");
   const handleFinalSurtySave = () => {
-    alert.toString(finalPaymentSurety);
+    alert(finalPaymentSurety);
   };
 
   const isPropertySecurity =
@@ -5680,13 +5684,20 @@ const ApplicationForm = ({
                                             sm={12}
                                             xs={12}
                                           >
-                                            <DropDown
-                                              isLabel
-                                              label={"Pledged ChitID"}
-                                              size={"small"}
-                                              data={getAllChits}
-                                              onChange={handleSuretyChange}
-                                            />
+                                              <DropDown
+                                          isLabel
+                                          label={"Pledged ChitID"}
+                                          data={getAllChits}
+                                          name={"surety_chit_id"}
+                                          value={
+                                            editApplication?.surety_chit_id
+                                          }
+                                          onChange={handleSuretyChange}
+                                          isSearch
+                                          onScroll={handleScroll}
+                                          loading={loading}
+                                          itemsToShow={itemsToShow}
+                                        />
                                           </Grid>
                                           <Grid
                                             item
@@ -5696,23 +5707,15 @@ const ApplicationForm = ({
                                             sm={12}
                                             xs={12}
                                           >
-                                            <InputComponent
-                                              isLabel
-                                              label="Lot No"
-                                              value={guaranty.lot_no}
-                                              size={"small"}
-                                              onChange={(e) =>
-                                                handleSuretysetChange(
-                                                  index,
-                                                  "lot_no",
-                                                  e.target.value
-                                                )
-                                              }
-                                              // isLabel
-                                              // label={"Lot No"}
-                                              // size={"small"}
-                                              // onChange={handleSuretyChange}
-                                            />
+                                           <DropDown
+                                          isLabel
+                                          label={"Lot No"}
+                                          data={applicantOptions}
+                                          name={"surety_lot_no"}
+                                          value={editApplication?.surety_lot_no}
+                                          onChange={handleSuretyChange}
+                                          isSearch
+                                        />
                                           </Grid>
                                           <Grid
                                             item
@@ -6840,6 +6843,7 @@ const ApplicationForm = ({
                                   {pricedValue !== "Priced" &&
                                     finalSelectedSurity !==
                                       "continuous_property" &&
+                                      finalSelectedSurity !== "full_settlement" &&
                                     editApplication?.surety_type !==
                                       "continuous_property" && (
                                       <>
@@ -6886,7 +6890,10 @@ const ApplicationForm = ({
                                             isSearch
                                           />
                                         </Grid>
-                                        {finalSelectedSurity === "full_settlement" && (
+                                      </>
+                                    )}
+                                     {finalSelectedSurity === "full_settlement" && (
+                                            <>
                                             <Grid
                                               item
                                               xl={6}
@@ -6912,92 +6919,135 @@ const ApplicationForm = ({
                                                 number
                                               />
                                             </Grid>
-                                          )}
-                                           <Grid
-                                          container
-                                          pl={2}
-                                          pt={2}
-                                          spacing={2}
-                                        >
-                                          {SuretysetData.map(
-                                            (guaranty, index) => (
-                                              <Grid
-                                                container
-                                                paddingTop={2}
-                                                spacing={2}
-                                                key={index}
-                                                sx={{
-                                                  border: "2px solid #31396c",
-                                                  padding: "10px",
-                                                  margin: "12px 0px 0px 16px",
-                                                }}
-                                              >
-                                                <Grid
-                                                  item
-                                                  xl={6}
-                                                  lg={6}
-                                                  md={6}
-                                                  sm={12}
-                                                  xs={12}
-                                                >
-                                                  <DateComponent
-                                                    label={"Termination Date"}
-                                                    name={"termination_date"}
-                                                    onChange={
-                                                      handleSuretyChange
-                                                    } 
-                                                  />
-                                                </Grid>
-                                                <Grid
-                                                      item
-                                                      xl={6}
-                                                      lg={6}
-                                                      md={6}
-                                                      sm={12}
-                                                      xs={12}
-                                                    >
-                                                      <InputComponent
-                                                        isLabel
-                                                        label="Settlement Amount"
-                                                        size="small"
-                                                        onChange={
-                                                          handleSuretyChange
-                                                        }
-                                                      />
+                                             <Grid
+                                             container
+                                             pl={2}
+                                             pt={2}
+                                             spacing={2}
+                                           >
+                                             {SuretysetData.map(
+                                               (guaranty, index) => (
+                                                 <Grid
+                                                   container
+                                                   paddingTop={2}
+                                                   spacing={2}
+                                                   key={index}
+                                                   sx={{
+                                                     border: "2px solid #31396c",
+                                                     padding: "10px",
+                                                     margin: "12px 0px 0px 16px",
+                                                   }}
+                                                 > <Grid
+                                                 item
+                                                 xl={6}
+                                                 lg={6}
+                                                 md={6}
+                                                 sm={12}
+                                                 xs={12}
+                                               >
+                                                 <DropDown
+                                                   isLabel
+                                                   label={"Chit Id"}
+                                                   data={getAllChits}
+                                                   name={"surety_chit_id"}
+                                                   value={
+                                                     editApplication?.surety_chit_id
+                                                   }
+                                                   onChange={handleSuretyChange}
+                                                   isSearch
+                                                   onScroll={handleScroll}
+                                                   loading={loading}
+                                                   itemsToShow={itemsToShow}
+                                                 />
+                                               </Grid>
+                                               <Grid
+                                                 item
+                                                 xl={6}
+                                                 lg={6}
+                                                 md={6}
+                                                 sm={12}
+                                                 xs={12}
+                                               >
+                                                 <DropDown
+                                                   isLabel
+                                                   label={"Lot No"}
+                                                   data={applicantOptions}
+                                                   name={"surety_lot_no"}
+                                                   value={
+                                                     editApplication?.surety_lot_no
+                                                   }
+                                                   onChange={handleSuretyChange}
+                                                   isSearch
+                                                 />
+                                               </Grid>
+                                                   <Grid
+                                                     item
+                                                     xl={6}
+                                                     lg={6}
+                                                     md={6}
+                                                     sm={12}
+                                                     xs={12}
+                                                   >
+                                                     <DateComponent
+                                                       label={"Termination Date"}
+                                                       name={"termination_date"}
+                                                       onChange={
+                                                         handleSuretyChange
+                                                       } 
+                                                     />
                                                    </Grid>
-                                                {pricedValue !== "Non-Priced" &&
-                                                  pricedValue !== "Priced" && (
-                                                    <Grid
-                                                      item
-                                                      xl={6}
-                                                      lg={6}
-                                                      md={6}
-                                                      sm={12}
-                                                      xs={12}
-                                                    >
-                                                      <InputComponent
-                                                        isLabel
-                                                        label={"Futur Due"}
-                                                        size={"small"}
-                                                        name={
-                                                          "surety_future_due"
-                                                        }
-                                                        value={
-                                                          editApplication?.surety_future_due
-                                                        }
-                                                        onChange={
-                                                          handleSuretyChange
-                                                        }
-                                                        number
-                                                      />
-                                                    </Grid>
-                                                  )}
-                                              </Grid>
-                                            )
+                                                   <Grid
+                                                         item
+                                                         xl={6}
+                                                         lg={6}
+                                                         md={6}
+                                                         sm={12}
+                                                         xs={12}
+                                                       >
+                                                         <InputComponent
+                                                           isLabel
+                                                           label="Settlement Amount"
+                                                           size="small"
+                                                           name={"settle_amount"}
+                                                           value={finalPaymentSurety.settle_amount}
+                                                           onChange={
+                                                             handleFinalSurety
+                                                           }
+                                                         />
+                                                      </Grid>
+                                                   {(pricedValue !== "Non-Priced" &&
+                                                     pricedValue !== "Priced" ) && (
+                                                       <Grid
+                                                         item
+                                                         xl={6}
+                                                         lg={6}
+                                                         md={6}
+                                                         sm={12}
+                                                         xs={12}
+                                                       >
+                                                         <InputComponent
+                                                           isLabel
+                                                           label={"Futur Due"}
+                                                           size={"small"}
+                                                           name={
+                                                             "surety_future_due"
+                                                           }
+                                                           value={
+                                                             editApplication?.surety_future_due
+                                                           }
+                                                           onChange={
+                                                             handleSuretyChange
+                                                           }
+                                                           number
+                                                         />
+                                                       </Grid>
+                                                     )}
+                                                 </Grid>
+                                               )
+                                             )}
+                                           </Grid>
+                                           </>
                                           )}
-                                        </Grid>
-                                      </>
-                                    )}
                                   {(pricedValue === "Non-Priced" && finalSelectedSurity == "chit_undertaking") && (
                                     <Grid
                                       container
@@ -7038,8 +7088,10 @@ const ApplicationForm = ({
                                         <InputComponent
                                           isLabel
                                           label={"Amount"}
+                                          name={"final_amount"}
+                                          value={finalPaymentSurety.final_amount}
                                           size={"small"}
-                                          onChange={handleSuretyChange}
+                                          onChange={handleFinalSurety}
                                           number
                                         />
                                       </Grid>
@@ -7054,8 +7106,10 @@ const ApplicationForm = ({
                                         <InputComponent
                                           isLabel
                                           label={"Divident"}
+                                          name={"final_divident"}
+                                          value={finalPaymentSurety.final_divident}
                                           size={"small"}
-                                          onChange={handleSuretyChange}
+                                          onChange={handleFinalSurety}
                                           number
                                         />
                                       </Grid>
@@ -7071,13 +7125,15 @@ const ApplicationForm = ({
                                           isLabel
                                           label={"Total"}
                                           size={"small"}
-                                          onChange={handleSuretyChange}
+                                          name={"final_total"}
+                                          value={finalPaymentSurety.final_total}
+                                          onChange={handleFinalSurety}
                                           number
                                         />
                                       </Grid>
                                     </Grid>
                                   )}
-                                  {["final_settlement","chit_undertaking"].includes(finalSelectedSurity) && (
+                                  {(["final_settlement","chit_undertaking"].includes(finalSelectedSurity) && pricedValue !== "Priced") && (
                                       <Grid
                                         item
                                         xl={6}
@@ -7088,7 +7144,7 @@ const ApplicationForm = ({
                                       >
                                         <InputComponent
                                           isLabel
-                                          label={"Futur Due"}
+                                          label={"Future Due"}
                                           size={"small"}
                                           name={"surety_future_due"}
                                           value={
@@ -7113,11 +7169,11 @@ const ApplicationForm = ({
                                             isLabel
                                             label={"Remaining Duration"}
                                             size={"small"}
-                                            name={"surety_future_due"}
+                                            name={"remaining_duration"}
                                             value={
-                                              editApplication?.surety_future_due
+                                              finalPaymentSurety.remaining_duration
                                             }
-                                            onChange={handleSuretyChange}
+                                            onChange={handleFinalSurety}
                                             number
                                           />
                                         </Grid>
@@ -7206,7 +7262,7 @@ const ApplicationForm = ({
                                                 isLabel
                                                 label={"Settlement Amount"}
                                                 size={"small"}
-                                                onChange={handleSuretyChange}
+                                                onChange={handleFinalSurety}
                                               />
                                             </Grid>
                                           </Grid>
