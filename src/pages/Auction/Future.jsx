@@ -21,6 +21,7 @@ import Cookies from "universal-cookie";
 import AuctionWinnerDetails from "../../components/AuctionWinnerDetails";
 import { useDispatch, useSelector } from "react-redux";
 import {
+  createDynamicResource,
   fetchDynamicResource,
   getResourceCode,
 } from "../../redux/resourceSlice";
@@ -300,8 +301,8 @@ const Future = () => {
       net_dividend: Math.round(adjustedTotalDividend),
     };
     try {
-      const response = await captureAndSend(payload,`createAuctionWinner`)
-      // const response = await instance.post(`createAuctionWinner`, payload);
+      // const response = await captureAndSend(payload,`createAuctionWinner`)
+      const response = await instance.post(`createAuctionWinner`, payload);
       // const response = await dispatch(createDynamicResource({
       //   resourceType:'createAuctionWinner',
       //   data:payload
@@ -527,6 +528,10 @@ const Future = () => {
     {
       id: 2,
       name: "Auctions Hall",
+    },
+    {
+      id: 3,
+      name: "Auctions Members",
     },
   ];
 
@@ -924,6 +929,17 @@ const Future = () => {
                 <TouchButton text={"Submit"} onClick={handleSubmit} />
               </>
             )}
+            {selectedTab === 2 && (
+              <>
+                <TableComponent
+                  heading={AuctionsHallHeading}
+                  rows={getAllParticipants}
+                  disSelect={disSelect}
+                  setDisSelect={setDisSelect}
+                />
+                <TouchButton text={"Submit"} onClick={handleSubmit} />
+              </>
+            )}
           </>
         ) : todayParticipantPayload ? (
           <>
@@ -1199,21 +1215,21 @@ const Future = () => {
             <div>
               Confirming submission for this <br />
               Chit Id:{" "}
-              <strong style={{ fontSize: "13px" }}>
+              <strong style={{ fontSize: "16px" }}>
                 {winner?.winner_details?.chit_id}
               </strong>
             </div>
 
             <div>
               Auction No:{" "}
-              <strong style={{ fontSize: "13px" }}>
+              <strong style={{ fontSize: "16px" }}>
                 {winner?.winner_details?.auction_no}
               </strong>
             </div>
 
             <div>
               Winner Full Name:{" "}
-              <strong style={{ fontSize: "13px" }}>
+              <strong style={{ fontSize: "16px" }}>
                 {winner?.winner_details?.full_name}
               </strong>
             </div>

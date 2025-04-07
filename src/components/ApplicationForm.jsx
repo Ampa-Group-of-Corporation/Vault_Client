@@ -1021,7 +1021,7 @@ const ApplicationForm = ({
             params: {
               applicant_id: selectedData?.applicant_id,
               chit_id: selectedData?.chit_id,
-              replacement_for_transfer: selectedData?.replacement_for_transfer,
+              // replacement_for_transfer: selectedData?.replacement_for_transfer,
             },
           })
         );
@@ -7563,7 +7563,7 @@ const ApplicationForm = ({
                                     xs={6}
                                     mt={8}
                                   >
-                                    {role === "General Manager-Development" ? (
+                                    {role === "Senior Manager-Development" ? (
                                       <Box
                                         sx={{ float: "right" }}
                                         onClick={handleFinalApproval}
