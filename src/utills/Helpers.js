@@ -14,21 +14,20 @@ class Helpers {
           ?.replace(/ /g, "_")
           ?.replace(/[^a-z_]/g, "");
   };
-
   transformString = (input) => {
     let words = input?.split("_");
     let transformed = words
       ?.map((word) => word?.charAt(0)?.toUpperCase() + word?.slice(1))
       ?.join(" ");
     return transformed;
-  }
-toCapitalize=(str)=>{
- return str!==undefined&& str.charAt(0)?.toUpperCase() + str.slice(1)
-// console.log("helper functions...", str)
-}
-sequenceNumber=(length)=>{
-  return Array.from({length},(_,index)=>index+1)
-}
+  };
+  toCapitalize = (str) => {
+    return str !== undefined && str.charAt(0)?.toUpperCase() + str.slice(1);
+    // console.log("helper functions...", str)
+  };
+  sequenceNumber = (length) => {
+    return Array.from({ length }, (_, index) => index + 1);
+  };
   constructor() {
     this.defaultOptions = {
       position: "top-center",
@@ -52,7 +51,6 @@ sequenceNumber=(length)=>{
     toast.success(message, {
       ...this.defaultOptions,
       ...options,
-      
     });
   }
 
@@ -81,18 +79,18 @@ sequenceNumber=(length)=>{
     };
     const match = chitId.match(/^MC(\d+(\.\d+)?)([A-Za-z])\/.*/);
     if (match) {
-      const numericPart = parseFloat(match[1]); 
-      const unit = match[3]; 
-  
+      const numericPart = parseFloat(match[1]);
+      const unit = match[3];
+
       if (ConversionValue.hasOwnProperty(unit)) {
         return numericPart * ConversionValue[unit];
       }
     }
     return null;
   };
-  
-   convertToNumericValue = (value) => {
-    console.log("-=-=-=-=-=-=-=->",value)
+
+  convertToNumericValue = (value) => {
+    console.log("-=-=-=-=-=-=-=->", value);
     const numericPart = parseFloat(value);
 
     const suffix = value?.match(/[a-zA-Z]$/);
@@ -112,7 +110,6 @@ sequenceNumber=(length)=>{
     const suffixChar = suffix[0]?.toUpperCase();
     return numericPart * (multiplier[suffixChar] || 1);
   };
-
 
   toolTipValue = (value) => {
     let statuses = {

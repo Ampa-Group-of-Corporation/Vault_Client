@@ -7,15 +7,71 @@ import ApplicationForm from "../../components/ApplicationForm";
 import { BsCollectionFill } from "react-icons/bs";
 import { FaMoneyCheck } from "react-icons/fa";
 import ModalComponent from "../../components/ModalComponent";
-import { fetchDynamicResource, getResourceCode } from "../../redux/resourceSlice";
+import {
+  fetchDynamicResource,
+  getResourceCode,
+} from "../../redux/resourceSlice";
 import { useDispatch, useSelector } from "react-redux";
 import SearchComponent from "../../components/SearchComponent";
 import DropDown from "../../components/DropDown";
 import { IoIosArrowBack } from "react-icons/io";
 import { instance } from "../../utills/instance";
-import local from "../../utills/LocalDatabase"
+import local from "../../utills/LocalDatabase";
 import TouchButton from "../../components/Buttons/TouchButton";
+import TabComponent from "../../components/Tabs/TabComponent";
 
+const tableHeading = [
+  { id: 1, name: "All" },
+  { id: 2, name: "Application Transfer" },
+  { id: 3, name: "Subscription" },
+  { id: 4, name: "Charges" },
+  { id: 5, name: "BRS" },
+  { id: 6, name: "Individual Charges" },
+];
+
+const commonHead = [
+  { id: 1, head: "id" },
+  { id: 2, head: "branch" },
+  { id: 3, head: "lot_no" },
+  { id: 4, head: "chit_id" },
+  { id: 5, head: "full_name", change: () => "Member Name" },
+];
+
+const app_transfer_head = [
+  ...commonHead,
+  { id: 6, head: "ins_no" },
+  { id: 7, head: "ins_due" },
+];
+
+const app_sub_head = [
+  ...commonHead,
+  { id: 6, head: "ins_no" },
+  { id: 7, head: "amount_type", change: () => "Charge Type" },
+  { id: 8, head: "ins_actual_due", change: () => "Ins Due" },
+];
+
+const app_charges_head = [
+  ...commonHead,
+  { id: 6, head: "amount_type" },
+  { id: 7, head: "ins_actual_due", change: () => "Amount" },
+];
+
+const app_brs_head = [
+  ...commonHead,
+  { id: 6, head: "mode_of_payment", change: () => "Payment Mode" },
+  {
+    id: 7,
+    head: "payment_type",
+    transform: (e) => e?.deposit_bank,
+    change: () => "Deposit Bank",
+  },
+  {
+    id: 8,
+    head: "payment_type",
+    transform: (e) => e?.source_bank || "N/A",
+    change: () => "Source Bank",
+  },
+];
 
 export default function Paid() {
   const [PaidShowForm, setPaidShowForm] = useState(false);
@@ -24,17 +80,22 @@ export default function Paid() {
   const [modalType, setModalType] = useState("");
   const loading = useSelector((state) => state.resource.loading);
   const [hoverIndex, setHoverIndex] = useState(null);
-  const getAllChits = useSelector((state) => getResourceCode(state,"getAllChits"));
-  const getPaid = useSelector((state) => state.resource.globalStore.getAllPaidInstallments);
-  // const getPaid = useSelector((state) => getResourceCode(state,"getAllPaidInstallments"));
-  const [devApplication,setDevApplication] = useState(getPaid)
+  const getAllChits = useSelector((state) =>
+    getResourceCode(state, "getAllChits")
+  );
+  const [selected, setSelected] = useState(0);
+  const getPaid = useSelector(
+    (state) => state.resource.globalStore.getAllPaidInstallments
+  );
+  const [devApplication, setDevApplication] = useState(getPaid);
 
-  const dispatch = useDispatch()
+  const dispatch = useDispatch();
 
   const [filterState, setFilterState] = useState({
     filteredall: "",
     searchFilter: "",
   });
+
   const handleAll = (e) => {
     const chitId = e.target.value;
     setFilterState((prevState) => ({
@@ -50,32 +111,85 @@ export default function Paid() {
     }));
   };
 
-  const applicationChitMatch = getPaid?.installments?.filter((e) => {
-    const chitIdMatch = filterState.filteredall
-      ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
-      : true;
+  const basePaidinstallments = getPaid?.installments || [];
 
-    const filterdName = filterState.searchFilter
-      ? e.full_name?.toLowerCase().includes(filterState.searchFilter)
-      : true;
-    return chitIdMatch && filterdName;
-  });
+  const isSubscription = (item) =>
+    item.amount_type === "monthly_subscription" && item.ins_no !== 0;
+
+  const isChequeOrNEFT = (item) =>
+    item.mode_of_payment === "Cheque" || item.mode_of_payment === "NEFT";
+
+  const filterBySearch = (data) =>
+    data.filter((e) => {
+      const chitMatch = filterState.filteredall
+        ? e.chit_id
+            ?.toLowerCase()
+            .includes(filterState.filteredall.toLowerCase())
+        : true;
+
+      const nameMatch = filterState.searchFilter
+        ? e.full_name
+            ?.toLowerCase()
+            .includes(filterState.searchFilter.toLowerCase())
+        : true;
+
+      return chitMatch && nameMatch;
+    });
+
+  const filteredData = (() => {
+    switch (selected) {
+      case 0:
+        return filterBySearch(basePaidinstallments); // All
+      case 1:
+        return filterBySearch(
+          basePaidinstallments.filter((item) => item.ins_no === 0)
+        ); //Application Transfer
+      case 2:
+        return filterBySearch(
+          basePaidinstallments.filter(
+            (item) => isSubscription(item) && !isChequeOrNEFT(item)
+          )
+        ); // Subscription
+      case 3:
+        return filterBySearch(
+          basePaidinstallments.filter(
+            (item) => isSubscription(item) && isChequeOrNEFT(item)
+          )
+        ); // BRS
+      case 4:
+        return filterBySearch(
+          basePaidinstallments.filter(
+            (item) => item.amount_type === "charges" && item.ins_no !== 0
+          )
+        ); // Charges
+      default:
+        return [];
+    }
+  })();
+
   const handleReset = () => {
     setFilterState({
       filteredall: "",
       searchFilter: "",
     });
-  }; 
-  useEffect (() => { 
-    if(!getPaid)
-    dispatch(fetchDynamicResource({resourceType:"getAllPaidInstallments"}))
-  },[dispatch,getPaid])
+  };
+
+  useEffect(() => {
+    handleReset();
+  }, [selected]);
+
+  useEffect(() => {
+    if (!getPaid)
+      dispatch(
+        fetchDynamicResource({ resourceType: "getAllPaidInstallments" })
+      );
+  }, [dispatch, getPaid]);
 
   const updateData = async () => {
     try {
       const response = await instance.get("getAllPaidInstallments");
       if (response?.data) {
-        setDevApplication(response?.data)
+        setDevApplication(response?.data);
         if (selectedRowData) {
           const updatedSelected = response?.data?.installments?.find(
             (row) => row.id === selectedRowData.id
@@ -87,9 +201,6 @@ export default function Paid() {
       console.error(err);
     }
   };
-  // useEffect(()=>{
-  //   updateData()
-  // },[])
 
   const openTransferModal = () => {
     setModalType("payment_track");
@@ -106,7 +217,7 @@ export default function Paid() {
   };
   const backwardModal = () => {
     setPaidShowForm(false);
-  }
+  };
   const arr = [
     {
       icon: (
@@ -129,6 +240,7 @@ export default function Paid() {
   ];
   return (
     <div>
+      {loading && <Loader />}
       <Card
         sx={{
           background: background_color,
@@ -139,64 +251,65 @@ export default function Paid() {
         <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
           <Box>
             {!PaidShowForm && (
-                  <Box>
-                    <Grid
-                      container
-                      spacing={2}
-                      p={1}
-                      sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "1rem",
-                      }}
-                    >
-                      <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                        <DropDown
-                          isLabel
-                          label="Chit Id"
-                          isSearch
-                          data={getAllChits}
-                          value={filterState.filteredall}
-                          onChange={handleAll}
-                        />
-                      </Grid>
-                      <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                        <SearchComponent
-                          isLabel
-                          labelSearch={"User Name"}
-                          placeholder="Search Username"
-                          value={filterState.searchFilter}
-                          onChange={handleSearch}
-                        />
-                      </Grid>
-                      <Box sx={{ display: "flex", alignItems: "center", gap: "2rem", marginTop: 5 }}>
-                        <TouchButton
-                          error
-                          text={"Reset"}
-                          onClick={handleReset}
-                        />
-                      </Box>
-                    </Grid>
-                    {loading ? (
-                  <Dialog
-                    open={true}
+              <Box>
+                <TabComponent data={tableHeading} setSelected={setSelected} />
+                <Grid
+                  container
+                  spacing={2}
+                  p={1}
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "1rem",
+                  }}
+                >
+                  <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                    <DropDown
+                      isLabel
+                      label="Chit Id"
+                      isSearch
+                      data={getAllChits}
+                      value={filterState.filteredall}
+                      onChange={handleAll}
+                    />
+                  </Grid>
+                  <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                    <SearchComponent
+                      isLabel
+                      labelSearch={"User Name"}
+                      placeholder="Search Username"
+                      value={filterState.searchFilter}
+                      onChange={handleSearch}
+                    />
+                  </Grid>
+                  <Box
                     sx={{
-                      "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
-                        backgroundColor: "#ffffff4f",
-                      },
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "2rem",
+                      marginTop: 5,
                     }}
                   >
-                    <Loader />
-                  </Dialog>
-                ) : (
-                    <TableComponent
-                      heading={local.paidHeading}
-                      rows={applicationChitMatch}
-                      openModal={true}
-                      selectedData={openApplicationModel}
-                    />
-                  )}
+                    <TouchButton error text={"Reset"} onClick={handleReset} />
                   </Box>
+                </Grid>
+                <TableComponent
+                  heading={
+                    selected === 0
+                      ? local.paidHeading
+                      : selected === 1
+                      ? app_transfer_head
+                      : selected === 2
+                      ? app_sub_head
+                      : selected === 3
+                      ? app_brs_head
+                      : app_charges_head
+                  }
+                  rows={filteredData}
+                  openModal={true}
+                  selectedData={openApplicationModel}
+                />
+              </Box>
             )}
             {PaidShowForm && (
               <Box p={3}>
@@ -221,7 +334,6 @@ export default function Paid() {
                   hoverIndex={hoverIndex}
                   setHoverIndex={setHoverIndex}
                   selectedData={selectedRowData}
-                  modelPaid
                   modalForm
                   openTransferModal={openTransferModal}
                   back={backwardModal}

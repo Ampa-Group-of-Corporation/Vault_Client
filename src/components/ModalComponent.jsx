@@ -973,6 +973,7 @@ const ModalComponent = ({
     return (
       {
         auction_winner_details: "Approve",
+        md_approval_form: "Approve",
         confirmation_modal: "Confirm",
         bid_confirmation_modal: "Yes",
         suretyCreation: "Approve",
@@ -1035,6 +1036,7 @@ const ModalComponent = ({
         auction_winner_details: onSubmit,
         confirmation_modal: onSubmit,
         bid_confirmation_modal: onSubmit,
+        md_approval_form: onSubmit,
         suretyCreation: null,
         chargeCreation: null,
         removalCreation: null,
@@ -1056,7 +1058,7 @@ const ModalComponent = ({
       }[selectedProp] || null
     );
   };
-
+  console.log(selectedData,"coming from md approval");
   const heightMapping = {
     branchCreation: "150px",
     desgCreation: "150px",
@@ -1663,6 +1665,113 @@ const ModalComponent = ({
                   />
                 </Grid>
               </Grid>
+            )}
+            {selectedProp === "md_approval_form" && (
+             <Grid container spacing={2}>
+               <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                  <InputComponent
+                    label={"Canvasser Name"}
+                    isLabel
+                    size={"small"}
+                    name={"future_dues"}
+                    value={selectedData?.full_name}
+                    disabled
+                  />
+                </Grid>
+             <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                  <InputComponent
+                    isLabel
+                    label={"Branch"}
+                    name={"branch"}
+                    size={"small"}
+                    value={selectedData?.branch}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+               <InputComponent
+                  size={"small"}
+                 isLabel
+                 label={"Chit Id"}
+                 name={"chit_id"}
+                 value={selectedData?.chit_id}
+               />
+             </Grid>
+             <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                  <InputComponent
+                    label={"Lot No"}
+                    isLabel
+                    size={"small"}
+                    name={"lot_no"}
+                    value={selectedData?.lot_no}
+                    disabled
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                  <InputComponent
+                    label={"Chit Amount"}
+                    isLabel
+                    size={"small"}
+                    name={"chit_amount"}
+                    value={Helpers.convertValue(selectedData?.chit_id)}
+                    disabled
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                  <DateComponent
+                    label={"Auction Date"}
+                    name={"auction_date"}
+                    value={selectedData?.updatedAt}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                  <InputComponent
+                    label={"Prize Amount"}
+                    isLabel
+                    size={"small"}
+                    name={"prize_amount"}
+                    value={100000}
+                    disabled
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                  <InputComponent
+                    label={"Future Dues"}
+                    isLabel
+                    size={"small"}
+                    name={"future_dues"}
+                    value={50000}
+                    disabled
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                  <InputComponent
+                    label={"Duration"}
+                    isLabel
+                    size={"small"}
+                    name={"duration"}
+                    value={selectedData?.installment_dues.length}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                  <InputComponent
+                    label={"Remaining Duration"}
+                    isLabel
+                    size={"small"}
+                    name={"remaining_duration"}
+                    value={selectedData?.installment_dues.length}
+                    disabled
+                  />
+                </Grid>
+                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                  <TextAreaComponent
+                    textAreaLabel={"Consent Surety Details"}
+                    size={"small"}
+                    name={"remaining_duration"}
+                    value={selectedData?.canvasser_comment}
+                    disabled
+                  />
+                </Grid>
+             </Grid>
             )}
             {selectedProp === "transferCreation" && (
               <Grid container spacing={2}>
