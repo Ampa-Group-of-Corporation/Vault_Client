@@ -1,4 +1,4 @@
-import { Box, Card, Grid, Modal, Typography } from "@mui/material";
+import { Box, Card, Checkbox, Grid, Modal, Typography } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import InputComponent from "./InputComponent";
 import DropDown from "./DropDown";
@@ -23,8 +23,7 @@ import { RiDeleteBin6Line } from "react-icons/ri";
 import { BsFillPlusCircleFill } from "react-icons/bs";
 import local from "../utills/LocalDatabase";
 import Swal from "sweetalert2";
-import { background_color, bg_color, font3 } from "../utills/style";
-import Spinner from "./Spinner";
+import { background_color } from "../utills/style";
 
 const ModalComponent = ({
   open,
@@ -74,14 +73,41 @@ const ModalComponent = ({
   const [departId, setDepartId] = useState(null);
   const [getDeparts, setGetDeparts] = useState([]);
   const [isOpen, setIsOpen] = useState(false);
+  const [selectedCharge, setSelectedCharge] = useState(null);
+  const [selectedValue, setSelectedValue] = useState("");
+  const [consentValue, setConsentValue] = useState("");
+  const [mdOpen, setMdOpen] = useState(false);
+  const [isIGST, setIsIGST] = useState(false);
+  const initialFormData = {
+    chitId: "",
+    lotNo: "",
+    memberName: "",
+    amountType: "Charges",
+    amount: "",
+    chargeType: "",
+    arbitrationFee: "",
+    advocateFee: "",
+    comment: "",
+  };
+  const [individualValue, setIndividualValue] = useState(initialFormData);
+  const [lotList, setLotList] = useState([]);
+  const [fullName, setFullName] = useState([]);
+  const [amountValues, setAmountValues] = useState({
+    basic_amount: "",
+    gst_amount: "",
+    amount: "",
+  });
+  const [totalValues, setTotalValues] = useState({
+    basic_amount: "",
+    gst_amount: "",
+    amount: "",
+  });
   const dispatch = useDispatch();
   const loadingRedux = useSelector((state) => state.resource.loading);
-
   useEffect(() => {
     setChitId("");
     setChitDetails(null);
   }, [selectedData]);
-
   const handleSelectChit = (e) => {
     const selectedChitId = e.target.value;
     setChitId(selectedChitId);
@@ -906,13 +932,37 @@ const ModalComponent = ({
       suretyCreation: "ReConsider",
       seriesCretion: role === "Admin" ? "Reject" : "Cancel",
       suitRemovalCreation: suitRemoveProps === 0 ? "Cancel" : "Reject",
+      ceo_approval_form1: "",
     };
-    return specialCases[selectedProp] || "Cancel";
+    return specialCases[selectedProp] ?? "Cancel";
   };
 
   const getActionText = (selectedProp, role, selectedData) => {
     if (selectedProp === "seriesCretion")
       return role === "Admin" ? "Accept" : "Submit";
+
+    if (selectedProp === "individualCretion") {
+      const isDevRole = [
+        "emp_id",
+        "Associates-Development",
+        "Assistant Manager-Development",
+        "General Manager-Development",
+        "Senior Manager-Development",
+      ].includes(role);
+
+      if (isDevRole && !selectedData?.chit_id) return "Submit";
+    }
+    if (selectedProp === "ceo_approval_form") {
+      const isDevRole = [
+        "emp_id",
+        "Associates-Development",
+        "Assistant Manager-Development",
+        "General Manager-Development",
+        "Senior Manager-Development",
+      ].includes(role);
+
+      if (isDevRole && !selectedData?.chit_id) return "Submit";
+    }
 
     if (selectedProp === "suitRemovalCreation") {
       const isDevRole = [
@@ -974,6 +1024,8 @@ const ModalComponent = ({
       {
         auction_winner_details: "Approve",
         md_approval_form: "Approve",
+        ceo_approval_form: "Submit",
+        ceo_approval_form2: "Replay",
         confirmation_modal: "Confirm",
         bid_confirmation_modal: "Yes",
         suretyCreation: "Approve",
@@ -992,6 +1044,8 @@ const ModalComponent = ({
         deptDeletion: "Delete",
         desgDeletion: "Delete",
         roleDeletion: "Delete",
+        individualCretion: "Create",
+        paymentCreation: "Submit",
       }[selectedProp] || ""
     );
   };
@@ -1037,6 +1091,8 @@ const ModalComponent = ({
         confirmation_modal: onSubmit,
         bid_confirmation_modal: onSubmit,
         md_approval_form: onSubmit,
+        ceo_approval_form: handleCeoSubmit,
+        ceo_approval_form2: handleMdOpen,
         suretyCreation: null,
         chargeCreation: null,
         removalCreation: null,
@@ -1053,17 +1109,104 @@ const ModalComponent = ({
         deptDeletion: handleAttributeDelete,
         desgDeletion: handleAttributeDelete,
         roleDeletion: handleAttributeDelete,
+        individualCretion: handleIndividualSubmit,
+        paymentCreation: handlePaymentSubmit,
         suitRemovalCreation:
           handleRemovalSubmit && !selectedData ? handleRemovalSubmit : onSubmit,
       }[selectedProp] || null
     );
   };
-  console.log(selectedData,"coming from md approval");
   const heightMapping = {
     branchCreation: "150px",
     desgCreation: "150px",
     deptCreation: "150px",
     roleCreation: "150px",
+  };
+
+  const handleCeoSubmit = async () => {
+    const payload = {
+      consent_letter: selectedValue,
+      applicant_id: selectedData?.applicant_id,
+    };
+    try {
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "mdConsentForm",
+          params: {
+            applicant_id: selectedData?.applicant_id,
+          },
+          data: payload,
+        })
+      );
+      if (response.payload?.data?.status === 200) {
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getConsentForm",
+            params: {
+              applicant_id: selectedData?.applicant_id,
+            },
+          })
+        );
+      }
+    } catch (error) {
+      console.error("An error occurred:", error);
+
+      Swal.fire({
+        title: "Error",
+        text:
+          error.response?.data?.message ||
+          error.message ||
+          "Something went wrong. Please try again.",
+        icon: "error",
+        confirmButtonText: "OK",
+      });
+    }
+  };
+
+  const handleMdOpen = () => {
+    setMdOpen(true);
+  };
+  const handleMdClose = () => {
+    setMdOpen(false);
+  };
+  const handleMdSubmit = async () => {
+    const payload = {
+      md_consent: consentValue,
+      is_consent_approved: true,
+    };
+    try {
+      const response = await dispatch(
+        updateDynamicResource({
+          resourceType: "mdConsentReply",
+          params: {
+            applicant_id: selectedData?.applicant_id,
+          },
+          data: payload,
+        })
+      );
+      setMdOpen(false);
+      if (response.payload?.data?.status === 200) {
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getConsentForm",
+            params: {
+              applicant_id: selectedData?.applicant_id,
+            },
+          })
+        );
+      }
+    } catch (error) {
+      console.error("An error occurred:", error);
+      Swal.fire({
+        title: "Error",
+        text:
+          error.response?.data?.message ||
+          error.message ||
+          "Something went wrong. Please try again.",
+        icon: "error",
+        confirmButtonText: "OK",
+      });
+    }
   };
 
   const customHeight = heightMapping[selectedProp] || height || "60vh";
@@ -1074,6 +1217,275 @@ const ModalComponent = ({
 
   const closeModal = () => {
     setIsOpen(false);
+  };
+  const ChargesTypes = [
+    { id: 1, name: "Notice Charge" },
+    { id: 2, name: "Suit Charge" },
+  ];
+  const PaymentTypes = [
+    { id: 1, name: "Incidental Charge" },
+    { id: 2, name: "P/V Advocate Charge" },
+  ];
+
+  const handleChargeChange = (e) => {
+    setSelectedCharge(e.target.value);
+  };
+
+  const handleCheckboxChange = (event) => {
+    setIsIGST(event.target.checked);
+  };
+
+  const handleIndividualChanges = (e) => {
+    const { name, value } = e.target;
+    if (name === "chitId") {
+      const filteredApplications = applications?.filter(
+        (app) => app.chit_id?.toLowerCase() === value.toLowerCase()
+      );
+      const applicantOptions = filteredApplications?.map((app, index) => ({
+        id: index,
+        name: `${app.lot_no}`,
+      }));
+      setLotList(applicantOptions);
+      const applicantName = filteredApplications?.map((app, index) => ({
+        id: index,
+        name: `${app.full_name}`,
+      }));
+      setFullName(applicantName);
+      setIndividualValue((prev) => ({
+        ...prev,
+        chitId: value,
+        lotNo: "",
+        memberName: "",
+      }));
+    }
+
+    setIndividualValue((prev) => {
+      const updatedValues = { ...prev, [name]: value };
+
+      if (name === "memberName") {
+        const selectedChitId = updatedValues.chitId;
+        const selectedApplicantName = value;
+
+        if (selectedChitId) {
+          const filteredApplication = applications.find(
+            (app) =>
+              app.chit_id?.toLowerCase() === selectedChitId.toLowerCase() &&
+              app.full_name?.toLowerCase() ===
+                selectedApplicantName.toLowerCase()
+          );
+
+          if (filteredApplication) {
+            updatedValues.lotNo = filteredApplication.lot_no || "";
+          } else {
+            updatedValues.lotNo = "";
+          }
+        }
+      }
+
+      return updatedValues;
+    });
+  };
+
+  const selectedApplication = applications?.find(
+    (app) =>
+      app.chit_id?.toString().toLowerCase() ===
+        individualValue?.chitId?.toString().toLowerCase() &&
+      app.lot_no?.toString().toLowerCase() ===
+        individualValue?.lotNo?.toString().toLowerCase()
+  );
+
+  const applicantId = selectedApplication?.applicant_id;
+
+  const handleIndividualSubmit = async () => {
+    let payloadData;
+    if (selectedCharge === "Notice Charge") {
+      payloadData = {
+        chit_id: individualValue?.chitId,
+        lot_no: individualValue?.lotNo,
+        amount_type: "Charges",
+        charge_type: "Notice Charge",
+        is_igst: isIGST,
+        comments: individualValue?.comment,
+        charge_values: {
+          basic_amt: Number(totalValues?.basic_amount),
+          gst_amt: Number(totalValues?.gst_amount),
+          amount: Number(totalValues?.amount),
+        },
+      };
+    } else {
+      payloadData = {
+        chit_id: individualValue?.chitId,
+        lot_no: individualValue?.lotNo,
+        amount_type: "Charges",
+        charge_type: "Suit Charge",
+        comments: individualValue?.comment,
+        charge_values: {
+          arbitration_fee: Number(individualValue?.arbitrationFee),
+          advocate_fee: Number(individualValue?.advocateFee),
+          paper_publication_fee: {
+            basic_amt: Number(amountValues?.basic_amount),
+            gst_amt: Number(amountValues?.gst_amount),
+            total_amt: Number(amountValues?.amount),
+            is_igst: isIGST,
+          },
+        },
+      };
+    }
+    try {
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "createIndividualCharges",
+          params: {
+            applicant_id: applicantId,
+          },
+          data: payloadData,
+        })
+      );
+      setMdOpen(false);
+      setIndividualValue({
+        chitId: "",
+        lotNo: "",
+        memberName: "",
+        amountType: "",
+        amount: "",
+        chargeType: "",
+        arbitrationFee: "",
+        advocateFee: "",
+        comment: "",
+      });
+      setAmountValues({
+        basic_amount: "",
+        gst_amount: "",
+        amount: "",
+      });
+      setTotalValues({
+        basic_amount: "",
+        gst_amount: "",
+        amount: "",
+      });
+      setSelectedCharge("");
+      setIsIGST(false);
+
+      if (response.payload?.data?.status === 200) {
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getAllApplications",
+          })
+        );
+      }
+    } catch (error) {
+      console.error("An error occurred:", error);
+      Swal.fire({
+        title: "Error",
+        text:
+          error.response?.data?.message ||
+          error.message ||
+          "Something went wrong. Please try again.",
+        icon: "error",
+        confirmButtonText: "OK",
+      });
+    }
+  };
+
+  const handleAmountChange = (e) => {
+    const { name, value } = e.target;
+
+    setAmountValues((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+  const handleTotalAmountChange = (e) => {
+    const { name, value } = e.target;
+
+    setTotalValues((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  useEffect(() => {
+    const basic = parseFloat(totalValues.basic_amount);
+    const gst = parseFloat(totalValues.gst_amount);
+    if (!isNaN(basic) && !isNaN(gst)) {
+      setTotalValues((prev) => ({
+        ...prev,
+        amount: basic + gst,
+      }));
+    } else {
+      setTotalValues((prev) => ({
+        ...prev,
+        amount: "",
+      }));
+    }
+  }, [totalValues.basic_amount, totalValues.gst_amount]);
+
+  useEffect(() => {
+    const basic = parseFloat(amountValues.basic_amount);
+    const gst = parseFloat(amountValues.gst_amount);
+    if (!isNaN(basic) && !isNaN(gst)) {
+      setAmountValues((prev) => ({
+        ...prev,
+        amount: basic + gst,
+      }));
+    } else {
+      setAmountValues((prev) => ({
+        ...prev,
+        amount: "",
+      }));
+    }
+  }, [amountValues.basic_amount, amountValues.gst_amount]);
+
+  const handlePaymentSubmit = async () => {
+    const payload = {
+      chit_id: individualValue?.chitId,
+      lot_no: individualValue?.lotNo,
+      amount_type: "Payment",
+      charge_type: selectedCharge,
+      comments: individualValue?.comment,
+      charge_values: Number(individualValue?.amount),
+    };
+    try {
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "createIndividualCharges",
+          params: {
+            applicant_id: applicantId,
+          },
+          data: payload,
+        })
+      );
+      setMdOpen(false);
+      setIndividualValue({
+        chitId: "",
+        lotNo: "",
+        memberName: "",
+        amountType: "",
+        amount: "",
+        chargeType: "",
+        arbitrationFee: "",
+        advocateFee: "",
+        comment: "",
+      });
+      if (response.payload?.data?.status === 200) {
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getAllApplications",
+          })
+        );
+      }
+    } catch (error) {
+      console.error("An error occurred:", error);
+      Swal.fire({
+        title: "Error",
+        text:
+          error.response?.data?.message ||
+          error.message ||
+          "Something went wrong. Please try again.",
+        icon: "error",
+        confirmButtonText: "OK",
+      });
+    }
   };
 
   return (
@@ -1132,7 +1544,8 @@ const ModalComponent = ({
           <Box
             sx={{
               height: customHeight,
-              overflow: "auto",
+              overflowY: "auto",
+              overflowX: "hidden",
               scrollbarWidth: "none",
               msOverflowStyle: "none",
               "&::-webkit-scrollbar": {
@@ -1667,8 +2080,8 @@ const ModalComponent = ({
               </Grid>
             )}
             {selectedProp === "md_approval_form" && (
-             <Grid container spacing={2}>
-               <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+              <Grid container spacing={2}>
+                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
                   <InputComponent
                     label={"Canvasser Name"}
                     isLabel
@@ -1678,7 +2091,7 @@ const ModalComponent = ({
                     disabled
                   />
                 </Grid>
-             <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
                   <InputComponent
                     isLabel
                     label={"Branch"}
@@ -1688,15 +2101,15 @@ const ModalComponent = ({
                   />
                 </Grid>
                 <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-               <InputComponent
-                  size={"small"}
-                 isLabel
-                 label={"Chit Id"}
-                 name={"chit_id"}
-                 value={selectedData?.chit_id}
-               />
-             </Grid>
-             <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                  <InputComponent
+                    size={"small"}
+                    isLabel
+                    label={"Chit Id"}
+                    name={"chit_id"}
+                    value={selectedData?.chit_id}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
                   <InputComponent
                     label={"Lot No"}
                     isLabel
@@ -1771,8 +2184,282 @@ const ModalComponent = ({
                     disabled
                   />
                 </Grid>
-             </Grid>
+              </Grid>
             )}
+            {selectedProp === "ceo_approval_form" && (
+              <Grid container spacing={2}>
+                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                  <InputComponent
+                    label={"Canvasser Name"}
+                    isLabel
+                    size={"small"}
+                    name={"future_dues"}
+                    value={selectedData?.employee_name}
+                    disabled
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                  <InputComponent
+                    isLabel
+                    label={"Branch"}
+                    name={"branch"}
+                    size={"small"}
+                    value={selectedData?.branch}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                  <InputComponent
+                    size={"small"}
+                    isLabel
+                    label={"Chit Id"}
+                    name={"chit_id"}
+                    value={selectedData?.chit_id}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                  <InputComponent
+                    label={"Lot No"}
+                    isLabel
+                    size={"small"}
+                    name={"lot_no"}
+                    value={selectedData?.lot_no}
+                    disabled
+                  />
+                </Grid>
+                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                  <TextAreaComponent
+                    textAreaLabel={"Canvasser Comment"}
+                    size={"small"}
+                    name={"canvasser_comment"}
+                    value={selectedData?.canvasser_comment}
+                    disabled
+                  />
+                </Grid>
+                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                  <TextAreaComponent
+                    textAreaLabel={"Consent Letter Form"}
+                    size={"small"}
+                    name={"consent_letter"}
+                    value={selectedValue}
+                    onChange={(e) => setSelectedValue(e.target.value)}
+                    style={{ height: "250px" }}
+                    disabled
+                  />
+                </Grid>
+              </Grid>
+            )}
+            {selectedProp === "ceo_approval_form1" && (
+              <Grid container spacing={2}>
+                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                  <InputComponent
+                    label={"Canvasser Name"}
+                    isLabel
+                    size={"small"}
+                    name={"future_dues"}
+                    value={selectedData?.employee_name}
+                    disabled
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                  <InputComponent
+                    label={"Applicant Id"}
+                    isLabel
+                    size={"small"}
+                    name={"applicant_id"}
+                    value={selectedData?.applicant_id}
+                    disabled
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                  <InputComponent
+                    isLabel
+                    label={"Branch"}
+                    name={"branch"}
+                    size={"small"}
+                    value={selectedData?.branch}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                  <InputComponent
+                    size={"small"}
+                    isLabel
+                    label={"Chit Id"}
+                    name={"chit_id"}
+                    value={selectedData?.chit_id}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                  <InputComponent
+                    label={"Lot No"}
+                    isLabel
+                    size={"small"}
+                    name={"lot_no"}
+                    value={selectedData?.lot_no}
+                    disabled
+                  />
+                </Grid>
+                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                  <TextAreaComponent
+                    textAreaLabel={"Consent Letter"}
+                    size={"small"}
+                    name={"consent_letter"}
+                    value={selectedData?.consent_letter}
+                    disabled
+                  />
+                </Grid>
+              </Grid>
+            )}
+            {selectedProp === "ceo_approval_form2" && (
+              <Grid container spacing={2}>
+                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                  <InputComponent
+                    label={"Canvasser Name"}
+                    isLabel
+                    size={"small"}
+                    name={"future_dues"}
+                    value={selectedData?.employee_name}
+                    disabled
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                  <InputComponent
+                    label={"Applicant Id"}
+                    isLabel
+                    size={"small"}
+                    name={"applicant_id"}
+                    value={selectedData?.applicant_id}
+                    disabled
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                  <InputComponent
+                    isLabel
+                    label={"Branch"}
+                    name={"branch"}
+                    size={"small"}
+                    value={selectedData?.branch}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                  <InputComponent
+                    size={"small"}
+                    isLabel
+                    label={"Chit Id"}
+                    name={"chit_id"}
+                    value={selectedData?.chit_id}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                  <InputComponent
+                    label={"Lot No"}
+                    isLabel
+                    size={"small"}
+                    name={"lot_no"}
+                    value={selectedData?.lot_no}
+                    disabled
+                  />
+                </Grid>
+                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                  <TextAreaComponent
+                    textAreaLabel={"Consent Letter"}
+                    size={"small"}
+                    name={"consent_letter"}
+                    value={selectedData?.consent_letter}
+                    disabled
+                  />
+                </Grid>
+              </Grid>
+            )}
+            <Modal
+              open={mdOpen}
+              onClose={handleMdClose}
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                "& .css-i9fmh8-MuiBackdrop-root-MuiModal-backdrop": {
+                  backgroundColor: "rgba(0, 10, 73, 0.70)",
+                },
+              }}
+            >
+              <Box>
+                <Card
+                  sx={{
+                    background: background_color,
+                    backdropFilter: "blur(3px)",
+                    width: "500px",
+                    height: height || "300px",
+                    padding: padding ? padding : "8px",
+                    // overflowY: "scroll",
+                    // scrollbarWidth: "none",
+                    // msOverflowStyle: "none",
+                    "&::-webkit-scrollbar": {
+                      width: "0",
+                    },
+                    // position:'relative'
+                  }}
+                >
+                  <Typography
+                    sx={{
+                      textAlign: "center",
+                      fontWeight: "600",
+                      fontSize: "18px",
+                      color: "#b1d0e0",
+                      margin: "8px",
+                    }}
+                  >
+                    {title}
+                  </Typography>
+                  <Typography
+                    sx={{
+                      textAlign: "center",
+                      fontWeight: "300",
+                      fontSize: "12px",
+                      color: "#b1d0e0",
+                      // margin: "8px",
+                    }}
+                  >
+                    {text}
+                  </Typography>
+                  <Box
+                    sx={{
+                      height: customHeight,
+                      overflowY: "auto",
+                      overflowX: "hidden",
+                      scrollbarWidth: "none",
+                      msOverflowStyle: "none",
+                      "&::-webkit-scrollbar": {
+                        width: "0",
+                      },
+                    }}
+                  >
+                    <TextAreaComponent
+                      name={"consent_letter"}
+                      textAreaLabel={"Consent Letter"}
+                      value={consentValue}
+                      onChange={(e) => setConsentValue(e.target.value)}
+                      style={{ height: "70px" }}
+                    />
+                    <Grid container spacing={2} m={5} mt={12}>
+                      <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                        <TouchButton
+                          error
+                          text={"Reject"}
+                          // onClick={handleMdReject}
+                        />
+                      </Grid>
+                      <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                        <TouchButton
+                          success
+                          text={"Approved"}
+                          onClick={handleMdSubmit}
+                        />
+                      </Grid>
+                    </Grid>
+                  </Box>
+                </Card>
+              </Box>
+            </Modal>
             {selectedProp === "transferCreation" && (
               <Grid container spacing={2}>
                 <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
@@ -2661,6 +3348,457 @@ const ModalComponent = ({
                     size={"small"}
                     value={attributeUpdate}
                     onChange={(e) => setAttributeUpdate(e.target.value)}
+                  />
+                </Grid>
+              </Grid>
+            )}
+            {selectedProp === "individualCretion" && (
+              <Grid container spacing={2}>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <DropDown
+                    isLabel
+                    label="Chit Id"
+                    isSearch
+                    name={"chitId"}
+                    data={getAllChits}
+                    value={individualValue.chitId}
+                    onChange={handleIndividualChanges}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <DropDown
+                    isLabel
+                    label={"Member Name"}
+                    data={fullName}
+                    name={"memberName"}
+                    value={individualValue.memberName}
+                    onChange={handleIndividualChanges}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <DropDown
+                    isSearch
+                    isLabel
+                    label={"Lot No"}
+                    data={lotList}
+                    name={"lotNo"}
+                    value={individualValue.lotNo}
+                    onChange={handleIndividualChanges}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent
+                    label={"Amount Paid For"}
+                    isLabel
+                    size={"small"}
+                    value={individualValue.amountType}
+                    disabled
+                    onChange={handleIndividualChanges}
+                    name={"amountType"}
+                    number
+                  />
+                </Grid>
+                {/* <Grid container spacing={2} ml={0.4} mt={0.3}> */}
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <DropDown
+                    name={"chargeType"}
+                    isLabel
+                    label="Charge Type"
+                    data={ChargesTypes}
+                    value={selectedCharge}
+                    onChange={handleChargeChange}
+                  />
+                </Grid>
+                {selectedCharge === "Notice Charge" && (
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: 2,
+                        justifyContent: "space-between",
+                      }}
+                    >
+                      <InputComponent
+                        label={"Basic Amount"}
+                        isLabel
+                        size={"small"}
+                        value={totalValues.basic_amount}
+                        onChange={handleTotalAmountChange}
+                        name={"basic_amount"}
+                        number
+                      />
+                      <InputComponent
+                        label={"GST Amount"}
+                        isLabel
+                        size={"small"}
+                        value={totalValues.gst_amount}
+                        onChange={handleTotalAmountChange}
+                        name={"gst_amount"}
+                        number
+                      />
+                      <InputComponent
+                        label={"Total Amount"}
+                        isLabel
+                        size={"small"}
+                        value={totalValues.amount}
+                        name={"gst_amount"}
+                        number
+                      />
+                    </div>
+                    <div
+                      style={{
+                        marginTop: 8,
+                        display: "flex",
+                        alignItems: "center",
+                        marginLeft: 50,
+                        marginTop: -8,
+                      }}
+                    >
+                      <Checkbox
+                        name="is_igst"
+                        sx={{ color: "white" }}
+                        value={"is_igst"}
+                        checked={isIGST}
+                        onChange={handleCheckboxChange}
+                        size="small"
+                      />
+                      <p
+                        style={{
+                          fontSize: "12px",
+                          color: "#b1d0e0",
+                        }}
+                      >
+                        {isIGST
+                          ? "[ Include IGST ]"
+                          : "[ Include SGST / CGST ]"}
+                      </p>
+                    </div>
+                  </Grid>
+                )}
+                {selectedCharge === "Suit Charge" && (
+                  <div>
+                    <h2
+                      style={{
+                        fontSize: "12px",
+                        color: "#b1d0e0",
+                        fontFamily: "cambria",
+                        fontWeight: 700,
+                        textAlign: "center",
+                        marginLeft: 20,
+                        marginTop: 10,
+                        padding: 1,
+                      }}
+                    >
+                      Paper Publication Fee :
+                    </h2>
+                    <Grid container spacing={2} ml={0.4} mt={0.1}>
+                      <Grid
+                        item
+                        xl={3}
+                        lg={3}
+                        md={3}
+                        sm={12}
+                        xs={12}
+                        // ml={2}
+                        // mt={1}
+                      >
+                        <InputComponent
+                          label={"Arbitration Fee"}
+                          isLabel
+                          size={"small"}
+                          value={individualValue.arbitrationFee}
+                          onChange={handleIndividualChanges}
+                          name={"arbitrationFee"}
+                          number
+                        />
+                      </Grid>
+                      <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
+                        <InputComponent
+                          label={"Advocate Fee"}
+                          isLabel
+                          size={"small"}
+                          value={individualValue.advocateFee}
+                          onChange={handleIndividualChanges}
+                          name={"advocateFee"}
+                          number
+                        />
+                      </Grid>
+                      <Grid container spacing={2} ml={0.4} mt={0.1}>
+                        <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
+                          <InputComponent
+                            label={"Basic Amount"}
+                            isLabel
+                            size={"small"}
+                            name={"basic_amount"}
+                            value={amountValues.basic_amount}
+                            onChange={handleAmountChange}
+                            number
+                          />
+                        </Grid>
+                        <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
+                          <InputComponent
+                            label={"GST Amount"}
+                            isLabel
+                            size={"small"}
+                            name={"gst_amount"}
+                            value={amountValues.gst_amount}
+                            onChange={handleAmountChange}
+                            number
+                          />
+                        </Grid>
+                        <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
+                          <InputComponent
+                            label={"Total Amount"}
+                            isLabel
+                            size={"small"}
+                            name={"amount"}
+                            value={amountValues.amount}
+                            number
+                            inputProps={{ readOnly: true }}
+                          />
+                        </Grid>
+                        <div
+                          style={{
+                            marginTop: 8,
+                            display: "flex",
+                            alignItems: "center",
+                            marginLeft: 170,
+                            marginTop: -1,
+                          }}
+                        >
+                          <Checkbox
+                            name="is_igst"
+                            sx={{ color: "white" }}
+                            value={"is_igst"}
+                            checked={isIGST}
+                            onChange={handleCheckboxChange}
+                            size="small"
+                          />
+                          <p
+                            style={{
+                              fontSize: "12px",
+                              color: "#b1d0e0",
+                            }}
+                          >
+                            {isIGST
+                              ? "[ Include IGST ]"
+                              : "[ Include SGST / CGST ]"}
+                          </p>
+                        </div>
+                      </Grid>
+                    </Grid>
+                  </div>
+                )}
+                {/* </Grid> */}
+                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                  <TextAreaComponent
+                    textAreaLabel={"Comment"}
+                    name={"comment"}
+                    value={individualValue.comment}
+                    onChange={handleIndividualChanges}
+                  />
+                </Grid>
+              </Grid>
+            )}
+            {selectedProp === "paymentCreation" && (
+              <Grid container spacing={2}>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <DropDown
+                    isLabel
+                    label="Chit Id"
+                    isSearch
+                    name={"chitId"}
+                    data={getAllChits}
+                    value={individualValue.chitId}
+                    onChange={handleIndividualChanges}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <DropDown
+                    isSearch
+                    isLabel
+                    label={"Member Name"}
+                    data={fullName}
+                    name={"memberName"}
+                    value={individualValue.memberName}
+                    onChange={handleIndividualChanges}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <DropDown
+                    isSearch
+                    isLabel
+                    label={"Lot No"}
+                    data={lotList}
+                    name={"lotNo"}
+                    value={individualValue.lotNo}
+                    onChange={handleIndividualChanges}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent
+                    label={"Amount Paid For"}
+                    isLabel
+                    size={"small"}
+                    value={individualValue.amountType}
+                    disabled
+                    onChange={handleIndividualChanges}
+                    name={"amountType"}
+                    number
+                  />
+                </Grid>
+                {/* <Grid container spacing={2} ml={0.4} mt={0.3}> */}
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <DropDown
+                    name={"chargeType"}
+                    isLabel
+                    label="Charge Type"
+                    data={PaymentTypes}
+                    value={selectedCharge}
+                    onChange={handleChargeChange}
+                  />
+                </Grid>
+                {selectedCharge === "Incidental Charge" && (
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: 2,
+                        justifyContent: "space-between",
+                      }}
+                    >
+                      <InputComponent
+                        label={"Basic Amount"}
+                        isLabel
+                        size={"small"}
+                        name={"basic_amount"}
+                        value={totalValues.basic_amount}
+                        onChange={handleTotalAmountChange}
+                        number
+                      />
+                      <InputComponent
+                        label={"GST Amount"}
+                        isLabel
+                        size={"small"}
+                        name={"gst_amount"}
+                        value={totalValues.gst_amount}
+                        onChange={handleTotalAmountChange}
+                        number
+                      />
+                      <InputComponent
+                        label={"Total Amount"}
+                        isLabel
+                        size={"small"}
+                        name={"amount"}
+                        value={totalValues.amount}
+                        number
+                        inputProps={{ readOnly: true }}
+                      />
+                    </div>
+                    <div
+                      style={{
+                        marginTop: 8,
+                        display: "flex",
+                        alignItems: "center",
+                        marginLeft: 50,
+                        marginTop: -8,
+                      }}
+                    >
+                      <Checkbox
+                        name="igst"
+                        sx={{ color: "white" }}
+                        value={"is_igst"}
+                        checked={isIGST}
+                        onChange={handleCheckboxChange}
+                        size="small"
+                      />
+                      <p
+                        style={{
+                          fontSize: "12px",
+                          color: "#b1d0e0",
+                        }}
+                      >
+                        {isIGST
+                          ? "[ Include IGST ]"
+                          : "[ Include SGST / CGST ]"}
+                      </p>
+                    </div>
+                  </Grid>
+                )}
+                {selectedCharge === "P/V Advocate Charge" && (
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: 2,
+                        justifyContent: "space-between",
+                      }}
+                    >
+                      <InputComponent
+                        label={"Basic Amount"}
+                        isLabel
+                        size={"small"}
+                        name={"basic_amount"}
+                        value={amountValues.basic_amount}
+                        onChange={handleAmountChange}
+                        number
+                      />
+                      <InputComponent
+                        label={"GST Amount"}
+                        isLabel
+                        size={"small"}
+                        name={"gst_amount"}
+                        value={amountValues.gst_amount}
+                        onChange={handleAmountChange}
+                        number
+                      />
+                      <InputComponent
+                        label={"Total Amount"}
+                        isLabel
+                        size={"small"}
+                        name={"amount"}
+                        value={amountValues.amount}
+                        number
+                        inputProps={{ readOnly: true }}
+                      />
+                    </div>
+                    <div
+                      style={{
+                        marginTop: 8,
+                        display: "flex",
+                        alignItems: "center",
+                        marginLeft: 50,
+                        marginTop: -8,
+                      }}
+                    >
+                      <Checkbox
+                        name="igst"
+                        sx={{ color: "white" }}
+                        value={"is_igst"}
+                        checked={isIGST}
+                        onChange={handleCheckboxChange}
+                        size="small"
+                      />
+                      <p
+                        style={{
+                          fontSize: "12px",
+                          color: "#b1d0e0",
+                        }}
+                      >
+                        {isIGST
+                          ? "[ Include IGST ]"
+                          : "[ Include SGST / CGST ]"}
+                      </p>
+                    </div>
+                  </Grid>
+                )}
+                {/* </Grid> */}
+                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                  <TextAreaComponent
+                    textAreaLabel={"Comment"}
+                    name={"comment"}
+                    value={individualValue.comment}
+                    onChange={handleIndividualChanges}
                   />
                 </Grid>
               </Grid>

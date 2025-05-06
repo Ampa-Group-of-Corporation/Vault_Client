@@ -1,66 +1,55 @@
-import { Card, Grid, Typography, Box } from "@mui/material";
+import { Card, Grid, Typography, Box, Modal } from "@mui/material";
 import addIcon from "../../components/assets/Vector.svg";
 import shieldIcon from "../../components/assets/Vector (1).svg";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import TableComponent from "../../components/TableComponent";
 import { useTheme } from "@mui/material";
+import ModalComponent from "../../components/ModalComponent";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  fetchDynamicResource,
+  getResourceCode,
+} from "../../redux/resourceSlice";
 
-const dummyData = [
-  {
-    user_id: 1,
-    full_name: "Aarav Mehta",
-    age: 29,
-    email: "aarav.mehta@example.com",
-    designation: "Software Engineer",
-    gender: "Male",
-  },
-  {
-    user_id: 2,
-    full_name: "Sanya Kapoor",
-    age: 34,
-    email: "sanya.kapoor@example.com",
-    designation: "Product Manager",
-    gender: "Female",
-  },
-  {
-    user_id: 3,
-    full_name: "Rohan Iyer",
-    age: 27,
-    email: "rohan.iyer@example.com",
-    designation: "Data Analyst",
-    gender: "Male",
-  },
-  {
-    user_id: 4,
-    full_name: "Neha Verma",
-    age: 31,
-    email: "neha.verma@example.com",
-    designation: "UX Designer",
-    gender: "Female",
-  },
-  {
-    user_id: 5,
-    full_name: "Vikram Rao",
-    age: 40,
-    email: "vikram.rao@example.com",
-    designation: "CTO",
-    gender: "Male",
-  },
+const dataHeading = [
+  { id: 1, head: "applicant_id" },
+  { id: 2, head: "employee_name" },
+  { id: 3, head: "branch" },
+  { id: 4, head: "chit_id" },
+  { id: 5, head: "lot_no" },
+  { id: 6, head: "consent_letter" },
 ];
 
-const dummyDataHeading = [
-  { id: 1, head: "user_id" },
-  { id: 2, head: "full_name" },
-  { id: 3, head: "age" },
-  { id: 4, head: "email" },
-  { id: 5, head: "designation" },
-  { id: 6, head: "gender" },
-];
-
-export default function PendingList() {
+export default function PendingList({ selectedData }) {
   const [selected, setSelected] = useState("Application");
+  const [selectedSeries, setSelectedSeries] = useState(null);
+  const [open, setOpen] = useState(false);
   const theme = useTheme();
+  const dispatch = useDispatch();
   const handleSelect = (type) => setSelected(type);
+  const getConsentForm = useSelector((state) =>
+    getResourceCode(state, "getConsentForm")
+  );
+
+  useEffect(() => {
+    if (!getConsentForm) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getConsentForm",
+          params: {
+            applicant_id: selectedData?.applicant_id,
+          },
+        })
+      );
+    }
+  }, [dispatch, getConsentForm]);
+
+  const handleSubmit = () => {
+    console.log("selectedSeries..", selectedSeries);
+  };
+  const handleClose = () => {
+    setOpen(false);
+  };
 
   return (
     <Grid
@@ -74,29 +63,28 @@ export default function PendingList() {
         },
       }}
     >
-        <Box  p={2} >
-          <h1>Pending</h1>
-        </Box>
-        <Grid container p={2} spacing={2} >
+      <Box p={2}>
+        <h1>Pending</h1>
+      </Box>
+      <Grid container p={2} spacing={2}>
         <Grid item xs={12} md={5}>
           <Card
-           sx={{
-            [theme.breakpoints.down("md")]: {
+            sx={{
+              [theme.breakpoints.down("md")]: {
                 height: "400px",
-            },
+              },
               [theme.breakpoints.up("md")]: {
                 height: "275px",
               },
-            width: "100%",
-            overflow: "visible",
-            backgroundColor: "#04195E",
-            display: "flex",
-            flexDirection: "column",
-            borderRadius: 2,
-            color: "white",
-            boxShadow: "0px 4px 6px 0px rgb(196 199 215 / 63%)",
-           
-          }}
+              width: "100%",
+              overflow: "visible",
+              backgroundColor: "#04195E",
+              display: "flex",
+              flexDirection: "column",
+              borderRadius: 2,
+              color: "white",
+              boxShadow: "0px 4px 6px 0px rgb(196 199 215 / 63%)",
+            }}
           >
             <Box sx={{ p: 2 }}>
               <Typography variant="h6">Activity Pending List</Typography>
@@ -151,16 +139,44 @@ export default function PendingList() {
           </Card>
         </Grid>
         <Grid item xs={12} md={7}>
-           <Box sx={{display:"flex",gap:"0.5rem",flexDirection:"column"}}>
-          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",paddingInline:"2rem"}}>
-          <h1>{selected}</h1>
-          <p>Year : 2025</p>
-          </div>
-           <div style={{transform:"scale(0.9)"}}>
-           <TableComponent heading={dummyDataHeading} rows={dummyData} /> 
-           </div>
-           </Box>
+          <Box sx={{ display: "flex", gap: "0.5rem", flexDirection: "column" }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                paddingInline: "2rem",
+              }}
+            >
+              <h1>{selected}</h1>
+              <p>Year : 2025</p>
+            </div>
+            <div style={{ transform: "scale(0.9)" }}>
+              <TableComponent
+                heading={selected === "Application" ? dataHeading : null}
+                rows={[
+                  selected === "Application" ? getConsentForm?.data : null,
+                ]}
+                openModal
+                selectedData={(e) => {
+                  setSelectedSeries(e);
+                  setOpen(true);
+                }}
+              />
+            </div>
+          </Box>
         </Grid>
+        {open && (
+          <ModalComponent
+            selectedProp="ceo_approval_form2"
+            title={"MD Approval Form"}
+            open={open}
+            onClose={handleClose}
+            width={"550px"}
+            onSubmit={handleSubmit}
+            selectedData={selectedSeries}
+          />
+        )}
       </Grid>
     </Grid>
   );
