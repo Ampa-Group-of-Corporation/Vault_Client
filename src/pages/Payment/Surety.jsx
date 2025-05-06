@@ -18,6 +18,19 @@ import local from "../../utills/LocalDatabase";
 import TouchButton from "../../components/Buttons/TouchButton";
 import ModalComponent from "../../components/ModalComponent";
 
+const applicationHeading = [
+  { id: 1, head: "branch" },
+  { id: 2, head: "due_date" },
+  { id: 3, head: "auction" },
+  { id: 4, head: "chit_id" },
+  { id: 5, head: "ticket" },
+  { id: 6, head: "member_name" },
+  { id: 7, head: "prized" },
+  { id: 8, head: "total_pay_amount" },
+  { id: 9, head: "status" },
+  { id: 10, head: "payment_type" },
+];
+
 export default function Surety() {
   const [showForm, setShowForm] = useState(false);
   const [installment, setIntallment] = useState([]);
@@ -92,7 +105,8 @@ export default function Surety() {
     }
   }, [dispatch, getAllUnpaid]);
 
-  const applicationChitMatch = local.paymentDummyData.filter((e) => {
+  const isWinner = application?.filter((e) => e?.is_auction_winner === true);
+  const applicationChitMatch = isWinner?.filter((e) => {
     const chitIdMatch = filterState?.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
       : true;
@@ -155,7 +169,7 @@ export default function Surety() {
           color="rgb(228, 187, 109)"
         />
       ),
-      name: "surety_to_others",
+      name: "final_payment_surety",
     },
     {
       icon: (
@@ -174,7 +188,7 @@ export default function Surety() {
   const handleCloseModal = () => {
     setModelCreation(false);
   };
-
+  
   return (
     <div>
       <Card

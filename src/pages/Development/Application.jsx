@@ -485,6 +485,17 @@ const Application = () => {
   };
 
   const [hoverIndex, setHoverIndex] = useState(null);
+  const finalsuretyadmin = [
+    "Assistant Manager-Development",
+    "Associates-Development",
+    "General Manager-Development",
+    "Senior Manager-Development",
+    "Assistant Manager-Payment",
+    "Associates-Payment",
+    "General Manager-Payment",
+    "Senior Manager-Payment",
+  ];
+  
   const arr1 = [
     {
       icon: (
@@ -522,15 +533,19 @@ const Application = () => {
       ),
       name: "proposed_surety",
     },
-    {
-      icon: (
-        <PiWalletFill
-          size={hoverIndex === 3 ? 25 : 20}
-          color="rgb(228, 187, 109)"
-        />
-      ),
-      name: "final_payment_surety",
-    },
+    ...(finalsuretyadmin.includes(role)
+    ? [
+        {
+          icon: (
+            <PiWalletFill
+              size={hoverIndex === 3 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          ),
+          name: "final_payment_surety",
+        },
+      ]
+    : []),
     {
       icon: (
         <MdFamilyRestroom

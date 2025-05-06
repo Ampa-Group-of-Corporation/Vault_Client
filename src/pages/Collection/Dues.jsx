@@ -262,7 +262,6 @@ export default function Dues() {
                   hoverIndex={hoverIndex}
                   setHoverIndex={setHoverIndex}
                   selectedData={selectedRowData}
-                  modelDues
                   modalForm
                   openTransferModal
                   getInstallment={installment}
