@@ -5,7 +5,7 @@ import { FaUsers } from "react-icons/fa";
 import { GiReceiveMoney, GiPayMoney, GiThroneKing } from "react-icons/gi";
 import { RiSecurePaymentFill, RiDeviceRecoverLine } from "react-icons/ri";
 import Cookies from "universal-cookie";
-import local from "../utills/LocalDatabase";
+import local from "../utills/LocalDatabase"
 
 const cookies = new Cookies();
 const role = cookies.get("emp_role");

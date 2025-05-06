@@ -150,10 +150,6 @@ const surety_type = [
     name: "others",
   },
 ];
-const pricedType = [
-  { id: 1, name: "Non-Priced" },
-  { id: 2, name: "Priced" },
-];
 const otherstype = [
   { id: 1, name: "bank_guarantee" },
   { id: 2, name: "own_signature" },
@@ -166,8 +162,8 @@ const employeeType = [
   { id: 2, name: "private_sector" },
 ];
 const finalSecurityDrop = [
-  { id: 1, name: "house_property(terraced)" },
-  { id: 2, name: "house_property(tiled)" },
+  { id: 1, name: "house_property_terraced" },
+  { id: 2, name: "house_property_tiled" },
   { id: 3, name: "vacant_site" },
   { id: 4, name: "flat_apartment" },
   { id: 5, name: "commercial_property" },
@@ -179,8 +175,8 @@ const PropertySecurityDrop = [
   { id: 5, name: "commercial_property" },
 ];
 const finalSecurity = [
-  "house_property(terraced)",
-  "house_property(tiled)",
+  "house_property_terraced",
+  "house_property_tiled",
   "vacant_site",
   "flat_apartment",
   "commercial_property",
@@ -454,27 +450,18 @@ const duration = [
   { id: 3, name: "fortnight" },
 ];
 
-const mainModule = [
-  { id: 1, name: "Chit" },
-  { id: 2, name: "Accounts" },
-  { id: 3, name: "Statutory" },
-  // { id: 4, name: "Banking" },
-];
-const SubModule = [
-  { id: 1, name: "Application" },
-  { id: 2, name: "Development" },
-  { id: 3, name: "Group" },
-  { id: 4, name: "Ledger" },
-  { id: 5, name: "Receipt" },
-];
-const ExportType = [
-  { id: 1, name: "PDF" },
-  { id: 2, name: "XLS" },
-];
+
 const Reports = [
   {
     category: "Application",
     items: [{ id: 1, name: "Application List" }],
+  },
+  {
+    category: "Account Transation",
+    items: [
+      { id: 1, name: "Closing Balance" },
+      { id: 2, name: "General Ledger" },
+    ]
   },
   {
     category: "Development",
@@ -1130,7 +1117,6 @@ const allState = [
 
 export default {
   installList,
-  ExportType,
   paymentPaidTitles,
   paymentDummyHeading,
   paymentPaidData,
@@ -1145,10 +1131,8 @@ export default {
   reConsiderHeadings,
   rejectedHeadings,
   formattedData,
-  mainModule,
   paidHeading,
   Reports,
-  SubModule,
   duration,
   chargesList,
   PropertySecurityDrop,
@@ -1165,7 +1149,6 @@ export default {
   suretyDataType,
   dropdown,
   surety_type,
-  pricedType,
   otherstype,
   employeeType,
   finalSecurity,

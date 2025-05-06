@@ -391,7 +391,7 @@ const Future = () => {
     setLoading(true);
     try {
       const response = await instance.get(
-        `getAllAuctions?is_completed=false&page=3`
+        `getAllAuctions?is_completed=false&page=2`
       );
       if (response.status === 200) {
         setAllAuctions(response?.data?.data);

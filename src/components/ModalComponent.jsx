@@ -1139,14 +1139,7 @@ const ModalComponent = ({
         })
       );
       if (response.payload?.data?.status === 200) {
-        await dispatch(
-          fetchDynamicResource({
-            resourceType: "getConsentForm",
-            params: {
-              applicant_id: selectedData?.applicant_id,
-            },
-          })
-        );
+        onClose(); 
       }
     } catch (error) {
       console.error("An error occurred:", error);
@@ -1184,7 +1177,7 @@ const ModalComponent = ({
           data: payload,
         })
       );
-      setMdOpen(false);
+      
       if (response.payload?.data?.status === 200) {
         await dispatch(
           fetchDynamicResource({
@@ -1194,6 +1187,8 @@ const ModalComponent = ({
             },
           })
         );
+        setMdOpen(false);
+        onClose();
       }
     } catch (error) {
       console.error("An error occurred:", error);
@@ -1342,6 +1337,7 @@ const ModalComponent = ({
         })
       );
       setMdOpen(false);
+      onClose();
       setIndividualValue({
         chitId: "",
         lotNo: "",
@@ -1544,8 +1540,8 @@ const ModalComponent = ({
           <Box
             sx={{
               height: customHeight,
-              overflowY: "auto",
-              overflowX: "hidden",
+              overflow: "hidden",
+              overflowY: "scroll",
               scrollbarWidth: "none",
               msOverflowStyle: "none",
               "&::-webkit-scrollbar": {

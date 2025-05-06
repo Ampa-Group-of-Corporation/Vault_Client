@@ -1,5 +1,4 @@
 import { Box, Grid, useTheme } from "@mui/material";
-import TableComponent from "../../components/TableComponent";
 import BarChart from "../../components/Chart/clusterCChart";
 
 const dummyData = [
