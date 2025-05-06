@@ -33,9 +33,10 @@ import CanvasserPerform from "../pages/CEO/CanvasserPerform";
 import Payment from "../pages/CEO/Payment";
 import Collection from "../pages/CEO/Collection";
 import DeRate from "../pages/CEO/DefaultRate";
-import Business from "../pages/CEO/Business"
+import Business from "../pages/CEO/Business";
 import SuitRecovery from "../pages/Suit/SuitRecovery";
 import SuitRemoval from "../pages/Suit/SuitRemoval";
+import IndividualPaid from "../pages/Individual/Paid";
 const Router = () => {
   return useRoutes([
     { path: "/login", element: <Login /> },
@@ -48,13 +49,13 @@ const Router = () => {
         // { path: "groupSeries", element: <GroupSeries /> },
         { path: "/", element: <Home /> },
         { path: "/changePassword", element: <ChangePassword /> },
-        { path: "/ceo/analytics", element: <Analaytics/> },
-        { path: "/ceo/pendings", element: <PendingList/> },
+        { path: "/ceo/analytics", element: <Analaytics /> },
+        { path: "/ceo/pendings", element: <PendingList /> },
         { path: "/ceo/canvasserperform", element: <CanvasserPerform /> },
         { path: "/ceo/payments", element: <Payment /> },
         { path: "/ceo/collection", element: <Collection /> },
         { path: "/ceo/defaultrate", element: <DeRate /> },
-        { path: "/ceo/business", element: <Business/>},
+        { path: "/ceo/business", element: <Business /> },
         {
           path: "development/application",
           element: (
@@ -229,6 +230,20 @@ const Router = () => {
           ),
         },
         {
+          path: "/individual/paid",
+          element: (
+            <PrivateRoute
+              allowedRoles={[
+                ...local.collection,
+                ...local.development,
+                ...local.individual,
+              ]}
+            >
+              <IndividualPaid />
+            </PrivateRoute>
+          ),
+        },
+        {
           path: "suit/recovery",
           element: (
             <PrivateRoute
@@ -313,18 +328,24 @@ const Router = () => {
                 ...local.development,
                 ...local.individual[1],
                 ...local.collection,
+                ...local.auction,
+                ...local.adminResource,
               ]}
             >
               <Spinner />
             </PrivateRoute>
           ),
         },
-        
+
         {
           path: "/payment/dues",
           element: (
             <PrivateRoute
-              allowedRoles={[...local.payment, ...local.development,...local.auction]}
+              allowedRoles={[
+                ...local.payment,
+                ...local.development,
+                ...local.auction,
+              ]}
             >
               <PaymentDues />
             </PrivateRoute>
@@ -334,7 +355,11 @@ const Router = () => {
           path: "/payment/paid",
           element: (
             <PrivateRoute
-              allowedRoles={[...local.payment, ...local.development,...local.auction]}
+              allowedRoles={[
+                ...local.payment,
+                ...local.development,
+                ...local.auction,
+              ]}
             >
               <PaymentPaid />
             </PrivateRoute>
@@ -344,7 +369,11 @@ const Router = () => {
           path: "/payment/surety",
           element: (
             <PrivateRoute
-              allowedRoles={[...local.payment, ...local.development,...local.auction]}
+              allowedRoles={[
+                ...local.payment,
+                ...local.development,
+                ...local.auction,
+              ]}
             >
               <Surety />
             </PrivateRoute>
@@ -353,7 +382,7 @@ const Router = () => {
         { path: "/user", element: <UserList /> },
       ],
     },
-    
+
     { path: "/404", element: <NotFoundPage /> },
     { path: "*", element: <Navigate to="/404" replace /> },
   ]);

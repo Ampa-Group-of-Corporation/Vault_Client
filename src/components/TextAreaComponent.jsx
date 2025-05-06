@@ -1,7 +1,7 @@
 import { Box } from "@mui/material";
 import React, { useState } from "react";
 
-const TextAreaComponent = ({ textAreaLabel, size, labelStyle, error, name, value, onChange }) => {
+const TextAreaComponent = ({ textAreaLabel, size, labelStyle, error, name, value, onChange,style }) => {
   return (
     <div>
       <label style={{ color: "#b1d0e0", fontSize: 14, ...labelStyle }}>
@@ -15,9 +15,10 @@ const TextAreaComponent = ({ textAreaLabel, size, labelStyle, error, name, value
         onFocus={(e) => (e.target.style.border = "none")}
         size={size}
         style={{
+          ...style,
           width: "100%",
           display: "block",
-          background: "rgb(49 57 108)",
+          background: "rgba(255,255,255,0.07)",
           borderRadius: "3px",
           padding: "8px",
           marginTop: "5.8px",

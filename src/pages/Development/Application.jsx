@@ -1,13 +1,11 @@
-import { Box, Button, Card, Checkbox, Grid } from "@mui/material";
+import { Box, Button, Card, Checkbox, FormGroup, Grid } from "@mui/material";
 import React, { useState, useEffect } from "react";
 import TabComponent from "../../components/Tabs/TabComponent";
-import {
-  background_color,
-} from "../../utills/style";
+import { background_color } from "../../utills/style";
 import TableComponent from "../../components/TableComponent";
 import ApplicationForm from "../../components/ApplicationForm";
-import { FaAddressCard, FaUser } from "react-icons/fa";
-import { PiWalletFill } from "react-icons/pi";
+import { FaAccusoft, FaAddressCard, FaMdb, FaUser } from "react-icons/fa";
+import { PiUserCirclePlusFill, PiWalletFill } from "react-icons/pi";
 import { GiWallet } from "react-icons/gi";
 import { MdFamilyRestroom } from "react-icons/md";
 import { IoDocuments } from "react-icons/io5";
@@ -37,12 +35,12 @@ const Application = () => {
   const [selectedRowData, setSelectedRowData] = useState(false);
   const Cookie = new Cookies();
   const role = Cookie.get("emp_role");
-  const employeeList = useSelector((state) => 
-    getResourceCode(state, "getAllEmployees")
+  const employeeList = useSelector(
+    (state) => getResourceCode(state, "getAllEmployees")
     // state.resource.globalStore.getAllEmployees
   );
-  const applications = useSelector((state) => 
-    getResourceCode(state, "getAllApplications")
+  const applications = useSelector(
+    (state) => getResourceCode(state, "getAllApplications")
     // state.resource.globalStore.getAllApplications
   );
 
@@ -66,8 +64,8 @@ const Application = () => {
       : []),
   ];
 
-  const getAllChits = useSelector((state) => 
-    getResourceCode(state, "getAllChits")
+  const getAllChits = useSelector(
+    (state) => getResourceCode(state, "getAllChits")
     // state.resource.globalStore.getAllChits
   );
   const getTransferedApplications = useSelector((state) =>
@@ -115,25 +113,25 @@ const Application = () => {
     if (!employeeList) {
       dispatch(fetchDynamicResource({ resourceType: "getAllEmployees" }));
     }
-  }, [dispatch,employeeList]);
+  }, [dispatch, employeeList]);
 
   useEffect(() => {
     if (!applications) {
       dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
     }
-  }, [dispatch,applications]);
+  }, [dispatch, applications]);
 
   useEffect(() => {
     if (!getAllBranch) {
       dispatch(fetchDynamicResource({ resourceType: "getAllBranches" }));
     }
-  }, [dispatch,getAllBranch]);
+  }, [dispatch, getAllBranch]);
 
   useEffect(() => {
     if (!getAllChits) {
       dispatch(fetchDynamicResource({ resourceType: "getAllChits" }));
     }
-  }, [dispatch,getAllChits]);
+  }, [dispatch, getAllChits]);
 
   const branchList = getAllBranch?.branches?.map((item) => ({
     id: item?.id,
@@ -247,8 +245,8 @@ const Application = () => {
       ...(role === "General Manager-Development"
         ? { transfer_first_approval: true }
         : role === "Senior Manager-Development"
-          ? { transfer_final_approval: true }
-          : null),
+        ? { transfer_final_approval: true }
+        : null),
     };
     const response = await dispatch(
       createDynamicResource({
@@ -256,9 +254,9 @@ const Application = () => {
           role === "General Manager-Development"
             ? "transferFirstApproval"
             : role === "Senior Manager-Development"
-              ? "transferFinalApproval"
-              : null,
-        params:{
+            ? "transferFinalApproval"
+            : null,
+        params: {
           applicant_id: id,
         },
         data: PostData,
@@ -314,27 +312,26 @@ const Application = () => {
   //   );
   // }, [dispatch]);
 
-
   const removalFilter =
     selected === 2
       ? getTransferedApplications?.data
       : selected === 4
-        ? local.formattedData?.filter((e) => {
+      ? local.formattedData?.filter((e) => {
           const chitIdMatch = removalState.filteredall
             ? e.branch
-              ?.toLowerCase()
-              .includes(removalState.filteredall.toLowerCase())
+                ?.toLowerCase()
+                .includes(removalState.filteredall.toLowerCase())
             : true;
 
           const filteredName = removalState.searchFilter
             ? e.name
-              ?.toLowerCase()
-              .includes(removalState.searchFilter.toLowerCase())
+                ?.toLowerCase()
+                .includes(removalState.searchFilter.toLowerCase())
             : true;
 
           return chitIdMatch && filteredName;
         })
-        : [];
+      : [];
 
   const rejectdFilter = rejectedApp?.filter((e) => {
     const chitIdMatch = rejectState.filteredall
@@ -376,7 +373,6 @@ const Application = () => {
   };
 
   const toggleSelection = (id) => {
-    console.log(id,"id=====");
     setSelectedIds((prevSelectedIds) => {
       const updatedSelectedIds = prevSelectedIds.includes(id)
         ? prevSelectedIds.filter((selectedId) => selectedId !== id)
@@ -544,6 +540,15 @@ const Application = () => {
       ),
       name: "family_chit_details",
     },
+    {
+      icon: (
+        <PiUserCirclePlusFill
+          size={hoverIndex === 5 ? 25 : 20}
+          color="rgb(228, 187, 109)"
+        />
+      ),
+      name: "md_details",
+    },
   ];
 
   const ReconsiderApp = applications?.filter(
@@ -558,21 +563,20 @@ const Application = () => {
   });
 
   const handleConvert = async () => {
-    
     if (getapplicantids?.length === 0) return;
 
     // const postData = {
-      
+
     // };
     await dispatch(
       createDynamicResource({
         resourceType: "convertMainApplication",
-        params:{
+        params: {
           chit_id: filteredChitIds,
         },
-        data:{
+        data: {
           applicant_id: getapplicantids,
-        }
+        },
       })
     );
   };
@@ -645,10 +649,10 @@ const Application = () => {
     modalType === "transfer"
       ? "transferCreation"
       : modalType === "removal"
-        ? "removalCreation"
-        : modalType === "surety"
-          ? "suretyCreation"
-          : "";
+      ? "removalCreation"
+      : modalType === "surety"
+      ? "suretyCreation"
+      : "";
   return (
     <div>
       {loadingRedux && <Loader />}
@@ -725,7 +729,14 @@ const Application = () => {
                           size={"small"}
                         />
                       </Grid>
-                      <Box sx={{ display: "flex", alignItems: "center", gap: "2rem", marginTop: 5 }}>
+                      <Box
+                        sx={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "2rem",
+                          marginTop: 5,
+                        }}
+                      >
                         <TouchButton
                           error
                           text={"Reset"}
@@ -818,7 +829,6 @@ const Application = () => {
                           text={"Reset"}
                           onClick={handleReset}
                         />
-
                       </Grid>
                     </Grid>
                     <TableComponent
@@ -854,14 +864,21 @@ const Application = () => {
                         />
                       </Box>
                       <Box
-                        sx={{ display: "flex", alignItems: "center", gap: "2rem", marginTop: 3, }}>
+                        sx={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "2rem",
+                          marginTop: 3,
+                        }}
+                      >
                         <TouchButton
                           error
                           text={"Reset"}
                           onClick={handleReset}
                         />
                         {getapplicantids?.length !== 0 && (
-                          <TouchButton text={"Convert"}
+                          <TouchButton
+                            text={"Convert"}
                             onClick={handleConvert}
                           />
                         )}
@@ -922,13 +939,16 @@ const Application = () => {
                         onChange={handleSearch}
                       />
                     </Grid>
-                      <Box sx={{ display: "flex", alignItems: "center", gap: "2rem", marginTop: 5 }}>
-                        <TouchButton
-                          error
-                          text={"Reset"}
-                          onClick={handleReset}
-                        />
-                      </Box>
+                    <Box
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "2rem",
+                        marginTop: 5,
+                      }}
+                    >
+                      <TouchButton error text={"Reset"} onClick={handleReset} />
+                    </Box>
                   </Grid>
                   {loadingRedux ? (
                     <Dialog
@@ -959,7 +979,7 @@ const Application = () => {
                       selectedProp="suitRemovalCreation"
                       selectedData={selectedRemoval}
                       width={"440px"}
-                    // update={getRemoval}
+                      // update={getRemoval}
                     />
                   </Box>
                 </Box>
@@ -999,13 +1019,16 @@ const Application = () => {
                         onChange={handleSearch}
                       />
                     </Grid>
-                    <Box sx={{ display: "flex", alignItems: "center", gap: "2rem", marginTop: 5 }}>
-                        <TouchButton
-                          error
-                          text={"Reset"}
-                          onClick={handleReset}
-                        />
-                      </Box>
+                    <Box
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "2rem",
+                        marginTop: 5,
+                      }}
+                    >
+                      <TouchButton error text={"Reset"} onClick={handleReset} />
+                    </Box>
                   </Grid>
                   <TableComponent
                     heading={local.rejectedHeadings}
@@ -1044,7 +1067,14 @@ const Application = () => {
                           onChange={handleSearch}
                         />
                       </Grid>
-                      <Box sx={{ display: "flex", alignItems: "center", gap: "2rem", marginTop: 5 }}>
+                      <Box
+                        sx={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "2rem",
+                          marginTop: 5,
+                        }}
+                      >
                         <TouchButton
                           error
                           text={"Reset"}
@@ -1092,7 +1122,14 @@ const Application = () => {
                           onChange={handleSearch}
                         />
                       </Grid>
-                      <Box sx={{ display: "flex", alignItems: "center", gap: "2rem", marginTop: 5 }}>
+                      <Box
+                        sx={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "2rem",
+                          marginTop: 5,
+                        }}
+                      >
                         <TouchButton
                           error
                           text={"Reset"}
@@ -1130,10 +1167,10 @@ const Application = () => {
           modalType === "transfer"
             ? "Transfer Details"
             : modalType === "removal"
-              ? "Removal Details"
-              : modalType === "surety"
-                ? "Surety Details"
-                : ""
+            ? "Removal Details"
+            : modalType === "surety"
+            ? "Surety Details"
+            : ""
         }
         width={"400px"}
       />
