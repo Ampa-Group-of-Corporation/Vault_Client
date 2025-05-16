@@ -86,9 +86,9 @@ export default function Paid() {
   );
   const [selected, setSelected] = useState(0);
   const getPaid = useSelector(
-    (state) => state.resource.globalStore.getAllPaidInstallments
+    (state) => getResourceCode(state, "getAllPaidInstallments")
   );
-  const [devApplication, setDevApplication] = useState(getPaid);
+  // const [devApplication, setDevApplication] = useState(getPaid);
 
   const dispatch = useDispatch();
 
@@ -136,7 +136,7 @@ export default function Paid() {
 
       return chitMatch && nameMatch;
     });
-
+  console.log(basePaidinstallments,"basePaidinstallments");
   const filteredData = (() => {
     switch (selected) {
       case 0:
@@ -190,7 +190,7 @@ export default function Paid() {
     try {
       const response = await instance.get("getAllPaidInstallments");
       if (response?.data) {
-        setDevApplication(response?.data);
+        // setDevApplication(response?.data);
         if (selectedRowData) {
           const updatedSelected = response?.data?.installments?.find(
             (row) => row.id === selectedRowData.id

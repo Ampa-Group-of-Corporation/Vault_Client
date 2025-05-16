@@ -2,126 +2,117 @@ import React, { useEffect, useState } from "react";
 import SubmitButton from "./Buttons/SubmitButton";
 import InputComponent from "./InputComponent";
 import { Box, Card, Grid } from "@mui/material";
-import { text_color } from "../utills/style";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import {
   createDynamicResource,
   fetchDynamicResource,
+  getResourceCode,
 } from "../redux/resourceSlice";
 import Cookies from "universal-cookie";
+import Loader from "./loader/Loader";
 
-const ChangePassword = ({ reset, selectedData }) => {
+const ChangePassword = () => {
   const [empList, setEmpList] = useState({
     oldPassword: "",
+    email: "",
+    mobile_no: "",
     newPassword: "",
     retypePassword: "",
-    mobile_no: "",
-    email: "",
   });
-  const [ErrorMessage, setErrorMessage] = useState({});
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const [employee, setEmployee] = useState({});
   const cookies = new Cookies();
   const empId = cookies.get("emp_id");
+  const loadingRedux = useSelector((state) => state.resource.loading);
 
   useEffect(() => {
-    if (selectedData?.mobile_no || selectedData?.email) {
-      setEmpList((prevState) => ({
-        ...prevState,
-        mobile_no: selectedData.mobile_no,
-        email: selectedData.email,
+    const fetchData = async () => {
+      try {
+        const response = await dispatch(
+          fetchDynamicResource({
+            resourceType: `getSelectedEmployee?emp_id=${empId}`,
+          })
+        );
+        setEmployee(response.payload.data);
+      } catch (error) {
+        console.log("error", error.message);
+      }
+    };
+
+    fetchData();
+  }, [empId]);
+
+  useEffect(() => {
+    if (employee) {
+      setEmpList((prev) => ({
+        ...prev,
+        email: employee?.email || "",
+        mobile_no: employee?.mobile_no || "",
+        oldPassword: employee?.password || "",
       }));
     }
-  }, [selectedData]);
-
-  const validateFields = () => {
-    const errors = {};
-
-    if (!empList.oldPassword) {
-      errors.oldPassword = "Old password is required.";
-    }
-    if (!empList.newPassword) {
-      errors.newPassword = "New password is required.";
-    }
-    if (!empList.retypePassword) {
-      errors.retypePassword = "Please retype the new password.";
-    } else if (empList.newPassword !== empList.retypePassword) {
-      errors.retypePassword = "Passwords do not match.";
-    }
-    if (!empList.mobile_no) {
-      errors.mobile_no = "Mobile number is required.";
-    } else if (!/^\d{10}$/.test(empList.mobile_no)) {
-      errors.mobile_no = "Mobile number must be 10 digits.";
-    }
-    if (!empList.email) {
-      errors.email = "Email is required.";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(empList.email)) {
-      errors.email = "Invalid email format.";
-    }
-
-    setErrorMessage(errors);
-    return Object.keys(errors).length === 0;
-  };
+  }, [employee]);
 
   const handleInputChange = (event) => {
     const { name, value } = event.target;
-    if (name === "mobile_no" && (!/^\d*$/.test(value) || value.length > 10)) {
+
+    if (name === "mobile_no" && (!/^\d*$/.test(value) || value.length > 10))
       return;
-    }
 
     if (name === "email") {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (value && !emailRegex.test(value)) {
-        return;
-      }
+      const newEmailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (value && !newEmailRegex.test(value)) return;
     }
 
-    setEmpList((prevState) => ({
-      ...prevState,
-      [name]: value,
-    }));
-    setErrorMessage((prev) => ({
+    setEmpList((prev) => ({
       ...prev,
-      [name]: "",
+      [name]: value,
     }));
   };
 
   const handleUpdatePassword = async () => {
-    const isValid = validateFields();
+    const { newPassword, retypePassword, email, mobile_no, oldPassword } =
+      empList;
 
-    if (!isValid) {
-      toast.error("Please correct the errors before submitting.");
+    if (newPassword !== retypePassword) {
+      toast.error("Passwords do not match");
       return;
     }
+
+    const payload = {
+      password: newPassword || oldPassword,
+      email,
+      mobile_no,
+    };
     try {
-      await dispatch(
+      const response = await dispatch(
         createDynamicResource({
-          resourceType: "updateEmpSettings",
-          data: empList,
-          params:{
-            emp_id: empId,
-          }
+          resourceType: "updateEmployee",
+          data: payload,
+          params: { emp_id: empId },
+          header: { "Content-Type": "multipart/form-data" },
         })
-      ).unwrap();
-      await dispatch(
-        fetchDynamicResource({
-          resourceType:'getSelectedEmployee',
-          params:{
-            emp_id:empId
-          }
-        })
-      ).unwrap();
+      );
+      if (response.data.status === 200) {
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getSelectedEmployee",
+            params: { emp_id: empId },
+          })
+        );
+      }
     } catch (error) {
-      console.error("Error fetching password:", error);
-      toast.error("Failed to update password.");
+      console.error("Error:", error);
     }
   };
-  console.log(window.innerHeight, window.innerWidth);
+
   return (
     <div>
+      {loadingRedux && <Loader />}
       <ToastContainer />
       <Card
         sx={{
@@ -134,7 +125,6 @@ const ChangePassword = ({ reset, selectedData }) => {
           marginLeft: "1rem",
           "@media (max-width: 768px)": {
             overflowY: "auto",
-            // marginLeft: "10rem",
           },
           "@media (min-width: 1366px)": {
             minHeight: "600px",
@@ -153,8 +143,7 @@ const ChangePassword = ({ reset, selectedData }) => {
             <InputComponent
               label={"Old Password"}
               isLabel
-              size={"small"}
-              type={"password"}
+              size="small"
               name={"oldPassword"}
               labelStyle={{
                 margin: 5,
@@ -162,115 +151,93 @@ const ChangePassword = ({ reset, selectedData }) => {
                 fontSize: 16,
                 fontWeight: 600,
               }}
-              value={empList.oldPassword}
-              onChange={handleInputChange}
-              helperText={ErrorMessage.oldPassword}
-              error={!!ErrorMessage.oldPassword}
+              value={empList?.oldPassword}
+              disabled
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <InputComponent
               label={"New Password"}
               isLabel
-              size={"small"}
-              type={"password"}
-              name={"retypePassword"}
+              size="small"
+              type="text"
+              name="newPassword"
               labelStyle={{
                 margin: 5,
                 color: "#b1d0e0",
                 fontSize: 16,
                 fontWeight: 600,
               }}
-              value={empList?.retypePassword}
+              value={empList.newPassword}
               onChange={handleInputChange}
-              helperText={ErrorMessage.retypePassword}
-              error={!!ErrorMessage.retypePassword}
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <InputComponent
-              label={"Confirm Password"}
+              label={"Retype Password"}
               isLabel
-              size={"small"}
-              type={"password"}
-              name={"newPassword"}
+              size="small"
+              type="text"
+              name="retypePassword"
               labelStyle={{
                 margin: 5,
                 color: "#b1d0e0",
                 fontSize: 16,
                 fontWeight: 600,
               }}
-              value={empList?.newPassword}
+              value={empList.retypePassword}
               onChange={handleInputChange}
-              helperText={ErrorMessage.newPassword}
-              error={!!ErrorMessage.newPassword}
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <InputComponent
               label={"Change Mobile No"}
               isLabel
-              size={"small"}
-              number
-              name={"mobile_no"}
+              size="small"
+              name="mobile_no"
               labelStyle={{
                 margin: 5,
                 color: "#b1d0e0",
                 fontSize: 16,
                 fontWeight: 600,
               }}
-              value={empList?.mobile_no}
+              value={empList.mobile_no}
               onChange={handleInputChange}
-              helperText={ErrorMessage.mobile_no}
-              error={!!ErrorMessage.mobile_no}
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <InputComponent
               label={"Change Email ID"}
               isLabel
-              size={"small"}
-              email
-              name={"email"}
+              size="small"
+              name="email"
               labelStyle={{
                 margin: 5,
                 color: "#b1d0e0",
                 fontSize: 16,
                 fontWeight: 600,
               }}
-              value={empList?.email}
+              value={empList.email}
               onChange={handleInputChange}
-              helperText={ErrorMessage.email}
-              error={!!ErrorMessage.email}
             />
           </Grid>
-
           <Grid item lg={12} md={12} sm={12} xs={12}>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-              }}
+            <Box
+              display="flex"
+              justifyContent="space-between"
+              alignItems="center"
             >
-              <Box>
-                <SubmitButton
-                  text={"Cancel"}
-                  buttonStyle={{ marginTop: 10 }}
-                  onClick={() => {
-                    navigate("/hr/employeeprofile");
-                  }}
-                />
-              </Box>
-
-              <Box>
-                <SubmitButton
-                  text={"Update"}
-                  buttonStyle={{ marginTop: 10 }}
-                  onClick={handleUpdatePassword}
-                />
-              </Box>
-            </div>
+              <SubmitButton
+                text="Cancel"
+                buttonStyle={{ marginTop: 10 }}
+                onClick={() => navigate("/hr/employeeprofile")}
+              />
+              <SubmitButton
+                text="Update"
+                buttonStyle={{ marginTop: 10 }}
+                onClick={handleUpdatePassword}
+              />
+            </Box>
           </Grid>
         </Grid>
       </Card>

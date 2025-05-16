@@ -34,7 +34,7 @@ const Completed = () => {
 
   const getAllAuctions = async () => {
     try {
-      const response = await instance.get(`getAllAuctions?is_completed=true`);
+      const response = await instance.get(`getAllAuctions?is_completed=true&limit=1000`);
       if (response.status === 200) {
         setAllAuctions(response.data.data);
       }

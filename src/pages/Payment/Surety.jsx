@@ -20,15 +20,15 @@ import ModalComponent from "../../components/ModalComponent";
 
 const applicationHeading = [
   { id: 1, head: "branch" },
-  { id: 2, head: "due_date" },
-  { id: 3, head: "auction" },
+  { id: 2, head: "lot_no" },
   { id: 4, head: "chit_id" },
-  { id: 5, head: "ticket" },
-  { id: 6, head: "member_name" },
-  { id: 7, head: "prized" },
-  { id: 8, head: "total_pay_amount" },
-  { id: 9, head: "status" },
-  { id: 10, head: "payment_type" },
+  { id: 6, head: "full_name",change:() => "Member Name"},
+  // { id: 7, head: "prized" },
+  // { id: 8, head: "total_pay_amount" },
+  { id: 9, head: "app_status" },
+  { id: 10, head: "is_auction_winner",transform:(e) =>{
+   return e === true && "Auction Winner"
+  }},
 ];
 
 export default function Surety() {
@@ -119,7 +119,7 @@ export default function Surety() {
 
     return chitIdMatch && filterdName;
   });
-
+  console.log(applicationChitMatch,"applicationChitMatch=-=-=-=-");
   const handleReset = () => {
     setFilterState({
       filteredall: "",
@@ -193,6 +193,7 @@ export default function Surety() {
   
   return (
     <div>
+      {loading && <Loader/>}
       <Card
         sx={{
           background: background_color,
@@ -262,25 +263,13 @@ export default function Surety() {
                     </Box>
                   </Grid>
                 </Grid>
-                {loading ? (
-                  <Dialog
-                    open={true}
-                    sx={{
-                      "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
-                        backgroundColor: "#ffffff4f",
-                      },
-                    }}
-                  >
-                    <Loader />
-                  </Dialog>
-                ) : (
+                
                   <TableComponent
-                    heading={local.paymentDummyHeading}
+                    heading={applicationHeading}
                     rows={applicationChitMatch}
                     openModal={true}
                     selectedData={openApplicationModel}
                   />
-                )}
               </Box>
             )}
             {showForm && (

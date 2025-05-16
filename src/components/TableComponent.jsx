@@ -67,8 +67,12 @@ const TableComponent = ({
   setSelectedRowData,
   checkedArray = [],
   checkString,
-  selectedCheckRowData,
-  onClick
+  onClick,
+  // currentPage,
+  // limit,
+  // totalPages,
+  // onPageChange,
+  // onLimitChange
 }) => {
   const [currentPage, setCurrentPage] = React.useState(1);
   const [rowsPerPage, setRowsPerPage] = React.useState(5);
@@ -130,7 +134,6 @@ const TableComponent = ({
           return rowYear === filterYear;
         }) ?? true;
 
-      const totalPages = Math.ceil(rows.length / rowsPerPage);
       return searchFilters && dropdownFilters && dateFilters;
     }) || [];
 
@@ -141,11 +144,13 @@ const TableComponent = ({
       date: {},
     });
   };
+
   const totalPages = Math.ceil(filteredRows?.length / rowsPerPage);
 
   const handlePageChange = (newPage) => {
     setCurrentPage(newPage);
   };
+
   const handleSort = (key) => {
     let direction = "asc";
 
@@ -170,15 +175,19 @@ const TableComponent = ({
     }
     return filteredRows;
   }, [filteredRows, sortConfig]);
+
+  
   const paginatedRows = sortedFilteredRows.slice(
     (currentPage - 1) * rowsPerPage,
     currentPage * rowsPerPage
   );
 
+
   const handleRowsPerPageChange = (event) => {
     setRowsPerPage(parseInt(event.target.value, 10));
     setCurrentPage(1);
   };
+
   const getSelectedData = (data) => {
     if (openModal) selectedData(data);
   };
@@ -580,7 +589,7 @@ const TableComponent = ({
                       ) : e?.transform ? (
                         e?.transform(row[e.head], rowIndex)
                       ) : (
-                        row?.[Helpers.transform(e.head)]
+                        row?.[Helpers.transform(e.head)] 
                       )}
                     </TableCell>
                   ))}
@@ -641,8 +650,9 @@ const TableComponent = ({
           <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
             <Typography variant="body2">Rows per page:</Typography>
             <Select
-              value={rowsPerPage}
+              // value={limit} onChange={(e) => onLimitChange(Number(e.target.value))}
               onChange={handleRowsPerPageChange}
+              value={rowsPerPage}
               variant="outlined"
               size="small"
               sx={{
@@ -669,6 +679,7 @@ const TableComponent = ({
           <Pagination
             currentPage={currentPage}
             totalPages={totalPages}
+            // onPageChange={onPageChange}
             onPageChange={handlePageChange}
           />
         </Box>
