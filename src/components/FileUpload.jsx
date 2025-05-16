@@ -157,6 +157,7 @@ const FileUpload = ({
     "PSO Document": "pso_doc",
     "Others Document": "others_document",
     "Surety Attachment": "surety_attachment",
+    "Document Upload":"document_upload"
   };
  return (
     <Grid container spacing={3} justifyContent="center">
@@ -169,7 +170,7 @@ const FileUpload = ({
         const errorMessage = errorText && errorText[key];
         const allowMultiple = [
           // "Surety Attachment",
-          "Others Document",
+          "Document Upload",
           // "Aadhar Card*",
         ].includes(label);
         return (

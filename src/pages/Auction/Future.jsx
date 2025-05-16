@@ -176,6 +176,7 @@ const Future = () => {
       if (response.status === 200) {
         setLoading(false);
         setTodayAuctionAmount(response.data);
+        
       }
     } catch (error) {
       toast.error("something went to wrong!");
@@ -418,7 +419,7 @@ const Future = () => {
     setLoading(true);
     try {
       const response = await instance.get(
-        `getAllAuctions?is_completed=false&page=1&limit=1000`
+        `getAllAuctions?is_completed=false&limit=1000`
       );
       if (response.status === 200) {
         setAllAuctions(response?.data?.data);
@@ -723,13 +724,13 @@ const Future = () => {
   const auctionsAuthorityDecision = async () => {
     try {
       let { winner_status, winner_id } = winnerDetails[0];
-      const { id, auction_id } = selectedAuction || todayAuctionBidAmount;
+      const {auction_id } = selectedAuction ||  todayAuctionBidAmount;
       const payload = {
         ...winnerDetails[0],
         updated_by: role,
         created_by: role === "Associates-Auction" ? "Associates-Auction" : null,
         role,
-        auction_id: id || auction_id,
+        auction_id: auction_id,
         auction_status:
           winnerStatus !== "auction_rejected" &&
           role === "Senior Manager-Auction" &&

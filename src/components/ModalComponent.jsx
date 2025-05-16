@@ -156,6 +156,42 @@ const ModalComponent = ({
     removal_reason: "",
   });
 
+  const [consetForm, setConsentForm] = useState({
+    payment_consent: "",
+  });
+
+  const handleConsentFormChange = (e) => {
+    const { name, value } = e.target;
+    setConsentForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+  const handleConsentSubmit = async () => {
+    const payload = {
+      payment_consent: consetForm?.payment_consent,
+    };
+    try {
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: `mdPaymentConsentForm`,
+          data: payload,
+          params: {
+            applicant_id: selectedData?.applicant_id,
+          },
+        })
+      ).unwrap();
+      if (response?.data?.status === 200) {
+        onClose();
+        setConsentForm({
+          payment_consent: "",
+        });
+      }
+    } catch (error) {
+      console.error("Error creating payment consent:", error);
+    }
+  };
+
   const [inputFields, setInputFields] = useState([{ id: 1, value: "" }]);
   const getAllBranch = useSelector((state) =>
     getResourceCode(state, "getAllBranches")
@@ -267,7 +303,7 @@ const ModalComponent = ({
 
           return paidInstallments?.length > 0
             ? paidInstallments[0]
-            : { [key]: "-" };
+            : { [key]: 0 };
         };
 
         const latestPaidInstallment = getLatestPaidInstallment("ins_no");
@@ -412,14 +448,14 @@ const ModalComponent = ({
   const handleRemovalSubmit = async () => {
     if (
       !removalQuery.chit_id ||
-      !removalQuery.full_name ||
-      !removalQuery.amount ||
-      !removalQuery.received_amount ||
-      !removalQuery.remaining_amount ||
-      !removalQuery.applicant_id ||
-      !removalQuery.duration ||
-      !removalQuery.lot_no ||
-      !removalQuery.removal_reason
+      !removalQuery.full_name 
+      // !removalQuery.amount ||
+      // !removalQuery.received_amount ||
+      // !removalQuery.remaining_amount ||
+      // !removalQuery.applicant_id ||
+      // !removalQuery.duration ||
+      // !removalQuery.lot_no ||
+      // !removalQuery.removal_reason
     ) {
       toast.error("fill all the fields!");
     } else {
@@ -448,15 +484,15 @@ const ModalComponent = ({
   const transferSubmit = async () => {
     if (
       !transferQuery.applicant_id ||
-      !transferQuery.chit_id ||
-      !transferQuery.installment_due ||
-      !transferQuery.lot_no ||
-      !transferQuery.received_amount ||
-      !transferQuery.remaining_amount ||
-      !transferQuery.amount ||
-      !transferQuery.full_name ||
-      !transferQuery.duration ||
-      !transferQuery.transfer_reason
+      !transferQuery.chit_id 
+      // !transferQuery.installment_due ||
+      // !transferQuery.lot_no ||
+      // !transferQuery.received_amount ||
+      // !transferQuery.remaining_amount ||
+      // !transferQuery.amount ||
+      // !transferQuery.full_name ||
+      // !transferQuery.duration ||
+      // !transferQuery.transfer_reason
     ) {
       toast.error("fill all the fields!");
     } else {
@@ -1090,7 +1126,7 @@ const ModalComponent = ({
         auction_winner_details: onSubmit,
         confirmation_modal: onSubmit,
         bid_confirmation_modal: onSubmit,
-        md_approval_form: onSubmit,
+        md_approval_form: handleConsentSubmit,
         ceo_approval_form: handleCeoSubmit,
         ceo_approval_form2: handleMdOpen,
         suretyCreation: null,
@@ -1139,7 +1175,7 @@ const ModalComponent = ({
         })
       );
       if (response.payload?.data?.status === 200) {
-        onClose(); 
+        onClose();
       }
     } catch (error) {
       console.error("An error occurred:", error);
@@ -1177,7 +1213,7 @@ const ModalComponent = ({
           data: payload,
         })
       );
-      
+
       if (response.payload?.data?.status === 200) {
         await dispatch(
           fetchDynamicResource({
@@ -1336,38 +1372,37 @@ const ModalComponent = ({
           data: payloadData,
         })
       );
-      setMdOpen(false);
-      onClose();
-      setIndividualValue({
-        chitId: "",
-        lotNo: "",
-        memberName: "",
-        amountType: "",
-        amount: "",
-        chargeType: "",
-        arbitrationFee: "",
-        advocateFee: "",
-        comment: "",
-      });
-      setAmountValues({
-        basic_amount: "",
-        gst_amount: "",
-        amount: "",
-      });
-      setTotalValues({
-        basic_amount: "",
-        gst_amount: "",
-        amount: "",
-      });
-      setSelectedCharge("");
-      setIsIGST(false);
-
-      if (response.payload?.data?.status === 200) {
+      if (response.payload?.data?.status === 201) {
         await dispatch(
           fetchDynamicResource({
             resourceType: "getAllApplications",
           })
         );
+        setMdOpen(false);
+        onClose();
+        setIndividualValue({
+          chitId: "",
+          lotNo: "",
+          memberName: "",
+          amountType: "",
+          amount: "",
+          chargeType: "",
+          arbitrationFee: "",
+          advocateFee: "",
+          comment: "",
+        });
+        setAmountValues({
+          basic_amount: "",
+          gst_amount: "",
+          amount: "",
+        });
+        setTotalValues({
+          basic_amount: "",
+          gst_amount: "",
+          amount: "",
+        });
+        setSelectedCharge("");
+        setIsIGST(false);
       }
     } catch (error) {
       console.error("An error occurred:", error);
@@ -1391,9 +1426,9 @@ const ModalComponent = ({
       [name]: value,
     }));
   };
+
   const handleTotalAmountChange = (e) => {
     const { name, value } = e.target;
-
     setTotalValues((prev) => ({
       ...prev,
       [name]: value,
@@ -1451,24 +1486,25 @@ const ModalComponent = ({
           data: payload,
         })
       );
-      setMdOpen(false);
-      setIndividualValue({
-        chitId: "",
-        lotNo: "",
-        memberName: "",
-        amountType: "",
-        amount: "",
-        chargeType: "",
-        arbitrationFee: "",
-        advocateFee: "",
-        comment: "",
-      });
+
       if (response.payload?.data?.status === 200) {
         await dispatch(
           fetchDynamicResource({
             resourceType: "getAllApplications",
           })
         );
+        setMdOpen(false);
+        setIndividualValue({
+          chitId: "",
+          lotNo: "",
+          memberName: "",
+          amountType: "",
+          amount: "",
+          chargeType: "",
+          arbitrationFee: "",
+          advocateFee: "",
+          comment: "",
+        });
       }
     } catch (error) {
       console.error("An error occurred:", error);
@@ -2173,11 +2209,11 @@ const ModalComponent = ({
                 </Grid>
                 <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                   <TextAreaComponent
-                    textAreaLabel={"Consent Surety Details"}
+                    textAreaLabel={"MD Payment Consent Details"}
                     size={"small"}
-                    name={"remaining_duration"}
-                    value={selectedData?.canvasser_comment}
-                    disabled
+                    name={"payment_consent"}
+                    value={consetForm?.payment_consent}
+                    onChange={handleConsentFormChange}
                   />
                 </Grid>
               </Grid>
@@ -2561,7 +2597,7 @@ const ModalComponent = ({
                     name={"installment_due"}
                     value={
                       transferQuery?.installment_due === 0
-                        ? "0"
+                        ? 0
                         : transferQuery?.installment_due ||
                           selectedData?.installment_due
                     }
@@ -2593,7 +2629,7 @@ const ModalComponent = ({
                         name={"latest_paid_insNo"}
                         value={
                           transferQuery?.latest_paid_insNo === 0
-                            ? "0"
+                            ? 0
                             : transferQuery?.latest_paid_insNo ||
                               selectedData?.latest_paid_insNo
                         }

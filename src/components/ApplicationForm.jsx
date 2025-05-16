@@ -375,6 +375,7 @@ const ApplicationForm = ({
     amount_type: "",
     charge_type: "",
     mode_of_payment: "",
+    excess_amount: editApplication?.excess_amount,
     chit_id: "",
     lot_no: "",
     available_amount: editApplication?.ins_due,
@@ -596,7 +597,6 @@ const ApplicationForm = ({
 
         case "personal_surety":
           return {
-            name: "",
             ...(finalPaymentSurety?.personal_surety_type ===
               "employee_surety" && {
               employer_name: "",
@@ -608,6 +608,7 @@ const ApplicationForm = ({
               annual_income: "",
               business_category: "",
             }),
+            name: "",
             address: "",
             aadhar_no: "",
             phone_no: "",
@@ -1446,7 +1447,7 @@ const ApplicationForm = ({
         updateDynamicResource({
           resourceType: "updateFinalSurety",
           params: {
-            applicant_id: editApplication?.applicant_id,
+            applicant_id: finalSuretyDetails?.applicant_id,
           },
           data: payload,
         })
@@ -1742,16 +1743,7 @@ const ApplicationForm = ({
       );
       if (response?.payload?.data?.status === 201) {
         setShowForm(false);
-        await dispatch(
-          fetchDynamicResource({
-            resourceType: "getFinalSurety",
-            params: {
-              applicant_id: editApplication?.applicant_id,
-            },
-          })
-        );
       }
-      console.log(response, "response from final surety");
     } catch (e) {
       console.log(e);
     }
@@ -1765,7 +1757,7 @@ const ApplicationForm = ({
     try {
       const response = await dispatch(
         createDynamicResource({
-          resourceType: "approveFinalSurety",
+          resourceType: "suretyApproval",
           params: {
             applicant_id: finalSuretyDetails?.applicant_id,
           },
@@ -1857,7 +1849,14 @@ const ApplicationForm = ({
         chit_id: collectionDetails.chit_id,
         lot_no: collectionDetails.lot_no,
       }),
-      available_amount: collectionDetails.available_amount,
+      excess_amount: collectionDetails.excess_amount,
+      available_amount:
+        editApplication?.excess_amount > 0
+          ? editApplication.excess_amount >= editApplication.ins_due
+            ? editApplication.excess_amount - editApplication.ins_due
+            : editApplication.ins_due - editApplication.excess_amount
+          : editApplication.ins_due,
+
       cashier_executive: cashierExecutive,
       cashier_comment: collectionDetails.cashier_comment,
     };
@@ -1875,20 +1874,7 @@ const ApplicationForm = ({
         setShowForm(false);
         await dispatch(
           fetchDynamicResource({
-            resourceType: "getInstallmentsById",
-            params: {
-              applicant_id: selectedData?.applicant_id,
-            },
-          })
-        );
-        await dispatch(
-          fetchDynamicResource({
             resourceType: "getAllUnpaidDues",
-          })
-        );
-        await dispatch(
-          fetchDynamicResource({
-            resourceType: "getAllPaidInstallments",
           })
         );
         setCollectionDetails({
@@ -3478,20 +3464,7 @@ const ApplicationForm = ({
     });
   };
 
-  if (loadingRedux) {
-    return (
-      <Dialog
-        open={true}
-        sx={{
-          "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
-            backgroundColor: "#ffffff4f",
-          },
-        }}
-      >
-        <Loader />
-      </Dialog>
-    );
-  }
+
   const updateAuctionDetails = async () => {
     const payload = {
       auction_date: editGroupCreation?.auction_date,
@@ -3514,17 +3487,13 @@ const ApplicationForm = ({
       console.log("error while updating auctiondate :", error.message);
     }
   };
-  const handleMDApprovalSubmit = () => {
-    alert("MD Approval submitted successfully");
-    setModalConfig({ open: false, type: "" });
-  };
   const openMDModal = () => setModalConfig({ open: true, type: "md" });
   const openCEOModal = () => setModalConfig({ open: true, type: "ceo" });
-
   const handleCloseForm = () => setModalConfig({ open: false, type: "" });
 
   return (
     <>
+     {loadingRedux && <Loader/>}
       {modalForm && (
         <Grid container spacing={2} sx={{ height: "95vh" }}>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -4550,22 +4519,6 @@ const ApplicationForm = ({
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
                       isLabel
-                      label={"Excess Amount"}
-                      value={
-                        getInstallment?.length > 0
-                          ? excessAmount(
-                              getInstallment[0]?.chit_id,
-                              getInstallment
-                            )
-                          : ""
-                      }
-                      size={"small"}
-                      disabled
-                    />
-                  </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <InputComponent
-                      isLabel
                       label={"No Of Ins Due Amount"}
                       value={String(editApplication?.ins_due)}
                       size={"small"}
@@ -4727,9 +4680,28 @@ const ApplicationForm = ({
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
                       isLabel
+                      label="Excess Amount"
+                      name="excess_amount"
+                      value={String(collectionDetails.excess_amount)}
+                      size="small"
+                      onChange={handleCollectionChange}
+                    />
+                  </Grid>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <InputComponent
+                      isLabel
                       label="Amount"
                       name="available_amount"
-                      value={String(editApplication?.ins_due)}
+                      value={String(
+                        editApplication?.excess_amount > 0
+                          ? editApplication.excess_amount >=
+                            editApplication.ins_due
+                            ? editApplication.excess_amount -
+                              editApplication.ins_due
+                            : editApplication.ins_due -
+                              editApplication.excess_amount
+                          : editApplication.ins_due
+                      )}
                       size="small"
                       onChange={handleCollectionChange}
                     />
@@ -5033,22 +5005,6 @@ const ApplicationForm = ({
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
                       isLabel
-                      label={"Excess Amount"}
-                      value={
-                        getInstallment?.length > 0
-                          ? excessAmount(
-                              getInstallment[0]?.chit_id,
-                              getInstallment
-                            )
-                          : ""
-                      }
-                      size={"small"}
-                      disabled
-                    />
-                  </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <InputComponent
-                      isLabel
                       label={"No Of Ins Due Amount"}
                       value={String(editApplication?.ins_due)}
                       size={"small"}
@@ -5210,9 +5166,22 @@ const ApplicationForm = ({
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
                       isLabel
+                      label="Excess Amount"
+                      name="excess_amount"
+                      value={String(editApplication?.excess_amount)}
+                      size="small"
+                      onChange={handleCollectionChange}
+                    />
+                  </Grid>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <InputComponent
+                      isLabel
                       label="Amount"
                       name="available_amount"
-                      value={String(editApplication?.ins_due)}
+                      value={String(
+                        editApplication?.excess_amount -
+                          editApplication?.ins_due
+                      )}
                       size="small"
                       onChange={handleCollectionChange}
                     />
@@ -6339,7 +6308,6 @@ const ApplicationForm = ({
                         >
                           {formLabel?.map((label) => {
                             const key = label.key;
-
                             if (selectedDocuments.includes(label.name)) {
                               return (
                                 <Grid
@@ -8390,22 +8358,18 @@ const ApplicationForm = ({
                                             e.target.value
                                           )
                                         }
-                                        number
                                       />
                                     </Grid>
                                     {finalPersonalSurety ===
                                       "employee_surety" && (
                                       <>
                                         <Grid
-                                          container
-                                          paddingTop={2}
-                                          spacing={2}
-                                          key={index}
-                                          sx={{
-                                            border: "2px solid #31396c",
-                                            padding: "10px",
-                                            margin: "12px 0px 0px 16px",
-                                          }}
+                                          item
+                                          xl={6}
+                                          lg={6}
+                                          md={6}
+                                          sm={12}
+                                          xs={12}
                                         >
                                           <InputComponent
                                             isLabel
@@ -11980,7 +11944,7 @@ const ApplicationForm = ({
                     <>
                       <Grid container spacing={2} px={3} py={2}>
                         <Grid item xl={6} lg={6} md={6} sm={6} xs={6} mt={2}>
-                          {role === "General Manager-Payment" ? (
+                          {(role === "General Manager-Payment" && finalSuretyDetails?.final_surety_approved !== true) ? (
                             <SubmitButton
                               onClick={handleDltfinalsurety}
                               text={"Delete"}
@@ -11996,7 +11960,7 @@ const ApplicationForm = ({
                           ) : null}
                         </Grid>
                         <Grid item xl={6} lg={6} md={6} sm={6} xs={6} mt={2}>
-                          {role === "General Manager-Payment" ? (
+                          {(role === "General Manager-Payment" && finalSuretyDetails?.final_surety_approved !== true) ? (
                             <div
                               style={{
                                 display: "flex",
@@ -12317,11 +12281,7 @@ const ApplicationForm = ({
                   onClose={handleCloseForm}
                   width="550px"
                   onSubmit={
-                    modalConfig.type === "md"
-                      ? handleMDApprovalSubmit
-                      : modalConfig.type === "ceo1"
-                      ? handleFormSubmit
-                      : undefined
+                    modalConfig.type === "ceo1" ? handleFormSubmit : undefined
                   }
                   selectedData={
                     modalConfig.type === "ceo1"

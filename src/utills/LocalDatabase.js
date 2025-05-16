@@ -550,29 +550,7 @@ const suretyHeadings = [
   { id: 7, head: "created_by" },
 ];
 
-const reConsiderHeadings = [
-  { id: 1, head: "id" },
-  { id: 2, head: "lot_no" },
-  { id: 3, head: "chit_id" },
-  { id: 4, head: "branch" },
-  {
-    id: 5,
-    head: "full_name",
-    change: (e) => {
-      return (e.full_name = "Name");
-    },
-  },
-  { id: 6, head: "customer_type" },
-  {
-    id: 8,
-    head: "created_by",
-    transform: (e) => {
-      return Helpers.transformString(e);
-    },
-  },
-  { id: 8, head: "app_status" },
-  { id: 9, head: "reconsider_reason" },
-];
+
 
 const transferCreation = [
   { id: 1, head: "id" },
@@ -777,17 +755,7 @@ const formattedData = [
     name: "Tom",
   },
 ];
-const rejectedHeadings = [
-  { id: 1, head: "id" },
-  { id: 1, head: "lot_no" },
-  { id: 2, head: "branch" },
-  { id: 3, head: "chit_id" },
-  { id: 4, head: "applicant_id" },
-  { id: 5, head: "full_name" },
-  { id: 6, head: "created_by" },
-  { id: 7, head: "updated_by" },
-  { id: 8, head: "reject_reason" },
-];
+
 const suretyDetailsList = [
   {
     applicant_id: "AP12345",
@@ -929,18 +897,6 @@ const paymentDummyData = [
   },
 ];
 
-const paymentDummyHeading = [
-  { id: 1, head: "branch" },
-  { id: 2, head: "due_date" },
-  { id: 3, head: "auction" },
-  { id: 4, head: "chit_id" },
-  { id: 5, head: "ticket" },
-  { id: 6, head: "member_name" },
-  { id: 7, head: "prized" },
-  { id: 8, head: "total_pay_amount" },
-  { id: 9, head: "status" },
-  { id: 10, head: "payment_type" },
-];
 
 const paymentTrackHeading = [
   { id: 1, head: "mode_of_pay" },
@@ -1118,7 +1074,6 @@ const allState = [
 export default {
   installList,
   paymentPaidTitles,
-  paymentDummyHeading,
   paymentPaidData,
   paymentTrackHeading,
   paymentDummyData,
@@ -1128,8 +1083,6 @@ export default {
   suretyDetailsList,
   transferCreation,
   removalCreation,
-  reConsiderHeadings,
-  rejectedHeadings,
   formattedData,
   paidHeading,
   Reports,

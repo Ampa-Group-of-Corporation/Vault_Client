@@ -27,6 +27,56 @@ import Cookies from "universal-cookie";
 import local from "../../utills/LocalDatabase";
 import TooltipHover from "../../utills/Tooltip";
 
+const rejectedHeadings = [
+  {
+    id: 1,
+    head: "lot_no",
+    change: () => "S.No",
+    transform: (e, i) => {
+      return i + 1;
+    },
+  },
+  { id: 1, head: "lot_no" },
+  { id: 2, head: "branch" },
+  { id: 3, head: "chit_id" },
+  { id: 4, head: "applicant_id" },
+  { id: 5, head: "full_name" },
+  { id: 6, head: "created_by" },
+  // { id: 7, head: "updated_by" },
+  { id: 8, head: "reject_reason" },
+];
+
+const reConsiderHeadings = [
+  {
+    id: 1,
+    head: "lot_no",
+    change: () => "S.No",
+    transform: (e, i) => {
+      return i + 1;
+    },
+  },
+  { id: 2, head: "lot_no" },
+  { id: 3, head: "chit_id" },
+  { id: 4, head: "branch" },
+  {
+    id: 5,
+    head: "full_name",
+    change: (e) => {
+      return (e.full_name = "Name");
+    },
+  },
+  { id: 6, head: "customer_type" },
+  {
+    id: 8,
+    head: "created_by",
+    transform: (e) => {
+      return Helpers.transformString(e);
+    },
+  },
+  { id: 8, head: "app_status" },
+  { id: 9, head: "reconsider_reason" },
+];
+
 const Application = () => {
   const [selectedChit, setSelectedChit] = useState("");
   const [selected, setSelected] = useState(0);
@@ -146,10 +196,7 @@ const Application = () => {
   }));
 
   const allAplicationHeading = [
-    {
-      id: 1,
-      head: "applicant_id",
-    },
+    { id: 1, head: "applicant_id" },
     { id: 2, head: "lot_no" },
     { id: 3, head: "chit_id" },
     { id: 4, head: "branch" },
@@ -181,6 +228,7 @@ const Application = () => {
   );
 
   const rejectedApp = applications?.filter((item) => item.reject_app === true);
+  console.log(rejectedApp, "rejectedApp");
   const handleChitId = (e) => {
     const chitId = e.target.value;
     setFilteredChitIds(chitId);
@@ -283,7 +331,8 @@ const Application = () => {
     (app) =>
       app?.app_status !== "Application Transfered" &&
       app?.app_status !== "Application Reconsider" &&
-      app.app_status !== "Application Rejected"
+      app.app_status !== "Application Rejected" &&
+      app.app_status !== "Application Removed"
   );
 
   const applicationChitMatch = fillteredApp?.filter((e) => {
@@ -611,6 +660,7 @@ const Application = () => {
   const ReconsiderApp = applications?.filter(
     (app) => app?.reconsider_app == true
   );
+
   const filterData = insNoOneApplications?.filter((e) => {
     const chitIdMatch = filteredChitIds
       ? e.chit_id?.toLowerCase().includes(filteredChitIds?.toLowerCase())
@@ -1087,13 +1137,13 @@ const Application = () => {
                     </Box>
                   </Grid>
                   <TableComponent
-                    heading={local.rejectedHeadings}
+                    heading={rejectedHeadings}
                     rows={rejectdFilter}
                     style={{ marginTop: 1 }}
                   />
                 </Box>
               )}
-              {selected === 5 && (
+              {/* {selected === 5 && (
                 <>
                   <Box
                     sx={{
@@ -1147,8 +1197,8 @@ const Application = () => {
                     />
                   </Box>
                 </>
-              )}
-              {selected === 6 && !showForm && (
+              )} */}
+              {(selected === 5 && !showForm)  && (
                 <>
                   <Box
                     sx={{
@@ -1194,7 +1244,7 @@ const Application = () => {
                       </Box>
                     </Grid>
                     <TableComponent
-                      heading={local.reConsiderHeadings}
+                      heading={reConsiderHeadings}
                       style={{ marginTop: 1 }}
                       rows={ReconsiderApp}
                       openModal
