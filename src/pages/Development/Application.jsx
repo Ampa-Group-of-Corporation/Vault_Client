@@ -25,6 +25,7 @@ import { IoIosArrowBack } from "react-icons/io";
 import Helpers from "../../utills/Helpers";
 import Cookies from "universal-cookie";
 import local from "../../utills/LocalDatabase";
+import TooltipHover from "../../utills/Tooltip";
 
 const Application = () => {
   const [selectedChit, setSelectedChit] = useState("");
@@ -47,9 +48,15 @@ const Application = () => {
   const getMainApplication = useSelector((state) =>
     getResourceCode(state, "getMainApplication")
   );
+
   const getAllBranch = useSelector((state) =>
     getResourceCode(state, "getAllBranches")
   );
+
+  const getAllRemovedApplication =
+    useSelector((state) =>
+      getResourceCode(state, "getAllRemovedApplication")
+    ) || [];
 
   const tabNames = [
     { id: 1, name: "All" },
@@ -99,7 +106,7 @@ const Application = () => {
   useEffect(() => {
     const resourceMapping = {
       2: ["getAllTransferedApplications"],
-      3: ["getMainApplication"],
+      3: ["getAllRemovedApplication"],
     };
 
     if (resourceMapping[selected]) {
@@ -142,9 +149,6 @@ const Application = () => {
     {
       id: 1,
       head: "applicant_id",
-      transform: (index) => {
-        return index + 1;
-      },
     },
     { id: 2, head: "lot_no" },
     { id: 3, head: "chit_id" },
@@ -297,20 +301,20 @@ const Application = () => {
   const handleApprovalOpen = (data) => {
     setSelectedRemoval(data);
   };
-  const RemovalApp = applications?.filter((app) => app?.remove_app == true);
 
-  // const getRemoval =
-  //   useSelector((state) =>
-  //     getResourceCode(state, "getOneRemovedApplication")
-  //   ) || [];
+  useEffect(() => {
+    if (!getAllRemovedApplication) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllRemovedApplication",
+        })
+      );
+    }
+  }, [dispatch]);
 
-  // useEffect(() => {
-  //   dispatch(
-  //     fetchDynamicResource({
-  //       resourceType: "getOneRemovedApplication",
-  //     })
-  //   );
-  // }, [dispatch]);
+  const RemovalApp = getAllRemovedApplication?.data?.filter(
+    (app) => app?.removal_status === "Final Approval Approved"
+  );
 
   const removalFilter =
     selected === 2
@@ -495,28 +499,46 @@ const Application = () => {
     "General Manager-Payment",
     "Senior Manager-Payment",
   ];
-  
+
   const arr1 = [
     {
       icon: (
-        <FaUser size={hoverIndex === 0 ? 25 : 20} color="rgb(228, 187, 109)" />
+        <TooltipHover
+          title={"Personal Details"}
+          icon={
+            <FaUser
+              size={hoverIndex === 0 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
+        />
       ),
       name: "personal_details",
     },
     {
       icon: (
-        <FaAddressCard
-          size={hoverIndex === 1 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Other Details"}
+          icon={
+            <FaAddressCard
+              size={hoverIndex === 1 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "other_details",
     },
     {
       icon: (
-        <IoDocuments
-          size={hoverIndex === 5 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Document Details"}
+          icon={
+            <IoDocuments
+              size={hoverIndex === 5 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "document_details",
@@ -526,40 +548,60 @@ const Application = () => {
   const arr2 = [
     {
       icon: (
-        <GiWallet
-          size={hoverIndex === 2 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Proposed Surety"}
+          icon={
+            <GiWallet
+              size={hoverIndex === 2 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "proposed_surety",
     },
     ...(finalsuretyadmin.includes(role)
-    ? [
-        {
-          icon: (
-            <PiWalletFill
-              size={hoverIndex === 3 ? 25 : 20}
-              color="rgb(228, 187, 109)"
-            />
-          ),
-          name: "final_payment_surety",
-        },
-      ]
-    : []),
+      ? [
+          {
+            icon: (
+              <TooltipHover
+                title={"Final Payment Surety"}
+                icon={
+                  <PiWalletFill
+                    size={hoverIndex === 3 ? 25 : 20}
+                    color="rgb(228, 187, 109)"
+                  />
+                }
+              />
+            ),
+            name: "final_payment_surety",
+          },
+        ]
+      : []),
     {
       icon: (
-        <MdFamilyRestroom
-          size={hoverIndex === 4 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Family Chit Details"}
+          icon={
+            <MdFamilyRestroom
+              size={hoverIndex === 4 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "family_chit_details",
     },
     {
       icon: (
-        <PiUserCirclePlusFill
-          size={hoverIndex === 5 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Md Details"}
+          icon={
+            <PiUserCirclePlusFill
+              size={hoverIndex === 5 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "md_details",
@@ -857,7 +899,7 @@ const Application = () => {
                 </Box>
               )}
 
-              {selected === 3 && (
+              {/* {selected === 3 && (
                 <>
                   <Box sx={{ display: "flex", flexDirection: "column" }}>
                     <Box
@@ -908,8 +950,8 @@ const Application = () => {
                     />
                   </Box>
                 </>
-              )}
-              {selected === 4 && (
+              )} */}
+              {selected === 3 && (
                 <Box
                   sx={{
                     display: "flex",
@@ -980,7 +1022,6 @@ const Application = () => {
                     <TableComponent
                       heading={local.removalCreation}
                       rows={RemovalApp}
-                      // rows={dummyData}
                       selectedData={handleApprovalOpen}
                       openModal
                       style={{ marginTop: 1 }}
@@ -999,7 +1040,7 @@ const Application = () => {
                   </Box>
                 </Box>
               )}
-              {selected === 5 && (
+              {selected === 4 && (
                 <Box
                   sx={{
                     display: "flex",
@@ -1052,7 +1093,7 @@ const Application = () => {
                   />
                 </Box>
               )}
-              {selected === 6 && (
+              {selected === 5 && (
                 <>
                   <Box
                     sx={{
@@ -1107,7 +1148,7 @@ const Application = () => {
                   </Box>
                 </>
               )}
-              {selected === 7 && !showForm && (
+              {selected === 6 && !showForm && (
                 <>
                   <Box
                     sx={{

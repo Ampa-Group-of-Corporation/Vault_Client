@@ -19,6 +19,7 @@ import { instance } from "../../utills/instance";
 import local from "../../utills/LocalDatabase";
 import TouchButton from "../../components/Buttons/TouchButton";
 import TabComponent from "../../components/Tabs/TabComponent";
+import TooltipHover from "../../utills/Tooltip";
 
 const tableHeading = [
   { id: 1, name: "All" },
@@ -221,18 +222,28 @@ export default function Paid() {
   const arr = [
     {
       icon: (
-        <BsCollectionFill
-          size={hoverIndex === 0 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Collecting Details"}
+          icon={
+            <BsCollectionFill
+              size={hoverIndex === 0 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "collecting_details",
     },
     {
       icon: (
-        <FaMoneyCheck
-          size={hoverIndex === 1 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Payment & Receipt Records"}
+          icon={
+            <FaMoneyCheck
+              size={hoverIndex === 1 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "payment & receipt_records",

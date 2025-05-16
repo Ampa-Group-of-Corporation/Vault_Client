@@ -18,6 +18,7 @@ import { IoIosArrowBack } from "react-icons/io";
 import { instance } from "../../utills/instance";
 import local from "../../utills/LocalDatabase";
 import TouchButton from "../../components/Buttons/TouchButton";
+import TooltipHover from "../../utills/Tooltip";
 
 export default function Paid() {
   const [showForm, setShowForm] = useState(false);
@@ -77,7 +78,7 @@ export default function Paid() {
       dispatch(
         fetchDynamicResource({ resourceType: "getAllPaidInstallments" })
       );
-  }, [dispatch,getPaid]);
+  }, [dispatch, getPaid]);
 
   const updateData = async () => {
     try {
@@ -118,18 +119,28 @@ export default function Paid() {
   const arr = [
     {
       icon: (
-        <BsCollectionFill
-          size={hoverIndex === 0 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Payment Paid Detail"}
+          icon={
+            <BsCollectionFill
+              size={hoverIndex === 0 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "payment_paid_detail",
     },
     {
       icon: (
-        <FaMoneyCheck
-          size={hoverIndex === 1 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Payment Paid Track"}
+          icon={
+            <FaMoneyCheck
+              size={hoverIndex === 1 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "payment_paid_track",
@@ -178,13 +189,16 @@ export default function Paid() {
                       onChange={handleSearch}
                     />
                   </Grid>
-                  <Box sx={{ display: "flex", alignItems: "center", gap: "2rem", marginTop: 5 }}>
-                        <TouchButton
-                          error
-                          text={"Reset"}
-                          onClick={handleReset}
-                        />
-                      </Box>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "2rem",
+                      marginTop: 5,
+                    }}
+                  >
+                    <TouchButton error text={"Reset"} onClick={handleReset} />
+                  </Box>
                 </Grid>
                 {loading ? (
                   <Dialog

@@ -21,7 +21,8 @@ const AuctionWinnerDetails = ({
   disSelect,
   setDisSelect,
   handleSubmit,
-  handleWinnerDetails
+  handleWinnerDetails,
+  byLotHeading
 }) => {
   return (
     <div>
@@ -107,6 +108,34 @@ const AuctionWinnerDetails = ({
             />
             <TouchButton text={"Submit"} onClick={handleSubmit} />
           </>
+        )}
+        {selectedTab === 2 && (
+          <Box sx={{ paddingTop: "8px" }}>
+          <TableComponent
+            checkBox
+            heading={byLotHeading}
+            rows={auctionInstallmentSummary}
+            checkedArray={getAllParticipants}
+            setSelectedRowData={setSelectedRowData}
+            selectedCheckRowData={selectedRowData}
+            checkString={"applicant_id"}
+            // rows={segmentChangedAuction}
+            // disSelect={disSelect}
+            // setDisSelect={setDisSelect}
+          />
+          <Box sx={{ display: "flex", gap: "5px" }}>
+            <TouchButton
+              text={"Reject Member"}
+              onClick={() => setRejectConfirmation(true)}
+              error
+            />
+            <TouchButton
+              success
+              text={"Add to hall"}
+              onClick={addMemberToHall}
+            />
+          </Box>
+        </Box>
         )}
       </>
     </div>

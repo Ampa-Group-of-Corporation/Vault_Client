@@ -76,7 +76,9 @@ export default function Surety() {
       const response = await dispatch(
         fetchDynamicResource({
           resourceType: "getInstallmentsById",
-          applicantId: applicant_id,
+          params: {
+            applicant_id: applicant_id,
+          },
         })
       );
       setIntallment(response.payload.data.installments);

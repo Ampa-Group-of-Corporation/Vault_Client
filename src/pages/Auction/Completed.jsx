@@ -15,6 +15,7 @@ import { FaAddressCard, FaUser } from "react-icons/fa";
 import { IoIosArrowBack } from "react-icons/io";
 import Helpers from "../../utills/Helpers";
 import TouchButton from "../../components/Buttons/TouchButton";
+import TooltipHover from "../../utills/Tooltip";
 
 const Completed = () => {
   const [allAuctions, setAllAuctions] = useState([]);
@@ -151,15 +152,28 @@ const Completed = () => {
   const auction_details_arr = [
     {
       icon: (
-        <FaUser size={hoverIndex === 0 ? 25 : 20} color="rgb(228, 187, 109)" />
+        <TooltipHover
+          title={"Auction Basic Details"}
+          icon={
+            <FaUser
+              size={hoverIndex === 0 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
+        />
       ),
       name: "auction_basic_details",
     },
     {
       icon: (
-        <FaAddressCard
-          size={hoverIndex === 1 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Participants Details"}
+          icon={
+            <FaAddressCard
+              size={hoverIndex === 1 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "participants_details",
@@ -168,9 +182,14 @@ const Completed = () => {
 
     {
       icon: (
-        <GiWallet
-          size={hoverIndex === 2 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Winner Details"}
+          icon={
+            <GiWallet
+              size={hoverIndex === 2 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "winner_details",
@@ -179,9 +198,14 @@ const Completed = () => {
 
     {
       icon: (
-        <PiWalletFill
-          size={hoverIndex === 3 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Auction Rejected Tender"}
+          icon={
+            <PiWalletFill
+              size={hoverIndex === 3 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "auction_rejected_tender",
@@ -189,9 +213,14 @@ const Completed = () => {
     },
     {
       icon: (
-        <MdFamilyRestroom
-          size={hoverIndex === 4 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Special Member Permissions"}
+          icon={
+            <MdFamilyRestroom
+              size={hoverIndex === 4 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "special_member_permissions",
@@ -308,7 +337,7 @@ const Completed = () => {
               >
                 <div style={{ paddingTop: "27px" }}>
                   <TouchButton
-                  error
+                    error
                     variant="contained"
                     onClick={() => setDropDownValue("")}
                     text={"Reset"}

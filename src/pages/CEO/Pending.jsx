@@ -11,14 +11,8 @@ import {
   getResourceCode,
 } from "../../redux/resourceSlice";
 
-const dataHeading = [
-  { id: 1, head: "applicant_id" },
-  { id: 2, head: "employee_name" },
-  { id: 3, head: "branch" },
-  { id: 4, head: "chit_id" },
-  { id: 5, head: "lot_no" },
-  { id: 6, head: "consent_letter" },
-];
+
+
 
 export default function PendingList({ selectedData }) {
   const [selected, setSelected] = useState("Application");
@@ -28,14 +22,33 @@ export default function PendingList({ selectedData }) {
   const dispatch = useDispatch();
   const handleSelect = (type) => setSelected(type);
   const getConsentForm = useSelector((state) =>
-    getResourceCode(state, "getConsentForm")
+    getResourceCode(state, "getAllApplicationConsent")
   );
+  const getPaymentForm = useSelector((state) =>
+    getResourceCode(state, "getAllPaymentConsent")
+  );
+
+  const dataHeading = [
+    { id: 1, head: "applicant_id" },
+    { id: 2, head: "employee_name" },
+    { id: 3, head: "branch" },
+    { id: 4, head: "chit_id" },
+    { id: 5, head: "lot_no" },
+    { id: 6, head: "consent_letter" },
+    ...(selected === "Payment"
+      ? [
+          { id: 7, head: "prize_amount" },
+          { id: 8, head: "auction_date" },
+        ]
+      : []),
+  ];
+  
 
   useEffect(() => {
     if (!getConsentForm) {
       dispatch(
         fetchDynamicResource({
-          resourceType: "getConsentForm",
+          resourceType: "getAllApplicationConsent",
           params: {
             applicant_id: selectedData?.applicant_id,
           },
@@ -44,6 +57,26 @@ export default function PendingList({ selectedData }) {
     }
   }, [dispatch, getConsentForm]);
 
+  useEffect(() => {
+    if (!getPaymentForm) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllPaymentConsent",
+          // params: {
+          //   applicant_id: selectedData?.applicant_id,
+          // },
+        })
+      );
+    }
+  }, [dispatch, getPaymentForm]);
+  
+ console.log(getPaymentForm?.data, "getPaymentForm?.data");
+  const getPaymentFormData = getPaymentForm?.data?.map((e, index) => ({
+    ...e?.application,
+    consent_letter: e?.payment_consent,
+    ...e?.auctionWinner
+  }));
+  
   const handleSubmit = () => {
     console.log("selectedSeries..", selectedSeries);
   };
@@ -153,10 +186,8 @@ export default function PendingList({ selectedData }) {
             </div>
             <div style={{ transform: "scale(0.9)" }}>
               <TableComponent
-                heading={selected === "Application" ? dataHeading : null}
-                rows={[
-                  selected === "Application" ? getConsentForm?.data : null,
-                ]}
+                heading={dataHeading}
+                rows={selected === "Application" ? getConsentForm?.data : getPaymentFormData}
                 openModal
                 selectedData={(e) => {
                   setSelectedSeries(e);
@@ -174,7 +205,7 @@ export default function PendingList({ selectedData }) {
             onClose={handleClose}
             width={"550px"}
             onSubmit={handleSubmit}
-            selectedData={selectedSeries}
+            selectedData={[selectedSeries,selected]}
           />
         )}
       </Grid>

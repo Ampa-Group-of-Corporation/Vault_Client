@@ -62,6 +62,12 @@ const dataHeading = [
   { id: 6, head: "consent_letter" },
 ];
 
+const empStatus = [
+  { id: 1, name: "Probation" },
+  { id: 2, name: "On-Roll Employee" },
+  { id: 3, name: "Resigned" },
+];
+
 const Container = styled.div`
   width: 100%;
   display: flex;
@@ -2309,7 +2315,6 @@ const ApplicationForm = ({
     }
   }, [dispatch, getConsentForm]);
 
-
   const handleFinalApproval = async () => {
     if (role !== "Senior Manager-Development") {
       Swal.fire({
@@ -3179,6 +3184,7 @@ const ApplicationForm = ({
 
   const handleEditAppUpdate = async () => {
     if (
+      role !== "Senior Manager-Human Resource" &&
       role !== "General Manager-Development" &&
       role !== "Associates-Development" &&
       role !== "Senior Manager-Development" &&
@@ -3508,19 +3514,10 @@ const ApplicationForm = ({
       console.log("error while updating auctiondate :", error.message);
     }
   };
-  // const handleMDapproval = () => {
-  //   setModelOpen(true);
-  // };
   const handleMDApprovalSubmit = () => {
     alert("MD Approval submitted successfully");
     setModalConfig({ open: false, type: "" });
   };
-  // const handleClose = () => {
-  //   setModelOpen(false);
-  // };
-  // const handleCloseForm = () => {
-  //   setOpen(false);
-  // };
   const openMDModal = () => setModalConfig({ open: true, type: "md" });
   const openCEOModal = () => setModalConfig({ open: true, type: "ceo" });
 
@@ -12176,7 +12173,7 @@ const ApplicationForm = ({
                           openModal
                           selectedData={(e) => {
                             setSelectedSeries(e);
-                            setModalConfig({ open: true, type: "ceo1" })
+                            setModalConfig({ open: true, type: "ceo1" });
                           }}
                         />
                       </Grid>
@@ -12217,16 +12214,25 @@ const ApplicationForm = ({
                               size={"small"}
                               value={editApplication?.relieving_date}
                               onChange={handleApplicationEdit}
-                              error={Boolean(ErrorMessage.dob)}
+                              error={Boolean(ErrorMessage.relieving_date)}
                             />
                           </Grid>
                           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                            <DropDown isLabel label={"Employee Status"} />
+                            <DropDown
+                              isLabel
+                              label={"Employee Status"}
+                              data={empStatus}
+                              name={"emp_status"}
+                              value={editApplication?.emp_status}
+                              onChange={handleApplicationEdit}
+                            />
                           </Grid>
                           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                             <TextAreaComponent
                               textAreaLabel={"Relieving Reason"}
-                              value={editApplication.reason}
+                              value={editApplication.relieving_reason}
+                              onChange={handleApplicationEdit}
+                              name={"relieving_reason"}
                             />
                           </Grid>
                         </Grid>

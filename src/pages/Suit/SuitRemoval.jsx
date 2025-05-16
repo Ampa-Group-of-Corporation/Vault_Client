@@ -4,6 +4,7 @@ import DropDown from "../../components/DropDown";
 import TableComponent from "../../components/TableComponent";
 import local from "../../utills/LocalDatabase";
 import {
+  createDynamicResource,
   fetchDynamicResource,
   getResourceCode,
 } from "../../redux/resourceSlice";
@@ -14,6 +15,8 @@ import InputComponent from "../../components/InputComponent";
 import TouchButton from "../../components/Buttons/TouchButton";
 import ModalComponent from "../../components/ModalComponent";
 import Cookies from "universal-cookie";
+import Helpers from "../../utills/Helpers";
+import Swal from "sweetalert2";
 
 const SuitRemoval = () => {
   const [removalQuery, setRemovalQuery] = useState({
@@ -29,8 +32,7 @@ const SuitRemoval = () => {
   const applications = useSelector(
     (state) => state.resource.globalStore.getAllApplications
   );
-  console.log("applications..",applications);
-  
+
   const dispatch = useDispatch();
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
@@ -63,14 +65,12 @@ const SuitRemoval = () => {
         })
       );
     }
-  }, [dispatch,applications]);
+  }, [dispatch, applications]);
 
   const getRemoval = useSelector((state) =>
     getResourceCode(state, "getAllRemovedApplication")
-  ) || { data: [] }; 
-  
-  console.log(getRemoval, "getRemoval");
-  
+  ) || { data: [] };
+
   useEffect(() => {
     if (getRemoval?.data?.length === 0) {
       dispatch(
@@ -79,18 +79,80 @@ const SuitRemoval = () => {
         })
       );
     }
-  }, [dispatch, getRemoval.data.length>0]); 
-  
+  }, [dispatch, getRemoval.data.length > 0]);
+
+  const RemovalApp = getRemoval?.data?.filter(
+    (app) => app?.removal_status !== "Final Approval Approved"
+  );
 
   const handleApprovalOpen = (data) => {
     setSelectedRemoval(data);
   };
 
-  const handleFirstRemoval = () => {
-    alert("First Removal");
+  const handleFirstRemoval = async () => {
+    if (role !== "General Manager-Development") {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to create an application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
+    try {
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "removeFirstApproval",
+          params: {
+            applicant_id: selectedRemoval?.applicant_id,
+          },
+          data: {
+            removal_first_approval: true,
+          },
+        })
+      );
+      if (response?.payload?.data?.status === 200) {
+        setSelectedRemoval(false)
+        await dispatch(
+          fetchDynamicResource({ resourceType: "getAllRemovedApplication" })
+        );
+      }
+    } catch (e) {
+      Helpers.notifyError(e);
+    }
   };
-  const handleFinalRemoval = () => {
-    alert("Final Removal");
+
+  const handleFinalRemoval = async () => {
+    if (role !== "Senior Manager-Development") {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to create an application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
+    try {
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "removeFinalApproval",
+          params: {
+            applicant_id: selectedRemoval?.applicant_id,
+          },
+          data: {
+            removal_final_approval: true,
+          },
+        })
+      );
+      if (response?.payload?.data?.status === 200) {
+        setSelectedRemoval(false)
+        await dispatch(
+          fetchDynamicResource({ resourceType: "getAllRemovedApplication" })
+        );
+      }
+    } catch (e) {
+      Helpers.notifyError(e);
+    }
   };
 
   return (
@@ -135,11 +197,7 @@ const SuitRemoval = () => {
           </Grid>
           <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3.3}>
             <div style={{ display: "flex", gap: 20 }}>
-              <TouchButton
-                text={"Add"}
-                onClick={handleRemovalOpen}
-                success
-              />
+              <TouchButton text={"Add"} onClick={handleRemovalOpen} success />
               <TouchButton
                 text={"Reset"}
                 sx={{ float: "right" }}
@@ -151,7 +209,7 @@ const SuitRemoval = () => {
         </Grid>
         <TableComponent
           heading={local.removalCreation}
-          rows={getRemoval.data}
+          rows={RemovalApp}
           selectedData={handleApprovalOpen}
           openModal
           style={{ marginTop: 1 }}
@@ -179,10 +237,10 @@ const SuitRemoval = () => {
           onClose={() => setSelectedRemoval(false)}
           onSubmit={
             role === "General Manager-Development"
-            ? handleFirstRemoval
-            : role === "Senior Manager-Development"
-            ? handleFinalRemoval
-            : null
+              ? handleFirstRemoval
+              : role === "Senior Manager-Development"
+              ? handleFinalRemoval
+              : null
           }
           selectedProp="suitRemovalCreation"
           selectedData={selectedRemoval}
