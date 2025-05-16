@@ -11,14 +11,12 @@ import ModalComponent from "../../components/ModalComponent";
 import SearchComponent from "../../components/SearchComponent";
 import DropDown from "../../components/DropDown";
 import { useDispatch, useSelector } from "react-redux";
-import {
-  fetchDynamicResource
-} from "../../redux/resourceSlice";
+import { fetchDynamicResource } from "../../redux/resourceSlice";
 import { IoIosArrowBack } from "react-icons/io";
 import Helpers from "../../utills/Helpers";
 import local from "../../utills/LocalDatabase";
 import TouchButton from "../../components/Buttons/TouchButton";
-
+import TooltipHover from "../../utills/Tooltip";
 
 export default function Dues() {
   const [DueShowForm, setDueShowForm] = useState(false);
@@ -64,9 +62,9 @@ export default function Dues() {
       const response = await dispatch(
         fetchDynamicResource({
           resourceType: "getInstallmentsById",
-          params:{
+          params: {
             applicant_id: applicant_id,
-          }
+          },
         })
       );
       setIntallment(response?.payload?.data?.installments);
@@ -84,16 +82,16 @@ export default function Dues() {
   };
 
   useEffect(() => {
-    if (!application){
+    if (!application) {
       dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
     }
-  }, [dispatch,application]);
+  }, [dispatch, application]);
 
   useEffect(() => {
     if (!getAllUnpaid) {
       dispatch(fetchDynamicResource({ resourceType: "getAllUnpaidDues" }));
     }
-  }, [dispatch,getAllUnpaid]);
+  }, [dispatch, getAllUnpaid]);
 
   const applicationChitMatch = getAllUnpaid?.installments?.filter((e) => {
     const chitIdMatch = filterState?.filteredall
@@ -130,27 +128,42 @@ export default function Dues() {
   const arr = [
     {
       icon: (
-        <FaRegListAlt
-          size={hoverIndex === 0 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Dues Latest Details"}
+          icon={
+            <FaRegListAlt
+              size={hoverIndex === 0 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "dues_latest_details",
     },
     {
       icon: (
-        <BsCollectionFill
-          size={hoverIndex === 1 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Collection Details"}
+          icon={
+            <BsCollectionFill
+              size={hoverIndex === 1 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "collection_details",
     },
     {
       icon: (
-        <MdFollowTheSigns
-          size={hoverIndex === 4 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Records"}
+          icon={
+            <MdFollowTheSigns
+              size={hoverIndex === 4 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "records",
@@ -166,7 +179,6 @@ export default function Dues() {
     );
     return Math.round(getInsTotal - paidDueTotal);
   };
-  
 
   return (
     <div>
@@ -210,13 +222,16 @@ export default function Dues() {
                       onChange={handleSearch}
                     />
                   </Grid>
-                  <Box sx={{ display: "flex", alignItems: "center", gap: "2rem", marginTop: 5 }}>
-                        <TouchButton
-                          error
-                          text={"Reset"}
-                          onClick={handleReset}
-                        />
-                      </Box>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "2rem",
+                      marginTop: 5,
+                    }}
+                  >
+                    <TouchButton error text={"Reset"} onClick={handleReset} />
+                  </Box>
                 </Grid>
                 {loading ? (
                   <Dialog
@@ -279,7 +294,9 @@ export default function Dues() {
         open={modalOpen}
         selectedData={selectedRowData}
         onClose={closeModal}
-        selectedProp={modalType === "charges & discount" ? "chargeCreation" : ""}
+        selectedProp={
+          modalType === "charges & discount" ? "chargeCreation" : ""
+        }
         title={modalType === "charges & discount" ? "Charges & Discounts" : ""}
         width={"50%"}
       />

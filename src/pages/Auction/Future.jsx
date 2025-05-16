@@ -28,6 +28,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import { captureAndSend } from "../../middleware/screenShot";
 import Spinner from "../../components/Spinner";
+import TooltipHover from "../../utills/Tooltip";
 
 const Future = () => {
   const [hoverIndex, setHoverIndex] = useState(null);
@@ -126,6 +127,29 @@ const Future = () => {
     },
   ];
 
+  const byLotHeading = [
+    {
+      id: 1,
+      head: "_id",
+      change: (e) => "S.No",
+    },
+    { id: 2, head: "applicant_id" },
+    { id: 3, head: "chit_id" },
+    { id: 4, head: "full_name" },
+    { id: 5, head: "lot_no" },
+    {
+      id: 6,
+      head: "installment_dues",
+      change: (e) => "Due Status",
+      transform: (e) => {
+        const approvedInstallment = e?.find(
+          (item) => item.ins_approval_status === "final_level_approved"
+        );
+        return approvedInstallment ? "Paid" : "Pending";
+      },
+    },
+  ];
+
   const auctionsParticipantHeading = [
     {
       id: 1,
@@ -209,6 +233,7 @@ const Future = () => {
       setGetAllParticipants(updatedParticipants);
     }
   };
+
   const findauctionWinner = () => {
     if (getAllParticipants?.length === 0) {
       return { max: 0, winner_details: null };
@@ -285,10 +310,10 @@ const Future = () => {
     const payload = {
       participant_details: getAllParticipants,
       ...winner?.winner_details,
-      winner_status: "Winner created",
+      winner_status: "winner_created",
       lot_no: lot_no,
       auction_status: "Auction waiting for Approval",
-      created_by: "gowtham", // need to change
+      created_by: role, // need to change
       chit_amount: Number(winner?.winner_details?.amount),
       company_commission: Math.round(calCompanyCommission()),
       total_dividend: adjustedTotalDividend,
@@ -296,7 +321,7 @@ const Future = () => {
         adjustedTotalDividend / selectedAuction?.groupDetails?.member ||
           todayAuctionBidAmount?.groupDetails?.member
       ),
-      updated_by: "raj", //need to change
+      updated_by: role, //need to change
       ins_due: ins_due,
       net_dividend: Math.round(adjustedTotalDividend),
     };
@@ -307,13 +332,14 @@ const Future = () => {
       //   resourceType:'createAuctionWinner',
       //   data:payload
       // }))
-      console.log(response,"captured success")
+      console.log(response, "captured success");
       if (response.status === 200) {
         getAllParticipants.map((e) => {
           if (e.is_winner) {
             toast.success(`${e?.full_name} winner details updated!`);
           }
         });
+
         setConfirmationModal(false);
       }
     } catch (error) {
@@ -333,7 +359,6 @@ const Future = () => {
       console.log("error while fecthing winner detail..");
     }
   };
-
   const AuctionsHallHeading = [
     { id: 1, head: "participant_id", change: (e) => "S.No" },
     { id: 5, head: "applicant_id" },
@@ -347,6 +372,7 @@ const Future = () => {
       transform: (e, index) => {
         return (
           <InputComponent
+            disabled={getAllParticipants[index]?.is_by_lot}
             noStyle
             number
             size={"small"}
@@ -372,6 +398,7 @@ const Future = () => {
       transform: (e, index) => {
         return (
           <InputComponent
+            disabled={getAllParticipants[index]?.is_by_lot}
             noStyle
             size={"small"}
             name={"prize_amount"}
@@ -391,7 +418,7 @@ const Future = () => {
     setLoading(true);
     try {
       const response = await instance.get(
-        `getAllAuctions?is_completed=false&page=2`
+        `getAllAuctions?is_completed=false&page=1&limit=1000`
       );
       if (response.status === 200) {
         setAllAuctions(response?.data?.data);
@@ -407,7 +434,7 @@ const Future = () => {
       dispatch(fetchDynamicResource({ resourceType: "getAllChits" }));
     }
     getAllAuctions();
-  }, [dispatch,getAllChits]);
+  }, [dispatch, getAllChits]);
 
   const getSelectedAuctionDetails = async (data) => {
     const { chit_id, auction_no } = data;
@@ -511,9 +538,7 @@ const Future = () => {
         })
       );
       setGetAllParticipants(response?.payload?.data);
-      console.log("before set===", response?.payload?.data);
       if (response.payload?.data?.length > 0) {
-        console.log("before set===", response?.payload?.data);
         setGetAllParticipants(response?.payload?.data);
       }
     } catch (error) {
@@ -531,17 +556,16 @@ const Future = () => {
     },
     {
       id: 3,
-      name: "Auctions Members",
+      name: "By-Lot Auction",
     },
   ];
-
   const selectedApplicantId = getAllParticipants?.map((e) => e.applicant_id);
   const validateSelectedParticipants = () => {
     const updatedSelectedRowData = selectedRowData.filter((row) => {
       if (selectedTab === 1) {
         setSelectedRowData([]);
       } else {
-        return !selectedApplicantId.includes(row.applicant_id);
+        return !selectedApplicantId?.includes(row.applicant_id);
       }
     });
     return updatedSelectedRowData;
@@ -561,7 +585,6 @@ const Future = () => {
       const response = await instance.get(
         `fetchRejectedAuctionApplications?chit_id=${chit_id}&ins_no=${ins_no}&auction_no=${auction_no}`
       );
-      console.log(response, "response from rejectedd");
       if (response.status === 200) {
         setRejectedParticipants(response?.data);
         setLoading(false);
@@ -573,15 +596,28 @@ const Future = () => {
   const auction_details_arr = [
     {
       icon: (
-        <FaUser size={hoverIndex === 0 ? 25 : 20} color="rgb(228, 187, 109)" />
+        <TooltipHover
+          title={"Auction Basic Details"}
+          icon={
+            <FaUser
+              size={hoverIndex === 0 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
+        />
       ),
       name: "auction_basic_details",
     },
     {
       icon: (
-        <FaAddressCard
-          size={hoverIndex === 1 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Participants Details"}
+          icon={
+            <FaAddressCard
+              size={hoverIndex === 1 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "participants_details",
@@ -590,9 +626,14 @@ const Future = () => {
 
     {
       icon: (
-        <GiWallet
-          size={hoverIndex === 2 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Winner Details"}
+          icon={
+            <GiWallet
+              size={hoverIndex === 2 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "winner_details",
@@ -601,9 +642,14 @@ const Future = () => {
 
     {
       icon: (
-        <PiWalletFill
-          size={hoverIndex === 3 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Auction Rejected Tender"}
+          icon={
+            <PiWalletFill
+              size={hoverIndex === 3 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "auction_rejected_tender",
@@ -611,9 +657,14 @@ const Future = () => {
     },
     {
       icon: (
-        <MdFamilyRestroom
-          size={hoverIndex === 4 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Special Member Permissions"}
+          icon={
+            <MdFamilyRestroom
+              size={hoverIndex === 4 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "special_member_permissions",
@@ -698,12 +749,12 @@ const Future = () => {
       ) {
         winner_status = "created";
       } else if (
-        role === "General Manager-Auction" &&
+        role === "General Manager-Development" &&
         winnerStatus !== "auction_rejected"
       ) {
         winner_status = "first_approval";
       } else if (
-        role === "Senior Manager-Auction" &&
+        role === "Senior Manager-Development" &&
         winnerStatus !== "auction_rejected"
       ) {
         payload.auction_status = "Completed";
@@ -801,6 +852,7 @@ const Future = () => {
       toast.error("Something went to wrong!");
     }
   };
+
   const addMemberToHall = async () => {
     if (validateSelectedParticipants().length === 0) {
       return toast.error("Please select Members ");
@@ -815,10 +867,18 @@ const Future = () => {
         amount: res?.amount,
         max_bid_amount: 0,
         min_bid_amount: 0,
-        bid_amount: res?.bid_amount ? res?.bid_amount : 0,
-        prize_amount: 0,
+        bid_amount: res?.bid_amount
+          ? res?.bid_amount
+          : selectedTab === 2
+          ? res.amount * (res.company_commission / 100)
+          : 0,
+        prize_amount:
+          selectedTab === 2
+            ? res.amount - res.amount * (res.company_commission / 100)
+            : 0,
         applicant_id: res?.applicant_id,
         branch: res?.branch,
+        is_by_lot: selectedTab === 2 ? true : false,
       };
     });
 
@@ -894,7 +954,7 @@ const Future = () => {
             </Box>
             {selectedTab === 0 && (
               <Box sx={{ paddingTop: "8px" }}>
-                <TableComponent
+                {/* <TableComponent
                   checkBox
                   heading={allAuctionsHeading}
                   rows={auctionInstallmentSummary}
@@ -902,7 +962,7 @@ const Future = () => {
                   setSelectedRowData={setSelectedRowData}
                   selectedCheckRowData={selectedRowData}
                   checkString={"applicant_id"}
-                />
+                /> */}
                 <Box sx={{ display: "flex", gap: "5px" }}>
                   <TouchButton
                     text={"Reject Member"}
@@ -949,6 +1009,7 @@ const Future = () => {
               setSelectedTab={setSelectedTab}
               selectedTab={selectedTab}
               allAuctionsHeading={allAuctionsHeading}
+              byLotHeading={byLotHeading}
               auctionInstallmentSummary={auctionInstallmentSummary}
               getAllParticipants={getAllParticipants}
               setSelectedRowData={setSelectedRowData}
@@ -1174,15 +1235,15 @@ const Future = () => {
       />
       {openSpinnerModal && (
         <div
-          onClick={() => setOpenSpinnerModal(false)} 
+          onClick={() => setOpenSpinnerModal(false)}
           style={{
             position: "fixed",
             top: 0,
             left: 0,
             width: "100vw",
             height: "100vh",
-            backgroundColor: background_color, 
-            backdropFilter: "blur(10px)", 
+            backgroundColor: background_color,
+            backdropFilter: "blur(10px)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",

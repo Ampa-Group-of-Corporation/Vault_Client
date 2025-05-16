@@ -21,13 +21,16 @@ import {
 } from "../../redux/resourceSlice";
 import { Link } from "react-router-dom";
 import GetSingleChit from "./GetSingleChit";
+import TooltipHover from "../../utills/Tooltip";
 
 const Dashboard = () => {
   const [hoverIndex, setHoverIndex] = useState(null);
   const [selectedSeries, setSelectedSeries] = useState(false);
   const [modelCreation, setModelCreation] = useState(false);
   const [adminModal, setAdminModal] = useState(false);
-  const getallChits = useSelector((state) => getResourceCode(state, "getAllChits")) ;
+  const getallChits = useSelector((state) =>
+    getResourceCode(state, "getAllChits")
+  );
   const [filteredChitIds, setFilteredChitIds] = useState("");
   const [selectedDate, setSelectedDate] = useState(null);
   const [selectedAdmin, setSelectedAdmin] = useState(false);
@@ -36,7 +39,7 @@ const Dashboard = () => {
   const [filterDate, setFilterDate] = useState(false);
   const dispatch = useDispatch();
   const loadingRedux = useSelector((state) => state.resource.loading);
-  const getGroups = useSelector((state) => getResourceCode(state, "getGroups")) ;
+  const getGroups = useSelector((state) => getResourceCode(state, "getGroups"));
 
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
@@ -48,10 +51,8 @@ const Dashboard = () => {
   ];
 
   const handleAdminOpen = (data) => {
-
-      setSelectedSeries(data);
-      setSelectedAdmin(data);
- 
+    setSelectedSeries(data);
+    setSelectedAdmin(data);
   };
   const heading = [
     { id: 1, head: "chit_id" },
@@ -76,11 +77,11 @@ const Dashboard = () => {
             role === "Admin" || role === "admin"
               ? setAdminModal(true)
               : Swal.fire({
-                title: "Warning",
-                text: "Admin need to accept for upcoming changes!",
-                icon: "warning",
-                confirmButtonText: "OK",
-              });
+                  title: "Warning",
+                  text: "Admin need to accept for upcoming changes!",
+                  icon: "warning",
+                  confirmButtonText: "OK",
+                });
           }
         } else if (
           (selectedSeries && selectedSeries.approved_status === "REJECTED") ||
@@ -108,8 +109,8 @@ const Dashboard = () => {
                     e === "APPROVED"
                       ? "#58e458"
                       : e === "REJECTED"
-                        ? "#dd2a2a"
-                        : "yellow",
+                      ? "#dd2a2a"
+                      : "yellow",
                 }}
               >
                 {e}
@@ -128,7 +129,7 @@ const Dashboard = () => {
       },
       transform: (rowData) => {
         const matchedGroup = getGroups?.find((item) => {
-          return item?.chit_id === rowData && (item?.active_status === "Started");
+          return item?.chit_id === rowData && item?.active_status === "Started";
         });
 
         if (matchedGroup) {
@@ -136,18 +137,20 @@ const Dashboard = () => {
           return (
             <Link to={`/development/groups/${encodedValue}`}>
               <TouchButton
-              onClick={(e)=>{
-                handleAdminOpen(false)
-              }}
+                onClick={(e) => {
+                  handleAdminOpen(false);
+                }}
                 text={"View App's"}
                 touchStyle={{
-                  background: "linear-gradient(180deg, rgb(243 178 53) 0%, #cd7e03 50%);",
+                  background:
+                    "linear-gradient(180deg, rgb(243 178 53) 0%, #cd7e03 50%);",
                   "&:hover": {
-                    background: "linear-gradient(180deg, rgb(243 178 53) 0%, #cd7e03 50%);",
+                    background:
+                      "linear-gradient(180deg, rgb(243 178 53) 0%, #cd7e03 50%);",
                   },
                 }}
               />
-             </Link>
+            </Link>
           );
         }
         return null;
@@ -156,14 +159,14 @@ const Dashboard = () => {
   ];
 
   useEffect(() => {
-   if(!getGroups){
-     dispatch(
-      fetchDynamicResource({
-        resourceType: "getGroups",
-      })
-    );
-   }
-  }, [dispatch,getGroups]);
+    if (!getGroups) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getGroups",
+        })
+      );
+    }
+  }, [dispatch, getGroups]);
 
   const date = selectedDate
     ? moment(selectedDate?.target?.value).format("DD-MM-YYYY")
@@ -191,9 +194,6 @@ const Dashboard = () => {
     return dateMatch && chitIdMatch && statusMatch;
   });
 
-
- 
-
   const handleSeriesModalOpen = () => {
     setModelCreation(true);
   };
@@ -215,51 +215,76 @@ const Dashboard = () => {
     "Senior Manager-Development",
     "Assistant Manager-Development",
     "Associates-Development",
-    "Super Admin"
-  ]
+    "Super Admin",
+  ];
 
   const arr = [
     {
       icon: (
-        <FaRegUser
-          size={hoverIndex === 0 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Group Basic Details"}
+          icon={
+            <FaRegUser
+              size={hoverIndex === 0 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "group_basic_details",
     },
     {
       icon: (
-        <FaRegAddressBook
-          size={hoverIndex === 1 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Auction Details"}
+          icon={
+            <FaRegAddressBook
+              size={hoverIndex === 1 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "auction_details",
     },
     {
       icon: (
-        <GrDocument
-          size={hoverIndex === 2 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Tax Details"}
+          icon={
+            <GrDocument
+              size={hoverIndex === 2 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "tax_details",
     },
     {
       icon: (
-        <LiaBalanceScaleRightSolid
-          size={hoverIndex === 3 ? 25 : 23}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Group Deposit Details"}
+          icon={
+            <LiaBalanceScaleRightSolid
+              size={hoverIndex === 3 ? 25 : 23}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "group_deposit_details",
     },
     {
       icon: (
-        <GrDocumentStore
-          size={hoverIndex === 4 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Group Roc Details"}
+          icon={
+            <GrDocumentStore
+              size={hoverIndex === 4 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "group_roc_details",
@@ -311,11 +336,7 @@ const Dashboard = () => {
                   />
                 )}
                 &nbsp; &nbsp;
-                <TouchButton
-                  error
-                  text={"Reset"}
-                  onClick={handleReset}
-                />
+                <TouchButton error text={"Reset"} onClick={handleReset} />
               </Box>
             </Grid>
           </Grid>
@@ -323,7 +344,7 @@ const Dashboard = () => {
             <TableComponent
               heading={heading}
               rows={filterData}
-              selectedData={(e)=>handleAdminOpen(e)}
+              selectedData={(e) => handleAdminOpen(e)}
               openModal
             />
           </Box>
@@ -384,7 +405,6 @@ const Dashboard = () => {
           />
         </Card>
       </Modal>
-
     </div>
   );
 };

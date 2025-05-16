@@ -11,12 +11,11 @@ import ModalComponent from "../../components/ModalComponent";
 import SearchComponent from "../../components/SearchComponent";
 import DropDown from "../../components/DropDown";
 import { useDispatch, useSelector } from "react-redux";
-import {
-  fetchDynamicResource
-} from "../../redux/resourceSlice";
+import { fetchDynamicResource } from "../../redux/resourceSlice";
 import { IoIosArrowBack } from "react-icons/io";
-import local from "../../utills/LocalDatabase"
+import local from "../../utills/LocalDatabase";
 import TouchButton from "../../components/Buttons/TouchButton";
+import TooltipHover from "../../utills/Tooltip";
 
 export default function Dues() {
   const [showForm, setShowForm] = useState(false);
@@ -80,17 +79,17 @@ export default function Dues() {
   };
 
   useEffect(() => {
-    if (!application){
+    if (!application) {
       dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
     }
-  }, [dispatch,application]);
+  }, [dispatch, application]);
 
   useEffect(() => {
     if (!getAllUnpaid) {
       dispatch(fetchDynamicResource({ resourceType: "getAllUnpaidDues" }));
     }
-  }, [dispatch,getAllUnpaid]);
-  
+  }, [dispatch, getAllUnpaid]);
+
   const applicationChitMatch = local.paymentDummyData.filter((e) => {
     const chitIdMatch = filterState?.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
@@ -110,28 +109,36 @@ export default function Dues() {
     });
   };
 
-
   const arr = [
     {
       icon: (
-        <FaRegListAlt
-          size={hoverIndex === 0 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Payment Due Details"}
+          icon={
+            <FaRegListAlt
+              size={hoverIndex === 0 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "payment_due_details",
     },
     {
       icon: (
-        <BsCollectionFill
-          size={hoverIndex === 1 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Payment Track"}
+          icon={
+            <BsCollectionFill
+              size={hoverIndex === 1 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "payment_track",
-    }
+    },
   ];
-
 
   return (
     <div>
@@ -175,13 +182,16 @@ export default function Dues() {
                       onChange={handleSearch}
                     />
                   </Grid>
-                  <Box sx={{ display: "flex", alignItems: "center", gap: "2rem", marginTop: 5 }}>
-                        <TouchButton
-                          error
-                          text={"Reset"}
-                          onClick={handleReset}
-                        />
-                      </Box>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "2rem",
+                      marginTop: 5,
+                    }}
+                  >
+                    <TouchButton error text={"Reset"} onClick={handleReset} />
+                  </Box>
                 </Grid>
                 {loading ? (
                   <Dialog
@@ -227,7 +237,7 @@ export default function Dues() {
                   hoverIndex={hoverIndex}
                   setHoverIndex={setHoverIndex}
                   selectedData={selectedRowData}
-                //   modelPaymentDues
+                  //   modelPaymentDues
                   modalForm
                   openTransferModal
                   getInstallment={installment}

@@ -17,6 +17,7 @@ import { BsCollectionFill } from "react-icons/bs";
 import { IoIosArrowBack } from "react-icons/io";
 import ModalComponent from "../../components/ModalComponent";
 import Loader from "../../components/loader/Loader";
+import TooltipHover from "../../utills/Tooltip";
 
 const IndividualPaid = () => {
   const [filterState, setFilterState] = useState({
@@ -91,18 +92,28 @@ const IndividualPaid = () => {
   const arr = [
     {
       icon: (
-        <FaMoneyCheck
-          size={hoverIndex === 1 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Individual Latest Details"}
+          icon={
+            <FaMoneyCheck
+              size={hoverIndex === 1 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "individual_latest_details",
     },
     {
       icon: (
-        <BsCollectionFill
-          size={hoverIndex === 0 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Individual Details"}
+          icon={
+            <BsCollectionFill
+              size={hoverIndex === 0 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "individual_details",
