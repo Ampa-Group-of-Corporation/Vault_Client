@@ -11,11 +11,15 @@ import ModalComponent from "../../components/ModalComponent";
 import SearchComponent from "../../components/SearchComponent";
 import DropDown from "../../components/DropDown";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchDynamicResource } from "../../redux/resourceSlice";
+import {
+  fetchDynamicResource,
+  getResourceCode,
+} from "../../redux/resourceSlice";
 import { IoIosArrowBack } from "react-icons/io";
 import local from "../../utills/LocalDatabase";
 import TouchButton from "../../components/Buttons/TouchButton";
 import TooltipHover from "../../utills/Tooltip";
+import axios from "axios";
 
 export default function Dues() {
   const [showForm, setShowForm] = useState(false);
@@ -33,7 +37,12 @@ export default function Dues() {
     (state) => state.resource.globalStore.getAllApplications
   );
 
+  const winnerList = useSelector((state) =>
+    getResourceCode(state, "allAuctionWinnerDetails")
+  );
+
   const dispatch = useDispatch();
+
   const [filterState, setFilterState] = useState({
     filteredall: "",
     searchFilter: "",
@@ -61,9 +70,9 @@ export default function Dues() {
       const response = await dispatch(
         fetchDynamicResource({
           resourceType: "getInstallmentsById",
-          params:{
+          params: {
             applicant_id: applicant_id,
-          }
+          },
         })
       );
       setIntallment(response.payload.data.installments);
@@ -92,7 +101,62 @@ export default function Dues() {
     }
   }, [dispatch, getAllUnpaid]);
 
-  const applicationChitMatch = local.paymentDummyData.filter((e) => {
+  useEffect(() => {
+    if (!winnerList) {
+      dispatch(
+        fetchDynamicResource({ resourceType: "allAuctionWinnerDetails" })
+      );
+    }
+  }, [dispatch, winnerList]);
+
+  const duesHeading = [
+    {
+      id: 8,
+      head: "applicant_id",
+      change: () => "S.No",
+      transform: (e, i) => {
+        return i + 1;
+      },
+    },
+    {
+      id: 9,
+      head: "application_details",
+      transform: (e) => {
+        return e.branch;
+      },
+      change: () => "Branch",
+    },
+    { id: 1, head: "applicant_id" },
+    { id: 2, head: "auction_no" },
+    { id: 3, head: "chit_id" },
+    { id: 4, head: "full_name", change: () => "Member Name" },
+    { id: 5, head: "prize_amount" },
+    {
+      id: 6,
+      head: "company_commission",
+      change: () => "GST(-)",
+      transform: (e) => {
+        if (e === null || e === undefined) {
+          return 0;
+        }
+        return e;
+      },
+    },
+    {
+      id: 7,
+      head: "applicant_id",
+      change: () => "T.Amount to Pay",
+      transform: (rowData) => {
+        const matchedGroup = winnerList?.find((item) => {
+          return item?.applicant_id === rowData;
+        });
+        if (matchedGroup) {
+          return matchedGroup.prize_amount - matchedGroup.company_commission;
+        }
+      },
+    },
+  ];
+  const applicationChitMatch = winnerList?.filter((e) => {
     const chitIdMatch = filterState?.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
       : true;
@@ -208,7 +272,7 @@ export default function Dues() {
                   </Dialog>
                 ) : (
                   <TableComponent
-                    heading={local.paymentDummyHeading}
+                    heading={duesHeading}
                     rows={applicationChitMatch}
                     openModal={true}
                     selectedData={openApplicationModel}
@@ -239,7 +303,6 @@ export default function Dues() {
                   hoverIndex={hoverIndex}
                   setHoverIndex={setHoverIndex}
                   selectedData={selectedRowData}
-                  //   modelPaymentDues
                   modalForm
                   openTransferModal
                   getInstallment={installment}

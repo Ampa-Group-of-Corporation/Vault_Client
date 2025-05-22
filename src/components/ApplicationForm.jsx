@@ -4172,7 +4172,7 @@ const ApplicationForm = ({
                     <DateComponent
                       isLabel
                       label={"Payment Due Date"}
-                      value={editApplication?.due_date}
+                      value={editApplication?.auction_date}
                       disabled
                     />
                   </Grid>
@@ -4182,6 +4182,7 @@ const ApplicationForm = ({
                       label={"Payment Type"}
                       value={editApplication?.payment_type}
                       size={"small"}
+                      disabled
                     />
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -4190,54 +4191,73 @@ const ApplicationForm = ({
                       label={"Chit ID"}
                       value={editApplication?.chit_id}
                       size={"small"}
+                      disabled
                     />
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
                       isLabel
                       label={"Member Name"}
-                      value={editApplication?.member_name}
+                      value={editApplication?.full_name}
                       size={"small"}
+                      disabled
                     />
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
                       isLabel
-                      label={"Ticket No"}
-                      value={editApplication?.ticket}
+                      label={"Winner ID"}
+                      value={editApplication?.winner_id}
                       size={"small"}
+                      disabled
                     />
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
                       isLabel
                       label={"Auction No"}
-                      value={editApplication?.auction}
+                      value={editApplication?.auction_no}
                       size={"small"}
+                      disabled
                     />
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
                       isLabel
                       label={"Prized Amount"}
-                      value={editApplication?.prized_amount}
+                      value={editApplication?.prize_amount}
                       size={"small"}
+                      disabled
                     />
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
                       isLabel
-                      label={"Total to Pay Amount"}
-                      value={editApplication?.total_pay_amount}
+                      label={"GST(-)"}
+                      value={String(editApplication?.company_commission ?? 0)}
                       size={"small"}
+                      disabled
                     />
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
                       isLabel
-                      label={"Status"}
-                      value={editApplication?.status}
+                      label={"Total Amount to Pay"}
+                      value={
+                        (editApplication?.prize_amount ?? 0) -
+                        (editApplication?.company_commission ?? 0)
+                      }
                       size={"small"}
+                      disabled
+                    />
+                  </Grid>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <InputComponent
+                      isLabel
+                      label={"Winner Status"}
+                      value={editApplication?.winner_status}
+                      size={"small"}
+                      disabled
                     />
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -4673,7 +4693,8 @@ const ApplicationForm = ({
                       </Grid>
                     </>
                   )}
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                 {editApplication?.ins_no !== 0 && (
+                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
                       isLabel
                       label="Excess Amount"
@@ -4687,6 +4708,7 @@ const ApplicationForm = ({
                       onChange={handleCollectionChange}
                     />
                   </Grid>
+                 )}
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
                       isLabel
@@ -5154,7 +5176,8 @@ const ApplicationForm = ({
                       </Grid>
                     </>
                   )}
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                   {editApplication?.ins_no !== 0 && (
+                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
                       isLabel
                       label="Excess Amount"
@@ -5168,7 +5191,8 @@ const ApplicationForm = ({
                       onChange={handleCollectionChange}
                     />
                   </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                 )}
+                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
                       isLabel
                       label="Amount"
