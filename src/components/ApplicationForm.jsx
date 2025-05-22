@@ -204,6 +204,7 @@ const ApplicationForm = ({
     open: false,
     type: "",
   });
+  const [isIGST, setIsIGST] = useState(false);
   const getAllApplications = useSelector(
     (state) => getResourceCode(state, "getAllApplications")
     // (state) => state.resource.globalStore.getAllApplications
@@ -281,7 +282,6 @@ const ApplicationForm = ({
       registration_doc: "",
     }
   );
-  console.log(finalSuretyDetails?.final_surety_type, "final_surety_type");
   const [finalsuretyDoc, setFinalSuretyDoc] = useState({
     final_surety_type: "",
     document_upload: "",
@@ -353,6 +353,7 @@ const ApplicationForm = ({
     ...defaultQuery,
     smart_card_no: "",
     replacement_for_transfer: false,
+    is_igst:false,
     chit_id: "",
     email: "",
     spouse_name: "",
@@ -1244,7 +1245,6 @@ const ApplicationForm = ({
       }
       if (name === "no_of_guarantee") {
         setNumberOfSurety(value);
-        console.log(value, "form the guaranteee");
         const current = JSON.parse(prev.personal_surety_value || "{}");
         updated.personal_surety_value = JSON.stringify({
           ...current,
@@ -1428,16 +1428,12 @@ const ApplicationForm = ({
     });
   };
 
-  // console.log(finalSuretyDetails?.document_upload,"document_upload");
-
   const personalSurety = JSON.parse(
     finalSuretyDetails?.personal_surety_value || "{}"
   );
   const isSalarySlip = personalSurety?.is_salary_slip;
   const isIncomeTax = personalSurety?.is_income_tax_paper;
-  console.log(editApplication, "editApplication");
   const handleUpdateFinalSurety = async () => {
-    // console.log(finalSuretyDetails, "get the final surety details");
     const payload = {
       ...finalSuretyDetails,
       updated_by: cookies.get("employee_role"),
@@ -1766,7 +1762,6 @@ const ApplicationForm = ({
           },
         })
       );
-      console.log(response, "response from final surety approve");
       if (response?.payload?.data?.status === 200) {
         setShowForm(false);
       }
@@ -2200,7 +2195,6 @@ const ApplicationForm = ({
         "Content-Type": "multipart/form-data",
       };
     }
-    console.log(postData, "postData from surety form");
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -2873,7 +2867,6 @@ const ApplicationForm = ({
           })
         );
       }
-      console.log(response, "responsive docs multi");
     } catch (e) {
       console.log(e, "error from upload multiple doc");
     }
@@ -2932,6 +2925,7 @@ const ApplicationForm = ({
           }
         : {}),
       created_by: role,
+      // is_igst:true,
       aadhar_no: newApplicationForm.aadhar_no.replace(/\s/g, ""),
       ...(newApplicationForm.introducer_type === "employee"
         ? {
@@ -2946,7 +2940,6 @@ const ApplicationForm = ({
           }
         : {}),
     };
-
     const formData = Helpers.createFormData(postData);
     try {
       setLoading(true);
@@ -3464,7 +3457,6 @@ const ApplicationForm = ({
     });
   };
 
-
   const updateAuctionDetails = async () => {
     const payload = {
       auction_date: editGroupCreation?.auction_date,
@@ -3491,9 +3483,13 @@ const ApplicationForm = ({
   const openCEOModal = () => setModalConfig({ open: true, type: "ceo" });
   const handleCloseForm = () => setModalConfig({ open: false, type: "" });
 
+  const handleCheckboxChange = (event) => {
+    setIsIGST(event.target.checked);
+  };
+
   return (
     <>
-     {loadingRedux && <Loader/>}
+      {loadingRedux && <Loader />}
       {modalForm && (
         <Grid container spacing={2} sx={{ height: "95vh" }}>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -3578,9 +3574,9 @@ const ApplicationForm = ({
                 },
               }}
             >
-              {/* <div>
-                <button onClick={triggerFlash}>Take Screenshot</button>
-              </div> */}
+              <div>
+                {/* <button onClick={triggerFlash}>Take Screenshot</button> */}
+              </div>
               {selected === "auction_basic_details" &&
                 (pathname === "/auction/future" ||
                   pathname === "/auction/completed") && (
@@ -4682,7 +4678,11 @@ const ApplicationForm = ({
                       isLabel
                       label="Excess Amount"
                       name="excess_amount"
-                      value={String(collectionDetails.excess_amount)}
+                      value={
+                        excessAmount > 0
+                          ? excessAmount
+                          : collectionDetails.excess_amount
+                      }
                       size="small"
                       onChange={handleCollectionChange}
                     />
@@ -4692,16 +4692,7 @@ const ApplicationForm = ({
                       isLabel
                       label="Amount"
                       name="available_amount"
-                      value={String(
-                        editApplication?.excess_amount > 0
-                          ? editApplication.excess_amount >=
-                            editApplication.ins_due
-                            ? editApplication.excess_amount -
-                              editApplication.ins_due
-                            : editApplication.ins_due -
-                              editApplication.excess_amount
-                          : editApplication.ins_due
-                      )}
+                      value={editApplication.ins_due}
                       size="small"
                       onChange={handleCollectionChange}
                     />
@@ -5168,7 +5159,11 @@ const ApplicationForm = ({
                       isLabel
                       label="Excess Amount"
                       name="excess_amount"
-                      value={String(editApplication?.excess_amount)}
+                      value={
+                        excessAmount > 0
+                          ? excessAmount
+                          : collectionDetails.excess_amount
+                      }
                       size="small"
                       onChange={handleCollectionChange}
                     />
@@ -5178,10 +5173,7 @@ const ApplicationForm = ({
                       isLabel
                       label="Amount"
                       name="available_amount"
-                      value={String(
-                        editApplication?.excess_amount -
-                          editApplication?.ins_due
-                      )}
+                      value={editApplication?.ins_due}
                       size="small"
                       onChange={handleCollectionChange}
                     />
@@ -5233,7 +5225,7 @@ const ApplicationForm = ({
                               }}
                             >
                               <Checkbox
-                                name="igst"
+                                name="is_igst"
                                 sx={{ color: "white" }}
                                 value={"is_igst"}
                               />
@@ -5283,23 +5275,7 @@ const ApplicationForm = ({
                           />
                         </Grid>
                       )}
-                      {pathname !== "/hr" && (
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <DropDown
-                            isLabel
-                            label={"Replacement for Transfer"}
-                            data={local.dropdown}
-                            name={"replacement_for_transfer"}
-                            value={
-                              newApplicationForm.replacement_for_transfer ===
-                              false
-                                ? "no"
-                                : "yes"
-                            }
-                            onChange={handleInputChange}
-                          />
-                        </Grid>
-                      )}
+
                       {lot && pathname !== "/hr" && (
                         <>
                           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -5324,6 +5300,73 @@ const ApplicationForm = ({
                           </Grid>
                         </>
                       )}
+                      {pathname !== "/hr" && (
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <DropDown
+                            isLabel
+                            label={"Replacement for Transfer"}
+                            data={local.dropdown}
+                            name={"replacement_for_transfer"}
+                            value={
+                              newApplicationForm.replacement_for_transfer ===
+                              false
+                                ? "no"
+                                : "yes"
+                            }
+                            onChange={handleInputChange}
+                          />
+                        </Grid>
+                      )}
+
+                      {pathname !== "/hr" && (
+                        <Grid
+                          item
+                          xl={3}
+                          lg={3}
+                          md={3}
+                          sm={12}
+                          xs={12}
+                          mt={4}
+                          // ml={0.5}
+                        >
+                          <div
+                            style={{
+                              marginTop: 8,
+                              display: "flex",
+                              alignItems: "center",
+                              // marginLeft: 50,
+                              marginTop: -8,
+                            }}
+                          >
+                            <Checkbox
+                              name="is_igst"
+                              checked={newApplicationForm.is_igst === true}
+                              onChange={(e) =>
+                                setNewApplicationForm({
+                                  ...newApplicationForm,
+                                  is_igst: e.target.checked,
+                                })
+                              }
+                              sx={{color: "#ffff",
+                                "&.Mui-checked": {
+                                  color: "#ffff",
+                                }, }}
+                            />
+
+                            <p
+                              style={{
+                                fontSize: "15px",
+                                color: "#b1d0e0",
+                                fontWeight: "600",
+                                fontFamily: "garet",
+                              }}
+                            >
+                              IGST
+                            </p>
+                          </div>
+                        </Grid>
+                      )}
+
                       {pathname !== "/hr" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <DropDown
@@ -6734,7 +6777,8 @@ const ApplicationForm = ({
                           />
                         </Grid>
                       )}
-                      {pathname !== "/hr/employeelist" && (
+                      {(pathname !== "/hr/employeelist" && editApplication?.is_igst === false) && (
+                        <>
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <InputComponent
                             label={"Transfer Fees Amount"}
@@ -6745,8 +6789,6 @@ const ApplicationForm = ({
                             disabled
                           />
                         </Grid>
-                      )}
-                      {pathname !== "/hr/employeelist" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <InputComponent
                             label={"Transfer Fee GST"}
@@ -6757,8 +6799,6 @@ const ApplicationForm = ({
                             disabled
                           />
                         </Grid>
-                      )}
-                      {pathname !== "/hr/employeelist" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <InputComponent
                             label={"Transfer Fee SGST"}
@@ -6769,8 +6809,6 @@ const ApplicationForm = ({
                             disabled
                           />
                         </Grid>
-                      )}
-                      {pathname !== "/hr/employeelist" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <InputComponent
                             label={"Transfer Fee CGST"}
@@ -6781,8 +6819,6 @@ const ApplicationForm = ({
                             disabled
                           />
                         </Grid>
-                      )}
-                      {pathname !== "/hr/employeelist" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <InputComponent
                             label={"Group Fees Amount"}
@@ -6793,8 +6829,6 @@ const ApplicationForm = ({
                             disabled
                           />
                         </Grid>
-                      )}
-                      {pathname !== "/hr/employeelist" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <InputComponent
                             label={"Group Fee GST"}
@@ -6805,8 +6839,6 @@ const ApplicationForm = ({
                             disabled
                           />
                         </Grid>
-                      )}
-                      {pathname !== "/hr/employeelist" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <InputComponent
                             label={"Group Fee SGST"}
@@ -6817,8 +6849,6 @@ const ApplicationForm = ({
                             disabled
                           />
                         </Grid>
-                      )}
-                      {pathname !== "/hr/employeelist" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <InputComponent
                             label={"Group Fee CGST"}
@@ -6826,6 +6856,19 @@ const ApplicationForm = ({
                             size={"small"}
                             value={editApplication?.group_cgst_amt}
                             name={"group_cgst_amt"}
+                            disabled
+                          />
+                        </Grid>
+                        </>
+                      )}
+                      {(pathname !== "/hr/employeelist" && editApplication?.is_igst === true) && (
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <InputComponent
+                            label={"IGST Amount"}
+                            isLabel
+                            size={"small"}
+                            value={String(editApplication?.igst_amt)}
+                            name={"igst_amt"}
                             disabled
                           />
                         </Grid>
@@ -11944,7 +11987,8 @@ const ApplicationForm = ({
                     <>
                       <Grid container spacing={2} px={3} py={2}>
                         <Grid item xl={6} lg={6} md={6} sm={6} xs={6} mt={2}>
-                          {(role === "General Manager-Payment" && finalSuretyDetails?.final_surety_approved !== true) ? (
+                          {role === "General Manager-Payment" &&
+                          finalSuretyDetails?.final_surety_approved !== true ? (
                             <SubmitButton
                               onClick={handleDltfinalsurety}
                               text={"Delete"}
@@ -11960,7 +12004,8 @@ const ApplicationForm = ({
                           ) : null}
                         </Grid>
                         <Grid item xl={6} lg={6} md={6} sm={6} xs={6} mt={2}>
-                          {(role === "General Manager-Payment" && finalSuretyDetails?.final_surety_approved !== true) ? (
+                          {role === "General Manager-Payment" &&
+                          finalSuretyDetails?.final_surety_approved !== true ? (
                             <div
                               style={{
                                 display: "flex",

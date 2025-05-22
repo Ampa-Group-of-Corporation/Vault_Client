@@ -1,4 +1,4 @@
-import { Box, Button, Card, Grid } from "@mui/material";
+import { Box, Card, Grid } from "@mui/material";
 import React, { useState, useEffect } from "react";
 import spinImg from "../components/assets/Images/logo.png";
 import { Wheel } from "react-custom-roulette";
@@ -8,8 +8,9 @@ import { background_color, bg_color, font3 } from "../utills/style";
 import Swal from "sweetalert2";
 import confetti from "canvas-confetti";
 import { BiSolidLeftArrow } from "react-icons/bi";
+import { useFlash } from "../middleware/FlashContext";
 
-const Spinner = ({ userList, onSubmit }) => {
+const Spinner = ({ userList, onSubmit, spinStyle, onClick }) => {
   const [selectedMembers, setSelectedMembers] = useState(6);
   const [mustSpin, setMustSpin] = useState(false);
   const [prizeNumber, setPrizeNumber] = useState(0);
@@ -17,6 +18,8 @@ const Spinner = ({ userList, onSubmit }) => {
   const [winner, setWinner] = useState(null);
   const [backgroundColors, setBackgroundColors] = useState([]);
   const [isSpinning, setIsSpinning] = useState(false);
+  const { isFlashing, triggerFlash } = useFlash();
+  const [isSubmitted, setIsSubmitted] = useState(false);
 
   useEffect(() => {
     const selected = userList?.slice(0, selectedMembers)?.map((member) => ({
@@ -54,7 +57,7 @@ const Spinner = ({ userList, onSubmit }) => {
       setWinner(null);
     }
   };
-  const handleSpinEnd = () => {
+  const handleSpinEnd = async () => {
     setMustSpin(false);
     setIsSpinning(false);
 
@@ -72,6 +75,7 @@ const Spinner = ({ userList, onSubmit }) => {
     if (!winnerData) {
       return Swal.fire("Error", "Winner not found!", "error");
     }
+
     const winnerInfo = {
       memberId: winnerData.applicant_id,
       memberName: winnerData.full_name,
@@ -79,34 +83,11 @@ const Spinner = ({ userList, onSubmit }) => {
       auctionNumber: winnerData.auction_no,
       bidAmount: winnerData.bid_amount,
       prizeAmount: winnerData.prize_amount,
+      winner_ss_url: "Screenshot.png",
     };
+
     setPrizeNumber(winnerData.applicant_id);
     setWinner(winnerInfo);
-
-    // Swal.fire({
-    //   title: "🎉 Congratulations..!",
-    //   html: `
-    //     <b>Winner:</b> ${winnerInfo.memberName} <br/>
-    //     <b>Chit ID:</b> ${winnerInfo.chitId} <br/>
-    //     <b>Auction No:</b> ${winnerInfo.auctionNumber} <br/>
-    //     <b>Bid Amount:</b> ${winnerInfo.bidAmount} <br/>
-    //     <b>Prize Amount:</b> ${winnerInfo.prizeAmount} <br/>
-    //   `,
-    //   icon: "success",
-    //   confirmButtonText: "OK",
-    //   width: "400px",
-    //   customClass: {
-    //     popup: "custom-swal-popup",
-    //   },
-    //   didOpen: () => {
-    //     // Force the highest z-index after the modal opens
-    //     const swalPopup = document.querySelector(".swal2-popup");
-    //     if (swalPopup) {
-    //       swalPopup.style.zIndex = "99";
-    //       swalPopup.style.position = "fixed";
-    //     }
-    //   },
-    // });
 
     confetti({
       particleCount: 200,
@@ -114,9 +95,8 @@ const Spinner = ({ userList, onSubmit }) => {
       origin: { x: 0.5, y: 0.5 },
       zIndex: 9999,
     });
-    if (onSubmit) {
-      onSubmit();
-    }
+
+    triggerFlash();
   };
 
   return (
@@ -126,7 +106,18 @@ const Spinner = ({ userList, onSubmit }) => {
         backdropFilter: "blur(10px)",
         width: "95%",
         padding: 1.1,
+        margin: "1px auto",
+        // overflowY: "hidden",
+        scrollbarWidth: "none",
+        msOverflowStyle: "none",
+        "&::-webkit-scrollbar": {
+          width: "0px",
+        },
+        "@media (max-width:600px)": {
+          overflowY: "scroll",
+        },
       }}
+      style={{ ...spinStyle }}
     >
       <Grid container spacing={2}>
         <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
@@ -156,7 +147,7 @@ const Spinner = ({ userList, onSubmit }) => {
               position: "relative",
               left: "10%",
               transition: "transform 0.5s ease-in-out",
-              transform: "rotate(28deg)",
+              transform: "rotate(10deg)",
               marginTop: 10,
             }}
           >
@@ -196,7 +187,7 @@ const Spinner = ({ userList, onSubmit }) => {
                 borderRadius: "50%",
                 boxShadow: "0 0 10px #04195E)",
                 transition: "transform 0.5s ease-in-out",
-                transform: "rotate(-30deg)",
+                transform: "rotate(-10deg)",
               }}
             >
               <img
@@ -245,7 +236,7 @@ const Spinner = ({ userList, onSubmit }) => {
               padding: 3,
               background: bg_color,
               width: "65vh",
-              height: "75vh",
+              height: "88vh",
             }}
           >
             <h2
@@ -311,11 +302,35 @@ const Spinner = ({ userList, onSubmit }) => {
               />
             </Grid>
             <Grid item xl={12} lg={12} md={12} sm={12} xs={12} m={1}>
+              <InputComponent
+                isLabel
+                label={"Winner SS Url:"}
+                size={"small"}
+                style={{ width: 315 }}
+                name={"winner_ss_url"}
+                value={winner?.winner_ss_url || ""}
+                onChange={(e) =>
+                  setWinner((prev) => ({
+                    ...prev,
+                    winner_ss_url: e.target.value,
+                  }))
+                }
+              />
+            </Grid>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12} m={1}>
               <div style={{ float: "right", padding: 5 }}>
                 <SubmitButton
-                  text={"Submit"}
+                  text={"Submited"}
+                  onClick={onClick}
                   buttonStyle={{ background: background_color }}
                 />
+                {/* {isSubmitted && (
+                  <SubmitButton
+                    text={"Take Screenshot"}
+                    onClick={onClick}
+                    buttonStyle={{ background: background_color }}
+                  />
+                )} */}
               </div>
             </Grid>
           </Box>

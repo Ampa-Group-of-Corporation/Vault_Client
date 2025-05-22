@@ -126,7 +126,6 @@ const ModalComponent = ({
       })) || []
     );
   };
-
   const mainTypes = convertChitIdsToMainType(chitList);
   const [convertAmount, setConvertAmount] = useState("");
   const [transferQuery, setTransferQuery] = useState({
@@ -212,7 +211,10 @@ const ModalComponent = ({
       const selectedChitId = value;
       const filteredApplications = applications.filter(
         (application) =>
-          application.chit_id?.toLowerCase() === selectedChitId?.toLowerCase()
+          application.chit_id?.toLowerCase() ===
+            selectedChitId?.toLowerCase() &&
+          application.app_first_approval === true &&
+          application.app_final_approval === true
       );
       const applicantOptions = filteredApplications.map(
         (application, index) => ({
@@ -252,7 +254,9 @@ const ModalComponent = ({
           application.chit_id?.toLowerCase() ===
             selectedChitId?.toLowerCase() &&
           application.full_name?.toLowerCase() ===
-            selectedApplicantName?.toLowerCase()
+            selectedApplicantName?.toLowerCase() &&
+          application.app_first_approval === true &&
+          application.app_final_approval === true
       );
 
       if (filteredApplication) {
@@ -364,7 +368,10 @@ const ModalComponent = ({
       const selectedChitId = value;
       const filteredApplications = applications?.filter(
         (application) =>
-          application.chit_id?.toLowerCase() === selectedChitId?.toLowerCase()
+          application.chit_id?.toLowerCase() ===
+            selectedChitId?.toLowerCase() &&
+          application.app_first_approval === true &&
+          application.app_final_approval === true
       );
 
       const applicantOptions = filteredApplications?.map(
@@ -401,7 +408,9 @@ const ModalComponent = ({
           (application) =>
             application.full_name === selectedMember.name.split(" (")[0] &&
             application.lot_no ===
-              selectedMember.name.split(" (")[1]?.replace(")", "")
+              selectedMember.name.split(" (")[1]?.replace(")", "") &&
+            application.app_first_approval === true &&
+            application.app_final_approval === true
         );
 
         if (filteredApplication) {
@@ -447,8 +456,8 @@ const ModalComponent = ({
   };
   const handleRemovalSubmit = async () => {
     if (
-      !removalQuery.chit_id ||
-      !removalQuery.full_name 
+      !removalQuery.chit_id
+      // !removalQuery.full_name ||
       // !removalQuery.amount ||
       // !removalQuery.received_amount ||
       // !removalQuery.remaining_amount ||
@@ -484,7 +493,7 @@ const ModalComponent = ({
   const transferSubmit = async () => {
     if (
       !transferQuery.applicant_id ||
-      !transferQuery.chit_id 
+      !transferQuery.chit_id
       // !transferQuery.installment_due ||
       // !transferQuery.lot_no ||
       // !transferQuery.received_amount ||
@@ -567,6 +576,7 @@ const ModalComponent = ({
       updated_by: role,
       is_group_fee: true,
       is_transferfee: true,
+      is_employee_chit: true,
     };
     try {
       const response = await dispatch(
@@ -584,6 +594,7 @@ const ModalComponent = ({
           duration_type: "",
           branch: "",
         });
+        setIsIGST(false);
         await dispatch(
           fetchDynamicResource({
             resourceType: "getGroups",
@@ -1198,17 +1209,22 @@ const ModalComponent = ({
   const handleMdClose = () => {
     setMdOpen(false);
   };
+
   const handleMdSubmit = async () => {
     const payload = {
-      md_consent: consentValue,
+      [selectedData[1] === "Payment" ? "md_consent_reply" : "md_consent"]:
+        consentValue,
       is_consent_approved: true,
     };
     try {
       const response = await dispatch(
         updateDynamicResource({
-          resourceType: "mdConsentReply",
+          resourceType:
+            selectedData[1] === "Payment"
+              ? "mdPaymentConsentReply"
+              : "mdConsentReply",
           params: {
-            applicant_id: selectedData?.applicant_id,
+            applicant_id: selectedData[0]?.applicant_id,
           },
           data: payload,
         })
@@ -1217,9 +1233,12 @@ const ModalComponent = ({
       if (response.payload?.data?.status === 200) {
         await dispatch(
           fetchDynamicResource({
-            resourceType: "getConsentForm",
+            resourceType:
+              selectedData[1] === "Payment"
+                ? "getPaymentConsentForm"
+                : "getConsentForm",
             params: {
-              applicant_id: selectedData?.applicant_id,
+              applicant_id: selectedData[0]?.applicant_id,
             },
           })
         );
@@ -1270,7 +1289,10 @@ const ModalComponent = ({
     const { name, value } = e.target;
     if (name === "chitId") {
       const filteredApplications = applications?.filter(
-        (app) => app.chit_id?.toLowerCase() === value.toLowerCase()
+        (app) =>
+          app.chit_id?.toLowerCase() === value.toLowerCase() &&
+          app.app_first_approval === true &&
+          app.app_final_approval === true
       );
       const applicantOptions = filteredApplications?.map((app, index) => ({
         id: index,
@@ -1279,7 +1301,8 @@ const ModalComponent = ({
       setLotList(applicantOptions);
       const applicantName = filteredApplications?.map((app, index) => ({
         id: index,
-        name: `${app.full_name}`,
+        // name: `${app.full_name}`,
+        name: `${app.full_name} (${app.lot_no})`,
       }));
       setFullName(applicantName);
       setIndividualValue((prev) => ({
@@ -1302,7 +1325,9 @@ const ModalComponent = ({
             (app) =>
               app.chit_id?.toLowerCase() === selectedChitId.toLowerCase() &&
               app.full_name?.toLowerCase() ===
-                selectedApplicantName.toLowerCase()
+                selectedApplicantName.toLowerCase() &&
+              app.app_first_approval === true &&
+              app.app_final_approval === true
           );
 
           if (filteredApplication) {
@@ -1322,7 +1347,9 @@ const ModalComponent = ({
       app.chit_id?.toString().toLowerCase() ===
         individualValue?.chitId?.toString().toLowerCase() &&
       app.lot_no?.toString().toLowerCase() ===
-        individualValue?.lotNo?.toString().toLowerCase()
+        individualValue?.lotNo?.toString().toLowerCase() &&
+      app.app_first_approval === true &&
+      app.app_final_approval === true
   );
 
   const applicantId = selectedApplication?.applicant_id;
@@ -1486,6 +1513,7 @@ const ModalComponent = ({
           data: payload,
         })
       );
+      setMdOpen(false);
 
       if (response.payload?.data?.status === 200) {
         await dispatch(
@@ -1681,6 +1709,7 @@ const ModalComponent = ({
                     <InputComponent
                       isLabel
                       label={"Screenshot"}
+                      value={selectedData?.winner_ss_url}
                       size={"small"}
                       onClick={handlePreview}
                       placeholder={"Click to Preview Image"}
@@ -1711,7 +1740,8 @@ const ModalComponent = ({
                           onClick={(e) => e.stopPropagation()}
                         >
                           <img
-                            src="https://img.mipon.org/wp-content/uploads/2019/12/14094031/logo-cover-website.png"
+                            // src="https://img.mipon.org/wp-content/uploads/2019/12/14094031/logo-cover-website.png"
+                            src={selectedData?.winner_ss_url}
                             alt="Preview"
                             style={{ width: "500px", height: "auto" }}
                           />
@@ -2109,6 +2139,36 @@ const ModalComponent = ({
                     value={selectedData?.member || seriesCreation?.member}
                   />
                 </Grid>
+                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                  <div
+                    style={{
+                      marginTop: 8,
+                      display: "flex",
+                      alignItems: "center",
+                      // marginLeft: 50,
+                      marginTop: -8,
+                    }}
+                  >
+                    <Checkbox
+                      name="is_employee_chit"
+                      sx={{ color: "white" }}
+                      value={"is_employee_chit"}
+                      checked={isIGST}
+                      onChange={handleCheckboxChange}
+                      size="small"
+                    />
+                    <p
+                      style={{
+                        fontSize: "15px",
+                        color: "#b1d0e0",
+                        fontWeight: "600",
+                        fontFamily: "garet",
+                      }}
+                    >
+                      Employee Chit
+                    </p>
+                  </div>
+                </Grid>
               </Grid>
             )}
             {selectedProp === "md_approval_form" && (
@@ -2337,6 +2397,7 @@ const ModalComponent = ({
                     name={"consent_letter"}
                     value={selectedData?.consent_letter}
                     disabled
+                    style={{ height: "250px" }}
                   />
                 </Grid>
               </Grid>
@@ -2349,7 +2410,7 @@ const ModalComponent = ({
                     isLabel
                     size={"small"}
                     name={"future_dues"}
-                    value={selectedData?.employee_name}
+                    value={selectedData[0]?.employee_name}
                     disabled
                   />
                 </Grid>
@@ -2359,7 +2420,7 @@ const ModalComponent = ({
                     isLabel
                     size={"small"}
                     name={"applicant_id"}
-                    value={selectedData?.applicant_id}
+                    value={selectedData[0]?.applicant_id}
                     disabled
                   />
                 </Grid>
@@ -2369,7 +2430,7 @@ const ModalComponent = ({
                     label={"Branch"}
                     name={"branch"}
                     size={"small"}
-                    value={selectedData?.branch}
+                    value={selectedData[0]?.branch}
                   />
                 </Grid>
                 <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
@@ -2378,7 +2439,7 @@ const ModalComponent = ({
                     isLabel
                     label={"Chit Id"}
                     name={"chit_id"}
-                    value={selectedData?.chit_id}
+                    value={selectedData[0]?.chit_id}
                   />
                 </Grid>
                 <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
@@ -2387,17 +2448,37 @@ const ModalComponent = ({
                     isLabel
                     size={"small"}
                     name={"lot_no"}
-                    value={selectedData?.lot_no}
+                    value={selectedData[0]?.lot_no}
                     disabled
                   />
                 </Grid>
+                {selectedData[1] === "Payment" && (
+                  <>
+                    <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                      <InputComponent
+                        size={"small"}
+                        isLabel
+                        label={"Prize AMount"}
+                        value={selectedData[0]?.prize_amount}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                      <DateComponent
+                        label={"Auction Date"}
+                        value={selectedData[0]?.auction_date}
+                        disabled
+                      />
+                    </Grid>
+                  </>
+                )}
                 <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                   <TextAreaComponent
                     textAreaLabel={"Consent Letter"}
                     size={"small"}
                     name={"consent_letter"}
-                    value={selectedData?.consent_letter}
+                    value={selectedData[0]?.consent_letter}
                     disabled
+                    style={{ height: "250px" }}
                   />
                 </Grid>
               </Grid>
@@ -3656,7 +3737,7 @@ const ModalComponent = ({
                     onChange={handleIndividualChanges}
                   />
                 </Grid>
-                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                {/* <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                   <DropDown
                     isSearch
                     isLabel
@@ -3666,7 +3747,7 @@ const ModalComponent = ({
                     value={individualValue.lotNo}
                     onChange={handleIndividualChanges}
                   />
-                </Grid>
+                </Grid> */}
                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                   <InputComponent
                     label={"Amount Paid For"}

@@ -67,7 +67,7 @@ export default function Dues() {
           },
         })
       );
-      setIntallment(response?.payload?.data?.installments);
+      setIntallment(response?.payload?.data);
     } catch (e) {
       console.error("Error fetching installments:", e);
     }
@@ -279,10 +279,8 @@ export default function Dues() {
                   selectedData={selectedRowData}
                   modalForm
                   openTransferModal
-                  getInstallment={installment}
-                  excessAmount={(chit_id, installment) =>
-                    calculateExcessAmount(chit_id, installment)
-                  }
+                  getInstallment={installment?.installments}
+                  excessAmount={installment?.excess_amount}
                   setShowForm={setDueShowForm}
                 />
               </Box>

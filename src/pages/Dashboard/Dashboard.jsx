@@ -18,6 +18,7 @@ import { GiSettingsKnobs } from "react-icons/gi";
 import { CgProfile } from "react-icons/cg";
 import { fetchDynamicResource } from "../../redux/resourceSlice";
 import { useDispatch } from "react-redux";
+import { useFlash } from "../../middleware/FlashContext";
 
 const Dashboard = () => {
   const [currentMenuItem, setCurrentMenuItem] = useState("");
@@ -27,6 +28,7 @@ const Dashboard = () => {
   const [scrollTop, setScrollTop] = useState(0);
   const [dulicateContent, setDulicateContent] = useState([]);
   const [route, setRoute] = useState("");
+  const { isFlashing } = useFlash();
   const [empList, setEmpList] = useState("");
   const dispatch = useDispatch();
   const navigation = useNavigate();
@@ -333,7 +335,7 @@ const Dashboard = () => {
   };
 
   return (
-    <main className={`dashboard-container ${isSearchActive ? "search" : ""}`}>
+    <main className={`dashboard-container ${isSearchActive ? "search" : ""}`} id={isFlashing ? "flash" : ""}>
       {isSidebarVisible && (
         <div className="mobile_sideBar">
           <SideBarComponent
