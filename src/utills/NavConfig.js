@@ -42,7 +42,7 @@ const individualRoute = [
     id: 70,
     name: "Individual",
     icon: <GiReceiveMoney />,
-    submenu: [{ id: 71, route: "/individual/paid", text: "Paid" }],
+    submenu: [{ id: 71, route: "/individual/charge", text: "Charge" }],
   },
 ];
 
@@ -146,7 +146,7 @@ const roleToRouteMap = {
   },
   collection: {
     roles: local.collection,
-    routes: [...developmentRoute, ...collectionRoute],
+    routes: [...developmentRoute, ...collectionRoute,...individualRoute],
   },
   individual: {
     roles: local.individual,
@@ -160,6 +160,7 @@ const roleToRouteMap = {
       ...suitRecoveryRoute,
       ...auctionRoute,
       ...paymentRoute,
+      ...individualRoute
     ],
   },
   suitRecovery: { roles: local.suitRecovery, routes: suitRecoveryRoute },
@@ -171,7 +172,7 @@ const roleToRouteMap = {
   individualRoute: { roles: local.individual, routes: [] },
   paymentRoute: {
     roles: local.payment,
-    routes: [...paymentRoute, ...developmentRoute],
+    routes: [...paymentRoute, ...developmentRoute,...individualRoute],
   },
   accountsRoute: { roles: local.accounts, routes: [] },
   bankingsRoute: { roles: local.bankings, routes: [] },
