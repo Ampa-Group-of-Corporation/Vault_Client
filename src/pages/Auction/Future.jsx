@@ -29,6 +29,7 @@ import { useNavigate } from "react-router-dom";
 import { captureAndSend } from "../../middleware/screenShot";
 import Spinner from "../../components/Spinner";
 import TooltipHover from "../../utills/Tooltip";
+import html2canvas from "html2canvas";
 
 const Future = () => {
   const [hoverIndex, setHoverIndex] = useState(null);
@@ -84,7 +85,7 @@ const Future = () => {
   const [openWinner, setOpenWinner] = useState(false);
   const [removeConfirmation, setRemoveConfirmation] = useState(false);
   const [disSelect, setDisSelect] = useState(false);
-
+  const [isSubmitted, setIsSubmitted] = useState(false);
   const heading = [
     { id: 1, head: "auction_id", change: (e) => "S.No" },
     { id: 2, head: "chit_id" },
@@ -176,7 +177,6 @@ const Future = () => {
       if (response.status === 200) {
         setLoading(false);
         setTodayAuctionAmount(response.data);
-        
       }
     } catch (error) {
       toast.error("something went to wrong!");
@@ -258,6 +258,7 @@ const Future = () => {
   //   setWinner(findauctionWinner());
   //   setBidConfirmationModal(true);
   // };
+
   const handleSubmit = () => {
     const winnerData = findauctionWinner();
     setWinner(winnerData);
@@ -272,15 +273,43 @@ const Future = () => {
     }
   };
 
+  const getAuctionWinnersDetail = async () => {
+    try {
+      const response = await instance.get(
+        `getAuctionWinner?chit_id=${selectedAuctionDetails?.chit_id}&auction_no=${selectedAuctionDetails?.auction_no}`
+      );
+
+      if (response.status === 200) {
+        const winnerData = response.data;
+        setWinnerdetails(winnerData);
+        const { winner_id } = winnerData[0];
+
+        const canvas = await html2canvas(document.body);
+        const screenshotURL = canvas.toDataURL("image/png");
+
+        const res = await fetch(screenshotURL);
+        const blob = await res.blob();
+        const file = new File([blob], "screenshot.png", { type: "image/png" });
+
+        const formData = new FormData();
+        formData.append("winner_ss_url", file);
+
+        const response1 = await instance.post(
+          `uploadWinnerSS?winner_id=${winner_id}`,
+          formData
+        );
+
+        if (response1.status === 200) {
+          toast.success("Screenshot uploaded successfully");
+        }
+      }
+    } catch (error) {
+      console.log("Error while fetching winner detail:", error);
+    }
+  };
+
   const calCompanyCommission = () => {
-    return (
-      Number(winner?.winner_details?.bid_amount) *
-      (Number(
-        selectedAuction?.company_commission ||
-          todayAuctionBidAmount?.company_commission
-      ) /
-        100)
-    );
+    return Number((todayAuctionBidAmount.amount * 5) / 100);
   };
   const createAuctionWinner = async () => {
     const installmentRes = auctionInstallmentSummary?.filter(
@@ -289,77 +318,56 @@ const Future = () => {
 
     if (installmentRes[0]?.installment_dues?.length === 0) {
       toast.error("Installement is  not paid");
-      return;
+      // return;
     }
     const ins_due = installmentRes[0]?.installment_dues[0]?.ins_due;
-    if (winner?.winner_details?.applicant_id) {
-      for (let i = 0; i <= getAllParticipants?.length; i++) {
-        if (
-          winner?.winner_details?.applicant_id ===
-          getAllParticipants[i]?.applicant_id
-        ) {
-          getAllParticipants[i].is_winner = true || false;
-        }
+    let updatedParticipants = getAllParticipants.map((participant) => {
+      if (participant?.applicant_id === winner?.winner_details?.applicant_id) {
+        return { ...participant, is_winner: true };
       }
-    }
+      return { ...participant, is_winner: false };
+    });
     const totalDividend = Math.round(
       winner?.winner_details?.bid_amount - calCompanyCommission()
     );
     const adjustedTotalDividend =
       totalDividend % 2 !== 0 ? totalDividend - 1 : totalDividend;
-    const lot_no = selectedAuction?.lot_no || "";
+    const lot_no =
+      selectedAuction?.lot_no || winner?.winner_details?.lot_no || "";
     const payload = {
-      participant_details: getAllParticipants,
+      participant_details: updatedParticipants,
       ...winner?.winner_details,
       winner_status: "winner_created",
       lot_no: lot_no,
       auction_status: "Auction waiting for Approval",
-      created_by: role, // need to change
+      created_by: role,
       chit_amount: Number(winner?.winner_details?.amount),
       company_commission: Math.round(calCompanyCommission()),
       total_dividend: adjustedTotalDividend,
       dividend_per_person: Math.round(
-        adjustedTotalDividend / selectedAuction?.groupDetails?.member ||
-          todayAuctionBidAmount?.groupDetails?.member
+        adjustedTotalDividend / todayAuctionBidAmount?.groupDetails?.member
       ),
-      updated_by: role, //need to change
+      updated_by: role,
       ins_due: ins_due,
       net_dividend: Math.round(adjustedTotalDividend),
     };
     try {
-      // const response = await captureAndSend(payload,`createAuctionWinner`)
-      const response = await instance.post(`createAuctionWinner`, payload);
-      // const response = await dispatch(createDynamicResource({
-      //   resourceType:'createAuctionWinner',
-      //   data:payload
-      // }))
-      console.log(response, "captured success");
+      const response = await instance.post("createAuctionWinner", payload);
       if (response.status === 200) {
-        getAllParticipants.map((e) => {
+        await getAuctionWinnersDetail();
+
+        getAllParticipants.forEach((e) => {
           if (e.is_winner) {
             toast.success(`${e?.full_name} winner details updated!`);
           }
         });
-
         setConfirmationModal(false);
       }
     } catch (error) {
-      toast.error("something went to wrong!");
+      toast.error("Something went wrong!");
     }
   };
 
-  const getAuctionWinnersDetail = async () => {
-    try {
-      const response = await instance.get(
-        `getAuctionWinner?chit_id=${selectedAuctionDetails?.chit_id}&auction_no=${selectedAuctionDetails?.auction_no}`
-      );
-      if (response.status === 200) {
-        setWinnerdetails(response.data);
-      }
-    } catch (error) {
-      console.log("error while fecthing winner detail..");
-    }
-  };
   const AuctionsHallHeading = [
     { id: 1, head: "participant_id", change: (e) => "S.No" },
     { id: 5, head: "applicant_id" },
@@ -498,11 +506,6 @@ const Future = () => {
     setLoading(true);
     const { chit_id, auction_no, ins_no } = selectedAuctionPayload;
     try {
-      // const response = await instance.get(
-      //   `fetchAuctionApplications?chit_id=${chit_id || data.chit_id}&ins_no=${
-      //     ins_no || data.auction_no
-      //   }&auction_no=${auction_no || data.auction_no}`
-      // );
       const response = await dispatch(
         fetchDynamicResource({
           resourceType: "fetchAuctionApplications",
@@ -524,11 +527,6 @@ const Future = () => {
 
   const getAllParticipantDetails = async (data = {}) => {
     try {
-      // const response = await instance.get(
-      //   `getAllParticipants?chit_id=${
-      //     selectedAuction?.chit_id || data.chit_id
-      //   }&auction_no=${selectedAuction?.auction_no || data.auction_no}`
-      // );
       const response = await dispatch(
         fetchDynamicResource({
           resourceType: "getAllParticipants",
@@ -724,7 +722,8 @@ const Future = () => {
   const auctionsAuthorityDecision = async () => {
     try {
       let { winner_status, winner_id } = winnerDetails[0];
-      const {auction_id } = selectedAuction ||  todayAuctionBidAmount;
+
+      const { auction_id } = selectedAuction || todayAuctionBidAmount;
       const payload = {
         ...winnerDetails[0],
         updated_by: role,
@@ -909,6 +908,21 @@ const Future = () => {
   const directResetTodayAuction = () => {
     setTest(false);
     setTodayParticipantPayload(false);
+  };
+
+  const handleScreenShot = async () => {
+    try {
+      let { winner_id } = winnerDetails[0];
+
+      const response = await instance.post(
+        `uploadWinnerSS/winner_id=${winner_id}`
+      );
+      if (response.status === 200) {
+        setConfirmationModal(false);
+      }
+    } catch (error) {
+      toast.error("something went to wrong!");
+    }
   };
   return (
     <>
@@ -1262,7 +1276,14 @@ const Future = () => {
           >
             <Spinner
               userList={getAllParticipants}
-              onSubmit={createAuctionWinner}
+              // onSubmit={createAuctionWinner}
+              // onClick={isSubmitted ? handleScreenShot : createAuctionWinner}
+              onClick={createAuctionWinner}
+              spinStyle={{
+                "@media (max-width:600px)": {
+                  overflowY: "scroll",
+                },
+              }}
             />
           </div>
         </div>

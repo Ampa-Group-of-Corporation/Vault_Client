@@ -17,18 +17,23 @@ import { IoIosArrowBack } from "react-icons/io";
 import local from "../../utills/LocalDatabase";
 import TouchButton from "../../components/Buttons/TouchButton";
 import ModalComponent from "../../components/ModalComponent";
+import TooltipHover from "../../utills/Tooltip";
 
 const applicationHeading = [
   { id: 1, head: "branch" },
   { id: 2, head: "lot_no" },
   { id: 4, head: "chit_id" },
-  { id: 6, head: "full_name",change:() => "Member Name"},
+  { id: 6, head: "full_name", change: () => "Member Name" },
   // { id: 7, head: "prized" },
   // { id: 8, head: "total_pay_amount" },
   { id: 9, head: "app_status" },
-  { id: 10, head: "is_auction_winner",transform:(e) =>{
-   return e === true && "Auction Winner"
-  }},
+  {
+    id: 10,
+    head: "is_auction_winner",
+    transform: (e) => {
+      return e === true && "Auction Winner";
+    },
+  },
 ];
 
 export default function Surety() {
@@ -119,7 +124,6 @@ export default function Surety() {
 
     return chitIdMatch && filterdName;
   });
-  console.log(applicationChitMatch,"applicationChitMatch=-=-=-=-");
   const handleReset = () => {
     setFilterState({
       filteredall: "",
@@ -130,24 +134,42 @@ export default function Surety() {
   const arr1 = [
     {
       icon: (
-        <FaUser size={hoverIndex === 0 ? 25 : 20} color="rgb(228, 187, 109)" />
+        <TooltipHover
+          title={"Personal Details"}
+          icon={
+            <FaUser
+              size={hoverIndex === 0 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
+        />
       ),
       name: "personal_details",
     },
     {
       icon: (
-        <FaAddressCard
-          size={hoverIndex === 1 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Other Details"}
+          icon={
+            <FaAddressCard
+              size={hoverIndex === 1 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "other_details",
     },
     {
       icon: (
-        <IoDocuments
-          size={hoverIndex === 5 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Document Details"}
+          icon={
+            <IoDocuments
+              size={hoverIndex === 2 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "document_details",
@@ -157,27 +179,42 @@ export default function Surety() {
   const arr2 = [
     {
       icon: (
-        <GiWallet
-          size={hoverIndex === 2 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Proposed Surety"}
+          icon={
+            <GiWallet
+              size={hoverIndex === 3 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "proposed_surety",
     },
     {
       icon: (
-        <PiWalletFill
-          size={hoverIndex === 3 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Final Payment Surety"}
+          icon={
+            <PiWalletFill
+              size={hoverIndex === 4 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "final_payment_surety",
     },
     {
       icon: (
-        <MdFamilyRestroom
-          size={hoverIndex === 4 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Family Chit Details"}
+          icon={
+            <MdFamilyRestroom
+              size={hoverIndex === 5 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "family_chit_details",
@@ -190,10 +227,10 @@ export default function Surety() {
   const handleCloseModal = () => {
     setModelCreation(false);
   };
-  
+
   return (
     <div>
-      {loading && <Loader/>}
+      {loading && <Loader />}
       <Card
         sx={{
           background: background_color,
@@ -263,13 +300,13 @@ export default function Surety() {
                     </Box>
                   </Grid>
                 </Grid>
-                
-                  <TableComponent
-                    heading={applicationHeading}
-                    rows={applicationChitMatch}
-                    openModal={true}
-                    selectedData={openApplicationModel}
-                  />
+
+                <TableComponent
+                  heading={applicationHeading}
+                  rows={applicationChitMatch}
+                  openModal={true}
+                  selectedData={openApplicationModel}
+                />
               </Box>
             )}
             {showForm && (
