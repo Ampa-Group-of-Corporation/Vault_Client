@@ -19,7 +19,6 @@ const Spinner = ({ userList, onSubmit, spinStyle, onClick }) => {
   const [backgroundColors, setBackgroundColors] = useState([]);
   const [isSpinning, setIsSpinning] = useState(false);
   const { isFlashing, triggerFlash } = useFlash();
-  const [isSubmitted, setIsSubmitted] = useState(false);
 
   useEffect(() => {
     const selected = userList?.slice(0, selectedMembers)?.map((member) => ({
