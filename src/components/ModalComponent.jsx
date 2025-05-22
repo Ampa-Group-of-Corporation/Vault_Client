@@ -102,6 +102,52 @@ const ModalComponent = ({
     gst_amount: "",
     amount: "",
   });
+
+  const [bankDetails, setBankDetails] = useState({
+    name: "",
+    branch: "",
+    account_type: "",
+    account_number: "",
+    rtgs_number: "",
+    address: "",
+    chit_id: "",
+    ticket_no: "",
+    cheque_issue: "",
+    deposite_amount: "",
+    deposite_date: "",
+    maturity_date: "",
+    interest: "",
+    interest_mode: "",
+    status: "",
+  });
+  const handleBankchange = (e) => {
+    const { name, value } = e.target;
+    setBankDetails((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+  const handleBankDetailSave = () => {
+    console.log(bankDetails, "bankdetails submited successfully");
+    setBankDetails({
+      name: "",
+      branch: "",
+      account_type: "",
+      account_number: "",
+      rtgs_number: "",
+      address: "",
+      chit_id: "",
+      ticket_no: "",
+      cheque_issue: "",
+      deposite_amount: "",
+      deposite_date: "",
+      maturity_date: "",
+      interest: "",
+      interest_mode: "",
+      status: "",
+    });
+    onClose();
+  };
   const dispatch = useDispatch();
   const loadingRedux = useSelector((state) => state.resource.loading);
   useEffect(() => {
@@ -212,14 +258,14 @@ const ModalComponent = ({
       const filteredApplications = applications.filter(
         (application) =>
           application.chit_id?.toLowerCase() ===
-            selectedChitId?.toLowerCase() &&
+          selectedChitId?.toLowerCase() &&
           application.app_first_approval === true &&
           application.app_final_approval === true
       );
       const applicantOptions = filteredApplications.map(
         (application, index) => ({
           id: index,
-          name: application.full_name,
+          name: `${application.full_name}(${application?.lot_no})`,
         })
       );
       setApplicantData(applicantOptions);
@@ -241,20 +287,20 @@ const ModalComponent = ({
     if (name === "full_name") {
       const selectedChitId = transferQuery.chit_id;
       const selectedApplicantName = value;
-
+      const user_name = selectedApplicantName.split("(")[0].trim();
+      const code = selectedApplicantName.match(/\(([^)]+)\)/)?.[1] || "";
       if (!selectedChitId) {
         setTransferQuery((prev) => ({
           ...prev,
-          full_name: selectedApplicantName,
+          full_name: user_name,
         }));
         return;
       }
       const filteredApplication = applications.find(
         (application) =>
           application.chit_id?.toLowerCase() ===
-            selectedChitId?.toLowerCase() &&
-          application.full_name?.toLowerCase() ===
-            selectedApplicantName?.toLowerCase() &&
+          selectedChitId?.toLowerCase() &&
+          application.lot_no?.toLowerCase() === code?.toLowerCase() &&
           application.app_first_approval === true &&
           application.app_final_approval === true
       );
@@ -275,23 +321,6 @@ const ModalComponent = ({
           0
         );
         const remainingAmount = chitAmount - receivedAmount;
-
-        // const getLatestPaidInstallment = (key) =>
-        //   filteredApplication?.installment_dues
-        //     ?.filter(
-        //       (item) =>
-        //         item?.ins_paid === "paid" &&
-        //         !transferedData?.data?.data?.some(
-        //           (transferItem) =>
-        //             transferItem.latest_paid_insNo === item[key] &&
-        //             transferItem.is_transfered_member
-        //         )
-        //     )
-        //     ?.sort((a, b) => b[key] - a[key])
-        //     ?.shift();
-
-        // const latestPaidInstallment = getLatestPaidInstallment("ins_no");
-        // const latestPaidInsDue = getLatestPaidInstallment("ins_due");
         const getLatestPaidInstallment = (key) => {
           const paidInstallments = filteredApplication?.installment_dues
             ?.filter(
@@ -319,7 +348,7 @@ const ModalComponent = ({
             : 0;
         setTransferQuery((prev) => ({
           ...prev,
-          full_name: selectedApplicantName,
+          full_name: user_name,
           applicant_id: filteredApplication?.applicant_id,
           lot_no: filteredApplication?.lot_no,
           amount: chitAmount,
@@ -456,15 +485,9 @@ const ModalComponent = ({
   };
   const handleRemovalSubmit = async () => {
     if (
-      !removalQuery.chit_id
-      // !removalQuery.full_name ||
-      // !removalQuery.amount ||
-      // !removalQuery.received_amount ||
-      // !removalQuery.remaining_amount ||
-      // !removalQuery.applicant_id ||
-      // !removalQuery.duration ||
-      // !removalQuery.lot_no ||
-      // !removalQuery.removal_reason
+      !removalQuery.chit_id ||
+      !removalQuery.full_name ||
+      !removalQuery.removal_reason
     ) {
       toast.error("fill all the fields!");
     } else {
@@ -996,7 +1019,6 @@ const ModalComponent = ({
         "General Manager-Development",
         "Senior Manager-Development",
       ].includes(role);
-
       if (isDevRole && !selectedData?.chit_id) return "Submit";
     }
     if (selectedProp === "ceo_approval_form") {
@@ -1085,6 +1107,7 @@ const ModalComponent = ({
         deptCreation: "Add",
         desgCreation: "Add",
         roleCreation: "Add",
+        banking_details: "Save",
         deptUpdate: "Update",
         desgUpdate: "Update",
         roleUpdate: "Update",
@@ -1150,6 +1173,7 @@ const ModalComponent = ({
         deptCreation: handleAddDepartments,
         desgCreation: handleAddDesignation,
         roleCreation: handleAddRoles,
+        banking_details: handleBankDetailSave,
         deptUpdate: handleUpdateAttribute,
         desgUpdate: handleUpdateAttribute,
         roleUpdate: handleUpdateAttribute,
@@ -1749,6 +1773,176 @@ const ModalComponent = ({
                       </div>
                     )}
                   </div>
+                </Grid>
+              </Grid>
+            )}
+            {selectedProp === "banking_details" && (
+              <Grid container spacing={2}>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <DropDown
+                    isLabel
+                    label={"Name"}
+                    name="name"
+                    data={dropDownData[0]}
+                    value={bankDetails.name || selectedData?.name}
+                    onChange={handleBankchange}
+                    size={"small"}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <DropDown
+                    isLabel
+                    label={"Branch"}
+                    name="branch"
+                    data={dropDownData[1]}
+                    value={bankDetails.branch || selectedData?.branch}
+                    onChange={handleBankchange}
+                    size={"small"}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <DropDown
+                    isLabel
+                    label={"Type Of Account *"}
+                    name="account_type"
+                    data={dropDownData[2]}
+                    value={
+                      bankDetails.account_type || selectedData?.account_type
+                    }
+                    onChange={handleBankchange}
+                    size={"small"}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent
+                    isLabel
+                    label={"Account Number *"}
+                    name="account_number"
+                    value={
+                      bankDetails.account_number || selectedData?.account_number
+                    }
+                    onChange={handleBankchange}
+                    size={"small"}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent
+                    isLabel
+                    label={"RTGS Number *"}
+                    name="rtgs_number"
+                    value={bankDetails.rtgs_number || selectedData?.rtgs_number}
+                    onChange={handleBankchange}
+                    size={"small"}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <DropDown
+                    isLabel
+                    label={"Chit ID"}
+                    name="chit_id"
+                    data={dropDownData[3]}
+                    value={bankDetails.chit_id || selectedData?.chit_id}
+                    onChange={handleBankchange}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <DropDown
+                    isLabel
+                    label={"Ticket No"}
+                    name="ticket_no"
+                    data={dropDownData[6]}
+                    value={bankDetails.ticket_no || selectedData?.ticket_no}
+                    onChange={handleBankchange}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <DropDown
+                    isLabel
+                    label={"Cheque Issued From"}
+                    name="cheque_issue"
+                    data={dropDownData[7]}
+                    value={
+                      bankDetails.cheque_issue || selectedData?.cheque_issue
+                    }
+                    onChange={handleBankchange}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent
+                    isLabel
+                    label={"Deposite Amount *"}
+                    name="deposite_amount"
+                    value={
+                      bankDetails.deposite_amount ||
+                      selectedData?.deposite_amount
+                    }
+                    onChange={handleBankchange}
+                    size={"small"}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <DateComponent
+                    label={"Deposite Date *"}
+                    name="deposite_date"
+                    value={
+                      bankDetails.deposite_date || selectedData?.deposite_date
+                    }
+                    onChange={handleBankchange}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <DateComponent
+                    label={"Maturity Date *"}
+                    name="maturity_date"
+                    value={
+                      bankDetails.maturity_date || selectedData?.maturity_date
+                    }
+                    onChange={handleBankchange}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent
+                    isLabel
+                    label={"Interest % *"}
+                    name="interest"
+                    value={bankDetails.interest || selectedData?.interest}
+                    onChange={handleBankchange}
+                    size={"small"}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <DropDown
+                    isLabel
+                    label={"Interest Mode *"}
+                    name="interest_mode"
+                    data={dropDownData[4]}
+                    value={
+                      bankDetails.interest_mode || selectedData?.interest_mode
+                    }
+                    onChange={handleBankchange}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <DropDown
+                    isLabel
+                    label={"Status"}
+                    name="status"
+                    data={dropDownData[5]}
+                    value={bankDetails.status || selectedData?.status}
+                    onChange={handleBankchange}
+                  />
+                </Grid>
+                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                  <TextAreaComponent
+                    textAreaLabel={"Address"}
+                    name="address"
+                    value={bankDetails.address || selectedData?.address}
+                    onChange={handleBankchange}
+                    size={"small"}
+                    style={{
+                      height: "50px",
+                    }}
+                  />
                 </Grid>
               </Grid>
             )}

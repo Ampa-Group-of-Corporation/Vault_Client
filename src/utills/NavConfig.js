@@ -4,6 +4,7 @@ import { MdOutlineAddBusiness, MdAccountTree } from "react-icons/md";
 import { FaUsers } from "react-icons/fa";
 import { GiReceiveMoney, GiPayMoney, GiThroneKing } from "react-icons/gi";
 import { RiSecurePaymentFill, RiDeviceRecoverLine } from "react-icons/ri";
+import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
 import Cookies from "universal-cookie";
 import local from "../utills/LocalDatabase"
 
@@ -204,5 +205,11 @@ export const navItems = [
       { id: 13, route: "/ceo/defaultrate", text: "Default Rate" },
       { id: 14, route: "/ceo/business", text: "Business" },
     ],
+  },
+  {
+    id: 4,
+    route: "/banking",
+    name: "Banking",
+    icon: <AccountBalanceIcon />,
   },
 ];
