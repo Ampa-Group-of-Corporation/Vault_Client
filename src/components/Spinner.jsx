@@ -104,6 +104,7 @@ const Spinner = ({ userList, onSubmit, spinStyle, onClick }) => {
         background: background_color,
         backdropFilter: "blur(10px)",
         width: "95%",
+        height: "90vh",
         padding: 1.1,
         margin: "1px auto",
         // overflowY: "hidden",
@@ -112,129 +113,138 @@ const Spinner = ({ userList, onSubmit, spinStyle, onClick }) => {
         "&::-webkit-scrollbar": {
           width: "0px",
         },
-        "@media (max-width:600px)": {
+        "@media (max-width:1200px)": {
           overflowY: "scroll",
         },
       }}
       style={{ ...spinStyle }}
     >
       <Grid container spacing={2}>
-        <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
-          <h2
-            style={{
-              color: "#ffff",
-              fontSize: 16,
-              fontFamily: font3,
-              // textAlign: "center",
-              marginLeft: 25,
-            }}
-          >
-            Spin Wheel For Winner
-          </h2>
+        <Grid item xl={7} lg={7} md={12} sm={12} xs={12}>
           <div
             style={{
-              width: "70vw",
-              maxWidth: "415px",
-              height: "70vw",
-              maxHeight: "415px",
-              background: " #7d726c",
-              borderRadius: "50%",
               display: "flex",
-              justifyContent: "center",
               alignItems: "center",
-              overflow: "hidden",
-              position: "relative",
-              left: "10%",
-              transition: "transform 0.5s ease-in-out",
-              transform: "rotate(10deg)",
-              marginTop: 10,
+              gap: "2.25rem",
+              justifyContent: "center",
             }}
           >
-            {data?.length > 0 ? (
-              <Wheel
-                mustStartSpinning={mustSpin}
-                prizeNumber={prizeNumber}
-                data={data}
-                backgroundColors={backgroundColors}
-                textColors={["#ffff"]}
-                outerBorderColor={" #7d726c"}
-                outerBorderWidth={15}
-                innerRadius={10}
-                innerBorderColor={["#710103", "#c78220"]}
-                innerBorderWidth={8}
-                radiusLineColor={"#04195E"}
-                radiusLineWidth={1}
-                fontSize={20}
-                animationDuration={3}
-                spinDuration={1}
-                disableInitialAnimation={true}
-                pointerProps={{
-                  style: { display: "none" },
-                }}
-                animationEase="linear"
-                onStopSpinning={handleSpinEnd}
-              />
-            ) : (
-              <p>Loading spinner...</p>
-            )}
             <div
               style={{
-                position: "absolute",
-                width: "80px",
-                height: "80px",
-                background: "radial-gradient(circle, #04195E, #04195E)",
-                borderRadius: "50%",
-                boxShadow: "0 0 10px #04195E)",
-                transition: "transform 0.5s ease-in-out",
-                transform: "rotate(-10deg)",
+                display: "flex",
+                flexDirection: "column",
+                gap: 2,
               }}
             >
-              <img
-                src={spinImg}
-                alt="M"
-                style={{ width: 52, height: 45, marginLeft: 14, marginTop: 17 }}
+              <h2
+                style={{
+                  color: "#ffff",
+                  fontSize: 18,
+                  fontFamily: font3,
+                  margin: 0,
+                }}
+              >
+                Spin Wheel For Winner
+              </h2>
+              <div
+                style={{
+                  width: "70vw",
+                  maxWidth: "415px",
+                  height: "70vw",
+                  maxHeight: "415px",
+                  background: " #7d726c",
+                  borderRadius: "50%",
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  overflow: "hidden",
+                  position: "relative",
+                  left: "10%",
+                  transition: "transform 0.5s ease-in-out",
+                  transform: "rotate(46deg)",
+                  marginTop: 10,
+                }}
+              >
+                {data?.length > 0 ? (
+                  <Wheel
+                    mustStartSpinning={mustSpin}
+                    prizeNumber={prizeNumber}
+                    data={data}
+                    backgroundColors={backgroundColors}
+                    textColors={["#ffff"]}
+                    outerBorderColor={" #7d726c"}
+                    outerBorderWidth={15}
+                    innerRadius={10}
+                    innerBorderColor={["#710103", "#c78220"]}
+                    innerBorderWidth={8}
+                    radiusLineColor={"#04195E"}
+                    radiusLineWidth={1}
+                    fontSize={20}
+                    animationDuration={3}
+                    spinDuration={1.1}
+                    disableInitialAnimation={true}
+                    pointerProps={{
+                      style: { display: "none" },
+                    }}
+                    animationEase="linear"
+                    onStopSpinning={handleSpinEnd}
+                  />
+                ) : (
+                  <p>Loading spinner...</p>
+                )}
+                <div
+                  style={{
+                    position: "absolute",
+                    width: "80px",
+                    height: "80px",
+                    background: "radial-gradient(circle, #04195E, #04195E)",
+                    borderRadius: "50%",
+                    boxShadow: "0 0 10px #04195E)",
+                    transition: "transform 0.5s ease-in-out",
+                    transform: "rotate(-46deg)",
+                  }}
+                >
+                  <img
+                    src={spinImg}
+                    alt="M"
+                    style={{
+                      width: 52,
+                      height: 45,
+                      marginLeft: 14,
+                      marginTop: 17,
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 2,
+                marginTop: "3.5rem",
+              }}
+            >
+              <BiSolidLeftArrow size={40} color="#7e726c" />
+              <SubmitButton
+                text={"S P I N"}
+                onClick={handleSpinClick}
+                buttonStyle={{
+                  background: bg_color,
+                  fontFamily: font3,
+                  letterSpacing: 1,
+                  fontSize: 12,
+                  padding: 8,
+                }}
               />
             </div>
           </div>
         </Grid>
-        <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-          <div style={{ display: "flex", gap: 15 }}>
-            <BiSolidLeftArrow
-              size={40}
-              color="#7e726c"
-              // style={{ marginLeft: "15rem", marginTop: 2 }}
-              className="arrow-icon"
-            />
-            <SubmitButton
-              text={"S P I N"}
-              onClick={handleSpinClick}
-              className="spin-btn"
-              buttonStyle={{
-                background: bg_color,
-                fontFamily: font3,
-                letterSpacing: 1,
-                fontSize: 12,
-                width: 70,
-                height: 30,
-                // marginTop: "7px",
-              }}
-            />
-            {/* <Button
-              variant="contained"
-              onClick={handleSpinClick}
-              className="spin-btn"
-              style={{width: 80, height:30}}
-            >
-              S P I N
-            </Button> */}
-          </div>
-        </Grid>
-        <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
+        <Grid item xl={5} lg={5} md={12} sm={12} xs={12}>
           <Box
             sx={{
               padding: 3,
               background: bg_color,
-              width: "65vh",
               height: "88vh",
             }}
           >
@@ -250,62 +260,56 @@ const Spinner = ({ userList, onSubmit, spinStyle, onClick }) => {
             >
               Winner Announcement
             </h2>
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12} m={1}>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12} m={1} mt={2}>
               <InputComponent
                 isLabel
                 label={"Member Name:"}
                 size={"small"}
-                style={{ width: 315 }}
                 name={"memberName"}
                 value={winner?.memberName || ""}
               />
             </Grid>
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12} m={1}>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12} m={1} mt={2}>
               <InputComponent
                 isLabel
                 label={"Chit Id:"}
                 size={"small"}
-                style={{ width: 315 }}
                 name={"chitId"}
                 value={winner?.chitId || ""}
               />
             </Grid>
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12} m={1}>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12} m={1} mt={2}>
               <InputComponent
                 isLabel
                 label={"Auction Number:"}
                 size={"small"}
-                style={{ width: 315 }}
                 name={"auctionNumber"}
                 value={winner?.auctionNumber || ""}
               />
             </Grid>
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12} m={1}>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12} m={1} mt={2}>
               <InputComponent
                 isLabel
                 label={"Bid Amount:"}
                 size={"small"}
-                style={{ width: 315 }}
                 name={"bidAmount"}
                 value={winner?.bidAmount || ""}
               />
             </Grid>
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12} m={1}>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12} m={1} mt={2}>
               <InputComponent
                 isLabel
                 label={"Prize Amount:"}
                 size={"small"}
-                style={{ width: 315 }}
                 name={"prizeAmount"}
                 value={winner?.prizeAmount || ""}
               />
             </Grid>
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12} m={1}>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12} m={1} mt={2}>
               <InputComponent
                 isLabel
                 label={"Winner SS Url:"}
                 size={"small"}
-                style={{ width: 315 }}
                 name={"winner_ss_url"}
                 value={winner?.winner_ss_url || ""}
                 onChange={(e) =>
@@ -316,20 +320,13 @@ const Spinner = ({ userList, onSubmit, spinStyle, onClick }) => {
                 }
               />
             </Grid>
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12} m={1}>
-              <div style={{ float: "right", padding: 5 }}>
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12} m={1} mt={2}>
+              <div style={{ float: "left", padding: 5 }}>
                 <SubmitButton
                   text={"Submited"}
                   onClick={onClick}
                   buttonStyle={{ background: background_color }}
                 />
-                {/* {isSubmitted && (
-                  <SubmitButton
-                    text={"Take Screenshot"}
-                    onClick={onClick}
-                    buttonStyle={{ background: background_color }}
-                  />
-                )} */}
               </div>
             </Grid>
           </Box>

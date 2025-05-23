@@ -34,7 +34,9 @@ const Completed = () => {
 
   const getAllAuctions = async () => {
     try {
-      const response = await instance.get(`getAllAuctions?is_completed=true&limit=1000`);
+      const response = await instance.get(
+        `getAllAuctions?is_completed=true&limit=1000`
+      );
       if (response.status === 200) {
         setAllAuctions(response.data.data);
       }
@@ -119,7 +121,17 @@ const Completed = () => {
       console.log("error while fecthing winner detail..");
     }
   };
-  const heading = [
+
+  const [loading, setLoading] = useState(false);
+  const [dropDownValue, setDropDownValue] = useState("");
+  const filteredData = allAuctions.filter((e) => {
+    const test = dropDownValue
+      ? e.chit_id?.toLowerCase().includes(dropDownValue?.toLowerCase())
+      : true;
+    return test;
+  });
+  console.log("filteredData", filteredData);
+ const heading = [
     { id: 1, head: "id", change: (e) => "S.No", transform: (e, i) => i },
     { id: 2, head: "chit_id" },
     { id: 3, head: "auction_no" },
@@ -131,6 +143,14 @@ const Completed = () => {
         return moment(e).utc().format("DD-MM-YYYY");
       },
     },
+   
+    {
+      id: 6,
+      head: "delayed_auction_date",
+      transform: (e) => {
+       return moment(e).utc().format("DD-MM-YYYY");
+      },
+    },
     { id: 6, head: "auction_status" },
     // { id: 6, head: "auction_winner" },
     // { id: 7, head: "bid_amount" },
@@ -139,14 +159,6 @@ const Completed = () => {
     // { id: 10, head: "company_commission" },
     // { id: 11, head: "ins_devidened" },
   ];
-  const [loading, setLoading] = useState(false);
-  const [dropDownValue, setDropDownValue] = useState("");
-  const filteredData = allAuctions.filter((e) => {
-    const test = dropDownValue
-      ? e.chit_id?.toLowerCase().includes(dropDownValue?.toLowerCase())
-      : true;
-    return test;
-  });
   const [hoverIndex, setHoverIndex] = useState(null);
 
   const auction_details_arr = [
