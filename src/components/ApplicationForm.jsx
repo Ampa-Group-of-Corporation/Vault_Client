@@ -4,8 +4,6 @@ import React, {
   useState,
   useMemo,
   useRef,
-  createContext,
-  useContext,
 } from "react";
 import SideBarTab from "./SideBarTab";
 import InputComponent from "./InputComponent";
@@ -51,7 +49,6 @@ import Swal from "sweetalert2";
 import local from "../utills/LocalDatabase";
 import useValidation from "../middleware/useValidation";
 import ModalComponent from "./ModalComponent";
-import { useFlash } from "../middleware/FlashContext";
 
 const dataHeading = [
   { id: 1, head: "applicant_id" },
@@ -146,11 +143,9 @@ const ApplicationForm = ({
   modelApplication,
   selectedData,
   openTransferModal,
-  resetBtn,
   closeModal,
   updateApi,
   configrationText,
-  branchList,
   back,
   getAllAttribute,
   groupedData,
@@ -194,17 +189,15 @@ const ApplicationForm = ({
   const [selectedLot, setSelectedLot] = useState(null);
   const [error, setError] = useState(false);
   const [ErrorMessage, setErrorMessage] = useState({});
-  const [editGroupCreation, setEditGroupCreation] = useState(selectedData);
+  const [editGroupCreation, setEditGroupCreation] = useState(selectedData);  
   const [terminationDate, setTerminationDate] = useState("");
   const [firstAuctionDate, setFirstAuctionDate] = useState("");
   const [nextAuctionDate, setNextAuctionDate] = useState("");
-  const { isFlashing, triggerFlash } = useFlash();
   const [selectedSeries, setSelectedSeries] = useState(null);
   const [modalConfig, setModalConfig] = useState({
     open: false,
     type: "",
   });
-  const [isIGST, setIsIGST] = useState(false);
   const getAllApplications = useSelector(
     (state) => getResourceCode(state, "getAllApplications")
     // (state) => state.resource.globalStore.getAllApplications
@@ -289,7 +282,6 @@ const ApplicationForm = ({
   const [taxData, setTaxData] = useState(latestUpdate || {});
   const [lot, setLOT] = useState(false);
   const [lotList, setLotList] = useState(null);
-  const [checked, setChecked] = useState(false);
   const [pricedValue, setPricedValue] = useState(null);
   const [collectState, setCollectState] = useState({
     selectedMode: "",
@@ -303,8 +295,6 @@ const ApplicationForm = ({
   const rights = cookies.get("emp_rights");
   const cashierExecutive = cookies.get("emp_name");
   const gridRef = useRef(null);
-  const textRef = useRef(null);
-  const intervalRef = useRef(null);
   const defaultQuery = {
     full_name: "",
     branch: "",
@@ -353,7 +343,7 @@ const ApplicationForm = ({
     ...defaultQuery,
     smart_card_no: "",
     replacement_for_transfer: false,
-    is_igst:false,
+    is_igst: false,
     chit_id: "",
     email: "",
     spouse_name: "",
@@ -3459,15 +3449,15 @@ const ApplicationForm = ({
 
   const updateAuctionDetails = async () => {
     const payload = {
-      auction_date: editGroupCreation?.auction_date,
+      delayed_auction_date: editGroupCreation?.delayed_auction_date,
     };
     try {
       const response = await dispatch(
         createDynamicResource({
           resourceType: "updateAuctionDetails",
           params: {
-            auction_no: editGroupCreation?.auction_no,
-            chit_id: editGroupCreation?.chit_id,
+            auction_no: selectedData[0]?.auction_no,
+            chit_id: selectedData[0]?.chit_id,
           },
           data: payload,
         })
@@ -3482,10 +3472,6 @@ const ApplicationForm = ({
   const openMDModal = () => setModalConfig({ open: true, type: "md" });
   const openCEOModal = () => setModalConfig({ open: true, type: "ceo" });
   const handleCloseForm = () => setModalConfig({ open: false, type: "" });
-
-  const handleCheckboxChange = (event) => {
-    setIsIGST(event.target.checked);
-  };
 
   return (
     <>
@@ -3574,9 +3560,6 @@ const ApplicationForm = ({
                 },
               }}
             >
-              <div>
-                {/* <button onClick={triggerFlash}>Take Screenshot</button> */}
-              </div>
               {selected === "auction_basic_details" &&
                 (pathname === "/auction/future" ||
                   pathname === "/auction/completed") && (
@@ -3586,7 +3569,7 @@ const ApplicationForm = ({
                         isLabel
                         label={"Chit Id"}
                         size={"small"}
-                        value={editGroupCreation.chit_id}
+                        value={selectedData[0]?.chit_id}
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -3594,7 +3577,7 @@ const ApplicationForm = ({
                         isLabel
                         label={"Amount"}
                         size={"small"}
-                        value={editGroupCreation.amount}
+                        value={selectedData[0]?.amount}
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -3602,7 +3585,7 @@ const ApplicationForm = ({
                         isLabel
                         label={"Total Members"}
                         size={"small"}
-                        value={editGroupCreation.groupDetails.member}
+                        value={selectedData[0]?.groupDetails.member}
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -3610,28 +3593,22 @@ const ApplicationForm = ({
                         isLabel
                         label={"Duration"}
                         size={"small"}
-                        value={editGroupCreation.groupDetails.duration}
+                        value={selectedData[0]?.groupDetails.duration}
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                       <DateComponent
                         label={"Auction Date"}
                         size={"small"}
-                        value={editGroupCreation.auction_date}
-                        onChange={(e) => {
-                          setEditGroupCreation({
-                            ...editGroupCreation,
-                            auction_date: e?.target?.value,
-                          });
-                        }}
-                        // disabled
+                        value={selectedData[0]?.auction_date}
+                        disabled
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                       <TimeComponent
                         timeLabel={"Start time"}
                         value={
-                          editGroupCreation.groupDetails.auction_start_time
+                          selectedData[0]?.groupDetails.auction_start_time
                         }
                         disabled
                       />
@@ -3640,7 +3617,7 @@ const ApplicationForm = ({
                       <TimeComponent
                         timeLabel={"End Time"}
                         size={"small"}
-                        value={editGroupCreation.groupDetails.auction_end_time}
+                        value={selectedData[0]?.groupDetails.auction_end_time}
                         disabled
                       />
                     </Grid>
@@ -3649,7 +3626,7 @@ const ApplicationForm = ({
                         isLabel
                         label={"Min Bid Amount"}
                         size={"small"}
-                        value={editGroupCreation.groupDetails.min_bid_amount}
+                        value={selectedData[0]?.groupDetails.min_bid_amount}
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -3657,7 +3634,7 @@ const ApplicationForm = ({
                         isLabel
                         label={"Max Bid Amount"}
                         size={"small"}
-                        value={editGroupCreation.groupDetails.max_bid_amount}
+                        value={selectedData[0]?.groupDetails.max_bid_amount}
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -3665,17 +3642,33 @@ const ApplicationForm = ({
                         isLabel
                         label={"Min Prize Amount"}
                         size={"small"}
-                        value={editGroupCreation.groupDetails.max_prize_amount}
+                        value={selectedData[0]?.groupDetails.max_prize_amount}
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                       <InputComponent
                         isLabel
-                        label={"Max Prize Amount"}
+                        label={"Max Prize Amount..."}
                         size={"small"}
-                        value={editGroupCreation.groupDetails.min_prize_amount}
+                        value={selectedData[0]?.groupDetails.min_prize_amount}
                       />
                     </Grid>
+                      {selectedData[1]?.auction_status ===
+                        "Delayed Auction" && (
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <DateComponent
+                          label={"Delayed Auction Date"}
+                          size={"small"}
+                          value={selectedData[1]?.delayed_auction_date}
+                          onChange={(e) => {
+                            setEditGroupCreation({
+                              ...editGroupCreation,
+                              delayed_auction_date: e?.target?.value, 
+                            });
+                          }}
+                        />
+                    </Grid>
+                    )}
                   </Grid>
                 )}
               {selected === "participants_details" &&
@@ -4693,22 +4686,22 @@ const ApplicationForm = ({
                       </Grid>
                     </>
                   )}
-                 {editApplication?.ins_no !== 0 && (
-                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <InputComponent
-                      isLabel
-                      label="Excess Amount"
-                      name="excess_amount"
-                      value={
-                        excessAmount > 0
-                          ? excessAmount
-                          : collectionDetails.excess_amount
-                      }
-                      size="small"
-                      onChange={handleCollectionChange}
-                    />
-                  </Grid>
-                 )}
+                  {editApplication?.ins_no !== 0 && (
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label="Excess Amount"
+                        name="excess_amount"
+                        value={
+                          excessAmount > 0
+                            ? excessAmount
+                            : collectionDetails.excess_amount
+                        }
+                        size="small"
+                        onChange={handleCollectionChange}
+                      />
+                    </Grid>
+                  )}
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
                       isLabel
@@ -5176,23 +5169,23 @@ const ApplicationForm = ({
                       </Grid>
                     </>
                   )}
-                   {editApplication?.ins_no !== 0 && (
-                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <InputComponent
-                      isLabel
-                      label="Excess Amount"
-                      name="excess_amount"
-                      value={
-                        excessAmount > 0
-                          ? excessAmount
-                          : collectionDetails.excess_amount
-                      }
-                      size="small"
-                      onChange={handleCollectionChange}
-                    />
-                  </Grid>
-                 )}
-                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  {editApplication?.ins_no !== 0 && (
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label="Excess Amount"
+                        name="excess_amount"
+                        value={
+                          excessAmount > 0
+                            ? excessAmount
+                            : collectionDetails.excess_amount
+                        }
+                        size="small"
+                        onChange={handleCollectionChange}
+                      />
+                    </Grid>
+                  )}
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
                       isLabel
                       label="Amount"
@@ -5371,10 +5364,12 @@ const ApplicationForm = ({
                                   is_igst: e.target.checked,
                                 })
                               }
-                              sx={{color: "#ffff",
+                              sx={{
+                                color: "#ffff",
                                 "&.Mui-checked": {
                                   color: "#ffff",
-                                }, }}
+                                },
+                              }}
                             />
 
                             <p
@@ -6801,102 +6796,104 @@ const ApplicationForm = ({
                           />
                         </Grid>
                       )}
-                      {(pathname !== "/hr/employeelist" && editApplication?.is_igst === false) && (
-                        <>
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <InputComponent
-                            label={"Transfer Fees Amount"}
-                            isLabel
-                            size={"small"}
-                            value={editApplication?.transfer_fee_amt}
-                            name={"transfer_fee_amt"}
-                            disabled
-                          />
-                        </Grid>
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <InputComponent
-                            label={"Transfer Fee GST"}
-                            isLabel
-                            size={"small"}
-                            value={editApplication?.transfer_gst_amt}
-                            name={"transfer_gst_amt"}
-                            disabled
-                          />
-                        </Grid>
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <InputComponent
-                            label={"Transfer Fee SGST"}
-                            isLabel
-                            size={"small"}
-                            value={editApplication?.transfer_sgst_amt}
-                            name={"transfer_sgst_amt"}
-                            disabled
-                          />
-                        </Grid>
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <InputComponent
-                            label={"Transfer Fee CGST"}
-                            isLabel
-                            size={"small"}
-                            value={editApplication?.transfer_cgst_amt}
-                            name={"transfer_cgst_amt"}
-                            disabled
-                          />
-                        </Grid>
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <InputComponent
-                            label={"Group Fees Amount"}
-                            isLabel
-                            size={"small"}
-                            value={editApplication?.group_fee_amt}
-                            name={"group_fee_amt"}
-                            disabled
-                          />
-                        </Grid>
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <InputComponent
-                            label={"Group Fee GST"}
-                            isLabel
-                            size={"small"}
-                            value={editApplication?.group_gst_amt}
-                            name={"group_gst_amt"}
-                            disabled
-                          />
-                        </Grid>
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <InputComponent
-                            label={"Group Fee SGST"}
-                            isLabel
-                            size={"small"}
-                            value={editApplication?.group_sgst_amt}
-                            name={"group_sgst_amt"}
-                            disabled
-                          />
-                        </Grid>
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <InputComponent
-                            label={"Group Fee CGST"}
-                            isLabel
-                            size={"small"}
-                            value={editApplication?.group_cgst_amt}
-                            name={"group_cgst_amt"}
-                            disabled
-                          />
-                        </Grid>
-                        </>
-                      )}
-                      {(pathname !== "/hr/employeelist" && editApplication?.is_igst === true) && (
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <InputComponent
-                            label={"IGST Amount"}
-                            isLabel
-                            size={"small"}
-                            value={String(editApplication?.igst_amt)}
-                            name={"igst_amt"}
-                            disabled
-                          />
-                        </Grid>
-                      )}
+                      {pathname !== "/hr/employeelist" &&
+                        editApplication?.is_igst === false && (
+                          <>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                label={"Transfer Fees Amount"}
+                                isLabel
+                                size={"small"}
+                                value={editApplication?.transfer_fee_amt}
+                                name={"transfer_fee_amt"}
+                                disabled
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                label={"Transfer Fee GST"}
+                                isLabel
+                                size={"small"}
+                                value={editApplication?.transfer_gst_amt}
+                                name={"transfer_gst_amt"}
+                                disabled
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                label={"Transfer Fee SGST"}
+                                isLabel
+                                size={"small"}
+                                value={editApplication?.transfer_sgst_amt}
+                                name={"transfer_sgst_amt"}
+                                disabled
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                label={"Transfer Fee CGST"}
+                                isLabel
+                                size={"small"}
+                                value={editApplication?.transfer_cgst_amt}
+                                name={"transfer_cgst_amt"}
+                                disabled
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                label={"Group Fees Amount"}
+                                isLabel
+                                size={"small"}
+                                value={editApplication?.group_fee_amt}
+                                name={"group_fee_amt"}
+                                disabled
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                label={"Group Fee GST"}
+                                isLabel
+                                size={"small"}
+                                value={editApplication?.group_gst_amt}
+                                name={"group_gst_amt"}
+                                disabled
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                label={"Group Fee SGST"}
+                                isLabel
+                                size={"small"}
+                                value={editApplication?.group_sgst_amt}
+                                name={"group_sgst_amt"}
+                                disabled
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                label={"Group Fee CGST"}
+                                isLabel
+                                size={"small"}
+                                value={editApplication?.group_cgst_amt}
+                                name={"group_cgst_amt"}
+                                disabled
+                              />
+                            </Grid>
+                          </>
+                        )}
+                      {pathname !== "/hr/employeelist" &&
+                        editApplication?.is_igst === true && (
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              label={"IGST Amount"}
+                              isLabel
+                              size={"small"}
+                              value={String(editApplication?.igst_amt)}
+                              name={"igst_amt"}
+                              disabled
+                            />
+                          </Grid>
+                        )}
                       {pathname !== "/hr/employeelist" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <DropDown

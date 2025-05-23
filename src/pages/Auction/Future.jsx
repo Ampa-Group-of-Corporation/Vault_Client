@@ -26,10 +26,10 @@ import {
   getResourceCode,
 } from "../../redux/resourceSlice";
 import { useNavigate } from "react-router-dom";
-import { captureAndSend } from "../../middleware/screenShot";
 import Spinner from "../../components/Spinner";
 import TooltipHover from "../../utills/Tooltip";
 import html2canvas from "html2canvas";
+import { useFlash } from "../../middleware/FlashContext";
 
 const Future = () => {
   const [hoverIndex, setHoverIndex] = useState(null);
@@ -45,7 +45,6 @@ const Future = () => {
   );
   const [selectedRowData, setSelectedRowData] = useState([]);
   const dispatch = useDispatch();
-  const [todayParticipants, setTodayParticipant] = useState([]);
   const [selectedAuctionDetails, setSelectedAuctionDetails] = useState({
     chit_id: "",
     auction_no: "",
@@ -85,7 +84,8 @@ const Future = () => {
   const [openWinner, setOpenWinner] = useState(false);
   const [removeConfirmation, setRemoveConfirmation] = useState(false);
   const [disSelect, setDisSelect] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
+  const { isFlashing, triggerFlash } = useFlash();
+
   const heading = [
     { id: 1, head: "auction_id", change: (e) => "S.No" },
     { id: 2, head: "chit_id" },
@@ -101,7 +101,17 @@ const Future = () => {
       id: 5,
       head: "auction_status",
       transform: (e) => Helpers.toCapitalize(e),
+      
     },
+    // {
+    //   id: 5,
+    //   head: "auction_status",
+    //   change: (e) => {
+    //     return e.auction_status === "Completed" && e.delayed_auction_date
+    //       ? e.delayed_auction_date
+    //       : e.auction_date
+    //   },
+    // },
   ];
 
   const allAuctionsHeading = [
@@ -354,6 +364,7 @@ const Future = () => {
     try {
       const response = await instance.post("createAuctionWinner", payload);
       if (response.status === 200) {
+        await triggerFlash();
         await getAuctionWinnersDetail();
 
         getAllParticipants.forEach((e) => {
@@ -466,7 +477,6 @@ const Future = () => {
           },
         })
       );
-
       if (Object.keys(response?.payload.data).length > 0) {
         setSelectedAuction(response?.payload?.data);
         setLoading(false);
@@ -483,9 +493,11 @@ const Future = () => {
   const filteredData = allAuctions?.filter((e) => {
     const auctionFiltered = dropDownValue
       ? e.chit_id?.toLowerCase().includes(dropDownValue?.toLowerCase())
-      : true;
+      : true && e.auction_status === "Delayed Auction";
     return auctionFiltered;
   });
+
+  console.log("filteredData...", filteredData);
   const todayAuctionFilterData = todayAuctions.filter((e) => {
     const auctionFiltered = todayAuctionDropDownValue
       ? e.chit_id
@@ -910,20 +922,6 @@ const Future = () => {
     setTodayParticipantPayload(false);
   };
 
-  const handleScreenShot = async () => {
-    try {
-      let { winner_id } = winnerDetails[0];
-
-      const response = await instance.post(
-        `uploadWinnerSS/winner_id=${winner_id}`
-      );
-      if (response.status === 200) {
-        setConfirmationModal(false);
-      }
-    } catch (error) {
-      toast.error("something went to wrong!");
-    }
-  };
   return (
     <>
       <Card sx={{ background: background_color, padding: "12px" }}>
@@ -1083,7 +1081,14 @@ const Future = () => {
               setHoverIndex={setHoverIndex}
               goBackToTable={reset}
               resetBtn
-              selectedData={selectedAuction}
+              selectedData={[
+                selectedAuction,
+                ...filteredData.filter(
+                  (e) =>
+                    e.chit_id === selectedAuction?.chit_id &&
+                    e.auction_id === selectedAuction?.auction_id
+                ),
+              ]}
               modalForm
               groupedData={groupedValues}
               updateApi={getAllAuctions}
@@ -1236,8 +1241,8 @@ const Future = () => {
         padding={"17px"}
         text={
           <div style={{ fontSize: 14, fontFamily: font2, fontWeight: "600" }}>
-            All participants have bid the same amount. Do you want to spin the
-            wheel to decide the winner?
+            All participants have bid amount same. Do you want to spin the wheel
+            to decide the winner?
           </div>
         }
         title={"Bid Confirmation"}
@@ -1276,8 +1281,6 @@ const Future = () => {
           >
             <Spinner
               userList={getAllParticipants}
-              // onSubmit={createAuctionWinner}
-              // onClick={isSubmitted ? handleScreenShot : createAuctionWinner}
               onClick={createAuctionWinner}
               spinStyle={{
                 "@media (max-width:600px)": {
