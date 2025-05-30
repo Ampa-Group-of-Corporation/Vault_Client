@@ -112,12 +112,14 @@ const Router = () => {
         ]),
         buildPrivateRoute("development/branch", <Branch />, local.adminResource),
         buildPrivateRoute("/collection/dues", <Dues />, [
+          ...local.individual,
           ...local.collection,
           ...local.development,
           ...local.auction,
           ...local.individual,
         ]),
         buildPrivateRoute("/collection/paid", <Paid />, [
+          ...local.individual,
           ...local.collection,
           ...local.development,
           ...local.auction,

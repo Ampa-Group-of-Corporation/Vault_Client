@@ -536,7 +536,12 @@ const paidHeading = [
   { id: 7, head: "ins_due", change: () => "Amount" },
   { id: 8, head: "ins_paid" },
   { id: 9, head: "ins_status", change: () => "Status" },
-  { id: 10, head: "ins_approval_status", change: () => "Approval Status" },
+  { id: 10, head: "ins_approval_status", change: () => "Approval Status",transform:(e) =>{
+     return e
+    .split("_")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ")
+  }},
 ];
 const suretyHeadings = [
   { id: 1, head: "s_no" },

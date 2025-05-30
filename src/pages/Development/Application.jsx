@@ -116,7 +116,7 @@ const Application = () => {
     { id: 5, name: "Removed" },
     { id: 6, name: "Rejected" },
     // { id: 7, name: "Surety" },
-    ...(role === "Associates-Development"
+    ...((role === "Associates-Development" || role === "Assistant Manager-Development")
       ? [{ id: 8, name: "ReConsider" }]
       : []),
   ];
@@ -227,8 +227,6 @@ const Application = () => {
       (item?.ins_first_approval && item.ins_final_approval) === true
   );
 
-  const rejectedApp = applications?.filter((item) => item.reject_app === true);
-  console.log(rejectedApp, "rejectedApp");
   const handleChitId = (e) => {
     const chitId = e.target.value;
     setFilteredChitIds(chitId);
@@ -248,12 +246,12 @@ const Application = () => {
         ...prevState,
         filteredall: chitId,
       }));
-    } else if (selected === 4) {
+    } else if (selected === 3) {
       setRemovalState((prevState) => ({
         ...prevState,
         filteredall: chitId,
       }));
-    } else if (selected === 5) {
+    } else if (selected === 4) {
       setRejectState((prevState) => ({
         ...prevState,
         filteredall: chitId,
@@ -273,17 +271,17 @@ const Application = () => {
         ...prevState,
         searchFilter: searchValue.toLowerCase(),
       }));
-    } else if (selected === 4) {
+    } else if (selected === 3) {
       setRemovalState((prevState) => ({
         ...prevState,
         searchFilter: searchValue.toLowerCase(),
       }));
-    } else if (selected === 5) {
+    } else if (selected === 4) {
       setRejectState((prevState) => ({
         ...prevState,
         searchFilter: searchValue.toLowerCase(),
       }));
-    } else if (selected === 6) {
+    } else if (selected === 5) {
       setSuretyState((prevState) => ({
         ...prevState,
         searchFilter: searchValue.toLowerCase(),
@@ -365,26 +363,23 @@ const Application = () => {
     (app) => app?.removal_status === "Final Approval Approved"
   );
 
-  const removalFilter =
-    selected === 2
-      ? getTransferedApplications?.data
-      : selected === 4
-      ? local.formattedData?.filter((e) => {
-          const chitIdMatch = removalState.filteredall
-            ? e.branch
-                ?.toLowerCase()
-                .includes(removalState.filteredall.toLowerCase())
-            : true;
+  const removalFilter = RemovalApp?.filter((e) => {
+    const chitIdMatch = removalState.filteredall
+      ? e.chit_id
+          ?.toLowerCase()
+          .includes(removalState.filteredall.toLowerCase())
+      : true;
 
-          const filteredName = removalState.searchFilter
-            ? e.name
-                ?.toLowerCase()
-                .includes(removalState.searchFilter.toLowerCase())
-            : true;
+    const filteredName = removalState.searchFilter
+      ? e.full_name
+          ?.toLowerCase()
+          .includes(removalState.searchFilter.toLowerCase())
+      : true;
 
-          return chitIdMatch && filteredName;
-        })
-      : [];
+    return chitIdMatch && filteredName;
+  });
+
+  const rejectedApp = applications?.filter((item) => item.reject_app === true);
 
   const rejectdFilter = rejectedApp?.filter((e) => {
     const chitIdMatch = rejectState.filteredall
@@ -392,11 +387,12 @@ const Application = () => {
       : true;
 
     const filterdName = rejectState.searchFilter
-      ? e.name?.toLowerCase().includes(rejectState.searchFilter)
+      ? e.full_name?.toLowerCase().includes(rejectState.searchFilter)
       : true;
 
     return chitIdMatch && filterdName;
   });
+
   const suretyFilter = local.suretyDetailsList.filter((e) => {
     const filterdName = suretyState.searchFilter
       ? e.created_by?.toLowerCase().includes(suretyState.searchFilter)
@@ -661,20 +657,26 @@ const Application = () => {
     (app) => app?.reconsider_app == true
   );
 
-  const filterData = insNoOneApplications?.filter((e) => {
-    const chitIdMatch = filteredChitIds
-      ? e.chit_id?.toLowerCase().includes(filteredChitIds?.toLowerCase())
-      : true;
+  // const filterData = insNoOneApplications?.filter((e) => {
+  //   const chitIdMatch = filteredChitIds
+  //     ? e.chit_id?.toLowerCase().includes(filteredChitIds?.toLowerCase())
+  //     : true;
 
-    return chitIdMatch;
+  //   return chitIdMatch;
+  // });
+
+    const filterData = ReconsiderApp?.filter((e) => {
+    const filterdName = suretyState.searchFilter
+      ? e.full_name?.toLowerCase().includes(suretyState.searchFilter)
+      : true;
+    return filterdName;
   });
+
 
   const handleConvert = async () => {
     if (getapplicantids?.length === 0) return;
 
-    // const postData = {
 
-    // };
     await dispatch(
       createDynamicResource({
         resourceType: "convertMainApplication",
@@ -687,6 +689,7 @@ const Application = () => {
       })
     );
   };
+
   const separatedData = applications?.map(({ id, full_name, lot_no }) => {
     return {
       id,
@@ -752,6 +755,7 @@ const Application = () => {
     setSelectedDate(null);
     setFilteredChitIds("");
   };
+     
   const selectedProp =
     modalType === "transfer"
       ? "transferCreation"
@@ -760,6 +764,7 @@ const Application = () => {
       : modalType === "surety"
       ? "suretyCreation"
       : "";
+
   return (
     <div>
       {loadingRedux && <Loader />}
@@ -1019,16 +1024,6 @@ const Application = () => {
                     <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
                       <DropDown
                         isLabel
-                        label="Branch"
-                        isSearch
-                        data={branchList}
-                        value={removalState.filteredall}
-                        onChange={handleAll}
-                      />
-                    </Grid>
-                    <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                      <DropDown
-                        isLabel
                         label="Chit Id"
                         isSearch
                         data={chitIds}
@@ -1057,26 +1052,13 @@ const Application = () => {
                       <TouchButton error text={"Reset"} onClick={handleReset} />
                     </Box>
                   </Grid>
-                  {loadingRedux ? (
-                    <Dialog
-                      open={true}
-                      sx={{
-                        "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
-                          backgroundColor: "#ffffff4f",
-                        },
-                      }}
-                    >
-                      <Loader />
-                    </Dialog>
-                  ) : (
-                    <TableComponent
-                      heading={local.removalCreation}
-                      rows={RemovalApp}
-                      selectedData={handleApprovalOpen}
-                      openModal
-                      style={{ marginTop: 1 }}
-                    />
-                  )}
+                  <TableComponent
+                    heading={local.removalCreation}
+                    rows={removalFilter}
+                    selectedData={handleApprovalOpen}
+                    openModal
+                    style={{ marginTop: 1 }}
+                  />
                   <Box>
                     <ModalComponent
                       title={"Application Removal"}
@@ -1111,6 +1093,7 @@ const Application = () => {
                         label="Chit Id"
                         isSearch
                         data={chitIds}
+                        name={"chit_id"}
                         value={rejectState.filteredall}
                         onChange={handleAll}
                       />
@@ -1198,7 +1181,7 @@ const Application = () => {
                   </Box>
                 </>
               )} */}
-              {(selected === 5 && !showForm)  && (
+              {selected === 5 && !showForm && (
                 <>
                   <Box
                     sx={{
@@ -1246,7 +1229,7 @@ const Application = () => {
                     <TableComponent
                       heading={reConsiderHeadings}
                       style={{ marginTop: 1 }}
-                      rows={ReconsiderApp}
+                      rows={filterData}
                       openModal
                       selectedData={(e) => {
                         setSelectedRowData(e);

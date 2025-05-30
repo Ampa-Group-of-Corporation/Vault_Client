@@ -599,7 +599,7 @@ const ModalComponent = ({
       updated_by: role,
       is_group_fee: true,
       is_transferfee: true,
-      is_employee_chit: true,
+      is_employee_chit: isIGST,
     };
     try {
       const response = await dispatch(
@@ -1379,6 +1379,7 @@ const ModalComponent = ({
   const applicantId = selectedApplication?.applicant_id;
 
   const handleIndividualSubmit = async () => {
+    console.log(individualValue,"individualValue")
     let payloadData;
     if (selectedCharge === "Notice Charge") {
       payloadData = {

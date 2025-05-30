@@ -96,6 +96,7 @@ const Spinner = ({ userList, onSubmit, spinStyle, onClick }) => {
     });
 
     triggerFlash();
+    onSubmit(winnerData);
   };
 
   return (
@@ -113,7 +114,7 @@ const Spinner = ({ userList, onSubmit, spinStyle, onClick }) => {
         "&::-webkit-scrollbar": {
           width: "0px",
         },
-        "@media (max-width:1200px)": {
+        "@media (max-width:1280px)": {
           overflowY: "scroll",
         },
       }}
@@ -183,9 +184,9 @@ const Spinner = ({ userList, onSubmit, spinStyle, onClick }) => {
                     animationDuration={3}
                     spinDuration={1.1}
                     disableInitialAnimation={true}
-                    pointerProps={{
-                      style: { display: "none" },
-                    }}
+                    // pointerProps={{
+                    //   style: { display: "none" },
+                    // }}
                     animationEase="linear"
                     onStopSpinning={handleSpinEnd}
                   />

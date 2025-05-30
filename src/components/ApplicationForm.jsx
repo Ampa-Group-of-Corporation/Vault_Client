@@ -1,10 +1,13 @@
-import { Box, Card, Checkbox, Dialog, Grid, Typography } from "@mui/material";
-import React, {
-  useEffect,
-  useState,
-  useMemo,
-  useRef,
-} from "react";
+import {
+  Box,
+  Card,
+  Checkbox,
+  Dialog,
+  Grid,
+  InputAdornment,
+  Typography,
+} from "@mui/material";
+import React, { useEffect, useState, useMemo, useRef } from "react";
 import SideBarTab from "./SideBarTab";
 import InputComponent from "./InputComponent";
 import DropDown from "./DropDown";
@@ -189,7 +192,7 @@ const ApplicationForm = ({
   const [selectedLot, setSelectedLot] = useState(null);
   const [error, setError] = useState(false);
   const [ErrorMessage, setErrorMessage] = useState({});
-  const [editGroupCreation, setEditGroupCreation] = useState(selectedData);  
+  const [editGroupCreation, setEditGroupCreation] = useState(selectedData);
   const [terminationDate, setTerminationDate] = useState("");
   const [firstAuctionDate, setFirstAuctionDate] = useState("");
   const [nextAuctionDate, setNextAuctionDate] = useState("");
@@ -436,6 +439,8 @@ const ApplicationForm = ({
     final_surety_comment: "",
     created_by: cookies.get("employee_role"),
   });
+
+  console.log(editApplication.ins_due,"selected data from the form,,,,,,")
 
   useEffect(() => {
     if (numberOfPolicy > 0) {
@@ -2360,8 +2365,48 @@ const ApplicationForm = ({
     }
   };
 
+  const handleCollectionApproval = async () => {
+    if (role !== "Branch Manager-Collection") {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to create an application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
+    const postData = {
+      ins_no: editApplication?.ins_no,
+      receipt_no: editApplication?.receipt_no,
+      ins_approval: true,
+      updated_by: role,
+    };
+    try {
+      const response = await dispatch(
+        updateDynamicResource({
+          resourceType: "installmentApproval",
+          params: {
+            applicant_id: editApplication?.applicant_id,
+          },
+          data: postData,
+        })
+      );
+      if (response?.payload?.data?.status === 200) {
+        setShowForm(false);
+        await dispatch(
+          fetchDynamicResource({ resourceType: "getAllApplications" })
+        );
+        await dispatch(
+          fetchDynamicResource({ resourceType: "getAllPaidInstallments" })
+        );
+      }
+    } catch (e) {
+      Helpers.notifyError(e);
+    }
+  };
+
   const handlePaidFirstApproval = async () => {
-    if (role !== "Cashier-Collection") {
+    if (role !== "General Manager-Individual") {
       Swal.fire({
         title: "Warning",
         text: "You are not authorized to create an application",
@@ -2377,7 +2422,7 @@ const ApplicationForm = ({
     };
     try {
       const response = await dispatch(
-        createDynamicResource({
+        updateDynamicResource({
           resourceType: "firstInstallmentApproval",
           params: {
             applicant_id: editApplication?.applicant_id,
@@ -2402,9 +2447,8 @@ const ApplicationForm = ({
   const handleFormSubmit = () => {
     alert("CEO submitted successfully");
   };
-
   const handlePaidFinalApproval = async () => {
-    if (role !== "Branch Manager-Collection") {
+    if (role !== "Senior Manager-Individual") {
       Swal.fire({
         title: "Warning",
         text: "You are not authorized to create an application",
@@ -2429,7 +2473,7 @@ const ApplicationForm = ({
     };
     try {
       const response = await dispatch(
-        createDynamicResource({
+        updateDynamicResource({
           resourceType: "finalInstallmentApproval",
           params: {
             applicant_id: editApplication?.applicant_id,
@@ -2450,6 +2494,7 @@ const ApplicationForm = ({
       Helpers.notifyError(e);
     }
   };
+  console.log(editApplication, "selected data from the table...");
   const handleRejected = async (inputValue) => {
     if (role !== "Senior Manager-Development") {
       Swal.fire({
@@ -3607,9 +3652,7 @@ const ApplicationForm = ({
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                       <TimeComponent
                         timeLabel={"Start time"}
-                        value={
-                          selectedData[0]?.groupDetails.auction_start_time
-                        }
+                        value={selectedData[0]?.groupDetails.auction_start_time}
                         disabled
                       />
                     </Grid>
@@ -3653,9 +3696,8 @@ const ApplicationForm = ({
                         value={selectedData[0]?.groupDetails.min_prize_amount}
                       />
                     </Grid>
-                      {selectedData[1]?.auction_status ===
-                        "Delayed Auction" && (
-                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    {selectedData[1]?.auction_status === "Delayed Auction" && (
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <DateComponent
                           label={"Delayed Auction Date"}
                           size={"small"}
@@ -3663,11 +3705,11 @@ const ApplicationForm = ({
                           onChange={(e) => {
                             setEditGroupCreation({
                               ...editGroupCreation,
-                              delayed_auction_date: e?.target?.value, 
+                              delayed_auction_date: e?.target?.value,
                             });
                           }}
                         />
-                    </Grid>
+                      </Grid>
                     )}
                   </Grid>
                 )}
@@ -4261,8 +4303,9 @@ const ApplicationForm = ({
                       size={"small"}
                     />
                   </Grid>
-                  {(role === "Cashier-Collection" ||
-                    role === "Branch Manager-Collection") && (
+                  {[...local.collection, ...local.individual].includes(
+                    role
+                  ) && (
                     <Box
                       sx={{
                         width: "100%",
@@ -4283,17 +4326,21 @@ const ApplicationForm = ({
                       >
                         <TouchButton
                           text={
-                            role === "Cashier-Collection"
-                              ? "Approve"
+                            role === "General Manager-Individual"
+                              ? "First Approve"
+                              : role === "Senior Manager-Individual"
+                              ? "Final Approve"
                               : role === "Branch Manager-Collection"
                               ? "Approve"
                               : null
                           }
                           onClick={
-                            role === "Cashier-Collection"
+                            role === "General Manager-Individual"
                               ? handlePaidFirstApproval
-                              : role === "Branch Manager-Collection"
+                              : role === "Senior Manager-Individual"
                               ? handlePaidFinalApproval
+                              : role === "Branch Manager-Collection"
+                              ? handleCollectionApproval
                               : null
                           }
                         />
@@ -4396,8 +4443,9 @@ const ApplicationForm = ({
                       size={"small"}
                     />
                   </Grid>
-                  {(role === "Cashier-Collection" ||
-                    role === "Branch Manager-Collection") && (
+                  {[...local.collection, ...local.individual].includes(
+                    role
+                  ) && (
                     <Box
                       sx={{
                         width: "100%",
@@ -4416,17 +4464,23 @@ const ApplicationForm = ({
                           gap: "0.5rem",
                         }}
                       >
-                        {role === "Cashier-Collection" &&
+                        {role === "Branch Manager-Collection" && (
+                          <SubmitButton
+                            text={"Approve"}
+                            onClick={handleCollectionApproval}
+                          />
+                        )}
+                        {role === "General Manager-Individual" &&
                           editApplication?.ins_first_approval === false && (
                             <SubmitButton
-                              text={"Approve"}
+                              text={"First Approve"}
                               onClick={handlePaidFirstApproval}
                             />
                           )}
-                        {role === "Branch Manager-Collection" &&
+                        {role === "Senior Manager-Individual" &&
                           editApplication?.ins_final_approval === false && (
                             <SubmitButton
-                              text={"Approve"}
+                              text={"Final Approve"}
                               onClick={handlePaidFinalApproval}
                             />
                           )}
@@ -4707,7 +4761,7 @@ const ApplicationForm = ({
                       isLabel
                       label="Amount"
                       name="available_amount"
-                      value={editApplication.ins_due}
+                      value={String(editApplication.ins_due)}
                       size="small"
                       onChange={handleCollectionChange}
                     />
@@ -5797,22 +5851,12 @@ const ApplicationForm = ({
                       )}
                       {pathname !== "/hr" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          {/* <InputComponent
-                            isLabel
-                            label={"State task"}
-                            size={"small"}
-                            name={"state"}
-                            value={newApplicationForm.state}
-                            onChange={handleInputChange}
-                            helperText={ErrorMessage.state}
-                            letter
-                            capital
-                          /> */}
                           <DropDown
                             label={"State"}
                             isLabel
                             data={local.allState}
                             size={"small"}
+                            isSearch
                             value={newApplicationForm.state}
                             name={"state"}
                             onChange={handleInputChange}
@@ -5829,9 +5873,7 @@ const ApplicationForm = ({
                             name={"country"}
                             value={newApplicationForm.country}
                             onChange={handleInputChange}
-                            helperText={ErrorMessage.country}
-                            capital
-                            letter
+                            disabled
                           />
                         </Grid>
                       )}
@@ -5847,6 +5889,7 @@ const ApplicationForm = ({
                             helperText={ErrorMessage.mobile_no}
                             number
                             maxLength={10}
+                            prefix={"+91"}
                           />
                         </Grid>
                       )}
@@ -5861,6 +5904,7 @@ const ApplicationForm = ({
                             onChange={handleInputChange}
                             number
                             maxLength={10}
+                            prefix={"+91"}
                           />
                         </Grid>
                       )}
@@ -5920,6 +5964,7 @@ const ApplicationForm = ({
                             helperText={ErrorMessage.nominee_contact}
                             number
                             maxLength={10}
+                            prefix={"+91"}
                           />
                         </Grid>
                       )}
@@ -6112,6 +6157,7 @@ const ApplicationForm = ({
                             helperText={ErrorMessage.mobile_no}
                             number
                             maxLength={10}
+                            prefix={"+91"}
                           />
                         </Grid>
                       )}
@@ -7041,6 +7087,7 @@ const ApplicationForm = ({
                             onChange={handleApplicationEdit}
                             number
                             maxLength={10}
+                            prefix={"+91"}
                           />
                         </Grid>
                       )}
@@ -7048,13 +7095,14 @@ const ApplicationForm = ({
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <InputComponent
                             isLabel
-                            label={"Alternative mobile_no"}
+                            label={"Alternative Mobile No"}
                             size={"small"}
                             name={"alter_mobile_no"}
                             value={editApplication?.alter_mobile_no}
                             onChange={handleApplicationEdit}
                             number
                             maxLength={10}
+                            prefix={"+91"}
                           />
                         </Grid>
                       )}
@@ -7155,6 +7203,7 @@ const ApplicationForm = ({
                             onChange={handleApplicationEdit}
                             number
                             maxLength={10}
+                            prefix={"+91"}
                           />
                         </Grid>
                       )}
@@ -7163,13 +7212,14 @@ const ApplicationForm = ({
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <InputComponent
                             isLabel
-                            label={"Alternative mobile_no"}
+                            label={"Alternative Mobile No"}
                             size={"small"}
                             name={"alt_mobile_no"}
                             value={editApplication?.alt_mobile_no}
                             onChange={handleApplicationEdit}
                             number
                             maxLength={10}
+                            prefix={"+91"}
                           />
                         </Grid>
                       )}
@@ -7292,6 +7342,7 @@ const ApplicationForm = ({
                             onChange={handleApplicationEdit}
                             number
                             maxLength={10}
+                            prefix={"+91"}
                           />
                         </Grid>
                       )}
