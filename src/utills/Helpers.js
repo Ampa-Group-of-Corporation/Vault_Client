@@ -90,9 +90,7 @@ class Helpers {
   };
 
   convertToNumericValue = (value) => {
-    console.log("-=-=-=-=-=-=-=->", value);
     const numericPart = parseFloat(value);
-
     const suffix = value?.match(/[a-zA-Z]$/);
 
     if (!suffix) {

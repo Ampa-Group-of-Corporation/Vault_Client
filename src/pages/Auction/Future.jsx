@@ -75,7 +75,7 @@ const Future = () => {
   const [auctionInstallmentSummary, setAuctionInstallmentSummary] = useState(
     []
   );
-
+const [spinnerWinner, setSpinnerWinner] = useState(null);
   const [rejectConfirmation, setRejectConfirmation] = useState(false);
   const [todayParticipantPayload, setTodayParticipantPayload] = useState(false);
   const [rejectedParticipants, setRejectedParticipants] = useState([]);
@@ -101,7 +101,6 @@ const Future = () => {
       id: 5,
       head: "auction_status",
       transform: (e) => Helpers.toCapitalize(e),
-      
     },
     // {
     //   id: 5,
@@ -288,12 +287,143 @@ const Future = () => {
       const response = await instance.get(
         `getAuctionWinner?chit_id=${selectedAuctionDetails?.chit_id}&auction_no=${selectedAuctionDetails?.auction_no}`
       );
-
       if (response.status === 200) {
         const winnerData = response.data;
         setWinnerdetails(winnerData);
-        const { winner_id } = winnerData[0];
+        return winnerData;
+      }
+    } catch (error) {
+      console.log("Error while fetching winner detail:", error);
+    }
+  };
 
+ 
+  const getSelectedAuctionValidation = async (data = {}) => {
+    setLoading(true);
+    const { chit_id, auction_no, ins_no } = selectedAuctionPayload;
+    try {
+      const response = await dispatch(
+        fetchDynamicResource({
+          resourceType: "fetchAuctionApplications",
+          params: {
+            chit_id: chit_id || data.chit_id,
+            // ins_no: ins_no || data.ins_no,
+            auction_no: auction_no || data.auction_no,
+          },
+        })
+      );
+      if (response?.payload?.data.length > 0) {
+        setAuctionInstallmentSummary(response?.payload?.data);
+        setLoading(false);
+      }
+    } catch (error) {
+      console.log("error:", error);
+    }
+  };
+ const calCompanyCommission = () => {
+    return Number((todayAuctionBidAmount.amount * 5) / 100);
+  };
+  const createAuctionWinner = async () => {
+    // const installmentRes = auctionInstallmentSummary?.filter(
+    //   (r) => r?.applicant_id === winner?.winner_details?.applicant_id
+    // );
+    // if (installmentRes[0]?.installment_dues?.length === 0) {
+    //   toast.error("Installement is  not paid");
+    //   return;
+    // }
+    // const ins_due = installmentRes[0]?.installment_dues[0]?.ins_due;
+    // let updatedParticipants = getAllParticipants.map((participant) => {
+    //   if (participant?.applicant_id === winner?.winner_details?.applicant_id) {
+    //     return { ...participant, is_winner: true };
+    //   }
+    //   return { ...participant, is_winner: false };
+    // });
+    // const totalDividend = Math.round(
+    //   winner?.winner_details?.bid_amount - calCompanyCommission()
+    // );
+    // const adjustedTotalDividend =
+    //   totalDividend % 2 !== 0 ? totalDividend - 1 : totalDividend;
+    // const lot_no =
+    //   selectedAuction?.lot_no || winner?.winner_details?.lot_no || "";
+    // const payload = {
+    //   participant_details: updatedParticipants,
+    //   ...winner?.winner_details,
+    //   winner_status: "winner_created",
+    //   lot_no: lot_no,
+    //   auction_status: "Auction waiting for Approval",
+    //   created_by: role,
+    //   chit_amount: Number(winner?.winner_details?.amount),
+    //   company_commission: Math.round(calCompanyCommission()),
+    //   total_dividend: adjustedTotalDividend,
+    //   dividend_per_person: Math.round(
+    //     adjustedTotalDividend / todayAuctionBidAmount?.groupDetails?.member
+    //   ),
+    //   updated_by: role,
+    //   ins_due: ins_due,
+    //   net_dividend: Math.round(adjustedTotalDividend),
+    // };
+
+     const activeWinner = spinnerWinner || winner?.winner_details;
+
+    if (!activeWinner) {
+      toast.error("No winner selected.");
+      return;
+    }
+    const installmentRes = auctionInstallmentSummary?.filter(
+      (r) => r?.applicant_id === activeWinner.applicant_id
+    );
+
+    if (installmentRes?.[0]?.installment_dues?.length === 0) {
+      toast.error("Installment is not paid");
+      return;
+    }
+
+    const ins_due = installmentRes?.[0]?.installment_dues?.[0]?.ins_due;
+
+    const updatedParticipants = getAllParticipants.map((participant) => ({
+      ...participant,
+      is_winner: participant?.applicant_id === activeWinner.applicant_id,
+    }));
+    const totalDividend = Math.round(
+      activeWinner?.bid_amount - calCompanyCommission()
+    );
+    const adjustedTotalDividend =
+      totalDividend % 2 !== 0 ? totalDividend - 1 : totalDividend;
+
+    const lot_no =
+      selectedAuction?.lot_no || activeWinner?.lot_no || "";
+
+    const payload = {
+      participant_details: updatedParticipants,
+      ...activeWinner,
+      winner_status: "winner_created",
+      lot_no,
+      auction_status: "Auction waiting for Approval",
+      created_by: role,
+      chit_amount: Number(activeWinner?.amount),
+      company_commission: Math.round(calCompanyCommission()),
+      total_dividend: adjustedTotalDividend,
+      dividend_per_person: Math.round(
+        adjustedTotalDividend / todayAuctionBidAmount?.groupDetails?.member
+      ),
+      updated_by: role,
+      ins_due,
+      net_dividend: Math.round(adjustedTotalDividend),
+    };
+    try {
+      const response = await instance.post("createAuctionWinner", payload);
+      const responseData = await response.config.data
+      const AuctionWinner = JSON.parse(responseData)?.participant_details
+      if (response.status === 200) {
+        AuctionWinner.forEach((e) => {
+          if (e.is_winner) {
+            toast.success(`${e?.full_name} winner details updated!`);
+          }
+        });
+        const winnerDetails = await getAuctionWinnersDetail();
+        const winner_id = winnerDetails?.find(
+          (r) => r.applicant_id === activeWinner?.applicant_id
+        )?.winner_id;
         const canvas = await html2canvas(document.body);
         const screenshotURL = canvas.toDataURL("image/png");
 
@@ -310,68 +440,9 @@ const Future = () => {
         );
 
         if (response1.status === 200) {
+          await triggerFlash();
           toast.success("Screenshot uploaded successfully");
         }
-      }
-    } catch (error) {
-      console.log("Error while fetching winner detail:", error);
-    }
-  };
-
-  const calCompanyCommission = () => {
-    return Number((todayAuctionBidAmount.amount * 5) / 100);
-  };
-  const createAuctionWinner = async () => {
-    const installmentRes = auctionInstallmentSummary?.filter(
-      (r) => r?.applicant_id === winner?.winner_details?.applicant_id
-    );
-
-    if (installmentRes[0]?.installment_dues?.length === 0) {
-      toast.error("Installement is  not paid");
-      // return;
-    }
-    const ins_due = installmentRes[0]?.installment_dues[0]?.ins_due;
-    let updatedParticipants = getAllParticipants.map((participant) => {
-      if (participant?.applicant_id === winner?.winner_details?.applicant_id) {
-        return { ...participant, is_winner: true };
-      }
-      return { ...participant, is_winner: false };
-    });
-    const totalDividend = Math.round(
-      winner?.winner_details?.bid_amount - calCompanyCommission()
-    );
-    const adjustedTotalDividend =
-      totalDividend % 2 !== 0 ? totalDividend - 1 : totalDividend;
-    const lot_no =
-      selectedAuction?.lot_no || winner?.winner_details?.lot_no || "";
-    const payload = {
-      participant_details: updatedParticipants,
-      ...winner?.winner_details,
-      winner_status: "winner_created",
-      lot_no: lot_no,
-      auction_status: "Auction waiting for Approval",
-      created_by: role,
-      chit_amount: Number(winner?.winner_details?.amount),
-      company_commission: Math.round(calCompanyCommission()),
-      total_dividend: adjustedTotalDividend,
-      dividend_per_person: Math.round(
-        adjustedTotalDividend / todayAuctionBidAmount?.groupDetails?.member
-      ),
-      updated_by: role,
-      ins_due: ins_due,
-      net_dividend: Math.round(adjustedTotalDividend),
-    };
-    try {
-      const response = await instance.post("createAuctionWinner", payload);
-      if (response.status === 200) {
-        await triggerFlash();
-        await getAuctionWinnersDetail();
-
-        getAllParticipants.forEach((e) => {
-          if (e.is_winner) {
-            toast.success(`${e?.full_name} winner details updated!`);
-          }
-        });
         setConfirmationModal(false);
       }
     } catch (error) {
@@ -497,7 +568,6 @@ const Future = () => {
     return auctionFiltered;
   });
 
-  console.log("filteredData...", filteredData);
   const todayAuctionFilterData = todayAuctions.filter((e) => {
     const auctionFiltered = todayAuctionDropDownValue
       ? e.chit_id
@@ -512,29 +582,6 @@ const Future = () => {
     setAuctionHall(false);
     setFetchAuctionParticipant([]);
     setState(false);
-  };
-
-  const getSelectedAuctionValidation = async (data = {}) => {
-    setLoading(true);
-    const { chit_id, auction_no, ins_no } = selectedAuctionPayload;
-    try {
-      const response = await dispatch(
-        fetchDynamicResource({
-          resourceType: "fetchAuctionApplications",
-          params: {
-            chit_id: chit_id || data.chit_id,
-            ins_no: ins_no || data.auction_no,
-            auction_no: auction_no || data.auction_no,
-          },
-        })
-      );
-      if (response?.payload?.data.length > 0) {
-        setAuctionInstallmentSummary(response?.payload?.data);
-        setLoading(false);
-      }
-    } catch (error) {
-      console.log("error:", error);
-    }
   };
 
   const getAllParticipantDetails = async (data = {}) => {
@@ -967,7 +1014,7 @@ const Future = () => {
             </Box>
             {selectedTab === 0 && (
               <Box sx={{ paddingTop: "8px" }}>
-                {/* <TableComponent
+                <TableComponent
                   checkBox
                   heading={allAuctionsHeading}
                   rows={auctionInstallmentSummary}
@@ -975,7 +1022,7 @@ const Future = () => {
                   setSelectedRowData={setSelectedRowData}
                   selectedCheckRowData={selectedRowData}
                   checkString={"applicant_id"}
-                /> */}
+                />
                 <Box sx={{ display: "flex", gap: "5px" }}>
                   <TouchButton
                     text={"Reject Member"}
@@ -1282,6 +1329,7 @@ const Future = () => {
             <Spinner
               userList={getAllParticipants}
               onClick={createAuctionWinner}
+               onSubmit={setSpinnerWinner}
               spinStyle={{
                 "@media (max-width:600px)": {
                   overflowY: "scroll",

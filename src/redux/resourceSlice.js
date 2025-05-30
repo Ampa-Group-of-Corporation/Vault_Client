@@ -111,10 +111,10 @@ export const updateDynamicResource = createAsyncThunk(
         headers,
         order,
       });
-      Helpers.notifySuccess(successMessage || "Resource updated successfully");
+      Helpers.notifySuccess(response?.data?.message || "Resource updated successfully");
       return { resourceType, data: response };
     } catch (error) {
-      Helpers.notifyError(error.message || "Failed to update resource");
+      Helpers.notifyError(error?.response?.data?.message || error.message || "Failed to update resource");
       return rejectWithValue(error.message);
     }
   }
