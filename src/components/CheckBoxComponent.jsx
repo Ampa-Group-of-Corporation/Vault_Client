@@ -1,5 +1,4 @@
-import { Box, Checkbox, FormControlLabel, Typography } from "@mui/material";
-import React from "react";
+import { Box, Checkbox, FormControlLabel } from "@mui/material";
 
 const CheckBoxComponent = ({
   name,
@@ -8,10 +7,17 @@ const CheckBoxComponent = ({
   onChange,
   size,
   onClick,
+  disabled,
+  row,
+  index,
 }) => {
-  const handleCheckboxChange = () => {
-    onChange({ target: { name, value: checkLabel === "Yes" ? "yes" : "no" } });
+  const handleCheckboxChange = (row) => {
+    const value = checkLabel === "Yes" ? "yes" : "no";
+    onChange({ target: { name, value, row } });
   };
+
+  const flatDisabled = Array.isArray(disabled) ? disabled.flat() : [];
+  console.log(index, flatDisabled, "checkbox disabled array");
 
   return (
     <Box
@@ -26,6 +32,7 @@ const CheckBoxComponent = ({
           <Checkbox
             checked={checked}
             disableRipple
+            disabled={!flatDisabled[index]}
             onChange={handleCheckboxChange}
             sx={{
               color: "#ffff",
@@ -35,7 +42,7 @@ const CheckBoxComponent = ({
 
               padding: "0px !important",
               "& .MuiSvgIcon-root": {
-                fontSize: "1.5rem", 
+                fontSize: "1.5rem",
               },
             }}
             size={size}
@@ -54,13 +61,13 @@ const CheckBoxComponent = ({
             padding: "1px",
             marginLeft: "5px",
             fontFamily: "Garet",
-            fontFamily:"Garet",
+            fontFamily: "Garet",
             color: "#b1d0e0",
             fontWeight: 600,
           },
-          "& .css-1gvi2va-MuiGrid-root":{
-            fontFamily:"Garet"
-          }
+          "& .css-1gvi2va-MuiGrid-root": {
+            fontFamily: "Garet",
+          },
         }}
       />
     </Box>

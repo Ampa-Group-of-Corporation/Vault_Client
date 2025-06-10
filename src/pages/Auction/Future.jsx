@@ -39,6 +39,8 @@ const Future = () => {
   const [selectedAuction, setSelectedAuction] = useState(false);
   const [allAuctions, setAllAuctions] = useState([]);
   const [getAllParticipants, setGetAllParticipants] = useState([]);
+  console.log("getAllParticipants...", getAllParticipants);
+
   const getAllChits = useSelector(
     (state) => getResourceCode(state, "getAllChits")
     //  state.resource.globalStore.getAllChits
@@ -75,7 +77,7 @@ const Future = () => {
   const [auctionInstallmentSummary, setAuctionInstallmentSummary] = useState(
     []
   );
-const [spinnerWinner, setSpinnerWinner] = useState(null);
+  const [spinnerWinner, setSpinnerWinner] = useState(null);
   const [rejectConfirmation, setRejectConfirmation] = useState(false);
   const [todayParticipantPayload, setTodayParticipantPayload] = useState(false);
   const [rejectedParticipants, setRejectedParticipants] = useState([]);
@@ -113,6 +115,7 @@ const [spinnerWinner, setSpinnerWinner] = useState(null);
     // },
   ];
 
+  console.log(auctionInstallmentSummary, "auctionInstallmentSummary");
   const allAuctionsHeading = [
     {
       id: 1,
@@ -289,6 +292,8 @@ const [spinnerWinner, setSpinnerWinner] = useState(null);
       );
       if (response.status === 200) {
         const winnerData = response.data;
+        console.log("winnerData...", winnerData);
+
         setWinnerdetails(winnerData);
         return winnerData;
       }
@@ -297,7 +302,6 @@ const [spinnerWinner, setSpinnerWinner] = useState(null);
     }
   };
 
- 
   const getSelectedAuctionValidation = async (data = {}) => {
     setLoading(true);
     const { chit_id, auction_no, ins_no } = selectedAuctionPayload;
@@ -307,7 +311,7 @@ const [spinnerWinner, setSpinnerWinner] = useState(null);
           resourceType: "fetchAuctionApplications",
           params: {
             chit_id: chit_id || data.chit_id,
-            // ins_no: ins_no || data.ins_no,
+            ins_no: ins_no || data.ins_no,
             auction_no: auction_no || data.auction_no,
           },
         })
@@ -320,7 +324,7 @@ const [spinnerWinner, setSpinnerWinner] = useState(null);
       console.log("error:", error);
     }
   };
- const calCompanyCommission = () => {
+  const calCompanyCommission = () => {
     return Number((todayAuctionBidAmount.amount * 5) / 100);
   };
   const createAuctionWinner = async () => {
@@ -363,7 +367,7 @@ const [spinnerWinner, setSpinnerWinner] = useState(null);
     //   net_dividend: Math.round(adjustedTotalDividend),
     // };
 
-     const activeWinner = spinnerWinner || winner?.winner_details;
+    const activeWinner = spinnerWinner || winner?.winner_details;
 
     if (!activeWinner) {
       toast.error("No winner selected.");
@@ -390,8 +394,7 @@ const [spinnerWinner, setSpinnerWinner] = useState(null);
     const adjustedTotalDividend =
       totalDividend % 2 !== 0 ? totalDividend - 1 : totalDividend;
 
-    const lot_no =
-      selectedAuction?.lot_no || activeWinner?.lot_no || "";
+    const lot_no = selectedAuction?.lot_no || activeWinner?.lot_no || "";
 
     const payload = {
       participant_details: updatedParticipants,
@@ -412,8 +415,8 @@ const [spinnerWinner, setSpinnerWinner] = useState(null);
     };
     try {
       const response = await instance.post("createAuctionWinner", payload);
-      const responseData = await response.config.data
-      const AuctionWinner = JSON.parse(responseData)?.participant_details
+      const responseData = await response.config.data;
+      const AuctionWinner = JSON.parse(responseData)?.participant_details;
       if (response.status === 200) {
         AuctionWinner.forEach((e) => {
           if (e.is_winner) {
@@ -1022,6 +1025,7 @@ const [spinnerWinner, setSpinnerWinner] = useState(null);
                   setSelectedRowData={setSelectedRowData}
                   selectedCheckRowData={selectedRowData}
                   checkString={"applicant_id"}
+                  checkBoxDisabled={auctionInstallmentSummary}
                 />
                 <Box sx={{ display: "flex", gap: "5px" }}>
                   <TouchButton
@@ -1329,7 +1333,7 @@ const [spinnerWinner, setSpinnerWinner] = useState(null);
             <Spinner
               userList={getAllParticipants}
               onClick={createAuctionWinner}
-               onSubmit={setSpinnerWinner}
+              onSubmit={setSpinnerWinner}
               spinStyle={{
                 "@media (max-width:600px)": {
                   overflowY: "scroll",
