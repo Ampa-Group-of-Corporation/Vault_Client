@@ -17,12 +17,9 @@ import ModalComponent from "../../components/ModalComponent";
 import Cookies from "universal-cookie";
 import Helpers from "../../utills/Helpers";
 import Swal from "sweetalert2";
+import SearchComponent from "../../components/SearchComponent";
 
 const SuitRemoval = () => {
-  const [removalQuery, setRemovalQuery] = useState({
-    chit_id: "",
-    member_name: "",
-  });
   const loadingRedux = useSelector((state) => state.resource.loading);
   const [modelCreation, setModelCreation] = useState(false);
   const [selectedRemoval, setSelectedRemoval] = useState(false);
@@ -32,16 +29,28 @@ const SuitRemoval = () => {
   const applications = useSelector(
     (state) => state.resource.globalStore.getAllApplications
   );
+  const [filterState, setFilterState] = useState({
+    filteredall: "",
+    searchFilter: "",
+  });
 
   const dispatch = useDispatch();
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
 
-  const handleRemovalChange = (e) => {
-    const { name, value } = e.target;
-    setRemovalQuery((prev) => ({
-      ...prev,
-      [name]: value,
+  const handleAll = (e) => {
+    const chitId = e.target.value;
+    setFilterState((prevState) => ({
+      ...prevState,
+      filteredall: chitId,
+    }));
+  };
+
+  const handleSearch = (e) => {
+    const searchValue = e.target.value;
+    setFilterState((prevState) => ({
+      ...prevState,
+      searchFilter: searchValue.toLowerCase(),
     }));
   };
 
@@ -51,12 +60,7 @@ const SuitRemoval = () => {
   const handleCloseModal = () => {
     setModelCreation(false);
   };
-  const handleReset = () => {
-    setRemovalQuery({
-      chit_id: "",
-      member_name: "",
-    });
-  };
+
   useEffect(() => {
     if (!applications) {
       dispatch(
@@ -85,6 +89,20 @@ const SuitRemoval = () => {
     (app) => app?.removal_status !== "Final Approval Approved"
   );
 
+  const filterBySearch = RemovalApp?.filter((e) => {
+    const chitMatch = filterState.filteredall
+      ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
+      : true;
+
+    const nameMatch = filterState.searchFilter
+      ? e.full_name
+          ?.toLowerCase()
+          .includes(filterState.searchFilter.toLowerCase())
+      : true;
+
+    return chitMatch && nameMatch;
+  });
+
   const handleApprovalOpen = (data) => {
     setSelectedRemoval(data);
   };
@@ -112,7 +130,7 @@ const SuitRemoval = () => {
         })
       );
       if (response?.payload?.data?.status === 200) {
-        setSelectedRemoval(false)
+        setSelectedRemoval(false);
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllRemovedApplication" })
         );
@@ -145,7 +163,7 @@ const SuitRemoval = () => {
         })
       );
       if (response?.payload?.data?.status === 200) {
-        setSelectedRemoval(false)
+        setSelectedRemoval(false);
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllRemovedApplication" })
         );
@@ -154,7 +172,12 @@ const SuitRemoval = () => {
       Helpers.notifyError(e);
     }
   };
-
+  const handleReset = () => {
+    setFilterState({
+      filteredall: "",
+      searchFilter: "",
+    });
+  };
   return (
     <div>
       {loadingRedux && <Loader />}
@@ -174,25 +197,23 @@ const SuitRemoval = () => {
           p={1}
           sx={{ display: "flex", alignItems: "center", gap: "1rem" }}
         >
-          <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
+          <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
             <DropDown
               isLabel
               label="Chit Id"
               isSearch
-              name={"chit_id"}
               data={getAllChits}
-              value={removalQuery.chit_id}
-              onChange={handleRemovalChange}
+              value={filterState.filteredall}
+              onChange={handleAll}
             />
           </Grid>
-          <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
-            <InputComponent
+          <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+            <SearchComponent
               isLabel
-              name={"member_name"}
-              label={"Member Name"}
-              size={"small"}
-              value={removalQuery.member_name}
-              onChange={handleRemovalChange}
+              labelSearch={"Member Name"}
+              placeholder="Search Member Name"
+              value={filterState.searchFilter}
+              onChange={handleSearch}
             />
           </Grid>
           <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3.3}>
@@ -209,7 +230,7 @@ const SuitRemoval = () => {
         </Grid>
         <TableComponent
           heading={local.removalCreation}
-          rows={RemovalApp}
+          rows={filterBySearch}
           selectedData={handleApprovalOpen}
           openModal
           style={{ marginTop: 1 }}

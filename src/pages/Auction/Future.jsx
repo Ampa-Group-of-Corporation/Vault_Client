@@ -324,55 +324,17 @@ const Future = () => {
       console.log("error:", error);
     }
   };
-  const calCompanyCommission = () => {
-    return Number((todayAuctionBidAmount.amount * 5) / 100);
-  };
-  const createAuctionWinner = async () => {
-    // const installmentRes = auctionInstallmentSummary?.filter(
-    //   (r) => r?.applicant_id === winner?.winner_details?.applicant_id
-    // );
-    // if (installmentRes[0]?.installment_dues?.length === 0) {
-    //   toast.error("Installement is  not paid");
-    //   return;
-    // }
-    // const ins_due = installmentRes[0]?.installment_dues[0]?.ins_due;
-    // let updatedParticipants = getAllParticipants.map((participant) => {
-    //   if (participant?.applicant_id === winner?.winner_details?.applicant_id) {
-    //     return { ...participant, is_winner: true };
-    //   }
-    //   return { ...participant, is_winner: false };
-    // });
-    // const totalDividend = Math.round(
-    //   winner?.winner_details?.bid_amount - calCompanyCommission()
-    // );
-    // const adjustedTotalDividend =
-    //   totalDividend % 2 !== 0 ? totalDividend - 1 : totalDividend;
-    // const lot_no =
-    //   selectedAuction?.lot_no || winner?.winner_details?.lot_no || "";
-    // const payload = {
-    //   participant_details: updatedParticipants,
-    //   ...winner?.winner_details,
-    //   winner_status: "winner_created",
-    //   lot_no: lot_no,
-    //   auction_status: "Auction waiting for Approval",
-    //   created_by: role,
-    //   chit_amount: Number(winner?.winner_details?.amount),
-    //   company_commission: Math.round(calCompanyCommission()),
-    //   total_dividend: adjustedTotalDividend,
-    //   dividend_per_person: Math.round(
-    //     adjustedTotalDividend / todayAuctionBidAmount?.groupDetails?.member
-    //   ),
-    //   updated_by: role,
-    //   ins_due: ins_due,
-    //   net_dividend: Math.round(adjustedTotalDividend),
-    // };
 
+  const createAuctionWinner = async () => {
     const activeWinner = spinnerWinner || winner?.winner_details;
 
     if (!activeWinner) {
       toast.error("No winner selected.");
       return;
     }
+    const calCompanyCommission = () => {
+      return Number((activeWinner?.amount * 5) / 100);
+    };
     const installmentRes = auctionInstallmentSummary?.filter(
       (r) => r?.applicant_id === activeWinner.applicant_id
     );
@@ -413,6 +375,7 @@ const Future = () => {
       ins_due,
       net_dividend: Math.round(adjustedTotalDividend),
     };
+    console.log(payload);
     try {
       const response = await instance.post("createAuctionWinner", payload);
       const responseData = await response.config.data;
@@ -802,6 +765,7 @@ const Future = () => {
             ? true
             : false,
       };
+
       if (winnerStatus === "auction_rejected") {
         winner_status = "auction_rejected";
       }
@@ -811,12 +775,12 @@ const Future = () => {
       ) {
         winner_status = "created";
       } else if (
-        role === "General Manager-Development" &&
+        role === "General Manager-Auction" &&
         winnerStatus !== "auction_rejected"
       ) {
         winner_status = "first_approval";
       } else if (
-        role === "Senior Manager-Development" &&
+        role === "Senior Manager-Auction" &&
         winnerStatus !== "auction_rejected"
       ) {
         payload.auction_status = "Completed";
@@ -920,11 +884,12 @@ const Future = () => {
       return toast.error("Please select Members ");
     }
     const payload = validateSelectedParticipants()?.map((res) => {
+      console.log(res, "validateSelectedParticipants=-=-=-");
       return {
         full_name: res?.full_name,
         lot_no: res?.lot_no,
         chit_id: res?.chit_id,
-        auction_no: res?.auction_no,
+        auction_no: Number(res?.auction_no),
         auction_date: res.auction_date,
         amount: res?.amount,
         max_bid_amount: 0,
@@ -1054,15 +1019,30 @@ const Future = () => {
               </>
             )}
             {selectedTab === 2 && (
-              <>
+              <Box sx={{ paddingTop: "8px" }}>
                 <TableComponent
-                  heading={AuctionsHallHeading}
-                  rows={getAllParticipants}
-                  disSelect={disSelect}
-                  setDisSelect={setDisSelect}
+                  checkBox
+                  heading={byLotHeading}
+                  rows={auctionInstallmentSummary}
+                  checkedArray={getAllParticipants}
+                  setSelectedRowData={setSelectedRowData}
+                  selectedCheckRowData={selectedRowData}
+                  checkString={"applicant_id"}
+                 
                 />
-                <TouchButton text={"Submit"} onClick={handleSubmit} />
-              </>
+                <Box sx={{ display: "flex", gap: "5px" }}>
+                  <TouchButton
+                    text={"Reject Member"}
+                    onClick={() => setRejectConfirmation(true)}
+                    error
+                  />
+                  <TouchButton
+                    success
+                    text={"Add to hall"}
+                    onClick={addMemberToHall}
+                  />
+                </Box>
+              </Box>
             )}
           </>
         ) : todayParticipantPayload ? (

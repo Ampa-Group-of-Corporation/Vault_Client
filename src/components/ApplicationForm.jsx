@@ -440,7 +440,6 @@ const ApplicationForm = ({
     created_by: cookies.get("employee_role"),
   });
 
-
   useEffect(() => {
     if (numberOfPolicy > 0) {
       const newPolicies = Array.from({ length: numberOfPolicy }, () => ({
@@ -3612,7 +3611,9 @@ const ApplicationForm = ({
                         isLabel
                         label={"Chit Id"}
                         size={"small"}
-                        value={selectedData[0]?.chit_id}
+                        value={
+                          selectedData[0]?.chit_id || selectedData?.chit_id
+                        }
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -3620,7 +3621,7 @@ const ApplicationForm = ({
                         isLabel
                         label={"Amount"}
                         size={"small"}
-                        value={selectedData[0]?.amount}
+                        value={selectedData[0]?.amount || selectedData?.amount}
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -3628,7 +3629,10 @@ const ApplicationForm = ({
                         isLabel
                         label={"Total Members"}
                         size={"small"}
-                        value={selectedData[0]?.groupDetails.member}
+                        value={
+                          selectedData[0]?.groupDetails.member ||
+                          selectedData?.groupDetails.member
+                        }
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -3636,21 +3640,30 @@ const ApplicationForm = ({
                         isLabel
                         label={"Duration"}
                         size={"small"}
-                        value={selectedData[0]?.groupDetails.duration}
+                        value={
+                          selectedData[0]?.groupDetails.duration ||
+                          selectedData?.groupDetails.duration
+                        }
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                       <DateComponent
                         label={"Auction Date"}
                         size={"small"}
-                        value={selectedData[0]?.auction_date}
+                        value={
+                          selectedData[0]?.auction_date ||
+                          selectedData?.auction_date
+                        }
                         disabled
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                       <TimeComponent
                         timeLabel={"Start time"}
-                        value={selectedData[0]?.groupDetails.auction_start_time}
+                        value={
+                          selectedData[0]?.groupDetails.auction_start_time ||
+                          selectedData?.groupDetails.auction_start_time
+                        }
                         disabled
                       />
                     </Grid>
@@ -3658,7 +3671,10 @@ const ApplicationForm = ({
                       <TimeComponent
                         timeLabel={"End Time"}
                         size={"small"}
-                        value={selectedData[0]?.groupDetails.auction_end_time}
+                        value={
+                          selectedData[0]?.groupDetails.auction_end_time ||
+                          selectedData?.groupDetails.auction_end_time
+                        }
                         disabled
                       />
                     </Grid>
@@ -3667,7 +3683,10 @@ const ApplicationForm = ({
                         isLabel
                         label={"Min Bid Amount"}
                         size={"small"}
-                        value={selectedData[0]?.groupDetails.min_bid_amount}
+                        value={
+                          selectedData[0]?.groupDetails.min_bid_amount ||
+                          selectedData?.groupDetails.min_bid_amount
+                        }
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -3675,7 +3694,10 @@ const ApplicationForm = ({
                         isLabel
                         label={"Max Bid Amount"}
                         size={"small"}
-                        value={selectedData[0]?.groupDetails.max_bid_amount}
+                        value={
+                          selectedData[0]?.groupDetails.max_bid_amount ||
+                          selectedData?.groupDetails.max_bid_amount
+                        }
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -3683,15 +3705,21 @@ const ApplicationForm = ({
                         isLabel
                         label={"Min Prize Amount"}
                         size={"small"}
-                        value={selectedData[0]?.groupDetails.max_prize_amount}
+                        value={
+                          selectedData[0]?.groupDetails.max_prize_amount ||
+                          selectedData?.groupDetails.max_prize_amount
+                        }
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                       <InputComponent
                         isLabel
-                        label={"Max Prize Amount..."}
+                        label={"Max Prize Amount"}
                         size={"small"}
-                        value={selectedData[0]?.groupDetails.min_prize_amount}
+                        value={
+                          selectedData[0]?.groupDetails.min_prize_amount ||
+                          selectedData?.groupDetails.min_prize_amount
+                        }
                       />
                     </Grid>
                     {/* {selectedData[1]?.auction_status === "Delayed Auction" && ( */}
@@ -4271,7 +4299,7 @@ const ApplicationForm = ({
                     <InputComponent
                       isLabel
                       label={"GST(-)"}
-                      value={String(editApplication?.company_commission ?? 0)}
+                      value={String(((editApplication?.company_commission * 18) / 100) ?? 0)}
                       size={"small"}
                       disabled
                     />
@@ -4282,7 +4310,7 @@ const ApplicationForm = ({
                       label={"Total Amount to Pay"}
                       value={
                         (editApplication?.prize_amount ?? 0) -
-                        (editApplication?.company_commission ?? 0)
+                        (((editApplication?.company_commission * 18) / 100) ?? 0)
                       }
                       size={"small"}
                       disabled
