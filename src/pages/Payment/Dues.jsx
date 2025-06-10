@@ -139,7 +139,7 @@ export default function Dues() {
         if (e === null || e === undefined) {
           return 0;
         }
-        return e;
+        return Math.round((e * 18) / 100);
       },
     },
     {
@@ -151,7 +151,7 @@ export default function Dues() {
           return item?.applicant_id === rowData;
         });
         if (matchedGroup) {
-          return matchedGroup.prize_amount - matchedGroup.company_commission;
+          return matchedGroup.prize_amount - Math.round((matchedGroup.company_commission * 18) / 100);
         }
       },
     },

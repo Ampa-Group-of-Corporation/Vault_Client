@@ -126,29 +126,14 @@ const Completed = () => {
   const [dropDownValue, setDropDownValue] = useState("");
   const [hoverIndex, setHoverIndex] = useState(null);
 
-  // const heading = [
-  //   { id: 1, head: "id", change: (e) => "S.No", transform: (e, i) => i },
-  //   { id: 2, head: "chit_id" },
-  //   { id: 3, head: "auction_no" },
-  //   { id: 4, head: "auction_winner" },
-  //   {
-  //     id: 5,
-  //     head: "auction_date",
-  //     transform: (e) => {
-  //       return moment(e).utc().format("DD-MM-YYYY");
-  //     },
-  //   },
-
-  //   {
-  //     id: 6,
-  //     head: "delayed_auction_date",
-  //     transform: (e) => {
-  //       return moment(e).utc().format("DD-MM-YYYY");
-  //     },
-  //   },
-  //   { id: 6, head: "auction_status" },
-  // ];
-
+  const filteredData = allAuctions.filter((e) => {
+    const test = dropDownValue
+      ? e.chit_id?.toLowerCase().includes(dropDownValue?.toLowerCase())
+      : true;
+    return test;
+  });
+  const getAuctionItem = (row) =>
+    filteredData?.find((item) => row === item.auction_id);
   const heading = [
     { id: 1, head: "id", change: (e) => "S.No", transform: (e, i) => i },
     { id: 2, head: "chit_id" },
@@ -156,29 +141,28 @@ const Completed = () => {
     { id: 4, head: "auction_winner" },
     {
       id: 5,
-      head: "auction_date",
+      head: "auction_id",
+      change: () => "Auction Date",
       transform: (row) => {
-        if (row?.delayed_auction_date) return null; // hide if delayed exists
-        return moment(row).utc().format("DD-MM-YYYY");
+        const auctionItem = getAuctionItem(row);
+        return !auctionItem?.delayed_auction_date
+          ? moment(auctionItem?.auction_date).format("DD-MM-YYYY")
+          : "";
       },
     },
     {
       id: 6,
-      head: "delayed_auction_date",
+      head: "auction_id",
+      change: () => "Delayed Auction Date",
       transform: (row) => {
-        if (!row?.delayed_auction_date) return null; // hide if not available
-       return moment(row).utc().format("DD-MM-YYYY");
+        const auctionItem = getAuctionItem(row);
+        return auctionItem?.delayed_auction_date
+          ? moment(auctionItem.delayed_auction_date).format("DD-MM-YYYY")
+          : "";
       },
     },
     { id: 7, head: "auction_status" },
   ];
-
-  const filteredData = allAuctions.filter((e) => {
-    const test = dropDownValue
-      ? e.chit_id?.toLowerCase().includes(dropDownValue?.toLowerCase())
-      : true;
-    return test;
-  });
 
   const auction_details_arr = [
     {
