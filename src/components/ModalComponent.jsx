@@ -90,6 +90,7 @@ const ModalComponent = ({
     comment: "",
   };
   const [individualValue, setIndividualValue] = useState(initialFormData);
+  const [paymentValue, setPaymentValue] = useState(initialFormData);
   const [lotList, setLotList] = useState([]);
   const [fullName, setFullName] = useState([]);
   const [amountValues, setAmountValues] = useState({
@@ -607,7 +608,7 @@ const ModalComponent = ({
           resourceType: "createGroup",
           data: updatedData,
         })
-      ).unwrap();
+      )
       if (response?.data?.status === 200) {
         setSeriesCreation({
           chit_id: "",
@@ -633,8 +634,7 @@ const ModalComponent = ({
         );
       }
     } catch (error) {
-      console.error("Error submitting form:", error);
-    }
+      console.error("Error submitting form:", error);    }
   };
   const handleApprovedDev = async () => {
     try {
@@ -1181,7 +1181,7 @@ const ModalComponent = ({
         desgDeletion: handleAttributeDelete,
         roleDeletion: handleAttributeDelete,
         individualCretion: handleIndividualSubmit,
-        paymentCreation: handlePaymentSubmit,
+        paymentCreation: handlePaymentChargeSubmit,
         suitRemovalCreation:
           handleRemovalSubmit && !selectedData ? handleRemovalSubmit : onSubmit,
       }[selectedProp] || null
@@ -1470,6 +1470,7 @@ const ModalComponent = ({
     }
   };
 
+
   const handleAmountChange = (e) => {
     const { name, value } = e.target;
 
@@ -1519,15 +1520,36 @@ const ModalComponent = ({
     }
   }, [amountValues.basic_amount, amountValues.gst_amount]);
 
-  const handlePaymentSubmit = async () => {
-    const payload = {
-      chit_id: individualValue?.chitId,
-      lot_no: individualValue?.lotNo,
-      amount_type: "Payment",
-      charge_type: selectedCharge,
-      comments: individualValue?.comment,
-      charge_values: Number(individualValue?.amount),
-    };
+   const handlePaymentChargeSubmit = async () => {
+    let payloadData;
+    if (selectedCharge === "Incidental Charge") {
+      payloadData = {
+        chit_id: individualValue?.chitId,
+        lot_no: individualValue?.lotNo,
+        amount_type: "Charges",
+        charge_type: "Incidental Charge",
+        is_igst: isIGST,
+        comments: individualValue?.comment,
+        charge_values: {
+          basic_amt: Number(totalValues?.basic_amount),
+          gst_amt: Number(totalValues?.gst_amount),
+          amount: Number(totalValues?.amount),
+        },
+      };
+    } else {
+      payloadData = {
+        chit_id: individualValue?.chitId,
+        lot_no: individualValue?.lotNo,
+        amount_type: "Charges",
+        charge_type: "P/V Advocate Charge",
+        comments: individualValue?.comment, 
+        charge_values: {
+          basic_amt: Number(totalValues?.basic_amount),
+          gst_amt: Number(totalValues?.gst_amount),
+          amount: Number(totalValues?.amount),
+        },
+      };
+    }
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -1535,18 +1557,17 @@ const ModalComponent = ({
           params: {
             applicant_id: applicantId,
           },
-          data: payload,
+          data: payloadData,
         })
       );
-      setMdOpen(false);
-
-      if (response.payload?.data?.status === 200) {
+      if (response.payload?.data?.status === 201) {
         await dispatch(
           fetchDynamicResource({
             resourceType: "getAllApplications",
           })
         );
         setMdOpen(false);
+        onClose();
         setIndividualValue({
           chitId: "",
           lotNo: "",
@@ -1558,6 +1579,18 @@ const ModalComponent = ({
           advocateFee: "",
           comment: "",
         });
+        setAmountValues({
+          basic_amount: "",
+          gst_amount: "",
+          amount: "",
+        });
+        setTotalValues({
+          basic_amount: "",
+          gst_amount: "",
+          amount: "",
+        });
+        setSelectedCharge("");
+        setIsIGST(false);
       }
     } catch (error) {
       console.error("An error occurred:", error);

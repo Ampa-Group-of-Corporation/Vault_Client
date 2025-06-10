@@ -440,7 +440,6 @@ const ApplicationForm = ({
     created_by: cookies.get("employee_role"),
   });
 
-  console.log(editApplication.ins_due,"selected data from the form,,,,,,")
 
   useEffect(() => {
     if (numberOfPolicy > 0) {
@@ -2125,7 +2124,10 @@ const ApplicationForm = ({
   };
 
   const handleSaveSurety = async () => {
-    if (role !== "General Manager-Development" && rights !== "first_approval") {
+    if (
+      role !== "General Manager-Development" &&
+      role !== "Associates-Development"
+    ) {
       Swal.fire({
         title: "Warning",
         text: "You are not authorized to create an application",
@@ -2181,20 +2183,16 @@ const ApplicationForm = ({
       }),
     };
 
-    let finalData = postData;
-    let headers = {};
+    const finalData = Helpers.createFormData(postData);
+    const headers = {
+      "Content-Type": "multipart/form-data",
+    };
 
-    if (editApplication.surety_type === "others") {
-      finalData = Helpers.createFormData(postData);
-      headers = {
-        "Content-Type": "multipart/form-data",
-      };
-    }
     try {
       const response = await dispatch(
         createDynamicResource({
           resourceType: `updateSuretyDetails/${editApplication?.applicant_id}`,
-          data: postData,
+          data: finalData,
           header: headers,
         })
       ).unwrap();
@@ -2532,35 +2530,35 @@ const ApplicationForm = ({
   };
 
   const handleSubmit = async () => {
-    if (
-      role !== "Senior Manager-Human Resource" &&
-      role !== "Admin" &&
-      role !== "Associates-Development" &&
-      role !== "General Manager-Human Resource"
-    ) {
-      Swal.fire({
-        title: "Warning",
-        text: "You are not authorized to create an application",
-        icon: "warning",
-        confirmButtonText: "Ok",
-      });
-      return;
-    }
+    // if (
+    //   role !== "Senior Manager-Human Resource" &&
+    //   role !== "Admin" &&
+    //   role !== "Associates-Development" &&
+    //   role !== "General Manager-Human Resource"
+    // ) {
+    //   Swal.fire({
+    //     title: "Warning",
+    //     text: "You are not authorized to create an application",
+    //     icon: "warning",
+    //     confirmButtonText: "Ok",
+    //   });
+    //   return;
+    // }
 
-    const isValid = validationData(
-      newHrData,
-      [
-        "spouse_name",
-        "aadhar_no",
-        "email",
-        "pincode",
-        "mobile_no",
-        "pan_number",
-      ],
-      { selectedStatus }
-    );
+    // const isValid = validationData(
+    //   newHrData,
+    //   [
+    //     "spouse_name",
+    //     "aadhar_no",
+    //     "email",
+    //     "pincode",
+    //     "mobile_no",
+    //     "pan_number",
+    //   ],
+    //   { selectedStatus }
+    // );
 
-    if (!isValid) return;
+    // if (!isValid) return;
 
     const postData = {
       ...newHrData,
@@ -3696,7 +3694,7 @@ const ApplicationForm = ({
                         value={selectedData[0]?.groupDetails.min_prize_amount}
                       />
                     </Grid>
-                    {selectedData[1]?.auction_status === "Delayed Auction" && (
+                    {/* {selectedData[1]?.auction_status === "Delayed Auction" && ( */}
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <DateComponent
                           label={"Delayed Auction Date"}
@@ -3710,7 +3708,7 @@ const ApplicationForm = ({
                           }}
                         />
                       </Grid>
-                    )}
+                    {/* )} */}
                   </Grid>
                 )}
               {selected === "participants_details" &&
@@ -3818,6 +3816,8 @@ const ApplicationForm = ({
                             })
                           }
                           size={"small"}
+                          disabled={[true]}
+                          index={0}
                         />
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
@@ -3833,6 +3833,8 @@ const ApplicationForm = ({
                             })
                           }
                           size={"small"}
+                          disabled={[true]}
+                          index={0}
                         />
                       </Grid>
                     </Grid>
@@ -6340,12 +6342,16 @@ const ApplicationForm = ({
                               checkLabel="Yes"
                               checked={newHrData.ot_applicable === "yes"}
                               onChange={handleInputChange}
+                              disabled={[true]}
+                              index={0}
                             />
                             <CheckBoxComponent
                               name="ot_applicable"
                               checkLabel="No"
                               checked={newHrData.ot_applicable === "no"}
                               onChange={handleInputChange}
+                              disabled={[true]}
+                              index={0}
                             />
                           </div>
                         </Grid>
@@ -7595,12 +7601,16 @@ const ApplicationForm = ({
                               checkLabel="Yes"
                               checked={editApplication.ot_applicable === "yes"}
                               onChange={handleApplicationEdit}
+                              disabled={[true]}
+                          index={0}
                             />
                             <CheckBoxComponent
                               name="ot_applicable"
                               checkLabel="No"
                               checked={editApplication.ot_applicable === "no"}
                               onChange={handleApplicationEdit}
+                              disabled={[true]}
+                          index={0}
                             />
                           </div>
                         </Grid>
@@ -8030,15 +8040,30 @@ const ApplicationForm = ({
                               ) : role === "General Manager-Development" &&
                                 selectedData?.surety_type !== null &&
                                 selectedData?.app_first_approval == false ? (
-                                <Box
-                                  sx={{ float: "right" }}
-                                  onClick={handleFirstApproval}
+                                <div
+                                  style={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "flex-end",
+                                    gap: "1rem",
+                                  }}
                                 >
-                                  <SubmitButton
-                                    text={"First Approve"}
-                                    buttonStyle={{ background: success }}
-                                  />
-                                </Box>
+                                  <Box
+                                    sx={{ float: "right" }}
+                                    onClick={handleSaveSurety}
+                                  >
+                                    <SubmitButton text={"Update"} />
+                                  </Box>
+                                  <Box
+                                    sx={{ float: "right" }}
+                                    onClick={handleFirstApproval}
+                                  >
+                                    <SubmitButton
+                                      text={"First Approve"}
+                                      buttonStyle={{ background: success }}
+                                    />
+                                  </Box>
+                                </div>
                               ) : role === "General Manager-Development" &&
                                 selectedData?.surety_type == null ? (
                                 <Box
@@ -8046,14 +8071,6 @@ const ApplicationForm = ({
                                   onClick={handleSaveSurety}
                                 >
                                   <SubmitButton text={"Submit"} />
-                                </Box>
-                              ) : role === "General Manager-Development" &&
-                                selectedData?.surety_type == null ? (
-                                <Box
-                                  sx={{ float: "right" }}
-                                  onClick={handleSaveSurety}
-                                >
-                                  <SubmitButton text={"Update"} />
                                 </Box>
                               ) : null}
                             </Grid>
@@ -9870,6 +9887,8 @@ const ApplicationForm = ({
                               }
                               checkLabel={""}
                               size={"medium"}
+                              disabled={[true]}
+                          index={0}
                             />
                           </Grid>
                           {finalPaymentSurety?.other_settlement === true && (

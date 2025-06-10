@@ -19,7 +19,7 @@ import {
   Box,
   Grid,
   Checkbox,
-  useTheme
+  useTheme,
 } from "@mui/material";
 import Loader from "./loader/Loader";
 import DropDown from "./DropDown";
@@ -68,6 +68,7 @@ const TableComponent = ({
   checkedArray = [],
   checkString,
   onClick,
+  checkBoxDisabled,
   // currentPage,
   // limit,
   // totalPages,
@@ -111,6 +112,17 @@ const TableComponent = ({
       date: { ...prev.date, [key]: value },
     }));
   };
+
+  //  const checkBoxDisabledArray = checkBoxDisabled?.map((item) => {
+  //   item.installment_dues?.forEach((due) => {
+  //     due.ins_final_approval = true;
+  //   });
+  //   return item; // Return the updated item
+  // });
+  const allFinalApprovals = checkBoxDisabled?.map((row) =>
+    row.installment_dues?.map((due) => due.ins_final_approval)
+  );
+
   const filteredRows =
     rows?.filter((row) => {
       const searchFilters =
@@ -176,12 +188,10 @@ const TableComponent = ({
     return filteredRows;
   }, [filteredRows, sortConfig]);
 
-  
   const paginatedRows = sortedFilteredRows.slice(
     (currentPage - 1) * rowsPerPage,
     currentPage * rowsPerPage
   );
-
 
   const handleRowsPerPageChange = (event) => {
     setRowsPerPage(parseInt(event.target.value, 10));
@@ -264,13 +274,10 @@ const TableComponent = ({
           {(filterOptions?.dropdownFields?.length ||
             filterOptions?.searchFields?.length ||
             filterOptions?.datePickerFields?.length) > 0 && (
-              <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
-                <TouchButton
-                  error
-                  text={"Reset"}
-                  onClick={handleReset} />
-              </Grid>
-            )}
+            <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
+              <TouchButton error text={"Reset"} onClick={handleReset} />
+            </Grid>
+          )}
         </Grid>
       </Box>
 
@@ -329,13 +336,10 @@ const TableComponent = ({
             {(filterOptions?.dropdownFields?.length ||
               filterOptions?.searchFields?.length ||
               filterOptions?.datePickerFields?.length) > 0 && (
-                <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
-                  <TouchButton
-                    error
-                    text={"Reset"}
-                    onClick={handleReset} />                
-                    </Grid>
-              )}
+              <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
+                <TouchButton error text={"Reset"} onClick={handleReset} />
+              </Grid>
+            )}
           </Grid>
         </Box>
         <Table stickyHeader aria-label="sticky table">
@@ -395,6 +399,7 @@ const TableComponent = ({
                               }
                               onChange={handleSelectAll}
                               onClick={(e) => e.stopPropagation()}
+                              // disabled={true}
                             />
                           )}
                           S.No
@@ -537,6 +542,8 @@ const TableComponent = ({
                                 handleSelectRow(row, row[checkString])
                               }
                               onClick={(e) => e.stopPropagation()}
+                              disabled={allFinalApprovals}
+                              index={rowIndex}
                             />
                           )}
                           <Typography sx={{ padding: "0.5rem" }}>
@@ -568,10 +575,10 @@ const TableComponent = ({
                                 row?.status === "Approved"
                                   ? "green"
                                   : row?.status === "Rejected"
-                                    ? "#cc0000"
-                                    : row?.status === "Pending"
-                                      ? "rgb(228, 187, 109)"
-                                      : null, // default color for undefined status
+                                  ? "#cc0000"
+                                  : row?.status === "Pending"
+                                  ? "rgb(228, 187, 109)"
+                                  : null, // default color for undefined status
                             }}
                           />
                           <Typography
@@ -589,7 +596,7 @@ const TableComponent = ({
                       ) : e?.transform ? (
                         e?.transform(row[e.head], rowIndex)
                       ) : (
-                        row?.[Helpers.transform(e.head)] 
+                        row?.[Helpers.transform(e.head)]
                       )}
                     </TableCell>
                   ))}
@@ -643,8 +650,8 @@ const TableComponent = ({
             [theme.breakpoints.down(650)]: {
               flexDirection: "column",
               marginTop: "1rem",
-              gap: "1rem"
-            }
+              gap: "1rem",
+            },
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
@@ -657,11 +664,11 @@ const TableComponent = ({
               size="small"
               sx={{
                 "& .css-jedpe8-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input":
-                {
-                  padding: "3.5px 9px",
-                  border: "1px solid whitesmoke",
-                  color: "whitesmoke",
-                },
+                  {
+                    padding: "3.5px 9px",
+                    border: "1px solid whitesmoke",
+                    color: "whitesmoke",
+                  },
                 "& .css-hfutr2-MuiSvgIcon-root-MuiSelect-icon": {
                   color: "whitesmoke",
                 },
