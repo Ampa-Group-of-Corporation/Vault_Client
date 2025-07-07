@@ -3684,8 +3684,8 @@ const ApplicationForm = ({
                         label={"Min Bid Amount"}
                         size={"small"}
                         value={
-                          selectedData[0]?.groupDetails.min_bid_amount ||
-                          selectedData?.groupDetails.min_bid_amount
+                          selectedData[0]?.groupDetails?.min_bid_amount ||
+                          selectedData?.groupDetails?.min_bid_amount
                         }
                       />
                     </Grid>
@@ -4230,6 +4230,31 @@ const ApplicationForm = ({
                     </Grid>
                   </Grid>
                 </div>
+              )}
+              {selected === "case_details" && (
+                <Grid container spacing={2} p={3}>
+                  <h2> Case Details</h2>
+                </Grid>
+              )}
+              {selected === "lawyer_details" && (
+                <Grid container spacing={2} p={3}>
+                  <h2> Lawyer Details</h2>
+                </Grid>
+              )}
+              {selected === "case_proceeding_details" && (
+                <Grid container spacing={2} p={3}>
+                  <h2> Case Proceeding Details</h2>
+                </Grid>
+              )}
+              {selected === "guarantor_details" && (
+                <Grid container spacing={2} p={3}>
+                  <h2> Guarantor Details</h2>
+                </Grid>
+              )}
+              {selected === "case_document_details" && (
+                <Grid container spacing={2} p={3}>
+                  <h2> Case Document Details</h2>
+                </Grid>
               )}
               {selected === "payment_due_details" && (
                 <Grid container spacing={2} p={3}>
@@ -7039,6 +7064,7 @@ const ApplicationForm = ({
                             onChange={handleApplicationEdit}
                             required
                             errorText="Invalid age"
+                            disabled
                           />
                         </Grid>
                       )}

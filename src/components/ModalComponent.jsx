@@ -25,6 +25,7 @@ import local from "../utills/LocalDatabase";
 import Swal from "sweetalert2";
 import { background_color } from "../utills/style";
 
+
 const ModalComponent = ({
   open,
   onClose,
@@ -129,7 +130,6 @@ const ModalComponent = ({
     }));
   };
   const handleBankDetailSave = () => {
-    console.log(bankDetails, "bankdetails submited successfully");
     setBankDetails({
       name: "",
       branch: "",
@@ -205,6 +205,7 @@ const ModalComponent = ({
   const [consetForm, setConsentForm] = useState({
     payment_consent: "",
   });
+  const [formKey, setFormKey] = useState(0);
 
   const handleConsentFormChange = (e) => {
     const { name, value } = e.target;
@@ -259,7 +260,7 @@ const ModalComponent = ({
       const filteredApplications = applications.filter(
         (application) =>
           application.chit_id?.toLowerCase() ===
-          selectedChitId?.toLowerCase() &&
+            selectedChitId?.toLowerCase() &&
           application.app_first_approval === true &&
           application.app_final_approval === true
       );
@@ -300,7 +301,7 @@ const ModalComponent = ({
       const filteredApplication = applications.find(
         (application) =>
           application.chit_id?.toLowerCase() ===
-          selectedChitId?.toLowerCase() &&
+            selectedChitId?.toLowerCase() &&
           application.lot_no?.toLowerCase() === code?.toLowerCase() &&
           application.app_first_approval === true &&
           application.app_final_approval === true
@@ -545,29 +546,72 @@ const ModalComponent = ({
     }
   };
 
+  // const handleChange = (e) => {
+  //   const { name, value } = e.target;
+
+  //   if (name === "amount") {
+  //     setConvertAmount(value);
+  //   } else {
+  //     setSeriesCreation({ ...seriesCreation, [name]: value });
+  //   }
+  // };
+
+  const MAX_MEMBER_LIMIT = 100;
+
   const handleChange = (e) => {
     const { name, value } = e.target;
 
     if (name === "amount") {
       setConvertAmount(value);
+      setSeriesCreation((prev) => ({ ...prev, amount: value }));
+    } else if (name === "monthly_due") {
+      const amount = Number(seriesCreation.amount || convertAmount || 0);
+      const monthlyDue = Number(value);
+
+      if (value && monthlyDue > amount) {
+        return;
+      }
+
+      setSeriesCreation((prev) => ({ ...prev, monthly_due: value }));
+    } else if (name === "member") {
+      const memberCount = Number(value);
+
+      if (value && (memberCount <= 0 || memberCount > MAX_MEMBER_LIMIT)) {
+        return;
+      }
+
+      setSeriesCreation((prev) => ({ ...prev, member: value }));
     } else {
-      setSeriesCreation({ ...seriesCreation, [name]: value });
+      setSeriesCreation((prev) => ({ ...prev, [name]: value }));
     }
   };
 
   const StringToNumberic = (e) => {
     const { value, name } = e.target;
     if (name !== "chit_id") return;
+
     if (/\s/.test(value)) return;
+
+    if (/[^a-zA-Z0-9.]/.test(value)) return;
+
     if (value === "") {
-      setSeriesCreation({ ...seriesCreation, chit_id: "" });
+      setSeriesCreation((prev) => ({
+        ...prev,
+        chit_id: "",
+        monthly_due: "",
+      }));
       setConvertAmount(0);
       return;
     }
 
     const alphabets = value.match(/[a-zA-Z]/g) || [];
     if (alphabets.length > 1) return;
-    setSeriesCreation({ ...seriesCreation, chit_id: value });
+
+    setSeriesCreation((prev) => ({
+      ...prev,
+      chit_id: value,
+      monthly_due: "",
+    }));
 
     if (alphabets.length === 1 && /^[0-9]*\.?[0-9]*[a-zA-Z]$/.test(value)) {
       const convertedValue = Helpers.convertToNumericValue(value);
@@ -597,19 +641,21 @@ const ModalComponent = ({
       chit_id: `MC${seriesCreation.chit_id}`.toUpperCase(),
       amount: convertAmount,
       created_by: role,
-      updated_by: role,
+      // updated_by: role,
       is_group_fee: true,
       is_transferfee: true,
       is_employee_chit: isIGST,
     };
+
     try {
       const response = await dispatch(
         createDynamicResource({
           resourceType: "createGroup",
           data: updatedData,
         })
-      )
-      if (response?.data?.status === 200) {
+      );
+
+      if (response?.payload.data.status === 200) {
         setSeriesCreation({
           chit_id: "",
           amount: "",
@@ -618,12 +664,16 @@ const ModalComponent = ({
           duration_type: "",
           branch: "",
         });
+        setConvertAmount("");
+        onClose();
         setIsIGST(false);
+        setFormKey((prev) => prev + 1);
         await dispatch(
           fetchDynamicResource({
             resourceType: "getGroups",
           })
         );
+        onClose();
         await dispatch(fetchDynamicResource({ resourceType: "getAllChits" }));
         onClose();
         update();
@@ -634,7 +684,8 @@ const ModalComponent = ({
         );
       }
     } catch (error) {
-      console.error("Error submitting form:", error);    }
+      console.error("Error submitting form:", error);
+    }
   };
   const handleApprovedDev = async () => {
     try {
@@ -1120,11 +1171,30 @@ const ModalComponent = ({
     );
   };
 
+  const handleClearForm = () => {
+    setSeriesCreation({
+      chit_id: "",
+      amount: "",
+      monthly_due: "",
+      member: "",
+      duration_type: "",
+      branch: "",
+    });
+    setConvertAmount("");
+    setIsIGST(false);
+    setFormKey((prev) => prev + 1);
+  };
+
   const getCancelAction = (selectedProp) =>
     selectedProp === "auction_winner_details"
       ? rejectSubmit
       : selectedProp === "transferCreation"
       ? handleCancelRequest
+      : selectedProp === "seriesCretion"
+      ? () => {
+          handleClearForm();
+          onClose();
+        }
       : onClose;
 
   const getActionHandler = (selectedProp, role, selectedData) => {
@@ -1379,7 +1449,6 @@ const ModalComponent = ({
   const applicantId = selectedApplication?.applicant_id;
 
   const handleIndividualSubmit = async () => {
-    console.log(individualValue,"individualValue")
     let payloadData;
     if (selectedCharge === "Notice Charge") {
       payloadData = {
@@ -1470,7 +1539,6 @@ const ModalComponent = ({
     }
   };
 
-
   const handleAmountChange = (e) => {
     const { name, value } = e.target;
 
@@ -1520,7 +1588,7 @@ const ModalComponent = ({
     }
   }, [amountValues.basic_amount, amountValues.gst_amount]);
 
-   const handlePaymentChargeSubmit = async () => {
+  const handlePaymentChargeSubmit = async () => {
     let payloadData;
     if (selectedCharge === "Incidental Charge") {
       payloadData = {
@@ -1542,7 +1610,7 @@ const ModalComponent = ({
         lot_no: individualValue?.lotNo,
         amount_type: "Charges",
         charge_type: "P/V Advocate Charge",
-        comments: individualValue?.comment, 
+        comments: individualValue?.comment,
         charge_values: {
           basic_amt: Number(totalValues?.basic_amount),
           gst_amt: Number(totalValues?.gst_amount),
@@ -2292,7 +2360,7 @@ const ModalComponent = ({
               </Grid>
             )}
             {selectedProp === "seriesCretion" && (
-              <Grid container spacing={2}>
+              <Grid container spacing={2} key={formKey}>
                 <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                   <DropDown
                     isSearch
@@ -2301,7 +2369,7 @@ const ModalComponent = ({
                     data={local.Branch}
                     onChange={handleChange}
                     name={"branch"}
-                    value={selectedData?.branch || seriesCreation?.branch}
+                    value={selectedData?.branch || seriesCreation?.branch || ""}
                   />
                 </Grid>
                 <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -2309,7 +2377,8 @@ const ModalComponent = ({
                     name={"chit_id"}
                     value={
                       selectedData?.chit_id ||
-                      seriesCreation?.chit_id.toUpperCase()
+                      seriesCreation?.chit_id.toUpperCase() ||
+                      ""
                     }
                     isLabel
                     label={"Series"}
@@ -2323,7 +2392,7 @@ const ModalComponent = ({
                   <InputComponent
                     isLabel
                     label={"Amount"}
-                    value={selectedData?.amount || convertAmount}
+                    value={selectedData?.amount || convertAmount || ""}
                     size={"small"}
                     // onChange={handleChange}
                     name={"amount"}
@@ -2334,7 +2403,9 @@ const ModalComponent = ({
                     isLabel
                     label={"Monthly Due"}
                     value={
-                      selectedData?.monthly_due || seriesCreation?.monthly_due
+                      selectedData?.monthly_due ||
+                      seriesCreation?.monthly_due ||
+                      ""
                     }
                     number
                     size={"small"}
@@ -2352,7 +2423,8 @@ const ModalComponent = ({
                     onChange={handleChange}
                     value={
                       selectedData?.duration_type ||
-                      seriesCreation?.duration_type
+                      seriesCreation?.duration_type ||
+                      ""
                     }
                   />
                 </Grid>
@@ -2364,7 +2436,7 @@ const ModalComponent = ({
                     onChange={handleChange}
                     name={"member"}
                     number
-                    value={selectedData?.member || seriesCreation?.member}
+                    value={selectedData?.member || seriesCreation?.member || ""}
                   />
                 </Grid>
                 <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -4144,6 +4216,30 @@ const ModalComponent = ({
                 </Grid>
               </Grid>
             )}
+            {/* {selectedProp === "recoveryCreation" && (
+              <Grid container spacing={2}>
+                 <Card
+                    sx={{
+                      background: background_color,
+                      backdropFilter: "blur(10px)",
+                      width: "760px",
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                    }}
+                  >
+                    <ApplicationForm
+                      // configrationText={"group_update"}
+                      data={arr}
+                      hoverIndex={hoverIndex}
+                      setHoverIndex={setHoverIndex}
+                      modalForm
+                      selectedData={modelCreation}
+                      closeModal={setModelCreation}
+                    />
+                  </Card>
+                </Grid>
+             )} */}
           </Box>
           <Box
             sx={{

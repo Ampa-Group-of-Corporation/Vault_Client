@@ -105,11 +105,6 @@ const Router = () => {
           ...local.development,
           ...local.individual,
         ]),
-        buildPrivateRoute("development/spinner", <Spinner />, [
-          ...local.development,
-          ...local.individual,
-          ...local.collection,
-        ]),
         buildPrivateRoute("development/branch", <Branch />, local.adminResource),
         buildPrivateRoute("/collection/dues", <Dues />, [
           ...local.individual,
