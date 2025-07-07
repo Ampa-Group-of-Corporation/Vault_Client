@@ -21,7 +21,6 @@ const developmentRoute = [
       { id: 28, route: "/development/application", text: "Application" },
       { id: 29, route: "/development/proposed", text: "Proposed" },
       { id: 30, route: "/development/reports", text: "Reports" },
-      { id: 13, route: "/development/spinner", text: "Spinner" },
     ],
   },
 ];

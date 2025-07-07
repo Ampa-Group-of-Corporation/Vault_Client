@@ -204,6 +204,7 @@ const ChangePassword = () => {
               value={empList.mobile_no}
               onChange={handleInputChange}
               prefix={"+91"}
+              disabled
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -220,6 +221,7 @@ const ChangePassword = () => {
               }}
               value={empList.email}
               onChange={handleInputChange}
+              disabled
             />
           </Grid>
           <Grid item lg={12} md={12} sm={12} xs={12}>

@@ -2,10 +2,13 @@ import React, { useState, useEffect } from "react";
 import TableComponent from "./TableComponent";
 import { Box, Button, Card, Dialog, Grid } from "@mui/material";
 import SearchComponent from "./SearchComponent";
-import DateComponent from "./DateComponent";
 import DropDown from "./DropDown";
 import { background_color, bg_color } from "../utills/style";
-import { fetchDynamicResource } from "../redux/resourceSlice";
+import {
+  deleteDynamicResource,
+  fetchDynamicResource,
+  getResourceCode,
+} from "../redux/resourceSlice";
 import { useDispatch, useSelector } from "react-redux";
 import moment from "moment/moment";
 import SubmitButton from "./Buttons/SubmitButton";
@@ -17,26 +20,34 @@ import { IoIosArrowBack } from "react-icons/io";
 import { HiUserRemove } from "react-icons/hi";
 import local from "../utills/LocalDatabase";
 import TouchButton from "./Buttons/TouchButton";
+import { Delete } from "@mui/icons-material";
+import Swal from "sweetalert2";
+import { toast } from "react-toastify";
+import Cookies from "universal-cookie";
+import TooltipHover from "../utills/Tooltip";
 
 const EmployeeList = () => {
   const [selectedSeries, setSelectedSeries] = useState(false);
   const [subModules, setSubModules] = useState("");
   const [showForm, setShowForm] = useState(false);
-  const getAllbranches = useSelector(
-    (state) => state.resource.globalStore.getAllBranches
+  const getAllbranches = useSelector((state) =>
+    getResourceCode(state, "getAllBranches")
   );
-  const employee = useSelector(
-    (state) => state.resource.globalStore.getAllEmployees
+  const employee = useSelector((state) =>
+    getResourceCode(state, "getAllEmployees")
   );
-  const getallAttribute = useSelector(
-    (state) => state.resource.globalStore.getAllEmployeeAttributes
+  const getallAttribute = useSelector((state) =>
+    getResourceCode(state, "getAllEmployeeAttributes")
   );
   const loading = useSelector((state) => state.resource.loading);
   const [selectedDate, setSelectedDate] = useState(null);
   const [employeeType, setEmployeeType] = useState(false);
   const [search, setSearch] = useState(null);
   const [hoverIndex, setHoverIndex] = useState(null);
+  const [employeeId, setEmployeeId] = useState(null);
   const dispatch = useDispatch();
+  const cookies = new Cookies();
+  const empId = cookies.get("emp_id");
 
   const branchList = getAllbranches?.branches?.map((item) => ({
     id: item.id,
@@ -44,22 +55,35 @@ const EmployeeList = () => {
   }));
 
   const employeeList = [
-    { id: 1, name: "Active Employee" },
-    { id: 2, name: "Relived Employee" },
+    { id: 1, name: "Active", label: "Active Employee" },
+    { id: 2, name: "Relieved", label: "Relieved Employee" },
   ];
 
   const arr = [
     {
       icon: (
-        <FaUser size={hoverIndex === 0 ? 25 : 20} color="rgb(228, 187, 109)" />
+        <TooltipHover
+          title={"Personal Details"}
+          icon={
+            <FaUser
+              size={hoverIndex === 0 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
+        />
       ),
       name: "personal_details",
     },
     {
       icon: (
-        <FaAddressCard
-          size={hoverIndex === 1 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Address Details"}
+          icon={
+            <FaAddressCard
+              size={hoverIndex === 1 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "address_details",
@@ -67,25 +91,43 @@ const EmployeeList = () => {
 
     {
       icon: (
-        <FaTv size={hoverIndex === 2 ? 25 : 20} color="rgb(228, 187, 109)" />
+        <TooltipHover
+          title={"Roles & Rights"}
+          icon={
+            <FaTv
+              size={hoverIndex === 2 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
+        />
       ),
       name: "roles&rights",
     },
 
     {
       icon: (
-        <IoDocumentAttach
-          size={hoverIndex === 3 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Document Details"}
+          icon={
+            <IoDocumentAttach
+              size={hoverIndex === 3 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "document_details",
     },
     {
       icon: (
-        <HiUserRemove
-          size={hoverIndex === 4 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Relieving Details"}
+          icon={
+            <HiUserRemove
+              size={hoverIndex === 4 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "relieving_details",
@@ -104,7 +146,7 @@ const EmployeeList = () => {
         })
       );
     }
-  }, [dispatch,employee]);
+  }, [dispatch, employee]);
 
   useEffect(() => {
     if (!getallAttribute) {
@@ -114,7 +156,7 @@ const EmployeeList = () => {
         })
       );
     }
-  }, [dispatch,getallAttribute]);
+  }, [dispatch, getallAttribute]);
 
   const date = selectedDate
     ? moment(selectedDate?.target?.value).format("DD-MM-YYYY")
@@ -127,27 +169,44 @@ const EmployeeList = () => {
     [day, month, year] = value.split("-");
   }
 
-  const handleDateChange = (date) => {
-    if (date?.target?.value) {
-      setSelectedDate(moment(date.target.value).format("YYYY-MM-DD"));
-    } else {
-      setSelectedDate(moment(date).format("YYYY-MM-DD"));
-    }
-  };
+  // const filteredUsers = employee?.filter((e) => {
+  //   const formattedDate = selectedDate
+  //     ? moment(selectedDate).format("DD-MM-YYYY")
+  //     : null;
+  //   const joiningDate = formattedDate
+  //     ? moment(e?.date_of_joining).format("DD-MM-YYYY") === formattedDate
+  //     : true;
+  //   const BranchList =
+  //     !subModules || subModules === "All" || e.branch === subModules;
+  //   const EmployeeNames =
+  //     !search || e.full_name.toLowerCase().includes(search.toLowerCase());
+
+  //   return BranchList && EmployeeNames && joiningDate;
+  // });
 
   const filteredUsers = employee?.filter((e) => {
     const formattedDate = selectedDate
       ? moment(selectedDate).format("DD-MM-YYYY")
       : null;
+
     const joiningDate = formattedDate
       ? moment(e?.date_of_joining).format("DD-MM-YYYY") === formattedDate
       : true;
+
     const BranchList =
       !subModules || subModules === "All" || e.branch === subModules;
+
     const EmployeeNames =
       !search || e.full_name.toLowerCase().includes(search.toLowerCase());
 
-    return BranchList && EmployeeNames && joiningDate;
+    const employeeStatusMatch = (() => {
+      if (!employeeType || employeeType === "") return true;
+      if (employeeType === "Active") return e.is_active === true;
+      if (employeeType === "Relieved") return e.is_active === false;
+      return true;
+    })();
+
+    return BranchList && EmployeeNames && joiningDate && employeeStatusMatch;
   });
 
   const handleSubModuleChange = (e) => {
@@ -158,11 +217,69 @@ const EmployeeList = () => {
     setSearch(e.target.value);
   };
 
+  const handleEmployeeTypeChange = (e) => {
+    setSelectedSeries(e);
+    setShowForm(true);
+    setEmployeeId(e?.emp_id);
+  };
+
+  const handleDeleteOpen = async () => {
+    const passwordResult = await Swal.fire({
+      title: "Authentication Required",
+      text: "Enter your password to confirm deletion",
+      input: "password",
+      inputPlaceholder: "Enter password",
+      inputAttributes: {
+        autocapitalize: "off",
+        autocorrect: "off",
+      },
+      showCancelButton: true,
+      confirmButtonText: "Delete",
+      inputValidator: (value) => {
+        if (!value) return "Password is required!";
+      },
+    });
+
+    if (!passwordResult.isConfirmed) return;
+    const enteredPassword = passwordResult.value;
+
+    try {
+      const fetchEmp = await dispatch(
+        fetchDynamicResource({
+          resourceType: `getSelectedEmployee?emp_id=${empId}`,
+        })
+      );
+
+      const empData = fetchEmp?.payload?.data;
+      if (enteredPassword !== empData.password) {
+        toast.error("Password does not match employee record.");
+        return;
+      }
+      const deleteResponse = await dispatch(
+        deleteDynamicResource({
+          resourceType: "deleteEmployee",
+          params: {
+            emp_id: employeeId,
+          },
+        })
+      );
+      if (deleteResponse?.payload?.data?.status === 200) {
+        await dispatch(
+          fetchDynamicResource({ resourceType: "getAllEmployees" })
+        );
+      } else {
+        console.error("Delete failed:", deleteResponse);
+      }
+    } catch (err) {
+      console.error("Error:", err);
+    }
+  };
+
   const handleReset = () => {
     setSubModules("");
     setSearch("");
     setSelectedDate(null);
-    setEmployeeType("")
+    setEmployeeType("");
   };
 
   return (
@@ -202,7 +319,7 @@ const EmployeeList = () => {
                   />
                 </Grid>
                 <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
-                <DropDown
+                  <DropDown
                     isLabel
                     label={"Employee Type"}
                     isSearch
@@ -212,11 +329,7 @@ const EmployeeList = () => {
                   />
                 </Grid>
                 <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
-                  <TouchButton
-                    text={"Reset"}
-                    error
-                    onClick={handleReset}
-                  />
+                  <TouchButton text={"Reset"} error onClick={handleReset} />
                 </Grid>
               </Grid>
               {loading ? (
@@ -234,17 +347,13 @@ const EmployeeList = () => {
                 <TableComponent
                   heading={local.empheadings}
                   rows={filteredUsers}
-                  selectedData={(e) => {
-                    setSelectedSeries(e);
-                    setShowForm(true);
-                  }}
+                  selectedData={handleEmployeeTypeChange}
                   openModal
                   checkBox
                 />
               )}
             </Box>
           )}
-
           {showForm && (
             <Box p={3}>
               <Button
@@ -264,7 +373,21 @@ const EmployeeList = () => {
               >
                 Back
               </Button>
-
+              <Button
+                variant="outlined"
+                startIcon={<Delete />}
+                sx={{
+                  borderColor: "white",
+                  color: "white",
+                  "&:hover": {
+                    borderColor: "white",
+                  },
+                  float: "right",
+                }}
+                onClick={handleDeleteOpen}
+              >
+                Delete
+              </Button>
               <ApplicationForm
                 data={arr}
                 configrationText={"application_update"}

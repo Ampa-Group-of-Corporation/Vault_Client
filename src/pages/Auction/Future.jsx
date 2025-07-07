@@ -33,13 +33,9 @@ import { useFlash } from "../../middleware/FlashContext";
 
 const Future = () => {
   const [hoverIndex, setHoverIndex] = useState(null);
-  // const [currentPage,setCurrentPage] = useState(1)
-  // const [limit,setLimit] = useState(10)
-  // const [totalPages,setTotalPages] = useState (1)
   const [selectedAuction, setSelectedAuction] = useState(false);
   const [allAuctions, setAllAuctions] = useState([]);
   const [getAllParticipants, setGetAllParticipants] = useState([]);
-  console.log("getAllParticipants...", getAllParticipants);
 
   const getAllChits = useSelector(
     (state) => getResourceCode(state, "getAllChits")
@@ -77,6 +73,8 @@ const Future = () => {
   const [auctionInstallmentSummary, setAuctionInstallmentSummary] = useState(
     []
   );
+  const [filterMonth, setFilterMonth] = useState(Number);
+
   const [spinnerWinner, setSpinnerWinner] = useState(null);
   const [rejectConfirmation, setRejectConfirmation] = useState(false);
   const [todayParticipantPayload, setTodayParticipantPayload] = useState(false);
@@ -104,15 +102,6 @@ const Future = () => {
       head: "auction_status",
       transform: (e) => Helpers.toCapitalize(e),
     },
-    // {
-    //   id: 5,
-    //   head: "auction_status",
-    //   change: (e) => {
-    //     return e.auction_status === "Completed" && e.delayed_auction_date
-    //       ? e.delayed_auction_date
-    //       : e.auction_date
-    //   },
-    // },
   ];
 
   console.log(auctionInstallmentSummary, "auctionInstallmentSummary");
@@ -884,7 +873,6 @@ const Future = () => {
       return toast.error("Please select Members ");
     }
     const payload = validateSelectedParticipants()?.map((res) => {
-      console.log(res, "validateSelectedParticipants=-=-=-");
       return {
         full_name: res?.full_name,
         lot_no: res?.lot_no,
@@ -1023,12 +1011,16 @@ const Future = () => {
                 <TableComponent
                   checkBox
                   heading={byLotHeading}
-                  rows={auctionInstallmentSummary}
+                  // rows={auctionInstallmentSummary}
+                  rows={auctionInstallmentSummary.filter(
+                    (item) =>
+                      item.surety_type !== "undertaking" &&
+                      item.undertaking_months >= filterMonth
+                  )}
                   checkedArray={getAllParticipants}
                   setSelectedRowData={setSelectedRowData}
                   selectedCheckRowData={selectedRowData}
                   checkString={"applicant_id"}
-                 
                 />
                 <Box sx={{ display: "flex", gap: "5px" }}>
                   <TouchButton
