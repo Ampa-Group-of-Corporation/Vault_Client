@@ -92,7 +92,10 @@ const Application = () => {
   );
   const applications = useSelector(
     (state) => getResourceCode(state, "getAllApplications")
-    // state.resource.globalStore.getAllApplications
+  );
+
+   const group = useSelector(
+    (state) => getResourceCode(state, "getGroups")
   );
 
   const getMainApplication = useSelector((state) =>
@@ -177,6 +180,12 @@ const Application = () => {
       dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
     }
   }, [dispatch, applications]);
+
+  useEffect(() => {
+    if (!group) {
+      dispatch(fetchDynamicResource({ resourceType: "getGroups" }));
+    }
+  }, [dispatch, group]);
 
   useEffect(() => {
     if (!getAllBranch) {

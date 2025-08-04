@@ -454,7 +454,6 @@ const duration = [
   { id: 3, name: "fortnight" },
 ];
 
-
 const Reports = [
   {
     category: "Application",
@@ -465,7 +464,7 @@ const Reports = [
     items: [
       { id: 1, name: "Closing Balance" },
       { id: 2, name: "General Ledger" },
-    ]
+    ],
   },
   {
     category: "Development",
@@ -513,41 +512,6 @@ const Reports = [
     ],
   },
 ];
-const allAplicationHeading = [
-  // { id: 1, head: "id" },
-  { id: 2, head: "lot_no" },
-  { id: 3, head: "branch" },
-  { id: 4, head: "chit_id" },
-  { id: 5, head: "full_name", change: () => "Member Name" },
-  { id: 6, head: "ins_no" },
-  { id: 8, head: "ins_due" },
-];
-const paidHeading = [
-  // { id: 1, head: "id" },
-  { id: 1, head: "receipt_no", change: () => "Receipt No" },
-  { id: 2, head: "lot_no" },
-  {
-    id: 3,
-    head: "ins_paid_date",
-    change: () => "Paid Date",
-    transform: (e) => {
-      return moment(e).utc().format("DD-MM-YYYY");
-    },
-  },
-  { id: 4, head: "branch" },
-  { id: 5, head: "chit_id" },
-  { id: 6, head: "full_name", change: () => "Member Name" },
-  { id: 7, head: "ins_due", change: () => "Amount" },
-  { id: 8, head: "ins_no" },
-  { id: 9, head: "ins_paid" },
-  { id: 10, head: "ins_status", change: () => "Status" },
-  { id: 11, head: "ins_approval_status", change: () => "Approval Status",transform:(e) =>{
-     return e
-    .split("_")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ")
-  }},
-];
 const suretyHeadings = [
   { id: 1, head: "s_no" },
   { id: 2, head: "full_name" },
@@ -560,8 +524,6 @@ const suretyHeadings = [
   { id: 7, head: "created_by" },
 ];
 
-
-
 const transferCreation = [
   { id: 1, head: "id" },
   { id: 2, head: "lot_no" },
@@ -573,9 +535,24 @@ const transferCreation = [
     change: (e) => {
       return (e.amount = "Total Amount");
     },
+    transform: (e) => {
+      return Helpers.priceFormate(e);
+    },
   },
-  { id: 6, head: "received_amount" },
-  { id: 7, head: "remaining_amount" },
+  {
+    id: 6,
+    head: "received_amount",
+    transform: (e) => {
+      return Helpers.priceFormate(e);
+    },
+  },
+  {
+    id: 7,
+    head: "remaining_amount",
+    transform: (e) => {
+      return Helpers.priceFormate(e);
+    },
+  },
   { id: 8, head: "duration" },
   {
     id: 9,
@@ -617,13 +594,28 @@ const removalCreation = [
     },
   },
   { id: 6, head: "duration" },
-  { id: 8, head: "received_amount" },
-  { id: 7, head: "remaining_amount" },
+  {
+    id: 8,
+    head: "received_amount",
+    transform: (e) => {
+      return Helpers.priceFormate(e);
+    },
+  },
+  {
+    id: 7,
+    head: "remaining_amount",
+    transform: (e) => {
+      return Helpers.priceFormate(e);
+    },
+  },
   {
     id: 9,
     head: "amount",
     change: (e) => {
       return (e.amount = "Total Amount");
+    },
+    transform: (e) => {
+      return Helpers.priceFormate(e);
     },
   },
   {
@@ -832,7 +824,9 @@ const suretyDetailsList = [
   },
 ];
 const getsingleappHeading = [
-  { id: 1, head: "id" ,
+  {
+    id: 1,
+    head: "id",
     transform: (e, index) => {
       return index + 1;
     },
@@ -925,7 +919,6 @@ const paymentDummyData = [
     payment_type: "Cheque",
   },
 ];
-
 
 const paymentTrackHeading = [
   { id: 1, head: "mode_of_pay" },
@@ -1054,20 +1047,6 @@ const paymentPaidData = [
     comments: "Cash payment received",
   },
 ];
-const paymentPaidTitles = [
-  { id: 1, head: "due_date" },
-  { id: 2, head: "transaction_date" },
-  { id: 3, head: "chit_id" },
-  { id: 4, head: "ticket_no" },
-  { id: 5, head: "member_name" },
-  { id: 6, head: "auction_no" },
-  { id: 7, head: "prize_amount" },
-  { id: 8, head: "gst" },
-  { id: 9, head: "settlement" },
-  { id: 10, head: "due_amount" },
-  { id: 11, head: "amount_paid" },
-  { id: 12, head: "comments" },
-];
 const allState = [
   { id: 1, name: "Andhra Pradesh" },
   { id: 2, name: "Arunachal Pradesh" },
@@ -1096,13 +1075,11 @@ const allState = [
   { id: 25, name: "Tripura" },
   { id: 26, name: "Uttar Pradesh" },
   { id: 27, name: "Uttarakhand" },
-  { id: 28, name: "West Bengal" },  
-]
-
+  { id: 28, name: "West Bengal" },
+];
 
 export default {
   installList,
-  paymentPaidTitles,
   paymentPaidData,
   paymentTrackHeading,
   paymentDummyData,
@@ -1113,13 +1090,11 @@ export default {
   transferCreation,
   removalCreation,
   formattedData,
-  paidHeading,
   Reports,
   duration,
   chargesList,
   PropertySecurityDrop,
   trackDummyData,
-  allAplicationHeading,
   trackStatus,
   getAllSuretyMembers,
   installmentDues,

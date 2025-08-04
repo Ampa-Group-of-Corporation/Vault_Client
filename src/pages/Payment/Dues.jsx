@@ -20,6 +20,7 @@ import local from "../../utills/LocalDatabase";
 import TouchButton from "../../components/Buttons/TouchButton";
 import TooltipHover from "../../utills/Tooltip";
 import axios from "axios";
+import Helpers from "../../utills/Helpers";
 
 export default function Dues() {
   const [showForm, setShowForm] = useState(false);
@@ -111,7 +112,7 @@ export default function Dues() {
 
   const duesHeading = [
     {
-      id: 8,
+      id: 1,
       head: "applicant_id",
       change: () => "S.No",
       transform: (e, i) => {
@@ -119,31 +120,37 @@ export default function Dues() {
       },
     },
     {
-      id: 9,
+      id: 2,
       head: "application_details",
       transform: (e) => {
         return e.branch;
       },
       change: () => "Branch",
     },
-    { id: 1, head: "applicant_id" },
-    { id: 2, head: "auction_no" },
     { id: 3, head: "chit_id" },
-    { id: 4, head: "full_name", change: () => "Member Name" },
-    { id: 5, head: "prize_amount" },
+    { id: 4, head: "applicant_id" },
+    { id: 5, head: "full_name", change: () => "Member Name" },
+    { id: 6, head: "auction_no" },
     {
-      id: 6,
+      id: 7,
+      head: "prize_amount",
+      transform: (e) => {
+        return Helpers.priceFormate(e);
+      },
+    },
+    {
+      id: 8,
       head: "company_commission",
       change: () => "GST(-)",
       transform: (e) => {
         if (e === null || e === undefined) {
           return 0;
         }
-        return Math.round((e * 18) / 100);
+        return Helpers.priceFormate(Math.round((e * 18) / 100));
       },
     },
     {
-      id: 7,
+      id: 9,
       head: "applicant_id",
       change: () => "T.Amount to Pay",
       transform: (rowData) => {
@@ -151,7 +158,10 @@ export default function Dues() {
           return item?.applicant_id === rowData;
         });
         if (matchedGroup) {
-          return matchedGroup.prize_amount - Math.round((matchedGroup.company_commission * 18) / 100);
+          return Helpers.priceFormate(
+            matchedGroup.prize_amount -
+              Math.round((matchedGroup.company_commission * 18) / 100)
+          );
         }
       },
     },
@@ -208,6 +218,7 @@ export default function Dues() {
 
   return (
     <div>
+      {loading && <Loader/>}
       <Card
         sx={{
           background: background_color,
@@ -259,25 +270,12 @@ export default function Dues() {
                     <TouchButton error text={"Reset"} onClick={handleReset} />
                   </Box>
                 </Grid>
-                {loading ? (
-                  <Dialog
-                    open={true}
-                    sx={{
-                      "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
-                        backgroundColor: "#ffffff4f",
-                      },
-                    }}
-                  >
-                    <Loader />
-                  </Dialog>
-                ) : (
                   <TableComponent
                     heading={duesHeading}
                     rows={applicationChitMatch}
                     openModal={true}
                     selectedData={openApplicationModel}
                   />
-                )}
               </Box>
             )}
             {showForm && (

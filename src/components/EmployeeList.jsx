@@ -25,6 +25,7 @@ import Swal from "sweetalert2";
 import { toast } from "react-toastify";
 import Cookies from "universal-cookie";
 import TooltipHover from "../utills/Tooltip";
+import { useNavigate } from "react-router-dom";
 
 const EmployeeList = () => {
   const [selectedSeries, setSelectedSeries] = useState(false);
@@ -47,7 +48,8 @@ const EmployeeList = () => {
   const [employeeId, setEmployeeId] = useState(null);
   const dispatch = useDispatch();
   const cookies = new Cookies();
-  const empId = cookies.get("emp_id");
+  const empId = cookies.get("emp_id"); 
+  const navigate = useNavigate()
 
   const branchList = getAllbranches?.branches?.map((item) => ({
     id: item.id,
@@ -264,6 +266,7 @@ const EmployeeList = () => {
         })
       );
       if (deleteResponse?.payload?.data?.status === 200) {
+        setShowForm(false)
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllEmployees" })
         );
@@ -284,6 +287,7 @@ const EmployeeList = () => {
 
   return (
     <div>
+      {loading && <Loader /> }
       <Card sx={{ background: background_color }}>
         <Box>
           {!showForm && (
@@ -332,18 +336,6 @@ const EmployeeList = () => {
                   <TouchButton text={"Reset"} error onClick={handleReset} />
                 </Grid>
               </Grid>
-              {loading ? (
-                <Dialog
-                  open={true}
-                  sx={{
-                    "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
-                      backgroundColor: "#ffffff4f",
-                    },
-                  }}
-                >
-                  <Loader />
-                </Dialog>
-              ) : (
                 <TableComponent
                   heading={local.empheadings}
                   rows={filteredUsers}
@@ -351,7 +343,6 @@ const EmployeeList = () => {
                   openModal
                   checkBox
                 />
-              )}
             </Box>
           )}
           {showForm && (

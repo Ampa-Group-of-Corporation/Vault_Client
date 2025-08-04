@@ -22,6 +22,7 @@ import {
 import { Link } from "react-router-dom";
 import GetSingleChit from "./GetSingleChit";
 import TooltipHover from "../../utills/Tooltip";
+import Helpers from "../../utills/Helpers";
 
 const Dashboard = () => {
   const [hoverIndex, setHoverIndex] = useState(null);
@@ -57,7 +58,11 @@ const Dashboard = () => {
   const heading = [
     { id: 1, head: "chit_id" },
     { id: 2, head: "member" },
-    { id: 3, head: "amount" },
+    { id: 3, head: "amount",
+      transform:(e) =>{
+      return Helpers.priceFormate(e)
+      }
+     },
     { id: 4, head: "duration" },
     {
       id: 5,

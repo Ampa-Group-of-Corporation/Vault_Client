@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import InputComponent from "./InputComponent";
 import DropDown from "./DropDown";
 import TouchButton from "./Buttons/TouchButton";
-import { instance } from "../utills/instance";
+import  instance  from "../utills/instance";
 import DateComponent from "./DateComponent";
 import TextAreaComponent from "./TextAreaComponent";
 import TableComponent from "./TableComponent";
@@ -24,7 +24,6 @@ import { BsFillPlusCircleFill } from "react-icons/bs";
 import local from "../utills/LocalDatabase";
 import Swal from "sweetalert2";
 import { background_color } from "../utills/style";
-
 
 const ModalComponent = ({
   open,
@@ -106,49 +105,151 @@ const ModalComponent = ({
   });
 
   const [bankDetails, setBankDetails] = useState({
-    name: "",
-    branch: "",
-    account_type: "",
-    account_number: "",
-    rtgs_number: "",
+    deposit_bank_name: "",
+    branch: "Mayiladuthurai",
+    type_ac: "Fixed Deposit",
+    ac_no: "",
     address: "",
     chit_id: "",
-    ticket_no: "",
-    cheque_issue: "",
-    deposite_amount: "",
-    deposite_date: "",
+    cheque_issued_from: "",
+    deposit_amt: "",
+    deposit_date: "",
     maturity_date: "",
     interest: "",
     interest_mode: "",
-    status: "",
+    banking_status: "",
   });
+  const [paymentFees, setPaymentFees] = useState({
+    transction_date: "",
+    mode_of_payment: "",
+    cheque_bank: "",
+    cheque_no: "",
+    cheque_date: "",
+    amount: "",
+    cheque_hand_over: "",
+  });
+  const [processingFee, setProcessingFee] = useState({
+    chit_id: selectedData?.chit_id || "",
+    lot_no: selectedData?.lot_no || "",
+    transaction_date: "",
+    main_type: "",
+    sub_type: "",
+    gst: 0,
+    sgst: 0,
+    igst: 0,
+    cgst: 0,
+    amount: 0,
+    ins_no: selectedData?.ins_no,
+    reason: "",
+  });
+  const handleProceesingFee = (e) => {
+    const { name, value } = e.target;
+    const numberFields = ["gst", "sgst", "igst", "cgst", "amount"];
+    setProcessingFee((prev) => ({
+      ...prev,
+      [name]: numberFields.includes(name) ? Number(value) || 0 : value,
+    }));
+  };
+  const handleProcessingFeesCollect = () => {
+    console.log(processingFee, "processingFee.....");
+    window.alert("processing fees collected");
+    setProcessingFee({
+      chit_id: "",
+      lot_no: "",
+      transaction_date: "",
+      main_type: "",
+      sub_type: "",
+      gst: 0,
+      sgst: 0,
+      igst: 0,
+      cgst: 0,
+      amount: 0,
+      ins_no: "",
+      reason: "",
+    });
+    onClose();
+  };
+  const handlePaymentFees = (e) => {
+    const { name, value } = e.target;
+    const numberFields = ["cheque_no", "amount"];
+    setPaymentFees((prev) => ({
+      ...prev,
+      [name]: numberFields.includes(name) ? Number(value) || 0 : value,
+    }));
+  };
+  const handlePaymentFeesSub = () => {
+    console.log(paymentFees, "....Payment fees");
+    onClose();
+  };
+  const ChequeForm = ["Cheque", "NEFT", "IMPS"];
+
   const handleBankchange = (e) => {
     const { name, value } = e.target;
+    if (name === "deposit_bank_name") {
+      if (value === "CUB Bank") {
+        setBankDetails((prev) => ({
+          ...prev,
+          address:
+            "City Union Bank Ltd No 45  Pattamangala Street,Mayiladuthurai,Mayiladuthurai,609001",
+        }));
+      } else if (value === "The Karur Vysya Bank") {
+        setBankDetails((prev) => ({
+          ...prev,
+          address:
+            "The Karur Vysya Bank Ltd,NO.82, Town Extension Road,(Opp.Hotel Pams Road),Mayiladuthurai 609 001.",
+        }));
+      }
+    }
     setBankDetails((prev) => ({
       ...prev,
       [name]: value,
     }));
   };
-  const handleBankDetailSave = () => {
-    setBankDetails({
-      name: "",
-      branch: "",
-      account_type: "",
-      account_number: "",
-      rtgs_number: "",
-      address: "",
-      chit_id: "",
-      ticket_no: "",
-      cheque_issue: "",
-      deposite_amount: "",
-      deposite_date: "",
-      maturity_date: "",
-      interest: "",
-      interest_mode: "",
-      status: "",
-    });
-    onClose();
+  const handleBankDetailSave = async () => {
+    const postData = {
+      ...bankDetails,
+      created_by:role
+    }
+    try {
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "createBankDetails",
+          data: postData,
+        })
+      );
+      if (response.payload.data.status === 201) {
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getAllBankDetails",
+          })
+        );
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getGroups"
+          })
+        )
+        setBankDetails({
+          deposit_bank_name: "",
+          branch: "",
+          type_ac: "",
+          ac_no: "",
+          address: "",
+          chit_id: "",
+          cheque_issued_from: "",
+          deposit_amt: "",
+          deposit_date: "",
+          maturity_date: "",
+          interest: "",
+          interest_mode: "",
+          banking_status: "",
+        });
+        onClose();
+      }
+    } catch (e) {
+      console.log(e, "something is wrong");
+    }
   };
+
   const dispatch = useDispatch();
   const loadingRedux = useSelector((state) => state.resource.loading);
   useEffect(() => {
@@ -620,7 +721,6 @@ const ModalComponent = ({
       setConvertAmount(0);
     }
   };
-
   const handleSubmit = async () => {
     if (
       role !== "Senior Manager-Development" &&
@@ -1047,6 +1147,14 @@ const ModalComponent = ({
   };
 
   const getCancelText = (selectedProp, role) => {
+    if (selectedProp === "banking_details" && !selectedData?.deposit_amount) {
+      return "Cancel";
+    } else if (
+      selectedProp === "banking_details" &&
+      selectedData?.deposit_amount
+    ) {
+      return null;
+    }
     const suitRemoveProps = selectedData ? Object.keys(selectedData).length : 0;
     const specialCases = {
       auction_winner_details: "Rejected",
@@ -1140,6 +1248,15 @@ const ModalComponent = ({
         return "Final Approve";
     }
 
+    if (selectedProp === "banking_details" && !selectedData?.deposit_amount) {
+      return "Save";
+    } else if (
+      selectedProp === "banking_details" &&
+      selectedData?.deposit_amount
+    ) {
+      return null;
+    }
+
     return (
       {
         auction_winner_details: "Approve",
@@ -1157,8 +1274,8 @@ const ModalComponent = ({
         branchDeletion: "Delete",
         deptCreation: "Add",
         desgCreation: "Add",
+        PaymentEntryCreation: "Save",
         roleCreation: "Add",
-        banking_details: "Save",
         deptUpdate: "Update",
         desgUpdate: "Update",
         roleUpdate: "Update",
@@ -1234,9 +1351,10 @@ const ModalComponent = ({
         ceo_approval_form: handleCeoSubmit,
         ceo_approval_form2: handleMdOpen,
         suretyCreation: null,
-        chargeCreation: null,
+        chargeCreation: handleProcessingFeesCollect,
         removalCreation: null,
         proposedCreation: handleProposedGroup,
+        PaymentEntryCreation: handlePaymentFeesSub,
         branchCreation: handleBranchAdd,
         branchUpdate: handleBranchupdate,
         branchDeletion: handleBranchDelete,
@@ -1883,56 +2001,45 @@ const ModalComponent = ({
                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                   <DropDown
                     isLabel
-                    label={"Name"}
-                    name="name"
+                    label={"Bank Name"}
+                    name="deposit_bank_name"
                     data={dropDownData[0]}
-                    value={bankDetails.name || selectedData?.name}
-                    onChange={handleBankchange}
-                    size={"small"}
-                  />
-                </Grid>
-                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                  <DropDown
-                    isLabel
-                    label={"Branch"}
-                    name="branch"
-                    data={dropDownData[1]}
-                    value={bankDetails.branch || selectedData?.branch}
-                    onChange={handleBankchange}
-                    size={"small"}
-                  />
-                </Grid>
-                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                  <DropDown
-                    isLabel
-                    label={"Type Of Account *"}
-                    name="account_type"
-                    data={dropDownData[2]}
                     value={
-                      bankDetails.account_type || selectedData?.account_type
+                      bankDetails.deposit_bank_name ||
+                      selectedData?.deposit_bank_name
                     }
                     onChange={handleBankchange}
                     size={"small"}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent
+                    isLabel
+                    label={"Branch"}
+                    name="branch"
+                    value={bankDetails.branch || selectedData?.branch}
+                    onChange={handleBankchange}
+                    size={"small"}
+                    disabled
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent
+                    isLabel
+                    label={"Type Of Account *"}
+                    name="type_ac"
+                    value={bankDetails.type_ac || selectedData?.deposit_type}
+                    onChange={handleBankchange}
+                    size={"small"}
+                    disabled
                   />
                 </Grid>
                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                   <InputComponent
                     isLabel
                     label={"Account Number *"}
-                    name="account_number"
-                    value={
-                      bankDetails.account_number || selectedData?.account_number
-                    }
-                    onChange={handleBankchange}
-                    size={"small"}
-                  />
-                </Grid>
-                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                  <InputComponent
-                    isLabel
-                    label={"RTGS Number *"}
-                    name="rtgs_number"
-                    value={bankDetails.rtgs_number || selectedData?.rtgs_number}
+                    name="ac_no"
+                    value={bankDetails.ac_no || selectedData?.account_no}
                     onChange={handleBankchange}
                     size={"small"}
                   />
@@ -1942,7 +2049,7 @@ const ModalComponent = ({
                     isLabel
                     label={"Chit ID"}
                     name="chit_id"
-                    data={dropDownData[3]}
+                    data={dropDownData[1]}
                     value={bankDetails.chit_id || selectedData?.chit_id}
                     onChange={handleBankchange}
                   />
@@ -1950,21 +2057,12 @@ const ModalComponent = ({
                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                   <DropDown
                     isLabel
-                    label={"Ticket No"}
-                    name="ticket_no"
-                    data={dropDownData[6]}
-                    value={bankDetails.ticket_no || selectedData?.ticket_no}
-                    onChange={handleBankchange}
-                  />
-                </Grid>
-                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                  <DropDown
-                    isLabel
                     label={"Cheque Issued From"}
-                    name="cheque_issue"
-                    data={dropDownData[7]}
+                    name="cheque_issued_from"
+                    data={dropDownData[4]}
                     value={
-                      bankDetails.cheque_issue || selectedData?.cheque_issue
+                      bankDetails.cheque_issued_from ||
+                      selectedData?.cheque_issue_from
                     }
                     onChange={handleBankchange}
                   />
@@ -1973,10 +2071,9 @@ const ModalComponent = ({
                   <InputComponent
                     isLabel
                     label={"Deposite Amount *"}
-                    name="deposite_amount"
+                    name="deposit_amt"
                     value={
-                      bankDetails.deposite_amount ||
-                      selectedData?.deposite_amount
+                      bankDetails.deposit_amt || selectedData?.deposit_amount
                     }
                     onChange={handleBankchange}
                     size={"small"}
@@ -1985,9 +2082,9 @@ const ModalComponent = ({
                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                   <DateComponent
                     label={"Deposite Date *"}
-                    name="deposite_date"
+                    name="deposit_date"
                     value={
-                      bankDetails.deposite_date || selectedData?.deposite_date
+                      bankDetails.deposit_date || selectedData?.deposit_date
                     }
                     onChange={handleBankchange}
                   />
@@ -2017,7 +2114,7 @@ const ModalComponent = ({
                     isLabel
                     label={"Interest Mode *"}
                     name="interest_mode"
-                    data={dropDownData[4]}
+                    data={dropDownData[2]}
                     value={
                       bankDetails.interest_mode || selectedData?.interest_mode
                     }
@@ -2027,23 +2124,100 @@ const ModalComponent = ({
                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                   <DropDown
                     isLabel
-                    label={"Status"}
-                    name="status"
-                    data={dropDownData[5]}
-                    value={bankDetails.status || selectedData?.status}
+                    label={"Bank Status"}
+                    name="banking_status"
+                    data={dropDownData[3]}
+                    value={
+                      bankDetails.banking_status || selectedData?.banking_status
+                    }
                     onChange={handleBankchange}
                   />
                 </Grid>
                 <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                  <TextAreaComponent
-                    textAreaLabel={"Address"}
+                  <InputComponent
+                    isLabel
+                    label={"Address"}
                     name="address"
                     value={bankDetails.address || selectedData?.address}
                     onChange={handleBankchange}
                     size={"small"}
-                    style={{
-                      height: "50px",
-                    }}
+                    disabled
+                  />
+                </Grid>
+              </Grid>
+            )}
+            {selectedProp === "PaymentEntryCreation" && (
+              <Grid container spacing={2}>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <DateComponent
+                    isLabel
+                    label={"Transaction Date"}
+                    name={"transction_date"}
+                    value={paymentFees.transction_date}
+                    onChange={handlePaymentFees}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <DropDown
+                    isLabel
+                    label={"Mode Of Payment"}
+                    data={local.modeOfPayment}
+                    name="mode_of_payment"
+                    value={paymentFees.mode_of_payment}
+                    onChange={handlePaymentFees}
+                  />
+                </Grid>
+                {ChequeForm.includes(paymentFees.mode_of_payment) && (
+                  <>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Cheque bank"}
+                        size={"small"}
+                        name="cheque_bank"
+                        value={paymentFees.cheque_bank}
+                        onChange={handlePaymentFees}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Cheque No"}
+                        size={"small"}
+                        name="cheque_no"
+                        value={paymentFees.cheque_no}
+                        onChange={handlePaymentFees}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <DateComponent
+                        isLabel
+                        label={"Cheque Date"}
+                        name={"cheque_date"}
+                        value={paymentFees.cheque_date}
+                        onChange={handlePaymentFees}
+                      />
+                    </Grid>
+                  </>
+                )}
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent
+                    isLabel
+                    label={"Amount Paid"}
+                    size={"small"}
+                    name="amount"
+                    value={paymentFees.amount}
+                    onChange={handlePaymentFees}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <DropDown
+                    isLabel
+                    label={"Cheque Hand Over"}
+                    data={local.dropdown}
+                    name="cheque_hand_over"
+                    value={paymentFees.cheque_hand_over}
+                    onChange={handlePaymentFees}
                   />
                 </Grid>
               </Grid>
@@ -2095,98 +2269,124 @@ const ModalComponent = ({
             {selectedProp === "chargeCreation" && (
               <Grid container spacing={2} padding={3}>
                 <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                  <DropDown
-                    isSearch
+                  <InputComponent
                     isLabel
                     label={"Chit ID"}
-                    data={local.Branch}
-                    onChange={handleChange}
-                    name={"branch"}
+                    size={"small"}
+                    name={"chit_id"}
+                    value={processingFee?.chit_id}
+                    onChange={handleProceesingFee}
+                    disabled
+                  />
+                </Grid>
+                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                  <InputComponent
+                    isLabel
+                    label={"Lot No"}
+                    size={"small"}
+                    name={"lot_no"}
+                    value={selectedData?.lot_no}
+                    onChange={handleProceesingFee}
+                    disabled
                   />
                 </Grid>
                 <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                   <DateComponent
                     isLabel
                     label={"Transaction Date"}
-                    onChange={handleChange}
-                    isSearch
+                    name={"transaction_date"}
+                    value={processingFee?.transaction_date}
+                    onChange={handleProceesingFee}
                   />
                 </Grid>
                 <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                   <DropDown
-                    isSearch
                     isLabel
                     label={"Main Type"}
+                    name={"main_type"}
                     data={local.mainType}
-                    onChange={handleChange}
-                    name={"branch"}
+                    value={processingFee?.main_type}
+                    onChange={handleProceesingFee}
                   />
                 </Grid>
                 <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                   <DropDown
-                    isSearch
                     isLabel
                     label={"Sub Types"}
                     data={local.chargesList}
-                    onChange={handleChange}
-                    name={"branch"}
+                    name={"sub_type"}
+                    value={processingFee?.sub_type}
+                    onChange={handleProceesingFee}
                   />
                 </Grid>
                 <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                   <InputComponent
                     isLabel
                     label={"GST"}
-                    name={"gst"}
                     size={"small"}
+                    name={"gst"}
+                    value={processingFee?.gst}
+                    onChange={handleProceesingFee}
                   />
                 </Grid>
                 <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                   <InputComponent
                     isLabel
                     label={"SGST"}
-                    name={"sgst"}
                     size={"small"}
+                    name={"sgst"}
+                    value={processingFee?.sgst}
+                    onChange={handleProceesingFee}
                   />
                 </Grid>
                 <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                   <InputComponent
                     isLabel
                     label={"CGST"}
-                    name={"cgst"}
                     size={"small"}
+                    name={"cgst"}
+                    value={processingFee?.cgst}
+                    onChange={handleProceesingFee}
                   />
                 </Grid>
                 <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                   <InputComponent
                     isLabel
                     label={"IGST"}
-                    name={"igst"}
                     size={"small"}
+                    name={"igst"}
+                    value={processingFee?.igst}
+                    onChange={handleProceesingFee}
                   />
                 </Grid>
                 <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                   <InputComponent
                     isLabel
                     label={"Amount"}
-                    name={"amount"}
                     size={"small"}
+                    name={"amount"}
+                    value={Number(processingFee?.amount)}
+                    onChange={handleProceesingFee}
                   />
                 </Grid>
                 <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                  <DropDown
-                    isSearch
+                  <InputComponent
                     isLabel
                     label={"Install No"}
-                    data={local.installList}
-                    onChange={handleChange}
-                    name={"branch"}
+                    size={"small"}
+                    name={"ins_no"}
+                    value={processingFee?.ins_no}
+                    onChange={handleProceesingFee}
+                    disabled
                   />
                 </Grid>
                 <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                   <TextAreaComponent
                     textAreaLabel={"Reason"}
-                    name={"reason"}
                     size={"small"}
+                    name={"reason"}
+                    value={processingFee?.reason}
+                    onChange={handleProceesingFee}
                   />
                 </Grid>
               </Grid>
@@ -2929,11 +3129,11 @@ const ModalComponent = ({
                     isLabel
                     size={"small"}
                     name={"amount"}
-                    value={
+                    value={Helpers.priceFormate(
                       transferQuery?.amount === 0
                         ? "0"
                         : transferQuery?.amount || selectedData?.amount || ""
-                    }
+                    )}
                     disabled
                     number
                   />
@@ -2944,12 +3144,12 @@ const ModalComponent = ({
                     isLabel
                     size={"small"}
                     name={"received_amount"}
-                    value={
+                    value={Helpers.priceFormate(
                       transferQuery?.received_amount === 0
                         ? "0"
                         : transferQuery?.received_amount ||
-                          selectedData?.received_amount
-                    }
+                            selectedData?.received_amount
+                    )}
                     disabled
                     number
                   />
@@ -2960,12 +3160,12 @@ const ModalComponent = ({
                     isLabel
                     size={"small"}
                     name={"remaining_amount"}
-                    value={
+                    value={Helpers.priceFormate(
                       transferQuery?.remaining_amount === 0
                         ? "0"
                         : transferQuery?.remaining_amount ||
-                          selectedData?.remaining_amount
-                    }
+                            selectedData?.remaining_amount
+                    )}
                     disabled
                     number
                   />

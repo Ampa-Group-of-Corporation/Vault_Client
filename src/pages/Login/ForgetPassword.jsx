@@ -6,12 +6,16 @@ import OtpConfirmation from "../../components/OtpConfirmation";
 import { useNavigate } from "react-router-dom";
 import Bg from "../../components/assets/Images/01.jpg";
 import LoginImg1 from "../../components/assets/vault_image.png";
-import { instance } from "../../utills/instance";
+import  instance  from "../../utills/instance";
 import {
   notifyError,
   notifySuccess,
 } from "../../components/NotificationService/Notification";
 import { signInWithEmailAndPassword } from "firebase/auth";
+import { useDispatch, useSelector } from "react-redux";
+import Loader from "../../components/loader/Loader";
+import { createDynamicResource } from "../../redux/resourceSlice";
+import { toast } from "react-toastify";
 // import { auth } from "../../utills/firebase_config";
 
 const ForgetPassword = () => {
@@ -19,6 +23,8 @@ const ForgetPassword = () => {
   const [email, setEmail] = useState("");
   const [otpSent, setOtpSent] = useState(false);
   const [openOtpModal, setOpenOtpModal] = useState(false);
+  const loadingRedux = useSelector((state) => state.resource.loading);
+  const dispatch = useDispatch();
   const [otp, setOtp] = useState(0);
   const [isChangePwd, setIsChangePwd] = useState(false);
   const navigation = useNavigate();
@@ -34,24 +40,63 @@ const ForgetPassword = () => {
     setNewPwd({ ...newPwd, [name]: value });
   };
 
+  // const auth_creditials = async () => {
+  //   const postData = {
+  //     emp_id: `EMP_MFC_${state.emp_id}`,
+  //   };
+  //   try {
+  //     const response = await dispatch(
+  //       createDynamicResource({
+  //         resourceType: "auth_creditials",
+  //         data: postData,
+  //       })
+  //     );
+  //     console.log(response.payload.data.data, "response from the redux");
+  //     return { data: response.payload.data.data, status: response.payload.data.data };
+  //   } catch (error) {
+  //     // console.log("error while login........", error);
+  //     toast.error("Invalid Employee Id")
+  //   }
+  // };
+
   const auth_creditials = async () => {
+    const postData = {
+      emp_id: `EMP_MFC_${state.emp_id}`,
+    };
+
     try {
-      const response = await instance.post(`/auth_creditials`, {
-        emp_id: `EMP_MFC_${state.emp_id}`,
-      });
-      return { data: response.data, status: response.status };
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "auth_creditials",
+          data: postData,
+        })
+      );
+
+      const data = response?.payload?.data?.data;
+
+      if (!data) {
+        toast.error("Invalid Employee Id");
+        return { data: null, status: false };
+      }
+      return { data, status: true };
     } catch (error) {
-      console.log("error while login........", error);
+      toast.error("Something went wrong. Please try again.");
+      return { data: null, status: false };
     }
   };
 
   useEffect(() => {
     if (state?.emp_id?.length === 5) {
-      auth_creditials().then((res) =>
-        setState({ ...state, email: res?.data?.email })
-      );
+      auth_creditials().then((res) => {
+        if (res?.status && res?.data?.email) {
+          setState((prev) => ({ ...prev, email: res.data.email }));
+        } else {
+          setState((prev) => ({ ...prev, email: "" }));
+        }
+      });
     }
   }, [state.emp_id]);
+
   // ------------------
   const [time, setTime] = useState("");
   const formatTime = (seconds) => {
@@ -63,7 +108,7 @@ const ForgetPassword = () => {
     )}`;
   };
 
-  let timeInSeconds = 59;
+  let timeInSeconds = 299;
 
   const startCountdown = () => {
     const intervalId = setInterval(() => {
@@ -79,14 +124,19 @@ const ForgetPassword = () => {
 
   // ------------------
   const handleOtpValidation = async () => {
+    const payload = {
+      emp_id: `EMP_MFC_${state.emp_id}`,
+    };
     try {
-      const otp_response = await instance.post(
-        `/otp_verfication?emp_id=${state.emp_id}&email=${state.email}`
+      // const otp_response = await instance.post("/forgetPassword", payload);
+      const otp_response = await dispatch(
+        createDynamicResource({
+          resourceType: "forgetPassword",
+          data: payload,
+        })
       );
-      if (otp_response.status === 200) {
-        notifySuccess("OTP has sent to your email ..!");
+      if (otp_response.payload.data.status === 200) {
         setOpenOtpModal(true);
-        setOtp(otp_response.data.otp);
         startCountdown();
       }
     } catch (error) {
@@ -96,23 +146,29 @@ const ForgetPassword = () => {
 
   const handleForgetPassword = async () => {
     const { email, emp_id } = state;
+    const payload = {
+      email: email,
+      newPassword: newPwd?.confirm_password,
+    };
     try {
-      const response = await instance.post(
-        `/forgetPassword?emp_id=${emp_id}&confirm_password=${newPwd.confirm_password}`
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "resetPassword",
+          data: payload,
+        })
       );
-      if (response.status === 200) {
-        notifySuccess("Password  has been changed !");
-        // const userCredential=await signInWithEmailAndPassword(auth,state.email,)
+      console.log(response, "response....");
+      if (response.payload.data.status === 200) {
         setNewPwd({ ...newPwd, newPwd: "", confirm_password: "" });
         navigation("/login");
       }
     } catch (error) {
       console.log("error while change the password ...", error);
-      notifyError("Something went wrong !");
     }
   };
   return (
     <div style={{ width: "100%" }}>
+      {loadingRedux && <Loader />}
       <div style={{ width: "100%", height: "100vh", position: "relative" }}>
         <div
           className="background"
@@ -134,7 +190,13 @@ const ForgetPassword = () => {
           <img src={LoginImg1} alt="login_image" style={{ width: "100%" }} />
         </div>
         <div className="form">
-          <h3>{!isChangePwd ? "Forget Password" : "Change Password"}</h3>
+          <h3
+            style={{
+              fontFamily: "Cambria",
+            }}
+          >
+            {!isChangePwd ? "Forget Password" : "Change Password"}
+          </h3>
           {!isChangePwd ? (
             <>
               {" "}
@@ -144,16 +206,50 @@ const ForgetPassword = () => {
                 name={"emp_id"}
                 value={state.emp_id}
                 onChange={handlechange}
+                inputProps={{
+                  style: {
+                    fontWeight: 600,
+                    fontFamily: "Cambria",
+                    fontSize: "14px",
+                  },
+                }}
                 number
+                maxLength={5}
               />
-              {state.email.length > 0 && <InputComponent value={state.email} />}
               {state.email.length > 0 && (
-                <button className="login_btn" onClick={handleOtpValidation}>
+                <InputComponent
+                  value={state.email}
+                  inputProps={{
+                    style: {
+                      fontWeight: 600,
+                      fontFamily: "Cambria",
+                      fontSize: "14px",
+                    },
+                  }}
+                />
+              )}
+              {state.email.length > 0 && (
+                <button
+                  className="login_btn"
+                  onClick={handleOtpValidation}
+                  style={{
+                    fontFamily: "Cambria",
+                  }}
+                >
                   Request OTP
                 </button>
               )}
               <div>
-                <p onClick={() => navigation("/login")}>Back to login ?</p>
+                <p
+                  onClick={() => navigation("/login")}
+                  style={{
+                    color: "#8f1212",
+                    fontWeight: 600,
+                    fontFamily: "Cambria",
+                  }}
+                >
+                  Back to login ?
+                </p>
               </div>
             </>
           ) : (
@@ -185,6 +281,7 @@ const ForgetPassword = () => {
         onClose={() => setOpenOtpModal(false)}
         setIsChangePwd={setIsChangePwd}
         reset={setState}
+        emp_id={state.emp_id}
       />
     </div>
   );

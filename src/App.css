@@ -5,11 +5,13 @@
 }
 @font-face {
   font-family: 'Cambria';
-  src: url('../src/components/assets/Fonts/KaiseiTokumin-Regular.ttf') format('truetype');
+  /* src: url('../src/components/assets/Fonts/KaiseiTokumin-Regular.ttf') format('truetype'); */
+  src:url('../public/Fonts/KaiseiTokumin-Regular.ttf') format('truetype');
 }
 @font-face {
   font-family: 'Garet';
-  src: url("../src/components/assets/Fonts/Arsenal-Italic.ttf") format('truetype'); /* Specify format for better compatibility */
+  /* src: url("../src/components/assets/Fonts/Arsenal-Italic.ttf") format('truetype');  */
+  src: url('../public/Fonts/Arsenal-Italic.ttf') format('truetype');
 }
 body{
   /* font-family: 'Cambria'; */

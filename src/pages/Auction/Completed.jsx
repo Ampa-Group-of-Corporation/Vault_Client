@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import TableComponent from "../../components/TableComponent";
 import { Box, Button, Card, Grid } from "@mui/material";
 import DropDown from "../../components/DropDown";
-import { instance } from "../../utills/instance";
+import  instance  from "../../utills/instance";
 import Loader from "../../components/loader/Loader";
 import { toast } from "react-toastify";
 import moment from "moment";

@@ -15,10 +15,56 @@ import { useDispatch, useSelector } from "react-redux";
 import SearchComponent from "../../components/SearchComponent";
 import DropDown from "../../components/DropDown";
 import { IoIosArrowBack } from "react-icons/io";
-import { instance } from "../../utills/instance";
+import instance  from "../../utills/instance";
 import local from "../../utills/LocalDatabase";
 import TouchButton from "../../components/Buttons/TouchButton";
 import TooltipHover from "../../utills/Tooltip";
+import Helpers from "../../utills/Helpers";
+
+const paymentPaidHeading = [
+  { id: 1, head: "due_date" },
+  { id: 2, head: "transaction_date" },
+  { id: 3, head: "chit_id" },
+  { id: 4, head: "ticket_no" },
+  { id: 5, head: "member_name" },
+  { id: 6, head: "auction_no" },
+  {
+    id: 7,
+    head: "prize_amount",
+    transform: (e) => {
+      return Helpers.priceFormate(e);
+    },
+  },
+  {
+    id: 8,
+    head: "gst",
+    transform: (e) => {
+      return Helpers.priceFormate(e);
+    },
+  },
+  {
+    id: 9,
+    head: "settlement",
+    transform: (e) => {
+      return Helpers.priceFormate(e);
+    },
+  },
+  {
+    id: 10,
+    head: "due_amount",
+    transform: (e) => {
+      return Helpers.priceFormate(e);
+    },
+  },
+  {
+    id: 11,
+    head: "amount_paid",
+    transform: (e) => {
+      return Helpers.priceFormate(e);
+    },
+  },
+  { id: 12, head: "comments" },
+];
 
 export default function Paid() {
   const [showForm, setShowForm] = useState(false);
@@ -149,6 +195,7 @@ export default function Paid() {
 
   return (
     <div>
+      {loading && <Loader />}
       <Card
         sx={{
           background: background_color,
@@ -200,25 +247,12 @@ export default function Paid() {
                     <TouchButton error text={"Reset"} onClick={handleReset} />
                   </Box>
                 </Grid>
-                {loading ? (
-                  <Dialog
-                    open={true}
-                    sx={{
-                      "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
-                        backgroundColor: "#ffffff4f",
-                      },
-                    }}
-                  >
-                    <Loader />
-                  </Dialog>
-                ) : (
-                  <TableComponent
-                    heading={local.paymentPaidTitles}
-                    rows={applicationChitMatch}
-                    openModal={true}
-                    selectedData={openApplicationModel}
-                  />
-                )}
+                <TableComponent
+                  heading={paymentPaidHeading}
+                  rows={applicationChitMatch}
+                  openModal={true}
+                  selectedData={openApplicationModel}
+                />
               </Box>
             )}
             {showForm && (

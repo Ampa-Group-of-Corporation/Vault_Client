@@ -149,6 +149,10 @@ class Helpers {
     return imageUrl;
   };
 
+  priceFormate(value){
+    return new Intl.NumberFormat('en-IN').format(value)
+  }
+
   createFormData(postData) {
     const formData = new FormData();
     Object.entries(postData).forEach(([key, value]) => {
