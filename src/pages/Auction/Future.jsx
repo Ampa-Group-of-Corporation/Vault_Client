@@ -4,7 +4,7 @@ import DropDown from "../../components/DropDown";
 import InputComponent from "../../components/InputComponent";
 import { background_color, font1, font2 } from "../../utills/style";
 import TableComponent from "../../components/TableComponent";
-import { instance } from "../../utills/instance";
+import  instance  from "../../utills/instance";
 import ApplicationForm from "../../components/ApplicationForm";
 import { FaAddressCard, FaUser } from "react-icons/fa";
 import { GiWallet } from "react-icons/gi";

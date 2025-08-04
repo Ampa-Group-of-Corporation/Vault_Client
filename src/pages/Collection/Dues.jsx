@@ -1,4 +1,4 @@
-import { Box, Button, Card, Dialog, Grid } from "@mui/material";
+import { Box, Button, Card, Checkbox, Dialog, Grid } from "@mui/material";
 import TableComponent from "../../components/TableComponent";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { background_color } from "../../utills/style";
@@ -28,57 +28,16 @@ const tableHeading = [
   { id: 6, name: "Individual Charges" },
 ];
 
-const commonHead = [
-  { id: 1, head: "id" },
-  { id: 2, head: "branch" },
-  { id: 3, head: "lot_no" },
-  { id: 4, head: "chit_id" },
-  { id: 5, head: "full_name", change: () => "Member Name" },
-];
-
-const app_transfer_head = [
-  ...commonHead,
-  { id: 6, head: "ins_no" },
-  { id: 7, head: "ins_due" },
-];
-
-const app_sub_head = [
-  ...commonHead,
-  { id: 6, head: "ins_no" },
-  { id: 7, head: "amount_type", change: () => "Charge Type" },
-  { id: 8, head: "ins_actual_due", change: () => "Ins Due" },
-];
-
-const app_charges_head = [
-  ...commonHead,
-  { id: 6, head: "amount_type" },
-  { id: 7, head: "ins_actual_due", change: () => "Amount" },
-];
-
-const app_brs_head = [
-  ...commonHead,
-  { id: 6, head: "mode_of_payment", change: () => "Payment Mode" },
-  {
-    id: 7,
-    head: "payment_type",
-    transform: (e) => e?.deposit_bank,
-    change: () => "Deposit Bank",
-  },
-  {
-    id: 8,
-    head: "payment_type",
-    transform: (e) => e?.source_bank || "N/A",
-    change: () => "Source Bank",
-  },
-];
-
 export default function Dues() {
   const [DueShowForm, setDueShowForm] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalType, setModalType] = useState("");
   const [installment, setIntallment] = useState([]);
   const [selectedRowData, setSelectedRowData] = useState(null);
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [chitIds, setChitIds] = useState();
   const [selected, setSelected] = useState(0);
+  const [selectBulk,setSelectedBulk] = useState(false)
   const loading = useSelector((state) => state.resource.loading);
   const [hoverIndex, setHoverIndex] = useState(null);
   const getAllChits = useSelector(
@@ -134,6 +93,7 @@ export default function Dues() {
     if (rowData?.applicant_id) {
       getInstaments(rowData.applicant_id);
     }
+    setSelectedBulk(false)
   };
 
   useEffect(() => {
@@ -149,7 +109,7 @@ export default function Dues() {
   }, [dispatch, getAllUnpaid]);
 
   const basePaidinstallments = getAllUnpaid?.installments || [];
- console.log(basePaidinstallments,"baseP=-=-=-=aid");
+
   const isSubscription = (item) =>
     item.amount_type === "monthly_subscription" && item.ins_no !== 0;
 
@@ -204,33 +164,160 @@ export default function Dues() {
     }
   })();
 
-  // const applicationChitMatch = getAllUnpaid?.installments?.filter((e) => {
-  //   const chitIdMatch = filterState?.filteredall
-  //     ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
-  //     : true;
+  const filteredIds = filteredData?.map((item) => item.id) || [];
 
-  //   const filterdName = filterState?.searchFilter
-  //     ? e.full_name?.toLowerCase().includes(filterState.searchFilter)
-  //     : true;
+  const updateChitIds = (selectedIds) => {
+    const selectedFilteredData = basePaidinstallments?.filter((item) =>
+      selectedIds.includes(item.id)
+    );
+    const applicantIds = selectedFilteredData?.map((item) => item.applicant_id);
+    setChitIds(applicantIds || []);
+  };
 
-  //   return chitIdMatch && filterdName;
-  // });
+  const toggleSelectionAll = () => {
+    if (selectedIds.length === filteredIds.length) {
+      setSelectedIds([]);
+      setChitIds([]);
+    } else {
+      setSelectedIds(filteredIds);
+      updateChitIds(filteredIds);
+    }
+  };
+
+  const toggleSelection = (id) => {
+    setSelectedIds((prevSelectedIds) => {
+      const updatedSelectedIds = prevSelectedIds.includes(id)
+        ? prevSelectedIds.filter((selectedId) => selectedId !== id)
+        : [...prevSelectedIds, id];
+
+      updateChitIds(updatedSelectedIds);
+      return updatedSelectedIds;
+    });
+  };
+
+  const getapplicantids = filteredData?.filter((item) =>
+    selectedIds?.includes(item.id)
+  );
+
+  const handleConvert = () => {
+  setSelectedRowData(getapplicantids);
+  const allSame = getapplicantids?.every(
+    (item) => item.applicant_id === getapplicantids[0]?.applicant_id
+  );
+
+  if (!allSame) {
+    Helpers.notifyError("Selected rows must have the same Applicant ID");
+    return;
+  }
+  setDueShowForm(true);
+  setSelectedBulk(true);
+};
+
+  const commonHead = [
+    {
+      id: 1,
+      head: "id",
+      change: () => (
+        <div onClick={(event) => event.stopPropagation()}>
+          <Checkbox
+            sx={{ color: "white" }}
+            onChange={toggleSelectionAll}
+            checked={
+              selectedIds.length === filteredIds.length &&
+              filteredIds.length > 0
+            }
+          />
+          <span>id</span>
+        </div>
+      ),
+      transform: (value) => (
+        <div onClick={(event) => event.stopPropagation()}>
+          <Checkbox
+            sx={{ color: "white" }}
+            onChange={() => toggleSelection(value)}
+            checked={selectedIds.includes(value)}
+          />
+          <span>{value}</span>
+        </div>
+      ),
+    },
+    { id: 2, head: "branch" },
+    { id: 3, head: "chit_id" },
+    { id: 4, head: "lot_no" },
+    { id: 5, head: "full_name", change: () => "Member Name" },
+  ];
+
+  const app_transfer_head = [
+    ...commonHead,
+    { id: 6, head: "ins_no" },
+    {
+      id: 7,
+      head: "ins_due",
+      transform: (e) => {
+        return Helpers.priceFormate(e);
+      },
+    },
+  ];
+
+  const app_sub_head = [
+    ...commonHead,
+    { id: 6, head: "ins_no" },
+    { id: 7, head: "amount_type", change: () => "Charge Type" },
+    {
+      id: 8,
+      head: "ins_actual_due",
+      change: () => "Ins Due",
+      transform: (e) => {
+        return Helpers.priceFormate(e);
+      },
+    },
+  ];
+
+  const app_charges_head = [
+    ...commonHead,
+    { id: 6, head: "amount_type" },
+    {
+      id: 7,
+      head: "ins_actual_due",
+      change: () => "Amount",
+      transform: (e) => {
+        return Helpers.priceFormate(e);
+      },
+    },
+  ];
+
+  const app_brs_head = [
+    ...commonHead,
+    { id: 6, head: "mode_of_payment", change: () => "Payment Mode" },
+    {
+      id: 7,
+      head: "payment_type",
+      transform: (e) => e?.deposit_bank,
+      change: () => "Deposit Bank",
+    },
+    {
+      id: 8,
+      head: "payment_type",
+      transform: (e) => e?.source_bank || "N/A",
+      change: () => "Source Bank",
+    },
+  ];
+
 
   const handleReset = () => {
     setFilterState({
       filteredall: "",
       searchFilter: "",
     });
+    setSelectedIds([]);
+    setChitIds([]);
   };
 
-  // const openTransferModal = () => {
-  //   setModalType("charges & discount");
-  //   setModalOpen(true);
-  // };
-  // const openApplicationModel = (rowData) => {
-  //   setSelectedRowData(rowData);
-  //   setDueShowForm(true);
-  // };
+  const openTransferModal = () => {
+    setModalType("charges & discount");
+    setModalOpen(true);
+  };
+
   const closeModal = () => {
     setModalOpen(false);
     setModalType("");
@@ -293,6 +380,7 @@ export default function Dues() {
 
   return (
     <div>
+      {loading && <Loader />}
       <Card
         sx={{
           background: background_color,
@@ -302,7 +390,7 @@ export default function Dues() {
       >
         <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
           <Box>
-             <TabComponent data={tableHeading} setSelected={setSelected} />
+            <TabComponent data={tableHeading} setSelected={setSelected} />
             {!DueShowForm && (
               <Box>
                 <Grid
@@ -344,30 +432,26 @@ export default function Dues() {
                   >
                     <TouchButton error text={"Reset"} onClick={handleReset} />
                   </Box>
+                  {getapplicantids?.length !== 0 && (
+                    <Box
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "2rem",
+                        marginTop: 5,
+                      }}
+                    >
+                      <TouchButton
+                        text={"Bulk Collect"}
+                        onClick={handleConvert}
+                      />
+                    </Box>
+                  )}
                 </Grid>
-                {/* {loading ? (
-                  <Dialog
-                    open={true}
-                    sx={{
-                      "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
-                        backgroundColor: "#ffffff4f",
-                      },
-                    }}
-                  >
-                    <Loader />
-                  </Dialog>
-                ) : (
-                  <TableComponent
-                    heading={local.allAplicationHeading}
-                    rows={applicationChitMatch}
-                    openModal={true}
-                    selectedData={openApplicationModel}
-                  />
-                )} */}
                 <TableComponent
                   heading={
                     selected === 0
-                      ? local.allAplicationHeading
+                      ? app_transfer_head
                       : selected === 1
                       ? app_transfer_head
                       : selected === 2
@@ -406,7 +490,8 @@ export default function Dues() {
                   setHoverIndex={setHoverIndex}
                   selectedData={selectedRowData}
                   modalForm
-                  openTransferModal
+                  selectBulk={selectBulk}
+                  openTransferModal={openTransferModal}
                   getInstallment={installment?.installments}
                   excessAmount={installment?.excess_amount}
                   setShowForm={setDueShowForm}

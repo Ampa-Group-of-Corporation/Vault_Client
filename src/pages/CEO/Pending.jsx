@@ -49,9 +49,9 @@ export default function PendingList({ selectedData }) {
       dispatch(
         fetchDynamicResource({
           resourceType: "getAllApplicationConsent",
-          params: {
-            applicant_id: selectedData?.applicant_id,
-          },
+          // params: {
+          //   applicant_id: selectedData?.applicant_id,
+          // },
         })
       );
     }

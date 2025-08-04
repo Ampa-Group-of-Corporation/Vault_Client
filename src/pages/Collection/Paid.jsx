@@ -15,11 +15,13 @@ import { useDispatch, useSelector } from "react-redux";
 import SearchComponent from "../../components/SearchComponent";
 import DropDown from "../../components/DropDown";
 import { IoIosArrowBack } from "react-icons/io";
-import { instance } from "../../utills/instance";
+import instance from "../../utills/instance";
 import local from "../../utills/LocalDatabase";
 import TouchButton from "../../components/Buttons/TouchButton";
 import TabComponent from "../../components/Tabs/TabComponent";
 import TooltipHover from "../../utills/Tooltip";
+import moment from "moment";
+import Helpers from "../../utills/Helpers";
 
 const tableHeading = [
   { id: 1, name: "All" },
@@ -33,9 +35,42 @@ const tableHeading = [
 const commonHead = [
   { id: 1, head: "id" },
   { id: 2, head: "branch" },
-  { id: 3, head: "lot_no" },
-  { id: 4, head: "chit_id" },
+  { id: 3, head: "chit_id" },
+  { id: 4, head: "lot_no" },
   { id: 5, head: "full_name", change: () => "Member Name" },
+];
+
+const paidHeading = [
+  ...commonHead,
+  {
+    id: 6,
+    head: "ins_paid_date",
+    change: () => "Paid Date",
+    transform: (e) => {
+      return moment(e).utc().format("DD-MM-YYYY");
+    },
+  },
+  {
+    id: 7,
+    head: "ins_due",
+    change: () => "Amount",
+    transform: (e) => {
+      return Helpers.priceFormate(e);
+    },
+  },
+  { id: 8, head: "ins_paid" },
+  { id: 9, head: "ins_status", change: () => "Status" },
+  {
+    id: 10,
+    head: "ins_approval_status",
+    change: () => "Approval Status",
+    transform: (e) => {
+      return e
+        .split("_")
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" ");
+    },
+  },
 ];
 
 const app_transfer_head = [
@@ -48,13 +83,27 @@ const app_sub_head = [
   ...commonHead,
   { id: 6, head: "ins_no" },
   { id: 7, head: "amount_type", change: () => "Charge Type" },
-  { id: 8, head: "ins_actual_due", change: () => "Ins Due" },
+  {
+    id: 8,
+    head: "ins_actual_due",
+    change: () => "Ins Due",
+    transform: (e) => {
+      return Helpers.priceFormate(e);
+    },
+  },
 ];
 
 const app_charges_head = [
   ...commonHead,
   { id: 6, head: "amount_type" },
-  { id: 7, head: "ins_actual_due", change: () => "Amount" },
+  {
+    id: 7,
+    head: "ins_actual_due",
+    change: () => "Amount",
+    transform: (e) => {
+      return Helpers.priceFormate(e);
+    },
+  },
 ];
 
 const app_brs_head = [
@@ -85,8 +134,8 @@ export default function Paid() {
     getResourceCode(state, "getAllChits")
   );
   const [selected, setSelected] = useState(0);
-  const getPaid = useSelector(
-    (state) => getResourceCode(state, "getAllPaidInstallments")
+  const getPaid = useSelector((state) =>
+    getResourceCode(state, "getAllPaidInstallments")
   );
   // const [devApplication, setDevApplication] = useState(getPaid);
 
@@ -136,7 +185,7 @@ export default function Paid() {
 
       return chitMatch && nameMatch;
     });
-  console.log(basePaidinstallments,"basePaidinstallments");
+
   const filteredData = (() => {
     switch (selected) {
       case 0:
@@ -307,7 +356,7 @@ export default function Paid() {
                 <TableComponent
                   heading={
                     selected === 0
-                      ? local.paidHeading
+                      ? paidHeading
                       : selected === 1
                       ? app_transfer_head
                       : selected === 2

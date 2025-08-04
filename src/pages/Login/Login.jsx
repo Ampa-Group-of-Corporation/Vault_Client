@@ -3,13 +3,13 @@ import "./login.css";
 import Bg from "../../components/assets/Images/01.jpg";
 import LoginImg1 from "../../components/assets/vault_image.png";
 import InputComponent from "../../components/InputComponent";
-import { instance } from "../../utills/instance";
+import instance  from "../../utills/instance";
 import { useNavigate } from "react-router-dom";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "../../utills/firebase_config";
 import { notifySuccess } from "../../components/NotificationService/Notification";
 import Cookies from "universal-cookie";
-import {fetchDynamicResource} from "../../redux/resourceSlice"
+import { fetchDynamicResource } from "../../redux/resourceSlice";
 import Swal from "sweetalert2";
 import { useDispatch } from "react-redux";
 
@@ -18,7 +18,7 @@ const Login = () => {
   const [emp_idError, setEmp_idError] = useState({});
   const [empRole, setEmpRole] = useState([]);
   const [loading, setLoading] = useState(false);
-  const dispatch = useDispatch()
+  const dispatch = useDispatch();
   const navigation = useNavigate();
   const cookies = new Cookies();
   const handlechange = (e) => {
@@ -41,7 +41,7 @@ const Login = () => {
     });
   };
   const auth_creditials = async () => {
-    setLoading(true)
+    setLoading(true);
     if (state.emp_id === "") {
       showAlert("Invalid Employee ID", "Please enter your Employee ID.");
       setLoading(false);
@@ -68,13 +68,15 @@ const Login = () => {
         cookies.set("emp_id", response.data.emp_id, { path: "/" });
         cookies.set("emp_name", response.data.full_name, { path: "/" });
         setEmpRole(response.data);
-
       }
       return { data: response.data, status: response.status };
     } catch (error) {
       console.log("error", error);
       setEmp_idError({ ...emp_idError, error: error.response.data.error });
-      showAlert("Login Failed", error.response?.data?.error || "Invalid credentials!");
+      showAlert(
+        "Login Failed",
+        error.response?.data?.error || "Invalid credentials!"
+      );
     }
   };
   const handleLogInSubmit = async (e) => {
@@ -111,7 +113,7 @@ const Login = () => {
             error: "Invalid email or password!",
             pwd: "",
           });
-            Swal.fire({
+          Swal.fire({
             icon: "error",
             title: "Login Failed",
             text: "Invalid Password!",
@@ -127,7 +129,7 @@ const Login = () => {
           ...state,
           error: error.response.data.message || "Something went wrong!",
         });
-          Swal.fire({
+        Swal.fire({
           icon: "error",
           title: "Login Failed",
           text: error.response.data.message || "Something went wrong!",
@@ -139,7 +141,7 @@ const Login = () => {
       }
     }
   };
-  
+
   const handleKeyPress = (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
@@ -166,30 +168,60 @@ const Login = () => {
       ></div>
       <div style={{ zIndex: 1, position: "relative" }}></div>
       <div style={{ width: "350px" }}>
-        <img src={LoginImg1} alt="login_image" style={{ width: "100%" }} />
+        <img
+          src={LoginImg1}
+          alt="login_image"
+          data-testid="login_image"
+          style={{ width: "100%" }}
+        />
       </div>
       <div className="form">
-        <h3 style={{fontFamily:"Garet",fontWeight:"700",letterSpacing:5}}>Login</h3>
+        <h3
+          style={{
+            fontFamily: "Cambria",
+            fontWeight: "700",
+            letterSpacing: 5,
+          }}
+          data-testid="login_heading"
+        >
+          Login
+        </h3>
         <InputComponent
           label={"Emp-ID"}
           placeholder={"Enter your Emp Id"}
+          inputProps={{
+            style: {
+              fontWeight: 600,
+              fontFamily: "Cambria",
+              fontSize:"14px"
+            },
+          }}
           prefix={state.emp_id.length > 0 && "EMP - "}
           name={"emp_id"}
           value={state.emp_id}
           onChange={handlechange}
           number
           errorText={emp_idError.error}
+          test_id={"emp_id"}
           onKeyPress={handleKeyPress}
         />
         <InputComponent
           label={"Password"}
           placeholder={"Password"}
+          inputProps={{
+            style: {
+              fontWeight: 600,
+              fontFamily: "Cambria",
+              fontSize:"14px"
+            },
+          }}
           type={"password"}
           name={"pwd"}
           value={state.pwd}
           password
           onChange={handlechange}
           pswdIcon
+          test_id={"emp_password"}
           errorText={state.error}
           onKeyPress={handleKeyPress}
         />
@@ -198,12 +230,36 @@ const Login = () => {
           className={!loading ? "login_btn" : "login_btn_loading"}
           onClick={handleLogInSubmit}
           disabled={loading}
+          data-testid="login_btn"
         >
-          {loading ? <span className="spinner"></span> : "Log In"}
+          {loading ? (
+            <span className="spinner"></span>
+          ) : (
+            <span
+              style={{
+                fontWeight: 600,
+                fontFamily: "Cambria",
+                fontSize: "16px",
+                color: "black",
+              }}
+            >
+              Log In
+            </span>
+          )}
         </button>
 
         <div>
-          <p onClick={() => navigation("/forgetPassword")}>Forgot password?</p>
+          <p
+            onClick={() => navigation("/forgetPassword")}
+            data-testid="forgot_btn"
+            style={{
+              color: "#8f1212",
+              fontWeight: 600,
+              fontFamily: "Cambria",
+            }}
+          >
+            Forgot password?
+          </p>
         </div>
       </div>
     </div>

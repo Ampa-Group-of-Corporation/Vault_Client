@@ -38,6 +38,7 @@ import SuitRecovery from "../pages/Suit/SuitRecovery";
 import SuitRemoval from "../pages/Suit/SuitRemoval";
 import IndividualPaid from "../pages/Individual/Charge";
 import Banking from "../pages/Banking/Banking";
+import LegalIssue from "../pages/CEO/LegalIssue";
 
 const buildPrivateRoute = (path, element, allowedRoles) => ({
   path,
@@ -63,6 +64,7 @@ const Router = () => {
         { path: "/ceo/collection", element: <Collection /> },
         { path: "/ceo/defaultrate", element: <DeRate /> },
         { path: "/ceo/business", element: <Business/>},
+        { path: "/ceo/legalissue", element: <LegalIssue/>},
         { path: "/banking", element:<Banking/>},
 
         buildPrivateRoute("development/application", <Application />, [
@@ -71,6 +73,7 @@ const Router = () => {
           ...local.collection,
           ...local.auction,
           ...local.adminResource,
+          ...local.payment
         ]),
         buildPrivateRoute("development/groups", <Groups />, [
           ...local.development,

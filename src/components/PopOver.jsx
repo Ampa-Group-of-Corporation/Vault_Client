@@ -19,7 +19,7 @@ const PopOver = ({
   const handleMouseEnter = (e) => {
     if (content?.length) {
       e.currentTarget.style.backgroundColor = "var(--c-bg-elements)";
-      e.currentTarget.style.borderRadius = "16px";
+      e.currentTarget.style.borderRadius = "30px";
     }
   };
 
@@ -44,7 +44,6 @@ const PopOver = ({
     }
   };
   const contentToRender = content?.length ? content : dulicateContent;
-
   return (
     <div>
       <ConfigProvider>
@@ -54,7 +53,8 @@ const PopOver = ({
               marginInlineStart: 20,
               clear: "both",
               whiteSpace: "nowrap",
-              cursor: "pointer",
+              cursor: "context-menu",
+             
             }}
           >
             <Popover
@@ -63,16 +63,14 @@ const PopOver = ({
               onOpenChange={() => {
                 setOpen(!open);
               }}
-              trigger="click"
-              
+              trigger="hover"
               title={contentToRender?.map((e) => {
                 return (
                   <div
                     style={{
                       padding: "5px",
                       color: "#b1d0e0",
-                      cursor: "pointer",
-                      // width:100,
+                      // cursor: "pointer",
                       textAlign: "left",
                       ...popHoverStyle
                     }}
@@ -86,7 +84,7 @@ const PopOver = ({
                     >
                       {e.text}
                     </Link>
-                    <Divider component="li" />
+                    <Divider />
                   </div>
                 );
               })}

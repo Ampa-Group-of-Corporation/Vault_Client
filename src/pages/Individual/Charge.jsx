@@ -9,7 +9,7 @@ import {
 import { useDispatch, useSelector } from "react-redux";
 import TouchButton from "../../components/Buttons/TouchButton";
 import local from "../../utills/LocalDatabase";
-import { instance } from "../../utills/instance";
+import instance from "../../utills/instance";
 import TableComponent from "../../components/TableComponent";
 import ApplicationForm from "../../components/ApplicationForm";
 import { FaMoneyCheck } from "react-icons/fa";

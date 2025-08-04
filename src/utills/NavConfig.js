@@ -205,6 +205,7 @@ export const navItems = [
       { id: 12, route: "/ceo/collection", text: "Collection" },
       { id: 13, route: "/ceo/defaultrate", text: "Default Rate" },
       { id: 14, route: "/ceo/business", text: "Business" },
+      { id: 15, route: "/ceo/legalissue", text: "Legal Issue" },
     ],
   },
   {

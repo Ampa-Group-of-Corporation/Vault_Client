@@ -9,7 +9,7 @@ import PopOver from "../components/PopOver";
 import { navItems } from "../utills/NavConfig";
 import Cookies from "universal-cookie";
 import LogoutIcon from "@mui/icons-material/Logout";
-import { instance } from "../utills/instance";
+import  instance  from "../utills/instance";
 import { auth } from "../utills/firebase_config";
 import { CgProfile } from "react-icons/cg";
 import { GiSettingsKnobs } from "react-icons/gi";

@@ -1,5 +1,5 @@
 import html2canvas from "html2canvas";
-import { instance } from "../utills/instance";
+import  instance  from "../utills/instance";
  
 export async function captureAndSend(payload, apiUrl) {
   try {

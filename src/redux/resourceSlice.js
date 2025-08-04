@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import { instance } from "../utills/instance";
+import instance from "../utills/instance";
 import Helpers from "../utills/Helpers";
 
 function buildQueryParams(params, order = []) {

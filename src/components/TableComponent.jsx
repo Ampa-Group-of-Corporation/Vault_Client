@@ -165,27 +165,71 @@ const TableComponent = ({
 
   const handleSort = (key) => {
     let direction = "asc";
-
     if (sortConfig.key === key && sortConfig.direction === "asc") {
       direction = "desc";
     } else if (sortConfig.key === key && sortConfig.direction === "desc") {
       direction = "asc";
     }
-
     setSortConfig({ key, direction });
   };
 
   const sortedFilteredRows = React.useMemo(() => {
-    if (sortConfig.key) {
-      return [...filteredRows].sort((a, b) => {
-        if (a[sortConfig.key] < b[sortConfig.key])
-          return sortConfig.direction === "asc" ? -1 : 1;
-        if (a[sortConfig.key] > b[sortConfig.key])
-          return sortConfig.direction === "asc" ? 1 : -1;
-        return 0;
-      });
-    }
-    return filteredRows;
+    if (!sortConfig.key) return filteredRows;
+
+    const parseChitId = (value) => {
+      if (!value) return 0;
+
+      const match = String(value).match(/([0-9.]+)\s*([klc])?/i);
+      if (!match) return 0;
+
+      let [_, numberPart, suffix] = match;
+      let num = parseFloat(numberPart);
+
+      if (isNaN(num)) return 0;
+
+      switch (suffix?.toLowerCase()) {
+        case "k":
+          num *= 1_000;
+          break;
+        case "l":
+          num *= 100_000;
+          break;
+        case "c":
+          num *= 10_000_000;
+          break;
+        default:
+          break; // no suffix, number stays the same
+      }
+
+      return num;
+    };
+
+    return [...filteredRows].sort((a, b) => {
+      const valA = a[sortConfig.key];
+      const valB = b[sortConfig.key];
+
+      if (sortConfig.key === "chit_id") {
+        const numA = parseChitId(valA);
+        const numB = parseChitId(valB);
+
+        return sortConfig.direction === "asc" ? numA - numB : numB - numA;
+      }
+
+      const aVal = valA ?? "";
+      const bVal = valB ?? "";
+
+      const isNumeric = !isNaN(aVal) && !isNaN(bVal);
+
+      if (isNumeric) {
+        return sortConfig.direction === "asc"
+          ? Number(aVal) - Number(bVal)
+          : Number(bVal) - Number(aVal);
+      }
+
+      return sortConfig.direction === "asc"
+        ? String(aVal).localeCompare(String(bVal))
+        : String(bVal).localeCompare(String(aVal));
+    });
   }, [filteredRows, sortConfig]);
 
   const paginatedRows = sortedFilteredRows.slice(
@@ -280,7 +324,6 @@ const TableComponent = ({
           )}
         </Grid>
       </Box>
-
       <StyledTableContainer
         component={Paper}
         className="custom-scrollbar"
