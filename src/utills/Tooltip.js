@@ -13,14 +13,14 @@ const TooltipHover = ({ title, icon }) => {
             color: "#555",
           },
           sx: {
-            backgroundColor: "#000000a6",
+            backgroundColor: "#2e3565",
             color: "#fff",
             fontSize: "10px",
             fontFamily: "cambria",
             fontWeight: "500",
             padding: "5px 10px",
             borderRadius: "4px",
-            boxShadow: "0 2px 10px rgba(0, 0, 0, 0.2)",
+            boxShadow: "0 2px 10px rgba(255, 255, 255, 0.52)",
             letterSpacing: "1px",
           },
           "& .MuiTooltip-arrow": {

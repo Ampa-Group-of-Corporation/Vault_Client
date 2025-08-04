@@ -354,7 +354,7 @@ const Dashboard = () => {
             onClose={handleonCloseModal}
             selectedProp="seriesCretion"
             // selectedData={modelCreation}
-            width={"400px"}
+            width={"600px"}
             update={getGroups}
           />
           {(role === "Admin" || role === "admin") && (

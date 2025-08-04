@@ -1,5 +1,5 @@
 import { Box, Button, Card, Dialog, Grid, Modal } from "@mui/material";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { background_color } from "../../utills/style";
 import DropDown from "../../components/DropDown";
 import TouchButton from "../../components/Buttons/TouchButton";
@@ -23,7 +23,38 @@ const SuitRecovery = () => {
   const [modelCreation, setModelCreation] = useState(false);
   const [PaidShowForm, setPaidShowForm] = useState(false);
   const [hoverIndex, setHoverIndex] = useState(null);
+  const [getAllRecoveries, setGetAllRecoveries] = useState([]);
 
+  const dummyRecoveryData = [
+  {
+    case_no: "CASE001",
+    chit_id: "CHIT001",
+    ticket_no: "TICKET1001",
+    name: "Arun Kumar",
+    amount: 10000,
+    status: "Pending",
+  },
+  {
+    case_no: "CASE002",
+    chit_id: "CHIT002",
+    ticket_no: "TICKET1002",
+    name: "Divya Sharma",
+    amount: 15000,
+    status: "Recovered",
+  },
+  {
+    case_no: "CASE003",
+    chit_id: "CHIT003",
+    ticket_no: "TICKET1003",
+    name: "Suresh Raina",
+    amount: 12000,
+    status: "Pending",
+  },
+];
+
+  useEffect(() => {
+    setGetAllRecoveries(dummyRecoveryData);
+  }, []);
   const getAllChits = useSelector((state) =>
     getResourceCode(state, "getAllChits")
   );
@@ -56,7 +87,7 @@ const SuitRecovery = () => {
     {
       icon: (
         <TooltipHover
-          title={"Case Details"}
+          title={"Suit Case Details"}
           icon={
             <FaRegUser
               size={hoverIndex === 0 ? 25 : 20}
@@ -65,7 +96,7 @@ const SuitRecovery = () => {
           }
         />
       ),
-      name: "case_details",
+      name: "suit_case_details",
     },
     {
       icon: (
@@ -202,8 +233,8 @@ const SuitRecovery = () => {
                 ) : (
                   <TableComponent
                     heading={local.suitRecoveryHeading}
-                    // rows={applicationChitMatch}
-                    openModal={true}
+                    rows={getAllRecoveries}
+                    // openModal={true}
                     // selectedData={openApplicationModel}
                   />
                 )}
@@ -250,14 +281,14 @@ const SuitRecovery = () => {
               sx={{
                 background: background_color,
                 backdropFilter: "blur(10px)",
-                width: "760px",
+                width: "770px",
                 display: "flex",
                 justifyContent: "center",
                 alignItems: "center",
               }}
             >
               <ApplicationForm
-                // configrationText={"group_update"}
+                configrationText={"suit_recovery_created"}
                 data={arr}
                 hoverIndex={hoverIndex}
                 setHoverIndex={setHoverIndex}

@@ -105,7 +105,7 @@ const Router = () => {
           ...local.development,
           ...local.individual,
         ]),
-        buildPrivateRoute("development/branch", <Branch />, local.adminResource),
+        buildPrivateRoute("development/branch", <Branch />, local.adminResource, [...local.humanResource]),
         buildPrivateRoute("/collection/dues", <Dues />, [
           ...local.individual,
           ...local.collection,
@@ -169,6 +169,10 @@ const Router = () => {
           ...local.adminResource,
         ]),
         buildPrivateRoute("/hr/attributes", <Attributes />, [
+          ...local.humanResource,
+          ...local.adminResource,
+        ]),
+        buildPrivateRoute("/hr/branch", <Branch />, [
           ...local.humanResource,
           ...local.adminResource,
         ]),

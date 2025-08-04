@@ -52,8 +52,8 @@ const suitRecoveryRoute = [
     name: "Suit",
     icon: <RiDeviceRecoverLine />,
     submenu: [
-      { id: 50, route: "/suit/removal", text: "Removal" },
-      { id: 51, route: "/suit/recovery", text: "Suit & Recovery" },
+      { id: 50, route: "/suit/recovery", text: "Suit & Recovery" },
+      { id: 51, route: "/suit/removal", text: "Removal" },
     ],
   },
 ];
@@ -79,6 +79,7 @@ const hrRoute = [
       { id: 3, route: "/hr", text: "Add Employee" },
       { id: 4, route: "/hr/employeelist", text: "Employee List" },
       { id: 5, route: "/hr/attributes", text: "Attributes" },
+      { id: 6, route: "/hr/branch", text: "Branch" },
     ],
   },
 ];
@@ -105,8 +106,7 @@ const adminRoute = [
       { id: 9, route: "/development/application", text: "Application" },
       { id: 10, route: "/development/proposed", text: "Proposed" },
       { id: 11, route: "/development/reports", text: "Reports" },
-      { id: 12, route: "/development/branch", text: "Branch" },
-      { id: 13, route: "/development/spinner", text: "Spinner" },
+      // { id: 12, route: "/development/branch", text: "Branch" },
     ],
   },
 ];
@@ -141,6 +141,7 @@ const roleToRouteMap = {
       ...auctionRoute,
       ...individualRoute,
       ...paymentRoute,
+      ...adminRoute
     ],
   },
   collection: {

@@ -245,6 +245,10 @@ const modeOfPayment = [
   { id: 1, name: "IMPS" },
   { id: 1, name: "Prize Money Adjustment" },
 ];
+const recoveryType = [
+  { id: 1, name: "Amount by Court" },
+  { id: 2, name: "Amount by Register Office" },
+];
 const depositBank = [
   { id: 1, name: "Karur Vice Bank" },
   { id: 2, name: "State Bank India" },
@@ -510,17 +514,17 @@ const Reports = [
   },
 ];
 const allAplicationHeading = [
-  { id: 1, head: "id" },
+  // { id: 1, head: "id" },
   { id: 2, head: "lot_no" },
   { id: 3, head: "branch" },
   { id: 4, head: "chit_id" },
   { id: 5, head: "full_name", change: () => "Member Name" },
   { id: 6, head: "ins_no" },
-  { id: 7, head: "lot_no" },
   { id: 8, head: "ins_due" },
 ];
 const paidHeading = [
-  { id: 1, head: "id" },
+  // { id: 1, head: "id" },
+  { id: 1, head: "receipt_no", change: () => "Receipt No" },
   { id: 2, head: "lot_no" },
   {
     id: 3,
@@ -534,9 +538,10 @@ const paidHeading = [
   { id: 5, head: "chit_id" },
   { id: 6, head: "full_name", change: () => "Member Name" },
   { id: 7, head: "ins_due", change: () => "Amount" },
-  { id: 8, head: "ins_paid" },
-  { id: 9, head: "ins_status", change: () => "Status" },
-  { id: 10, head: "ins_approval_status", change: () => "Approval Status",transform:(e) =>{
+  { id: 8, head: "ins_no" },
+  { id: 9, head: "ins_paid" },
+  { id: 10, head: "ins_status", change: () => "Status" },
+  { id: 11, head: "ins_approval_status", change: () => "Approval Status",transform:(e) =>{
      return e
     .split("_")
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
@@ -628,6 +633,25 @@ const removalCreation = [
       return (e.removal_status = "Status");
     },
   },
+];
+
+const suitRecoveryHeading = [
+  {
+    id: 1,
+    head: "s_no",
+    transform: (e, index) => {
+      return index + 1;
+    },
+    change: (e) => {
+      return (e = "S.No");
+    },
+  },
+  { id: 2, head: "case_no" },
+  { id: 3, head: "chit_id" },
+  { id: 4, head: "ticket_no" },
+  { id: 5, head: "name" },
+  { id: 6, head: "amount" },
+  { id: 7, head: "status" },
 ];
 
 const formattedData = [
@@ -1122,6 +1146,7 @@ export default {
   paymentMode,
   chargeTypes,
   modeOfPayment,
+  recoveryType,
   depositBank,
   heading,
   propertyTypes,
@@ -1142,4 +1167,5 @@ export default {
   Branch,
   allState,
   mainType,
+  suitRecoveryHeading,
 };
