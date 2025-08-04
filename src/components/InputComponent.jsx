@@ -21,13 +21,14 @@ const InputComponent = ({
   capital,
   email,
   errorText,
-  style={},
+  style = {},
   labelStyle,
   multiline,
   disabled,
   noStyle,
   pswdIcon,
   prefix,
+  prefixEnd,
   number,
   helperText,
   onKeyPress,
@@ -35,7 +36,7 @@ const InputComponent = ({
   maxLength,
   pan,
   inputProps,
-  onClick
+  onClick,
 }) => {
   const [isvisible, setIsVisible] = useState(false);
   const [localError, setLocalError] = useState(null);
@@ -184,7 +185,6 @@ const InputComponent = ({
           },
           "& .css-1gejjct-MuiFormControl-root-MuiTextField-root": {
             height: "auto",
-           
           },
           "& input:-webkit-autofill": {
             WebkitBoxShadow: "0 0 0 1000px transparent inset",
@@ -202,19 +202,25 @@ const InputComponent = ({
               <span style={{ color: "#e5e5e5" }}>{prefix}</span>
             </InputAdornment>
           ),
-          endAdornment: pswdIcon && (
+          endAdornment: (
             <InputAdornment position="end">
-              {password ? (
-                <IconButton onClick={() => setIsVisible(!isvisible)}>
-                  {isvisible ? <IoIosEye /> : <FaEyeSlash />}
-                </IconButton>
-              ) : (
-                <IconButton
-                  sx={{ color: "red", fontSize: "20px", cursor: "none" }}
-                >
-                  {errorText}
-                </IconButton>
+              {prefixEnd && (
+                <span style={{ color: "#e5e5e5", marginRight: 210 }}>
+                  {prefixEnd}
+                </span>
               )}
+              {pswdIcon &&
+                (password ? (
+                  <IconButton onClick={() => setIsVisible(!isvisible)}>
+                    {isvisible ? <IoIosEye /> : <FaEyeSlash />}
+                  </IconButton>
+                ) : (
+                  <IconButton
+                    sx={{ color: "red", fontSize: "20px", cursor: "none" }}
+                  >
+                    {errorText}
+                  </IconButton>
+                ))}
             </InputAdornment>
           ),
           ...inputProps,

@@ -21,9 +21,9 @@ import TabComponent from "../../components/Tabs/TabComponent";
 
 const tableHeading = [
   { id: 1, name: "All" },
-  { id: 2, name: "Application Transfer" },
-  { id: 3, name: "Subscription" },
-  { id: 4, name: "Charges" },
+  { id: 2, name: "Application/Transfer" },
+  { id: 3, name: "Subscription Fees" },
+  { id: 4, name: "Payment Charges" },
   { id: 5, name: "BRS" },
   { id: 6, name: "Individual Charges" },
 ];

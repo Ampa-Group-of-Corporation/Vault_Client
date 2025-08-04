@@ -52,6 +52,8 @@ import Swal from "sweetalert2";
 import local from "../utills/LocalDatabase";
 import useValidation from "../middleware/useValidation";
 import ModalComponent from "./ModalComponent";
+import { BsFillPlusCircleFill } from "react-icons/bs";
+import { RiDeleteBin6Line } from "react-icons/ri";
 
 const dataHeading = [
   { id: 1, head: "applicant_id" },
@@ -125,6 +127,88 @@ const ProfileImage = styled.img`
 
 const Age = styled.p`
   margin: 0;
+`;
+
+const FileUploadContainer = styled.div`
+  display: block;
+  text-align: center;
+  font-size: 12px;
+  font-family: "Garet";
+  font-weight: 600;
+  margin-top: 3px;
+`;
+
+const FileSelect = styled.div`
+  display: block;
+  border-radius: 4px;
+  color: #ffffff;
+  cursor: pointer;
+  height: 36px;
+  width: 100%;
+  line-height: 40px;
+  text-align: left;
+  // background: #31396c;
+  overflow: hidden;
+  position: relative;
+
+  &:hover {
+    border-color: #fffff;
+    transition: all 0.2s ease-in-out;
+    color: #fffff;
+  }
+
+  &:hover .file-select-button {
+    // background: #34495e;
+    color: #ffffff;
+    transition: all 0.2s ease-in-out;
+  }
+
+  &.active {
+    border-color: #3fa46a;
+    transition: all 0.2s ease-in-out;
+    width: 262px;
+    margin-top: 9px;
+  }
+
+  &.active .file-select-button {
+    background: #3fa46a;
+    color: #ffffff;
+    transition: all 0.2s ease-in-out;
+  }
+`;
+
+const FileSelectButton = styled.div`
+  background: #000a49;
+  padding: 0 10px;
+  display: inline-block;
+  height: 40px;
+  line-height: 40px;
+  color: #fff;
+  letter-spacing: 1.2px;
+`;
+
+const FileSelectName = styled.div`
+  line-height: 40px;
+  display: inline-flex;
+  padding: 0 10px;
+  color: #000a49;
+  background: #31396c;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+  max-width: 600px;
+`;
+
+const FileInput = styled.input`
+  z-index: 100;
+  cursor: pointer;
+  position: absolute;
+  height: 100%;
+  width: 100%;
+  top: 0;
+  left: 0;
+  opacity: 0;
 `;
 
 const PropertySecurity = [
@@ -201,6 +285,10 @@ const ApplicationForm = ({
     open: false,
     type: "",
   });
+  const [inputFields, setInputFields] = useState([
+    { id: 1, value: "", file: null },
+  ]);
+
   const getAllApplications = useSelector(
     (state) => getResourceCode(state, "getAllApplications")
     // (state) => state.resource.globalStore.getAllApplications
@@ -232,9 +320,7 @@ const ApplicationForm = ({
   const [numberoffinalSurety, setNumberOfFinalSurety] = useState(0);
   const [SuretyfinalData, setSuretyFinalData] = useState([]);
   const [SuretysetData, setSuretysetData] = useState([]);
-  const getConsentForm = useSelector((state) =>
-    getResourceCode(state, "getConsentForm")
-  );
+  const [getConsentForm, getSetConsentForm] = useState(null);
   const [finalSuretySetdata, setfinalSuretySetdata] = useState([]);
   const [finalSuretyDetails, setFinalSuretyDetails] = useState({});
   const [isFinalSuretyAvailable, setIsFinalSuretyAvailable] = useState(false);
@@ -1904,6 +1990,63 @@ const ApplicationForm = ({
     return 0;
   };
 
+  // const handleAddInput = () => {
+  //   setInputFields([
+  //     ...inputFields,
+  //     { id: inputFields.length + 1, value: "", file: null },
+  //   ]);
+  // };
+
+  const handleAddInput = () => {
+    setInputFields((prevFields) => {
+      const lastField = prevFields[prevFields.length - 1];
+      const isNameEmpty = lastField.value.trim() === "";
+      const isFileEmpty = !lastField.file;
+
+      if (isNameEmpty || isFileEmpty) {
+        return prevFields.map((field, idx) =>
+          idx === prevFields.length - 1
+            ? {
+                ...field,
+                error:
+                  isNameEmpty && isFileEmpty
+                    ? "Please enter document name and upload a file"
+                    : isNameEmpty
+                    ? "Please enter document name"
+                    : "Please upload a file",
+              }
+            : field
+        );
+      }
+
+      return [
+        ...prevFields,
+        { id: prevFields.length + 1, value: "", file: null, error: "" },
+      ];
+    });
+  };
+
+  const handleRemoveInput = (id) => {
+    setInputFields(inputFields.filter((field) => field.id !== id));
+  };
+
+  const handleCaseInput = (id, newValue) => {
+    setInputFields((prev) =>
+      prev.map((field) =>
+        field.id === id
+          ? {
+              ...field,
+              value: newValue,
+              error:
+                field.file && newValue.trim() === ""
+                  ? "Please enter document name"
+                  : "",
+            }
+          : field
+      )
+    );
+  };
+
   const handleInputChange = (e) => {
     // if (role === "senior_manager") return;
 
@@ -2275,17 +2418,24 @@ const ApplicationForm = ({
   };
 
   useEffect(() => {
-    if (!getConsentForm) {
-      dispatch(
-        fetchDynamicResource({
-          resourceType: "getConsentForm",
-          params: {
-            applicant_id: selectedData?.applicant_id,
-          },
-        })
-      );
-    }
-  }, [dispatch, getConsentForm]);
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        if (editApplication?.applicant_id && selected === "md_details") {
+          const response = await instance.get(
+            `getConsentForm?applicant_id=${editApplication.applicant_id}`
+          );
+          if (response?.status === 200) {
+            getSetConsentForm(response?.data?.data);
+          }
+          setLoading(false);
+        }
+      } catch (e) {
+        console.log(e);
+      }
+    };
+    fetchData();
+  }, [editApplication?.applicant_id, selected]);
 
   const handleFinalApproval = async () => {
     if (role !== "Senior Manager-Development") {
@@ -2785,7 +2935,7 @@ const ApplicationForm = ({
         { id: 9, name: "Passport", key: "passport" },
       ];
 
-  const handleFileChange = (formType, key, file) => {
+  const handleFileChange = (formType, key, id, file) => {
     const updateState = (setStateFunction) => {
       setStateFunction((prevData) => {
         const updatedData = {
@@ -2795,6 +2945,11 @@ const ApplicationForm = ({
         };
         return updatedData;
       });
+      setInputFields(
+        inputFields.map((field) =>
+          field.id === id ? { ...field, file } : field
+        )
+      );
     };
     if (formType === "newHrData") {
       updateState(setNewHrData);
@@ -3477,6 +3632,31 @@ const ApplicationForm = ({
       selected === "relieving_details"
     ) {
       handleEditAppUpdate();
+    } else if (
+      configrationText === "suit_recovery_created" &&
+      selected === "suit_case_details"
+    ) {
+      handleCaseDetailsSubmit();
+    } else if (
+      configrationText === "suit_recovery_created" &&
+      selected === "lawyer_details"
+    ) {
+      // handleLawyerDetailsSubmit();
+    } else if (
+      configrationText === "suit_recovery_created" &&
+      selected === "case_proceeding_details"
+    ) {
+      // handleCaseProceedingDetailsSubmit();
+    } else if (
+      configrationText === "suit_recovery_created" &&
+      selected !== "guarantor_details"
+    ) {
+      // handleGuarantorDetailsSubmit();
+    } else if (
+      configrationText === "suit_recovery_created" &&
+      selected === "case_document_details"
+    ) {
+      // handleCaseDocumentDetailsSubmit();
     } else {
       console.log("Nothing is there!");
     }
@@ -3514,6 +3694,152 @@ const ApplicationForm = ({
   const openMDModal = () => setModalConfig({ open: true, type: "md" });
   const openCEOModal = () => setModalConfig({ open: true, type: "ceo" });
   const handleCloseForm = () => setModalConfig({ open: false, type: "" });
+
+  const initialFormData = {
+    chitId: "",
+    lotNo: "",
+    memberName: "",
+    paymentMade: "",
+    remaining_duration: "",
+    future_dues: "",
+    interest: "",
+    total_interest: "",
+    interest_day: "",
+    diminution_days: "",
+    net_due: "",
+    court: "",
+    lawyer_name: "",
+    filing_date: "",
+    suit_status: "",
+    notes: "",
+    recovery_date: "",
+    amount_through_advocate: "",
+    recovery_type: "",
+    canvasser_name: "",
+    recovery_mode: "",
+  };
+  const [caseValue, setCaseValue] = useState(initialFormData);
+
+  const [fullName, setFullName] = useState([]);
+
+  const handleCaseChanges = (e) => {
+    const { name, value } = e.target;
+
+    if (name === "chitId") {
+      const filteredApplications = getAllApplications?.filter(
+        (app) => app.chit_id?.toLowerCase() === value.toLowerCase()
+      );
+
+      const applicantOptions = filteredApplications?.map((app, index) => ({
+        id: index,
+        name: `${app.lot_no}`,
+      }));
+
+      setLotList(applicantOptions);
+
+      const applicantName = filteredApplications?.map((app, index) => ({
+        id: index,
+        name: `${app.full_name} (${app.lot_no})`,
+      }));
+
+      setFullName(applicantName);
+
+      setCaseValue((prev) => ({
+        ...prev,
+        chitId: value,
+        lotNo: "",
+        memberName: "",
+      }));
+
+      return;
+    }
+    if (name === "interest") {
+    if (!/^\d{0,3}$/.test(value)) return;
+  }
+
+    setCaseValue((prev) => {
+      const updatedValues = { ...prev, [name]: value };
+
+      if (name === "memberName") {
+        const selectedChitId = updatedValues.chitId;
+        const selectedApplicantName = value;
+
+        if (selectedChitId) {
+          const filteredApplication = getAllApplications.find(
+            (app) =>
+              app.chit_id?.toLowerCase() === selectedChitId.toLowerCase() &&
+              app.full_name?.toLowerCase() ===
+                selectedApplicantName.toLowerCase()
+          );
+
+          if (filteredApplication) {
+            updatedValues.lotNo = filteredApplication.lot_no || "";
+          } else {
+            updatedValues.lotNo = "";
+          }
+        }
+      }
+
+      // --- Calculation Section ---
+      const futureDues = parseFloat(updatedValues.future_dues || 0);
+      const interestRate = parseFloat(updatedValues.interest || 0);
+      const diminutionDays = parseFloat(updatedValues.diminution_days || 0);
+
+      const totalInterest = (futureDues * interestRate) / 100;
+
+      const year = new Date().getFullYear();
+      const daysInYear =
+        (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0 ? 366 : 365;
+
+      const interestPerDay = !isNaN(totalInterest)
+        ? totalInterest / daysInYear
+        : 0;
+
+      const interestDiminution = interestPerDay * diminutionDays;
+
+      const netDue = totalInterest - interestDiminution;
+
+      updatedValues.total_interest = isNaN(totalInterest)
+        ? ""
+        : totalInterest.toFixed(2);
+
+      updatedValues.interest_day = isNaN(interestPerDay)
+        ? ""
+        : interestPerDay.toFixed(2);
+      // : Math.floor(interestPerDay);
+
+      updatedValues.net_due = isNaN(netDue)
+        ? ""
+        : // netDue.toFixed(2);
+          Math.floor(netDue);
+
+      return updatedValues;
+    });
+  };
+
+  const [selectedFileNames, setSelectedFileNames] = useState([]);
+
+  const handleFilesChange = (id, event) => {
+    const file = event.target.files[0];
+
+    setInputFields((prev) =>
+      prev.map((field) => {
+        if (field.id === id) {
+          const hasName = field.value.trim() !== "";
+          return {
+            ...field,
+            file: file,
+            error: hasName ? "" : "Please enter document name",
+          };
+        }
+        return field;
+      })
+    );
+  };
+
+  const handleCaseDetailsSubmit = async () => {
+    alert("Case submitted successfully!");
+  };
 
   return (
     <>
@@ -3723,19 +4049,19 @@ const ApplicationForm = ({
                       />
                     </Grid>
                     {/* {selectedData[1]?.auction_status === "Delayed Auction" && ( */}
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <DateComponent
-                          label={"Delayed Auction Date"}
-                          size={"small"}
-                          value={selectedData[1]?.delayed_auction_date}
-                          onChange={(e) => {
-                            setEditGroupCreation({
-                              ...editGroupCreation,
-                              delayed_auction_date: e?.target?.value,
-                            });
-                          }}
-                        />
-                      </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <DateComponent
+                        label={"Delayed Auction Date"}
+                        size={"small"}
+                        value={selectedData[1]?.delayed_auction_date}
+                        onChange={(e) => {
+                          setEditGroupCreation({
+                            ...editGroupCreation,
+                            delayed_auction_date: e?.target?.value,
+                          });
+                        }}
+                      />
+                    </Grid>
                     {/* )} */}
                   </Grid>
                 )}
@@ -4231,30 +4557,4198 @@ const ApplicationForm = ({
                   </Grid>
                 </div>
               )}
-              {selected === "case_details" && (
+              {selected === "suit_case_details" && (
                 <Grid container spacing={2} p={3}>
-                  <h2> Case Details</h2>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <DropDown
+                      isLabel
+                      label="Chit Id"
+                      isSearch
+                      name={"chitId"}
+                      data={getAllChits}
+                      value={caseValue.chitId}
+                      onChange={handleCaseChanges}
+                    />
+                  </Grid>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <DropDown
+                      isLabel
+                      label={"Member Name"}
+                      data={fullName}
+                      name={"memberName"}
+                      value={caseValue.memberName}
+                      onChange={handleCaseChanges}
+                    />
+                  </Grid>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <DropDown
+                      label="Payment Made"
+                      isLabel
+                      data={local.modeOfPayment}
+                      name="paymentMade"
+                      value={caseValue.paymentMade}
+                      onChange={handleCaseChanges}
+                    />
+                  </Grid>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <InputComponent
+                      isLabel
+                      label={"Remaining Duration"}
+                      value={caseValue?.remaining_duration}
+                      // value={selectedData?.installment_dues?.length}
+                      size={"small"}
+                      name={"remaining_duration"}
+                      onChange={handleCaseChanges}
+                      number
+                    />
+                  </Grid>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <InputComponent
+                      isLabel
+                      label={"Future Dues"}
+                      name={"future_dues"}
+                      value={caseValue?.future_dues}
+                      // value={selectedData?.future_dues?.length}
+                      onChange={handleCaseChanges}
+                      size={"small"}
+                      number
+                    />
+                  </Grid>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <InputComponent
+                      isLabel
+                      label={"Interest"}
+                      name={"interest"}
+                      value={caseValue?.interest}
+                      onChange={handleCaseChanges}
+                      size={"small"}
+                      number
+                      prefixEnd="%"
+                    />
+                  </Grid>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <InputComponent
+                      isLabel
+                      label={"Total Interest"}
+                      value={caseValue?.total_interest}
+                      onChange={handleCaseChanges}
+                      name={"total_interest"}
+                      size={"small"}
+                      number
+                    />
+                  </Grid>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <InputComponent
+                      isLabel
+                      label={"Interest/Day"}
+                      value={caseValue?.interest_day}
+                      onChange={handleCaseChanges}
+                      name={"interest_day"}
+                      size={"small"}
+                      number
+                    />
+                  </Grid>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <InputComponent
+                      isLabel
+                      label={"Diminution Days"}
+                      value={caseValue?.diminution_days}
+                      size={"small"}
+                      name={"diminution_days"}
+                      onChange={handleCaseChanges}
+                      number
+                    />
+                  </Grid>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <InputComponent
+                      isLabel
+                      label={"Net Due"}
+                      value={caseValue?.net_due}
+                      size={"small"}
+                      name={"net_due"}
+                      onChange={handleCaseChanges}
+                      number
+                    />
+                  </Grid>
                 </Grid>
               )}
               {selected === "lawyer_details" && (
                 <Grid container spacing={2} p={3}>
-                  <h2> Lawyer Details</h2>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <InputComponent
+                      isLabel
+                      label={"Court"}
+                      name={"court"}
+                      value={caseValue.court}
+                      onChange={handleCaseChanges}
+                      size={"small"}
+                    />
+                  </Grid>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <InputComponent
+                      isLabel
+                      label={"Lawyer Name"}
+                      name={"lawyer_name"}
+                      value={caseValue.lawyer_name}
+                      onChange={handleCaseChanges}
+                      size={"small"}
+                    />
+                  </Grid>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <DateComponent
+                      label={"Filing Date"}
+                      value={caseValue.filing_date}
+                      onChange={handleCaseChanges}
+                      size={"small"}
+                      name={"filing_date"}
+                    />
+                  </Grid>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <InputComponent
+                      isLabel
+                      label={"Suit Status"}
+                      name={"suit_status"}
+                      value={caseValue.suit_status}
+                      onChange={handleCaseChanges}
+                      size={"small"}
+                    />
+                  </Grid>
+                  <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                    <TextAreaComponent
+                      textAreaLabel={"Notes"}
+                      onChange={handleCaseChanges}
+                      value={caseValue.notes}
+                      name={"notes"}
+                    />
+                  </Grid>
                 </Grid>
               )}
               {selected === "case_proceeding_details" && (
                 <Grid container spacing={2} p={3}>
-                  <h2> Case Proceeding Details</h2>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <DateComponent
+                      label={"Recovery Date"}
+                      value={caseValue.recovery_date}
+                      onChange={handleCaseChanges}
+                      name={"recovery_date"}
+                    />
+                  </Grid>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <InputComponent
+                      isLabel
+                      label={"Amount Through Advocate"}
+                      name={"amount_through_advocate"}
+                      value={caseValue.amount_through_advocate}
+                      onChange={handleCaseChanges}
+                      size={"small"}
+                    />
+                  </Grid>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <DropDown
+                      label="Recovery Type"
+                      isLabel
+                      data={local.recoveryType}
+                      name="recovery_type"
+                      value={caseValue.recovery_type}
+                      onChange={handleCaseChanges}
+                    />
+                  </Grid>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <DropDown
+                      label="Canvasser Name"
+                      isLabel
+                      // data={local.recoveryType}
+                      data={employeeList}
+                      name="canvasser_name"
+                      value={caseValue.canvasser_name}
+                      onChange={handleCaseChanges}
+                    />
+                  </Grid>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <DropDown
+                      label="Recovery Mode"
+                      isLabel
+                      data={local.modeOfPayment}
+                      name="recovery_mode"
+                      value={caseValue.recovery_mode}
+                      onChange={handleCaseChanges}
+                    />
+                  </Grid>
                 </Grid>
               )}
-              {selected === "guarantor_details" && (
+              {selected === "guarantor_details" && !isFinalSuretyAvailable ? (
                 <Grid container spacing={2} p={3}>
-                  <h2> Guarantor Details</h2>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <DropDown
+                      isLabel
+                      label={"Surety Type"}
+                      data={local.surety_type}
+                      name={"final_surety_type"}
+                      value={finalPaymentSurety.final_surety_type}
+                      onChange={handleFinalSurety}
+                    />
+                  </Grid>
+                  {finalSelectedSurity === "undertaking" && (
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"No. of Months"}
+                        size={"small"}
+                        name={"months"}
+                        value={finalPaymentSurety.months}
+                        onChange={handleFinalSurety}
+                        number
+                      />
+                    </Grid>
+                  )}
+                  {finalSelectedSurity === "property_security" && (
+                    <>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <DropDown
+                          isLabel
+                          label={"Property Type"}
+                          data={local.finalSecurityDrop}
+                          name={"property_type"}
+                          value={finalPaymentSurety?.property_type}
+                          onChange={handleFinalSurety}
+                        />
+                      </Grid>
+                      <Grid
+                        container
+                        sx={{
+                          paddingTop: "16px",
+                          paddingLeft: "24px",
+                          display: "flex",
+                          alignItems: "flex-start",
+                          gap: "0.5rem",
+                          flexDirection: "column",
+                        }}
+                      >
+                        <Grid
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                          }}
+                        >
+                          <Checkbox
+                            name="type"
+                            value="registered_security_bond"
+                            checked={
+                              finalPaymentSurety?.type ===
+                                "registered_security_bond" ||
+                              selectedfinalProperties ===
+                                "registered_security_bond"
+                            }
+                            onChange={handleFinalSurety}
+                            sx={{ color: "white" }}
+                          />
+                          <p
+                            style={{
+                              fontSize: "1rem",
+                              color: "#b1d0e0",
+                              fontWeight: 400,
+                              fontFamily: "Garet",
+                            }}
+                          >
+                            Registered Security Bond
+                          </p>
+                        </Grid>
+                        <Grid
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "4px",
+                            fontFamily: "Garet",
+                          }}
+                        >
+                          <Checkbox
+                            name="type"
+                            value="mere_deposit"
+                            checked={
+                              finalPaymentSurety?.property_value ===
+                                "mere_deposit" ||
+                              selectedfinalProperties === "mere_deposit"
+                            }
+                            onChange={handleFinalSurety}
+                            sx={{ color: "white" }}
+                          />
+                          <p
+                            style={{
+                              fontSize: "1rem",
+                              color: "#b1d0e0",
+                              fontWeight: 400,
+                            }}
+                          >
+                            Mere Deposit
+                          </p>
+                        </Grid>
+                        <Grid
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "4px",
+                            fontFamily: "Garet",
+                          }}
+                        >
+                          <Checkbox
+                            name="type"
+                            value="registered_memorandum"
+                            checked={
+                              finalPaymentSurety?.property_value ===
+                                "registered_memorandum" ||
+                              selectedfinalProperties ===
+                                "registered_memorandum"
+                            }
+                            onChange={handleFinalSurety}
+                            sx={{ color: "white" }}
+                          />
+                          <p
+                            style={{
+                              fontSize: "1rem",
+                              color: "#b1d0e0",
+                              fontWeight: 400,
+                            }}
+                          >
+                            Registered Memorandum
+                          </p>
+                        </Grid>
+                      </Grid>
+                      {(isRegistered || isMere) && (
+                        <Grid
+                          container
+                          paddingLeft={"1rem"}
+                          paddingTop={"1rem"}
+                          spacing={2}
+                        >
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Document Holder"}
+                              name={"document_holder"}
+                              value={finalPaymentSurety?.document_holder}
+                              size={"small"}
+                              onChange={handleFinalSurety}
+                            />
+                          </Grid>
+                          {isRegistered && (
+                            <>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"Registration Number"}
+                                  name={"registration_no"}
+                                  value={finalPaymentSurety.registration_no}
+                                  size={"small"}
+                                  onChange={handleFinalSurety}
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <DateComponent
+                                  isLabel
+                                  label={"Registration Date"}
+                                  name={"registration_date"}
+                                  value={finalPaymentSurety.registration_date}
+                                  size={"small"}
+                                  onChange={handleFinalSurety}
+                                />
+                              </Grid>
+                            </>
+                          )}
+                          {isMere && (
+                            <>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"Document Number"}
+                                  name={"document_no"}
+                                  value={finalPaymentSurety?.document_no}
+                                  size={"small"}
+                                  onChange={handleFinalSurety}
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <DateComponent
+                                  isLabel
+                                  label={"Document Date"}
+                                  name={"document_date"}
+                                  value={finalPaymentSurety?.document_date}
+                                  size={"small"}
+                                  onChange={handleFinalSurety}
+                                />
+                              </Grid>
+                            </>
+                          )}
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label="Charges"
+                              size="small"
+                              name="no_of_charges"
+                              value={finalPaymentSurety?.no_of_charges}
+                              onChange={handleFinalSurety}
+                              number
+                            />
+                          </Grid>
+                          <Grid container pl={2} pt={2} spacing={2}>
+                            {SuretysetData.map((guaranty, index) => (
+                              <Grid
+                                container
+                                paddingTop={2}
+                                spacing={2}
+                                key={index}
+                                sx={{
+                                  border: "2px solid #31396c",
+                                  padding: "10px",
+                                  margin: " 12px 0px 0px 16px",
+                                }}
+                              >
+                                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                  <DropDown
+                                    isLabel
+                                    label={"Pledged ChitID"}
+                                    size={"small"}
+                                    data={getAllChits}
+                                    name={"pledged_chit_id"}
+                                    value={guaranty?.pledged_chit_id}
+                                    onChange={(e) => {
+                                      handleSuretysetChange(
+                                        index,
+                                        "pledged_chit_id",
+                                        e.target.value
+                                      );
+                                    }}
+                                  />
+                                </Grid>
+                                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                  <DropDown
+                                    isLabel
+                                    label={"Pledged Lot No"}
+                                    data={applicantOptions}
+                                    name={"pledged_name"}
+                                    value={guaranty?.pledged_name}
+                                    onChange={(e) =>
+                                      handleSuretysetChange(
+                                        index,
+                                        "pledged_name",
+                                        e.target.value
+                                      )
+                                    }
+                                    isSearch
+                                  />
+                                </Grid>
+                                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                  <InputComponent
+                                    isLabel
+                                    label={"Futured Due"}
+                                    size={"small"}
+                                    name={"pledged_future_due"}
+                                    value={Number(guaranty.pledged_future_due)}
+                                    onChange={(e) =>
+                                      handleSuretysetChange(
+                                        index,
+                                        "pledged_future_due",
+                                        e.target.value
+                                      )
+                                    }
+                                    number
+                                  />
+                                </Grid>
+                              </Grid>
+                            ))}
+                          </Grid>
+                        </Grid>
+                      )}
+                    </>
+                  )}
+                  {finalSelectedSurity === "personal_surety" && (
+                    <>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <DropDown
+                          isLabel
+                          label={"Personal / Business Type"}
+                          data={local.personalSurety}
+                          name={"personal_surety_type"}
+                          value={finalPaymentSurety?.personal_surety_type}
+                          onChange={handleFinalSurety}
+                        />
+                      </Grid>
+                      {["employee_surety", "business_surety"].includes(
+                        finalPersonalSurety
+                      ) ? (
+                        <>
+                          {finalPersonalSurety === "employee_surety" && (
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <DropDown
+                                isLabel
+                                label="Employee Type"
+                                data={local.employeeType}
+                                name="employee_type"
+                                value={finalPaymentSurety?.employee_type}
+                                onChange={handleFinalSurety}
+                              />
+                            </Grid>
+                          )}
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label="Number of Guarantee"
+                              size="small"
+                              name="no_of_guarantee"
+                              value={finalPaymentSurety?.no_of_guarantee}
+                              onChange={handleFinalSurety}
+                              number
+                            />
+                          </Grid>
+                          <Grid container pl={2} pt={2} spacing={2}>
+                            {SuretysetData.map((guaranty, index) => (
+                              <Grid
+                                container
+                                paddingTop={2}
+                                spacing={2}
+                                key={index}
+                                sx={{
+                                  border: "2px solid #31396c",
+                                  padding: "10px",
+                                  margin: " 12px 0px 0px 16px",
+                                }}
+                              >
+                                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                  <InputComponent
+                                    isLabel
+                                    label="Name"
+                                    name={"name"}
+                                    value={guaranty.name}
+                                    size={"small"}
+                                    onChange={(e) =>
+                                      handleSuretysetChange(
+                                        index,
+                                        "name",
+                                        e.target.value
+                                      )
+                                    }
+                                  />
+                                </Grid>
+                                {finalPersonalSurety === "employee_surety" && (
+                                  <>
+                                    <Grid
+                                      item
+                                      xl={6}
+                                      lg={6}
+                                      md={6}
+                                      sm={12}
+                                      xs={12}
+                                    >
+                                      <InputComponent
+                                        isLabel
+                                        label="Employer Name"
+                                        name={"employer_name"}
+                                        value={guaranty.employer_name}
+                                        size={"small"}
+                                        onChange={(e) =>
+                                          handleSuretysetChange(
+                                            index,
+                                            "employer_name",
+                                            e.target.value
+                                          )
+                                        }
+                                      />
+                                    </Grid>
+                                    <Grid
+                                      item
+                                      xl={6}
+                                      lg={6}
+                                      md={6}
+                                      sm={12}
+                                      xs={12}
+                                    >
+                                      <InputComponent
+                                        isLabel
+                                        label="Net Salary"
+                                        value={guaranty.net_salary}
+                                        size={"small"}
+                                        onChange={(e) =>
+                                          handleSuretysetChange(
+                                            index,
+                                            "net_salary",
+                                            e.target.value
+                                          )
+                                        }
+                                        number
+                                      />
+                                    </Grid>
+                                    <Grid
+                                      item
+                                      xl={6}
+                                      lg={6}
+                                      md={6}
+                                      sm={12}
+                                      xs={12}
+                                    >
+                                      <InputComponent
+                                        isLabel
+                                        label="Monthly Income"
+                                        size="small"
+                                        value={guaranty.monthly_income}
+                                        onChange={(e) =>
+                                          handleSuretysetChange(
+                                            index,
+                                            "monthly_income",
+                                            e.target.value
+                                          )
+                                        }
+                                        number
+                                      />
+                                    </Grid>
+                                  </>
+                                )}
+                                {finalPersonalSurety === "business_surety" && (
+                                  <>
+                                    <Grid
+                                      item
+                                      xl={6}
+                                      lg={6}
+                                      md={6}
+                                      sm={12}
+                                      xs={12}
+                                    >
+                                      <InputComponent
+                                        isLabel
+                                        label="Business Category"
+                                        value={guaranty.business_category}
+                                        size={"small"}
+                                        onChange={(e) =>
+                                          handleSuretysetChange(
+                                            index,
+                                            "business_category",
+                                            e.target.value
+                                          )
+                                        }
+                                      />
+                                    </Grid>
+                                    <Grid
+                                      item
+                                      xl={6}
+                                      lg={6}
+                                      md={6}
+                                      sm={12}
+                                      xs={12}
+                                    >
+                                      <InputComponent
+                                        isLabel
+                                        label="Business Annual Salary"
+                                        value={guaranty.annual_income}
+                                        size={"small"}
+                                        onChange={(e) =>
+                                          handleSuretysetChange(
+                                            index,
+                                            "annual_income",
+                                            e.target.value
+                                          )
+                                        }
+                                        number
+                                      />
+                                    </Grid>
+                                  </>
+                                )}
+                                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                  <InputComponent
+                                    isLabel
+                                    label="Phone Number"
+                                    value={guaranty?.phone_no}
+                                    size={"small"}
+                                    onChange={(e) =>
+                                      handleSuretysetChange(
+                                        index,
+                                        "phone_no",
+                                        e.target.value
+                                      )
+                                    }
+                                    number
+                                    maxLength={10}
+                                  />
+                                </Grid>
+                                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                  <InputComponent
+                                    isLabel
+                                    label="Aadhar Number"
+                                    value={guaranty.aadhar_no}
+                                    size={"small"}
+                                    onChange={(e) =>
+                                      handleSuretysetChange(
+                                        index,
+                                        "aadhar_no",
+                                        e.target.value
+                                      )
+                                    }
+                                    number
+                                    adhar
+                                  />
+                                </Grid>
+                                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                  <InputComponent
+                                    isLabel
+                                    label="Address"
+                                    value={guaranty.address}
+                                    size={"small"}
+                                    onChange={(e) =>
+                                      handleSuretysetChange(
+                                        index,
+                                        "address",
+                                        e.target.value
+                                      )
+                                    }
+                                  />
+                                </Grid>
+                              </Grid>
+                            ))}
+                          </Grid>
+                          {finalPersonalSurety === "business_surety" ? (
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <DropDown
+                                isLabel
+                                label="Business IT Paper"
+                                name={"is_income_tax_paper"}
+                                value={finalPaymentSurety?.is_income_tax_paper}
+                                data={local.dropdown}
+                                onChange={handleFinalSurety}
+                              />
+                            </Grid>
+                          ) : finalPersonalSurety === "employee_surety" ? (
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <DropDown
+                                isLabel
+                                label="Salary Slip"
+                                name={"is_salary_slip"}
+                                value={finalPaymentSurety.is_salary_slip}
+                                data={local.dropdown}
+                                onChange={handleFinalSurety}
+                              />
+                            </Grid>
+                          ) : null}
+                        </>
+                      ) : ["spouse_surety", "pensioner_surety"].includes(
+                          finalPaymentSurety?.personal_surety_type
+                        ) ? (
+                        <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                          <TextAreaComponent
+                            isLabel
+                            textAreaLabel="Address"
+                            name="address"
+                            value={finalPaymentSurety?.address || ""}
+                            onChange={handleFinalSurety}
+                            size="small"
+                          />
+                        </Grid>
+                      ) : null}
+                    </>
+                  )}
+                  {finalSelectedSurity === "others" && (
+                    <>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <DropDown
+                          isLabel
+                          label={"Others"}
+                          data={local.otherstype}
+                          name={"other_surety_type"}
+                          value={finalPaymentSurety?.other_surety_type}
+                          onChange={handleFinalSurety}
+                        />
+                      </Grid>
+                      {finalPaymentSurety?.other_surety_type ===
+                        "bank_guarantee" && (
+                        <>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Bank Name"}
+                              name={"bank_name"}
+                              value={finalPaymentSurety?.bank_name}
+                              onChange={handleFinalSurety}
+                              size={"small"}
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              name={"bank_guarantee_no"}
+                              label={"Bank Guarantee Number"}
+                              value={finalPaymentSurety?.bank_guarantee_no}
+                              onChange={handleFinalSurety}
+                              size={"small"}
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Bank Guarantee Amount"}
+                              name={"bank_guarantee_amt"}
+                              value={finalPaymentSurety?.bank_guarantee_amt}
+                              onChange={handleFinalSurety}
+                              size={"small"}
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <DateComponent
+                              isLabel
+                              label={"Issue Date"}
+                              name={"issue_date"}
+                              value={finalPaymentSurety?.issue_date}
+                              onChange={handleFinalSurety}
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <DateComponent
+                              isLabel
+                              label={"Valid Upto"}
+                              name={"valid_date"}
+                              value={finalPaymentSurety?.valid_date}
+                              onChange={handleFinalSurety}
+                            />
+                          </Grid>
+                        </>
+                      )}
+                      {finalPaymentSurety?.other_surety_type ===
+                        "gold_guarantee" && (
+                        <>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Total Weight"}
+                              name={"total_weight"}
+                              value={finalPaymentSurety?.total_weight}
+                              onChange={handleFinalSurety}
+                              size={"small"}
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Valuation Amount"}
+                              name={"valuation_amt"}
+                              value={finalPaymentSurety?.valuation_amt}
+                              onChange={handleFinalSurety}
+                              size={"small"}
+                              number
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Locker Location"}
+                              name={"locker_location"}
+                              value={finalPaymentSurety?.locker_location}
+                              onChange={handleFinalSurety}
+                              size={"small"}
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Number Of Items"}
+                              placeholder="Enter number of items"
+                              name={"no_of_item"}
+                              value={numberOfSurety}
+                              onChange={handleFinalSurety}
+                              size={"small"}
+                            />
+                          </Grid>
+                          {SuretysetData.map((guaranty, index) => (
+                            <Grid
+                              container
+                              paddingTop={2}
+                              spacing={2}
+                              key={index}
+                              sx={{
+                                border: "2px solid #31396c",
+                                padding: "10px",
+                                margin: " 12px 0px 0px 16px",
+                              }}
+                            >
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label="Item Name"
+                                  value={guaranty.item_name}
+                                  size={"small"}
+                                  onChange={(e) =>
+                                    handleSuretysetChange(
+                                      index,
+                                      "item_name",
+                                      e.target.value
+                                    )
+                                  }
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label="Item Weight"
+                                  value={guaranty.item_weight}
+                                  size={"small"}
+                                  onChange={(e) =>
+                                    handleSuretysetChange(
+                                      index,
+                                      "item_weight",
+                                      e.target.value
+                                    )
+                                  }
+                                />
+                              </Grid>
+                            </Grid>
+                          ))}
+                        </>
+                      )}
+                      {finalPaymentSurety?.other_surety_type ===
+                        "sip_guarantee" && (
+                        <>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Bank Name"}
+                              name={"bank_name"}
+                              value={finalPaymentSurety?.bank_name}
+                              onChange={handleFinalSurety}
+                              size={"small"}
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <DateComponent
+                              isLabel
+                              label={"Issued Date"}
+                              name={"issue_date"}
+                              value={finalPaymentSurety?.issue_date}
+                              onChange={handleFinalSurety}
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <DateComponent
+                              isLabel
+                              label={"Valid Upto"}
+                              name={"valid_date"}
+                              value={finalPaymentSurety?.valid_date}
+                              onChange={handleFinalSurety}
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Prize Amount"}
+                              name={"prize_amount"}
+                              value={finalPaymentSurety?.prize_amount}
+                              onChange={handleFinalSurety}
+                              size={"small"}
+                              number
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Guarantee Amount"}
+                              name={"guarantee_amount"}
+                              value={finalPaymentSurety?.guarantee_amount}
+                              onChange={handleFinalSurety}
+                              size={"small"}
+                              number
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Guarantee Number"}
+                              name={"guarantee_no"}
+                              value={finalPaymentSurety?.guarantee_no}
+                              onChange={handleFinalSurety}
+                              size={"small"}
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Split Guarantee"}
+                              placeholder="Enter number of guarantee"
+                              name={"no_of_split_guarantee"}
+                              value={numberOfSurety}
+                              onChange={handleFinalSurety}
+                              size={"small"}
+                            />
+                          </Grid>
+                          {SuretysetData.map((guaranty, index) => (
+                            <Grid
+                              container
+                              paddingTop={2}
+                              spacing={2}
+                              key={index}
+                              sx={{
+                                border: "2px solid #31396c",
+                                padding: "10px",
+                                margin: " 12px 0px 0px 16px",
+                              }}
+                            >
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label="Guarantee Number"
+                                  value={guaranty.split_guarantee_no}
+                                  size={"small"}
+                                  onChange={(e) =>
+                                    handleSuretysetChange(
+                                      index,
+                                      "split_guarantee_no",
+                                      e.target.value
+                                    )
+                                  }
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label="Amount"
+                                  value={guaranty.split_amt}
+                                  size={"small"}
+                                  onChange={(e) =>
+                                    handleSuretysetChange(
+                                      index,
+                                      "split_amt",
+                                      e.target.value
+                                    )
+                                  }
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label="Maturity Amount"
+                                  value={guaranty.maturity_amt}
+                                  size={"small"}
+                                  onChange={(e) =>
+                                    handleSuretysetChange(
+                                      index,
+                                      "maturity_amt",
+                                      e.target.value
+                                    )
+                                  }
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <DateComponent
+                                  label="Date Of Maturity"
+                                  value={guaranty.maturity_date}
+                                  onChange={(e) =>
+                                    handleSuretysetChange(
+                                      index,
+                                      "maturity_date",
+                                      e.target.value
+                                    )
+                                  }
+                                />
+                              </Grid>
+                            </Grid>
+                          ))}
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Amount Paid to Subscriber"}
+                              name={"amt_paid_to_sub"}
+                              value={finalPaymentSurety?.amt_paid_to_sub}
+                              onChange={handleFinalSurety}
+                              size={"small"}
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Separate Deposit Amount"}
+                              name={"sep_deposit_amt"}
+                              value={finalPaymentSurety?.sep_deposit_amt}
+                              onChange={handleFinalSurety}
+                              size={"small"}
+                              number
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Separate Deposit Number"}
+                              name={"sep_deposit_no"}
+                              value={finalPaymentSurety?.sep_deposit_no}
+                              onChange={handleFinalSurety}
+                              size={"small"}
+                              number
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Separate Maturity Amount"}
+                              name={"sep_maturity_amt"}
+                              value={finalPaymentSurety?.sep_maturity_amt}
+                              onChange={handleFinalSurety}
+                              size={"small"}
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <DateComponent
+                              label="Separate deposite Maturity Date"
+                              name={"sep_deposit_maturity_date"}
+                              value={
+                                finalPaymentSurety?.sep_deposit_maturity_date
+                              }
+                              onChange={handleFinalSurety}
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Intrest Rate"}
+                              name={"interest_rate"}
+                              value={finalPaymentSurety?.interest_rate}
+                              onChange={handleFinalSurety}
+                              size={"small"}
+                              number
+                            />
+                          </Grid>
+                        </>
+                      )}
+                      {finalPaymentSurety?.other_surety_type ===
+                        "lic_policy" && (
+                        <>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Number Of Policies"}
+                              name={"no_of_policy"}
+                              value={numberOfSurety}
+                              onChange={handleFinalSurety}
+                              size={"small"}
+                            />
+                          </Grid>
+                          {SuretysetData.map((policy, index) => (
+                            <Grid
+                              container
+                              paddingTop={2}
+                              spacing={2}
+                              key={index}
+                              sx={{
+                                border: "2px solid #31396c",
+                                padding: "10px",
+                                margin: " 12px 0px 0px 16px",
+                              }}
+                            >
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label="Policy Holder Name"
+                                  value={policy.policy_holder_name}
+                                  size={"small"}
+                                  onChange={(e) =>
+                                    handleSuretysetChange(
+                                      index,
+                                      "policy_holder_name",
+                                      e.target.value
+                                    )
+                                  }
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label="Policy Number"
+                                  value={policy.policy_no}
+                                  size={"small"}
+                                  onChange={(e) =>
+                                    handleSuretysetChange(
+                                      index,
+                                      "policy_no",
+                                      e.target.value
+                                    )
+                                  }
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label="Registration Number"
+                                  value={policy.policy_registration_no}
+                                  size={"small"}
+                                  onChange={(e) =>
+                                    handleSuretysetChange(
+                                      index,
+                                      "policy_registration_no",
+                                      e.target.value
+                                    )
+                                  }
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <DateComponent
+                                  label="Registration Date"
+                                  value={policy.registration_date}
+                                  onChange={(e) =>
+                                    handleSuretysetChange(
+                                      index,
+                                      "registration_date",
+                                      e.target.value
+                                    )
+                                  }
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label="Surrounder Value"
+                                  value={Number(policy.surrender_value)}
+                                  size={"small"}
+                                  onChange={(e) =>
+                                    handleSuretysetChange(
+                                      index,
+                                      "surrender_value",
+                                      e.target.value
+                                    )
+                                  }
+                                />
+                              </Grid>
+                            </Grid>
+                          ))}
+                        </>
+                      )}
+                    </>
+                  )}
+                  {finalSelectedSurity === "chit_undertaking" && (
+                    <>
+                      <Grid
+                        container
+                        spacing={2}
+                        p={2}
+                        sx={{
+                          border: "2px solid #31396c",
+                          padding: "10px",
+                          margin: " 12px 0px 0px 16px",
+                        }}
+                      >
+                        <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                          <h1
+                            style={{
+                              fontFamily: "Garet",
+                              fontSize: "1rem",
+                              fontWeight: 600,
+                              color: "#adcbdd",
+                            }}
+                          >
+                            Non Priced & Chit Credit :
+                          </h1>
+                        </Grid>
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <InputComponent
+                            isLabel
+                            label={"Chit Id"}
+                            name={"chit_id"}
+                            value={finalPaymentSurety?.chit_id}
+                            onChange={handleFinalSurety}
+                            size={"small"}
+                            disabled
+                          />
+                        </Grid>
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <InputComponent
+                            isLabel
+                            label={"Full Name"}
+                            name={"full_name"}
+                            value={finalPaymentSurety?.full_name}
+                            onChange={handleFinalSurety}
+                            size={"small"}
+                            disabled
+                          />
+                        </Grid>
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <DateComponent
+                            label={"Termination Date"}
+                            name={"termination_date"}
+                            value={finalPaymentSurety?.termination_date}
+                            onChange={handleFinalSurety}
+                          />
+                        </Grid>
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <InputComponent
+                            isLabel
+                            label={"Amount"}
+                            name={"final_amount"}
+                            value={finalPaymentSurety.final_amount}
+                            size={"small"}
+                            onChange={handleFinalSurety}
+                            number
+                          />
+                        </Grid>
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <InputComponent
+                            isLabel
+                            label={"Divident"}
+                            name={"final_divident"}
+                            value={finalPaymentSurety.final_divident}
+                            size={"small"}
+                            onChange={handleFinalSurety}
+                            number
+                          />
+                        </Grid>
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <InputComponent
+                            isLabel
+                            label={"Total"}
+                            size={"small"}
+                            name={"final_total"}
+                            value={finalPaymentSurety.final_total}
+                            onChange={handleFinalSurety}
+                            number
+                          />
+                        </Grid>
+                      </Grid>
+                      <Grid
+                        container
+                        spacing={2}
+                        p={2}
+                        sx={{
+                          border: "2px solid #31396c",
+                          padding: "10px",
+                          margin: " 12px 0px 0px 16px",
+                        }}
+                      >
+                        <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                          <h1
+                            style={{
+                              fontFamily: "Garet",
+                              fontSize: "1rem",
+                              fontWeight: 600,
+                              color: "#adcbdd",
+                            }}
+                          >
+                            Priced :
+                          </h1>
+                        </Grid>
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <InputComponent
+                            isLabel
+                            label="Number of Charges"
+                            size="small"
+                            name={"no_of_charges"}
+                            value={finalPaymentSurety?.no_of_charges}
+                            onChange={handleFinalSurety}
+                            number
+                          />
+                        </Grid>
+                        {SuretysetData.map((guaranty, index) => (
+                          <Grid
+                            container
+                            paddingTop={2}
+                            spacing={2}
+                            key={index}
+                            sx={{
+                              border: "2px solid #31396c",
+                              padding: "10px",
+                              margin: " 12px 0px 0px 16px",
+                            }}
+                          >
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <DropDown
+                                isLabel
+                                label={"Chit Id"}
+                                data={getAllChits}
+                                value={guaranty?.chit_id}
+                                onChange={(e) => {
+                                  handleSuretysetChange(
+                                    index,
+                                    "chit_id",
+                                    e.target.value
+                                  );
+                                }}
+                                isSearch
+                                onScroll={handleScroll}
+                                loading={loading}
+                                itemsToShow={itemsToShow}
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <DropDown
+                                isLabel
+                                label={"Full Name"}
+                                data={applicantOptions}
+                                value={guaranty?.full_name}
+                                onChange={(e) => {
+                                  handleSuretysetChange(
+                                    index,
+                                    "full_name",
+                                    e.target.value
+                                  );
+                                }}
+                                isSearch
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <DateComponent
+                                label={"Termination Date"}
+                                value={guaranty?.termination_date}
+                                onChange={(e) => {
+                                  handleSuretysetChange(
+                                    index,
+                                    "termination_date",
+                                    e.target.value
+                                  );
+                                }}
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                isLabel
+                                label={"Futur Dues"}
+                                size={"small"}
+                                value={guaranty?.future_dues}
+                                onChange={(e) =>
+                                  handleSuretysetChange(
+                                    index,
+                                    "future_dues",
+                                    e.target.value
+                                  )
+                                }
+                                number
+                              />
+                            </Grid>
+                          </Grid>
+                        ))}
+                      </Grid>
+                    </>
+                  )}
+                  {finalSelectedSurity === "full_settlement" && (
+                    <>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <InputComponent
+                          isLabel
+                          label="Diminution"
+                          size="small"
+                          name="no_of_diminution"
+                          value={finalPaymentSurety.no_of_diminution}
+                          onChange={handleFinalSurety}
+                          number
+                        />
+                      </Grid>
+                      <Grid container pl={2} pt={2} spacing={2}>
+                        {SuretysetData.map((guaranty, index) => (
+                          <Grid
+                            container
+                            paddingTop={2}
+                            spacing={2}
+                            key={index}
+                            sx={{
+                              border: "2px solid #31396c",
+                              padding: "10px",
+                              margin: "12px 0px 0px 16px",
+                            }}
+                          >
+                            {" "}
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <DropDown
+                                isLabel
+                                label={"Chit Id"}
+                                data={getAllChits}
+                                name={"chit_id"}
+                                value={guaranty.chit_id}
+                                onChange={(e) =>
+                                  handleSuretysetChange(
+                                    index,
+                                    "chit_id",
+                                    e.target.value
+                                  )
+                                }
+                                isSearch
+                                onScroll={handleScroll}
+                                loading={loading}
+                                itemsToShow={itemsToShow}
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <DropDown
+                                isLabel
+                                label={"Lot No"}
+                                data={applicantOptions}
+                                name={"full_name"}
+                                value={guaranty?.full_name}
+                                onChange={(e) =>
+                                  handleSuretysetChange(
+                                    index,
+                                    "full_name",
+                                    e.target.value
+                                  )
+                                }
+                                isSearch
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <DateComponent
+                                label={"Termination Date"}
+                                name={"termination_date"}
+                                value={guaranty.termination_date}
+                                onChange={(e) => {
+                                  handleSuretysetChange(
+                                    index,
+                                    "termination_date",
+                                    e.target.value
+                                  );
+                                }}
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                isLabel
+                                label="Settlement Amount"
+                                size="small"
+                                name={"settlement_amt"}
+                                value={guaranty.settlement_amt}
+                                onChange={(e) => {
+                                  handleSuretysetChange(
+                                    index,
+                                    "settlement_amt",
+                                    e.target.value
+                                  );
+                                }}
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                isLabel
+                                label="Future Due "
+                                size="small"
+                                name={"future_dues"}
+                                value={guaranty.future_dues}
+                                onChange={(e) => {
+                                  handleSuretysetChange(
+                                    index,
+                                    "future_dues",
+                                    e.target.value
+                                  );
+                                }}
+                                number
+                              />
+                            </Grid>
+                          </Grid>
+                        ))}
+                      </Grid>
+                    </>
+                  )}
+                  {finalSelectedSurity === "continuous_property" && (
+                    <>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <InputComponent
+                          isLabel
+                          label="Charges"
+                          size="small"
+                          name="no_of_charges"
+                          value={finalPaymentSurety?.no_of_charges}
+                          onChange={handleFinalSurety}
+                          number
+                        />
+                      </Grid>
+                      <Grid container pl={2} pt={2} spacing={2}>
+                        {SuretysetData.map((guaranty, index) => (
+                          <Grid
+                            container
+                            paddingTop={2}
+                            spacing={2}
+                            key={index}
+                            sx={{
+                              border: "2px solid #31396c",
+                              padding: "10px",
+                              margin: " 12px 0px 0px 16px",
+                            }}
+                          >
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <DropDown
+                                isLabel
+                                label={"Chit ID"}
+                                size={"small"}
+                                data={getAllChits}
+                                name={"chit_id"}
+                                value={guaranty?.chit_id}
+                                onChange={(e) => {
+                                  handleSuretysetChange(
+                                    index,
+                                    "chit_id",
+                                    e.target.value
+                                  );
+                                }}
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <DropDown
+                                isLabel
+                                label={"Lot No"}
+                                data={applicantOptions}
+                                name={"lot_no"}
+                                value={guaranty?.lot_no}
+                                onChange={(e) =>
+                                  handleSuretysetChange(
+                                    index,
+                                    "lot_no",
+                                    e.target.value
+                                  )
+                                }
+                                isSearch
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <DateComponent
+                                label={"Termination Date"}
+                                name={"termination_date"}
+                                value={guaranty.termination_date}
+                                onChange={(e) => {
+                                  handleSuretysetChange(
+                                    index,
+                                    "termination_date",
+                                    e.target.value
+                                  );
+                                }}
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                isLabel
+                                label={"Futured Due"}
+                                size={"small"}
+                                name={"future_due"}
+                                value={Number(guaranty.future_due)}
+                                onChange={(e) =>
+                                  handleSuretysetChange(
+                                    index,
+                                    "future_due",
+                                    e.target.value
+                                  )
+                                }
+                                number
+                              />
+                            </Grid>
+                            <Grid
+                              container
+                              sx={{
+                                paddingTop: "16px",
+                                pl: "0.5rem",
+                                display: "flex",
+                                gap: "1rem",
+                              }}
+                            >
+                              <Grid
+                                sx={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                }}
+                              >
+                                <Checkbox
+                                  name="document_type"
+                                  value="security_bond_reg"
+                                  checked={
+                                    guaranty?.document_type ===
+                                    "security_bond_reg"
+                                  }
+                                  onChange={(e) =>
+                                    handleSuretysetChange(
+                                      index,
+                                      "document_type",
+                                      e.target.value
+                                    )
+                                  }
+                                  sx={{ color: "white" }}
+                                />
+                                <p
+                                  style={{
+                                    fontSize: "1rem",
+                                    color: "#b1d0e0",
+                                    fontWeight: 400,
+                                  }}
+                                >
+                                  Security Bond Registration
+                                </p>
+                              </Grid>
+                              <Grid
+                                sx={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: "4px",
+                                }}
+                              >
+                                <Checkbox
+                                  name="document_type"
+                                  value="m.deposit"
+                                  checked={
+                                    guaranty?.document_type === "m.deposit"
+                                  }
+                                  onChange={(e) =>
+                                    handleSuretysetChange(
+                                      index,
+                                      "document_type",
+                                      e.target.value
+                                    )
+                                  }
+                                  sx={{ color: "white" }}
+                                />
+                                <p
+                                  style={{
+                                    fontSize: "1rem",
+                                    color: "#b1d0e0",
+                                    fontWeight: 400,
+                                  }}
+                                >
+                                  M.Deposit
+                                </p>
+                              </Grid>
+                              <Grid
+                                sx={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: "4px",
+                                }}
+                              >
+                                <Checkbox
+                                  name="document_type"
+                                  value="memorandum_reg"
+                                  checked={
+                                    guaranty?.document_type === "memorandum_reg"
+                                  }
+                                  onChange={(e) =>
+                                    handleSuretysetChange(
+                                      index,
+                                      "document_type",
+                                      e.target.value
+                                    )
+                                  }
+                                  sx={{ color: "white" }}
+                                />
+                                <p
+                                  style={{
+                                    fontSize: "1rem",
+                                    color: "#b1d0e0",
+                                    fontWeight: 400,
+                                  }}
+                                >
+                                  Memorandum Registration
+                                </p>
+                              </Grid>
+                            </Grid>
+                          </Grid>
+                        ))}
+                      </Grid>
+                    </>
+                  )}
+                  {finalSelectedSurity === "final_settlement" && (
+                    <>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <InputComponent
+                          isLabel
+                          label={"Chit Id"}
+                          name={"chit_id"}
+                          value={finalPaymentSurety?.chit_id}
+                          onChange={handleFinalSurety}
+                          size={"small"}
+                        />
+                      </Grid>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <InputComponent
+                          isLabel
+                          label={"Lot No"}
+                          name={"lot_no"}
+                          value={finalPaymentSurety?.lot_no}
+                          onChange={handleFinalSurety}
+                          size={"small"}
+                        />
+                      </Grid>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <InputComponent
+                          isLabel
+                          label={"Future Due"}
+                          size={"small"}
+                          name={"future_dues"}
+                          value={finalPaymentSurety?.future_dues}
+                          onChange={handleFinalSurety}
+                          number
+                        />
+                      </Grid>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <DateComponent
+                          label={"Termination Date"}
+                          name="termination_date"
+                          value={finalPaymentSurety?.termination_date}
+                          onChange={handleFinalSurety}
+                        />
+                      </Grid>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <InputComponent
+                          isLabel
+                          label={"Remaining Duration"}
+                          size={"small"}
+                          name={"remaining_duration"}
+                          value={finalPaymentSurety.remaining_duration}
+                          onChange={handleFinalSurety}
+                          number
+                        />
+                      </Grid>
+                      <Grid
+                        sx={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "1.5rem",
+                        }}
+                        item
+                        xl={6}
+                        lg={6}
+                        md={6}
+                        sm={12}
+                        xs={12}
+                      >
+                        <p
+                          style={{
+                            fontSize: "14px",
+                            color: text_color,
+                            fontFamily: font1,
+                            fontWeight: 600,
+                          }}
+                        >
+                          Other Settlement
+                        </p>
+                        <CheckBoxComponent
+                          checked={finalPaymentSurety?.other_settlement}
+                          name={"other_settlement"}
+                          onChange={() =>
+                            setFinalPaymentSurety({
+                              ...finalPaymentSurety,
+                              other_settlement:
+                                !finalPaymentSurety?.other_settlement,
+                            })
+                          }
+                          checkLabel={""}
+                          size={"medium"}
+                          disabled={[true]}
+                          index={0}
+                        />
+                      </Grid>
+                      {finalPaymentSurety?.other_settlement === true && (
+                        <Grid
+                          container
+                          paddingLeft={2}
+                          spacing={2}
+                          paddingTop={2}
+                        >
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <DropDown
+                              isLabel
+                              label={"Chit ID"}
+                              name={"other_chit_id"}
+                              value={finalPaymentSurety?.other_chit_id}
+                              size={"small"}
+                              data={getAllChits}
+                              onChange={handleFinalSurety}
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <DropDown
+                              isLabel
+                              label={"Lot No"}
+                              data={applicantOptions}
+                              name={"other_full_name"}
+                              value={finalPaymentSurety?.other_full_name}
+                              onChange={handleFinalSurety}
+                              isSearch
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Settlement Amount"}
+                              name={"other_settlement_amt"}
+                              value={finalPaymentSurety?.other_settlement_amt}
+                              size={"small"}
+                              onChange={handleFinalSurety}
+                            />
+                          </Grid>
+                        </Grid>
+                      )}
+                    </>
+                  )}
+                  <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                    <TextAreaComponent
+                      isLabel
+                      textAreaLabel={"Comments"}
+                      name={"final_surety_comment"}
+                      value={finalPaymentSurety?.final_surety_comment}
+                      onChange={handleFinalSurety}
+                      size={"small"}
+                    />
+                  </Grid>
+                </Grid>
+              ) : selected === "guarantor_details" && isFinalSuretyAvailable ? (
+                <Grid container spacing={2} p={3}>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <DropDown
+                      isLabel
+                      label={"Surety Type"}
+                      data={local.surety_type}
+                      name={"final_surety_type"}
+                      value={finalSuretyDetails?.final_surety_type}
+                      onChange={handleFinalSurety}
+                    />
+                  </Grid>
+                  {finalSuretyDetails?.final_surety_type === "undertaking" && (
+                    <>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <InputComponent
+                          isLabel
+                          label={"No. of Months"}
+                          size={"small"}
+                          name={"months"}
+                          value={
+                            JSON.parse(
+                              finalSuretyDetails?.undertaking_values || "{}"
+                            ).months || ""
+                          }
+                          onChange={handleChangeFinalSurety}
+                          number
+                        />
+                      </Grid>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <InputComponent
+                          isLabel
+                          label={"Final Surety Comment"}
+                          size={"small"}
+                          name={"final_surety_comment"}
+                          value={
+                            JSON.parse(
+                              finalSuretyDetails?.undertaking_values || "{}"
+                            ).final_surety_comment || ""
+                          }
+                          onChange={handleChangeFinalSurety}
+                        />
+                      </Grid>
+                    </>
+                  )}
+                  {finalSuretyDetails?.final_surety_type ===
+                    "property_security" && (
+                    <>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <DropDown
+                          isLabel
+                          label={"Property Type"}
+                          data={local.finalSecurityDrop}
+                          name={"property_type"}
+                          value={
+                            finalSuretyDetails?.property_security_value
+                              ?.property_type
+                          }
+                          onChange={handleChangeFinalSurety}
+                        />
+                      </Grid>
+                      <Grid
+                        container
+                        sx={{
+                          paddingTop: "16px",
+                          paddingLeft: "24px",
+                          display: "flex",
+                          alignItems: "flex-start",
+                          gap: "0.5rem",
+                          flexDirection: "column",
+                        }}
+                      >
+                        <Grid
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                          }}
+                        >
+                          <Checkbox
+                            name="type"
+                            value="registered_security_bond"
+                            checked={
+                              finalSuretyDetails?.property_security_value
+                                ?.property_value?.type ===
+                              "registered_security_bond"
+                            }
+                            onChange={handleChangeFinalSurety}
+                            sx={{ color: "white" }}
+                          />
+                          <p
+                            style={{
+                              fontSize: "1rem",
+                              color: "#b1d0e0",
+                              fontWeight: 400,
+                              fontFamily: "Garet",
+                            }}
+                          >
+                            Registered Security Bond
+                          </p>
+                        </Grid>
+                        <Grid
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "4px",
+                            fontFamily: "Garet",
+                          }}
+                        >
+                          <Checkbox
+                            name="type"
+                            value="mere_deposit"
+                            checked={
+                              finalSuretyDetails?.property_security_value
+                                ?.property_value?.type === "mere_deposit"
+                            }
+                            onChange={handleChangeFinalSurety}
+                            sx={{ color: "white" }}
+                          />
+                          <p
+                            style={{
+                              fontSize: "1rem",
+                              color: "#b1d0e0",
+                              fontWeight: 400,
+                            }}
+                          >
+                            Mere Deposit
+                          </p>
+                        </Grid>
+                        <Grid
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "4px",
+                            fontFamily: "Garet",
+                          }}
+                        >
+                          <Checkbox
+                            name="type"
+                            value="registered_memorandum"
+                            checked={
+                              finalSuretyDetails?.property_security_value
+                                ?.property_value?.type ===
+                              "registered_memorandum"
+                            }
+                            onChange={handleChangeFinalSurety}
+                            sx={{ color: "white" }}
+                          />
+                          <p
+                            style={{
+                              fontSize: "1rem",
+                              color: "#b1d0e0",
+                              fontWeight: 400,
+                            }}
+                          >
+                            Registered Memorandum
+                          </p>
+                        </Grid>
+                      </Grid>
+                      {(isRegistered || isMere) && (
+                        <Grid
+                          container
+                          paddingLeft="1rem"
+                          paddingTop="1rem"
+                          spacing={2}
+                        >
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label="Document Holder"
+                              name="document_holder"
+                              value={
+                                finalSuretyDetails?.property_security_value
+                                  ?.property_value?.property_data
+                                  ?.document_holder
+                              }
+                              size="small"
+                              onChange={handleChangeFinalSurety}
+                            />
+                          </Grid>
+
+                          {isRegistered && (
+                            <>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label="Registration Number"
+                                  name="registration_no"
+                                  value={
+                                    finalSuretyDetails?.property_security_value
+                                      ?.property_value?.property_data
+                                      ?.registration_no
+                                  }
+                                  size="small"
+                                  onChange={handleChangeFinalSurety}
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <DateComponent
+                                  isLabel
+                                  label="Registration Date"
+                                  name="registration_date"
+                                  value={
+                                    finalSuretyDetails?.property_security_value
+                                      ?.property_value?.property_data
+                                      ?.registration_date
+                                  }
+                                  size="small"
+                                  onChange={handleChangeFinalSurety}
+                                />
+                              </Grid>
+                            </>
+                          )}
+
+                          {isMere && (
+                            <>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label="Document Number"
+                                  name="document_no"
+                                  value={
+                                    finalSuretyDetails?.property_security_value
+                                      ?.property_value?.property_data
+                                      ?.document_no
+                                  }
+                                  size="small"
+                                  onChange={handleChangeFinalSurety}
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <DateComponent
+                                  isLabel
+                                  label="Document Date"
+                                  name="document_date"
+                                  value={
+                                    finalSuretyDetails?.property_security_value
+                                      ?.property_value?.property_data
+                                      ?.document_date
+                                  }
+                                  size="small"
+                                  onChange={handleChangeFinalSurety}
+                                />
+                              </Grid>
+                            </>
+                          )}
+
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label="Charges"
+                              size="small"
+                              name="no_of_charges"
+                              value={
+                                finalSuretyDetails?.property_security_value
+                                  ?.no_of_charges
+                              }
+                              onChange={handleChangeFinalSurety}
+                              number
+                            />
+                          </Grid>
+
+                          <Grid container pl={2} pt={2} spacing={2}>
+                            {finalSuretySetdata.map((guaranty, index) => (
+                              <Grid
+                                container
+                                paddingTop={2}
+                                spacing={2}
+                                key={index}
+                                sx={{
+                                  border: "2px solid #31396c",
+                                  padding: "10px",
+                                  margin: "12px 0px 0px 16px",
+                                }}
+                              >
+                                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                  <DropDown
+                                    isLabel
+                                    label="Pledged ChitID"
+                                    size="small"
+                                    data={getAllChits}
+                                    name="pledged_chit_id"
+                                    value={guaranty?.pledged_chit_id}
+                                    onChange={(e) =>
+                                      handleSuretyupdateChange(
+                                        index,
+                                        "pledged_chit_id",
+                                        e.target.value
+                                      )
+                                    }
+                                  />
+                                </Grid>
+                                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                  <DropDown
+                                    isLabel
+                                    label="Pledged Lot No"
+                                    data={applicantOptions}
+                                    name="pledged_name"
+                                    value={guaranty?.pledged_name}
+                                    onChange={(e) =>
+                                      handleSuretyupdateChange(
+                                        index,
+                                        "pledged_name",
+                                        e.target.value
+                                      )
+                                    }
+                                    isSearch
+                                  />
+                                </Grid>
+                                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                  <InputComponent
+                                    isLabel
+                                    label="Futured Due"
+                                    size="small"
+                                    name="pledged_future_due"
+                                    value={Number(guaranty.pledged_future_due)}
+                                    onChange={(e) =>
+                                      handleSuretyupdateChange(
+                                        index,
+                                        "pledged_future_due",
+                                        e.target.value
+                                      )
+                                    }
+                                    number
+                                  />
+                                </Grid>
+                              </Grid>
+                            ))}
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Final Surety Comment"}
+                              size={"small"}
+                              name={"final_surety_comment"}
+                              value={
+                                finalSuretyDetails?.property_security_value
+                                  ?.final_surety_comment
+                              }
+                              onChange={handleChangeFinalSurety}
+                            />
+                          </Grid>
+                        </Grid>
+                      )}
+                    </>
+                  )}
+                  {finalSuretyDetails?.final_surety_type ===
+                    "personal_surety" && (
+                    <>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <DropDown
+                          isLabel
+                          label={"Personal / Business Type"}
+                          data={local.personalSurety}
+                          name={"personal_surety_type"}
+                          value={finalSuretyDetails?.personal_surety_type}
+                          onChange={handleChangeFinalSurety}
+                        />
+                      </Grid>
+                      <Grid container spacing={2} pl={2} pt={2}>
+                        {["employee_surety", "business_surety"].includes(
+                          finalSuretyDetails?.personal_surety_type
+                        ) ? (
+                          <>
+                            {finalSuretyDetails?.personal_surety_type ===
+                              "employee_surety" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <DropDown
+                                  isLabel
+                                  label="Employee Type"
+                                  data={local.employeeType}
+                                  name="employee_type"
+                                  value={
+                                    JSON.parse(
+                                      finalSuretyDetails?.personal_surety_value ||
+                                        "{}"
+                                    ).employee_type || ""
+                                  }
+                                  onChange={handleChangeFinalSurety}
+                                />
+                              </Grid>
+                            )}
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                isLabel
+                                label="Number of Guarantee"
+                                size="small"
+                                name="no_of_guarantee"
+                                value={
+                                  JSON.parse(
+                                    finalSuretyDetails?.personal_surety_value ||
+                                      "{}"
+                                  ).no_of_guarantee || ""
+                                }
+                                onChange={handleChangeFinalSurety}
+                                number
+                              />
+                            </Grid>
+                            <Grid container pl={2} pt={2} spacing={2}>
+                              {finalSuretySetdata?.map((guaranty, index) => (
+                                <Grid
+                                  container
+                                  paddingTop={2}
+                                  spacing={2}
+                                  key={index}
+                                  sx={{
+                                    border: "2px solid #31396c",
+                                    padding: "10px",
+                                    margin: " 12px 0px 0px 16px",
+                                  }}
+                                >
+                                  <Grid
+                                    item
+                                    xl={6}
+                                    lg={6}
+                                    md={6}
+                                    sm={12}
+                                    xs={12}
+                                  >
+                                    <InputComponent
+                                      isLabel
+                                      label="Name"
+                                      name={"name"}
+                                      value={guaranty.name}
+                                      size={"small"}
+                                      onChange={(e) =>
+                                        handleSuretyupdateChange(
+                                          index,
+                                          "name",
+                                          e.target.value
+                                        )
+                                      }
+                                    />
+                                  </Grid>
+                                  {finalSuretyDetails?.personal_surety_type ===
+                                    "employee_surety" && (
+                                    <>
+                                      <Grid
+                                        item
+                                        xl={6}
+                                        lg={6}
+                                        md={6}
+                                        sm={12}
+                                        xs={12}
+                                      >
+                                        <InputComponent
+                                          isLabel
+                                          label="Employer Name"
+                                          name={"employer_name"}
+                                          value={guaranty.employer_name}
+                                          size={"small"}
+                                          onChange={(e) =>
+                                            handleSuretyupdateChange(
+                                              index,
+                                              "employer_name",
+                                              e.target.value
+                                            )
+                                          }
+                                        />
+                                      </Grid>
+                                      <Grid
+                                        item
+                                        xl={6}
+                                        lg={6}
+                                        md={6}
+                                        sm={12}
+                                        xs={12}
+                                      >
+                                        <InputComponent
+                                          isLabel
+                                          label="Net Salary"
+                                          value={guaranty.net_salary}
+                                          size={"small"}
+                                          onChange={(e) =>
+                                            handleSuretyupdateChange(
+                                              index,
+                                              "net_salary",
+                                              e.target.value
+                                            )
+                                          }
+                                          number
+                                        />
+                                      </Grid>
+                                      <Grid
+                                        item
+                                        xl={6}
+                                        lg={6}
+                                        md={6}
+                                        sm={12}
+                                        xs={12}
+                                      >
+                                        <InputComponent
+                                          isLabel
+                                          label="Monthly Income"
+                                          size="small"
+                                          value={guaranty.monthly_income}
+                                          onChange={(e) =>
+                                            handleSuretyupdateChange(
+                                              index,
+                                              "monthly_income",
+                                              e.target.value
+                                            )
+                                          }
+                                          number
+                                        />
+                                      </Grid>
+                                    </>
+                                  )}
+                                  {finalSuretyDetails?.personal_surety_type ===
+                                    "business_surety" && (
+                                    <>
+                                      <Grid
+                                        item
+                                        xl={6}
+                                        lg={6}
+                                        md={6}
+                                        sm={12}
+                                        xs={12}
+                                      >
+                                        <InputComponent
+                                          isLabel
+                                          label="Business Category"
+                                          value={guaranty.business_category}
+                                          size={"small"}
+                                          onChange={(e) =>
+                                            handleSuretyupdateChange(
+                                              index,
+                                              "business_category",
+                                              e.target.value
+                                            )
+                                          }
+                                        />
+                                      </Grid>
+                                      <Grid
+                                        item
+                                        xl={6}
+                                        lg={6}
+                                        md={6}
+                                        sm={12}
+                                        xs={12}
+                                      >
+                                        <InputComponent
+                                          isLabel
+                                          label="Business Annual Salary"
+                                          value={guaranty.annual_income}
+                                          size={"small"}
+                                          onChange={(e) =>
+                                            handleSuretyupdateChange(
+                                              index,
+                                              "annual_income",
+                                              e.target.value
+                                            )
+                                          }
+                                          number
+                                        />
+                                      </Grid>
+                                    </>
+                                  )}
+                                  <Grid
+                                    item
+                                    xl={6}
+                                    lg={6}
+                                    md={6}
+                                    sm={12}
+                                    xs={12}
+                                  >
+                                    <InputComponent
+                                      isLabel
+                                      label="Phone Number"
+                                      value={guaranty?.phone_no}
+                                      size={"small"}
+                                      onChange={(e) =>
+                                        handleSuretyupdateChange(
+                                          index,
+                                          "phone_no",
+                                          e.target.value
+                                        )
+                                      }
+                                      number
+                                      maxLength={10}
+                                    />
+                                  </Grid>
+                                  <Grid
+                                    item
+                                    xl={6}
+                                    lg={6}
+                                    md={6}
+                                    sm={12}
+                                    xs={12}
+                                  >
+                                    <InputComponent
+                                      isLabel
+                                      label="Aadhar Number"
+                                      value={guaranty.aadhar_no}
+                                      size={"small"}
+                                      onChange={(e) =>
+                                        handleSuretyupdateChange(
+                                          index,
+                                          "aadhar_no",
+                                          e.target.value
+                                        )
+                                      }
+                                      number
+                                      adhar
+                                    />
+                                  </Grid>
+                                  <Grid
+                                    item
+                                    xl={6}
+                                    lg={6}
+                                    md={6}
+                                    sm={12}
+                                    xs={12}
+                                  >
+                                    <InputComponent
+                                      isLabel
+                                      label="Address"
+                                      value={guaranty.address}
+                                      size={"small"}
+                                      onChange={(e) =>
+                                        handleSuretyupdateChange(
+                                          index,
+                                          "address",
+                                          e.target.value
+                                        )
+                                      }
+                                    />
+                                  </Grid>
+                                </Grid>
+                              ))}
+                            </Grid>
+                            {finalSuretyDetails?.personal_surety_type ===
+                              "business_surety" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <DropDown
+                                  isLabel
+                                  label="Business IT Paper"
+                                  name={"is_income_tax_paper"}
+                                  value={
+                                    isIncomeTax === true
+                                      ? "yes"
+                                      : isIncomeTax === false
+                                      ? "no"
+                                      : ""
+                                  }
+                                  onChange={handleChangeFinalSurety}
+                                  data={local.dropdown}
+                                />
+                              </Grid>
+                            )}
+                            {finalSuretyDetails?.personal_surety_type ===
+                              "employee_surety" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <DropDown
+                                  isLabel
+                                  label="Salary Slip"
+                                  name={"is_salary_slip"}
+                                  value={
+                                    isSalarySlip === true
+                                      ? "yes"
+                                      : isSalarySlip === false
+                                      ? "no"
+                                      : ""
+                                  }
+                                  onChange={handleChangeFinalSurety}
+                                  data={local.dropdown}
+                                />
+                              </Grid>
+                            )}
+                          </>
+                        ) : null}
+                        {(finalSuretyDetails?.personal_surety_type ===
+                          "spouse_surety" ||
+                          finalSuretyDetails?.personal_surety_type ===
+                            "pensioner_surety") && (
+                          <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                            <TextAreaComponent
+                              isLabel
+                              textAreaLabel={"Address"}
+                              name={"address"}
+                              value={
+                                JSON.parse(
+                                  finalSuretyDetails?.personal_surety_value ||
+                                    "{}"
+                                )?.address || ""
+                              }
+                              onChange={handleChangeFinalSurety}
+                              size={"small"}
+                            />
+                          </Grid>
+                        )}
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <InputComponent
+                            isLabel
+                            label={"Final Surety Comment"}
+                            size={"small"}
+                            name={"final_surety_comment"}
+                            value={
+                              JSON.parse(
+                                finalSuretyDetails?.personal_surety_value ||
+                                  "{}"
+                              ).final_surety_comment || ""
+                            }
+                            onChange={handleChangeFinalSurety}
+                          />
+                        </Grid>
+                      </Grid>
+                    </>
+                  )}
+                  {finalSuretyDetails?.final_surety_type ===
+                    "chit_undertaking" && (
+                    <>
+                      <Grid
+                        container
+                        spacing={2}
+                        p={2}
+                        sx={{
+                          border: "2px solid #31396c",
+                          padding: "10px",
+                          margin: " 12px 0px 0px 16px",
+                        }}
+                      >
+                        <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                          <h1
+                            style={{
+                              fontFamily: "Garet",
+                              fontSize: "1rem",
+                              fontWeight: 600,
+                              color: "#adcbdd",
+                            }}
+                          >
+                            Non Priced & Chit Credit :
+                          </h1>
+                        </Grid>
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <InputComponent
+                            isLabel
+                            label={"Chit Id"}
+                            name={"chit_id"}
+                            value={
+                              JSON.parse(
+                                finalSuretyDetails?.chit_undertaking_value ||
+                                  "{}"
+                              )?.non_prized_chit?.chit_id || ""
+                            }
+                            size={"small"}
+                            disabled
+                          />
+                        </Grid>
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <InputComponent
+                            isLabel
+                            label={"Full Name"}
+                            name={"full_name"}
+                            value={
+                              JSON.parse(
+                                finalSuretyDetails?.chit_undertaking_value ||
+                                  "{}"
+                              )?.non_prized_chit?.full_name || ""
+                            }
+                            size={"small"}
+                            disabled
+                          />
+                        </Grid>
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <DateComponent
+                            label={"Termination Date"}
+                            name={"termination_date"}
+                            value={
+                              JSON.parse(
+                                finalSuretyDetails?.chit_undertaking_value ||
+                                  "{}"
+                              ).non_prized_chit?.termination_date || ""
+                            }
+                            onChange={handleChangeFinalSurety}
+                          />
+                        </Grid>
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <InputComponent
+                            isLabel
+                            label={"Amount"}
+                            name={"final_amount"}
+                            value={
+                              JSON.parse(
+                                finalSuretyDetails?.chit_undertaking_value ||
+                                  "{}"
+                              ).non_prized_chit?.chit_credit?.credit_values
+                                ?.Amount || ""
+                            }
+                            onChange={handleChangeFinalSurety}
+                            size={"small"}
+                            number
+                          />
+                        </Grid>
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <InputComponent
+                            isLabel
+                            label={"Dividened"}
+                            name={"final_divident"}
+                            value={
+                              JSON.parse(
+                                finalSuretyDetails?.chit_undertaking_value ||
+                                  "{}"
+                              ).non_prized_chit?.chit_credit?.credit_values
+                                ?.Dividened || ""
+                            }
+                            onChange={handleChangeFinalSurety}
+                            size={"small"}
+                            number
+                          />
+                        </Grid>
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <InputComponent
+                            isLabel
+                            label={"Total"}
+                            size={"small"}
+                            name={"final_total"}
+                            value={
+                              JSON.parse(
+                                finalSuretyDetails?.chit_undertaking_value ||
+                                  "{}"
+                              ).non_prized_chit?.chit_credit?.credit_values
+                                ?.Total || ""
+                            }
+                            onChange={handleChangeFinalSurety}
+                            number
+                          />
+                        </Grid>
+                      </Grid>
+                      <Grid
+                        container
+                        spacing={2}
+                        p={2}
+                        sx={{
+                          border: "2px solid #31396c",
+                          padding: "10px",
+                          margin: " 12px 0px 0px 16px",
+                        }}
+                      >
+                        <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                          <h1
+                            style={{
+                              fontFamily: "Garet",
+                              fontSize: "1rem",
+                              fontWeight: 600,
+                              color: "#adcbdd",
+                            }}
+                          >
+                            Priced :
+                          </h1>
+                        </Grid>
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <InputComponent
+                            isLabel
+                            label="Number of Charges"
+                            size="small"
+                            name={"no_of_charges"}
+                            value={
+                              JSON.parse(
+                                finalSuretyDetails?.chit_undertaking_value ||
+                                  "{}"
+                              ).prized_chit?.no_of_charges || ""
+                            }
+                            onChange={handleChangeFinalSurety}
+                            number
+                          />
+                        </Grid>
+                        {finalSuretySetdata.map((guaranty, index) => (
+                          <Grid
+                            container
+                            paddingTop={2}
+                            spacing={2}
+                            key={index}
+                            sx={{
+                              border: "2px solid #31396c",
+                              padding: "10px",
+                              margin: " 12px 0px 0px 16px",
+                            }}
+                          >
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <DropDown
+                                isLabel
+                                label={"Chit Id"}
+                                data={getAllChits}
+                                value={guaranty?.chit_id}
+                                onChange={(e) => {
+                                  handleSuretyupdateChange(
+                                    index,
+                                    "chit_id",
+                                    e.target.value
+                                  );
+                                }}
+                                isSearch
+                                onScroll={handleScroll}
+                                loading={loading}
+                                itemsToShow={itemsToShow}
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <DropDown
+                                isLabel
+                                label={"Full Name"}
+                                data={applicantOptions}
+                                value={guaranty?.full_name}
+                                onChange={(e) => {
+                                  handleSuretyupdateChange(
+                                    index,
+                                    "full_name",
+                                    e.target.value
+                                  );
+                                }}
+                                isSearch
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <DateComponent
+                                label={"Termination Date"}
+                                value={guaranty?.termination_date}
+                                onChange={(e) => {
+                                  handleSuretyupdateChange(
+                                    index,
+                                    "termination_date",
+                                    e.target.value
+                                  );
+                                }}
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                isLabel
+                                label={"Futur Dues"}
+                                size={"small"}
+                                value={guaranty?.future_dues}
+                                onChange={(e) =>
+                                  handleSuretyupdateChange(
+                                    index,
+                                    "future_dues",
+                                    e.target.value
+                                  )
+                                }
+                                number
+                              />
+                            </Grid>
+                          </Grid>
+                        ))}
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <InputComponent
+                            isLabel
+                            label={"Final Surety Comment"}
+                            size={"small"}
+                            name={"final_surety_comment"}
+                            value={
+                              JSON.parse(
+                                finalSuretyDetails?.chit_undertaking_value ||
+                                  "{}"
+                              )?.final_surety_comment || ""
+                            }
+                            onChange={handleChangeFinalSurety}
+                          />
+                        </Grid>
+                      </Grid>
+                    </>
+                  )}
+                  {finalSuretyDetails?.final_surety_type ===
+                    "full_settlement" && (
+                    <>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <InputComponent
+                          isLabel
+                          label="Diminution"
+                          size="small"
+                          name="no_of_diminution"
+                          value={
+                            JSON.parse(
+                              finalSuretyDetails?.full_settlement_value || "{}"
+                            )?.no_of_diminution || ""
+                          }
+                          onChange={handleChangeFinalSurety}
+                          number
+                        />
+                      </Grid>
+                      <Grid container pl={2} pt={2} spacing={2}>
+                        {finalSuretySetdata?.map((guaranty, index) => (
+                          <Grid
+                            container
+                            paddingTop={2}
+                            spacing={2}
+                            key={index}
+                            sx={{
+                              border: "2px solid #31396c",
+                              padding: "10px",
+                              margin: "12px 0px 0px 16px",
+                            }}
+                          >
+                            {" "}
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <DropDown
+                                isLabel
+                                label={"Chit Id"}
+                                data={getAllChits}
+                                name={"chit_id"}
+                                value={guaranty.chit_id}
+                                onChange={(e) =>
+                                  handleSuretyupdateChange(
+                                    index,
+                                    "chit_id",
+                                    e.target.value
+                                  )
+                                }
+                                isSearch
+                                onScroll={handleScroll}
+                                loading={loading}
+                                itemsToShow={itemsToShow}
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <DropDown
+                                isLabel
+                                label={"Lot No"}
+                                data={applicantOptions}
+                                name={"full_name"}
+                                value={guaranty?.full_name}
+                                onChange={(e) =>
+                                  handleSuretyupdateChange(
+                                    index,
+                                    "full_name",
+                                    e.target.value
+                                  )
+                                }
+                                isSearch
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <DateComponent
+                                label={"Termination Date"}
+                                name={"termination_date"}
+                                value={guaranty.termination_date}
+                                onChange={(e) => {
+                                  handleSuretyupdateChange(
+                                    index,
+                                    "termination_date",
+                                    e.target.value
+                                  );
+                                }}
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                isLabel
+                                label="Settlement Amount"
+                                size="small"
+                                name={"settlement_amt"}
+                                value={guaranty.settlement_amt}
+                                onChange={(e) => {
+                                  handleSuretyupdateChange(
+                                    index,
+                                    "settlement_amt",
+                                    e.target.value
+                                  );
+                                }}
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                isLabel
+                                label="Future Due "
+                                size="small"
+                                name={"future_dues"}
+                                value={guaranty.future_dues}
+                                onChange={(e) => {
+                                  handleSuretyupdateChange(
+                                    index,
+                                    "future_dues",
+                                    e.target.value
+                                  );
+                                }}
+                                number
+                              />
+                            </Grid>
+                          </Grid>
+                        ))}
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <InputComponent
+                            isLabel
+                            label={"Final Surety Comment"}
+                            size={"small"}
+                            name={"final_surety_comment"}
+                            value={
+                              JSON.parse(
+                                finalSuretyDetails?.full_settlement_value ||
+                                  "{}"
+                              )?.final_surety_comment || ""
+                            }
+                            onChange={handleChangeFinalSurety}
+                          />
+                        </Grid>
+                      </Grid>
+                    </>
+                  )}
+                  {finalSuretyDetails?.final_surety_type ===
+                    "final_settlement" && (
+                    <>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <InputComponent
+                          isLabel
+                          label={"Chit Id"}
+                          name={"chit_id"}
+                          value={
+                            JSON.parse(
+                              finalSuretyDetails?.final_settlement_value || "{}"
+                            )?.chit_id || ""
+                          }
+                          disabled
+                          size={"small"}
+                        />
+                      </Grid>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <InputComponent
+                          isLabel
+                          label={"Lot No"}
+                          name={"lot_no"}
+                          value={
+                            JSON.parse(
+                              finalSuretyDetails?.final_settlement_value || "{}"
+                            )?.lot_no || ""
+                          }
+                          disabled
+                          size={"small"}
+                        />
+                      </Grid>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <InputComponent
+                          isLabel
+                          label={"Future Due"}
+                          size={"small"}
+                          name={"future_dues"}
+                          value={
+                            JSON.parse(
+                              finalSuretyDetails?.final_settlement_value || "{}"
+                            )?.future_dues || ""
+                          }
+                          onChange={handleChangeFinalSurety}
+                          number
+                        />
+                      </Grid>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <DateComponent
+                          label={"Termination Date"}
+                          name="termination_date"
+                          value={
+                            JSON.parse(
+                              finalSuretyDetails?.final_settlement_value || "{}"
+                            )?.termination_date || ""
+                          }
+                          onChange={handleChangeFinalSurety}
+                        />
+                      </Grid>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <InputComponent
+                          isLabel
+                          label={"Remaining Duration"}
+                          size={"small"}
+                          name={"remaining_duration"}
+                          value={
+                            JSON.parse(
+                              finalSuretyDetails?.final_settlement_value || "{}"
+                            )?.remaining_duration || ""
+                          }
+                          onChange={handleChangeFinalSurety}
+                          number
+                        />
+                      </Grid>
+                      <Grid
+                        sx={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "1.5rem",
+                        }}
+                        item
+                        xl={6}
+                        lg={6}
+                        md={6}
+                        sm={12}
+                        xs={12}
+                      >
+                        <p
+                          style={{
+                            fontSize: "14px",
+                            color: text_color,
+                            fontFamily: font1,
+                            fontWeight: 600,
+                          }}
+                        >
+                          Other Settlement
+                        </p>
+                        <Checkbox
+                          checked={
+                            !!JSON.parse(
+                              finalSuretyDetails?.final_settlement_value || "{}"
+                            )?.other_settlement
+                          }
+                          name={"other_settlement"}
+                          onChange={handleChangeFinalSurety}
+                          sx={{
+                            color: "white",
+                            "&.Mui-checked": {
+                              color: "white",
+                            },
+                            "&:hover": {
+                              backgroundColor: "transparent",
+                            },
+                          }}
+                          disableRipple
+                        />
+                      </Grid>
+                      {JSON.parse(
+                        finalSuretyDetails?.final_settlement_value || "{}"
+                      )?.other_settlement === true && (
+                        <Grid
+                          container
+                          paddingLeft={2}
+                          spacing={2}
+                          paddingTop={2}
+                        >
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <DropDown
+                              isLabel
+                              label={"Chit ID"}
+                              name={"other_chit_id"}
+                              data={getAllChits}
+                              value={
+                                JSON.parse(
+                                  finalSuretyDetails?.final_settlement_value ||
+                                    "{}"
+                                )?.other_chit_id || ""
+                              }
+                              onChange={handleChangeFinalSurety}
+                              size={"small"}
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <DropDown
+                              isLabel
+                              label={"Lot No"}
+                              data={applicantOptions}
+                              name={"other_full_name"}
+                              value={
+                                JSON.parse(
+                                  finalSuretyDetails?.final_settlement_value ||
+                                    "{}"
+                                )?.other_full_name || ""
+                              }
+                              onChange={handleChangeFinalSurety}
+                              isSearch
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Settlement Amount"}
+                              name={"other_settlement_amt"}
+                              value={
+                                JSON.parse(
+                                  finalSuretyDetails?.final_settlement_value ||
+                                    "{}"
+                                )?.other_settlement_amt || ""
+                              }
+                              onChange={handleChangeFinalSurety}
+                              size={"small"}
+                            />
+                          </Grid>
+                        </Grid>
+                      )}
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <InputComponent
+                          isLabel
+                          label={"Final Surety Comment"}
+                          size={"small"}
+                          name={"final_surety_comment"}
+                          value={
+                            JSON.parse(
+                              finalSuretyDetails?.final_settlement_value || "{}"
+                            )?.final_surety_comment || ""
+                          }
+                          onChange={handleChangeFinalSurety}
+                        />
+                      </Grid>
+                    </>
+                  )}
+                  {finalSuretyDetails?.final_surety_type === "others" && (
+                    <>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <DropDown
+                          isLabel
+                          label={"Others"}
+                          data={local.otherstype}
+                          name={"other_surety_type"}
+                          value={finalSuretyDetails?.other_surety_type}
+                          onChange={handleChangeFinalSurety}
+                        />
+                      </Grid>
+                      {finalSuretyDetails?.other_surety_type ===
+                        "bank_guarantee" && (
+                        <>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Bank Name"}
+                              name={"bank_name"}
+                              value={
+                                JSON.parse(
+                                  finalSuretyDetails?.bank_guarantee_value ||
+                                    "{}"
+                                )?.bank_name || ""
+                              }
+                              onChange={handleChangeFinalSurety}
+                              size={"small"}
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              name={"bank_guarantee_no"}
+                              label={"Bank Guarantee Number"}
+                              value={
+                                JSON.parse(
+                                  finalSuretyDetails?.bank_guarantee_value ||
+                                    "{}"
+                                )?.bank_guarantee_no || ""
+                              }
+                              onChange={handleChangeFinalSurety}
+                              size={"small"}
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Bank Guarantee Amount"}
+                              name={"bank_guarantee_amt"}
+                              value={
+                                JSON.parse(
+                                  finalSuretyDetails?.bank_guarantee_value ||
+                                    "{}"
+                                )?.bank_guarantee_amt || ""
+                              }
+                              onChange={handleChangeFinalSurety}
+                              size={"small"}
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <DateComponent
+                              isLabel
+                              label={"Issue Date"}
+                              name={"issue_date"}
+                              value={
+                                JSON.parse(
+                                  finalSuretyDetails?.bank_guarantee_value ||
+                                    "{}"
+                                )?.issue_date || ""
+                              }
+                              onChange={handleChangeFinalSurety}
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <DateComponent
+                              isLabel
+                              label={"Valid Upto"}
+                              name={"valid_date"}
+                              value={
+                                JSON.parse(
+                                  finalSuretyDetails?.bank_guarantee_value ||
+                                    "{}"
+                                )?.valid_date || ""
+                              }
+                              onChange={handleChangeFinalSurety}
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Final Surety Comment"}
+                              size={"small"}
+                              name={"final_surety_comment"}
+                              value={
+                                JSON.parse(
+                                  finalSuretyDetails?.bank_guarantee_value ||
+                                    "{}"
+                                )?.final_surety_comment || ""
+                              }
+                              onChange={handleChangeFinalSurety}
+                            />
+                          </Grid>
+                        </>
+                      )}
+                      {finalSuretyDetails?.other_surety_type ===
+                        "gold_guarantee" && (
+                        <>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Total Weight"}
+                              name={"total_weight"}
+                              value={
+                                JSON.parse(
+                                  finalSuretyDetails?.gold_guarantee_value ||
+                                    "{}"
+                                )?.total_weight || ""
+                              }
+                              onChange={handleChangeFinalSurety}
+                              size={"small"}
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Valuation Amount"}
+                              name={"valuation_amt"}
+                              value={
+                                JSON.parse(
+                                  finalSuretyDetails?.gold_guarantee_value ||
+                                    "{}"
+                                )?.valuation_amt || ""
+                              }
+                              onChange={handleChangeFinalSurety}
+                              size={"small"}
+                              number
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Locker Location"}
+                              name={"locker_location"}
+                              value={
+                                JSON.parse(
+                                  finalSuretyDetails?.gold_guarantee_value ||
+                                    "{}"
+                                )?.locker_location || ""
+                              }
+                              onChange={handleChangeFinalSurety}
+                              size={"small"}
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Number Of Items"}
+                              placeholder="Enter number of items"
+                              name={"no_of_item"}
+                              //
+                              value={
+                                JSON.parse(
+                                  finalSuretyDetails?.gold_guarantee_value ||
+                                    "{}"
+                                )?.no_of_item || ""
+                              }
+                              onChange={handleChangeFinalSurety}
+                              size={"small"}
+                            />
+                          </Grid>
+                          {finalSuretySetdata.map((guaranty, index) => (
+                            <Grid
+                              container
+                              paddingTop={2}
+                              spacing={2}
+                              key={index}
+                              sx={{
+                                border: "2px solid #31396c",
+                                padding: "10px",
+                                margin: " 12px 0px 0px 16px",
+                              }}
+                            >
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label="Item Name"
+                                  value={guaranty.item_name}
+                                  size={"small"}
+                                  onChange={(e) =>
+                                    handleSuretyupdateChange(
+                                      index,
+                                      "item_name",
+                                      e.target.value
+                                    )
+                                  }
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label="Item Weight"
+                                  value={guaranty.item_weight}
+                                  size={"small"}
+                                  onChange={(e) =>
+                                    handleSuretyupdateChange(
+                                      index,
+                                      "item_weight",
+                                      e.target.value
+                                    )
+                                  }
+                                />
+                              </Grid>
+                            </Grid>
+                          ))}
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Final Surety Comment"}
+                              size={"small"}
+                              name={"final_surety_comment"}
+                              value={
+                                JSON.parse(
+                                  finalSuretyDetails?.gold_guarantee_value ||
+                                    "{}"
+                                )?.final_surety_comment || ""
+                              }
+                              onChange={handleChangeFinalSurety}
+                            />
+                          </Grid>
+                        </>
+                      )}
+                      {finalSuretyDetails?.other_surety_type ===
+                        "sip_guarantee" && (
+                        <>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Bank Name"}
+                              name={"bank_name"}
+                              value={
+                                JSON.parse(
+                                  finalSuretyDetails?.sip_guarantee_value ||
+                                    "{}"
+                                )?.bank_name || ""
+                              }
+                              onChange={handleChangeFinalSurety}
+                              size={"small"}
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <DateComponent
+                              isLabel
+                              label={"Issued Date"}
+                              name={"issued_date"}
+                              value={
+                                JSON.parse(
+                                  finalSuretyDetails?.sip_guarantee_value ||
+                                    "{}"
+                                )?.issued_date || ""
+                              }
+                              onChange={handleChangeFinalSurety}
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <DateComponent
+                              isLabel
+                              label={"Valid Upto"}
+                              name={"valid_date"}
+                              value={
+                                JSON.parse(
+                                  finalSuretyDetails?.sip_guarantee_value ||
+                                    "{}"
+                                )?.valid_date || ""
+                              }
+                              onChange={handleChangeFinalSurety}
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Prize Amount"}
+                              name={"prize_amount"}
+                              value={
+                                JSON.parse(
+                                  finalSuretyDetails?.sip_guarantee_value ||
+                                    "{}"
+                                )?.prize_amount || ""
+                              }
+                              onChange={handleChangeFinalSurety}
+                              size={"small"}
+                              number
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Guarantee Amount"}
+                              name={"guarantee_amount"}
+                              value={
+                                JSON.parse(
+                                  finalSuretyDetails?.sip_guarantee_value ||
+                                    "{}"
+                                )?.guarantee_amount || ""
+                              }
+                              onChange={handleChangeFinalSurety}
+                              size={"small"}
+                              number
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Guarantee Number"}
+                              name={"guarantee_no"}
+                              value={
+                                JSON.parse(
+                                  finalSuretyDetails?.sip_guarantee_value ||
+                                    "{}"
+                                )?.guarantee_no || ""
+                              }
+                              onChange={handleChangeFinalSurety}
+                              size={"small"}
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Split Guarantee"}
+                              placeholder="Enter number of guarantee"
+                              name={"no_of_split_guarantee"}
+                              value={
+                                JSON.parse(
+                                  finalSuretyDetails?.sip_guarantee_value ||
+                                    "{}"
+                                )?.no_of_split_guarantee || ""
+                              }
+                              onChange={handleChangeFinalSurety}
+                              size={"small"}
+                            />
+                          </Grid>
+                          {finalSuretySetdata?.map((guaranty, index) => (
+                            <Grid
+                              container
+                              paddingTop={2}
+                              spacing={2}
+                              key={index}
+                              sx={{
+                                border: "2px solid #31396c",
+                                padding: "10px",
+                                margin: " 12px 0px 0px 16px",
+                              }}
+                            >
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label="Guarantee Number"
+                                  value={guaranty.split_guarantee_no}
+                                  size={"small"}
+                                  onChange={(e) =>
+                                    handleSuretyupdateChange(
+                                      index,
+                                      "split_guarantee_no",
+                                      e.target.value
+                                    )
+                                  }
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label="Amount"
+                                  value={guaranty.split_amt}
+                                  size={"small"}
+                                  onChange={(e) =>
+                                    handleSuretyupdateChange(
+                                      index,
+                                      "split_amt",
+                                      e.target.value
+                                    )
+                                  }
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label="Maturity Amount"
+                                  value={guaranty.maturity_amt}
+                                  size={"small"}
+                                  onChange={(e) =>
+                                    handleSuretyupdateChange(
+                                      index,
+                                      "maturity_amt",
+                                      e.target.value
+                                    )
+                                  }
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <DateComponent
+                                  label="Date Of Maturity"
+                                  value={guaranty.maturity_date}
+                                  onChange={(e) =>
+                                    handleSuretyupdateChange(
+                                      index,
+                                      "maturity_date",
+                                      e.target.value
+                                    )
+                                  }
+                                />
+                              </Grid>
+                            </Grid>
+                          ))}
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Amount Paid to Subscriber"}
+                              name={"amt_paid_to_sub"}
+                              value={
+                                JSON.parse(
+                                  finalSuretyDetails?.sip_guarantee_value ||
+                                    "{}"
+                                )?.amt_paid_to_sub || ""
+                              }
+                              onChange={handleChangeFinalSurety}
+                              size={"small"}
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Separate Deposit Amount"}
+                              name={"sep_deposit_amt"}
+                              value={
+                                JSON.parse(
+                                  finalSuretyDetails?.sip_guarantee_value ||
+                                    "{}"
+                                )?.sep_deposit_amt || ""
+                              }
+                              onChange={handleChangeFinalSurety}
+                              size={"small"}
+                              number
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Separate Deposit Number"}
+                              name={"sep_deposit_no"}
+                              value={
+                                JSON.parse(
+                                  finalSuretyDetails?.sip_guarantee_value ||
+                                    "{}"
+                                )?.sep_deposit_no || ""
+                              }
+                              onChange={handleChangeFinalSurety}
+                              size={"small"}
+                              number
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Separate Maturity Amount"}
+                              name={"sep_maturity_amt"}
+                              value={
+                                JSON.parse(
+                                  finalSuretyDetails?.sip_guarantee_value ||
+                                    "{}"
+                                )?.sep_maturity_amt || ""
+                              }
+                              onChange={handleChangeFinalSurety}
+                              size={"small"}
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <DateComponent
+                              label="Separate deposite Maturity Date"
+                              name={"sep_deposit_maturity_date"}
+                              value={
+                                JSON.parse(
+                                  finalSuretyDetails?.sip_guarantee_value ||
+                                    "{}"
+                                )?.sep_deposit_maturity_date || ""
+                              }
+                              onChange={handleChangeFinalSurety}
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Intrest Rate"}
+                              name={"interest_rate"}
+                              value={
+                                JSON.parse(
+                                  finalSuretyDetails?.sip_guarantee_value ||
+                                    "{}"
+                                )?.interest_rate || ""
+                              }
+                              onChange={handleChangeFinalSurety}
+                              size={"small"}
+                              number
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Final Surety Comment"}
+                              size={"small"}
+                              name={"final_surety_comment"}
+                              value={
+                                JSON.parse(
+                                  finalSuretyDetails?.sip_guarantee_value ||
+                                    "{}"
+                                )?.final_surety_comment || ""
+                              }
+                              onChange={handleChangeFinalSurety}
+                            />
+                          </Grid>
+                        </>
+                      )}
+                      {finalSuretyDetails?.other_surety_type ===
+                        "lic_policy" && (
+                        <>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Number Of Policies"}
+                              name={"no_of_policy"}
+                              value={
+                                JSON.parse(
+                                  finalSuretyDetails?.lic_policy_value || "{}"
+                                )?.no_of_policy || ""
+                              }
+                              onChange={handleChangeFinalSurety}
+                              size={"small"}
+                            />
+                          </Grid>
+                          {finalSuretySetdata.map((policy, index) => (
+                            <Grid
+                              container
+                              paddingTop={2}
+                              spacing={2}
+                              key={index}
+                              sx={{
+                                border: "2px solid #31396c",
+                                padding: "10px",
+                                margin: " 12px 0px 0px 16px",
+                              }}
+                            >
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label="Policy Holder Name"
+                                  value={policy.policy_holder_name}
+                                  size={"small"}
+                                  onChange={(e) =>
+                                    handleSuretyupdateChange(
+                                      index,
+                                      "policy_holder_name",
+                                      e.target.value
+                                    )
+                                  }
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label="Policy Number"
+                                  value={policy.policy_no}
+                                  size={"small"}
+                                  onChange={(e) =>
+                                    handleSuretyupdateChange(
+                                      index,
+                                      "policy_no",
+                                      e.target.value
+                                    )
+                                  }
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label="Registration Number"
+                                  value={policy.policy_registration_no}
+                                  size={"small"}
+                                  onChange={(e) =>
+                                    handleSuretyupdateChange(
+                                      index,
+                                      "policy_registration_no",
+                                      e.target.value
+                                    )
+                                  }
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <DateComponent
+                                  label="Registration Date"
+                                  value={policy.registration_date}
+                                  onChange={(e) =>
+                                    handleSuretyupdateChange(
+                                      index,
+                                      "registration_date",
+                                      e.target.value
+                                    )
+                                  }
+                                />
+                              </Grid>
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label="Surrounder Value"
+                                  value={Number(policy.surrender_value)}
+                                  size={"small"}
+                                  onChange={(e) =>
+                                    handleSuretyupdateChange(
+                                      index,
+                                      "surrender_value",
+                                      e.target.value
+                                    )
+                                  }
+                                />
+                              </Grid>
+                            </Grid>
+                          ))}
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Final Surety Comment"}
+                              size={"small"}
+                              name={"final_surety_comment"}
+                              value={
+                                JSON.parse(
+                                  finalSuretyDetails?.lic_policy_value || "{}"
+                                )?.final_surety_comment || ""
+                              }
+                              onChange={handleChangeFinalSurety}
+                            />
+                          </Grid>
+                        </>
+                      )}
+                      {finalSuretyDetails?.other_surety_type ===
+                        "own_signature" && (
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <InputComponent
+                            isLabel
+                            label={"Final Surety Comment"}
+                            size={"small"}
+                            name={"final_surety_comment"}
+                            value={
+                              JSON.parse(
+                                finalSuretyDetails?.own_signature_value || "{}"
+                              )?.final_surety_comment || ""
+                            }
+                            onChange={handleChangeFinalSurety}
+                          />
+                        </Grid>
+                      )}
+                    </>
+                  )}
+                </Grid>
+              ) : null}
+              {selected === "guarantor_details" && (
+                <>
+                  <Grid container spacing={2} px={3} py={2}>
+                    <Grid item xl={6} lg={6} md={6} sm={6} xs={6} mt={2}>
+                      {role === "General Manager-Payment" &&
+                      finalSuretyDetails?.final_surety_approved !== true ? (
+                        <SubmitButton
+                          onClick={handleDltfinalsurety}
+                          text={"Delete"}
+                        />
+                      ) : role === "Assistant Manager-Payment" ||
+                        role === "Associates-Payment" ? (
+                        <Box
+                          sx={{ float: "left" }}
+                          onClick={() => setShowForm(false)}
+                        >
+                          <SubmitButton text={"Cancel"} />
+                        </Box>
+                      ) : null}
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={6} xs={6} mt={2}>
+                      {role === "General Manager-Payment" &&
+                      finalSuretyDetails?.final_surety_approved !== true ? (
+                        <div
+                          style={{
+                            display: "flex",
+                            gap: "1rem",
+                            alignItems: "center",
+                            justifyContent: "flex-end",
+                          }}
+                        >
+                          <Box
+                            sx={{ float: "right" }}
+                            // onClick={handleUpdateFinalSurety}
+                            onClick={openMDModal}
+                          >
+                            <SubmitButton
+                              text={"MD Approve"}
+                              buttonStyle={{ background: success }}
+                            />
+                          </Box>
+                          <Box
+                            sx={{ float: "right" }}
+                            onClick={handleFinalSuretyApprove}
+                          >
+                            <SubmitButton
+                              text={"Final Approve"}
+                              buttonStyle={{ background: success }}
+                            />
+                          </Box>
+                        </div>
+                      ) : [
+                          "Assistant Manager-Payment",
+                          "Associates-Payment",
+                        ].includes(role) && !isFinalSuretyAvailable ? (
+                        <Box
+                          sx={{ float: "right" }}
+                          onClick={handleFinalSurtySave}
+                        >
+                          <SubmitButton
+                            text={"Submit"}
+                            buttonStyle={{ background: success }}
+                          />
+                        </Box>
+                      ) : [
+                          "Assistant Manager-Payment",
+                          "Associates-Payment",
+                        ].includes(role) && isFinalSuretyAvailable ? (
+                        <Box
+                          sx={{ float: "right" }}
+                          onClick={handleUpdateFinalSurety}
+                        >
+                          <SubmitButton text={"Update"} />
+                        </Box>
+                      ) : null}
+                    </Grid>
+                    <Grid
+                      container
+                      spacing={2}
+                      p={2}
+                      sx={{
+                        border: "2px solid #31396c",
+                        padding: "10px",
+                        margin: " 12px 0px 0px 16px",
+                      }}
+                    >
+                      <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                        <h1
+                          style={{
+                            fontFamily: "Garet",
+                            fontSize: "1rem",
+                            fontWeight: 600,
+                            color: "#adcbdd",
+                          }}
+                        >
+                          Upload Documents :
+                        </h1>
+                      </Grid>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <DropDown
+                          isLabel
+                          label={"Surety Type"}
+                          data={local.surety_type}
+                          name={"final_surety_type"}
+                          value={finalsuretyDoc?.final_surety_type}
+                          onChange={handleChangeMultiple}
+                        />
+                      </Grid>
+                      {isFinalSuretyAvailable && (
+                        <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                          <TextAreaComponent
+                            isLabel
+                            textAreaLabel={"Previous Document Url's"}
+                            name={"document_name"}
+                            value={documentList}
+                            size={"small"}
+                            style={{
+                              minHeight: "100px",
+                              height: "auto",
+                            }}
+                          />
+                        </Grid>
+                      )}
+                      <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                        <FileUpload
+                          labels={["Document Upload"]}
+                          onFileChange={handleFileChange}
+                          data={finalsuretyDoc?.document_upload}
+                          formType={"final_surety_doc"}
+                        />
+                      </Grid>
+                      {[
+                        "Assistant Manager-Payment",
+                        "Associates-Payment",
+                      ].includes(role) && (
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <SubmitButton
+                            onClick={handleUploadMultipleDoc}
+                            text={"Submit"}
+                          />
+                        </Grid>
+                      )}
+                    </Grid>
+                  </Grid>
+                </>
+              )}
+              {selected === "family_chit_details" && (
+                <Grid container spacing={2} p={3}>
+                  <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                    <Container>
+                      <TitleContainer>
+                        <SectionTitle>
+                          <span>S/C Number : STR673254</span>
+                        </SectionTitle>
+                      </TitleContainer>
+                      <ContentContainer>
+                        <ProfileCard>
+                          <ProfileDetails>
+                            <ProfileImage
+                              src={Helpers.getProfileImage(26, "male")}
+                              alt="profile"
+                            />
+                            <ProfileInfo>
+                              <p>Jacky Jhon</p>
+                              <p>MC10L/2020/0001</p>
+                              <span>9998634387</span>
+                            </ProfileInfo>
+                          </ProfileDetails>
+                          <Age>26</Age>
+                        </ProfileCard>
+                        {/* Duplicate the card structure for other profiles */}
+                        <ProfileCard>
+                          <ProfileDetails>
+                            <ProfileImage
+                              src={Helpers.getProfileImage(52, "female")}
+                              alt="profile"
+                            />
+                            <ProfileInfo>
+                              <p>Miya</p>
+                              <p>MC10L/2020/0001</p>
+                              <span>9998634387</span>
+                            </ProfileInfo>
+                          </ProfileDetails>
+                          <Age>52</Age>
+                        </ProfileCard>
+                      </ContentContainer>
+                    </Container>
+                  </Grid>
                 </Grid>
               )}
               {selected === "case_document_details" && (
-                <Grid container spacing={2} p={3}>
-                  <h2> Case Document Details</h2>
-                </Grid>
+                <div>
+                  <Grid container spacing={2}>
+                    <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                      <div
+                        style={{
+                          display: "flex",
+                          justifyContent: "flex-end",
+                          position: "absolute",
+                          right: 85,
+                          marginTop: -47,
+                          marginRight: 166,
+                        }}
+                      >
+                        <BsFillPlusCircleFill
+                          size={23}
+                          color="#fff"
+                          cursor={"pointer"}
+                          onClick={handleAddInput}
+                        />
+                      </div>
+                      {inputFields.map((field, index) => (
+                        <Grid
+                          container
+                          spacing={2}
+                          alignItems="center"
+                          key={field.id}
+                          style={{ padding: "12px 0" }}
+                        >
+                          <Grid item xl={5} lg={5} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              name={`document_${field.id}`}
+                              isLabel
+                              label={`New Document ${index + 1}`}
+                              sx={{ colors: "white" }}
+                              size={"small"}
+                              style={{ width: "100%" }}
+                              value={field.value}
+                              onChange={(e) =>
+                                handleCaseInput(field.id, e.target.value)
+                              }
+                              error={!!field.error}
+                              helperText={field.error}
+                            />
+                          </Grid>
+                          <Grid item xl={5} lg={5} md={6} sm={12} xs={12}>
+                            <form>
+                              <label
+                                htmlFor={`myFile_${field.id}`}
+                                style={{
+                                  color: text_color,
+                                  display: "block",
+                                  fontSize: "14px",
+                                }}
+                              >
+                                Upload {index + 1}
+                              </label>
+                              <FileUploadContainer className="selectedfile">
+                                <FileSelect
+                                  className={selectedFileNames ? "active" : ""}
+                                >
+                                  <FileSelectButton>Browse</FileSelectButton>
+                                  <FileSelectName
+                                    style={{
+                                      fontSize: 12,
+                                      fontWeight: 600,
+                                      fontFamily: "garet",
+                                      maxWidth:
+                                        window.innerWidth <= 250
+                                          ? "180px"
+                                          : "200px",
+                                    }}
+                                  >
+                                    <div
+                                      style={{
+                                        display: "inline-block",
+                                        whiteSpace: "nowrap",
+                                        overflow: "hidden",
+                                        textOverflow: "ellipsis",
+                                        color: "#ffff",
+                                        maxWidth:
+                                          window.innerWidth <= 250
+                                            ? "180px"
+                                            : "200px",
+                                      }}
+                                    >
+                                      {/* {selectedFileNames.length > 0
+                                        ? selectedFileNames.join(", ")
+                                        : "No file chosen..."} */}
+                                      {field.file
+                                        ? field.file.name
+                                        : "No file chosen..."}
+                                    </div>
+                                  </FileSelectName>
+                                  <FileInput
+                                    type="file"
+                                    name={`chooseFile_${field.id}`}
+                                    id={`chooseFile_${field.id}`}
+                                    onChange={(e) =>
+                                      handleFilesChange(field.id, e)
+                                    }
+                                  />
+                                </FileSelect>
+                              </FileUploadContainer>
+                            </form>
+                          </Grid>
+                          <Grid item xl={2} lg={2} md={2} sm={12} xs={12}>
+                            <div style={{ marginTop: 30 }}>
+                              <RiDeleteBin6Line
+                                size={23}
+                                color={
+                                  inputFields.length === 1 ? "#999" : "#fff"
+                                }
+                                cursor={
+                                  inputFields.length === 1
+                                    ? "not-allowed"
+                                    : "pointer"
+                                }
+                                onClick={() => handleRemoveInput(field.id)}
+                                style={{
+                                  pointerEvents:
+                                    inputFields.length === 1 ? "none" : "auto",
+                                }}
+                              />
+                            </div>
+                          </Grid>
+                        </Grid>
+                      ))}
+                    </Grid>
+                  </Grid>
+                </div>
               )}
               {selected === "payment_due_details" && (
                 <Grid container spacing={2} p={3}>
@@ -4324,7 +8818,9 @@ const ApplicationForm = ({
                     <InputComponent
                       isLabel
                       label={"GST(-)"}
-                      value={String(((editApplication?.company_commission * 18) / 100) ?? 0)}
+                      value={String(
+                        (editApplication?.company_commission * 18) / 100 ?? 0
+                      )}
                       size={"small"}
                       disabled
                     />
@@ -4335,7 +8831,7 @@ const ApplicationForm = ({
                       label={"Total Amount to Pay"}
                       value={
                         (editApplication?.prize_amount ?? 0) -
-                        (((editApplication?.company_commission * 18) / 100) ?? 0)
+                        ((editApplication?.company_commission * 18) / 100 ?? 0)
                       }
                       size={"small"}
                       disabled
@@ -7656,7 +12152,7 @@ const ApplicationForm = ({
                               checked={editApplication.ot_applicable === "yes"}
                               onChange={handleApplicationEdit}
                               disabled={[true]}
-                          index={0}
+                              index={0}
                             />
                             <CheckBoxComponent
                               name="ot_applicable"
@@ -7664,7 +12160,7 @@ const ApplicationForm = ({
                               checked={editApplication.ot_applicable === "no"}
                               onChange={handleApplicationEdit}
                               disabled={[true]}
-                          index={0}
+                              index={0}
                             />
                           </div>
                         </Grid>
@@ -9942,7 +14438,7 @@ const ApplicationForm = ({
                               checkLabel={""}
                               size={"medium"}
                               disabled={[true]}
-                          index={0}
+                              index={0}
                             />
                           </Grid>
                           {finalPaymentSurety?.other_settlement === true && (
@@ -12320,10 +16816,11 @@ const ApplicationForm = ({
                   )}
                   {selected === "md_details" && (
                     <Grid container spacing={2} p={3}>
+                      {loadingRedux && <Loader />}
                       <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                         <TableComponent
                           heading={dataHeading}
-                          rows={[getConsentForm?.data]}
+                          rows={[getConsentForm]}
                           openModal
                           selectedData={(e) => {
                             setSelectedSeries(e);
@@ -12587,6 +17084,7 @@ const ApplicationForm = ({
               selected !== "payment_due_details" &&
               selected !== "payment_track" &&
               selected !== "final_payment_surety" &&
+              selected !== "guarantor_details" &&
               selected !== "records" && (
                 <>
                   {!isAddTaxDetailsOpen &&

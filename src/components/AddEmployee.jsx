@@ -6,6 +6,7 @@ import { Card } from "@mui/material";
 import { background_color } from "../utills/style";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchDynamicResource } from "../redux/resourceSlice";
+import TooltipHover from "../utills/Tooltip";
 
 const AddEmployee = () => {
   const getAllBranch = useSelector(
@@ -23,31 +24,56 @@ const AddEmployee = () => {
   const arr = [
     {
       icon: (
-        <FaUser size={hoverIndex === 0 ? 25 : 20} color="rgb(228, 187, 109)" />
+         <TooltipHover
+          title={"Personal Details"}
+          icon={
+            <FaUser
+              size={hoverIndex === 0 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
+        />
       ),
       name: "personal_details",
     },
     {
       icon: (
-        <FaAddressCard
-          size={hoverIndex === 1 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Address Details"}
+          icon={
+            <FaAddressCard
+              size={hoverIndex === 1 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "address_details",
     },
     {
       icon: (
-        <FaTv size={hoverIndex === 2 ? 25 : 20} color="rgb(228, 187, 109)" />
+        <TooltipHover
+          title={"Roles & Rights"}
+          icon={
+            <FaTv
+              size={hoverIndex === 2 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
+        />
       ),
       name: "roles&rights",
     },
-
     {
       icon: (
-        <IoDocumentAttach
-          size={hoverIndex === 3 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Document Details"}
+          icon={
+            <IoDocumentAttach
+              size={hoverIndex === 3 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "document_details",
