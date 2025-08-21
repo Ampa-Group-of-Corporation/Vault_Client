@@ -287,7 +287,6 @@ const EmployeeList = () => {
 
   return (
     <div>
-      {loading && <Loader /> }
       <Card sx={{ background: background_color }}>
         <Box>
           {!showForm && (
@@ -339,6 +338,7 @@ const EmployeeList = () => {
                 <TableComponent
                   heading={local.empheadings}
                   rows={filteredUsers}
+                  loading={loading}
                   selectedData={handleEmployeeTypeChange}
                   openModal
                   checkBox

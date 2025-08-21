@@ -1,4 +1,4 @@
-import React, { useEffect, useState,useMemo } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import {
   Box,
   Chip,
@@ -27,7 +27,9 @@ const DropDown = ({
   onScroll,
   loading,
   resetTrigger,
-  itemsToShow
+  itemsToShow,
+  errorTextColor,
+  validationMessage
 }) => {
   const [search, setSearch] = useState("");
 
@@ -65,16 +67,15 @@ const DropDown = ({
     disableAutoFocusItem: true,
   };
 
-
   const handleChange = (event) => {
     const selected = event.target.value || null;
-    onChange({ target: { name, value: selected } }); 
+    onChange({ target: { name, value: selected } });
     setSearch("");
   };
 
   const handleMouseDown = () => {
     if (resetTrigger) {
-      onChange({ target: { value: null } }); 
+      onChange({ target: { value: null } });
     }
   };
 
@@ -91,7 +92,7 @@ const DropDown = ({
     return data?.filter((item) =>
       item?.name?.toLowerCase().includes(search?.toLowerCase() || "")
     );
-  }, [data, search]); 
+  }, [data, search]);
 
   let chits;
   if (itemsToShow) {
@@ -105,7 +106,7 @@ const DropDown = ({
       name: chit.name,
     }));
   }
-  
+
   return (
     <Box sx={{ minWidth: 120 }}>
       {isLabel && (
@@ -266,14 +267,15 @@ const DropDown = ({
         {error && (
           <Box
             sx={{
-              fontSize: "12px",
-              marginTop: "4px",
-              fontWeight: "500",
-              color: "#f3de05",
+              color: errorTextColor ? errorTextColor : "#f3de05",
+              margin: 0,
+              letterSpacing: 1.5,
+              fontSize: 12,
+              fontWeight: 600,
               fontFamily: "Garet",
             }}
           >
-            {error}
+            {validationMessage ? validationMessage : error}
           </Box>
         )}
       </FormControl>

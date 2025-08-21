@@ -140,8 +140,7 @@ const roleToRouteMap = {
       ...suitRecoveryRoute,
       ...auctionRoute,
       ...individualRoute,
-      ...paymentRoute,
-      ...adminRoute
+      ...paymentRoute
     ],
   },
   collection: {

@@ -69,6 +69,7 @@ const TableComponent = ({
   checkString,
   onClick,
   checkBoxDisabled,
+  loading
   // currentPage,
   // limit,
   // totalPages,
@@ -83,12 +84,28 @@ const TableComponent = ({
   });
   const result = checkedArray?.map((e) => e[checkString]);
   const [selected, setSelected] = React.useState([]);
+  const [showEmptyState, setShowEmptyState] = React.useState(false);
   const [filters, setFilters] = React.useState({
     search: "",
     dropdown: {},
     date: {},
   });
   const theme = useTheme();
+
+  React.useEffect(() => {
+    let timer;
+    if (!loading) {
+      timer = setTimeout(() => {
+        setShowEmptyState(true);
+      }, 800); 
+    } else {
+      setShowEmptyState(false);
+    }
+
+    return () => {
+      if (timer) clearTimeout(timer);
+    };
+  }, [loading]);
   React.useEffect(() => {
     if (result) {
       setSelected(result);
@@ -385,7 +402,11 @@ const TableComponent = ({
             )}
           </Grid>
         </Box>
-        <Table stickyHeader aria-label="sticky table">
+        <>
+        {loading ? (
+          <Loader/>
+        ):(
+          <Table stickyHeader aria-label="sticky table">
           <TableHead>
             <TableRow>
               {heading?.map((item, index) => {
@@ -645,7 +666,7 @@ const TableComponent = ({
                   ))}
                 </TableRow>
               ))
-            ) : (
+            ) : showEmptyState ? (
               <TableRow
                 sx={{
                   "&:last-child td, &:last-child th": {
@@ -673,9 +694,55 @@ const TableComponent = ({
                   <EmptyComponent />
                 </TableCell>
               </TableRow>
+            ) : (
+              <TableRow
+                sx={{
+                  "&:last-child td, &:last-child th": {
+                    borderBottom: "0.5px solid rgb(255 255 255 / 50%)",
+                  },
+                  "&:nth-of-type(odd)": {
+                    backgroundColor: "rgba(255,255,255,0.07)",
+                  },
+                }}
+              >
+                <TableCell
+                  colSpan={heading?.length}
+                  style={{
+                    textAlign: "center",
+                    padding: "16px",
+                    color: "#e5e5e5",
+                    fontSize: "14px",
+                    fontFamily: "Garet",
+                    minHeight: "200px",
+                    verticalAlign: "middle",
+                  }}
+                >
+                  <div style={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    minHeight: '150px',
+                    opacity: 0.7,
+                    flexDirection: 'column',
+                    gap: '10px'
+                  }}>
+                    <div>Fetching data...</div>
+                    <div style={{
+                      width: '20px',
+                      height: '20px',
+                      border: '2px solid #e5e5e5',
+                      borderTop: '2px solid transparent',
+                      borderRadius: '50%',
+                      animation: 'spin 1s linear infinite'
+                    }}></div>
+                  </div>
+                </TableCell>
+              </TableRow>
             )}
           </TableBody>
         </Table>
+        )}
+        </>
       </StyledTableContainer>
       {!selectedPagination && (
         <Box

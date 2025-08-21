@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import InputComponent from "./InputComponent";
 import DropDown from "./DropDown";
 import TouchButton from "./Buttons/TouchButton";
-import  instance  from "../utills/instance";
+import instance from "../utills/instance";
 import DateComponent from "./DateComponent";
 import TextAreaComponent from "./TextAreaComponent";
 import TableComponent from "./TableComponent";
@@ -11,6 +11,7 @@ import { toast } from "react-toastify";
 import Cookies from "universal-cookie";
 import Helpers from "../utills/Helpers";
 import { useDispatch, useSelector } from "react-redux";
+import dayjs from "dayjs";
 import {
   createDynamicResource,
   deleteDynamicResource,
@@ -18,7 +19,6 @@ import {
   getResourceCode,
   updateDynamicResource,
 } from "../redux/resourceSlice";
-import Loader from "./loader/Loader";
 import { RiDeleteBin6Line } from "react-icons/ri";
 import { BsFillPlusCircleFill } from "react-icons/bs";
 import local from "../utills/LocalDatabase";
@@ -40,6 +40,7 @@ const ModalComponent = ({
   padding,
   onSubmit,
   rejectSubmit,
+  onPrint,
 }) => {
   const [seriesCreation, setSeriesCreation] = useState({
     chit_id: "",
@@ -60,8 +61,8 @@ const ModalComponent = ({
   const [chitId, setChitId] = useState("");
   const [chitDetails, setChitDetails] = useState(null);
   const [applicantData, setApplicantData] = useState(null);
-  const transferedData = useSelector(
-    (state) => state.resource.globalStore.getAllTransferedApplications
+  const transferedData = useSelector((state) =>
+    getResourceCode(state, "getAllTransferedApplications")
   );
   const [updatee, setUpdatee] = useState();
   const [branchUpdate, setBranchUpdate] = useState([]);
@@ -90,21 +91,17 @@ const ModalComponent = ({
     comment: "",
   };
   const [individualValue, setIndividualValue] = useState(initialFormData);
-  const [paymentValue, setPaymentValue] = useState(initialFormData);
-  const [lotList, setLotList] = useState([]);
   const [fullName, setFullName] = useState([]);
-  const [amountValues, setAmountValues] = useState({
+  const [errors, setErrors] = useState({});
+  const [maturityDate, setMaturityDate] = useState(null);
+  const initialAmountData = {
     basic_amount: "",
     gst_amount: "",
     amount: "",
-  });
-  const [totalValues, setTotalValues] = useState({
-    basic_amount: "",
-    gst_amount: "",
-    amount: "",
-  });
-
-  const [bankDetails, setBankDetails] = useState({
+  };
+  const [amountValues, setAmountValues] = useState(initialAmountData);
+  const [totalValues, setTotalValues] = useState(initialAmountData);
+  const initialBankData = {
     deposit_bank_name: "",
     branch: "Mayiladuthurai",
     type_ac: "Fixed Deposit",
@@ -118,7 +115,8 @@ const ModalComponent = ({
     interest: "",
     interest_mode: "",
     banking_status: "",
-  });
+  };
+  const [bankDetails, setBankDetails] = useState(initialBankData);
   const [paymentFees, setPaymentFees] = useState({
     transction_date: "",
     mode_of_payment: "",
@@ -142,6 +140,309 @@ const ModalComponent = ({
     ins_no: selectedData?.ins_no,
     reason: "",
   });
+  const [collectState, setCollectState] = useState({
+    selectedMode: "",
+    dropdownValue: "",
+    selectedDeposit: "",
+    selectedChargedValue: false,
+  });
+  const initialCollectionData = {
+    charge_paid_date: "",
+    amount_type: "",
+    charge_type: "",
+    mode_of_payment: "",
+    chit_id: "",
+    lot_no: "",
+    full_name: "",
+    payment_type: {
+      deposit_bank: "",
+      source_bank: "",
+      "cheque-trans_no": "",
+      "cheque-trans_date": "",
+    },
+    cashier_comment: "",
+    cashier_executive: role,
+    charge_amount: "",
+  };
+  const [collectionDetails, setCollectionDetails] = useState(
+    initialCollectionData
+  );
+  const initialChequeUpdate = {
+    chequeStatus: selectedData?.payment_type?.cheque_status || "",
+    brsCharge: "",
+    bouncedReason: "",
+    otherReason: "",
+    chequeReturnDate: "",
+  };
+
+  const [chequeUpdate, setChequeUpdate] = useState(initialChequeUpdate);
+  const [convertAmount, setConvertAmount] = useState("");
+  const [transferQuery, setTransferQuery] = useState({
+    chit_id: "",
+    full_name: "",
+    lot_no: "",
+    applicant_id: "",
+    amount: "",
+    received_amount: "",
+    remaining_amount: "",
+    installment_due: "",
+    duration: "",
+    latest_paid_insNo: "",
+    transfer_reason: "",
+  });
+
+  const [removalQuery, setRemovalQuery] = useState({
+    chit_id: "",
+    full_name: "",
+    amount: "",
+    received_amount: "",
+    remaining_amount: "",
+    applicant_id: "",
+    latest_paid_insNo: "",
+    duration: "",
+    lot_no: "",
+    removal_reason: "",
+  });
+
+  const [consetForm, setConsentForm] = useState({
+    payment_consent: "",
+  });
+  const [formKey, setFormKey] = useState(0);
+  const [currentPage, setCurrentPage] = useState(0);
+  const [inputFields, setInputFields] = useState([{ id: 1, value: "" }]);
+  const [removalData, setRemovalData] = useState([]);
+  const getAllChits = useSelector((state) =>
+    getResourceCode(state, "getAllChits")
+  );
+
+  const handleChequeUpdateChange = (e) => {
+    const { name, value } = e.target;
+    setChequeUpdate((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const submitChequeUpdate = async () => {
+    const payload = {
+      cheque_status: chequeUpdate?.chequeStatus,
+      brs_charge: chequeUpdate?.brsCharge,
+      bounced_reason: chequeUpdate?.bouncedReason,
+      ...(chequeUpdate?.bouncedReason === "Others" && {
+        other_reason: chequeUpdate?.otherReason,
+      }),
+      cheque_return_date: chequeUpdate?.chequeReturnDate,
+    };
+    try {
+      const response = await dispatch(
+        updateDynamicResource({
+          resourceType: "updateBrsCharge",
+          params: {
+            applicant_id: selectedData?.applicant_id,
+            receipt_no: selectedData?.receipt_no,
+          },
+          data: payload,
+        })
+      );
+      if (response?.payload.data.status === 200) {
+        onClose();
+      }
+    } catch (e) {
+      console.log(e, "Something went Wrong");
+    }
+  };
+
+  const clearedChequeUpdate = async () => {
+    const payload = {
+      cheque_status: chequeUpdate?.chequeStatus,
+      brs_charge: selectedData?.payment_type?.brs_charge,
+      bounced_reason: selectedData?.payment_type?.bounced_reason,
+      ...(selectedData?.bounced_reason === "Others" && {
+        other_reason: selectedData?.payment_type?.other_reason,
+      }),
+      cheque_return_date: selectedData?.payment_type?.cheque_return_date,
+    };
+    console.log(payload);
+  };
+  const cancelChequeUpdate = () => {
+    setChequeUpdate(initialChequeUpdate);
+    onClose();
+  };
+
+  useEffect(() => {
+    if (!selectedData) return;
+    console.log(selectedData, "selected data,.,.,");
+    let chargeValue;
+    try {
+      if (selectedData?.charge_values) {
+        chargeValue = JSON.parse(selectedData.charge_values);
+      }
+    } catch (error) {
+      console.error("Invalid charge_values JSON:", error);
+      chargeValue = undefined;
+    }
+
+    const suitCharge =
+      chargeValue?.arbitration_fee +
+      chargeValue?.advocate_fee +
+      chargeValue?.paper_publication_fee?.basic_amt +
+      chargeValue?.paper_publication_fee?.gst_amt;
+    const noticeCharge = chargeValue?.total_amt;
+    const chargeAmount = [
+      "Notice Charge",
+      "Incidental Charges",
+      "Property Advocate Charges",
+    ].includes(selectedData?.charge_type)
+      ? noticeCharge
+      : suitCharge;
+
+    const findName =
+      applications?.find(
+        (item) =>
+          item.chit_id === selectedData.chit_id &&
+          item.lot_no === selectedData.lot_no
+      )?.full_name || "";
+    setCollectionDetails({
+      charge_paid_date: "",
+      amount_type: selectedData.amount_type || "",
+      charge_type: selectedData.charge_type || "",
+      mode_of_payment: "",
+      chit_id: selectedData.chit_id || "",
+      lot_no: selectedData.lot_no || "",
+      full_name: findName,
+      payment_type: {
+        deposit_bank: "",
+        source_bank: "",
+        "cheque-trans_no": "",
+        "cheque-trans_date": "",
+      },
+      cashier_comment: "",
+      cashier_executive: role,
+      charge_amount: chargeAmount,
+    });
+  }, [selectedData, applications, role]);
+
+  const handleCollectionChange = ({ target: { name, value } }) => {
+    try {
+      if (name.startsWith("payment_type.")) {
+        const fieldName = name.split(".")[1];
+        setCollectionDetails((prev) => ({
+          ...prev,
+          payment_type: {
+            ...prev.payment_type,
+            [fieldName]: value,
+          },
+        }));
+      } else {
+        setCollectState((prev) => ({
+          ...prev,
+          selectedChargedValue:
+            name === "amount_type"
+              ? value === "charges"
+              : prev.selectedChargedValue,
+          selectedMode: name === "mode_of_payment" ? value : prev.selectedMode,
+          dropdownValue: name === "charge_type" ? value : prev.dropdownValue,
+        }));
+
+        setCollectionDetails((prev) => ({
+          ...prev,
+          [name]: value,
+        }));
+      }
+    } catch (error) {
+      console.error("Error in form handling:", error);
+    }
+  };
+
+  const isIndividual = ["Notice Charge", "Suit Charge"].includes(
+    selectedData?.charge_type || selectedCharge
+  );
+
+  const handleSaveChargeCollection = async () => {
+    const payload = {
+      chit_id: collectionDetails.chit_id,
+      lot_no: collectionDetails.lot_no,
+      amount_type: collectionDetails.amount_type,
+      charge_type: collectionDetails.charge_type,
+      full_name: collectionDetails?.full_name,
+      charge_amount: collectionDetails?.charge_amount,
+      mode_of_payment: collectionDetails.mode_of_payment,
+      charge_paid_date: collectionDetails?.charge_paid_date,
+      ...(["NEFT", "IMPS", "Cheque"].includes(
+        collectionDetails.mode_of_payment
+      ) && {
+        payment_type: {
+          deposit_bank: collectionDetails.payment_type.deposit_bank,
+          "cheque-trans_no": collectionDetails.payment_type["cheque-trans_no"],
+          "cheque-trans_date":
+            collectionDetails.payment_type["cheque-trans_date"],
+          ...(collectionDetails.mode_of_payment === "Cheque" && {
+            source_bank: collectionDetails.payment_type.source_bank,
+          }),
+          cheque_status: "realized",
+        },
+      }),
+      cashier_executive: collectionDetails?.cashier_executive,
+      cashier_comment: collectionDetails.cashier_comment,
+    };
+    try {
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: isIndividual
+            ? "markIndividualChargeAsPaid"
+            : "markPaymentChargeAsPaid",
+          params: {
+            applicant_id: selectedData?.applicant_id,
+          },
+          data: payload,
+        })
+      );
+      if (response.payload.data.status === 200) {
+        onClose();
+        setCollectionDetails(initialCollectionData);
+        const resourceType = isIndividual
+          ? "getAllIndividualCharges"
+          : "getAllPaymentCharges";
+        await dispatch(fetchDynamicResource({ resourceType: resourceType }));
+      }
+    } catch (e) {
+      console.log(e, "error from the collecting charges");
+    }
+  };
+
+  const onApproveCharge = async () => {
+    const payload = isIndividual
+      ? { indiv_charge_approval: true }
+      : { payment_charge_approval: true };
+    try {
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: isIndividual
+            ? "approveIndivCharge"
+            : "approvePaymentCharge",
+          params: {
+            applicant_id: selectedData?.applicant_id,
+            receipt_no: selectedData?.receipt_no,
+          },
+          data: payload,
+        })
+      );
+      if (response.payload.data.status === 200) {
+        onClose();
+        const resourceType = isIndividual
+          ? "getAllIndividualCharges"
+          : "getAllPaymentCharges";
+        await dispatch(fetchDynamicResource({ resourceType: resourceType }));
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
+  const handleClearCharge = () => {
+    onClose();
+    setCollectionDetails(initialCollectionData);
+  };
+
   const handleProceesingFee = (e) => {
     const { name, value } = e.target;
     const numberFields = ["gst", "sgst", "igst", "cgst", "amount"];
@@ -178,7 +479,6 @@ const ModalComponent = ({
     }));
   };
   const handlePaymentFeesSub = () => {
-    console.log(paymentFees, "....Payment fees");
     onClose();
   };
   const ChequeForm = ["Cheque", "NEFT", "IMPS"];
@@ -200,16 +500,46 @@ const ModalComponent = ({
         }));
       }
     }
+    if (name === "chit_id") {
+      if (value) {
+        const bankDetails = dropDownData[5]?.find(
+          (item) => item.chit_id === value
+        )?.bankDetails;
+
+        if (bankDetails && bankDetails.length > 0) {
+          return Helpers.notifyInfo(
+            "This chit already has associated bank details."
+          );
+        }
+      }
+    }
+    if (name === "deposit_date") {
+      setMaturityDate(dayjs(value));
+    }
+    setErrors((prevErrors) => {
+      const updatedErrors = { ...prevErrors };
+      if (value && value.toString().trim() !== "") {
+        delete updatedErrors[name];
+      }
+      return updatedErrors;
+    });
     setBankDetails((prev) => ({
       ...prev,
       [name]: value,
     }));
   };
+
   const handleBankDetailSave = async () => {
+    const { isValid, errors } = Helpers.validateAllFields(bankDetails);
+
+    if (!isValid) {
+      setErrors(errors);
+      return;
+    }
     const postData = {
       ...bankDetails,
-      created_by:role
-    }
+      created_by: role,
+    };
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -225,25 +555,12 @@ const ModalComponent = ({
         );
         await dispatch(
           fetchDynamicResource({
-            resourceType: "getGroups"
+            resourceType: "getGroups",
           })
-        )
-        setBankDetails({
-          deposit_bank_name: "",
-          branch: "",
-          type_ac: "",
-          ac_no: "",
-          address: "",
-          chit_id: "",
-          cheque_issued_from: "",
-          deposit_amt: "",
-          deposit_date: "",
-          maturity_date: "",
-          interest: "",
-          interest_mode: "",
-          banking_status: "",
-        });
+        );
+        setBankDetails(initialBankData);
         onClose();
+        setErrors({});
       }
     } catch (e) {
       console.log(e, "something is wrong");
@@ -275,38 +592,6 @@ const ModalComponent = ({
     );
   };
   const mainTypes = convertChitIdsToMainType(chitList);
-  const [convertAmount, setConvertAmount] = useState("");
-  const [transferQuery, setTransferQuery] = useState({
-    chit_id: "",
-    full_name: "",
-    lot_no: "",
-    applicant_id: "",
-    amount: "",
-    received_amount: "",
-    remaining_amount: "",
-    installment_due: "",
-    duration: "",
-    latest_paid_insNo: "",
-    transfer_reason: "",
-  });
-
-  const [removalQuery, setRemovalQuery] = useState({
-    chit_id: "",
-    full_name: "",
-    amount: "",
-    received_amount: "",
-    remaining_amount: "",
-    applicant_id: "",
-    latest_paid_insNo: "",
-    duration: "",
-    lot_no: "",
-    removal_reason: "",
-  });
-
-  const [consetForm, setConsentForm] = useState({
-    payment_consent: "",
-  });
-  const [formKey, setFormKey] = useState(0);
 
   const handleConsentFormChange = (e) => {
     const { name, value } = e.target;
@@ -340,12 +625,10 @@ const ModalComponent = ({
     }
   };
 
-  const [inputFields, setInputFields] = useState([{ id: 1, value: "" }]);
   const getAllBranch = useSelector((state) =>
     getResourceCode(state, "getAllBranches")
   );
 
-  const [currentPage, setCurrentPage] = useState(0);
   const handleNextPage = () => {
     setCurrentPage(currentPage + 1);
   };
@@ -484,11 +767,7 @@ const ModalComponent = ({
       [name]: value,
     }));
   };
-  const [removalData, setRemovalData] = useState([]);
 
-  const getAllChits = useSelector(
-    (state) => state.resource.globalStore.getAllChits
-  );
   const handleRemovalChange = (e) => {
     const { name, value } = e.target;
     setRemovalQuery((prev) => ({
@@ -514,7 +793,6 @@ const ModalComponent = ({
       );
 
       setRemovalData(applicantOptions);
-
       setRemovalQuery((prev) => ({
         ...prev,
         chit_id: selectedChitId,
@@ -616,19 +894,14 @@ const ModalComponent = ({
     onClose(false);
   };
 
+  const handleCancelBank = () => {
+    setBankDetails(initialBankData);
+    setErrors({});
+    onClose(false);
+  };
+
   const transferSubmit = async () => {
-    if (
-      !transferQuery.applicant_id ||
-      !transferQuery.chit_id
-      // !transferQuery.installment_due ||
-      // !transferQuery.lot_no ||
-      // !transferQuery.received_amount ||
-      // !transferQuery.remaining_amount ||
-      // !transferQuery.amount ||
-      // !transferQuery.full_name ||
-      // !transferQuery.duration ||
-      // !transferQuery.transfer_reason
-    ) {
+    if (!transferQuery.applicant_id || !transferQuery.chit_id) {
       toast.error("fill all the fields!");
     } else {
       const response = await dispatch(
@@ -646,16 +919,6 @@ const ModalComponent = ({
       }
     }
   };
-
-  // const handleChange = (e) => {
-  //   const { name, value } = e.target;
-
-  //   if (name === "amount") {
-  //     setConvertAmount(value);
-  //   } else {
-  //     setSeriesCreation({ ...seriesCreation, [name]: value });
-  //   }
-  // };
 
   const MAX_MEMBER_LIMIT = 100;
 
@@ -721,6 +984,7 @@ const ModalComponent = ({
       setConvertAmount(0);
     }
   };
+
   const handleSubmit = async () => {
     if (
       role !== "Senior Manager-Development" &&
@@ -1125,7 +1389,6 @@ const ModalComponent = ({
       console.error("Error fetching branch:", error);
     }
   };
-
   const handleAttributeDelete = async () => {
     try {
       const response = await dispatch(
@@ -1155,6 +1418,7 @@ const ModalComponent = ({
     ) {
       return null;
     }
+
     const suitRemoveProps = selectedData ? Object.keys(selectedData).length : 0;
     const specialCases = {
       auction_winner_details: "Rejected",
@@ -1257,6 +1521,33 @@ const ModalComponent = ({
       return null;
     }
 
+    if (
+      selectedProp === "paymentChargeCreation" &&
+      (selectedData?.indiv_charge_approval === true ||
+        selectedData?.payment_charge_approval === true)
+    ) {
+      return null;
+    } else if (
+      selectedProp === "paymentChargeCreation" &&
+      !selectedData?.receipt_no
+    ) {
+      return "Collect";
+    } else if (
+      selectedProp === "paymentChargeCreation" &&
+      selectedData?.receipt_no
+    ) {
+      return "Approve";
+    }
+
+    if (
+      selectedProp === "BRSChargeCreation" &&
+      selectedData?.payment_type.cheque_status === "realized"
+    ) {
+      return "Update";
+    } else if (selectedProp === "BRSChargeCreation") {
+      return "Collect";
+    }
+
     return (
       {
         auction_winner_details: "Approve",
@@ -1307,6 +1598,12 @@ const ModalComponent = ({
       ? rejectSubmit
       : selectedProp === "transferCreation"
       ? handleCancelRequest
+      : selectedProp === "banking_details"
+      ? handleCancelBank
+      : selectedProp === "paymentChargeCreation" && !selectedData?.receipt_no
+      ? handleClearCharge
+      : selectedProp === "BRSChargeCreation"
+      ? cancelChequeUpdate
       : selectedProp === "seriesCretion"
       ? () => {
           handleClearForm();
@@ -1342,6 +1639,24 @@ const ModalComponent = ({
         return onSubmit;
     }
 
+    if (selectedProp === "paymentChargeCreation" && !selectedData?.receipt_no) {
+      return handleSaveChargeCollection;
+    } else if (
+      selectedProp === "paymentChargeCreation" &&
+      selectedData?.receipt_no
+    ) {
+      return onApproveCharge;
+    }
+
+    if (
+      selectedProp === "BRSChargeCreation" &&
+      selectedData?.payment_type.cheque_status === "realized"
+    ) {
+      return submitChequeUpdate;
+    } else if (selectedProp === "BRSChargeCreation") {
+      return clearedChequeUpdate;
+    }
+
     return (
       {
         auction_winner_details: onSubmit,
@@ -1368,8 +1683,8 @@ const ModalComponent = ({
         deptDeletion: handleAttributeDelete,
         desgDeletion: handleAttributeDelete,
         roleDeletion: handleAttributeDelete,
-        individualCretion: handleIndividualSubmit,
-        paymentCreation: handlePaymentChargeSubmit,
+        individualCretion: handleChargeSubmit,
+        paymentCreation: handleChargeSubmit,
         suitRemovalCreation:
           handleRemovalSubmit && !selectedData ? handleRemovalSubmit : onSubmit,
       }[selectedProp] || null
@@ -1496,7 +1811,6 @@ const ModalComponent = ({
   const handleCheckboxChange = (event) => {
     setIsIGST(event.target.checked);
   };
-
   const handleIndividualChanges = (e) => {
     const { name, value } = e.target;
     if (name === "chitId") {
@@ -1506,15 +1820,10 @@ const ModalComponent = ({
           app.app_first_approval === true &&
           app.app_final_approval === true
       );
-      const applicantOptions = filteredApplications?.map((app, index) => ({
-        id: index,
-        name: `${app.lot_no}`,
-      }));
-      setLotList(applicantOptions);
       const applicantName = filteredApplications?.map((app, index) => ({
         id: index,
         // name: `${app.full_name}`,
-        name: `${app.full_name} (${app.lot_no})`,
+        name: `${app.full_name}(${app.lot_no})`,
       }));
       setFullName(applicantName);
       setIndividualValue((prev) => ({
@@ -1531,7 +1840,6 @@ const ModalComponent = ({
       if (name === "memberName") {
         const selectedChitId = updatedValues.chitId;
         const selectedApplicantName = value;
-
         if (selectedChitId) {
           const filteredApplication = applications.find(
             (app) =>
@@ -1553,93 +1861,93 @@ const ModalComponent = ({
       return updatedValues;
     });
   };
-
+  function removeId(str) {
+    return str.match(/\(([^)]+)\)/)?.[1];
+  }
   const selectedApplication = applications?.find(
     (app) =>
       app.chit_id?.toString().toLowerCase() ===
         individualValue?.chitId?.toString().toLowerCase() &&
       app.lot_no?.toString().toLowerCase() ===
-        individualValue?.lotNo?.toString().toLowerCase() &&
+        removeId(individualValue?.lotNo)?.toString().toLowerCase() &&
       app.app_first_approval === true &&
       app.app_final_approval === true
   );
 
   const applicantId = selectedApplication?.applicant_id;
 
-  const handleIndividualSubmit = async () => {
-    let payloadData;
-    if (selectedCharge === "Notice Charge") {
-      payloadData = {
-        chit_id: individualValue?.chitId,
-        lot_no: individualValue?.lotNo,
-        amount_type: "Charges",
-        charge_type: "Notice Charge",
-        is_igst: isIGST,
-        comments: individualValue?.comment,
-        charge_values: {
-          basic_amt: Number(totalValues?.basic_amount),
-          gst_amt: Number(totalValues?.gst_amount),
-          amount: Number(totalValues?.amount),
-        },
-      };
-    } else {
-      payloadData = {
-        chit_id: individualValue?.chitId,
-        lot_no: individualValue?.lotNo,
-        amount_type: "Charges",
-        charge_type: "Suit Charge",
-        comments: individualValue?.comment,
-        charge_values: {
-          arbitration_fee: Number(individualValue?.arbitrationFee),
-          advocate_fee: Number(individualValue?.advocateFee),
-          paper_publication_fee: {
-            basic_amt: Number(amountValues?.basic_amount),
-            gst_amt: Number(amountValues?.gst_amount),
-            total_amt: Number(amountValues?.amount),
-            is_igst: isIGST,
+  const handleChargeSubmit = async () => {
+    const isIndividualCharge =
+      selectedCharge === "Notice Charge" || selectedCharge === "Suit Charge";
+
+    const chargeType = isIndividualCharge
+      ? selectedCharge
+      : selectedCharge === "Incidental Charge"
+      ? "Incidental Charges"
+      : "Property Advocate Charges";
+
+    const basicCharges = [
+      "Notice Charge",
+      "Incidental Charge",
+      "P/V Advocate Charge",
+    ];
+    const isBasicCharge = basicCharges.includes(selectedCharge);
+
+    const payload = {
+      chit_id: individualValue?.chitId,
+      lot_no: removeId(individualValue?.lotNo),
+      amount_type: "Charges",
+      comments: individualValue?.comment,
+      ...(isBasicCharge && { is_igst: isIGST }),
+      charge_values: isBasicCharge
+        ? {
+            basic_amt: Number(totalValues?.basic_amount || 0),
+            gst_amt: Number(totalValues?.gst_amount || 0),
+            total_amt: Number(totalValues?.amount || 0),
+          }
+        : {
+            arbitration_fee: Number(individualValue?.arbitrationFee || 0),
+            advocate_fee: Number(individualValue?.advocateFee || 0),
+            paper_publication_fee: {
+              basic_amt: Number(amountValues?.basic_amount || 0),
+              gst_amt: Number(amountValues?.gst_amount || 0),
+              total_amt: Number(amountValues?.amount || 0),
+              is_igst: isIGST,
+            },
           },
-        },
-      };
-    }
+      charge_type: chargeType,
+    };
+
+    const resourceType = isIndividual
+      ? "createIndividualCharges"
+      : "createPaymentCharges";
+    const getChargesResource = isIndividual
+      ? "getAllIndividualCharges"
+      : "getAllPaymentCharges";
+
     try {
       const response = await dispatch(
         createDynamicResource({
-          resourceType: "createIndividualCharges",
-          params: {
-            applicant_id: applicantId,
-          },
-          data: payloadData,
+          resourceType: resourceType,
+          params: { applicant_id: applicantId },
+          data: payload,
         })
       );
+
       if (response.payload?.data?.status === 201) {
         await dispatch(
-          fetchDynamicResource({
-            resourceType: "getAllApplications",
-          })
+          fetchDynamicResource({ resourceType: "getAllApplications" })
         );
+        await dispatch(
+          fetchDynamicResource({ resourceType: getChargesResource })
+        );
+
+        // Reset form states (only one render batch)
         setMdOpen(false);
         onClose();
-        setIndividualValue({
-          chitId: "",
-          lotNo: "",
-          memberName: "",
-          amountType: "",
-          amount: "",
-          chargeType: "",
-          arbitrationFee: "",
-          advocateFee: "",
-          comment: "",
-        });
-        setAmountValues({
-          basic_amount: "",
-          gst_amount: "",
-          amount: "",
-        });
-        setTotalValues({
-          basic_amount: "",
-          gst_amount: "",
-          amount: "",
-        });
+        setIndividualValue(initialFormData);
+        setAmountValues({ basic_amount: "", gst_amount: "", amount: "" });
+        setTotalValues({ basic_amount: "", gst_amount: "", amount: "" });
         setSelectedCharge("");
         setIsIGST(false);
       }
@@ -1706,95 +2014,12 @@ const ModalComponent = ({
     }
   }, [amountValues.basic_amount, amountValues.gst_amount]);
 
-  const handlePaymentChargeSubmit = async () => {
-    let payloadData;
-    if (selectedCharge === "Incidental Charge") {
-      payloadData = {
-        chit_id: individualValue?.chitId,
-        lot_no: individualValue?.lotNo,
-        amount_type: "Charges",
-        charge_type: "Incidental Charge",
-        is_igst: isIGST,
-        comments: individualValue?.comment,
-        charge_values: {
-          basic_amt: Number(totalValues?.basic_amount),
-          gst_amt: Number(totalValues?.gst_amount),
-          amount: Number(totalValues?.amount),
-        },
-      };
-    } else {
-      payloadData = {
-        chit_id: individualValue?.chitId,
-        lot_no: individualValue?.lotNo,
-        amount_type: "Charges",
-        charge_type: "P/V Advocate Charge",
-        comments: individualValue?.comment,
-        charge_values: {
-          basic_amt: Number(totalValues?.basic_amount),
-          gst_amt: Number(totalValues?.gst_amount),
-          amount: Number(totalValues?.amount),
-        },
-      };
-    }
-    try {
-      const response = await dispatch(
-        createDynamicResource({
-          resourceType: "createIndividualCharges",
-          params: {
-            applicant_id: applicantId,
-          },
-          data: payloadData,
-        })
-      );
-      if (response.payload?.data?.status === 201) {
-        await dispatch(
-          fetchDynamicResource({
-            resourceType: "getAllApplications",
-          })
-        );
-        setMdOpen(false);
-        onClose();
-        setIndividualValue({
-          chitId: "",
-          lotNo: "",
-          memberName: "",
-          amountType: "",
-          amount: "",
-          chargeType: "",
-          arbitrationFee: "",
-          advocateFee: "",
-          comment: "",
-        });
-        setAmountValues({
-          basic_amount: "",
-          gst_amount: "",
-          amount: "",
-        });
-        setTotalValues({
-          basic_amount: "",
-          gst_amount: "",
-          amount: "",
-        });
-        setSelectedCharge("");
-        setIsIGST(false);
-      }
-    } catch (error) {
-      console.error("An error occurred:", error);
-      Swal.fire({
-        title: "Error",
-        text:
-          error.response?.data?.message ||
-          error.message ||
-          "Something went wrong. Please try again.",
-        icon: "error",
-        confirmButtonText: "OK",
-      });
-    }
-  };
+  const selectedBranch = applications?.find(
+    (item) => item.applicant_id === selectedData?.applicant_id
+  )?.branch;
 
   return (
     <>
-      {loadingRedux && <Loader />}
       <Modal
         open={open}
         onClose={onClose}
@@ -2001,13 +2226,16 @@ const ModalComponent = ({
                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                   <DropDown
                     isLabel
-                    label={"Bank Name"}
+                    label={"Bank Name *"}
                     name="deposit_bank_name"
                     data={dropDownData[0]}
                     value={
                       bankDetails.deposit_bank_name ||
                       selectedData?.deposit_bank_name
                     }
+                    errorTextColor={"#ac0606"}
+                    error={errors.deposit_bank_name}
+                    validationMessage={"Bank Name is Required *"}
                     onChange={handleBankchange}
                     size={"small"}
                   />
@@ -2015,10 +2243,11 @@ const ModalComponent = ({
                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                   <InputComponent
                     isLabel
-                    label={"Branch"}
+                    label={"Branch *"}
                     name="branch"
-                    value={bankDetails.branch || selectedData?.branch}
+                    value={bankDetails?.branch}
                     onChange={handleBankchange}
+                    errorText={errors.branch}
                     size={"small"}
                     disabled
                   />
@@ -2028,8 +2257,9 @@ const ModalComponent = ({
                     isLabel
                     label={"Type Of Account *"}
                     name="type_ac"
-                    value={bankDetails.type_ac || selectedData?.deposit_type}
+                    value={bankDetails?.type_ac}
                     onChange={handleBankchange}
+                    errorText={errors.type_ac}
                     size={"small"}
                     disabled
                   />
@@ -2041,29 +2271,43 @@ const ModalComponent = ({
                     name="ac_no"
                     value={bankDetails.ac_no || selectedData?.account_no}
                     onChange={handleBankchange}
+                    helperText={errors.ac_no || ""}
+                    errorMessage={
+                      errors.ac_no ? "Account Number is required *" : ""
+                    }
+                    errorTextColor={"#ac0606"}
                     size={"small"}
+                    number
+                    minLength={18}
                   />
                 </Grid>
                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                   <DropDown
                     isLabel
-                    label={"Chit ID"}
+                    isSearch
+                    label={"Chit ID *"}
                     name="chit_id"
                     data={dropDownData[1]}
                     value={bankDetails.chit_id || selectedData?.chit_id}
+                    error={errors.chit_id}
+                    errorTextColor={"#ac0606"}
+                    validationMessage={"Chit ID is Required *"}
                     onChange={handleBankchange}
                   />
                 </Grid>
-                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                   <DropDown
                     isLabel
-                    label={"Cheque Issued From"}
+                    label={"Cheque Issued From *"}
                     name="cheque_issued_from"
                     data={dropDownData[4]}
                     value={
                       bankDetails.cheque_issued_from ||
                       selectedData?.cheque_issue_from
                     }
+                    error={errors.cheque_issued_from}
+                    errorTextColor={"#ac0606"}
+                    validationMessage={"Cheque Issue Form is Required *"}
                     onChange={handleBankchange}
                   />
                 </Grid>
@@ -2076,7 +2320,13 @@ const ModalComponent = ({
                       bankDetails.deposit_amt || selectedData?.deposit_amount
                     }
                     onChange={handleBankchange}
+                    helperText={errors.deposit_amt || ""}
+                    errorMessage={
+                      errors.deposit_amt ? "Deposit Amount is Required *" : ""
+                    }
+                    errorTextColor={"#ac0606"}
                     size={"small"}
+                    number
                   />
                 </Grid>
                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -2087,7 +2337,23 @@ const ModalComponent = ({
                       bankDetails.deposit_date || selectedData?.deposit_date
                     }
                     onChange={handleBankchange}
+                    error={Boolean(errors.deposit_date)}
                   />
+                  {errors.deposit_date && (
+                    <span
+                      style={{
+                        color: "#ac0606",
+                        margin: 0,
+                        letterSpacing: 1.5,
+                        fontSize: 12,
+                        fontWeight: 600,
+                        fontFamily: "Garet",
+                        lineHeight: 1,
+                      }}
+                    >
+                      Deposit Date is Required *
+                    </span>
+                  )}
                 </Grid>
                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                   <DateComponent
@@ -2096,8 +2362,26 @@ const ModalComponent = ({
                     value={
                       bankDetails.maturity_date || selectedData?.maturity_date
                     }
+                    minDate={maturityDate}
                     onChange={handleBankchange}
+                    disabled={!maturityDate}
+                    error={Boolean(errors.maturity_date)}
                   />
+                  {errors.maturity_date && (
+                    <span
+                      style={{
+                        color: "#ac0606",
+                        margin: 0,
+                        letterSpacing: 1.5,
+                        fontSize: 12,
+                        fontWeight: 600,
+                        fontFamily: "Garet",
+                        lineHeight: 1,
+                      }}
+                    >
+                      Maturity Date is Required *
+                    </span>
+                  )}
                 </Grid>
                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                   <InputComponent
@@ -2107,6 +2391,13 @@ const ModalComponent = ({
                     value={bankDetails.interest || selectedData?.interest}
                     onChange={handleBankchange}
                     size={"small"}
+                    helperText={errors.interest || ""}
+                    errorMessage={
+                      errors.interest ? "Intrest Rate is Required *" : ""
+                    }
+                    errorTextColor={"#ac0606"}
+                    number
+                    minLength={3}
                   />
                 </Grid>
                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -2118,25 +2409,31 @@ const ModalComponent = ({
                     value={
                       bankDetails.interest_mode || selectedData?.interest_mode
                     }
+                    error={errors.interest_mode}
+                    validationMessage={"Intrest Mode is Required *"}
+                    errorTextColor={"#ac0606"}
                     onChange={handleBankchange}
                   />
                 </Grid>
                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                   <DropDown
                     isLabel
-                    label={"Bank Status"}
+                    label={"Bank Status *"}
                     name="banking_status"
                     data={dropDownData[3]}
                     value={
                       bankDetails.banking_status || selectedData?.banking_status
                     }
+                    error={errors.banking_status}
+                    validationMessage={"Banking Status is Required *"}
+                    errorTextColor={"#ac0606"}
                     onChange={handleBankchange}
                   />
                 </Grid>
                 <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                   <InputComponent
                     isLabel
-                    label={"Address"}
+                    label={"Address *"}
                     name="address"
                     value={bankDetails.address || selectedData?.address}
                     onChange={handleBankchange}
@@ -2262,6 +2559,345 @@ const ModalComponent = ({
                     isLabel
                     label={"Surety Id"}
                     size={"small"}
+                  />
+                </Grid>
+              </Grid>
+            )}
+            {selectedProp === "BRSChargeCreation" && (
+              <Grid container spacing={2} padding={3}>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent
+                    isLabel
+                    label={"Recipt No"}
+                    size={"small"}
+                    value={selectedData?.receipt_no}
+                    disabled
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent
+                    isLabel
+                    label={"Branch"}
+                    size={"small"}
+                    value={selectedBranch}
+                    disabled
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent
+                    isLabel
+                    label={"Chit ID"}
+                    size={"small"}
+                    value={selectedData?.chit_id}
+                    disabled
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent
+                    isLabel
+                    label={"Lot No"}
+                    size={"small"}
+                    value={selectedData?.lot_no}
+                    disabled
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent
+                    isLabel
+                    label={"Member Name"}
+                    size={"small"}
+                    value={selectedData?.full_name}
+                    disabled
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent
+                    isLabel
+                    label={"Amount"}
+                    size={"small"}
+                    value={selectedData?.charge_amount || selectedData?.ins_due}
+                    disabled
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent
+                    isLabel
+                    label={"Cheque Number"}
+                    size={"small"}
+                    value={selectedData?.payment_type?.["cheque-trans_no"]}
+                    disabled
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent
+                    isLabel
+                    label={"Deposit Bank"}
+                    size={"small"}
+                    value={selectedData?.payment_type?.deposit_bank}
+                    disabled
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <DropDown
+                    isLabel
+                    label={"Cheque Status"}
+                    size={"small"}
+                    data={dropDownData[0]}
+                    name={"chequeStatus"}
+                    value={chequeUpdate?.chequeStatus}
+                    onChange={handleChequeUpdateChange}
+                  />
+                </Grid>
+                {(chequeUpdate?.chequeStatus === "Bounced" ||
+                  chequeUpdate?.chequeStatus === "Cleared") && (
+                  <>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"BRS Charge"}
+                        size={"small"}
+                        name={"brsCharge"}
+                        value={
+                          chequeUpdate?.brsCharge ||
+                          selectedData?.payment_type?.brs_charge
+                        }
+                        onChange={handleChequeUpdateChange}
+                        number
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <DropDown
+                        isLabel
+                        label={"BRS Reason"}
+                        size={"small"}
+                        name={"bouncedReason"}
+                        data={dropDownData[1]}
+                        value={
+                          chequeUpdate?.bouncedReason ||
+                          selectedData?.payment_type?.bounced_reason
+                        }
+                        onChange={handleChequeUpdateChange}
+                      />
+                    </Grid>
+                    {chequeUpdate?.bouncedReason === "Others" && (
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <InputComponent
+                          isLabel
+                          label={"Other Reason"}
+                          size={"small"}
+                          name={"otherReason"}
+                          value={
+                            chequeUpdate?.otherReason ||
+                            selectedData?.payment_type?.other_reason
+                          }
+                          onChange={handleChequeUpdateChange}
+                          letter
+                        />
+                      </Grid>
+                    )}
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <DateComponent
+                        isLabel
+                        label={"Cheque Return Date"}
+                        name={"chequeReturnDate"}
+                        value={
+                          chequeUpdate?.chequeReturnDate ||
+                          selectedData?.payment_type?.cheque_return_date
+                        }
+                        onChange={handleChequeUpdateChange}
+                      />
+                    </Grid>
+                  </>
+                )}
+              </Grid>
+            )}
+            {selectedProp === "paymentChargeCreation" && (
+              <Grid container spacing={2} padding={3}>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent
+                    isLabel
+                    label={"Chit ID"}
+                    size={"small"}
+                    name={"chit_id"}
+                    value={collectionDetails?.chit_id}
+                    onChange={handleCollectionChange}
+                    disabled
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent
+                    isLabel
+                    label={"Lot No"}
+                    size={"small"}
+                    name={"lot_no"}
+                    value={collectionDetails?.lot_no}
+                    onChange={handleCollectionChange}
+                    disabled
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent
+                    isLabel
+                    label={"Full Name"}
+                    size={"small"}
+                    name={"full_name"}
+                    value={collectionDetails?.full_name}
+                    onChange={handleCollectionChange}
+                    disabled
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <DateComponent
+                    isLabel
+                    label={"Charge Paid Date"}
+                    name={"charge_paid_date"}
+                    value={
+                      collectionDetails?.charge_paid_date ||
+                      selectedData?.charge_paid_date
+                    }
+                    onChange={handleCollectionChange}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent
+                    isLabel
+                    label={"Amount Type"}
+                    size={"small"}
+                    name={"amount_type"}
+                    value={collectionDetails?.amount_type}
+                    onChange={handleCollectionChange}
+                    disabled
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent
+                    isLabel
+                    label={"Charge Type"}
+                    size={"small"}
+                    name={"charge_type"}
+                    value={collectionDetails?.charge_type}
+                    onChange={handleCollectionChange}
+                    disabled
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <DropDown
+                    label="Mode Of Type"
+                    isLabel
+                    data={local.modeOfPayment.slice(0, -1)}
+                    name="mode_of_payment"
+                    value={
+                      collectionDetails?.mode_of_payment ||
+                      selectedData?.mode_of_payment
+                    }
+                    onChange={handleCollectionChange}
+                  />
+                </Grid>
+                {["Cheque", "NEFT", "IMPS"].includes(
+                  collectState.selectedMode || selectedData?.mode_of_payment
+                ) && (
+                  <>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <DropDown
+                        label="Deposit Bank"
+                        isLabel
+                        data={local.depositBank}
+                        name={"payment_type.deposit_bank"}
+                        onChange={handleCollectionChange}
+                        value={
+                          collectionDetails.payment_type.deposit_bank ||
+                          selectedData?.payment_type?.deposit_bank
+                        }
+                      />
+                    </Grid>
+                    {collectState.selectedMode === "Cheque" && (
+                      <>
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <InputComponent
+                            isLabel
+                            label="Source Bank"
+                            name="payment_type.source_bank"
+                            value={
+                              collectionDetails.payment_type.source_bank ||
+                              selectedData?.payment_type?.source_bank
+                            }
+                            size="small"
+                            onChange={handleCollectionChange}
+                          />
+                        </Grid>
+                      </>
+                    )}
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label="Cheque/Trans No"
+                        name="payment_type.cheque-trans_no"
+                        value={
+                          collectionDetails?.payment_type?.[
+                            "cheque-trans_no"
+                          ] ||
+                          selectedData?.payment_type?.["cheque-trans_no"] ||
+                          ""
+                        }
+                        size="small"
+                        onChange={handleCollectionChange}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <DateComponent
+                        label="Cheque/Trans Date"
+                        name="payment_type.cheque-trans_date"
+                        value={
+                          collectionDetails?.payment_type?.[
+                            "cheque-trans_date"
+                          ] ||
+                          selectedData?.payment_type?.["cheque-trans_date"] ||
+                          ""
+                        }
+                        onChange={handleCollectionChange}
+                      />
+                    </Grid>
+                  </>
+                )}
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent
+                    isLabel
+                    label={"Charge Amount"}
+                    size={"small"}
+                    name={"charge_amount"}
+                    value={
+                      collectionDetails?.charge_amount ||
+                      selectedData?.charge_amount
+                    }
+                    onChange={handleCollectionChange}
+                    disabled
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent
+                    isLabel
+                    label={"Cashier Comment"}
+                    size={"small"}
+                    name={"cashier_comment"}
+                    value={
+                      collectionDetails?.cashier_comment ||
+                      selectedData?.cashier_comment
+                    }
+                    onChange={handleCollectionChange}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <InputComponent
+                    isLabel
+                    label={"Cashier Executive"}
+                    size={"small"}
+                    name={"cashier_executive"}
+                    value={
+                      collectionDetails?.cashier_executive ||
+                      selectedData?.cashier_executive
+                    }
+                    onChange={handleCollectionChange}
+                    disabled
                   />
                 </Grid>
               </Grid>
@@ -2396,6 +3032,7 @@ const ModalComponent = ({
                 heading={local.trackStatus}
                 rows={local.trackDummyData}
                 selectedPagination
+                loading={loadingRedux}
               />
             )}
             {selectedProp === "userCreation" && (
@@ -3983,12 +4620,12 @@ const ModalComponent = ({
                     isLabel
                     label={"Member Name"}
                     data={fullName}
-                    name={"memberName"}
-                    value={individualValue.memberName}
+                    name={"lotNo"}
+                    value={individualValue.lotNo}
                     onChange={handleIndividualChanges}
                   />
                 </Grid>
-                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                {/* <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                   <DropDown
                     isSearch
                     isLabel
@@ -3998,7 +4635,7 @@ const ModalComponent = ({
                     value={individualValue.lotNo}
                     onChange={handleIndividualChanges}
                   />
-                </Grid>
+                </Grid> */}
                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                   <InputComponent
                     label={"Amount Paid For"}
@@ -4232,8 +4869,8 @@ const ModalComponent = ({
                     isLabel
                     label={"Member Name"}
                     data={fullName}
-                    name={"memberName"}
-                    value={individualValue.memberName}
+                    name={"lotNo"}
+                    value={individualValue.lotNo}
                     onChange={handleIndividualChanges}
                   />
                 </Grid>
@@ -4461,16 +5098,34 @@ const ModalComponent = ({
                   touchStyle={{ padding: "6px 16px" }}
                 />
               )}
-            {getActionText(selectedProp, role, selectedData) && (
-              <TouchButton
-                success
-                variant="contained"
-                text={getActionText(selectedProp, role, selectedData)}
-                onClick={getActionHandler(selectedProp, role, selectedData)}
-                size="small"
-                touchStyle={{ padding: "6px 16px" }}
-              />
-            )}
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "0.5rem",
+              }}
+            >
+              {onPrint && (
+                <TouchButton
+                  success
+                  variant="contained"
+                  text="Print"
+                  onClick={() => onPrint(selectedData)}
+                  size="small"
+                  touchStyle={{ padding: "6px 16px" }}
+                />
+              )}
+              {getActionText(selectedProp, role, selectedData) && (
+                <TouchButton
+                  success
+                  variant="contained"
+                  text={getActionText(selectedProp, role, selectedData)}
+                  onClick={getActionHandler(selectedProp, role, selectedData)}
+                  size="small"
+                  touchStyle={{ padding: "6px 16px" }}
+                />
+              )}
+            </div>
           </Box>
         </Card>
       </Modal>

@@ -149,8 +149,8 @@ class Helpers {
     return imageUrl;
   };
 
-  priceFormate(value){
-    return new Intl.NumberFormat('en-IN').format(value)
+  priceFormate(value) {
+    return new Intl.NumberFormat("en-IN").format(value);
   }
 
   createFormData(postData) {
@@ -166,6 +166,25 @@ class Helpers {
     });
     return formData;
   }
+  // validationMiddleware.js
+ validateAllFields = (data) => {
+  let errors = {};
+  let isValid = true;
+
+  Object.keys(data).forEach((field) => {
+    if (
+      data[field] === undefined ||
+      data[field] === null ||
+      data[field].toString().trim() === ""
+    ) {
+      errors[field] = `${field.replace(/_/g, " ")} is required`;
+      isValid = false;
+    }
+  });
+
+  return { isValid, errors };
+};
+
 }
 
 export default new Helpers();

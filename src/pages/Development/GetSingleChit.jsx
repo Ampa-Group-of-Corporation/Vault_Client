@@ -304,28 +304,16 @@ export default function GetSingleChit() {
                         />
                       </Box>
                     </Grid>
-                    {loadingRedux ? (
-                      <Dialog
-                        open={true}
-                        sx={{
-                          "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
-                            backgroundColor: "#ffffff4f",
-                          },
-                        }}
-                      >
-                        <Loader />
-                      </Dialog>
-                    ) : (
                       <TableComponent
                         heading={local.getsingleappHeading}
                         rows={applicationChitMatch}
                         openModal
+                        loading={loadingRedux}
                         selectedData={(e) => {
                           setSelectedRowData(e);
                           setShowForm(true);
                         }}
                       />
-                    )}
                   </Box>
                 </>
               )}

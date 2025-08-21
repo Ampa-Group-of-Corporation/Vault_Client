@@ -218,7 +218,6 @@ export default function Dues() {
 
   return (
     <div>
-      {loading && <Loader/>}
       <Card
         sx={{
           background: background_color,
@@ -274,6 +273,7 @@ export default function Dues() {
                     heading={duesHeading}
                     rows={applicationChitMatch}
                     openModal={true}
+                    loading={loading}
                     selectedData={openApplicationModel}
                   />
               </Box>

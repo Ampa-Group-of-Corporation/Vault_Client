@@ -249,25 +249,13 @@ export default function UserList() {
                     </Button>
                   </Box>
                 </Grid>
-                {loading ? (
-                  <Dialog
-                    open={true}
-                    sx={{
-                      "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
-                        backgroundColor: "#ffffff4f",
-                      },
-                    }}
-                  >
-                    <Loader />
-                  </Dialog>
-                ) : (
                   <TableComponent
                     heading={paidHeading}
                     rows={applicationChitMatch}
                     openModal={true}
                     selectedData={openApplicationModel}
+                    loading={loading}
                   />
-                )}
               </Box>
             </>
           </Box>

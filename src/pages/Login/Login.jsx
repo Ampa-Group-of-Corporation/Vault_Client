@@ -12,12 +12,14 @@ import Cookies from "universal-cookie";
 import { fetchDynamicResource } from "../../redux/resourceSlice";
 import Swal from "sweetalert2";
 import { useDispatch } from "react-redux";
+import Loader from "../../components/loader/Loader"
 
 const Login = () => {
   const [state, setState] = useState({ emp_id: "", pwd: "", error: "" });
   const [emp_idError, setEmp_idError] = useState({});
   const [empRole, setEmpRole] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [fontLoaded, setFontLoaded] = useState(false);
   const dispatch = useDispatch();
   const navigation = useNavigate();
   const cookies = new Cookies();
@@ -79,6 +81,13 @@ const Login = () => {
       );
     }
   };
+    React.useEffect(() => {
+    document.fonts.ready.then(() => {
+      setFontLoaded(true);
+    });
+  }, []);
+
+  if (!fontLoaded) return <Loader />; 
   const handleLogInSubmit = async (e) => {
     setLoading(true);
     try {
