@@ -209,6 +209,8 @@ const paidHeadings = [
   { id: 2, head: "Amount" },
   { id: 3, head: "Details" },
 ];
+
+
 const paidDetails = [];
 
 const commonApplicationLabels = [
@@ -240,10 +242,10 @@ const chargeTypes = [
 ];
 const modeOfPayment = [
   { id: 1, name: "Cash" },
-  { id: 1, name: "Cheque" },
-  { id: 1, name: "NEFT" },
-  { id: 1, name: "IMPS" },
-  { id: 1, name: "Prize Money Adjustment" },
+  { id: 2, name: "Cheque" },
+  { id: 3, name: "NEFT" },
+  { id: 4, name: "IMPS" },
+  { id: 5, name: "Prize Money Adjustment" },
 ];
 const recoveryType = [
   { id: 1, name: "Amount by Court" },

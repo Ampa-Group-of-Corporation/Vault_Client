@@ -1,0 +1,58 @@
+<div style="font-family: Arial, sans-serif; background-color: white; padding: 32px; width: 800px; box-sizing: border-box;">
+  <!-- Header -->
+  <div style="text-align: center; margin-bottom: 24px;">
+    <h1 style="font-size: 24px; font-weight: bold; color: #7c3aed; margin: 0;">THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED</h1>
+    <p style="color: #6b7280; font-size: 16px; margin: 0;">Receipt Report</p>
+  </div>
+
+  <!-- Receipt Title -->
+  <div style="border-bottom: 2px solid #9ca3af; padding-bottom: 16px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center;">
+    <h2 style="font-size: 36px; font-weight: bold; color: #7c3aed; margin: 0;">RECEIPT</h2>
+    <div style="text-align: right;">
+      <div style="margin-bottom: 8px;">
+        <span style="color: #6b7280;">Date: </span>
+        <span style="font-weight: 600;">{{charge_paid_date}}</span>
+      </div>
+      <div>
+        <span style="color: #6b7280;">No. </span>
+        <span style="font-weight: 600;">{{receipt_no}}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+    <div style="display: flex; flex-direction: column; gap: 16px;">
+      <div>
+        <span style="font-weight: 600; color: #374151;">Received From: </span>
+        <span style="font-size: 18px;">{{full_name}}</span>
+      </div>
+      <div>
+        <span style="font-weight: 600; color: #374151;">Amount: </span>
+        <span style="font-size: 18px;">₹ {{charge_amount}}</span>
+      </div>
+      <div>
+        <span style="font-weight: 600; color: #374151;">For Payment of: </span>
+        <span style="font-size: 18px;">{{charge_type}}</span>
+      </div>
+    </div>
+
+    <div>
+      <div style="border: 2px solid #9ca3af; padding: 16px; margin-bottom: 16px; text-align: right;">
+        <div style="font-weight: 600; color: #374151;">Amount</div>
+        <div style="font-size: 24px; font-weight: bold;">₹ {{charge_amount_fixed}}</div>
+      </div>
+      <div>
+        <div style="font-weight: 600; color: #374151; margin-bottom: 8px;">Paid by:</div>
+        <div style="margin-bottom: 4px;">
+          {{mode_of_payment}} {{payment_details}}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div style="font-size: 12px; color: #6b7280; text-align: center; padding-top: 16px; border-top: 1px solid #d1d5db;">
+    Receipt Template by Mayavaram Financial Corporation
+  </div>
+</div>

@@ -190,7 +190,6 @@ const Proposed = () => {
 
   return (
     <div>
-      {loadingRedux && <Loader />}
       <Card sx={{ background: background_color }}>
         <Box>
           <>
@@ -257,6 +256,7 @@ const Proposed = () => {
               rows={proposedFilterData}
               selectedData={handleProposedModel}
               openModal
+              loading={loadingRedux}
             />
           </Box>
           <ModalComponent

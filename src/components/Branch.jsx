@@ -11,6 +11,7 @@ import local from "../utills/LocalDatabase";
 const Branch = () => {
   const [modelCreation, setModelCreation] = useState(false);
   const [modalType, setModalType] = useState("");
+  const [loading,setLoading] = useSelector((state) => state.resource.loading)
   const getAllBranch = useSelector((state) =>
     getResourceCode(state, "getAllBranches")
   );
@@ -131,6 +132,7 @@ const Branch = () => {
           <TableComponent
             heading={local.branchList}
             rows={branchData}
+            loading={loading}
             selectedData
           />
         </Box>

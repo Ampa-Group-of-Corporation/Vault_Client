@@ -18,6 +18,7 @@ import local from "../utills/LocalDatabase";
 const Attributes = () => {
   const [modelCreation, setModelCreation] = useState(false);
   const [modalType, setModalType] = useState("");
+  const loading = useSelector((state) => state.resource.loading)
   const [selectedValue, setSelectedValue] = useState({
     addAttribute: "",
     updateAttribute: "",
@@ -329,6 +330,7 @@ const Attributes = () => {
           <TableComponent
             heading={local.EmployeeAttribute}
             rows={filteredRows}
+            loading={loading}
             selectedData
           />
         </Box>

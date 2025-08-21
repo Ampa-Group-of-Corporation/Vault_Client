@@ -19,7 +19,8 @@ const PopOver = ({
   const handleMouseEnter = (e) => {
     if (content?.length) {
       e.currentTarget.style.backgroundColor = "var(--c-bg-elements)";
-      e.currentTarget.style.borderRadius = "30px";
+      e.currentTarget.style.borderRadius = "40px";
+      e.currentTarget.style.transition = "all 0.2s ease-in-out";
     }
   };
 
@@ -27,6 +28,7 @@ const PopOver = ({
     if (content?.length) {
       e.currentTarget.style.backgroundColor = "";
       e.currentTarget.style.borderRadius = "";
+      e.currentTarget.style.transition = "";
     }
   };
   useEffect(() => {
@@ -54,7 +56,6 @@ const PopOver = ({
               clear: "both",
               whiteSpace: "nowrap",
               cursor: "context-menu",
-             
             }}
           >
             <Popover
@@ -64,30 +65,37 @@ const PopOver = ({
                 setOpen(!open);
               }}
               trigger="hover"
-              title={contentToRender?.map((e) => {
-                return (
-                  <div
-                    style={{
-                      padding: "5px",
-                      color: "#b1d0e0",
-                      // cursor: "pointer",
-                      textAlign: "left",
-                      ...popHoverStyle
-                    }}
-                    onMouseEnter={handleMouseEnter}
-                    onMouseLeave={handleMouseLeave}
-                  >
-                    <Link
-                      to={e.route}
-                      style={{ color: "#b1d0e0", fontFamily: "Cambria" }}
-                      onClick={() => handleCloseMenu(e)}
-                    >
-                      {e.text}
-                    </Link>
-                    <Divider />
-                  </div>
-                );
-              })}
+              title={
+                <>
+                  {contentToRender?.map((e, index) => (
+                    <div key={e.text}>
+                      <Link
+                        to={e.route || e.text.props.to}
+                        style={{
+                          textDecoration: "none",
+                          color: "#b1d0e0",
+                          fontFamily: "Cambria",
+                        }}
+                        onClick={() => handleCloseMenu(e)}
+                      >
+                        <div
+                          style={{
+                            padding: "5px",
+                            color: "#b1d0e0",
+                            textAlign: "left",
+                            ...popHoverStyle,
+                          }}
+                          onMouseEnter={handleMouseEnter}
+                          onMouseLeave={handleMouseLeave}
+                        >
+                          {e.text}
+                        </div>
+                      </Link>
+                        <Divider />
+                    </div>
+                  ))}
+                </>
+              }
             >
               {activeIcon}
             </Popover>

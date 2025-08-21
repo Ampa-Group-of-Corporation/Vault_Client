@@ -90,13 +90,11 @@ const Application = () => {
     (state) => getResourceCode(state, "getAllEmployees")
     // state.resource.globalStore.getAllEmployees
   );
-  const applications = useSelector(
-    (state) => getResourceCode(state, "getAllApplications")
+  const applications = useSelector((state) =>
+    getResourceCode(state, "getAllApplications")
   );
 
-   const group = useSelector(
-    (state) => getResourceCode(state, "getGroups")
-  );
+  const group = useSelector((state) => getResourceCode(state, "getGroups"));
 
   const getMainApplication = useSelector((state) =>
     getResourceCode(state, "getMainApplication")
@@ -119,7 +117,8 @@ const Application = () => {
     { id: 5, name: "Removed" },
     { id: 6, name: "Rejected" },
     // { id: 7, name: "Surety" },
-    ...((role === "Associates-Development" || role === "Assistant Manager-Development")
+    ...(role === "Associates-Development" ||
+    role === "Assistant Manager-Development"
       ? [{ id: 8, name: "ReConsider" }]
       : []),
   ];
@@ -674,17 +673,15 @@ const Application = () => {
   //   return chitIdMatch;
   // });
 
-    const filterData = ReconsiderApp?.filter((e) => {
+  const filterData = ReconsiderApp?.filter((e) => {
     const filterdName = suretyState.searchFilter
       ? e.full_name?.toLowerCase().includes(suretyState.searchFilter)
       : true;
     return filterdName;
   });
 
-
   const handleConvert = async () => {
     if (getapplicantids?.length === 0) return;
-
 
     await dispatch(
       createDynamicResource({
@@ -764,7 +761,7 @@ const Application = () => {
     setSelectedDate(null);
     setFilteredChitIds("");
   };
-     
+
   const selectedProp =
     modalType === "transfer"
       ? "transferCreation"
@@ -776,7 +773,6 @@ const Application = () => {
 
   return (
     <div>
-      {loadingRedux && <Loader />}
       <Card
         sx={{
           background: background_color,
@@ -868,6 +864,7 @@ const Application = () => {
                     <TableComponent
                       heading={allAplicationHeading}
                       rows={applicationChitMatch}
+                      loading={loadingRedux}
                       openModal
                       selectedData={(e) => {
                         setSelectedRowData(e);
@@ -957,6 +954,7 @@ const Application = () => {
                       style={{ marginTop: 1 }}
                       rows={filteringData}
                       selectedData={openTransferModal}
+                      loading={loadingRedux}
                       openModal
                     />
                   </>
@@ -1065,6 +1063,7 @@ const Application = () => {
                     heading={local.removalCreation}
                     rows={removalFilter}
                     selectedData={handleApprovalOpen}
+                    loading={loadingRedux}
                     openModal
                     style={{ marginTop: 1 }}
                   />
@@ -1131,6 +1130,7 @@ const Application = () => {
                   <TableComponent
                     heading={rejectedHeadings}
                     rows={rejectdFilter}
+                    loading={loadingRedux}
                     style={{ marginTop: 1 }}
                   />
                 </Box>
@@ -1240,6 +1240,7 @@ const Application = () => {
                       style={{ marginTop: 1 }}
                       rows={filterData}
                       openModal
+                      loading={loadingRedux}
                       selectedData={(e) => {
                         setSelectedRowData(e);
                         setShowForm(true);

@@ -19,6 +19,9 @@ import { CgProfile } from "react-icons/cg";
 import { fetchDynamicResource } from "../../redux/resourceSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { useFlash } from "../../middleware/FlashContext";
+import Helpers from "../../utills/Helpers";
+import FallbackAvatar from "../../components/FallBackAvatar";
+import DefaultProfileImage from "../../components/assets/profileIcon.jpg"; 
 
 const Dashboard = () => {
   const [currentMenuItem, setCurrentMenuItem] = useState("");
@@ -297,7 +300,6 @@ const Dashboard = () => {
       }
     }
   };
-
   const popoverContentStyle = {
     height: 40,
     color: "#b1d0e0",
@@ -546,24 +548,6 @@ const Dashboard = () => {
                     />
                     <PopOver
                       placeMent={"bottomRight"}
-                      activeIcon={
-                        <Avatar
-                          // alt="Remy Sharp"
-                          src={
-                            empList?.personal_photo ||
-                            // "/static/images/avatar/2.jpg"
-                            "https://img.freepik.com/premium-vector/gold-membership-icon-default-avatar-profile-icon-membership-icon-social-media-user-image-vector-illustration_561158-4191.jpg?w=2000"
-                          }
-                          onError={(e) =>
-                            (e.target.src =
-                              "https://img.freepik.com/premium-vector/gold-membership-icon-default-avatar-profile-icon-membership-icon-social-media-user-image-vector-illustration_561158-4191.jpg?w=2000")
-                          }
-                          style={{ width: "minContent", cursor: "pointer" }}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                          }}
-                        />
-                      }
                       popHoverStyle={{
                         boxShadow: "0px 0px 45px 1px rgba(255, 255, 255, 0.13)",
                         padding: "5px",
@@ -571,9 +555,16 @@ const Dashboard = () => {
                         pointerEvents: "auto",
                         minWidth: "140px",
                         gap: "12px",
-                        // filter: "drop-shadow(0 3px 5px #000)"
                       }}
                       content={profileContent}
+                       activeIcon={
+                        <FallbackAvatar
+                          src={empList?.personal_photo}
+                          alt={empList?.name}
+                          DefaultProfileImage={DefaultProfileImage}
+                          size={40}
+                        />
+                      }
                     />
                   </Box>
                 </div>

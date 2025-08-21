@@ -11,12 +11,10 @@ import {
   getResourceCode,
 } from "../../redux/resourceSlice";
 
-
-
-
 export default function PendingList({ selectedData }) {
   const [selected, setSelected] = useState("Application");
   const [selectedSeries, setSelectedSeries] = useState(null);
+  const loading = useSelector((state) => state.resource.loading)
   const [open, setOpen] = useState(false);
   const theme = useTheme();
   const dispatch = useDispatch();
@@ -193,6 +191,7 @@ export default function PendingList({ selectedData }) {
                   setSelectedSeries(e);
                   setOpen(true);
                 }}
+                loading={loading}
               />
             </div>
           </Box>

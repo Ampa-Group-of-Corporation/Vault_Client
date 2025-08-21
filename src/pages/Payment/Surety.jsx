@@ -230,7 +230,6 @@ export default function Surety() {
 
   return (
     <div>
-      {loading && <Loader />}
       <Card
         sx={{
           background: background_color,
@@ -275,36 +274,26 @@ export default function Surety() {
                     sx={{
                       display: "flex",
                       alignItems: "center",
-                      gap: "2rem",
-                      marginTop: 5,
+                      gap: "0.5rem",
+                      marginTop: 3,
+                      pt:"1rem",
+                      pl:"1rem"
                     }}
                   >
                     <TouchButton error text={"Reset"} onClick={handleReset} />
-                  </Box>
-                  <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
-                    <Box
-                      sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "2rem",
-                        marginTop: 3.4,
-                        float: "right",
-                        marginLeft: "1rem",
-                      }}
-                    >
-                      <TouchButton
+                     <TouchButton
                         success
                         text={"Payment Charges"}
                         onClick={handleModalOpen}
                       />
-                    </Box>
-                  </Grid>
+                  </Box>
+                 
                 </Grid>
-
                 <TableComponent
                   heading={applicationHeading}
                   rows={applicationChitMatch}
                   openModal={true}
+                  loading={loading}
                   selectedData={openApplicationModel}
                 />
               </Box>

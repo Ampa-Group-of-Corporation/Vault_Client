@@ -195,7 +195,6 @@ export default function Paid() {
 
   return (
     <div>
-      {loading && <Loader />}
       <Card
         sx={{
           background: background_color,
@@ -250,6 +249,7 @@ export default function Paid() {
                 <TableComponent
                   heading={paymentPaidHeading}
                   rows={applicationChitMatch}
+                  loading={loading}
                   openModal={true}
                   selectedData={openApplicationModel}
                 />

@@ -11,7 +11,10 @@ import ModalComponent from "../../components/ModalComponent";
 import SearchComponent from "../../components/SearchComponent";
 import DropDown from "../../components/DropDown";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchDynamicResource } from "../../redux/resourceSlice";
+import {
+  fetchDynamicResource,
+  getResourceCode,
+} from "../../redux/resourceSlice";
 import { IoIosArrowBack } from "react-icons/io";
 import Helpers from "../../utills/Helpers";
 import local from "../../utills/LocalDatabase";
@@ -28,6 +31,12 @@ const tableHeading = [
   { id: 6, name: "Individual Charges" },
 ];
 
+const chequeStatus = [
+  { id: 2, name: "realized" },
+  { id: 1, name: "Bounced" },
+  { id: 3, name: "Cleared" } 
+];
+
 export default function Dues() {
   const [DueShowForm, setDueShowForm] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
@@ -37,7 +46,7 @@ export default function Dues() {
   const [selectedIds, setSelectedIds] = useState([]);
   const [chitIds, setChitIds] = useState();
   const [selected, setSelected] = useState(0);
-  const [selectBulk,setSelectedBulk] = useState(false)
+  const [selectBulk, setSelectedBulk] = useState(false);
   const loading = useSelector((state) => state.resource.loading);
   const [hoverIndex, setHoverIndex] = useState(null);
   const getAllChits = useSelector(
@@ -48,6 +57,17 @@ export default function Dues() {
   );
   const application = useSelector(
     (state) => state.resource.globalStore.getAllApplications
+  );
+
+  const paymentCharges = useSelector((state) =>
+    getResourceCode(state, "getAllPaymentCharges")
+  );
+  const individualCharge = useSelector((state) =>
+    getResourceCode(state, "getAllIndividualCharges")
+  );
+
+  const getAllCheques = useSelector((state) =>
+    getResourceCode(state, "getAllChequePayments")
   );
 
   const dispatch = useDispatch();
@@ -93,7 +113,7 @@ export default function Dues() {
     if (rowData?.applicant_id) {
       getInstaments(rowData.applicant_id);
     }
-    setSelectedBulk(false)
+    setSelectedBulk(false);
   };
 
   useEffect(() => {
@@ -108,110 +128,25 @@ export default function Dues() {
     }
   }, [dispatch, getAllUnpaid]);
 
-  const basePaidinstallments = getAllUnpaid?.installments || [];
-
-  const isSubscription = (item) =>
-    item.amount_type === "monthly_subscription" && item.ins_no !== 0;
-
-  const isChequeOrNEFT = (item) =>
-    item.mode_of_payment === "Cheque" || item.mode_of_payment === "NEFT";
-
-  const filterBySearch = (data) =>
-    data.filter((e) => {
-      const chitMatch = filterState.filteredall
-        ? e.chit_id
-            ?.toLowerCase()
-            .includes(filterState.filteredall.toLowerCase())
-        : true;
-
-      const nameMatch = filterState.searchFilter
-        ? e.full_name
-            ?.toLowerCase()
-            .includes(filterState.searchFilter.toLowerCase())
-        : true;
-
-      return chitMatch && nameMatch;
-    });
-
-  const filteredData = (() => {
-    switch (selected) {
-      case 0:
-        return filterBySearch(basePaidinstallments); // All
-      case 1:
-        return filterBySearch(
-          basePaidinstallments.filter((item) => item.ins_no === 0)
-        ); //Application Transfer
-      case 2:
-        return filterBySearch(
-          basePaidinstallments.filter(
-            (item) => isSubscription(item) && !isChequeOrNEFT(item)
-          )
-        ); // Subscription
-      case 3:
-        return filterBySearch(
-          basePaidinstallments.filter(
-            (item) => isSubscription(item) && isChequeOrNEFT(item)
-          )
-        ); // BRS
-      case 4:
-        return filterBySearch(
-          basePaidinstallments.filter(
-            (item) => item.amount_type === "charges" && item.ins_no !== 0
-          )
-        ); // Charges
-      default:
-        return [];
+  useEffect(() => {
+    if (!paymentCharges) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllPaymentCharges" }));
     }
-  })();
+  }, [dispatch, paymentCharges]);
 
-  const filteredIds = filteredData?.map((item) => item.id) || [];
-
-  const updateChitIds = (selectedIds) => {
-    const selectedFilteredData = basePaidinstallments?.filter((item) =>
-      selectedIds.includes(item.id)
-    );
-    const applicantIds = selectedFilteredData?.map((item) => item.applicant_id);
-    setChitIds(applicantIds || []);
-  };
-
-  const toggleSelectionAll = () => {
-    if (selectedIds.length === filteredIds.length) {
-      setSelectedIds([]);
-      setChitIds([]);
-    } else {
-      setSelectedIds(filteredIds);
-      updateChitIds(filteredIds);
+  useEffect(() => {
+    if (!individualCharge) {
+      dispatch(
+        fetchDynamicResource({ resourceType: "getAllIndividualCharges" })
+      );
     }
-  };
+  }, [dispatch, individualCharge]);
 
-  const toggleSelection = (id) => {
-    setSelectedIds((prevSelectedIds) => {
-      const updatedSelectedIds = prevSelectedIds.includes(id)
-        ? prevSelectedIds.filter((selectedId) => selectedId !== id)
-        : [...prevSelectedIds, id];
-
-      updateChitIds(updatedSelectedIds);
-      return updatedSelectedIds;
-    });
-  };
-
-  const getapplicantids = filteredData?.filter((item) =>
-    selectedIds?.includes(item.id)
-  );
-
-  const handleConvert = () => {
-  setSelectedRowData(getapplicantids);
-  const allSame = getapplicantids?.every(
-    (item) => item.applicant_id === getapplicantids[0]?.applicant_id
-  );
-
-  if (!allSame) {
-    Helpers.notifyError("Selected rows must have the same Applicant ID");
-    return;
-  }
-  setDueShowForm(true);
-  setSelectedBulk(true);
-};
+  useEffect(() => {
+    if (!getAllCheques) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllChequePayments" }));
+    }
+  }, [dispatch, getAllCheques]);
 
   const commonHead = [
     {
@@ -259,10 +194,9 @@ export default function Dues() {
     },
   ];
 
-  const app_sub_head = [
+  const app_subscribe_head = [
     ...commonHead,
     { id: 6, head: "ins_no" },
-    { id: 7, head: "amount_type", change: () => "Charge Type" },
     {
       id: 8,
       head: "ins_actual_due",
@@ -273,36 +207,195 @@ export default function Dues() {
     },
   ];
 
-  const app_charges_head = [
-    ...commonHead,
-    { id: 6, head: "amount_type" },
+  const commonCharges = [
     {
-      id: 7,
-      head: "ins_actual_due",
-      change: () => "Amount",
-      transform: (e) => {
-        return Helpers.priceFormate(e);
+      id: 1,
+      head: "lot_no",
+      transform: (e, i) => {
+        return i + 1;
+      },
+      change: () => {
+        return "S.No";
       },
     },
+    { id: 2, head: "chit_id" },
+    { id: 3, head: "lot_no" },
+    { id: 4, head: "applicant_id" },
+    { id: 5, head: "amount_type" },
+    { id: 6, head: "charge_type" },
   ];
-
+  const app_charges_head = [
+    ...commonCharges,
+    {
+      id: 7,
+      head: "charge_values",
+      transform: (e) => {
+        const totalAmount = JSON.parse(e);
+        return totalAmount?.total_amt;
+      },
+      change: () => {
+        return "Total Amount";
+      },
+    },
+    {
+      id: 8,
+      head: "payment_charge_approval",
+      transform: (e) => {
+        return e === false ? "Payment Charge Created" : "";
+      },
+      change: () => "Payment Charge Status",
+    },
+  ];
   const app_brs_head = [
-    ...commonHead,
+    {
+      id: 1,
+      head: "receipt_no",
+      change: () => "S.No",
+      transform: (e, i) => {
+        return i + 1;
+      },
+    },
+    { id: 2, head: "receipt_no" },
+    { id: 3, head: "chit_id" },
+    { id: 4, head: "lot_no" },
+    { id: 5, head: "full_name", change: () => "Member Name" },
     { id: 6, head: "mode_of_payment", change: () => "Payment Mode" },
     {
       id: 7,
       head: "payment_type",
-      transform: (e) => e?.deposit_bank,
-      change: () => "Deposit Bank",
+      transform: (e) => e?.["cheque-trans_no"],
+      change: () => "Cheque Number",
     },
     {
-      id: 8,
+      id: 9,
       head: "payment_type",
-      transform: (e) => e?.source_bank || "N/A",
-      change: () => "Source Bank",
+      transform: (e) => e?.deposit_bank || "N/A",
+      change: () => "Deposit Bank",
     },
   ];
+  const app_indivual_charges_head = [
+    ...commonCharges,
+    { id: 1, head: "indiv_charge_status", change: () => "Charge Status" },
+  ];
 
+  const basePaidinstallments = getAllUnpaid?.installments || [];
+  const paymentChargeList =
+    paymentCharges?.data?.filter(
+      (item) => item.is_payment_charge_paid === false
+    ) || [];
+  const individualChargeList =
+    individualCharge?.data?.filter(
+      (item) => item.is_indiv_charge_paid === false
+    ) || [];
+
+  const isSubscription = (item) =>
+    item.amount_type === "monthly_subscription" && item.ins_no !== 0;
+
+  const isChequeOrNEFT = (item) =>
+    item.mode_of_payment === "Cheque" || item.mode_of_payment === "NEFT";
+
+  const filterBySearch = (data) =>
+    data.filter((e) => {
+      const chitMatch = filterState.filteredall
+        ? e.chit_id
+            ?.toLowerCase()
+            .includes(filterState.filteredall.toLowerCase())
+        : true;
+      const nameMatch = filterState.searchFilter
+        ? e.full_name
+            ?.toLowerCase()
+            .includes(filterState.searchFilter.toLowerCase())
+        : true;
+
+      return chitMatch && nameMatch;
+    });
+
+  useEffect(() => {
+    setDueShowForm(false);
+  }, [selected]);
+
+  const {
+    individuals = [],
+    installments = [],
+    payments = [],
+  } = getAllCheques?.data || {};
+  const allChequesList = [...individuals, ...installments, ...payments];
+
+  const filteredData = (() => {
+    switch (selected) {
+      case 0:
+        return filterBySearch(basePaidinstallments); // All
+      case 1:
+        return filterBySearch(
+          basePaidinstallments.filter((item) => item.ins_no === 0)
+        ); //Application Transfer
+      case 2:
+        return filterBySearch(
+          basePaidinstallments.filter((item) => item.ins_no !== 0)
+        ); // Subscription
+      case 3:
+        return filterBySearch(paymentChargeList); // Payment Charges
+      case 4:
+        return filterBySearch(
+          allChequesList?.filter(
+            (item) => item.payment_type.cheque_status === "Bounced"
+          )
+        ); // BRS
+      case 5:
+        return filterBySearch(individualChargeList); // individualCharges
+      default:
+        return [];
+    }
+  })();
+
+  const filteredIds = filteredData?.map((item) => item.id) || [];
+
+  const updateChitIds = (selectedIds) => {
+    const selectedFilteredData = basePaidinstallments?.filter((item) =>
+      selectedIds.includes(item.id)
+    );
+    const applicantIds = selectedFilteredData?.map((item) => item.applicant_id);
+    setChitIds(applicantIds || []);
+  };
+
+  const toggleSelectionAll = () => {
+    if (selectedIds.length === filteredIds.length) {
+      setSelectedIds([]);
+      setChitIds([]);
+    } else {
+      setSelectedIds(filteredIds);
+      updateChitIds(filteredIds);
+    }
+  };
+
+  const toggleSelection = (id) => {
+    setSelectedIds((prevSelectedIds) => {
+      const updatedSelectedIds = prevSelectedIds.includes(id)
+        ? prevSelectedIds.filter((selectedId) => selectedId !== id)
+        : [...prevSelectedIds, id];
+
+      updateChitIds(updatedSelectedIds);
+      return updatedSelectedIds;
+    });
+  };
+
+  const getapplicantids = filteredData?.filter((item) =>
+    selectedIds?.includes(item.id)
+  );
+
+  const handleConvert = () => {
+    setSelectedRowData(getapplicantids);
+    const allSame = getapplicantids?.every(
+      (item) => item.applicant_id === getapplicantids[0]?.applicant_id
+    );
+
+    if (!allSame) {
+      Helpers.notifyError("Selected rows must have the same Applicant ID");
+      return;
+    }
+    setDueShowForm(true);
+    setSelectedBulk(true);
+  };
 
   const handleReset = () => {
     setFilterState({
@@ -315,6 +408,18 @@ export default function Dues() {
 
   const openTransferModal = () => {
     setModalType("charges & discount");
+    setModalOpen(true);
+  };
+
+  const openPaymentCharge = (rowData) => {
+    setSelectedRowData(rowData);
+    setModalType("paymentCharge");
+    setModalOpen(true);
+  };
+
+    const openBRSCharge = (rowData) => {
+    setSelectedRowData(rowData);
+    setModalType("BRSCharge");
     setModalOpen(true);
   };
 
@@ -380,7 +485,6 @@ export default function Dues() {
 
   return (
     <div>
-      {loading && <Loader />}
       <Card
         sx={{
           background: background_color,
@@ -390,9 +494,9 @@ export default function Dues() {
       >
         <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
           <Box>
-            <TabComponent data={tableHeading} setSelected={setSelected} />
             {!DueShowForm && (
               <Box>
+                <TabComponent data={tableHeading} setSelected={setSelected} />
                 <Grid
                   container
                   spacing={2}
@@ -455,14 +559,32 @@ export default function Dues() {
                       : selected === 1
                       ? app_transfer_head
                       : selected === 2
-                      ? app_sub_head
+                      ? app_subscribe_head
                       : selected === 3
+                      ? app_charges_head
+                      : selected === 4
                       ? app_brs_head
-                      : app_charges_head
+                      : app_indivual_charges_head
                   }
                   rows={filteredData}
                   openModal={true}
-                  selectedData={openApplicationModel}
+                  loading={loading}
+                  selectedData={
+                    [0, 1, 2].includes(selected)
+                      ? openApplicationModel
+                      : [3, 5].includes(selected)
+                      ? openPaymentCharge
+                      : openBRSCharge
+                  }
+                  // selectedData={
+                  //   [0, 1, 2].includes(selected)
+                  //     ? openApplicationModel
+                  //     : selected === 3
+                  //     ? openPaymentCharge
+                  //     : selected === 4
+                  //     ? openBRSCharge
+                  //     : openIndivialCharge
+                  // }
                 />
               </Box>
             )}
@@ -506,10 +628,26 @@ export default function Dues() {
         selectedData={selectedRowData}
         onClose={closeModal}
         selectedProp={
-          modalType === "charges & discount" ? "chargeCreation" : ""
+          modalType === "charges & discount"
+            ? "chargeCreation"
+            : modalType === "paymentCharge"
+            ? "paymentChargeCreation"
+            : modalType === "BRSCharge"
+            ? "BRSChargeCreation"
+            : ""
         }
-        title={modalType === "charges & discount" ? "Charges & Discounts" : ""}
-        width={"50%"}
+        title={
+          modalType === "charges & discount"
+            ? "Charges & Discounts"
+            : modalType === "paymentCharge"
+            ? "Administrative Charges"
+            : modalType === "BRSCharge"
+            ? "BRS Charges"
+            : ""
+        }
+        width={"600px"}
+        applications={application}
+        dropDownData={[chequeStatus]}
       />
     </div>
   );

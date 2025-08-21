@@ -11,16 +11,15 @@ import {
   getResourceCode,
 } from "../../redux/resourceSlice";
 import TouchButton from "../../components/Buttons/TouchButton";
+import Helpers from "../../utills/Helpers";
+import DropDown from "../../components/DropDown";
 
 const duesHeading = [
   {
     id: 1,
-    head: "branch",
+    head: "id",
     change: () => {
       return "S.No";
-    },
-    transform: (e, i) => {
-      return i + 1;
     },
   },
   { id: 2, head: "branch" },
@@ -59,6 +58,9 @@ const duesHeading = [
     change: () => {
       return "Bank Status";
     },
+    transform: (e) => {
+      return Helpers.toCapitalize(e);
+    },
   },
 ];
 
@@ -68,17 +70,17 @@ const bankList = [
 ];
 
 const interestList = [
-  { id: 1, name: "monthly" },
-  { id: 2, name: "not_enough_money" },
-  { id: 3, name: "quartyearly" },
-  { id: 4, name: "halfyearly" },
-  { id: 5, name: "yearly" },
+  { id: 1, name: "Monthly" },
+  { id: 2, name: "Not Enough Money" },
+  { id: 3, name: "Quartyearly" },
+  { id: 4, name: "Halfyearly" },
+  { id: 5, name: "Yearly" },
 ];
 
 const approvedStatus = [
-  { id: 1, name: "approved" },
-  { id: 2, name: "cancelled" },
-  { id: 3, name: "renewed" },
+  { id: 1, name: "Approved" },
+  { id: 2, name: "Cancelled" },
+  { id: 3, name: "Renewed" },
 ];
 
 const checkqueList = [
@@ -103,28 +105,32 @@ export default function Banking() {
     getResourceCode(state, "getAllBankDetails")
   );
 
-  const getAllUnpaid = useSelector(
-    (state) => state.resource.globalStore.getAllUnpaidDues
-  );
-  const application = useSelector(
-    (state) => state.resource.globalStore.getAllApplications
+  const application = useSelector((state) =>
+    getResourceCode(state, "getAllApplications")
   );
 
-  const allAuctionWinnerDetails = useSelector((state) =>
-    getResourceCode(state, "allAuctionWinnerDetails")
-  );
+  const groups = useSelector((state) => getResourceCode(state, "getGroups"));
 
   const dispatch = useDispatch();
 
   const [filterState, setFilterState] = useState({
-    searchFilter: "",
+    chitFilter: "",
+    branchFilter: "",
   });
 
   const handleSearch = (e) => {
-    const searchValue = e.target.value;
+    const selectValue = e.target.value;
     setFilterState((prevState) => ({
       ...prevState,
-      searchFilter: searchValue.toLowerCase(),
+      chitFilter: selectValue,
+    }));
+  };
+
+  const handleSelect = (e) => {
+    const selectValue = e.target.value;
+    setFilterState((prevState) => ({
+      ...prevState,
+      branchFilter: selectValue,
     }));
   };
 
@@ -146,24 +152,16 @@ export default function Banking() {
   }, [dispatch, getAllChit]);
 
   useEffect(() => {
-    if (!getAllUnpaid) {
-      dispatch(fetchDynamicResource({ resourceType: "getAllUnpaidDues" }));
-    }
-  }, [dispatch, getAllUnpaid]);
-
-  useEffect(() => {
     if (!BankDetails) {
       dispatch(fetchDynamicResource({ resourceType: "getAllBankDetails" }));
     }
   }, [dispatch, BankDetails]);
 
   useEffect(() => {
-    if (!allAuctionWinnerDetails) {
-      dispatch(
-        fetchDynamicResource({ resourceType: "allAuctionWinnerDetails" })
-      );
+    if (!groups) {
+      dispatch(fetchDynamicResource({ resourceType: "getGroups" }));
     }
-  }, [dispatch, allAuctionWinnerDetails]);
+  }, [dispatch, groups]);
 
   const chitList = getAllChit?.map((item, index) => ({
     id: index + 1,
@@ -171,16 +169,21 @@ export default function Banking() {
   }));
 
   const applicationChitMatch = BankDetails?.data?.filter((e) => {
-    const filterdName = filterState?.searchFilter
-      ? e.branch?.toLowerCase().includes(filterState.searchFilter)
+    const filterdName = filterState?.chitFilter
+      ? e.chit_id === filterState?.chitFilter
       : true;
 
-    return filterdName;
+    const branchName = filterState?.branchFilter
+      ? e.deposit_bank_name === filterState?.branchFilter
+      : true;
+
+    return filterdName && branchName;
   });
 
   const handleReset = () => {
     setFilterState({
-      searchFilter: "",
+      chitFilter: "",
+      branchFilter: "",
     });
   };
 
@@ -190,7 +193,6 @@ export default function Banking() {
 
   return (
     <>
-      {loading && <Loader />}
       <Card
         sx={{
           background: background_color,
@@ -201,37 +203,35 @@ export default function Banking() {
         <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
           <Box>
             <Grid container spacing={2} p={1}>
-              <Grid item xl={4} lg={4} md={4} sm={4} xs={12}>
-                <SearchComponent
+              <Grid item xl={3} lg={3} md={3} sm={3} xs={12}>
+                <DropDown
                   isLabel
-                  labelSearch={"Branch Name"}
-                  placeholder="search branch"
-                  value={filterState.searchFilter}
+                  isSearch
+                  label={"Chit ID"}
+                  data={chitList}
+                  value={filterState.chitFilter}
                   onChange={handleSearch}
                 />
               </Grid>
-              <Grid item xl={3} lg={3} md={3} sm={3} xs={6}>
-                <Box
-                  sx={{
-                    marginTop: 3,
-                  }}
-                >
-                  <TouchButton error text={"Reset"} onClick={handleReset} />
-                </Box>
+              <Grid item xl={3} lg={3} md={3} sm={3} xs={12}>
+                <DropDown
+                  isLabel
+                  isSearch
+                  label={"Bank Name"}
+                  data={bankList}
+                  value={filterState.branchFilter}
+                  onChange={handleSelect}
+                />
               </Grid>
-              <Grid item xl={5} lg={5} md={5} sm={5} xs={6}>
-                <Box
-                  sx={{
-                    display: "flex",
-                    justifyContent: "flex-end",
-                    marginTop: 3,
-                  }}
-                >
+              <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
+                <Box sx={{ display: "flex", marginTop: 3 }}>
                   <TouchButton
-                    warning
-                    text={"Add"}
+                    success
                     onClick={openApplicationModel}
+                    text={"Add"}
                   />
+                  &nbsp; &nbsp;
+                  <TouchButton error text={"Reset"} onClick={handleReset} />
                 </Box>
               </Grid>
             </Grid>
@@ -239,6 +239,7 @@ export default function Banking() {
               heading={duesHeading}
               rows={applicationChitMatch}
               openModal={true}
+              loading={loading}
               selectedData={openApplicationModel}
             />
           </Box>
@@ -250,13 +251,14 @@ export default function Banking() {
         title={"Bank Details"}
         onClose={handleClose}
         selectedData={selectedRowData}
-        width={"725px"}
+        width={"600px"}
         dropDownData={[
           bankList,
           chitList,
           interestList,
           approvedStatus,
           checkqueList,
+          groups,
         ]}
       />
     </>

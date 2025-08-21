@@ -18,6 +18,31 @@ import { IoIosArrowBack } from "react-icons/io";
 import ModalComponent from "../../components/ModalComponent";
 import Loader from "../../components/loader/Loader";
 import TooltipHover from "../../utills/Tooltip";
+import moment from "moment";
+
+const paidHeading = [
+  { id: 1, head: "id" },
+  { id: 2, head: "lot_no" },
+  {
+    id: 3,
+    head: "charge_paid_date",
+    change: () => "Charged Date",
+    transform: (e) => {
+      return moment(e).format("DD-MM-YYYY");
+    },
+  },
+  { id: 5, head: "chit_id" },
+  { id: 6, head: "applicant_id", change: () => "Member ID" },
+  { id: 7, head: "charge_type" },
+  { id: 8, head: "indiv_charge_status",change:() => "Charge Status" },
+
+  // { id: 10, head: "ins_approval_status", change: () => "Approval Status",transform:(e) =>{
+  //    return e
+  //   .split("_")
+  //   .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+  //   .join(" ")
+  // }},
+];
 
 const IndividualPaid = () => {
   const [filterState, setFilterState] = useState({
@@ -32,11 +57,10 @@ const IndividualPaid = () => {
   const getAllChits = useSelector((state) =>
     getResourceCode(state, "getAllChits")
   );
-  const getPaid = useSelector((state) =>
-    getResourceCode(state, "getAllPaidInstallments")
+  const getAllIndividualCharges = useSelector((state) =>
+    getResourceCode(state, "getAllIndividualCharges")
   );
 
-  const [devApplication, setDevApplication] = useState(getPaid);
   const [PaidShowForm, setPaidShowForm] = useState(false);
   const [hoverIndex, setHoverIndex] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
@@ -52,42 +76,26 @@ const IndividualPaid = () => {
   };
   const loading = useSelector((state) => state.resource.loading);
 
-  const applicationChitMatch = getPaid?.installments?.filter((e) => {
+  useEffect(() => {
+    if (!getAllIndividualCharges) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllIndividualCharges",
+        })
+      );
+    }
+  }, [dispatch, getAllIndividualCharges]);
+
+  const applicationChitMatch = getAllIndividualCharges?.data?.filter((e) => {
     const chitIdMatch = filterState.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
       : true;
 
-    const filterdName = filterState.searchFilter
-      ? e.full_name?.toLowerCase().includes(filterState.searchFilter)
-      : true;
-    return chitIdMatch && filterdName;
+    // const filterdName = filterState.searchFilter
+    //   ? e.full_name?.toLowerCase().includes(filterState.searchFilter)
+    //   : true;
+    return chitIdMatch; // && filterdName;
   });
-  const updateData = async () => {
-    try {
-      const response = await instance.get("getAllPaidInstallments");
-      if (response?.data) {
-        setDevApplication(response?.data);
-        if (selectedRowData) {
-          const updatedSelected = response?.data?.installments?.find(
-            (row) => row.id === selectedRowData.id
-          );
-          setSelectedRowData(updatedSelected || {});
-        }
-      }
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
-  useEffect(() => {
-    if (!application) {
-      dispatch(
-        fetchDynamicResource({
-          resourceType: "getAllApplications",
-        })
-      );
-    }
-  }, [dispatch, application]);
 
   const arr = [
     {
@@ -147,15 +155,6 @@ const IndividualPaid = () => {
       filteredall: "",
     });
   };
-  useEffect(() => {
-    if (!getPaid) {
-      dispatch(
-        fetchDynamicResource({
-          resourceType: "getAllPaidInstallments",
-        })
-      );
-    }
-  }, [dispatch, getPaid]);
 
   return (
     <div>
@@ -190,28 +189,17 @@ const IndividualPaid = () => {
                       onChange={handleAll}
                     />
                   </Grid>
-                  <Box
-                    sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "2rem",
-                      marginTop: 5.3,
-                      marginLeft: "1rem",
-                    }}
-                  >
-                    <TouchButton error text={"Reset"} onClick={handleReset} />
-                  </Box>
+
                   <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
                     <Box
                       sx={{
                         display: "flex",
                         alignItems: "center",
-                        gap: "2rem",
-                        marginTop: 3.4,
-                        float: "right",
-                        marginLeft: "1rem",
+                        gap: "1rem",
+                        marginTop: 3,
                       }}
                     >
+                      <TouchButton error text={"Reset"} onClick={handleReset} />
                       <TouchButton
                         success
                         text={"Create Charges"}
@@ -220,25 +208,13 @@ const IndividualPaid = () => {
                     </Box>
                   </Grid>
                 </Grid>
-                {loading ? (
-                  <Dialog
-                    open={true}
-                    sx={{
-                      "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
-                        backgroundColor: "#ffffff4f",
-                      },
-                    }}
-                  >
-                    <Loader />
-                  </Dialog>
-                ) : (
-                  <TableComponent
-                    heading={local.paidHeading}
-                    rows={applicationChitMatch}
-                    openModal={true}
-                    selectedData={openApplicationModel}
-                  />
-                )}
+                <TableComponent
+                  heading={paidHeading}
+                  rows={applicationChitMatch}
+                  openModal={true}
+                  loading={loading}
+                  selectedData={openApplicationModel}
+                />
               </Box>
             )}
             {PaidShowForm && (
@@ -268,7 +244,6 @@ const IndividualPaid = () => {
                   modalForm
                   openTransferModal={openTransferModal}
                   back={backwardModal}
-                  updateData={updateData}
                   setShowForm={setPaidShowForm}
                 />
               </Box>

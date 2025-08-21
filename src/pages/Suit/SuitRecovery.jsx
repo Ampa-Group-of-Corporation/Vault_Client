@@ -219,25 +219,13 @@ const SuitRecovery = () => {
                     </Box>
                   </Grid>
                 </Grid>
-                {loading ? (
-                  <Dialog
-                    open={true}
-                    sx={{
-                      "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
-                        backgroundColor: "#ffffff4f",
-                      },
-                    }}
-                  >
-                    <Loader />
-                  </Dialog>
-                ) : (
                   <TableComponent
                     heading={local.suitRecoveryHeading}
                     rows={getAllRecoveries}
+                    loading={loading}
                     // openModal={true}
                     // selectedData={openApplicationModel}
                   />
-                )}
               </Box>
             )}
             {PaidShowForm && (
