@@ -24,7 +24,6 @@ import { BsFillPlusCircleFill } from "react-icons/bs";
 import local from "../utills/LocalDatabase";
 import Swal from "sweetalert2";
 import { background_color } from "../utills/style";
-import dayjs from "dayjs";
 
 const ModalComponent = ({
   open,
