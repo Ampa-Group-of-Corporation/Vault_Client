@@ -265,7 +265,7 @@ const Proposed = () => {
             update={handleUpdate}
             selectedProp="proposedCreation"
             selectedData={selectedRowData}
-            width={"400px"}
+            width={"600px"}
             title={"Proposed Details"}
           />
         </Box>

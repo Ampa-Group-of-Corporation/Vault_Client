@@ -202,7 +202,7 @@ export default function PendingList({ selectedData }) {
             title={"MD Approval Form"}
             open={open}
             onClose={handleClose}
-            width={"550px"}
+            width={"650px"}
             onSubmit={handleSubmit}
             selectedData={[selectedSeries,selected]}
           />

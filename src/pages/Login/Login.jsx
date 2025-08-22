@@ -3,7 +3,7 @@ import "./login.css";
 import Bg from "../../components/assets/Images/01.jpg";
 import LoginImg1 from "../../components/assets/vault_image.png";
 import InputComponent from "../../components/InputComponent";
-import instance  from "../../utills/instance";
+import instance from "../../utills/instance";
 import { useNavigate } from "react-router-dom";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "../../utills/firebase_config";
@@ -26,6 +26,14 @@ const Login = () => {
   const handlechange = (e) => {
     const { name, value } = e.target;
 
+    if (name === "emp_id") {
+      if (!/^\d*$/.test(value)) return;
+      if (value.length > 5) return;
+    }
+    if (name === "pwd") {
+      if (!/^\d*$/.test(value)) return; 
+      if (value.length > 6) return;
+    }
     setState({ ...state, [name]: value });
     setEmp_idError({ ...emp_idError, error: "" });
     if (state.error) {
@@ -38,19 +46,25 @@ const Login = () => {
       icon: "error",
       title: title,
       text: text,
-      confirmButtonColor: "#d33",
-      confirmButtonText: "Try Again",
+      showConfirmButton: false,
+      showCloseButton: true,
+      width: "450px",
+      customClass: {
+        title: "swal2-title-small",
+        popup: "swal2-popup-small",
+        htmlContainer: "swal2-text-small",
+      },
     });
   };
   const auth_creditials = async () => {
     setLoading(true);
     if (state.emp_id === "") {
-      showAlert("Invalid Employee ID", "Please enter your Employee ID.");
+      showAlert("Please enter your Employee ID and Password for Login.");
       setLoading(false);
       return;
     }
     if (state.pwd === "") {
-      showAlert("Invalid Password", "Please enter your password.");
+      showAlert("Please enter your Password for Login.");
       setLoading(false);
       return;
     }
@@ -125,9 +139,15 @@ const Login = () => {
           Swal.fire({
             icon: "error",
             title: "Login Failed",
-            text: "Invalid Password!",
-            confirmButtonColor: "#d33",
-            confirmButtonText: "Try Again",
+            text: "Password Incorrect please enter Correct Password!",
+            showConfirmButton: false,
+            showCloseButton: true,
+            width: "450px",
+            customClass: {
+              title: "swal2-title-small",
+              popup: "swal2-popup-small",
+              htmlContainer: "swal2-text-small",
+            },
           });
         }
       }
@@ -142,8 +162,14 @@ const Login = () => {
           icon: "error",
           title: "Login Failed",
           text: error.response.data.message || "Something went wrong!",
-          confirmButtonColor: "#d33",
-          confirmButtonText: "Try Again",
+          showConfirmButton: false,
+          showCloseButton: true,
+          width: "450px",
+          customClass: {
+            title: "swal2-title-small",
+            popup: "swal2-popup-small",
+            htmlContainer: "swal2-text-small",
+          },
         });
       } else {
         console.log("Unexpected error:", error);
@@ -202,7 +228,7 @@ const Login = () => {
             style: {
               fontWeight: 600,
               fontFamily: "Cambria",
-              fontSize:"14px"
+              fontSize: "14px",
             },
           }}
           prefix={state.emp_id.length > 0 && "EMP - "}
@@ -221,7 +247,7 @@ const Login = () => {
             style: {
               fontWeight: 600,
               fontFamily: "Cambria",
-              fontSize:"14px"
+              fontSize: "14px",
             },
           }}
           type={"password"}

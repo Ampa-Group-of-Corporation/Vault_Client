@@ -52,8 +52,8 @@ import Swal from "sweetalert2";
 import local from "../utills/LocalDatabase";
 import useValidation from "../middleware/useValidation";
 import ModalComponent from "./ModalComponent";
-import { BsFillPlusCircleFill } from "react-icons/bs";
 import { RiDeleteBin6Line } from "react-icons/ri";
+import { TiDocumentAdd } from "react-icons/ti";
 import { Button } from "antd";
 
 const dataHeading = [
@@ -2067,6 +2067,17 @@ const ApplicationForm = ({
   //     { id: inputFields.length + 1, value: "", file: null },
   //   ]);
   // };
+  const getAllEmployees = useSelector(
+    (state) => state.resource.globalStore.getAllEmployees
+  );
+
+  console.log("getAllEmployees...", getAllEmployees);
+
+  useEffect(() => {
+    if (!getAllEmployees) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllEmployees" }));
+    }
+  }, [dispatch, getAllEmployees]);
 
   const handleAddInput = () => {
     setInputFields((prevFields) => {
@@ -2122,6 +2133,10 @@ const ApplicationForm = ({
     // if (role === "senior_manager") return;
 
     const { name, value } = e.target || {};
+    if (name === "password") {
+      if (!/^\d*$/.test(value)) return;
+      if (value.length > 6) return;
+    }
     const integerFields = [];
 
     if (name) {
@@ -3280,7 +3295,6 @@ const ApplicationForm = ({
   const customClass = {
     container: "swal-container-custom",
   };
-
   const {
     account_no,
     deposit_amount,
@@ -3460,7 +3474,7 @@ const ApplicationForm = ({
 
     try {
       const response = await dispatch(
-        createDynamicResource({
+        updateDynamicResource({
           resourceType: isHRPath ? "updateEmployee" : "updateApplication",
           data: formData,
           params: {
@@ -3722,7 +3736,7 @@ const ApplicationForm = ({
       configrationText === "suit_recovery_created" &&
       selected === "suit_case_details"
     ) {
-      handleCaseDetailsSubmit();
+      // handleCaseDetailsSubmit();
     } else if (
       configrationText === "suit_recovery_created" &&
       selected === "lawyer_details"
@@ -3907,7 +3921,7 @@ const ApplicationForm = ({
 
   const [selectedFileNames, setSelectedFileNames] = useState([]);
 
-  const handleFilesChange = (id, event) => {
+  const handleSuitFilesChange = (id, event) => {
     const file = event.target.files[0];
     setInputFields((prev) =>
       prev.map((field) => {
@@ -3924,8 +3938,259 @@ const ApplicationForm = ({
     );
   };
 
+  // const handleCaseDetailsSubmit = async () => {
+  //   alert("Case submitted successfully!");
+  // };
   const handleCaseDetailsSubmit = async () => {
-    alert("Case submitted successfully!");
+    // if (
+    //   role !== "Senior Manager-Development" &&
+    //   role !== "General Manager-Development" &&
+    //   role !== "Associates-Development" &&
+    //   role !== "Assistant Manager-Development"
+    // ) {
+    //   Swal.fire({
+    //     title: "Warning",
+    //     text: "You are not authorized to create an application",
+    //     icon: "warning",
+    //     confirmButtonText: "Ok",
+    //   });
+    //   return;
+    // }
+    const updatedData = {
+      chit_id: caseValue.chitId,
+      member_name: caseValue.memberName,
+      payment_made: caseValue.paymentMade,
+      remaining_duration: caseValue.remaining_duration,
+      future_dues: caseValue.future_dues,
+      interest: caseValue.interest,
+      total_interest: caseValue.total_interest,
+      interest_day: caseValue.interest_day,
+      diminution_days: caseValue.diminution_days,
+      net_due: caseValue.net_due,
+    };
+
+    try {
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "createGroup",
+          data: updatedData,
+        })
+      );
+
+      if (response?.payload.data.status === 200) {
+        setCaseValue({
+          chit_id: "",
+          member_name: "",
+          payment_made: "",
+          remaining_duration: "",
+          future_dues: "",
+          interest: "",
+          total_interest: "",
+          interest_day: "",
+          diminution_days: "",
+          net_due: "",
+        });
+        toast.success("Suit Case details submitted successfully..!");
+        closeModal(false);
+        updateApi();
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getGroups",
+          })
+        );
+        closeModal(false);
+        await dispatch(fetchDynamicResource({ resourceType: "getAllChits" }));
+      } else {
+        console.error(
+          "Error submitting form:",
+          response?.message || "Unknown error"
+        );
+      }
+    } catch (error) {
+      console.error("Error submitting form:", error);
+    }
+  };
+  const handleLawyerDetailsSubmit = async () => {
+    // if (
+    //   role !== "Senior Manager-Development" &&
+    //   role !== "General Manager-Development" &&
+    //   role !== "Associates-Development" &&
+    //   role !== "Assistant Manager-Development"
+    // ) {
+    //   Swal.fire({
+    //     title: "Warning",
+    //     text: "You are not authorized to create an application",
+    //     icon: "warning",
+    //     confirmButtonText: "Ok",
+    //   });
+    //   return;
+    // }
+    const updatedData = {
+      court: caseValue.court,
+      lawyer_name: caseValue.lawyer_name,
+      filing_date: caseValue.filing_date,
+      case_number: caseValue.case_number,
+      suit_status: caseValue.suit_status,
+      notes: caseValue.notes,
+    };
+
+    try {
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "createGroup",
+          data: updatedData,
+        })
+      );
+
+      if (response?.payload.data.status === 200) {
+        setCaseValue({
+          court: "",
+          lawyer_name: "",
+          filing_date: "",
+          case_number: "",
+          suit_status: "",
+          notes: "",
+        });
+        toast.success("Suit Case details submitted successfully..!");
+        closeModal(false);
+        updateApi();
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getGroups",
+          })
+        );
+        closeModal(false);
+        await dispatch(fetchDynamicResource({ resourceType: "getAllChits" }));
+        closeModal(false);
+      } else {
+        console.error(
+          "Error submitting form:",
+          response?.message || "Unknown error"
+        );
+      }
+    } catch (error) {
+      console.error("Error submitting form:", error);
+    }
+  };
+  const handleCaseProceedingDetailsSubmit = async () => {
+    // if (
+    //   role !== "Senior Manager-Development" &&
+    //   role !== "General Manager-Development" &&
+    //   role !== "Associates-Development" &&
+    //   role !== "Assistant Manager-Development"
+    // ) {
+    //   Swal.fire({
+    //     title: "Warning",
+    //     text: "You are not authorized to create an application",
+    //     icon: "warning",
+    //     confirmButtonText: "Ok",
+    //   });
+    //   return;
+    // }
+    const updatedData = {
+      recovery_date: caseValue.recovery_date,
+      amount_through_advocate: caseValue.amount_through_advocate,
+      recovery_type: caseValue.recovery_type,
+      canvasser_name: caseValue.canvasser_name,
+      recovery_mode: caseValue.recovery_mode,
+    };
+
+    try {
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "createGroup",
+          data: updatedData,
+        })
+      );
+
+      if (response?.payload.data.status === 200) {
+        setCaseValue({
+          recovery_date: "",
+          amount_through_advocate: "",
+          recovery_type: "",
+          canvasser_name: "",
+          recovery_mode: "",
+        });
+        toast.success("Suit Case details submitted successfully..!");
+        closeModal(false);
+        updateApi();
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getGroups",
+          })
+        );
+        closeModal(false);
+        await dispatch(fetchDynamicResource({ resourceType: "getAllChits" }));
+        closeModal(false);
+      } else {
+        console.error(
+          "Error submitting form:",
+          response?.message || "Unknown error"
+        );
+      }
+    } catch (error) {
+      console.error("Error submitting form:", error);
+    }
+  };
+  const handleCaseDocumentDetailsSubmit = async () => {
+    // if (
+    //   role !== "Senior Manager-Development" &&
+    //   role !== "General Manager-Development" &&
+    //   role !== "Associates-Development" &&
+    //   role !== "Assistant Manager-Development"
+    // ) {
+    //   Swal.fire({
+    //     title: "Warning",
+    //     text: "You are not authorized to create an application",
+    //     icon: "warning",
+    //     confirmButtonText: "Ok",
+    //   });
+    //   return;
+    // }
+    const updatedData = {
+      recovery_date: caseValue.recovery_date,
+      amount_through_advocate: caseValue.amount_through_advocate,
+      recovery_type: caseValue.recovery_type,
+      canvasser_name: caseValue.canvasser_name,
+      recovery_mode: caseValue.recovery_mode,
+    };
+
+    try {
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "createGroup",
+          data: updatedData,
+        })
+      );
+
+      if (response?.payload.data.status === 200) {
+        setCaseValue({
+          recovery_date: "",
+          amount_through_advocate: "",
+          recovery_type: "",
+          canvasser_name: "",
+          recovery_mode: "",
+        });
+        toast.success("Suit Case details submitted successfully..!");
+        closeModal(false);
+        updateApi();
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getGroups",
+          })
+        );
+        closeModal(false);
+        await dispatch(fetchDynamicResource({ resourceType: "getAllChits" }));
+        closeModal(false);
+      } else {
+        console.error(
+          "Error submitting form:",
+          response?.message || "Unknown error"
+        );
+      }
+    } catch (error) {
+      console.error("Error submitting form:", error);
+    }
   };
 
   const { min, max } = selectedData?.installment_range || {};
@@ -4864,8 +5129,7 @@ const ApplicationForm = ({
                     <DropDown
                       label="Canvasser Name"
                       isLabel
-                      // data={local.recoveryType}
-                      data={employeeList}
+                      data={[getAllEmployees]}
                       name="canvasser_name"
                       value={caseValue.canvasser_name}
                       onChange={handleCaseChanges}
@@ -8727,15 +8991,15 @@ const ApplicationForm = ({
               )}
               {selected === "case_document_details" && (
                 <div>
-                  <Grid container spacing={2}>
+                  <Grid container spacing={2} p={3}>
                     <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                      <div
+                      {/* <div
                         style={{
                           display: "flex",
                           justifyContent: "flex-end",
                           position: "absolute",
-                          right: 85,
-                          marginTop: -47,
+                          right: 93,
+                          marginTop: -70,
                           marginRight: 166,
                         }}
                       >
@@ -8745,7 +9009,7 @@ const ApplicationForm = ({
                           cursor={"pointer"}
                           onClick={handleAddInput}
                         />
-                      </div>
+                      </div> */}
                       {inputFields.map((field, index) => (
                         <Grid
                           container
@@ -8754,7 +9018,7 @@ const ApplicationForm = ({
                           key={field.id}
                           style={{ padding: "12px 0" }}
                         >
-                          <Grid item xl={5} lg={5} md={6} sm={12} xs={12}>
+                          <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
                             <InputComponent
                               name={`document_${field.id}`}
                               isLabel
@@ -8770,7 +9034,7 @@ const ApplicationForm = ({
                               helperText={field.error}
                             />
                           </Grid>
-                          <Grid item xl={5} lg={5} md={6} sm={12} xs={12}>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                             <form>
                               <label
                                 htmlFor={`myFile_${field.id}`}
@@ -8824,7 +9088,7 @@ const ApplicationForm = ({
                                     name={`chooseFile_${field.id}`}
                                     id={`chooseFile_${field.id}`}
                                     onChange={(e) =>
-                                      handleFilesChange(field.id, e)
+                                      handleSuitFilesChange(field.id, e)
                                     }
                                   />
                                 </FileSelect>
@@ -8834,7 +9098,7 @@ const ApplicationForm = ({
                           <Grid item xl={2} lg={2} md={2} sm={12} xs={12}>
                             <div style={{ marginTop: 30 }}>
                               <RiDeleteBin6Line
-                                size={23}
+                                size={24}
                                 color={
                                   inputFields.length === 1 ? "#999" : "#fff"
                                 }
@@ -8848,6 +9112,13 @@ const ApplicationForm = ({
                                   pointerEvents:
                                     inputFields.length === 1 ? "none" : "auto",
                                 }}
+                              />
+                              <TiDocumentAdd
+                                size={26}
+                                color="#fff"
+                                cursor={"pointer"}
+                                onClick={handleAddInput}
+                                style={{ marginLeft: "10px" }}
                               />
                             </div>
                           </Grid>
@@ -10382,7 +10653,7 @@ const ApplicationForm = ({
                           )}
                         </Grid>
                       )}
-                      {pathname == "/hr" && (
+                      {pathname !== "/hr" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <InputComponent
                             label={"Age"}
@@ -17146,7 +17417,7 @@ const ApplicationForm = ({
                   }
                   open={modalConfig.open}
                   onClose={handleCloseForm}
-                  width="550px"
+                  width="650px"
                   onSubmit={
                     modalConfig.type === "ceo1"
                       ? handleFormSubmit
@@ -17250,6 +17521,7 @@ const ApplicationForm = ({
           </Grid>
           <Grid item xl={4.2} lg={4.2} md={4.2} sm={6.7} xs={6.7}>
             {selected !== "group_basic_details" &&
+              selected !== "group_deposit_details" &&
               selected !== "personal_details" &&
               selected !== "proposed_surety" &&
               selected !== "family_chit_details" &&

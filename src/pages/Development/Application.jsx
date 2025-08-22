@@ -1006,13 +1006,14 @@ const Application = () => {
                     <TableComponent
                       heading={convertHeading}
                       style={{ marginTop: 1 }}
-                      // openModal
-                      // selectedData={openSuretyModel}
+                      openModal
+                      selectedData={openSuretyModel}
                       rows={filterData}
                     />
                   </Box>
                 </>
               )} */}
+              
               {selected === 3 && (
                 <Box
                   sx={{
@@ -1074,7 +1075,7 @@ const Application = () => {
                       onClose={() => setSelectedRemoval(false)}
                       selectedProp="suitRemovalCreation"
                       selectedData={selectedRemoval}
-                      width={"440px"}
+                      width={"650px"}
                       // update={getRemoval}
                     />
                   </Box>
@@ -1271,7 +1272,7 @@ const Application = () => {
             ? "Surety Details"
             : ""
         }
-        width={"400px"}
+        width={"650px"}
       />
     </div>
   );
