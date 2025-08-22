@@ -12,6 +12,7 @@ const DateComponent = ({
   onChange,
   label,
   disabled,
+  disablePreviousYears,
   minDate,
   maxDate,
   views,
@@ -107,6 +108,11 @@ const DateComponent = ({
         <DatePicker
           sx={datePickerStyles}
           disabled={disabled}
+          shouldDisableYear={
+            disablePreviousYears
+              ? (year) => year.year() < dayjs().year()
+              : undefined
+          }
           name={name}
           format={format || "DD-MM-YYYY"}
           value={parsedValue}

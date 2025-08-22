@@ -242,7 +242,7 @@ const SuitRemoval = () => {
         applications={applications}
         onClose={handleCloseModal}
         selectedProp="suitRemovalCreation"
-        width={"400px"}
+        width={"650px"}
         update={getRemoval}
       />
       <Box>
@@ -265,7 +265,7 @@ const SuitRemoval = () => {
           }
           selectedProp="suitRemovalCreation"
           selectedData={selectedRemoval}
-          width={"400px"}
+          width={"650px"}
           update={getRemoval}
         />
       </Box>

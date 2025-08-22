@@ -34,24 +34,19 @@ const tableHeading = [
 ];
 
 const commonHead = [
-  {
-    id: 1,
-    head: "applicant_id",
-    transform: (e, i) => {
-      return i + 1;
-    },
-    change: () => "S.No",
-  },
+  // { id: 1, head: "id" },
+  { id: 1, head: "receipt_no", change: () => "Receipt No" },
   { id: 2, head: "branch" },
   { id: 3, head: "chit_id" },
   { id: 4, head: "lot_no" },
   { id: 5, head: "full_name", change: () => "Member Name" },
+  { id: 6, head: "ins_no" },
 ];
 
 const paidHeading = [
   ...commonHead,
   {
-    id: 6,
+    id: 7,
     head: "ins_paid_date",
     change: () => "Paid Date",
     transform: (e) => {
@@ -59,17 +54,17 @@ const paidHeading = [
     },
   },
   {
-    id: 7,
+    id: 8,
     head: "ins_due",
     change: () => "Amount",
     transform: (e) => {
       return Helpers.priceFormate(e);
     },
   },
-  { id: 8, head: "ins_paid" },
-  { id: 9, head: "ins_status", change: () => "Status" },
+  { id: 9, head: "ins_paid" },
+  { id: 10, head: "ins_status", change: () => "Status" },
   {
-    id: 10,
+    id: 11,
     head: "ins_approval_status",
     change: () => "Approval Status",
     transform: (e) => {

@@ -244,3 +244,21 @@ input {
     transform: rotate(360deg);
   }
 }
+
+.swal2-popup-small {
+  padding: 10px !important;   
+  min-height: auto !important; 
+}
+
+.swal2-title-small {
+  font-size: 20px !important;
+  font-weight: 800 !important;
+  margin: 5px 0 !important;
+}
+
+.swal2-text-small {
+  font-size: 20px !important;
+  font-weight: 800 !important;
+  margin: 0 !important;
+}
+

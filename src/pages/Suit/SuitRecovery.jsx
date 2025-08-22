@@ -5,7 +5,10 @@ import DropDown from "../../components/DropDown";
 import TouchButton from "../../components/Buttons/TouchButton";
 import Loader from "../../components/loader/Loader";
 import { useDispatch, useSelector } from "react-redux";
-import { getResourceCode } from "../../redux/resourceSlice";
+import {
+  fetchDynamicResource,
+  getResourceCode,
+} from "../../redux/resourceSlice";
 import TableComponent from "../../components/TableComponent";
 import local from "../../utills/LocalDatabase";
 import { IoIosArrowBack } from "react-icons/io";
@@ -18,39 +21,40 @@ import { LiaBalanceScaleRightSolid } from "react-icons/lia";
 const SuitRecovery = () => {
   const [filterState, setFilterState] = useState({
     filteredall: "",
-    searchFilter: "",
   });
   const [modelCreation, setModelCreation] = useState(false);
   const [PaidShowForm, setPaidShowForm] = useState(false);
   const [hoverIndex, setHoverIndex] = useState(null);
   const [getAllRecoveries, setGetAllRecoveries] = useState([]);
+  const loading = useSelector((state) => state.resource.loading);
+  const dispatch = useDispatch();
 
   const dummyRecoveryData = [
-  {
-    case_no: "CASE001",
-    chit_id: "CHIT001",
-    ticket_no: "TICKET1001",
-    name: "Arun Kumar",
-    amount: 10000,
-    status: "Pending",
-  },
-  {
-    case_no: "CASE002",
-    chit_id: "CHIT002",
-    ticket_no: "TICKET1002",
-    name: "Divya Sharma",
-    amount: 15000,
-    status: "Recovered",
-  },
-  {
-    case_no: "CASE003",
-    chit_id: "CHIT003",
-    ticket_no: "TICKET1003",
-    name: "Suresh Raina",
-    amount: 12000,
-    status: "Pending",
-  },
-];
+    {
+      case_no: "CASE001",
+      chit_id: "CHIT001",
+      ticket_no: "TICKET1001",
+      name: "Arun Kumar",
+      amount: 10000,
+      status: "Pending",
+    },
+    {
+      case_no: "CASE002",
+      chit_id: "CHIT002",
+      ticket_no: "TICKET1002",
+      name: "Divya Sharma",
+      amount: 15000,
+      status: "Recovered",
+    },
+    {
+      case_no: "CASE003",
+      chit_id: "CHIT003",
+      ticket_no: "TICKET1003",
+      name: "Suresh Raina",
+      amount: 12000,
+      status: "Pending",
+    },
+  ];
 
   useEffect(() => {
     setGetAllRecoveries(dummyRecoveryData);
@@ -68,7 +72,26 @@ const SuitRecovery = () => {
       filteredall: chitId,
     }));
   };
-  const loading = useSelector((state) => state.resource.loading);
+  const getSuitRecovery = useSelector((state) =>
+    getResourceCode(state, "getAllRemovedApplication")
+  ) || { data: [] };
+
+  useEffect(() => {
+    if (getSuitRecovery?.data?.length === 0) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllRemovedApplication",
+        })
+      );
+    }
+  }, [dispatch, getSuitRecovery.data.length > 0]);
+
+  // const filterRecovery = getSuitRecovery?.filter((e) => {
+  //   const chitMatch = filterState.filteredall
+  //     ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
+  //     : true;
+  //   return chitMatch;
+  // });
 
   const handleModalOpen = () => {
     setModelCreation(true);
@@ -158,6 +181,7 @@ const SuitRecovery = () => {
 
   return (
     <div>
+      {/* {loadingRedux && <Loader />} */}
       <Card
         sx={{
           background: background_color,
@@ -200,15 +224,10 @@ const SuitRecovery = () => {
                   >
                     <TouchButton error text={"Reset"} onClick={handleReset} />
                   </Box>
-                  <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
+                  <Grid item xl={2} lg={2} md={2} sm={12} xs={12}>
                     <Box
                       sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "2rem",
                         marginTop: 3.4,
-                        float: "right",
-                        marginLeft: "1rem",
                       }}
                     >
                       <TouchButton

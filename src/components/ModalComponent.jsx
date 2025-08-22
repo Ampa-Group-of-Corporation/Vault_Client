@@ -24,6 +24,7 @@ import { BsFillPlusCircleFill } from "react-icons/bs";
 import local from "../utills/LocalDatabase";
 import Swal from "sweetalert2";
 import { background_color } from "../utills/style";
+import dayjs from "dayjs";
 
 const ModalComponent = ({
   open,
@@ -79,6 +80,7 @@ const ModalComponent = ({
   const [consentValue, setConsentValue] = useState("");
   const [mdOpen, setMdOpen] = useState(false);
   const [isIGST, setIsIGST] = useState(false);
+  const [selectedYear, setSelectedYear] = useState(null);
   const initialFormData = {
     chitId: "",
     lotNo: "",
@@ -1082,6 +1084,30 @@ const ModalComponent = ({
     }
   };
 
+  const handleProposedChange = (eOrDate) => {
+    const { name, value } = eOrDate.target;
+
+    if (name === "proposed_date" && value) {
+      const dateValue = dayjs(value);
+      if (dateValue.year() < dayjs().year()) {
+        console.warn("Previous years are not allowed.");
+        return;
+      }
+      setSelectedYear(dateValue);
+      setProposedCreation((prev) => ({
+        ...prev,
+        proposed_date: dateValue.format("YYYY"),
+      }));
+    }
+
+    const parsedValue =
+      name === "amount" || name === "members" ? parseInt(value) : value;
+    setProposedCreation((prevState) => ({
+      ...prevState,
+      [name]: parsedValue,
+    }));
+  };
+
   const handleProposedGroup = async () => {
     try {
       const response = await dispatch(
@@ -1099,20 +1125,21 @@ const ModalComponent = ({
           members: "",
           comments: "",
         });
+        setSelectedYear(null);
       }
     } catch (error) {
       console.error("Error fetching proposed:", error);
     }
   };
 
-  const handleProposedChange = (e) => {
-    const { name, value } = e.target;
-    const parsedValue =
-      name === "amount" || name === "members" ? parseInt(value) : value;
-    setProposedCreation((prevState) => ({
-      ...prevState,
-      [name]: parsedValue,
-    }));
+  const handleCancelproposed = () => {
+    setProposedCreation({
+      proposed_date: "",
+      amount: "",
+      members: "",
+      comments: "",
+    });
+    setSelectedYear(null);
   };
 
   const handleAddInput = () => {
@@ -1609,6 +1636,8 @@ const ModalComponent = ({
           handleClearForm();
           onClose();
         }
+      : selectedProp === "proposedCreation"
+      ? handleCancelproposed
       : onClose;
 
   const getActionHandler = (selectedProp, role, selectedData) => {
@@ -1825,6 +1854,7 @@ const ModalComponent = ({
         // name: `${app.full_name}`,
         name: `${app.full_name}(${app.lot_no})`,
       }));
+      
       setFullName(applicantName);
       setIndividualValue((prev) => ({
         ...prev,
@@ -1967,7 +1997,6 @@ const ModalComponent = ({
 
   const handleAmountChange = (e) => {
     const { name, value } = e.target;
-
     setAmountValues((prev) => ({
       ...prev,
       [name]: value,
@@ -3945,21 +3974,22 @@ const ModalComponent = ({
               <Grid container spacing={2}>
                 <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                   <DateComponent
+                    label="Target Year"
+                    views={["year"]}
+                    format="YYYY"
+                    value={selectedYear || selectedData?.proposed_date}
                     name={"proposed_date"}
-                    label={"Target Date"}
-                    defaultValue={
-                      selectedData?.proposed_date ||
-                      proposedCreation.proposed_date
-                    }
                     onChange={handleProposedChange}
+                    minDate={dayjs("1947-01-01")}
+                    disablePreviousYears={true}
                   />
                 </Grid>
                 <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                   <InputComponent
                     name={"amount"}
                     isLabel
-                    label={"Chit Amonut"}
-                    value={selectedData?.amount || proposedCreation.amount}
+                    label={"Chit Amount"}
+                    value={selectedData?.amount || proposedCreation?.amount}
                     onChange={handleProposedChange}
                     sx={{ colors: "white" }}
                     size={"small"}
@@ -3971,20 +4001,19 @@ const ModalComponent = ({
                     name={"members"}
                     isLabel
                     label={"No of Members"}
-                    value={selectedData?.members || proposedCreation.members}
+                    value={selectedData?.members || proposedCreation?.members}
                     onChange={handleProposedChange}
                     size={"small"}
                     number
                   />
                 </Grid>
                 <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                  <InputComponent
+                  <TextAreaComponent
+                    textAreaLabel={"Comments"}
                     name={"comments"}
-                    isLabel
                     label={"Comments"}
-                    value={selectedData?.comments || proposedCreation.comments}
+                    value={selectedData?.comments || proposedCreation?.comments}
                     onChange={handleProposedChange}
-                    size={"small"}
                   />
                 </Grid>
               </Grid>
