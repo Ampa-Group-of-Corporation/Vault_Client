@@ -9,10 +9,9 @@ import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "../../utills/firebase_config";
 import { notifySuccess } from "../../components/NotificationService/Notification";
 import Cookies from "universal-cookie";
-import { fetchDynamicResource } from "../../redux/resourceSlice";
 import Swal from "sweetalert2";
 import { useDispatch } from "react-redux";
-import Loader from "../../components/loader/Loader"
+import Loader from "../../components/loader/Loader";
 
 const Login = () => {
   const [state, setState] = useState({ emp_id: "", pwd: "", error: "" });
@@ -31,11 +30,19 @@ const Login = () => {
       if (value.length > 5) return;
     }
     if (name === "pwd") {
-      if (!/^\d*$/.test(value)) return; 
-      if (value.length > 6) return;
+      if (!/^[A-Za-z0-9@$&*#]*$/.test(value)) return;
+      if (value.length > 15) return;
     }
     setState({ ...state, [name]: value });
     setEmp_idError({ ...emp_idError, error: "" });
+    if (name === "pwd" && value.length > 0 && state.emp_id.trim() === "") {
+      setEmp_idError({
+        ...emp_idError,
+        error: "Emp ID cannot be blank if password is entered",
+      });
+    } else {
+      setEmp_idError({ ...emp_idError, error: "" });
+    }
     if (state.error) {
       setState({ ...state, error: "" });
     }
@@ -95,73 +102,130 @@ const Login = () => {
       );
     }
   };
-    React.useEffect(() => {
+  React.useEffect(() => {
     document.fonts.ready.then(() => {
       setFontLoaded(true);
     });
   }, []);
 
-  if (!fontLoaded) return <Loader />; 
+  if (!fontLoaded) return <Loader />;
+
   const handleLogInSubmit = async (e) => {
-    setLoading(true);
-    try {
-      const auth_response = await auth_creditials();
-      if (auth_response.status === 200) {
-        const email = auth_response?.data?.email;
-        try {
-          const userCredential = await signInWithEmailAndPassword(
-            auth,
-            auth_response?.data?.email,
-            state.pwd
-          );
-          const user = userCredential.user;
-          if (user) {
-            const idToken = await user.getIdToken();
-            const response = await instance.post("/login", {
-              headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${idToken}`,
-              },
-              body: JSON.stringify({ email }),
-            });
-            if (response) {
-              window.location.href = "/";
-              notifySuccess("Login successfully");
-            }
-          }
-        } catch (firebaseError) {
-          setLoading(false);
-          setState({
-            ...state,
-            error: "Invalid email or password!",
-            pwd: "",
-          });
-          Swal.fire({
-            icon: "error",
-            title: "Login Failed",
-            text: "Password Incorrect please enter Correct Password!",
-            showConfirmButton: false,
-            showCloseButton: true,
-            width: "450px",
-            customClass: {
-              title: "swal2-title-small",
-              popup: "swal2-popup-small",
-              htmlContainer: "swal2-text-small",
+  e.preventDefault();
+  setLoading(true);
+
+  // 1️⃣ Emp ID blank & Password blank
+if (state.emp_id.trim() === "" && state.pwd.trim() === "") {
+  setLoading(false);
+  Swal.fire({
+    icon: "error",
+    title: "Login Failed",
+    text: "Please enter Employee ID and Password.",
+    showConfirmButton: false,
+    showCloseButton: true,
+    width: "450px",
+    customClass: {
+      title: "swal2-title-small",
+      popup: "swal2-popup-small",
+      htmlContainer: "swal2-text-small",
+    },
+  });
+  return;
+}
+
+// 2️⃣ Emp ID blank & Password invalid
+else if (state.emp_id.trim() === "" && !/^[A-Za-z0-9@$&*#]+$/.test(state.pwd)) {
+  setLoading(false);
+  Swal.fire({
+    icon: "error",
+    title: "Login Failed",
+    text: "Employee ID is blank and Password is invalid.",
+    showConfirmButton: false,
+    showCloseButton: true,
+    width: "450px",
+    customClass: {
+      title: "swal2-title-small",
+      popup: "swal2-popup-small",
+      htmlContainer: "swal2-text-small",
+    },
+  });
+  return;
+}
+
+// 3️⃣ Emp ID blank only
+else if (state.emp_id.trim() === "") {
+  setLoading(false);
+  Swal.fire({
+    icon: "error",
+    title: "Login Failed",
+    text: "Please enter Employee ID.",
+    showConfirmButton: false,
+    showCloseButton: true,
+    width: "450px",
+    customClass: {
+      title: "swal2-title-small",
+      popup: "swal2-popup-small",
+      htmlContainer: "swal2-text-small",
+    },
+  });
+  return;
+}
+
+// 4️⃣ Password invalid only
+else if (!/^[A-Za-z0-9@$&*#]+$/.test(state.pwd)) {
+  setLoading(false);
+  Swal.fire({
+    icon: "error",
+    title: "Login Failed",
+    text: "Please enter your Password.",
+    showConfirmButton: false,
+    showCloseButton: true,
+    width: "450px",
+    customClass: {
+      title: "swal2-title-small",
+      popup: "swal2-popup-small",
+      htmlContainer: "swal2-text-small",
+    },
+  });
+  return;
+}
+
+  try {
+    const auth_response = await auth_creditials();
+    if (auth_response.status === 200) {
+      const email = auth_response?.data?.email;
+      try {
+        const userCredential = await signInWithEmailAndPassword(
+          auth,
+          auth_response?.data?.email,
+          state.pwd
+        );
+        const user = userCredential.user;
+        if (user) {
+          const idToken = await user.getIdToken();
+          const response = await instance.post("/login", {
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${idToken}`,
             },
+            body: JSON.stringify({ email }),
           });
+          if (response) {
+            window.location.href = "/";
+            notifySuccess("Login successfully");
+          }
         }
-      }
-    } catch (error) {
-      setLoading(false);
-      if (error.response) {
+      } catch (firebaseError) {
+        setLoading(false);
         setState({
           ...state,
-          error: error.response.data.message || "Something went wrong!",
+          error: "Invalid email or password!",
+          pwd: "",
         });
         Swal.fire({
           icon: "error",
           title: "Login Failed",
-          text: error.response.data.message || "Something went wrong!",
+          text: "Password incorrect. Please enter the correct password!",
           showConfirmButton: false,
           showCloseButton: true,
           width: "450px",
@@ -171,11 +235,14 @@ const Login = () => {
             htmlContainer: "swal2-text-small",
           },
         });
-      } else {
-        console.log("Unexpected error:", error);
       }
     }
-  };
+  } catch (error) {
+    setLoading(false);
+    console.log("Unexpected error:", error);
+  }
+};
+
 
   const handleKeyPress = (e) => {
     if (e.key === "Enter") {
