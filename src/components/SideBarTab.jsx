@@ -31,7 +31,8 @@ const SideBarTab = ({
             background: "rgba(255, 255, 255, 0.13)",
             backdropFilter: "blur(10px)",
             marginTop: 1,
-            height: "75vh",
+            height: "auto",
+            minHeight: "75vh",
             ...sidebarStyle,
           }}
         >
@@ -40,7 +41,7 @@ const SideBarTab = ({
               key={i}
               sx={{
                 width: "100%",
-                minHeight: "75px",
+                minHeight: "65px",
                 display: "flex",
                 justifyContent: "center",
                 alignItems: "center",

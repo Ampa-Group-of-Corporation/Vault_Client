@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import TableComponent from "../../components/TableComponent";
 import { Box, Button, Card, Grid } from "@mui/material";
 import DropDown from "../../components/DropDown";
-import { instance } from "../../utills/instance";
+import  instance  from "../../utills/instance";
 import Loader from "../../components/loader/Loader";
 import { toast } from "react-toastify";
 import moment from "moment";
@@ -14,6 +14,8 @@ import { GiWallet } from "react-icons/gi";
 import { FaAddressCard, FaUser } from "react-icons/fa";
 import { IoIosArrowBack } from "react-icons/io";
 import Helpers from "../../utills/Helpers";
+import TouchButton from "../../components/Buttons/TouchButton";
+import TooltipHover from "../../utills/Tooltip";
 
 const Completed = () => {
   const [allAuctions, setAllAuctions] = useState([]);
@@ -32,7 +34,9 @@ const Completed = () => {
 
   const getAllAuctions = async () => {
     try {
-      const response = await instance.get(`getAllAuctions?is_completed=true`);
+      const response = await instance.get(
+        `getAllAuctions?is_completed=true&limit=1000`
+      );
       if (response.status === 200) {
         setAllAuctions(response.data.data);
       }
@@ -117,6 +121,19 @@ const Completed = () => {
       console.log("error while fecthing winner detail..");
     }
   };
+
+  const [loading, setLoading] = useState(false);
+  const [dropDownValue, setDropDownValue] = useState("");
+  const [hoverIndex, setHoverIndex] = useState(null);
+
+  const filteredData = allAuctions.filter((e) => {
+    const test = dropDownValue
+      ? e.chit_id?.toLowerCase().includes(dropDownValue?.toLowerCase())
+      : true;
+    return test;
+  });
+  const getAuctionItem = (row) =>
+    filteredData?.find((item) => row === item.auction_id);
   const heading = [
     { id: 1, head: "id", change: (e) => "S.No", transform: (e, i) => i },
     { id: 2, head: "chit_id" },
@@ -124,41 +141,54 @@ const Completed = () => {
     { id: 4, head: "auction_winner" },
     {
       id: 5,
-      head: "auction_date",
-      transform: (e) => {
-        return moment(e).utc().format("DD-MM-YYYY");
+      head: "auction_id",
+      change: () => "Auction Date",
+      transform: (row) => {
+        const auctionItem = getAuctionItem(row);
+        return !auctionItem?.delayed_auction_date
+          ? moment(auctionItem?.auction_date).format("DD-MM-YYYY")
+          : "";
       },
     },
-    { id: 6, head: "auction_status" },
-    // { id: 6, head: "auction_winner" },
-    // { id: 7, head: "bid_amount" },
-    // { id: 8, head: "price_amount" },
-    // { id: 9, head: "amount" },
-    // { id: 10, head: "company_commission" },
-    // { id: 11, head: "ins_devidened" },
+    {
+      id: 6,
+      head: "auction_id",
+      change: () => "Delayed Auction Date",
+      transform: (row) => {
+        const auctionItem = getAuctionItem(row);
+        return auctionItem?.delayed_auction_date
+          ? moment(auctionItem.delayed_auction_date).format("DD-MM-YYYY")
+          : "";
+      },
+    },
+    { id: 7, head: "auction_status" },
   ];
-  const [loading, setLoading] = useState(false);
-  const [dropDownValue, setDropDownValue] = useState("");
-  const filteredData = allAuctions.filter((e) => {
-    const test = dropDownValue
-      ? e.chit_id?.toLowerCase().includes(dropDownValue?.toLowerCase())
-      : true;
-    return test;
-  });
-  const [hoverIndex, setHoverIndex] = useState(null);
 
   const auction_details_arr = [
     {
       icon: (
-        <FaUser size={hoverIndex === 0 ? 25 : 20} color="rgb(228, 187, 109)" />
+        <TooltipHover
+          title={"Auction Basic Details"}
+          icon={
+            <FaUser
+              size={hoverIndex === 0 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
+        />
       ),
       name: "auction_basic_details",
     },
     {
       icon: (
-        <FaAddressCard
-          size={hoverIndex === 1 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Participants Details"}
+          icon={
+            <FaAddressCard
+              size={hoverIndex === 1 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "participants_details",
@@ -167,9 +197,14 @@ const Completed = () => {
 
     {
       icon: (
-        <GiWallet
-          size={hoverIndex === 2 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Winner Details"}
+          icon={
+            <GiWallet
+              size={hoverIndex === 2 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "winner_details",
@@ -178,9 +213,14 @@ const Completed = () => {
 
     {
       icon: (
-        <PiWalletFill
-          size={hoverIndex === 3 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Auction Rejected Tender"}
+          icon={
+            <PiWalletFill
+              size={hoverIndex === 3 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "auction_rejected_tender",
@@ -188,9 +228,14 @@ const Completed = () => {
     },
     {
       icon: (
-        <MdFamilyRestroom
-          size={hoverIndex === 4 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Special Member Permissions"}
+          icon={
+            <MdFamilyRestroom
+              size={hoverIndex === 4 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "special_member_permissions",
@@ -306,12 +351,12 @@ const Completed = () => {
                 }}
               >
                 <div style={{ paddingTop: "27px" }}>
-                  <Button
+                  <TouchButton
+                    error
                     variant="contained"
                     onClick={() => setDropDownValue("")}
-                  >
-                    Reset
-                  </Button>
+                    text={"Reset"}
+                  />
                 </div>
               </Grid>
             </Grid>

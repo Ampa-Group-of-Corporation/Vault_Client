@@ -88,7 +88,7 @@ main .menu:hover,
 main .menu:active,
 main .mobile-menu:hover,
 main .mobile-menu:active {
-  width: 200px;
+  width: 225px;
   border-radius: 0 var(--radius) var(--radius) 0;
 }
 .dashboard-container .menu .avatar {
@@ -96,7 +96,7 @@ main .mobile-menu:active {
   align-items: center;
   gap: 1px;
   margin: 10px;
-  height: 139px;
+  height: 110px;
 }
 .dashboard-container .menu .avatar .thumb {
   border-radius: 50%;

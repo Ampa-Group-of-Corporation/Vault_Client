@@ -19,15 +19,16 @@ import { MdFamilyRestroom } from "react-icons/md";
 import DropDown from "../../components/DropDown";
 import SearchComponent from "../../components/SearchComponent";
 import { useDispatch, useSelector } from "react-redux";
-import Helpers from "../../utills/Helpers";
 import Loader from "../../components/loader/Loader";
 import { fetchDynamicResource } from "../../redux/resourceSlice";
 import ApplicationForm from "../../components/ApplicationForm";
 import TableComponent from "../../components/TableComponent";
 import local from "../../utills/LocalDatabase";
+import TouchButton from "../../components/Buttons/TouchButton";
 
 export default function GetSingleChit() {
   const { id } = useParams();
+  // const {chit_id}=id
   const [hoverIndex, setHoverIndex] = useState(null);
   const [showForm, setShowForm] = useState(false);
   const dispatch = useDispatch();
@@ -46,7 +47,7 @@ export default function GetSingleChit() {
     if (!getAllBranch) {
       dispatch(fetchDynamicResource({ resourceType: "getAllBranches" }));
     }
-  }, [getAllBranch]);
+  }, [dispatch,getAllBranch]);
 
   const branch = getAllBranch?.branches?.map((item) => ({
     id: item?.id,
@@ -58,8 +59,12 @@ export default function GetSingleChit() {
       const response = await dispatch(
         fetchDynamicResource({
           resourceType: `getAllApplicationByChitId?chit_id=${id}`,
+          // params:{
+          //   chit_id:id
+          // }
         })
       );
+      
       setSelectedChitList([response.payload.data]);
     } catch (e) {
       console.log(e);
@@ -130,7 +135,10 @@ export default function GetSingleChit() {
     try {
       const response = await dispatch(
         fetchDynamicResource({
-          resourceType: `getAllApplicationByChitId?chit_id=${id}`,
+          resourceType: `getAllApplicationByChitId`,
+          params:{
+            chit_id:id
+          }
         })
       );
       if (response?.payload?.data) {
@@ -152,7 +160,9 @@ export default function GetSingleChit() {
   }, []);
   
   const foremanApplication = selectedChitList[0]?.foremanApplications || [];
+
   const filteredApp =
+    //  selectedChitList[0]?.filter(
     selectedChitList[0]?.applications?.filter(
       (app) =>
         app?.app_status !== "Application Transfered" &&
@@ -286,50 +296,24 @@ export default function GetSingleChit() {
                           onChange={handleSearch}
                         />
                       </Grid>
-                      <Box
-                        sx={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "2rem",
-                        }}
-                      >
-                        <Button
-                          variant="contained"
+                      <Box sx={{ display: "flex", alignItems: "center", gap: "2rem", marginTop: 5 }}>
+                        <TouchButton
+                          error
+                          text={"Reset"}
                           onClick={handleReset}
-                          sx={{
-                            marginTop: 5,
-                            background: "red",
-                            "&:hover": {
-                              background: "red",
-                            },
-                          }}
-                        >
-                          Reset
-                        </Button>
+                        />
                       </Box>
                     </Grid>
-                    {loadingRedux ? (
-                      <Dialog
-                        open={true}
-                        sx={{
-                          "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
-                            backgroundColor: "#ffffff4f",
-                          },
-                        }}
-                      >
-                        <Loader />
-                      </Dialog>
-                    ) : (
                       <TableComponent
                         heading={local.getsingleappHeading}
                         rows={applicationChitMatch}
                         openModal
+                        loading={loadingRedux}
                         selectedData={(e) => {
                           setSelectedRowData(e);
                           setShowForm(true);
                         }}
                       />
-                    )}
                   </Box>
                 </>
               )}

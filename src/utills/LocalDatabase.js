@@ -150,10 +150,6 @@ const surety_type = [
     name: "others",
   },
 ];
-const pricedType = [
-  { id: 1, name: "Non-Priced" },
-  { id: 2, name: "Priced" },
-];
 const otherstype = [
   { id: 1, name: "bank_guarantee" },
   { id: 2, name: "own_signature" },
@@ -166,8 +162,8 @@ const employeeType = [
   { id: 2, name: "private_sector" },
 ];
 const finalSecurityDrop = [
-  { id: 1, name: "house_property(terraced)" },
-  { id: 2, name: "house_property(tiled)" },
+  { id: 1, name: "house_property_terraced" },
+  { id: 2, name: "house_property_tiled" },
   { id: 3, name: "vacant_site" },
   { id: 4, name: "flat_apartment" },
   { id: 5, name: "commercial_property" },
@@ -179,8 +175,8 @@ const PropertySecurityDrop = [
   { id: 5, name: "commercial_property" },
 ];
 const finalSecurity = [
-  "house_property(terraced)",
-  "house_property(tiled)",
+  "house_property_terraced",
+  "house_property_tiled",
   "vacant_site",
   "flat_apartment",
   "commercial_property",
@@ -213,6 +209,8 @@ const paidHeadings = [
   { id: 2, head: "Amount" },
   { id: 3, head: "Details" },
 ];
+
+
 const paidDetails = [];
 
 const commonApplicationLabels = [
@@ -244,10 +242,14 @@ const chargeTypes = [
 ];
 const modeOfPayment = [
   { id: 1, name: "Cash" },
-  { id: 1, name: "Cheque" },
-  { id: 1, name: "NEFT" },
-  { id: 1, name: "IMPS" },
-  { id: 1, name: "Prize Money Adjustment" },
+  { id: 2, name: "Cheque" },
+  { id: 3, name: "NEFT" },
+  { id: 4, name: "IMPS" },
+  { id: 5, name: "Prize Money Adjustment" },
+];
+const recoveryType = [
+  { id: 1, name: "Amount by Court" },
+  { id: 2, name: "Amount by Register Office" },
 ];
 const depositBank = [
   { id: 1, name: "Karur Vice Bank" },
@@ -454,27 +456,17 @@ const duration = [
   { id: 3, name: "fortnight" },
 ];
 
-const mainModule = [
-  { id: 1, name: "Chit" },
-  { id: 2, name: "Accounts" },
-  { id: 3, name: "Statutory" },
-  // { id: 4, name: "Banking" },
-];
-const SubModule = [
-  { id: 1, name: "Application" },
-  { id: 2, name: "Development" },
-  { id: 3, name: "Group" },
-  { id: 4, name: "Ledger" },
-  { id: 5, name: "Receipt" },
-];
-const ExportType = [
-  { id: 1, name: "PDF" },
-  { id: 2, name: "XLS" },
-];
 const Reports = [
   {
     category: "Application",
     items: [{ id: 1, name: "Application List" }],
+  },
+  {
+    category: "Account Transation",
+    items: [
+      { id: 1, name: "Closing Balance" },
+      { id: 2, name: "General Ledger" },
+    ],
   },
   {
     category: "Development",
@@ -522,35 +514,6 @@ const Reports = [
     ],
   },
 ];
-const allAplicationHeading = [
-  { id: 1, head: "id" },
-  { id: 2, head: "lot_no" },
-  { id: 3, head: "branch" },
-  { id: 4, head: "chit_id" },
-  { id: 5, head: "full_name", change: () => "Member Name" },
-  { id: 6, head: "ins_no" },
-  { id: 7, head: "lot_no" },
-  { id: 8, head: "ins_due" },
-];
-const paidHeading = [
-  { id: 1, head: "id" },
-  { id: 2, head: "lot_no" },
-  {
-    id: 3,
-    head: "ins_paid_date",
-    change: () => "Paid Date",
-    transform: (e) => {
-      return moment(e).utc().format("DD-MM-YYYY");
-    },
-  },
-  { id: 4, head: "branch" },
-  { id: 5, head: "chit_id" },
-  { id: 6, head: "full_name", change: () => "Member Name" },
-  { id: 7, head: "ins_due", change: () => "Amount" },
-  { id: 8, head: "ins_paid" },
-  { id: 9, head: "ins_status", change: () => "Status" },
-  { id: 10, head: "ins_approval_status", change: () => "Approval Status" },
-];
 const suretyHeadings = [
   { id: 1, head: "s_no" },
   { id: 2, head: "full_name" },
@@ -561,30 +524,6 @@ const suretyHeadings = [
   { id: 8, head: "first_level_status" },
   { id: 9, head: "final_level_status" },
   { id: 7, head: "created_by" },
-];
-
-const reConsiderHeadings = [
-  { id: 1, head: "id" },
-  { id: 2, head: "lot_no" },
-  { id: 3, head: "chit_id" },
-  { id: 4, head: "branch" },
-  {
-    id: 5,
-    head: "full_name",
-    change: (e) => {
-      return (e.full_name = "Name");
-    },
-  },
-  { id: 6, head: "customer_type" },
-  {
-    id: 8,
-    head: "created_by",
-    transform: (e) => {
-      return Helpers.transformString(e);
-    },
-  },
-  { id: 8, head: "app_status" },
-  { id: 9, head: "reconsider_reason" },
 ];
 
 const transferCreation = [
@@ -598,9 +537,24 @@ const transferCreation = [
     change: (e) => {
       return (e.amount = "Total Amount");
     },
+    transform: (e) => {
+      return Helpers.priceFormate(e);
+    },
   },
-  { id: 6, head: "received_amount" },
-  { id: 7, head: "remaining_amount" },
+  {
+    id: 6,
+    head: "received_amount",
+    transform: (e) => {
+      return Helpers.priceFormate(e);
+    },
+  },
+  {
+    id: 7,
+    head: "remaining_amount",
+    transform: (e) => {
+      return Helpers.priceFormate(e);
+    },
+  },
   { id: 8, head: "duration" },
   {
     id: 9,
@@ -642,13 +596,28 @@ const removalCreation = [
     },
   },
   { id: 6, head: "duration" },
-  { id: 8, head: "received_amount" },
-  { id: 7, head: "remaining_amount" },
+  {
+    id: 8,
+    head: "received_amount",
+    transform: (e) => {
+      return Helpers.priceFormate(e);
+    },
+  },
+  {
+    id: 7,
+    head: "remaining_amount",
+    transform: (e) => {
+      return Helpers.priceFormate(e);
+    },
+  },
   {
     id: 9,
     head: "amount",
     change: (e) => {
       return (e.amount = "Total Amount");
+    },
+    transform: (e) => {
+      return Helpers.priceFormate(e);
     },
   },
   {
@@ -658,6 +627,25 @@ const removalCreation = [
       return (e.removal_status = "Status");
     },
   },
+];
+
+const suitRecoveryHeading = [
+  {
+    id: 1,
+    head: "s_no",
+    transform: (e, index) => {
+      return index + 1;
+    },
+    change: (e) => {
+      return (e = "S.No");
+    },
+  },
+  { id: 2, head: "case_no" },
+  { id: 3, head: "chit_id" },
+  { id: 4, head: "ticket_no" },
+  { id: 5, head: "name" },
+  { id: 6, head: "amount" },
+  { id: 7, head: "status" },
 ];
 
 const formattedData = [
@@ -790,17 +778,7 @@ const formattedData = [
     name: "Tom",
   },
 ];
-const rejectedHeadings = [
-  { id: 1, head: "id" },
-  { id: 1, head: "lot_no" },
-  { id: 2, head: "branch" },
-  { id: 3, head: "chit_id" },
-  { id: 4, head: "applicant_id" },
-  { id: 5, head: "full_name" },
-  { id: 6, head: "created_by" },
-  { id: 7, head: "updated_by" },
-  { id: 8, head: "reject_reason" },
-];
+
 const suretyDetailsList = [
   {
     applicant_id: "AP12345",
@@ -848,7 +826,9 @@ const suretyDetailsList = [
   },
 ];
 const getsingleappHeading = [
-  { id: 1, head: "id" ,
+  {
+    id: 1,
+    head: "id",
     transform: (e, index) => {
       return index + 1;
     },
@@ -940,19 +920,6 @@ const paymentDummyData = [
     status: "Paid",
     payment_type: "Cheque",
   },
-];
-
-const paymentDummyHeading = [
-  { id: 1, head: "branch" },
-  { id: 2, head: "due_date" },
-  { id: 3, head: "auction" },
-  { id: 4, head: "chit_id" },
-  { id: 5, head: "ticket" },
-  { id: 6, head: "member_name" },
-  { id: 7, head: "prized" },
-  { id: 8, head: "total_pay_amount" },
-  { id: 9, head: "status" },
-  { id: 10, head: "payment_type" },
 ];
 
 const paymentTrackHeading = [
@@ -1082,25 +1049,39 @@ const paymentPaidData = [
     comments: "Cash payment received",
   },
 ];
-const paymentPaidTitles = [
-  { id: 1, head: "due_date" },
-  { id: 2, head: "transaction_date" },
-  { id: 3, head: "chit_id" },
-  { id: 4, head: "ticket_no" },
-  { id: 5, head: "member_name" },
-  { id: 6, head: "auction_no" },
-  { id: 7, head: "prize_amount" },
-  { id: 8, head: "gst" },
-  { id: 9, head: "settlement" },
-  { id: 10, head: "due_amount" },
-  { id: 11, head: "amount_paid" },
-  { id: 12, head: "comments" },
+const allState = [
+  { id: 1, name: "Andhra Pradesh" },
+  { id: 2, name: "Arunachal Pradesh" },
+  { id: 3, name: "Assam" },
+  { id: 4, name: "Bihar" },
+  { id: 5, name: "Chhattisgarh" },
+  { id: 6, name: "Goa" },
+  { id: 7, name: "Gujarat" },
+  { id: 8, name: "Haryana" },
+  { id: 9, name: "Himachal Pradesh" },
+  { id: 10, name: "Jharkhand" },
+  { id: 11, name: "Karnataka" },
+  { id: 12, name: "Kerala" },
+  { id: 13, name: "Madhya Pradesh" },
+  { id: 14, name: "Maharashtra" },
+  { id: 15, name: "Manipur" },
+  { id: 16, name: "Meghalaya" },
+  { id: 17, name: "Mizoram" },
+  { id: 18, name: "Nagaland" },
+  { id: 19, name: "Odisha" },
+  { id: 20, name: "Punjab" },
+  { id: 21, name: "Rajasthan" },
+  { id: 22, name: "Sikkim" },
+  { id: 23, name: "Tamil Nadu" },
+  { id: 24, name: "Telangana" },
+  { id: 25, name: "Tripura" },
+  { id: 26, name: "Uttar Pradesh" },
+  { id: 27, name: "Uttarakhand" },
+  { id: 28, name: "West Bengal" },
 ];
+
 export default {
   installList,
-  ExportType,
-  paymentPaidTitles,
-  paymentDummyHeading,
   paymentPaidData,
   paymentTrackHeading,
   paymentDummyData,
@@ -1110,18 +1091,12 @@ export default {
   suretyDetailsList,
   transferCreation,
   removalCreation,
-  reConsiderHeadings,
-  rejectedHeadings,
   formattedData,
-  mainModule,
-  paidHeading,
   Reports,
-  SubModule,
   duration,
   chargesList,
   PropertySecurityDrop,
   trackDummyData,
-  allAplicationHeading,
   trackStatus,
   getAllSuretyMembers,
   installmentDues,
@@ -1133,7 +1108,6 @@ export default {
   suretyDataType,
   dropdown,
   surety_type,
-  pricedType,
   otherstype,
   employeeType,
   finalSecurity,
@@ -1149,6 +1123,7 @@ export default {
   paymentMode,
   chargeTypes,
   modeOfPayment,
+  recoveryType,
   depositBank,
   heading,
   propertyTypes,
@@ -1167,5 +1142,7 @@ export default {
   branchList,
   empheadings,
   Branch,
+  allState,
   mainType,
+  suitRecoveryHeading,
 };

@@ -19,7 +19,7 @@ import {
   Box,
   Grid,
   Checkbox,
-  useTheme
+  useTheme,
 } from "@mui/material";
 import Loader from "./loader/Loader";
 import DropDown from "./DropDown";
@@ -29,6 +29,7 @@ import SubmitButton from "./Buttons/SubmitButton";
 import dayjs from "dayjs";
 import CheckBoxComponent from "./CheckBoxComponent";
 import EmptyComponent from "./EmptyComponent";
+import TouchButton from "./Buttons/TouchButton";
 
 const StyledTableContainer = styled(TableContainer)`
   &::-webkit-scrollbar {
@@ -66,8 +67,14 @@ const TableComponent = ({
   setSelectedRowData,
   checkedArray = [],
   checkString,
-  selectedCheckRowData,
-  onClick
+  onClick,
+  checkBoxDisabled,
+  loading
+  // currentPage,
+  // limit,
+  // totalPages,
+  // onPageChange,
+  // onLimitChange
 }) => {
   const [currentPage, setCurrentPage] = React.useState(1);
   const [rowsPerPage, setRowsPerPage] = React.useState(5);
@@ -77,12 +84,28 @@ const TableComponent = ({
   });
   const result = checkedArray?.map((e) => e[checkString]);
   const [selected, setSelected] = React.useState([]);
+  const [showEmptyState, setShowEmptyState] = React.useState(false);
   const [filters, setFilters] = React.useState({
     search: "",
     dropdown: {},
     date: {},
   });
   const theme = useTheme();
+
+  React.useEffect(() => {
+    let timer;
+    if (!loading) {
+      timer = setTimeout(() => {
+        setShowEmptyState(true);
+      }, 800); 
+    } else {
+      setShowEmptyState(false);
+    }
+
+    return () => {
+      if (timer) clearTimeout(timer);
+    };
+  }, [loading]);
   React.useEffect(() => {
     if (result) {
       setSelected(result);
@@ -106,6 +129,17 @@ const TableComponent = ({
       date: { ...prev.date, [key]: value },
     }));
   };
+
+  //  const checkBoxDisabledArray = checkBoxDisabled?.map((item) => {
+  //   item.installment_dues?.forEach((due) => {
+  //     due.ins_final_approval = true;
+  //   });
+  //   return item; // Return the updated item
+  // });
+  const allFinalApprovals = checkBoxDisabled?.map((row) =>
+    row.installment_dues?.map((due) => due.ins_final_approval)
+  );
+
   const filteredRows =
     rows?.filter((row) => {
       const searchFilters =
@@ -129,7 +163,6 @@ const TableComponent = ({
           return rowYear === filterYear;
         }) ?? true;
 
-      const totalPages = Math.ceil(rows.length / rowsPerPage);
       return searchFilters && dropdownFilters && dateFilters;
     }) || [];
 
@@ -140,35 +173,82 @@ const TableComponent = ({
       date: {},
     });
   };
+
   const totalPages = Math.ceil(filteredRows?.length / rowsPerPage);
 
   const handlePageChange = (newPage) => {
     setCurrentPage(newPage);
   };
+
   const handleSort = (key) => {
     let direction = "asc";
-
     if (sortConfig.key === key && sortConfig.direction === "asc") {
       direction = "desc";
     } else if (sortConfig.key === key && sortConfig.direction === "desc") {
       direction = "asc";
     }
-
     setSortConfig({ key, direction });
   };
 
   const sortedFilteredRows = React.useMemo(() => {
-    if (sortConfig.key) {
-      return [...filteredRows].sort((a, b) => {
-        if (a[sortConfig.key] < b[sortConfig.key])
-          return sortConfig.direction === "asc" ? -1 : 1;
-        if (a[sortConfig.key] > b[sortConfig.key])
-          return sortConfig.direction === "asc" ? 1 : -1;
-        return 0;
-      });
-    }
-    return filteredRows;
+    if (!sortConfig.key) return filteredRows;
+
+    const parseChitId = (value) => {
+      if (!value) return 0;
+
+      const match = String(value).match(/([0-9.]+)\s*([klc])?/i);
+      if (!match) return 0;
+
+      let [_, numberPart, suffix] = match;
+      let num = parseFloat(numberPart);
+
+      if (isNaN(num)) return 0;
+
+      switch (suffix?.toLowerCase()) {
+        case "k":
+          num *= 1_000;
+          break;
+        case "l":
+          num *= 100_000;
+          break;
+        case "c":
+          num *= 10_000_000;
+          break;
+        default:
+          break; // no suffix, number stays the same
+      }
+
+      return num;
+    };
+
+    return [...filteredRows].sort((a, b) => {
+      const valA = a[sortConfig.key];
+      const valB = b[sortConfig.key];
+
+      if (sortConfig.key === "chit_id") {
+        const numA = parseChitId(valA);
+        const numB = parseChitId(valB);
+
+        return sortConfig.direction === "asc" ? numA - numB : numB - numA;
+      }
+
+      const aVal = valA ?? "";
+      const bVal = valB ?? "";
+
+      const isNumeric = !isNaN(aVal) && !isNaN(bVal);
+
+      if (isNumeric) {
+        return sortConfig.direction === "asc"
+          ? Number(aVal) - Number(bVal)
+          : Number(bVal) - Number(aVal);
+      }
+
+      return sortConfig.direction === "asc"
+        ? String(aVal).localeCompare(String(bVal))
+        : String(bVal).localeCompare(String(aVal));
+    });
   }, [filteredRows, sortConfig]);
+
   const paginatedRows = sortedFilteredRows.slice(
     (currentPage - 1) * rowsPerPage,
     currentPage * rowsPerPage
@@ -178,6 +258,7 @@ const TableComponent = ({
     setRowsPerPage(parseInt(event.target.value, 10));
     setCurrentPage(1);
   };
+
   const getSelectedData = (data) => {
     if (openModal) selectedData(data);
   };
@@ -255,12 +336,11 @@ const TableComponent = ({
             filterOptions?.searchFields?.length ||
             filterOptions?.datePickerFields?.length) > 0 && (
             <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
-              <SubmitButton text={"Reset"} onClick={handleReset} />
+              <TouchButton error text={"Reset"} onClick={handleReset} />
             </Grid>
           )}
         </Grid>
       </Box>
-
       <StyledTableContainer
         component={Paper}
         className="custom-scrollbar"
@@ -317,12 +397,16 @@ const TableComponent = ({
               filterOptions?.searchFields?.length ||
               filterOptions?.datePickerFields?.length) > 0 && (
               <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
-                <SubmitButton text={"Reset"} onClick={handleReset} />
+                <TouchButton error text={"Reset"} onClick={handleReset} />
               </Grid>
             )}
           </Grid>
         </Box>
-        <Table stickyHeader aria-label="sticky table">
+        <>
+        {loading ? (
+          <Loader/>
+        ):(
+          <Table stickyHeader aria-label="sticky table">
           <TableHead>
             <TableRow>
               {heading?.map((item, index) => {
@@ -379,6 +463,7 @@ const TableComponent = ({
                               }
                               onChange={handleSelectAll}
                               onClick={(e) => e.stopPropagation()}
+                              // disabled={true}
                             />
                           )}
                           S.No
@@ -521,6 +606,8 @@ const TableComponent = ({
                                 handleSelectRow(row, row[checkString])
                               }
                               onClick={(e) => e.stopPropagation()}
+                              disabled={allFinalApprovals}
+                              index={rowIndex}
                             />
                           )}
                           <Typography sx={{ padding: "0.5rem" }}>
@@ -579,7 +666,7 @@ const TableComponent = ({
                   ))}
                 </TableRow>
               ))
-            ) : (
+            ) : showEmptyState ? (
               <TableRow
                 sx={{
                   "&:last-child td, &:last-child th": {
@@ -607,9 +694,55 @@ const TableComponent = ({
                   <EmptyComponent />
                 </TableCell>
               </TableRow>
+            ) : (
+              <TableRow
+                sx={{
+                  "&:last-child td, &:last-child th": {
+                    borderBottom: "0.5px solid rgb(255 255 255 / 50%)",
+                  },
+                  "&:nth-of-type(odd)": {
+                    backgroundColor: "rgba(255,255,255,0.07)",
+                  },
+                }}
+              >
+                <TableCell
+                  colSpan={heading?.length}
+                  style={{
+                    textAlign: "center",
+                    padding: "16px",
+                    color: "#e5e5e5",
+                    fontSize: "14px",
+                    fontFamily: "Garet",
+                    minHeight: "200px",
+                    verticalAlign: "middle",
+                  }}
+                >
+                  <div style={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    minHeight: '150px',
+                    opacity: 0.7,
+                    flexDirection: 'column',
+                    gap: '10px'
+                  }}>
+                    <div>Fetching data...</div>
+                    <div style={{
+                      width: '20px',
+                      height: '20px',
+                      border: '2px solid #e5e5e5',
+                      borderTop: '2px solid transparent',
+                      borderRadius: '50%',
+                      animation: 'spin 1s linear infinite'
+                    }}></div>
+                  </div>
+                </TableCell>
+              </TableRow>
             )}
           </TableBody>
         </Table>
+        )}
+        </>
       </StyledTableContainer>
       {!selectedPagination && (
         <Box
@@ -623,19 +756,20 @@ const TableComponent = ({
             fontWeight: 400,
             color: "whitesmoke",
             gap: "0.5rem",
-            width:"auto",
-            [theme.breakpoints.down(650)]:{
-              flexDirection:"column",
-              marginTop:"1rem",
-              gap:"1rem"
-            }
+            width: "auto",
+            [theme.breakpoints.down(650)]: {
+              flexDirection: "column",
+              marginTop: "1rem",
+              gap: "1rem",
+            },
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
             <Typography variant="body2">Rows per page:</Typography>
             <Select
-              value={rowsPerPage}
+              // value={limit} onChange={(e) => onLimitChange(Number(e.target.value))}
               onChange={handleRowsPerPageChange}
+              value={rowsPerPage}
               variant="outlined"
               size="small"
               sx={{
@@ -662,6 +796,7 @@ const TableComponent = ({
           <Pagination
             currentPage={currentPage}
             totalPages={totalPages}
+            // onPageChange={onPageChange}
             onPageChange={handlePageChange}
           />
         </Box>

@@ -27,15 +27,24 @@ import local from "../utills/LocalDatabase";
 import PaymentDues from "../pages/Payment/Dues";
 import PaymentPaid from "../pages/Payment/Paid";
 import Surety from "../pages/Payment/Surety";
-import Analaytics from "../pages/CEO/Analytics";
+import Analytics from "../pages/CEO/Analytics";
 import PendingList from "../pages/CEO/Pending";
 import CanvasserPerform from "../pages/CEO/CanvasserPerform";
 import Payment from "../pages/CEO/Payment";
 import Collection from "../pages/CEO/Collection";
 import DeRate from "../pages/CEO/DefaultRate";
-import Business from "../pages/CEO/Business"
+import Business from "../pages/CEO/Business";
 import SuitRecovery from "../pages/Suit/SuitRecovery";
 import SuitRemoval from "../pages/Suit/SuitRemoval";
+import IndividualPaid from "../pages/Individual/Charge";
+import Banking from "../pages/Banking/Banking";
+import LegalIssue from "../pages/CEO/LegalIssue";
+
+const buildPrivateRoute = (path, element, allowedRoles) => ({
+  path,
+  element: <PrivateRoute allowedRoles={allowedRoles}>{element}</PrivateRoute>,
+});
+
 const Router = () => {
   return useRoutes([
     { path: "/login", element: <Login /> },
@@ -48,312 +57,139 @@ const Router = () => {
         // { path: "groupSeries", element: <GroupSeries /> },
         { path: "/", element: <Home /> },
         { path: "/changePassword", element: <ChangePassword /> },
-        { path: "/ceo/analytics", element: <Analaytics/> },
+        { path: "/ceo/analytics", element: <Analytics/> },
         { path: "/ceo/pendings", element: <PendingList/> },
         { path: "/ceo/canvasserperform", element: <CanvasserPerform /> },
         { path: "/ceo/payments", element: <Payment /> },
         { path: "/ceo/collection", element: <Collection /> },
         { path: "/ceo/defaultrate", element: <DeRate /> },
         { path: "/ceo/business", element: <Business/>},
-        {
-          path: "development/application",
-          element: (
-            <PrivateRoute
-              allowedRoles={[
-                ...local.development,
-                ...local.individual[1],
-                ...local.collection,
-                ...local.auction,
-                ...local.adminResource,
-              ]}
-            >
-              <Application />
-            </PrivateRoute>
-          ),
-        },
-        {
-          path: "development/groups/:id",
-          element: (
-            <PrivateRoute
-              allowedRoles={[
-                ...local.development,
-                ...local.individual[1],
-                ...local.collection,
-                ...local.auction,
-                ...local.adminResource,
-              ]}
-            >
-              <GetSingleChit />
-            </PrivateRoute>
-          ),
-        },
-        {
-          path: "development/groups",
-          element: (
-            <PrivateRoute
-              allowedRoles={[
-                ...local.development,
-                ...local.individual[1],
-                ...local.collection,
-                ...local.auction,
-                ...local.adminResource,
-              ]}
-            >
-              <Groups />
-            </PrivateRoute>
-          ),
-        },
-        {
-          path: "development/proposed",
-          element: (
-            <PrivateRoute
-              allowedRoles={[
-                ...local.development,
-                ...local.individual[1],
-                ...local.collection,
-                ...local.auction,
-                ...local.adminResource,
-              ]}
-            >
-              <Proposed />
-            </PrivateRoute>
-          ),
-        },
-        {
-          path: "development/reports",
-          element: (
-            <PrivateRoute
-              allowedRoles={[
-                ...local.development,
-                ...local.individual[1],
-                ...local.collection,
-                ...local.auction,
-                ...local.adminResource,
-              ]}
-            >
-              <Reports />
-            </PrivateRoute>
-          ),
-        },
-        {
-          path: "development/branch",
-          element: (
-            <PrivateRoute allowedRoles={[...local.adminResource]}>
-              <Branch />
-            </PrivateRoute>
-          ),
-        },
+        { path: "/ceo/legalissue", element: <LegalIssue/>},
+        { path: "/banking", element:<Banking/>},
 
-        {
-          path: "/collection/dues",
-          element: (
-            <PrivateRoute
-              allowedRoles={[
-                ...local.collection,
-                ...local.development,
-                ...local.auction,
-              ]}
-            >
-              <Dues />
-            </PrivateRoute>
-          ),
-        },
-        {
-          path: "/collection/paid",
-          element: (
-            <PrivateRoute
-              allowedRoles={[
-                ...local.collection,
-                ...local.development,
-                ...local.auction,
-              ]}
-            >
-              <Paid />
-            </PrivateRoute>
-          ),
-        },
-        {
-          path: "/payment/dues",
-          element: (
-            <PrivateRoute
-              allowedRoles={[
-                ...local.payment,
-                ...local.development,
-                ...local.auction,
-              ]}
-            >
-              <PaymentDues />
-            </PrivateRoute>
-          ),
-        },
-        {
-          path: "/payment/paid",
-          element: (
-            <PrivateRoute
-              allowedRoles={[
-                ...local.payment,
-                ...local.development,
-                ...local.auction,
-              ]}
-            >
-              <PaymentPaid />
-            </PrivateRoute>
-          ),
-        },
-        {
-          path: "auction/future",
-          element: (
-            <PrivateRoute
-              allowedRoles={[
-                ...local.auction,
-                ...local.collection,
-                ...local.development,
-              ]}
-            >
-              <Future />
-            </PrivateRoute>
-          ),
-        },
-        {
-          path: "auction/completed",
-          element: (
-            <PrivateRoute
-              allowedRoles={[
-                ...local.auction,
-                ...local.collection,
-                ...local.development,
-              ]}
-            >
-              <Completed />
-            </PrivateRoute>
-          ),
-        },
-        {
-          path: "suit/recovery",
-          element: (
-            <PrivateRoute
-              allowedRoles={[
-                ...local.auction,
-                ...local.collection,
-                ...local.development,
-                ...local.suitRecovery,
-              ]}
-            >
-              <SuitRecovery />
-            </PrivateRoute>
-          ),
-        },
-        {
-          path: "suit/removal",
-          element: (
-            <PrivateRoute
-              allowedRoles={[
-                ...local.auction,
-                ...local.collection,
-                ...local.development,
-                ...local.suitRecovery,
-              ]}
-            >
-              <SuitRemoval />
-            </PrivateRoute>
-          ),
-        },
-        {
-          path: "/hr/employeeprofile",
-          element: (
-            <PrivateRoute
-              allowedRoles={[
-                ...local.humanResource,
-                ...local.development,
-                ...local.individual[1],
-                ...local.collection,
-                ...local.auction,
-                ...local.adminResource,
-              ]}
-            >
-              <EmployeeProfile />
-            </PrivateRoute>
-          ),
-        },
-        {
-          path: "/hr/employeelist",
-          element: (
-            <PrivateRoute
-              allowedRoles={[...local.humanResource, ...local.adminResource]}
-            >
-              <EmployeeList />
-            </PrivateRoute>
-          ),
-        },
-        {
-          path: "/hr",
-          element: (
-            <PrivateRoute
-              allowedRoles={[...local.humanResource, ...local.adminResource]}
-            >
-              <AddEmployee />
-            </PrivateRoute>
-          ),
-        },
-        {
-          path: "/hr/attributes",
-          element: (
-            <PrivateRoute
-              allowedRoles={[...local.adminResource, ...local.humanResource]}
-            >
-              <Attributes />
-            </PrivateRoute>
-          ),
-        },
-        {
-          path: "development/spinner",
-          element: (
-            <PrivateRoute
-              allowedRoles={[
-                ...local.development,
-                ...local.individual[1],
-                ...local.collection,
-              ]}
-            >
-              <Spinner />
-            </PrivateRoute>
-          ),
-        },
-        
-        {
-          path: "/payment/dues",
-          element: (
-            <PrivateRoute
-              allowedRoles={[...local.payment, ...local.development,...local.auction]}
-            >
-              <PaymentDues />
-            </PrivateRoute>
-          ),
-        },
-        {
-          path: "/payment/paid",
-          element: (
-            <PrivateRoute
-              allowedRoles={[...local.payment, ...local.development,...local.auction]}
-            >
-              <PaymentPaid />
-            </PrivateRoute>
-          ),
-        },
-        {
-          path: "/payment/surety",
-          element: (
-            <PrivateRoute
-              allowedRoles={[...local.payment, ...local.development,...local.auction]}
-            >
-              <Surety />
-            </PrivateRoute>
-          ),
-        },
+        buildPrivateRoute("development/application", <Application />, [
+          ...local.development,
+          ...local.individual,
+          ...local.collection,
+          ...local.auction,
+          ...local.adminResource,
+          ...local.payment
+        ]),
+        buildPrivateRoute("development/groups", <Groups />, [
+          ...local.development,
+          ...local.individual,
+          ...local.collection,
+          ...local.auction,
+          ...local.adminResource,
+        ]),
+        buildPrivateRoute("development/groups/:id", <GetSingleChit />, [
+          ...local.development,
+          ...local.individual,
+          ...local.collection,
+          ...local.auction,
+          ...local.adminResource,
+        ]),
+        buildPrivateRoute("development/proposed", <Proposed />, [
+          ...local.development,
+          ...local.individual,
+          ...local.collection,
+          ...local.auction,
+          ...local.adminResource,
+        ]),
+        buildPrivateRoute("development/reports", <Reports />, [
+          ...local.development,
+          ...local.individual,
+          ...local.collection,
+          ...local.auction,
+          ...local.adminResource,
+        ]),
+        buildPrivateRoute("/individual/charge",<IndividualPaid />,[
+          ...local.collection,
+          ...local.development,
+          ...local.individual,
+        ]),
+        buildPrivateRoute("development/branch", <Branch />, local.adminResource, [...local.humanResource]),
+        buildPrivateRoute("/collection/dues", <Dues />, [
+          ...local.individual,
+          ...local.collection,
+          ...local.development,
+          ...local.auction,
+          ...local.individual,
+        ]),
+        buildPrivateRoute("/collection/paid", <Paid />, [
+          ...local.individual,
+          ...local.collection,
+          ...local.development,
+          ...local.auction,
+          ...local.individual,
+        ]),
+        buildPrivateRoute("/payment/dues", <PaymentDues />, [
+          ...local.payment,
+          ...local.development,
+          ...local.auction,
+          ...local.individual,
+        ]),
+        buildPrivateRoute("/payment/paid", <PaymentPaid />, [
+          ...local.payment,
+          ...local.development,
+          ...local.auction,
+          ...local.individual,
+        ]),
+        buildPrivateRoute("/payment/surety", <Surety />, [
+          ...local.payment,
+          ...local.development,
+          ...local.auction,
+          ...local.individual,
+        ]),
+        buildPrivateRoute("auction/future", <Future />, [
+          ...local.auction,
+          ...local.collection,
+          ...local.development,
+        ]),
+        buildPrivateRoute("auction/completed", <Completed />, [
+          ...local.auction,
+          ...local.collection,
+          ...local.development,
+        ]),
+        buildPrivateRoute("suit/recovery", <SuitRecovery />, [
+          ...local.auction,
+          ...local.collection,
+          ...local.development,
+          ...local.suitRecovery,
+        ]),
+        buildPrivateRoute("suit/removal", <SuitRemoval />, [
+          ...local.auction,
+          ...local.collection,
+          ...local.development,
+          ...local.suitRecovery,
+        ]),
+        buildPrivateRoute("/hr", <AddEmployee />, [
+          ...local.humanResource,
+          ...local.adminResource,
+        ]),
+        buildPrivateRoute("/hr/employeelist", <EmployeeList />, [
+          ...local.humanResource,
+          ...local.adminResource,
+        ]),
+        buildPrivateRoute("/hr/attributes", <Attributes />, [
+          ...local.humanResource,
+          ...local.adminResource,
+        ]),
+        buildPrivateRoute("/hr/branch", <Branch />, [
+          ...local.humanResource,
+          ...local.adminResource,
+        ]),
+        buildPrivateRoute("/hr/employeeprofile", <EmployeeProfile />, [
+          ...local.humanResource,
+          ...local.development,
+          ...local.individual[1],
+          ...local.collection,
+          ...local.auction,
+          ...local.adminResource,
+        ]),
         { path: "/user", element: <UserList /> },
       ],
     },
-    
     { path: "/404", element: <NotFoundPage /> },
     { path: "*", element: <Navigate to="/404" replace /> },
   ]);

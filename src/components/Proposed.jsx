@@ -7,7 +7,7 @@ import TableComponent from "./TableComponent";
 import ModalComponent from "./ModalComponent";
 import dayjs from "dayjs";
 import Loader from "./loader/Loader";
-import { instance } from "../utills/instance";
+import  instance  from "../utills/instance";
 import moment from "moment/moment";
 import SweetAlert from "./SweetAlert";
 import { useDispatch, useSelector } from "react-redux";
@@ -16,6 +16,7 @@ import {
   fetchDynamicResource,
   getResourceCode,
 } from "../redux/resourceSlice";
+import Helpers from "../utills/Helpers";
 
 const Proposed = () => {
   const [modelCreation, setModelCreation] = useState(false);
@@ -88,6 +89,9 @@ const Proposed = () => {
       change: (e) => {
         return "Chit Amount";
       },
+      transform:(e) =>{
+        return Helpers.priceFormate(e)
+      }
     },
     {
       id: 4,
@@ -186,7 +190,6 @@ const Proposed = () => {
 
   return (
     <div>
-      {loadingRedux && <Loader />}
       <Card sx={{ background: background_color }}>
         <Box>
           <>
@@ -214,28 +217,20 @@ const Proposed = () => {
                 }}
               >
                 <TouchButton
+                  success
                   text={"Add"}
                   onClick={handleSeriesModalOpen}
                   style={{ marginTop: 3 }}
                 />
                 <TouchButton
-                  text={"Delete"}
+                  text={"Remove"}
                   style={{ marginTop: 3 }}
                   onClick={handleDeleteAlert}
-                  touchStyle={{
-                    background: delete_bg_color,
-                    "&:hover": {
-                      backgroundColor: delete_bg_color,
-                    },
-                    "&.MuiButton-root": {
-                      backgroundColor: delete_bg_color,
-                    },
-                  }}
                 />
                 <TouchButton
                   text={"Reset"}
                   onClick={handleResetDate}
-                  warning
+                  error
                   style={{ marginTop: 3 }}
                 />
               </Grid>
@@ -261,6 +256,7 @@ const Proposed = () => {
               rows={proposedFilterData}
               selectedData={handleProposedModel}
               openModal
+              loading={loadingRedux}
             />
           </Box>
           <ModalComponent
@@ -269,7 +265,7 @@ const Proposed = () => {
             update={handleUpdate}
             selectedProp="proposedCreation"
             selectedData={selectedRowData}
-            width={"400px"}
+            width={"600px"}
             title={"Proposed Details"}
           />
         </Box>

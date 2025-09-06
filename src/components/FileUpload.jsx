@@ -13,14 +13,14 @@ const FileUploadContainer = styled.div`
 
 const FileSelect = styled.div`
   display: block;
-  border: 1px solid #ffffff;
-  border-radius: 10px;
+
+  border-radius: 4px;
   color: #ffffff;
   cursor: pointer;
   height: 36px;
   line-height: 40px;
   text-align: left;
-  background: #3e4675;
+  background: #31396c;
   overflow: hidden;
   position: relative;
 
@@ -62,7 +62,7 @@ const FileSelectName = styled.div`
   display: inline-flex;
   padding: 0 10px;
   color: #000a49;
-  background: #3e4675;
+  background: #31396c;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -157,6 +157,7 @@ const FileUpload = ({
     "PSO Document": "pso_doc",
     "Others Document": "others_document",
     "Surety Attachment": "surety_attachment",
+    "Document Upload":"document_upload"
   };
  return (
     <Grid container spacing={3} justifyContent="center">
@@ -169,7 +170,7 @@ const FileUpload = ({
         const errorMessage = errorText && errorText[key];
         const allowMultiple = [
           // "Surety Attachment",
-          "Others Document",
+          "Document Upload",
           // "Aadhar Card*",
         ].includes(label);
         return (

@@ -7,14 +7,177 @@ import ApplicationForm from "../../components/ApplicationForm";
 import { BsCollectionFill } from "react-icons/bs";
 import { FaMoneyCheck } from "react-icons/fa";
 import ModalComponent from "../../components/ModalComponent";
-import { fetchDynamicResource, getResourceCode } from "../../redux/resourceSlice";
+import {
+  fetchDynamicResource,
+  getResourceCode,
+} from "../../redux/resourceSlice";
 import { useDispatch, useSelector } from "react-redux";
 import SearchComponent from "../../components/SearchComponent";
 import DropDown from "../../components/DropDown";
 import { IoIosArrowBack } from "react-icons/io";
-import { instance } from "../../utills/instance";
-import local from "../../utills/LocalDatabase"
+import instance from "../../utills/instance";
+import local from "../../utills/LocalDatabase";
+import TouchButton from "../../components/Buttons/TouchButton";
+import TabComponent from "../../components/Tabs/TabComponent";
+import TooltipHover from "../../utills/Tooltip";
+import moment from "moment";
+import Helpers from "../../utills/Helpers";
+import { generateReceiptPDF } from "../../utills/templates/individualChargeReceipt";
 
+const tableHeading = [
+  { id: 1, name: "All" },
+  { id: 2, name: "Application/Transfer" },
+  { id: 3, name: "Subscription Fees" },
+  { id: 4, name: "Payment Charges" },
+  { id: 5, name: "BRS" },
+  { id: 6, name: "Individual Charges" },
+];
+
+const commonHead = [
+  // { id: 1, head: "id" },
+  { id: 1, head: "receipt_no", change: () => "Receipt No" },
+  { id: 2, head: "branch" },
+  { id: 3, head: "chit_id" },
+  { id: 4, head: "lot_no" },
+  { id: 5, head: "full_name", change: () => "Member Name" },
+  { id: 6, head: "ins_no" },
+];
+
+const paidHeading = [
+  ...commonHead,
+  {
+    id: 7,
+    head: "ins_paid_date",
+    change: () => "Paid Date",
+    transform: (e) => {
+      return moment(e).utc().format("DD-MM-YYYY");
+    },
+  },
+  {
+    id: 8,
+    head: "ins_due",
+    change: () => "Amount",
+    transform: (e) => {
+      return Helpers.priceFormate(e);
+    },
+  },
+  { id: 9, head: "ins_paid" },
+  { id: 10, head: "ins_status", change: () => "Status" },
+  {
+    id: 11,
+    head: "ins_approval_status",
+    change: () => "Approval Status",
+    transform: (e) => {
+      return e
+        .split("_")
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" ");
+    },
+  },
+];
+
+const app_transfer_head = [
+  ...commonHead,
+  {
+    id: 6,
+    head: "installment_range",
+    transform: ({ min, max }) => (min === max ? min : `${min} - ${max}`),
+    change:() => "Ins No"
+  },
+  { id: 7, head: "total_ins_due", change: () => "Ins Due" },
+];
+
+const app_subscribe_head = [
+  ...commonHead,
+  {
+    id: 6,
+    head: "installment_range",
+    transform: ({ min, max }) => (min === max ? min : `${min} - ${max}`),
+    change:() => "Ins No"
+  },
+  { id: 7, head: "amount_type", change: () => "Charge Type" },
+  { id: 7, head: "total_ins_due", change: () => "Ins Due" },
+];
+
+const app_brs_head = [
+  {
+    id: 1,
+    head: "receipt_no",
+    change: () => "S.No",
+    transform: (e, i) => {
+      return i + 1;
+    },
+  },
+  { id: 2, head: "receipt_no" },
+  { id: 3, head: "chit_id" },
+  { id: 4, head: "lot_no" },
+  { id: 5, head: "full_name", change: () => "Member Name" },
+  { id: 6, head: "mode_of_payment", change: () => "Payment Mode" },
+  {
+    id: 7,
+    head: "payment_type",
+    transform: (e) => e?.["cheque-trans_no"],
+    change: () => "Cheque Number",
+  },
+  {
+    id: 9,
+    head: "payment_type",
+    transform: (e) => e?.deposit_bank || "N/A",
+    change: () => "Deposit Bank",
+  },
+];
+
+const commonCharges = [
+  {
+    id: 1,
+    head: "lot_no",
+    transform: (e, i) => {
+      return i + 1;
+    },
+    change: () => {
+      return "S.No";
+    },
+  },
+  { id: 2, head: "chit_id" },
+  { id: 3, head: "lot_no" },
+  { id: 4, head: "applicant_id" },
+  { id: 5, head: "amount_type" },
+  { id: 6, head: "charge_type" },
+];
+const app_charges_head = [
+  ...commonCharges,
+  {
+    id: 7,
+    head: "charge_values",
+    transform: (e) => {
+      const totalAmount = JSON.parse(e);
+      return totalAmount?.total_amt;
+    },
+    change: () => {
+      return "Total Amount";
+    },
+  },
+  {
+    id: 8,
+    head: "payment_charge_status",
+  },
+];
+
+const app_indivual_charges_head = [
+  ...commonCharges,
+  { id: 1, head: "indiv_charge_status", change: () => "Charge Status" },
+];
+
+const chequeStatus = [
+  { id: 2, name: "realized" },
+  { id: 1, name: "Bounced" },
+];
+const bouncedReason = [
+  { id: 1, name: "Signature Different" },
+  { id: 2, name: "Fund Insufficient" },
+  { id: 1, name: "Kindly Contact Drawer/Bank" },
+  { id: 2, name: "Others" },
+];
 
 export default function Paid() {
   const [PaidShowForm, setPaidShowForm] = useState(false);
@@ -23,17 +186,36 @@ export default function Paid() {
   const [modalType, setModalType] = useState("");
   const loading = useSelector((state) => state.resource.loading);
   const [hoverIndex, setHoverIndex] = useState(null);
-  const getAllChits = useSelector((state) => getResourceCode(state,"getAllChits"));
-  const getPaid = useSelector((state) => state.resource.globalStore.getAllPaidInstallments);
-  // const getPaid = useSelector((state) => getResourceCode(state,"getAllPaidInstallments"));
-  const [devApplication,setDevApplication] = useState(getPaid)
+  const getAllChits = useSelector((state) =>
+    getResourceCode(state, "getAllChits")
+  );
+  const [selected, setSelected] = useState(0);
+  const getPaid = useSelector((state) =>
+    getResourceCode(state, "getAllPaidInstallments")
+  );
+  const application = useSelector(
+    (state) => state.resource.globalStore.getAllApplications
+  );
 
-  const dispatch = useDispatch()
+  const paymentCharges = useSelector((state) =>
+    getResourceCode(state, "getAllPaymentCharges")
+  );
+  const individualCharge = useSelector((state) =>
+    getResourceCode(state, "getAllIndividualCharges")
+  );
+
+  const getAllCheques = useSelector((state) =>
+    getResourceCode(state, "getAllChequePayments")
+  );
+  // const [devApplication, setDevApplication] = useState(getPaid);
+
+  const dispatch = useDispatch();
 
   const [filterState, setFilterState] = useState({
     filteredall: "",
     searchFilter: "",
   });
+  const [isGenerating, setIsGenerating] = useState(false);
   const handleAll = (e) => {
     const chitId = e.target.value;
     setFilterState((prevState) => ({
@@ -49,33 +231,131 @@ export default function Paid() {
     }));
   };
 
-  const applicationChitMatch = getPaid?.installments?.filter((e) => {
-    const chitIdMatch = filterState.filteredall
-      ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
-      : true;
+  useEffect(() => {
+    if (!application) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
+    }
+  }, [dispatch, application]);
 
-    const filterdName = filterState.searchFilter
-      ? e.full_name?.toLowerCase().includes(filterState.searchFilter)
-      : true;
-    return chitIdMatch && filterdName;
-  });
+  useEffect(() => {
+    if (!paymentCharges) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllPaymentCharges" }));
+    }
+  }, [dispatch, paymentCharges]);
+
+  useEffect(() => {
+    if (!individualCharge) {
+      dispatch(
+        fetchDynamicResource({ resourceType: "getAllIndividualCharges" })
+      );
+    }
+  }, [dispatch, individualCharge]);
+
+  useEffect(() => {
+    if (!getAllCheques) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllChequePayments" }));
+    }
+  }, [dispatch, getAllCheques]);
+
+  const basePaidinstallments = getPaid?.collections || [];
+  const paymentChargeList =
+    paymentCharges?.data?.filter(
+      (item) => item.is_payment_charge_paid === true
+    ) || [];
+
+  const individualChargeList =
+    individualCharge?.data?.filter(
+      (item) => item.is_indiv_charge_paid === true
+    ) || [];
+
+  const {
+    individuals = [],
+    installments = [],
+    payments = [],
+  } = getAllCheques?.data || {};
+  const allChequesList = [...individuals, ...installments, ...payments];
+
+  const appTransfer = basePaidinstallments?.filter(
+    (item) =>
+      item?.installment_range?.min === 0 && item?.installment_range?.max === 0
+  );
+  const subScribtion = basePaidinstallments?.filter(
+    (item) =>
+      item?.installment_range?.min !== 0 && item?.installment_range?.max !== 0
+  );
+  const isSubscription = (item) =>
+    item.amount_type === "monthly_subscription";
+
+  const isChequeOrNEFT = (item) =>
+    item.mode_of_payment === "Cheque" || item.mode_of_payment === "NEFT";
+
+  const filterBySearch = (data) =>
+    data.filter((e) => {
+      const chitMatch = filterState.filteredall
+        ? e.chit_id
+            ?.toLowerCase()
+            .includes(filterState.filteredall.toLowerCase())
+        : true;
+
+      const nameMatch = filterState.searchFilter
+        ? e.full_name
+            ?.toLowerCase()
+            .includes(filterState.searchFilter.toLowerCase())
+        : true;
+
+      return chitMatch && nameMatch;
+    });
+
+  const filteredData = (() => {
+    switch (selected) {
+      case 0:
+        return filterBySearch(basePaidinstallments); // All
+      case 1:
+        return filterBySearch(
+         appTransfer
+        ); //Application Transfer
+      case 2:
+        return filterBySearch(
+         subScribtion
+        ); // Subscription
+      case 3:
+        return filterBySearch(paymentChargeList); // Payment Charges
+      case 4:
+        return filterBySearch(
+          allChequesList?.filter(
+            (item) => item.payment_type.cheque_status !== "Bounced"
+          )
+        ); // BRS
+      case 5:
+        return filterBySearch(individualChargeList); // Individual Charges
+      default:
+        return [];
+    }
+  })();
+
   const handleReset = () => {
     setFilterState({
       filteredall: "",
       searchFilter: "",
     });
-  }; 
-  useEffect (() => { 
-    if(!getPaid){
-      dispatch(fetchDynamicResource({resourceType:"getAllPaidInstallments"}))
-    }
-  },[dispatch,getPaid])
+  };
+
+  useEffect(() => {
+    handleReset();
+  }, [selected]);
+
+  useEffect(() => {
+    if (!getPaid)
+      dispatch(
+        fetchDynamicResource({ resourceType: "getAllPaidInstallments" })
+      );
+  }, [dispatch, getPaid]);
 
   const updateData = async () => {
     try {
       const response = await instance.get("getAllPaidInstallments");
       if (response?.data) {
-        setDevApplication(response?.data)
+        // setDevApplication(response?.data);
         if (selectedRowData) {
           const updatedSelected = response?.data?.installments?.find(
             (row) => row.id === selectedRowData.id
@@ -87,12 +367,21 @@ export default function Paid() {
       console.error(err);
     }
   };
-  // useEffect(()=>{
-  //   updateData()
-  // },[])
 
   const openTransferModal = () => {
     setModalType("payment_track");
+    setModalOpen(true);
+  };
+
+  const openPaymentCharge = (rowData) => {
+    setSelectedRowData(rowData);
+    setModalType("paymentCharge");
+    setModalOpen(true);
+  };
+
+  const openBRSCharge = (rowData) => {
+    setSelectedRowData(rowData);
+    setModalType("BRSCharge");
     setModalOpen(true);
   };
 
@@ -106,29 +395,56 @@ export default function Paid() {
   };
   const backwardModal = () => {
     setPaidShowForm(false);
-  }
+  };
   const arr = [
     {
       icon: (
-        <BsCollectionFill
-          size={hoverIndex === 0 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Collecting Details"}
+          icon={
+            <BsCollectionFill
+              size={hoverIndex === 0 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "collecting_details",
     },
     {
       icon: (
-        <FaMoneyCheck
-          size={hoverIndex === 1 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Payment & Receipt Records"}
+          icon={
+            <FaMoneyCheck
+              size={hoverIndex === 1 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "payment & receipt_records",
     },
   ];
+  const handleGeneratePDF = async (receiptData) => {
+    setIsGenerating(true);
+    try {
+      const result = await generateReceiptPDF(receiptData);
+      if (result.success) {
+        Helpers.notifySuccess(`PDF generated successfully: ${result.filename}`);
+      } else {
+        Helpers.notifyError(`Error generating PDF: ${result.error}`);
+      }
+    } catch (error) {
+      Helpers.notifyError(`Error: ${error.message}`);
+    } finally {
+      setIsGenerating(false);
+      setModalOpen(false);
+    }
+  };
   return (
     <div>
+      {isGenerating && <Loader />}
       <Card
         sx={{
           background: background_color,
@@ -139,78 +455,74 @@ export default function Paid() {
         <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
           <Box>
             {!PaidShowForm && (
-                  <Box>
-                    <Grid
-                      container
-                      spacing={2}
-                      p={1}
-                      sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "1rem",
-                      }}
-                    >
-                      <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                        <DropDown
-                          isLabel
-                          label="Chit Id"
-                          isSearch
-                          data={getAllChits}
-                          value={filterState.filteredall}
-                          onChange={handleAll}
-                        />
-                      </Grid>
-                      <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                        <SearchComponent
-                          isLabel
-                          labelSearch={"User Name"}
-                          placeholder="Search Username"
-                          value={filterState.searchFilter}
-                          onChange={handleSearch}
-                        />
-                      </Grid>
-                      <Box
-                        sx={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "2rem",
-                        }}
-                      >
-                        <Button
-                          variant="contained"
-                          onClick={handleReset}
-                          sx={{
-                            marginTop: 5,
-                            background: "red",
-                            "&:hover": {
-                              background: "red",
-                            },
-                          }}
-                        >
-                          Reset
-                        </Button>
-                      </Box>
-                    </Grid>
-                    {loading ? (
-                  <Dialog
-                    open={true}
+              <Box>
+                <TabComponent data={tableHeading} setSelected={setSelected} />
+                <Grid
+                  container
+                  spacing={2}
+                  p={1}
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "1rem",
+                  }}
+                >
+                  <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                    <DropDown
+                      isLabel
+                      label="Chit Id"
+                      isSearch
+                      data={getAllChits}
+                      value={filterState.filteredall}
+                      onChange={handleAll}
+                    />
+                  </Grid>
+                  <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                    <SearchComponent
+                      isLabel
+                      labelSearch={"User Name"}
+                      placeholder="Search Username"
+                      value={filterState.searchFilter}
+                      onChange={handleSearch}
+                    />
+                  </Grid>
+                  <Box
                     sx={{
-                      "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
-                        backgroundColor: "#ffffff4f",
-                      },
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "2rem",
+                      marginTop: 5,
                     }}
                   >
-                    <Loader />
-                  </Dialog>
-                ) : (
-                    <TableComponent
-                      heading={local.paidHeading}
-                      rows={applicationChitMatch}
-                      openModal={true}
-                      selectedData={openApplicationModel}
-                    />
-                  )}
+                    <TouchButton error text={"Reset"} onClick={handleReset} />
                   </Box>
+                </Grid>
+                <TableComponent
+                  heading={
+                    selected === 0
+                      ? app_transfer_head
+                      : selected === 1
+                      ? app_transfer_head
+                      : selected === 2
+                      ? app_subscribe_head
+                      : selected === 3
+                      ? app_charges_head
+                      : selected === 4
+                      ? app_brs_head
+                      : app_indivual_charges_head
+                  }
+                  rows={filteredData}
+                  openModal={true}
+                  loading={loading}
+                  selectedData={
+                    [0, 1, 2].includes(selected)
+                      ? openApplicationModel
+                      : [3, 5].includes(selected)
+                      ? openPaymentCharge
+                      : openBRSCharge
+                  }
+                />
+              </Box>
             )}
             {PaidShowForm && (
               <Box p={3}>
@@ -235,7 +547,6 @@ export default function Paid() {
                   hoverIndex={hoverIndex}
                   setHoverIndex={setHoverIndex}
                   selectedData={selectedRowData}
-                  modelPaid
                   modalForm
                   openTransferModal={openTransferModal}
                   back={backwardModal}
@@ -251,9 +562,29 @@ export default function Paid() {
         open={modalOpen}
         selectedData={selectedRowData}
         onClose={closeModal}
-        selectedProp={modalType === "payment_track" ? "paymentTrack" : ""}
-        title={modalType === "payment_track" ? "Payment Track" : ""}
-        width={"50%"}
+        selectedProp={
+          modalType === "payment_track"
+            ? "paymentTrack"
+            : modalType === "paymentCharge"
+            ? "paymentChargeCreation"
+            : modalType === "BRSCharge"
+            ? "BRSChargeCreation"
+            : ""
+        }
+        title={
+          modalType === "payment_track"
+            ? "Payment Track"
+            : modalType === "paymentCharge"
+            ? "Administrative Charges"
+            : modalType === "BRSCharge"
+            ? "BRS Charges"
+            : ""
+        }
+        width={"600px"}
+        applications={application}
+        onPrint={modalType === "paymentCharge" ? handleGeneratePDF : null}
+        // onSendMail={handleSendMail}
+        dropDownData={[chequeStatus, bouncedReason]}
       />
     </div>
   );

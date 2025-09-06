@@ -12,11 +12,29 @@ import { IoDocuments } from "react-icons/io5";
 import SearchComponent from "../../components/SearchComponent";
 import DropDown from "../../components/DropDown";
 import { useDispatch, useSelector } from "react-redux";
-import {
-  fetchDynamicResource
-} from "../../redux/resourceSlice";
+import { fetchDynamicResource } from "../../redux/resourceSlice";
 import { IoIosArrowBack } from "react-icons/io";
-import local from "../../utills/LocalDatabase"
+import local from "../../utills/LocalDatabase";
+import TouchButton from "../../components/Buttons/TouchButton";
+import ModalComponent from "../../components/ModalComponent";
+import TooltipHover from "../../utills/Tooltip";
+
+const applicationHeading = [
+  { id: 1, head: "branch" },
+  { id: 2, head: "lot_no" },
+  { id: 4, head: "chit_id" },
+  { id: 6, head: "full_name", change: () => "Member Name" },
+  // { id: 7, head: "prized" },
+  // { id: 8, head: "total_pay_amount" },
+  { id: 9, head: "app_status" },
+  {
+    id: 10,
+    head: "is_auction_winner",
+    transform: (e) => {
+      return e === true && "Auction Winner";
+    },
+  },
+];
 
 export default function Surety() {
   const [showForm, setShowForm] = useState(false);
@@ -24,6 +42,7 @@ export default function Surety() {
   const [selectedRowData, setSelectedRowData] = useState(null);
   const loading = useSelector((state) => state.resource.loading);
   const [hoverIndex, setHoverIndex] = useState(null);
+  const [modelCreation, setModelCreation] = useState(false);
   const getAllChits = useSelector(
     (state) => state.resource.globalStore.getAllChits
   );
@@ -62,7 +81,9 @@ export default function Surety() {
       const response = await dispatch(
         fetchDynamicResource({
           resourceType: "getInstallmentsById",
-          applicantId: applicant_id,
+          params: {
+            applicant_id: applicant_id,
+          },
         })
       );
       setIntallment(response.payload.data.installments);
@@ -80,18 +101,19 @@ export default function Surety() {
   };
 
   useEffect(() => {
-    if (!application){
+    if (!application) {
       dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
     }
-  }, [dispatch,application]);
+  }, [dispatch, application]);
 
   useEffect(() => {
     if (!getAllUnpaid) {
       dispatch(fetchDynamicResource({ resourceType: "getAllUnpaidDues" }));
     }
-  }, [dispatch,getAllUnpaid]);
-  
-  const applicationChitMatch = local.paymentDummyData.filter((e) => {
+  }, [dispatch, getAllUnpaid]);
+
+  const isWinner = application?.filter((e) => e?.is_auction_winner === true);
+  const applicationChitMatch = isWinner?.filter((e) => {
     const chitIdMatch = filterState?.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
       : true;
@@ -102,7 +124,6 @@ export default function Surety() {
 
     return chitIdMatch && filterdName;
   });
-
   const handleReset = () => {
     setFilterState({
       filteredall: "",
@@ -110,63 +131,102 @@ export default function Surety() {
     });
   };
 
+  const arr1 = [
+    {
+      icon: (
+        <TooltipHover
+          title={"Personal Details"}
+          icon={
+            <FaUser
+              size={hoverIndex === 0 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
+        />
+      ),
+      name: "personal_details",
+    },
+    {
+      icon: (
+        <TooltipHover
+          title={"Other Details"}
+          icon={
+            <FaAddressCard
+              size={hoverIndex === 1 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
+        />
+      ),
+      name: "other_details",
+    },
+    {
+      icon: (
+        <TooltipHover
+          title={"Document Details"}
+          icon={
+            <IoDocuments
+              size={hoverIndex === 2 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
+        />
+      ),
+      name: "document_details",
+    },
+  ];
 
-   const arr1 = [
-     {
-       icon: (
-         <FaUser size={hoverIndex === 0 ? 25 : 20} color="rgb(228, 187, 109)" />
-       ),
-       name: "personal_details",
-     },
-     {
-       icon: (
-         <FaAddressCard
-           size={hoverIndex === 1 ? 25 : 20}
-           color="rgb(228, 187, 109)"
-         />
-       ),
-       name: "other_details",
-     },
-     {
-       icon: (
-         <IoDocuments
-           size={hoverIndex === 5 ? 25 : 20}
-           color="rgb(228, 187, 109)"
-         />
-       ),
-       name: "document_details",
-     },
-   ];
- 
-   const arr2 = [
-     {
-       icon: (
-         <GiWallet
-           size={hoverIndex === 2 ? 25 : 20}
-           color="rgb(228, 187, 109)"
-         />
-       ),
-       name: "proposed_surety",
-     },
-     {
-       icon: (
-         <PiWalletFill
-           size={hoverIndex === 3 ? 25 : 20}
-           color="rgb(228, 187, 109)"
-         />
-       ),
-       name: "surety_to_others",
-     },
-     {
-       icon: (
-         <MdFamilyRestroom
-           size={hoverIndex === 4 ? 25 : 20}
-           color="rgb(228, 187, 109)"
-         />
-       ),
-       name: "family_chit_details",
-     },
-   ];
+  const arr2 = [
+    {
+      icon: (
+        <TooltipHover
+          title={"Proposed Surety"}
+          icon={
+            <GiWallet
+              size={hoverIndex === 3 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
+        />
+      ),
+      name: "proposed_surety",
+    },
+    {
+      icon: (
+        <TooltipHover
+          title={"Final Payment Surety"}
+          icon={
+            <PiWalletFill
+              size={hoverIndex === 4 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
+        />
+      ),
+      name: "final_payment_surety",
+    },
+    {
+      icon: (
+        <TooltipHover
+          title={"Family Chit Details"}
+          icon={
+            <MdFamilyRestroom
+              size={hoverIndex === 5 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
+        />
+      ),
+      name: "family_chit_details",
+    },
+  ];
+
+  const handleModalOpen = () => {
+    setModelCreation(true);
+  };
+  const handleCloseModal = () => {
+    setModelCreation(false);
+  };
 
   return (
     <div>
@@ -214,43 +274,28 @@ export default function Surety() {
                     sx={{
                       display: "flex",
                       alignItems: "center",
-                      gap: "2rem",
+                      gap: "0.5rem",
+                      marginTop: 3,
+                      pt:"1rem",
+                      pl:"1rem"
                     }}
                   >
-                    <Button
-                      variant="contained"
-                      onClick={handleReset}
-                      sx={{
-                        marginTop: 5,
-                        background: "red",
-                        "&:hover": {
-                          background: "red",
-                        },
-                      }}
-                    >
-                      Reset
-                    </Button>
+                    <TouchButton error text={"Reset"} onClick={handleReset} />
+                     <TouchButton
+                        success
+                        text={"Payment Charges"}
+                        onClick={handleModalOpen}
+                      />
                   </Box>
+                 
                 </Grid>
-                {loading ? (
-                  <Dialog
-                    open={true}
-                    sx={{
-                      "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
-                        backgroundColor: "#ffffff4f",
-                      },
-                    }}
-                  >
-                    <Loader />
-                  </Dialog>
-                ) : (
-                  <TableComponent
-                    heading={local.paymentDummyHeading}
-                    rows={applicationChitMatch}
-                    openModal={true}
-                    selectedData={openApplicationModel}
-                  />
-                )}
+                <TableComponent
+                  heading={applicationHeading}
+                  rows={applicationChitMatch}
+                  openModal={true}
+                  loading={loading}
+                  selectedData={openApplicationModel}
+                />
               </Box>
             )}
             {showForm && (
@@ -272,18 +317,26 @@ export default function Surety() {
                   Back
                 </Button>
                 <ApplicationForm
-                 data={[...arr1, ...arr2]}
-                 configrationText={"application_update"}
-                 modalForm
-                 hoverIndex={hoverIndex}
-                 setHoverIndex={setHoverIndex}
-                 selectedData={selectedRowData}
-                 modelApplication
-                 setShowForm={setShowForm}
+                  data={[...arr1, ...arr2]}
+                  configrationText={"application_update"}
+                  modalForm
+                  hoverIndex={hoverIndex}
+                  setHoverIndex={setHoverIndex}
+                  selectedData={selectedRowData}
+                  modelApplication
+                  setShowForm={setShowForm}
                 />
               </Box>
             )}
           </Box>
+          <ModalComponent
+            title={"Payment Charges"}
+            open={modelCreation}
+            onClose={handleCloseModal}
+            selectedProp="paymentCreation"
+            width={"650px"}
+            applications={application}
+          />
         </Grid>
       </Card>
     </div>

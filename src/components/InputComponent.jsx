@@ -21,20 +21,26 @@ const InputComponent = ({
   capital,
   email,
   errorText,
-  style={},
+  style = {},
   labelStyle,
   multiline,
   disabled,
   noStyle,
   pswdIcon,
   prefix,
+  prefixEnd,
   number,
   helperText,
   onKeyPress,
   letter,
   maxLength,
+  minLength,
   pan,
-  inputProps
+  inputProps,
+  onClick,
+  test_id,
+  errorTextColor,
+  errorMessage,
 }) => {
   const [isvisible, setIsVisible] = useState(false);
   const [localError, setLocalError] = useState(null);
@@ -70,12 +76,15 @@ const InputComponent = ({
       value = value?.charAt(0).toUpperCase() + value.slice(1);
     }
     if (number) {
-      value = value.replace(/[^0-9]/g, "");
+      value = value.replace(/[^0-9.]/g, "");
       if (maxLength) {
         if (value.length < maxLength) {
           validationError = `Number must be ${maxLength} digits long`;
         }
         value = value.slice(0, maxLength);
+      }
+      if (minLength) {
+        value = value.slice(0, minLength);
       }
     }
     if (letter) {
@@ -112,6 +121,7 @@ const InputComponent = ({
     setLocalError(validationError);
     onChange({ target: { name, value } });
   };
+
   return (
     <div
       style={{
@@ -127,10 +137,12 @@ const InputComponent = ({
       <TextField
         fullWidth
         placeholder={placeholder}
+        inputProps={{ "data-testid": test_id }}
         value={value || ""}
         size={size}
         name={name}
         onChange={handleInputChange}
+        onClick={onClick}
         multiline={multiline}
         disabled={disabled}
         onKeyPress={onKeyPress}
@@ -145,6 +157,7 @@ const InputComponent = ({
           fontSize: "14px",
           fontWeight: "300",
           fontFamily: "Cambria",
+          cursor: "pointer",
           // borderColor:style?.borderColor,
           "& .MuiOutlinedInput-root": {
             "& fieldset": {
@@ -173,15 +186,16 @@ const InputComponent = ({
           },
           input: { color: disabled ? "#b0b0b0" : "#e5e5e5" },
           "& .MuiFormHelperText-root": {
-            color: "#f3de05",
-            lineHeight: "1",
+            color: errorTextColor ? errorTextColor : "#f3de05",
             margin: 0,
             letterSpacing: 1.5,
             fontSize: 12,
+            fontWeight: 600,
+            fontFamily: "Garet",
+            lineHeight: 1,
           },
           "& .css-1gejjct-MuiFormControl-root-MuiTextField-root": {
             height: "auto",
-           
           },
           "& input:-webkit-autofill": {
             WebkitBoxShadow: "0 0 0 1000px transparent inset",
@@ -199,26 +213,32 @@ const InputComponent = ({
               <span style={{ color: "#e5e5e5" }}>{prefix}</span>
             </InputAdornment>
           ),
-          endAdornment: pswdIcon && (
+          endAdornment: (
             <InputAdornment position="end">
-              {password ? (
-                <IconButton onClick={() => setIsVisible(!isvisible)}>
-                  {isvisible ? <IoIosEye /> : <FaEyeSlash />}
-                </IconButton>
-              ) : (
-                <IconButton
-                  sx={{ color: "red", fontSize: "20px", cursor: "none" }}
-                >
-                  {errorText}
-                </IconButton>
+              {prefixEnd && (
+                <span style={{ color: "#e5e5e5", marginRight: 210 }}>
+                  {prefixEnd}
+                </span>
               )}
+              {pswdIcon &&
+                (password ? (
+                  <IconButton onClick={() => setIsVisible(!isvisible)}>
+                    {isvisible ? <IoIosEye /> : <FaEyeSlash />}
+                  </IconButton>
+                ) : (
+                  <IconButton
+                    sx={{ color: "red", fontSize: "20px", cursor: "none" }}
+                  >
+                    {errorText}
+                  </IconButton>
+                ))}
             </InputAdornment>
           ),
           ...inputProps,
         }}
         type={type === "password" && isvisible ? "text" : type}
         error={!!localError}
-        helperText={localError || helperText}
+        helperText={errorMessage || localError || helperText}
       />
     </div>
   );

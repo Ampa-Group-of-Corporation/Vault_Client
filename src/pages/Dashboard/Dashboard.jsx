@@ -12,12 +12,16 @@ import PopOver from "../../components/PopOver";
 import SideBarComponent from "../../components/SideBarComponent";
 import { font_color } from "../../utills/style";
 import { auth } from "../../utills/firebase_config";
-import { instance } from "../../utills/instance";
+import instance from "../../utills/instance";
 import Cookies from "universal-cookie";
 import { GiSettingsKnobs } from "react-icons/gi";
 import { CgProfile } from "react-icons/cg";
 import { fetchDynamicResource } from "../../redux/resourceSlice";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { useFlash } from "../../middleware/FlashContext";
+import Helpers from "../../utills/Helpers";
+import FallbackAvatar from "../../components/FallBackAvatar";
+import DefaultProfileImage from "../../components/assets/profileIcon.jpg"; 
 
 const Dashboard = () => {
   const [currentMenuItem, setCurrentMenuItem] = useState("");
@@ -27,6 +31,7 @@ const Dashboard = () => {
   const [scrollTop, setScrollTop] = useState(0);
   const [dulicateContent, setDulicateContent] = useState([]);
   const [route, setRoute] = useState("");
+  const { isFlashing } = useFlash();
   const [empList, setEmpList] = useState("");
   const dispatch = useDispatch();
   const navigation = useNavigate();
@@ -160,7 +165,11 @@ const Dashboard = () => {
           <div style={{ padding: "0px", borderRadius: "0px", margin: "5px" }}>
             <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
               <CgProfile
-                style={{ color: "#fff", fontWeight: "700" }}
+                style={{
+                  color: "rgb(228, 187, 109)",
+                  fontWeight: "700",
+                  fontSize: "24px",
+                }}
                 size={23}
               />
               <span
@@ -168,7 +177,6 @@ const Dashboard = () => {
                   color: "#fff",
                   fontSize: 15,
                   marginLeft: "10px",
-                  // fontFamily: font3,
                 }}
               >
                 Profile
@@ -182,18 +190,20 @@ const Dashboard = () => {
       id: 3,
       text: (
         <Link to={"/changepassword"}>
-          <div style={{ padding: "1px", borderRadius: "0px", margin: "5px" }}>
+          <div style={{ padding: "0px", borderRadius: "0px", margin: "5px" }}>
             <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
               <GiSettingsKnobs
-                style={{ color: "#fff", fontWeight: "700" }}
-                size={23}
+                style={{
+                  color: "rgb(228, 187, 109)",
+                  fontWeight: "700",
+                  fontSize: "24px",
+                }}
               />
               <span
                 style={{
                   color: "#fff",
                   fontSize: 15,
                   marginLeft: "10px",
-                  // fontFamily: font3,
                 }}
               >
                 Settings
@@ -208,25 +218,29 @@ const Dashboard = () => {
       text: (
         <div
           style={{
-            padding: "8px",
+            margin: "5px",
             borderRadius: "0px",
             cursor: "pointer",
-            margin: "5px",
           }}
           onClick={logout}
         >
-          <div style={{ display: "flex", gap: 5 }}>
-            <LogoutIcon style={{ color: "#fff" }} />
-            <h3
+          <div style={{ display: "flex", gap: 5, alignItems: "center" }}>
+            <LogoutIcon
+              style={{
+                color: "rgb(228, 187, 109)",
+                fontWeight: "700",
+                fontSize: "24px",
+              }}
+            />
+            <span
               style={{
                 color: "#fff",
                 fontSize: 15,
                 marginLeft: "10px",
-                // fontFamily: font3,
               }}
             >
               Log Out
-            </h3>
+            </span>
           </div>
         </div>
       ),
@@ -286,7 +300,6 @@ const Dashboard = () => {
       }
     }
   };
-
   const popoverContentStyle = {
     height: 40,
     color: "#b1d0e0",
@@ -333,243 +346,237 @@ const Dashboard = () => {
   };
 
   return (
-    <main className={`dashboard-container ${isSearchActive ? "search" : ""}`}>
-      {isSidebarVisible && (
-        <div className="mobile_sideBar">
-          <SideBarComponent
-            isSidebarVisible={isSidebarVisible}
-            toggleSidebar={handleOpenBar}
-          />
-        </div>
-      )}
-
-      <div
-        ref={sidebprofileContentef}
-        className="menu"
-        onMouseEnter={handleSidebarHover}
-        onMouseLeave={handleSidebarLeave}
-        style={{
-          borderRadius:
-            selectedSubMenu?.length || dulicateContent.length
-              ? "0 10px 10px 0"
-              : "",
-          width:
-            selectedSubMenu?.length || dulicateContent.length ? "200px" : "",
-        }}
+    <>
+      <main
+        className={`dashboard-container ${isSearchActive ? "search" : ""}`}
+        id={isFlashing ? "flash" : ""}
       >
-        <div style={{ position: "sticky", top: "0" }}>
-          {" "}
-          <div className="avatar">
-            <img
-              className="thumb"
-              src={MfcIcon}
-              style={{ width: 120, height: 50, marginLeft: 2.7 }}
-              alt="Avatar"
+        {isSidebarVisible && (
+          <div className="mobile_sideBar">
+            <SideBarComponent
+              isSidebarVisible={isSidebarVisible}
+              toggleSidebar={handleOpenBar}
             />
-            <div className="avatar-name">
-              <span
-                className="name"
-                style={{
-                  paddingLeft: "0px",
-                  color: font_color,
-                  fontSize: "28px",
-                }}
-              >
-                MFC
-              </span>
-              <span
-                className="name"
-                style={{
-                  paddingLeft: "0px",
-                  color: font_color,
-                  fontSize: "9.5px",
-                  letterSpacing: "0.7px",
-                }}
-              >
-                A Unit Of AMPA Groups
-              </span>
-            </div>
           </div>
-        </div>
+        )}
+
         <div
-          className="sideBar-scroll"
-          ref={scrollTopRef}
+          ref={sidebprofileContentef}
+          className="menu"
+          onMouseEnter={handleSidebarHover}
+          onMouseLeave={handleSidebarLeave}
           style={{
-            height: "80vh",
-            overflow: "auto",
+            borderRadius:
+              selectedSubMenu?.length || dulicateContent.length
+                ? "0 10px 10px 0"
+                : "",
+            width:
+              selectedSubMenu?.length || dulicateContent.length ? "200px" : "",
           }}
         >
-          {navItems?.map((item, index) => (
-            <div key={item.id} onClick={() => handleMenuClick(item)}>
-              <nav className="primary" ref={outSideRef}>
-                {item.submenu ? (
-                  <PopOver
-                    placeMent={"right"}
-                    content={selectedSubMenu}
-                    contentStyle={popoverContentStyle}
-                    scrollTop={scrollTop}
-                    dulicateContent={dulicateContent}
-                    route={setRoute}
-                    setSelectedSubMenu={setSelectedSubMenu}
-                    popHoverStyle={{ textAlign: "left", marginLeft: "15px" }}
-                    activeIcon={
-                      <Link
-                        href={item.route}
-                        key={item.id}
-                        className={`menu-item ${
-                          currentMenuItem === item.name ? "active" : ""
-                        }`}
-                        onClick={() => {
-                          setCurrentMenuItem(item.route);
-                        }}
-                      >
-                        <span style={{ color: "rgb(228, 187, 109" }}>
-                          {item.icon}
-                        </span>
-                        &nbsp; <span className="desc">{item.name}</span>
-                      </Link>
-                    }
-                  />
-                ) : (
-                  <Link
-                    to={item.route}
-                    key={item.id}
-                    className={`menu-item ${
-                      currentMenuItem === item.name ? "active" : ""
-                    }`}
-                    style={{ marginInlineStart: "20px" }}
-                    onClick={() => {
-                      if (pathname === item.route) {
-                        setSelectedSubMenu([]);
-                      }
-                    }}
-                  >
-                    <span style={{ color: "rgb(228, 187, 109" }}>
-                      {item.icon}
-                    </span>
-                    &nbsp; <span className="desc">{item.name}</span>
-                  </Link>
-                )}
-              </nav>
-              <Divider />
-            </div>
-          ))}
-        </div>
-        <span className="expander iconoir-profileContentow-right"></span>
-      </div>
-      <div className="topbar" onMouseDown={handleClickOutside}>
-        <Grid container spacing={2} sx={{ paddingTop: "11px" }}>
-          <Grid
-            item
-            xl={4}
-            lg={4}
-            md={4}
-            sm={4}
-            xs={4}
-            style={{ paddingTop: "19px" }}
-            className="menu-icon"
-          >
-            <IconButton onClick={handleOpenBar}>
-              <MenuOutlinedIcon style={{ color: "#b1d0e0" }} />
-            </IconButton>
-          </Grid>
-          <Grid item xl={6} lg={6} md={6} sm={4} xs={4}>
-            <h1
-              className={`current`}
-              style={{
-                textAlign: "center",
-                marginLeft: isSidebarVisible ? "12rem" : "4rem",
-                marginTop: ".5rem",
-                transition: "margin-left 0.3s",
-                fontSize: "16px",
-                fontFamily: "Garet",
-              }}
-            >
-              {routeName}
-            </h1>
-          </Grid>
-          <Grid
-            item
-            xl={6}
-            lg={6}
-            md={6}
-            sm={4}
-            xs={4}
-            sx={{ display: "flex", justifyContent: "flex-end" }}
-          >
-            <nav>
-              <div className="signOut">
-                <Box
-                  sx={{
-                    display: "flex",
+          <div style={{ position: "sticky", top: "0" }}>
+            {" "}
+            <div className="avatar">
+              <img
+                className="thumb"
+                src={MfcIcon}
+                style={{ width: 120, height: 50, marginLeft: 2.7 }}
+                alt="Avatar"
+              />
+              <div className="avatar-name">
+                <span
+                  className="name"
+                  style={{
+                    paddingLeft: "0px",
+                    color: font_color,
+                    fontSize: "28px",
                   }}
                 >
-                  <PopOver
-                    placeMent={"bottomRight"}
-                    activeIcon={
-                      <div>
-                        <h2
-                          style={{
-                            color: "#ffff",
-                            fontSize: 18,
-                            fontFamily: "Cambria",
-                          }}
-                        >
-                          {empList?.full_name}
-                        </h2>
-                        <h3
-                          style={{
-                            color: "#ffff",
-                            fontSize: 12,
-                            fontFamily: "Garet",
-                          }}
-                        >
-                          {role}
-                        </h3>
-                      </div>
-                    }
-                  />
-
-                  <PopOver
-                    placeMent={"bottomRight"}
-                    activeIcon={
-                      <Avatar
-                        alt="Remy Sharp"
-                        src={
-                          empList?.personal_photo &&
-                          empList?.personal_photo !==
-                            "/static/images/avatar/2.jpg"
-                            ? empList.personal_photo
-                            : null
-                        }
-                        style={{ width: "minContent", cursor: "pointer" }}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                        }}
-                      />
-                    }
-                    popHoverStyle={{
-                      boxShadow: "0px 0px 45px 1px rgba(255, 255, 255, 0.13)",
-                      padding: "10px",
-                      margin: "0px",
-                      minWidth: "130px",
-                      minHeight: "60px",
-                      pointerEvents: "auto",
-                      filter: "drop-shadow(0 3px 5px #000)",
-                    }}
-                    content={profileContent}
-                  />
-                </Box>
+                  MFC
+                </span>
+                <span
+                  className="name"
+                  style={{
+                    paddingLeft: "0px",
+                    color: font_color,
+                    fontSize: "9.5px",
+                    letterSpacing: "0.7px",
+                  }}
+                >
+                  A Unit Of AMPA Groups
+                </span>
               </div>
-            </nav>
+            </div>
+          </div>
+          <div
+            className="sideBar-scroll"
+            ref={scrollTopRef}
+            style={{
+              height: "80vh",
+              overflow: "auto",
+            }}
+          >
+            {navItems?.map((item, index) => (
+              <div key={item.id} onClick={() => handleMenuClick(item)}>
+                <nav className="primary" ref={outSideRef}>
+                  {item.submenu ? (
+                    <PopOver
+                      placeMent={"right"}
+                      content={selectedSubMenu}
+                      contentStyle={popoverContentStyle}
+                      scrollTop={scrollTop}
+                      dulicateContent={dulicateContent}
+                      route={setRoute}
+                      setSelectedSubMenu={setSelectedSubMenu}
+                      popHoverStyle={{ textAlign: "left", marginLeft: "15px" }}
+                      activeIcon={
+                        <Link
+                          href={item.route}
+                          key={item.id}
+                          className={`menu-item ${
+                            currentMenuItem === item.name ? "active" : ""
+                          }`}
+                          onClick={() => {
+                            setCurrentMenuItem(item.route);
+                          }}
+                        >
+                          <span style={{ color: "rgb(228, 187, 109" }}>
+                            {item.icon}
+                          </span>
+                          &nbsp; <span className="desc">{item.name}</span>
+                        </Link>
+                      }
+                    />
+                  ) : (
+                    <Link
+                      to={item.route}
+                      key={item.id}
+                      className={`menu-item ${
+                        currentMenuItem === item.name ? "active" : ""
+                      }`}
+                      style={{ marginInlineStart: "20px" }}
+                      onClick={() => {
+                        if (pathname === item.route) {
+                          setSelectedSubMenu([]);
+                        }
+                      }}
+                    >
+                      <span style={{ color: "rgb(228, 187, 109" }}>
+                        {item.icon}
+                      </span>
+                      &nbsp; <span className="desc">{item.name}</span>
+                    </Link>
+                  )}
+                </nav>
+                <Divider />
+              </div>
+            ))}
+          </div>
+          <span className="expander iconoir-profileContentow-right"></span>
+        </div>
+        <div className="topbar" onMouseDown={handleClickOutside}>
+          <Grid container spacing={2} sx={{ paddingTop: "11px" }}>
+            <Grid
+              item
+              xl={4}
+              lg={4}
+              md={4}
+              sm={4}
+              xs={4}
+              style={{ paddingTop: "19px" }}
+              className="menu-icon"
+            >
+              <IconButton onClick={handleOpenBar}>
+                <MenuOutlinedIcon style={{ color: "#b1d0e0" }} />
+              </IconButton>
+            </Grid>
+            <Grid item xl={6} lg={6} md={6} sm={4} xs={4}>
+              <h1
+                className={`current`}
+                style={{
+                  textAlign: "center",
+                  marginLeft: isSidebarVisible ? "12rem" : "4rem",
+                  marginTop: ".5rem",
+                  transition: "margin-left 0.3s",
+                  fontSize: "16px",
+                  fontFamily: "Garet",
+                }}
+              >
+                {routeName}
+              </h1>
+            </Grid>
+            <Grid
+              item
+              xl={6}
+              lg={6}
+              md={6}
+              sm={4}
+              xs={4}
+              sx={{ display: "flex", justifyContent: "flex-end" }}
+            >
+              <nav>
+                <div className="signOut">
+                  <Box
+                    sx={{
+                      display: "flex",
+                    }}
+                  >
+                    <PopOver
+                      placeMent={"bottomRight"}
+                      activeIcon={
+                        <div>
+                          <h2
+                            style={{
+                              color: "#ffff",
+                              fontSize: 18,
+                              fontFamily: "Cambria",
+                            }}
+                          >
+                            {empList?.full_name}
+                          </h2>
+                          <h3
+                            style={{
+                              color: "#ffff",
+                              fontSize: 12,
+                              fontFamily: "Garet",
+                            }}
+                          >
+                            {role}
+                          </h3>
+                        </div>
+                      }
+                    />
+                    <PopOver
+                      placeMent={"bottomRight"}
+                      popHoverStyle={{
+                        boxShadow: "0px 0px 45px 1px rgba(255, 255, 255, 0.13)",
+                        padding: "5px",
+                        margin: "0px",
+                        pointerEvents: "auto",
+                        minWidth: "140px",
+                        gap: "12px",
+                      }}
+                      content={profileContent}
+                       activeIcon={
+                        <FallbackAvatar
+                          src={empList?.personal_photo}
+                          alt={empList?.name}
+                          DefaultProfileImage={DefaultProfileImage}
+                          size={40}
+                        />
+                      }
+                    />
+                  </Box>
+                </div>
+              </nav>
+            </Grid>
           </Grid>
-        </Grid>
-      </div>
-      <div className="content" onMouseDown={handleClickOutside}>
-        <Box sx={{ width: "100%", height: "100vh" }} className="cont_1">
-          <Box className="sidebar-content" sx={{ flexGrow: 1, p: 1 }}>
-            <DrawerHeader />
-            {/* <div
+        </div>
+        <div className="content" onMouseDown={handleClickOutside}>
+          <Box sx={{ width: "100%", height: "100vh" }} className="cont_1">
+            <Box className="sidebar-content" sx={{ flexGrow: 1, p: 1 }}>
+              <DrawerHeader />
+              {/* <div
               style={{
                 filter: isBlurred ? "blur(4px)" : "none",
                 transition: "filter 0.3s ease-in-out",
@@ -577,21 +584,22 @@ const Dashboard = () => {
               }}
               onClick={() => setIsBlurred(false)}
             > */}
-            <div
-              style={{
-                height: "86vh",
-                overflowY: "scroll",
-                scrollbarWidth: "none",
-                msOverflowStyle: "none" 
-              }}
-            >
-              <Outlet />
-            </div>
-            {/* </div> */}
+              <div
+                style={{
+                  height: "86vh",
+                  overflowY: "scroll",
+                  scrollbarWidth: "none",
+                  msOverflowStyle: "none",
+                }}
+              >
+                <Outlet />
+              </div>
+              {/* </div> */}
+            </Box>
           </Box>
-        </Box>
-      </div>
-    </main>
+        </div>
+      </main>
+    </>
   );
 };
 

@@ -5,8 +5,11 @@ import Typography from "@mui/material/Typography";
 import Modal from "@mui/material/Modal";
 import { TextField } from "@mui/material";
 import { keyframes, styled } from "@mui/material/styles";
-import { instance } from "../utills/instance";
+import  instance  from "../utills/instance";
 import { notifyError, notifySuccess } from "./NotificationService/Notification";
+import { useDispatch, useSelector } from "react-redux";
+import { createDynamicResource } from "../redux/resourceSlice";
+import Loader from "./loader/Loader";
 
 const shake = keyframes`
   0% { transform: translateX(0); }
@@ -35,10 +38,20 @@ const style = {
   borderRadius: 2,
 };
 
-const OtpConfirmation = ({ modalopen, onClose, otp_value,setIsChangePwd,reset,time,resendOtp }) => {
+const OtpConfirmation = ({
+  modalopen,
+  onClose,
+  otp_value,
+  setIsChangePwd,
+  reset,
+  time,
+  resendOtp,
+  emp_id,
+}) => {
   const [otp, setOtp] = useState(["", "", "", ""]);
   const [isOtpIncorrect, setIsOtpIncorrect] = useState(false);
- 
+  const dispatch = useDispatch();
+  const loading = useSelector((state) => state.resource.loading);
   const inputRefs = useRef([]);
   const handleChange = (event, index) => {
     const { value } = event.target;
@@ -58,7 +71,7 @@ const OtpConfirmation = ({ modalopen, onClose, otp_value,setIsChangePwd,reset,ti
 
     if (index === otp.length - 1 && value) {
       verifyOtp(newOtp.join(""));
-      setIsOtpIncorrect(false)
+      setIsOtpIncorrect(false);
     }
   };
 
@@ -69,12 +82,17 @@ const OtpConfirmation = ({ modalopen, onClose, otp_value,setIsChangePwd,reset,ti
   };
   const verifyOtp = async (enteredOtp) => {
     try {
-      const otpVerify_response = await instance.post(
-        `/verifedOtp?otp=${enteredOtp}`
+      const otpVerify_response = await dispatch(
+        createDynamicResource({
+          resourceType: `verifedOtp`,
+          params: {
+            emp_id: `EMP_MFC_${emp_id}`,
+            otp: enteredOtp,
+          },
+        })
       );
-      if (otpVerify_response.status === 200) {
-        notifySuccess("OTP verified successfully !");
-        setIsChangePwd(true)
+      if (otpVerify_response.payload.data.status === 200) {
+        setIsChangePwd(true);
         onClose(false);
         setOtp(["", "", "", ""]);
         // reset((data)=>{
@@ -82,15 +100,14 @@ const OtpConfirmation = ({ modalopen, onClose, otp_value,setIsChangePwd,reset,ti
         //   {...data,emp_id:"",email:''}
         // )
         // })
-      } 
+      }
     } catch (error) {
-      setIsOtpIncorrect(true)
-      notifyError("Invalid OTP");
+      setIsOtpIncorrect(true);
       console.log("error in  while otp verified... in front end ..");
     }
   };
   const handleResendClick = () => {
-    resendOtp()
+    resendOtp();
     setIsOtpIncorrect(false);
     setOtp(["", "", "", ""]);
     inputRefs.current[0].focus();
@@ -98,6 +115,7 @@ const OtpConfirmation = ({ modalopen, onClose, otp_value,setIsChangePwd,reset,ti
 
   return (
     <div>
+      {loading && <Loader />}
       <Modal
         open={modalopen}
         onClose={onClose}
@@ -126,22 +144,30 @@ const OtpConfirmation = ({ modalopen, onClose, otp_value,setIsChangePwd,reset,ti
               />
             ))}
           </Box>
-          <Typography
+          <Box p={1} sx={{
+            display:"flex",
+            alignItems:"center",
+            justifyContent:"space-between",
+          }}>
+            <Typography
             id="modal-modal-description"
-            sx={{ mt: 2, color: time=== "00:00" ? "red" : "inherit" }}
+            sx={{ mt: 2, color: time === "00:00" ? "red" : "inherit" }}
           >
-            {time ==="00:00" ? "Timeout" : `Time remaining: ${time}`}
+            {time === "00:00" ?
+              "Timeout"
+           : `Time remaining: ${time}`}
           </Typography>
-          {time=== "00:00" && (
+          {time === "00:00" && (
             <Button
               variant="contained"
               color="primary"
               onClick={handleResendClick}
               sx={{ mt: 2 }}
             >
-              Resend
+              Resend OTP
             </Button>
           )}
+          </Box>
         </Box>
       </Modal>
     </div>

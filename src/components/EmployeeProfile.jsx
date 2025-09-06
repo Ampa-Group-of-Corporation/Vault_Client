@@ -6,6 +6,8 @@ import Cookies from "universal-cookie";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchDynamicResource } from "../redux/resourceSlice";
 import Loader from "./loader/Loader";
+import DefaultProfileImage from "../components/assets/profileIcon.jpg"
+import FallbackAvatar from "./FallBackAvatar";
 
 const EmployeeProfile = () => {
   const currentDate = moment(new Date()).format("DD-MM-YYYY");
@@ -197,7 +199,7 @@ const EmployeeProfile = () => {
                   },
                 }}
               >
-                <img
+                {/* <img
                   src={empList?.personal_photo}
                   alt="Avatar"
                   style={{
@@ -206,6 +208,11 @@ const EmployeeProfile = () => {
                     borderRadius: "50%",
                     objectFit: "cover",
                   }}
+                /> */}
+                <FallbackAvatar 
+                 src={empList?.personal_photo}
+                 size={"100%"}
+                 DefaultProfileImage={DefaultProfileImage}
                 />
               </Box>
             </Grid>

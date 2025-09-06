@@ -15,8 +15,56 @@ import { useDispatch, useSelector } from "react-redux";
 import SearchComponent from "../../components/SearchComponent";
 import DropDown from "../../components/DropDown";
 import { IoIosArrowBack } from "react-icons/io";
-import { instance } from "../../utills/instance";
+import instance  from "../../utills/instance";
 import local from "../../utills/LocalDatabase";
+import TouchButton from "../../components/Buttons/TouchButton";
+import TooltipHover from "../../utills/Tooltip";
+import Helpers from "../../utills/Helpers";
+
+const paymentPaidHeading = [
+  { id: 1, head: "due_date" },
+  { id: 2, head: "transaction_date" },
+  { id: 3, head: "chit_id" },
+  { id: 4, head: "ticket_no" },
+  { id: 5, head: "member_name" },
+  { id: 6, head: "auction_no" },
+  {
+    id: 7,
+    head: "prize_amount",
+    transform: (e) => {
+      return Helpers.priceFormate(e);
+    },
+  },
+  {
+    id: 8,
+    head: "gst",
+    transform: (e) => {
+      return Helpers.priceFormate(e);
+    },
+  },
+  {
+    id: 9,
+    head: "settlement",
+    transform: (e) => {
+      return Helpers.priceFormate(e);
+    },
+  },
+  {
+    id: 10,
+    head: "due_amount",
+    transform: (e) => {
+      return Helpers.priceFormate(e);
+    },
+  },
+  {
+    id: 11,
+    head: "amount_paid",
+    transform: (e) => {
+      return Helpers.priceFormate(e);
+    },
+  },
+  { id: 12, head: "comments" },
+];
 
 export default function Paid() {
   const [showForm, setShowForm] = useState(false);
@@ -76,7 +124,7 @@ export default function Paid() {
       dispatch(
         fetchDynamicResource({ resourceType: "getAllPaidInstallments" })
       );
-  }, [dispatch,getPaid]);
+  }, [dispatch, getPaid]);
 
   const updateData = async () => {
     try {
@@ -117,18 +165,28 @@ export default function Paid() {
   const arr = [
     {
       icon: (
-        <BsCollectionFill
-          size={hoverIndex === 0 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Payment Paid Detail"}
+          icon={
+            <BsCollectionFill
+              size={hoverIndex === 0 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "payment_paid_detail",
     },
     {
       icon: (
-        <FaMoneyCheck
-          size={hoverIndex === 1 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Payment Paid Track"}
+          icon={
+            <FaMoneyCheck
+              size={hoverIndex === 1 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "payment_paid_track",
@@ -182,42 +240,19 @@ export default function Paid() {
                       display: "flex",
                       alignItems: "center",
                       gap: "2rem",
+                      marginTop: 5,
                     }}
                   >
-                    <Button
-                      variant="contained"
-                      onClick={handleReset}
-                      sx={{
-                        marginTop: 5,
-                        background: "red",
-                        "&:hover": {
-                          background: "red",
-                        },
-                      }}
-                    >
-                      Reset
-                    </Button>
+                    <TouchButton error text={"Reset"} onClick={handleReset} />
                   </Box>
                 </Grid>
-                {loading ? (
-                  <Dialog
-                    open={true}
-                    sx={{
-                      "& .css-yiavyu-MuiBackdrop-root-MuiDialog-backdrop": {
-                        backgroundColor: "#ffffff4f",
-                      },
-                    }}
-                  >
-                    <Loader />
-                  </Dialog>
-                ) : (
-                  <TableComponent
-                    heading={local.paymentPaidTitles}
-                    rows={applicationChitMatch}
-                    openModal={true}
-                    selectedData={openApplicationModel}
-                  />
-                )}
+                <TableComponent
+                  heading={paymentPaidHeading}
+                  rows={applicationChitMatch}
+                  loading={loading}
+                  openModal={true}
+                  selectedData={openApplicationModel}
+                />
               </Box>
             )}
             {showForm && (
