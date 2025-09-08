@@ -25,6 +25,16 @@ import local from "../utills/LocalDatabase";
 import Swal from "sweetalert2";
 import { background_color } from "../utills/style";
 
+const modeOfPaymented = [
+  { id: 2, name: "Cheque" },
+  { id: 3, name: "NEFT" },
+  { id: 5, name: "Prize Money Adjustment" },
+];
+
+const defaultChequeBank = [
+  { id: 3, name: "98789876BankofBaruda" },
+  { id: 5, name: "Prize Money Adjustment" },
+];
 const ModalComponent = ({
   open,
   onClose,
@@ -41,6 +51,7 @@ const ModalComponent = ({
   onSubmit,
   rejectSubmit,
   onPrint,
+  setShowForm,
 }) => {
   const [seriesCreation, setSeriesCreation] = useState({
     chit_id: "",
@@ -119,14 +130,16 @@ const ModalComponent = ({
   };
   const [bankDetails, setBankDetails] = useState(initialBankData);
   const [paymentFees, setPaymentFees] = useState({
-    transction_date: "",
-    mode_of_payment: "",
-    cheque_bank: "",
-    cheque_no: "",
-    cheque_date: "",
-    amount: "",
-    cheque_hand_over: "",
+    trans_date: selectedData?.trans_date || "",
+    mode_of_pay: selectedData?.mode_of_pay || "",
+    cheque_bank_name: selectedData?.cheque_bank_name || "",
+    cheque_no: selectedData?.cheque_no || "",
+    cheque_date: selectedData?.cheque_date || "",
+    paying_amount: selectedData?.paying_amount || "",
+    is_cheque_handed:
+      selectedData?.is_cheque_handed === true ? "yes" : "no" || "no",
   });
+
   const [processingFee, setProcessingFee] = useState({
     chit_id: selectedData?.chit_id || "",
     lot_no: selectedData?.lot_no || "",
@@ -174,6 +187,9 @@ const ModalComponent = ({
     bouncedReason: "",
     otherReason: "",
     chequeReturnDate: "",
+    ...(selectedData?.payment_type?.cheque_status === "Bounced" && {
+      collected_date: "",
+    }),
   };
 
   const [chequeUpdate, setChequeUpdate] = useState(initialChequeUpdate);
@@ -254,16 +270,28 @@ const ModalComponent = ({
   };
 
   const clearedChequeUpdate = async () => {
-    const payload = {
-      cheque_status: chequeUpdate?.chequeStatus,
-      brs_charge: selectedData?.payment_type?.brs_charge,
-      bounced_reason: selectedData?.payment_type?.bounced_reason,
-      ...(selectedData?.bounced_reason === "Others" && {
-        other_reason: selectedData?.payment_type?.other_reason,
-      }),
-      cheque_return_date: selectedData?.payment_type?.cheque_return_date,
-    };
-    console.log(payload);
+    try {
+      const response = await dispatch(
+        updateDynamicResource({
+          resourceType: "collectBrsCharge",
+          params: {
+            applicant_id: selectedData?.applicant_id,
+            receipt_no: selectedData?.receipt_no,
+          },
+          data: {
+            collected_date: chequeUpdate?.collected_date,
+          },
+        })
+      );
+      if (response?.payload.data.status === 200) {
+        await fetchDynamicResource({
+          resourceType: "getAllChequePayments",
+        });
+        onClose();
+      }
+    } catch (e) {
+      console.log(e, "Error on update the brs collecting");
+    }
   };
   const cancelChequeUpdate = () => {
     setChequeUpdate(initialChequeUpdate);
@@ -272,7 +300,6 @@ const ModalComponent = ({
 
   useEffect(() => {
     if (!selectedData) return;
-    console.log(selectedData, "selected data,.,.,");
     let chargeValue;
     try {
       if (selectedData?.charge_values) {
@@ -380,7 +407,7 @@ const ModalComponent = ({
           ...(collectionDetails.mode_of_payment === "Cheque" && {
             source_bank: collectionDetails.payment_type.source_bank,
           }),
-          cheque_status: "realized",
+          cheque_status: "Realized",
         },
       }),
       cashier_executive: collectionDetails?.cashier_executive,
@@ -453,7 +480,6 @@ const ModalComponent = ({
     }));
   };
   const handleProcessingFeesCollect = () => {
-    console.log(processingFee, "processingFee.....");
     window.alert("processing fees collected");
     setProcessingFee({
       chit_id: "",
@@ -479,10 +505,119 @@ const ModalComponent = ({
       [name]: numberFields.includes(name) ? Number(value) || 0 : value,
     }));
   };
-  const handlePaymentFeesSub = () => {
-    onClose();
+  const handlePaymentFeesSub = async () => {
+    const payload = {
+      trans_date: paymentFees?.trans_date,
+      mode_of_pay: paymentFees?.mode_of_pay,
+      ...(["Cheque", "NEFT"].includes(paymentFees?.mode_of_pay) && {
+        cheque_no: paymentFees?.cheque_no,
+        cheque_bank_name: paymentFees?.cheque_bank_name,
+        cheque_date: paymentFees?.cheque_date,
+      }),
+      paying_amount: Number(paymentFees?.paying_amount),
+      is_cheque_handed: paymentFees?.is_cheque_handed === "no" ? false : true,
+    };
+    try {
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "createPayment",
+          params: {
+            applicant_id: selectedData?.applicant_id,
+          },
+          data: payload,
+        })
+      );
+      if (response?.payload.data.status === 200) {
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getAllApplications",
+          })
+        );
+        onClose();
+        setShowForm(false);
+      }
+    } catch (e) {
+      console.error("Error creating payment:", e);
+    }
   };
-  const ChequeForm = ["Cheque", "NEFT", "IMPS"];
+  const handleUpdatePaymentFees = async () => {
+    const payload = {
+      ...paymentFees,
+      is_cheque_handed: paymentFees?.is_cheque_handed === "yes" ? true : false,
+    };
+    try {
+      const response = await dispatch(
+        updateDynamicResource({
+          resourceType: "updatePayment",
+          params: {
+            applicant_id: selectedData?.applicant_id,
+            trans_id: selectedData.trans_id,
+          },
+          data: payload,
+        })
+      );
+      if (response?.payload.data.status === 200) {
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getAllPaymentCharges",
+          })
+        );
+        onClose();
+        setShowForm(false);
+      }
+    } catch (e) {
+      console.error("Error updating payment:", e);
+    }
+  };
+
+  const approvePayment = async () => {
+    if (
+      role === "Senior Manager-Payment" &&
+      !selectedData?.payment_first_approval
+    ) {
+      Helpers.notifyInfo(
+        "First approval has not been initiated. Please contact the concerned department."
+      );
+      return;
+    }
+    try {
+      const resourceType =
+        role === "Senior Manager-Payment"
+          ? "finalApprovePayment"
+          : "firstApprovePayment";
+
+      const data =
+        role === "Senior Manager-Payment"
+          ? { payment_final_approval: true }
+          : { payment_first_approval: true };
+
+      const response = await dispatch(
+        updateDynamicResource({
+          resourceType,
+          params: {
+            applicant_id: selectedData?.applicant_id,
+            trans_id: selectedData.trans_id,
+          },
+          data: data,
+        })
+      );
+
+      if (response?.payload?.data?.status === 200) {
+        await dispatch(
+          fetchDynamicResource({ resourceType: "getAllPaymentCharges" })
+        );
+        onClose();
+        setShowForm(false);
+      }
+    } catch (e) {
+      console.error(
+        `${
+          role === "Senior Manager-Payment" ? "first" : "final"
+        } approval for payment failed:`,
+        e
+      );
+    }
+  };
 
   const handleBankchange = (e) => {
     const { name, value } = e.target;
@@ -1555,23 +1690,52 @@ const ModalComponent = ({
       return null;
     } else if (
       selectedProp === "paymentChargeCreation" &&
-      !selectedData?.receipt_no
+      !selectedData?.receipt_no &&
+      role === "Cashier-Collection"
     ) {
       return "Collect";
     } else if (
       selectedProp === "paymentChargeCreation" &&
-      selectedData?.receipt_no
+      selectedData?.receipt_no &&
+      role === "Branch Manager-Collection"
     ) {
       return "Approve";
     }
-
     if (
       selectedProp === "BRSChargeCreation" &&
-      selectedData?.payment_type.cheque_status === "realized"
+      selectedData?.payment_type.cheque_status === "Realized" &&
+      role === "Branch Manager-Collection"
     ) {
       return "Update";
-    } else if (selectedProp === "BRSChargeCreation") {
+    } else if (
+      selectedProp === "BRSChargeCreation" &&
+      role === "Cashier-Collection"
+    ) {
       return "Collect";
+    }
+    if (
+      selectedProp === "PaymentEntryCreation" &&
+      selectedData?.trans_id &&
+      (role === "Assistant Manager-Payment" || role === "Associates-Payment") &&
+      !selectedData?.payment_first_approval
+    ) {
+      return "Update";
+    } else if (
+      role === "General Manager-Payment" &&
+      !selectedData?.payment_first_approval
+    ) {
+      return "First Approval";
+    } else if (
+      role === "Senior Manager-Payment" &&
+      !selectedData?.payment_final_approval
+    ) {
+      return "Final Approval";
+    } else if (
+      selectedProp === "PaymentEntryCreation" &&
+      !selectedData?.payment_first_approval &&
+      !selectedData?.payment_final_approval
+    ) {
+      return "Save";
     }
 
     return (
@@ -1591,7 +1755,6 @@ const ModalComponent = ({
         branchDeletion: "Delete",
         deptCreation: "Add",
         desgCreation: "Add",
-        PaymentEntryCreation: "Save",
         roleCreation: "Add",
         deptUpdate: "Update",
         desgUpdate: "Update",
@@ -1678,13 +1841,25 @@ const ModalComponent = ({
 
     if (
       selectedProp === "BRSChargeCreation" &&
-      selectedData?.payment_type.cheque_status === "realized"
+      selectedData?.payment_type.cheque_status === "Realized"
     ) {
       return submitChequeUpdate;
     } else if (selectedProp === "BRSChargeCreation") {
       return clearedChequeUpdate;
     }
-
+    if (
+      selectedProp === "PaymentEntryCreation" &&
+      selectedData?.trans_id &&
+      (role === "Assistant Manager-Payment" || role === "Associates-Payment")
+    ) {
+      return handleUpdatePaymentFees;
+    } else if (role === "General Manager-Payment") {
+      return approvePayment;
+    } else if (role === "Senior Manager-Payment") {
+      return approvePayment;
+    } else if (selectedProp === "PaymentEntryCreation") {
+      return handlePaymentFeesSub;
+    }
     return (
       {
         auction_winner_details: onSubmit,
@@ -1697,7 +1872,6 @@ const ModalComponent = ({
         chargeCreation: handleProcessingFeesCollect,
         removalCreation: null,
         proposedCreation: handleProposedGroup,
-        PaymentEntryCreation: handlePaymentFeesSub,
         branchCreation: handleBranchAdd,
         branchUpdate: handleBranchupdate,
         branchDeletion: handleBranchDelete,
@@ -1853,7 +2027,7 @@ const ModalComponent = ({
         // name: `${app.full_name}`,
         name: `${app.full_name}(${app.lot_no})`,
       }));
-      
+
       setFullName(applicantName);
       setIndividualValue((prev) => ({
         ...prev,
@@ -2477,30 +2651,30 @@ const ModalComponent = ({
                   <DateComponent
                     isLabel
                     label={"Transaction Date"}
-                    name={"transction_date"}
-                    value={paymentFees.transction_date}
+                    name={"trans_date"}
+                    value={paymentFees.trans_date}
                     onChange={handlePaymentFees}
                   />
                 </Grid>
                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                   <DropDown
                     isLabel
-                    label={"Mode Of Payment"}
-                    data={local.modeOfPayment}
-                    name="mode_of_payment"
-                    value={paymentFees.mode_of_payment}
+                    label={"Mode Of Paymented"}
+                    data={modeOfPaymented}
+                    name="mode_of_pay"
+                    value={paymentFees.mode_of_pay}
                     onChange={handlePaymentFees}
                   />
                 </Grid>
-                {ChequeForm.includes(paymentFees.mode_of_payment) && (
+                {["Cheque", "NEFT"].includes(paymentFees.mode_of_pay) && (
                   <>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                      <InputComponent
+                      <DropDown
                         isLabel
                         label={"Cheque bank"}
-                        size={"small"}
-                        name="cheque_bank"
-                        value={paymentFees.cheque_bank}
+                        data={defaultChequeBank}
+                        name="cheque_bank_name"
+                        value={paymentFees.cheque_bank_name}
                         onChange={handlePaymentFees}
                       />
                     </Grid>
@@ -2530,8 +2704,8 @@ const ModalComponent = ({
                     isLabel
                     label={"Amount Paid"}
                     size={"small"}
-                    name="amount"
-                    value={paymentFees.amount}
+                    name="paying_amount"
+                    value={paymentFees.paying_amount}
                     onChange={handlePaymentFees}
                   />
                 </Grid>
@@ -2540,8 +2714,8 @@ const ModalComponent = ({
                     isLabel
                     label={"Cheque Hand Over"}
                     data={local.dropdown}
-                    name="cheque_hand_over"
-                    value={paymentFees.cheque_hand_over}
+                    name="is_cheque_handed"
+                    value={paymentFees.is_cheque_handed}
                     onChange={handlePaymentFees}
                   />
                 </Grid>
@@ -2735,6 +2909,18 @@ const ModalComponent = ({
                         onChange={handleChequeUpdateChange}
                       />
                     </Grid>
+                    {selectedData?.payment_type?.cheque_status ===
+                      "Bounced" && (
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <DateComponent
+                          isLabel
+                          label={"Cheque Collected Date"}
+                          name={"collected_date"}
+                          value={chequeUpdate?.collected_date}
+                          onChange={handleChequeUpdateChange}
+                        />
+                      </Grid>
+                    )}
                   </>
                 )}
               </Grid>

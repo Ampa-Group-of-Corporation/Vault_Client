@@ -401,14 +401,6 @@ const Application = () => {
     return chitIdMatch && filterdName;
   });
 
-  const suretyFilter = local.suretyDetailsList.filter((e) => {
-    const filterdName = suretyState.searchFilter
-      ? e.created_by?.toLowerCase().includes(suretyState.searchFilter)
-      : true;
-
-    return filterdName;
-  });
-
   const filteredIds = filteredData?.map((item) => item.id) || [];
 
   const updateChitIds = (selectedIds) => {
@@ -1136,61 +1128,6 @@ const Application = () => {
                   />
                 </Box>
               )}
-              {/* {selected === 5 && (
-                <>
-                  <Box
-                    sx={{
-                      display: "flex",
-                      flexDirection: "column",
-                      padding: "1rem",
-                      gap: "1rem",
-                    }}
-                  >
-                    <Grid
-                      container
-                      spacing={2}
-                      p={1}
-                      sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "1rem",
-                      }}
-                    >
-                      <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                        <SearchComponent
-                          isLabel
-                          size={"small"}
-                          labelSearch={"Creater Name"}
-                          placeholder="Search Creatername"
-                          value={suretyState.searchFilter}
-                          onChange={handleSearch}
-                        />
-                      </Grid>
-                      <Box
-                        sx={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "2rem",
-                          marginTop: 5,
-                        }}
-                      >
-                        <TouchButton
-                          error
-                          text={"Reset"}
-                          onClick={handleReset}
-                        />
-                      </Box>
-                    </Grid>
-                    <TableComponent
-                      heading={local.suretyHeadings}
-                      style={{ marginTop: 1 }}
-                      openModal
-                      selectedData={openSuretyModel}
-                      rows={suretyFilter}
-                    />
-                  </Box>
-                </>
-              )} */}
               {selected === 5 && !showForm && (
                 <>
                   <Box

@@ -456,64 +456,7 @@ const duration = [
   { id: 3, name: "fortnight" },
 ];
 
-const Reports = [
-  {
-    category: "Application",
-    items: [{ id: 1, name: "Application List" }],
-  },
-  {
-    category: "Account Transation",
-    items: [
-      { id: 1, name: "Closing Balance" },
-      { id: 2, name: "General Ledger" },
-    ],
-  },
-  {
-    category: "Development",
-    items: [
-      { id: 1, name: "Arrear Member List" },
-      { id: 2, name: "Budget Report" },
-      { id: 3, name: "Canvasser Report" },
-      { id: 4, name: "Closed Group Summery" },
-      { id: 5, name: "Commenced Groups Summery" },
-      { id: 6, name: "Future Closed Group Summery" },
-      { id: 7, name: "Retention List" },
-      { id: 8, name: "Subscribers Address List" },
-    ],
-  },
-  {
-    category: "Group",
-    items: [
-      { id: 1, name: "Branchwise Subscriber Statement" },
-      { id: 2, name: "Group List" },
-      { id: 3, name: "Groupwise opening balance" },
-      { id: 4, name: "Groupwise subscribers payments summary" },
-      { id: 5, name: "Groupwise subscribers Receipts summary" },
-      { id: 6, name: "Main balance sheet" },
-      { id: 7, name: "Subscriber Details summary" },
-      { id: 8, name: "Subscription Statement" },
-      { id: 9, name: "Substitute and transfer" },
-    ],
-  },
-  {
-    category: "Ledger",
-    items: [
-      { id: 1, name: "Individual ledger" },
-      { id: 2, name: "Individual ledger v2" },
-      { id: 3, name: "Passbook report" },
-      { id: 4, name: "Ticketwise vital summary report" },
-    ],
-  },
-  {
-    category: "Receipt",
-    items: [
-      { id: 1, name: "Collection dashboard" },
-      { id: 2, name: "Collection due details" },
-      { id: 3, name: "Collection paid details" },
-      { id: 4, name: "Daily report" },
-    ],
-  },
-];
+
 const suretyHeadings = [
   { id: 1, head: "s_no" },
   { id: 2, head: "full_name" },
@@ -930,6 +873,14 @@ const paymentTrackHeading = [
   { id: 5, head: "amount" },
   { id: 6, head: "cheque_holder_name" },
 ];
+
+const paymentStatus = [
+  { id: 1, name: "Payment Initiated" },
+  { id: 2, name: "First Level Approved" },
+  { id: 3, name: "Final Level Approved" },
+  { id: 4, name: "Payment Completed" },
+];
+
 const paymentTrackData = [
   {
     id: 1,
@@ -977,78 +928,7 @@ const paymentTrackData = [
     cheque_holder_name: "Suresh Babu",
   },
 ];
-const paymentPaidData = [
-  {
-    due_date: "23/01/2025",
-    transaction_date: "13/01/2025",
-    chit_id: "MC2L/2023/0007",
-    ticket_no: 6,
-    member_name: "Manamalli.T.V",
-    auction_no: 8,
-    prize_amount: 164000,
-    gst: 1800,
-    settlement: 0,
-    due_amount: 162200,
-    amount_paid: 162200,
-    comments: "Payment settled in full",
-  },
-  {
-    due_date: "25/02/2025",
-    transaction_date: "10/02/2025",
-    chit_id: "MC2L/2023/0015",
-    ticket_no: 12,
-    member_name: "Rajesh Kumar",
-    auction_no: 10,
-    prize_amount: 200000,
-    gst: 2200,
-    settlement: 0,
-    due_amount: 197800,
-    amount_paid: 197800,
-    comments: "Online transfer completed",
-  },
-  {
-    due_date: "15/03/2025",
-    transaction_date: "05/03/2025",
-    chit_id: "MC2L/2023/0023",
-    ticket_no: 4,
-    member_name: "Anita Sharma",
-    auction_no: 5,
-    prize_amount: 150000,
-    gst: 1700,
-    settlement: 0,
-    due_amount: 148300,
-    amount_paid: 148300,
-    comments: "Cheque cleared successfully",
-  },
-  {
-    due_date: "10/04/2025",
-    transaction_date: "02/04/2025",
-    chit_id: "MC2L/2023/0031",
-    ticket_no: 9,
-    member_name: "Vikram Singh",
-    auction_no: 12,
-    prize_amount: 175000,
-    gst: 2000,
-    settlement: 0,
-    due_amount: 173000,
-    amount_paid: 173000,
-    comments: "Paid via UPI",
-  },
-  {
-    due_date: "30/05/2025",
-    transaction_date: "20/05/2025",
-    chit_id: "MC2L/2023/0045",
-    ticket_no: 2,
-    member_name: "Meera Nair",
-    auction_no: 3,
-    prize_amount: 190000,
-    gst: 2100,
-    settlement: 0,
-    due_amount: 187900,
-    amount_paid: 187900,
-    comments: "Cash payment received",
-  },
-];
+
 const allState = [
   { id: 1, name: "Andhra Pradesh" },
   { id: 2, name: "Arunachal Pradesh" },
@@ -1082,8 +962,8 @@ const allState = [
 
 export default {
   installList,
-  paymentPaidData,
   paymentTrackHeading,
+  paymentStatus,
   paymentDummyData,
   paymentTrackData,
   getsingleappHeading,
@@ -1092,7 +972,6 @@ export default {
   transferCreation,
   removalCreation,
   formattedData,
-  Reports,
   duration,
   chargesList,
   PropertySecurityDrop,

@@ -9,7 +9,7 @@ import PopOver from "../components/PopOver";
 import { navItems } from "../utills/NavConfig";
 import Cookies from "universal-cookie";
 import LogoutIcon from "@mui/icons-material/Logout";
-import  instance  from "../utills/instance";
+import instance from "../utills/instance";
 import { auth } from "../utills/firebase_config";
 import { CgProfile } from "react-icons/cg";
 import { GiSettingsKnobs } from "react-icons/gi";
@@ -20,7 +20,6 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
   const [scrollTop, setScrollTop] = useState(0);
   const { pathname } = useLocation();
   const scrollTopRef = useRef(null);
-  const sidebarRef = useRef(null);
   const outSideRef = useRef(null);
   const [dulicateContent, setDulicateContent] = useState([]);
   const cookies = new Cookies();
@@ -57,6 +56,12 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
       console.log("Front end error during logout...", error);
     }
   };
+  
+  useEffect(() => {
+    if (!role) {
+      logout();
+    }
+  }, [role]);
 
   const scheduleLogout = () => {
     const expiryTime = Date.now() + EIGHT_HOURS_IN_MS;

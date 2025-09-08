@@ -1,0 +1,834 @@
+import React, { useEffect, useState } from "react";
+import { Grid, Alert, CircularProgress } from "@mui/material";
+import { REPORTS_DATA } from "./ReportsData";
+import ReportAPI from "./ReportApi.js";
+import TouchButton from "../../components/Buttons/TouchButton.jsx";
+import InputComponent from "../../components/InputComponent.jsx";
+import DateComponent from "../../components/DateComponent.jsx";
+import DropDown from "../../components/DropDown.jsx";
+import local from "../../utills/LocalDatabase.js";
+import Loader from "../../components/loader/Loader.jsx";
+
+const OrderData = [
+  { id: 1, name: "Business Value" },
+  { id: 2, name: "Application Count" },
+];
+
+const groupStatusList = [
+  { id: 1, name: "Archive" },
+  { id: 2, name: "Ready to Start" },
+  { id: 3, name: "Cancelled" },
+  { id: 4, name: "Completed" },
+  { id: 5, name: "Started" },
+];
+
+const ticketStatusList = [
+  { id: 1, name: "All" },
+  { id: 2, name: "Pending" },
+  { id: 3, name: "Complete" },
+];
+
+const branchList = [
+  { id: 1, name: "Chennai" },
+  { id: 2, name: "Head Office" },
+];
+
+const ReportForm = ({ modules }) => {
+  const { subModules, reportValue } = modules;
+  const [formData, setFormData] = useState({});
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  useEffect(() => {
+    setFormData({});
+    setError("");
+    setSuccess("");
+  }, [subModules, reportValue]);
+
+  if (!reportValue) return null;
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+    // Clear error when user starts typing
+    if (error) setError("");
+  };
+
+  const handleDateChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const handleReset = () => {
+    setFormData({});
+    setError("");
+    setSuccess("");
+  };
+
+  const handleExport = async () => {
+    setError("");
+    setSuccess("");
+    setLoading(true);
+
+    try {
+      // Validate form data
+      const validation = ReportAPI.validateFormData(
+        subModules,
+        reportValue,
+        formData
+      );
+      if (!validation.isValid) {
+        setError(validation.errors.join(", "));
+        setLoading(false);
+        return;
+      }
+
+      // Generate report
+      const result = await ReportAPI.generateReport(
+        subModules,
+        reportValue,
+        formData,
+        formData.export_type || "PDF"
+      );
+
+      if (result.success) {
+        if (result.type === "file") {
+          // Download file directly
+          ReportAPI.downloadFile(result.data.blob, result.data.filename);
+          setSuccess("Report generated and downloaded successfully!");
+        } else {
+          // Handle JSON response (maybe show preview or provide download link)
+          setSuccess("Report generated successfully!");
+          console.log("Report data:", result.data);
+        }
+      } else {
+        setError(result.error);
+      }
+    } catch (error) {
+      setError("An unexpected error occurred while generating the report.");
+      console.error("Export error:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const renderFormFields = () => {
+    const fields = [];
+
+    // Account Transaction specific fields
+    if (subModules === "Account Transation") {
+      fields.push(
+        <Grid item xs={12} key={"branch"}>
+          <DropDown
+            isLabel
+            label={"Branch"}
+            name={"branch"}
+            value={formData.branch || ""}
+            data={branchList}
+            onChange={handleInputChange}
+          />
+        </Grid>
+      );
+
+      if (reportValue === "Daybook Report") {
+        fields.push(
+          <Grid item xs={12} key="chit_id">
+            <InputComponent
+              label="Chit ID"
+              isLabel
+              name="chit_id"
+              size="small"
+              value={formData.chit_id || ""}
+              onChange={handleInputChange}
+            />
+          </Grid>,
+          <Grid item xs={12} key="ticket_no">
+            <InputComponent
+              label="Ticket No"
+              isLabel
+              name="ticket_no"
+              size="small"
+              value={formData.ticket_no || ""}
+              onChange={handleInputChange}
+            />
+          </Grid>
+        );
+      }
+
+      if (["General Ledger", "General Ledger V2"].includes(reportValue)) {
+        fields.push(
+          <Grid item xs={12} key="ledger_name">
+            <InputComponent
+              label="Ledger Name*"
+              isLabel
+              name="ledger_name"
+              size="small"
+              value={formData.ledger_name || ""}
+              onChange={handleInputChange}
+              required
+            />
+          </Grid>,
+          <Grid item xs={12} key="bank_list">
+            <InputComponent
+              label="Bank List"
+              isLabel
+              name="bank_list"
+              size="small"
+              value={formData.bank_list || ""}
+              onChange={handleInputChange}
+            />
+          </Grid>
+        );
+      }
+
+      if (["Trail Balance", "Trail Balance V2"].includes(reportValue)) {
+        fields.push(
+          <Grid item xs={12} key="report_type">
+            <InputComponent
+              label="Report Type"
+              isLabel
+              name="report_type"
+              size="small"
+              value={formData.report_type || ""}
+              onChange={handleInputChange}
+            />
+          </Grid>,
+          <Grid item xs={12} key="process_tb">
+            <InputComponent
+              label="Process TB"
+              isLabel
+              name="process_tb"
+              size="small"
+              value={formData.process_tb || ""}
+              onChange={handleInputChange}
+            />
+          </Grid>,
+          <Grid item xs={12} key="consolidate_tb">
+            <InputComponent
+              label="Consolidate TB"
+              isLabel
+              name="consolidate_tb"
+              size="small"
+              value={formData.consolidate_tb || ""}
+              onChange={handleInputChange}
+            />
+          </Grid>
+        );
+      }
+    }
+    if (subModules === "Application") {
+      if (reportValue === "Application List") {
+        fields.push(
+          <>
+            <Grid item xs={12} key={"branch"}>
+              <DropDown
+                isLabel
+                label={"Branch"}
+                name={"branch"}
+                value={formData.branch || ""}
+                data={branchList}
+                onChange={handleInputChange}
+              />
+            </Grid>
+            <Grid item xs={12} key={"chit_id"}>
+              <InputComponent
+                label={"Chit ID"}
+                isLabel
+                name="chit_id"
+                size={"small"}
+                value={formData.chit_id || ""}
+                onChange={handleInputChange}
+              />
+            </Grid>
+          </>
+        );
+      }
+    }
+    if (subModules === "Auction") {
+      fields.push(
+        <Grid item xs={12} key={"chit_id"}>
+          <InputComponent
+            label={"Chit ID"}
+            isLabel
+            name="chit_id"
+            size={"small"}
+            value={formData.chit_id || ""}
+            onChange={handleInputChange}
+          />
+        </Grid>
+      );
+      if (reportValue === "Auction Performance Report") {
+        fields.push(
+          <Grid item xs={12} key={"branch"}>
+            <DropDown
+              isLabel
+              label={"Branch"}
+              name={"branch"}
+              value={formData.branch || ""}
+              data={branchList}
+              onChange={handleInputChange}
+            />
+          </Grid>
+        );
+      }
+      if (
+        reportValue !== "Auction Performance Report" &&
+        reportValue !== "Groupwise Auction Summary"
+      ) {
+        fields.push(
+          <Grid item xs={12} key={"auction_no"}>
+            <InputComponent
+              label={"Auction Number"}
+              isLabel
+              name="auction_no"
+              size={"small"}
+              value={formData.auction_no || ""}
+              onChange={handleInputChange}
+            />
+          </Grid>
+        );
+      }
+    }
+    if (subModules === "Development") {
+      if (reportValue !== "Subscribers Address List") {
+        fields.push(
+          <Grid item xs={12} key={"branch"}>
+            <DropDown
+              isLabel
+              label={"Branch"}
+              name={"branch"}
+              value={formData.branch || ""}
+              data={branchList}
+              onChange={handleInputChange}
+            />
+          </Grid>
+        );
+      }
+      if (
+        reportValue === "Arrear Member List" ||
+        reportValue === "Subscribers Address List"
+      ) {
+        fields.push(
+          <Grid item xs={12} key={"chit_id"}>
+            <InputComponent
+              label={"Chit ID"}
+              isLabel
+              name="chit_id"
+              size="small"
+              value={formData.chit_id || ""}
+              onChange={handleInputChange}
+            />
+          </Grid>
+        );
+      }
+      if (reportValue === "Canvasser Report") {
+        fields.push(
+          <>
+            <Grid item xs={12} key={"financial_year"}>
+              <DropDown
+                isLabel
+                label={"Financial Year"}
+                name={"financial_year"}
+                value={formData.financial_year || ""}
+                data={local.dropdown}
+                onChange={handleInputChange}
+              />
+            </Grid>
+            <Grid item xs={12} key={"order_by_topper"}>
+              <DropDown
+                isLabel
+                label={"Order By Topper"}
+                name={"order_by_topper"}
+                value={formData.order_by_topper || ""}
+                data={OrderData}
+                onChange={handleInputChange}
+              />
+            </Grid>
+          </>
+        );
+      }
+    }
+    if (subModules === "Group") {
+      if (reportValue !== "Group List") {
+        fields.push(
+          <Grid item xs={12} key={"chit_id"}>
+            <InputComponent
+              label={"Chit ID"}
+              isLabel
+              name="chit_id"
+              size="small"
+              value={formData.chit_id || ""}
+              onChange={handleInputChange}
+            />
+          </Grid>
+        );
+      }
+      if (reportValue === "Group List") {
+        fields.push(
+          <>
+            <Grid item xs={12} key={"duration_type"}>
+              <DropDown
+                isLabel
+                label={"Duration Type"}
+                name={"duration_type"}
+                value={formData.duration_type || ""}
+                data={local.duration}
+                onChange={handleInputChange}
+              />
+            </Grid>
+            <Grid item xs={12} key={"group_status"}>
+              <DropDown
+                isLabel
+                label={"Group Status"}
+                name={"group_status"}
+                value={formData.group_status || ""}
+                data={groupStatusList}
+                onChange={handleInputChange}
+              />
+            </Grid>
+          </>
+        );
+      }
+      if (reportValue === "Groupwise subscribers Receipts summary") {
+        fields.push(
+          <>
+            <Grid item xs={12} key={"group_status"}>
+              <DropDown
+                isLabel
+                label={"Group Status"}
+                name={"group_status"}
+                value={formData.group_status || ""}
+                data={groupStatusList}
+                onChange={handleInputChange}
+              />
+            </Grid>
+            <Grid item xs={12} key={"ticket_status"}>
+              <DropDown
+                isLabel
+                label={"Ticket Status"}
+                name={"ticket_status"}
+                value={formData.ticket_status || ""}
+                data={ticketStatusList}
+                onChange={handleInputChange}
+              />
+            </Grid>
+            <Grid item xs={12} key={"branch"}>
+              <DropDown
+                isLabel
+                label={"Branch"}
+                name={"branch"}
+                value={formData.branch || ""}
+                data={branchList}
+                onChange={handleInputChange}
+              />
+            </Grid>
+          </>
+        );
+      }
+      if (
+        ["Subscription Statement", "Main balance sheet"].includes(reportValue)
+      ) {
+        fields.push(
+          <Grid item xs={12} key={"auction_no"}>
+            <InputComponent
+              label={"Auction Number"}
+              isLabel
+              name="auction_no"
+              size="small"
+              value={formData.auction_no || ""}
+              onChange={handleInputChange}
+            />
+          </Grid>
+        );
+      }
+      if (reportValue === "Subscriber Details summary") {
+        fields.push(
+          <Grid item xs={12} key={"ticket_no"}>
+            <InputComponent
+              label={"Ticket Number"}
+              isLabel
+              name="ticket_no"
+              size="small"
+              value={formData.ticket_no || ""}
+              onChange={handleInputChange}
+            />
+          </Grid>
+        );
+      }
+    }
+    if (subModules === "Individual") {
+      if (reportValue === "Suit Ledger Documents") {
+        fields.push(
+          <Grid item xs={12} key={"branch"}>
+            <DropDown
+              isLabel
+              label={"Branch"}
+              name={"branch"}
+              value={formData.branch || ""}
+              data={branchList}
+              onChange={handleInputChange}
+            />
+          </Grid>
+        );
+      }
+    }
+    if (subModules === "Ledger") {
+      fields.push(
+        <Grid item xs={12} key={"chit_id"}>
+          <InputComponent
+            label={"Chit ID"}
+            isLabel
+            name="chit_id"
+            size={"small"}
+            value={formData.chit_id || ""}
+            onChange={handleInputChange}
+          />
+        </Grid>
+      );
+      if (reportValue === "Ticketwise vital summary report") {
+        fields.push(
+          <Grid item xs={12} key={"branch"}>
+            <DropDown
+              isLabel
+              label={"Branch"}
+              name={"branch"}
+              value={formData.branch || ""}
+              data={branchList}
+              onChange={handleInputChange}
+            />
+          </Grid>
+        );
+      }
+    }
+
+    if (subModules === "Payments") {
+      if (
+        ["Pending Prize Amount Details", "Payment Dashboard"].includes(
+          reportValue
+        )
+      ) {
+        fields.push(
+          <Grid item xs={12} key={"branch"}>
+            <DropDown
+              isLabel
+              label={"Branch"}
+              name={"branch"}
+              value={formData.branch || ""}
+              data={branchList}
+              onChange={handleInputChange}
+            />
+          </Grid>
+        );
+      }
+      if (reportValue === "Memo") {
+        fields.push(
+          <>
+            <Grid item xs={12} key={"chit_id"}>
+              <InputComponent
+                label={"Chit ID"}
+                isLabel
+                name="chit_id"
+                size={"small"}
+                value={formData.chit_id || ""}
+                onChange={handleInputChange}
+              />
+            </Grid>
+            <Grid item xs={12} key={"ticket_no"}>
+              <InputComponent
+                label={"Ticket Number"}
+                isLabel
+                name="ticket_no"
+                size={"small"}
+                value={formData.ticket_no || ""}
+                onChange={handleInputChange}
+              />
+            </Grid>
+            <Grid item xs={12} key={"auction_no"}>
+              <InputComponent
+                label={"Auction Number"}
+                isLabel
+                name="auction_no"
+                size={"small"}
+                value={formData.auction_no || ""}
+                onChange={handleInputChange}
+              />
+            </Grid>
+          </>
+        );
+      }
+    }
+
+    if (subModules === "Payments(Confirmation)") {
+      fields.push(
+        <>
+          <Grid item xs={12} key={"chit_id"}>
+            <InputComponent
+              label={"Chit ID"}
+              isLabel
+              name="chit_id"
+              size={"small"}
+              value={formData.chit_id || ""}
+              onChange={handleInputChange}
+            />
+          </Grid>
+          <Grid item xs={12} key={"ticket_no"}>
+            <InputComponent
+              label={"Ticket Number"}
+              isLabel
+              name="ticket_no"
+              size={"small"}
+              value={formData.ticket_no || ""}
+              onChange={handleInputChange}
+            />
+          </Grid>
+          <Grid item xs={12} key={"branch"}>
+            <DropDown
+              isLabel
+              label={"Branch"}
+              name={"branch"}
+              value={formData.branch || ""}
+              data={branchList}
+              onChange={handleInputChange}
+            />
+          </Grid>
+        </>
+      );
+    }
+    if (subModules === "Receipt") {
+      fields.push(
+        <Grid item xs={12} key={"branch"}>
+          <DropDown
+            isLabel
+            label={"Branch"}
+            name={"branch"}
+            value={formData.branch || ""}
+            data={branchList}
+            onChange={handleInputChange}
+          />
+        </Grid>
+      );
+      if (
+        ["Collection due details", "Collection paid details"].includes(
+          reportValue
+        )
+      ) {
+        fields.push(
+          <>
+            <Grid item xs={12} key={"chit_id"}>
+              <InputComponent
+                label={"Chit ID"}
+                isLabel
+                name="chit_id"
+                size={"small"}
+                value={formData.chit_id || ""}
+                onChange={handleInputChange}
+              />
+            </Grid>
+            <Grid item xs={12} key={"ticket_no"}>
+              <InputComponent
+                label={"Ticket Number"}
+                isLabel
+                name="ticket_no"
+                size={"small"}
+                value={formData.ticket_no || ""}
+                onChange={handleInputChange}
+              />
+            </Grid>
+          </>
+        );
+      }
+    }
+    if (subModules === "Forms") {
+      fields.push(
+        <>
+          <Grid item xs={12} key={"chit_id"}>
+            <InputComponent
+              label={"Chit ID"}
+              isLabel
+              name="chit_id"
+              size={"small"}
+              value={formData.chit_id || ""}
+              onChange={handleInputChange}
+            />
+          </Grid>
+          <Grid item xs={12} key={"auction_no"}>
+            <InputComponent
+              label={"Auction Number"}
+              isLabel
+              name="auction_no"
+              size={"small"}
+              value={formData.auction_no || ""}
+              onChange={handleInputChange}
+            />
+          </Grid>
+        </>
+      );
+    }
+
+    return fields;
+  };
+
+  const renderCommonFields = () => {
+    const fields = [];
+    if (REPORTS_DATA.commonFields.includes(reportValue)) {
+      fields.push(
+        <Grid item xs={12} key="from_date_common">
+          <DateComponent
+            label="From Date"
+            value={formData.from_date || ""}
+            name={"from_date"}
+            onChange={handleDateChange}
+          />
+        </Grid>,
+        <Grid item xs={12} key="to_date_common">
+          <DateComponent
+            label="To Date"
+            value={formData.to_date || ""}
+            name={"to_date"}
+            onChange={handleDateChange}
+          />
+        </Grid>
+      );
+    }
+    if (REPORTS_DATA.unAdjustedFields.includes(reportValue)) {
+      fields.push(
+        <Grid item xs={12} key="un_adjusted">
+          <DropDown
+            isLabel
+            label="Show Unadjusted(Yes/No)"
+            name="un_adjusted"
+            data={local.dropdown}
+            value={formData.un_adjusted || ""}
+            onChange={handleInputChange}
+          />
+        </Grid>
+      );
+    }
+    if (REPORTS_DATA.canvasserFields.includes(reportValue)) {
+      fields.push(
+        <Grid item xs={12} key="canvasser_comment">
+          <InputComponent
+            label="Canvasser Comment"
+            isLabel
+            name="canvasser_comment"
+            size="small"
+            value={formData.canvasser_comment || ""}
+            onChange={handleInputChange}
+          />
+        </Grid>
+      );
+    }
+    if (reportValue === "Daily report") {
+      fields.push(
+        <Grid item xs={12} key="mode_of_pay">
+          <DropDown
+            isLabel
+            label="Mode Of Pay"
+            name="mode_of_pay"
+            data={local.duration}
+            value={formData.mode_of_pay || ""}
+            onChange={handleInputChange}
+          />
+        </Grid>
+      );
+    }
+    fields.push(
+      <Grid item xs={12} key="export_type">
+        <DropDown
+          isLabel
+          label="Export Type"
+          name="export_type"
+          data={REPORTS_DATA.exportType}
+          value={formData.export_type || "PDF"}
+          onChange={handleInputChange}
+        />
+      </Grid>,
+      <Grid item xs={12} key="receipt_nos">
+        <InputComponent
+          label="Receipt Nos To Change"
+          isLabel
+          name="receipt_nos"
+          size="small"
+          value={formData.receipt_nos || ""}
+          onChange={handleInputChange}
+        />
+      </Grid>
+    );
+    return fields;
+  };
+
+  return (
+    <div
+      style={{
+        width: "600px",
+        backgroundColor: "#31396c",
+        boxShadow:
+          "0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px 0px rgba(0,0,0,0.14),0px 1px 3px 0px rgba(0,0,0,0.12)",
+        borderRadius: "8px",
+        marginTop: "1rem",
+      }}
+    >
+      <h1 style={{ backgroundColor: "#000a4970", padding: "0.5rem" }}>
+        {reportValue}
+      </h1>
+      <div
+        style={{
+          padding: "0.5rem",
+          display: "flex",
+          flexDirection: "column",
+          gap: "1rem",
+        }}
+      >
+        {error && (
+          <Alert severity="error" onClose={() => setError("")}>
+            {error}
+          </Alert>
+        )}
+
+        {success && (
+          <Alert severity="success" onClose={() => setSuccess("")}>
+            {success}
+          </Alert>
+        )}
+
+        {loading && <Loader />}
+        <Grid container spacing={2}>
+          {renderFormFields()}
+          {renderCommonFields()}
+        </Grid>
+
+        <div
+          style={{
+            width: "100%",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            padding: "0.5rem",
+          }}
+        >
+          <TouchButton
+            error
+            text="Reset"
+            onClick={handleReset}
+            disabled={loading}
+          />
+          <TouchButton
+            success
+            text={"Export"}
+            onClick={handleExport}
+            disabled={loading}
+          />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ReportForm;

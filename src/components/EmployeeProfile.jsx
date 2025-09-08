@@ -199,16 +199,7 @@ const EmployeeProfile = () => {
                   },
                 }}
               >
-                {/* <img
-                  src={empList?.personal_photo}
-                  alt="Avatar"
-                  style={{
-                    width: "100%",
-                    height: "100%",
-                    borderRadius: "50%",
-                    objectFit: "cover",
-                  }}
-                /> */}
+               
                 <FallbackAvatar 
                  src={empList?.personal_photo}
                  size={"100%"}

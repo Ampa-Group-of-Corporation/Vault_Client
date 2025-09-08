@@ -4,7 +4,6 @@ import Login from "../pages/Login/Login";
 import Home from "../pages/Home";
 import Application from "../pages/Development/Application";
 import NotFoundPage from "../components/404";
-import Reports from "../components/Reports";
 import Groups from "../components/Groups";
 import AddEmployee from "../components/AddEmployee";
 import EmployeeList from "../components/EmployeeList";
@@ -39,6 +38,7 @@ import SuitRemoval from "../pages/Suit/SuitRemoval";
 import IndividualPaid from "../pages/Individual/Charge";
 import Banking from "../pages/Banking/Banking";
 import LegalIssue from "../pages/CEO/LegalIssue";
+import Reports from "../pages/Reports/Reports";
 
 const buildPrivateRoute = (path, element, allowedRoles) => ({
   path,

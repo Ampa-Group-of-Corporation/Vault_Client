@@ -31,11 +31,6 @@ const tableHeading = [
   { id: 6, name: "Individual Charges" },
 ];
 
-const chequeStatus = [
-  { id: 2, name: "realized" },
-  { id: 1, name: "Bounced" },
-  { id: 3, name: "Cleared" } 
-];
 
 export default function Dues() {
   const [DueShowForm, setDueShowForm] = useState(false);
@@ -75,6 +70,7 @@ export default function Dues() {
     filteredall: "",
     searchFilter: "",
   });
+  
   const handleAll = (e) => {
     const chitId = e.target.value;
     setFilterState((prevState) => ({
@@ -647,7 +643,7 @@ export default function Dues() {
         }
         width={"600px"}
         applications={application}
-        dropDownData={[chequeStatus]}
+        dropDownData={[local.checkStatus]}
       />
     </div>
   );

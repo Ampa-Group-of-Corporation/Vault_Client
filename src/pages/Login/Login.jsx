@@ -30,8 +30,8 @@ const Login = () => {
       if (value.length > 5) return;
     }
     if (name === "pwd") {
-      if (!/^[A-Za-z0-9@$&*#]*$/.test(value)) return;
-      if (value.length > 15) return;
+      if (!/^\d*$/.test(value)) return;
+      if (value.length > 6) return;
     }
     setState({ ...state, [name]: value });
     setEmp_idError({ ...emp_idError, error: "" });
@@ -63,43 +63,61 @@ const Login = () => {
       },
     });
   };
+
   const auth_creditials = async () => {
     setLoading(true);
-    if (state.emp_id === "") {
+
+    if (!state.emp_id) {
       showAlert("Please enter your Employee ID and Password for Login.");
       setLoading(false);
       return;
     }
-    if (state.pwd === "") {
+    if (!state.pwd) {
       showAlert("Please enter your Password for Login.");
       setLoading(false);
       return;
     }
+
     try {
+
       current_pwd = state.pwd;
       const response = await instance.post(`/auth_creditials`, {
         emp_id: `EMP_MFC_${state.emp_id}`,
         pwd: state.pwd,
       });
 
+      const cookieOptions = {
+        path: "/",
+        httpOnly: false, 
+        secure: process.env.NODE_ENV === "production", // HTTPS only in production
+        sameSite: "strict",
+        maxAge: 60 , 
+      };
+
       if (response.status === 200) {
-        cookies.set("emp_role", response.data.emp_role, { path: "/" });
-        cookies.set("department", response.data.department, { path: "/" });
-        cookies.set("designation", response.data.designation, { path: "/" });
-        cookies.set("email", response.data.email, { path: "/" });
-        cookies.set("emp_rights", response.data.emp_rights, { path: "/" });
-        cookies.set("emp_id", response.data.emp_id, { path: "/" });
-        cookies.set("emp_name", response.data.full_name, { path: "/" });
+        cookies.set("emp_role", response.data.emp_role, cookieOptions);
+        cookies.set("department", response.data.department, cookieOptions);
+        cookies.set("designation", response.data.designation, cookieOptions);
+        cookies.set("email", response.data.email, cookieOptions);
+        cookies.set("emp_rights", response.data.emp_rights, cookieOptions);
+        cookies.set("emp_id", response.data.emp_id, cookieOptions);
+        cookies.set("emp_name", response.data.full_name, cookieOptions);
         setEmpRole(response.data);
       }
+
       return { data: response.data, status: response.status };
     } catch (error) {
       console.log("error", error);
-      setEmp_idError({ ...emp_idError, error: error.response.data.error });
+      setEmp_idError({
+        ...emp_idError,
+        error: error.response?.data?.error || "Unknown error",
+      });
       showAlert(
         "Login Failed",
         error.response?.data?.error || "Invalid credentials!"
       );
+    } finally {
+      setLoading(false); // ✅ always reset loading
     }
   };
   React.useEffect(() => {
@@ -109,7 +127,6 @@ const Login = () => {
   }, []);
 
   if (!fontLoaded) return <Loader />;
-
   const handleLogInSubmit = async (e) => {
   e.preventDefault();
   setLoading(true);
