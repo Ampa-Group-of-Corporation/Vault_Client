@@ -12,29 +12,17 @@ import { IoDocuments } from "react-icons/io5";
 import SearchComponent from "../../components/SearchComponent";
 import DropDown from "../../components/DropDown";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchDynamicResource } from "../../redux/resourceSlice";
+import {
+  fetchDynamicResource,
+  getResourceCode,
+} from "../../redux/resourceSlice";
 import { IoIosArrowBack } from "react-icons/io";
 import local from "../../utills/LocalDatabase";
 import TouchButton from "../../components/Buttons/TouchButton";
 import ModalComponent from "../../components/ModalComponent";
 import TooltipHover from "../../utills/Tooltip";
-
-const applicationHeading = [
-  { id: 1, head: "branch" },
-  { id: 2, head: "lot_no" },
-  { id: 4, head: "chit_id" },
-  { id: 6, head: "full_name", change: () => "Member Name" },
-  // { id: 7, head: "prized" },
-  // { id: 8, head: "total_pay_amount" },
-  { id: 9, head: "app_status" },
-  {
-    id: 10,
-    head: "is_auction_winner",
-    transform: (e) => {
-      return e === true && "Auction Winner";
-    },
-  },
-];
+import moment from "moment";
+import Helpers from "../../utills/Helpers";
 
 export default function Surety() {
   const [showForm, setShowForm] = useState(false);
@@ -43,14 +31,17 @@ export default function Surety() {
   const loading = useSelector((state) => state.resource.loading);
   const [hoverIndex, setHoverIndex] = useState(null);
   const [modelCreation, setModelCreation] = useState(false);
-  const getAllChits = useSelector(
-    (state) => state.resource.globalStore.getAllChits
+  const getAllChits = useSelector((state) =>
+    getResourceCode(state, "getAllChits")
   );
-  const getAllUnpaid = useSelector(
-    (state) => state.resource.globalStore.getAllUnpaidDues
+  const getAllUnpaid = useSelector((state) =>
+    getResourceCode(state, "getAllUnpaidDues")
   );
-  const application = useSelector(
-    (state) => state.resource.globalStore.getAllApplications
+  const application = useSelector((state) =>
+    getResourceCode(state, "getAllApplications")
+  );
+  const winnerList = useSelector((state) =>
+    getResourceCode(state, "allAuctionWinnerDetails")
   );
 
   const dispatch = useDispatch();
@@ -75,29 +66,29 @@ export default function Surety() {
     }));
   };
 
-  const getInstaments = async (applicant_id) => {
-    if (!applicant_id) return;
-    try {
-      const response = await dispatch(
-        fetchDynamicResource({
-          resourceType: "getInstallmentsById",
-          params: {
-            applicant_id: applicant_id,
-          },
-        })
-      );
-      setIntallment(response.payload.data.installments);
-    } catch (e) {
-      console.error("Error fetching installments:", e);
-    }
-  };
+  // const getInstaments = async (applicant_id) => {
+  //   if (!applicant_id) return;
+  //   try {
+  //     const response = await dispatch(
+  //       fetchDynamicResource({
+  //         resourceType: "getInstallmentsById",
+  //         params: {
+  //           applicant_id: applicant_id,
+  //         },
+  //       })
+  //     );
+  //     setIntallment(response.payload.data.installments);
+  //   } catch (e) {
+  //     console.error("Error fetching installments:", e);
+  //   }
+  // };
 
   const openApplicationModel = (rowData) => {
     setSelectedRowData(rowData);
     setShowForm(true);
-    if (rowData?.applicant_id) {
-      getInstaments(rowData.applicant_id);
-    }
+    // if (rowData?.applicant_id) {
+    //   getInstaments(rowData.applicant_id);
+    // }
   };
 
   useEffect(() => {
@@ -112,14 +103,83 @@ export default function Surety() {
     }
   }, [dispatch, getAllUnpaid]);
 
+  useEffect(() => {
+    if (!winnerList) {
+      dispatch(
+        fetchDynamicResource({ resourceType: "allAuctionWinnerDetails" })
+      );
+    }
+  }, [dispatch, winnerList]);
+
+  const applicationHeading = [
+    { id: 1, head: "branch" },
+    {
+      id: 2,
+      head: "applicant_id",
+      transform: (e) => {
+        let auctionNum;
+        auctionNum = winnerList?.find(
+          (winner) => winner.applicant_id === e
+        )?.auction_no;
+        return auctionNum;
+      },
+      change: () => "Auction Number",
+    },
+    {
+      id: 3,
+      head: "applicant_id",
+      transform: (e) => {
+        let auctionDate;
+        auctionDate = winnerList?.find(
+          (winner) => winner.applicant_id === e
+        )?.auction_date;
+        return moment(auctionDate).utc().format("DD-MM-YYYY");
+      },
+      change: () => "Auction Date",
+    },
+    { id: 4, head: "chit_id" },
+    { id: 2, head: "lot_no" },
+    { id: 6, head: "full_name", change: () => "Member Name" },
+    {
+      id: 7,
+      head: "applicant_id",
+      transform: (e) => {
+        let auctionPrice;
+        auctionPrice = winnerList?.find(
+          (winner) => winner.applicant_id === e
+        )?.prize_amount;
+        return auctionPrice;
+      },
+      change: () => "Price Amount",
+    },
+    {
+      id: 8,
+      head: "applicant_id",
+      transform: (e) => {
+        let auctionStatus;
+        auctionStatus = winnerList?.find(
+          (winner) => winner.applicant_id === e
+        )?.winner_status;
+        return Helpers.transformString(auctionStatus);
+      },
+      change: () => "Auction Status",
+    },
+  ];
+
   const isWinner = application?.filter((e) => e?.is_auction_winner === true);
-  const applicationChitMatch = isWinner?.filter((e) => {
+  const filterdWinner = isWinner?.filter((e) => {
+    const auctionStatus = winnerList?.find(
+      (winner) => winner.applicant_id === e.applicant_id
+    )?.winner_status;
+    return Boolean(auctionStatus);
+  });
+  const applicationChitMatch = filterdWinner?.filter((e) => {
     const chitIdMatch = filterState?.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
       : true;
 
     const filterdName = filterState?.searchFilter
-      ? e.member_name?.toLowerCase().includes(filterState.searchFilter)
+      ? e.branch?.toLowerCase().includes(filterState.searchFilter)
       : true;
 
     return chitIdMatch && filterdName;
@@ -264,8 +324,8 @@ export default function Surety() {
                   <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
                     <SearchComponent
                       isLabel
-                      labelSearch={"User Name"}
-                      placeholder="Search Username"
+                      labelSearch={"Branch"}
+                      placeholder="Search Branches"
                       value={filterState.searchFilter}
                       onChange={handleSearch}
                     />
@@ -276,18 +336,17 @@ export default function Surety() {
                       alignItems: "center",
                       gap: "0.5rem",
                       marginTop: 3,
-                      pt:"1rem",
-                      pl:"1rem"
+                      pt: "1rem",
+                      pl: "1rem",
                     }}
                   >
                     <TouchButton error text={"Reset"} onClick={handleReset} />
-                     <TouchButton
-                        success
-                        text={"Payment Charges"}
-                        onClick={handleModalOpen}
-                      />
+                    <TouchButton
+                      success
+                      text={"Payment Charges"}
+                      onClick={handleModalOpen}
+                    />
                   </Box>
-                 
                 </Grid>
                 <TableComponent
                   heading={applicationHeading}

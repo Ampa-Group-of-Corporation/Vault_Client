@@ -1,6 +1,6 @@
 import { Box, Button, Card, Dialog, Grid } from "@mui/material";
 import TableComponent from "../../components/TableComponent";
-import { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { background_color } from "../../utills/style";
 import Loader from "../../components/loader/Loader";
 import ApplicationForm from "../../components/ApplicationForm";
@@ -12,6 +12,7 @@ import SearchComponent from "../../components/SearchComponent";
 import DropDown from "../../components/DropDown";
 import { useDispatch, useSelector } from "react-redux";
 import {
+  createDynamicResource,
   fetchDynamicResource,
   getResourceCode,
 } from "../../redux/resourceSlice";
@@ -21,6 +22,12 @@ import TouchButton from "../../components/Buttons/TouchButton";
 import TooltipHover from "../../utills/Tooltip";
 import axios from "axios";
 import Helpers from "../../utills/Helpers";
+import moment from "moment";
+
+const suretyStatus = [
+  { id: 1, name: "Payment Surety Approved" },
+  { id: 2, name: "Payment Surety Created" },
+];
 
 export default function Dues() {
   const [showForm, setShowForm] = useState(false);
@@ -42,11 +49,16 @@ export default function Dues() {
     getResourceCode(state, "allAuctionWinnerDetails")
   );
 
+  const getPaymentCharge = useSelector((state) =>
+    getResourceCode(state, "getAllPaymentCharges")
+  );
+
   const dispatch = useDispatch();
 
   const [filterState, setFilterState] = useState({
     filteredall: "",
     searchFilter: "",
+    dropdownFilter: "",
   });
 
   const handleAll = (e) => {
@@ -57,6 +69,13 @@ export default function Dues() {
     }));
   };
 
+  const handleStatusfilter = (e) => {
+    const status = e.target.value;
+    setFilterState((prevState) => ({
+      ...prevState,
+      dropdownFilter: status,
+    }));
+  };
   const handleSearch = (e) => {
     const searchValue = e.target.value;
     setFilterState((prevState) => ({
@@ -65,30 +84,22 @@ export default function Dues() {
     }));
   };
 
-  const getInstaments = async (applicant_id) => {
-    if (!applicant_id) return;
-    try {
-      const response = await dispatch(
-        fetchDynamicResource({
-          resourceType: "getInstallmentsById",
-          params: {
-            applicant_id: applicant_id,
-          },
-        })
-      );
-      setIntallment(response.payload.data.installments);
-    } catch (e) {
-      console.error("Error fetching installments:", e);
-    }
-  };
-
-  const openApplicationModel = (rowData) => {
-    setSelectedRowData(rowData);
-    setShowForm(true);
-    if (rowData?.applicant_id) {
-      getInstaments(rowData.applicant_id);
-    }
-  };
+  // const getInstaments = async (applicant_id) => {
+  //   if (!applicant_id) return;
+  //   try {
+  //     const response = await dispatch(
+  //       fetchDynamicResource({
+  //         resourceType: "getInstallmentsById",
+  //         params: {
+  //           applicant_id: applicant_id,
+  //         },
+  //       })
+  //     );
+  //     setIntallment(response.payload.data.installments);
+  //   } catch (e) {
+  //     console.error("Error fetching installments:", e);
+  //   }
+  // };
 
   useEffect(() => {
     if (!application) {
@@ -110,44 +121,76 @@ export default function Dues() {
     }
   }, [dispatch, winnerList]);
 
+  useEffect(() => {
+    if (!getPaymentCharge) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllPaymentCharges",
+        })
+      );
+    }
+  }, [dispatch, getPaymentCharge]);
+
   const duesHeading = [
     {
-      id: 1,
-      head: "applicant_id",
-      change: () => "S.No",
-      transform: (e, i) => {
-        return i + 1;
-      },
+      id: 2,
+      head: "branch",
     },
     {
-      id: 2,
-      head: "application_details",
+      id: 3,
+      head: "applicant_id",
       transform: (e) => {
-        return e.branch;
+        let auctionDate;
+        auctionDate = winnerList.find(
+          (winner) => winner.applicant_id === e
+        )?.auction_date;
+        return auctionDate
+          ? moment(auctionDate).add(30, "days").format("DD-MM-YYYY")
+          : "";
       },
-      change: () => "Branch",
+      change: () => "Due Date",
+    },
+    {
+      id: 6,
+      head: "applicant_id",
+      transform: (e) => {
+        let auctionNum;
+        auctionNum = winnerList.find(
+          (winner) => winner.applicant_id === e
+        )?.auction_no;
+        return auctionNum;
+      },
+      change: () => "Auction Number",
     },
     { id: 3, head: "chit_id" },
-    { id: 4, head: "applicant_id" },
+    { id: 4, head: "lot_no" },
     { id: 5, head: "full_name", change: () => "Member Name" },
-    { id: 6, head: "auction_no" },
     {
       id: 7,
-      head: "prize_amount",
+      head: "applicant_id",
       transform: (e) => {
-        return Helpers.priceFormate(e);
+        let priceAmt;
+        priceAmt = winnerList.find(
+          (winner) => winner.applicant_id === e
+        )?.prize_amount;
+        return Helpers.priceFormate(priceAmt);
       },
+      change: () => "Price Amount",
     },
     {
       id: 8,
-      head: "company_commission",
-      change: () => "GST(-)",
+      head: "applicant_id",
       transform: (e) => {
-        if (e === null || e === undefined) {
+        let GST;
+        GST = winnerList.find(
+          (winner) => winner.applicant_id === e
+        )?.company_commission;
+        if (!GST) {
           return 0;
         }
-        return Helpers.priceFormate(Math.round((e * 18) / 100));
+        return Helpers.priceFormate(Math.round((GST * 18) / 100));
       },
+      change: () => "GST(-)",
     },
     {
       id: 9,
@@ -165,23 +208,63 @@ export default function Dues() {
         }
       },
     },
+    {
+      id: 9,
+      head: "surety_details",
+      transform: (e) => {
+        return Helpers.transformString(e?.final_surety_status);
+      },
+      change: () => "Surety Status",
+    },
   ];
-  const applicationChitMatch = winnerList?.filter((e) => {
+
+  const openApplicationModel = (rowData) => {
+    const winnerDetails = winnerList?.filter(
+      (item) => item?.applicant_id === rowData?.applicant_id
+    );
+
+    const paymentCharge = getPaymentCharge?.data?.filter(
+      (item) => rowData?.applicant_id === item.applicant_id
+    );
+
+    setSelectedRowData([...winnerDetails, ...paymentCharge]);
+    setShowForm(true);
+  };
+  const isWinner = application?.filter(
+    (e) =>
+      e?.is_auction_winner === true &&
+      Boolean(e?.surety_details?.final_surety_status)
+  );
+
+  const filterdWinner = isWinner?.filter((e) => {
+    const auctionStatus = winnerList?.find(
+      (winner) => winner.applicant_id === e.applicant_id
+    )?.winner_status;
+    return Boolean(auctionStatus);
+  });
+
+  const applicationChitMatch = filterdWinner?.filter((e) => {
     const chitIdMatch = filterState?.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
       : true;
 
     const filterdName = filterState?.searchFilter
-      ? e.member_name?.toLowerCase().includes(filterState.searchFilter)
+      ? e.branch?.toLowerCase().includes(filterState.searchFilter)
       : true;
 
-    return chitIdMatch && filterdName;
+    const fileredStatus = filterState?.dropdownFilter
+      ? Helpers.transformString(
+          e.surety_details?.final_surety_status
+        )?.toLowerCase() === filterState?.dropdownFilter?.toLowerCase()
+      : true;
+    return chitIdMatch && filterdName && fileredStatus;
   });
 
   const handleReset = () => {
     setFilterState({
       filteredall: "",
       searchFilter: "",
+      dropdownFilter: "",
     });
   };
 
@@ -215,7 +298,6 @@ export default function Dues() {
       name: "payment_track",
     },
   ];
-
   return (
     <div>
       <Card
@@ -252,10 +334,20 @@ export default function Dues() {
                   <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
                     <SearchComponent
                       isLabel
-                      labelSearch={"User Name"}
-                      placeholder="Search Username"
+                      labelSearch={"Branch"}
+                      placeholder="Search Branches"
                       value={filterState.searchFilter}
                       onChange={handleSearch}
+                    />
+                  </Grid>
+                  <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                    <DropDown
+                      isLabel
+                      label="Surety Status"
+                      isSearch
+                      data={suretyStatus}
+                      value={filterState.dropdownFilter}
+                      onChange={handleStatusfilter}
                     />
                   </Grid>
                   <Box
@@ -269,13 +361,13 @@ export default function Dues() {
                     <TouchButton error text={"Reset"} onClick={handleReset} />
                   </Box>
                 </Grid>
-                  <TableComponent
-                    heading={duesHeading}
-                    rows={applicationChitMatch}
-                    openModal={true}
-                    loading={loading}
-                    selectedData={openApplicationModel}
-                  />
+                <TableComponent
+                  heading={duesHeading}
+                  rows={applicationChitMatch}
+                  openModal={true}
+                  loading={loading}
+                  selectedData={openApplicationModel}
+                />
               </Box>
             )}
             {showForm && (
@@ -303,7 +395,7 @@ export default function Dues() {
                   selectedData={selectedRowData}
                   modalForm
                   openTransferModal
-                  getInstallment={installment}
+                  // getInstallment={installment}
                   setShowForm={setShowForm}
                 />
               </Box>

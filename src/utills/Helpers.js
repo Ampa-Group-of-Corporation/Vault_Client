@@ -3,16 +3,16 @@ import "react-toastify/dist/ReactToastify.css";
 
 class Helpers {
   transform = (head) => {
-    // return head
-    //   ?.toLowerCase()
-    //   ?.replace(/ /g, "_")
-    //   ?.replace(/[^a-z_]/g, "");
-    return head?.match(/[^a-z_]/g)
-      ? head
-      : head
-          ?.toLowerCase()
-          ?.replace(/ /g, "_")
-          ?.replace(/[^a-z_]/g, "");
+    return head
+      ?.toLowerCase()
+      ?.replace(/ /g, "_")
+      ?.replace(/[^a-z_]/g, "");
+    // return head?.match(/[^a-z_]/g)
+    //   ? head
+    //   : head
+    //       ?.toLowerCase()
+    //       ?.replace(/ /g, "_")
+    //       ?.replace(/[^a-z_]/g, "");
   };
   transformString = (input) => {
     let words = input?.split("_");
@@ -22,7 +22,7 @@ class Helpers {
     return transformed;
   };
   toCapitalize = (str) => {
-    return str !== undefined && str.charAt(0)?.toUpperCase() + str.slice(1);
+    return str !== undefined && str?.charAt(0)?.toUpperCase() + str?.slice(1);
     // console.log("helper functions...", str)
   };
   sequenceNumber = (length) => {
@@ -150,6 +150,9 @@ class Helpers {
   };
 
   priceFormate(value) {
+    if(!value){
+      return "0"
+    }
     return new Intl.NumberFormat("en-IN").format(value);
   }
 

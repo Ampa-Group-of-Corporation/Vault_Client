@@ -73,7 +73,6 @@ const Dashboard = () => {
           selectedSeries.approved_status === "PENDING"
         ) {
           setAdminOpen(true);
-          // setLoading(true);
         }
         if (selectedSeries && selectedSeries.approved_status === "PENDING") {
           setSelectedSeries(false);
@@ -298,7 +297,6 @@ const Dashboard = () => {
 
   return (
     <div>
-      {loadingRedux && <Loader />}
       <Card sx={{ background: background_color }}>
         <Box>
           <Grid container spacing={2} p={1}>
@@ -349,6 +347,7 @@ const Dashboard = () => {
             <TableComponent
               heading={heading}
               rows={filterData}
+              loading={loadingRedux}
               selectedData={(e) => handleAdminOpen(e)}
               openModal
             />

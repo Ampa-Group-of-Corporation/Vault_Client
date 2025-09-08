@@ -1,0 +1,317 @@
+export const REPORTS_DATA = {
+  mainModule: [
+    { id: 1, name: "Accounts" },
+    { id: 2, name: "Chit" },
+    { id: 3, name: "Statutory" },
+  ],
+
+  subModule: [
+    { id: 1, name: "Application" },
+    { id: 2, name: "Development" },
+    { id: 3, name: "Group" },
+    { id: 4, name: "Ledger" },
+    { id: 5, name: "Receipt" },
+    { id: 6, name: "Banking" },
+    { id: 7, name: "Auction" },
+    { id: 8, name: "Individual" },
+    { id: 9, name: "Payments" },
+    { id: 10, name: "Payments(Confirmation)" },
+    { id: 11, name: "Account Transation" },
+    { id: 12, name: "Forms" },
+  ],
+
+  exportType: [
+    { id: 1, name: "PDF" },
+    { id: 2, name: "XLS" },
+  ],
+
+  reportsList: [
+    {
+      category: "Application",
+      items: [{ id: 1, name: "Application List" }],
+    },
+    {
+      category: "Account Transation",
+      items: [
+        { id: 1, name: "Cancelled Recipt Report" },
+        { id: 2, name: "Closing Balance" },
+        { id: 3, name: "General Ledger" },
+        { id: 4, name: "Daybook Report" },
+        { id: 5, name: "General Ledger V2" },
+        { id: 6, name: "Opening Balance" },
+        { id: 7, name: "Trail Balance" },
+        { id: 8, name: "Trail Balance V2" },
+      ],
+    },
+    {
+      category: "Development",
+      items: [
+        { id: 1, name: "Arrear Member List" },
+        { id: 2, name: "Budget Report" },
+        { id: 3, name: "Canvasser Report" },
+        { id: 4, name: "Closed Group Summery" },
+        { id: 5, name: "Commenced Groups Summery" },
+        { id: 6, name: "Future Closed Group Summery" },
+        { id: 7, name: "Retention List" },
+        { id: 8, name: "Subscribers Address List" },
+      ],
+    },
+    {
+      category: "Auction",
+      items: [
+        { id: 1, name: "Auction Performance Report" },
+        { id: 2, name: "Auction Statement" },
+        { id: 3, name: "Bylot Tender" },
+        { id: 4, name: "Groupwise Auction Summary" },
+        { id: 5, name: "Ordinary Tender Auction" },
+        { id: 6, name: "Tender Not Receive Bylot Auction" },
+        { id: 7, name: "Tender Not Receive Bylot (Percentage based auction)" },
+        { id: 8, name: "Tender Receive Invalid Bylot Auction" },
+        {
+          id: 9,
+          name: "Tender Receive Invalid Bylot (Percentage based auction)",
+        },
+      ],
+    },
+    {
+      category: "Group",
+      items: [
+        { id: 1, name: "Branchwise Subscriber Statement" },
+        { id: 2, name: "Group List" },
+        { id: 3, name: "Groupwise opening balance" },
+        { id: 4, name: "Groupwise subscribers payments summary" },
+        { id: 5, name: "Groupwise subscribers Receipts summary" },
+        { id: 6, name: "Main balance sheet" },
+        { id: 7, name: "Subscriber Details summary" },
+        { id: 8, name: "Subscription Statement" },
+        { id: 9, name: "Substitute and transfer" },
+      ],
+    },
+    {
+      category: "Ledger",
+      items: [
+        { id: 1, name: "Individual ledger" },
+        { id: 2, name: "Individual ledger v2" },
+        { id: 3, name: "Passbook report" },
+        { id: 4, name: "Ticketwise vital summary report" },
+      ],
+    },
+    {
+      category: "Receipt",
+      items: [
+        { id: 1, name: "Collection dashboard" },
+        { id: 2, name: "Collection due details" },
+        { id: 3, name: "Collection paid details" },
+        { id: 4, name: "Daily report" },
+      ],
+    },
+    {
+      category: "Banking",
+      items: [{ id: 1, name: "Banking Dashboard" }],
+    },
+    {
+      category: "Individual",
+      items: [
+        { id: 1, name: "Suit Ledger Documents" },
+        { id: 2, name: "Daily Collection Dashboard" },
+      ],
+    },
+    {
+      category: "Payments",
+      items: [
+        { id: 1, name: "Dashboard" },
+        { id: 2, name: "Memo" },
+        { id: 3, name: "Payment Dashboard" },
+        { id: 4, name: "Pending Prize Amount Details" },
+      ],
+    },
+    {
+      category: "Payments(Confirmation)",
+      items: [
+        { id: 1, name: "Assessee Surety" },
+        { id: 2, name: "House Property Surety" },
+        { id: 3, name: "Husband Wife and Son Surety" },
+        { id: 4, name: "LIC Policy Surety" },
+        { id: 5, name: "Own Signature Surety" },
+        { id: 6, name: "Personal Surety" },
+        { id: 7, name: "SIP Guarantee Surety" },
+        { id: 8, name: "Sufficient Surety" },
+      ],
+    },
+    {
+      category: "Forms",
+      items: [
+        { id: 1, name: "Final Payment In Minutes" },
+        { id: 2, name: "Intimation Letter" },
+        { id: 3, name: "Minutes Report" },
+        { id: 4, name: "Ordinary Tender In Minutes" },
+        { id: 5, name: "Tender Not Recd In Minutes" },
+        { id: 6, name: "Tender Not Recd In Minutes (Percentage based auction)" },
+        { id: 7, name: "Tender Rect Bylot In Minutes" },
+        { id: 8, name: "Tender Rect Bylot In Minutes (Percentage based auction)" },
+      ],
+    }
+  ],
+
+  commonFields: [
+    "Daybook Report",
+    "Cancelled Recipt Report",
+    "Closing Balance",
+    "General Ledger",
+    "General Ledger V2",
+    "Opening Balance",
+    "Trail Balance",
+    "Trail Balance V2",
+    "Auction Performance Report",
+    "Banking Dashboard",
+    "Budget Report",
+    "Closed Group Summery",
+    "Canvasser Report",
+    "Commenced Groups Summery",
+    "Future Closed Group Summery",
+    "Retention List",
+    "Auction Statement",
+    "Arrear Member List",
+    "Groupwise subscribers payments summary",
+    "Groupwise subscribers Receipts summary",
+    "Subscription Statement",
+    "Daily Collection Dashboard",
+    "Suit Ledger Documents",
+    "Dashboard",
+    "Memo",
+    "Payment Dashboard",
+    "Pending Prize Amount Details",
+    "Assessee Surety",
+    "House Property Surety",
+    "Husband Wife and Son Surety",
+    "LIC Policy Surety",
+    "Own Signature Surety",
+    "Personal Surety",
+    "SIP Guarantee Surety",
+    "Sufficient Surety",
+    "Daily report",
+    "Collection due details", 
+    "Collection paid details",
+    "Collection dashboard"
+  ],
+
+  canvasserFields: ["Arrear Member List", "Canvasser Report"],
+  unAdjustedFields : ["Collection paid details", "Collection due details"]
+};
+
+// API Configuration for different modules
+export const API_CONFIG = {
+  baseURL: process.env.REACT_APP_API_BASE_URL || "http://localhost:3001/api",
+
+  // Module-specific endpoints
+  endpoints: {
+    "Account Transation": {
+      "Daybook Report": "/reports/accounts/daybook",
+      "General Ledger": "/reports/accounts/general-ledger",
+      "General Ledger V2": "/reports/accounts/general-ledger-v2",
+      "Trail Balance": "/reports/accounts/trail-balance",
+      "Trail Balance V2": "/reports/accounts/trail-balance-v2",
+      "Cancelled Recipt Report": "/reports/accounts/cancelled-receipt",
+      "Closing Balance": "/reports/accounts/closing-balance",
+      "Opening Balance": "/reports/accounts/opening-balance",
+    },
+    Application: {
+      "Application List": "/reports/application/list",
+    },
+    Auction: {
+      "Auction Performance Report": "/reports/auction/performance",
+      "Auction Statement": "/reports/auction/statement",
+      "Bylot Tender": "/reports/auction/bylot-tender",
+      "Groupwise Auction Summary": "/reports/auction/groupwise-summary",
+      "Ordinary Tender Auction": "/reports/auction/ordinary-tender",
+      "Tender Not Receive Bylot Auction":
+        "/reports/auction/tender-not-receive-bylot",
+      "Tender Not Receive Bylot (Percentage based auction)":
+        "/reports/auction/tender-not-receive-bylot-percentage",
+      "Tender Receive Invalid Bylot Auction":
+        "/reports/auction/tender-receive-invalid-bylot",
+      "Tender Receive Invalid Bylot (Percentage based auction)":
+        "/reports/auction/tender-receive-invalid-bylot-percentage",
+    },
+    Development: {
+      "Arrear Member List": "/reports/development/arrear-members",
+      "Budget Report": "/reports/development/budget",
+      "Canvasser Report": "/reports/development/canvasser",
+      "Closed Group Summery": "/reports/development/closed-group-summary",
+      "Commenced Groups Summery":
+        "/reports/development/commenced-groups-summary",
+      "Future Closed Group Summery":
+        "/reports/development/future-closed-group-summary",
+      "Retention List": "/reports/development/retention",
+      "Subscribers Address List": "/reports/development/subscribers-address",
+    },
+    Group: {
+      "Branchwise Subscriber Statement": "/reports/group/branchwise-subscriber",
+      "Group List": "/reports/group/list",
+      "Groupwise opening balance": "/reports/group/opening-balance",
+      "Groupwise subscribers payments summary":
+        "/reports/group/payments-summary",
+      "Groupwise subscribers Receipts summary":
+        "/reports/group/receipts-summary",
+      "Main balance sheet": "/reports/group/balance-sheet",
+      "Subscriber Details summary": "/reports/group/subscriber-details",
+      "Subscription Statement": "/reports/group/subscription-statement",
+      "Substitute and transfer": "/reports/group/substitute-transfer",
+    },
+    Ledger: {
+      "Individual ledger": "/reports/ledger/individual",
+      "Individual ledger v2": "/reports/ledger/individual-v2",
+      "Passbook report": "/reports/ledger/passbook",
+      "Ticketwise vital summary report": "/reports/ledger/ticketwise-vital",
+    },
+    Receipt: {
+      "Collection dashboard": "/reports/receipt/collection-dashboard",
+      "Collection due details": "/reports/receipt/collection-due",
+      "Collection paid details": "/reports/receipt/collection-paid",
+      "Daily report": "/reports/receipt/daily",
+    },
+    Banking: {
+      "Banking Dashboard": "/reports/banking/dashboard",
+    },
+  },
+};
+
+// Utility functions
+export const getFilteredSubModules = (mainModule) => {
+  switch (mainModule) {
+    case "Accounts":
+      return REPORTS_DATA.subModule.filter(
+        (item) => item.name === "Account Transation"
+      );
+    case "Statutory":
+      return REPORTS_DATA.subModule.filter((item) => item.name === "Forms");
+    default:
+      return REPORTS_DATA.subModule.filter(
+        (item) => item.name !== "Forms" && item.name !== "Account Transation"
+      );
+  }
+};
+
+export const getFilteredReports = (subModule) => {
+  const matchedReport = REPORTS_DATA.reportsList.find(
+    (report) => report.category === subModule
+  );
+  return matchedReport ? matchedReport.items : [];
+};
+
+// Get API endpoint for specific module and report
+export const getApiEndpoint = (subModule, reportValue) => {
+  const moduleEndpoints = API_CONFIG.endpoints[subModule];
+  if (!moduleEndpoints) {
+    throw new Error(`No API endpoints configured for module: ${subModule}`);
+  }
+
+  const endpoint = moduleEndpoints[reportValue];
+  if (!endpoint) {
+    throw new Error(
+      `No API endpoint configured for report: ${reportValue} in module: ${subModule}`
+    );
+  }
+
+  return `${API_CONFIG.baseURL}${endpoint}`;
+};

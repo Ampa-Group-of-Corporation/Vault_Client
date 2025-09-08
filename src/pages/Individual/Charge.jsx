@@ -35,13 +35,6 @@ const paidHeading = [
   { id: 6, head: "applicant_id", change: () => "Member ID" },
   { id: 7, head: "charge_type" },
   { id: 8, head: "indiv_charge_status",change:() => "Charge Status" },
-
-  // { id: 10, head: "ins_approval_status", change: () => "Approval Status",transform:(e) =>{
-  //    return e
-  //   .split("_")
-  //   .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-  //   .join(" ")
-  // }},
 ];
 
 const IndividualPaid = () => {

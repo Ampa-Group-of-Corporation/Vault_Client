@@ -40,7 +40,7 @@ const commonHead = [
   { id: 3, head: "chit_id" },
   { id: 4, head: "lot_no" },
   { id: 5, head: "full_name", change: () => "Member Name" },
-  { id: 6, head: "ins_no" },
+  // { id: 6, head: "ins_no" },
 ];
 
 const paidHeading = [
@@ -168,10 +168,7 @@ const app_indivual_charges_head = [
   { id: 1, head: "indiv_charge_status", change: () => "Charge Status" },
 ];
 
-const chequeStatus = [
-  { id: 2, name: "realized" },
-  { id: 1, name: "Bounced" },
-];
+
 const bouncedReason = [
   { id: 1, name: "Signature Different" },
   { id: 2, name: "Fund Insufficient" },
@@ -584,7 +581,7 @@ export default function Paid() {
         applications={application}
         onPrint={modalType === "paymentCharge" ? handleGeneratePDF : null}
         // onSendMail={handleSendMail}
-        dropDownData={[chequeStatus, bouncedReason]}
+        dropDownData={[local.checkStatus, bouncedReason]}
       />
     </div>
   );

@@ -59,7 +59,7 @@ const duesHeading = [
       return "Bank Status";
     },
     transform: (e) => {
-      return Helpers.toCapitalize(e);
+      return Helpers?.toCapitalize(e);
     },
   },
 ];

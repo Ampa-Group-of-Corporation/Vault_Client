@@ -69,13 +69,14 @@ const TableComponent = ({
   checkString,
   onClick,
   checkBoxDisabled,
-  loading
+  loading,
   // currentPage,
   // limit,
   // totalPages,
   // onPageChange,
   // onLimitChange
 }) => {
+
   const [currentPage, setCurrentPage] = React.useState(1);
   const [rowsPerPage, setRowsPerPage] = React.useState(5);
   const [sortConfig, setSortConfig] = React.useState({
@@ -97,7 +98,7 @@ const TableComponent = ({
     if (!loading) {
       timer = setTimeout(() => {
         setShowEmptyState(true);
-      }, 800); 
+      }, 3000);
     } else {
       setShowEmptyState(false);
     }
@@ -190,6 +191,65 @@ const TableComponent = ({
     setSortConfig({ key, direction });
   };
 
+  // const sortedFilteredRows = React.useMemo(() => {
+  //   if (!sortConfig.key) return filteredRows;
+
+  //   const parseChitId = (value) => {
+  //     if (!value) return 0;
+
+  //     const match = String(value).match(/([0-9.]+)\s*([klc])?/i);
+  //     if (!match) return 0;
+
+  //     let [_, numberPart, suffix] = match;
+  //     let num = parseFloat(numberPart);
+
+  //     if (isNaN(num)) return 0;
+
+  //     switch (suffix?.toLowerCase()) {
+  //       case "k":
+  //         num *= 1_000;
+  //         break;
+  //       case "l":
+  //         num *= 100_000;
+  //         break;
+  //       case "c":
+  //         num *= 10_000_000;
+  //         break;
+  //       default:
+  //         break; // no suffix, number stays the same
+  //     }
+
+  //     return num;
+  //   };
+
+  //   return [...filteredRows].sort((a, b) => {
+  //     const valA = a[sortConfig.key];
+  //     const valB = b[sortConfig.key];
+
+  //     if (sortConfig.key === "chit_id") {
+  //       const numA = parseChitId(valA);
+  //       const numB = parseChitId(valB);
+
+  //       return sortConfig.direction === "asc" ? numA - numB : numB - numA;
+  //     }
+
+  //     const aVal = valA ?? "";
+  //     const bVal = valB ?? "";
+
+  //     const isNumeric = !isNaN(aVal) && !isNaN(bVal);
+
+  //     if (isNumeric) {
+  //       return sortConfig.direction === "asc"
+  //         ? Number(aVal) - Number(bVal)
+  //         : Number(bVal) - Number(aVal);
+  //     }
+
+  //     return sortConfig.direction === "asc"
+  //       ? String(aVal).localeCompare(String(bVal))
+  //       : String(bVal).localeCompare(String(aVal));
+  //   });
+  // }, [filteredRows, sortConfig]);
+
   const sortedFilteredRows = React.useMemo(() => {
     if (!sortConfig.key) return filteredRows;
 
@@ -215,10 +275,21 @@ const TableComponent = ({
           num *= 10_000_000;
           break;
         default:
-          break; // no suffix, number stays the same
+          break; // no suffix
       }
 
       return num;
+    };
+
+    const parseDate = (value) => {
+      if (!value) return null;
+      const parts = String(value).split("/");
+      if (parts.length !== 3) return null;
+
+      const [day, month, year] = parts.map(Number);
+      if (!day || !month || !year) return null;
+
+      return new Date(year, month - 1, day).getTime();
     };
 
     return [...filteredRows].sort((a, b) => {
@@ -228,13 +299,17 @@ const TableComponent = ({
       if (sortConfig.key === "chit_id") {
         const numA = parseChitId(valA);
         const numB = parseChitId(valB);
-
         return sortConfig.direction === "asc" ? numA - numB : numB - numA;
+      }
+
+      const dateA = parseDate(valA);
+      const dateB = parseDate(valB);
+      if (dateA && dateB) {
+        return sortConfig.direction === "asc" ? dateA - dateB : dateB - dateA;
       }
 
       const aVal = valA ?? "";
       const bVal = valB ?? "";
-
       const isNumeric = !isNaN(aVal) && !isNaN(bVal);
 
       if (isNumeric) {
@@ -403,345 +478,353 @@ const TableComponent = ({
           </Grid>
         </Box>
         <>
-        {loading ? (
-          <Loader/>
-        ):(
-          <Table stickyHeader aria-label="sticky table">
-          <TableHead>
-            <TableRow>
-              {heading?.map((item, index) => {
-                return (
-                  <TableCell
-                    size="small"
-                    key={item._id}
-                    sx={{
-                      color: "#e5e5e5",
-                      fontWeight: 600,
-                      borderBottom: "none",
-                      background: bg_color,
-                      cursor: "pointer",
-                      fontFamily: "Garet",
-                      fontSize: 12,
-                      borderRight:
-                        index === item.length - 1
-                          ? "none"
-                          : "0.5px solid rgb(255 255 255 / 50%)",
-                      "&:last-child": {
-                        borderRight: 0,
-                      },
-                    }}
-                    align="left"
-                  >
-                    {Helpers.transform(item.head) === "_id" ? (
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "4px",
+          {loading ? (
+            <Loader />
+          ) : (
+            <Table stickyHeader aria-label="sticky table">
+              <TableHead>
+                <TableRow>
+                  {heading?.map((item, index) => {
+                    return (
+                      <TableCell
+                        size="small"
+                        key={item._id}
+                        sx={{
+                          color: "#e5e5e5",
+                          fontWeight: 600,
+                          borderBottom: "none",
+                          background: bg_color,
+                          cursor: "pointer",
+                          fontFamily: "Garet",
+                          fontSize: 12,
+                          borderRight:
+                            index === item.length - 1
+                              ? "none"
+                              : "0.5px solid rgb(255 255 255 / 50%)",
+                          "&:last-child": {
+                            borderRight: 0,
+                          },
                         }}
+                        align="left"
                       >
-                        <div
-                          onClick={() =>
-                            handleSort(Helpers.transform(item.head))
-                          }
-                          style={{
-                            display: "flex",
-                            gap: "4px",
-                          }}
-                        >
-                          {checkBox && (
-                            <CheckBoxComponent
-                              sx={{
-                                color: "#fff",
-                                position: "relative",
-                                left: "1rem",
-                              }}
-                              // ||result.length===paginatedRows.length
-                              checked={
-                                selected.length === paginatedRows.length ||
-                                result.length === paginatedRows.length
+                        {Helpers.transform(item.head) === "_id" ? (
+                          <div
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "4px",
+                            }}
+                          >
+                            <div
+                              onClick={() =>
+                                handleSort(Helpers.transform(item.head))
                               }
-                              onChange={handleSelectAll}
-                              onClick={(e) => e.stopPropagation()}
-                              // disabled={true}
-                            />
-                          )}
-                          S.No
-                          {sortConfig.key === Helpers.transform(item.head) ? (
-                            sortConfig.direction === "asc" ? (
-                              <SyncAltIcon
-                                style={{
-                                  marginLeft: "5px",
-                                  transform: "rotate(90deg)",
-                                  fontSize: "18px",
-                                }}
-                              />
+                              style={{
+                                display: "flex",
+                                gap: "4px",
+                              }}
+                            >
+                              {checkBox && (
+                                <CheckBoxComponent
+                                  sx={{
+                                    color: "#fff",
+                                    position: "relative",
+                                    left: "1rem",
+                                  }}
+                                  // ||result.length===paginatedRows.length
+                                  checked={
+                                    selected.length === paginatedRows.length ||
+                                    result.length === paginatedRows.length
+                                  }
+                                  onChange={handleSelectAll}
+                                  onClick={(e) => e.stopPropagation()}
+                                  // disabled={true}
+                                />
+                              )}
+                              S.No
+                              {sortConfig.key ===
+                              Helpers.transform(item.head) ? (
+                                sortConfig.direction === "asc" ? (
+                                  <SyncAltIcon
+                                    style={{
+                                      marginLeft: "5px",
+                                      transform: "rotate(90deg)",
+                                      fontSize: "18px",
+                                    }}
+                                  />
+                                ) : (
+                                  <SyncAltIcon
+                                    style={{
+                                      marginLeft: "5px",
+                                      transform: "rotate(90deg)",
+                                      fontSize: "18px",
+                                    }}
+                                  />
+                                )
+                              ) : (
+                                <SyncAltIcon
+                                  style={{
+                                    opacity: 0.5,
+                                    marginLeft: "5px",
+                                    transform: "rotate(90deg)",
+                                    fontSize: "16px",
+                                  }}
+                                />
+                              )}
+                            </div>
+                          </div>
+                        ) : (
+                          <div
+                            onClick={() =>
+                              handleSort(Helpers.transform(item.head))
+                            }
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "4px",
+                              minWidth: "120px",
+                            }}
+                          >
+                            {item?.change
+                              ? item?.change(item?.change)
+                              : Helpers.transformString(item?.head)}
+                            {sortConfig.key === Helpers.transform(item.head) ? (
+                              sortConfig.direction === "asc" ? (
+                                <SyncAltIcon
+                                  style={{
+                                    marginLeft: "5px",
+                                    transform: "rotate(90deg)",
+                                    fontSize: "18px",
+                                  }}
+                                />
+                              ) : (
+                                <SyncAltIcon
+                                  style={{
+                                    marginLeft: "5px",
+                                    transform: "rotate(90deg)",
+                                    fontSize: "18px",
+                                  }}
+                                />
+                              )
                             ) : (
                               <SyncAltIcon
                                 style={{
+                                  opacity: 0.5,
                                   marginLeft: "5px",
                                   transform: "rotate(90deg)",
-                                  fontSize: "18px",
+                                  fontSize: "16px",
                                 }}
                               />
-                            )
-                          ) : (
-                            <SyncAltIcon
-                              style={{
-                                opacity: 0.5,
-                                marginLeft: "5px",
-                                transform: "rotate(90deg)",
-                                fontSize: "16px",
-                              }}
-                            />
-                          )}
-                        </div>
-                      </div>
-                    ) : (
-                      <div
-                        onClick={() => handleSort(Helpers.transform(item.head))}
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "4px",
-                          minWidth: "120px",
-                        }}
-                      >
-                        {item?.change
-                          ? item?.change(item?.change)
-                          : Helpers.transformString(item?.head)}
-                        {sortConfig.key === Helpers.transform(item.head) ? (
-                          sortConfig.direction === "asc" ? (
-                            <SyncAltIcon
-                              style={{
-                                marginLeft: "5px",
-                                transform: "rotate(90deg)",
-                                fontSize: "18px",
-                              }}
-                            />
-                          ) : (
-                            <SyncAltIcon
-                              style={{
-                                marginLeft: "5px",
-                                transform: "rotate(90deg)",
-                                fontSize: "18px",
-                              }}
-                            />
-                          )
-                        ) : (
-                          <SyncAltIcon
-                            style={{
-                              opacity: 0.5,
-                              marginLeft: "5px",
-                              transform: "rotate(90deg)",
-                              fontSize: "16px",
-                            }}
-                          />
+                            )}
+                          </div>
                         )}
-                      </div>
-                    )}
-                  </TableCell>
-                );
-              })}
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {paginatedRows?.length > 0 ? (
-              paginatedRows.map((row, rowIndex) => (
-                <TableRow
-                  key={rowIndex}
-                  sx={{
-                    "&:last-child td, &:last-child th": {
-                      borderBottom: "0.5px solid rgb(255 255 255 / 50%)",
-                    },
-                    "&:nth-of-type(odd)": {
-                      backgroundColor: "rgba(255,255,255,0.07)",
-                    },
-                    cursor: "pointer",
-                  }}
-                  onClick={() => getSelectedData(row)}
-                >
-                  {heading?.map((e, cellIndex) => (
-                    <TableCell
-                      key={cellIndex}
-                      size="small"
-                      align="left"
-                      onClick={onClick}
+                      </TableCell>
+                    );
+                  })}
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {paginatedRows?.length > 0 ? (
+                  paginatedRows.map((row, rowIndex) => (
+                    <TableRow
+                      key={rowIndex}
                       sx={{
+                        "&:last-child td, &:last-child th": {
+                          borderBottom: "0.5px solid rgb(255 255 255 / 50%)",
+                        },
+                        "&:nth-of-type(odd)": {
+                          backgroundColor: "rgba(255,255,255,0.07)",
+                        },
+                        cursor: "pointer",
+                      }}
+                      onClick={() => getSelectedData(row)}
+                    >
+                      {heading?.map((e, cellIndex) => (
+                        <TableCell
+                          key={cellIndex}
+                          size="small"
+                          align="left"
+                          onClick={onClick}
+                          sx={{
+                            color: "#e5e5e5",
+                            fontWeight: 600,
+                            borderBottom: "none",
+                            verticalAlign: "middle",
+                            padding: "16px",
+                            fontSize: "14px",
+                            fontFamily: "Garet",
+                            cursor: "pointer",
+                            borderRight:
+                              cellIndex === heading.length - 1
+                                ? "none"
+                                : "0.5px solid rgb(255 255 255 / 50%)",
+                          }}
+                        >
+                          {Helpers.transform(e.head) === "_id" ? (
+                            <div
+                              style={{
+                                display: "flex",
+                                justifyContent: "flex-start",
+                                alignItems: "center",
+                              }}
+                            >
+                              {checkBox && (
+                                <CheckBoxComponent
+                                  // .css-i4bv87-MuiSvgIcon-root
+                                  // ||row?.[checkedString]
+                                  sx={{ color: "#fff" }}
+                                  // checked={result.includes(row._id)}
+                                  // ||result.includes(row._id)
+                                  checked={
+                                    selected.includes(row[checkString])
+                                    // ||
+                                    // result.includes(row[checkString])
+                                  }
+                                  onChange={() =>
+                                    handleSelectRow(row, row[checkString])
+                                  }
+                                  onClick={(e) => e.stopPropagation()}
+                                  disabled={allFinalApprovals}
+                                  index={rowIndex}
+                                />
+                              )}
+                              <Typography sx={{ padding: "0.5rem" }}>
+                                {row?.[Helpers.transform(e.head)] ||
+                                  rowIndex + 1}
+                              </Typography>
+                            </div>
+                          ) : Helpers.transform(e.head) === "status" ? (
+                            <div
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                textAlign: "center",
+                                gap: "10px",
+                                position: "relative",
+                                zIndex: 5,
+                              }}
+                            >
+                              <span
+                                style={{
+                                  height: "8px",
+                                  width: "8px",
+                                  borderRadius: "50%",
+                                  display: "inline-block",
+                                  marginRight: "12px",
+                                  verticalAlign: "middle",
+                                  position: "relative",
+                                  zIndex: 5,
+                                  backgroundColor:
+                                    row?.status === "Approved"
+                                      ? "green"
+                                      : row?.status === "Rejected"
+                                      ? "#cc0000"
+                                      : row?.status === "Pending"
+                                      ? "rgb(228, 187, 109)"
+                                      : null, // default color for undefined status
+                                }}
+                              />
+                              <Typography
+                                variant="body2"
+                                sx={{
+                                  verticalAlign: "middle",
+                                  fontSize: "14px",
+                                  fontFamily: "Garet",
+                                  fontWeight: 600,
+                                }}
+                              >
+                                {row?.status ?? null}{" "}
+                              </Typography>
+                            </div>
+                          ) : e?.transform ? (
+                            e?.transform(row[e.head], rowIndex)
+                          ) : (
+                            row?.[Helpers.transform(e.head)]
+                          )}
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  ))
+                ) : showEmptyState ? (
+                  <TableRow
+                    sx={{
+                      "&:last-child td, &:last-child th": {
+                        borderBottom: "0.5px solid rgb(255 255 255 / 50%)",
+                      },
+                      "&:nth-of-type(odd)": {
+                        backgroundColor: "rgba(255,255,255,0.07)",
+                      },
+                      cursor: "pointer",
+                    }}
+                  >
+                    <TableCell
+                      colSpan={heading?.length}
+                      style={{
+                        textAlign: "center",
+                        padding: "16px",
                         color: "#e5e5e5",
                         fontWeight: 600,
                         borderBottom: "none",
                         verticalAlign: "middle",
-                        padding: "16px",
                         fontSize: "14px",
                         fontFamily: "Garet",
-                        cursor: "pointer",
-                        borderRight:
-                          cellIndex === heading.length - 1
-                            ? "none"
-                            : "0.5px solid rgb(255 255 255 / 50%)",
                       }}
                     >
-                      {Helpers.transform(e.head) === "_id" ? (
-                        <div
-                          style={{
-                            display: "flex",
-                            justifyContent: "flex-start",
-                            alignItems: "center",
-                          }}
-                        >
-                          {checkBox && (
-                            <CheckBoxComponent
-                              // .css-i4bv87-MuiSvgIcon-root
-                              // ||row?.[checkedString]
-                              sx={{ color: "#fff" }}
-                              // checked={result.includes(row._id)}
-                              // ||result.includes(row._id)
-                              checked={
-                                selected.includes(row[checkString])
-                                // ||
-                                // result.includes(row[checkString])
-                              }
-                              onChange={() =>
-                                handleSelectRow(row, row[checkString])
-                              }
-                              onClick={(e) => e.stopPropagation()}
-                              disabled={allFinalApprovals}
-                              index={rowIndex}
-                            />
-                          )}
-                          <Typography sx={{ padding: "0.5rem" }}>
-                            {row?.[Helpers.transform(e.head)] || rowIndex + 1}
-                          </Typography>
-                        </div>
-                      ) : Helpers.transform(e.head) === "status" ? (
-                        <div
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            textAlign: "center",
-                            gap: "10px",
-                            position: "relative",
-                            zIndex: 5,
-                          }}
-                        >
-                          <span
-                            style={{
-                              height: "8px",
-                              width: "8px",
-                              borderRadius: "50%",
-                              display: "inline-block",
-                              marginRight: "12px",
-                              verticalAlign: "middle",
-                              position: "relative",
-                              zIndex: 5,
-                              backgroundColor:
-                                row?.status === "Approved"
-                                  ? "green"
-                                  : row?.status === "Rejected"
-                                  ? "#cc0000"
-                                  : row?.status === "Pending"
-                                  ? "rgb(228, 187, 109)"
-                                  : null, // default color for undefined status
-                            }}
-                          />
-                          <Typography
-                            variant="body2"
-                            sx={{
-                              verticalAlign: "middle",
-                              fontSize: "14px",
-                              fontFamily: "Garet",
-                              fontWeight: 600,
-                            }}
-                          >
-                            {row?.status ?? null}{" "}
-                          </Typography>
-                        </div>
-                      ) : e?.transform ? (
-                        e?.transform(row[e.head], rowIndex)
-                      ) : (
-                        row?.[Helpers.transform(e.head)]
-                      )}
+                      <EmptyComponent />
                     </TableCell>
-                  ))}
-                </TableRow>
-              ))
-            ) : showEmptyState ? (
-              <TableRow
-                sx={{
-                  "&:last-child td, &:last-child th": {
-                    borderBottom: "0.5px solid rgb(255 255 255 / 50%)",
-                  },
-                  "&:nth-of-type(odd)": {
-                    backgroundColor: "rgba(255,255,255,0.07)",
-                  },
-                  cursor: "pointer",
-                }}
-              >
-                <TableCell
-                  colSpan={heading?.length}
-                  style={{
-                    textAlign: "center",
-                    padding: "16px",
-                    color: "#e5e5e5",
-                    fontWeight: 600,
-                    borderBottom: "none",
-                    verticalAlign: "middle",
-                    fontSize: "14px",
-                    fontFamily: "Garet",
-                  }}
-                >
-                  <EmptyComponent />
-                </TableCell>
-              </TableRow>
-            ) : (
-              <TableRow
-                sx={{
-                  "&:last-child td, &:last-child th": {
-                    borderBottom: "0.5px solid rgb(255 255 255 / 50%)",
-                  },
-                  "&:nth-of-type(odd)": {
-                    backgroundColor: "rgba(255,255,255,0.07)",
-                  },
-                }}
-              >
-                <TableCell
-                  colSpan={heading?.length}
-                  style={{
-                    textAlign: "center",
-                    padding: "16px",
-                    color: "#e5e5e5",
-                    fontSize: "14px",
-                    fontFamily: "Garet",
-                    minHeight: "200px",
-                    verticalAlign: "middle",
-                  }}
-                >
-                  <div style={{
-                    display: 'flex',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    minHeight: '150px',
-                    opacity: 0.7,
-                    flexDirection: 'column',
-                    gap: '10px'
-                  }}>
-                    <div>Fetching data...</div>
-                    <div style={{
-                      width: '20px',
-                      height: '20px',
-                      border: '2px solid #e5e5e5',
-                      borderTop: '2px solid transparent',
-                      borderRadius: '50%',
-                      animation: 'spin 1s linear infinite'
-                    }}></div>
-                  </div>
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-        )}
+                  </TableRow>
+                ) : (
+                  <TableRow
+                    sx={{
+                      "&:last-child td, &:last-child th": {
+                        borderBottom: "0.5px solid rgb(255 255 255 / 50%)",
+                      },
+                      "&:nth-of-type(odd)": {
+                        backgroundColor: "rgba(255,255,255,0.07)",
+                      },
+                    }}
+                  >
+                    <TableCell
+                      colSpan={heading?.length}
+                      style={{
+                        textAlign: "center",
+                        padding: "16px",
+                        color: "#e5e5e5",
+                        fontSize: "14px",
+                        fontFamily: "Garet",
+                        minHeight: "200px",
+                        verticalAlign: "middle",
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: "flex",
+                          justifyContent: "center",
+                          alignItems: "center",
+                          minHeight: "150px",
+                          opacity: 0.7,
+                          flexDirection: "column",
+                          gap: "10px",
+                        }}
+                      >
+                        <div>Fetching data...</div>
+                        <div
+                          style={{
+                            width: "20px",
+                            height: "20px",
+                            border: "2px solid #e5e5e5",
+                            borderTop: "2px solid transparent",
+                            borderRadius: "50%",
+                            animation: "spin 1s linear infinite",
+                          }}
+                        ></div>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          )}
         </>
       </StyledTableContainer>
       {!selectedPagination && (
