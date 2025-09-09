@@ -22,6 +22,7 @@ const Login = () => {
   const dispatch = useDispatch();
   const navigation = useNavigate();
   const cookies = new Cookies();
+
   const handlechange = (e) => {
     const { name, value } = e.target;
 
@@ -30,23 +31,18 @@ const Login = () => {
       if (value.length > 5) return;
     }
     if (name === "pwd") {
-      if (!/^\d*$/.test(value)) return;
-      if (value.length > 6) return;
+      if (!/^[A-Za-z0-9@$&*#]*$/.test(value)) return;
+      if (value.length > 15) return;
     }
     setState({ ...state, [name]: value });
+
     setEmp_idError({ ...emp_idError, error: "" });
-    if (name === "pwd" && value.length > 0 && state.emp_id.trim() === "") {
-      setEmp_idError({
-        ...emp_idError,
-        error: "Emp ID cannot be blank if password is entered",
-      });
-    } else {
-      setEmp_idError({ ...emp_idError, error: "" });
-    }
+
     if (state.error) {
       setState({ ...state, error: "" });
     }
   };
+
   let current_pwd;
   const showAlert = (title, text) => {
     Swal.fire({
@@ -79,7 +75,6 @@ const Login = () => {
     }
 
     try {
-
       current_pwd = state.pwd;
       const response = await instance.post(`/auth_creditials`, {
         emp_id: `EMP_MFC_${state.emp_id}`,
@@ -88,10 +83,10 @@ const Login = () => {
 
       const cookieOptions = {
         path: "/",
-        httpOnly: false, 
+        httpOnly: false,
         secure: process.env.NODE_ENV === "production", // HTTPS only in production
         sameSite: "strict",
-        maxAge: 60 , 
+        maxAge: 60,
       };
 
       if (response.status === 200) {
@@ -128,143 +123,145 @@ const Login = () => {
 
   if (!fontLoaded) return <Loader />;
   const handleLogInSubmit = async (e) => {
-  e.preventDefault();
-  setLoading(true);
+    if (e) e.preventDefault();
+    setLoading(true);
 
-  // 1️⃣ Emp ID blank & Password blank
-if (state.emp_id.trim() === "" && state.pwd.trim() === "") {
-  setLoading(false);
-  Swal.fire({
-    icon: "error",
-    title: "Login Failed",
-    text: "Please enter Employee ID and Password.",
-    showConfirmButton: false,
-    showCloseButton: true,
-    width: "450px",
-    customClass: {
-      title: "swal2-title-small",
-      popup: "swal2-popup-small",
-      htmlContainer: "swal2-text-small",
-    },
-  });
-  return;
-}
-
-// 2️⃣ Emp ID blank & Password invalid
-else if (state.emp_id.trim() === "" && !/^[A-Za-z0-9@$&*#]+$/.test(state.pwd)) {
-  setLoading(false);
-  Swal.fire({
-    icon: "error",
-    title: "Login Failed",
-    text: "Employee ID is blank and Password is invalid.",
-    showConfirmButton: false,
-    showCloseButton: true,
-    width: "450px",
-    customClass: {
-      title: "swal2-title-small",
-      popup: "swal2-popup-small",
-      htmlContainer: "swal2-text-small",
-    },
-  });
-  return;
-}
-
-// 3️⃣ Emp ID blank only
-else if (state.emp_id.trim() === "") {
-  setLoading(false);
-  Swal.fire({
-    icon: "error",
-    title: "Login Failed",
-    text: "Please enter Employee ID.",
-    showConfirmButton: false,
-    showCloseButton: true,
-    width: "450px",
-    customClass: {
-      title: "swal2-title-small",
-      popup: "swal2-popup-small",
-      htmlContainer: "swal2-text-small",
-    },
-  });
-  return;
-}
-
-// 4️⃣ Password invalid only
-else if (!/^[A-Za-z0-9@$&*#]+$/.test(state.pwd)) {
-  setLoading(false);
-  Swal.fire({
-    icon: "error",
-    title: "Login Failed",
-    text: "Please enter your Password.",
-    showConfirmButton: false,
-    showCloseButton: true,
-    width: "450px",
-    customClass: {
-      title: "swal2-title-small",
-      popup: "swal2-popup-small",
-      htmlContainer: "swal2-text-small",
-    },
-  });
-  return;
-}
-
-  try {
-    const auth_response = await auth_creditials();
-    if (auth_response.status === 200) {
-      const email = auth_response?.data?.email;
-      try {
-        const userCredential = await signInWithEmailAndPassword(
-          auth,
-          auth_response?.data?.email,
-          state.pwd
-        );
-        const user = userCredential.user;
-        if (user) {
-          const idToken = await user.getIdToken();
-          const response = await instance.post("/login", {
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${idToken}`,
-            },
-            body: JSON.stringify({ email }),
-          });
-          if (response) {
-            window.location.href = "/";
-            notifySuccess("Login successfully");
-          }
-        }
-      } catch (firebaseError) {
-        setLoading(false);
-        setState({
-          ...state,
-          error: "Invalid email or password!",
-          pwd: "",
-        });
-        Swal.fire({
-          icon: "error",
-          title: "Login Failed",
-          text: "Password incorrect. Please enter the correct password!",
-          showConfirmButton: false,
-          showCloseButton: true,
-          width: "450px",
-          customClass: {
-            title: "swal2-title-small",
-            popup: "swal2-popup-small",
-            htmlContainer: "swal2-text-small",
-          },
-        });
-      }
+    // 1️⃣ Emp ID blank & Password blank
+    if (state.emp_id.trim() === "" && state.pwd.trim() === "") {
+      setLoading(false);
+      Swal.fire({
+        icon: "error",
+        title: "Login Failed",
+        text: "Please enter Employee ID and Password.",
+        showConfirmButton: false,
+        showCloseButton: true,
+        width: "450px",
+        customClass: {
+          title: "swal2-title-small",
+          popup: "swal2-popup-small",
+          htmlContainer: "swal2-text-small",
+        },
+      });
+      return;
     }
-  } catch (error) {
-    setLoading(false);
-    console.log("Unexpected error:", error);
-  }
-};
 
+    // 2️⃣ Emp ID blank & Password invalid
+    else if (
+      state.emp_id.trim() === "" &&
+      !/^[A-Za-z0-9@$&*#]+$/.test(state.pwd)
+    ) {
+      setLoading(false);
+      Swal.fire({
+        icon: "error",
+        title: "Login Failed",
+        text: "Employee ID is blank and Password is invalid.",
+        showConfirmButton: false,
+        showCloseButton: true,
+        width: "450px",
+        customClass: {
+          title: "swal2-title-small",
+          popup: "swal2-popup-small",
+          htmlContainer: "swal2-text-small",
+        },
+      });
+      return;
+    }
+
+    // 3️⃣ Emp ID blank only
+    else if (state.emp_id.trim() === "") {
+      setLoading(false);
+      Swal.fire({
+        icon: "error",
+        title: "Login Failed",
+        text: "Please enter Employee ID.",
+        showConfirmButton: false,
+        showCloseButton: true,
+        width: "450px",
+        customClass: {
+          title: "swal2-title-small",
+          popup: "swal2-popup-small",
+          htmlContainer: "swal2-text-small",
+        },
+      });
+      return;
+    }
+
+    // 4️⃣ Password invalid only
+    else if (!/^[A-Za-z0-9@$&*#]+$/.test(state.pwd)) {
+      setLoading(false);
+      Swal.fire({
+        icon: "error",
+        title: "Login Failed",
+        text: "Please enter your Password.",
+        showConfirmButton: false,
+        showCloseButton: true,
+        width: "450px",
+        customClass: {
+          title: "swal2-title-small",
+          popup: "swal2-popup-small",
+          htmlContainer: "swal2-text-small",
+        },
+      });
+      return;
+    }
+
+    try {
+      const auth_response = await auth_creditials();
+      if (auth_response.status === 200) {
+        const email = auth_response?.data?.email;
+        try {
+          const userCredential = await signInWithEmailAndPassword(
+            auth,
+            auth_response?.data?.email,
+            state.pwd
+          );
+          const user = userCredential.user;
+          if (user) {
+            const idToken = await user.getIdToken();
+            const response = await instance.post("/login", {
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${idToken}`,
+              },
+              body: JSON.stringify({ email }),
+            });
+            if (response) {
+              window.location.href = "/";
+              notifySuccess("Login successfully");
+            }
+          }
+        } catch (firebaseError) {
+          setLoading(false);
+          setState({
+            ...state,
+            error: "Invalid email or password!",
+            pwd: "",
+          });
+          Swal.fire({
+            icon: "error",
+            title: "Login Failed",
+            text: "Password incorrect. Please enter the correct password!",
+            showConfirmButton: false,
+            showCloseButton: true,
+            width: "450px",
+            customClass: {
+              title: "swal2-title-small",
+              popup: "swal2-popup-small",
+              htmlContainer: "swal2-text-small",
+            },
+          });
+        }
+      }
+    } catch (error) {
+      setLoading(false);
+      console.log("Unexpected error:", error);
+    }
+  };
 
   const handleKeyPress = (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
-      handleLogInSubmit();
+      handleLogInSubmit(e);
     }
   };
 
