@@ -214,12 +214,10 @@ const Dashboard = () => {
   };
 
   const groupAccess = [
-    "Admin",
     "General Manager-Development",
     "Senior Manager-Development",
     "Assistant Manager-Development",
     "Associates-Development",
-    "Super Admin",
   ];
 
   const arr = [
