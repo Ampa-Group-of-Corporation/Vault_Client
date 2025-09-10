@@ -407,7 +407,7 @@ const ModalComponent = ({
           ...(collectionDetails.mode_of_payment === "Cheque" && {
             source_bank: collectionDetails.payment_type.source_bank,
           }),
-          cheque_status: "Realized",
+          cheque_status: "realized",
         },
       }),
       cashier_executive: collectionDetails?.cashier_executive,
@@ -1703,7 +1703,7 @@ const ModalComponent = ({
     }
     if (
       selectedProp === "BRSChargeCreation" &&
-      selectedData?.payment_type.cheque_status === "Realized" &&
+      selectedData?.payment_type.cheque_status === "realized" &&
       role === "Branch Manager-Collection"
     ) {
       return "Update";
@@ -1841,7 +1841,7 @@ const ModalComponent = ({
 
     if (
       selectedProp === "BRSChargeCreation" &&
-      selectedData?.payment_type.cheque_status === "Realized"
+      selectedData?.payment_type.cheque_status === "realized"
     ) {
       return submitChequeUpdate;
     } else if (selectedProp === "BRSChargeCreation") {

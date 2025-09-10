@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import instance from "../utills/instance";
 import Helpers from "../utills/Helpers";
+import { errorService } from "../services/errorService";
 
 function buildQueryParams(params, order = []) {
   const filteredParams = Object.entries(params).filter(
@@ -34,8 +35,12 @@ async function fetchResource({ resourceType, params = {}, order = [] }) {
     const response = await instance.get(url);
     return response.data;
   } catch (error) {
-    console.error("Error fetching resource:", error);
-    throw error;
+    const processedError = errorService.handleError(error, {
+      operation: "fetchResource",
+      resourceType,
+      params,
+    });
+    throw processedError;
   }
 }
 async function modifyResource({
@@ -53,8 +58,12 @@ async function modifyResource({
     const response = await instance[method](url, data, { headers });
     return response;
   } catch (error) {
-    console.error(`Error with ${method.toUpperCase()} operation:`, error);
-    throw error;
+    const processedError = errorService.handleError(error, {
+      operation: "fetchResource",
+      resourceType,
+      params,
+    });
+    throw processedError;
   }
 }
 
@@ -111,10 +120,16 @@ export const updateDynamicResource = createAsyncThunk(
         headers,
         order,
       });
-      Helpers.notifySuccess(response?.data?.message || "Resource updated successfully");
+      Helpers.notifySuccess(
+        response?.data?.message || "Resource updated successfully"
+      );
       return { resourceType, data: response };
     } catch (error) {
-      Helpers.notifyError(error?.response?.data?.message || error.message || "Failed to update resource");
+      Helpers.notifyError(
+        error?.response?.data?.message ||
+          error.message ||
+          "Failed to update resource"
+      );
       return rejectWithValue(error.message);
     }
   }

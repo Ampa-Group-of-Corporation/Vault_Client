@@ -1,24 +1,20 @@
 import * as React from "react";
-import styled from "styled-components";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
 import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
-import Paper from "@mui/material/Paper";
 import { bg_color } from "../utills/style";
 import Helpers from "../utills/Helpers";
 import SyncAltIcon from "@mui/icons-material/SyncAlt";
 import Pagination from "./Pagination/Pagination";
 import {
-  Tooltip,
   Typography,
   Select,
   MenuItem,
   Box,
   Grid,
-  Checkbox,
   useTheme,
 } from "@mui/material";
 import Loader from "./loader/Loader";
@@ -30,30 +26,6 @@ import dayjs from "dayjs";
 import CheckBoxComponent from "./CheckBoxComponent";
 import EmptyComponent from "./EmptyComponent";
 import TouchButton from "./Buttons/TouchButton";
-
-const StyledTableContainer = styled(TableContainer)`
-  &::-webkit-scrollbar {
-    width: 4px;
-    z-index: -1;
-  }
-
-  &::-webkit-scrollbar-track {
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(10px);
-    border-radius: 10px;
-    z-index: -1;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background-color: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(10px);
-    border-radius: 10px;
-  }
-
-  &::-webkit-scrollbar-thumb:hover {
-    background-color: rgba(255, 255, 255, 0.1);
-  }
-`;
 
 const TableComponent = ({
   heading = [],
@@ -76,7 +48,6 @@ const TableComponent = ({
   // onPageChange,
   // onLimitChange
 }) => {
-
   const [currentPage, setCurrentPage] = React.useState(1);
   const [rowsPerPage, setRowsPerPage] = React.useState(5);
   const [sortConfig, setSortConfig] = React.useState({
@@ -416,14 +387,26 @@ const TableComponent = ({
           )}
         </Grid>
       </Box>
-      <StyledTableContainer
-        component={Paper}
-        className="custom-scrollbar"
+      <TableContainer
         sx={{
-          background: "transparent",
-          boxShadow: "none",
-          maxHeight: 440,
-          ...style,
+          "&::-webkit-scrollbar": {
+            width: "4px",
+            zIndex: -1,
+          },
+          "&::-webkit-scrollbar-track": {
+            background: "rgba(255, 255, 255, 0.1)",
+            backdropFilter: "blur(10px)",
+            borderRadius: "10px",
+            zIndex: -1,
+          },
+          "&::-webkit-scrollbar-thumb": {
+            backgroundColor: "rgba(255, 255, 255, 0.1)",
+            backdropFilter: "blur(10px)",
+            borderRadius: "10px",
+          },
+          "&::-webkit-scrollbar-thumb:hover": {
+            backgroundColor: "rgba(255, 255, 255, 0.2)", // Slightly different for hover effect
+          },
         }}
       >
         <Box
@@ -826,7 +809,7 @@ const TableComponent = ({
             </Table>
           )}
         </>
-      </StyledTableContainer>
+      </TableContainer>
       {!selectedPagination && (
         <Box
           sx={{

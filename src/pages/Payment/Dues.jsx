@@ -236,14 +236,7 @@ export default function Dues() {
       Boolean(e?.surety_details?.final_surety_status)
   );
 
-  const filterdWinner = isWinner?.filter((e) => {
-    const auctionStatus = winnerList?.find(
-      (winner) => winner.applicant_id === e.applicant_id
-    )?.winner_status;
-    return Boolean(auctionStatus);
-  });
-
-  const applicationChitMatch = filterdWinner?.filter((e) => {
+  const applicationChitMatch = isWinner?.filter((e) => {
     const chitIdMatch = filterState?.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
       : true;

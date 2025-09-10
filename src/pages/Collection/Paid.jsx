@@ -34,46 +34,11 @@ const tableHeading = [
 ];
 
 const commonHead = [
-  // { id: 1, head: "id" },
   { id: 1, head: "receipt_no", change: () => "Receipt No" },
   { id: 2, head: "branch" },
   { id: 3, head: "chit_id" },
   { id: 4, head: "lot_no" },
   { id: 5, head: "full_name", change: () => "Member Name" },
-  // { id: 6, head: "ins_no" },
-];
-
-const paidHeading = [
-  ...commonHead,
-  {
-    id: 7,
-    head: "ins_paid_date",
-    change: () => "Paid Date",
-    transform: (e) => {
-      return moment(e).utc().format("DD-MM-YYYY");
-    },
-  },
-  {
-    id: 8,
-    head: "ins_due",
-    change: () => "Amount",
-    transform: (e) => {
-      return Helpers.priceFormate(e);
-    },
-  },
-  { id: 9, head: "ins_paid" },
-  { id: 10, head: "ins_status", change: () => "Status" },
-  {
-    id: 11,
-    head: "ins_approval_status",
-    change: () => "Approval Status",
-    transform: (e) => {
-      return e
-        .split("_")
-        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(" ");
-    },
-  },
 ];
 
 const app_transfer_head = [
@@ -82,9 +47,17 @@ const app_transfer_head = [
     id: 6,
     head: "installment_range",
     transform: ({ min, max }) => (min === max ? min : `${min} - ${max}`),
-    change:() => "Ins No"
+    change: () => "Ins No",
   },
   { id: 7, head: "total_ins_due", change: () => "Ins Due" },
+  {
+    id: 8,
+    head: "installments",
+    transform: (e) => {
+      return Helpers.transformString(e[0]?.ins_approval_status);
+    },
+    change: () => "Approval Status",
+  },
 ];
 
 const app_subscribe_head = [
@@ -93,10 +66,18 @@ const app_subscribe_head = [
     id: 6,
     head: "installment_range",
     transform: ({ min, max }) => (min === max ? min : `${min} - ${max}`),
-    change:() => "Ins No"
+    change: () => "Ins No",
   },
   { id: 7, head: "amount_type", change: () => "Charge Type" },
-  { id: 7, head: "total_ins_due", change: () => "Ins Due" },
+  { id: 8, head: "total_ins_due", change: () => "Ins Due" },
+  {
+    id: 9,
+    head: "installments",
+    transform: (e) => {
+      return Helpers.transformString(e[0]?.ins_approval_status);
+    },
+    change: () => "Approval Status",
+  },
 ];
 
 const app_brs_head = [
@@ -168,12 +149,11 @@ const app_indivual_charges_head = [
   { id: 1, head: "indiv_charge_status", change: () => "Charge Status" },
 ];
 
-
 const bouncedReason = [
   { id: 1, name: "Signature Different" },
   { id: 2, name: "Fund Insufficient" },
-  { id: 1, name: "Kindly Contact Drawer/Bank" },
-  { id: 2, name: "Others" },
+  { id: 3, name: "Kindly Contact Drawer/Bank" },
+  { id: 4, name: "Others" },
 ];
 
 export default function Paid() {
@@ -280,8 +260,7 @@ export default function Paid() {
     (item) =>
       item?.installment_range?.min !== 0 && item?.installment_range?.max !== 0
   );
-  const isSubscription = (item) =>
-    item.amount_type === "monthly_subscription";
+  const isSubscription = (item) => item.amount_type === "monthly_subscription";
 
   const isChequeOrNEFT = (item) =>
     item.mode_of_payment === "Cheque" || item.mode_of_payment === "NEFT";
@@ -302,19 +281,15 @@ export default function Paid() {
 
       return chitMatch && nameMatch;
     });
-
+  console.log(basePaidinstallments, "basePaidinstallments--=-=-=-");
   const filteredData = (() => {
     switch (selected) {
       case 0:
         return filterBySearch(basePaidinstallments); // All
       case 1:
-        return filterBySearch(
-         appTransfer
-        ); //Application Transfer
+        return filterBySearch(appTransfer); //Application Transfer
       case 2:
-        return filterBySearch(
-         subScribtion
-        ); // Subscription
+        return filterBySearch(subScribtion); // Subscription
       case 3:
         return filterBySearch(paymentChargeList); // Payment Charges
       case 4:

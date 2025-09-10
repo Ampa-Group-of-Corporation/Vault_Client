@@ -166,14 +166,16 @@ export default function Surety() {
     },
   ];
 
-  const isWinner = application?.filter((e) => e?.is_auction_winner === true);
-  const filterdWinner = isWinner?.filter((e) => {
-    const auctionStatus = winnerList?.find(
-      (winner) => winner.applicant_id === e.applicant_id
-    )?.winner_status;
-    return Boolean(auctionStatus);
-  });
-  const applicationChitMatch = filterdWinner?.filter((e) => {
+  const filteredWinner = application?.filter(
+    (e) =>
+      e?.is_auction_winner === true &&
+      winnerList?.some(
+        (winner) =>
+          winner.applicant_id === e.applicant_id &&
+          winner.winner_status === "auction_final_approval"
+      )
+  );
+  const applicationChitMatch = filteredWinner?.filter((e) => {
     const chitIdMatch = filterState?.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
       : true;

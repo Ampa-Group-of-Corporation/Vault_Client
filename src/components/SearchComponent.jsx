@@ -1,51 +1,50 @@
-import React from "react";
-import styled from "styled-components";
-
-const StyledInput = styled.input`
-  display: block;
-  height: ${(props) => (props.size === "small" ? "36px" : "38px")};
-  background: rgba(255, 255, 255, 0.07);
-  border-radius: 3px;
-  padding: 0 10px;
-  margin-top: 5.8px;
-  font-size: 18px;
-  color: #fff;
-  font-weight: 300;
-  font-family: "Garet";
-  border: none;
-  outline: none;
-
-  &::placeholder {
-    color: #ccc;
-    font-size: ${(props) => (props.size === "small" ? "12px" : "15px")};
-    font-weight: 800;
-    font-family: "garet";
-  }
-`;
+import { TextField } from "@mui/material";
 
 const SearchComponent = ({
   labelSearch,
   labelStyle,
-  size,
+  size = "medium", // "small" | "medium"
   placeholder,
   onChange,
   value,
 }) => {
-
   return (
     <div>
-      <span className="search">
-        <label>
-          <span style={{ color: "#b1d0e0", ...labelStyle }}>{labelSearch}</span>
-        </label>
-        <StyledInput
-          type="text"
-          placeholder={placeholder}
-          onChange={onChange}
-          value={value}
-          size={size}
-        />
-      </span>
+      <label>
+        <span style={{ color: "#b1d0e0", ...labelStyle }}>{labelSearch}</span>
+      </label>
+      <TextField
+        variant="outlined"
+        fullWidth
+        placeholder={placeholder}
+        value={value}
+        onChange={onChange}
+        sx={{
+          mt: 0.7,
+          "& .MuiOutlinedInput-root": {
+            background: "rgba(255, 255, 255, 0.07)",
+            borderRadius: "3px",
+            height: size === "small" ? 36 : 38,
+            color: "#fff",
+            fontFamily: "Garet",
+            fontWeight: 600,
+            fontSize: 16,
+            px: "10px",
+            "& .MuiOutlinedInput-notchedOutline": { border: "none" },
+          },
+          "& .MuiInputBase-input": {
+            p: 0,
+            "&::placeholder": {
+              color: "#b1d0e0",
+              opacity: 1,
+              fontSize: size === "small" ? 12 : 15,
+              fontWeight: 600,
+              fontFamily: "Garet",
+            },
+          },
+        }}
+        inputProps={{ "aria-label": labelSearch }}
+      />
     </div>
   );
 };
