@@ -61,9 +61,8 @@ const Login = () => {
   };
 
   const auth_creditials = async () => {
-    setLoading(true);
 
-    if (!state.emp_id) {
+     if (!state.emp_id) {
       showAlert("Please enter your Employee ID and Password for Login.");
       setLoading(false);
       return;
@@ -73,6 +72,8 @@ const Login = () => {
       setLoading(false);
       return;
     }
+
+    setLoading(true);
 
     try {
       current_pwd = state.pwd;
@@ -86,7 +87,7 @@ const Login = () => {
         httpOnly: false,
         secure: process.env.NODE_ENV === "production", // HTTPS only in production
         sameSite: "strict",
-        maxAge: 60,
+        maxAge: 60 * 60 * 24,
       };
 
       if (response.status === 200) {
@@ -115,6 +116,7 @@ const Login = () => {
       setLoading(false); // ✅ always reset loading
     }
   };
+
   React.useEffect(() => {
     document.fonts.ready.then(() => {
       setFontLoaded(true);
@@ -123,10 +125,9 @@ const Login = () => {
 
   if (!fontLoaded) return <Loader />;
   const handleLogInSubmit = async (e) => {
-    if (e) e.preventDefault();
+    // e.preventDefault();
     setLoading(true);
 
-    // 1️⃣ Emp ID blank & Password blank
     if (state.emp_id.trim() === "" && state.pwd.trim() === "") {
       setLoading(false);
       Swal.fire({
@@ -144,7 +145,6 @@ const Login = () => {
       });
       return;
     }
-
     // 2️⃣ Emp ID blank & Password invalid
     else if (
       state.emp_id.trim() === "" &&
@@ -185,7 +185,6 @@ const Login = () => {
       });
       return;
     }
-
     // 4️⃣ Password invalid only
     else if (!/^[A-Za-z0-9@$&*#]+$/.test(state.pwd)) {
       setLoading(false);
@@ -316,10 +315,11 @@ const Login = () => {
           name={"emp_id"}
           value={state.emp_id}
           onChange={handlechange}
-          number
           errorText={emp_idError.error}
           test_id={"emp_id"}
           onKeyPress={handleKeyPress}
+          number
+          minLength={5}
         />
         <InputComponent
           label={"Password"}
@@ -340,8 +340,8 @@ const Login = () => {
           test_id={"emp_password"}
           errorText={state.error}
           onKeyPress={handleKeyPress}
+          minLength={6}
         />
-
         <button
           className={!loading ? "login_btn" : "login_btn_loading"}
           onClick={handleLogInSubmit}

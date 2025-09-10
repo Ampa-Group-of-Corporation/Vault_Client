@@ -1,85 +1,6 @@
 import React, { useState } from "react";
-import styled from "styled-components";
-import { Grid, Box } from "@mui/material";
+import { Box, Grid } from "@mui/material";
 import { text_color } from "../utills/style";
-
-const FileUploadContainer = styled.div`
-  display: block;
-  text-align: center;
-  font-size: 12px;
-  font-family:"Garet";
-  font-weight:600;
-`;
-
-const FileSelect = styled.div`
-  display: block;
-
-  border-radius: 4px;
-  color: #ffffff;
-  cursor: pointer;
-  height: 36px;
-  line-height: 40px;
-  text-align: left;
-  background: #31396c;
-  overflow: hidden;
-  position: relative;
-
-  &:hover {
-    border-color: #fffff;
-    transition: all 0.2s ease-in-out;
-  }
-
-  &:hover .file-select-button {
-    background: #34495e;
-    color: #ffffff;
-    transition: all 0.2s ease-in-out;
-  }
-
-  &.active {
-    border-color: #3fa46a;
-    transition: all 0.2s ease-in-out;
-  }
-
-  &.active .file-select-button {
-    background: #3fa46a;
-    color: #ffffff;
-    transition: all 0.2s ease-in-out;
-  }
-`;
-
-const FileSelectButton = styled.div`
-  background: #000a49;
-  padding: 0 10px;
-  display: inline-block;
-  height: 40px;
-  line-height: 40px;
-  color: #fff;
-  letter-spacing: 1.2px;
-`;
-
-const FileSelectName = styled.div`
-  line-height: 40px;
-  display: inline-flex;
-  padding: 0 10px;
-  color: #000a49;
-  background: #31396c;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  width: 100%;
-  max-width: 600px;
-`;
-
-const FileInput = styled.input`
-  z-index: 100;
-  cursor: pointer;
-  position: absolute;
-  height: 100%;
-  width: 100%;
-  top: 0;
-  left: 0;
-  opacity: 0;
-`;
 
 const UploadField = ({ fileNames, onFilesChange, multiple = false }) => {
   const [selectedFileNames, setSelectedFileNames] = useState(fileNames || []);
@@ -89,49 +10,121 @@ const UploadField = ({ fileNames, onFilesChange, multiple = false }) => {
       console.error("onFilesChange is not a function");
       return;
     }
-    const files = Array.from(event.target.files);
+    const files = Array.from(event.target.files);  
     setSelectedFileNames(files.map((file) => file.name));
-    onFilesChange(files); 
+    onFilesChange(files);
   };
 
   return (
-    <Box>
-      <FileUploadContainer className="selectedfile">
-        <FileSelect className={selectedFileNames ? "active" : ""}>
-          <FileSelectButton>Browse</FileSelectButton>
-          <FileSelectName
-            style={{
-              fontSize: 12,
-              fontWeight: 600,
-              fontFamily: "garet",
-              maxWidth: window.innerWidth <= 250 ? "180px" : "200px",
+    <Box
+      sx={{
+        display: "block",
+        textAlign: "center",
+        fontSize: "12px",
+        fontFamily: "Garet",
+        fontWeight: 600,
+      }}
+    >
+      <Box
+        className={selectedFileNames.length > 0 ? "active" : ""}
+        sx={{
+          display: "block",
+          borderRadius: "4px",
+          color: "#ffffff",
+          cursor: "pointer",
+          height: "36px",
+          lineHeight: "40px",
+          textAlign: "left",
+          background: "#31396c",
+          overflow: "hidden",
+          position: "relative",
+          "&:hover": {
+            borderColor: "#ffffff",
+            transition: "all 0.2s ease-in-out",
+          },
+          "&:hover .file-select-button": {
+            background: "#56789bff",
+            color: "#ffffff",
+            transition: "all 0.2s ease-in-out",
+          },
+          "&.active": {
+            borderColor: "#3fa46a",
+            transition: "all 0.2s ease-in-out",
+          },
+          "&.active .file-select-button": {
+            background: "#3fa46a",
+            color: "#ffffff",
+            transition: "all 0.2s ease-in-out",
+          },
+        }}
+      >
+        {/* Browse Button */}
+        <Box
+          className="file-select-button"
+          sx={{
+            background: "#000a49",
+            padding: "0 10px",
+            display: "inline-block",
+            height: "40px",
+            lineHeight: "40px",
+            color: "#fff",
+            letterSpacing: "1.2px",
+          }}
+        >
+          Browse
+        </Box>
+        <Box
+          sx={{
+            lineHeight: "40px",
+            display: "inline-flex",
+            padding: "0 10px",
+            color: "#000a49",
+            background: "#31396c",
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            width: "100%",
+            maxWidth: { xs: "180px", sm: "200px" }, // responsive
+            fontSize: 12,
+            fontWeight: 600,
+            fontFamily: "Garet",
+          }}
+        >
+          <Box
+            sx={{
+              display: "inline-block",
+              whiteSpace: "nowrap",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              color: "#fff",
+              maxWidth: { xs: "180px", sm: "200px" },
             }}
           >
-            <div
-              style={{
-                display: "inline-block",
-                whiteSpace: "nowrap",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                color: "#ffff",
-                maxWidth: window.innerWidth <= 250 ? "180px" : "200px",
-              }}
-            >
-              {" "}
-              {selectedFileNames.length > 0
+            {selectedFileNames.length > 0
               ? selectedFileNames.join(", ")
               : "No file chosen..."}
-            </div>
-          </FileSelectName>
-          <FileInput
-            type="file"
-            name="chooseFile"
-            id="chooseFile"
-            multiple={multiple}
-            onChange={handleFilesChange}
-          />
-        </FileSelect>
-      </FileUploadContainer>
+          </Box>
+        </Box>
+
+        {/* Hidden Input */}
+        <input
+          type="file"
+          name="chooseFile"
+          id="chooseFile"
+          multiple={multiple}
+          onChange={handleFilesChange}
+          style={{
+            zIndex: 100,
+            cursor: "pointer",
+            position: "absolute",
+            height: "100%",
+            width: "100%",
+            top: 0,
+            left: 0,
+            opacity: 0,
+          }}
+        />
+      </Box>
     </Box>
   );
 };

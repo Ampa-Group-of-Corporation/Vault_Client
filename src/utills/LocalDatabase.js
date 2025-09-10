@@ -225,8 +225,8 @@ const commonApplicationLabels = [
 ];
 
 const paymentMode = [
-  { id: 1, name: "monthly_subscription", change: () => "Subscription" },
-  { id: 2, name: "charges", change: () => "Charges" },
+  { id: 1, name: "monthly_subscription"},
+  { id: 2, name: "charges" },
   { id: 3, name: "others" },
 ];
 
@@ -960,6 +960,11 @@ const allState = [
   { id: 28, name: "West Bengal" },
 ];
 
+const checkStatus = [
+  { id: 1, name: "Realized" },
+  { id: 2, name: "Bounced" },
+];
+
 export default {
   installList,
   paymentTrackHeading,
@@ -993,6 +998,7 @@ export default {
   finalSecurityDrop,
   personalSurety,
   employeeRights,
+  checkStatus,
   source_income,
   nearestPolice,
   registrationOffice,

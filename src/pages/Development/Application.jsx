@@ -831,11 +831,10 @@ const Application = () => {
                       <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
                         <SearchComponent
                           isLabel
-                          labelSearch={"Full Name"}
-                          placeholder="Search Fullname"
+                          labelSearch={"Member Name"}
+                          placeholder="Search User"
                           value={filterState.searchFilter}
                           onChange={handleSearch}
-                          size={"small"}
                         />
                       </Grid>
                       <Box
@@ -1005,7 +1004,7 @@ const Application = () => {
                   </Box>
                 </>
               )} */}
-              
+
               {selected === 3 && (
                 <Box
                   sx={{
@@ -1034,9 +1033,8 @@ const Application = () => {
                     <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
                       <SearchComponent
                         isLabel
-                        size={"small"}
-                        labelSearch={"Name"}
-                        placeholder="Search Name"
+                        labelSearch={"Member Name"}
+                        placeholder="Search User"
                         value={removalState.searchFilter}
                         onChange={handleSearch}
                       />
@@ -1102,9 +1100,8 @@ const Application = () => {
                     <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
                       <SearchComponent
                         isLabel
-                        size={"small"}
-                        labelSearch={"Full Name"}
-                        placeholder="Search Fullname"
+                        labelSearch={"Member Name"}
+                        placeholder="Search User"
                         value={rejectState.searchFilter}
                         onChange={handleSearch}
                       />
@@ -1151,9 +1148,8 @@ const Application = () => {
                       <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
                         <SearchComponent
                           isLabel
-                          labelSearch={"Name"}
-                          size={"small"}
-                          placeholder="Search name"
+                          labelSearch={"Member Name"}
+                          placeholder="Search User"
                           value={suretyState.searchFilter}
                           onChange={handleSearch}
                         />
