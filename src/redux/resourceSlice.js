@@ -97,8 +97,9 @@ export const createDynamicResource = createAsyncThunk(
       Helpers.notifySuccess(response?.data?.message || response?.data);
       return { resourceType, data: response };
     } catch (error) {
+      console.log(error);
       Helpers.notifyError(
-        error.response?.data?.message || error.response?.data
+        error.response?.data?.message || error.response?.data || error.message
       );
       return rejectWithValue(error.message);
     }

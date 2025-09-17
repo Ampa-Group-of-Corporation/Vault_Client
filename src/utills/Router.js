@@ -57,15 +57,15 @@ const Router = () => {
         // { path: "groupSeries", element: <GroupSeries /> },
         { path: "/", element: <Home /> },
         { path: "/changePassword", element: <ChangePassword /> },
-        { path: "/ceo/analytics", element: <Analytics/> },
-        { path: "/ceo/pendings", element: <PendingList/> },
+        { path: "/ceo/analytics", element: <Analytics /> },
+        { path: "/ceo/pendings", element: <PendingList /> },
         { path: "/ceo/canvasserperform", element: <CanvasserPerform /> },
         { path: "/ceo/payments", element: <Payment /> },
         { path: "/ceo/collection", element: <Collection /> },
         { path: "/ceo/defaultrate", element: <DeRate /> },
-        { path: "/ceo/business", element: <Business/>},
-        { path: "/ceo/legalissue", element: <LegalIssue/>},
-        { path: "/banking", element:<Banking/>},
+        { path: "/ceo/business", element: <Business /> },
+        { path: "/ceo/legalissue", element: <LegalIssue /> },
+        { path: "/banking", element: <Banking /> },
 
         buildPrivateRoute("development/application", <Application />, [
           ...local.development,
@@ -73,7 +73,7 @@ const Router = () => {
           ...local.collection,
           ...local.auction,
           ...local.adminResource,
-          ...local.payment
+          ...local.payment,
         ]),
         buildPrivateRoute("development/groups", <Groups />, [
           ...local.development,
@@ -103,18 +103,24 @@ const Router = () => {
           ...local.auction,
           ...local.adminResource,
         ]),
-        buildPrivateRoute("/individual/charge",<IndividualPaid />,[
+        buildPrivateRoute("/individual/charge", <IndividualPaid />, [
           ...local.collection,
           ...local.development,
           ...local.individual,
         ]),
-        buildPrivateRoute("development/branch", <Branch />, local.adminResource, [...local.humanResource]),
+        buildPrivateRoute(
+          "development/branch",
+          <Branch />,
+          local.adminResource,
+          [...local.humanResource]
+        ),
         buildPrivateRoute("/collection/dues", <Dues />, [
           ...local.individual,
           ...local.collection,
           ...local.development,
           ...local.auction,
           ...local.individual,
+          ...local.payment,
         ]),
         buildPrivateRoute("/collection/paid", <Paid />, [
           ...local.individual,
@@ -122,6 +128,7 @@ const Router = () => {
           ...local.development,
           ...local.auction,
           ...local.individual,
+          ...local.payment,
         ]),
         buildPrivateRoute("/payment/dues", <PaymentDues />, [
           ...local.payment,

@@ -4,7 +4,7 @@ import DropDown from "../../components/DropDown";
 import InputComponent from "../../components/InputComponent";
 import { background_color, font1, font2 } from "../../utills/style";
 import TableComponent from "../../components/TableComponent";
-import  instance  from "../../utills/instance";
+import instance from "../../utills/instance";
 import ApplicationForm from "../../components/ApplicationForm";
 import { FaAddressCard, FaUser } from "react-icons/fa";
 import { GiWallet } from "react-icons/gi";
@@ -104,7 +104,6 @@ const Future = () => {
     },
   ];
 
-  console.log(auctionInstallmentSummary, "auctionInstallmentSummary");
   const allAuctionsHeading = [
     {
       id: 1,
@@ -280,9 +279,7 @@ const Future = () => {
         `getAuctionWinner?chit_id=${selectedAuctionDetails?.chit_id}&auction_no=${selectedAuctionDetails?.auction_no}`
       );
       if (response.status === 200) {
-        const winnerData = response.data;
-        console.log("winnerData...", winnerData);
-
+        const winnerData = response?.data;
         setWinnerdetails(winnerData);
         return winnerData;
       }
@@ -321,9 +318,11 @@ const Future = () => {
       toast.error("No winner selected.");
       return;
     }
-    const calCompanyCommission = () => {
-      return Number((activeWinner?.amount * 5) / 100);
-    };
+
+    const calCompanyCommission = Math.round(
+      Number((activeWinner?.amount * 5) / 100)
+    );
+
     const installmentRes = auctionInstallmentSummary?.filter(
       (r) => r?.applicant_id === activeWinner.applicant_id
     );
@@ -340,11 +339,8 @@ const Future = () => {
       is_winner: participant?.applicant_id === activeWinner.applicant_id,
     }));
     const totalDividend = Math.round(
-      activeWinner?.bid_amount - calCompanyCommission()
+      activeWinner?.bid_amount - calCompanyCommission
     );
-    const adjustedTotalDividend =
-      totalDividend % 2 !== 0 ? totalDividend - 1 : totalDividend;
-
     const lot_no = selectedAuction?.lot_no || activeWinner?.lot_no || "";
 
     const payload = {
@@ -355,16 +351,16 @@ const Future = () => {
       auction_status: "Auction waiting for Approval",
       created_by: role,
       chit_amount: Number(activeWinner?.amount),
-      company_commission: Math.round(calCompanyCommission()),
-      total_dividend: adjustedTotalDividend,
-      dividend_per_person: Math.round(
-        adjustedTotalDividend / todayAuctionBidAmount?.groupDetails?.member
-      ),
+      company_commission: calCompanyCommission,
+      total_dividend: totalDividend,
+      dividend_per_person:
+        updatedParticipants.length > 0
+          ? Math.round(totalDividend / updatedParticipants.length)
+          : 0,
       updated_by: role,
       ins_due,
-      net_dividend: Math.round(adjustedTotalDividend),
+      net_dividend: totalDividend,
     };
-    console.log(payload);
     try {
       const response = await instance.post("createAuctionWinner", payload);
       const responseData = await response.config.data;
@@ -519,7 +515,7 @@ const Future = () => {
   const filteredData = allAuctions?.filter((e) => {
     const auctionFiltered = dropDownValue
       ? e.chit_id?.toLowerCase().includes(dropDownValue?.toLowerCase())
-      : true && e.auction_status === "Delayed Auction";
+      : true;
     return auctionFiltered;
   });
 
@@ -775,28 +771,29 @@ const Future = () => {
         payload.auction_status = "Completed";
         winner_status = "auction_final_approval";
       }
-      const response = await instance.post(
-        `/auctions/authority/decision?winner_status=${winner_status}&winner_id=${winner_id}`,
-        payload
-      );
-      if (response.status === 200) {
-        getAuctionWinnersDetail();
-        getAllAuctions();
-        if (
-          role === "Senior Manager-Auction" &&
-          winnerStatus !== "auction_rejected"
-        ) {
-          navigate("/auction/completed");
-        }
-        if (winnerStatus === "auction_rejected") {
-          setWinnerStatus("");
-          setOpenWinner(false);
-          toast.success("reject updated successfully");
-        } else {
-          toast.success("Decision updated successfully");
-          setOpenWinner(false);
-        }
-      }
+      console.log(payload, "payload from the winner status", winner_status);
+      // const response = await instance.post(
+      //   `/auctions/authority/decision?winner_status=${winner_status}&winner_id=${winner_id}`,
+      //   payload
+      // );
+      // if (response.status === 200) {
+      //   getAuctionWinnersDetail();
+      //   getAllAuctions();
+      //   if (
+      //     role === "Senior Manager-Auction" &&
+      //     winnerStatus !== "auction_rejected"
+      //   ) {
+      //     navigate("/auction/completed");
+      //   }
+      //   if (winnerStatus === "auction_rejected") {
+      //     setWinnerStatus("");
+      //     setOpenWinner(false);
+      //     toast.success("reject updated successfully");
+      //   } else {
+      //     toast.success("Decision updated successfully");
+      //     setOpenWinner(false);
+      //   }
+      // }
     } catch (error) {
       toast.error("Something went to wrong!");
     }

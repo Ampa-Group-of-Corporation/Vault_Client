@@ -33,6 +33,13 @@ const tableHeading = [
   { id: 6, name: "Individual Charges" },
 ];
 
+const statusList = [
+  { id: 1, name: "installment_collected" },
+  { id: 2, name: "installment_approved" },
+  { id: 3, name: "first_level_approved" },
+  { id: 4, name: "final_level_approved" },
+];
+
 const commonHead = [
   { id: 1, head: "receipt_no", change: () => "Receipt No" },
   { id: 2, head: "branch" },
@@ -191,6 +198,7 @@ export default function Paid() {
   const [filterState, setFilterState] = useState({
     filteredall: "",
     searchFilter: "",
+    dropdownFilter: "",
   });
   const [isGenerating, setIsGenerating] = useState(false);
   const handleAll = (e) => {
@@ -205,6 +213,14 @@ export default function Paid() {
     setFilterState((prevState) => ({
       ...prevState,
       searchFilter: searchValue.toLowerCase(),
+    }));
+  };
+
+  const handleDropdown = (e) => {
+    const drophValue = e.target.value;
+    setFilterState((prevState) => ({
+      ...prevState,
+      dropdownFilter: drophValue.toLowerCase(),
     }));
   };
 
@@ -279,9 +295,13 @@ export default function Paid() {
             .includes(filterState.searchFilter.toLowerCase())
         : true;
 
-      return chitMatch && nameMatch;
+      const dropDownData = filterState.dropdownFilter
+        ? e?.installments[0].ins_approval_status?.toLowerCase() ===
+          filterState.dropdownFilter.toLowerCase()
+        : true;
+
+      return chitMatch && nameMatch && dropDownData;
     });
-  console.log(basePaidinstallments, "basePaidinstallments--=-=-=-");
   const filteredData = (() => {
     switch (selected) {
       case 0:
@@ -309,6 +329,7 @@ export default function Paid() {
     setFilterState({
       filteredall: "",
       searchFilter: "",
+      dropdownFilter: "",
     });
   };
 
@@ -458,6 +479,17 @@ export default function Paid() {
                       onChange={handleSearch}
                     />
                   </Grid>
+                  {[0, 1, 2].includes(selected) && (
+                    <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                      <DropDown
+                        isLabel
+                        label={"Status"}
+                        data={statusList}
+                        value={Helpers.transformString(filterState.dropdownFilter)}
+                        onChange={handleDropdown}
+                      />
+                    </Grid>
+                  )}
                   <Box
                     sx={{
                       display: "flex",
