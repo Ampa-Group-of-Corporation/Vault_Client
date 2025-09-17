@@ -23,6 +23,9 @@ const SuitRemoval = () => {
   const loadingRedux = useSelector((state) => state.resource.loading);
   const [modelCreation, setModelCreation] = useState(false);
   const [selectedRemoval, setSelectedRemoval] = useState(false);
+    const getTransferedApplications = useSelector((state) =>
+      getResourceCode(state, "getAllTransferedApplications")
+    );
   const getAllChits = useSelector(
     (state) => state.resource.globalStore.getAllChits
   );
@@ -70,6 +73,17 @@ const SuitRemoval = () => {
       );
     }
   }, [dispatch, applications]);
+
+    useEffect(() => {
+    if (!getTransferedApplications) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllTransferedApplications",
+        })
+      );
+    }
+  }, [dispatch, getTransferedApplications]);
+
 
   const getRemoval = useSelector((state) =>
     getResourceCode(state, "getAllRemovedApplication")
@@ -244,6 +258,8 @@ const SuitRemoval = () => {
         selectedProp="suitRemovalCreation"
         width={"650px"}
         update={getRemoval}
+        dropDownData={getAllChits}
+        selectedData={selectedRemoval}
       />
       <Box>
         <ModalComponent
@@ -265,6 +281,7 @@ const SuitRemoval = () => {
           }
           selectedProp="suitRemovalCreation"
           selectedData={selectedRemoval}
+          dropDownData={getTransferedApplications}
           width={"650px"}
           update={getRemoval}
         />

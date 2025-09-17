@@ -30,6 +30,9 @@ import {
   text_color,
   success,
   font1,
+  delete_bg_color,
+  bg_color,
+  btn_color,
 } from "../utills/style";
 import CheckBoxComponent from "./CheckBoxComponent";
 import TextAreaComponent from "./TextAreaComponent";
@@ -156,6 +159,7 @@ const ApplicationForm = ({
     React.useState(false);
   const [editApplication, setEditApplication] = useState(selectedData);
   const [selectedLot, setSelectedLot] = useState(null);
+  const [errorValidation, setErrorValidation] = useState({});
   const [error, setError] = useState(false);
   const [ErrorMessage, setErrorMessage] = useState({});
   const [editGroupCreation, setEditGroupCreation] = useState(selectedData);
@@ -220,7 +224,6 @@ const ApplicationForm = ({
       return [];
     }
   })();
-
   // const updated_tax = selectedData?.updated_tax || "[]";
   // let recentTaxDetails = [];
 
@@ -2028,10 +2031,29 @@ const ApplicationForm = ({
     }
     const integerFields = [];
 
+    // setErrorMessage((prev) => ({
+    //   ...prev,
+    //   [name]: "",
+    // }));
+
+    setErrorMessage((prevErrors) => {
+      const newErrors = { ...prevErrors };
+      if (value && value.toString().trim() !== "") {
+        delete newErrors[name];
+      }
+      return newErrors;
+    });
+
     if (name) {
       if (pathname === "/hr") {
         if (name === "marital_status") {
           setSelectedStatus(value);
+          if (["unmarried", "divorced"].includes(value)) {
+            setNewHrData((prev) => ({
+              ...prev,
+              spouse_name: "",
+            }));
+          }
         }
         if (name === "introducer_type") {
           setIntroducerType(value);
@@ -2071,6 +2093,12 @@ const ApplicationForm = ({
           }
           if (name === "marital_status") {
             setSelectedStatus(value);
+            if (["unmarried", "divorced"].includes(value)) {
+              setNewApplicationForm((prev) => ({
+                ...prev,
+                spouse_name: "",
+              }));
+            }
           }
           if (name === "introducer_type") {
             setIntroducerType(value);
@@ -2084,10 +2112,7 @@ const ApplicationForm = ({
           };
         });
       }
-      setErrorMessage((prev) => ({
-        ...prev,
-        [name]: "",
-      }));
+
       if (name === "chit_id") {
         setLotList(value);
         setNewApplicationForm((prev) => ({
@@ -2117,6 +2142,13 @@ const ApplicationForm = ({
     if (name === "personal_surety") {
       setSelectedPersonalSurety(value);
     }
+    setErrorValidation((prevErrors) => {
+      const updatedErrors = { ...prevErrors };
+      if (value && value.toString().trim() !== "") {
+        delete updatedErrors[name];
+      }
+      return updatedErrors;
+    });
     if (name === "surety_chit_id") {
       setEditApplication((prev) => ({
         ...prev,
@@ -2269,6 +2301,7 @@ const ApplicationForm = ({
       });
       return;
     }
+
     const postData = {
       updated_by: role,
       surety_type: Helpers.transform(editApplication.surety_type),
@@ -2316,14 +2349,19 @@ const ApplicationForm = ({
       ...((editApplication.surety_type === "others" ||
         selectedSurity === "others") && {
         surety_attachment: editApplication.surety_attachment,
-        other_surety_type: Helpers.transform(editApplication.other_surety_type),
+        other_surety_type: editApplication.other_surety_type,
       }),
     };
-
     const finalData = Helpers.createFormData(postData);
     const headers = {
       "Content-Type": "multipart/form-data",
     };
+    const { isValid, errorValidation } = Helpers.validateAllFields(postData);
+    if (!isValid) {
+      setErrorValidation(errorValidation);
+      return;
+    }
+
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -2375,6 +2413,7 @@ const ApplicationForm = ({
       Helpers.notifyError(e);
     }
   };
+  console.log(selectedData, "data from future....");
   const handleReconsider = async (inputValue) => {
     if (role !== "General Manager-Development") {
       Swal.fire({
@@ -2566,6 +2605,7 @@ const ApplicationForm = ({
           resourceType: "firstInstallmentApproval",
           params: {
             applicant_id: editApplication?.applicant_id,
+            receipt_no: editApplication?.receipt_no,
           },
           data: postData,
         })
@@ -2620,6 +2660,7 @@ const ApplicationForm = ({
           resourceType: "finalInstallmentApproval",
           params: {
             applicant_id: editApplication?.applicant_id,
+            receipt_no: editApplication?.receipt_no,
           },
           data: postData,
         })
@@ -2691,14 +2732,7 @@ const ApplicationForm = ({
 
     const { isValidation, sanitizedData, errors } = validateAndSanitizeData(
       newHrData,
-      [
-        "spouse_name",
-        "aadhar_no",
-        "email",
-        "pincode",
-        "mobile_no",
-        "pan_number",
-      ],
+      ["aadhar_no", "email", "pincode", "mobile_no", "pan_number"],
       { maritalStatus: selectedStatus }
     );
 
@@ -2750,138 +2784,6 @@ const ApplicationForm = ({
     }
   };
 
-  const validateFields = (section) => {
-    const newErrors = {};
-
-    const commonPersonalFields = [
-      "branch",
-      "salutation",
-      "gender",
-      "marital_status",
-      "father_name",
-      "aadhar_no",
-      "full_name",
-      ...(selectedStatus && !["unmarried", "divorced"].includes(selectedStatus)
-        ? ["spouse_name"]
-        : []),
-    ];
-    const commonAddressFields = [
-      "address",
-      "state",
-      "country",
-      "pincode",
-      "mobile_no",
-      "city",
-    ];
-    const commonRolesFields = [
-      "emp_role",
-      "department",
-      "designation",
-      "emp_rights",
-      "pan_number",
-      "reporting_manager",
-      "password",
-      "epf_number",
-    ];
-
-    // const requiredFileFields = [
-    //   "personal_photo",
-    //   "aadhar_card",
-    //   "pan_card",
-    //   "bank_passbook",
-    //   "driving_license",
-    //   "voter_id",
-    //   "signature",
-    //   "smart_card",
-    // ];
-    const specificPersonalFields =
-      pathname === "/hr"
-        ? ["email"]
-        : pathname === "/development/application"
-        ? [
-            "other_income",
-            "chit_id",
-            "smart_card_no",
-            "canvasser_comment",
-            "occupation",
-            "source_income",
-            "monthly_income",
-          ]
-        : [];
-
-    const specificAddressFields =
-      pathname === "/development/application"
-        ? [
-            "email",
-            "nominee_relation",
-            "nominee_name",
-            "nominee_address",
-            "introducer_type",
-            "nominee_contact",
-            ...(introducerType === "employee"
-              ? ["employee_name", "employee_share"]
-              : []),
-            ...(introducerType === "agent"
-              ? ["agent_name", "agent_commission"]
-              : []),
-          ]
-        : [];
-
-    // const specificRolesFields = pathname === "/hr" ? [] : [];
-    const requiredFields = {
-      personal_details: [...commonPersonalFields, ...specificPersonalFields],
-      address_details: [...commonAddressFields, ...specificAddressFields],
-      "roles&rights": [...commonRolesFields],
-      // document_details: requiredFileFields,
-      other_details: [...commonAddressFields, ...specificAddressFields],
-    };
-
-    const dataToValidate = pathname === "/hr" ? newHrData : newApplicationForm;
-    const fieldsToValidate = requiredFields[section] || [];
-
-    fieldsToValidate.forEach((field) => {
-      if (!dataToValidate[field]) {
-        const formattedField = field
-          .replace(/_/g, " ")
-          .replace(/([a-z])([A-Z])/g, "$1 $2");
-        newErrors[field] = `${formattedField} is required`;
-      }
-    });
-    // if (section === "document_details") {
-    //   requiredFileFields.forEach((field) => {
-    //     if (!dataToValidate[field] || !dataToValidate[field].name) {
-    //       newErrors[field] = `${field.replace(/_/g, " ")} is required`;
-    //     }
-    //   });
-    // }
-
-    const hrPaths = ["/hr", "/hr/employeelist"];
-    if (
-      (pathname === "/development/application" &&
-        selected === "personal_details" &&
-        !newApplicationForm?.dob) ||
-      (hrPaths.includes(pathname) &&
-        selected === "personal_details" &&
-        !newHrData?.dob)
-    ) {
-      newErrors.dob = "Date of Birth is required";
-    }
-
-    if (
-      (pathname == "/hr" || pathname == "/hr/employeelist") &&
-      selected === "roles&rights" &&
-      !newHrData?.date_of_joining
-    ) {
-      newErrors.date_of_joining = "Date of joining is required";
-    }
-    if (Object.keys(newErrors).length > 0) {
-      setErrorMessage(newErrors);
-      return false;
-    }
-    setErrorMessage({});
-    return true;
-  };
-
   // const handleSelectedSurety = (e) => {
   //   const input = e.target.value;
   //   setSearchValue(input);
@@ -2910,6 +2812,115 @@ const ApplicationForm = ({
   //     setSuretyData({ member_name: "", surety_id: "" });
   //   }
   // };
+
+  const commonPersonalFields = [
+    "branch",
+    "salutation",
+    "gender",
+    "marital_status",
+    "father_name",
+    "aadhar_no",
+    "full_name",
+  ];
+
+  const commonAddressFields = [
+    "address",
+    "state",
+    "country",
+    "pincode",
+    "mobile_no",
+    "city",
+  ];
+
+  const commonRolesFields = [
+    "emp_role",
+    "department",
+    "designation",
+    "emp_rights",
+    "pan_number",
+    "reporting_manager",
+    "password",
+    "epf_number",
+  ];
+
+  const specificPersonalFields =
+    pathname === "/hr"
+      ? ["email"]
+      : pathname === "/development/application"
+      ? [
+          "other_income",
+          "chit_id",
+          "smart_card_no",
+          "canvasser_comment",
+          "occupation",
+          "source_income",
+          "monthly_income",
+        ]
+      : [];
+
+  const specificAddressFields =
+    pathname === "/development/application"
+      ? [
+          "introducer_type",
+          ...(introducerType === "employee"
+            ? ["employee_name", "employee_share"]
+            : []),
+          ...(introducerType === "agent"
+            ? ["agent_name", "agent_commission"]
+            : []),
+        ]
+      : [];
+
+  const requiredFields = {
+    personal_details: [...commonPersonalFields, ...specificPersonalFields],
+    address_details: [...commonAddressFields, ...specificAddressFields],
+    "roles&rights": [...commonRolesFields],
+    other_details: [...commonAddressFields, ...specificAddressFields],
+  };
+
+  const validateFields = (section) => {
+    const newErrors = {};
+    const dataToValidate = pathname === "/hr" ? newHrData : newApplicationForm;
+    const fieldsToValidate = requiredFields[section] || [];
+
+    const hrPaths = ["/hr", "/hr/employeelist"];
+    if (
+      (pathname === "/development/application" &&
+        selected === "personal_details" &&
+        !newApplicationForm?.dob) ||
+      (hrPaths.includes(pathname) &&
+        selected === "personal_details" &&
+        !newHrData?.dob)
+    ) {
+      newErrors.dob = "Date of Birth is required";
+    }
+
+    if (
+      hrPaths.includes(pathname) &&
+      selected === "roles&rights" &&
+      !newHrData?.date_of_joining
+    ) {
+      newErrors.date_of_joining = "Date of joining is required";
+    }
+
+    fieldsToValidate.forEach((field) => {
+      const value = dataToValidate[field];
+      if (!value || value.toString().trim() === "") {
+        const formattedField = field
+          .replace(/_/g, " ")
+          .replace(/([a-z])([A-Z])/g, "$1 $2");
+        newErrors[field] = `${formattedField} is required`;
+      }
+    });
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrorMessage(newErrors);
+      return false;
+    }
+    setErrorMessage({});
+    return true;
+  };
+
   const getIntroducer = employeeList?.map((e, index) => ({
     id: index + 1,
     name: e.full_name,
@@ -3058,7 +3069,7 @@ const ApplicationForm = ({
       role !== "Senior Manager-Development" &&
       role !== "General Manager-Development" &&
       role !== "Associates-Development" &&
-      role !== "Assistant Manager-Development" 
+      role !== "Assistant Manager-Development"
     ) {
       Swal.fire({
         title: "Warning",
@@ -3069,37 +3080,37 @@ const ApplicationForm = ({
       return;
     }
 
+    if (
+      !validateFields("personal_details") ||
+      !validateFields("other_details")
+    ) {
+      toast.error("Please fill in all required fields before submitting.");
+      return;
+    }
+
     const { isValidation, sanitizedData, errors } = validateAndSanitizeData(
       newApplicationForm,
-      [
-        "spouse_name",
-        "aadhar_no",
-        "smart_card_no",
-        "pincode",
-        "mobile_no",
-        "alt_mobile_no",
-        "email",
-        "nominee_contact",
-      ],
+      ["aadhar_no", "smart_card_no", "pincode", "mobile_no"],
       { maritalStatus: selectedStatus }
     );
 
     if (!isValidation) {
-      showValidationErrors(errors); // shows toast for all errors
+      showValidationErrors(errors);
       return;
     }
-
-    const isValid =
-      validateFields("personal_details") && validateFields("other_details");
-
-    if (
-      !isValid ||
-      (Array.isArray(selectedDocuments) && selectedDocuments.length < 4)
-    ) {
-      toast.error("Fill all mandatory fields and upload at least 4 documents");
+    const requiredFiles = [
+      newApplicationForm.aadhar_card,
+      newApplicationForm.bank_passbook,
+      newApplicationForm.signature,
+      newApplicationForm.personal_photo,
+    ];
+    const hasAllFiles = requiredFiles.every(
+      (f) => f && (f instanceof File || (Array.isArray(f) && f.length > 0))
+    );
+    if (!hasAllFiles) {
+      toast.error("Upload all 4 required documents");
       return;
     }
-
     const postData = {
       ...newApplicationForm,
       ...(lot
@@ -3124,6 +3135,7 @@ const ApplicationForm = ({
         : {}),
     };
     const formData = Helpers.createFormData(postData);
+    console.log(postData, "post data from create application...");
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -3141,23 +3153,9 @@ const ApplicationForm = ({
         resetForm();
       }
     } catch (e) {
-      let errorMessage =
-        "The application with the same Aadhaar Number already exist. Try with another chit";
-
-      if (e.response && e.response.data && e.response.data.message) {
-        errorMessage = e.response.data.message;
-      } else if (e.message) {
-        errorMessage = e.message;
-      }
-      Swal.fire({
-        title: "Warning",
-        text: errorMessage,
-        icon: "warning",
-        confirmButtonText: "Ok",
-      });
+      console.log(e, "something Wrong create the application");
     }
   };
-
   const resetForm = () => {
     setSelected(data[0]?.name || "");
     setSelectedDocuments([]);
@@ -3330,6 +3328,12 @@ const ApplicationForm = ({
     }
     if (name === "marital_status") {
       setSelectedStatus(value);
+      if (["unmarried", "divorced"].includes(value)) {
+        setEditApplication((prev) => ({
+          ...prev,
+          spouse_name: "",
+        }));
+      }
     }
     if (name === "introducer_type") {
       setIntroducerType(value);
@@ -3861,7 +3865,6 @@ const ApplicationForm = ({
     );
   };
 
-
   // const handleCaseDetailsSubmit = async () => {
   //   alert("Case submitted successfully!");
   // };
@@ -4318,8 +4321,8 @@ const ApplicationForm = ({
                         label={"Min Prize Amount"}
                         size={"small"}
                         value={Helpers.priceFormate(
-                          selectedData[0]?.groupDetails?.max_prize_amount ||
-                            selectedData?.groupDetails?.max_prize_amount ||
+                          selectedData[0]?.groupDetails?.min_prize_amount ||
+                            selectedData?.groupDetails?.min_prize_amount ||
                             0
                         )}
                       />
@@ -4330,29 +4333,50 @@ const ApplicationForm = ({
                         label={"Max Prize Amount"}
                         size={"small"}
                         value={Helpers.priceFormate(
-                          selectedData[0]?.groupDetails?.min_prize_amount ||
-                            selectedData?.groupDetails?.min_prize_amount ||
+                          selectedData[0]?.groupDetails?.max_prize_amount ||
+                            selectedData?.groupDetails?.max_prize_amount ||
                             0
                         )}
                       />
                     </Grid>
-                    {/* {selectedData[1]?.auction_status === "Delayed Auction" && ( */}
-                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                      <DateComponent
-                        label={"Delayed Auction Date"}
-                        size={"small"}
-                        value={selectedData[1]?.delayed_auction_date}
-                        onChange={(e) => {
-                          setEditGroupCreation({
-                            ...editGroupCreation,
-                            delayed_auction_date: e?.target?.value,
-                          });
-                        }}
-                      />
-                    </Grid>
-                    {/* )} */}
+                    {selectedData[1]?.auction_status === "Delayed Auction" && (
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <DateComponent
+                          label={"Delayed Auction Date"}
+                          size={"small"}
+                          value={selectedData[1]?.delayed_auction_date}
+                          onChange={(e) => {
+                            setEditGroupCreation({
+                              ...editGroupCreation,
+                              delayed_auction_date: e?.target?.value,
+                            });
+                          }}
+                        />
+                      </Grid>
+                    )}
+                    <>
+                      {selectedData[1]?.auction_status === "Delayed Auction" &&
+                        selectedData[1]?.delayed_auction_date === null && (
+                          <Grid container py={2}>
+                            <Grid
+                              item
+                              xs={12}
+                              sx={{
+                                display: "flex",
+                                justifyContent: "flex-end",
+                              }}
+                            >
+                              <TouchButton
+                                text="Update"
+                                onClick={updateAuctionDetails}
+                              />
+                            </Grid>
+                          </Grid>
+                        )}
+                    </>
                   </Grid>
                 )}
+
               {selected === "participants_details" &&
                 (pathname === "/auction/future" ||
                   pathname === "/auction/completed") && (
@@ -7400,7 +7424,7 @@ const ApplicationForm = ({
                                 }}
                               >
                                 <Box
-                                className={field.file ? "active" : ""}
+                                  className={field.file ? "active" : ""}
                                   sx={{
                                     display: "block",
                                     borderRadius: "4px",
@@ -7984,10 +8008,10 @@ const ApplicationForm = ({
                       value={
                         selectBulk
                           ? editApplication?.reduce(
-                              (acc, item) => acc + item?.ins_due || 0,
+                              (acc, item) => acc + Number(item?.ins_due || 0),
                               0
                             )
-                          : String(editApplication?.ins_due)
+                          : String(editApplication?.ins_due || 0)
                       }
                       size={"small"}
                     />
@@ -7996,7 +8020,7 @@ const ApplicationForm = ({
                     <InputComponent
                       isLabel
                       label={"Winner Status"}
-                      value={editApplication?.is_auction_winner}
+                      value={editApplication?.winner_status}
                       size={"small"}
                     />
                   </Grid>
@@ -8177,7 +8201,7 @@ const ApplicationForm = ({
                       value={
                         selectBulk
                           ? editApplication?.reduce(
-                              (acc, item) => acc + item.ins_due || 0,
+                              (acc, item) => acc + Number(item.ins_due) || 0,
                               0
                             )
                           : String(editApplication?.ins_due)
@@ -8965,7 +8989,6 @@ const ApplicationForm = ({
                             disabled={["unmarried", "divorced"]
                               .filter((e) => e === selectedStatus)
                               .includes(selectedStatus)}
-                            helperText={ErrorMessage.spouse_name}
                           />
                         </Grid>
                       )}
@@ -9113,7 +9136,6 @@ const ApplicationForm = ({
                             disabled={["unmarried", "divorced"]
                               .filter((e) => e === selectedStatus)
                               .includes(selectedStatus)}
-                            helperText={ErrorMessage.spouse_name}
                           />
                         </Grid>
                       )}
@@ -9355,7 +9377,6 @@ const ApplicationForm = ({
                             onChange={handleInputChange}
                             email
                             required
-                            helperText={ErrorMessage.email}
                             errorText="Invalid email address"
                           />
                         </Grid>
@@ -9369,7 +9390,6 @@ const ApplicationForm = ({
                             name={"nominee_name"}
                             value={newApplicationForm.nominee_name}
                             onChange={handleInputChange}
-                            helperText={ErrorMessage.nominee_name}
                             letter
                           />
                         </Grid>
@@ -9386,7 +9406,6 @@ const ApplicationForm = ({
                               newApplicationForm.nominee_relation
                             )}
                             onChange={handleInputChange}
-                            error={ErrorMessage.nominee_relation}
                           />
                         </Grid>
                       )}
@@ -9399,7 +9418,6 @@ const ApplicationForm = ({
                             name={"nominee_contact"}
                             value={newApplicationForm.nominee_contact}
                             onChange={handleInputChange}
-                            helperText={ErrorMessage.nominee_contact}
                             number
                             maxLength={10}
                             prefix={"+91"}
@@ -9415,7 +9433,6 @@ const ApplicationForm = ({
                             name={"nominee_address"}
                             value={newApplicationForm.nominee_address}
                             onChange={handleInputChange}
-                            error={ErrorMessage.nominee_address}
                           />
                         </Grid>
                       )}
@@ -9450,7 +9467,6 @@ const ApplicationForm = ({
                                   error={ErrorMessage.employee_name}
                                 />
                               </Grid>
-
                               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                 <InputComponent
                                   isLabel
@@ -9462,7 +9478,6 @@ const ApplicationForm = ({
                                   disabled
                                 />
                               </Grid>
-
                               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                 <InputComponent
                                   isLabel
@@ -10944,6 +10959,9 @@ const ApplicationForm = ({
                             value={Helpers.transformString(
                               editApplication?.surety_type
                             )}
+                            error={errorValidation.surety_type}
+                            errorTextColor={"#ac0606"}
+                            validationMessage={"Surety Type is Required *"}
                             onChange={handleSuretyChange}
                           />
                         </Grid>
@@ -10959,6 +10977,9 @@ const ApplicationForm = ({
                               value={Helpers.transformString(
                                 editApplication?.property_type
                               )}
+                              error={errorValidation.property_type}
+                              errorTextColor={"#ac0606"}
+                              validationMessage={"Property Type is Required *"}
                               onChange={handleSuretyChange}
                             />
                           </Grid>
@@ -11063,6 +11084,31 @@ const ApplicationForm = ({
                                   Registered Memorandum
                                 </p>
                               </Grid>
+                              <Grid
+                                item
+                                xs={12}
+                                sx={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: "4px",
+                                }}
+                              >
+                                {errorValidation.property_value && (
+                                  <span
+                                    style={{
+                                      color: "#ac0606",
+                                      margin: 0,
+                                      letterSpacing: 1.5,
+                                      fontSize: 12,
+                                      fontWeight: 600,
+                                      fontFamily: "Garet",
+                                      lineHeight: 1,
+                                    }}
+                                  >
+                                    Property Value is Required *
+                                  </span>
+                                )}
+                              </Grid>
                             </Grid>
                           )}
                         {(selectedSurity === "undertaking" ||
@@ -11074,6 +11120,12 @@ const ApplicationForm = ({
                               size={"small"}
                               name={"undertaking_months"}
                               value={editApplication?.undertaking_months}
+                              errorMessage={
+                                errorValidation.undertaking_months
+                                  ? "Undertaking Months is Required *"
+                                  : ""
+                              }
+                              errorTextColor={"#ac0606"}
                               onChange={handleSuretyChange}
                               number
                             />
@@ -11090,6 +11142,11 @@ const ApplicationForm = ({
                               value={Helpers.transformString(
                                 editApplication?.other_surety_type
                               )}
+                              error={errorValidation.other_surety_type}
+                              validationMessage={
+                                "Other Surety Type is Required *"
+                              }
+                              errorTextColor={"#ac0606"}
                               onChange={handleSuretyChange}
                             />
                           </Grid>
@@ -11106,6 +11163,11 @@ const ApplicationForm = ({
                               value={Helpers.transformString(
                                 editApplication?.personal_surety_type
                               )}
+                              error={errorValidation.personal_surety_type}
+                              validationMessage={
+                                "Personal Surety Type is Required *"
+                              }
+                              errorTextColor={"#ac0606"}
                               onChange={handleSuretyChange}
                             />
                           </Grid>
@@ -11130,6 +11192,11 @@ const ApplicationForm = ({
                                     value={Helpers.transformString(
                                       editApplication?.employee_type
                                     )}
+                                    error={errorValidation.employee_type}
+                                    validationMessage={
+                                      "Employee Type is Required *"
+                                    }
+                                    errorTextColor={"#ac0606"}
                                     onChange={handleSuretyChange}
                                   />
                                 </Grid>
@@ -11140,6 +11207,12 @@ const ApplicationForm = ({
                                     size="small"
                                     name="annual_salary"
                                     value={editApplication?.annual_salary}
+                                    errorMessage={
+                                      errorValidation.annual_salary
+                                        ? "Annual Salary is Required *"
+                                        : ""
+                                    }
+                                    errorTextColor={"#ac0606"}
                                     onChange={handleSuretyChange}
                                     number
                                   />
@@ -11160,6 +11233,12 @@ const ApplicationForm = ({
                                   size="small"
                                   name="annual_salary"
                                   value={editApplication?.annual_salary}
+                                  errorMessage={
+                                    errorValidation.annual_salary
+                                      ? "Annual Income is Required *"
+                                      : ""
+                                  }
+                                  errorTextColor={"#ac0606"}
                                   onChange={handleSuretyChange}
                                   number
                                 />
@@ -11179,6 +11258,13 @@ const ApplicationForm = ({
                                   size="small"
                                   name="no_of_guarantee"
                                   value={editApplication?.no_of_guarantee}
+                                  helperText={errorValidation.no_of_guarantee}
+                                  errorMessage={
+                                    errorValidation.no_of_guarantee
+                                      ? "No Of Guarantee is Required *"
+                                      : ""
+                                  }
+                                  errorTextColor={"#ac0606"}
                                   onChange={handleSuretyChange}
                                   number
                                 />
@@ -11191,12 +11277,13 @@ const ApplicationForm = ({
                                 size="small"
                                 name="surety_address"
                                 value={editApplication?.surety_address}
+                                error={errorValidation.surety_address}
+                                errorTextColor={"#ac0606"}
                                 onChange={handleSuretyChange}
                               />
                             </Grid>
                           </Grid>
                         )}
-
                         {([
                           "chit_undertaking",
                           "full_settlement",
@@ -11224,6 +11311,9 @@ const ApplicationForm = ({
                                 data={getAllChits}
                                 name={"surety_chit_id"}
                                 value={editApplication?.surety_chit_id}
+                                error={errorValidation.surety_chit_id}
+                                validationMessage={"Chit ID is Required *"}
+                                errorTextColor={"#ac0606"}
                                 onChange={handleSuretyChange}
                                 isSearch
                                 onScroll={handleScroll}
@@ -11238,6 +11328,9 @@ const ApplicationForm = ({
                                 data={applicantOptions}
                                 name={"surety_lot_no"}
                                 value={editApplication?.surety_lot_no}
+                                error={errorValidation.surety_lot_no}
+                                validationMessage={"Lot No is Required *"}
+                                errorTextColor={"#ac0606"}
                                 onChange={handleSuretyChange}
                                 isSearch
                               />
@@ -11249,6 +11342,12 @@ const ApplicationForm = ({
                                 size={"small"}
                                 name={"surety_future_due"}
                                 value={editApplication?.surety_future_due}
+                                errorMessage={
+                                  errorValidation.surety_future_due
+                                    ? "Future Due is Required *"
+                                    : ""
+                                }
+                                errorTextColor={"#ac0606"}
                                 onChange={handleSuretyChange}
                                 number
                               />
@@ -11263,6 +11362,8 @@ const ApplicationForm = ({
                               onFileChange={handleFileChange}
                               data={editApplication}
                               formType={"editDetails"}
+                              errorText={errorValidation.surety_attachment}
+                              errorTextColor={"#ac0606"}
                             />
                           </Grid>
                         )}
@@ -11273,6 +11374,8 @@ const ApplicationForm = ({
                             name={"surety_comment"}
                             value={editApplication?.surety_comment}
                             onChange={handleSuretyChange}
+                            error={errorValidation.surety_comment}
+                            errorTextColor={"#ac0606"}
                             size={"small"}
                           />
                         </Grid>
@@ -11296,7 +11399,12 @@ const ApplicationForm = ({
                                   sx={{ float: "left" }}
                                   onClick={() => setTriggerRejectedtAlert(true)}
                                 >
-                                  <SubmitButton text={"Reject"} />
+                                  <SubmitButton
+                                    text={"Reject"}
+                                    buttonStyle={{
+                                      background: delete_bg_color,
+                                    }}
+                                  />
                                 </Box>
                               ) : role === "General Manager-Development" &&
                                 selectedData?.surety_type !== null &&
@@ -11320,30 +11428,54 @@ const ApplicationForm = ({
                               xs={6}
                               mt={8}
                             >
-                              {role === "Genral Manager-Development" &&
+                              {role === "Senior Manager-Development" &&
                               selectedData?.surety_type !== null &&
                               selectedData?.app_final_approval == false ? (
-                                <div>
-                                  <Box
-                                    sx={{ float: "right" }}
-                                    ml={2}
-                                    onClick={handleFinalApproval}
-                                  >
+                                <Box
+                                  sx={{
+                                    display: "flex",
+                                    flexWrap: "wrap",
+                                    gap: "1rem",
+                                    justifyContent: "flex-end",
+                                  }}
+                                >
+                                  {!selectedData?.consent_status && (
+                                    <Box onClick={openCEOModal}>
+                                      <SubmitButton
+                                        text="Send To CEO"
+                                        buttonStyle={{ background: bg_color }}
+                                      />
+                                    </Box>
+                                  )}
+
+                                  {selectedData?.consent_status ===
+                                    "Consent Created" && (
                                     <SubmitButton
-                                      text={"Final Approve"}
+                                      text="Waiting For MD Approval"
+                                      buttonStyle={{
+                                        background: btn_color,
+                                        width: "180px",
+                                      }}
+                                    />
+                                  )}
+
+                                  {selectedData?.consent_status ===
+                                    "Consent Approved" && (
+                                    <SubmitButton
+                                      text="MD Approve Succeeded"
+                                      buttonStyle={{
+                                        background: success,
+                                        width: "180px",
+                                      }}
+                                    />
+                                  )}
+                                  <Box onClick={handleFinalApproval}>
+                                    <SubmitButton
+                                      text="Final Approve"
                                       buttonStyle={{ background: success }}
                                     />
                                   </Box>
-                                  <Box
-                                    sx={{ float: "right" }}
-                                    onClick={openCEOModal}
-                                  >
-                                    <SubmitButton
-                                      text={"Send To CEO"}
-                                      buttonStyle={{ background: success }}
-                                    />
-                                  </Box>
-                                </div>
+                                </Box>
                               ) : role === "General Manager-Development" &&
                                 selectedData?.surety_type !== null &&
                                 selectedData?.app_first_approval == false ? (
@@ -11371,7 +11503,7 @@ const ApplicationForm = ({
                                     />
                                   </Box>
                                 </div>
-                              ) : role === "Senior Manager-Development" &&
+                              ) : role === "General Manager-Development" &&
                                 selectedData?.surety_type == null ? (
                                 <Box
                                   sx={{ float: "right" }}
@@ -15832,6 +15964,7 @@ const ApplicationForm = ({
               selected !== "payment_track" &&
               selected !== "final_payment_surety" &&
               selected !== "guarantor_details" &&
+              selected !== "auction_basic_details" &&
               selected !== "records" && (
                 <>
                   {!isAddTaxDetailsOpen &&

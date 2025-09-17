@@ -34,7 +34,7 @@ const paidHeading = [
   { id: 5, head: "chit_id" },
   { id: 6, head: "applicant_id", change: () => "Member ID" },
   { id: 7, head: "charge_type" },
-  { id: 8, head: "indiv_charge_status",change:() => "Charge Status" },
+  { id: 8, head: "indiv_charge_status", change: () => "Charge Status" },
 ];
 
 const IndividualPaid = () => {
@@ -78,6 +78,12 @@ const IndividualPaid = () => {
       );
     }
   }, [dispatch, getAllIndividualCharges]);
+
+  useEffect(() => {
+    if (!application) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
+    }
+  }, [dispatch, application]);
 
   const applicationChitMatch = getAllIndividualCharges?.data?.filter((e) => {
     const chitIdMatch = filterState.filteredall

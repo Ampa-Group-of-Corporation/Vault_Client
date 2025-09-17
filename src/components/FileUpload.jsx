@@ -10,7 +10,7 @@ const UploadField = ({ fileNames, onFilesChange, multiple = false }) => {
       console.error("onFilesChange is not a function");
       return;
     }
-    const files = Array.from(event.target.files);  
+    const files = Array.from(event.target.files);
     setSelectedFileNames(files.map((file) => file.name));
     onFilesChange(files);
   };
@@ -129,13 +129,7 @@ const UploadField = ({ fileNames, onFilesChange, multiple = false }) => {
   );
 };
 
-const FileUpload = ({
-  labels,
-  onFileChange,
-  data,
-  errorText,
-  formType
-}) => {
+const FileUpload = ({ labels, onFileChange, data, errorText, formType, errorTextColor }) => {
   const labelKeyMap = {
     "Personal Photo*": "personal_photo",
     "Aadhar Card*": "aadhar_card",
@@ -145,22 +139,26 @@ const FileUpload = ({
     "Voter ID": "voter_id",
     "Smart Card": "smart_card",
     "Sign Img*": "signature",
-    "Passport": "passport",
+    Passport: "passport",
     "Registration Document": "registration_doc",
     "PSO Document": "pso_doc",
     "Others Document": "others_document",
     "Surety Attachment": "surety_attachment",
-    "Document Upload":"document_upload"
+    "Document Upload": "document_upload",
   };
- return (
+  console.log(errorText, "errorText from the filupload page...");
+  return (
     <Grid container spacing={3} justifyContent="center">
       {labels.map((label, index) => {
         const key = labelKeyMap[label];
         const fileData = data[key] || [];
         const fileNames = Array.isArray(fileData)
           ? fileData.map((file) => file.name || file)
-          : [fileData?.name || fileData || ""]
-        const errorMessage = errorText && errorText[key];
+          : [fileData?.name || fileData || ""];
+        let errorMessage = errorText || errorText?.[key] || "";
+        if (fileData?.length > 0) {
+          errorMessage = "";
+        }
         const allowMultiple = [
           // "Surety Attachment",
           "Document Upload",
@@ -180,7 +178,12 @@ const FileUpload = ({
             </label>
             <UploadField
               fileNames={fileNames}
-              onFilesChange={(files) => onFileChange(formType, key, files)}
+              onFilesChange={(files) => {
+                onFileChange(formType, key, files);
+                if (files?.length > 0) {
+                  errorMessage = "";
+                }
+              }}
               multiple={allowMultiple}
             />
             {errorMessage && (
@@ -189,7 +192,7 @@ const FileUpload = ({
                   fontSize: "12px",
                   marginTop: "4px",
                   fontWeight: "500",
-                  color: "#f3de05",
+                  color: errorTextColor ? errorTextColor : "#f3de05",
                   fontFamily: "Garet",
                 }}
               >

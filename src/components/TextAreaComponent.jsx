@@ -10,6 +10,7 @@ const TextAreaComponent = ({
   value,
   onChange,
   style,
+  errorTextColor
 }) => {
   return (
     <div>
@@ -43,7 +44,7 @@ const TextAreaComponent = ({
       {error && (
         <Box
           sx={{
-            color: "#f3de05",
+            color:errorTextColor ? errorTextColor : "#f3de05",
             margin: 0,
             letterSpacing: 1.5,
             fontSize: 12,

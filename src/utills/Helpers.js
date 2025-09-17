@@ -150,8 +150,8 @@ class Helpers {
   };
 
   priceFormate(value) {
-    if(!value){
-      return "0"
+    if (!value) {
+      return "0";
     }
     return new Intl.NumberFormat("en-IN").format(value);
   }
@@ -170,23 +170,23 @@ class Helpers {
     return formData;
   }
   // validationMiddleware.js
- validateAllFields = (data) => {
-  let errors = {};
-  let isValid = true;
+  validateAllFields = (data) => {
+    let errorValidation = {};
+    let isValid = true;
 
-  Object.keys(data).forEach((field) => {
-    if (
-      data[field] === undefined ||
-      data[field] === null ||
-      data[field].toString().trim() === ""
-    ) {
-      errors[field] = `${field.replace(/_/g, " ")} is required`;
-      isValid = false;
-    }
-  });
+    Object.keys(data).forEach((field) => {
+      if (
+        data[field] === undefined ||
+        data[field] === null ||
+        data[field].toString().trim() === ""
+      ) {
+        errorValidation[field] = `${field.replace(/_/g, " ")} is required`;
+        isValid = false;
+      }
+    });
 
-  return { isValid, errors };
-};
+    return { isValid, errorValidation };
+  };
 
 }
 

@@ -141,7 +141,7 @@ export default function Dues() {
       head: "applicant_id",
       transform: (e) => {
         let auctionDate;
-        auctionDate = winnerList.find(
+        auctionDate = winnerList?.find(
           (winner) => winner.applicant_id === e
         )?.auction_date;
         return auctionDate
@@ -155,7 +155,7 @@ export default function Dues() {
       head: "applicant_id",
       transform: (e) => {
         let auctionNum;
-        auctionNum = winnerList.find(
+        auctionNum = winnerList?.find(
           (winner) => winner.applicant_id === e
         )?.auction_no;
         return auctionNum;
@@ -170,7 +170,7 @@ export default function Dues() {
       head: "applicant_id",
       transform: (e) => {
         let priceAmt;
-        priceAmt = winnerList.find(
+        priceAmt = winnerList?.find(
           (winner) => winner.applicant_id === e
         )?.prize_amount;
         return Helpers.priceFormate(priceAmt);
@@ -182,7 +182,7 @@ export default function Dues() {
       head: "applicant_id",
       transform: (e) => {
         let GST;
-        GST = winnerList.find(
+        GST = winnerList?.find(
           (winner) => winner.applicant_id === e
         )?.company_commission;
         if (!GST) {
