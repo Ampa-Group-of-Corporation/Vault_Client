@@ -339,28 +339,21 @@ const ApplicationForm = ({
     updated_by: "",
     canvasser_comment: "",
   });
+  const ins_number = selectBulk
+    ? editApplication[0][0]?.item?.ins_no
+    : editApplication[0]?.ins_no;
   const [collectionDetails, setCollectionDetails] = useState({
     ins_no: selectBulk
-      ? editApplication?.map((item) => item?.ins_no)
-      : editApplication?.ins_no,
+      ? editApplication[0]?.map((item) => item?.ins_no)
+      : editApplication[0]?.ins_no,
     ins_paid_date: "",
-    amount_type: "",
+    amount_type: Number(ins_number) === 0 ? "charges" : "monthly_subscription",
     charge_type: "",
     mode_of_payment: "",
-    excess_amount: selectBulk
-      ? editApplication?.reduce(
-          (acc, item) => acc + Number(item?.excess_amount || 0),
-          0
-        )
-      : editApplication?.excess_amount,
+    excess_amount: "",
     chit_id: "",
     lot_no: "",
-    available_amount: selectBulk
-      ? editApplication?.reduce(
-          (acc, item) => acc + Number(item?.ins_due || 0),
-          0
-        )
-      : editApplication?.ins_due,
+    available_amount: "",
     payment_type: {
       deposit_bank: "",
       source_bank: "",
@@ -1871,40 +1864,39 @@ const ApplicationForm = ({
         chit_id: collectionDetails.chit_id,
         lot_no: collectionDetails.lot_no,
       }),
-      excess_amount: collectionDetails.excess_amount,
-      // available_amount:
-      //   editApplication?.excess_amount > 0
-      //     ? editApplication.excess_amount >= editApplication.ins_due
-      //       ? editApplication.excess_amount - editApplication.ins_due
-      //       : editApplication.ins_due - editApplication.excess_amount
-      //     : editApplication.ins_due,
+      excess_amount: Number(collectionDetails.excess_amount),
       available_amount: selectBulk
-        ? Math.abs(
-            editApplication?.reduce(
-              (acc, item) => acc + Number(item?.ins_due || 0),
-              0
-            ) -
-              editApplication?.reduce(
-                (acc, item) => acc + Number(item?.excess_amount || 0),
+        ? Number(
+            Math.abs(
+              editApplication[0]?.reduce(
+                (acc, item) => acc + Number(item?.ins_due || 0),
                 0
-              )
+              ) -
+                editApplication[0]?.reduce(
+                  (acc, item) => acc + Number(item?.excess_amount || 0),
+                  0
+                )
+            )
           )
-        : editApplication?.excess_amount > 0
-        ? Math.abs(editApplication.excess_amount - editApplication.ins_due)
-        : editApplication?.ins_due,
+        : editApplication[1]?.excess_amount > 0
+        ? Number(
+            Math.abs(
+              editApplication[1]?.excess_amount - editApplication[0].ins_due
+            )
+          )
+        : Number(editApplication[0]?.ins_due),
 
       cashier_executive: cashierExecutive,
       cashier_comment: collectionDetails.cashier_comment,
     };
-
     try {
       const response = await dispatch(
         createDynamicResource({
           resourceType: "markInstallmentAsPaid",
           params: {
             applicant_id: selectBulk
-              ? editApplication[0]?.applicant_id
-              : editApplication?.applicant_id,
+              ? editApplication[0][0]?.applicant_id
+              : editApplication[0]?.applicant_id,
           },
           data: payload,
         })
@@ -2543,6 +2535,9 @@ const ApplicationForm = ({
     }
   };
 
+  const { min, max } = editApplication?.installment_range || {};
+  const insNo = min === max ? min : [min, max];
+
   const handleCollectionApproval = async () => {
     if (role !== "Branch Manager-Collection") {
       Swal.fire({
@@ -2554,7 +2549,7 @@ const ApplicationForm = ({
       return;
     }
     const postData = {
-      ins_no: editApplication?.installments[0]?.ins_no,
+      ins_no: insNo,
       receipt_no: editApplication?.receipt_no,
       ins_approval: true,
       updated_by: role,
@@ -2595,7 +2590,7 @@ const ApplicationForm = ({
       return;
     }
     const postData = {
-      ins_no: editApplication?.installments[0]?.ins_no,
+      ins_no: insNo,
       ins_first_approval: true,
       updated_by: role,
     };
@@ -2650,7 +2645,7 @@ const ApplicationForm = ({
       return;
     }
     const postData = {
-      ins_no: editApplication?.installments[0]?.ins_no,
+      ins_no: insNo,
       ins_final_approval: true,
       updated_by: role,
     };
@@ -4119,12 +4114,6 @@ const ApplicationForm = ({
       console.error("Error submitting form:", error);
     }
   };
-
-  const { min, max } = selectedData?.installment_range || {};
-  const insNo = min === max ? min : `${min} - ${max}`;
-
-  // const finalSettlementAmount = JSON.parse(editApplication[1]?.final_settlement_value) || []
-  // const settlement
 
   return (
     <>
@@ -7932,8 +7921,8 @@ const ApplicationForm = ({
                       label={"Collection/Due Date"}
                       value={
                         selectBulk
-                          ? editApplication[0]?.ins_due_date
-                          : editApplication?.ins_due_date
+                          ? editApplication[0][0]?.ins_due_date
+                          : editApplication[0]?.ins_due_date
                       }
                       disabled
                     />
@@ -7944,8 +7933,8 @@ const ApplicationForm = ({
                       label={"Chit ID"}
                       value={
                         selectBulk
-                          ? editApplication[0]?.chit_id
-                          : editApplication?.chit_id
+                          ? editApplication[0][0]?.chit_id
+                          : editApplication[0]?.chit_id
                       }
                       size={"small"}
                     />
@@ -7956,8 +7945,8 @@ const ApplicationForm = ({
                       label={"Lot No"}
                       value={
                         selectBulk
-                          ? editApplication[0]?.lot_no
-                          : editApplication?.lot_no
+                          ? editApplication[0][0]?.lot_no
+                          : editApplication[0]?.lot_no
                       }
                       size={"small"}
                     />
@@ -7968,8 +7957,8 @@ const ApplicationForm = ({
                       label={"Full Name"}
                       value={
                         selectBulk
-                          ? editApplication[0]?.full_name
-                          : editApplication?.full_name
+                          ? editApplication[0][0]?.full_name
+                          : editApplication[0]?.full_name
                       }
                       size={"small"}
                     />
@@ -7980,8 +7969,8 @@ const ApplicationForm = ({
                       label={"Branch"}
                       value={
                         selectBulk
-                          ? editApplication[0]?.branch
-                          : editApplication?.branch
+                          ? editApplication[0][0]?.branch
+                          : editApplication[0]?.branch
                       }
                       size={"small"}
                     />
@@ -7992,10 +7981,10 @@ const ApplicationForm = ({
                       label={"No Of Ins Dues"}
                       value={
                         selectBulk
-                          ? editApplication
+                          ? editApplication[0]
                               ?.map((item) => item?.ins_no)
                               .join(", ")
-                          : String(editApplication?.ins_no)
+                          : String(editApplication[0]?.ins_no)
                       }
                       size={"small"}
                       disabled
@@ -8007,11 +7996,11 @@ const ApplicationForm = ({
                       label={"No Of Ins Due Amount"}
                       value={
                         selectBulk
-                          ? editApplication?.reduce(
+                          ? editApplication[0]?.reduce(
                               (acc, item) => acc + Number(item?.ins_due || 0),
                               0
                             )
-                          : String(editApplication?.ins_due || 0)
+                          : String(editApplication[0]?.ins_due || 0)
                       }
                       size={"small"}
                     />
@@ -8020,7 +8009,12 @@ const ApplicationForm = ({
                     <InputComponent
                       isLabel
                       label={"Winner Status"}
-                      value={editApplication?.winner_status}
+                      value={
+                        editApplication?.[1]?.application?.[0]
+                          ?.is_auction_winner
+                          ? "Winner"
+                          : "Not Winner"
+                      }
                       size={"small"}
                     />
                   </Grid>
@@ -8042,33 +8036,35 @@ const ApplicationForm = ({
                       label="No Of Ins Due"
                       value={
                         selectBulk
-                          ? editApplication
+                          ? editApplication[0]
                               ?.map((item) => item.ins_no)
                               .join(", ")
-                          : String(editApplication?.ins_no)
+                          : String(editApplication[0]?.ins_no)
                       }
                       onChange={handleCollectionChange}
                       size="small"
                     />
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <DropDown
+                    <InputComponent
                       isLabel
                       label="Amount Paid For"
-                      data={local.paymentMode}
                       name="amount_type"
                       value={Helpers.transformString(
-                        collectionDetails.amount_type
+                        Number(ins_number) === 0
+                          ? "charges"
+                          : "monthly_subscription"
                       )}
+                      size={"small"}
                       onChange={handleCollectionChange}
                     />
                   </Grid>
-                  {collectState.selectedChargedValue && (
+                  {collectionDetails.amount_type === "charges" && (
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                       <DropDown
                         label="Charge Type"
                         isLabel
-                        data={local.chargeTypes}
+                        data={local.chargeTypes.slice(0, 2)}
                         name="charge_type"
                         value={collectState.dropdownValue}
                         onChange={handleCollectionChange}
@@ -8177,22 +8173,24 @@ const ApplicationForm = ({
                       </Grid>
                     </>
                   )}
-                  {editApplication?.ins_no !== 0 && (
-                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                      <InputComponent
-                        isLabel
-                        label="Excess Amount"
-                        name="excess_amount"
-                        value={
-                          excessAmount > 0
-                            ? excessAmount
-                            : collectionDetails.excess_amount
-                        }
-                        size="small"
-                        onChange={handleCollectionChange}
-                      />
-                    </Grid>
-                  )}
+                  {selectBulk
+                    ? editApplication[0][0]?.ins_no
+                    : Number(editApplication[0]?.ins_no) !== 0 && (
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <InputComponent
+                            isLabel
+                            label="Excess Amount"
+                            name="excess_amount"
+                            value={
+                              excessAmount > 0
+                                ? excessAmount
+                                : collectionDetails.excess_amount
+                            }
+                            size="small"
+                            onChange={handleCollectionChange}
+                          />
+                        </Grid>
+                      )}
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
                       isLabel
@@ -8200,11 +8198,11 @@ const ApplicationForm = ({
                       name="available_amount"
                       value={
                         selectBulk
-                          ? editApplication?.reduce(
+                          ? editApplication[0]?.reduce(
                               (acc, item) => acc + Number(item.ins_due) || 0,
                               0
                             )
-                          : String(editApplication?.ins_due)
+                          : String(editApplication[0]?.ins_due)
                       }
                       size="small"
                       onChange={handleCollectionChange}
