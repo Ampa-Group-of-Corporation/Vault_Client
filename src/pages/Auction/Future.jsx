@@ -50,7 +50,7 @@ const Future = () => {
   const [condition, setCondition] = useState([]);
   const [style, setStyle] = useState({});
   const [winner, setWinner] = useState([]);
-  const [todayAuctionBidAmount, setTodayAuctionAmount] = useState(false);
+  const [todayAuctionBidAmount, setTodayAuctionAmount] = useState(null);
   const [confirmationModal, setConfirmationModal] = useState(false);
   const [bidConfirmationModal, setBidConfirmationModal] = useState(false);
   const [openSpinnerModal, setOpenSpinnerModal] = useState(false);
@@ -183,57 +183,143 @@ const Future = () => {
     }
   };
 
+  const getSelectedAuctionDetails = async (data) => {
+    const { chit_id, auction_no } = data;
+    setSelectedAuctionDetails({ chit_id, auction_no });
+    setLoading(true);
+    try {
+      setSelectedAuctionPayload({
+        ...selectedAuctionPayload,
+        auction_no: data.auction_no,
+        chit_id: data.chit_id,
+        ins_no: data.auction_no,
+      });
+
+      const response = await dispatch(
+        fetchDynamicResource({
+          resourceType: "getSelectedAuction",
+          params: {
+            auction_no: data.auction_no,
+            chit_id: data.chit_id,
+          },
+        })
+      );
+      if (Object.keys(response?.payload.data).length > 0) {
+        setSelectedAuction(response?.payload?.data);
+        setTodayAuctionAmount(response?.payload?.data);
+        setLoading(false);
+      }
+    } catch (error) {
+      toast.error("something went to wrong!");
+    }
+  };
+
+  const validateParticipant = (
+    participant,
+    todayAuctionBidAmount,
+    selectedAuction
+  ) => {
+    const bidAmount = Number(participant?.bid_amount) || 0;
+    const participantAmount = Number(participant?.amount) || 0;
+
+    const todayMinBidAmount =
+      todayAuctionBidAmount?.groupDetails?.min_bid_amount || 0;
+    const todayMaxBidAmount =
+      todayAuctionBidAmount?.groupDetails?.max_bid_amount || Infinity;
+
+    const selectedMinBidAmount =
+      selectedAuction?.groupDetails?.min_bid_amount || 0;
+    const selectedMaxBidAmount =
+      selectedAuction?.groupDetails?.max_bid_amount || Infinity;
+
+    let isInvalid = false;
+    let styleColor = "green";
+
+    if (!bidAmount || bidAmount === 0) {
+      styleColor = "red";
+      isInvalid = true;
+    }
+
+    if (
+      bidAmount < todayMinBidAmount ||
+      bidAmount > todayMaxBidAmount ||
+      bidAmount < selectedMinBidAmount ||
+      bidAmount > selectedMaxBidAmount
+    ) {
+      styleColor = "red";
+      isInvalid = true;
+    }
+
+    const [minPercent, maxPercent] = (
+      todayAuctionBidAmount?.groupDetails?.bid_range || "5-30"
+    )
+      .split("-")
+      .map(Number);
+
+    const minAllowed = (participantAmount * minPercent) / 100;
+    const maxAllowed = (participantAmount * maxPercent) / 100;
+
+    if (bidAmount < minAllowed || bidAmount > maxAllowed) {
+      isInvalid = true;
+    }
+
+    const prize_amount = bidAmount > 0 ? participantAmount - bidAmount : 0;
+
+    if (prize_amount === 0) {
+      isInvalid = true;
+    }
+
+    return {
+      styleColor,
+      isInvalid,
+      prize_amount: String(prize_amount),
+    };
+  };
+
   const handleBidAmountChange = (e, index) => {
     const newParticipants = [...getAllParticipants];
     const newStyles = { ...style };
     const newConditions = [...condition];
 
     if (newParticipants[index]?.participant_id) {
-      const bidAmount = Number(e.target.value);
-      // newParticipants[index].bid_amount = e.target.value;
-      const updatedParticipants = [...newParticipants];
-      updatedParticipants[index] = {
-        ...updatedParticipants[index],
-        bid_amount: bidAmount,
-      };
+      newParticipants[index].bid_amount = Number(e.target.value);
 
-      const todayMinBidAmount =
-        todayAuctionBidAmount?.groupDetails?.min_bid_amount || 0;
-      const todayMaxBidAmount =
-        todayAuctionBidAmount?.groupDetails?.max_bid_amount || Infinity;
+      const { styleColor, isInvalid, prize_amount } = validateParticipant(
+        newParticipants[index],
+        todayAuctionBidAmount,
+        selectedAuction
+      );
 
-      const selectedMinBidAmount =
-        selectedAuction?.groupDetails?.min_bid_amount || 0;
-      const selectedMaxBidAmount =
-        selectedAuction?.groupDetails?.max_bid_amount || Infinity;
-
-      let styleColor = "green";
-
-      if (bidAmount < todayMinBidAmount || bidAmount > todayMaxBidAmount) {
-        styleColor = "red";
-      }
-
-      if (
-        bidAmount < selectedMinBidAmount ||
-        bidAmount > selectedMaxBidAmount
-      ) {
-        styleColor = "red";
-      }
-      if (bidAmount === 0) {
-        styleColor = "none";
-      }
-
+      newParticipants[index].prize_amount = prize_amount;
       newStyles[index] = styleColor;
+      newConditions[index] = isInvalid;
+
       setStyle(newStyles);
-
-      const participantAmount = Number(updatedParticipants[index].amount) || 0;
-      const prize_amount = bidAmount > 0 ? participantAmount - bidAmount : 0;
-      updatedParticipants[index].prize_amount = String(prize_amount);
-
       setCondition(newConditions);
-      setGetAllParticipants(updatedParticipants);
+      setGetAllParticipants(newParticipants);
     }
   };
+
+  useEffect(() => {
+    if (getAllParticipants.length > 0) {
+      const newStyles = {};
+      const newConditions = [];
+      const updated = getAllParticipants.map((p, i) => {
+        const { styleColor, isInvalid, prize_amount } = validateParticipant(
+          p,
+          todayAuctionBidAmount,
+          selectedAuction
+        );
+        newStyles[i] = styleColor;
+        newConditions[i] = isInvalid;
+        return { ...p, prize_amount };
+      });
+
+      setStyle(newStyles);
+      setCondition(newConditions);
+      setGetAllParticipants(updated);
+    }
+  }, [getAllParticipants.length, todayAuctionBidAmount, selectedAuction]);
 
   const findauctionWinner = () => {
     if (getAllParticipants?.length === 0) {
@@ -259,7 +345,62 @@ const Future = () => {
   //   setBidConfirmationModal(true);
   // };
 
+  const AuctionsHallHeading = [
+    { id: 1, head: "participant_id", change: (e) => "S.No" },
+    { id: 5, head: "applicant_id" },
+    { id: 3, head: "chit_id" },
+    { id: 4, head: "auction_no" },
+    { id: 6, head: "full_name" },
+    { id: 9, head: "lot_no" },
+    {
+      id: 7,
+      head: "bid_amount",
+      transform: (e, index) => {
+        return (
+          <InputComponent
+            disabled={getAllParticipants[index]?.is_by_lot}
+            noStyle
+            number
+            size={"small"}
+            name={"bid_amount"}
+            value={getAllParticipants[index]?.bid_amount || ""}
+            style={{
+              border: `2px solid ${style[index]}`,
+            }}
+            onChange={(e) => {
+              handleBidAmountChange(e, index);
+            }}
+            error={!!condition[index]}
+          />
+        );
+      },
+    },
+    {
+      id: 8,
+      head: "prize_amount",
+      transform: (e, index) => {
+        return (
+          <InputComponent
+            disabled={getAllParticipants[index]?.is_by_lot}
+            noStyle
+            size={"small"}
+            name={"prize_amount"}
+            onChange={(e) => handleBidAmountChange(e, index)}
+            value={getAllParticipants[index]?.prize_amount || ""}
+            error={!!condition[index]}
+          />
+        );
+      },
+    },
+  ];
+
   const handleSubmit = () => {
+    const hasInvalidAmount = condition.some((c) => c === true);
+
+    if (hasInvalidAmount) {
+      Helpers.notifyError("Fill the correct amount...");
+      return;
+    }
     const winnerData = findauctionWinner();
     setWinner(winnerData);
     const highestBidAmount = winnerData.max;
@@ -318,7 +459,6 @@ const Future = () => {
       toast.error("No winner selected.");
       return;
     }
-
     const calCompanyCommission = Math.round(
       Number((activeWinner?.amount * 5) / 100)
     );
@@ -353,10 +493,10 @@ const Future = () => {
       chit_amount: Number(activeWinner?.amount),
       company_commission: calCompanyCommission,
       total_dividend: totalDividend,
-      dividend_per_person:
-        updatedParticipants.length > 0
-          ? Math.round(totalDividend / updatedParticipants.length)
-          : 0,
+      dividend_per_person: Math.round(
+        totalDividend / todayAuctionBidAmount?.groupDetails?.member
+      ),
+
       updated_by: role,
       ins_due,
       net_dividend: totalDividend,
@@ -401,61 +541,6 @@ const Future = () => {
     }
   };
 
-  const AuctionsHallHeading = [
-    { id: 1, head: "participant_id", change: (e) => "S.No" },
-    { id: 5, head: "applicant_id" },
-    { id: 3, head: "chit_id" },
-    { id: 4, head: "auction_no" },
-    { id: 6, head: "full_name" },
-    { id: 9, head: "lot_no" },
-    {
-      id: 7,
-      head: "bid_amount",
-      transform: (e, index) => {
-        return (
-          <InputComponent
-            disabled={getAllParticipants[index]?.is_by_lot}
-            noStyle
-            number
-            size={"small"}
-            name={"bid_amount"}
-            value={getAllParticipants[index]?.bid_amount || ""}
-            style={{
-              border: `2px solid ${style[index]}`,
-            }}
-            onChange={(e) => {
-              handleBidAmountChange(e, index);
-            }}
-            helperText={
-              condition[index] && "Amount must be 5% to 30% of the total."
-            }
-            error={!!condition[index]}
-          />
-        );
-      },
-    },
-    {
-      id: 8,
-      head: "prize_amount",
-      transform: (e, index) => {
-        return (
-          <InputComponent
-            disabled={getAllParticipants[index]?.is_by_lot}
-            noStyle
-            size={"small"}
-            name={"prize_amount"}
-            onChange={(e) => handleBidAmountChange(e, index)}
-            value={getAllParticipants[index]?.prize_amount || ""}
-            helperText={
-              condition[index] && "Amount must be 5% to 30% of the total."
-            }
-            error={!!condition[index]}
-          />
-        );
-      },
-    },
-  ];
-
   const getAllAuctions = async () => {
     setLoading(true);
     try {
@@ -478,35 +563,6 @@ const Future = () => {
     getAllAuctions();
   }, [dispatch, getAllChits]);
 
-  const getSelectedAuctionDetails = async (data) => {
-    const { chit_id, auction_no } = data;
-    setSelectedAuctionDetails({ chit_id, auction_no });
-    setLoading(true);
-    try {
-      setSelectedAuctionPayload({
-        ...selectedAuctionPayload,
-        auction_no: data.auction_no,
-        chit_id: data.chit_id,
-        ins_no: data.auction_no,
-      });
-
-      const response = await dispatch(
-        fetchDynamicResource({
-          resourceType: "getSelectedAuction",
-          params: {
-            auction_no: data.auction_no,
-            chit_id: data.chit_id,
-          },
-        })
-      );
-      if (Object.keys(response?.payload.data).length > 0) {
-        setSelectedAuction(response?.payload?.data);
-        setLoading(false);
-      }
-    } catch (error) {
-      toast.error("something went to wrong!");
-    }
-  };
   const reset = () => {
     setSelectedAuction(false);
     setSelectedAuction(false);
@@ -771,29 +827,28 @@ const Future = () => {
         payload.auction_status = "Completed";
         winner_status = "auction_final_approval";
       }
-      console.log(payload, "payload from the winner status", winner_status);
-      // const response = await instance.post(
-      //   `/auctions/authority/decision?winner_status=${winner_status}&winner_id=${winner_id}`,
-      //   payload
-      // );
-      // if (response.status === 200) {
-      //   getAuctionWinnersDetail();
-      //   getAllAuctions();
-      //   if (
-      //     role === "Senior Manager-Auction" &&
-      //     winnerStatus !== "auction_rejected"
-      //   ) {
-      //     navigate("/auction/completed");
-      //   }
-      //   if (winnerStatus === "auction_rejected") {
-      //     setWinnerStatus("");
-      //     setOpenWinner(false);
-      //     toast.success("reject updated successfully");
-      //   } else {
-      //     toast.success("Decision updated successfully");
-      //     setOpenWinner(false);
-      //   }
-      // }
+      const response = await instance.post(
+        `/auctions/authority/decision?winner_status=${winner_status}&winner_id=${winner_id}`,
+        payload
+      );
+      if (response.status === 200) {
+        getAuctionWinnersDetail();
+        getAllAuctions();
+        if (
+          role === "Senior Manager-Auction" &&
+          winnerStatus !== "auction_rejected"
+        ) {
+          navigate("/auction/completed");
+        }
+        if (winnerStatus === "auction_rejected") {
+          setWinnerStatus("");
+          setOpenWinner(false);
+          toast.success("reject updated successfully");
+        } else {
+          toast.success("Decision updated successfully");
+          setOpenWinner(false);
+        }
+      }
     } catch (error) {
       toast.error("Something went to wrong!");
     }
@@ -1000,6 +1055,7 @@ const Future = () => {
                   disSelect={disSelect}
                   setDisSelect={setDisSelect}
                 />
+
                 <TouchButton text={"Submit"} onClick={handleSubmit} />
               </>
             )}

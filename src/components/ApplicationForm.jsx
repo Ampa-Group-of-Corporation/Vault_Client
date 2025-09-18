@@ -340,12 +340,12 @@ const ApplicationForm = ({
     canvasser_comment: "",
   });
   const ins_number = selectBulk
-    ? editApplication[0][0]?.item?.ins_no
-    : editApplication[0]?.ins_no;
+    ? editApplication?.[0]?.[0]?.item?.ins_no
+    : editApplication?.[0]?.ins_no;
   const [collectionDetails, setCollectionDetails] = useState({
     ins_no: selectBulk
-      ? editApplication[0]?.map((item) => item?.ins_no)
-      : editApplication[0]?.ins_no,
+      ? editApplication?.[0]?.map((item) => item?.ins_no)
+      : editApplication?.[0]?.ins_no,
     ins_paid_date: "",
     amount_type: Number(ins_number) === 0 ? "charges" : "monthly_subscription",
     charge_type: "",
@@ -1895,8 +1895,8 @@ const ApplicationForm = ({
           resourceType: "markInstallmentAsPaid",
           params: {
             applicant_id: selectBulk
-              ? editApplication[0][0]?.applicant_id
-              : editApplication[0]?.applicant_id,
+              ? editApplication?.[0]?.[0]?.applicant_id
+              : editApplication?.[0]?.applicant_id,
           },
           data: payload,
         })
@@ -7921,8 +7921,8 @@ const ApplicationForm = ({
                       label={"Collection/Due Date"}
                       value={
                         selectBulk
-                          ? editApplication[0][0]?.ins_due_date
-                          : editApplication[0]?.ins_due_date
+                          ? editApplication?.[0]?.[0]?.ins_due_date
+                          : editApplication?.[0]?.ins_due_date
                       }
                       disabled
                     />
@@ -7933,8 +7933,8 @@ const ApplicationForm = ({
                       label={"Chit ID"}
                       value={
                         selectBulk
-                          ? editApplication[0][0]?.chit_id
-                          : editApplication[0]?.chit_id
+                          ? editApplication?.[0]?.[0]?.chit_id
+                          : editApplication?.[0]?.chit_id
                       }
                       size={"small"}
                     />
@@ -7945,8 +7945,8 @@ const ApplicationForm = ({
                       label={"Lot No"}
                       value={
                         selectBulk
-                          ? editApplication[0][0]?.lot_no
-                          : editApplication[0]?.lot_no
+                          ? editApplication?.[0]?.[0]?.lot_no
+                          : editApplication?.[0]?.lot_no
                       }
                       size={"small"}
                     />
@@ -7957,8 +7957,8 @@ const ApplicationForm = ({
                       label={"Full Name"}
                       value={
                         selectBulk
-                          ? editApplication[0][0]?.full_name
-                          : editApplication[0]?.full_name
+                          ? editApplication?.[0]?.[0]?.full_name
+                          : editApplication?.[0]?.full_name
                       }
                       size={"small"}
                     />
@@ -7969,8 +7969,8 @@ const ApplicationForm = ({
                       label={"Branch"}
                       value={
                         selectBulk
-                          ? editApplication[0][0]?.branch
-                          : editApplication[0]?.branch
+                          ? editApplication?.[0]?.[0]?.branch
+                          : editApplication?.[0]?.branch
                       }
                       size={"small"}
                     />
@@ -7981,10 +7981,10 @@ const ApplicationForm = ({
                       label={"No Of Ins Dues"}
                       value={
                         selectBulk
-                          ? editApplication[0]
+                          ? editApplication?.[0]
                               ?.map((item) => item?.ins_no)
                               .join(", ")
-                          : String(editApplication[0]?.ins_no)
+                          : String(editApplication?.[0]?.ins_no)
                       }
                       size={"small"}
                       disabled
@@ -7996,11 +7996,11 @@ const ApplicationForm = ({
                       label={"No Of Ins Due Amount"}
                       value={
                         selectBulk
-                          ? editApplication[0]?.reduce(
+                          ? editApplication?.[0]?.reduce(
                               (acc, item) => acc + Number(item?.ins_due || 0),
                               0
                             )
-                          : String(editApplication[0]?.ins_due || 0)
+                          : String(editApplication?.[0]?.ins_due || 0)
                       }
                       size={"small"}
                     />
@@ -8036,10 +8036,10 @@ const ApplicationForm = ({
                       label="No Of Ins Due"
                       value={
                         selectBulk
-                          ? editApplication[0]
+                          ? editApplication?.[0]
                               ?.map((item) => item.ins_no)
                               .join(", ")
-                          : String(editApplication[0]?.ins_no)
+                          : String(editApplication?.[0]?.ins_no)
                       }
                       onChange={handleCollectionChange}
                       size="small"
@@ -8174,8 +8174,8 @@ const ApplicationForm = ({
                     </>
                   )}
                   {selectBulk
-                    ? editApplication[0][0]?.ins_no
-                    : Number(editApplication[0]?.ins_no) !== 0 && (
+                    ? editApplication?.[0]?.[0]?.ins_no
+                    : Number(editApplication?.[0]?.ins_no) !== 0 && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <InputComponent
                             isLabel
@@ -8198,11 +8198,11 @@ const ApplicationForm = ({
                       name="available_amount"
                       value={
                         selectBulk
-                          ? editApplication[0]?.reduce(
+                          ? editApplication?.[0]?.reduce(
                               (acc, item) => acc + Number(item.ins_due) || 0,
                               0
                             )
-                          : String(editApplication[0]?.ins_due)
+                          : String(editApplication?.[0]?.ins_due)
                       }
                       size="small"
                       onChange={handleCollectionChange}
