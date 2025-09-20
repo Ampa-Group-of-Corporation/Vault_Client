@@ -10,6 +10,7 @@ const TextAreaComponent = ({
   value,
   onChange,
   style,
+  disabled,
   errorTextColor
 }) => {
   return (
@@ -19,6 +20,7 @@ const TextAreaComponent = ({
       </label>
       <textarea
         rows="1"
+        disabled = {disabled}
         value={value}
         name={name}
         onChange={onChange}

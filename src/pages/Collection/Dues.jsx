@@ -21,6 +21,7 @@ import local from "../../utills/LocalDatabase";
 import TouchButton from "../../components/Buttons/TouchButton";
 import TooltipHover from "../../utills/Tooltip";
 import TabComponent from "../../components/Tabs/TabComponent";
+import app from "../../utills/firebase_config";
 
 const tableHeading = [
   { id: 1, name: "All" },
@@ -30,7 +31,6 @@ const tableHeading = [
   { id: 5, name: "BRS" },
   { id: 6, name: "Individual Charges" },
 ];
-
 
 export default function Dues() {
   const [DueShowForm, setDueShowForm] = useState(false);
@@ -42,6 +42,7 @@ export default function Dues() {
   const [chitIds, setChitIds] = useState();
   const [selected, setSelected] = useState(0);
   const [selectBulk, setSelectedBulk] = useState(false);
+  const [isWinnered, setIsWinner] = useState();
   const loading = useSelector((state) => state.resource.loading);
   const [hoverIndex, setHoverIndex] = useState(null);
   const getAllChits = useSelector(
@@ -70,7 +71,7 @@ export default function Dues() {
     filteredall: "",
     searchFilter: "",
   });
-  
+
   const handleAll = (e) => {
     const chitId = e.target.value;
     setFilterState((prevState) => ({
@@ -103,12 +104,20 @@ export default function Dues() {
     }
   };
 
+  useEffect(() => {
+    getInstaments();
+  }, []);
+
   const openApplicationModel = (rowData) => {
     setSelectedRowData(rowData);
     setDueShowForm(true);
     if (rowData?.applicant_id) {
       getInstaments(rowData.applicant_id);
     }
+    const isWinner = application?.find(
+      (app) => app.applicant_id === rowData?.applicant_id
+    )?.is_auction_winner;
+    setIsWinner(isWinner);
     setSelectedBulk(false);
   };
 
@@ -413,7 +422,7 @@ export default function Dues() {
     setModalOpen(true);
   };
 
-    const openBRSCharge = (rowData) => {
+  const openBRSCharge = (rowData) => {
     setSelectedRowData(rowData);
     setModalType("BRSCharge");
     setModalOpen(true);
@@ -532,7 +541,7 @@ export default function Dues() {
                   >
                     <TouchButton error text={"Reset"} onClick={handleReset} />
                   </Box>
-                  {getapplicantids?.length !== 0 && (
+                  {getapplicantids?.length > 1 && (
                     <Box
                       sx={{
                         display: "flex",
@@ -572,15 +581,6 @@ export default function Dues() {
                       ? openPaymentCharge
                       : openBRSCharge
                   }
-                  // selectedData={
-                  //   [0, 1, 2].includes(selected)
-                  //     ? openApplicationModel
-                  //     : selected === 3
-                  //     ? openPaymentCharge
-                  //     : selected === 4
-                  //     ? openBRSCharge
-                  //     : openIndivialCharge
-                  // }
                 />
               </Box>
             )}
@@ -611,6 +611,7 @@ export default function Dues() {
                   selectBulk={selectBulk}
                   openTransferModal={openTransferModal}
                   getInstallment={installment?.installments}
+                  isWinner={isWinnered ? "Winner" : "Not Winner"}
                   excessAmount={installment?.excess_amount}
                   setShowForm={setDueShowForm}
                 />

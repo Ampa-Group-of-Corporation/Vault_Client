@@ -172,7 +172,7 @@ export default function Surety() {
       winnerList?.some(
         (winner) =>
           winner.applicant_id === e.applicant_id &&
-          winner.winner_status === "auction_final_approval"
+          winner.winner_status === "Auction Final Approved"
       )
   );
   const applicationChitMatch = filteredWinner?.filter((e) => {
