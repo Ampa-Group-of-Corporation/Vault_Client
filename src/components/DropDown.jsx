@@ -31,6 +31,7 @@ const DropDown = ({
   errorTextColor,
   validationMessage
 }) => {
+  console.log(disabled, "disabled")
   const [search, setSearch] = useState("");
 
   const ITEM_HEIGHT = 48;

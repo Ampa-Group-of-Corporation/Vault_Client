@@ -45,6 +45,7 @@ export default function Dues() {
     (state) => state.resource.globalStore.getAllApplications
   );
 
+
   const winnerList = useSelector((state) =>
     getResourceCode(state, "allAuctionWinnerDetails")
   );
@@ -131,17 +132,32 @@ export default function Dues() {
     }
   }, [dispatch, getPaymentCharge]);
 
+  console.log(application, "getPaymentCharge");
+
+  const isWinner = application?.filter(
+    (e) =>
+      e?.is_auction_winner === true 
+  );
+
   const duesHeading = [
     {
       id: 2,
-      head: "branch",
+      head: "applicant_id",
+      transform: (e) => {
+        let auctionNum;
+        auctionNum = isWinner?.find(
+          (winner) => winner.applicant_id === e
+        )?.branch;
+        return auctionNum;
+      },
+      change: () => "Branch",
     },
     {
       id: 3,
       head: "applicant_id",
       transform: (e) => {
         let auctionDate;
-        auctionDate = winnerList.find(
+        auctionDate = winnerList?.find(
           (winner) => winner.applicant_id === e
         )?.auction_date;
         return auctionDate
@@ -155,7 +171,7 @@ export default function Dues() {
       head: "applicant_id",
       transform: (e) => {
         let auctionNum;
-        auctionNum = winnerList.find(
+        auctionNum = winnerList?.find(
           (winner) => winner.applicant_id === e
         )?.auction_no;
         return auctionNum;
@@ -170,7 +186,7 @@ export default function Dues() {
       head: "applicant_id",
       transform: (e) => {
         let priceAmt;
-        priceAmt = winnerList.find(
+        priceAmt = winnerList?.find(
           (winner) => winner.applicant_id === e
         )?.prize_amount;
         return Helpers.priceFormate(priceAmt);
@@ -182,7 +198,7 @@ export default function Dues() {
       head: "applicant_id",
       transform: (e) => {
         let GST;
-        GST = winnerList.find(
+        GST = winnerList?.find(
           (winner) => winner.applicant_id === e
         )?.company_commission;
         if (!GST) {
@@ -203,22 +219,39 @@ export default function Dues() {
         if (matchedGroup) {
           return Helpers.priceFormate(
             matchedGroup.prize_amount -
-              Math.round((matchedGroup.company_commission * 18) / 100)
+            Math.round((matchedGroup.company_commission * 18) / 100)
           );
         }
       },
     },
     {
       id: 9,
-      head: "surety_details",
+      head: "applicant_id",
       transform: (e) => {
-        return Helpers.transformString(e?.final_surety_status);
+        let auctionNum;
+        auctionNum = isWinner?.find(
+          (winner) => winner.applicant_id === e
+        )?.surety_details?.final_surety_status;
+        return Helpers.transformString(auctionNum);
       },
       change: () => "Surety Status",
+    },
+       {
+      id: 9,
+      head: "applicant_id",
+      transform: (e) => {
+        let auctionNum;
+        auctionNum = getPaymentCharge?.data?.find(
+          (winner) => winner.applicant_id === e
+        );
+        return auctionNum?.payment_status || "Patment Not Initiated";
+      },
+      change: () => "Payment Status",
     },
   ];
 
   const openApplicationModel = (rowData) => {
+    console.log("winnerList", winnerList, rowData);
     const winnerDetails = winnerList?.filter(
       (item) => item?.applicant_id === rowData?.applicant_id
     );
@@ -226,17 +259,17 @@ export default function Dues() {
     const paymentCharge = getPaymentCharge?.data?.filter(
       (item) => rowData?.applicant_id === item.applicant_id
     );
-
-    setSelectedRowData([...winnerDetails, ...paymentCharge]);
+    setSelectedRowData(
+       paymentCharge?.length > 0 
+        ? [...paymentCharge, ...winnerDetails] 
+        : winnerDetails 
+    );
     setShowForm(true);
   };
-  const isWinner = application?.filter(
-    (e) =>
-      e?.is_auction_winner === true &&
-      Boolean(e?.surety_details?.final_surety_status)
-  );
 
-  const applicationChitMatch = isWinner?.filter((e) => {
+  console.log(winnerList, "selectedRowData");
+
+  const applicationChitMatch = winnerList?.filter((e) => {
     const chitIdMatch = filterState?.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
       : true;
@@ -247,8 +280,8 @@ export default function Dues() {
 
     const fileredStatus = filterState?.dropdownFilter
       ? Helpers.transformString(
-          e.surety_details?.final_surety_status
-        )?.toLowerCase() === filterState?.dropdownFilter?.toLowerCase()
+        e.surety_details?.final_surety_status
+      )?.toLowerCase() === filterState?.dropdownFilter?.toLowerCase()
       : true;
     return chitIdMatch && filterdName && fileredStatus;
   });
@@ -291,6 +324,7 @@ export default function Dues() {
       name: "payment_track",
     },
   ];
+
   return (
     <div>
       <Card

@@ -23,10 +23,13 @@ const SuitRecovery = () => {
     filteredall: "",
   });
   const [modelCreation, setModelCreation] = useState(false);
+  const [modelUpdated, setModelUpdated] = useState(false);
   const [PaidShowForm, setPaidShowForm] = useState(false);
+  const [selectedRowData, setSelectedRowData] = useState(null);
   const [hoverIndex, setHoverIndex] = useState(null);
   const [getAllRecoveries, setGetAllRecoveries] = useState([]);
   const loading = useSelector((state) => state.resource.loading);
+  const getAllSuitRecovery = useSelector((state) => getResourceCode(state, "getAllFilingSuitCases"))
   const dispatch = useDispatch();
 
   const dummyRecoveryData = [
@@ -56,9 +59,17 @@ const SuitRecovery = () => {
     },
   ];
 
+  async function getAllSuitRecoveryApi (){
+    await dispatch(
+      fetchDynamicResource({ resourceType: "getAllFilingSuitCases" })
+    );
+  }
   useEffect(() => {
+    getAllSuitRecoveryApi()
     setGetAllRecoveries(dummyRecoveryData);
   }, []);
+
+  console.log(getAllSuitRecovery, "getAllSuitRecovery")
   const getAllChits = useSelector((state) =>
     getResourceCode(state, "getAllChits")
   );
@@ -93,6 +104,16 @@ const SuitRecovery = () => {
   //   return chitMatch;
   // });
 
+  useEffect(() => {
+    if (!application) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllApplications",
+        })
+      );
+    }
+  }, [dispatch, application]);
+
   const handleModalOpen = () => {
     setModelCreation(true);
   };
@@ -104,6 +125,16 @@ const SuitRecovery = () => {
 
   const handleonCloseModal = () => {
     setModelCreation(false);
+  };
+
+  const handleonCloseUpdateModal = () => {
+    setModelUpdated(false);
+  };
+
+  const openApplicationModel = (rowData) => {
+    setSelectedRowData(rowData);
+    setModelUpdated(true);
+    console.log(rowData, "openApplicationModel")
   };
 
   const arr = [
@@ -152,20 +183,6 @@ const SuitRecovery = () => {
     {
       icon: (
         <TooltipHover
-          title={"Guarantor Details"}
-          icon={
-            <LiaBalanceScaleRightSolid
-              size={hoverIndex === 3 ? 25 : 23}
-              color="rgb(228, 187, 109)"
-            />
-          }
-        />
-      ),
-      name: "guarantor_details",
-    },
-    {
-      icon: (
-        <TooltipHover
           title={"Case Document Details"}
           icon={
             <GrDocumentStore
@@ -176,6 +193,20 @@ const SuitRecovery = () => {
         />
       ),
       name: "case_document_details",
+    },  
+    {
+      icon: (
+        <TooltipHover
+          title={"Guarantor Details"}
+          icon={
+            <LiaBalanceScaleRightSolid
+              size={hoverIndex === 3 ? 25 : 23}
+              color="rgb(228, 187, 109)"
+            />
+          }
+        />
+      ),
+      name: "guarantor_details",
     },
   ];
 
@@ -240,10 +271,10 @@ const SuitRecovery = () => {
                 </Grid>
                   <TableComponent
                     heading={local.suitRecoveryHeading}
-                    rows={getAllRecoveries}
+                    rows={getAllSuitRecovery?.data}
                     loading={loading}
-                    // openModal={true}
-                    // selectedData={openApplicationModel}
+                    openModal={true}
+                    selectedData={openApplicationModel}
                   />
               </Box>
             )}
@@ -302,6 +333,41 @@ const SuitRecovery = () => {
                 modalForm
                 selectedData={modelCreation}
                 closeModal={setModelCreation}
+              />
+            </Card>
+          </Modal>
+          <Modal
+            open={modelUpdated}
+            onClose={handleonCloseUpdateModal}
+            sx={{
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              outline: "none",
+              "& .css-i9fmh8-MuiBackdrop-root-MuiModal-backdrop": {
+                background: "rgba(0, 10, 73, 0.70)",
+                outline: "none",
+              },
+            }}
+          >
+            <Card
+              sx={{
+                background: background_color,
+                backdropFilter: "blur(10px)",
+                width: "770px",
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+              }}
+            >
+              <ApplicationForm
+                configrationText={"suit_recovery_updated"}
+                data={arr}
+                hoverIndex={hoverIndex}
+                setHoverIndex={setHoverIndex}
+                modalForm
+                selectedData={selectedRowData}
+                closeModal={setModelUpdated}
               />
             </Card>
           </Modal>

@@ -10,7 +10,9 @@ const TextAreaComponent = ({
   value,
   onChange,
   style,
+  disabled,
 }) => {
+  console.log(disabled, "TextAreaComponent")
   return (
     <div>
       <label style={{ color: "#b1d0e0", fontSize: 14, ...labelStyle }}>
@@ -18,6 +20,7 @@ const TextAreaComponent = ({
       </label>
       <textarea
         rows="1"
+        disabled = {disabled}
         value={value}
         name={name}
         onChange={onChange}

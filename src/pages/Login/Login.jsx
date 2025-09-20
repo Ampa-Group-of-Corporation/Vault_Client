@@ -25,10 +25,12 @@ const Login = () => {
 
   const handlechange = (e) => {
     const { name, value } = e.target;
+    console.log(value, "input");
+    
 
     if (name === "emp_id") {
-      if (!/^\d*$/.test(value)) return;
-      if (value.length > 5) return;
+      // if (!/^\d*$/.test(value)) return;
+      // if (value.length > 5) return;
     }
     if (name === "pwd") {
       if (!/^[A-Za-z0-9@$&*#]*$/.test(value)) return;

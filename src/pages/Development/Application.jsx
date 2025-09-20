@@ -84,6 +84,7 @@ const Application = () => {
   const [modalType, setModalType] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [selectedRowData, setSelectedRowData] = useState(false);
+  console.log(selectedRowData, "selectedRowData Appliaction");
   const Cookie = new Cookies();
   const role = Cookie.get("emp_role");
   const employeeList = useSelector(

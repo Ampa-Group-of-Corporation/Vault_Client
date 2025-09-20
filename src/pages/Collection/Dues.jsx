@@ -606,7 +606,7 @@ export default function Dues() {
                   data={arr}
                   hoverIndex={hoverIndex}
                   setHoverIndex={setHoverIndex}
-                  selectedData={selectedRowData}
+                  selectedData={[selectedRowData,installment]}
                   modalForm
                   selectBulk={selectBulk}
                   openTransferModal={openTransferModal}
