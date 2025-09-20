@@ -11,8 +11,8 @@ const TextAreaComponent = ({
   onChange,
   style,
   disabled,
+  errorTextColor
 }) => {
-  console.log(disabled, "TextAreaComponent")
   return (
     <div>
       <label style={{ color: "#b1d0e0", fontSize: 14, ...labelStyle }}>
@@ -46,7 +46,7 @@ const TextAreaComponent = ({
       {error && (
         <Box
           sx={{
-            color: "#f3de05",
+            color:errorTextColor ? errorTextColor : "#f3de05",
             margin: 0,
             letterSpacing: 1.5,
             fontSize: 12,

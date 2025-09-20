@@ -1898,40 +1898,39 @@ const ApplicationForm = ({
         chit_id: collectionDetails.chit_id,
         lot_no: collectionDetails.lot_no,
       }),
-      excess_amount: collectionDetails.excess_amount,
-      // available_amount:
-      //   editApplication?.excess_amount > 0
-      //     ? editApplication.excess_amount >= editApplication.ins_due
-      //       ? editApplication.excess_amount - editApplication.ins_due
-      //       : editApplication.ins_due - editApplication.excess_amount
-      //     : editApplication.ins_due,
+      excess_amount: Number(collectionDetails.excess_amount),
       available_amount: selectBulk
-        ? Math.abs(
-          editApplication?.reduce(
-            (acc, item) => acc + Number(item?.ins_due || 0),
-            0
-          ) -
-          editApplication?.reduce(
-            (acc, item) => acc + Number(item?.excess_amount || 0),
-            0
+        ? Number(
+            Math.abs(
+              editApplication[0]?.reduce(
+                (acc, item) => acc + Number(item?.ins_due || 0),
+                0
+              ) -
+                editApplication[0]?.reduce(
+                  (acc, item) => acc + Number(item?.excess_amount || 0),
+                  0
+                )
+            )
           )
-        )
-        : editApplication?.excess_amount > 0
-          ? Math.abs(editApplication.excess_amount - editApplication.ins_due)
-          : editApplication?.ins_due,
-
+        : editApplication[1]?.excess_amount > 0
+        ? Number(
+            Math.abs(
+              editApplication[1]?.excess_amount - editApplication[0].ins_due
+            )
+          )
+        : Number(editApplication[0]?.ins_due),
+ 
       cashier_executive: cashierExecutive,
       cashier_comment: collectionDetails.cashier_comment,
     };
-
     try {
       const response = await dispatch(
         createDynamicResource({
           resourceType: "markInstallmentAsPaid",
           params: {
             applicant_id: selectBulk
-              ? editApplication[0]?.applicant_id
-              : editApplication?.applicant_id,
+              ? editApplication?.[0]?.[0]?.applicant_id
+              : editApplication?.[0]?.applicant_id,
           },
           data: payload,
         })
@@ -1966,6 +1965,7 @@ const ApplicationForm = ({
       console.log("Error: " + e.message);
     }
   };
+ 
 
   const branchLists = getAllBranch?.branches?.map((item) => ({
     id: `${item.id}`,
@@ -17683,6 +17683,7 @@ const ApplicationForm = ({
               selected !== "guarantor_details" &&
               selected !== "suit_case_details" &&
               selected !== "case_proceeding_details" &&
+              selected !== "auction_basic_details" &&
               selected !== "records" && (
                 <>
                   {!isAddTaxDetailsOpen &&
