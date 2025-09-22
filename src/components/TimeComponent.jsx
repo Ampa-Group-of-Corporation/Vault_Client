@@ -1,85 +1,247 @@
-import React from "react";
-import { DemoContainer } from "@mui/x-date-pickers/internals/demo";
+import React, { useEffect, useState } from "react";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { TimePicker } from "@mui/x-date-pickers/TimePicker";
 import { renderTimeViewClock } from "@mui/x-date-pickers/timeViewRenderers";
-import { createTheme, ThemeProvider } from "@mui/material";
 import dayjs from "dayjs";
+import { Popover, TextField, Box, Button } from "@mui/material";
+import { createTheme, ThemeProvider } from "@mui/material";
 import "../pages/Dashboard/Dashboard.css";
+import { text_color } from "../utills/style";
 
-const theme = createTheme({
-  components: {
-    MuiButton: {
-      styleOverrides: {
-        root: {
-          color: "white",
-          "&:hover": {
-            backgroundColor: "none",
+const TimeComponent = ({ value, onChange, timeLabel, size, disabled }) => {
+  const [anchorEl, setAnchorEl] = useState(null);
+  const [startTime, setStartTime] = useState(null);
+  const [endTime, setEndTime] = useState(null);
+  const [timeString, setTimeString] = useState("");
+
+  useEffect(() => {
+    if (value) {
+      setTimeString(value); 
+    }
+  }, [value]);
+
+  const toDayjs = (val) =>
+    val ? (typeof val === "string" ? dayjs(val, "hh:mm A") : val) : null;
+
+  useEffect(() => {
+    if (value) {
+      setStartTime(toDayjs(value.start));
+      setEndTime(toDayjs(value.end));
+    }
+  }, [value]);
+
+  const handleOpen = (event) => {
+    setAnchorEl(event.currentTarget);
+  };
+  const handleClose = () => {
+    setAnchorEl(null);
+  };
+
+  const handleTimeChange = (type, newValue) => {
+    const updated = {
+      start: type === "start" ? newValue : startTime,
+      end: type === "end" ? newValue : endTime,
+    };
+
+    setStartTime(updated.start);
+    setEndTime(updated.end);
+
+    if (updated.start && updated.end) {
+      if (updated.end.isBefore(updated.start)) {
+        // alert("End time must be later than start time ⏰");
+        return;
+      }
+
+      const formatted = `${updated.start.format(
+        "hh:mm A"
+      )} - ${updated.end.format("hh:mm A")}`;
+      setTimeString(formatted);
+      if (onChange) onChange(formatted); 
+    } else {
+      setTimeString("");
+    }
+  };
+
+  const open = Boolean(anchorEl);
+
+  const theme = createTheme({
+    components: {
+      MuiButton: {
+        styleOverrides: {
+          root: {
+            color: "white",
+            "&:hover": { backgroundColor: "none" },
+          },
+        },
+      },
+      MuiClockNumber: {
+        styleOverrides: {
+          root: {
+            color: "#fff",
+            fontSize: 14,
+            fontFamily: "garet",
+            fontWeight: 600,
+          },
+        },
+      },
+      MuiIconButton: {
+        styleOverrides: {
+          root: { color: "white" },
+        },
+      },
+      MuiPaper: {
+        styleOverrides: {
+          root: {
+            background: "rgba(255, 255, 255, 0.13)",
+            backdropFilter: "blur(10px)",
           },
         },
       },
     },
-    MuiClockNumber: {
-      styleOverrides: {
-        root: {
-          color: "#ffff",
-          fontSize: 14,
-          fontFamily: "garet",
-          fontWeight: 600,
-        },
-      },
-    },
-    MuiIconButton: {
-      styleOverrides: {
-        root: {
-          color: "white",
-        },
-      },
-    },
-    MuiPaper: {
-      styleOverrides: {
-        root: {
-          background: "rgba(255, 255, 255, 0.13)",
-          backdropFilter: "blur(10px)",
-        },
-      },
-    },
-  },
-});
-
-const TimeComponent = ({ timeLabel, value, onChange, disabled }) => {
-  const dayjsValue =
-    typeof value === "string" ? dayjs(value, "hh:mm A") : value;
+  });
 
   return (
     <ThemeProvider theme={theme}>
       <label style={{ color: "rgb(177, 208, 224)" }}>{timeLabel}</label>
-      <LocalizationProvider dateAdapter={AdapterDayjs} >
-        <DemoContainer components={["TimePicker"]} >
-          <TimePicker 
-            className="custom-time-picker"
-            value={dayjsValue}
-            onChange={onChange}
-            viewRenderers={{
-              hours: renderTimeViewClock,
-              minutes: renderTimeViewClock,
-              seconds: renderTimeViewClock,
-            }}
-            disabled={disabled}
-            sx={{
-              fontSize: 15,
-              fontWeight: 600,
-              fontFamily: "garet",
-              ".MuiInputBase-input": {
-                color: "#ffffff !important",
-                fontSize: "14px",
-                fontWeight: "700",
-                WebkitTextFillColor: "#ffffff !important",
+      <LocalizationProvider dateAdapter={AdapterDayjs}>
+        <TextField
+          value={timeString}
+          onClick={handleOpen}
+          placeholder="Select Auction Time"
+          disabled={disabled}
+          fullWidth
+          InputProps={{
+            readOnly: true,
+            style: { color: "#fff", fontWeight: 600, cursor: "pointer" },
+          }}
+          sx={{
+            display: "block",
+            // height: size === "small" ? "36px" : "50px",
+            height: "38px",
+            background: "rgba(255,255,255,0.07)",
+            borderRadius: "3px",
+            marginTop: "7.2px",
+            fontSize: "14px",
+            fontWeight: "300",
+            fontFamily: "Cambria",
+            cursor: "pointer",
+            textAlign: "center",
+            // borderColor:style?.borderColor,
+            "& .MuiOutlinedInput-root": {
+              "& fieldset": {
+                borderColor: disabled ? "rgba(0, 0, 0, 0.3)" : "transparent",
+                // borderColor:disabled? "rgba(0, 0, 0, 0.3)": style?style:"transparent"
               },
-            }}
-          />
-        </DemoContainer>
+              "&:hover fieldset": {
+                borderColor: "transparent",
+              },
+              "&.Mui-focused fieldset": {
+                borderColor: "transparent",
+              },
+              "&.css-154xyx0-MuiInputBase-root-MuiOutlinedInput-root.Mui-disabled .MuiOutlinedInput-notchedOutline":
+                {
+                  borderColor: "transparent",
+                },
+              "&.Mui-disabled": {
+                color: text_color,
+                fontSize: 18,
+                fontWeight: 700,
+                WebkitTextFillColor: "#e5e5e5",
+              },
+              "& .MuiInputBase-input": {
+                fontSize: "12px",
+                fontWeight: 600,
+                color: disabled ? "#b0b0b0" : "#e5e5e5",
+                marginTop: "-5px",
+              },
+              "&.Mui-disabled .MuiOutlinedInput-notchedOutline": {
+                borderColor: "transparent",
+              },
+            },
+            input: { color: disabled ? "#b0b0b0" : "#e5e5e5" },
+            "& .MuiFormHelperText-root": {
+              // color: errorTextColor ? errorTextColor : "#f3de05",
+              margin: 0,
+              letterSpacing: 1.5,
+              fontSize: 12,
+              fontWeight: 600,
+              fontFamily: "Garet",
+              lineHeight: 1,
+            },
+            "& .css-1gejjct-MuiFormControl-root-MuiTextField-root": {
+              height: "auto",
+            },
+            "& input:-webkit-autofill": {
+              WebkitBoxShadow: "0 0 0 1000px transparent inset",
+              WebkitTextFillColor: "#e5e5e5",
+              transition: "background-color 5000s ease-in-out 0s",
+            },
+            "& .MuiInputBase-input.Mui-disabled": {
+              WebkitTextFillColor: "#ffff",
+            },
+          }}
+        />
+        <Popover
+          open={open}
+          anchorEl={anchorEl}
+          onClose={handleClose}
+          anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+        >
+          <Box sx={{ p: 2, display: "flex", gap: 2 }}>
+            <TimePicker
+              label="Start"
+              value={startTime}
+              onChange={(val) => handleTimeChange("start", val)}
+              viewRenderers={{
+                hours: renderTimeViewClock,
+                minutes: renderTimeViewClock,
+                seconds: renderTimeViewClock,
+              }}
+              sx={{
+                ".MuiInputBase-input": {
+                  color: "#fff !important",
+                  fontSize: "14px",
+                  fontWeight: "700",
+                  WebkitTextFillColor: "#fff !important",
+                },
+                ".MuiInputLabel-root": {
+                  color: "#fff",
+                },
+                ".MuiInputLabel-root.Mui-focused": {
+                  color: "#fff",
+                },
+              }}
+            />
+            <TimePicker
+              label="End"
+              value={endTime}
+              onChange={(val) => handleTimeChange("end", val)}
+              viewRenderers={{
+                hours: renderTimeViewClock,
+                minutes: renderTimeViewClock,
+                seconds: renderTimeViewClock,
+              }}
+              sx={{
+                ".MuiInputBase-input": {
+                  color: "#fff !important",
+                  fontSize: "14px",
+                  fontWeight: "700",
+                  WebkitTextFillColor: "#fff !important",
+                },
+                ".MuiInputLabel-root": {
+                  color: "#fff",
+                },
+                ".MuiInputLabel-root.Mui-focused": {
+                  color: "#fff",
+                },
+              }}
+            />
+          </Box>
+          <Box sx={{ display: "flex", justifyContent: "flex-end", p: 1 }}>
+            <Button onClick={handleClose}>Done</Button>
+          </Box>
+        </Popover>
       </LocalizationProvider>
     </ThemeProvider>
   );

@@ -68,8 +68,10 @@ const dataHeading = [
 
 const empStatus = [
   { id: 1, name: "Probation" },
-  { id: 2, name: "On-Roll Employee" },
-  { id: 3, name: "Resigned" },
+  { id: 2, name: "Confirmed" },
+  { id: 3, name: "Relieved" },
+  { id: 4, name: "Terminated" },
+  { id: 5, name: "Absconded" },
 ];
 
 const paymentTrackHeading = [
@@ -124,7 +126,7 @@ const ApplicationForm = ({
   isWinner,
 }) => {
   const [selected, setSelected] = useState(data[0].name);
-  const [sliderValue, setSliderValue] = useState([0, 100]);
+  const [sliderValue, setSliderValue] = useState([0, 35]);
   const [selectedStatus, setSelectedStatus] = useState(null);
   const [introducerType, setIntroducerType] = useState(null);
   const [itemsToShow, setItemsToShow] = useState(10);
@@ -142,7 +144,7 @@ const ApplicationForm = ({
     "Personal Photo*",
     "Aadhar Card*",
     "Bank Passbook*",
-    "Sign Img*",
+    "Signature Img*",
   ]);
   const [editSelectedDocuments, setEditSelectedDocuments] = useState([]);
   const [getLotList, setGetLotList] = useState([]);
@@ -168,6 +170,8 @@ const ApplicationForm = ({
   const [terminationDate, setTerminationDate] = useState("");
   const [firstAuctionDate, setFirstAuctionDate] = useState("");
   const [nextAuctionDate, setNextAuctionDate] = useState("");
+  console.log("editGroupCreation?.next_auction_date",editGroupCreation?.next_auction_date);
+  console.log("editAppplocation,",editApplication)
   const [selectedSeries, setSelectedSeries] = useState(null);
   const [chequeStatus, setChequeStatus] = useState({
     status: "Realized",
@@ -1575,7 +1579,6 @@ const ApplicationForm = ({
     : "";
 
   const isYes = (val) => {
-    console.log(val);
     return val === "yes";
   };
   let personalSuretyFields = {};
@@ -1880,6 +1883,7 @@ const ApplicationForm = ({
     const payload = {
       ins_no: collectionDetails.ins_no,
       ins_paid_date: collectionDetails.ins_paid_date,
+      amount_type: collectionDetails.amount_type,
       amount_type: collectionDetails.amount_type,
       mode_of_payment: collectionDetails.mode_of_payment,
       ...(collectionDetails.amount_type === "charges" && {
@@ -2465,7 +2469,7 @@ const ApplicationForm = ({
   };
   console.log(selectedData, "data from future....");
   const handleReconsider = async (inputValue) => {
-    if (role !== "General Manager-Development") {
+    if (role == "General Manager-Development") {
       Swal.fire({
         title: "Warning",
         text: "You are not authorized to create an application",
@@ -2659,6 +2663,7 @@ const ApplicationForm = ({
           params: {
             applicant_id: editApplication?.applicant_id,
             receipt_no: editApplication?.receipt_no,
+            receipt_no: editApplication?.receipt_no,
           },
           data: postData,
         })
@@ -2769,20 +2774,20 @@ const ApplicationForm = ({
   };
 
   const handleSubmit = async () => {
-    if (
-      role !== "Senior Manager-Human Resource" &&
-      role !== "Admin" &&
-      role !== "Associates-Development" &&
-      role !== "General Manager-Human Resource"
-    ) {
-      Swal.fire({
-        title: "Warning",
-        text: "You are not authorized to create an application",
-        icon: "warning",
-        confirmButtonText: "Ok",
-      });
-      return;
-    }
+    // if (
+    //   role !== "Senior Manager-Human Resource" &&
+    //   role !== "Admin" &&
+    //   role !== "Associates-Development" &&
+    //   role !== "General Manager-Human Resource"
+    // ) {
+    //   Swal.fire({
+    //     title: "Warning",
+    //     text: "You are not authorized to create an application",
+    //     icon: "warning",
+    //     confirmButtonText: "Ok",
+    //   });
+    //   return;
+    // }
 
     const { isValidation, sanitizedData, errors } = validateAndSanitizeData(
       newHrData,
@@ -3120,7 +3125,7 @@ const ApplicationForm = ({
 
   const handleSaveApplication = async () => {
     if (
-      role !== "Senior Manager-Development" &&
+      role == "Senior Manager-Development" &&
       role !== "General Manager-Development" &&
       role !== "Associates-Development" &&
       role !== "Assistant Manager-Development"
@@ -3263,8 +3268,9 @@ const ApplicationForm = ({
       amount: editGroupCreation.amount,
       group_id: editGroupCreation.group_id,
       bid_range: editGroupCreation?.bid_range,
-      auction_start_time: editGroupCreation?.auction_start_time,
-      auction_end_time: editGroupCreation.auction_end_time,
+      // auction_start_time: editGroupCreation?.auction_start_time,
+      // auction_end_time: editGroupCreation.auction_end_time,
+      auction_time: editGroupCreation?.auction_time,
     };
 
     try {
@@ -3282,10 +3288,39 @@ const ApplicationForm = ({
       console.log(e);
     }
   };
+  // const handleCommencement = (date) => {
+  //   if (role === "Admin") return;
+  //   const { value } = date?.target;
+  //   getSecondAuctionDate(value);
+  //   const formatDateToKolkata = (value) => {
+  //     if (!value) return "";
+  //     return value;
+  //   };
+
+  //   const formattedDate = formatDateToKolkata(value);
+
+  //   setEditGroupCreation({
+  //     ...editGroupCreation,
+  //     commencement_date: formattedDate,
+  //   });
+  //   setFirstAuctionDate(formattedDate);
+
+  //   const addMonthsToDate = (date, months) => {
+  //     if (!moment(date).isValid()) return "Invalid Date";
+  //     return moment(date).add(months, "months").utcOffset("+05:30");
+  //     // .format("DD-MM-YYYY");
+  //   };
+
+  //   const nextAuction = addMonthsToDate(formattedDate, 1);
+
+  //   setNextAuctionDate(nextAuction);
+  // };
   const handleCommencement = (date) => {
     if (role === "Admin") return;
     const { value } = date?.target;
+
     getSecondAuctionDate(value);
+
     const formatDateToKolkata = (value) => {
       if (!value) return "";
       return value;
@@ -3299,13 +3334,13 @@ const ApplicationForm = ({
     });
     setFirstAuctionDate(formattedDate);
 
-    const addMonthsToDate = (date, months) => {
-      if (!moment(date).isValid()) return "Invalid Date";
-      return moment(date).add(months, "months").utcOffset("+05:30");
-      // .format("DD-MM-YYYY");
+    // 🔹 Add 30 days instead of 1 month
+    const addDaysToDate = (date, days) => {
+      if (!moment(date, "DD-MM-YYYY", true).isValid()) return "Invalid Date";
+      return moment(date, "DD-MM-YYYY").add(days, "days").format("DD-MM-YYYY");
     };
 
-    const nextAuction = addMonthsToDate(formattedDate, 1);
+    const nextAuction = addDaysToDate(formattedDate, 30);
 
     setNextAuctionDate(nextAuction);
   };
@@ -3334,15 +3369,12 @@ const ApplicationForm = ({
 
   const [timeError, setTimeError] = useState("");
 
-  const handleStartTimeChange = (time) => {
-    const actionstart = new Date(time).toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+  const handleTimeChange = (formatted) => {
     setEditGroupCreation({
       ...editGroupCreation,
-      auction_start_time: actionstart,
+      auction_time: formatted,
     });
+    console.log("Auction Time:", formatted);
     setTimeError("");
   };
   const handleEndTimeChange = (time) => {
@@ -3403,8 +3435,8 @@ const ApplicationForm = ({
 
   const handleEditAppUpdate = async () => {
     if (
-      role !== "Senior Manager-Human Resource" &&
-      role !== "General Manager-Human Resource" &&
+      role == "Senior Manager-Human Resource" &&
+      role == "General Manager-Human Resource" &&
       role !== "General Manager-Development" &&
       role !== "Associates-Development" &&
       role !== "Senior Manager-Development" &&
@@ -3424,16 +3456,17 @@ const ApplicationForm = ({
       updated_by: role,
     };
     const formData = Helpers.createFormData(postData);
+    const Resource = isHRPath ? updateDynamicResource : createDynamicResource
     try {
       const response = await dispatch(
-        createDynamicResource({
+        Resource({
           resourceType: isHRPath ? "updateEmployee" : "updateApplication",
           data: formData,
           params: {
             applicant_id: !isHRPath ? editApplication?.applicant_id : null,
             emp_id: isHRPath ? editApplication?.emp_id : null,
           },
-          header: {
+          headers: {
             "Content-Type": "multipart/form-data",
           },
         })
@@ -3539,8 +3572,9 @@ const ApplicationForm = ({
     if (editGroupCreation?.bid_range) {
       const savedRange = editGroupCreation.bid_range.split("-")?.map(Number);
       setSliderValue(savedRange);
-    }
+    }    
   }, [editGroupCreation]);
+console.log("editGroupCreation?.bid_range",editGroupCreation?.bid_range);
 
   const updateGroupDetails = async () => {
     if (role === "admin") return;
@@ -3813,6 +3847,7 @@ const ApplicationForm = ({
     chitId: "",
     lotNo: "",
     applicantId: "",
+    applicantId: "",
     memberName: "",
     paymentMade: "",
     remaining_duration: "",
@@ -3838,8 +3873,13 @@ const ApplicationForm = ({
     source_bank: "",
   };
   const [caseValue, setCaseValue] = useState(initialFormData);
-
   const [fullName, setFullName] = useState([]);
+
+  useEffect(() => {
+    if (caseValue.chitId && caseValue.lotNo && caseValue.applicantId) {
+      getChargeDetails();
+    }
+  }, [caseValue.chitId, caseValue.lotNo, caseValue.applicantId]);
   const [applicantId, setApplicantId] = useState([]);
 
   useEffect(() => {
@@ -3860,7 +3900,6 @@ const ApplicationForm = ({
         name: app.lot_no,
         applicantId: app.applicant_id,
       }));
-
       setLotList(applicantOptions);
       const applicantName = filteredApplications
         ?.filter(
@@ -3879,6 +3918,8 @@ const ApplicationForm = ({
         });
 
       setFullName(applicantName);
+
+      setApplicantId(applicantID);
       const applicantID = filteredApplications?.map((app, index) => ({
         id: index,
         name: `${app.applicant_id}`,
@@ -4360,15 +4401,15 @@ const ApplicationForm = ({
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                       <TimeComponent
-                        timeLabel={"Start time"}
+                        timeLabel={"Auction Time"}
                         value={
-                          selectedData[0]?.groupDetails?.auction_start_time ||
-                          selectedData?.groupDetails?.auction_start_time
+                          selectedData[0]?.groupDetails?.auction_time ||
+                          selectedData?.groupDetails?.auction_time
                         }
                         disabled
                       />
                     </Grid>
-                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    {/* <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                       <TimeComponent
                         timeLabel={"End Time"}
                         size={"small"}
@@ -4378,7 +4419,7 @@ const ApplicationForm = ({
                         }
                         disabled
                       />
-                    </Grid>
+                    </Grid> */}
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                       <InputComponent
                         isLabel
@@ -4614,18 +4655,36 @@ const ApplicationForm = ({
                       disabled
                     />
                   </Grid>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <InputComponent
+                      label={"Members"}
+                      isLabel
+                      size={"small"}
+                      name={"member"}
+                      value={editGroupCreation?.member}
+                    />
+                  </Grid>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <InputComponent
+                      label={"Monthly Due"}
+                      isLabel
+                      size={"small"}
+                      name={"monthly_due"}
+                      value={editGroupCreation?.monthly_due}
+                    />
+                  </Grid>
                 </Grid>
               )}
               {selected === "auction_details" && (
                 <Grid container spacing={2} p={3}>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <TimeComponent
-                      timeLabel={"Auction Start Time"}
-                      value={editGroupCreation?.auction_start_time}
-                      onChange={handleStartTimeChange}
+                      timeLabel={"Auction Time"}
+                      value={editGroupCreation?.auction_time}
+                      onChange={handleTimeChange}
                     />
                   </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  {/* <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <TimeComponent
                       timeLabel={"Auction End Time"}
                       value={editGroupCreation?.auction_end_time}
@@ -4634,15 +4693,15 @@ const ApplicationForm = ({
                     {timeError && (
                       <div style={{ color: "red" }}>{timeError}</div>
                     )}
-                  </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  </Grid> */}
+                  {/* <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <DateComponent
                       label={"First Auction Date"}
                       name={"first_auction_date"}
                       disabled
                       value={editGroupCreation?.commencement_date}
                     />
-                  </Grid>
+                  </Grid> */}
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <DateComponent
                       label={"Next Auction Date"}
@@ -4652,7 +4711,6 @@ const ApplicationForm = ({
                           ? nextAuctionDate
                           : editGroupCreation?.next_auction_date
                       }
-                      onChange={handleNextAuctiondate}
                     />
                   </Grid>
                   <>
@@ -7453,7 +7511,7 @@ const ApplicationForm = ({
                           name={"personal_surety_type"}
                           value={Helpers.transformString(
                             finalSuretyDetails?.personal_surety_type
-                          )}
+                          )}                       
                           onChange={handleChangeFinalSurety}
                         />
                       </Grid>
@@ -10454,23 +10512,6 @@ const ApplicationForm = ({
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
                       isLabel
-                      label={"No Of Ins Dues"}
-                      value={String(editApplication.ins_no)}
-                      size={"small"}
-                      disabled
-                    />
-                  </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <InputComponent
-                      isLabel
-                      label={"No Of Ins Due Amount"}
-                      value={String(editApplication?.ins_due)}
-                      size={"small"}
-                    />
-                  </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <InputComponent
-                      isLabel
                       label={"Winner Status"}
                       value={editApplication?.is_auction_winner}
                       size={"small"}
@@ -10480,23 +10521,6 @@ const ApplicationForm = ({
               )}
               {selected === "individual_details" && (
                 <Grid container spacing={2} p={3}>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <DateComponent
-                      label="Collection / Paid Date"
-                      name="ins_paid_date"
-                      value={collectionDetails.ins_paid_date}
-                      onChange={handleCollectionChange}
-                    />
-                  </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <InputComponent
-                      isLabel
-                      label="No Of Ins Due"
-                      value={String(editApplication?.ins_no)}
-                      onChange={handleCollectionChange}
-                      size="small"
-                    />
-                  </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <DropDown
                       isLabel
@@ -10621,22 +10645,7 @@ const ApplicationForm = ({
                       </Grid>
                     </>
                   )}
-                  {editApplication?.ins_no !== 0 && (
-                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                      <InputComponent
-                        isLabel
-                        label="Excess Amount"
-                        name="excess_amount"
-                        value={
-                          excessAmount > 0
-                            ? excessAmount
-                            : collectionDetails.excess_amount
-                        }
-                        size="small"
-                        onChange={handleCollectionChange}
-                      />
-                    </Grid>
-                  )}
+
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
                       isLabel
@@ -11955,11 +11964,7 @@ const ApplicationForm = ({
                             name={"replacement_for_transfer"}
                             value={Helpers.toCapitalize(
                               editApplication?.replacement_for_transfer ===
-                                false ||
-                                editApplication?.replacement_for_transfer ===
-                                  null ||
-                                editApplication?.replacement_for_transfer ===
-                                  undefined
+                                false
                                 ? "no"
                                 : "yes"
                             )}
@@ -12649,6 +12654,7 @@ const ApplicationForm = ({
                           disabled={true}
                         />
                       </Grid>
+
                       {editApplication?.introducer_type === "employee" ? (
                         <>
                           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -13486,6 +13492,7 @@ const ApplicationForm = ({
                           value={Helpers.transformString(
                             finalPaymentSurety.final_surety_type
                           )}
+                         
                           onChange={handleFinalSurety}
                         />
                       </Grid>
@@ -14113,7 +14120,7 @@ const ApplicationForm = ({
                                     name={"is_salary_slip"}
                                     value={Helpers.toCapitalize(
                                       finalPaymentSurety.is_salary_slip
-                                    )}
+                                    )}                      
                                     data={local.dropdown}
                                     onChange={handleFinalSurety}
                                   />
@@ -17669,7 +17676,7 @@ const ApplicationForm = ({
                         </Grid>
                       </Grid>
                     )}
-                  {/* {selected === "relieving_details" &&
+                  {selected === "relieving_details" &&
                     pathname == "/hr/employeelist" && (
                       <div>
                         <Grid
@@ -17712,7 +17719,7 @@ const ApplicationForm = ({
                           </Grid>
                         </Grid>
                       </div>
-                    )} */}
+                    )}
                   {selected === "document_details" &&
                     (pathname === "/development/application" ||
                       pathname === "/payment/surety" ||
@@ -17806,16 +17813,13 @@ const ApplicationForm = ({
                   selectedData={
                     modalConfig.type === "ceo1"
                       ? selectedSeries
-                      : modalConfig.type === "pay"
-                      ? editApplication[0]
-                      : null
+                      : isWinner
                   }
                 />
               )}
               {triggerReconsidertAlert && (
                 <SweetAlert
-                  title="Surety Details Reconsider"
-                  text="*Surety details have been reconsider due to unmet criteria. Please review and resubmit*"
+                  title="Kindly Enter the Incorrect Values with Label for Reconsider"
                   icon="error"
                   showConfirmButton={true}
                   confirmButtonText="Confirm"
@@ -17824,7 +17828,7 @@ const ApplicationForm = ({
                   onConfirm={handleReconsider}
                   onCancel={() => setTriggerReconsiderAlert(false)}
                   trigger={true}
-                  input="text"
+                  input="textarea"
                   inputPlaceholder="Enter Reconsider Reason"
                   inputState={reconsiderInputValue}
                   setInputState={setReconsiderInputValue}
@@ -17832,8 +17836,7 @@ const ApplicationForm = ({
               )}
               {triggerRejectedtAlert && (
                 <SweetAlert
-                  title="Surety Details Rejection"
-                  text="*Surety details have been rejected due to unmet criteria*"
+                  title="Kindly Enter the Incorrect Values with Label for Reject"
                   icon="error"
                   showConfirmButton={true}
                   confirmButtonText="Confirm"
@@ -17843,7 +17846,7 @@ const ApplicationForm = ({
                   onCancel={() => setTriggerRejectedtAlert(false)}
                   trigger={true}
                   input="text"
-                  inputPlaceholder="Enter Reconsider Reason"
+                  inputPlaceholder="Enter Reject Reason"
                   inputState={rejectedInputValue}
                   setInputState={setRejectedInputValue}
                 />

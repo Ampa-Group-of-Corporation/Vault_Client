@@ -53,7 +53,7 @@ const ModalComponent = ({
   onPrint,
   setShowForm,
 }) => {
-  console.log(dropDownData,"dropDownData-=-=-=")
+  console.log(dropDownData, "dropDownData-=-=-=");
   const [seriesCreation, setSeriesCreation] = useState({
     chit_id: "",
     amount: "",
@@ -130,7 +130,7 @@ const ModalComponent = ({
     banking_status: "",
   };
   const [bankDetails, setBankDetails] = useState(initialBankData);
-  console.log(selectedData,"selectedData-=-=--=")
+  console.log(selectedData, "selectedData-=-=--=");
   const [paymentFees, setPaymentFees] = useState({
     trans_date: selectedData?.trans_date || "",
     mode_of_pay: selectedData?.mode_of_pay || "",
@@ -508,6 +508,8 @@ const ModalComponent = ({
     }));
   };
 
+  console.log(selectedData,"selected dta////")
+
   const handlePaymentFeesSub = async () => {
     const payload = {
       trans_date: paymentFees?.trans_date,
@@ -614,7 +616,8 @@ const ModalComponent = ({
       }
     } catch (e) {
       console.error(
-        `${role === "Senior Manager-Payment" ? "first" : "final"
+        `${
+          role === "Senior Manager-Payment" ? "first" : "final"
         } approval for payment failed:`,
         e
       );
@@ -782,7 +785,7 @@ const ModalComponent = ({
       const filteredApplications = applications.filter(
         (application) =>
           application.chit_id?.toLowerCase() ===
-          selectedChitId?.toLowerCase() &&
+            selectedChitId?.toLowerCase() &&
           application.app_first_approval === true &&
           application.app_final_approval === true
       );
@@ -823,7 +826,7 @@ const ModalComponent = ({
       const filteredApplication = applications.find(
         (application) =>
           application.chit_id?.toLowerCase() ===
-          selectedChitId?.toLowerCase() &&
+            selectedChitId?.toLowerCase() &&
           application.lot_no?.toLowerCase() === code?.toLowerCase() &&
           application.app_first_approval === true &&
           application.app_final_approval === true
@@ -918,7 +921,7 @@ const ModalComponent = ({
       const filteredApplications = applications?.filter(
         (application) =>
           application.chit_id?.toLowerCase() ===
-          selectedChitId?.toLowerCase() &&
+            selectedChitId?.toLowerCase() &&
           application.app_first_approval === true &&
           application.app_final_approval === true
       );
@@ -956,7 +959,7 @@ const ModalComponent = ({
           (application) =>
             application.full_name === selectedMember.name.split(" (")[0] &&
             application.lot_no ===
-            selectedMember.name.split(" (")[1]?.replace(")", "") &&
+              selectedMember.name.split(" (")[1]?.replace(")", "") &&
             application.app_first_approval === true &&
             application.app_final_approval === true
         );
@@ -1105,13 +1108,20 @@ const ModalComponent = ({
       setConvertAmount(0);
       return;
     }
-
     const alphabets = value.match(/[a-zA-Z]/g) || [];
+
     if (alphabets.length > 1) return;
+
+    if (
+      alphabets.length === 1 &&
+      !["K", "L", "C", "B", "M"].includes(alphabets[0].toUpperCase())
+    ) {
+      return;
+    }
 
     setSeriesCreation((prev) => ({
       ...prev,
-      chit_id: value,
+      chit_id: value.toUpperCase(),
       monthly_due: "",
     }));
 
@@ -1493,10 +1503,10 @@ const ModalComponent = ({
             roles == "department"
               ? formattedDepartment
               : roles === "designation"
-                ? formattedDesignation
-                : roles === "empRole"
-                  ? formattedEmpRole
-                  : null
+              ? formattedDesignation
+              : roles === "empRole"
+              ? formattedEmpRole
+              : null
           );
           setGetAttributeList(combinedFormattedData);
         }
@@ -1753,16 +1763,17 @@ const ModalComponent = ({
       return "Save";
     }
 
-    if (
-      selectedProp === "auction_winner_details" &&
-      (role === "General Manager-Auction" || role === "Senior Manager-Auction")
-    ) {
-      return "Approve";
+    if (selectedProp === "auction_winner_details") {
+      if (role === "General Manager-Auction") {
+        return "First Approve";
+      }
+      if (role === "Senior Manager-Auction") {
+        return "Final Approve";
+      }
     }
 
     return (
       {
-
         md_approval_form: "Approve",
         ceo_approval_form: "Submit",
         ceo_approval_form2: "Replay",
@@ -1808,21 +1819,21 @@ const ModalComponent = ({
     selectedProp === "auction_winner_details"
       ? rejectSubmit
       : selectedProp === "transferCreation"
-        ? handleCancelRequest
-        : selectedProp === "banking_details"
-          ? handleCancelBank
-          : selectedProp === "paymentChargeCreation" && !selectedData?.receipt_no
-            ? handleClearCharge
-            : selectedProp === "BRSChargeCreation"
-              ? cancelChequeUpdate
-              : selectedProp === "seriesCretion"
-                ? () => {
-                  handleClearForm();
-                  onClose();
-                }
-                : selectedProp === "proposedCreation"
-                  ? handleCancelproposed
-                  : onClose;
+      ? handleCancelRequest
+      : selectedProp === "banking_details"
+      ? handleCancelBank
+      : selectedProp === "paymentChargeCreation" && !selectedData?.receipt_no
+      ? handleClearCharge
+      : selectedProp === "BRSChargeCreation"
+      ? cancelChequeUpdate
+      : selectedProp === "seriesCretion"
+      ? () => {
+          handleClearForm();
+          onClose();
+        }
+      : selectedProp === "proposedCreation"
+      ? handleCancelproposed
+      : onClose;
 
   const getActionHandler = (selectedProp, role, selectedData) => {
     if (selectedProp === "seriesCretion")
@@ -1882,6 +1893,7 @@ const ModalComponent = ({
     } else if (selectedProp === "PaymentEntryCreation") {
       return handlePaymentFeesSub;
     }
+
     return (
       {
         auction_winner_details: onSubmit,
@@ -2070,7 +2082,7 @@ const ModalComponent = ({
             (app) =>
               app.chit_id?.toLowerCase() === selectedChitId.toLowerCase() &&
               app.full_name?.toLowerCase() ===
-              selectedApplicantName.toLowerCase() &&
+                selectedApplicantName.toLowerCase() &&
               app.app_first_approval === true &&
               app.app_final_approval === true
           );
@@ -2092,9 +2104,9 @@ const ModalComponent = ({
   const selectedApplication = applications?.find(
     (app) =>
       app.chit_id?.toString().toLowerCase() ===
-      individualValue?.chitId?.toString().toLowerCase() &&
+        individualValue?.chitId?.toString().toLowerCase() &&
       app.lot_no?.toString().toLowerCase() ===
-      removeId(individualValue?.lotNo)?.toString().toLowerCase() &&
+        removeId(individualValue?.lotNo)?.toString().toLowerCase() &&
       app.app_first_approval === true &&
       app.app_final_approval === true
   );
@@ -2108,8 +2120,8 @@ const ModalComponent = ({
     const chargeType = isIndividualCharge
       ? selectedCharge
       : selectedCharge === "Incidental Charge"
-        ? "Incidental Charges"
-        : "Property Advocate Charges";
+      ? "Incidental Charges"
+      : "Property Advocate Charges";
 
     const basicCharges = [
       "Notice Charge",
@@ -2126,20 +2138,20 @@ const ModalComponent = ({
       ...(isBasicCharge && { is_igst: isIGST }),
       charge_values: isBasicCharge
         ? {
-          basic_amt: Number(totalValues?.basic_amount || 0),
-          gst_amt: Number(totalValues?.gst_amount || 0),
-          total_amt: Number(totalValues?.amount || 0),
-        }
+            basic_amt: Number(totalValues?.basic_amount || 0),
+            gst_amt: Number(totalValues?.gst_amount || 0),
+            total_amt: Number(totalValues?.amount || 0),
+          }
         : {
-          arbitration_fee: Number(individualValue?.arbitrationFee || 0),
-          advocate_fee: Number(individualValue?.advocateFee || 0),
-          paper_publication_fee: {
-            basic_amt: Number(amountValues?.basic_amount || 0),
-            gst_amt: Number(amountValues?.gst_amount || 0),
-            total_amt: Number(amountValues?.amount || 0),
-            is_igst: isIGST,
+            arbitration_fee: Number(individualValue?.arbitrationFee || 0),
+            advocate_fee: Number(individualValue?.advocateFee || 0),
+            paper_publication_fee: {
+              basic_amt: Number(amountValues?.basic_amount || 0),
+              gst_amt: Number(amountValues?.gst_amount || 0),
+              total_amt: Number(amountValues?.amount || 0),
+              is_igst: isIGST,
+            },
           },
-        },
       charge_type: chargeType,
     };
 
@@ -2874,77 +2886,77 @@ const ModalComponent = ({
                 </Grid>
                 {(chequeUpdate?.chequeStatus === "Bounced" ||
                   chequeUpdate?.chequeStatus === "Cleared") && (
-                    <>
+                  <>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"BRS Charge"}
+                        size={"small"}
+                        name={"brsCharge"}
+                        value={
+                          chequeUpdate?.brsCharge ||
+                          selectedData?.payment_type?.brs_charge
+                        }
+                        onChange={handleChequeUpdateChange}
+                        number
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <DropDown
+                        isLabel
+                        label={"BRS Reason"}
+                        size={"small"}
+                        name={"bouncedReason"}
+                        data={dropDownData[1]}
+                        value={
+                          chequeUpdate?.bouncedReason ||
+                          selectedData?.payment_type?.bounced_reason
+                        }
+                        onChange={handleChequeUpdateChange}
+                      />
+                    </Grid>
+                    {chequeUpdate?.bouncedReason === "Others" && (
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <InputComponent
                           isLabel
-                          label={"BRS Charge"}
+                          label={"Other Reason"}
                           size={"small"}
-                          name={"brsCharge"}
+                          name={"otherReason"}
                           value={
-                            chequeUpdate?.brsCharge ||
-                            selectedData?.payment_type?.brs_charge
+                            chequeUpdate?.otherReason ||
+                            selectedData?.payment_type?.other_reason
                           }
                           onChange={handleChequeUpdateChange}
-                          number
+                          letter
                         />
                       </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <DropDown
-                          isLabel
-                          label={"BRS Reason"}
-                          size={"small"}
-                          name={"bouncedReason"}
-                          data={dropDownData[1]}
-                          value={
-                            chequeUpdate?.bouncedReason ||
-                            selectedData?.payment_type?.bounced_reason
-                          }
-                          onChange={handleChequeUpdateChange}
-                        />
-                      </Grid>
-                      {chequeUpdate?.bouncedReason === "Others" && (
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <InputComponent
-                            isLabel
-                            label={"Other Reason"}
-                            size={"small"}
-                            name={"otherReason"}
-                            value={
-                              chequeUpdate?.otherReason ||
-                              selectedData?.payment_type?.other_reason
-                            }
-                            onChange={handleChequeUpdateChange}
-                            letter
-                          />
-                        </Grid>
-                      )}
+                    )}
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <DateComponent
+                        isLabel
+                        label={"Cheque Return Date"}
+                        name={"chequeReturnDate"}
+                        value={
+                          chequeUpdate?.chequeReturnDate ||
+                          selectedData?.payment_type?.cheque_return_date
+                        }
+                        onChange={handleChequeUpdateChange}
+                      />
+                    </Grid>
+                    {selectedData?.payment_type?.cheque_status ===
+                      "Bounced" && (
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <DateComponent
                           isLabel
-                          label={"Cheque Return Date"}
-                          name={"chequeReturnDate"}
-                          value={
-                            chequeUpdate?.chequeReturnDate ||
-                            selectedData?.payment_type?.cheque_return_date
-                          }
+                          label={"Cheque Collected Date"}
+                          name={"collected_date"}
+                          value={chequeUpdate?.collected_date}
                           onChange={handleChequeUpdateChange}
                         />
                       </Grid>
-                      {selectedData?.payment_type?.cheque_status ===
-                        "Bounced" && (
-                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                            <DateComponent
-                              isLabel
-                              label={"Cheque Collected Date"}
-                              name={"collected_date"}
-                              value={chequeUpdate?.collected_date}
-                              onChange={handleChequeUpdateChange}
-                            />
-                          </Grid>
-                        )}
-                    </>
-                  )}
+                    )}
+                  </>
+                )}
               </Grid>
             )}
             {selectedProp === "paymentChargeCreation" && (
@@ -3032,69 +3044,69 @@ const ModalComponent = ({
                 {["Cheque", "NEFT", "IMPS"].includes(
                   collectState.selectedMode || selectedData?.mode_of_payment
                 ) && (
-                    <>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <DropDown
-                          label="Deposit Bank"
-                          isLabel
-                          data={local.depositBank}
-                          name={"payment_type.deposit_bank"}
-                          onChange={handleCollectionChange}
-                          value={
-                            collectionDetails.payment_type.deposit_bank ||
-                            selectedData?.payment_type?.deposit_bank
-                          }
-                        />
-                      </Grid>
-                      {collectState.selectedMode === "Cheque" && (
-                        <>
-                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                            <InputComponent
-                              isLabel
-                              label="Source Bank"
-                              name="payment_type.source_bank"
-                              value={
-                                collectionDetails.payment_type.source_bank ||
-                                selectedData?.payment_type?.source_bank
-                              }
-                              size="small"
-                              onChange={handleCollectionChange}
-                            />
-                          </Grid>
-                        </>
-                      )}
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label="Cheque/Trans No"
-                          name="payment_type.cheque-trans_no"
-                          value={
-                            collectionDetails?.payment_type?.[
+                  <>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <DropDown
+                        label="Deposit Bank"
+                        isLabel
+                        data={local.depositBank}
+                        name={"payment_type.deposit_bank"}
+                        onChange={handleCollectionChange}
+                        value={
+                          collectionDetails.payment_type.deposit_bank ||
+                          selectedData?.payment_type?.deposit_bank
+                        }
+                      />
+                    </Grid>
+                    {collectState.selectedMode === "Cheque" && (
+                      <>
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <InputComponent
+                            isLabel
+                            label="Source Bank"
+                            name="payment_type.source_bank"
+                            value={
+                              collectionDetails.payment_type.source_bank ||
+                              selectedData?.payment_type?.source_bank
+                            }
+                            size="small"
+                            onChange={handleCollectionChange}
+                          />
+                        </Grid>
+                      </>
+                    )}
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label="Cheque/Trans No"
+                        name="payment_type.cheque-trans_no"
+                        value={
+                          collectionDetails?.payment_type?.[
                             "cheque-trans_no"
-                            ] ||
-                            selectedData?.payment_type?.["cheque-trans_no"] ||
-                            ""
-                          }
-                          size="small"
-                          onChange={handleCollectionChange}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <DateComponent
-                          label="Cheque/Trans Date"
-                          name="payment_type.cheque-trans_date"
-                          value={
-                            collectionDetails?.payment_type?.[
+                          ] ||
+                          selectedData?.payment_type?.["cheque-trans_no"] ||
+                          ""
+                        }
+                        size="small"
+                        onChange={handleCollectionChange}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <DateComponent
+                        label="Cheque/Trans Date"
+                        name="payment_type.cheque-trans_date"
+                        value={
+                          collectionDetails?.payment_type?.[
                             "cheque-trans_date"
-                            ] ||
-                            selectedData?.payment_type?.["cheque-trans_date"] ||
-                            ""
-                          }
-                          onChange={handleCollectionChange}
-                        />
-                      </Grid>
-                    </>
-                  )}
+                          ] ||
+                          selectedData?.payment_type?.["cheque-trans_date"] ||
+                          ""
+                        }
+                        onChange={handleCollectionChange}
+                      />
+                    </Grid>
+                  </>
+                )}
                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                   <InputComponent
                     isLabel
@@ -3541,6 +3553,19 @@ const ModalComponent = ({
                       Employee Chit
                     </p>
                   </div>
+                  <div>
+                    <p
+                      style={{
+                        color: "#fff",
+                        fontSize: "12px",
+                        fontFamily: "garet",
+                        margin: 5,
+                      }}
+                    >
+                      Note : Click the employee chit, whether the chit is
+                      creating for employees alone.
+                    </p>
+                  </div>
                 </Grid>
               </Grid>
             )}
@@ -3931,7 +3956,7 @@ const ModalComponent = ({
                         <TouchButton
                           error
                           text={"Reject"}
-                        // onClick={handleMdReject}
+                          // onClick={handleMdReject}
                         />
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
@@ -4021,7 +4046,7 @@ const ModalComponent = ({
                       transferQuery?.received_amount === 0
                         ? "0"
                         : transferQuery?.received_amount ||
-                        selectedData?.received_amount
+                            selectedData?.received_amount
                     )}
                     disabled
                     number
@@ -4037,7 +4062,7 @@ const ModalComponent = ({
                       transferQuery?.remaining_amount === 0
                         ? "0"
                         : transferQuery?.remaining_amount ||
-                        selectedData?.remaining_amount
+                            selectedData?.remaining_amount
                     )}
                     disabled
                     number
@@ -4053,7 +4078,7 @@ const ModalComponent = ({
                       transferQuery?.installment_due === 0
                         ? 0
                         : transferQuery?.installment_due ||
-                        selectedData?.installment_due
+                          selectedData?.installment_due
                     }
                     disabled
                     number
@@ -4085,7 +4110,7 @@ const ModalComponent = ({
                           transferQuery?.latest_paid_insNo === 0
                             ? 0
                             : transferQuery?.latest_paid_insNo ||
-                            selectedData?.latest_paid_insNo
+                              selectedData?.latest_paid_insNo
                         }
                         disabled
                       />
@@ -4985,8 +5010,8 @@ const ModalComponent = ({
                         md={3}
                         sm={12}
                         xs={12}
-                      // ml={2}
-                      // mt={1}
+                        // ml={2}
+                        // mt={1}
                       >
                         <InputComponent
                           label={"Arbitration Fee"}

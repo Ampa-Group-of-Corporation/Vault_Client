@@ -130,6 +130,9 @@ const Application = () => {
   const getTransferedApplications = useSelector((state) =>
     getResourceCode(state, "getAllTransferedApplications")
   );
+  const [currentPage, setCurrentPage] = useState(1);
+  const [currentRowPage, setCurrentRowPage] = useState(5);
+  const [rowsPerPage, setRowsPerPage] = useState(5);
 
   const loadingRedux = useSelector((state) => state.resource.loading);
   const dispatch = useDispatch();
@@ -237,8 +240,14 @@ const Application = () => {
   ];
 
   useEffect(() => {
-    setChitIds(getAllChits);
-  });
+    if (
+      getAllChits &&
+      JSON.stringify(getAllChits) !== JSON.stringify(chitIds)
+    ) {
+      setChitIds(getAllChits);
+    }
+  }, [getAllChits, chitIds]);
+
   const insNoOneApplications = getMainApplication?.applications?.filter(
     (item) =>
       item.ins_no === 1 &&
@@ -280,6 +289,23 @@ const Application = () => {
         filteredall: chitId,
       }));
     }
+  };
+
+  const handleCurrentPage = (currentPage) => {
+    setCurrentPage(currentPage);
+  };
+  const handleCurrentRowPage = (currentPage) => {
+    setCurrentRowPage(currentPage);
+  };
+  const handlePageChange = (newPage) => {
+    setCurrentPage(newPage);
+    handleCurrentPage(newPage);
+  };
+
+  const handleRowsPerPageChange = (newRowsPerPage) => {
+    setRowsPerPage(newRowsPerPage);
+    setCurrentPage(1);
+    handleCurrentRowPage(newRowsPerPage);
   };
 
   const handleSearch = (e) => {
@@ -836,6 +862,12 @@ const Application = () => {
                         setSelectedRowData(e);
                         setShowForm(true);
                       }}
+                      getTotalPage={handleCurrentPage}
+                      getTotalRowPage={handleCurrentRowPage}
+                      onPageChange={handlePageChange}
+                      onRowsPerPageChange={handleRowsPerPageChange}
+                      initialCurrentPage={currentPage}
+                      initialRowsPerPage={rowsPerPage}
                     />
                   </Box>
                 </>
@@ -922,6 +954,12 @@ const Application = () => {
                       selectedData={openTransferModal}
                       loading={loadingRedux}
                       openModal
+                      getTotalPage={handleCurrentPage}
+                      getTotalRowPage={handleCurrentRowPage}
+                      onPageChange={handlePageChange}
+                      onRowsPerPageChange={handleRowsPerPageChange}
+                      initialCurrentPage={currentPage}
+                      initialRowsPerPage={rowsPerPage}
                     />
                   </>
                 </Box>
@@ -1032,6 +1070,12 @@ const Application = () => {
                     loading={loadingRedux}
                     openModal
                     style={{ marginTop: 1 }}
+                    getTotalPage={handleCurrentPage}
+                    getTotalRowPage={handleCurrentRowPage}
+                    onPageChange={handlePageChange}
+                    onRowsPerPageChange={handleRowsPerPageChange}
+                    initialCurrentPage={currentPage}
+                    initialRowsPerPage={rowsPerPage}
                   />
                 </Box>
               )}
@@ -1086,6 +1130,12 @@ const Application = () => {
                     rows={rejectdFilter}
                     loading={loadingRedux}
                     style={{ marginTop: 1 }}
+                    getTotalPage={handleCurrentPage}
+                    getTotalRowPage={handleCurrentRowPage}
+                    onPageChange={handlePageChange}
+                    onRowsPerPageChange={handleRowsPerPageChange}
+                    initialCurrentPage={currentPage}
+                    initialRowsPerPage={rowsPerPage}
                   />
                 </Box>
               )}
@@ -1143,6 +1193,12 @@ const Application = () => {
                         setSelectedRowData(e);
                         setShowForm(true);
                       }}
+                      getTotalPage={handleCurrentPage}
+                      getTotalRowPage={handleCurrentRowPage}
+                      onPageChange={handlePageChange}
+                      onRowsPerPageChange={handleRowsPerPageChange}
+                      initialCurrentPage={currentPage}
+                      initialRowsPerPage={rowsPerPage}
                     />
                   </Box>
                 </>

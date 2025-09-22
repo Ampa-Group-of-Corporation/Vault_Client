@@ -7,7 +7,7 @@ import TableComponent from "./TableComponent";
 import ModalComponent from "./ModalComponent";
 import dayjs from "dayjs";
 import Loader from "./loader/Loader";
-import  instance  from "../utills/instance";
+import instance from "../utills/instance";
 import moment from "moment/moment";
 import SweetAlert from "./SweetAlert";
 import { useDispatch, useSelector } from "react-redux";
@@ -26,6 +26,10 @@ const Proposed = () => {
   const [selectedRowData, setSelectedRowData] = useState([]);
   const [selectedIds, setSelectedIds] = useState([]);
   const [proposedAlert, setProposedAlert] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [currentRowPage, setCurrentRowPage] = useState(5);
+  const [rowsPerPage, setRowsPerPage] = useState(5);
+
   const dispatch = useDispatch();
   const getProposedGroup = useSelector((state) =>
     getResourceCode(state, "getAllProposedGroups")
@@ -50,6 +54,22 @@ const Proposed = () => {
         : [...prevSelectedIds, id]
     );
   };
+  const handleCurrentPage = (currentPage) => {
+    setCurrentPage(currentPage);
+  };
+  const handleCurrentRowPage = (currentPage) => {
+    setCurrentRowPage(currentPage);
+  };
+  const handlePageChange = (newPage) => {
+    setCurrentPage(newPage);
+    handleCurrentPage(newPage);
+  };
+
+  const handleRowsPerPageChange = (newRowsPerPage) => {
+    setRowsPerPage(newRowsPerPage);
+    setCurrentPage(1);
+    handleCurrentRowPage(newRowsPerPage);
+  };
 
   const heading = [
     {
@@ -65,16 +85,19 @@ const Proposed = () => {
           <span>S No</span>
         </div>
       ),
-      transform: (value) => (
-        <div onClick={(event) => event.stopPropagation()}>
-          <Checkbox
-            sx={{ color: "white" }}
-            onChange={() => toggleSelection(value)}
-            checked={selectedIds.includes(value)}
-          />
-          <span>{value}</span>
-        </div>
-      ),
+      transform: (value, index) => {
+        const serialNo = (currentPage - 1) * currentRowPage + index + 1;
+        return (
+          <div onClick={(event) => event.stopPropagation()}>
+            <Checkbox
+              sx={{ color: "white" }}
+              onChange={() => toggleSelection(value)}
+              checked={selectedIds.includes(value)}
+            />
+            <span>{serialNo}</span>
+          </div>
+        );
+      },
     },
     {
       id: 2,
@@ -89,9 +112,9 @@ const Proposed = () => {
       change: (e) => {
         return "Chit Amount";
       },
-      transform:(e) =>{
-        return Helpers.priceFormate(e)
-      }
+      transform: (e) => {
+        return Helpers.priceFormate(e);
+      },
     },
     {
       id: 4,
@@ -257,6 +280,12 @@ const Proposed = () => {
               selectedData={handleProposedModel}
               openModal
               loading={loadingRedux}
+              getTotalPage={handleCurrentPage}
+              getTotalRowPage={handleCurrentRowPage}
+              onPageChange={handlePageChange}
+              onRowsPerPageChange={handleRowsPerPageChange}
+              initialCurrentPage={currentPage}
+              initialRowsPerPage={rowsPerPage}
             />
           </Box>
           <ModalComponent

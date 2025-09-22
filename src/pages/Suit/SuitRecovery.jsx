@@ -103,6 +103,15 @@ const SuitRecovery = () => {
   //     : true;
   //   return chitMatch;
   // });
+  useEffect(() => {
+    if (!application) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllApplications",
+        })
+      );
+    }
+  }, [dispatch, application]);
 
   useEffect(() => {
     if (!application) {
