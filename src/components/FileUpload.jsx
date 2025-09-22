@@ -129,7 +129,14 @@ const UploadField = ({ fileNames, onFilesChange, multiple = false }) => {
   );
 };
 
-const FileUpload = ({ labels, onFileChange, data, errorText, formType, errorTextColor }) => {
+const FileUpload = ({
+  labels,
+  onFileChange,
+  data,
+  errorText,
+  formType,
+  errorTextColor,
+}) => {
   const labelKeyMap = {
     "Personal Photo*": "personal_photo",
     "Aadhar Card*": "aadhar_card",
@@ -139,14 +146,13 @@ const FileUpload = ({ labels, onFileChange, data, errorText, formType, errorText
     "Voter ID": "voter_id",
     "Smart Card": "smart_card",
     "Sign Img*": "signature",
-    Passport: "passport",
+    "Passport": "passport",
     "Registration Document": "registration_doc",
     "PSO Document": "pso_doc",
     "Others Document": "others_document",
     "Surety Attachment": "surety_attachment",
     "Document Upload": "document_upload",
   };
-  console.log(errorText, "errorText from the filupload page...");
   return (
     <Grid container spacing={3} justifyContent="center">
       {labels.map((label, index) => {

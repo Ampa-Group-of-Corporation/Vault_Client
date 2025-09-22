@@ -339,12 +339,6 @@ const Future = () => {
     );
   };
 
-  // const handleSubmit = () => {
-  //   setConfirmationModal(true);
-  //   setWinner(findauctionWinner());
-  //   setBidConfirmationModal(true);
-  // };
-
   const AuctionsHallHeading = [
     { id: 1, head: "participant_id", change: (e) => "S.No" },
     { id: 5, head: "applicant_id" },
@@ -891,6 +885,13 @@ const Future = () => {
     }
   };
 
+  const handleRejectionLen = () => {
+    if (selectedRowData.length === 0) {
+      return toast.error("Please select Members ");
+    }
+    setRejectConfirmation(true);
+  };
+
   const rejectAuctionParticipant = async () => {
     try {
       const payload = selectedRowData.map((row) => ({
@@ -1035,7 +1036,7 @@ const Future = () => {
                 <Box sx={{ display: "flex", gap: "5px" }}>
                   <TouchButton
                     text={"Reject Member"}
-                    onClick={() => setRejectConfirmation(true)}
+                    onClick={handleRejectionLen}
                     error
                   />
                   <TouchButton
@@ -1078,7 +1079,7 @@ const Future = () => {
                 <Box sx={{ display: "flex", gap: "5px" }}>
                   <TouchButton
                     text={"Reject Member"}
-                    onClick={() => setRejectConfirmation(true)}
+                    onClick={handleRejectionLen}
                     error
                   />
                   <TouchButton

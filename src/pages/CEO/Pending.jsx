@@ -33,12 +33,6 @@ export default function PendingList({ selectedData }) {
     { id: 4, head: "chit_id" },
     { id: 5, head: "lot_no" },
     { id: 6, head: "consent_letter" },
-    ...(selected === "Payment"
-      ? [
-          { id: 7, head: "prize_amount" },
-          { id: 8, head: "auction_date" },
-        ]
-      : []),
   ];
   
 

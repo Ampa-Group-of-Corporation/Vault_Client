@@ -56,6 +56,7 @@ import useValidation from "../middleware/useValidation";
 import ModalComponent from "./ModalComponent";
 import { RiDeleteBin6Line } from "react-icons/ri";
 import { TiDocumentAdd } from "react-icons/ti";
+import axios from "axios";
 
 const dataHeading = [
   { id: 1, head: "applicant_id" },
@@ -178,9 +179,8 @@ const ApplicationForm = ({
     { id: 1, value: "", file: null },
   ]);
 
-  const getAllApplications = useSelector(
-    (state) => getResourceCode(state, "getAllApplications")
-    // (state) => state.resource.globalStore.getAllApplications
+  const getAllApplications = useSelector((state) =>
+    getResourceCode(state, "getAllApplications")
   );
   const getGroup = useSelector((state) => getResourceCode(state, "getGroups"));
   const loadingRedux = useSelector((state) => state.resource.loading);
@@ -190,9 +190,8 @@ const ApplicationForm = ({
   const { pathname } = useLocation();
   const currentIndex = data.findIndex((item) => item.name === selected);
 
-  const getAllChits = useSelector(
-    (state) => getResourceCode(state, "getAllChits")
-    // state.resource.globalStore.getAllChits
+  const getAllChits = useSelector((state) =>
+    getResourceCode(state, "getAllChits")
   );
   const [isAddTaxDetailsOpen, setIsAddTaxDetailsOpen] = useState(false);
   const { id } = useParams();
@@ -2405,7 +2404,6 @@ const ApplicationForm = ({
       Helpers.notifyError(e);
     }
   };
-  console.log(selectedData, "data from future....");
   const handleReconsider = async (inputValue) => {
     if (role !== "General Manager-Development") {
       Swal.fire({
@@ -3130,7 +3128,6 @@ const ApplicationForm = ({
         : {}),
     };
     const formData = Helpers.createFormData(postData);
-    console.log(postData, "post data from create application...");
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -3363,36 +3360,69 @@ const ApplicationForm = ({
       updated_by: role,
     };
     const formData = Helpers.createFormData(postData);
+    const Resource = isHRPath ? updateDynamicResource : createDynamicResource;
     try {
       const response = await dispatch(
-        createDynamicResource({
+        Resource({
           resourceType: isHRPath ? "updateEmployee" : "updateApplication",
           data: formData,
           params: {
             applicant_id: !isHRPath ? editApplication?.applicant_id : null,
             emp_id: isHRPath ? editApplication?.emp_id : null,
           },
-          header: {
+          headers: {
             "Content-Type": "multipart/form-data",
           },
         })
       ).unwrap();
       if (response?.data?.status === 200) {
-        setShowForm(false);
-        if (!isHRPath) {
-          await dispatch(
-            fetchDynamicResource({ resourceType: "getAllApplications" })
-          );
-        } else {
-          await dispatch(
-            fetchDynamicResource({ resourceType: "getAllEmployees" })
-          );
-        }
-        updateData();
+    setShowForm(false);
+    if (!isHRPath) {
+      await dispatch(
+        fetchDynamicResource({ resourceType: "getAllApplications" })
+      );
+    } else {
+      await dispatch(
+        fetchDynamicResource({ resourceType: "getAllEmployees" })
+      );
+    }
+    updateData();
       }
     } catch (e) {
       console.log(e.message);
     }
+
+    // try {
+    //   const response = await axios.put(
+    //     isHRPath
+    //       ? `http://192.168.1.35:8085/updateEmployee?emp_id=${editApplication?.emp_id}` // your employee update endpoint
+    //       : "/api/updateApplication", // your application update endpoint
+    //     formData,
+    //     // {
+    //     //   params: {
+    //     //     applicant_id: !isHRPath ? editApplication?.applicant_id : null,
+    //     //     emp_id: isHRPath ? editApplication?.emp_id : null,
+    //     //   },
+    //     //   // Important: do NOT set Content-Type, browser will handle multipart/form-data
+    //     // }
+    //   );
+
+    //   if (response?.data?.status === 200) {
+    //     setShowForm(false);
+    //     if (!isHRPath) {
+    //       await dispatch(
+    //         fetchDynamicResource({ resourceType: "getAllApplications" })
+    //       );
+    //     } else {
+    //       await dispatch(
+    //         fetchDynamicResource({ resourceType: "getAllEmployees" })
+    //       );
+    //     }
+    //     updateData();
+    //   }
+    // } catch (error) {
+    //   console.error("Error uploading files:", error);
+    // }
   };
 
   const handleCompletePayment = async () => {
@@ -8010,10 +8040,12 @@ const ApplicationForm = ({
                       isLabel
                       label={"Winner Status"}
                       value={
-                        editApplication?.[1]?.application?.[0]
-                          ?.is_auction_winner
-                          ? "Winner"
-                          : "Not Winner"
+                        Boolean(
+                          editApplication?.[1]?.application?.[0]
+                            ?.is_auction_winner
+                        )
+                          ? "Not Winner"
+                          : "Winner"
                       }
                       size={"small"}
                     />

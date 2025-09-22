@@ -1,0 +1,163 @@
+import { Box, Checkbox, Grid } from "@mui/material";
+import DropDown from "../DropDown";
+import InputComponent from "../InputComponent";
+import local from "../../utills/LocalDatabase";
+import TouchButton from "../Buttons/TouchButton";
+
+const GroupForm = ({
+  values,
+  selectedData,
+  customHeight,
+  role,
+  amount,
+  onChange,
+  onSubmit,
+  onAdminDecision,
+  onCancel,
+}) => (
+  <>
+    <Box
+      sx={{
+        height: customHeight,
+        overflow: "hidden",
+        overflowY: "scroll",
+        scrollbarWidth: "none",
+        msOverflowStyle: "none",
+        "&::-webkit-scrollbar": {
+          width: "0",
+        },
+      }}
+    >
+      <Grid container spacing={2}>
+        <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+          <DropDown
+            isSearch
+            isLabel
+            label={"Branch"}
+            data={local.Branch}
+            onChange={onChange}
+            name={"branch"}
+            value={selectedData?.branch || values?.branch || ""}
+          />
+        </Grid>
+        <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+          <InputComponent
+            isLabel
+            label={"Series"}
+            name={"chit_id"}
+            sx={{ colors: "white" }}
+            size={"small"}
+            value={selectedData?.chit_id || values?.chit_id.toUpperCase() || ""}
+            onChange={onChange}
+            prefix={selectedData?.chit_id ? "" : "MC"}
+            
+          />
+        </Grid>
+        <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+          <InputComponent
+            isLabel
+            label={"Amount"}
+            value={selectedData?.amount || amount || ""}
+            size={"small"}
+            name={"amount"}
+            disabled
+          />
+        </Grid>
+        <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+          <InputComponent
+            isLabel
+            label={"Monthly Due"}
+            value={selectedData?.monthly_due || values?.monthly_due || ""}
+            number
+            size={"small"}
+            onChange={onChange}
+            name={"monthly_due"}
+          />
+        </Grid>
+        <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+          <DropDown
+            isLabel
+            label={"Duration Type"}
+            data={local.duration}
+            name={"duration_type"}
+            disabled
+            onChange={onChange}
+            value={selectedData?.duration_type || values?.duration_type || ""}
+          />
+        </Grid>
+        <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+          <InputComponent
+            label={"Number Of Members"}
+            isLabel
+            size={"small"}
+            onChange={onChange}
+            name={"member"}
+            number
+            value={selectedData?.member || values?.member || ""}
+          />
+        </Grid>
+        <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              marginTop: -8,
+            }}
+          >
+            <Checkbox
+              name="is_employee_chit"
+              sx={{ color: "white" }}
+              checked={
+                selectedData?.is_employee_chit ||
+                values?.is_employee_chit ||
+                false
+              }
+              onChange={role !== "Admin" ? onChange : () => {}}
+              size="small"
+            />
+            <p
+              style={{
+                fontSize: "15px",
+                color: "#b1d0e0",
+                fontWeight: "600",
+                fontFamily: "garet",
+              }}
+            >
+              Employee Chit
+            </p>
+          </div>
+        </Grid>
+      </Grid>
+    </Box>
+    <Grid item xl={12}>
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          flexWrap: "wrap",
+          padding: "0.3rem 0px",
+          marginTop: "2rem",
+        }}
+      >
+        <TouchButton
+          text={role !== "Admin" ? "Cancel" : "Reject"}
+          error
+          onClick={role !== "Admin" ? onCancel : () => onAdminDecision(false)}
+          size="small"
+          touchStyle={{ padding: "6px 16px" }}
+        />
+        <TouchButton
+          success
+          variant="contained"
+          text={role !== "Admin" ? "Submit" : "Approve"}
+          onClick={role !== "Admin" ? onSubmit : () => onAdminDecision(true)}
+          size="small"
+          touchStyle={{ padding: "6px 16px" }}
+        />
+      </Box>
+    </Grid>
+  </>
+);
+
+export default GroupForm;

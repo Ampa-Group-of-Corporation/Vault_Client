@@ -1,0 +1,233 @@
+import DropDown from "../DropDown";
+import InputComponent from "../InputComponent";
+import { Box, Checkbox, Grid } from "@mui/material";
+import TextAreaComponent from "../TextAreaComponent";
+import TouchButton from "../Buttons/TouchButton";
+import { useLocation } from "react-router-dom";
+
+const ChargeForm = ({
+  values,
+  onChange,
+  onSubmit,
+  onCancel,
+  customHeight,
+  lotList,
+  getAllChits,
+}) => {
+  const PaymentTypes = [
+    { id: 1, name: "Incidental Charges" },
+    { id: 2, name: "P/V Advocate Charge" },
+  ];
+  const ChargesTypes = [
+    { id: 1, name: "Notice Charge" },
+    { id: 2, name: "Suit Charge" },
+  ];
+  const { pathname } = useLocation();
+  return (
+    <>
+      <Box
+        sx={{
+          height: customHeight,
+          overflow: "hidden",
+          overflowY: "scroll",
+          scrollbarWidth: "none",
+          msOverflowStyle: "none",
+          "&::-webkit-scrollbar": {
+            width: "0",
+          },
+        }}
+      >
+        <Grid container spacing={2}>
+          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+            <DropDown
+              isLabel
+              label="Chit Id"
+              isSearch
+              name={"chit_id"}
+              data={getAllChits}
+              value={values.chit_id}
+              onChange={onChange}
+            />
+          </Grid>
+          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+            <DropDown
+              isSearch
+              isLabel
+              label={"Member Name"}
+              data={lotList}
+              name={"lot_no"}
+              value={values.lot_no}
+              onChange={onChange}
+            />
+          </Grid>
+          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+            <InputComponent
+              label={"Amount Paid For"}
+              isLabel
+              size={"small"}
+              name={"amount_type"}
+              value={values.amount_type}
+              disabled
+            />
+          </Grid>
+          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+            <DropDown
+              isLabel
+              label="Charge Type"
+              data={
+                pathname === "/individual/charge" ? ChargesTypes : PaymentTypes
+              }
+              name={"charge_type"}
+              value={values.charge_type}
+              onChange={onChange}
+            />
+          </Grid>
+          <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+            {(values.charge_type === "P/V Advocate Charge" || values.charge_type === "Suit Charge") && (
+              <div>
+                <h2
+                  style={{
+                    fontSize: "12px",
+                    color: "#b1d0e0",
+                    fontFamily: "cambria",
+                    fontWeight: 700,
+                    textAlign: "center",
+                    marginLeft: 20,
+                    marginTop: 10,
+                    padding: 1,
+                  }}
+                >
+                  Paper Publication Fee :
+                </h2>
+                <Grid xl={12} container spacing={2}>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <InputComponent
+                      label={"Arbitration Fee"}
+                      isLabel
+                      size={"small"}
+                      name={"arbitration_fee"}
+                      value={values.arbitration_fee}
+                      onChange={onChange}
+                    />
+                  </Grid>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <InputComponent
+                      label={"Advocate Fee"}
+                      isLabel
+                      size={"small"}
+                      name={"advocate_fee"}
+                      value={values.advocate_fee}
+                      onChange={onChange}
+                    />
+                  </Grid>
+                </Grid>
+              </div>
+            )}
+          </Grid>
+          <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+            <div
+              style={{
+                display: "flex",
+                gap: 2,
+                justifyContent: "space-between",
+              }}
+            >
+              <InputComponent
+                label={"Basic Amount"}
+                isLabel
+                size={"small"}
+                name={"basic_amt"}
+                value={values.basic_amt}
+                onChange={onChange}
+                number
+              />
+              <InputComponent
+                label={"GST Amount"}
+                isLabel
+                size={"small"}
+                name={"gst_amt"}
+                value={values.gst_amt}
+                onChange={onChange}
+                number
+              />
+              <InputComponent
+                label={"Total Amount"}
+                isLabel
+                size={"small"}
+                name={"total_amt"}
+                value={Number(values.basic_amt) + Number(values.gst_amt)}
+                disabled
+              />
+            </div>
+            <div
+              style={{
+                marginTop: 8,
+                display: "flex",
+                alignItems: "center",
+                marginLeft: 50,
+                marginTop: -8,
+              }}
+            >
+              <Checkbox
+                sx={{ color: "white" }}
+                name="is_igst"
+                checked={values.is_igst}
+                onChange={onChange}
+                size="small"
+              />
+              <p
+                style={{
+                  fontSize: "12px",
+                  color: "#b1d0e0",
+                }}
+              >
+                {values.is_igst
+                  ? "[ Include IGST ]"
+                  : "[ Include SGST / CGST ]"}
+              </p>
+            </div>
+          </Grid>
+
+          <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+            <TextAreaComponent
+              textAreaLabel={"Comment"}
+              name={"comments"}
+              value={values.comments}
+              onChange={onChange}
+            />
+          </Grid>
+        </Grid>
+        <Grid item xl={12}>
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              flexWrap: "wrap",
+              padding: "0.3rem 0px",
+              marginTop: "2rem",
+            }}
+          >
+            <TouchButton
+              text={"Cancel"}
+              error
+              onClick={onCancel}
+              size="small"
+              touchStyle={{ padding: "6px 16px" }}
+            />
+            <TouchButton
+              success
+              variant="contained"
+              text={"Save"}
+              onClick={onSubmit}
+              size="small"
+              touchStyle={{ padding: "6px 16px" }}
+            />
+          </Box>
+        </Grid>
+      </Box>
+    </>
+  );
+};
+
+export default ChargeForm;
