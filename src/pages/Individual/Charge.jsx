@@ -20,23 +20,6 @@ import Loader from "../../components/loader/Loader";
 import TooltipHover from "../../utills/Tooltip";
 import moment from "moment";
 
-const paidHeading = [
-  { id: 1, head: "id" },
-  { id: 2, head: "lot_no" },
-  {
-    id: 3,
-    head: "charge_paid_date",
-    change: () => "Charged Date",
-    transform: (e) => {
-      return moment(e).format("DD-MM-YYYY");
-    },
-  },
-  { id: 5, head: "chit_id" },
-  { id: 6, head: "applicant_id", change: () => "Member ID" },
-  { id: 7, head: "charge_type" },
-  { id: 8, head: "indiv_charge_status", change: () => "Charge Status" },
-];
-
 const IndividualPaid = () => {
   const [filterState, setFilterState] = useState({
     filteredall: "",
@@ -59,6 +42,61 @@ const IndividualPaid = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [modalType, setModalType] = useState("");
   const [modelCreation, setModelCreation] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [currentRowPage, setCurrentRowPage] = useState(5);
+  const [rowsPerPage, setRowsPerPage] = useState(5);
+
+  const paidHeading = [
+    {
+      id: 1,
+      head: "id",
+      change: () => (
+        <div onClick={(event) => event.stopPropagation()}>
+          <span>S.No</span>
+        </div>
+      ),
+      transform: (value, index) => {
+        const serialNo = (currentPage - 1) * currentRowPage + index + 1;
+        console.log("serialNo", serialNo);
+
+        return (
+          <div onClick={(event) => event.stopPropagation()}>
+            <span>{serialNo}</span>
+          </div>
+        );
+      },
+    },
+    { id: 2, head: "lot_no" },
+    {
+      id: 3,
+      head: "charge_paid_date",
+      change: () => "Charged Date",
+      transform: (e) => {
+        return moment(e).format("DD-MM-YYYY");
+      },
+    },
+    { id: 5, head: "chit_id" },
+    { id: 6, head: "applicant_id", change: () => "Member ID" },
+    { id: 7, head: "charge_type" },
+    { id: 8, head: "indiv_charge_status", change: () => "Charge Status" },
+  ];
+
+  const handleCurrentPage = (currentPage) => {
+    setCurrentPage(currentPage);
+  };
+  const handleCurrentRowPage = (currentPage) => {
+    setCurrentRowPage(currentPage);
+  };
+  const handlePageChange = (newPage) => {
+    setCurrentPage(newPage);
+    handleCurrentPage(newPage);
+  };
+
+  const handleRowsPerPageChange = (newRowsPerPage) => {
+    setRowsPerPage(newRowsPerPage);
+    setCurrentPage(1);
+    handleCurrentRowPage(newRowsPerPage);
+  };
 
   const handleAll = (e) => {
     const chitId = e.target.value;
@@ -213,6 +251,12 @@ const IndividualPaid = () => {
                   openModal={true}
                   loading={loading}
                   selectedData={openApplicationModel}
+                  getTotalPage={handleCurrentPage}
+                  getTotalRowPage={handleCurrentRowPage}
+                  onPageChange={handlePageChange}
+                  onRowsPerPageChange={handleRowsPerPageChange}
+                  initialCurrentPage={currentPage}
+                  initialRowsPerPage={rowsPerPage}
                 />
               </Box>
             )}

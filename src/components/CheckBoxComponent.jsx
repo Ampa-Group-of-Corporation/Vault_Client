@@ -10,6 +10,7 @@ const CheckBoxComponent = ({
   disabled,
   row,
   index,
+  style
 }) => {
   const handleCheckboxChange = (row) => {
     const value = checkLabel === "Yes" ? "yes" : "no";
@@ -17,7 +18,6 @@ const CheckBoxComponent = ({
   };
 
   const flatDisabled = Array.isArray(disabled) ? disabled.flat() : [];
-  console.log(index, flatDisabled, "checkbox disabled array");
 
   return (
     <Box
@@ -34,6 +34,7 @@ const CheckBoxComponent = ({
             disableRipple
             disabled={!flatDisabled[index]}
             onChange={handleCheckboxChange}
+            style={{...style}}
             sx={{
               color: "#ffff",
               "&.Mui-checked": {

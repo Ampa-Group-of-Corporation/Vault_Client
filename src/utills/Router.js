@@ -19,7 +19,6 @@ import Proposed from "../components/Proposed";
 import EmployeeProfile from "../components/EmployeeProfile";
 import Branch from "../components/Branch";
 import Attributes from "../components/Attributes";
-import Spinner from "../components/Spinner";
 import GetSingleChit from "../pages/Development/GetSingleChit";
 import ChangePassword from "../components/ChangePassword";
 import local from "../utills/LocalDatabase";
@@ -107,6 +106,7 @@ const Router = () => {
           ...local.collection,
           ...local.development,
           ...local.individual,
+          ...local.suitRecovery,
         ]),
         buildPrivateRoute(
           "development/branch",
@@ -163,12 +163,14 @@ const Router = () => {
           ...local.collection,
           ...local.development,
           ...local.suitRecovery,
+          ...local.individual,
         ]),
         buildPrivateRoute("suit/removal", <SuitRemoval />, [
           ...local.auction,
           ...local.collection,
           ...local.development,
           ...local.suitRecovery,
+          ...local.individual,
         ]),
         buildPrivateRoute("/hr", <AddEmployee />, [
           ...local.humanResource,

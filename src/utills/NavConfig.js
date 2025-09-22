@@ -49,11 +49,12 @@ const suitRecoveryRoute = [
   {
     id: 49,
     route: "/suit",
-    name: "Suit",
+    name: "Suits-Individual",
     icon: <RiDeviceRecoverLine />,
     submenu: [
       { id: 50, route: "/suit/recovery", text: "Suit & Recovery" },
       { id: 51, route: "/suit/removal", text: "Removal" },
+      { id: 71, route: "/individual/charge", text: "Charge" }
     ],
   },
 ];
@@ -145,11 +146,15 @@ const roleToRouteMap = {
   },
   collection: {
     roles: local.collection,
-    routes: [...developmentRoute, ...collectionRoute,...individualRoute],
+    routes: [...developmentRoute, ...collectionRoute,
+      ...individualRoute
+    ],
   },
   individual: {
     roles: local.individual,
-    routes: [...developmentRoute, ...collectionRoute, ...individualRoute],
+    routes: [...developmentRoute, ...collectionRoute, 
+      ,...suitRecoveryRoute
+    ],
   },
   auction: {
     roles: local.auction,
@@ -162,16 +167,18 @@ const roleToRouteMap = {
       ...individualRoute
     ],
   },
-  suitRecovery: { roles: local.suitRecovery, routes: suitRecoveryRoute },
+  suitRecovery: { roles: local.suitRecovery, routes: [...suitRecoveryRoute] },
   hrRoute: { roles: local.humanResource, routes: [...hrRoute] },
   adminRoute: {
     roles: local.adminResource,
     routes: [...adminRoute, ...hrRoute],
   },
-  individualRoute: { roles: local.individual, routes: [] },
+  individualRoute: { roles: local.individual, routes: [...individualRoute] },
   paymentRoute: {
     roles: local.payment,
-    routes: [...paymentRoute, ...developmentRoute,...individualRoute, ...collectionRoute],
+    routes: [...paymentRoute, ...developmentRoute,
+      ...individualRoute
+    ],
   },
   accountsRoute: { roles: local.accounts, routes: [] },
   bankingsRoute: { roles: local.bankings, routes: [] },

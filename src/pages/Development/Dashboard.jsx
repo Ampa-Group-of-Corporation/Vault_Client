@@ -38,6 +38,14 @@ const Dashboard = () => {
   const [adminOpen, setAdminOpen] = useState(false);
   const [filteredStatus, setFilteredStatus] = useState("");
   const [filterDate, setFilterDate] = useState(false);
+  const [seriesCreation, setSeriesCreation] = useState({
+      chit_id: "",
+      amount: "",
+      monthly_due: "",
+      branch: "",
+      duration_type: "",
+      member: "",
+    });
   const dispatch = useDispatch();
   const loadingRedux = useSelector((state) => state.resource.loading);
   const getGroups = useSelector((state) => getResourceCode(state, "getGroups"));
@@ -203,6 +211,14 @@ const Dashboard = () => {
   };
   const handleonCloseModal = () => {
     setModelCreation(false);
+    setSeriesCreation({
+    chit_id: "",
+    monthly_due: "",
+    amount: "",
+    branch: "",
+    duration_type: "",
+    member: "",
+  });
     setSelectedSeries(false);
     setAdminModal(false);
   };
@@ -352,6 +368,7 @@ const Dashboard = () => {
           </Box>
           <ModalComponent
             title={"Create Group"}
+            key={modelCreation ? "open" : "closed"}
             open={modelCreation}
             onClose={handleonCloseModal}
             selectedProp="seriesCretion"

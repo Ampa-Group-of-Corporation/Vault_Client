@@ -26,6 +26,8 @@ import dayjs from "dayjs";
 import CheckBoxComponent from "./CheckBoxComponent";
 import EmptyComponent from "./EmptyComponent";
 import TouchButton from "./Buttons/TouchButton";
+import { useEffect } from "react";
+import { useState } from "react";
 
 const TableComponent = ({
   heading = [],
@@ -42,6 +44,12 @@ const TableComponent = ({
   onClick,
   checkBoxDisabled,
   loading,
+  getTotalPage = null,
+  getTotalRowPage = null,
+  initialCurrentPage = 1,
+  initialRowsPerPage = 5,
+  onPageChange: externalPageChange,
+  onRowsPerPageChange: externalRowsPerPageChange,
   // currentPage,
   // limit,
   // totalPages,
@@ -63,6 +71,14 @@ const TableComponent = ({
     date: {},
   });
   const theme = useTheme();
+
+  React.useEffect(() => {
+    setCurrentPage(initialCurrentPage);
+  }, [initialCurrentPage]);
+
+  React.useEffect(() => {
+    setRowsPerPage(initialRowsPerPage);
+  }, [initialRowsPerPage]);
 
   React.useEffect(() => {
     let timer;
@@ -111,6 +127,7 @@ const TableComponent = ({
   const allFinalApprovals = checkBoxDisabled?.map((row) =>
     row.installment_dues?.map((due) => due.ins_final_approval)
   );
+  console.log(allFinalApprovals, "allFinalApprovals");
 
   const filteredRows =
     rows?.filter((row) => {
@@ -148,9 +165,36 @@ const TableComponent = ({
 
   const totalPages = Math.ceil(filteredRows?.length / rowsPerPage);
 
+  // const getTotalPage = React.useCallback(getTotalTablePage,[totalPages])
+  // console.log(getTotalPage,"getTotalPage-=-=")
+  // function getTotalTablePage() {
+  //   if (typeof getTotalPage === "function"){
+  //     getTotalPage(currentPage);
+
+  //   }
+  // }
+
+  // getTotalTablePage();
+
   const handlePageChange = (newPage) => {
+    if (
+      typeof getTotalRowPage == "function" &&
+      typeof getTotalPage == "function"
+    ) {
+      getTotalPage(newPage);
+    }
     setCurrentPage(newPage);
+    if (externalPageChange) {
+      externalPageChange(newPage);
+    }
   };
+  useEffect(() => {
+    setCurrentPage(initialCurrentPage);
+  }, [initialCurrentPage]);
+
+  // if (getTotalPage) {
+  //   getTotalPage(currentPage, rowsPerPage);
+  // }
 
   const handleSort = (key) => {
     let direction = "asc";
@@ -301,8 +345,24 @@ const TableComponent = ({
   );
 
   const handleRowsPerPageChange = (event) => {
-    setRowsPerPage(parseInt(event.target.value, 10));
+    const newRowsPerPage = parseInt(event.target.value, 10);
+    setRowsPerPage(newRowsPerPage);
+    if (
+      typeof getTotalRowPage == "function" &&
+      typeof getTotalPage == "function"
+    ) {
+      console.log("handleRowsPerPageChange if prop call");
+      getTotalRowPage(parseInt(event.target.value, 10));
+      getTotalPage(1);
+    }
     setCurrentPage(1);
+    if (externalRowsPerPageChange) {
+      externalRowsPerPageChange(newRowsPerPage);
+    }
+
+    if (externalPageChange) {
+      externalPageChange(1);
+    }
   };
 
   const getSelectedData = (data) => {
@@ -322,10 +382,13 @@ const TableComponent = ({
   const handleSelectRow = (data, rowSNo) => {
     setSelected((prevSelected) => {
       if (prevSelected?.includes(rowSNo)) {
-        const updatedSelected = prevSelected?.filter((_id) => _id !== rowSNo);
+        const updatedSelected = prevSelected?.filter((_id) => {
+          return _id !== rowSNo;
+        });
         setSelectedRowData((prevRowData) =>
           prevRowData?.filter((row) => row[checkString] !== rowSNo)
         );
+        console.log(updatedSelected, "updatedSelected=-=-=-=-");
         return updatedSelected;
       } else {
         setSelectedRowData((prevRowData) => [...prevRowData, data]);
@@ -333,6 +396,8 @@ const TableComponent = ({
       }
     });
   };
+
+
 
   return (
     <div style={{ width: "100%" }} className="table-pagenation">
@@ -505,23 +570,28 @@ const TableComponent = ({
                               style={{
                                 display: "flex",
                                 gap: "4px",
+                                alignItems: "center",
                               }}
                             >
                               {checkBox && (
                                 <CheckBoxComponent
-                                  sx={{
-                                    color: "#fff",
-                                    position: "relative",
-                                    left: "1rem",
+                                  // sx={{
+                                  //   color: "#fff",
+                                  //   position: "relative",
+                                  //   left: "1rem",
+                                  // }}
+                                  style={{
+                                    color:
+                                      theme.palette.mode === "#f0f8ff"
+                                        ? "#f0f8ff"
+                                        : "#f0f8ff",
                                   }}
-                                  // ||result.length===paginatedRows.length
                                   checked={
-                                    selected.length === paginatedRows.length ||
-                                    result.length === paginatedRows.length
+                                    selected.length === paginatedRows.length
                                   }
                                   onChange={handleSelectAll}
                                   onClick={(e) => e.stopPropagation()}
-                                  // disabled={true}
+                                  // disabled={false}
                                 />
                               )}
                               S.No
