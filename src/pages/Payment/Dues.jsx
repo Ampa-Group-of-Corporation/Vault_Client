@@ -46,7 +46,6 @@ export default function Dues() {
     (state) => state.resource.globalStore.getAllApplications
   );
 
-
   const winnerList = useSelector((state) =>
     getResourceCode(state, "allAuctionWinnerDetails")
   );
@@ -133,13 +132,10 @@ export default function Dues() {
     }
   }, [dispatch, getPaymentCharge]);
 
-  console.log(application, "getPaymentCharge");
+  console.log(getPaymentCharge?.data, "getPaymentCharge");
 
-  const isWinner = application?.filter(
-    (e) =>
-      e?.is_auction_winner === true 
-  );
-
+  const isWinner = application?.filter((e) => e?.is_auction_winner === true);
+  
   const duesHeading = [
     {
       id: 2,
@@ -220,7 +216,7 @@ export default function Dues() {
         if (matchedGroup) {
           return Helpers.priceFormate(
             matchedGroup.prize_amount -
-            Math.round((matchedGroup.company_commission * 18) / 100)
+              Math.round((matchedGroup.company_commission * 18) / 100)
           );
         }
       },
@@ -230,14 +226,13 @@ export default function Dues() {
       head: "applicant_id",
       transform: (e) => {
         let auctionNum;
-        auctionNum = isWinner?.find(
-          (winner) => winner.applicant_id === e
-        )?.surety_details?.final_surety_status;
+        auctionNum = isWinner?.find((winner) => winner.applicant_id === e)
+          ?.surety_details?.final_surety_status;
         return Helpers.transformString(auctionNum);
       },
       change: () => "Surety Status",
     },
-       {
+    {
       id: 9,
       head: "applicant_id",
       transform: (e) => {
@@ -259,8 +254,12 @@ export default function Dues() {
     const paymentCharge = getPaymentCharge?.data?.filter(
       (item) => rowData?.applicant_id === item.applicant_id
     );
-    setWinnerDetails(winnerDetails)
-    setSelectedRowData(paymentCharge) 
+    setWinnerDetails(winnerDetails);
+    if (paymentCharge.length === 0) {
+      setSelectedRowData(winnerDetails);
+    } else {
+      setSelectedRowData(paymentCharge);
+    }
     setShowForm(true);
   };
 
@@ -275,8 +274,8 @@ export default function Dues() {
 
     const fileredStatus = filterState?.dropdownFilter
       ? Helpers.transformString(
-        e.surety_details?.final_surety_status
-      )?.toLowerCase() === filterState?.dropdownFilter?.toLowerCase()
+          e.surety_details?.final_surety_status
+        )?.toLowerCase() === filterState?.dropdownFilter?.toLowerCase()
       : true;
     return chitIdMatch && filterdName && fileredStatus;
   });

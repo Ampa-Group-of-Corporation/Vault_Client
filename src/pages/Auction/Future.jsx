@@ -30,6 +30,7 @@ import Spinner from "../../components/Spinner";
 import TooltipHover from "../../utills/Tooltip";
 import html2canvas from "html2canvas";
 import { useFlash } from "../../middleware/FlashContext";
+import Loader from "../../components/loader/Loader";
 
 const auctionTab = [
   {
@@ -71,6 +72,7 @@ const Future = () => {
   const [openSpinnerModal, setOpenSpinnerModal] = useState(false);
   const [todayAuctions, setTodayAuctions] = useState([]);
   const [loading, setLoading] = useState(false);
+ const loadingRedux = useSelector((state) => state.resource.loading);
   const [dropDownValue, setDropDownValue] = useState("");
   const [todayAuctionDropDownValue, setTodayAuctionDropDownValue] =
     useState("");
@@ -1088,18 +1090,20 @@ const Future = () => {
                   checkString={"applicant_id"}
                   checkBoxDisabled={auctionInstallmentSummary}
                 />
-                <Box sx={{ display: "flex", gap: "5px" }}>
-                  <TouchButton
-                    text={"Reject Member"}
-                    onClick={() => setRejectConfirmation(true)}
-                    error
-                  />
-                  <TouchButton
-                    success
-                    text={"Add to hall"}
-                    onClick={addMemberToHall}
-                  />
-                </Box>
+                {winnerDetails?.length === 0 && (
+                  <Box sx={{ display: "flex", gap: "5px" }}>
+                    <TouchButton
+                      text={"Reject Member"}
+                      onClick={() => setRejectConfirmation(true)}
+                      error
+                    />
+                    <TouchButton
+                      success
+                      text={"Add to hall"}
+                      onClick={addMemberToHall}
+                    />
+                  </Box>
+                )}
               </Box>
             )}
             &nbsp;
@@ -1111,8 +1115,9 @@ const Future = () => {
                   disSelect={disSelect}
                   setDisSelect={setDisSelect}
                 />
-
-                <TouchButton text={"Submit"} onClick={handleSubmit} />
+                {winnerDetails?.length === 0 && (
+                  <TouchButton text={"Submit"} onClick={handleSubmit} />
+                )}
               </>
             )}
             {selectedTab === 2 && (
@@ -1132,18 +1137,20 @@ const Future = () => {
                   setDisSelect={setDisSelect}
                   // checkString={"applicant_id"}
                 />
-                <Box sx={{ display: "flex", gap: "5px" }}>
-                  <TouchButton
-                    text={"Reject Member"}
-                    onClick={() => setRejectConfirmation(true)}
-                    error
-                  />
-                  <TouchButton
-                    success
-                    text={"Add to hall"}
-                    onClick={addMemberToHall}
-                  />
-                </Box>
+                {winnerDetails?.length === 0 && (
+                  <Box sx={{ display: "flex", gap: "5px" }}>
+                    <TouchButton
+                      text={"Reject Member"}
+                      onClick={() => setRejectConfirmation(true)}
+                      error
+                    />
+                    <TouchButton
+                      success
+                      text={"Add to hall"}
+                      onClick={addMemberToHall}
+                    />
+                  </Box>
+                )}
               </Box>
             )}
           </>
@@ -1203,6 +1210,7 @@ const Future = () => {
                   getAllParticipantDetails();
                   getSelectedAuctionValidation();
                   setAuctionHall(true);
+                  getAuctionWinnersDetail();
                 }}
                 text={"Update Bids"}
               />
@@ -1368,7 +1376,7 @@ const Future = () => {
           </>
         )}
       </Card>
-      {/* {loading && <Loader />} */}
+      {loadingRedux && <Loader />}
       <ModalComponent
         open={openWinner}
         width={500}

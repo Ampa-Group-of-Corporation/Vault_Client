@@ -24,7 +24,9 @@ const Completed = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [currentRowPage, setCurrentRowPage] = useState(5);
   const [rowsPerPage, setRowsPerPage] = useState(5);
-
+  const [winnerDetails, setWinnerdetails] = useState([]);
+  const [getAllParticipants, setGetAllParticipants] = useState([]);
+  const [rejectedParticipants, setRejectedParticipants] = useState([]);
   const getAllChits = async () => {
     try {
       const response = await instance.get("getAllChits");
@@ -139,7 +141,6 @@ const Completed = () => {
   const getAuctionItem = (row) =>
     filteredData?.find((item) => row === item.auction_id);
   const heading = [
-    // { id: 1, head: "id", change: (e) => "S.No", transform: (e, i) => i },
     {
       id: 1,
       head: "id",
@@ -335,9 +336,7 @@ const Completed = () => {
     { id: 5, head: "total_dividend" },
     { id: 6, head: "winner_status" },
   ];
-  const [winnerDetails, setWinnerdetails] = useState([]);
-  const [getAllParticipants, setGetAllParticipants] = useState([]);
-  const [rejectedParticipants, setRejectedParticipants] = useState([]);
+
   const groupedValues = {
     participants: [...getAllParticipants],
     rejected: [...rejectedParticipants],
@@ -395,7 +394,6 @@ const Completed = () => {
                 </div>
               </Grid>
             </Grid>
-
             <Box sx={{ paddingTop: "8px" }}>
               <TableComponent
                 heading={heading}
