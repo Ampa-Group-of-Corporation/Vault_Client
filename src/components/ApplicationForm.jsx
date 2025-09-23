@@ -125,6 +125,7 @@ const ApplicationForm = ({
   selectBulk,
   isWinner,
 }) => {
+  console.log(groupedData, "groupedData-=-=-=");
   const [selected, setSelected] = useState(data[0].name);
   const [sliderValue, setSliderValue] = useState([0, 35]);
   const [selectedStatus, setSelectedStatus] = useState(null);
@@ -170,8 +171,11 @@ const ApplicationForm = ({
   const [terminationDate, setTerminationDate] = useState("");
   const [firstAuctionDate, setFirstAuctionDate] = useState("");
   const [nextAuctionDate, setNextAuctionDate] = useState("");
-  console.log("editGroupCreation?.next_auction_date",editGroupCreation?.next_auction_date);
-  console.log("editAppplocation,",editApplication)
+  console.log(
+    "editGroupCreation?.next_auction_date",
+    editGroupCreation?.next_auction_date
+  );
+  console.log("editAppplocation,", editApplication);
   const [selectedSeries, setSelectedSeries] = useState(null);
   const [chequeStatus, setChequeStatus] = useState({
     status: "Realized",
@@ -188,7 +192,6 @@ const ApplicationForm = ({
   const [inputFields, setInputFields] = useState([
     { id: 1, value: "", file: null, lable: "" },
   ]);
-
   const getAllApplications = useSelector(
     (state) => getResourceCode(state, "getAllApplications")
     // (state) => state.resource.globalStore.getAllApplications
@@ -261,7 +264,7 @@ const ApplicationForm = ({
     }
   }, [selectedData]);
 
-  console.log(inputFields, "selectedData ApplicationForm");
+  console.log(editApplication, "edia aplication...");
 
   // const updated_tax = selectedData?.updated_tax || "[]";
   // let recentTaxDetails = [];
@@ -2736,7 +2739,6 @@ const ApplicationForm = ({
       Helpers.notifyError(e);
     }
   };
-  console.log(isWinner, "isWinner....");
   const handleRejected = async (inputValue) => {
     if (role !== "Senior Manager-Development") {
       Swal.fire({
@@ -2751,6 +2753,7 @@ const ApplicationForm = ({
       reject_app: true,
       reject_reason: inputValue,
     };
+    console.log(updatedRejectedData,"updatedRejectedData-=-==");
     setTriggerRejectedtAlert(false);
     try {
       const response = await dispatch(
@@ -3456,7 +3459,7 @@ const ApplicationForm = ({
       updated_by: role,
     };
     const formData = Helpers.createFormData(postData);
-    const Resource = isHRPath ? updateDynamicResource : createDynamicResource
+    const Resource = isHRPath ? updateDynamicResource : createDynamicResource;
     try {
       const response = await dispatch(
         Resource({
@@ -3572,9 +3575,9 @@ const ApplicationForm = ({
     if (editGroupCreation?.bid_range) {
       const savedRange = editGroupCreation.bid_range.split("-")?.map(Number);
       setSliderValue(savedRange);
-    }    
+    }
   }, [editGroupCreation]);
-console.log("editGroupCreation?.bid_range",editGroupCreation?.bid_range);
+  console.log("editGroupCreation?.bid_range", editGroupCreation?.bid_range);
 
   const updateGroupDetails = async () => {
     if (role === "admin") return;
@@ -3801,8 +3804,6 @@ console.log("editGroupCreation?.bid_range",editGroupCreation?.bid_range);
       selected !== "guarantor_details"
     ) {
       // handleGuarantorDetailsSubmit();
-    } else if (selected === "payment_paid_detail") {
-      handleCompletePayment();
     } else {
       console.log("Nothing is there!");
     }
@@ -4176,7 +4177,6 @@ console.log("editGroupCreation?.bid_range",editGroupCreation?.bid_range);
       }
     }
   };
-  console.log(editApplication, "updatedData");
   const handleCaseProceedingDetailsSubmit = async () => {
     const docs = {};
     inputFields.forEach((file, idx) => {
@@ -7511,7 +7511,7 @@ console.log("editGroupCreation?.bid_range",editGroupCreation?.bid_range);
                           name={"personal_surety_type"}
                           value={Helpers.transformString(
                             finalSuretyDetails?.personal_surety_type
-                          )}                       
+                          )}
                           onChange={handleChangeFinalSurety}
                         />
                       </Grid>
@@ -9583,7 +9583,9 @@ console.log("editGroupCreation?.bid_range",editGroupCreation?.bid_range);
                     xs={12}
                     sx={{ textAlign: "right" }}
                   >
-                    <TouchButton text={"Pay"} onClick={openPayModal} />
+                    {local.payment.includes(role) && (
+                      <TouchButton text={"Pay"} onClick={openPayModal} />
+                    )}
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <DateComponent
@@ -9745,7 +9747,7 @@ console.log("editGroupCreation?.bid_range",editGroupCreation?.bid_range);
                 >
                   <TableComponent
                     heading={paymentTrackHeading}
-                    rows={[editApplication[1]]}
+                    rows={[editApplication[0]]}
                     loading={loadingRedux}
                   />
                 </Grid>
@@ -10320,10 +10322,7 @@ console.log("editGroupCreation?.bid_range",editGroupCreation?.bid_range);
                     <DateComponent
                       isLabel
                       label={"Payment Due Date"}
-                      value={moment(editApplication[0]?.due_date).add(
-                        30,
-                        "days"
-                      )}
+                      value={moment(isWinner[0]?.due_date).add(30, "days")}
                       disabled
                     />
                   </Grid>
@@ -10331,7 +10330,7 @@ console.log("editGroupCreation?.bid_range",editGroupCreation?.bid_range);
                     <InputComponent
                       isLabel
                       label={"Payment Transaction Date"}
-                      value={moment(editApplication[1]?.trans_date)
+                      value={moment(editApplication[0]?.trans_date)
                         .utc()
                         .format("DD-MM-YYYY")}
                       size={"small"}
@@ -10341,7 +10340,7 @@ console.log("editGroupCreation?.bid_range",editGroupCreation?.bid_range);
                     <InputComponent
                       isLabel
                       label={"Chit ID"}
-                      value={editApplication[0]?.chit_id}
+                      value={isWinner[0]?.chit_id}
                       size={"small"}
                     />
                   </Grid>
@@ -10349,7 +10348,7 @@ console.log("editGroupCreation?.bid_range",editGroupCreation?.bid_range);
                     <InputComponent
                       isLabel
                       label={"Member Name"}
-                      value={editApplication[0]?.full_name}
+                      value={isWinner[0]?.full_name}
                       size={"small"}
                     />
                   </Grid>
@@ -10357,7 +10356,7 @@ console.log("editGroupCreation?.bid_range",editGroupCreation?.bid_range);
                     <InputComponent
                       isLabel
                       label={"Lot No"}
-                      value={editApplication[1]?.lot_no}
+                      value={editApplication[0]?.lot_no || isWinner[0]?.lot_no}
                       size={"small"}
                     />
                   </Grid>
@@ -10365,7 +10364,7 @@ console.log("editGroupCreation?.bid_range",editGroupCreation?.bid_range);
                     <InputComponent
                       isLabel
                       label={"Auction No"}
-                      value={editApplication[0]?.auction_no}
+                      value={isWinner[0]?.auction_no}
                       size={"small"}
                     />
                   </Grid>
@@ -10373,9 +10372,7 @@ console.log("editGroupCreation?.bid_range",editGroupCreation?.bid_range);
                     <InputComponent
                       isLabel
                       label={"Prized Amount"}
-                      value={Helpers.priceFormate(
-                        editApplication[0]?.prize_amount
-                      )}
+                      value={Helpers.priceFormate(isWinner[0]?.prize_amount)}
                       size={"small"}
                     />
                   </Grid>
@@ -10384,7 +10381,7 @@ console.log("editGroupCreation?.bid_range",editGroupCreation?.bid_range);
                       isLabel
                       label={"GST"}
                       value={Helpers.priceFormate(
-                        editApplication[0]?.company_commission
+                        isWinner[0]?.company_commission
                       )}
                       size={"small"}
                     />
@@ -10394,8 +10391,8 @@ console.log("editGroupCreation?.bid_range",editGroupCreation?.bid_range);
                       isLabel
                       label={"Settlement Amount"}
                       value={
-                        JSON.parse(editApplication[1]?.personal_surety_value)
-                          ?.guarantee_values?.monthly_income
+                        JSON.parse(editApplication[0]?.personal_surety_value)
+                          ?.guarantee_values?.monthly_income || "0"
                       }
                       size={"small"}
                     />
@@ -10404,7 +10401,7 @@ console.log("editGroupCreation?.bid_range",editGroupCreation?.bid_range);
                     <InputComponent
                       isLabel
                       label={"Due Amount"}
-                      value={Helpers.priceFormate(editApplication[0]?.ins_due)}
+                      value={Helpers.priceFormate(isWinner[0]?.ins_due)}
                       size={"small"}
                     />
                   </Grid>
@@ -10413,13 +10410,12 @@ console.log("editGroupCreation?.bid_range",editGroupCreation?.bid_range);
                       isLabel
                       label={"Amount Paid"}
                       value={Helpers.priceFormate(
-                        editApplication[1]?.paying_amount
+                        editApplication[0]?.paying_amount
                       )}
                       size={"small"}
                     />
                   </Grid>
-                  {(role === "Senior Manager-Payment" ||
-                    role === "General Manager-Payment") && (
+                  {role === "Senior Manager-Payment" && (
                     <>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <DateComponent
@@ -10428,7 +10424,7 @@ console.log("editGroupCreation?.bid_range",editGroupCreation?.bid_range);
                           name={"withdrawan_date"}
                           value={
                             editApplication?.withdrawan_date ||
-                            editApplication[1]?.withdrawan_date
+                            editApplication[0]?.withdrawan_date
                           }
                           onChange={handleApplicationEdit}
                         />
@@ -10442,12 +10438,27 @@ console.log("editGroupCreation?.bid_range",editGroupCreation?.bid_range);
                           name={"payment_status"}
                           value={
                             editApplication?.payment_status ||
-                            editApplication[1]?.payment_status
+                            editApplication[0]?.payment_status
                           }
                           onChange={handleApplicationEdit}
                         />
                       </Grid>
                     </>
+                  )}
+                  {editApplication[0]?.payment_status ===
+                    "Final Level Approved" && (
+                    <Grid
+                      item
+                      xs={12}
+                      py={4}
+                      container
+                      justifyContent="flex-end"
+                    >
+                      <TouchButton
+                        text="Update"
+                        onClick={handleCompletePayment}
+                      />
+                    </Grid>
                   )}
                 </Grid>
               )}
@@ -13492,7 +13503,6 @@ console.log("editGroupCreation?.bid_range",editGroupCreation?.bid_range);
                           value={Helpers.transformString(
                             finalPaymentSurety.final_surety_type
                           )}
-                         
                           onChange={handleFinalSurety}
                         />
                       </Grid>
@@ -14120,7 +14130,7 @@ console.log("editGroupCreation?.bid_range",editGroupCreation?.bid_range);
                                     name={"is_salary_slip"}
                                     value={Helpers.toCapitalize(
                                       finalPaymentSurety.is_salary_slip
-                                    )}                      
+                                    )}
                                     data={local.dropdown}
                                     onChange={handleFinalSurety}
                                   />
@@ -17813,7 +17823,9 @@ console.log("editGroupCreation?.bid_range",editGroupCreation?.bid_range);
                   selectedData={
                     modalConfig.type === "ceo1"
                       ? selectedSeries
-                      : isWinner
+                      : modalConfig.type === "pay"
+                      ? editApplication[0]
+                      : editApplication
                   }
                 />
               )}
@@ -17890,17 +17902,23 @@ console.log("editGroupCreation?.bid_range",editGroupCreation?.bid_range);
             </Grid>
           </Grid>
           <Grid item xl={7} lg={7} md={7} sm={4} xs={4}>
-            {!isAddTaxDetailsOpen && (
-              <NavigationButton
-                currentIndex={currentIndex}
-                totalIndex={data?.length}
-                setSelected={setSelected}
-                data={data}
-                validateFields={validateFields}
-                selectedData={selectedData}
-                gridRef={gridRef}
-              />
-            )}
+            {!isAddTaxDetailsOpen &&
+              (selected !== "auction_basic_details" &&
+              selected !== "winner_details" &&
+              selected !== "participants_details" &&
+              selected !== "special_member_permissions" &&
+              selected !==
+                "auction_rejected_tender") && (
+                  <NavigationButton
+                    currentIndex={currentIndex}
+                    totalIndex={data?.length}
+                    setSelected={setSelected}
+                    data={data}
+                    validateFields={validateFields}
+                    selectedData={selectedData}
+                    gridRef={gridRef}
+                  />
+                )}
           </Grid>
           <Grid item xl={4.2} lg={4.2} md={4.2} sm={6.7} xs={6.7}>
             {selected !== "group_basic_details" &&
@@ -17926,6 +17944,11 @@ console.log("editGroupCreation?.bid_range",editGroupCreation?.bid_range);
               selected !== "suit_case_details" &&
               selected !== "case_proceeding_details" &&
               selected !== "auction_basic_details" &&
+              selected !== "winner_details" &&
+              selected !== "participants_details" &&
+              selected !== "auction_rejected_tender" &&
+              selected !== "special_member_permissions" &&
+              selected !== "payment_paid_detail" &&
               selected !== "records" && (
                 <>
                   {!isAddTaxDetailsOpen &&
