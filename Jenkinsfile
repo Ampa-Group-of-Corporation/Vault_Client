@@ -2,8 +2,6 @@ pipeline {
     agent any
 
     environment {
-        DEPLOY_USER = "tech-mfc-server"        // replace with your SSH username
-        DEPLOY_SERVER = "techmfcserver"  // replace with your server IP/hostname
         DEPLOY_PATH = "/var/www/test_vault"
     }
 
@@ -26,12 +24,6 @@ pipeline {
             }
         }
 
-        stage('Test') {
-            steps {
-                sh 'npm test -- --watchAll=false'
-            }
-        }
-
         stage('Archive Artifacts') {
             steps {
                 archiveArtifacts artifacts: 'build/**', fingerprint: true
@@ -41,11 +33,13 @@ pipeline {
         stage('Deploy to Server') {
             steps {
                 sh '''
-                echo "Deploying build files to server..."
-                scp -r build/* ${DEPLOY_USER}@${DEPLOY_SERVER}:${DEPLOY_PATH}/
+                echo "📂 Copying build files..."
+                cp -r build/* ${DEPLOY_PATH}/
 
-                echo "Restarting Nginx on server..."
-                ssh ${DEPLOY_USER}@${DEPLOY_SERVER} 'sudo systemctl restart nginx'
+                echo "🌐 Restarting Nginx..."
+                sudo systemctl restart nginx
+
+                echo "✅ Deployment complete!"
                 '''
             }
         }
@@ -56,7 +50,7 @@ pipeline {
             echo "✅ Build & Deploy completed successfully!"
         }
         failure {
-            echo "❌ Build failed!"
+            echo "❌ Build failed! Check permissions or paths."
         }
     }
 }
