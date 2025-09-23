@@ -1,16 +1,15 @@
-import { Box, Grid, Card, Modal, Dialog, Button } from "@mui/material";
-import React, { Fragment, useEffect, useRef, useState } from "react";
+import { Box, Grid, Card, Modal } from "@mui/material";
+import React, {  useEffect, useState } from "react";
 import { background_color } from "../../utills/style";
 import DropDown from "../../components/DropDown";
 import TableComponent from "../../components/TableComponent";
 import ApplicationForm from "../../components/ApplicationForm";
-import { FaRegAddressBook, FaRegUser, FaTaxi } from "react-icons/fa";
+import { FaRegAddressBook, FaRegUser } from "react-icons/fa";
 import { LiaBalanceScaleRightSolid } from "react-icons/lia";
 import { GrDocument, GrDocumentStore } from "react-icons/gr";
 import DateComponent from "../../components/DateComponent";
 import TouchButton from "../../components/Buttons/TouchButton";
 import ModalComponent from "../../components/ModalComponent";
-import Loader from "../../components/loader/Loader";
 import Swal from "sweetalert2";
 import Cookies from "universal-cookie";
 import moment from "moment";
@@ -20,7 +19,6 @@ import {
   getResourceCode,
 } from "../../redux/resourceSlice";
 import { Link } from "react-router-dom";
-import GetSingleChit from "./GetSingleChit";
 import TooltipHover from "../../utills/Tooltip";
 import Helpers from "../../utills/Helpers";
 
@@ -366,7 +364,7 @@ const Dashboard = () => {
               onClose={() => setAdminOpen(false)}
               selectedProp="seriesCretion"
               selectedData={selectedAdmin}
-              width={"400px"}
+              width={"600px"}
               update={getGroups}
             />
           )}

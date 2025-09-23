@@ -123,8 +123,9 @@ const Application = () => {
       : []),
   ];
 
-  const getAllChits = useSelector((state) =>
-    getResourceCode(state, "getAllChits")
+  const getAllChits = useSelector(
+    (state) => getResourceCode(state, "getAllChits")
+    // state.resource.globalStore.getAllChits
   );
   const getTransferedApplications = useSelector((state) =>
     getResourceCode(state, "getAllTransferedApplications")
@@ -196,16 +197,6 @@ const Application = () => {
       dispatch(fetchDynamicResource({ resourceType: "getAllChits" }));
     }
   }, [dispatch, getAllChits]);
-
-  useEffect(() => {
-    if (!getTransferedApplications) {
-      dispatch(
-        fetchDynamicResource({
-          resourceType: "getAllTransferedApplications",
-        })
-      );
-    }
-  }, [dispatch, getTransferedApplications]);
 
   const branchList = getAllBranch?.branches?.map((item) => ({
     id: item?.id,
@@ -303,6 +294,42 @@ const Application = () => {
         ...prevState,
         searchFilter: searchValue.toLowerCase(),
       }));
+    }
+  };
+
+  const handleTransferApproved = async (id) => {
+    const PostData = {
+      updated_by: role,
+      ...(role === "General Manager-Development"
+        ? { transfer_first_approval: true }
+        : role === "Senior Manager-Development"
+        ? { transfer_final_approval: true }
+        : null),
+    };
+    const response = await dispatch(
+      createDynamicResource({
+        resourceType:
+          role === "General Manager-Development"
+            ? "transferFirstApproval"
+            : role === "Senior Manager-Development"
+            ? "transferFinalApproval"
+            : null,
+        params: {
+          applicant_id: id,
+        },
+        data: PostData,
+      })
+    );
+    if (response?.payload?.data?.status === 200) {
+      setModalOpen(false);
+      setModalType("");
+      await dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllTransferedApplications",
+        })
+      );
+    } else {
+      console.error("Failed to approve transfer");
     }
   };
 
@@ -490,9 +517,8 @@ const Application = () => {
     setModalOpen(true);
   };
 
-  const openRemovalModal = (rowData) => {
+  const openRemovalModal = () => {
     setModalType("removal");
-    setSelectedRowData(rowData);
     setModalOpen(true);
   };
 
@@ -732,7 +758,7 @@ const Application = () => {
     modalType === "transfer"
       ? "transferCreation"
       : modalType === "removal"
-      ? "suitRemovalCreation"
+      ? "removalCreation"
       : modalType === "surety"
       ? "suretyCreation"
       : "";
@@ -1027,11 +1053,22 @@ const Application = () => {
                   <TableComponent
                     heading={local.removalCreation}
                     rows={removalFilter}
-                    selectedData={openRemovalModal}
+                    selectedData={handleApprovalOpen}
                     loading={loadingRedux}
                     openModal
                     style={{ marginTop: 1 }}
                   />
+                  <Box>
+                    <ModalComponent
+                      title={"Application Removal"}
+                      open={selectedRemoval}
+                      onClose={() => setSelectedRemoval(false)}
+                      selectedProp="suitRemovalCreation"
+                      selectedData={selectedRemoval}
+                      width={"650px"}
+                      // update={getRemoval}
+                    />
+                  </Box>
                 </Box>
               )}
               {selected === 4 && (
@@ -1152,17 +1189,18 @@ const Application = () => {
       </Card>
       <ModalComponent
         transferedByName={separatedData}
-        dropDownData={[chitIds,getTransferedApplications]}
+        dropDownData={chitIds}
         applications={applications}
         open={modalOpen}
         selectedData={selectedRowData}
         onClose={closeModal}
         selectedProp={selectedProp}
+        onSubmit={() => handleTransferApproved(selectedRowData?.applicant_id)}
         title={
           modalType === "transfer"
             ? "Transfer Details"
             : modalType === "removal"
-            ? "Application Removal"
+            ? "Removal Details"
             : modalType === "surety"
             ? "Surety Details"
             : ""
