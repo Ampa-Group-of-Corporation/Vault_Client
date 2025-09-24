@@ -25,6 +25,7 @@ import moment from "moment";
 export default function Paid() {
   const [showForm, setShowForm] = useState(false);
   const [selectedRowData, setSelectedRowData] = useState(null);
+  const [isWinner,setIsWinner] = useState(null)
   const [modalOpen, setModalOpen] = useState(false);
   const [modalType, setModalType] = useState("");
   const loading = useSelector((state) => state.resource.loading);
@@ -277,8 +278,8 @@ export default function Paid() {
     const paymentCharge = getPaymentCharge?.data?.filter(
       (item) => rowData?.applicant_id === item.applicant_id
     );
-
-    setSelectedRowData([...winnerDetails, ...paymentCharge]);
+    setIsWinner(winnerDetails)
+    setSelectedRowData(paymentCharge);
     setShowForm(true);
   };
   const closeModal = () => {
@@ -418,6 +419,7 @@ export default function Paid() {
                   modalForm
                   openTransferModal={openTransferModal}
                   back={backwardModal}
+                  isWinner={isWinner}
                   updateData={updateData}
                   setShowForm={setShowForm}
                 />

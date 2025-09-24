@@ -77,7 +77,7 @@ class Helpers {
       C: 10000000,
       c: 10000000,
     };
-    const match = chitId.match(/^MC(\d+(\.\d+)?)([A-Za-z])\/.*/);
+    const match = chitId?.match(/^MC(\d+(\.\d+)?)([A-Za-z])\/.*/);
     if (match) {
       const numericPart = parseFloat(match[1]);
       const unit = match[3];

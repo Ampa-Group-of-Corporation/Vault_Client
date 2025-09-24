@@ -53,7 +53,6 @@ const ModalComponent = ({
   onPrint,
   setShowForm,
 }) => {
-  console.log(dropDownData, "dropDownData-=-=-=");
   const [seriesCreation, setSeriesCreation] = useState({
     chit_id: "",
     amount: "",
@@ -130,7 +129,6 @@ const ModalComponent = ({
     banking_status: "",
   };
   const [bankDetails, setBankDetails] = useState(initialBankData);
-  console.log(selectedData, "selectedData-=-=--=");
   const [paymentFees, setPaymentFees] = useState({
     trans_date: selectedData?.trans_date || "",
     mode_of_pay: selectedData?.mode_of_pay || "",
@@ -507,8 +505,6 @@ const ModalComponent = ({
       [name]: numberFields.includes(name) ? Number(value) || 0 : value,
     }));
   };
-
-
   const handlePaymentFeesSub = async () => {
     const payload = {
       trans_date: paymentFees?.trans_date,
@@ -840,7 +836,7 @@ const ModalComponent = ({
         const receivedAmount = filteredApplication?.installment_dues?.reduce(
           (sum, item) => {
             if (item.ins_paid === "paid") {
-              return sum + Number(item.ins_due || 0);
+              return sum + (item.ins_due || 0);
             }
             return sum;
           },
@@ -967,7 +963,7 @@ const ModalComponent = ({
           const chitAmount = Helpers.convertValue(filteredApplication.chit_id);
           const receivedAmount = filteredApplication?.installment_dues?.reduce(
             (sum, item) =>
-              item.ins_paid === "paid" ? sum + Number(item.ins_due || 0) : sum,
+              item.ins_paid === "paid" ? sum + (item.ins_due || 0) : sum,
             0
           );
           const remainingAmount = chitAmount - receivedAmount;
@@ -1107,20 +1103,13 @@ const ModalComponent = ({
       setConvertAmount(0);
       return;
     }
+
     const alphabets = value.match(/[a-zA-Z]/g) || [];
-
     if (alphabets.length > 1) return;
-
-    if (
-      alphabets.length === 1 &&
-      !["K", "L", "C", "B", "M"].includes(alphabets[0].toUpperCase())
-    ) {
-      return;
-    }
 
     setSeriesCreation((prev) => ({
       ...prev,
-      chit_id: value.toUpperCase(),
+      chit_id: value,
       monthly_due: "",
     }));
 
@@ -1591,7 +1580,7 @@ const ModalComponent = ({
       return null;
     }
 
-    if (
+      if (
       selectedProp === "auction_winner_details" &&
       role === "Senior Manager-Auction"
     ) {
@@ -1756,13 +1745,12 @@ const ModalComponent = ({
     } else if (
       selectedProp === "PaymentEntryCreation" &&
       !selectedData?.payment_first_approval &&
-      !selectedData?.payment_final_approval &&
-      (role === "Assistant Manager-Payment" || role === "Associates-Payment")
+      !selectedData?.payment_final_approval
     ) {
       return "Save";
     }
 
-    if (selectedProp === "auction_winner_details") {
+      if (selectedProp === "auction_winner_details") {
       if (role === "General Manager-Auction") {
         return "First Approve";
       }
@@ -1815,6 +1803,7 @@ const ModalComponent = ({
   };
 
   const getCancelAction = (selectedProp) =>
+    
     selectedProp === "auction_winner_details"
       ? rejectSubmit
       : selectedProp === "transferCreation"
@@ -1892,7 +1881,6 @@ const ModalComponent = ({
     } else if (selectedProp === "PaymentEntryCreation") {
       return handlePaymentFeesSub;
     }
-
     return (
       {
         auction_winner_details: onSubmit,
@@ -1978,6 +1966,10 @@ const ModalComponent = ({
         consentValue,
       is_consent_approved: true,
     };
+    if (!Boolean(consentValue)){
+      Helpers.notifyError("Please Fill the Consent Letter...")
+      return ;
+    }
     try {
       const response = await dispatch(
         updateDynamicResource({
@@ -3552,19 +3544,6 @@ const ModalComponent = ({
                       Employee Chit
                     </p>
                   </div>
-                  <div>
-                    <p
-                      style={{
-                        color: "#fff",
-                        fontSize: "12px",
-                        fontFamily: "garet",
-                        margin: 5,
-                      }}
-                    >
-                      Note : Click the employee chit, whether the chit is
-                      creating for employees alone.
-                    </p>
-                  </div>
                 </Grid>
               </Grid>
             )}
@@ -3705,16 +3684,6 @@ const ModalComponent = ({
                     value={selectedData?.chit_id}
                   />
                 </Grid>
-                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                  <InputComponent
-                    label={"Lot No"}
-                    isLabel
-                    size={"small"}
-                    name={"lot_no"}
-                    value={selectedData?.lot_no}
-                    disabled
-                  />
-                </Grid>
                 <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                   <TextAreaComponent
                     textAreaLabel={"Canvasser Comment"}
@@ -3732,7 +3701,6 @@ const ModalComponent = ({
                     value={selectedValue}
                     onChange={(e) => setSelectedValue(e.target.value)}
                     style={{ height: "250px" }}
-                    disabled
                   />
                 </Grid>
               </Grid>
@@ -3775,16 +3743,6 @@ const ModalComponent = ({
                     label={"Chit Id"}
                     name={"chit_id"}
                     value={selectedData?.chit_id}
-                  />
-                </Grid>
-                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                  <InputComponent
-                    label={"Lot No"}
-                    isLabel
-                    size={"small"}
-                    name={"lot_no"}
-                    value={selectedData?.lot_no}
-                    disabled
                   />
                 </Grid>
                 <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -3837,16 +3795,6 @@ const ModalComponent = ({
                     label={"Chit Id"}
                     name={"chit_id"}
                     value={selectedData[0]?.chit_id}
-                  />
-                </Grid>
-                <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                  <InputComponent
-                    label={"Lot No"}
-                    isLabel
-                    size={"small"}
-                    name={"lot_no"}
-                    value={selectedData[0]?.lot_no}
-                    disabled
                   />
                 </Grid>
                 {selectedData[1] === "Payment" && (
