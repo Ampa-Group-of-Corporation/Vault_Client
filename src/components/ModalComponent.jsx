@@ -508,7 +508,6 @@ const ModalComponent = ({
     }));
   };
 
-  console.log(selectedData,"selected dta////")
 
   const handlePaymentFeesSub = async () => {
     const payload = {

@@ -555,7 +555,7 @@ const TableComponent = ({
                         }}
                         align="left"
                       >
-                        {Helpers.transform(item.head) === "_id" ? (
+                        {Helpers.transform(item.head) === "id" ? (
                           <div
                             style={{
                               display: "flex",
