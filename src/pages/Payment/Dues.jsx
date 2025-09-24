@@ -33,6 +33,7 @@ export default function Dues() {
   const [showForm, setShowForm] = useState(false);
   const [installment, setIntallment] = useState([]);
   const [selectedRowData, setSelectedRowData] = useState(null);
+  const [winnerDetails, setWinnerDetails] = useState([]);
   const loading = useSelector((state) => state.resource.loading);
   const [hoverIndex, setHoverIndex] = useState(null);
   const getAllChits = useSelector(
@@ -131,10 +132,22 @@ export default function Dues() {
     }
   }, [dispatch, getPaymentCharge]);
 
+  console.log(getPaymentCharge?.data, "getPaymentCharge");
+
+  const isWinner = application?.filter((e) => e?.is_auction_winner === true);
+  
   const duesHeading = [
     {
       id: 2,
-      head: "branch",
+      head: "applicant_id",
+      transform: (e) => {
+        let auctionNum;
+        auctionNum = isWinner?.find(
+          (winner) => winner.applicant_id === e
+        )?.branch;
+        return auctionNum;
+      },
+      change: () => "Branch",
     },
     {
       id: 3,
@@ -210,11 +223,26 @@ export default function Dues() {
     },
     {
       id: 9,
-      head: "surety_details",
+      head: "applicant_id",
       transform: (e) => {
-        return Helpers.transformString(e?.final_surety_status);
+        let auctionNum;
+        auctionNum = isWinner?.find((winner) => winner.applicant_id === e)
+          ?.surety_details?.final_surety_status;
+        return Helpers.transformString(auctionNum);
       },
       change: () => "Surety Status",
+    },
+    {
+      id: 9,
+      head: "applicant_id",
+      transform: (e) => {
+        let auctionNum;
+        auctionNum = getPaymentCharge?.data?.find(
+          (winner) => winner.applicant_id === e
+        );
+        return auctionNum?.payment_status || "Patment Not Initiated";
+      },
+      change: () => "Payment Status",
     },
   ];
 
@@ -226,15 +254,14 @@ export default function Dues() {
     const paymentCharge = getPaymentCharge?.data?.filter(
       (item) => rowData?.applicant_id === item.applicant_id
     );
-
-    setSelectedRowData([...winnerDetails, ...paymentCharge]);
+    setWinnerDetails(winnerDetails);
+    if (paymentCharge.length === 0) {
+      setSelectedRowData(winnerDetails);
+    } else {
+      setSelectedRowData(paymentCharge);
+    }
     setShowForm(true);
   };
-  const isWinner = application?.filter(
-    (e) =>
-      e?.is_auction_winner === true &&
-      Boolean(e?.surety_details?.final_surety_status)
-  );
 
   const applicationChitMatch = isWinner?.filter((e) => {
     const chitIdMatch = filterState?.filteredall
@@ -291,6 +318,7 @@ export default function Dues() {
       name: "payment_track",
     },
   ];
+
   return (
     <div>
       <Card
@@ -386,6 +414,7 @@ export default function Dues() {
                   hoverIndex={hoverIndex}
                   setHoverIndex={setHoverIndex}
                   selectedData={selectedRowData}
+                  isWinner={winnerDetails}
                   modalForm
                   openTransferModal
                   // getInstallment={installment}

@@ -25,10 +25,12 @@ const Login = () => {
 
   const handlechange = (e) => {
     const { name, value } = e.target;
+    console.log(value, "input");
+    
 
     if (name === "emp_id") {
-      if (!/^\d*$/.test(value)) return;
-      if (value.length > 5) return;
+      // if (!/^\d*$/.test(value)) return;
+      // if (value.length > 5) return;
     }
     if (name === "pwd") {
       if (!/^[A-Za-z0-9@$&*#]*$/.test(value)) return;
@@ -87,7 +89,7 @@ const Login = () => {
         httpOnly: false,
         secure: process.env.NODE_ENV === "production", // HTTPS only in production
         sameSite: "strict",
-        maxAge: 60 * 60 * 24,
+        maxAge: 60 * 60 * 8, // 8 hours
       };
 
       if (response.status === 200) {
@@ -125,7 +127,7 @@ const Login = () => {
 
   if (!fontLoaded) return <Loader />;
   const handleLogInSubmit = async (e) => {
-    // e.preventDefault();
+    // if (e) e.preventDefault();
     setLoading(true);
 
     if (state.emp_id.trim() === "" && state.pwd.trim() === "") {
@@ -259,7 +261,7 @@ const Login = () => {
 
   const handleKeyPress = (e) => {
     if (e.key === "Enter") {
-      e.preventDefault();
+      // e.preventDefault();
       handleLogInSubmit(e);
     }
   };

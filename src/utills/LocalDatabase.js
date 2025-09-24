@@ -247,6 +247,10 @@ const modeOfPayment = [
   { id: 4, name: "IMPS" },
   { id: 5, name: "Prize Money Adjustment" },
 ];
+const suitModeOfPayment = [
+  { id: 1, name: "Cash" },
+  { id: 2, name: "Cheque" }
+];
 const recoveryType = [
   { id: 1, name: "Amount by Court" },
   { id: 2, name: "Amount by Register Office" },
@@ -583,12 +587,12 @@ const suitRecoveryHeading = [
       return (e = "S.No");
     },
   },
-  { id: 2, head: "case_no" },
+  { id: 2, head: "applicant_id" },
   { id: 3, head: "chit_id" },
-  { id: 4, head: "ticket_no" },
-  { id: 5, head: "name" },
-  { id: 6, head: "amount" },
-  { id: 7, head: "status" },
+  { id: 4, head: "lot_no" },
+  { id: 5, head: "full_name" },
+  { id: 6, head: "recovery_charge" },
+  { id: 7, head: "suit_status" },
 ];
 
 const formattedData = [
@@ -1030,4 +1034,5 @@ export default {
   allState,
   mainType,
   suitRecoveryHeading,
+  suitModeOfPayment
 };

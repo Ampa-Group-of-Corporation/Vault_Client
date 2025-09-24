@@ -26,6 +26,10 @@ const SuitRemoval = () => {
     const getTransferedApplications = useSelector((state) =>
       getResourceCode(state, "getAllTransferedApplications")
     );
+  const [currentPage, setCurrentPage] = useState(1);
+  const [currentRowPage, setCurrentRowPage] = useState(5);
+  const [rowsPerPage, setRowsPerPage] = useState(5);
+
   const getAllChits = useSelector(
     (state) => state.resource.globalStore.getAllChits
   );
@@ -62,6 +66,23 @@ const SuitRemoval = () => {
   };
   const handleCloseModal = () => {
     setModelCreation(false);
+  };
+
+  const handleCurrentPage = (currentPage) => {
+    setCurrentPage(currentPage);
+  };
+  const handleCurrentRowPage = (currentPage) => {
+    setCurrentRowPage(currentPage);
+  };
+  const handlePageChange = (newPage) => {
+    setCurrentPage(newPage);
+    handleCurrentPage(newPage);
+  };
+
+  const handleRowsPerPageChange = (newRowsPerPage) => {
+    setRowsPerPage(newRowsPerPage);
+    setCurrentPage(1);
+    handleCurrentRowPage(newRowsPerPage);
   };
 
   useEffect(() => {
@@ -248,6 +269,12 @@ const SuitRemoval = () => {
           selectedData={handleApprovalOpen}
           openModal
           style={{ marginTop: 1 }}
+          getTotalPage={handleCurrentPage}
+          getTotalRowPage={handleCurrentRowPage}
+          onPageChange={handlePageChange}
+          onRowsPerPageChange={handleRowsPerPageChange}
+          initialCurrentPage={currentPage}
+          initialRowsPerPage={rowsPerPage}
         />
       </Box>
       <ModalComponent

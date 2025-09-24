@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import TableComponent from "../../components/TableComponent";
 import { Box, Button, Card, Grid } from "@mui/material";
 import DropDown from "../../components/DropDown";
-import  instance  from "../../utills/instance";
+import instance from "../../utills/instance";
 import Loader from "../../components/loader/Loader";
 import { toast } from "react-toastify";
 import moment from "moment";
@@ -21,6 +21,12 @@ const Completed = () => {
   const [allAuctions, setAllAuctions] = useState([]);
   const [chits, setChits] = useState([]);
   const [selectedAuctionWinner, setSelectedAuctionWinner] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [currentRowPage, setCurrentRowPage] = useState(5);
+  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [winnerDetails, setWinnerdetails] = useState([]);
+  const [getAllParticipants, setGetAllParticipants] = useState([]);
+  const [rejectedParticipants, setRejectedParticipants] = useState([]);
   const getAllChits = async () => {
     try {
       const response = await instance.get("getAllChits");
@@ -135,7 +141,25 @@ const Completed = () => {
   const getAuctionItem = (row) =>
     filteredData?.find((item) => row === item.auction_id);
   const heading = [
-    { id: 1, head: "id", change: (e) => "S.No", transform: (e, i) => i },
+    {
+      id: 1,
+      head: "id",
+      change: () => (
+        <div onClick={(event) => event.stopPropagation()}>
+          <span>S.No</span>
+        </div>
+      ),
+      transform: (value, index) => {
+        const serialNo = (currentPage - 1) * currentRowPage + index + 1;
+        console.log("serialNo", serialNo);
+
+        return (
+          <div onClick={(event) => event.stopPropagation()}>
+            <span>{serialNo}</span>
+          </div>
+        );
+      },
+    },
     { id: 2, head: "chit_id" },
     { id: 3, head: "auction_no" },
     { id: 4, head: "auction_winner" },
@@ -163,6 +187,23 @@ const Completed = () => {
     },
     { id: 7, head: "auction_status" },
   ];
+
+  const handleCurrentPage = (currentPage) => {
+    setCurrentPage(currentPage);
+  };
+  const handleCurrentRowPage = (currentPage) => {
+    setCurrentRowPage(currentPage);
+  };
+  const handlePageChange = (newPage) => {
+    setCurrentPage(newPage);
+    handleCurrentPage(newPage);
+  };
+
+  const handleRowsPerPageChange = (newRowsPerPage) => {
+    setRowsPerPage(newRowsPerPage);
+    setCurrentPage(1);
+    handleCurrentRowPage(newRowsPerPage);
+  };
 
   const auction_details_arr = [
     {
@@ -272,13 +313,8 @@ const Completed = () => {
       id: 1,
       head: "_id",
       change: (e) => "S.No",
-      //   ,transform:(e,i)=>{
-      //     return(
-      //     <div style={{display:'flex'}}>
-      //  <CheckBoxComponent size={"small"}/> {i}</div>
-      //  )}
     },
-    { id: 2, head: "applicant_id" },
+    { id: 2, head: "lot_no" },
     { id: 3, head: "chit_id" },
     { id: 4, head: "branch" },
     { id: 5, head: "auction_no" },
@@ -292,18 +328,15 @@ const Completed = () => {
     { id: 7, head: "bid_amount" },
   ];
   const winner_heading = [
-    // { id: 1, head: "winner_id", change: (e) => "S.No" },
     { id: 1, head: "full_name" },
-    { id: 2, head: "applicant_id" },
-    // { id: 3, head: "chit_amount" },
+    { id: 7, head: "auction_no" },
+    { id: 2, head: "lot_no" },
     { id: 3, head: "prize_amount" },
-    { id: 4, head: "net_dividend" },
-    { id: 5, head: "net_due", transform: (e) => (e ? e : "0") },
-    { id: 6, head: "status" },
+    { id: 4, head: "bid_amount" },
+    { id: 5, head: "total_dividend" },
+    { id: 6, head: "winner_status" },
   ];
-  const [winnerDetails, setWinnerdetails] = useState([]);
-  const [getAllParticipants, setGetAllParticipants] = useState([]);
-  const [rejectedParticipants, setRejectedParticipants] = useState([]);
+
   const groupedValues = {
     participants: [...getAllParticipants],
     rejected: [...rejectedParticipants],
@@ -326,6 +359,7 @@ const Completed = () => {
                   data={chits}
                   isSearch
                   value={dropDownValue}
+                  testid="dropdown-component"
                   onChange={(e) => {
                     setLoading(true);
                     if (e.target.value) {
@@ -360,13 +394,18 @@ const Completed = () => {
                 </div>
               </Grid>
             </Grid>
-
             <Box sx={{ paddingTop: "8px" }}>
               <TableComponent
                 heading={heading}
                 rows={filteredData}
                 openModal
                 selectedData={getSelectedAuctionDetails}
+                getTotalPage={handleCurrentPage}
+                getTotalRowPage={handleCurrentRowPage}
+                onPageChange={handlePageChange}
+                onRowsPerPageChange={handleRowsPerPageChange}
+                initialCurrentPage={currentPage}
+                initialRowsPerPage={rowsPerPage}
               />
             </Box>
           </>

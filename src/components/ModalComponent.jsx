@@ -778,7 +778,6 @@ const ModalComponent = ({
   const getCancelText = (selectedProp, role) => {
     const suitRemoveProps = selectedData ? Object.keys(selectedData).length : 0;
     const specialCases = {
-      auction_winner_details: "Rejected",
       suretyCreation: "ReConsider",
     };
     return specialCases[selectedProp] ?? "Cancel";
@@ -888,6 +887,10 @@ const ModalComponent = ({
         consentValue,
       is_consent_approved: true,
     };
+    if (!Boolean(consentValue)){
+      Helpers.notifyError("Please Fill the Consent Letter...")
+      return ;
+    }
     try {
       const response = await dispatch(
         updateDynamicResource({

@@ -145,7 +145,7 @@ const FileUpload = ({
     "Driving License": "driving_license",
     "Voter ID": "voter_id",
     "Smart Card": "smart_card",
-    "Sign Img*": "signature",
+    "Signature Img*": "signature",
     "Passport": "passport",
     "Registration Document": "registration_doc",
     "PSO Document": "pso_doc",

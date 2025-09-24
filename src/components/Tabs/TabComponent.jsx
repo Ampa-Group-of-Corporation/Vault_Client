@@ -75,11 +75,10 @@ const TabComponent = ({ data, setSelected, selected, variable }) => {
   };
   useEffect(() => {
     const cachedValue = cookies.get("selectedValue");
-
     if (cachedValue) {
       setSelected(parseInt(cachedValue, 10));
     }
-  }, []);
+  }, [value]);
 
   useEffect(() => {
     if (selected) {

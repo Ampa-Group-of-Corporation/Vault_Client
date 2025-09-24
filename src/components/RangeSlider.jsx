@@ -10,7 +10,7 @@ import { background_color } from "../utills/style";
 const IOSSlider = styled(Slider)(({ theme }) => ({
   color: "#FFFFFF",
   height: 20,
-  marginLeft:-16,
+  marginLeft: -16,
   width: 250,
   "& .MuiSlider-thumb": {
     height: 22,
@@ -48,13 +48,21 @@ function ValueLabelComponent(props) {
   );
 }
 
-export default function RangeSlider({ onChange, rangeLabel, rangeStyle, sliderValue }) {
-  
-  const [value, setValue] = useState(sliderValue);
+export default function RangeSlider({
+  onChange,
+  rangeLabel,
+  rangeStyle,
+  sliderValue,
+}) {
+  const [value, setValue] = useState([0, 35]);
 
   const handleSliderChange = (event, newValue) => {
-    setValue(newValue);
-    onChange && onChange(event, newValue);
+    const minVal = Math.max(0, Math.min(newValue[0], 35));
+    const maxVal = Math.max(0, Math.min(newValue[1], 35));
+
+    const fixedValue = [minVal, maxVal];
+    setValue(fixedValue);
+    onChange && onChange(event, fixedValue);
   };
 
   return (
@@ -96,7 +104,7 @@ export default function RangeSlider({ onChange, rangeLabel, rangeStyle, sliderVa
                 fontSize: 11,
                 fontWeight: "500",
                 padding: "4px 12px 2px",
-                marginLeft:"-35px"
+                marginLeft: "-35px",
               }}
             >
               0%
@@ -132,7 +140,11 @@ export default function RangeSlider({ onChange, rangeLabel, rangeStyle, sliderVa
               size="small"
               value={Number(value[0])}
               inputProps={{ min: 0, max: value[1] - 1 }}
-              style={{height:40}}
+              onChange={(e) => {
+                let newMin = Math.min(Number(e.target.value), value[1] - 1);
+                setValue([newMin, value[1]]);
+              }}
+              style={{ height: 40 }}
               sx={{
                 backgroundColor: background_color,
                 borderRadius: "4px",
@@ -147,8 +159,8 @@ export default function RangeSlider({ onChange, rangeLabel, rangeStyle, sliderVa
                     border: "none",
                   },
                 },
-                "& .css-1n4twyu-MuiInputBase-input-MuiOutlinedInput-input":{
-                  fontFamily:"Garet",
+                "& .css-1n4twyu-MuiInputBase-input-MuiOutlinedInput-input": {
+                  fontFamily: "Garet",
                 },
                 "& .MuiInputLabel-root": {
                   color: "#fff",
@@ -172,8 +184,12 @@ export default function RangeSlider({ onChange, rangeLabel, rangeStyle, sliderVa
               placeholder="Max"
               size="small"
               value={Number(value[1])}
-              inputProps={{ min: value[0] + 1, max: 100 }}
-              style={{height:40}}
+              inputProps={{ min: value[0] + 1, max: 35 }}
+              onChange={(e) => {
+                let newMax = Math.min(Number(e.target.value), 35);
+                setValue([value[0], newMax]);
+              }}
+              style={{ height: 40 }}
               sx={{
                 backgroundColor: background_color,
                 borderRadius: "4px",
@@ -188,8 +204,8 @@ export default function RangeSlider({ onChange, rangeLabel, rangeStyle, sliderVa
                     border: "none",
                   },
                 },
-                "& .css-1n4twyu-MuiInputBase-input-MuiOutlinedInput-input":{
-                  fontFamily:"Garet",
+                "& .css-1n4twyu-MuiInputBase-input-MuiOutlinedInput-input": {
+                  fontFamily: "Garet",
                 },
                 "& .MuiInputLabel-root": {
                   color: "#ffff",

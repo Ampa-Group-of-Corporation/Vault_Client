@@ -21,6 +21,7 @@ import local from "../../utills/LocalDatabase";
 import TouchButton from "../../components/Buttons/TouchButton";
 import TooltipHover from "../../utills/Tooltip";
 import TabComponent from "../../components/Tabs/TabComponent";
+import app from "../../utills/firebase_config";
 
 const tableHeading = [
   { id: 1, name: "All" },
@@ -30,7 +31,6 @@ const tableHeading = [
   { id: 5, name: "BRS" },
   { id: 6, name: "Individual Charges" },
 ];
-
 
 export default function Dues() {
   const [DueShowForm, setDueShowForm] = useState(false);
@@ -42,8 +42,30 @@ export default function Dues() {
   const [chitIds, setChitIds] = useState();
   const [selected, setSelected] = useState(0);
   const [selectBulk, setSelectedBulk] = useState(false);
+  const [isWinnered, setIsWinner] = useState();
   const loading = useSelector((state) => state.resource.loading);
   const [hoverIndex, setHoverIndex] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [currentRowPage, setCurrentRowPage] = useState(5);
+  const [rowsPerPage, setRowsPerPage] = useState(5);
+
+  const handleCurrentPage = (currentPage) => {
+    setCurrentPage(currentPage);
+  };
+  const handleCurrentRowPage = (currentPage) => {
+    setCurrentRowPage(currentPage);
+  };
+  const handlePageChange = (newPage) => {
+    setCurrentPage(newPage);
+    handleCurrentPage(newPage);
+  };
+
+  const handleRowsPerPageChange = (newRowsPerPage) => {
+    setRowsPerPage(newRowsPerPage);
+    setCurrentPage(1);
+    handleCurrentRowPage(newRowsPerPage);
+  };
+
   const getAllChits = useSelector(
     (state) => state.resource.globalStore.getAllChits
   );
@@ -70,7 +92,7 @@ export default function Dues() {
     filteredall: "",
     searchFilter: "",
   });
-  
+
   const handleAll = (e) => {
     const chitId = e.target.value;
     setFilterState((prevState) => ({
@@ -103,12 +125,20 @@ export default function Dues() {
     }
   };
 
+  useEffect(() => {
+    getInstaments();
+  }, []);
+
   const openApplicationModel = (rowData) => {
     setSelectedRowData(rowData);
     setDueShowForm(true);
     if (rowData?.applicant_id) {
       getInstaments(rowData.applicant_id);
     }
+    const isWinner = application?.find(
+      (app) => app.applicant_id === rowData?.applicant_id
+    )?.is_auction_winner;
+    setIsWinner(isWinner);
     setSelectedBulk(false);
   };
 
@@ -144,7 +174,54 @@ export default function Dues() {
     }
   }, [dispatch, getAllCheques]);
 
-  const commonHead = [
+  // const commonHead = [
+  //   {
+  //     id: 1,
+  //     head: "id",
+  //     change: () => (
+  //       <div onClick={(event) => event.stopPropagation()}>
+  //         <Checkbox
+  //           sx={{ color: "white" }}
+  //           onChange={toggleSelectionAll}
+  //           checked={
+  //             selectedIds.length === filteredIds.length &&
+  //             filteredIds.length > 0
+  //           }
+  //         />
+  //         <span>S.No</span>
+  //       </div>
+  //     ),
+  //     transform: (value, index) => {
+  //       const serialNo = (currentPage - 1) * currentRowPage + index + 1;
+  //       return (
+  //         <div onClick={(event) => event.stopPropagation()}>
+  //           <Checkbox
+  //             sx={{ color: "white" }}
+  //             onChange={() => toggleSelection(value)}
+  //             checked={selectedIds.includes(value)}
+  //           />
+  //           <span>{serialNo}</span>
+  //         </div>
+  //       );
+  //     },
+  //   },
+  //   { id: 2, head: "branch" },
+  //   { id: 3, head: "chit_id" },
+  //   { id: 4, head: "lot_no" },
+  //   { id: 5, head: "full_name", change: () => "Member Name" },
+  // ];
+
+  const getCommonHead = (withCheckbox = true) => {
+  const base = [
+    { id: 2, head: "branch" },
+    { id: 3, head: "chit_id" },
+    { id: 4, head: "lot_no" },
+    { id: 5, head: "full_name", change: () => "Member Name" },
+  ];
+ 
+  if (!withCheckbox) return base;
+ 
+  return [
     {
       id: 1,
       head: "id",
@@ -158,7 +235,7 @@ export default function Dues() {
               filteredIds.length > 0
             }
           />
-          <span>id</span>
+          <span>Select</span>
         </div>
       ),
       transform: (value) => (
@@ -168,18 +245,14 @@ export default function Dues() {
             onChange={() => toggleSelection(value)}
             checked={selectedIds.includes(value)}
           />
-          <span>{value}</span>
         </div>
       ),
     },
-    { id: 2, head: "branch" },
-    { id: 3, head: "chit_id" },
-    { id: 4, head: "lot_no" },
-    { id: 5, head: "full_name", change: () => "Member Name" },
+    ...base,
   ];
-
+};
   const app_transfer_head = [
-    ...commonHead,
+    ...getCommonHead(false),
     { id: 6, head: "ins_no" },
     {
       id: 7,
@@ -191,7 +264,7 @@ export default function Dues() {
   ];
 
   const app_subscribe_head = [
-    ...commonHead,
+    ...getCommonHead(true),
     { id: 6, head: "ins_no" },
     {
       id: 8,
@@ -204,16 +277,7 @@ export default function Dues() {
   ];
 
   const commonCharges = [
-    {
-      id: 1,
-      head: "lot_no",
-      transform: (e, i) => {
-        return i + 1;
-      },
-      change: () => {
-        return "S.No";
-      },
-    },
+    { id: 1, head: "receipt_no" },
     { id: 2, head: "chit_id" },
     { id: 3, head: "lot_no" },
     { id: 4, head: "applicant_id" },
@@ -243,14 +307,6 @@ export default function Dues() {
     },
   ];
   const app_brs_head = [
-    {
-      id: 1,
-      head: "receipt_no",
-      change: () => "S.No",
-      transform: (e, i) => {
-        return i + 1;
-      },
-    },
     { id: 2, head: "receipt_no" },
     { id: 3, head: "chit_id" },
     { id: 4, head: "lot_no" },
@@ -316,7 +372,7 @@ export default function Dues() {
     payments = [],
   } = getAllCheques?.data || {};
   const allChequesList = [...individuals, ...installments, ...payments];
-
+  console.log(basePaidinstallments, "basePaidinstallments=-=-=");
   const filteredData = (() => {
     switch (selected) {
       case 0:
@@ -330,7 +386,7 @@ export default function Dues() {
           basePaidinstallments.filter((item) => item.ins_no !== 0)
         ); // Subscription
       case 3:
-        return filterBySearch(paymentChargeList); // Payment Charges
+        return filterBySearch(paymentCharges?.data); // Payment Charges
       case 4:
         return filterBySearch(
           allChequesList?.filter(
@@ -338,7 +394,7 @@ export default function Dues() {
           )
         ); // BRS
       case 5:
-        return filterBySearch(individualChargeList); // individualCharges
+        return filterBySearch(individualCharge?.data); // individualCharges
       default:
         return [];
     }
@@ -384,7 +440,6 @@ export default function Dues() {
     const allSame = getapplicantids?.every(
       (item) => item.applicant_id === getapplicantids[0]?.applicant_id
     );
-
     if (!allSame) {
       Helpers.notifyError("Selected rows must have the same Applicant ID");
       return;
@@ -413,7 +468,7 @@ export default function Dues() {
     setModalOpen(true);
   };
 
-    const openBRSCharge = (rowData) => {
+  const openBRSCharge = (rowData) => {
     setSelectedRowData(rowData);
     setModalType("BRSCharge");
     setModalOpen(true);
@@ -478,7 +533,6 @@ export default function Dues() {
     );
     return Math.round(getInsTotal - paidDueTotal);
   };
-
   return (
     <div>
       <Card
@@ -532,7 +586,7 @@ export default function Dues() {
                   >
                     <TouchButton error text={"Reset"} onClick={handleReset} />
                   </Box>
-                  {getapplicantids?.length !== 0 && (
+                  {getapplicantids?.length > 1 && (
                     <Box
                       sx={{
                         display: "flex",
@@ -565,6 +619,13 @@ export default function Dues() {
                   rows={filteredData}
                   openModal={true}
                   loading={loading}
+                  getTotalPage={handleCurrentPage}
+                  getTotalRowPage={handleCurrentRowPage}
+                  onPageChange={handlePageChange}
+                  onRowsPerPageChange={handleRowsPerPageChange}
+                  initialCurrentPage={currentPage}
+                  initialRowsPerPage={rowsPerPage}
+                  // getTotalPage={setPageion}
                   selectedData={
                     [0, 1, 2].includes(selected)
                       ? openApplicationModel
@@ -572,15 +633,6 @@ export default function Dues() {
                       ? openPaymentCharge
                       : openBRSCharge
                   }
-                  // selectedData={
-                  //   [0, 1, 2].includes(selected)
-                  //     ? openApplicationModel
-                  //     : selected === 3
-                  //     ? openPaymentCharge
-                  //     : selected === 4
-                  //     ? openBRSCharge
-                  //     : openIndivialCharge
-                  // }
                 />
               </Box>
             )}
@@ -611,6 +663,7 @@ export default function Dues() {
                   selectBulk={selectBulk}
                   openTransferModal={openTransferModal}
                   getInstallment={installment?.installments}
+                  isWinner={isWinnered ? "Winner" : "Not Winner"}
                   excessAmount={installment?.excess_amount}
                   setShowForm={setDueShowForm}
                 />

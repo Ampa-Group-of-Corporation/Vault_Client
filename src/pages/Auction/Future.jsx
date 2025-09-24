@@ -30,12 +30,28 @@ import Spinner from "../../components/Spinner";
 import TooltipHover from "../../utills/Tooltip";
 import html2canvas from "html2canvas";
 import { useFlash } from "../../middleware/FlashContext";
+import Loader from "../../components/loader/Loader";
+
+const auctionTab = [
+  {
+    id: 0,
+    name: "All Members",
+  },
+  {
+    id: 1,
+    name: "Auctions Hall",
+  },
+  {
+    id: 2,
+    name: "By-Lot Auction",
+  },
+];
 
 const Future = () => {
   const [hoverIndex, setHoverIndex] = useState(null);
   const [selectedAuction, setSelectedAuction] = useState(false);
   const [allAuctions, setAllAuctions] = useState([]);
-  const [getAllParticipants, setGetAllParticipants] = useState([]);
+  const [getAllParticipants, setGetAllParticipants] = useState();
 
   const getAllChits = useSelector(
     (state) => getResourceCode(state, "getAllChits")
@@ -56,6 +72,7 @@ const Future = () => {
   const [openSpinnerModal, setOpenSpinnerModal] = useState(false);
   const [todayAuctions, setTodayAuctions] = useState([]);
   const [loading, setLoading] = useState(false);
+ const loadingRedux = useSelector((state) => state.resource.loading);
   const [dropDownValue, setDropDownValue] = useState("");
   const [todayAuctionDropDownValue, setTodayAuctionDropDownValue] =
     useState("");
@@ -73,6 +90,8 @@ const Future = () => {
   const [auctionInstallmentSummary, setAuctionInstallmentSummary] = useState(
     []
   );
+  console.log("auctionInstallmentSummary", auctionInstallmentSummary);
+
   const [filterMonth, setFilterMonth] = useState(Number);
 
   const [spinnerWinner, setSpinnerWinner] = useState(null);
@@ -85,9 +104,48 @@ const Future = () => {
   const [removeConfirmation, setRemoveConfirmation] = useState(false);
   const [disSelect, setDisSelect] = useState(false);
   const { isFlashing, triggerFlash } = useFlash();
+  const [currentPage, setCurrentPage] = useState(1);
+  const [currentRowPage, setCurrentRowPage] = useState(5);
+  const [rowsPerPage, setRowsPerPage] = useState(5);
+
+  const handleCurrentPage = (currentPage) => {
+    setCurrentPage(currentPage);
+  };
+  const handleCurrentRowPage = (currentPage) => {
+    setCurrentRowPage(currentPage);
+  };
+  const handlePageChange = (newPage) => {
+    setCurrentPage(newPage);
+    handleCurrentPage(newPage);
+  };
+
+  const handleRowsPerPageChange = (newRowsPerPage) => {
+    setRowsPerPage(newRowsPerPage);
+    setCurrentPage(1);
+    handleCurrentRowPage(newRowsPerPage);
+  };
 
   const heading = [
-    { id: 1, head: "auction_id", change: (e) => "S.No" },
+    {
+      id: 1,
+      head: "auction_id",
+      transform: (e, i) => {
+        return i + 1;
+      },
+      change: () => {
+        return "S.No";
+      },
+      // transform: (value, index) => {
+      //   const serialNo = (currentPage - 1) * currentRowPage + index + 1;
+      //   console.log("serialNo", serialNo);
+
+      //   return (
+      //     <div onClick={(event) => event.stopPropagation()}>
+      //       <span>{serialNo}</span>
+      //     </div>
+      //   );
+      // },
+    },
     { id: 2, head: "chit_id" },
     { id: 3, head: "auction_no" },
     {
@@ -128,6 +186,9 @@ const Future = () => {
     },
   ];
 
+  useEffect(() => {
+    setSelectedTab(selectedTab);
+  }, [selectedTab]);
   const byLotHeading = [
     {
       id: 1,
@@ -143,8 +204,9 @@ const Future = () => {
       head: "installment_dues",
       change: (e) => "Due Status",
       transform: (e) => {
-        const approvedInstallment = e?.find(
-          (item) => item.ins_approval_status === "final_level_approved"
+        const approvedInstallment = e?.some(
+          (item) =>
+            item.ins_approval_status === "final_level_approved" && item.ins_due
         );
         return approvedInstallment ? "Paid" : "Pending";
       },
@@ -301,10 +363,10 @@ const Future = () => {
   };
 
   useEffect(() => {
-    if (getAllParticipants.length > 0) {
+    if (getAllParticipants?.length > 0) {
       const newStyles = {};
       const newConditions = [];
-      const updated = getAllParticipants.map((p, i) => {
+      const updated = getAllParticipants?.map((p, i) => {
         const { styleColor, isInvalid, prize_amount } = validateParticipant(
           p,
           todayAuctionBidAmount,
@@ -319,7 +381,7 @@ const Future = () => {
       setCondition(newConditions);
       setGetAllParticipants(updated);
     }
-  }, [getAllParticipants.length, todayAuctionBidAmount, selectedAuction]);
+  }, [getAllParticipants?.length, todayAuctionBidAmount, selectedAuction]);
 
   const findauctionWinner = () => {
     if (getAllParticipants?.length === 0) {
@@ -416,6 +478,7 @@ const Future = () => {
       if (response.status === 200) {
         const winnerData = response?.data;
         setWinnerdetails(winnerData);
+        setOpenWinner(true);
         return winnerData;
       }
     } catch (error) {
@@ -582,6 +645,9 @@ const Future = () => {
     setTodayAuctions([]);
     setAuctionHall(false);
     setFetchAuctionParticipant([]);
+    setStyle({});
+    setCondition([]);
+    setGetAllParticipants();
     setState(false);
   };
 
@@ -604,20 +670,7 @@ const Future = () => {
       console.log("error while fetching data--==>", error);
     }
   };
-  const auctionTab = [
-    {
-      id: 1,
-      name: "All Members",
-    },
-    {
-      id: 2,
-      name: "Auctions Hall",
-    },
-    {
-      id: 3,
-      name: "By-Lot Auction",
-    },
-  ];
+
   const selectedApplicantId = getAllParticipants?.map((e) => e.applicant_id);
   const validateSelectedParticipants = () => {
     const updatedSelectedRowData = selectedRowData.filter((row) => {
@@ -804,22 +857,21 @@ const Future = () => {
       if (winnerStatus === "auction_rejected") {
         winner_status = "auction_rejected";
       }
-      if (
-        role === "Associates-Auction" &&
-        winnerStatus !== "auction_rejected"
-      ) {
-        winner_status = "created";
+      if (role === "Associates-Auction") {
+        winner_status = "winner_created";
       } else if (
         role === "General Manager-Auction" &&
         winnerStatus !== "auction_rejected"
       ) {
-        winner_status = "first_approval";
+        winner_status = "Auction First Approved";
+        payload.is_auction_first_approved = true;
       } else if (
         role === "Senior Manager-Auction" &&
         winnerStatus !== "auction_rejected"
       ) {
         payload.auction_status = "Completed";
-        winner_status = "auction_final_approval";
+        winner_status = "Auction Final Approved";
+        payload.is_auction_final_approved = true;
       }
       const response = await instance.post(
         `/auctions/authority/decision?winner_status=${winner_status}&winner_id=${winner_id}`,
@@ -846,6 +898,10 @@ const Future = () => {
     } catch (error) {
       toast.error("Something went to wrong!");
     }
+  };
+
+  const handleClose = () => {
+    setOpenWinner(false);
   };
 
   const winnerRejected = () => {
@@ -995,7 +1051,9 @@ const Future = () => {
                   },
                 }}
                 onClick={resetAuctionHall}
-              ></Button>
+              >
+                Back
+              </Button>
             </Box>
             &nbsp;
             <Box
@@ -1027,24 +1085,26 @@ const Future = () => {
                   checkBox
                   heading={allAuctionsHeading}
                   rows={auctionInstallmentSummary}
-                  checkedArray={getAllParticipants}
+                  checkedArray={auctionInstallmentSummary}
                   setSelectedRowData={setSelectedRowData}
                   selectedCheckRowData={selectedRowData}
                   checkString={"applicant_id"}
                   checkBoxDisabled={auctionInstallmentSummary}
                 />
-                <Box sx={{ display: "flex", gap: "5px" }}>
-                  <TouchButton
-                    text={"Reject Member"}
-                    onClick={handleRejectionLen}
-                    error
-                  />
-                  <TouchButton
-                    success
-                    text={"Add to hall"}
-                    onClick={addMemberToHall}
-                  />
-                </Box>
+                {winnerDetails?.length === 0 && (
+                  <Box sx={{ display: "flex", gap: "5px" }}>
+                    <TouchButton
+                      text={"Reject Member"}
+                      onClick={() => setRejectConfirmation(true)}
+                      error
+                    />
+                    <TouchButton
+                      success
+                      text={"Add to hall"}
+                      onClick={addMemberToHall}
+                    />
+                  </Box>
+                )}
               </Box>
             )}
             &nbsp;
@@ -1056,8 +1116,9 @@ const Future = () => {
                   disSelect={disSelect}
                   setDisSelect={setDisSelect}
                 />
-
-                <TouchButton text={"Submit"} onClick={handleSubmit} />
+                {winnerDetails?.length === 0 && (
+                  <TouchButton text={"Submit"} onClick={handleSubmit} />
+                )}
               </>
             )}
             {selectedTab === 2 && (
@@ -1074,20 +1135,23 @@ const Future = () => {
                   checkedArray={getAllParticipants}
                   setSelectedRowData={setSelectedRowData}
                   selectedCheckRowData={selectedRowData}
-                  checkString={"applicant_id"}
+                  setDisSelect={setDisSelect}
+                  // checkString={"applicant_id"}
                 />
-                <Box sx={{ display: "flex", gap: "5px" }}>
-                  <TouchButton
-                    text={"Reject Member"}
-                    onClick={handleRejectionLen}
-                    error
-                  />
-                  <TouchButton
-                    success
-                    text={"Add to hall"}
-                    onClick={addMemberToHall}
-                  />
-                </Box>
+                {winnerDetails?.length === 0 && (
+                  <Box sx={{ display: "flex", gap: "5px" }}>
+                    <TouchButton
+                      text={"Reject Member"}
+                      onClick={() => setRejectConfirmation(true)}
+                      error
+                    />
+                    <TouchButton
+                      success
+                      text={"Add to hall"}
+                      onClick={addMemberToHall}
+                    />
+                  </Box>
+                )}
               </Box>
             )}
           </>
@@ -1147,6 +1211,7 @@ const Future = () => {
                   getAllParticipantDetails();
                   getSelectedAuctionValidation();
                   setAuctionHall(true);
+                  getAuctionWinnersDetail();
                 }}
                 text={"Update Bids"}
               />
@@ -1238,6 +1303,12 @@ const Future = () => {
               rows={todayAuctionFilterData}
               openModal
               selectedData={getSelectedParticipantPayload}
+              getTotalPage={handleCurrentPage}
+              getTotalRowPage={handleCurrentRowPage}
+              onPageChange={handlePageChange}
+              onRowsPerPageChange={handleRowsPerPageChange}
+              initialCurrentPage={currentPage}
+              initialRowsPerPage={rowsPerPage}
             />
           </>
         ) : (
@@ -1295,18 +1366,24 @@ const Future = () => {
                 openModal
                 onClick={() => setState(true)}
                 selectedData={getSelectedAuctionDetails}
+                getTotalPage={handleCurrentPage}
+                getTotalRowPage={handleCurrentRowPage}
+                onPageChange={handlePageChange}
+                onRowsPerPageChange={handleRowsPerPageChange}
+                initialCurrentPage={currentPage}
+                initialRowsPerPage={rowsPerPage}
               />
             </Box>
           </>
         )}
       </Card>
-      {/* {loading && <Loader />} */}
+      {loadingRedux && <Loader />}
       <ModalComponent
         open={openWinner}
         width={500}
         title={"Winner Details"}
         rejectSubmit={winnerRejected}
-        onClose={() => setOpenWinner(false)}
+        onClose={handleClose}
         selectedProp="auction_winner_details"
         selectedData={winnerDetails[0]}
         onSubmit={auctionsAuthorityDecision}
@@ -1360,6 +1437,7 @@ const Future = () => {
               userList={getAllParticipants}
               onClick={createAuctionWinner}
               onSubmit={setSpinnerWinner}
+              closeModale={setOpenSpinnerModal}
               spinStyle={{
                 "@media (max-width:600px)": {
                   overflowY: "scroll",
