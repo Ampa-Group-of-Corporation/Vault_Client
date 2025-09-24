@@ -1086,14 +1086,14 @@ const ModalComponent = ({
     }
   };
 
-  const StringToNumberic = (e) => {
+ const StringToNumberic = (e) => {
     const { value, name } = e.target;
     if (name !== "chit_id") return;
-
+ 
     if (/\s/.test(value)) return;
-
+ 
     if (/[^a-zA-Z0-9.]/.test(value)) return;
-
+ 
     if (value === "") {
       setSeriesCreation((prev) => ({
         ...prev,
@@ -1103,16 +1103,23 @@ const ModalComponent = ({
       setConvertAmount(0);
       return;
     }
-
     const alphabets = value.match(/[a-zA-Z]/g) || [];
+ 
     if (alphabets.length > 1) return;
-
+ 
+    if (
+      alphabets.length === 1 &&
+      !["K", "L", "C", "B", "M"].includes(alphabets[0].toUpperCase())
+    ) {
+      return;
+    }
+ 
     setSeriesCreation((prev) => ({
       ...prev,
-      chit_id: value,
+      chit_id: value.toUpperCase(),
       monthly_due: "",
     }));
-
+ 
     if (alphabets.length === 1 && /^[0-9]*\.?[0-9]*[a-zA-Z]$/.test(value)) {
       const convertedValue = Helpers.convertToNumericValue(value);
       setConvertAmount(Number(convertedValue).toFixed());
@@ -1580,7 +1587,7 @@ const ModalComponent = ({
       return null;
     }
 
-      if (
+    if (
       selectedProp === "auction_winner_details" &&
       role === "Senior Manager-Auction"
     ) {
@@ -1750,7 +1757,7 @@ const ModalComponent = ({
       return "Save";
     }
 
-      if (selectedProp === "auction_winner_details") {
+    if (selectedProp === "auction_winner_details") {
       if (role === "General Manager-Auction") {
         return "First Approve";
       }
@@ -1803,7 +1810,6 @@ const ModalComponent = ({
   };
 
   const getCancelAction = (selectedProp) =>
-    
     selectedProp === "auction_winner_details"
       ? rejectSubmit
       : selectedProp === "transferCreation"
@@ -1966,9 +1972,9 @@ const ModalComponent = ({
         consentValue,
       is_consent_approved: true,
     };
-    if (!Boolean(consentValue)){
-      Helpers.notifyError("Please Fill the Consent Letter...")
-      return ;
+    if (!Boolean(consentValue)) {
+      Helpers.notifyError("Please Fill the Consent Letter...");
+      return;
     }
     try {
       const response = await dispatch(
@@ -3542,9 +3548,20 @@ const ModalComponent = ({
                       }}
                     >
                       Employee Chit
-                    </p>
+                    </p>                
                   </div>
                 </Grid>
+                 <div>
+                      <p style={{
+                        fontSize:"12px",
+                        color:"#fff",
+                        margin:18,
+                        textAlign:"center"
+                      }}>
+                        Note : Click the employee chit, whether the chit is
+                        creating for employees alone.
+                      </p>
+                    </div>
               </Grid>
             )}
             {selectedProp === "md_approval_form" && (

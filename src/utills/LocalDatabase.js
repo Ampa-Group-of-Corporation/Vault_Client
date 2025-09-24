@@ -221,7 +221,7 @@ const commonApplicationLabels = [
   { id: 5, name: "Driving License", key: "driving_license" },
   { id: 6, name: "Voter ID", key: "voter_id" },
   { id: 7, name: "Smart Card", key: "smart_card" },
-  { id: 8, name: "Signature Img*", key: "signature" },
+  { id: 8, name: "Sign Img*", key: "signature" },
 ];
 
 const paymentMode = [
@@ -261,10 +261,6 @@ const depositBank = [
   { id: 3, name: "Indian Overseas Bank" },
   { id: 4, name: "Axis Bank" },
 ];
-const suitPaymentMode = [
-  { id: 1, name: "Cash" },
-  { id: 2, name: "Cheque" },
-]
 
 const heading = [
   {
@@ -343,8 +339,10 @@ const payment = [
   "Associates-Payment",
 ];
 const suitRecovery = [
-  "Assistant Manager-Suit & Recovery",
-  "Associates-Suit & Recovery",
+  "Senior Manager-Suit Recovery",
+  "General Manager-Suit Recovery",
+  "Assistant Manager-Suit Recovery",
+  "Associates-Suit Recovery",
 ];
 const accounts = [
   "Senior Manager-Accounts",
@@ -1014,7 +1012,6 @@ export default {
   paymentMode,
   chargeTypes,
   modeOfPayment,
-  suitPaymentMode,
   recoveryType,
   depositBank,
   heading,

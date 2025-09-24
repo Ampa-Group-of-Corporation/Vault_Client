@@ -77,8 +77,8 @@ const Future = () => {
   const [todayAuctionDropDownValue, setTodayAuctionDropDownValue] =
     useState("");
   const [auctionHall, setAuctionHall] = useState(false);
-  const [selectedIds, setSelectedIds] = useState([]);
   const [selectedTab, setSelectedTab] = useState(0);
+   const [selectedIds, setSelectedIds] = useState(0);  
   const [selectedAuctionPayload, setSelectedAuctionPayload] = useState({
     auction_no: "",
     ins_no: "",
@@ -125,6 +125,7 @@ const Future = () => {
     setCurrentPage(1);
     handleCurrentRowPage(newRowsPerPage);
   };
+  
 
   const heading = [
     {
@@ -190,7 +191,6 @@ const Future = () => {
   useEffect(() => {
     setSelectedTab(selectedTab);
   }, [selectedTab]);
-  
   const byLotHeading = [
     {
       id: 1,
@@ -208,13 +208,12 @@ const Future = () => {
       transform: (e) => {
         const approvedInstallment = e?.some(
           (item) =>
-            item.ins_approval_status === "final_level_approved"
+            item.ins_approval_status === "final_level_approved" && item.ins_due
         );
         return approvedInstallment ? "Paid" : "Pending";
       },
     },
   ];
-  
 
   const auctionsParticipantHeading = [
     {
@@ -502,7 +501,6 @@ const Future = () => {
       if (response.status === 200) {
         const winnerData = response?.data;
         setWinnerdetails(winnerData);
-        setOpenWinner(true);
         return winnerData;
       }
     } catch (error) {
@@ -1139,7 +1137,7 @@ const Future = () => {
                 )}
               </>
             )}
-            {selectedTab === 2 &&  (
+            {selectedTab === 2 && (
               <Box sx={{ paddingTop: "8px" }}>
                 <TableComponent
                   checkBox
