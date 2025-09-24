@@ -21,6 +21,7 @@ const developmentRoute = [
       { id: 28, route: "/development/application", text: "Application" },
       { id: 29, route: "/development/proposed", text: "Proposed" },
       { id: 30, route: "/development/reports", text: "Reports" },
+      { id: 31, route: "/development/SpinWheel", text: "Spin-Wheel" },
     ],
   },
 ];
@@ -140,14 +141,14 @@ const roleToRouteMap = {
       ...collectionRoute,
       ...suitRecoveryRoute,
       ...auctionRoute,
-      ...individualRoute,
+      // ...individualRoute,
       ...paymentRoute
     ],
   },
   collection: {
     roles: local.collection,
     routes: [...developmentRoute, ...collectionRoute,
-      ...individualRoute
+      // ...individualRoute
     ],
   },
   individual: {
@@ -164,7 +165,7 @@ const roleToRouteMap = {
       ...suitRecoveryRoute,
       ...auctionRoute,
       ...paymentRoute,
-      ...individualRoute
+      // ...individualRoute
     ],
   },
   suitRecovery: { roles: local.suitRecovery, routes: [...suitRecoveryRoute] },
@@ -173,11 +174,11 @@ const roleToRouteMap = {
     roles: local.adminResource,
     routes: [...adminRoute, ...hrRoute],
   },
-  individualRoute: { roles: local.individual, routes: [...individualRoute] },
+  // individualRoute: { roles: local.individual, routes: [...individualRoute] },
   paymentRoute: {
     roles: local.payment,
     routes: [...paymentRoute, ...developmentRoute,
-      ...individualRoute
+      // ...individualRoute
     ],
   },
   accountsRoute: { roles: local.accounts, routes: [] },
