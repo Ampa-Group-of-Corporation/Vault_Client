@@ -24,6 +24,20 @@ pipeline {
                 sh 'ls -l'
             }
         }
+
+        stage('Deploy to Server') {
+            steps {
+                sh '''
+                echo "📂 Copying build files..."
+                cp -r build/* ${DEPLOY_PATH}/
+
+                echo "🌐 Restarting Nginx..."
+                sudo systemctl restart nginx
+
+                echo "✅ Deployment complete!"
+                '''
+            }
+        } 
     }
 
     post {
