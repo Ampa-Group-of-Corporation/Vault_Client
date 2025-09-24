@@ -77,6 +77,7 @@ const Future = () => {
   const [todayAuctionDropDownValue, setTodayAuctionDropDownValue] =
     useState("");
   const [auctionHall, setAuctionHall] = useState(false);
+  const [selectedIds, setSelectedIds] = useState([]);
   const [selectedTab, setSelectedTab] = useState(0);
   const [selectedAuctionPayload, setSelectedAuctionPayload] = useState({
     auction_no: "",
@@ -135,16 +136,16 @@ const Future = () => {
       change: () => {
         return "S.No";
       },
-      // transform: (value, index) => {
-      //   const serialNo = (currentPage - 1) * currentRowPage + index + 1;
-      //   console.log("serialNo", serialNo);
+      transform: (value, index) => {
+        const serialNo = (currentPage - 1) * currentRowPage + index + 1;
+        console.log("serialNo", serialNo);
 
-      //   return (
-      //     <div onClick={(event) => event.stopPropagation()}>
-      //       <span>{serialNo}</span>
-      //     </div>
-      //   );
-      // },
+        return (
+          <div onClick={(event) => event.stopPropagation()}>
+            <span>{serialNo}</span>
+          </div>
+        );
+      },
     },
     { id: 2, head: "chit_id" },
     { id: 3, head: "auction_no" },
@@ -189,6 +190,7 @@ const Future = () => {
   useEffect(() => {
     setSelectedTab(selectedTab);
   }, [selectedTab]);
+  
   const byLotHeading = [
     {
       id: 1,
@@ -206,12 +208,13 @@ const Future = () => {
       transform: (e) => {
         const approvedInstallment = e?.some(
           (item) =>
-            item.ins_approval_status === "final_level_approved" && item.ins_due
+            item.ins_approval_status === "final_level_approved"
         );
         return approvedInstallment ? "Paid" : "Pending";
       },
     },
   ];
+  
 
   const auctionsParticipantHeading = [
     {
@@ -477,6 +480,21 @@ const Future = () => {
   };
 
   const getAuctionWinnersDetail = async () => {
+    try {
+      const response = await instance.get(
+        `getAuctionWinner?chit_id=${selectedAuctionDetails?.chit_id}&auction_no=${selectedAuctionDetails?.auction_no}`
+      );
+      if (response.status === 200) {
+        const winnerData = response?.data;
+        setWinnerdetails(winnerData);
+        setOpenWinner(true);
+        return winnerData;
+      }
+    } catch (error) {
+      console.log("Error while fetching winner detail:", error);
+    }
+  };
+  const getAuctionIsWinner = async () => {
     try {
       const response = await instance.get(
         `getAuctionWinner?chit_id=${selectedAuctionDetails?.chit_id}&auction_no=${selectedAuctionDetails?.auction_no}`
@@ -1084,12 +1102,13 @@ const Future = () => {
                   checkBox
                   heading={allAuctionsHeading}
                   rows={auctionInstallmentSummary}
-                  checkedArray={auctionInstallmentSummary}
+                  checkedArray={selectedIds}
                   setSelectedRowData={setSelectedRowData}
                   selectedCheckRowData={selectedRowData}
                   checkString={"applicant_id"}
                   checkBoxDisabled={auctionInstallmentSummary}
-                />
+
+                />  
                 {winnerDetails?.length === 0 && (
                   <Box sx={{ display: "flex", gap: "5px" }}>
                     <TouchButton
@@ -1120,7 +1139,7 @@ const Future = () => {
                 )}
               </>
             )}
-            {selectedTab === 2 && (
+            {selectedTab === 2 &&  (
               <Box sx={{ paddingTop: "8px" }}>
                 <TableComponent
                   checkBox
@@ -1210,7 +1229,8 @@ const Future = () => {
                   getAllParticipantDetails();
                   getSelectedAuctionValidation();
                   setAuctionHall(true);
-                  getAuctionWinnersDetail();
+                  getAuctionIsWinner();
+                  setSelectedIds([]);
                 }}
                 text={"Update Bids"}
               />

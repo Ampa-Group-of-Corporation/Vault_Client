@@ -505,7 +505,6 @@ const ModalComponent = ({
       [name]: numberFields.includes(name) ? Number(value) || 0 : value,
     }));
   };
-  console.log(selectedData,"selected data....");
   const handlePaymentFeesSub = async () => {
     const payload = {
       trans_date: paymentFees?.trans_date,
