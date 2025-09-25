@@ -221,7 +221,7 @@ const commonApplicationLabels = [
   { id: 5, name: "Driving License", key: "driving_license" },
   { id: 6, name: "Voter ID", key: "voter_id" },
   { id: 7, name: "Smart Card", key: "smart_card" },
-  { id: 8, name: "Sign Img*", key: "signature" },
+  { id: 8, name: "Signature Img*", key: "signature" },
 ];
 
 const paymentMode = [
