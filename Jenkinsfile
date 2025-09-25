@@ -29,26 +29,26 @@ pipeline {
         }
 
        stage('Deploy to Server') {
-            steps {
-                sh '''
-                # Cleaning and copying done with sudo to avoid permissions issues
-                echo "Cleaning old files..."
-                sudo rm -rf ${DEPLOY_PATH}/*
+            steps {
+                sh '''
+                # Cleaning and copying done with sudo to avoid permissions issues
+                echo "Cleaning old files..."
+                sudo rm -rf ${DEPLOY_PATH}/*
 
-                echo "Copying new build files..."
-                sudo cp -r build/* ${DEPLOY_PATH}/
+                echo "Copying new build files..."
+                sudo cp -r build/* ${DEPLOY_PATH}/
 
-                # Ensure Nginx can read the files by setting ownership to www-data (common web server user)
-                echo "Setting file permissions..."
-                sudo chown -R www-data:www-data ${DEPLOY_PATH}
+                # Ensure Nginx can read the files by setting ownership to www-data (common web server user)
+                echo "Setting file permissions..."
+                sudo chown -R www-data:www-data ${DEPLOY_PATH}
 
-                echo "Restarting Nginx..."
-                sudo systemctl restart nginx
+                echo "Restarting Nginx..."
+                sudo systemctl restart nginx
 
-                echo "Deployment complete!"
-                '''
-            }
-        }
+                echo "Deployment complete!"
+                '''
+            }
+        }
     }
 
     post {
