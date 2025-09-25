@@ -18,34 +18,40 @@ pipeline {
             }
         }
 
-        stage('Build') {
+        stage('Build React App') {
             steps {
-                sh 'CI=false npm run build'
-                sh 'ls -l'
+                sh '''
+                echo "📦 Building React app with Firebase ENV..."
+                CI=false npm run build
+                '''
+                sh 'ls -l build'
             }
         }
 
         stage('Deploy to Server') {
             steps {
                 sh '''
-                echo "📂 Copying build files..."
+                echo "Cleaning old files..."
+                sudo rm -rf ${DEPLOY_PATH}/*
+
+                echo "Copying new build files..."
                 cp -r build/* ${DEPLOY_PATH}/
 
-                echo "🌐 Restarting Nginx..."
+                echo "Restarting Nginx..."
                 sudo systemctl restart nginx
 
-                echo "✅ Deployment complete!"
+                echo "Deployment complete!"
                 '''
             }
-        } 
+        }
     }
 
     post {
         success {
-            echo "✅ Build & Deploy completed successfully!"
+            echo "✅ Build & Deployment successful!"
         }
         failure {
-            echo "❌ Build failed! Check permissions or paths."
+            echo "❌ Build failed! Check logs & permissions."
         }
     }
 }
