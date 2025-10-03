@@ -887,9 +887,9 @@ const ModalComponent = ({
         consentValue,
       is_consent_approved: true,
     };
-    if (!Boolean(consentValue)){
-      Helpers.notifyError("Please Fill the Consent Letter...")
-      return ;
+    if (!Boolean(consentValue)) {
+      Helpers.notifyError("Please Fill the Consent Letter...");
+      return;
     }
     try {
       const response = await dispatch(

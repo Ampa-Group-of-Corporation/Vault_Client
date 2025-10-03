@@ -127,7 +127,6 @@ const TableComponent = ({
   const allFinalApprovals = checkBoxDisabled?.map((row) =>
     row.installment_dues?.map((due) => due.ins_final_approval)
   );
-  console.log(allFinalApprovals, "allFinalApprovals");
 
   const filteredRows =
     rows?.filter((row) => {
@@ -165,17 +164,6 @@ const TableComponent = ({
 
   const totalPages = Math.ceil(filteredRows?.length / rowsPerPage);
 
-  // const getTotalPage = React.useCallback(getTotalTablePage,[totalPages])
-  // console.log(getTotalPage,"getTotalPage-=-=")
-  // function getTotalTablePage() {
-  //   if (typeof getTotalPage === "function"){
-  //     getTotalPage(currentPage);
-
-  //   }
-  // }
-
-  // getTotalTablePage();
-
   const handlePageChange = (newPage) => {
     if (
       typeof getTotalRowPage == "function" &&
@@ -191,10 +179,6 @@ const TableComponent = ({
   useEffect(() => {
     setCurrentPage(initialCurrentPage);
   }, [initialCurrentPage]);
-
-  // if (getTotalPage) {
-  //   getTotalPage(currentPage, rowsPerPage);
-  // }
 
   const handleSort = (key) => {
     let direction = "asc";
@@ -351,7 +335,6 @@ const TableComponent = ({
       typeof getTotalRowPage == "function" &&
       typeof getTotalPage == "function"
     ) {
-      console.log("handleRowsPerPageChange if prop call");
       getTotalRowPage(parseInt(event.target.value, 10));
       getTotalPage(1);
     }
@@ -388,7 +371,6 @@ const TableComponent = ({
         setSelectedRowData((prevRowData) =>
           prevRowData?.filter((row) => row[checkString] !== rowSNo)
         );
-        console.log(updatedSelected, "updatedSelected=-=-=-=-");
         return updatedSelected;
       } else {
         setSelectedRowData((prevRowData) => [...prevRowData, data]);
@@ -555,7 +537,7 @@ const TableComponent = ({
                         }}
                         align="left"
                       >
-                        {Helpers.transform(item.head) === "_id" ? (
+                        {Helpers.transform(item.head) === "id" ? (
                           <div
                             style={{
                               display: "flex",

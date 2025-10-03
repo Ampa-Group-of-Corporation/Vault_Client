@@ -78,6 +78,7 @@ const Future = () => {
     useState("");
   const [auctionHall, setAuctionHall] = useState(false);
   const [selectedTab, setSelectedTab] = useState(0);
+   const [selectedIds, setSelectedIds] = useState(0);  
   const [selectedAuctionPayload, setSelectedAuctionPayload] = useState({
     auction_no: "",
     ins_no: "",
@@ -124,6 +125,7 @@ const Future = () => {
     setCurrentPage(1);
     handleCurrentRowPage(newRowsPerPage);
   };
+  
 
   const heading = [
     {
@@ -135,16 +137,16 @@ const Future = () => {
       change: () => {
         return "S.No";
       },
-      // transform: (value, index) => {
-      //   const serialNo = (currentPage - 1) * currentRowPage + index + 1;
-      //   console.log("serialNo", serialNo);
+      transform: (value, index) => {
+        const serialNo = (currentPage - 1) * currentRowPage + index + 1;
+        console.log("serialNo", serialNo);
 
-      //   return (
-      //     <div onClick={(event) => event.stopPropagation()}>
-      //       <span>{serialNo}</span>
-      //     </div>
-      //   );
-      // },
+        return (
+          <div onClick={(event) => event.stopPropagation()}>
+            <span>{serialNo}</span>
+          </div>
+        );
+      },
     },
     { id: 2, head: "chit_id" },
     { id: 3, head: "auction_no" },
@@ -479,6 +481,20 @@ const Future = () => {
         const winnerData = response?.data;
         setWinnerdetails(winnerData);
         setOpenWinner(true);
+        return winnerData;
+      }
+    } catch (error) {
+      console.log("Error while fetching winner detail:", error);
+    }
+  };
+  const getAuctionIsWinner = async () => {
+    try {
+      const response = await instance.get(
+        `getAuctionWinner?chit_id=${selectedAuctionDetails?.chit_id}&auction_no=${selectedAuctionDetails?.auction_no}`
+      );
+      if (response.status === 200) {
+        const winnerData = response?.data;
+        setWinnerdetails(winnerData);
         return winnerData;
       }
     } catch (error) {
@@ -1085,12 +1101,13 @@ const Future = () => {
                   checkBox
                   heading={allAuctionsHeading}
                   rows={auctionInstallmentSummary}
-                  checkedArray={auctionInstallmentSummary}
+                  checkedArray={selectedIds}
                   setSelectedRowData={setSelectedRowData}
                   selectedCheckRowData={selectedRowData}
                   checkString={"applicant_id"}
                   checkBoxDisabled={auctionInstallmentSummary}
-                />
+
+                />  
                 {winnerDetails?.length === 0 && (
                   <Box sx={{ display: "flex", gap: "5px" }}>
                     <TouchButton
@@ -1211,7 +1228,8 @@ const Future = () => {
                   getAllParticipantDetails();
                   getSelectedAuctionValidation();
                   setAuctionHall(true);
-                  getAuctionWinnersDetail();
+                  getAuctionIsWinner();
+                  setSelectedIds([]);
                 }}
                 text={"Update Bids"}
               />
