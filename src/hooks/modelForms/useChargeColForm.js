@@ -6,23 +6,24 @@ import {
 import { useState } from "react";
 
 export function useChargeColForm({ onClose, selectedData, role }) {
+  const chargeAmt = JSON.parse(selectedData?.charge_values || "{}");
   const initialChargeColDetails = {
-    charge_paid_date: selectedData?.charge_paid_date || "",
-    amount_type: selectedData?.amount_type || "",
-    charge_type: selectedData?.charge_type || "",
-    mode_of_payment: selectedData?.mode_of_payment || "",
-    chit_id: selectedData?.chit_id || "",
-    lot_no: selectedData?.lot_no || "",
-    full_name: selectedData?.full_name || "",
+    charge_paid_date: "",
+    amount_type: "",
+    charge_type: "",
+    mode_of_payment: "",
+    chit_id: "",
+    lot_no: "",
+    full_name: "",
     payment_type: {
-      deposit_bank: selectedData?.deposit_bank || "",
-      source_bank: selectedData?.source_bank || "",
-      "cheque-trans_no": selectedData?.["cheque-trans_no"] || "",
-      "cheque-trans_date": selectedData?.["cheque-trans_date"] || "",
+      deposit_bank: "",
+      source_bank: "",
+      "cheque-trans_no": "",
+      "cheque-trans_date": "",
     },
-    cashier_comment: selectedData?.cashier_comment || "",
-    cashier_executive: selectedData?.cashier_executive || "",
-    charge_amount:selectedData?.charge_amount ||  "",
+    cashier_comment: "",
+    cashier_executive: role,
+    charge_amount: "",
   };
   const [collectionValues, setCollectionValues] = useState(
     initialChargeColDetails
@@ -71,21 +72,29 @@ export function useChargeColForm({ onClose, selectedData, role }) {
   //   };
 
   const isIndividual = ["Notice Charge", "Suit Charge"].includes(
-    selectedData?.charge_type || collectionValues.charge_type
+    selectedData?.charge_type
   );
+  const advocateFees =
+    chargeAmt?.arbitration_fee +
+    chargeAmt?.advocate_fee +
+    chargeAmt?.paper_publication_fee?.total_amt;
 
   const handleChargeCollection = async () => {
     const payload = {
-      chit_id: collectionValues.chit_id,
-      lot_no: collectionValues.lot_no,
-      amount_type: collectionValues.amount_type,
-      charge_type: collectionValues.charge_type,
-      full_name: collectionValues?.full_name,
-      charge_amount: collectionValues?.charge_amount,
-      mode_of_payment: collectionValues.mode_of_payment,
+      chit_id: selectedData?.chit_id,
+      lot_no: selectedData?.lot_no,
+      amount_type: selectedData?.amount_type,
+      charge_type: selectedData?.charge_type,
+      full_name: selectedData?.full_name,
+      charge_amount:
+        selectedData?.charge_type === "Notice Charge" ||
+        selectedData?.charge_type === "Incidental Charges"
+          ? chargeAmt.total_amt
+          : advocateFees,
+      mode_of_payment: collectionValues?.mode_of_payment,
       charge_paid_date: collectionValues?.charge_paid_date,
       ...(["NEFT", "IMPS", "Cheque"].includes(
-        collectionValues.mode_of_payment
+        collectionValues?.mode_of_payment
       ) && {
         payment_type: {
           deposit_bank: collectionValues.payment_type.deposit_bank,
@@ -95,10 +104,10 @@ export function useChargeColForm({ onClose, selectedData, role }) {
           ...(collectionValues.mode_of_payment === "Cheque" && {
             source_bank: collectionValues.payment_type.source_bank,
           }),
-          cheque_status: "Realized",
+          cheque_status: "realized",
         },
       }),
-      cashier_executive: collectionValues?.cashier_executive,
+      cashier_executive: role,
       cashier_comment: collectionValues.cashier_comment,
     };
     try {
@@ -165,11 +174,15 @@ export function useChargeColForm({ onClose, selectedData, role }) {
   } else if (selectedData?.receipt_no) {
     handleSubmit = onApproveChargeCol;
   }
-  
+
   let actionLabel;
-  if (!selectedData?.receipt_no) {
+  if (!selectedData?.receipt_no && role === "Cashier-Collection") {
     actionLabel = "Collect";
-  } else if (selectedData?.receipt_no) {
+  } else if (
+    selectedData?.receipt_no &&
+    !selectedData?.payment_charge_approval &&
+    role === "Branch Manager-Collection"
+  ) {
     actionLabel = "Approve";
   } else {
     actionLabel = null;

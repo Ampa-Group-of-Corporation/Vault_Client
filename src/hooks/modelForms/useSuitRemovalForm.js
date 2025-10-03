@@ -57,16 +57,8 @@ export function useSuitRemovalForm({
       setRemovalData(applicantOptions);
       setRemovalQuery((prev) => ({
         ...prev,
+        ...initialSuitRemovalDetails,
         chit_id: selectedChitId,
-        full_name: "",
-        amount: "",
-        received_amount: "",
-        remaining_amount: "",
-        duration: "",
-        lot_no: "",
-        removal_reason: "",
-        applicant_id: "",
-        latest_paid_insNo: "0",
       }));
     }
 
@@ -128,6 +120,7 @@ export function useSuitRemovalForm({
       }
     }
   };
+           
   const handleRemovalSubmit = async () => {
     if (
       !removalQuery.chit_id ||

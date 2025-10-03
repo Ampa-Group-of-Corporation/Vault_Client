@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Box, Card, Grid } from "@mui/material";
 import {
   background_color,
@@ -14,11 +14,13 @@ import DropDown from "./DropDown";
 import Cookies from "universal-cookie";
 import TouchButton from "./Buttons/TouchButton";
 import local from "../utills/LocalDatabase";
+import instance from "../utills/instance";
+import Loader from "./loader/Loader";
 
 const Attributes = () => {
   const [modelCreation, setModelCreation] = useState(false);
   const [modalType, setModalType] = useState("");
-  const loading = useSelector((state) => state.resource.loading)
+  const loading = useSelector((state) => state.resource.loading);
   const [selectedValue, setSelectedValue] = useState({
     addAttribute: "",
     updateAttribute: "",
@@ -27,6 +29,9 @@ const Attributes = () => {
   });
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedAttribute, setSelectedAttribute] = useState(null);
+  const [label, setLabel] = useState(null);
+  const [action, setAction] = useState(null);
+  const [getAttributeList, setGetAttributeList] = useState([]);
   const getAllAttributes = useSelector((state) =>
     getResourceCode(state, "getAllEmployeeAttributes")
   );
@@ -37,20 +42,59 @@ const Attributes = () => {
   const role = cookies.get("emp_role");
 
   useEffect(() => {
-    if(!getAllAttributes){
+    if (!getAllAttributes) {
       dispatch(
         fetchDynamicResource({
           resourceType: "getAllEmployeeAttributes",
         })
       );
     }
-  }, [dispatch,getAllAttributes]);
+  }, [dispatch, getAllAttributes]);
 
   const handleModalClose = () => {
     setModelCreation(false);
     setModalType("");
-    // setSelectedDesignation("");
   };
+
+  const handleDepartment = useCallback(async () => {
+    try {
+      const response = await instance.get(`getAllEmployeeAttributes`);
+      if (response.status === 200) {
+        const {
+          departments = [],
+          designations = [],
+          emp_roles = [],
+        } = response.data || {};
+
+        const formattedDepartment = departments.map((item) => ({
+          id: item.id,
+          name: item.department,
+        }));
+
+        const formattedDesignation = designations.map((item) => ({
+          id: item.id,
+          name: item.designation,
+        }));
+
+        const formattedEmpRole = emp_roles.map((item) => ({
+          id: item.id,
+          name: item.emp_role,
+        }));
+
+        setGetAttributeList({
+          department: formattedDepartment,
+          designation: formattedDesignation,
+          empRole: formattedEmpRole,
+        });
+      }
+    } catch (error) {
+      console.error("Error fetching employee attributes:", error);
+    }
+  }, [action, dispatch]);
+
+  useEffect(() => {
+    handleDepartment();
+  }, [handleDepartment]);
 
   const formatDate = (date) => {
     if (!date) return "N/A";
@@ -60,98 +104,43 @@ const Attributes = () => {
       year: "numeric",
     });
   };
-  const transformedRows = [
-    ...(getAllAttributes?.departments?.map((department) => ({
-      id: department?.id,
-      attribute: "Department",
-      value: department.department,
-      created_by: (
-        <span
-          style={{
-            display: "inline-block",
-            width: "100%",
-            textAlign: "center",
-          }}
-        >
-          {department?.created_by || "-"}
-        </span>
-      ),
-      updated_by: (
-        <span
-          style={{
-            display: "inline-block",
-            width: "100%",
-            textAlign: "center",
-          }}
-        >
-          {department?.updated_by || "-"}
-        </span>
-      ),
 
-      createdAt: department.createdAt
-        ? formatDate(department.createdAt)
-        : "N/A",
-    })) || []),
-    ...(getAllAttributes?.designations?.map((designation) => ({
-      id: designation?.id,
-      attribute: "Designation",
-      value: designation?.designation,
-      created_by: (
-        <span
-          style={{
-            display: "inline-block",
-            width: "100%",
-            textAlign: "center",
-          }}
-        >
-          {designation?.created_by || "-"}
-        </span>
-      ),
-      updated_by: (
-        <span
-          style={{
-            display: "inline-block",
-            width: "100%",
-            textAlign: "center",
-          }}
-        >
-          {designation?.updated_by || "-"}
-        </span>
-      ),
-
-      createdAt: designation.createdAt
-        ? formatDate(designation.createdAt)
-        : "N/A",
-    })) || []),
-    ...(getAllAttributes?.emp_roles?.map((roles) => ({
-      id: roles?.id,
-      attribute: "Employee Role",
-      value: roles?.emp_role,
-      created_by: (
-        <span
-          style={{
-            display: "inline-block",
-            width: "100%",
-            textAlign: "center",
-          }}
-        >
-          {roles?.created_by || "-"}
-        </span>
-      ),
-      updated_by: (
-        <span
-          style={{
-            display: "inline-block",
-            width: "100%",
-            textAlign: "center",
-          }}
-        >
-          {roles?.updated_by || "-"}
-        </span>
-      ),
-      createdAt: roles.createdAt ? formatDate(roles.createdAt) : "N/A",
-    })) || []),
+  const attributeConfig = [
+    { key: "departments", label: "Department", valueKey: "department" },
+    { key: "designations", label: "Designation", valueKey: "designation" },
+    { key: "emp_roles", label: "Employee Role", valueKey: "emp_role" },
   ];
+
+  const transformedRows = attributeConfig.flatMap(({ key, label, valueKey }) =>
+    (getAllAttributes?.[key] || []).map((item) => ({
+      id: item?.id,
+      attribute: label,
+      value: item?.[valueKey],
+      created_by: (
+        <span
+          style={{
+            display: "inline-block",
+            width: "100%",
+            textAlign: "center",
+          }}
+        >
+          {item?.created_by || "-"}
+        </span>
+      ),
+      updated_by: (
+        <span
+          style={{
+            display: "inline-block",
+            width: "100%",
+            textAlign: "center",
+          }}
+        >
+          {item?.updated_by || "-"}
+        </span>
+      ),
+      createdAt: item?.createdAt ? formatDate(item.createdAt) : "-",
+    }))
+  );
 
   const handleAttributeChange = (e) => {
     const value = e.target.value;
@@ -183,19 +172,19 @@ const Attributes = () => {
   const handleChange = (value, actionType) => {
     const modalMapping = {
       Designations: {
-        add: "desgCreate",
-        update: "desgUpdate",
-        delete: "desgDelete",
+        Add: "desgCreate",
+        Update: "desgUpdate",
+        Delete: "desgDelete",
       },
       Departments: {
-        add: "deptCreate",
-        update: "deptUpdate",
-        delete: "deptDelete",
+        Add: "deptCreate",
+        Update: "deptUpdate",
+        Delete: "deptDelete",
       },
       Roles: {
-        add: "roleCreate",
-        update: "roleUpdate",
-        delete: "roleDelete",
+        Add: "roleCreate",
+        Update: "roleUpdate",
+        Delete: "roleDelete",
       },
     };
 
@@ -203,6 +192,8 @@ const Attributes = () => {
     if (modalType) {
       setModalType(modalType);
       setModelCreation(true);
+      setAction(actionType);
+      setLabel(value);
     }
   };
 
@@ -212,7 +203,7 @@ const Attributes = () => {
       ...prev,
       addAttribute: value,
     }));
-    handleChange(value, "add");
+    handleChange(value, "Add");
   };
 
   const handleUpdateChange = (e) => {
@@ -221,7 +212,7 @@ const Attributes = () => {
       ...prev,
       updateAttribute: value,
     }));
-    handleChange(value, "update");
+    handleChange(value, "Update");
   };
 
   const handleDeleteChange = (e) => {
@@ -230,7 +221,7 @@ const Attributes = () => {
       ...prev,
       deleteAttribute: value,
     }));
-    handleChange(value, "delete");
+    handleChange(value, "Delete");
   };
 
   const handleReset = () => {
@@ -251,20 +242,14 @@ const Attributes = () => {
     roleDelete: "Delete Roles",
   };
 
-  const selectedProps = {
-    deptCreate: "deptCreation",
-    deptUpdate: "deptUpdate",
-    deptDelete: "deptDeletion",
-    desgCreate: "desgCreation",
-    desgUpdate: "desgUpdate",
-    desgDelete: "desgDeletion",
-    roleCreate: "roleCreation",
-    roleUpdate: "roleUpdate",
-    roleDelete: "roleDeletion",
+  const attributeMapping = {
+    Departments: getAttributeList?.department,
+    Designations: getAttributeList?.designation,
+    Roles: getAttributeList?.empRole,
   };
-  const height = ["deptCreate", "desgCreate", "roleCreate"].includes(modalType)
-    ? "300px"
-    : "auto";
+
+  const filteredgetAttributeList = attributeMapping[label] || [];
+
   return (
     <div>
       <Card
@@ -320,8 +305,7 @@ const Attributes = () => {
                 text={"Reset"}
                 error
                 onClick={handleReset}
-                touchStyle={{
-                }}
+                touchStyle={{}}
               />
             </Grid>
           </Grid>
@@ -336,11 +320,15 @@ const Attributes = () => {
         </Box>
         <ModalComponent
           title={modalTitles[modalType] || ""}
-          selectedProp={selectedProps[modalType] || ""}
+          selectedProp={"AttributeCurdOperation"}
+          action={action}
+          label={label}
           open={modelCreation}
           onClose={handleModalClose}
           width={"400px"}
-          height={height}
+          height={"auto"}
+          dropDownData={filteredgetAttributeList}
+          update={handleDepartment}
         />
       </Card>
     </div>

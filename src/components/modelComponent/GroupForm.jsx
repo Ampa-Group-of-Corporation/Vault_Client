@@ -50,7 +50,6 @@ const GroupForm = ({
             value={selectedData?.chit_id || values?.chit_id.toUpperCase() || ""}
             onChange={onChange}
             prefix={selectedData?.chit_id ? "" : "MC"}
-            
           />
         </Grid>
         <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -127,6 +126,19 @@ const GroupForm = ({
             </p>
           </div>
         </Grid>
+        <div>
+          <p
+            style={{
+              fontSize: "12px",
+              color: "#fff",
+              margin: 18,
+              textAlign: "center",
+            }}
+          >
+            Note : Click the employee chit, whether the chit is creating for
+            employees alone.
+          </p>
+        </div>
       </Grid>
     </Box>
     <Grid item xl={12}>

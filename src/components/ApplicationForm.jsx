@@ -230,6 +230,7 @@ const ApplicationForm = ({
   const [getConsentForm, getSetConsentForm] = useState(null);
   const [finalSuretySetdata, setfinalSuretySetdata] = useState([]);
   const [finalSuretyDetails, setFinalSuretyDetails] = useState({});
+  const [showWinnerDetails, setShowWinnerDetails] = useState([]);
   const [isFinalSuretyAvailable, setIsFinalSuretyAvailable] = useState(false);
   const { duration, bankDetails = {}, rocDetails = {} } = selectedData || {};
   const isDynamicGroupPath = pathname.startsWith("/development/groups/");
@@ -979,12 +980,27 @@ const ApplicationForm = ({
           editApplication?.applicant_id &&
           selected === "final_payment_surety"
         ) {
-          const response = await instance.get(
-            `getFinalSurety/${editApplication.applicant_id}`
+          const response = await dispatch(
+            fetchDynamicResource({
+              resourceType: `getFinalSurety/${editApplication.applicant_id}`,
+            })
           );
-          setIsFinalSuretyAvailable(!!response?.data?.final_surety_type);
-          if (response.status === 200) {
-            setFinalSuretyDetails(response?.data);
+          setIsFinalSuretyAvailable(
+            !!response?.payload?.data?.final_surety_type
+          );
+          if (response.meta.requestStatus === "fulfilled") {
+            setFinalSuretyDetails(response?.payload?.data);
+
+            const winnerResponse = await dispatch(
+              fetchDynamicResource({
+                resourceType: "allAuctionWinnerDetails",
+              })
+            );
+            setShowWinnerDetails(
+              winnerResponse?.payload?.data?.filter(
+                (item) => item.applicant_id === selectedData?.applicant_id
+              )
+            );
           }
         }
       } catch (e) {
@@ -2752,7 +2768,7 @@ const ApplicationForm = ({
       reject_app: true,
       reject_reason: inputValue,
     };
-    console.log(updatedRejectedData,"updatedRejectedData-=-==");
+    console.log(updatedRejectedData, "updatedRejectedData-=-==");
     setTriggerRejectedtAlert(false);
     try {
       const response = await dispatch(
@@ -3473,17 +3489,17 @@ const ApplicationForm = ({
         })
       ).unwrap();
       if (response?.data?.status === 200) {
-    setShowForm(false);
-    if (!isHRPath) {
-      await dispatch(
-        fetchDynamicResource({ resourceType: "getAllApplications" })
-      );
-    } else {
-      await dispatch(
-        fetchDynamicResource({ resourceType: "getAllEmployees" })
-      );
-    }
-    updateData();
+        setShowForm(false);
+        if (!isHRPath) {
+          await dispatch(
+            fetchDynamicResource({ resourceType: "getAllApplications" })
+          );
+        } else {
+          await dispatch(
+            fetchDynamicResource({ resourceType: "getAllEmployees" })
+          );
+        }
+        updateData();
       }
     } catch (e) {
       console.log(e.message);
@@ -10445,36 +10461,40 @@ const ApplicationForm = ({
                       size={"small"}
                     />
                   </Grid>
-                  {role === "Senior Manager-Payment" && (
-                    <>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <DateComponent
-                          isLabel
-                          label={"Withdrawan Date"}
-                          name={"withdrawan_date"}
-                          value={
-                            editApplication?.withdrawan_date ||
-                            editApplication[0]?.withdrawan_date
-                          }
-                          onChange={handleApplicationEdit}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <DropDown
-                          isLabel
-                          label="Payment Status"
-                          isSearch
-                          data={local.paymentStatus}
-                          name={"payment_status"}
-                          value={
-                            editApplication?.payment_status ||
-                            editApplication[0]?.payment_status
-                          }
-                          onChange={handleApplicationEdit}
-                        />
-                      </Grid>
-                    </>
-                  )}
+                  {role === "Senior Manager-Payment" &&
+                    (editApplication[0]?.payment_status ===
+                      "Final Level Approved" ||
+                      editApplication[0]?.payment_status ===
+                        "Payment Completed") && (
+                      <>
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <DateComponent
+                            isLabel
+                            label={"Withdrawan Date"}
+                            name={"withdrawan_date"}
+                            value={
+                              editApplication?.withdrawan_date ||
+                              editApplication[0]?.withdrawan_date
+                            }
+                            onChange={handleApplicationEdit}
+                          />
+                        </Grid>
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <DropDown
+                            isLabel
+                            label="Payment Status"
+                            isSearch
+                            data={local.paymentStatus}
+                            name={"payment_status"}
+                            value={
+                              editApplication?.payment_status ||
+                              editApplication[0]?.payment_status
+                            }
+                            onChange={handleApplicationEdit}
+                          />
+                        </Grid>
+                      </>
+                    )}
                   {editApplication[0]?.payment_status ===
                     "Final Level Approved" && (
                     <Grid
@@ -17572,8 +17592,8 @@ const ApplicationForm = ({
                                 onClick={openMDModal}
                               >
                                 <SubmitButton
-                                  text={"MD Approve"}
-                                  buttonStyle={{ background: success }}
+                                  text={"Send To CEO"}
+                                  buttonStyle={{ background: bg_color }}
                                 />
                               </Box>
                               <Box
@@ -17586,11 +17606,8 @@ const ApplicationForm = ({
                                 />
                               </Box>
                             </div>
-                          ) : [
-                              "Assistant Manager-Payment",
-                              "Associates-Payment",
-                              "Senior Manager-Development",
-                            ].includes(role) && !isFinalSuretyAvailable ? (
+                          ) : local.payment.includes(role) &&
+                            !isFinalSuretyAvailable ? (
                             <Box
                               sx={{ float: "right" }}
                               onClick={handleFinalSurtySave}
@@ -17824,13 +17841,11 @@ const ApplicationForm = ({
               {modalConfig.open && (
                 <ModalComponent
                   selectedProp={
-                    modalConfig.type === "md"
-                      ? "md_approval_form"
-                      : modalConfig.type === "pay"
+                    modalConfig.type === "pay"
                       ? "PaymentEntryCreation"
-                      : modalConfig.type === "ceo"
-                      ? "ceo_approval_form"
-                      : "ceo_approval_form1"
+                      : ["md", "ceo"].includes(modalConfig.type)
+                      ? "ceo_consent_form"
+                      : null
                   }
                   title={
                     modalConfig.type === "pay"
@@ -17855,8 +17870,11 @@ const ApplicationForm = ({
                       ? selectedSeries
                       : modalConfig.type === "pay"
                       ? editApplication[0]
+                      : modalConfig.type === "md"
+                      ? [editApplication, showWinnerDetails]
                       : editApplication
                   }
+                  label={modalConfig.type === "md" ? "Payment" : "Application"}
                 />
               )}
               {triggerReconsidertAlert && (
@@ -17933,22 +17951,21 @@ const ApplicationForm = ({
           </Grid>
           <Grid item xl={7} lg={7} md={7} sm={4} xs={4}>
             {!isAddTaxDetailsOpen &&
-              (selected !== "auction_basic_details" &&
+              selected !== "auction_basic_details" &&
               selected !== "winner_details" &&
               selected !== "participants_details" &&
               selected !== "special_member_permissions" &&
-              selected !==
-                "auction_rejected_tender") && (
-                  <NavigationButton
-                    currentIndex={currentIndex}
-                    totalIndex={data?.length}
-                    setSelected={setSelected}
-                    data={data}
-                    validateFields={validateFields}
-                    selectedData={selectedData}
-                    gridRef={gridRef}
-                  />
-                )}
+              selected !== "auction_rejected_tender" && (
+                <NavigationButton
+                  currentIndex={currentIndex}
+                  totalIndex={data?.length}
+                  setSelected={setSelected}
+                  data={data}
+                  validateFields={validateFields}
+                  selectedData={selectedData}
+                  gridRef={gridRef}
+                />
+              )}
           </Grid>
           <Grid item xl={4.2} lg={4.2} md={4.2} sm={6.7} xs={6.7}>
             {selected !== "group_basic_details" &&

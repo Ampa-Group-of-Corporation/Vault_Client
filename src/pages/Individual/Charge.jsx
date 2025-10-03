@@ -123,6 +123,12 @@ const IndividualPaid = () => {
     }
   }, [dispatch, application]);
 
+    useEffect(() => {
+    if (!getAllChits) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllChits" }));
+    }
+  }, [dispatch, getAllChits]);
+
   const applicationChitMatch = getAllIndividualCharges?.data?.filter((e) => {
     const chitIdMatch = filterState.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())

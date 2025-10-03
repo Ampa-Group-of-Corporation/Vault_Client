@@ -34,7 +34,7 @@ const ProposedForm = ({
               views={["year"]}
               format="YYYY"
               name={"proposed_date"}
-              value={values.proposed_date || selectedData?.proposed_date || ""}
+              value={values.proposed_date || selectedData?.proposed_date}
               onChange={onChange}
               minDate={dayjs("1947-01-01")}
               disablePreviousYears={true}
@@ -45,7 +45,7 @@ const ProposedForm = ({
               isLabel
               label={"Chit Amount"}
               name={"amount"}
-              value={values?.amount || selectedData?.proposed_date || ""}
+              value={values?.amount || selectedData?.amount}
               onChange={onChange}
               size={"small"}
               sx={{ colors: "white" }}
@@ -57,7 +57,7 @@ const ProposedForm = ({
               isLabel
               label={"No of Members"}
               name={"members"}
-              value={values?.members || selectedData?.proposed_date || ""}
+              value={values?.members || selectedData?.members}
               onChange={onChange}
               size={"small"}
               number
@@ -68,40 +68,40 @@ const ProposedForm = ({
               textAreaLabel={"Comments"}
               label={"Comments"}
               name={"comments"}
-              value={values?.comments || selectedData?.proposed_date || ""}
+              value={values?.comments || selectedData?.comments}
               onChange={onChange}
             />
           </Grid>
         </Grid>
-        <Grid item xl={12}>
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              flexWrap: "wrap",
-              padding: "0.3rem 0px",
-              marginTop: "2rem",
-            }}
-          >
-            <TouchButton
-              text={"Cancel"}
-              error
-              onClick={onCancel}
-              size="small"
-              touchStyle={{ padding: "6px 16px" }}
-            />
-            <TouchButton
-              success
-              variant="contained"
-              text={"Save"}
-              onClick={onSubmit}
-              size="small"
-              touchStyle={{ padding: "6px 16px" }}
-            />
-          </Box>
-        </Grid>
       </Box>
+      <Grid item xl={12}>
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            padding: "0.3rem 0px",
+            marginTop: "2rem",
+          }}
+        >
+          <TouchButton
+            text={"Cancel"}
+            error
+            onClick={onCancel}
+            size="small"
+            touchStyle={{ padding: "6px 16px" }}
+          />
+          <TouchButton
+            success
+            variant="contained"
+            text={"Save"}
+            onClick={onSubmit}
+            size="small"
+            touchStyle={{ padding: "6px 16px" }}
+          />
+        </Box>
+      </Grid>
     </>
   );
 };

@@ -5,18 +5,23 @@ import {
   updateDynamicResource,
 } from "../../redux/resourceSlice";
 import { useState } from "react";
+import Helpers from "../../utills/Helpers";
 
-export function useMDApprovalForm({ onClose, selectedData }) {
+export function useMDApprovalForm({
+  onClose,
+  selectedData,
+  setShowForm,
+  label,
+}) {
   const initialMDApprovalDetails = {
     senior_consent_letter: "",
     admin_consent_letter: "",
-    payment_consent:"",
+    payment_consent: "",
     open: false,
   };
   const [approvalValues, setApprovalValues] = useState(
     initialMDApprovalDetails
   );
-
   const dispatch = useDispatch();
 
   const handleFormChange = (e) => {
@@ -35,14 +40,28 @@ export function useMDApprovalForm({ onClose, selectedData }) {
   };
 
   const handleForwardToCeo = async () => {
+    if (
+      label === "Payment"
+        ? !Boolean(approvalValues.payment_consent)
+        : !Boolean(approvalValues.senior_consent_letter)
+    ) {
+      Helpers.notifyError("Please Fill the Consent Form Letter...");
+      return;
+    }
     const payload = {
-      consent_letter: approvalValues.senior_consent_letter,
-      applicant_id: selectedData?.applicant_id,
+      ...(label === "Payment"
+        ? { payment_consent: approvalValues?.payment_consent }
+        : {
+            consent_letter: approvalValues?.senior_consent_letter,
+            applicant_id: selectedData?.applicant_id,
+          }),
     };
+    const resourceType =
+      label === "Payment" ? "mdPaymentConsentForm" : "mdConsentForm";
     try {
       const response = await dispatch(
         createDynamicResource({
-          resourceType: "mdConsentForm",
+          resourceType: resourceType,
           params: {
             applicant_id: selectedData?.applicant_id,
           },
@@ -54,17 +73,23 @@ export function useMDApprovalForm({ onClose, selectedData }) {
         await fetchDynamicResource({
           resourceType: "getAllApplications",
         });
+        setShowForm(false);
+        setApprovalValues(initialMDApprovalDetails);
       }
     } catch (error) {
       console.error("An error occurred:", error);
     }
   };
 
-  const handleCeoApproval = async () => {
+  const handleCeoApproval = async (value) => {
+    if (!Boolean(approvalValues.admin_consent_letter)) {
+      Helpers.notifyError("Please Fill the Consent Form Letter...");
+      return;
+    }
     const payload = {
       [selectedData?.[1] === "Payment" ? "md_consent_reply" : "md_consent"]:
         approvalValues.admin_consent_letter,
-      is_consent_approved: true,
+      is_consent_approved: value,
     };
     try {
       const response = await dispatch(
@@ -84,8 +109,8 @@ export function useMDApprovalForm({ onClose, selectedData }) {
           fetchDynamicResource({
             resourceType:
               selectedData?.[1] === "Payment"
-                ? "getPaymentConsentForm"
-                : "getConsentForm",
+                ? "getAllPaymentConsent"
+                : "getAllApplicationConsent",
             params: {
               applicant_id: selectedData?.[0]?.applicant_id,
             },
@@ -95,31 +120,6 @@ export function useMDApprovalForm({ onClose, selectedData }) {
       }
     } catch (error) {
       console.error("An error occurred:", error);
-    }
-  };
-
-  const handleConsentSubmit = async () => {
-    const payload = {
-      payment_consent: consetForm?.payment_consent,
-    };
-    try {
-      const response = await dispatch(
-        createDynamicResource({
-          resourceType: `mdPaymentConsentForm`,
-          data: payload,
-          params: {
-            applicant_id: selectedData?.applicant_id,
-          },
-        })
-      ).unwrap();
-      if (response?.data?.status === 200) {
-        onClose();
-        setConsentForm({
-          payment_consent: "",
-        });
-      }
-    } catch (error) {
-      console.error("Error creating payment consent:", error);
     }
   };
 

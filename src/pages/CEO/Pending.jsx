@@ -62,7 +62,6 @@ export default function PendingList({ selectedData }) {
     }
   }, [dispatch, getPaymentForm]);
   
- console.log(getPaymentForm?.data, "getPaymentForm?.data");
   const getPaymentFormData = getPaymentForm?.data?.map((e, index) => ({
     ...e?.application,
     consent_letter: e?.payment_consent,
@@ -192,7 +191,7 @@ export default function PendingList({ selectedData }) {
         </Grid>
         {open && (
           <ModalComponent
-            selectedProp="ceo_approval_form2"
+            selectedProp="ceo_consent_form"
             title={"MD Approval Form"}
             open={open}
             onClose={handleClose}

@@ -3,11 +3,16 @@ import Helpers from "../../utills/Helpers";
 import {
   createDynamicResource,
   fetchDynamicResource,
-  getResourceCode,
 } from "../../redux/resourceSlice";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 
-export function useTransferForm({ onClose, role, applications, selectedData, dropDownData }) {
+export function useTransferForm({
+  onClose,
+  role,
+  applications,
+  selectedData,
+  dropDownData,
+}) {
   const initialtransferDetails = {
     chit_id: "",
     full_name: "",
@@ -24,6 +29,16 @@ export function useTransferForm({ onClose, role, applications, selectedData, dro
   const [transferQuery, setTransferQuery] = useState(initialtransferDetails);
   const [applicantData, setApplicantData] = useState(null);
   const dispatch = useDispatch();
+
+  useEffect(() => {
+    if (!applications) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllApplications",
+        })
+      );
+    }
+  }, [dispatch, applications]);
 
   const handleTransferChange = (e) => {
     const { name, value } = e.target;
@@ -48,17 +63,8 @@ export function useTransferForm({ onClose, role, applications, selectedData, dro
       setApplicantData(applicantOptions);
       setTransferQuery((prev) => ({
         ...prev,
+        ...initialtransferDetails,
         chit_id: selectedChitId,
-        applicant_id: "",
-        full_name: "",
-        lot_no: "",
-        amount: "",
-        duration: "",
-        received_amount: "",
-        remaining_amount: "",
-        installment_due: "",
-        latest_paid_insNo: "",
-        transfer_reason: "",
       }));
 
       return;
@@ -170,7 +176,9 @@ export function useTransferForm({ onClose, role, applications, selectedData, dro
       !transferQuery.chit_id ||
       !transferQuery.transfer_reason
     ) {
-      Helpers.notifyError("Select chit id and applicant name to proceed");
+      Helpers.notifyError(
+        "Select chit id, applicant name and transfer reason to proceed"
+      );
       return;
     }
     try {
@@ -233,7 +241,6 @@ export function useTransferForm({ onClose, role, applications, selectedData, dro
 
   const handleFormSubmission = () => {
     const isDevRole = [
-      "emp_id",
       "Associates-Development",
       "Assistant Manager-Development",
       "General Manager-Development",

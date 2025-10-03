@@ -121,7 +121,6 @@ const InputComponent = ({
     setLocalError(validationError);
     onChange({ target: { name, value } });
   };
-
   return (
     <div
       style={{
@@ -138,7 +137,7 @@ const InputComponent = ({
         fullWidth
         placeholder={placeholder}
         inputProps={{ "data-testid": test_id }}
-        value={value || ""}
+        value={value === 0 ? "0" : value || ""}
         size={size}
         name={name}
         onChange={handleInputChange}

@@ -109,7 +109,7 @@ const BRSForm = ({
             size={"small"}
             data={dropDownData[0]}
             name={"chequeStatus"}
-            value={selectedData?.payment_type?.cheque_status || values?.chequeStatus}
+            value={values?.chequeStatus || selectedData?.payment_type?.cheque_status}
             onChange={onChange}
           />
         </Grid>

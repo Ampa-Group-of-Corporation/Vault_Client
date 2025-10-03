@@ -131,9 +131,6 @@ const Future = () => {
     {
       id: 1,
       head: "auction_id",
-      transform: (e, i) => {
-        return i + 1;
-      },
       change: () => {
         return "S.No";
       },
@@ -1398,7 +1395,7 @@ const Future = () => {
       {loadingRedux && <Loader />}
       <ModalComponent
         open={openWinner}
-        width={500}
+        width={600}
         title={"Winner Details"}
         rejectSubmit={winnerRejected}
         onClose={handleClose}
@@ -1503,7 +1500,7 @@ const Future = () => {
       <ModalComponent
         open={rejectConfirmation}
         width={350}
-        height={150}
+        height={"auto"}
         padding={"17px"}
         text={"Are you sure want reject this tender?"}
         title={"Reject Confirmation"}
@@ -1514,7 +1511,7 @@ const Future = () => {
       <ModalComponent
         open={removeConfirmation}
         width={350}
-        height={150}
+        height={"auto"}
         padding={"17px"}
         text={"Are you sure want remove this participant?"}
         title={"Remove Participant Confirmation"}

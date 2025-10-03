@@ -110,8 +110,14 @@ const app_brs_head = [
   {
     id: 9,
     head: "payment_type",
-    transform: (e) => e?.deposit_bank || "N/A",
+    transform: (e) => e?.deposit_bank || "",
     change: () => "Deposit Bank",
+  },
+  {
+    id: 10,
+    head: "payment_type",
+    transform: (e) => e?.cheque_status || "",
+    change: () => "Cheque Status",
   },
 ];
 
@@ -286,7 +292,7 @@ export default function Paid() {
     item.mode_of_payment === "Cheque" || item.mode_of_payment === "NEFT";
 
   const filterBySearch = (data) =>
-    data.filter((e) => {
+    data?.filter((e) => {
       const chitMatch = filterState.filteredall
         ? e.chit_id
             ?.toLowerCase()
@@ -506,7 +512,9 @@ export default function Paid() {
                         isLabel
                         label={"Status"}
                         data={statusList}
-                        value={Helpers.transformString(filterState.dropdownFilter)}
+                        value={Helpers.transformString(
+                          filterState.dropdownFilter
+                        )}
                         onChange={handleDropdown}
                       />
                     </Grid>

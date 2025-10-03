@@ -131,6 +131,7 @@ const Proposed = () => {
   };
   const handleonCloseModal = () => {
     setModelCreation(false);
+    setSelectedRowData([]);
   };
 
   const handleProposedModel = (rowData) => {

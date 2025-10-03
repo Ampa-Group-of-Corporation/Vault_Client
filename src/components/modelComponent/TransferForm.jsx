@@ -73,7 +73,7 @@ const TransforForm = ({
               label={"Transferd by"}
               data={applicantData}
               name={"full_name"}
-              value={values?.full_name || selectedData?.full_name || ""}
+              value={values?.full_name || selectedData?.full_name}
               onChange={onChange}
             />
           </Grid>
@@ -83,7 +83,7 @@ const TransforForm = ({
               isLabel
               size={"small"}
               name={"lot_no"}
-              value={values?.lot_no || selectedData?.lot_no || ""}
+              value={values?.lot_no || selectedData?.lot_no}
               disabled
             />
           </Grid>
@@ -93,7 +93,7 @@ const TransforForm = ({
               isLabel
               size={"small"}
               name={"applicant_id"}
-              value={values?.applicant_id || selectedData?.applicant_id || ""}
+              value={values?.applicant_id || selectedData?.applicant_id}
               disabled
             />
           </Grid>
@@ -104,9 +104,7 @@ const TransforForm = ({
               size={"small"}
               name={"amount"}
               value={Helpers.priceFormate(
-                values?.amount === 0
-                  ? "0"
-                  : values?.amount || selectedData?.amount || ""
+                selectedData?.amount ?? values?.amount
               )}
               disabled
               number
@@ -119,9 +117,7 @@ const TransforForm = ({
               size={"small"}
               name={"received_amount"}
               value={Helpers.priceFormate(
-                values?.received_amount === 0
-                  ? "0"
-                  : values?.received_amount || selectedData?.received_amount
+                selectedData?.received_amount ?? values?.received_amount
               )}
               disabled
               number
@@ -134,9 +130,7 @@ const TransforForm = ({
               size={"small"}
               name={"remaining_amount"}
               value={Helpers.priceFormate(
-                values?.remaining_amount === 0
-                  ? "0"
-                  : values?.remaining_amount || selectedData?.remaining_amount
+                selectedData?.remaining_amount ?? values?.remaining_amount
               )}
               disabled
               number
@@ -148,11 +142,7 @@ const TransforForm = ({
               isLabel
               size={"small"}
               name={"installment_due"}
-              value={
-                values?.installment_due === 0
-                  ? 0
-                  : values?.installment_due || selectedData?.installment_due
-              }
+              value={selectedData?.installment_due ?? values?.installment_due}
               disabled
               number
             />
@@ -165,11 +155,7 @@ const TransforForm = ({
                   label={"Duration"}
                   isLabel
                   name={"duration"}
-                  value={
-                    values?.duration === 0
-                      ? "0"
-                      : values?.duration || selectedData?.duration
-                  }
+                  value={selectedData?.duration ?? values?.duration}
                   disabled
                 />
               </Grid>
@@ -180,10 +166,7 @@ const TransforForm = ({
                   isLabel
                   name={"latest_paid_insNo"}
                   value={
-                    values?.latest_paid_insNo === 0
-                      ? 0
-                      : values?.latest_paid_insNo ||
-                        selectedData?.latest_paid_insNo
+                    selectedData?.latest_paid_insNo ?? values?.latest_paid_insNo
                   }
                   disabled
                 />
@@ -195,7 +178,11 @@ const TransforForm = ({
               name={"transfer_reason"}
               textAreaLabel={"Transfer Reason "}
               onChange={onChange}
-              value={selectedData?.transfer_reason || values?.transfer_reason}
+              value={
+                selectedData?.transfer_reason ||
+                values?.transfer_reason ||
+                selectedData?.transfer_status
+              }
             />
           </Grid>
         </Grid>

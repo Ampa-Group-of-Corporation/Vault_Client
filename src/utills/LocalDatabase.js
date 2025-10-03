@@ -210,7 +210,6 @@ const paidHeadings = [
   { id: 3, head: "Details" },
 ];
 
-
 const paidDetails = [];
 
 const commonApplicationLabels = [
@@ -225,7 +224,7 @@ const commonApplicationLabels = [
 ];
 
 const paymentMode = [
-  { id: 1, name: "monthly_subscription"},
+  { id: 1, name: "monthly_subscription" },
   { id: 2, name: "charges" },
   { id: 3, name: "others" },
 ];
@@ -249,7 +248,7 @@ const modeOfPayment = [
 ];
 const suitModeOfPayment = [
   { id: 1, name: "Cash" },
-  { id: 2, name: "Cheque" }
+  { id: 2, name: "Cheque" },
 ];
 const recoveryType = [
   { id: 1, name: "Amount by Court" },
@@ -303,7 +302,20 @@ const EmployeeAttribute = [
   { id: 3, head: "value" },
   { id: 4, head: "created_by" },
   { id: 4, head: "updated_by" },
-  { id: 5, head: "createdAt" },
+  {
+    id: 6,
+    head: "createdAt",
+    transform: (e) => {
+      return moment(e).format("DD-MM-YYYY");
+    },
+  },
+  {
+    id: 7,
+    head: "updatedAt",
+    transform: (e) => {
+      return moment(e).format("DD-MM-YYYY");
+    },
+  },
 ];
 
 const designationList = [
@@ -459,7 +471,6 @@ const duration = [
   { id: 2, name: "Weekly" },
   { id: 3, name: "fortnight" },
 ];
-
 
 const suretyHeadings = [
   { id: 1, head: "s_no" },
@@ -969,8 +980,45 @@ const checkStatus = [
   { id: 2, name: "Bounced" },
 ];
 
+// entityConfig.js
+const entityConfig = {
+  branch: {
+    label: "Branch",
+    createResource: "branchCreate",
+    updateResource: "updateBranch",
+    deleteResource: "deleteBranch",
+    fetchResource: "getAllBranches",
+    key: "branches",
+  },
+  department: {
+    label: "Department",
+    createResource: "departmentCreate",
+    updateResource: "updateDepartment",
+    deleteResource: "deleteDepartment",
+    fetchResource: "getAllDepartments",
+    key: "departments",
+  },
+  designation: {
+    label: "Designation",
+    createResource: "designationCreate",
+    updateResource: "updateDesignation",
+    deleteResource: "deleteDesignation",
+    fetchResource: "getAllDesignations",
+    key: "designations",
+  },
+  role: {
+    label: "Role",
+    createResource: "roleCreate",
+    updateResource: "updateRole",
+    deleteResource: "deleteRole",
+    fetchResource: "getAllRoles",
+    key: "roles",
+  },
+};
+
 export default {
   installList,
+  entityConfig,
   paymentTrackHeading,
   paymentStatus,
   paymentDummyData,
@@ -1034,5 +1082,5 @@ export default {
   allState,
   mainType,
   suitRecoveryHeading,
-  suitModeOfPayment
+  suitModeOfPayment,
 };

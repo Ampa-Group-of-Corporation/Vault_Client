@@ -83,24 +83,30 @@ const ChargeForm = ({
             />
           </Grid>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-            {(values.charge_type === "P/V Advocate Charge" || values.charge_type === "Suit Charge") && (
-              <div>
+            {(values.charge_type === "P/V Advocate Charge" ||
+              values.charge_type === "Suit Charge") && (
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "flex-start",
+                }}
+              >
                 <h2
                   style={{
                     fontSize: "12px",
                     color: "#b1d0e0",
                     fontFamily: "cambria",
                     fontWeight: 700,
-                    textAlign: "center",
-                    marginLeft: 20,
-                    marginTop: 10,
+                    textAlign: "start",
+                    marginRight: 20,
+                    marginTop: 20,
                     padding: 1,
                   }}
                 >
                   Paper Publication Fee :
                 </h2>
                 <Grid xl={12} container spacing={2}>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
                     <InputComponent
                       label={"Arbitration Fee"}
                       isLabel
@@ -110,7 +116,7 @@ const ChargeForm = ({
                       onChange={onChange}
                     />
                   </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
                     <InputComponent
                       label={"Advocate Fee"}
                       isLabel
@@ -161,11 +167,11 @@ const ChargeForm = ({
             </div>
             <div
               style={{
-                marginTop: 8,
                 display: "flex",
                 alignItems: "center",
-                marginLeft: 50,
-                marginTop: -8,
+                justifyContent:"center",
+                marginTop:"-4px",
+                marginLeft:"-10px"
               }}
             >
               <Checkbox
@@ -197,35 +203,35 @@ const ChargeForm = ({
             />
           </Grid>
         </Grid>
-        <Grid item xl={12}>
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              flexWrap: "wrap",
-              padding: "0.3rem 0px",
-              marginTop: "2rem",
-            }}
-          >
-            <TouchButton
-              text={"Cancel"}
-              error
-              onClick={onCancel}
-              size="small"
-              touchStyle={{ padding: "6px 16px" }}
-            />
-            <TouchButton
-              success
-              variant="contained"
-              text={"Save"}
-              onClick={onSubmit}
-              size="small"
-              touchStyle={{ padding: "6px 16px" }}
-            />
-          </Box>
-        </Grid>
       </Box>
+      <Grid item xl={12}>
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            padding: "0.3rem 0px",
+            marginTop: "2rem",
+          }}
+        >
+          <TouchButton
+            text={"Cancel"}
+            error
+            onClick={onCancel}
+            size="small"
+            touchStyle={{ padding: "6px 16px" }}
+          />
+          <TouchButton
+            success
+            variant="contained"
+            text={"Save"}
+            onClick={onSubmit}
+            size="small"
+            touchStyle={{ padding: "6px 16px" }}
+          />
+        </Box>
+      </Grid>
     </>
   );
 };

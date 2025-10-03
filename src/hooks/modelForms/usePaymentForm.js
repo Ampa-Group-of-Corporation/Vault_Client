@@ -22,13 +22,13 @@ export function usePaymentForm({ onClose, selectedData, setShowForm, role }) {
   const dispatch = useDispatch();
 
   const handlePaymentChanges = (e) => {
-    
     const { name, value } = e.target;
     setPaymentValue((prev) => ({
       ...prev,
       [name]: value,
     }));
   };
+
   const handleSubmitPayment = async () => {
     const payload = {
       trans_date: paymentValue?.trans_date,
@@ -38,7 +38,9 @@ export function usePaymentForm({ onClose, selectedData, setShowForm, role }) {
         cheque_bank_name: paymentValue?.cheque_bank_name,
         cheque_date: paymentValue?.cheque_date,
       }),
-      paying_amount: Number(paymentValue?.paying_amount),
+      paying_amount:
+        (selectedData?.prize_amount ?? 0) -
+        ((selectedData?.company_commission * 18) / 100 ?? 0),
       is_cheque_handed: paymentValue?.is_cheque_handed === "no" ? false : true,
     };
     try {
@@ -51,10 +53,15 @@ export function usePaymentForm({ onClose, selectedData, setShowForm, role }) {
           data: payload,
         })
       );
-      if (response?.payload.data.status === 200) {
+      if (response.payload.data.status === 201) {
         await dispatch(
           fetchDynamicResource({
             resourceType: "getAllApplications",
+          })
+        );
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getAllPaymentCharges",
           })
         );
         onClose();
@@ -191,7 +198,7 @@ export function usePaymentForm({ onClose, selectedData, setShowForm, role }) {
   ) {
     actionLabel = "Save";
   } else {
-    actionLabel = null
+    actionLabel = null;
   }
 
   return {

@@ -2,7 +2,6 @@ import { Box, Grid } from "@mui/material";
 import DropDown from "../DropDown";
 import InputComponent from "../InputComponent";
 import TouchButton from "../Buttons/TouchButton";
-import Helpers from "../../utills/Helpers";
 import TextAreaComponent from "../TextAreaComponent";
 
 const SuitRemovalForm = ({
@@ -18,7 +17,6 @@ const SuitRemovalForm = ({
 }) => {
   const getButtonText = () => {
     const isDevRole = [
-      "emp_id",
       "Associates-Development",
       "Assistant Manager-Development",
       "General Manager-Development",
@@ -58,9 +56,9 @@ const SuitRemovalForm = ({
               isSearch
               isLabel
               label={"Chit Id"}
-              data={dropDownData[0]}
+              data={dropDownData}
               name={"chit_id"}
-              value={values.chit_id || selectedData?.chit_id || ""}
+              value={values.chit_id || selectedData?.chit_id}
               onChange={onChange}
             />
           </Grid>
@@ -71,7 +69,7 @@ const SuitRemovalForm = ({
               label={"Member Name"}
               data={removalData}
               name={"full_name"}
-              value={values.full_name || selectedData?.full_name || ""}
+              value={values.full_name || selectedData?.full_name}
               onChange={onChange}
             />
           </Grid>
@@ -81,10 +79,7 @@ const SuitRemovalForm = ({
               isLabel
               size={"small"}
               name={"amount"}
-              // value={String(
-              //   values.amount ?? selectedData?.amount ?? "0"
-              // )}
-              value={values.amount || selectedData?.amount || ""}
+              value={selectedData?.amount ?? values.amount }
               number
               disabled
             />
@@ -95,13 +90,8 @@ const SuitRemovalForm = ({
               isLabel
               size={"small"}
               name={"received_amount"}
-              // value={String(
-              //   values.received_amount ??
-              //     selectedData?.received_amount ??
-              //     "0"
-              // )}
               value={
-                values.received_amount || selectedData?.received_amount || ""
+               selectedData?.received_amount ?? values.received_amount  
               }
               number
               disabled
@@ -113,14 +103,7 @@ const SuitRemovalForm = ({
               isLabel
               size={"small"}
               name={"remaining_amount"}
-              // value={String(
-              //   values.remaining_amount ??
-              //     selectedData?.remaining_amount ??
-              //     "0"
-              // )}
-              value={
-                values.remaining_amount || selectedData?.remaining_amount || ""
-              }
+              value={selectedData?.remaining_amount ?? values.remaining_amount }
               number
               disabled
             />
@@ -131,10 +114,7 @@ const SuitRemovalForm = ({
               isLabel
               size={"small"}
               name={"applicant_id"}
-              // value={
-              //   values.applicant_id ?? selectedData?.applicant_id
-              // }
-              value={values.applicant_id || selectedData?.applicant_id || ""}
+              value={values.applicant_id || selectedData?.applicant_id}
               number
               disabled
             />
@@ -145,15 +125,8 @@ const SuitRemovalForm = ({
               label={"Ins No"}
               isLabel
               name={"latest_paid_insNo"}
-              // value={String(
-              //   values.latest_paid_insNo ??
-              //     selectedData?.latest_paid_insNo ??
-              //     "NIL"
-              // )}
               value={
-                values.latest_paid_insNo ||
-                selectedData?.latest_paid_insNo ||
-                ""
+                values.latest_paid_insNo || selectedData?.latest_paid_insNo
               }
               disabled
             />
@@ -166,10 +139,7 @@ const SuitRemovalForm = ({
                   label={"Duration"}
                   isLabel
                   name={"duration"}
-                  // value={String(
-                  //   values.duration ?? selectedData?.duration ?? "0"
-                  // )}
-                  value={values.duration || selectedData?.duration || ""}
+                  value={values.duration || selectedData?.duration}
                 />
               </Grid>
               <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
@@ -178,7 +148,7 @@ const SuitRemovalForm = ({
                   label={"Lot No"}
                   isLabel
                   name={"lot_no"}
-                  value={values.lot_no || selectedData?.lot_no || ""}
+                  value={values.lot_no || selectedData?.lot_no}
                   disabled
                 />
               </Grid>
@@ -192,7 +162,9 @@ const SuitRemovalForm = ({
               onChange={onChange}
               name={"removal_reason"}
               value={
-                values.removal_reason || selectedData?.removal_reason || ""
+                values.removal_reason ||
+                selectedData?.removal_reason ||
+                selectedData?.removal_status
               }
             />
           </Grid>

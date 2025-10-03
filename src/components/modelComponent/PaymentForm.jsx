@@ -23,94 +23,102 @@ const PaymentForm = ({
   onSubmit,
   onCancel,
   Label,
+  selectedData,
 }) => {
+  console.log(selectedData,"selectedData in payment form");
   return (
-    <Box
-      sx={{
-        height: customHeight,
-        overflow: "hidden",
-        overflowY: "scroll",
-        scrollbarWidth: "none",
-        msOverflowStyle: "none",
-        "&::-webkit-scrollbar": {
-          width: "0",
-        },
-      }}
-    >
-      <Grid container spacing={2}>
-        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-          <DateComponent
-            isLabel
-            label={"Transaction Date"}
-            name={"trans_date"}
-            value={values?.trans_date}
-            onChange={onChange}
-          />
+    <>
+      <Box
+        sx={{
+          height: customHeight,
+          overflow: "hidden",
+          overflowY: "scroll",
+          scrollbarWidth: "none",
+          msOverflowStyle: "none",
+          "&::-webkit-scrollbar": {
+            width: "0",
+          },
+        }}
+      >
+        <Grid container spacing={2}>
+          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+            <DateComponent
+              isLabel
+              label={"Transaction Date"}
+              name={"trans_date"}
+              value={values?.trans_date || selectedData?.trans_date}
+              onChange={onChange}
+            />
+          </Grid>
+          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+            <DropDown
+              isLabel
+              label={"Mode Of Paymented"}
+              data={modeOfPaymented}
+              name="mode_of_pay"
+              value={values?.mode_of_pay || selectedData?.mode_of_pay}
+              onChange={onChange}
+            />
+          </Grid>
+          {["Cheque", "NEFT"].includes(values?.mode_of_pay || selectedData?.mode_of_pay) && (
+            <>
+              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                <DropDown
+                  isLabel
+                  label={"Cheque bank"}
+                  data={defaultChequeBank}
+                  name="cheque_bank_name"
+                  value={values?.cheque_bank_name || selectedData?.cheque_bank_name}
+                  onChange={onChange}
+                />
+              </Grid>
+              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                <InputComponent
+                  isLabel
+                  label={"Cheque No"}
+                  size={"small"}
+                  name="cheque_no"
+                  value={values?.cheque_no  || selectedData?.cheque_no}
+                  onChange={onChange}
+                />
+              </Grid>
+              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                <DateComponent
+                  isLabel
+                  label={"Cheque Date"}
+                  name={"cheque_date"}
+                  value={values?.cheque_date || selectedData?.cheque_date}
+                  onChange={onChange}
+                />
+              </Grid>
+            </>
+          )}
+          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+            <InputComponent
+              isLabel
+              label={"Amount Paid"}
+              size={"small"}
+              name="paying_amount"
+              value={
+                (selectedData?.prize_amount ?? 0) -
+                ((selectedData?.company_commission * 18) / 100 ?? 0) || selectedData?.paying_amount
+              }
+              onChange={onChange}
+              disabled
+            />
+          </Grid>
+          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+            <DropDown
+              isLabel
+              label={"Cheque Hand Over"}
+              data={local.dropdown}
+              name="is_cheque_handed"
+              value={values?.is_cheque_handed}
+              onChange={onChange}
+            />
+          </Grid>
         </Grid>
-        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-          <DropDown
-            isLabel
-            label={"Mode Of Paymented"}
-            data={modeOfPaymented}
-            name="mode_of_pay"
-            value={values?.mode_of_pay}
-            onChange={onChange}
-          />
-        </Grid>
-        {["Cheque", "NEFT"].includes(values?.mode_of_pay) && (
-          <>
-            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-              <DropDown
-                isLabel
-                label={"Cheque bank"}
-                data={defaultChequeBank}
-                name="cheque_bank_name"
-                value={values?.cheque_bank_name}
-                onChange={onChange}
-              />
-            </Grid>
-            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-              <InputComponent
-                isLabel
-                label={"Cheque No"}
-                size={"small"}
-                name="cheque_no"
-                value={values?.cheque_no}
-                onChange={onChange}
-              />
-            </Grid>
-            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-              <DateComponent
-                isLabel
-                label={"Cheque Date"}
-                name={"cheque_date"}
-                value={values?.cheque_date}
-                onChange={onChange}
-              />
-            </Grid>
-          </>
-        )}
-        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-          <InputComponent
-            isLabel
-            label={"Amount Paid"}
-            size={"small"}
-            name="paying_amount"
-            value={values?.paying_amount}
-            onChange={onChange}
-          />
-        </Grid>
-        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-          <DropDown
-            isLabel
-            label={"Cheque Hand Over"}
-            data={local.dropdown}
-            name="is_cheque_handed"
-            value={values?.is_cheque_handed}
-            onChange={onChange}
-          />
-        </Grid>
-      </Grid>
+      </Box>
       {Boolean(Label) && (
         <Grid item xl={12}>
           <Box
@@ -141,7 +149,7 @@ const PaymentForm = ({
           </Box>
         </Grid>
       )}
-    </Box>
+    </>
   );
 };
 

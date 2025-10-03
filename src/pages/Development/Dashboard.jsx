@@ -1,5 +1,5 @@
 import { Box, Grid, Card, Modal } from "@mui/material";
-import React, {  useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { background_color } from "../../utills/style";
 import DropDown from "../../components/DropDown";
 import TableComponent from "../../components/TableComponent";
@@ -37,13 +37,13 @@ const Dashboard = () => {
   const [filteredStatus, setFilteredStatus] = useState("");
   const [filterDate, setFilterDate] = useState(false);
   const [seriesCreation, setSeriesCreation] = useState({
-      chit_id: "",
-      amount: "",
-      monthly_due: "",
-      branch: "",
-      duration_type: "",
-      member: "",
-    });
+    chit_id: "",
+    amount: "",
+    monthly_due: "",
+    branch: "",
+    duration_type: "",
+    member: "",
+  });
   const dispatch = useDispatch();
   const loadingRedux = useSelector((state) => state.resource.loading);
   const getGroups = useSelector((state) => getResourceCode(state, "getGroups"));
@@ -64,11 +64,13 @@ const Dashboard = () => {
   const heading = [
     { id: 1, head: "chit_id" },
     { id: 2, head: "member" },
-    { id: 3, head: "amount",
-      transform:(e) =>{
-      return Helpers.priceFormate(e)
-      }
-     },
+    {
+      id: 3,
+      head: "amount",
+      transform: (e) => {
+        return Helpers.priceFormate(e);
+      },
+    },
     { id: 4, head: "duration" },
     {
       id: 5,
@@ -210,13 +212,13 @@ const Dashboard = () => {
   const handleonCloseModal = () => {
     setModelCreation(false);
     setSeriesCreation({
-    chit_id: "",
-    monthly_due: "",
-    amount: "",
-    branch: "",
-    duration_type: "",
-    member: "",
-  });
+      chit_id: "",
+      monthly_due: "",
+      amount: "",
+      branch: "",
+      duration_type: "",
+      member: "",
+    });
     setSelectedSeries(false);
     setAdminModal(false);
   };
@@ -372,7 +374,6 @@ const Dashboard = () => {
             selectedProp="seriesCretion"
             // selectedData={modelCreation}
             width={"600px"}
-            update={getGroups}
           />
           {(role === "Admin" || role === "admin") && (
             <ModalComponent
@@ -382,7 +383,6 @@ const Dashboard = () => {
               selectedProp="seriesCretion"
               selectedData={selectedAdmin}
               width={"600px"}
-              update={getGroups}
             />
           )}
         </Box>

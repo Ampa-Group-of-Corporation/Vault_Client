@@ -1111,7 +1111,6 @@ const Application = () => {
                       selectedProp="suitRemovalCreation"
                       selectedData={selectedRemoval}
                       width={"650px"}
-                      // update={getRemoval}
                     />
                   </Box>
                 </Box>

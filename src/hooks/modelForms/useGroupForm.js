@@ -7,7 +7,7 @@ import {
 import { useDispatch } from "react-redux";
 import Swal from "sweetalert2";
 
-export function useGroupForm({ onClose, role, update, selectedData }) {
+export function useGroupForm({ onClose, role, selectedData }) {
   const initialGroupDetails = {
     chit_id: "",
     amount: "",
@@ -67,6 +67,13 @@ export function useGroupForm({ onClose, role, update, selectedData }) {
 
       const alphabets = newValue.match(/[a-zA-Z]/g) || [];
       if (alphabets.length > 1) return;
+
+      if (
+        alphabets.length === 1 &&
+        !["K", "L", "C", "B", "M"].includes(alphabets[0].toUpperCase())
+      ) {
+        return;
+      }
 
       setSeriesCreation((prev) => ({
         ...prev,
@@ -130,14 +137,9 @@ export function useGroupForm({ onClose, role, update, selectedData }) {
           branch: "",
         });
         setConvertAmount("");
-        await dispatch(
-          fetchDynamicResource({
-            resourceType: "getGroups",
-          })
-        );
         await dispatch(fetchDynamicResource({ resourceType: "getAllChits" }));
+        await dispatch(fetchDynamicResource({ resourceType: "getGroups" }));
         onClose();
-        update();
       } else {
         console.error(
           "Error submitting form:",
@@ -161,7 +163,6 @@ export function useGroupForm({ onClose, role, update, selectedData }) {
           },
         })
       ).unwrap();
-
       if (response?.data?.status === 200) {
         await dispatch(fetchDynamicResource({ resourceType: "getGroups" }));
         onClose();

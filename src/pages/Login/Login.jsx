@@ -26,7 +26,6 @@ const Login = () => {
   const handlechange = (e) => {
     const { name, value } = e.target;
     console.log(value, "input");
-    
 
     if (name === "emp_id") {
       // if (!/^\d*$/.test(value)) return;
@@ -63,8 +62,7 @@ const Login = () => {
   };
 
   const auth_creditials = async () => {
-
-     if (!state.emp_id) {
+    if (!state.emp_id) {
       showAlert("Please enter your Employee ID and Password for Login.");
       setLoading(false);
       return;
@@ -128,7 +126,6 @@ const Login = () => {
   if (!fontLoaded) return <Loader />;
   const handleLogInSubmit = async (e) => {
     // if (e) e.preventDefault();
-    setLoading(true);
 
     if (state.emp_id.trim() === "" && state.pwd.trim() === "") {
       setLoading(false);
@@ -205,7 +202,7 @@ const Login = () => {
       });
       return;
     }
-
+    setLoading(true);
     try {
       const auth_response = await auth_creditials();
       if (auth_response.status === 200) {

@@ -132,9 +132,10 @@ export default function Dues() {
     }
   }, [dispatch, getPaymentCharge]);
 
-  console.log(getPaymentCharge?.data, "getPaymentCharge");
-
-  const isWinner = application?.filter((e) => e?.is_auction_winner === true);
+  const isWinner = application?.filter(
+    (e) =>
+      e?.is_auction_winner === true 
+  );
   
   const duesHeading = [
     {
@@ -226,8 +227,9 @@ export default function Dues() {
       head: "applicant_id",
       transform: (e) => {
         let auctionNum;
-        auctionNum = isWinner?.find((winner) => winner.applicant_id === e)
-          ?.surety_details?.final_surety_status;
+        auctionNum = isWinner?.find(
+          (winner) => winner.applicant_id === e
+        )?.surety_details?.final_surety_status;
         return Helpers.transformString(auctionNum);
       },
       change: () => "Surety Status",

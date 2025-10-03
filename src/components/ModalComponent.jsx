@@ -45,6 +45,10 @@ import BRSForm from "./modelComponent/BRSForm";
 import { useBRSForm } from "../hooks/modelForms/useBRSForm";
 import MDApprovalForm from "./modelComponent/MDApprovalForm";
 import { useMDApprovalForm } from "../hooks/modelForms/useMDApprovalForm";
+import { useBranchForm } from "../hooks/modelForms/useBranchForm";
+import { useAttributeForm } from "../hooks/modelForms/useAttributeForm.js";
+import BranchForm from "./modelComponent/BranchForm";
+import AttributeForm from "./modelComponent/AttributeForm";
 
 const ModalComponent = ({
   open,
@@ -63,10 +67,12 @@ const ModalComponent = ({
   rejectSubmit,
   onPrint,
   setShowForm,
+  action,
+  label,
 }) => {
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
-  const dashboardForm = useGroupForm({ onClose, role, update, selectedData });
+  const dashboardForm = useGroupForm({ onClose, role, selectedData });
   const bankForm = useBankForm({ onClose, dropDownData, role });
   const transferForm = useTransferForm({
     onClose,
@@ -96,24 +102,25 @@ const ModalComponent = ({
     setShowForm,
     role,
   });
-  const mdApprovalForm = useMDApprovalForm({ onClose, selectedData });
+  const mdApprovalForm = useMDApprovalForm({
+    onClose,
+    selectedData,
+    setShowForm,
+    label,
+  });
   const brsForm = useBRSForm({ onClose, selectedData, role });
   const chargeColForm = useChargeColForm({ onClose, selectedData, role });
+  const branchForm = useBranchForm({ onClose, dropDownData, role });
+  const attributeForm = useAttributeForm({
+    onClose,
+    role,
+    dropDownData,
+    update,
+    label,
+  });
   const [chitId, setChitId] = useState("");
   const [chitDetails, setChitDetails] = useState(null);
-  const [updatee, setUpdatee] = useState();
-  const [branchUpdate, setBranchUpdate] = useState([]);
-  const [branchId, setBranchId] = useState();
-  const [roles, setRoles] = useState(null);
-  const [updateDepartment, setUpdateDepartment] = useState(null);
-  const [getAttributeList, setGetAttributeList] = useState([]);
-  const [attributeUpdate, setAttributeUpdate] = useState();
-  const [departId, setDepartId] = useState(null);
-  const [getDeparts, setGetDeparts] = useState([]);
-  const [isOpen, setIsOpen] = useState(false);
-  const [selectedValue, setSelectedValue] = useState("");
-  const [consentValue, setConsentValue] = useState("");
-  const [mdOpen, setMdOpen] = useState(false);
+
   const [processingFee, setProcessingFee] = useState({
     chit_id: selectedData?.chit_id || "",
     lot_no: selectedData?.lot_no || "",
@@ -128,294 +135,12 @@ const ModalComponent = ({
     ins_no: selectedData?.ins_no,
     reason: "",
   });
-  const [collectState, setCollectState] = useState({
-    selectedMode: "",
-    dropdownValue: "",
-    selectedDeposit: "",
-    selectedChargedValue: false,
-  });
-  const initialCollectionData = {
-    charge_paid_date: "",
-    amount_type: "",
-    charge_type: "",
-    mode_of_payment: "",
-    chit_id: "",
-    lot_no: "",
-    full_name: "",
-    payment_type: {
-      deposit_bank: "",
-      source_bank: "",
-      "cheque-trans_no": "",
-      "cheque-trans_date": "",
-    },
-    cashier_comment: "",
-    cashier_executive: role,
-    charge_amount: "",
-  };
-  const [collectionDetails, setCollectionDetails] = useState(
-    initialCollectionData
-  );
-  const initialChequeUpdate = {
-    chequeStatus: selectedData?.payment_type?.cheque_status || "",
-    brsCharge: "",
-    bouncedReason: "",
-    otherReason: "",
-    chequeReturnDate: "",
-    ...(selectedData?.payment_type?.cheque_status === "Bounced" && {
-      collected_date: "",
-    }),
-  };
-
-  const [chequeUpdate, setChequeUpdate] = useState(initialChequeUpdate);
-  const [consetForm, setConsentForm] = useState({
-    payment_consent: "",
-  });
 
   const [currentPage, setCurrentPage] = useState(0);
-  const [inputFields, setInputFields] = useState([{ id: 1, value: "" }]);
-  const [removalData, setRemovalData] = useState([]);
+
   const getAllChits = useSelector((state) =>
     getResourceCode(state, "getAllChits")
   );
-  const handleChequeUpdateChange = (e) => {
-    const { name, value } = e.target;
-    setChequeUpdate((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
-  const submitChequeUpdate = async () => {
-    const payload = {
-      cheque_status: chequeUpdate?.chequeStatus,
-      brs_charge: chequeUpdate?.brsCharge,
-      bounced_reason: chequeUpdate?.bouncedReason,
-      ...(chequeUpdate?.bouncedReason === "Others" && {
-        other_reason: chequeUpdate?.otherReason,
-      }),
-      cheque_return_date: chequeUpdate?.chequeReturnDate,
-    };
-    console.log(chequeUpdate, "chequeUpdate=-=-=-");
-    // try {
-    //   const response = await dispatch(
-    //     updateDynamicResource({
-    //       resourceType: "updateBrsCharge",
-    //       params: {
-    //         applicant_id: selectedData?.applicant_id,
-    //         receipt_no: selectedData?.receipt_no,
-    //       },
-    //       data: payload,
-    //     })
-    //   );
-    //   if (response?.payload.data.status === 200) {
-    //     onClose();
-    //   }
-    // } catch (e) {
-    //   console.log(e, "Something went Wrong");
-    // }
-  };
-
-  const clearedChequeUpdate = async () => {
-    try {
-      const response = await dispatch(
-        updateDynamicResource({
-          resourceType: "collectBrsCharge",
-          params: {
-            applicant_id: selectedData?.applicant_id,
-            receipt_no: selectedData?.receipt_no,
-          },
-          data: {
-            collected_date: chequeUpdate?.collected_date,
-          },
-        })
-      );
-      if (response?.payload.data.status === 200) {
-        await fetchDynamicResource({
-          resourceType: "getAllChequePayments",
-        });
-        onClose();
-      }
-    } catch (e) {
-      console.log(e, "Error on update the brs collecting");
-    }
-  };
-  const cancelChequeUpdate = () => {
-    setChequeUpdate(initialChequeUpdate);
-    onClose();
-  };
-
-  useEffect(() => {
-    if (!selectedData) return;
-    let chargeValue;
-    try {
-      if (selectedData?.charge_values) {
-        chargeValue = JSON.parse(selectedData.charge_values);
-      }
-    } catch (error) {
-      console.error("Invalid charge_values JSON:", error);
-      chargeValue = undefined;
-    }
-
-    const suitCharge =
-      chargeValue?.arbitration_fee +
-      chargeValue?.advocate_fee +
-      chargeValue?.paper_publication_fee?.basic_amt +
-      chargeValue?.paper_publication_fee?.gst_amt;
-    const noticeCharge = chargeValue?.total_amt;
-    const chargeAmount = [
-      "Notice Charge",
-      "Incidental Charges",
-      "Property Advocate Charges",
-    ].includes(selectedData?.charge_type)
-      ? noticeCharge
-      : suitCharge;
-
-    const findName =
-      applications?.find(
-        (item) =>
-          item.chit_id === selectedData.chit_id &&
-          item.lot_no === selectedData.lot_no
-      )?.full_name || "";
-    setCollectionDetails({
-      charge_paid_date: "",
-      amount_type: selectedData.amount_type || "",
-      charge_type: selectedData.charge_type || "",
-      mode_of_payment: "",
-      chit_id: selectedData.chit_id || "",
-      lot_no: selectedData.lot_no || "",
-      full_name: findName,
-      payment_type: {
-        deposit_bank: "",
-        source_bank: "",
-        "cheque-trans_no": "",
-        "cheque-trans_date": "",
-      },
-      cashier_comment: "",
-      cashier_executive: role,
-      charge_amount: chargeAmount,
-    });
-  }, [selectedData, applications, role]);
-
-  const handleCollectionChange = ({ target: { name, value } }) => {
-    try {
-      if (name.startsWith("payment_type.")) {
-        const fieldName = name.split(".")[1];
-        setCollectionDetails((prev) => ({
-          ...prev,
-          payment_type: {
-            ...prev.payment_type,
-            [fieldName]: value,
-          },
-        }));
-      } else {
-        setCollectState((prev) => ({
-          ...prev,
-          selectedChargedValue:
-            name === "amount_type"
-              ? value === "charges"
-              : prev.selectedChargedValue,
-          selectedMode: name === "mode_of_payment" ? value : prev.selectedMode,
-          dropdownValue: name === "charge_type" ? value : prev.dropdownValue,
-        }));
-
-        setCollectionDetails((prev) => ({
-          ...prev,
-          [name]: value,
-        }));
-      }
-    } catch (error) {
-      console.error("Error in form handling:", error);
-    }
-  };
-
-  const isIndividual = ["Notice Charge", "Suit Charge"].includes(
-    selectedData?.charge_type
-  );
-
-  const handleSaveChargeCollection = async () => {
-    const payload = {
-      chit_id: collectionDetails.chit_id,
-      lot_no: collectionDetails.lot_no,
-      amount_type: collectionDetails.amount_type,
-      charge_type: collectionDetails.charge_type,
-      full_name: collectionDetails?.full_name,
-      charge_amount: collectionDetails?.charge_amount,
-      mode_of_payment: collectionDetails.mode_of_payment,
-      charge_paid_date: collectionDetails?.charge_paid_date,
-      ...(["NEFT", "IMPS", "Cheque"].includes(
-        collectionDetails.mode_of_payment
-      ) && {
-        payment_type: {
-          deposit_bank: collectionDetails.payment_type.deposit_bank,
-          "cheque-trans_no": collectionDetails.payment_type["cheque-trans_no"],
-          "cheque-trans_date":
-            collectionDetails.payment_type["cheque-trans_date"],
-          ...(collectionDetails.mode_of_payment === "Cheque" && {
-            source_bank: collectionDetails.payment_type.source_bank,
-          }),
-          cheque_status: "realized",
-        },
-      }),
-      cashier_executive: collectionDetails?.cashier_executive,
-      cashier_comment: collectionDetails.cashier_comment,
-    };
-    try {
-      const response = await dispatch(
-        createDynamicResource({
-          resourceType: isIndividual
-            ? "markIndividualChargeAsPaid"
-            : "markPaymentChargeAsPaid",
-          params: {
-            applicant_id: selectedData?.applicant_id,
-          },
-          data: payload,
-        })
-      );
-      if (response.payload.data.status === 200) {
-        onClose();
-        setCollectionDetails(initialCollectionData);
-        const resourceType = isIndividual
-          ? "getAllIndividualCharges"
-          : "getAllPaymentCharges";
-        await dispatch(fetchDynamicResource({ resourceType: resourceType }));
-      }
-    } catch (e) {
-      console.log(e, "error from the collecting charges");
-    }
-  };
-
-  const onApproveCharge = async () => {
-    const payload = isIndividual
-      ? { indiv_charge_approval: true }
-      : { payment_charge_approval: true };
-    try {
-      const response = await dispatch(
-        createDynamicResource({
-          resourceType: isIndividual
-            ? "approveIndivCharge"
-            : "approvePaymentCharge",
-          params: {
-            applicant_id: selectedData?.applicant_id,
-            receipt_no: selectedData?.receipt_no,
-          },
-          data: payload,
-        })
-      );
-      if (response.payload.data.status === 200) {
-        onClose();
-        const resourceType = isIndividual
-          ? "getAllIndividualCharges"
-          : "getAllPaymentCharges";
-        await dispatch(fetchDynamicResource({ resourceType: resourceType }));
-      }
-    } catch (error) {
-      console.log(error);
-    }
-  };
-  const handleClearCharge = () => {
-    onClose();
-    setCollectionDetails(initialCollectionData);
-  };
 
   const handleProceesingFee = (e) => {
     const { name, value } = e.target;
@@ -470,10 +195,6 @@ const ModalComponent = ({
   };
   const mainTypes = convertChitIdsToMainType(chitList);
 
-  const getAllBranch = useSelector((state) =>
-    getResourceCode(state, "getAllBranches")
-  );
-
   const handleNextPage = () => {
     setCurrentPage(currentPage + 1);
   };
@@ -482,467 +203,35 @@ const ModalComponent = ({
     setCurrentPage(currentPage - 1);
   };
 
-  const handleAddInput = () => {
-    setInputFields([...inputFields, { id: inputFields.length + 1, value: "" }]);
-  };
+  // const getCancelText = (selectedProp, role) => {
+  //   const suitRemoveProps = selectedData ? Object.keys(selectedData).length : 0;
+  //   const specialCases = {
+  //     suretyCreation: "ReConsider",
+  //   };
+  //   return specialCases[selectedProp] ?? "Cancel";
+  // };
 
-  const handleRemoveInput = (id) => {
-    setInputFields(inputFields.filter((field) => field.id !== id));
-  };
-
-  const handleInputChange = (id, newValue) => {
-    setInputFields(
-      inputFields.map((field) =>
-        field.id === id ? { ...field, value: newValue } : field
-      )
-    );
-  };
-
-  const handleAddEntity = async (
-    entityType,
-    resourceType,
-    fetchResourceType
-  ) => {
-    if (inputFields.some((field) => !field?.value.trim())) {
-      return toast.error("Please fill in all the values");
-    }
-    const payload = {
-      [entityType]: inputFields.map((field) => field.value),
-      created_by: role,
-    };
-    try {
-      const response = await dispatch(
-        createDynamicResource({
-          resourceType,
-          data: payload,
-        })
-      ).unwrap();
-      if (response?.data?.status === 201) {
-        await dispatch(
-          fetchDynamicResource({
-            resourceType: fetchResourceType,
-          })
-        );
-        setInputFields([{ id: null, value: "" }]);
-        onClose(false);
-      }
-    } catch (error) {
-      console.error(`Error creating ${entityType}:`, error);
-    }
-  };
-
-  const handleAddDepartments = () =>
-    handleAddEntity(
-      "department",
-      "createEmployeeAttributes",
-      "getAllEmployeeAttributes"
-    );
-
-  const handleAddDesignation = () =>
-    handleAddEntity(
-      "designation",
-      "createEmployeeAttributes",
-      "getAllEmployeeAttributes"
-    );
-
-  const handleAddRoles = () =>
-    handleAddEntity(
-      "emp_role",
-      "createEmployeeAttributes",
-      "getAllEmployeeAttributes"
-    );
-
-  const handleBranchAdd = () =>
-    handleAddEntity("branches", "branchCreate", "getAllBranches");
-
-  const getAllBranchList = getAllBranch?.branches?.map((item) => ({
-    id: item.id,
-    name: item.branch,
-  }));
-
-  const handleBranchUpdate = (e) => {
-    const selectedBranch = e.target.value;
-    setBranchUpdate(selectedBranch);
-    setUpdatee(selectedBranch);
-  };
-  console.log(selectedData, "se;ected Data from ....");
-  useEffect(() => {
-    if (updatee) {
-      const matchedBranchId = getAllBranch?.branches?.find(
-        (item) => item.branch === branchUpdate
-      )?.branch_id;
-
-      if (matchedBranchId) {
-        setBranchId(matchedBranchId);
-      }
-    }
-  }, [branchUpdate, updatee]);
-
-  const handleBranchupdate = async () => {
-    const updatedBranch = {
-      branch: updatee,
-      updated_by: role,
-    };
-
-    try {
-      await dispatch(
-        createDynamicResource({
-          resourceType: "updateBranch",
-          data: updatedBranch,
-          params: {
-            branch_id: branchId,
-          },
-        })
-      ).unwrap();
-      await dispatch(
-        fetchDynamicResource({ resourceType: "getAllBranches" })
-      ).unwrap();
-    } catch (error) {
-      console.error("Error fetching branch:", error);
-    }
-    setBranchUpdate("");
-    onClose(false);
-  };
-
-  useEffect(() => {
-    if (branchUpdate) {
-      const matchedBranchId = getAllBranch?.branches?.find(
-        (item) => item.branch === branchUpdate
-      )?.branch_id;
-
-      if (matchedBranchId) {
-        setBranchId(matchedBranchId);
-      }
-    }
-  }, [branchUpdate, getAllBranch]);
-
-  const handleBranchDelete = async () => {
-    if (!branchId) {
-      toast.error("Please select a branch to delete.");
-      return;
-    }
-    try {
-      const response = await dispatch(
-        deleteDynamicResource({
-          resourceType: "deleteBranch",
-          params: {
-            branch_id: branchId,
-          },
-        })
-      );
-      if (response?.payload?.data?.status === 200) {
-        await dispatch(
-          fetchDynamicResource({ resourceType: "getAllBranches" })
-        ).unwrap();
-        onClose(false);
-      }
-    } catch (error) {
-      toast.error(error, "Error deleting branch:");
-    }
-  };
-
-  const handleAttributeUpdate = (e) => {
-    const selectedId = e.target.value;
-    setAttributeUpdate(selectedId);
-    setUpdateDepartment(selectedId);
-  };
-
-  let currentRole = "";
-
-  if (selectedProp === "deptUpdate" || selectedProp === "deptDeletion") {
-    currentRole = "department";
-  } else if (selectedProp === "desgUpdate" || selectedProp === "desgDeletion") {
-    currentRole = "designation";
-  } else if (selectedProp === "roleUpdate" || selectedProp === "roleDeletion") {
-    currentRole = "emp_role";
-  }
-
-  useEffect(() => {
-    if (currentRole) {
-      setRoles(currentRole);
-      setUpdateDepartment(null);
-      setAttributeUpdate(null);
-    }
-  }, [currentRole]);
-
-  const handleDepartment = async () => {
-    if (roles) {
-      try {
-        const response = await instance.get(`getAllEmployeeAttributes`);
-        if (response.status === 200) {
-          const departmentData = response.data.departments || [];
-          const designationData = response.data.designations || [];
-          const empRoleData = response.data.emp_roles || [];
-
-          const formattedDepartment = departmentData.map((item, index) => ({
-            id: item.id,
-            name: item.department,
-          }));
-
-          const formattedDesignation = designationData.map((item, index) => ({
-            id: item.id,
-            name: item.designation,
-          }));
-
-          const formattedEmpRole = empRoleData.map((item, index) => ({
-            id: item.id,
-            name: item.emp_role,
-          }));
-          const combinedFormattedData = {
-            department: formattedDepartment,
-            designation: formattedDesignation,
-            empRole: formattedEmpRole,
-          };
-          setGetDeparts(
-            roles == "department"
-              ? formattedDepartment
-              : roles === "designation"
-              ? formattedDesignation
-              : roles === "empRole"
-              ? formattedEmpRole
-              : null
-          );
-          setGetAttributeList(combinedFormattedData);
-        }
-      } catch (error) {
-        console.error("Error fetching employee attributes:", error);
-      }
-    }
-  };
-
-  useEffect(() => {
-    if (roles) {
-      handleDepartment();
-    }
-  }, [roles]);
-
-  useEffect(() => {
-    if (updateDepartment) {
-      const matchedDepartId = getDeparts?.find(
-        (item) => item.name === updateDepartment
-      )?.id;
-      if (matchedDepartId) {
-        setDepartId(matchedDepartId);
-      }
-    }
-  }, [updateDepartment, attributeUpdate]);
-
-  const handleUpdateAttribute = async () => {
-    const updated = {
-      attribute: roles,
-      newValue: attributeUpdate,
-      updated_by: role,
-    };
-    try {
-      const response = await dispatch(
-        updateDynamicResource({
-          resourceType: "updateEmployeeAttributes",
-          data: updated,
-          params: {
-            id: departId,
-          },
-        })
-      ).unwrap();
-      if (response?.data?.status === 200) {
-        await dispatch(
-          fetchDynamicResource({
-            resourceType: "getAllEmployeeAttributes",
-          })
-        );
-        setAttributeUpdate("");
-        onClose(false);
-      }
-    } catch (error) {
-      console.error("Error fetching branch:", error);
-    }
-  };
-  const handleAttributeDelete = async () => {
-    try {
-      const response = await dispatch(
-        deleteDynamicResource({
-          resourceType: `deleteEmployeeAttribute?attribute=${roles}&value=${updateDepartment}`,
-        })
-      );
-      if (response?.payload?.data?.status === 200) {
-        await dispatch(
-          fetchDynamicResource({
-            resourceType: "getAllEmployeeAttributes",
-          })
-        ).unwrap();
-        onClose(false);
-      }
-    } catch (error) {
-      toast.error(error, "Error deleting department:");
-    }
-  };
-  const getCancelText = (selectedProp, role) => {
-    const suitRemoveProps = selectedData ? Object.keys(selectedData).length : 0;
-    const specialCases = {
-      suretyCreation: "ReConsider",
-    };
-    return specialCases[selectedProp] ?? "Cancel";
-  };
-
-  const getActionText = (selectedProp, role, selectedData) => {
-  
+  const getActionText = (selectedProp) => {
     return (
       {
-        auction_winner_details: "Approve",
         confirmation_modal: "Confirm",
         bid_confirmation_modal: "Yes",
-        suretyCreation: "Approve",
-        chargeCreation: "Save",
-        branchCreation: "Add",
-        branchUpdate: "Update",
-        branchDeletion: "Delete",
-        deptCreation: "Add",
-        desgCreation: "Add",
-        roleCreation: "Add",
-        deptUpdate: "Update",
-        desgUpdate: "Update",
-        roleUpdate: "Update",
-        deptDeletion: "Delete",
-        desgDeletion: "Delete",
-        roleDeletion: "Delete",
       }[selectedProp] || ""
     );
   };
 
-  const getCancelAction = (selectedProp) =>
-    selectedProp === "auction_winner_details" ? rejectSubmit : onClose;
-
   const getActionHandler = (selectedProp, role, selectedData) => {
     return (
       {
-        auction_winner_details: onSubmit,
         confirmation_modal: onSubmit,
         bid_confirmation_modal: onSubmit,
-        suretyCreation: null,
-        chargeCreation: handleProcessingFeesCollect,
-        branchCreation: handleBranchAdd,
-        branchUpdate: handleBranchupdate,
-        branchDeletion: handleBranchDelete,
-        deptCreation: handleAddDepartments,
-        desgCreation: handleAddDesignation,
-        roleCreation: handleAddRoles,
-        deptUpdate: handleUpdateAttribute,
-        desgUpdate: handleUpdateAttribute,
-        roleUpdate: handleUpdateAttribute,
-        deptDeletion: handleAttributeDelete,
-        desgDeletion: handleAttributeDelete,
-        roleDeletion: handleAttributeDelete,
+        // suretyCreation: null,
+        // chargeCreation: handleProcessingFeesCollect,
       }[selectedProp] || null
     );
   };
-  const heightMapping = {
-    branchCreation: "150px",
-    desgCreation: "150px",
-    deptCreation: "150px",
-    roleCreation: "150px",
-  };
 
-  const handleCeoSubmit = async () => {
-    const payload = {
-      consent_letter: selectedValue,
-      applicant_id: selectedData?.applicant_id,
-    };
-    try {
-      const response = await dispatch(
-        createDynamicResource({
-          resourceType: "mdConsentForm",
-          params: {
-            applicant_id: selectedData?.applicant_id,
-          },
-          data: payload,
-        })
-      );
-      if (response.payload?.data?.status === 200) {
-        onClose();
-      }
-    } catch (error) {
-      console.error("An error occurred:", error);
-
-      Swal.fire({
-        title: "Error",
-        text:
-          error.response?.data?.message ||
-          error.message ||
-          "Something went wrong. Please try again.",
-        icon: "error",
-        confirmButtonText: "OK",
-      });
-    }
-  };
-
-  const handleMdOpen = () => {
-    setMdOpen(true);
-  };
-  const handleMdClose = () => {
-    setMdOpen(false);
-  };
-
-  const handleMdSubmit = async () => {
-    const payload = {
-      [selectedData[1] === "Payment" ? "md_consent_reply" : "md_consent"]:
-        consentValue,
-      is_consent_approved: true,
-    };
-    if (!Boolean(consentValue)) {
-      Helpers.notifyError("Please Fill the Consent Letter...");
-      return;
-    }
-    try {
-      const response = await dispatch(
-        updateDynamicResource({
-          resourceType:
-            selectedData[1] === "Payment"
-              ? "mdPaymentConsentReply"
-              : "mdConsentReply",
-          params: {
-            applicant_id: selectedData[0]?.applicant_id,
-          },
-          data: payload,
-        })
-      );
-
-      if (response.payload?.data?.status === 200) {
-        await dispatch(
-          fetchDynamicResource({
-            resourceType:
-              selectedData[1] === "Payment"
-                ? "getPaymentConsentForm"
-                : "getConsentForm",
-            params: {
-              applicant_id: selectedData[0]?.applicant_id,
-            },
-          })
-        );
-        setMdOpen(false);
-        onClose();
-      }
-    } catch (error) {
-      console.error("An error occurred:", error);
-      Swal.fire({
-        title: "Error",
-        text:
-          error.response?.data?.message ||
-          error.message ||
-          "Something went wrong. Please try again.",
-        icon: "error",
-        confirmButtonText: "OK",
-      });
-    }
-  };
-
-  const customHeight = heightMapping[selectedProp] || height || "60vh";
-
-  const handlePreview = () => {
-    setIsOpen(true);
-  };
-
-  const closeModal = () => {
-    setIsOpen(false);
-  };
+  const customHeight = height || "60vh";
 
   const selectedBranch = applications?.find(
     (item) => item.applicant_id === selectedData?.applicant_id
@@ -966,7 +255,7 @@ const ModalComponent = ({
           sx={{
             background: background_color,
             backdropFilter: "blur(10px)",
-            width: { width },
+            width: width,
             height: height || "500px",
             padding: padding ? padding : "10px",
             overflowY: "scroll",
@@ -975,7 +264,6 @@ const ModalComponent = ({
             "&::-webkit-scrollbar": {
               width: "0",
             },
-            // position:'relative'
           }}
         >
           <Typography
@@ -995,162 +283,60 @@ const ModalComponent = ({
               fontWeight: "300",
               fontSize: "12px",
               color: "#b1d0e0",
-              // margin: "8px",
             }}
           >
             {text}
           </Typography>
-          <Box
-            sx={{
-              height: customHeight,
-              overflow: "hidden",
-              overflowY: "scroll",
-              scrollbarWidth: "none",
-              msOverflowStyle: "none",
-              "&::-webkit-scrollbar": {
-                width: "0",
-              },
-            }}
-          >
-            {selectedProp === "auction_winner_details" && (
-              <Grid container spacing={2}>
-                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                  <InputComponent
-                    value={selectedData?.full_name}
-                    isLabel
-                    label={"Name"}
-                    size={"small"}
-                  />
-                </Grid>
-                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                  <InputComponent
-                    value={selectedData?.lot_no}
-                    isLabel
-                    label={"Lot No"}
-                    size={"small"}
-                  />
-                </Grid>
-                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                  <InputComponent
-                    value={selectedData?.chit_amount}
-                    isLabel
-                    label={"Chit Amount"}
-                    size={"small"}
-                  />
-                </Grid>
-                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                  <InputComponent
-                    value={selectedData?.bid_amount}
-                    isLabel
-                    label={"Bid Amount"}
-                    size={"small"}
-                  />
-                </Grid>
-                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                  <InputComponent
-                    value={selectedData?.prize_amount}
-                    isLabel
-                    label={"Prize Amount"}
-                    size={"small"}
-                  />
-                </Grid>
-                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                  <InputComponent
-                    value={selectedData?.company_commission}
-                    isLabel
-                    label={"Commission"}
-                    size={"small"}
-                  />
-                </Grid>
-                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                  <InputComponent
-                    value={selectedData?.total_dividend}
-                    isLabel
-                    label={"Dividend"}
-                    size={"small"}
-                  />
-                </Grid>
 
-                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                  <InputComponent
-                    value={selectedData?.total_dividend}
-                    isLabel
-                    label={"Net Dividend"}
-                    size={"small"}
-                  />
-                </Grid>
-                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                  <InputComponent
-                    value={selectedData?.dividend_per_person}
-                    isLabel
-                    label={"Dividend Per Person"}
-                    size={"small"}
-                  />
-                </Grid>
-                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                  <InputComponent
-                    value={selectedData?.ins_due}
-                    isLabel
-                    label={"Installment"}
-                    size={"small"}
-                  />
-                </Grid>
-                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                  <InputComponent
-                    value={selectedData?.winner_status}
-                    isLabel
-                    label={"Status"}
-                    size={"small"}
-                  />
-                </Grid>
-                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                  <div>
-                    <InputComponent
-                      isLabel
-                      label={"Screenshot"}
-                      value={selectedData?.winner_ss_url}
-                      size={"small"}
-                      onClick={handlePreview}
-                      placeholder={"Click to Preview Image"}
-                    />
-                    {isOpen && (
-                      <div
-                        style={{
-                          position: "fixed",
-                          top: 0,
-                          left: 0,
-                          width: "100%",
-                          height: "100%",
-                          background: "rgba(0,0,0,0.5)",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          zIndex: 1000,
-                        }}
-                        onClick={closeModal}
-                      >
-                        <div
-                          style={{
-                            background: "#fff",
-                            padding: "10px",
-                            borderRadius: "8px",
-                            position: "relative",
-                          }}
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <img
-                            // src="https://img.mipon.org/wp-content/uploads/2019/12/14094031/logo-cover-website.png"
-                            src={selectedData?.winner_ss_url}
-                            alt="Preview"
-                            style={{ width: "500px", height: "auto" }}
-                          />
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </Grid>
-              </Grid>
-              // <AuctionWinnerDetails selectedData={selectedData} />
+          <>
+            {selectedProp === "seriesCretion" && (
+              <GroupForm
+                values={dashboardForm.seriesCreation}
+                amount={dashboardForm.convertAmount}
+                customHeight={customHeight}
+                selectedData={selectedData}
+                role={role}
+                onChange={dashboardForm.handleChange}
+                onSubmit={dashboardForm.handleSubmit}
+                onAdminDecision={dashboardForm.handleAdminDecision}
+                onCancel={dashboardForm.handleClearForm}
+              />
+            )}
+            {selectedProp === "transferCreation" && (
+              <TransferForm
+                values={transferForm.transferQuery}
+                applicantData={transferForm.applicantData}
+                role={role}
+                dropDownData={dropDownData}
+                selectedData={selectedData}
+                onChange={transferForm.handleTransferChange}
+                onSubmit={transferForm.handleFormSubmission}
+                onCancel={transferForm.handleTransferFormCancel}
+                customHeight={customHeight}
+              />
+            )}
+            {selectedProp === "suitRemovalCreation" && (
+              <SuitRemovalForm
+                values={suitRemovalForm.removalQuery}
+                role={role}
+                customHeight={customHeight}
+                selectedData={selectedData}
+                dropDownData={dropDownData}
+                onChange={suitRemovalForm.handleRemovalChange}
+                onSubmit={suitRemovalForm.handleFormSubmission}
+                onCancel={suitRemovalForm.handleRemovalFormCancel}
+                removalData={suitRemovalForm.removalData}
+              />
+            )}
+            {selectedProp === "auction_winner_details" && (
+              <AuctionWinnerDetails
+                selectedData={selectedData}
+                customHeight={customHeight}
+                onSubmit={onSubmit}
+                onCancel={onClose}
+                onReject={rejectSubmit}
+                role={role}
+              />
             )}
             {selectedProp === "banking_details" && (
               <BankForm
@@ -1174,6 +360,7 @@ const ModalComponent = ({
                 onChange={paymentForm.handlePaymentChanges}
                 onSubmit={paymentForm.handleSubmit}
                 onCancel={paymentForm.handlePaymentCancel}
+                selectedData={selectedData}
               />
             )}
             {selectedProp === "suretyCreation" && (
@@ -1242,6 +429,8 @@ const ModalComponent = ({
                 label={chargeColForm.actionLabel}
                 selectedData={selectedData}
                 customHeight={customHeight}
+                role={role}
+                print={onPrint}
               />
             )}
             {selectedProp === "chargeCreation" && (
@@ -1538,21 +727,7 @@ const ModalComponent = ({
                 )}
               </Grid>
             )}
-            {selectedProp === "seriesCretion" && (
-              <GroupForm
-                values={dashboardForm.seriesCreation}
-                amount={dashboardForm.convertAmount}
-                customHeight={customHeight}
-                selectedData={selectedData}
-                role={role}
-                onChange={dashboardForm.handleChange}
-                onSubmit={dashboardForm.handleSubmit}
-                onAdminDecision={dashboardForm.handleAdminDecision}
-                onCancel={dashboardForm.handleClearForm}
-              />
-            )}
-
-            {selectedProp === "ceo_approval_form" && (
+            {selectedProp === "ceo_consent_form" && (
               <MDApprovalForm
                 values={mdApprovalForm.approvalValues}
                 onChange={mdApprovalForm.handleFormChange}
@@ -1563,44 +738,7 @@ const ModalComponent = ({
                 onReplay={mdApprovalForm.handleOpen}
                 title={title}
                 onApprove={mdApprovalForm.handleCeoApproval}
-              />
-            )}
-            {selectedProp === "ceo_approval_form1" && (
-              <MDApprovalForm
-                values={mdApprovalForm.approvalValues}
-                onChange={mdApprovalForm.handleFormChange}
-                onSubmit={mdApprovalForm.handleForwardToCeo}
-                onCancel={mdApprovalForm.handleClearForm}
-                selectedData={mdApprovalForm.selectedData}
-                customHeight={customHeight}
-                onReplay={mdApprovalForm.handleOpen}
-                title={title}
-                onApprove={mdApprovalForm.handleCeoApproval}
-              />
-            )}
-            {selectedProp === "ceo_approval_form2" && (
-              <MDApprovalForm
-                values={mdApprovalForm.approvalValues}
-                onChange={mdApprovalForm.handleFormChange}
-                onSubmit={mdApprovalForm.handleForwardToCeo}
-                onCancel={mdApprovalForm.handleClearForm}
-                selectedData={mdApprovalForm.selectedData}
-                customHeight={customHeight}
-                onReplay={mdApprovalForm.handleOpen}
-                title={title}
-                onApprove={mdApprovalForm.handleCeoApproval}
-              />
-            )}
-            {selectedProp === "transferCreation" && (
-              <TransferForm
-                values={transferForm.transferQuery}
-                applicantData={transferForm.applicantData}
-                role={role}
-                dropDownData={dropDownData}
-                selectedData={selectedData}
-                onChange={transferForm.handleTransferChange}
-                onSubmit={transferForm.handleFormSubmission}
-                onCancel={transferForm.handleTransferFormCancel}
+                label={label}
               />
             )}
             {selectedProp === "proposedCreation" && (
@@ -1610,467 +748,52 @@ const ModalComponent = ({
                 onSubmit={proposedForm.handleProposedGroup}
                 onCancel={proposedForm.handleCancelproposed}
                 selectedData={selectedData}
-              />
-            )}
-            {selectedProp === "branchCreation" && (
-              <Grid container spacing={2} height={"150px"}>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "flex-end",
-                      position: "absolute",
-                      marginTop: -33,
-                      right: 85,
-                    }}
-                  >
-                    <BsFillPlusCircleFill
-                      size={23}
-                      color="#fff"
-                      cursor={"pointer"}
-                      onClick={handleAddInput}
-                    />
-                  </div>
-                  {inputFields.map((field, index) => (
-                    <div
-                      key={field.id}
-                      style={{
-                        display: "flex",
-                        gap: 8,
-                        padding: "6px 0px",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                      }}
-                    >
-                      <InputComponent
-                        name={`branch`}
-                        isLabel
-                        label={`New Branch ${index + 1}`}
-                        sx={{ colors: "white" }}
-                        size={"small"}
-                        style={{ width: 300 }}
-                        value={field.value}
-                        onChange={(e) =>
-                          handleInputChange(field.id, e.target.value)
-                        }
-                      />
-                      <div
-                        style={{
-                          margin: "28px 0 0 28px",
-                        }}
-                      >
-                        <RiDeleteBin6Line
-                          size={23}
-                          color={inputFields.length === 1 ? "#999" : "#fff"}
-                          cursor={
-                            inputFields.length === 1 ? "not-allowed" : "pointer"
-                          }
-                          onClick={() => handleRemoveInput(field.id)}
-                          style={{
-                            pointerEvents:
-                              inputFields.length === 1 ? "none" : "auto",
-                          }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </Grid>
-              </Grid>
-            )}
-            {selectedProp === "branchUpdate" && (
-              <Grid container spacing={2}>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                  <DropDown
-                    isLabel
-                    label={"Branch"}
-                    data={getAllBranchList}
-                    value={branchUpdate}
-                    onChange={handleBranchUpdate}
-                  />
-                </Grid>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                  <InputComponent
-                    name={"editbranch"}
-                    isLabel
-                    label={"Edit Branch"}
-                    sx={{ colors: "white" }}
-                    size={"small"}
-                    value={updatee}
-                    onChange={(e) => setUpdatee(e.target.value)}
-                  />
-                </Grid>
-              </Grid>
-            )}
-            {selectedProp === "branchDeletion" && (
-              <Grid container spacing={2}>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                  <DropDown
-                    isLabel
-                    label={"Branch"}
-                    data={getAllBranchList}
-                    value={branchUpdate}
-                    onChange={handleBranchUpdate}
-                  />
-                </Grid>
-              </Grid>
-            )}
-            {selectedProp === "deptCreation" && (
-              <Grid container spacing={2}>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "flex-end",
-                      position: "absolute",
-                      marginTop: -33,
-                      right: 85,
-                    }}
-                  >
-                    <BsFillPlusCircleFill
-                      size={23}
-                      color="#fff"
-                      cursor={"pointer"}
-                      onClick={handleAddInput}
-                    />
-                  </div>
-                  {inputFields.map((field, index) => (
-                    <div
-                      key={field.id}
-                      style={{
-                        display: "flex",
-                        gap: 8,
-                        padding: "6px 0px",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                      }}
-                    >
-                      <InputComponent
-                        name={"department"}
-                        isLabel
-                        label={`New Department ${index + 1}`}
-                        sx={{ colors: "white" }}
-                        size={"small"}
-                        style={{ width: 300 }}
-                        capital
-                        value={field.value}
-                        onChange={(e) =>
-                          handleInputChange(field.id, e.target.value)
-                        }
-                      />
-                      <div
-                        style={{
-                          margin: "28px 0 0 28px",
-                        }}
-                      >
-                        <RiDeleteBin6Line
-                          size={23}
-                          color={inputFields.length === 1 ? "#999" : "#fff"}
-                          cursor={
-                            inputFields.length === 1 ? "not-allowed" : "pointer"
-                          }
-                          onClick={() => handleRemoveInput(field.id)}
-                          style={{
-                            pointerEvents:
-                              inputFields.length === 1 ? "none" : "auto",
-                          }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </Grid>
-              </Grid>
-            )}
-            {selectedProp === "desgCreation" && (
-              <Grid container spacing={2}>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "flex-end",
-                      position: "absolute",
-                      marginTop: -33,
-                      right: 85,
-                    }}
-                  >
-                    <BsFillPlusCircleFill
-                      size={23}
-                      color="#fff"
-                      cursor={"pointer"}
-                      onClick={handleAddInput}
-                    />
-                  </div>
-                  {inputFields.map((field, index) => (
-                    <div
-                      key={field.id}
-                      style={{
-                        display: "flex",
-                        gap: 8,
-                        padding: "6px 0px",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                      }}
-                    >
-                      <InputComponent
-                        name={"designations"}
-                        isLabel
-                        label={`New Designations ${index + 1}`}
-                        sx={{ colors: "white" }}
-                        size={"small"}
-                        style={{ width: 300 }}
-                        capital
-                        // value={department}
-                        // onChange={handleDepartmentChange}
-                        value={field.value}
-                        onChange={(e) =>
-                          handleInputChange(field.id, e.target.value)
-                        }
-                      />
-                      <div
-                        style={{
-                          margin: "28px 0 0 28px",
-                        }}
-                      >
-                        <RiDeleteBin6Line
-                          size={23}
-                          color={inputFields.length === 1 ? "#999" : "#fff"}
-                          cursor={
-                            inputFields.length === 1 ? "not-allowed" : "pointer"
-                          }
-                          onClick={() => handleRemoveInput(field.id)}
-                          style={{
-                            pointerEvents:
-                              inputFields.length === 1 ? "none" : "auto",
-                          }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </Grid>
-              </Grid>
-            )}
-            {selectedProp === "roleCreation" && (
-              <Grid container spacing={2}>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "flex-end",
-                      position: "absolute",
-                      marginTop: -33,
-                      right: 85,
-                    }}
-                  >
-                    <BsFillPlusCircleFill
-                      size={23}
-                      color="#fff"
-                      cursor={"pointer"}
-                      onClick={handleAddInput}
-                    />
-                  </div>
-                  {inputFields.map((field, index) => (
-                    <div
-                      key={field.id}
-                      style={{
-                        display: "flex",
-                        gap: 8,
-                        padding: "6px 0px",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                      }}
-                    >
-                      <InputComponent
-                        name={"emp_role"}
-                        isLabel
-                        label={`New Roles ${index + 1}`}
-                        sx={{ colors: "white" }}
-                        size={"small"}
-                        style={{ width: 300 }}
-                        capital
-                        value={field.value}
-                        onChange={(e) =>
-                          handleInputChange(field.id, e.target.value)
-                        }
-                      />
-                      <div
-                        style={{
-                          margin: "28px 0 0 28px",
-                        }}
-                      >
-                        <RiDeleteBin6Line
-                          size={23}
-                          color={inputFields.length === 1 ? "#999" : "#fff"}
-                          cursor={
-                            inputFields.length === 1 ? "not-allowed" : "pointer"
-                          }
-                          onClick={() => handleRemoveInput(field.id)}
-                          style={{
-                            pointerEvents:
-                              inputFields.length === 1 ? "none" : "auto",
-                          }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </Grid>
-              </Grid>
-            )}
-            {selectedProp === "deptUpdate" && (
-              <Grid container spacing={2}>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                  <DropDown
-                    isLabel
-                    name={"department"}
-                    label={"Update Departments"}
-                    data={getAttributeList?.department}
-                    value={updateDepartment}
-                    onChange={handleAttributeUpdate}
-                  />
-                </Grid>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                  <InputComponent
-                    name={"department"}
-                    isLabel
-                    label={"Edit Departments"}
-                    sx={{ colors: "white" }}
-                    size={"small"}
-                    value={attributeUpdate}
-                    onChange={(e) => setAttributeUpdate(e.target.value)}
-                  />
-                </Grid>
-              </Grid>
-            )}
-            {selectedProp === "desgUpdate" && (
-              <Grid container spacing={2}>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                  <DropDown
-                    isLabel
-                    label={"Update Designation"}
-                    data={getAttributeList?.designation}
-                    value={updateDepartment}
-                    onChange={handleAttributeUpdate}
-                  />
-                </Grid>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                  <InputComponent
-                    name={"editbranch"}
-                    isLabel
-                    label={"Edit Designation"}
-                    sx={{ colors: "white" }}
-                    size={"small"}
-                    value={attributeUpdate}
-                    onChange={(e) => setAttributeUpdate(e.target.value)}
-                  />
-                </Grid>
-              </Grid>
-            )}
-            {selectedProp === "roleUpdate" && (
-              <Grid container spacing={2}>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                  <DropDown
-                    isLabel
-                    label={"Role Designation"}
-                    data={getAttributeList?.empRole}
-                    value={updateDepartment}
-                    onChange={handleAttributeUpdate}
-                  />
-                </Grid>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                  <InputComponent
-                    name={"editbranch"}
-                    isLabel
-                    label={"Role Designation"}
-                    sx={{ colors: "white" }}
-                    size={"small"}
-                    value={attributeUpdate}
-                    onChange={(e) => setAttributeUpdate(e.target.value)}
-                  />
-                </Grid>
-              </Grid>
-            )}
-            {selectedProp === "deptDeletion" && (
-              <Grid container spacing={2}>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                  <DropDown
-                    isLabel
-                    label={"Departments"}
-                    data={getAttributeList?.department}
-                    value={updateDepartment}
-                    onChange={handleAttributeUpdate}
-                  />
-                </Grid>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                  <InputComponent
-                    name={"deletebranch"}
-                    isLabel
-                    label={"Delete Departments"}
-                    sx={{ colors: "white" }}
-                    size={"small"}
-                    value={attributeUpdate}
-                    onChange={(e) => setAttributeUpdate(e.target.value)}
-                  />
-                </Grid>
-              </Grid>
-            )}
-            {selectedProp === "desgDeletion" && (
-              <Grid container spacing={2}>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                  <DropDown
-                    isLabel
-                    label={"Designation"}
-                    data={getAttributeList?.designation}
-                    value={updateDepartment}
-                    onChange={handleAttributeUpdate}
-                  />
-                </Grid>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                  <InputComponent
-                    name={"deletebranch"}
-                    isLabel
-                    label={"Delete Designation"}
-                    sx={{ colors: "white" }}
-                    size={"small"}
-                    value={attributeUpdate}
-                    onChange={(e) => setAttributeUpdate(e.target.value)}
-                  />
-                </Grid>
-              </Grid>
-            )}
-            {selectedProp === "suitRemovalCreation" && (
-              <SuitRemovalForm
-                values={suitRemovalForm.removalQuery}
-                role={role}
                 customHeight={customHeight}
-                selectedData={selectedData}
-                dropDownData={dropDownData}
-                onChange={suitRemovalForm.handleRemovalChange}
-                onSubmit={suitRemovalForm.handleFormSubmission}
-                onCancel={suitRemovalForm.handleRemovalFormCancel}
-                removalData={suitRemovalForm.removalData}
               />
             )}
-            {selectedProp === "roleDeletion" && (
-              <Grid container spacing={2}>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                  <DropDown
-                    isLabel
-                    label={"Roles"}
-                    data={getAttributeList?.empRole}
-                    value={updateDepartment}
-                    onChange={handleAttributeUpdate}
-                  />
-                </Grid>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                  <InputComponent
-                    name={"deletebranch"}
-                    isLabel
-                    label={"Delete Roles"}
-                    sx={{ colors: "white" }}
-                    size={"small"}
-                    value={attributeUpdate}
-                    onChange={(e) => setAttributeUpdate(e.target.value)}
-                  />
-                </Grid>
-              </Grid>
+            {selectedProp === "branchCrudOperations" && (
+              <BranchForm
+                values={branchForm.inputFields}
+                dropDownData={dropDownData}
+                branchUpdate={branchForm.branchUpdate}
+                action={action}
+                update={branchForm.update}
+                onChange={branchForm.updateInputFieldValue}
+                onAdd={branchForm.addInputField}
+                onRemove={branchForm.removeInputField}
+                onDelete={branchForm.deleteBranch}
+                onUpdate={branchForm.updateBranch}
+                onSelectBranch={branchForm.selectBranch}
+                onUpdateBranch={branchForm.updateBranchNameInput}
+                customHeight={customHeight}
+                onCreate={branchForm.addBranch}
+                onCancel={branchForm.resetForm}
+              />
+            )}
+            {selectedProp === "AttributeCurdOperation" && (
+              <AttributeForm
+                values={attributeForm.inputFields}
+                action={action}
+                label={label}
+                onAdd={attributeForm.addInputField}
+                onRemove={attributeForm.removeInputField}
+                onChange={attributeForm.updateInputFieldValue}
+                onCreate={
+                  label === "Departments"
+                    ? attributeForm.addDepartments
+                    : label === "Designations"
+                    ? attributeForm.addDesignation
+                    : attributeForm.addRoles
+                }
+                onSelectBranch={attributeForm.selectAttribute}
+                onUpdate={attributeForm.handleAttributeUpdate}
+                onDelete={attributeForm.handleAttributeDelete}
+                onCancel={attributeForm.resetForm}
+                dropDownData={dropDownData}
+                onUpdateInputField={attributeForm.attributeUpdate}
+                onUpdateAttribute={attributeForm.updateAttributeNameInput}
+                update={attributeForm.updateDepartment}
+              />
             )}
             {selectedProp === "individualCretion" && (
               <ChargeForm
@@ -2094,56 +817,38 @@ const ModalComponent = ({
                 onCancel={chargeForm.handleCancel}
               />
             )}
-          </Box>
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              flexWrap: "wrap",
-              padding: "0.3rem 0px",
-              marginTop: "2rem",
-            }}
-          >
-            {getCancelText(selectedProp, role) &&
-              selectedProp !== "spinnerModal" && (
-                <TouchButton
-                  text={getCancelText(selectedProp, role)}
-                  error
-                  onClick={getCancelAction(selectedProp)}
-                  size="small"
-                  touchStyle={{ padding: "6px 16px" }}
-                />
-              )}
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "0.5rem",
-              }}
-            >
-              {onPrint && (
-                <TouchButton
-                  success
-                  variant="contained"
-                  text="Print"
-                  onClick={() => onPrint(selectedData)}
-                  size="small"
-                  touchStyle={{ padding: "6px 16px" }}
-                />
-              )}
-              {getActionText(selectedProp, role, selectedData) && (
-                <TouchButton
-                  success
-                  variant="contained"
-                  text={getActionText(selectedProp, role, selectedData)}
-                  onClick={getActionHandler(selectedProp, role, selectedData)}
-                  size="small"
-                  touchStyle={{ padding: "6px 16px" }}
-                />
-              )}
-            </div>
-          </Box>
+            {(selectedProp === "confirmation_modal" ||
+              selectedProp === "bid_confirmation_modal") && (
+              <Grid item xl={12}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    flexWrap: "wrap",
+                    padding: "0.3rem 0px",
+                    marginTop: "2rem",
+                  }}
+                >
+                  <TouchButton
+                    text={"Cancel"}
+                    error
+                    onClick={onClose}
+                    size="small"
+                    touchStyle={{ padding: "6px 16px" }}
+                  />
+                  <TouchButton
+                    success
+                    variant="contained"
+                    text={getActionText(selectedProp)}
+                    onClick={getActionHandler(selectedProp)}
+                    size="small"
+                    touchStyle={{ padding: "6px 16px" }}
+                  />
+                </Box>
+              </Grid>
+            )}
+          </>
         </Card>
       </Modal>
     </>

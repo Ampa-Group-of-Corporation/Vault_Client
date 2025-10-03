@@ -176,11 +176,10 @@
 // };
 
 export const generateReceiptPDF = async (sampleData) => {
-  const chargeValues = JSON.parse(sampleData.charge_values);
+  const chargeValues = JSON.parse(sampleData?.charge_values || "{}");
   const chargeAmount = [
     "Notice Charge",
-    "Incidental Charges",
-    "Property Advocate Charges",
+    "Incidental Charges"
   ].includes(sampleData?.charge_type)
     ? chargeValues?.total_amt
     : chargeValues?.arbitration_fee +

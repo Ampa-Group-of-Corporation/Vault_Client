@@ -30,7 +30,7 @@ export function useBRSForm({ onClose, selectedData, role }) {
   const handleUpdateCheques = async () => {
     const payload = {
       cheque_status: chequeValues?.chequeStatus,
-      brs_charge: chequeValues?.brsCharge,
+      brs_charge: Number(chequeValues?.brsCharge) || 0,
       bounced_reason: chequeValues?.bouncedReason,
       ...(chequeValues?.bouncedReason === "Others" && {
         other_reason: chequeValues?.otherReason,
@@ -89,18 +89,22 @@ export function useBRSForm({ onClose, selectedData, role }) {
     setChequeValues(initialChequeDetails);
   };
   let handleSubmit;
-  if ( role === "Branch Manager-Collection") {
+  if (role === "Branch Manager-Collection") {
     handleSubmit = handleUpdateCheques;
   } else if (role === "Cashier-Collection") {
     handleSubmit = handleClearCheque;
   }
   let actionLabel;
   if (
-    (selectedData?.payment_type?.cheque_status || "").toLowerCase() === "realized" &&
+    (selectedData?.payment_type?.cheque_status || "").toLowerCase() ===
+      "realized" &&
     role === "Branch Manager-Collection"
   ) {
     actionLabel = "Update";
-  } else if (role === "Cashier-Collection" && selectedData?.payment_type?.cheque_status !== "realized") {
+  } else if (
+    role === "Cashier-Collection" &&
+    selectedData?.payment_type?.cheque_status !== "realized"
+  ) {
     actionLabel = "Collect";
   } else {
     actionLabel = null;

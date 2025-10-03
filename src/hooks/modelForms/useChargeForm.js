@@ -148,15 +148,6 @@ export function useChargeForm({ applications, onClose }) {
       }
     } catch (error) {
       console.error("An error occurred:", error);
-      Swal.fire({
-        title: "Error",
-        text:
-          error.response?.data?.message ||
-          error.message ||
-          "Something went wrong. Please try again.",
-        icon: "error",
-        confirmButtonText: "OK",
-      });
     }
   };
 

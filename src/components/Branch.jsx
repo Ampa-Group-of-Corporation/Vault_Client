@@ -7,17 +7,24 @@ import { fetchDynamicResource, getResourceCode } from "../redux/resourceSlice";
 import { useDispatch, useSelector } from "react-redux";
 import TouchButton from "./Buttons/TouchButton";
 import local from "../utills/LocalDatabase";
+import moment from "moment";
+import SearchComponent from "./SearchComponent";
 
 const Branch = () => {
   const [modelCreation, setModelCreation] = useState(false);
   const [modalType, setModalType] = useState("");
-  const [loading,setLoading] = useSelector((state) => state.resource.loading)
+  const loading = useSelector((state) => state.resource.loading);
   const getAllBranch = useSelector((state) =>
     getResourceCode(state, "getAllBranches")
   );
 
   const dispatch = useDispatch();
   const [branchData, setBranchData] = useState([]);
+  const [isSearch, setIsSearch] = useState("");
+
+  const handleSearch = (e) => {
+    setIsSearch(e.target.value);
+  };
 
   const formatDate = (date) => {
     if (!date) return "";
@@ -27,6 +34,27 @@ const Branch = () => {
       year: "numeric",
     });
   };
+
+  const branchList = [
+    { id: 1, head: "id", change: () => "S No" },
+    { id: 3, head: "branch" },
+    { id: 4, head: "created_by" },
+    { id: 5, head: "updated_by" },
+    {
+      id: 6,
+      head: "createdAt",
+      transform: (e) => {
+        return moment(e).format("DD-MM-YYYY");
+      },
+    },
+    {
+      id: 7,
+      head: "updatedAt",
+      transform: (e) => {
+        return moment(e).format("DD-MM-YYYY");
+      },
+    },
+  ];
 
   useEffect(() => {
     if (getAllBranch?.branches) {
@@ -62,15 +90,19 @@ const Branch = () => {
     }
   }, [getAllBranch]);
 
+  const filtredBranch = branchData?.filter((item) => {
+    return item.branch.toLowerCase().includes(isSearch.toLowerCase());
+  });
+
   useEffect(() => {
-    if(!getAllBranch){
+    if (!getAllBranch) {
       dispatch(
         fetchDynamicResource({
           resourceType: "getAllBranches",
         })
       );
     }
-  }, [dispatch,getAllBranch]);
+  }, [dispatch, getAllBranch]);
 
   const handleModalOpen = (type) => {
     setModalType(type);
@@ -80,15 +112,9 @@ const Branch = () => {
     setModelCreation(false);
     setModalType("");
   };
-  const selectedProp =
-    modalType === "add"
-      ? "branchCreation"
-      : modalType === "update"
-      ? "branchUpdate"
-      : modalType === "delete"
-      ? "branchDeletion"
-      : "";
-
+  const handleReset = () => {
+    setIsSearch("");
+  };
   return (
     <div>
       <Card
@@ -99,39 +125,60 @@ const Branch = () => {
         }}
       >
         <Box>
-          <Grid
-            container
-            spacing={2}
-            mt={1}
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              flexWrap: "wrap",
-              padding: "1rem 1.5rem",
-              gap: "1rem",
-            }}
-          >
-            <TouchButton
-              text={"Add Branch"}
-              onClick={() => handleModalOpen("add")}
-              success
-            />
-            <TouchButton
-              text={"Update Branch"}
-              onClick={() => handleModalOpen("update")}
-            />
-            <TouchButton
-              text={"Delete Branch"}
-              onClick={() => handleModalOpen("delete")}
-              error
-            />
+          <Grid container spacing={2} mt={1} p={1}>
+            <Grid item xl={4} lg={4} md={4} xs={6}>
+              <SearchComponent
+                labelSearch={"Branch"}
+                placeholder={"Search branch"}
+                onChange={handleSearch}
+                value={isSearch}
+              />
+            </Grid>
+            <Grid item xl={2} lg={2} md={2} xs={4} mt={3}>
+              <TouchButton text={"Reset"} onClick={handleReset} warning />
+            </Grid>
+            <Grid
+              item
+              xl={6}
+              lg={6}
+              md={6}
+              xs={12}
+              mt={3}
+              display={"flex"}
+              gap={1}
+              alignItems={"center"}
+              sx={{
+                flexDirection: {
+                  xs: "cloumn",
+                  md: "row",
+                },
+                justifyContent: {
+                  xs: "flex-start",
+                  md: "flex-end",
+                },
+              }}
+            >
+              <TouchButton
+                text={"Add"}
+                onClick={() => handleModalOpen("add")}
+                success
+              />
+              <TouchButton
+                text={"Update"}
+                onClick={() => handleModalOpen("update")}
+              />
+              <TouchButton
+                text={"Delete"}
+                onClick={() => handleModalOpen("delete")}
+                error
+              />
+            </Grid>
           </Grid>
         </Box>
         <Box p={1}>
           <TableComponent
-            heading={local.branchList}
-            rows={branchData}
+            heading={branchList}
+            rows={filtredBranch}
             loading={loading}
             selectedData
           />
@@ -147,10 +194,20 @@ const Branch = () => {
               : ""
           }
           open={modelCreation}
-          height={modalType === "add" ? "300px" : "auto"}
+          height={ "auto"}
           onClose={handleModalClose}
-          selectedProp={selectedProp}
+          selectedProp={"branchCrudOperations"}
+          dropDownData={getAllBranch}
           width={"400px"}
+          action={
+            modalType === "add"
+              ? "Add"
+              : modalType === "update"
+              ? "Update"
+              : modalType === "delete"
+              ? "Delete"
+              : ""
+          }
         />
       </Card>
     </div>
