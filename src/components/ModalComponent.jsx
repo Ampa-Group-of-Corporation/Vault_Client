@@ -738,7 +738,18 @@ const ModalComponent = ({
                 onReplay={mdApprovalForm.handleOpen}
                 title={title}
                 onApprove={mdApprovalForm.handleCeoApproval}
-                label={label}
+              />
+            )}
+            {selectedProp === "transferCreation" && (
+              <TransferForm
+                values={transferForm.transferQuery}
+                applicantData={transferForm.applicantData}
+                role={role}
+                dropDownData={dropDownData}
+                selectedData={selectedData}
+                onChange={transferForm.handleTransferChange}
+                onSubmit={transferForm.handleFormSubmission}
+                onCancel={transferForm.handleTransferFormCancel}
               />
             )}
             {selectedProp === "proposedCreation" && (
