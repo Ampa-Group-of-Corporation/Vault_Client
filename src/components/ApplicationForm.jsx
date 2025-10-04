@@ -125,9 +125,8 @@ const ApplicationForm = ({
   selectBulk,
   isWinner,
 }) => {
-  console.log(groupedData, "groupedData-=-=-=");
   const [selected, setSelected] = useState(data[0].name);
-  const [sliderValue, setSliderValue] = useState([0, 35]);
+  const [sliderValue, setSliderValue] = useState([0, 35]);  
   const [selectedStatus, setSelectedStatus] = useState(null);
   const [introducerType, setIntroducerType] = useState(null);
   const [itemsToShow, setItemsToShow] = useState(10);
@@ -168,14 +167,10 @@ const ApplicationForm = ({
   const [error, setError] = useState(false);
   const [ErrorMessage, setErrorMessage] = useState({});
   const [editGroupCreation, setEditGroupCreation] = useState(selectedData);
+  console.log("editGroupCreation?.auction_time",editGroupCreation?.auction_time);
   const [terminationDate, setTerminationDate] = useState("");
   const [firstAuctionDate, setFirstAuctionDate] = useState("");
   const [nextAuctionDate, setNextAuctionDate] = useState("");
-  console.log(
-    "editGroupCreation?.next_auction_date",
-    editGroupCreation?.next_auction_date
-  );
-  console.log("editAppplocation,", editApplication);
   const [selectedSeries, setSelectedSeries] = useState(null);
   const [chequeStatus, setChequeStatus] = useState({
     status: "Realized",
@@ -264,7 +259,6 @@ const ApplicationForm = ({
     }
   }, [selectedData]);
 
-  console.log(editApplication, "edia aplication...");
 
   // const updated_tax = selectedData?.updated_tax || "[]";
   // let recentTaxDetails = [];
@@ -604,10 +598,7 @@ const ApplicationForm = ({
 
       return;
     }
-    console.log(
-      finalSuretyDetails?.personal_surety_value?.is_salary_slip,
-      "is_salary_slip"
-    );
+   
 
     const newPolicies = Array.from({ length: numberOfSurety }, () => {
       switch (finalPaymentSurety?.final_surety_type) {
@@ -1802,10 +1793,6 @@ const ApplicationForm = ({
     } catch (e) {
       console.log(e);
     }
-    console.log(
-      JSON.stringify(postData, null, 2),
-      "postData from final surety form"
-    );
   };
 
   const handleFinalSuretyApprove = async () => {
@@ -2010,7 +1997,6 @@ const ApplicationForm = ({
     setAllEmployeeData(allEmployee);
   }, [getAllEmployees]);
 
-  console.log("editApplication...", editApplication);
 
   useEffect(() => {
     if (!getAllEmployees) {
@@ -2470,9 +2456,8 @@ const ApplicationForm = ({
       Helpers.notifyError(e);
     }
   };
-  console.log(selectedData, "data from future....");
   const handleReconsider = async (inputValue) => {
-    if (role == "General Manager-Development") {
+    if (role !== "General Manager-Development") {
       Swal.fire({
         title: "Warning",
         text: "You are not authorized to create an application",
@@ -2753,7 +2738,6 @@ const ApplicationForm = ({
       reject_app: true,
       reject_reason: inputValue,
     };
-    console.log(updatedRejectedData,"updatedRejectedData-=-==");
     setTriggerRejectedtAlert(false);
     try {
       const response = await dispatch(
@@ -3197,9 +3181,7 @@ const ApplicationForm = ({
         : {}),
     };
 
-    console.log(postData, "payload check");
     const formData = Helpers.createFormData(postData);
-    console.log(postData, "post data from create application...");
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -3291,39 +3273,10 @@ const ApplicationForm = ({
       console.log(e);
     }
   };
-  // const handleCommencement = (date) => {
-  //   if (role === "Admin") return;
-  //   const { value } = date?.target;
-  //   getSecondAuctionDate(value);
-  //   const formatDateToKolkata = (value) => {
-  //     if (!value) return "";
-  //     return value;
-  //   };
-
-  //   const formattedDate = formatDateToKolkata(value);
-
-  //   setEditGroupCreation({
-  //     ...editGroupCreation,
-  //     commencement_date: formattedDate,
-  //   });
-  //   setFirstAuctionDate(formattedDate);
-
-  //   const addMonthsToDate = (date, months) => {
-  //     if (!moment(date).isValid()) return "Invalid Date";
-  //     return moment(date).add(months, "months").utcOffset("+05:30");
-  //     // .format("DD-MM-YYYY");
-  //   };
-
-  //   const nextAuction = addMonthsToDate(formattedDate, 1);
-
-  //   setNextAuctionDate(nextAuction);
-  // };
   const handleCommencement = (date) => {
     if (role === "Admin") return;
     const { value } = date?.target;
-
     getSecondAuctionDate(value);
-
     const formatDateToKolkata = (value) => {
       if (!value) return "";
       return value;
@@ -3337,13 +3290,13 @@ const ApplicationForm = ({
     });
     setFirstAuctionDate(formattedDate);
 
-    // 🔹 Add 30 days instead of 1 month
-    const addDaysToDate = (date, days) => {
-      if (!moment(date, "DD-MM-YYYY", true).isValid()) return "Invalid Date";
-      return moment(date, "DD-MM-YYYY").add(days, "days").format("DD-MM-YYYY");
+    const addMonthsToDate = (date, months) => {
+      if (!moment(date).isValid()) return "Invalid Date";
+      return moment(date).add(months, "months").utcOffset("+05:30");
+      // .format("DD-MM-YYYY");
     };
 
-    const nextAuction = addDaysToDate(formattedDate, 30);
+    const nextAuction = addMonthsToDate(formattedDate, 1);
 
     setNextAuctionDate(nextAuction);
   };
@@ -3377,15 +3330,6 @@ const ApplicationForm = ({
       ...editGroupCreation,
       auction_time: formatted,
     });
-    console.log("Auction Time:", formatted);
-    setTimeError("");
-  };
-  const handleEndTimeChange = (time) => {
-    const actionend = new Date(time).toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-    setEditGroupCreation({ ...editGroupCreation, auction_end_time: actionend });
     setTimeError("");
   };
 
@@ -3577,7 +3521,6 @@ const ApplicationForm = ({
       setSliderValue(savedRange);
     }
   }, [editGroupCreation]);
-  console.log("editGroupCreation?.bid_range", editGroupCreation?.bid_range);
 
   const updateGroupDetails = async () => {
     if (role === "admin") return;
@@ -3710,7 +3653,7 @@ const ApplicationForm = ({
           { headers: { "Content-Type": "multipart/form-data" } }
         );
         if (response.status === 200) {
-          toast.success("ROC details created successfully !");
+          toast.success("ROC created successfully!");
           closeModal(false);
           updateApi();
         }
@@ -3948,7 +3891,6 @@ const ApplicationForm = ({
           future_dues: filterApplicaLot[0].future_dues,
           net_due: 0,
         };
-        console.log(update, "update the Casevalue");
         return update;
       });
     }
@@ -4015,14 +3957,10 @@ const ApplicationForm = ({
         ? ""
         : // netDue.toFixed(2);
           Math.floor(netDue);
-
-      console.log(updatedValues, "updatedValues");
-
       return updatedValues;
     });
   };
 
-  console.log(caseValue, "caseValue");
 
   const getChargeDetails = async (param) => {
     try {
@@ -4037,10 +3975,8 @@ const ApplicationForm = ({
         })
       ).unwrap();
 
-      console.log(response?.data?.data, caseValue, "response?.data?.data");
       if (response?.data) {
         const calculateItemTotal = (chargeValues, is_paid) => {
-          console.log(chargeValues, is_paid, "chargeValues, is_paid");
           if (is_paid) return 0;
           if ("total_amt" in chargeValues) {
             return chargeValues.total_amt || 0;
@@ -4107,7 +4043,6 @@ const ApplicationForm = ({
   //   alert("Case submitted successfully!");
   // };
   const handleSuitsCaseSubmit = async () => {
-    console.log(caseValue, "handleSuitsCaseSubmit");
     const payload = {
       chit_id: caseValue.chitId,
       lot_no: caseValue.lotNo,
@@ -4130,7 +4065,6 @@ const ApplicationForm = ({
       toast.error("Missing required fields");
     } else {
       try {
-        console.log(payload, "payload");
         const response = await dispatch(
           createDynamicResource({
             resourceType: "filingSuitsCases",
@@ -4181,7 +4115,6 @@ const ApplicationForm = ({
     const docs = {};
     inputFields.forEach((file, idx) => {
       if (file) {
-        console.log(file, "file in doc if");
         docs[`doc_${idx + 1}_file`] = file.file;
       }
     });
@@ -17857,7 +17790,7 @@ const ApplicationForm = ({
                   onConfirm={handleRejected}
                   onCancel={() => setTriggerRejectedtAlert(false)}
                   trigger={true}
-                  input="text"
+                  input="textarea"
                   inputPlaceholder="Enter Reject Reason"
                   inputState={rejectedInputValue}
                   setInputState={setRejectedInputValue}

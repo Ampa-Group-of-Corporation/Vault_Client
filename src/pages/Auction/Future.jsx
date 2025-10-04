@@ -31,6 +31,7 @@ import TooltipHover from "../../utills/Tooltip";
 import html2canvas from "html2canvas";
 import { useFlash } from "../../middleware/FlashContext";
 import Loader from "../../components/loader/Loader";
+import SpinWheel from "../../components/SpinWheel";
 
 const auctionTab = [
   {
@@ -69,16 +70,17 @@ const Future = () => {
   const [todayAuctionBidAmount, setTodayAuctionAmount] = useState(null);
   const [confirmationModal, setConfirmationModal] = useState(false);
   const [bidConfirmationModal, setBidConfirmationModal] = useState(false);
+  const [spinnerList, setSpinnerList] = useState([]);
   const [openSpinnerModal, setOpenSpinnerModal] = useState(false);
   const [todayAuctions, setTodayAuctions] = useState([]);
   const [loading, setLoading] = useState(false);
- const loadingRedux = useSelector((state) => state.resource.loading);
+  const loadingRedux = useSelector((state) => state.resource.loading);
   const [dropDownValue, setDropDownValue] = useState("");
   const [todayAuctionDropDownValue, setTodayAuctionDropDownValue] =
     useState("");
   const [auctionHall, setAuctionHall] = useState(false);
   const [selectedTab, setSelectedTab] = useState(0);
-   const [selectedIds, setSelectedIds] = useState(0);  
+  const [selectedIds, setSelectedIds] = useState(0);
   const [selectedAuctionPayload, setSelectedAuctionPayload] = useState({
     auction_no: "",
     ins_no: "",
@@ -125,7 +127,6 @@ const Future = () => {
     setCurrentPage(1);
     handleCurrentRowPage(newRowsPerPage);
   };
-  
 
   const heading = [
     {
@@ -214,6 +215,30 @@ const Future = () => {
       },
     },
   ];
+
+  const processedRows =
+    selectedTab === 2
+      ? auctionInstallmentSummary
+          .filter(
+            (item) =>
+              item.surety_type !== "undertaking" &&
+              item.undertaking_months >= filterMonth
+          )
+          .map((row) => {
+            const isPaid = row.installment_dues?.some(
+              (due) =>
+                due.ins_approval_status === "final_level_approved" &&
+                due.ins_due
+            );
+            return {
+              ...row,
+              checkboxProps: {
+                checked: isPaid,
+                disabled: true,
+              },
+            };
+          })
+      : [];
 
   const auctionsParticipantHeading = [
     {
@@ -346,15 +371,21 @@ const Future = () => {
     const newConditions = [...condition];
 
     if (newParticipants[index]?.participant_id) {
-      newParticipants[index].bid_amount = Number(e.target.value);
+      const updatedParticipant = {
+        ...newParticipants[index],
+        bid_amount: Number(e.target.value),
+      };
 
       const { styleColor, isInvalid, prize_amount } = validateParticipant(
-        newParticipants[index],
+        updatedParticipant,
         todayAuctionBidAmount,
         selectedAuction
       );
 
-      newParticipants[index].prize_amount = prize_amount;
+      updatedParticipant.prize_amount = prize_amount;
+
+      newParticipants[index] = updatedParticipant;
+
       newStyles[index] = styleColor;
       newConditions[index] = isInvalid;
 
@@ -368,14 +399,17 @@ const Future = () => {
     if (getAllParticipants?.length > 0) {
       const newStyles = {};
       const newConditions = [];
-      const updated = getAllParticipants?.map((p, i) => {
+
+      const updated = getAllParticipants.map((p, i) => {
         const { styleColor, isInvalid, prize_amount } = validateParticipant(
           p,
           todayAuctionBidAmount,
           selectedAuction
         );
+
         newStyles[i] = styleColor;
         newConditions[i] = isInvalid;
+
         return { ...p, prize_amount };
       });
 
@@ -471,8 +505,10 @@ const Future = () => {
     const sameBidParticipants = getAllParticipants.filter(
       (p) => Number(p.bid_amount) === highestBidAmount
     );
+    console.log(sameBidParticipants, "sameBidParticipants");
     if (sameBidParticipants.length > 1) {
       setBidConfirmationModal(true);
+      setSpinnerList(sameBidParticipants);
     } else {
       setConfirmationModal(true);
     }
@@ -672,6 +708,8 @@ const Future = () => {
     setGetAllParticipants();
     setState(false);
   };
+
+  console.log(getAllParticipants, "get all participlant");
 
   const getAllParticipantDetails = async (data = {}) => {
     try {
@@ -1105,8 +1143,7 @@ const Future = () => {
                   selectedCheckRowData={selectedRowData}
                   checkString={"applicant_id"}
                   checkBoxDisabled={auctionInstallmentSummary}
-
-                />  
+                />
                 {winnerDetails?.length === 0 && (
                   <Box sx={{ display: "flex", gap: "5px" }}>
                     <TouchButton
@@ -1137,22 +1174,28 @@ const Future = () => {
                 )}
               </>
             )}
-            {selectedTab === 2 && (
+            {selectedTab === 2 && processedRows.length > 0 && (
               <Box sx={{ paddingTop: "8px" }}>
                 <TableComponent
                   checkBox
                   heading={byLotHeading}
-                  // rows={auctionInstallmentSummary}
-                  rows={auctionInstallmentSummary.filter(
-                    (item) =>
-                      item.surety_type !== "undertaking" &&
-                      item.undertaking_months >= filterMonth
-                  )}
-                  checkedArray={getAllParticipants}
+                  rows={processedRows}
+                  checkedArray={selectedIds}
                   setSelectedRowData={setSelectedRowData}
                   selectedCheckRowData={selectedRowData}
                   setDisSelect={setDisSelect}
-                  // checkString={"applicant_id"}
+                  checkString={"applicant_id"}
+                  getCheckboxProps={(row) => {
+                    const isPaid = row.installment_dues?.some(
+                      (due) =>
+                        due.ins_approval_status === "final_level_approved" &&
+                        due.ins_due
+                    );
+                    return {
+                      checked: isPaid,
+                      disabled: true,
+                    };
+                  }}
                 />
                 {winnerDetails?.length === 0 && (
                   <Box sx={{ display: "flex", gap: "5px" }}>
@@ -1405,7 +1448,7 @@ const Future = () => {
         selectedData={winnerDetails[0]}
         onSubmit={auctionsAuthorityDecision}
       />{" "}
-      <ModalComponent
+      {/* <ModalComponent
         open={bidConfirmationModal}
         width={350}
         height={"auto"}
@@ -1414,6 +1457,101 @@ const Future = () => {
           <div style={{ fontSize: 14, fontFamily: font2, fontWeight: "600" }}>
             All participants have bid amount same. Do you want to spin the wheel
             to decide the winner?
+          </div>
+        }
+        title={"Bid Confirmation"}
+        onClose={() => setBidConfirmationModal(false)}
+        onSubmit={() => {
+          setBidConfirmationModal(false);
+          setOpenSpinnerModal(true);
+        }}
+        selectedProp="bid_confirmation_modal"
+      /> */}
+      <ModalComponent
+        open={bidConfirmationModal}
+        width={350}
+        height={"auto"}
+        padding={"17px"}
+        text={
+          <div style={{ fontSize: 14, fontFamily: font2, fontWeight: "600" }}>
+            {spinnerList.length > 0 ? (
+              <>
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    fontFamily: font2,
+                    fontSize: 14,
+                    fontWeight: 600,
+                    marginLeft: "4.4rem",
+                    textAlign: "right",
+                  }}
+                >
+                  {spinnerList.map((p, i) => (
+                    <div key={i} style={{ display: "flex", gap: "8px" }}>
+                      <span style={{ minWidth: "70px" }}>
+                        <strong
+                          style={{
+                            color: "#e4bb6d",
+                            fontFamily: "garet",
+                            fontWeight: "700",
+                          }}
+                        >
+                          {p.lot_no}
+                        </strong>
+                      </span>
+                      -
+                      <span>
+                        <strong
+                          style={{
+                            color: "#e4bb6d",
+                            fontFamily: "garet",
+                            fontWeight: "700",
+                          }}
+                        >
+                          {p.full_name}
+                        </strong>
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                <div style={{ marginTop: "10px" }}>
+                  {(() => {
+                    const participants = getAllParticipants || [];
+                    const totalParticipants = participants.length;
+
+                    const maxBid = Math.max(
+                      ...participants.map((p) => Number(p.bid_amount) || 0)
+                    );
+                    const maxBidParticipants = participants.filter(
+                      (p) => Number(p.bid_amount) === maxBid
+                    );
+
+                    if (maxBidParticipants.length === totalParticipants) {
+                      return (
+                        <>
+                          All {totalParticipants} participants have the same bid
+                          amount. Do you want to spin the wheel to decide the
+                          winner?
+                        </>
+                      );
+                    } else {
+                      return (
+                        <>
+                          {maxBidParticipants.length} participant
+                          {maxBidParticipants.length > 1 ? "s" : ""} have the
+                          same maximum bid amount ({maxBid}). Do you want to
+                          spin the wheel to decide the winner?
+                        </>
+                      );
+                    }
+                  })()}
+                </div>
+              </>
+            ) : (
+              "All participants have bid amount same. Do you want to spin the wheel to decide the winner?"
+            )}
           </div>
         }
         title={"Bid Confirmation"}
@@ -1450,7 +1588,7 @@ const Future = () => {
               borderRadius: "10px",
             }}
           >
-            <Spinner
+            {/* <Spinner
               userList={getAllParticipants}
               onClick={createAuctionWinner}
               onSubmit={setSpinnerWinner}
@@ -1460,6 +1598,12 @@ const Future = () => {
                   overflowY: "scroll",
                 },
               }}
+            /> */}
+            <SpinWheel
+              userList={spinnerList}
+              closeModale={setOpenSpinnerModal}
+              onClick={createAuctionWinner}
+              onSubmit={setSpinnerWinner}
             />
           </div>
         </div>
