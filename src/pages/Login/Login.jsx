@@ -75,7 +75,7 @@ const Login = () => {
       return;
     }
 
-    setLoading(true);
+    
 
     try {
       current_pwd = state.pwd;
@@ -205,7 +205,7 @@ const Login = () => {
       });
       return;
     }
-
+    setLoading(true);
     try {
       const auth_response = await auth_creditials();
       if (auth_response.status === 200) {

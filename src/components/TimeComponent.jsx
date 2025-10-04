@@ -17,7 +17,7 @@ const TimeComponent = ({ value, onChange, timeLabel, size, disabled }) => {
 
   useEffect(() => {
     if (value) {
-      setTimeString(value); 
+      setTimeString(value);
     }
   }, [value]);
 
@@ -38,30 +38,60 @@ const TimeComponent = ({ value, onChange, timeLabel, size, disabled }) => {
     setAnchorEl(null);
   };
 
-  const handleTimeChange = (type, newValue) => {
-    const updated = {
-      start: type === "start" ? newValue : startTime,
-      end: type === "end" ? newValue : endTime,
-    };
+  // const handleTimeChange = (type, newValue) => {
+  //   const updated = {
+  //     start: type === "start" ? newValue : startTime,
+  //     end: type === "end" ? newValue : endTime,
+  //   };
 
-    setStartTime(updated.start);
-    setEndTime(updated.end);
+  //   setStartTime(updated.start);
+  //   setEndTime(updated.end);
 
-    if (updated.start && updated.end) {
-      if (updated.end.isBefore(updated.start)) {
-        // alert("End time must be later than start time ⏰");
-        return;
-      }
+  //   if (updated.start && updated.end) {
+  //     if (updated.end.isBefore(updated.start)) {
+  //       // alert("End time must be later than start time ⏰");
+  //       return;
+  //     }
 
-      const formatted = `${updated.start.format(
-        "hh:mm A"
-      )} - ${updated.end.format("hh:mm A")}`;
-      setTimeString(formatted);
-      if (onChange) onChange(formatted); 
-    } else {
-      setTimeString("");
+  //     const formatted = `${updated.start.format(
+  //       "hh:mm A"
+  //     )} - ${updated.end.format("hh:mm A")}`;
+  //     setTimeString(formatted);
+  //     if (onChange) onChange(formatted);
+  //   }
+  // };
+
+  // new function
+const handleDone = () => {
+  if (startTime && endTime) {
+    if (endTime.isBefore(startTime)) {
+      alert("End time must be later than start time ⏰");
+      return;
     }
-  };
+
+    const formatted = `${startTime.format("hh:mm A")} - ${endTime.format("hh:mm A")}`;
+    setTimeString(formatted);
+
+    if (onChange) {
+      onChange(formatted); 
+    }
+  }
+  handleClose();
+};
+useEffect(() => {
+  if (value) {
+    if (typeof value === "string") {
+      setTimeString(value); 
+    } else if (value.start && value.end) {
+      const start = toDayjs(value.start);
+      const end = toDayjs(value.end);
+      setStartTime(start);
+      setEndTime(end);
+      setTimeString(`${start.format("hh:mm A")} - ${end.format("hh:mm A")}`);
+    }
+  }
+}, [value]);
+
 
   const open = Boolean(anchorEl);
 
@@ -124,7 +154,7 @@ const TimeComponent = ({ value, onChange, timeLabel, size, disabled }) => {
             marginTop: "7.2px",
             fontSize: "14px",
             fontWeight: "300",
-            fontFamily: "Cambria",
+            fontFamily: "garet",
             cursor: "pointer",
             textAlign: "center",
             // borderColor:style?.borderColor,
@@ -151,7 +181,7 @@ const TimeComponent = ({ value, onChange, timeLabel, size, disabled }) => {
               },
               "& .MuiInputBase-input": {
                 fontSize: "12px",
-                fontWeight: 600,
+                fontFamily: "Garet",
                 color: disabled ? "#b0b0b0" : "#e5e5e5",
                 marginTop: "-5px",
               },
@@ -192,7 +222,7 @@ const TimeComponent = ({ value, onChange, timeLabel, size, disabled }) => {
             <TimePicker
               label="Start"
               value={startTime}
-              onChange={(val) => handleTimeChange("start", val)}
+              onChange={(val) => setStartTime(val)}
               viewRenderers={{
                 hours: renderTimeViewClock,
                 minutes: renderTimeViewClock,
@@ -216,7 +246,7 @@ const TimeComponent = ({ value, onChange, timeLabel, size, disabled }) => {
             <TimePicker
               label="End"
               value={endTime}
-              onChange={(val) => handleTimeChange("end", val)}
+              onChange={(val) => setEndTime(val)}
               viewRenderers={{
                 hours: renderTimeViewClock,
                 minutes: renderTimeViewClock,
@@ -239,7 +269,7 @@ const TimeComponent = ({ value, onChange, timeLabel, size, disabled }) => {
             />
           </Box>
           <Box sx={{ display: "flex", justifyContent: "flex-end", p: 1 }}>
-            <Button onClick={handleClose}>Done</Button>
+            <Button onClick={handleDone}>Done</Button>
           </Box>
         </Popover>
       </LocalizationProvider>

@@ -347,7 +347,7 @@ export default function Dues() {
     item.mode_of_payment === "Cheque" || item.mode_of_payment === "NEFT";
 
   const filterBySearch = (data) =>
-    data.filter((e) => {
+    data?.filter((e) => {
       const chitMatch = filterState.filteredall
         ? e.chit_id
             ?.toLowerCase()

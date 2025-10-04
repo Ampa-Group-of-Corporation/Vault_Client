@@ -50,6 +50,7 @@ const TableComponent = ({
   initialRowsPerPage = 5,
   onPageChange: externalPageChange,
   onRowsPerPageChange: externalRowsPerPageChange,
+  getCheckboxProps = null,
   // currentPage,
   // limit,
   // totalPages,
@@ -379,8 +380,6 @@ const TableComponent = ({
     });
   };
 
-
-
   return (
     <div style={{ width: "100%" }} className="table-pagenation">
       <Box
@@ -705,15 +704,16 @@ const TableComponent = ({
                             >
                               {checkBox && (
                                 <CheckBoxComponent
-                                  // .css-i4bv87-MuiSvgIcon-root
-                                  // ||row?.[checkedString]
                                   sx={{ color: "#fff" }}
-                                  // checked={result.includes(row._id)}
-                                  // ||result.includes(row._id)
+                                  // checked={
+                                  //   selected.includes(row[checkString])
+                                  //   // ||
+                                  //   // result.includes(row[checkString])
+                                  // }
                                   checked={
-                                    selected.includes(row[checkString])
-                                    // ||
-                                    // result.includes(row[checkString])
+                                    getCheckboxProps
+                                      ? getCheckboxProps(row).checked
+                                      : selected.includes(row[checkString])
                                   }
                                   onChange={() =>
                                     handleSelectRow(row, row[checkString])
