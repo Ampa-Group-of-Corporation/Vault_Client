@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Box from "@mui/material/Box";
 import Slider from "@mui/material/Slider";
 import { styled } from "@mui/material/styles";
@@ -52,9 +52,13 @@ export default function RangeSlider({
   onChange,
   rangeLabel,
   rangeStyle,
-  sliderValue,
+  sliderValue = [0, 35],
 }) {
-  const [value, setValue] = useState([0, 35]);
+  const [value, setValue] = useState(sliderValue);
+
+  useEffect(() => {
+    setValue(sliderValue);
+  }, [sliderValue]);
 
   const handleSliderChange = (event, newValue) => {
     const minVal = Math.max(0, Math.min(newValue[0], 35));
@@ -139,10 +143,18 @@ export default function RangeSlider({
               placeholder="Min"
               size="small"
               value={Number(value[0])}
-              inputProps={{ min: 0, max: value[1] - 1 }}
+              inputProps={{ min: 0, max: value[1] + 1 }}
               onChange={(e) => {
-                let newMin = Math.min(Number(e.target.value), value[1] - 1);
-                setValue([newMin, value[1]]);
+                let newMin = parseInt(e.target.value, 10);
+                if (isNaN(newMin)) newMin = 0;
+                if (newMin < 0) newMin = 0;
+                if (newMin >= value[1]) {
+                  newMin = Math.max(0, value[1] - 1);
+                }
+
+                const updated = [newMin, value[1]];
+                setValue(updated);
+                onChange && onChange(e, updated);
               }}
               style={{ height: 40 }}
               sx={{
@@ -186,8 +198,14 @@ export default function RangeSlider({
               value={Number(value[1])}
               inputProps={{ min: value[0] + 1, max: 35 }}
               onChange={(e) => {
-                let newMax = Math.min(Number(e.target.value), 35);
-                setValue([value[0], newMax]);
+                let newMax = parseInt(e.target.value, 10);
+                if (isNaN(newMax)) newMax = 0;
+                if (newMax < value[0]) newMax = value[0] + 1;
+                if (newMax > 35) newMax = 35;
+
+                const updated = [value[0], newMax];
+                setValue(updated);
+                onChange && onChange(e, updated);
               }}
               style={{ height: 40 }}
               sx={{

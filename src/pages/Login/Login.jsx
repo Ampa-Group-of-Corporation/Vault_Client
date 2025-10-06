@@ -73,7 +73,7 @@ const Login = () => {
       return;
     }
 
-    setLoading(true);
+    
 
     try {
       current_pwd = state.pwd;

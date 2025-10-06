@@ -69,7 +69,7 @@ const installmentDues = [
 const salutation = [
   { id: 1, name: "mr" },
   { id: 2, name: "mrs" },
-  { id: 3, name: "mis" },
+  { id: 3, name: "miss" },
 ];
 const gender = [
   { id: 1, name: "male" },
