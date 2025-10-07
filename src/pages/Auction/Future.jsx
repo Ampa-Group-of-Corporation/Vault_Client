@@ -93,7 +93,6 @@ const Future = () => {
   const [auctionInstallmentSummary, setAuctionInstallmentSummary] = useState(
     []
   );
-  console.log("auctionInstallmentSummary", auctionInstallmentSummary);
 
   const [filterMonth, setFilterMonth] = useState(Number);
 
@@ -140,8 +139,6 @@ const Future = () => {
       },
       transform: (value, index) => {
         const serialNo = (currentPage - 1) * currentRowPage + index + 1;
-        console.log("serialNo", serialNo);
-
         return (
           <div onClick={(event) => event.stopPropagation()}>
             <span>{serialNo}</span>
@@ -216,15 +213,45 @@ const Future = () => {
     },
   ];
 
+  // const processedRows =
+  //   selectedTab === 2
+  //     ? auctionInstallmentSummary
+  //         .filter((item) => {
+  //           return (
+  //             item.surety_type !== "undertaking" ||
+  //             (item.surety_type == "undertaking" &&
+  //               filterMonth > item.undertaking_months &&
+  //               item.undertaking_months !== filterMonth)
+  //           );
+  //         })
+  //         .map((row) => {
+  //           const isPaid = row.installment_dues?.some(
+  //             (due) =>
+  //               due.ins_approval_status === "final_level_approved" &&
+  //               due.ins_due
+  //           );
+  //           return {
+  //             ...row,
+  //             checkboxProps: {
+  //               checked: isPaid,
+  //               disabled: true,
+  //             },
+  //           };
+  //         })
+  //     : [];
+
   const processedRows =
     selectedTab === 2
       ? auctionInstallmentSummary
-          .filter(
-            (item) =>
-              item.surety_type !== "undertaking" &&
-              item.undertaking_months >= filterMonth
-          )
-          .map((row) => {
+          ?.filter((item) => {
+            return (
+              item.surety_type !== "undertaking" ||
+              (item.surety_type === "undertaking" &&
+                filterMonth > item.undertaking_months &&
+                item.undertaking_months !== filterMonth)
+            );
+          })
+          ?.map((row) => {
             const isPaid = row.installment_dues?.some(
               (due) =>
                 due.ins_approval_status === "final_level_approved" &&
@@ -505,7 +532,6 @@ const Future = () => {
     const sameBidParticipants = getAllParticipants.filter(
       (p) => Number(p.bid_amount) === highestBidAmount
     );
-    console.log(sameBidParticipants, "sameBidParticipants");
     if (sameBidParticipants.length > 1) {
       setBidConfirmationModal(true);
       setSpinnerList(sameBidParticipants);
@@ -560,6 +586,7 @@ const Future = () => {
       );
       if (response?.payload?.data.length > 0) {
         setAuctionInstallmentSummary(response?.payload?.data);
+        setFilterMonth(auction_no || data.auction_no);
         setLoading(false);
       }
     } catch (error) {
@@ -709,8 +736,6 @@ const Future = () => {
     setState(false);
   };
 
-  console.log(getAllParticipants, "get all participlant");
-
   const getAllParticipantDetails = async (data = {}) => {
     try {
       const response = await dispatch(
@@ -732,14 +757,111 @@ const Future = () => {
   };
 
   const selectedApplicantId = getAllParticipants?.map((e) => e.applicant_id);
+
+  const processRows = auctionInstallmentSummary?.filter((row) => {
+    const suretyCondition =
+      row.surety_type !== "undertaking" ||
+      (row.surety_type === "undertaking" &&
+        filterMonth > row.undertaking_months &&
+        row.undertaking_months !== filterMonth);
+
+    const hasApprovedDue = row.installment_dues?.some(
+      (due) => due.ins_approval_status === "final_level_approved" && due.ins_due
+    );
+
+    const keepSelected = selectedApplicantId?.includes(row.applicant_id);
+
+    return (suretyCondition && hasApprovedDue) || keepSelected;
+  });
+
+  // const validateSelectedParticipants = () => {
+  //   if (selectedTab === 1) {
+  //     setSelectedRowData([]);
+  //     return [];
+  //   }
+
+  //   const filteredSelectedRows = selectedRowData.filter(
+  //     (row) => !selectedApplicantId?.includes(row.applicant_id)
+  //   );
+
+  //   let updatedSelectedRowData = [...filteredSelectedRows];
+
+  //   if (selectedTab === 2 && processRows?.length > 0) {
+  //     processRows.forEach((row) => {
+  //       if (!selectedApplicantId?.includes(row.applicant_id)) {
+  //         const alreadyExists = updatedSelectedRowData.some(
+  //           (r) => r.applicant_id === row.applicant_id
+  //         );
+  //         if (!alreadyExists) {
+  //           updatedSelectedRowData.push(row);
+  //         }
+  //       }
+  //     });
+  //   }
+  //   setSelectedRowData(updatedSelectedRowData);
+  //   return updatedSelectedRowData;
+  // };
+
   const validateSelectedParticipants = () => {
-    const updatedSelectedRowData = selectedRowData.filter((row) => {
-      if (selectedTab === 1) {
-        setSelectedRowData([]);
-      } else {
-        return !selectedApplicantId?.includes(row.applicant_id);
-      }
-    });
+    if (selectedTab === 1) {
+      setSelectedRowData([]);
+      return [];
+    }
+
+    // Start with filtered rows that are not in selectedApplicantId
+    const filteredSelectedRows = selectedRowData.filter(
+      (row) => !selectedApplicantId?.includes(row.applicant_id)
+    );
+
+    let updatedSelectedRowData = [...filteredSelectedRows];
+
+    if (selectedTab === 2 && processRows?.length > 0) {
+      processRows.forEach((row) => {
+        // Add row only if it's not already in updatedSelectedRowData
+        const alreadyExists = updatedSelectedRowData.some(
+          (r) => r.applicant_id === row.applicant_id
+        );
+        if (!alreadyExists) {
+          updatedSelectedRowData.push(row);
+        }
+      });
+    }
+
+    // Optional: remove duplicates just in case
+    updatedSelectedRowData = updatedSelectedRowData.filter(
+      (v, i, a) => a.findIndex((t) => t.applicant_id === v.applicant_id) === i
+    );
+
+    setSelectedRowData(updatedSelectedRowData);
+    return updatedSelectedRowData;
+  };
+  const getValidatedParticipants = () => {
+    if (selectedTab === 1) {
+      return [];
+    }
+
+    const filteredSelectedRows = selectedRowData.filter(
+      (row) => !selectedApplicantId?.includes(row.applicant_id)
+    );
+
+    let updatedSelectedRowData = [...filteredSelectedRows];
+
+    if (selectedTab === 2 && processRows?.length > 0) {
+      processRows.forEach((row) => {
+        const alreadyExists = updatedSelectedRowData.some(
+          (r) => r.applicant_id === row.applicant_id
+        );
+        if (!alreadyExists) {
+          updatedSelectedRowData.push(row);
+        }
+      });
+    }
+
+    // Remove duplicates just in case
+    updatedSelectedRowData = updatedSelectedRowData.filter(
+      (v, i, a) => a.findIndex((t) => t.applicant_id === v.applicant_id) === i
+    );
+
     return updatedSelectedRowData;
   };
 
@@ -1031,6 +1153,7 @@ const Future = () => {
   };
 
   const addMemberToHall = async () => {
+    console.log(validateSelectedParticipants(), "selectedRowData");
     if (validateSelectedParticipants().length === 0) {
       return toast.error("Please select Members ");
     }
