@@ -3638,7 +3638,7 @@ const ApplicationForm = ({
           { headers: { "Content-Type": "multipart/form-data" } }
         );
         if (response.status === 200) {
-          toast.success("ROC details updated successfully..!");
+          toast.success("ROC updated successfully!");
           closeModal(false);
           updateApi();
         }

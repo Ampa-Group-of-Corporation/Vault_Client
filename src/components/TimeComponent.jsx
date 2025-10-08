@@ -38,60 +38,38 @@ const TimeComponent = ({ value, onChange, timeLabel, size, disabled }) => {
     setAnchorEl(null);
   };
 
-  // const handleTimeChange = (type, newValue) => {
-  //   const updated = {
-  //     start: type === "start" ? newValue : startTime,
-  //     end: type === "end" ? newValue : endTime,
-  //   };
-
-  //   setStartTime(updated.start);
-  //   setEndTime(updated.end);
-
-  //   if (updated.start && updated.end) {
-  //     if (updated.end.isBefore(updated.start)) {
-  //       // alert("End time must be later than start time ⏰");
-  //       return;
-  //     }
-
-  //     const formatted = `${updated.start.format(
-  //       "hh:mm A"
-  //     )} - ${updated.end.format("hh:mm A")}`;
-  //     setTimeString(formatted);
-  //     if (onChange) onChange(formatted);
-  //   }
-  // };
-
-  // new function
-const handleDone = () => {
-  if (startTime && endTime) {
-    if (endTime.isBefore(startTime)) {
-      alert("End time must be later than start time ⏰");
-      return;
+  useEffect(() => {
+    if (value) {
+      if (typeof value === "string") {
+        setTimeString(value);
+      } else if (value.start && value.end) {
+        const start = toDayjs(value.start);
+        const end = toDayjs(value.end);
+        setStartTime(start);
+        setEndTime(end);
+        setTimeString(`${start.format("hh:mm A")} - ${end.format("hh:mm A")}`);
+      }
     }
+  }, [value]);
 
-    const formatted = `${startTime.format("hh:mm A")} - ${endTime.format("hh:mm A")}`;
-    setTimeString(formatted);
+  const handleDone = () => {
+    if (startTime && endTime) {
+      if (endTime.isBefore(startTime)) {
+        alert("End time must be later than start time ⏰");
+        return;
+      }
 
-    if (onChange) {
-      onChange(formatted); 
+      const formatted = `${startTime.format("hh:mm A")} - ${endTime.format(
+        "hh:mm A"
+      )}`;
+      setTimeString(formatted);
+
+      if (onChange) {
+        onChange(formatted);
+      }
     }
-  }
-  handleClose();
-};
-useEffect(() => {
-  if (value) {
-    if (typeof value === "string") {
-      setTimeString(value); 
-    } else if (value.start && value.end) {
-      const start = toDayjs(value.start);
-      const end = toDayjs(value.end);
-      setStartTime(start);
-      setEndTime(end);
-      setTimeString(`${start.format("hh:mm A")} - ${end.format("hh:mm A")}`);
-    }
-  }
-}, [value]);
-
+    handleClose();
+  };
 
   const open = Boolean(anchorEl);
 
@@ -223,6 +201,7 @@ useEffect(() => {
               label="Start"
               value={startTime}
               onChange={(val) => setStartTime(val)}
+              closeOnSelect={false}
               viewRenderers={{
                 hours: renderTimeViewClock,
                 minutes: renderTimeViewClock,
@@ -247,6 +226,7 @@ useEffect(() => {
               label="End"
               value={endTime}
               onChange={(val) => setEndTime(val)}
+              closeOnSelect={false}
               viewRenderers={{
                 hours: renderTimeViewClock,
                 minutes: renderTimeViewClock,

@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import "./SpinWheel.css";
 import spinImg from "../components/assets/Images/spin-img1.jpg";
 import { Box, Card, Grid } from "@mui/material";
-import { background_color, bg_color, font3 } from "../utills/style";
+import { background_color, bg_color, font3, success } from "../utills/style";
 import InputComponent from "./InputComponent";
 import { RiCloseLargeFill } from "react-icons/ri";
 import SubmitButton from "./Buttons/SubmitButton";
@@ -55,14 +55,6 @@ const SpinWheel = ({ userList, onSubmit, spinStyle, onClick, closeModale }) => {
 
     const totalRotation =
       currentRotation.current + rounds * 360 + additionalRotation;
-
-    console.log("Debug:", {
-      chosenIndex,
-      winnerAngle,
-      currentAngle,
-      additionalRotation,
-      totalRotation,
-    });
 
     if (boxRef.current) {
       boxRef.current.style.transition = "transform 5s ease-out";
@@ -161,199 +153,255 @@ const SpinWheel = ({ userList, onSubmit, spinStyle, onClick, closeModale }) => {
           style={{ ...spinStyle }}
         >
           <Grid container spacing={2}>
-            <Grid item xl={7} lg={7} md={12} sm={12} xs={12}>
+            <div className="close-icon-wrapper">
+              <RiCloseLargeFill size={30} color="red" onClick={handleClose} />
+            </div>
+            <Grid item xl={6} lg={6} md={12} sm={12} xs={12}>
               <div
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  gap: "2.25rem",
                   justifyContent: "center",
                 }}
               >
-                <div
-                  style={{
+                <Box
+                  sx={{
                     display: "flex",
-                    flexDirection: "column",
-                    gap: 2,
-                  }}
-                >
-                  <RiCloseLargeFill
-                    size={30}
-                    color="#f0b549ff"
-                    style={{ cursor: "pointer", marginLeft: 15 }}
-                    onClick={handleClose}
-                  />
-                  <h2
-                    style={{
-                      color: "#ffff",
-                      fontSize: 18,
-                      fontFamily: font3,
-                      marginTop: -15,
-                      textAlign: "center",
-                    }}
-                  >
-                    Spin Wheel For Winner
-                  </h2>
-                  <div
-                    style={{
-                      width: "70vw",
-                      maxWidth: "415px",
-                      height: "70vw",
-                      maxHeight: "415px",
-                      background: "#7d726c",
-                      borderRadius: "50%",
-                      display: "flex",
-                      justifyContent: "center",
-                      alignItems: "center",
-                      overflow: "hidden",
-                      position: "relative",
-                      left: "10%",
-                      transition: "transform 0.5s ease-in-out",
-                      transform: "rotate(0deg)",
-                      marginTop: 10,
-                    }}
-                  >
-                    {data?.length > 0 ? (
-                      <div
-                        className={`wheel-container ${
-                          isSpinning ? "animate" : ""
-                        }`}
-                      >
-                        <svg
-                          width="400"
-                          height="400"
-                          style={{
-                            position: "absolute",
-                            transition: "transform 5s ease-out",
-                          }}
-                          ref={boxRef}
-                        >
-                          {data.map((item, index) => {
-                            const isCurrentWinner =
-                              winner &&
-                              winner.fullName === item.fullName &&
-                              winner.lotNo === item.lotNo;
-
-                            const segmentColor = isCurrentWinner
-                              ? "#7d726c"
-                              : index % 2 === 0
-                              ? "#2c3d74"
-                              : "#2c3d74";
-
-                            return (
-                              <g key={index}>
-                                <path
-                                  d={createSegmentPath(index, data.length)}
-                                  fill={segmentColor}
-                                  stroke="rgba(255,255,255,0.1)"
-                                  strokeWidth="1"
-                                />
-                              </g>
-                            );
-                          })}
-                        </svg>
-
-                        <div
-                          style={{
-                            position: "absolute",
-                            width: "400px",
-                            height: "400px",
-                            transition: "transform 5s ease-out",
-                          }}
-                          ref={(el) => {
-                            if (el && boxRef.current) {
-                              el.style.transform =
-                                boxRef.current.style.transform;
-                            }
-                          }}
-                        >
-                          {data.map((item, index) => {
-                            const anglePerSegment = 360 / data.length;
-                            const segmentCenterAngle =
-                              index * anglePerSegment + anglePerSegment / 2;
-                            const textRadius = 120;
-
-                            const textAngleRad =
-                              ((segmentCenterAngle - 90) * Math.PI) / 180;
-                            const textX =
-                              200 + textRadius * Math.cos(textAngleRad);
-                            const textY =
-                              200 + textRadius * Math.sin(textAngleRad);
-
-                            return (
-                              <div
-                                key={`text-${index}`}
-                                style={{
-                                  position: "absolute",
-                                  left: textX - 50,
-                                  top: textY - 20,
-                                  width: "100px",
-                                  height: "40px",
-                                  display: "flex",
-                                  alignItems: "center",
-                                  justifyContent: "center",
-                                  color: "#fff",
-                                  fontWeight: "bold",
-                                  fontSize: "11px",
-                                  textAlign: "center",
-                                  textShadow: "1px 1px 2px rgba(0,0,0,0.8)",
-                                  pointerEvents: "none",
-                                  // transform: `rotate(${segmentCenterAngle}deg)`,
-                                  transformOrigin: "center",
-                                  whiteSpace: "pre-line",
-                                  lineHeight: "1.2",
-                                }}
-                              >
-                                {`${item.fullName}\n${item.lotNo}`}
-                              </div>
-                            );
-                          })}
-                        </div>
-
-                        <div className="center-logo">
-                          <img src={spinImg} alt="M" />
-                        </div>
-
-                        {/* Arrow */}
-                        <div className="arrow-pointer"></div>
-                      </div>
-                    ) : (
-                      <p style={{ color: "#fff" }}>
-                        Add members to the list to spin!
-                      </p>
-                    )}
-                  </div>
-                </div>
-                <div
-                  style={{
-                    display: "flex",
+                    flexDirection: { xs: "column", md: "row" },
                     alignItems: "center",
-                    gap: 2,
-                    marginTop: "3.5rem",
-                    marginLeft: 10,
+                    gap: { xs: 2, md: "2.25rem" },
+                    width: "100%",
+                    justifyContent: "center",
                   }}
                 >
-                  <SubmitButton
-                    text={isSpinning ? "SPINNING..." : "S P I N"}
-                    onClick={handleSpinRotate}
-                    buttonStyle={{
-                      background: bg_color,
-                      fontFamily: font3,
-                      letterSpacing: 1,
-                      fontSize: 12,
-                      padding: 8,
+                  <Box
+                    sx={{
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: 2,
+                      alignItems: "center",
                     }}
-                    disabled={isSpinning || data.length === 0}
-                  />
-                </div>
+                  >
+                    <h2
+                      style={{
+                        color: "#ffff",
+                        fontFamily: font3,
+                        textAlign: "center",
+                        margin: 0,
+                        padding: "15px 0 10px",
+                      }}
+                      sx={{
+                        fontSize: { xs: "14px", sm: "16px", md: "18px" },
+                      }}
+                    >
+                      Spin Wheel For Winner
+                    </h2>
+                    <Box
+                      sx={{
+                        width: {
+                          xs: "280px",
+                          sm: "350px",
+                          md: "400px",
+                          lg: "415px",
+                        },
+                        height: {
+                          xs: "280px",
+                          sm: "350px",
+                          md: "400px",
+                          lg: "415px",
+                        },
+                        background: "#7d726c",
+                        borderRadius: "50%",
+                        display: "flex",
+                        justifyContent: "center",
+                        alignItems: "center",
+                        overflow: "hidden",
+                        position: "relative",
+                        transition: "transform 0.5s ease-in-out",
+                        transform: "rotate(0deg)",
+                        margin: { xs: "0 auto", md: "0" },
+                      }}
+                    >
+                      {data?.length > 0 ? (
+                        <div
+                          className={`wheel-container ${
+                            isSpinning ? "animate" : ""
+                          }`}
+                          style={{ width: "100%", height: "100%" }}
+                        >
+                          <svg
+                            width="100%"
+                            height="100%"
+                            viewBox="0 0 400 400"
+                            preserveAspectRatio="xMidYMid meet"
+                            style={{
+                              position: "absolute",
+                              transition: "transform 5s ease-out",
+                            }}
+                            ref={boxRef}
+                          >
+                            {data.map((item, index) => {
+                              const isCurrentWinner =
+                                winner &&
+                                winner.fullName === item.fullName &&
+                                winner.lotNo === item.lotNo;
+
+                              const segmentColor = isCurrentWinner
+                                ? "#7d726c"
+                                : index % 2 === 0
+                                ? "#2c3d74"
+                                : "#2c3d74";
+
+                              return (
+                                <g key={index}>
+                                  <path
+                                    d={createSegmentPath(index, data.length)}
+                                    fill={segmentColor}
+                                    stroke="rgba(255,255,255,0.1)"
+                                    strokeWidth="1"
+                                  />
+                                </g>
+                              );
+                            })}
+                          </svg>
+
+                          <div
+                            style={{
+                              position: "absolute",
+                              width: "100%",
+                              height: "100%",
+                              transition: "transform 5s ease-out",
+                            }}
+                            ref={(el) => {
+                              if (el && boxRef.current) {
+                                el.style.transform =
+                                  boxRef.current.style.transform;
+                              }
+                            }}
+                          >
+                            {data.map((item, index) => {
+                              const containerSize =
+                                window.innerWidth <= 375
+                                  ? 280
+                                  : window.innerWidth <= 425
+                                  ? 320
+                                  : window.innerWidth <= 768
+                                  ? 380
+                                  : window.innerWidth <= 1024
+                                  ? 400
+                                  : 415;
+                              const center = containerSize / 2; // center of circle
+                              const anglePerSegment = 360 / data.length;
+                              const segmentCenterAngle =
+                                index * anglePerSegment + anglePerSegment / 2;
+                              const textRadius = containerSize * 0.3;
+                              const textAngleRad =
+                                ((segmentCenterAngle - 90) * Math.PI) / 180;
+                              const textX =
+                                center + textRadius * Math.cos(textAngleRad);
+                              const textY =
+                                center + textRadius * Math.sin(textAngleRad);
+                              const isWinner =
+                                winner &&
+                                winner.fullName === item.fullName &&
+                                winner.lotNo === item.lotNo;
+
+                              const fontSize =
+                                window.innerWidth <= 375
+                                  ? "8px"
+                                  : window.innerWidth <= 425
+                                  ? "9px"
+                                  : window.innerWidth <= 768
+                                  ? "10px"
+                                  : window.innerWidth <= 1024
+                                  ? "11px"
+                                  : "12px";
+                              return (
+                                <div
+                                  key={`text-${index}`}
+                                  style={{
+                                    position: "absolute",
+                                    left: textX,
+                                    top: textY,
+                                    width: "100px",
+                                    height: "40px",
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                    color: isWinner ? "#fff" : "#fff",
+                                    fontWeight: isWinner ? "bolder" : "bold",
+                                    textAlign: "center",
+                                    textShadow: "3px 3px 10px rgba(0,0,0,0.8)",
+                                    pointerEvents: "none",
+                                    transform: `translate(-50%, -50%) rotate(${
+                                      segmentCenterAngle - 90
+                                    }deg)`,
+                                    whiteSpace: "pre-line",
+                                    lineHeight: "1.2",
+                                    fontSize: fontSize,
+                                  }}
+                                >
+                                  {`${item.fullName}\n${item.lotNo}`}
+                                </div>
+                              );
+                            })}
+                          </div>
+
+                          <div className="center-logo">
+                            <img
+                              src={spinImg}
+                              alt="M"
+                              style={{ maxWidth: "100%" }}
+                            />
+                          </div>
+
+                          <div className="arrow-pointer"></div>
+                        </div>
+                      ) : (
+                        <p
+                          style={{
+                            color: "#fff",
+                            fontSize: "14px",
+                            textAlign: "center",
+                            padding: "0 20px",
+                          }}
+                        >
+                          Add members to the list to spin!
+                        </p>
+                      )}
+                    </Box>
+                  </Box>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      marginTop: { xs: 2, md: "3.5rem" },
+                    }}
+                  >
+                    <SubmitButton
+                      text={isSpinning ? "SPINNING..." : "S P I N"}
+                      onClick={handleSpinRotate}
+                      buttonStyle={{
+                        background: bg_color,
+                        fontFamily: font3,
+                        letterSpacing: 1,
+                        fontSize: 12,
+                        padding: 8,
+                      }}
+                      disabled={isSpinning || data.length === 0}
+                    />
+                  </Box>
+                </Box>
               </div>
             </Grid>
-            <Grid item xl={5} lg={5} md={12} sm={12} xs={12}>
+            <Grid item xl={5.5} lg={5.5} md={12} sm={12} xs={12}>
               <Box
                 sx={{
                   padding: 3,
                   background: bg_color,
                   height: "116vh",
+                  marginTop: 4,
+                  marginLeft: { xl: 3, lg: 3, md: 0, sm: 0, xs: 0 },
                 }}
               >
                 <h2
@@ -434,22 +482,25 @@ const SpinWheel = ({ userList, onSubmit, spinStyle, onClick, closeModale }) => {
                     size={"small"}
                     name={"winner_ss_url"}
                     value={winner?.winner_ss_url || ""}
-                    onChange={(e) =>
-                      setWinner((prev) => ({
-                        ...prev,
-                        winner_ss_url: e.target.value,
-                      }))
-                    }
+                    // onChange={(e) =>
+                    //   setWinner((prev) => ({
+                    //     ...prev,
+                    //     winner_ss_url: e.target.value,
+                    //   }))
+                    // }
+                    readOnly
                   />
                 </Grid>
                 <Grid item xl={12} lg={12} md={12} sm={12} xs={12} m={1} mt={2}>
-                  <div style={{ float: "left", padding: 5 }}>
-                    <SubmitButton
-                      text={"Submit"}
-                      onClick={onClick}
-                      buttonStyle={{ background: background_color }}
-                      disabled={!winner}
-                    />
+                  <div style={{ float: "right", padding: 5 }}>
+                    {winner && (
+                      <SubmitButton
+                        text={"Submit"}
+                        onClick={onClick}
+                        buttonStyle={{ background: success }}
+                        disabled={isSpinning}
+                      />
+                    )}
                   </div>
                 </Grid>
               </Box>
