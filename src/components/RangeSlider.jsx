@@ -6,6 +6,7 @@ import Tooltip from "@mui/material/Tooltip";
 import InputComponent from "./InputComponent";
 import { Grid, TextField } from "@mui/material";
 import { background_color } from "../utills/style";
+import { toast } from "react-toastify";
 
 const IOSSlider = styled(Slider)(({ theme }) => ({
   color: "#FFFFFF",
@@ -142,14 +143,18 @@ export default function RangeSlider({
               variant="outlined"
               placeholder="Min"
               size="small"
-              value={Number(value[0])}
-              inputProps={{ min: 0, max: value[1] + 1 }}
+              value={value[0] === null ? "" : value[0]} // stays empty until typed
+              inputProps={{ min: 0, max: value[1] || 35 }}
               onChange={(e) => {
-                let newMin = parseInt(e.target.value, 10);
-                if (isNaN(newMin)) newMin = 0;
-                if (newMin < 0) newMin = 0;
-                if (newMin >= value[1]) {
-                  newMin = Math.max(0, value[1] - 1);
+                let newMin =
+                  e.target.value === "" ? null : parseInt(e.target.value);
+
+                if (newMin !== null) {
+                  if (isNaN(newMin)) newMin = null;
+                  else if (newMin < 0) newMin = 0;
+                  else if (value[1] !== null && newMin >= value[1]) {
+                    newMin = value[1] - 1 >= 0 ? value[1] - 1 : 0;
+                  }
                 }
 
                 const updated = [newMin, value[1]];
@@ -195,13 +200,23 @@ export default function RangeSlider({
               variant="outlined"
               placeholder="Max"
               size="small"
-              value={Number(value[1])}
-              inputProps={{ min: value[0] + 1, max: 35 }}
+              value={value[1] === null ? "" : value[1]}
+              inputProps={{
+                min: value[0] !== null,
+                max: 35,
+              }}
               onChange={(e) => {
-                let newMax = parseInt(e.target.value, 10);
-                if (isNaN(newMax)) newMax = 0;
-                if (newMax < value[0]) newMax = value[0] + 1;
-                if (newMax > 35) newMax = 35;
+                let newMax =
+                  e.target.value === "" ? null : parseInt(e.target.value);
+
+                if (newMax !== null) {
+                  if (isNaN(newMax)) newMax = null;
+                  else if (value[0] !== null && newMax <= value[0]) {
+                    toast.error("Max should be greater than Min");
+                  } else if (newMax > 35) {
+                    newMax = 35;
+                  }
+                }
 
                 const updated = [value[0], newMax];
                 setValue(updated);

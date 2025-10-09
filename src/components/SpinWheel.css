@@ -9,7 +9,7 @@
   width: 400px;
   height: 400px;
   border-radius: 50%;
-  border: 8px solid #7d726c;
+  border: 8px solid #ffffff;
   position: relative;
   overflow: hidden;
   transition: all ease 5s;
@@ -28,7 +28,7 @@
   height: 300px;
   border-radius: 50%;
   overflow: hidden;
-  border: 5px solid #333;
+  border: 5px solid #ffffff;
 }
 
 .segment {
@@ -125,7 +125,7 @@
   background: url("https://cdn.pixabay.com/photo/2013/07/12/14/06/arrows-147746_1280.png")
     no-repeat;
   background-size: 26px;
-  right: -24px;
+  right: -5px;
   top: 50%;
   transform: translateY(-50%);
 }
@@ -153,6 +153,27 @@
   transform-origin: 0px 0px;
   border: 1px solid #04195e;
   overflow: hidden;
+}
+.close-icon-wrapper {
+  font-weight: 800;
+  position: relative;
+  left: 97%;
+  top: 6px;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .close-icon-wrapper {
+    left: 20px;
+    right: 10px;
+  }
+}
+
+@media (max-width: 375px) {
+  .close-icon-wrapper {
+    top: 4px;
+    right: 5px;
+  }
 }
 
 @media (max-width: 480px) {
@@ -185,9 +206,9 @@
     height: 36px;
   }
 
-  .spin {
+  /* .spin {
     width: 55px;
     height: 55px;
     font-size: 14px;
-  }
+  } */
 }
