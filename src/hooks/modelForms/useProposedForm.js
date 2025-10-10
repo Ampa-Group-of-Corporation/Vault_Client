@@ -2,6 +2,8 @@ import { useDispatch } from "react-redux";
 import { createDynamicResource } from "../../redux/resourceSlice";
 import dayjs from "dayjs";
 import { useState } from "react";
+import { Help } from "@mui/icons-material";
+import Helpers from "../../utills/Helpers";
 
 export function useProposedForm({ onClose, update }) {
   const initialProposedDetails = {
@@ -11,10 +13,19 @@ export function useProposedForm({ onClose, update }) {
     comments: "",
   };
   const [proposedValue, setProposedValue] = useState(initialProposedDetails);
+  const [errorValidation, setErrorValidation] = useState({});
   const dispatch = useDispatch();
 
   const handleProposedChanges = (e) => {
     const { name, value } = e.target;
+
+    setErrorValidation((prevErrors) => {
+      const updatedErrors = { ...prevErrors };
+      if (value && value.toString().trim() !== "") {
+        delete updatedErrors[name];
+      }
+      return updatedErrors;
+    });
 
     if (name === "proposed_date") {
       const dateValue = dayjs(value);
@@ -44,6 +55,12 @@ export function useProposedForm({ onClose, update }) {
   };
 
   const handleProposedGroup = async () => {
+    const { isValid, errorValidation } =
+      Helpers.validateAllFields(proposedValue);
+    if (!isValid) {
+      setErrorValidation(errorValidation);
+      return;
+    }
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -62,9 +79,9 @@ export function useProposedForm({ onClose, update }) {
   };
 
   const handleCancelproposed = () => {
-    console.log("canceled triggered-=-=-=-");
     setProposedValue(initialProposedDetails);
     onClose();
+    setErrorValidation({});
   };
 
   return {
@@ -72,5 +89,6 @@ export function useProposedForm({ onClose, update }) {
     handleProposedChanges,
     handleProposedGroup,
     handleCancelproposed,
+    errorValidation
   };
 }

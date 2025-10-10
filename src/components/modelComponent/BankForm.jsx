@@ -17,7 +17,6 @@ const BankForm = ({
   customHeight,
   role,
 }) => (
- 
   <>
     <Box
       sx={{
@@ -39,7 +38,6 @@ const BankForm = ({
             name="deposit_bank_name"
             data={dropDownData[0]}
             value={values.deposit_bank_name || selectedData?.deposit_bank_name}
-            errorTextColor={"#ac0606"}
             error={errors.deposit_bank_name}
             validationMessage={"Bank Name is Required *"}
             onChange={onChange}
@@ -77,9 +75,7 @@ const BankForm = ({
             name="ac_no"
             value={values.ac_no || selectedData?.account_no}
             onChange={onChange}
-            helperText={errors.ac_no || ""}
             errorMessage={errors.ac_no ? "Account Number is required *" : ""}
-            errorTextColor={"#ac0606"}
             size={"small"}
             number
             minLength={18}
@@ -94,7 +90,6 @@ const BankForm = ({
             data={dropDownData[1]}
             value={values.chit_id || selectedData?.chit_id}
             error={errors.chit_id}
-            errorTextColor={"#ac0606"}
             validationMessage={"Chit ID is Required *"}
             onChange={onChange}
           />
@@ -107,7 +102,6 @@ const BankForm = ({
             data={dropDownData[4]}
             value={values.cheque_issued_from || selectedData?.cheque_issue_from}
             error={errors.cheque_issued_from}
-            errorTextColor={"#ac0606"}
             validationMessage={"Cheque Issue Form is Required *"}
             onChange={onChange}
           />
@@ -119,11 +113,9 @@ const BankForm = ({
             name="deposit_amt"
             value={values.deposit_amt || selectedData?.deposit_amount}
             onChange={onChange}
-            helperText={errors.deposit_amt || ""}
             errorMessage={
               errors.deposit_amt ? "Deposit Amount is Required *" : ""
             }
-            errorTextColor={"#ac0606"}
             size={"small"}
             number
           />
@@ -134,15 +126,14 @@ const BankForm = ({
             name="deposit_date"
             value={values.deposit_date || selectedData?.deposit_date}
             onChange={onChange}
-            error={Boolean(errors.deposit_date)}
           />
           {errors.deposit_date && (
             <span
               style={{
-                color: "#ac0606",
+                color: "#f3de05",
                 margin: 0,
                 letterSpacing: 1.5,
-                fontSize: 12,
+                fontSize: 10,
                 fontWeight: 600,
                 fontFamily: "Garet",
                 lineHeight: 1,
@@ -160,15 +151,14 @@ const BankForm = ({
             minDate={maturityDate}
             onChange={onChange}
             disabled={!maturityDate}
-            error={Boolean(errors.maturity_date)}
           />
           {errors.maturity_date && (
             <span
               style={{
-                color: "#ac0606",
+                color: "#f3de05",
                 margin: 0,
                 letterSpacing: 1.5,
-                fontSize: 12,
+                fontSize: 10,
                 fontWeight: 600,
                 fontFamily: "Garet",
                 lineHeight: 1,
@@ -186,10 +176,8 @@ const BankForm = ({
             value={values.interest || selectedData?.interest}
             onChange={onChange}
             size={"small"}
-            helperText={errors.interest || ""}
             errorMessage={errors.interest ? "Intrest Rate is Required *" : ""}
-            errorTextColor={"#ac0606"}
-            number
+            percent
             minLength={3}
           />
         </Grid>
@@ -202,7 +190,6 @@ const BankForm = ({
             value={values.interest_mode || selectedData?.interest_mode}
             error={errors.interest_mode}
             validationMessage={"Intrest Mode is Required *"}
-            errorTextColor={"#ac0606"}
             onChange={onChange}
           />
         </Grid>
@@ -215,7 +202,6 @@ const BankForm = ({
             value={values.banking_status || selectedData?.banking_status}
             error={errors.banking_status}
             validationMessage={"Banking Status is Required *"}
-            errorTextColor={"#ac0606"}
             onChange={onChange}
           />
         </Grid>

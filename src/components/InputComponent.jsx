@@ -1,5 +1,5 @@
 import { IconButton, InputAdornment, TextField } from "@mui/material";
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { IoIosEye } from "react-icons/io";
 import { FaEyeSlash } from "react-icons/fa";
 import { text_color } from "../utills/style";
@@ -35,20 +35,41 @@ const InputComponent = ({
   letter,
   maxLength,
   minLength,
+  percent,
   pan,
   inputProps,
   onClick,
   test_id,
   errorTextColor,
   errorMessage,
+  backDel,
 }) => {
   const [isvisible, setIsVisible] = useState(false);
   const [localError, setLocalError] = useState(null);
+  const inputRef = useRef(null);
 
   const emailValidation =
     /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
 
   const passwordValidation = /^[a-zA-Z]{6}$/;
+
+  const handleKeyDown = (event) => {
+    if (backDel && (event.key === "Backspace" || event.key === "Delete")) {
+      const cursorPosition = event.target.selectionStart;
+      const inputLength = event.target.value.length;
+
+      if (cursorPosition < inputLength && event.key === "Backspace") {
+        event.preventDefault();
+      }
+      if (event.key === "Delete" && cursorPosition < inputLength) {
+        event.preventDefault();
+      }
+    }
+
+    if (onKeyPress) {
+      onKeyPress(event);
+    }
+  };
 
   const handleInputChange = (event) => {
     if (typeof onChange !== "function") {
@@ -72,24 +93,36 @@ const InputComponent = ({
       }
       value = parts.join(" ");
     }
+
     if (capital) {
       value = value?.charAt(0).toUpperCase() + value.slice(1);
     }
+
     if (number) {
-      value = value.replace(/[^0-9.]/g, "");
-      if (maxLength) {
-        if (value.length < maxLength) {
-          validationError = `Number must be ${maxLength} digits long`;
-        }
+      value = value.replace(/[^0-9]/g, "");
+
+      if (maxLength && value.length > maxLength) {
         value = value.slice(0, maxLength);
       }
-      if (minLength) {
-        value = value.slice(0, minLength);
+
+      if (maxLength && value.length < maxLength && value.length > 0) {
+        validationError = `Number must be ${maxLength} digits long`;
+      }
+
+      if (minLength && value.length < minLength && value.length > 0) {
+        validationError = `Number must be at least ${minLength} digits long`;
       }
     }
+
+    if (percent) {
+      value = value.replace(/[^0-9.]/g, "");
+      value = value.replace(/(\..*)\./g, "$1");
+    }
+
     if (letter) {
       value = value?.replace(/[^a-zA-Z\s\.\,\-\']/g, "");
     }
+
     if (pan) {
       const panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
       value = value
@@ -99,12 +132,12 @@ const InputComponent = ({
       if (!panRegex.test(value) && value.length === 10) {
         validationError = "Invalid PAN format (e.g., AAAAA1234A)";
       }
-      if (value.length < 10) {
+      if (value.length < 10 && value.length > 0) {
         validationError = "PAN must be 10 characters long";
       }
     }
 
-    if (email && !emailValidation.test(value)) {
+    if (email && value.length > 0 && !emailValidation.test(value)) {
       validationError = errorText || "Invalid email format";
     }
 
@@ -112,7 +145,7 @@ const InputComponent = ({
       if (!passwordValidation.test(value)) {
         if (value.length === 5) {
           validationError = "Password must be exactly 6 characters long";
-        } else if (value.length < 5) {
+        } else if (value.length < 5 && value.length > 0) {
           validationError = "Password must be at least 6 characters long";
         }
       }
@@ -121,6 +154,7 @@ const InputComponent = ({
     setLocalError(validationError);
     onChange({ target: { name, value } });
   };
+
   return (
     <div
       style={{
@@ -136,7 +170,10 @@ const InputComponent = ({
       <TextField
         fullWidth
         placeholder={placeholder}
-        inputProps={{ "data-testid": test_id }}
+        inputProps={{
+          "data-testid": test_id,
+          ref: inputRef,
+        }}
         value={value === 0 ? "0" : value || ""}
         size={size}
         name={name}
@@ -144,7 +181,7 @@ const InputComponent = ({
         onClick={onClick}
         multiline={multiline}
         disabled={disabled}
-        onKeyPress={onKeyPress}
+        onKeyDown={handleKeyDown}
         rows={4}
         sx={{
           ...style,
@@ -157,11 +194,9 @@ const InputComponent = ({
           fontWeight: "300",
           fontFamily: "Cambria",
           cursor: "pointer",
-          // borderColor:style?.borderColor,
           "& .MuiOutlinedInput-root": {
             "& fieldset": {
               borderColor: disabled ? "rgba(0, 0, 0, 0.3)" : "transparent",
-              // borderColor:disabled? "rgba(0, 0, 0, 0.3)": style?style:"transparent"
             },
             "&:hover fieldset": {
               borderColor: "transparent",
@@ -188,7 +223,7 @@ const InputComponent = ({
             color: errorTextColor ? errorTextColor : "#f3de05",
             margin: 0,
             letterSpacing: 1.5,
-            fontSize: 12,
+            fontSize: 10,
             fontWeight: 600,
             fontFamily: "Garet",
             lineHeight: 1,

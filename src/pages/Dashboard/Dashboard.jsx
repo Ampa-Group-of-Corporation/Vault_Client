@@ -21,7 +21,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useFlash } from "../../middleware/FlashContext";
 import Helpers from "../../utills/Helpers";
 import FallbackAvatar from "../../components/FallBackAvatar";
-import DefaultProfileImage from "../../components/assets/profileIcon.jpg"; 
+import DefaultProfileImage from "../../components/assets/profileIcon.jpg";
 
 const Dashboard = () => {
   const [currentMenuItem, setCurrentMenuItem] = useState("");
@@ -39,7 +39,7 @@ const Dashboard = () => {
   const scrollTopRef = useRef(null);
   const sidebprofileContentef = useRef(null);
   const outSideRef = useRef(null);
-
+  const hideTimeoutRef = useRef(null);
   const cookies = new Cookies();
   let logoutTimer;
   const EIGHT_HOURS_IN_MS = 8 * 60 * 60 * 1000;
@@ -290,16 +290,7 @@ const Dashboard = () => {
       }
     };
   }, []);
-
-  const handleMenuClick = (item) => {
-    if (item.submenu) {
-      setDulicateContent(item.submenu);
-      const isAlreadyOpen = selectedSubMenu.length === item.submenu.length;
-      if (!isAlreadyOpen) {
-        setSelectedSubMenu(item.submenu);
-      }
-    }
-  };
+  
   const popoverContentStyle = {
     height: 40,
     color: "#b1d0e0",
@@ -417,7 +408,25 @@ const Dashboard = () => {
             }}
           >
             {navItems?.map((item, index) => (
-              <div key={item.id} onClick={() => handleMenuClick(item)}>
+              <div
+                key={item.id}
+                onMouseEnter={() => {
+                  if (hideTimeoutRef.current) {
+                    clearTimeout(hideTimeoutRef.current);
+                    hideTimeoutRef.current = null;
+                  }
+                  if (item.submenu) {
+                    setDulicateContent(item.submenu);
+                    setSelectedSubMenu(item.submenu);
+                  }
+                }}
+                onMouseLeave={() => {
+                  hideTimeoutRef.current = setTimeout(() => {
+                    setSelectedSubMenu([]);
+                    setDulicateContent([]);
+                  }, 300); 
+                }}
+              >
                 <nav className="primary" ref={outSideRef}>
                   {item.submenu ? (
                     <PopOver
@@ -557,7 +566,7 @@ const Dashboard = () => {
                         gap: "12px",
                       }}
                       content={profileContent}
-                       activeIcon={
+                      activeIcon={
                         <FallbackAvatar
                           src={empList?.personal_photo}
                           alt={empList?.name}

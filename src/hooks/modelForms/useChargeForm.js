@@ -5,6 +5,7 @@ import {
 } from "../../redux/resourceSlice";
 import Swal from "sweetalert2";
 import { useState } from "react";
+import Helpers from "../../utills/Helpers";
 
 export function useChargeForm({ applications, onClose }) {
   const initialPaymentDetails = {
@@ -24,6 +25,7 @@ export function useChargeForm({ applications, onClose }) {
 
   const [paymentValue, setpaymentValue] = useState(initialPaymentDetails);
   const [lotList, setLotList] = useState([]);
+  const [errorValidation, setErrorValidation] = useState({});
   const dispatch = useDispatch();
 
   function removeId(str) {
@@ -32,6 +34,14 @@ export function useChargeForm({ applications, onClose }) {
 
   const handlePaymentChanges = (e) => {
     const { name, value } = e.target;
+
+    setErrorValidation((prevErrors) => {
+      const updatedErrors = { ...prevErrors };
+      if (value && value.toString().trim() !== "") {
+        delete updatedErrors[name];
+      }
+      return updatedErrors;
+    });
 
     if (name === "chit_id") {
       const selectedChitId = value;
@@ -100,27 +110,25 @@ export function useChargeForm({ applications, onClose }) {
       amount_type: "Charges",
       comments: paymentValue.comments,
       ...(isBasicCharge && { is_igst: paymentValue.is_igst }),
+      charge_type: chargeType,
       charge_values: isBasicCharge
         ? {
-            basic_amt: Number(paymentValue.basic_amt || 0),
-            gst_amt: Number(paymentValue.gst_amt || 0),
+            basic_amt: Number(paymentValue.basic_amt),
+            gst_amt: Number(paymentValue.gst_amt),
             total_amt:
-              Number(paymentValue.basic_amt || 0) +
-              Number(paymentValue.gst_amt || 0),
+              Number(paymentValue.basic_amt) + Number(paymentValue.gst_amt),
           }
         : {
-            arbitration_fee: Number(paymentValue.arbitration_fee || 0),
-            advocate_fee: Number(paymentValue.advocate_fee || 0),
+            arbitration_fee: Number(paymentValue.arbitration_fee),
+            advocate_fee: Number(paymentValue.advocate_fee),
             paper_publication_fee: {
-              basic_amt: Number(paymentValue.basic_amt || 0),
-              gst_amt: Number(paymentValue.gst_amt || 0),
+              basic_amt: Number(paymentValue.basic_amt),
+              gst_amt: Number(paymentValue.gst_amt),
               total_amt:
-                Number(paymentValue.basic_amt || 0) +
-                Number(paymentValue.gst_amt || 0),
+                Number(paymentValue.basic_amt) + Number(paymentValue.gst_amt),
               is_igst: paymentValue.is_igst,
             },
           },
-      charge_type: chargeType,
     };
     const resourceType = isIndividualCharge
       ? "createIndividualCharges"
@@ -128,6 +136,34 @@ export function useChargeForm({ applications, onClose }) {
     const getChargesResource = isIndividualCharge
       ? "getAllIndividualCharges"
       : "getAllPaymentCharges";
+
+    const commonFields = {
+      chit_id: paymentValue.chit_id,
+      lot_no: paymentValue.lot_no,
+      charge_type: paymentValue.charge_type,
+      comments: paymentValue.comments,
+    };
+
+    const chargeFields = isBasicCharge
+      ? {
+          basic_amt: paymentValue.basic_amt,
+          gst_amt: paymentValue.gst_amt,
+        }
+      : {
+          arbitration_fee: paymentValue.arbitration_fee,
+          advocate_fee: paymentValue.advocate_fee,
+          basic_amt: paymentValue.basic_amt,
+          gst_amt: paymentValue.gst_amt,
+        };
+
+    const fieldsToValidate = { ...commonFields, ...chargeFields };
+
+    const { isValid, errorValidation } =
+      Helpers.validateAllFields(fieldsToValidate);
+    if (!isValid) {
+      setErrorValidation(errorValidation);
+      return;
+    }
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -154,6 +190,7 @@ export function useChargeForm({ applications, onClose }) {
   const handleCancel = () => {
     setpaymentValue(initialPaymentDetails);
     onClose();
+    setErrorValidation({});
   };
   return {
     paymentValue,
@@ -161,5 +198,6 @@ export function useChargeForm({ applications, onClose }) {
     handlePaymentChanges,
     handleChargeSubmit,
     handleCancel,
+    errorValidation,
   };
 }

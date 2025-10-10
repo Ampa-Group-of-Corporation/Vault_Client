@@ -18,10 +18,12 @@ export default function MDApprovalForm({
   selectedData,
   title,
   label,
+  errors,
 }) {
   let filterdSelectedData = Array.isArray(selectedData)
     ? selectedData?.[0]
     : selectedData;
+
   return (
     <>
       <Box
@@ -75,18 +77,18 @@ export default function MDApprovalForm({
               value={filterdSelectedData?.chit_id}
             />
           </Grid>
-          <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-            <InputComponent
-              label={"Lot No"}
-              isLabel
-              size={"small"}
-              name={"lot_no"}
-              value={filterdSelectedData?.lot_no}
-              disabled
-            />
-          </Grid>
-          {label === "Payment" && (
+          {(selectedData[1] === "Payment" || label === "Payment") && (
             <>
+              <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                <InputComponent
+                  size={"small"}
+                  isLabel
+                  label={"Lot No"}
+                  name={"lot_no"}
+                  value={filterdSelectedData?.lot_no}
+                  disabled
+                />
+              </Grid>
               <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
                 <InputComponent
                   label={"Chit Amount"}
@@ -100,7 +102,10 @@ export default function MDApprovalForm({
                 <DateComponent
                   label={"Auction Date"}
                   name={"auction_date"}
-                  value={selectedData[1]?.[0]?.auction_date}
+                  value={
+                    selectedData[1]?.[0]?.auction_date ||
+                    filterdSelectedData?.auction_date
+                  }
                 />
               </Grid>
               <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
@@ -109,49 +114,45 @@ export default function MDApprovalForm({
                   isLabel
                   size={"small"}
                   name={"prize_amount"}
-                  value={selectedData[1]?.[0]?.prize_amount}
-                  disabled
-                />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                <InputComponent
-                  label={"Future Dues"}
-                  isLabel
-                  size={"small"}
-                  name={"future_dues"}
-                  value={filterdSelectedData?.future_dues}
-                  disabled
-                />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                <InputComponent
-                  label={"Duration"}
-                  isLabel
-                  size={"small"}
-                  value={filterdSelectedData?.installment_dues.length}
-                  disabled
-                />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                <InputComponent
-                  label={"Remaining Duration"}
-                  isLabel
-                  size={"small"}
-                  value={filterdSelectedData?.remaining_duration}
-                  disabled
-                />
-              </Grid>
-              {/* <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                <TextAreaComponent
-                  textAreaLabel={"MD Payment Consent Details"}
-                  size={"small"}
-                  name={"payment_consent"}
                   value={
-                    values.payment_consent || selectedData?.payment_consent
+                    selectedData[1]?.[0]?.prize_amount ||
+                    filterdSelectedData?.prize_amount
                   }
-                  onChange={onChange}
+                  disabled
                 />
-              </Grid> */}
+              </Grid>
+              {label === "Payment" && (
+                <>
+                  <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                    <InputComponent
+                      label={"Future Dues"}
+                      isLabel
+                      size={"small"}
+                      name={"future_dues"}
+                      value={filterdSelectedData?.future_dues}
+                      disabled
+                    />
+                  </Grid>
+                  <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                    <InputComponent
+                      label={"Duration"}
+                      isLabel
+                      size={"small"}
+                      value={filterdSelectedData?.installment_dues?.length}
+                      disabled
+                    />
+                  </Grid>
+                  <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                    <InputComponent
+                      label={"Remaining Duration"}
+                      isLabel
+                      size={"small"}
+                      value={filterdSelectedData?.remaining_duration}
+                      disabled
+                    />
+                  </Grid>
+                </>
+              )}
             </>
           )}
           {!Array.isArray(selectedData) && (
@@ -175,13 +176,19 @@ export default function MDApprovalForm({
                   : "senior_consent_letter"
               }
               value={
-                label === "Payment"
+                (label === "Payment"
                   ? values.payment_consent
-                  : values.senior_consent_letter ||
-                    filterdSelectedData?.consent_letter
+                  : values.senior_consent_letter) ||
+                filterdSelectedData?.consent_letter
               }
               onChange={onChange}
-              style={{ height: "250px" }}
+              style={{ height: "150px" }}
+              error={
+                label === "Payment"
+                  ? errors?.payment_consent &&
+                    "Payment Consent Letter is required *"
+                  : errors?.consent_letter && "Consent Letter is required *"
+              }
             />
           </Grid>
         </Grid>
@@ -227,6 +234,11 @@ export default function MDApprovalForm({
                 value={values.admin_consent_letter}
                 onChange={onChange}
                 style={{ height: "150px", maxHeight: "150px" }}
+                error={
+                  (selectedData[1] === "Payment"
+                    ? errors?.md_consent_reply
+                    : errors?.md_consent) && "Consent Replay Letter is required *"
+                }
               />
               <div
                 style={{
@@ -275,7 +287,7 @@ export default function MDApprovalForm({
             text={
               selectedData?.[1] === "Payment" ||
               selectedData?.[1] === "Application"
-                ? "Replay"
+                ? "Reply"
                 : "Submit"
             }
             onClick={

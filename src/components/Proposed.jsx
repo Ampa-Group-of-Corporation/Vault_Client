@@ -94,7 +94,7 @@ const Proposed = () => {
               onChange={() => toggleSelection(value)}
               checked={selectedIds.includes(value)}
             />
-            <span>{serialNo}</span>
+            {/* <span>{serialNo}</span> */}
           </div>
         );
       },

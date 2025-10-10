@@ -14,6 +14,7 @@ const GroupForm = ({
   onSubmit,
   onAdminDecision,
   onCancel,
+  errors,
 }) => (
   <>
     <Box
@@ -38,6 +39,8 @@ const GroupForm = ({
             onChange={onChange}
             name={"branch"}
             value={selectedData?.branch || values?.branch || ""}
+            error={errors.branch}
+            validationMessage={"Branch is Required *"}
           />
         </Grid>
         <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -50,6 +53,7 @@ const GroupForm = ({
             value={selectedData?.chit_id || values?.chit_id.toUpperCase() || ""}
             onChange={onChange}
             prefix={selectedData?.chit_id ? "" : "MC"}
+            errorMessage={errors.chit_id ? "Chit ID is required *" : ""}
           />
         </Grid>
         <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -71,6 +75,7 @@ const GroupForm = ({
             size={"small"}
             onChange={onChange}
             name={"monthly_due"}
+            errorMessage={errors.monthly_due ? "Monthly Due is required *" : ""}
           />
         </Grid>
         <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -82,6 +87,8 @@ const GroupForm = ({
             disabled
             onChange={onChange}
             value={selectedData?.duration_type || values?.duration_type || ""}
+            error={errors.duration_type}
+            validationMessage={"Duration Type is Required *"}
           />
         </Grid>
         <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -93,6 +100,7 @@ const GroupForm = ({
             name={"member"}
             number
             value={selectedData?.member || values?.member || ""}
+            errorMessage={errors.member ? "Member is required *" : ""}
           />
         </Grid>
         <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>

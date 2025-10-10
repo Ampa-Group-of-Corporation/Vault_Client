@@ -15,6 +15,7 @@ const TransforForm = ({
   dropDownData,
   onCancel,
   applicantData,
+  errors,
 }) => {
   const getButtonText = () => {
     const isDevRole = [
@@ -64,6 +65,8 @@ const TransforForm = ({
               name={"chit_id"}
               value={values?.chit_id || selectedData?.chit_id}
               onChange={onChange}
+              error={errors.chit_id}
+              validationMessage={"Chit ID is Required *"}
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
@@ -75,6 +78,8 @@ const TransforForm = ({
               name={"full_name"}
               value={values?.full_name || selectedData?.full_name}
               onChange={onChange}
+              error={errors.full_name}
+              validationMessage={"Full Name is Required *"}
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
@@ -142,7 +147,7 @@ const TransforForm = ({
               isLabel
               size={"small"}
               name={"installment_due"}
-              value={selectedData?.installment_due ?? values?.installment_due}
+              value={selectedData?.monthly_due ?? values?.installment_due}
               disabled
               number
             />
@@ -183,6 +188,7 @@ const TransforForm = ({
                 values?.transfer_reason ||
                 selectedData?.transfer_status
               }
+              error={errors.transfer_reason ? "Transfer Reason is required *" : ""}
             />
           </Grid>
         </Grid>

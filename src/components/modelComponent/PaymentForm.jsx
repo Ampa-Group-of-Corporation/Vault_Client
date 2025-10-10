@@ -24,8 +24,8 @@ const PaymentForm = ({
   onCancel,
   Label,
   selectedData,
+  errors,
 }) => {
-  console.log(selectedData,"selectedData in payment form");
   return (
     <>
       <Box
@@ -49,6 +49,21 @@ const PaymentForm = ({
               value={values?.trans_date || selectedData?.trans_date}
               onChange={onChange}
             />
+            {errors.trans_date && (
+              <span
+                style={{
+                  color: "#f3de05",
+                  margin: 0,
+                  letterSpacing: 1.5,
+                  fontSize: 10,
+                  fontWeight: 600,
+                  fontFamily: "Garet",
+                  lineHeight: 1,
+                }}
+              >
+                Transaction Date is Required *
+              </span>
+            )}
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <DropDown
@@ -58,9 +73,13 @@ const PaymentForm = ({
               name="mode_of_pay"
               value={values?.mode_of_pay || selectedData?.mode_of_pay}
               onChange={onChange}
+              error={errors.mode_of_pay}
+              validationMessage={"Mode Of Pay is Required *"}
             />
           </Grid>
-          {["Cheque", "NEFT"].includes(values?.mode_of_pay || selectedData?.mode_of_pay) && (
+          {["Cheque", "NEFT"].includes(
+            values?.mode_of_pay || selectedData?.mode_of_pay
+          ) && (
             <>
               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                 <DropDown
@@ -68,8 +87,12 @@ const PaymentForm = ({
                   label={"Cheque bank"}
                   data={defaultChequeBank}
                   name="cheque_bank_name"
-                  value={values?.cheque_bank_name || selectedData?.cheque_bank_name}
+                  value={
+                    values?.cheque_bank_name || selectedData?.cheque_bank_name
+                  }
                   onChange={onChange}
+                  error={errors.cheque_bank_name}
+                  validationMessage={"Cheque Bank Name is Required *"}
                 />
               </Grid>
               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -78,8 +101,10 @@ const PaymentForm = ({
                   label={"Cheque No"}
                   size={"small"}
                   name="cheque_no"
-                  value={values?.cheque_no  || selectedData?.cheque_no}
+                  value={Number(values?.cheque_no || selectedData?.cheque_no)}
                   onChange={onChange}
+                  errorMessage={errors.cheque_no && "Cheque No is Required *"}
+                  number
                 />
               </Grid>
               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -90,6 +115,21 @@ const PaymentForm = ({
                   value={values?.cheque_date || selectedData?.cheque_date}
                   onChange={onChange}
                 />
+                {errors.cheque_date && (
+                  <span
+                    style={{
+                      color: "#f3de05",
+                      margin: 0,
+                      letterSpacing: 1.5,
+                      fontSize: 10,
+                      fontWeight: 600,
+                      fontFamily: "Garet",
+                      lineHeight: 1,
+                    }}
+                  >
+                    Cheque Date is Required *
+                  </span>
+                )}
               </Grid>
             </>
           )}
@@ -101,7 +141,8 @@ const PaymentForm = ({
               name="paying_amount"
               value={
                 (selectedData?.prize_amount ?? 0) -
-                ((selectedData?.company_commission * 18) / 100 ?? 0) || selectedData?.paying_amount
+                  ((selectedData?.company_commission * 18) / 100 ?? 0) ||
+                selectedData?.paying_amount
               }
               onChange={onChange}
               disabled

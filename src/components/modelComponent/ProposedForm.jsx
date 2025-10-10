@@ -12,6 +12,7 @@ const ProposedForm = ({
   onCancel,
   customHeight,
   selectedData,
+  errors,
 }) => {
   return (
     <>
@@ -39,6 +40,21 @@ const ProposedForm = ({
               minDate={dayjs("1947-01-01")}
               disablePreviousYears={true}
             />
+            {errors?.proposed_date && (
+              <span
+                style={{
+                  color: "#f3de05",
+                  margin: 0,
+                  letterSpacing: 1.5,
+                  fontSize: 10,
+                  fontWeight: 600,
+                  fontFamily: "Garet",
+                  lineHeight: 1,
+                }}
+              >
+                Proposed Date is Required *
+              </span>
+            )}
           </Grid>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
             <InputComponent
@@ -50,6 +66,7 @@ const ProposedForm = ({
               size={"small"}
               sx={{ colors: "white" }}
               number
+              errorMessage={errors?.amount ? "Chit Amount is Required *" : ""}
             />
           </Grid>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -61,6 +78,9 @@ const ProposedForm = ({
               onChange={onChange}
               size={"small"}
               number
+              errorMessage={
+                errors?.members ? "No of Members is Required *" : ""
+              }
             />
           </Grid>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -70,6 +90,7 @@ const ProposedForm = ({
               name={"comments"}
               value={values?.comments || selectedData?.comments}
               onChange={onChange}
+              error={errors?.comments && "Comments is Required *"}
             />
           </Grid>
         </Grid>

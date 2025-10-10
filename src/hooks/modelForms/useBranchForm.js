@@ -50,6 +50,10 @@ export function useBranchForm({ onClose, role, dropDownData }) {
   }, [branchUpdate, update]);
 
   const updateBranch = async () => {
+    if (!update) {
+      toast.error("Please Select the Update Branch...");
+      return;
+    }
     const updatedBranch = {
       branch: update.trim(),
       updated_by: role,
@@ -174,4 +178,3 @@ export function useBranchForm({ onClose, role, dropDownData }) {
     resetForm,
   };
 }
-

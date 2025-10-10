@@ -138,6 +138,7 @@ export default function Dues() {
   );
   
   const duesHeading = [
+    { id: 1, head: "chit_id" },
     {
       id: 2,
       head: "applicant_id",
@@ -164,6 +165,8 @@ export default function Dues() {
       },
       change: () => "Due Date",
     },
+    { id: 4, head: "lot_no" },
+    { id: 5, head: "full_name", change: () => "Member Name" },
     {
       id: 6,
       head: "applicant_id",
@@ -176,9 +179,6 @@ export default function Dues() {
       },
       change: () => "Auction Number",
     },
-    { id: 3, head: "chit_id" },
-    { id: 4, head: "lot_no" },
-    { id: 5, head: "full_name", change: () => "Member Name" },
     {
       id: 7,
       head: "applicant_id",

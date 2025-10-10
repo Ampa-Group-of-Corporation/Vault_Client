@@ -459,10 +459,10 @@ export default function Dues() {
     setChitIds([]);
   };
 
-  const openTransferModal = () => {
-    setModalType("charges & discount");
-    setModalOpen(true);
-  };
+  // const openTransferModal = () => {
+  //   setModalType("charges & discount");
+  //   setModalOpen(true);
+  // };
 
   const openPaymentCharge = (rowData) => {
     setSelectedRowData(rowData);
@@ -535,6 +535,9 @@ export default function Dues() {
     );
     return Math.round(getInsTotal - paidDueTotal);
   };
+
+  console.log(installment,"get installment...");
+
   return (
     <div>
       <Card
@@ -663,7 +666,7 @@ export default function Dues() {
                   selectedData={selectedRowData}
                   modalForm
                   selectBulk={selectBulk}
-                  openTransferModal={openTransferModal}
+                  // openTransferModal={openTransferModal}
                   getInstallment={installment?.installments}
                   isWinner={isWinnered ? "Winner" : "Not Winner"}
                   excessAmount={installment?.excess_amount}
@@ -679,18 +682,14 @@ export default function Dues() {
         selectedData={selectedRowData}
         onClose={closeModal}
         selectedProp={
-          modalType === "charges & discount"
-            ? "chargeCreation"
-            : modalType === "paymentCharge"
+           modalType === "paymentCharge"
             ? "paymentChargeCreation"
             : modalType === "BRSCharge"
             ? "BRSChargeCreation"
             : ""
         }
         title={
-          modalType === "charges & discount"
-            ? "Charges & Discounts"
-            : modalType === "paymentCharge"
+          modalType === "paymentCharge"
             ? "Administrative Charges"
             : modalType === "BRSCharge"
             ? "BRS Charges"

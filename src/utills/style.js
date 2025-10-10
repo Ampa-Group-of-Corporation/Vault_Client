@@ -9,4 +9,4 @@ export const btn_color = "rgb(228, 187, 109)";
 export const delete_bg_color = "#eb1515";
 export const font1 = "garet";
 export const font2 = "Montserrat";
-export const font3 = "cambria";
+export const font3 = "Cambria";

@@ -13,6 +13,7 @@ const ChargeForm = ({
   customHeight,
   lotList,
   getAllChits,
+  errors,
 }) => {
   const PaymentTypes = [
     { id: 1, name: "Incidental Charges" },
@@ -23,6 +24,7 @@ const ChargeForm = ({
     { id: 2, name: "Suit Charge" },
   ];
   const { pathname } = useLocation();
+  console.log(errors,"errors");
   return (
     <>
       <Box
@@ -47,6 +49,8 @@ const ChargeForm = ({
               data={getAllChits}
               value={values.chit_id}
               onChange={onChange}
+              error={errors.chit_id}
+              validationMessage={errors.chit_id ? "Chit Id is Required *" : ""}
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -58,6 +62,8 @@ const ChargeForm = ({
               name={"lot_no"}
               value={values.lot_no}
               onChange={onChange}
+              error={errors.lot_no}
+              validationMessage={errors.lot_no ? "Lot No is Required *" : ""}
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -80,6 +86,10 @@ const ChargeForm = ({
               name={"charge_type"}
               value={values.charge_type}
               onChange={onChange}
+              error={errors.charge_type}
+              validationMessage={
+                errors.charge_type ? "Charge Type is Required *" : ""
+              }
             />
           </Grid>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -95,7 +105,7 @@ const ChargeForm = ({
                   style={{
                     fontSize: "12px",
                     color: "#b1d0e0",
-                    fontFamily: "cambria",
+                    fontFamily: "Cambria",
                     fontWeight: 700,
                     textAlign: "start",
                     marginRight: 20,
@@ -114,6 +124,11 @@ const ChargeForm = ({
                       name={"arbitration_fee"}
                       value={values.arbitration_fee}
                       onChange={onChange}
+                      errorMessage={
+                        errors.arbitration_fee
+                          ? "Arbitration Fee is Required *"
+                          : ""
+                      }
                     />
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
@@ -124,6 +139,9 @@ const ChargeForm = ({
                       name={"advocate_fee"}
                       value={values.advocate_fee}
                       onChange={onChange}
+                      errorMessage={
+                        errors.advocate_fee ? "Advocate Fee is Required *" : ""
+                      }
                     />
                   </Grid>
                 </Grid>
@@ -146,6 +164,9 @@ const ChargeForm = ({
                 value={values.basic_amt}
                 onChange={onChange}
                 number
+                errorMessage={
+                  errors.basic_amt ? "Basic Amount is Required *" : ""
+                }
               />
               <InputComponent
                 label={"GST Amount"}
@@ -155,6 +176,7 @@ const ChargeForm = ({
                 value={values.gst_amt}
                 onChange={onChange}
                 number
+                errorMessage={errors.gst_amt ? "GST Amount is Required *" : ""}
               />
               <InputComponent
                 label={"Total Amount"}
@@ -169,9 +191,9 @@ const ChargeForm = ({
               style={{
                 display: "flex",
                 alignItems: "center",
-                justifyContent:"center",
-                marginTop:"-4px",
-                marginLeft:"-10px"
+                justifyContent: "center",
+                marginTop: "4px",
+                marginLeft: "-24px",
               }}
             >
               <Checkbox
@@ -200,6 +222,7 @@ const ChargeForm = ({
               name={"comments"}
               value={values.comments}
               onChange={onChange}
+              error={errors.comments ? "Comment is Required *" : ""}
             />
           </Grid>
         </Grid>

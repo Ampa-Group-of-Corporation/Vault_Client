@@ -13,7 +13,7 @@ export function useSuitRemovalForm({
   applications,
   selectedData,
   onSubmit,
-  dropDownData
+  dropDownData,
 }) {
   const initialSuitRemovalDetails = {
     chit_id: "",
@@ -29,10 +29,20 @@ export function useSuitRemovalForm({
   };
   const [removalQuery, setRemovalQuery] = useState(initialSuitRemovalDetails);
   const [removalData, setRemovalData] = useState([]);
-  const dispatch = useDispatch();;
+  const [errorValidation, setErrorValidation] = useState({});
+  const dispatch = useDispatch();
 
   const handleRemovalChange = (e) => {
     const { name, value } = e.target;
+
+    setErrorValidation((prevErrors) => {
+      const updatedErrors = { ...prevErrors };
+      if (value && value.toString().trim() !== "") {
+        delete updatedErrors[name];
+      }
+      return updatedErrors;
+    });
+
     setRemovalQuery((prev) => ({
       ...prev,
       [name]: value,
@@ -120,14 +130,12 @@ export function useSuitRemovalForm({
       }
     }
   };
-           
+
   const handleRemovalSubmit = async () => {
-    if (
-      !removalQuery.chit_id ||
-      !removalQuery.full_name ||
-      !removalQuery.removal_reason
-    ) {
-      Helpers.notifyError("fill all the fields!");
+    const { isValid, errorValidation } =
+      Helpers.validateAllFields(removalQuery);
+    if (!isValid) {
+      setErrorValidation(errorValidation);
       return;
     }
     try {
@@ -159,15 +167,16 @@ export function useSuitRemovalForm({
     ].includes(role);
 
     if (isDevRole && !selectedData?.chit_id) {
-      return handleRemovalSubmit(); 
+      return handleRemovalSubmit();
     } else {
-      return onSubmit(); 
+      return onSubmit();
     }
   };
 
   const handleRemovalFormCancel = () => {
     setRemovalQuery(initialSuitRemovalDetails);
     onClose();
+    setErrorValidation({});
   };
   return {
     removalQuery,
@@ -175,5 +184,6 @@ export function useSuitRemovalForm({
     handleRemovalChange,
     handleFormSubmission,
     handleRemovalFormCancel,
+    errorValidation
   };
 }

@@ -23,6 +23,8 @@ import TooltipHover from "../../utills/Tooltip";
 import moment from "moment";
 import Helpers from "../../utills/Helpers";
 import { generateReceiptPDF } from "../../utills/templates/individualChargeReceipt";
+import { collectionReceiptPDF } from "../../utills/templates/collectionAmountReceipt";
+import { passbookReceiptPDF } from "../../utills/templates/passBookReceipt";
 
 const tableHeading = [
   { id: 1, name: "All" },
@@ -88,14 +90,7 @@ const app_subscribe_head = [
 ];
 
 const app_brs_head = [
-  {
-    id: 1,
-    head: "receipt_no",
-    change: () => "S.No",
-    transform: (e, i) => {
-      return i + 1;
-    },
-  },
+
   { id: 2, head: "receipt_no" },
   { id: 3, head: "chit_id" },
   { id: 4, head: "lot_no" },
@@ -122,26 +117,16 @@ const app_brs_head = [
 ];
 
 const commonCharges = [
-  {
-    id: 1,
-    head: "lot_no",
-    transform: (e, i) => {
-      return i + 1;
-    },
-    change: () => {
-      return "S.No";
-    },
-  },
-  { id: 2, head: "chit_id" },
-  { id: 3, head: "lot_no" },
-  { id: 4, head: "applicant_id" },
-  { id: 5, head: "amount_type" },
-  { id: 6, head: "charge_type" },
+  { id: 1, head: "chit_id" },
+  { id: 2, head: "lot_no" },
+  { id: 3, head: "applicant_id" },
+  { id: 4, head: "amount_type" },
+  { id: 5, head: "charge_type" },
 ];
 const app_charges_head = [
   ...commonCharges,
   {
-    id: 7,
+    id: 6,
     head: "charge_values",
     transform: (e) => {
       const totalAmount = JSON.parse(e);
@@ -152,14 +137,14 @@ const app_charges_head = [
     },
   },
   {
-    id: 8,
+    id: 7,
     head: "payment_charge_status",
   },
 ];
 
 const app_indivual_charges_head = [
   ...commonCharges,
-  { id: 1, head: "indiv_charge_status", change: () => "Charge Status" },
+  { id: 6, head: "indiv_charge_status", change: () => "Charge Status" },
 ];
 
 const bouncedReason = [
@@ -371,10 +356,10 @@ export default function Paid() {
     }
   };
 
-  const openTransferModal = () => {
-    setModalType("payment_track");
-    setModalOpen(true);
-  };
+  // const openTransferModal = () => {
+  //   setModalType("payment_track");
+  //   setModalOpen(true);
+  // };
 
   const openPaymentCharge = (rowData) => {
     setSelectedRowData(rowData);
@@ -450,6 +435,38 @@ export default function Paid() {
     setIsGenerating(true);
     try {
       const result = await generateReceiptPDF(receiptData);
+      if (result.success) {
+        Helpers.notifySuccess(`PDF generated successfully: ${result.filename}`);
+      } else {
+        Helpers.notifyError(`Error generating PDF: ${result.error}`);
+      }
+    } catch (error) {
+      Helpers.notifyError(`Error: ${error.message}`);
+    } finally {
+      setIsGenerating(false);
+      setModalOpen(false);
+    }
+  };
+  const handleCollectReceipt = async (receiptData) => {
+    setIsGenerating(true);
+    try {
+      const result = await collectionReceiptPDF(receiptData);
+      if (result.success) {
+        Helpers.notifySuccess(`PDF generated successfully: ${result.filename}`);
+      } else {
+        Helpers.notifyError(`Error generating PDF: ${result.error}`);
+      }
+    } catch (error) {
+      Helpers.notifyError(`Error: ${error.message}`);
+    } finally {
+      setIsGenerating(false);
+      setModalOpen(false);
+    }
+  };
+    const handlePassBookReceipt = async (receiptData) => {
+    setIsGenerating(true);
+    try {
+      const result = await passbookReceiptPDF(receiptData);
       if (result.success) {
         Helpers.notifySuccess(`PDF generated successfully: ${result.filename}`);
       } else {
@@ -585,10 +602,12 @@ export default function Paid() {
                   setHoverIndex={setHoverIndex}
                   selectedData={selectedRowData}
                   modalForm
-                  openTransferModal={openTransferModal}
+                  // openTransferModal={openTransferModal}
                   back={backwardModal}
                   updateData={updateData}
                   setShowForm={setPaidShowForm}
+                  onPrint={handleCollectReceipt}
+                  // onPrint={handlePassBookReceipt}
                 />
               </Box>
             )}

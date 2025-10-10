@@ -62,6 +62,14 @@ const Dashboard = () => {
     setSelectedAdmin(data);
   };
   const heading = [
+    {
+      id: 7,
+      head: "admin_decision_date",
+      transform: (e,i) => {
+        return i + 1;
+      },
+      change:() => "S.No"
+    },
     { id: 1, head: "chit_id" },
     { id: 2, head: "member" },
     {
@@ -134,6 +142,14 @@ const Dashboard = () => {
     },
     { id: 6, head: "active_status" },
     {
+      id: 7,
+      head: "admin_decision_date",
+      transform: (e) => {
+        if(!e) return "-";
+        return moment(e).format("DD-MM-YYYY");
+      },
+    },
+    {
       id: 8,
       head: "chit_id",
       change: () => {
@@ -165,7 +181,7 @@ const Dashboard = () => {
             </Link>
           );
         }
-        return null;
+        return "-";
       },
     },
   ];
@@ -360,6 +376,7 @@ const Dashboard = () => {
           <Box p={1}>
             <TableComponent
               heading={heading}
+              sort={"desc"}
               rows={filterData}
               loading={loadingRedux}
               selectedData={(e) => handleAdminOpen(e)}

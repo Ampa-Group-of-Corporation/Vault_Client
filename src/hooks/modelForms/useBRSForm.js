@@ -4,6 +4,7 @@ import {
   fetchDynamicResource,
   updateDynamicResource,
 } from "../../redux/resourceSlice";
+import Helpers from "../../utills/Helpers";
 
 export function useBRSForm({ onClose, selectedData, role }) {
   const initialChequeDetails = {
@@ -17,10 +18,20 @@ export function useBRSForm({ onClose, selectedData, role }) {
     }),
   };
   const [chequeValues, setChequeValues] = useState(initialChequeDetails);
+  const [errorValidation, setErrorValidation] = useState({});
   const dispatch = useDispatch();
 
   const handleChangeCheque = (e) => {
     const { name, value } = e.target;
+
+    setErrorValidation((prevErrors) => {
+      const updatedErrors = { ...prevErrors };
+      if (value && value.toString().trim() !== "") {
+        delete updatedErrors[name];
+      }
+      return updatedErrors;
+    });
+
     setChequeValues((prev) => ({
       ...prev,
       [name]: value,
@@ -37,6 +48,27 @@ export function useBRSForm({ onClose, selectedData, role }) {
       }),
       cheque_return_date: chequeValues?.chequeReturnDate,
     };
+    const commonFields = {
+      brsCharge: chequeValues?.brsCharge,
+      bouncedReason: chequeValues?.bouncedReason,
+      chequeReturnDate: chequeValues?.chequeReturnDate,
+    };
+
+    const specificFields = {
+      ...(chequeValues?.bouncedReason === "Others" && {
+        otherReason: chequeValues?.otherReason,
+      }),
+    };
+
+    const fieldsToValidate = { ...commonFields, ...specificFields };
+
+    const { isValid, errorValidation } =
+      Helpers.validateAllFields(fieldsToValidate);
+
+    if (!isValid) {
+      setErrorValidation(errorValidation);
+      return;
+    }
     try {
       const response = await dispatch(
         updateDynamicResource({
@@ -61,6 +93,13 @@ export function useBRSForm({ onClose, selectedData, role }) {
     }
   };
   const handleClearCheque = async () => {
+    const { isValid, errorValidation } = Helpers.validateAllFields({
+      collected_date: chequeValues?.collected_date,
+    });
+    if (!isValid) {
+      setErrorValidation(errorValidation);
+      return;
+    }
     try {
       const response = await dispatch(
         updateDynamicResource({
@@ -87,6 +126,7 @@ export function useBRSForm({ onClose, selectedData, role }) {
   const handleCancel = () => {
     onClose();
     setChequeValues(initialChequeDetails);
+    setErrorValidation({});
   };
   let handleSubmit;
   if (role === "Branch Manager-Collection") {
@@ -103,7 +143,8 @@ export function useBRSForm({ onClose, selectedData, role }) {
     actionLabel = "Update";
   } else if (
     role === "Cashier-Collection" &&
-    selectedData?.payment_type?.cheque_status !== "realized"
+    (selectedData?.payment_type?.cheque_status || "").toLowerCase() !==
+      "realized"
   ) {
     actionLabel = "Collect";
   } else {
@@ -115,5 +156,6 @@ export function useBRSForm({ onClose, selectedData, role }) {
     handleChangeCheque,
     handleSubmit,
     handleCancel,
+    errorValidation,
   };
 }

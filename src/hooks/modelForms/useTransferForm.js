@@ -28,6 +28,7 @@ export function useTransferForm({
   };
   const [transferQuery, setTransferQuery] = useState(initialtransferDetails);
   const [applicantData, setApplicantData] = useState(null);
+  const [errorValidation, setErrorValidation] = useState({});
   const dispatch = useDispatch();
 
   useEffect(() => {
@@ -42,6 +43,14 @@ export function useTransferForm({
 
   const handleTransferChange = (e) => {
     const { name, value } = e.target;
+
+    setErrorValidation((prevErrors) => {
+      const updatedErrors = { ...prevErrors };
+      if (value && value.toString().trim() !== "") {
+        delete updatedErrors[name];
+      }
+      return updatedErrors;
+    });
 
     if (name === "chit_id") {
       const selectedChitId = value;
@@ -102,9 +111,7 @@ export function useTransferForm({
             item.ins_paid === "paid" ? sum + (Number(item.ins_due) || 0) : sum,
           0
         );
-
         const remainingAmount = chitAmount - receivedAmount;
-
         const getLatestPaidInstallment = (key) => {
           const paidInstallments = filteredApplication?.installment_dues
             ?.filter(
@@ -171,14 +178,10 @@ export function useTransferForm({
   };
 
   const transferSubmit = async () => {
-    if (
-      !transferQuery.applicant_id ||
-      !transferQuery.chit_id ||
-      !transferQuery.transfer_reason
-    ) {
-      Helpers.notifyError(
-        "Select chit id, applicant name and transfer reason to proceed"
-      );
+    const { isValid, errorValidation } =
+      Helpers.validateAllFields(transferQuery);
+    if (!isValid) {
+      setErrorValidation(errorValidation);
       return;
     }
     try {
@@ -270,6 +273,7 @@ export function useTransferForm({
   const handleTransferFormCancel = () => {
     setTransferQuery(initialtransferDetails);
     onClose();
+    setErrorValidation({});
   };
 
   return {
@@ -278,5 +282,6 @@ export function useTransferForm({
     handleTransferChange,
     handleFormSubmission,
     handleTransferFormCancel,
+    errorValidation,
   };
 }

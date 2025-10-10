@@ -14,6 +14,7 @@ const SuitRemovalForm = ({
   dropDownData,
   onCancel,
   removalData,
+  errors,
 }) => {
   const getButtonText = () => {
     const isDevRole = [
@@ -60,6 +61,8 @@ const SuitRemovalForm = ({
               name={"chit_id"}
               value={values.chit_id || selectedData?.chit_id}
               onChange={onChange}
+              error={errors.chit_id}
+              validationMessage={"Chit ID is Required *"}
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
@@ -71,6 +74,8 @@ const SuitRemovalForm = ({
               name={"full_name"}
               value={values.full_name || selectedData?.full_name}
               onChange={onChange}
+              error={errors.full_name}
+              validationMessage={"Full Name is Required *"}
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
@@ -79,7 +84,7 @@ const SuitRemovalForm = ({
               isLabel
               size={"small"}
               name={"amount"}
-              value={selectedData?.amount ?? values.amount }
+              value={selectedData?.amount ?? values.amount}
               number
               disabled
             />
@@ -90,9 +95,7 @@ const SuitRemovalForm = ({
               isLabel
               size={"small"}
               name={"received_amount"}
-              value={
-               selectedData?.received_amount ?? values.received_amount  
-              }
+              value={selectedData?.received_amount ?? values.received_amount}
               number
               disabled
             />
@@ -103,7 +106,7 @@ const SuitRemovalForm = ({
               isLabel
               size={"small"}
               name={"remaining_amount"}
-              value={selectedData?.remaining_amount ?? values.remaining_amount }
+              value={selectedData?.remaining_amount ?? values.remaining_amount}
               number
               disabled
             />
@@ -165,6 +168,9 @@ const SuitRemovalForm = ({
                 values.removal_reason ||
                 selectedData?.removal_reason ||
                 selectedData?.removal_status
+              }
+              error={
+                errors.removal_reason ? "Removal Reason is required *" : ""
               }
             />
           </Grid>

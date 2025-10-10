@@ -13,6 +13,7 @@ import instance from "../utills/instance";
 import { auth } from "../utills/firebase_config";
 import { CgProfile } from "react-icons/cg";
 import { GiSettingsKnobs } from "react-icons/gi";
+import Loader from "./loader/Loader";
 
 const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
   const [currentMenuItem, setCurrentMenuItem] = useState("");
@@ -21,7 +22,9 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
   const { pathname } = useLocation();
   const scrollTopRef = useRef(null);
   const outSideRef = useRef(null);
+  const hideTimeoutRef = useRef(null);
   const [dulicateContent, setDulicateContent] = useState([]);
+  const [loading, setLoading] = useState(false)
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
   const navigation = useNavigate();
@@ -30,6 +33,7 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
   let logoutTimer;
 
   const logout = async () => {
+    setLoading(true)
     try {
       const currentUser = auth.currentUser;
       if (!currentUser) {
@@ -51,12 +55,14 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
         cookies.remove("emp_id");
         localStorage.removeItem("logoutExpiry");
         navigation("/login");
+        setLoading(false)
       }
     } catch (error) {
       console.log("Front end error during logout...", error);
+      setLoading(false)
     }
   };
-  
+
   useEffect(() => {
     if (!role) {
       logout();
@@ -131,6 +137,7 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
   }, []);
 
   const handleMenuClick = (item) => {
+    console.log(item.submenu, "item.submenu");
     if (item.submenu) {
       setDulicateContent(item.submenu);
       const isAlreadyOpen = selectedSubMenu.length === item.submenu.length;
@@ -148,6 +155,7 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
 
   return (
     <div>
+      {loading && <Loader/>}
       {isSidebarVisible && (
         <div
           style={{ position: "relative", borderRadius: "20px" }}
@@ -227,7 +235,25 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
             <div className="mobile-menu">
               <div className="sideBar-scroll" ref={scrollTopRef}>
                 {navItems?.map((item) => (
-                  <div key={item.id} onClick={() => handleMenuClick(item)}>
+                  <div
+                    key={item.id}
+                    onMouseEnter={() => {
+                      if (hideTimeoutRef.current) {
+                        clearTimeout(hideTimeoutRef.current);
+                        hideTimeoutRef.current = null;
+                      }
+                      if (item.submenu) {
+                        setDulicateContent(item.submenu);
+                        setSelectedSubMenu(item.submenu);
+                      }
+                    }}
+                    onMouseLeave={() => {
+                      hideTimeoutRef.current = setTimeout(() => {
+                        setSelectedSubMenu([]);
+                        setDulicateContent([]);
+                      }, 300);
+                    }}
+                  >
                     <nav className="primary" ref={outSideRef}>
                       {item.submenu ? (
                         <PopOver
@@ -237,7 +263,7 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
                           scrollTop={scrollTop}
                           dulicateContent={dulicateContent}
                           setSelectedSubMenu={setSelectedSubMenu}
-                          popHoverStyle={{ textAlign: "center" }}
+                          popHoverStyle={{ textAlign: "left", marginLeft: "15px" }}
                           activeIcon={
                             <Link
                               to={item.route}

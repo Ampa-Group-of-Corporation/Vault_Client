@@ -19,6 +19,7 @@ export function usePaymentForm({ onClose, selectedData, setShowForm, role }) {
       selectedData?.is_cheque_handed === true ? "yes" : "no" || "no",
   };
   const [paymentValue, setPaymentValue] = useState(initialPaymentDetails);
+  const [errorValidation, setErrorValidation] = useState({});
   const dispatch = useDispatch();
 
   const handlePaymentChanges = (e) => {
@@ -27,6 +28,13 @@ export function usePaymentForm({ onClose, selectedData, setShowForm, role }) {
       ...prev,
       [name]: value,
     }));
+    setErrorValidation((prevErrors) => {
+      const updatedErrors = { ...prevErrors };
+      if (value && value.toString().trim() !== "") {
+        delete updatedErrors[name];
+      }
+      return updatedErrors;
+    });
   };
 
   const handleSubmitPayment = async () => {
@@ -34,7 +42,7 @@ export function usePaymentForm({ onClose, selectedData, setShowForm, role }) {
       trans_date: paymentValue?.trans_date,
       mode_of_pay: paymentValue?.mode_of_pay,
       ...(["Cheque", "NEFT"].includes(paymentValue?.mode_of_pay) && {
-        cheque_no: Number(paymentValue?.cheque_no),
+        cheque_no: Number(paymentValue?.cheque_no) || null,
         cheque_bank_name: paymentValue?.cheque_bank_name,
         cheque_date: paymentValue?.cheque_date,
       }),
@@ -43,6 +51,11 @@ export function usePaymentForm({ onClose, selectedData, setShowForm, role }) {
         ((selectedData?.company_commission * 18) / 100 ?? 0),
       is_cheque_handed: paymentValue?.is_cheque_handed === "no" ? false : true,
     };
+    const { isValid, errorValidation } = Helpers.validateAllFields(payload);
+    if (!isValid) {
+      setErrorValidation(errorValidation);
+      return;
+    }
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -156,6 +169,7 @@ export function usePaymentForm({ onClose, selectedData, setShowForm, role }) {
     onClose();
     setShowForm(false);
     setPaymentValue(initialPaymentDetails);
+    setErrorValidation({});
   };
 
   let handleSubmit;
@@ -207,5 +221,6 @@ export function usePaymentForm({ onClose, selectedData, setShowForm, role }) {
     handlePaymentChanges,
     handleSubmit,
     handlePaymentCancel,
+    errorValidation
   };
 }

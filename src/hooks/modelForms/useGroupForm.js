@@ -6,6 +6,7 @@ import {
 } from "../../redux/resourceSlice";
 import { useDispatch } from "react-redux";
 import Swal from "sweetalert2";
+import { toast } from "react-toastify";
 
 export function useGroupForm({ onClose, role, selectedData }) {
   const initialGroupDetails = {
@@ -18,14 +19,24 @@ export function useGroupForm({ onClose, role, selectedData }) {
     is_employee_chit: false,
   };
   const [seriesCreation, setSeriesCreation] = useState(initialGroupDetails);
+  const [errorValidation, setErrorValidation] = useState({});
   const [convertAmount, setConvertAmount] = useState("");
   const dispatch = useDispatch();
 
   const MAX_MEMBER_LIMIT = 100;
 
   const handleChange = (e) => {
-    const { name, type } = e.target;
-    const newValue = type === "checkbox" ? e.target.checked : e.target.value;
+    const { name, type, value } = e.target;
+    const newValue = type === "checkbox" ? e.target.checked : value;
+
+    // Common error clearing logic
+    setErrorValidation((prevErrors) => {
+      const updatedErrors = { ...prevErrors };
+      if (newValue && newValue.toString().trim() !== "") {
+        delete updatedErrors[name];
+      }
+      return updatedErrors;
+    });
 
     if (name === "member") {
       const memberCount = Number(newValue);
@@ -111,6 +122,7 @@ export function useGroupForm({ onClose, role, selectedData }) {
       });
       return;
     }
+
     const updatedData = {
       ...seriesCreation,
       chit_id: `MC${seriesCreation.chit_id}`.toUpperCase(),
@@ -119,6 +131,17 @@ export function useGroupForm({ onClose, role, selectedData }) {
       is_group_fee: true,
       is_transferfee: true,
     };
+
+    const { isValid, errorValidation } = Helpers.validateAllFields(updatedData);
+    const combinedErrors = { ...errorValidation };
+
+    if (!seriesCreation?.chit_id) {
+      combinedErrors.chit_id = "Chit ID is required *";
+    }
+    if (!isValid || !seriesCreation?.chit_id) {
+      setErrorValidation(combinedErrors);
+      return;
+    }
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -159,7 +182,7 @@ export function useGroupForm({ onClose, role, selectedData }) {
             group_id: selectedData?.group_id,
           },
           data: {
-            is_admin_decision: isApproved, // true = approve, false = reject
+            is_admin_decision: isApproved, 
           },
         })
       ).unwrap();
@@ -183,6 +206,7 @@ export function useGroupForm({ onClose, role, selectedData }) {
     setSeriesCreation(initialGroupDetails);
     setConvertAmount("");
     onClose();
+    setErrorValidation({});
   };
 
   return {
@@ -192,5 +216,6 @@ export function useGroupForm({ onClose, role, selectedData }) {
     handleSubmit,
     handleAdminDecision,
     handleClearForm,
+    errorValidation,
   };
 }

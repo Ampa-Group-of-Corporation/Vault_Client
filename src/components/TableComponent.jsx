@@ -28,6 +28,7 @@ import EmptyComponent from "./EmptyComponent";
 import TouchButton from "./Buttons/TouchButton";
 import { useEffect } from "react";
 import { useState } from "react";
+import moment from "moment";
 
 const TableComponent = ({
   heading = [],
@@ -51,6 +52,7 @@ const TableComponent = ({
   onPageChange: externalPageChange,
   onRowsPerPageChange: externalRowsPerPageChange,
   getCheckboxProps = null,
+  sort,
   // currentPage,
   // limit,
   // totalPages,
@@ -60,8 +62,8 @@ const TableComponent = ({
   const [currentPage, setCurrentPage] = React.useState(1);
   const [rowsPerPage, setRowsPerPage] = React.useState(5);
   const [sortConfig, setSortConfig] = React.useState({
-    key: "s_no",
-    direction: "asc",
+    key: "",
+    direction: sort ? sort : "asc",
   });
   const result = checkedArray?.map((e) => e[checkString]);
   const [selected, setSelected] = React.useState([]);
@@ -80,6 +82,15 @@ const TableComponent = ({
   React.useEffect(() => {
     setRowsPerPage(initialRowsPerPage);
   }, [initialRowsPerPage]);
+
+  React.useEffect(() => {
+    if (heading?.length && !sortConfig.key) {
+      setSortConfig((prev) => ({
+        ...prev,
+        key: heading[0].head
+      }));
+    }
+  }, [heading, sortConfig.key]);
 
   React.useEffect(() => {
     let timer;
@@ -191,79 +202,16 @@ const TableComponent = ({
     setSortConfig({ key, direction });
   };
 
-  // const sortedFilteredRows = React.useMemo(() => {
-  //   if (!sortConfig.key) return filteredRows;
-
-  //   const parseChitId = (value) => {
-  //     if (!value) return 0;
-
-  //     const match = String(value).match(/([0-9.]+)\s*([klc])?/i);
-  //     if (!match) return 0;
-
-  //     let [_, numberPart, suffix] = match;
-  //     let num = parseFloat(numberPart);
-
-  //     if (isNaN(num)) return 0;
-
-  //     switch (suffix?.toLowerCase()) {
-  //       case "k":
-  //         num *= 1_000;
-  //         break;
-  //       case "l":
-  //         num *= 100_000;
-  //         break;
-  //       case "c":
-  //         num *= 10_000_000;
-  //         break;
-  //       default:
-  //         break; // no suffix, number stays the same
-  //     }
-
-  //     return num;
-  //   };
-
-  //   return [...filteredRows].sort((a, b) => {
-  //     const valA = a[sortConfig.key];
-  //     const valB = b[sortConfig.key];
-
-  //     if (sortConfig.key === "chit_id") {
-  //       const numA = parseChitId(valA);
-  //       const numB = parseChitId(valB);
-
-  //       return sortConfig.direction === "asc" ? numA - numB : numB - numA;
-  //     }
-
-  //     const aVal = valA ?? "";
-  //     const bVal = valB ?? "";
-
-  //     const isNumeric = !isNaN(aVal) && !isNaN(bVal);
-
-  //     if (isNumeric) {
-  //       return sortConfig.direction === "asc"
-  //         ? Number(aVal) - Number(bVal)
-  //         : Number(bVal) - Number(aVal);
-  //     }
-
-  //     return sortConfig.direction === "asc"
-  //       ? String(aVal).localeCompare(String(bVal))
-  //       : String(bVal).localeCompare(String(aVal));
-  //   });
-  // }, [filteredRows, sortConfig]);
-
   const sortedFilteredRows = React.useMemo(() => {
     if (!sortConfig.key) return filteredRows;
 
     const parseChitId = (value) => {
       if (!value) return 0;
-
       const match = String(value).match(/([0-9.]+)\s*([klc])?/i);
       if (!match) return 0;
-
-      let [_, numberPart, suffix] = match;
+      let [, numberPart, suffix] = match;
       let num = parseFloat(numberPart);
-
       if (isNaN(num)) return 0;
-
       switch (suffix?.toLowerCase()) {
         case "k":
           num *= 1_000;
@@ -275,43 +223,44 @@ const TableComponent = ({
           num *= 10_000_000;
           break;
         default:
-          break; // no suffix
+          break;
       }
-
       return num;
     };
 
-    const parseDate = (value) => {
-      if (!value) return null;
-      const parts = String(value).split("/");
-      if (parts.length !== 3) return null;
-
-      const [day, month, year] = parts.map(Number);
-      if (!day || !month || !year) return null;
-
-      return new Date(year, month - 1, day).getTime();
-    };
-
     return [...filteredRows].sort((a, b) => {
-      const valA = a[sortConfig.key];
-      const valB = b[sortConfig.key];
+      const key =
+        sortConfig.key.toLowerCase() === "updatedat"
+          ? "updatedAt"
+          : sortConfig.key.toLowerCase() === "createdat"
+          ? "createdAt"
+          : sortConfig.key;
 
-      if (sortConfig.key === "chit_id") {
+      const valA = a[key];
+      const valB = b[key];
+
+      if (key === "chit_id") {
         const numA = parseChitId(valA);
         const numB = parseChitId(valB);
         return sortConfig.direction === "asc" ? numA - numB : numB - numA;
       }
+      if (key === "updatedAt") {
+        const dateA = valA ? moment(valA) : null;
+        const dateB = valB ? moment(valB) : null;
 
-      const dateA = parseDate(valA);
-      const dateB = parseDate(valB);
-      if (dateA && dateB) {
-        return sortConfig.direction === "asc" ? dateA - dateB : dateB - dateA;
+        if (!dateA && !dateB) return 0;
+        if (!dateA) return sortConfig.direction === "asc" ? -1 : 1;
+        if (!dateB) return sortConfig.direction === "asc" ? 1 : -1;
+
+        if (sortConfig.direction === "asc") {
+          return dateA.isBefore(dateB) ? -1 : dateA.isAfter(dateB) ? 1 : 0;
+        } else {
+          return dateA.isAfter(dateB) ? -1 : dateA.isBefore(dateB) ? 1 : 0;
+        }
       }
-
       const aVal = valA ?? "";
       const bVal = valB ?? "";
       const isNumeric = !isNaN(aVal) && !isNaN(bVal);
-
       if (isNumeric) {
         return sortConfig.direction === "asc"
           ? Number(aVal) - Number(bVal)
@@ -609,46 +558,51 @@ const TableComponent = ({
                           </div>
                         ) : (
                           <div
-                            onClick={() =>
-                              handleSort(Helpers.transform(item.head))
-                            }
                             style={{
                               display: "flex",
                               alignItems: "center",
                               gap: "4px",
                               minWidth: "120px",
                             }}
+                            onClick={() =>
+                              handleSort(Helpers.transform(item.head))
+                            }
                           >
                             {item?.change
                               ? item?.change(item?.change)
                               : Helpers.transformString(item?.head)}
-                            {sortConfig.key === Helpers.transform(item.head) ? (
-                              sortConfig.direction === "asc" ? (
-                                <SyncAltIcon
-                                  style={{
-                                    marginLeft: "5px",
-                                    transform: "rotate(90deg)",
-                                    fontSize: "18px",
-                                  }}
-                                />
-                              ) : (
-                                <SyncAltIcon
-                                  style={{
-                                    marginLeft: "5px",
-                                    transform: "rotate(90deg)",
-                                    fontSize: "18px",
-                                  }}
-                                />
-                              )
-                            ) : (
-                              <SyncAltIcon
-                                style={{
-                                  opacity: 0.5,
-                                  marginLeft: "5px",
-                                  transform: "rotate(90deg)",
-                                  fontSize: "16px",
-                                }}
-                              />
+                            {index === 0 && (
+                              <>
+                                {sortConfig.key ===
+                                Helpers.transform(item.head) ? (
+                                  sortConfig.direction === "asc" ? (
+                                    <SyncAltIcon
+                                      style={{
+                                        marginLeft: "5px",
+                                        transform: "rotate(90deg)",
+                                        fontSize: "18px",
+                                      }}
+                                    />
+                                  ) : (
+                                    <SyncAltIcon
+                                      style={{
+                                        marginLeft: "5px",
+                                        transform: "rotate(90deg)",
+                                        fontSize: "18px",
+                                      }}
+                                    />
+                                  )
+                                ) : (
+                                  <SyncAltIcon
+                                    style={{
+                                      opacity: 0.5,
+                                      marginLeft: "5px",
+                                      transform: "rotate(90deg)",
+                                      fontSize: "16px",
+                                    }}
+                                  />
+                                )}
+                              </>
                             )}
                           </div>
                         )}

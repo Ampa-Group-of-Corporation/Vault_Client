@@ -26,32 +26,41 @@ import Helpers from "../../utills/Helpers";
 import Cookies from "universal-cookie";
 import local from "../../utills/LocalDatabase";
 import TooltipHover from "../../utills/Tooltip";
+import moment from "moment";
 
 const rejectedHeadings = [
   {
     id: 1,
-    head: "lot_no",
+    head: "updatedAt",
     change: () => "S.No",
-    transform: (e, i) => {
+    transform: (_, i) => {
       return i + 1;
     },
   },
-  { id: 1, head: "lot_no" },
-  { id: 2, head: "branch" },
+  { id: 1, head: "branch" },
+  { id: 2, head: "lot_no" },
   { id: 3, head: "chit_id" },
   { id: 4, head: "applicant_id" },
   { id: 5, head: "full_name" },
   { id: 6, head: "created_by" },
-  // { id: 7, head: "updated_by" },
-  { id: 8, head: "reject_reason" },
+  { id: 7, head: "updated_by" },
+    {
+    id: 8,
+    head: "updatedAt",
+    transform: (e) => {
+      if (!e) return "-"
+      return moment(e).format("DD-MM-YYYY");
+    },
+  },
+  { id: 9, head: "reject_reason" },
 ];
 
 const reConsiderHeadings = [
-  {
+    {
     id: 1,
-    head: "lot_no",
+    head: "updatedAt",
     change: () => "S.No",
-    transform: (e, i) => {
+    transform: (_, i) => {
       return i + 1;
     },
   },
@@ -67,14 +76,22 @@ const reConsiderHeadings = [
   },
   { id: 6, head: "customer_type" },
   {
-    id: 8,
+    id: 7,
     head: "created_by",
     transform: (e) => {
       return Helpers.transformString(e);
     },
   },
-  { id: 8, head: "app_status" },
-  { id: 9, head: "reconsider_reason" },
+   {
+    id: 8,
+    head: "updatedAt",
+    transform: (e) => {
+      if (!e) return "-"
+      return moment(e).format("DD-MM-YYYY");
+    },
+  },
+  { id: 9, head: "app_status" },
+  { id: 10, head: "reconsider_reason" },
 ];
 
 const Application = () => {
@@ -208,6 +225,14 @@ const Application = () => {
   }));
 
   const allAplicationHeading = [
+    {
+      id: 1,
+      head: "updatedAt",
+      transform: (e, i) => {
+        return i + 1;
+      },
+      change: () => "S.No",
+    },
     { id: 1, head: "applicant_id" },
     { id: 2, head: "lot_no" },
     { id: 3, head: "chit_id" },
@@ -227,7 +252,15 @@ const Application = () => {
         return Helpers.transformString(e);
       },
     },
-    { id: 9, head: "app_status" },
+    {
+      id: 9,
+      head: "updatedAt",
+      transform: (e) => {
+        if (!e) return "-";
+        return moment(e).format("DD-MM-YYYY");
+      },
+    },
+    { id: 10, head: "app_status" },
   ];
 
   useEffect(() => {
@@ -415,6 +448,8 @@ const Application = () => {
   });
 
   const rejectedApp = applications?.filter((item) => item.reject_app === true);
+
+  console.log(rejectedApp,"rejectedApp");
 
   const rejectdFilter = rejectedApp?.filter((e) => {
     const chitIdMatch = rejectState.filteredall
@@ -786,9 +821,9 @@ const Application = () => {
       ? "transferCreation"
       : modalType === "removal"
       ? "removalCreation"
-      : modalType === "surety"
-      ? "suretyCreation"
-      : "";
+      : // : modalType === "surety"
+        // ? "suretyCreation"
+        "";
 
   return (
     <div>
@@ -820,7 +855,11 @@ const Application = () => {
                 Back
               </Button>
             ) : (
-              <TabComponent data={tabNames} setSelected={setSelected} />
+              <TabComponent
+                data={tabNames}
+                selected={selected}
+                setSelected={setSelected}
+              />
             )}
           </Grid>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -882,6 +921,7 @@ const Application = () => {
                     <TableComponent
                       heading={allAplicationHeading}
                       rows={applicationChitMatch}
+                      sort={"desc"}
                       loading={loadingRedux}
                       openModal
                       selectedData={(e) => {
@@ -975,6 +1015,7 @@ const Application = () => {
                     </Grid>
                     <TableComponent
                       heading={local.transferCreation}
+                      sort={"desc"}
                       style={{ marginTop: 1 }}
                       rows={filteringData}
                       selectedData={openTransferModal}
@@ -1092,6 +1133,7 @@ const Application = () => {
                   <TableComponent
                     heading={local.removalCreation}
                     rows={removalFilter}
+                    sort={"desc"}
                     selectedData={handleApprovalOpen}
                     loading={loadingRedux}
                     openModal
@@ -1164,6 +1206,7 @@ const Application = () => {
                   <TableComponent
                     heading={rejectedHeadings}
                     rows={rejectdFilter}
+                    sort={"desc"}
                     loading={loadingRedux}
                     style={{ marginTop: 1 }}
                     getTotalPage={handleCurrentPage}
@@ -1221,6 +1264,7 @@ const Application = () => {
                     </Grid>
                     <TableComponent
                       heading={reConsiderHeadings}
+                      sort={"desc"}
                       style={{ marginTop: 1 }}
                       rows={filterData}
                       openModal
@@ -1257,9 +1301,9 @@ const Application = () => {
             ? "Transfer Details"
             : modalType === "removal"
             ? "Removal Details"
-            : modalType === "surety"
-            ? "Surety Details"
-            : ""
+            : // : modalType === "surety"
+              // ? "Surety Details"
+              ""
         }
         width={"650px"}
       />

@@ -49,7 +49,7 @@ const TextAreaComponent = ({
             color:errorTextColor ? errorTextColor : "#f3de05",
             margin: 0,
             letterSpacing: 1.5,
-            fontSize: 12,
+            fontSize: 10,
             fontWeight: 600,
             fontFamily: "Garet",
             lineHeight: 1,

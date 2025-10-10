@@ -50,21 +50,21 @@ const IndividualPaid = () => {
     {
       id: 1,
       head: "id",
-      change: () => (
-        <div onClick={(event) => event.stopPropagation()}>
-          <span>S.No</span>
-        </div>
-      ),
-      transform: (value, index) => {
-        const serialNo = (currentPage - 1) * currentRowPage + index + 1;
-        console.log("serialNo", serialNo);
+      // change: () => (
+      //   <div onClick={(event) => event.stopPropagation()}>
+      //     <span>S.No</span>
+      //   </div>
+      // ),
+      // transform: (value, index) => {
+      //   const serialNo = (currentPage - 1) * currentRowPage + index + 1;
+      //   console.log("serialNo", serialNo);
 
-        return (
-          <div onClick={(event) => event.stopPropagation()}>
-            <span>{serialNo}</span>
-          </div>
-        );
-      },
+      //   return (
+      //     <div onClick={(event) => event.stopPropagation()}>
+      //       <span>{serialNo}</span>
+      //     </div>
+      //   );
+      // },
     },
     { id: 2, head: "lot_no" },
     {
@@ -304,7 +304,7 @@ const IndividualPaid = () => {
             title={"Individual Creation"}
             open={modelCreation}
             onClose={handleCloseModal}
-            selectedProp="individualCretion"
+            selectedProp="ChargeFormCreation"
             width={"650px"}
             applications={application}
           />

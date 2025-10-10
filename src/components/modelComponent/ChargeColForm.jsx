@@ -15,13 +15,13 @@ const ChargeColForm = ({
   customHeight,
   role,
   print,
+  errors,
 }) => {
   const chargeAmt = JSON.parse(selectedData?.charge_values || "{}");
   const advocateFees =
     chargeAmt?.arbitration_fee +
     chargeAmt?.advocate_fee +
     chargeAmt?.paper_publication_fee?.total_amt;
-  
   return (
     <>
       <Box
@@ -76,6 +76,21 @@ const ChargeColForm = ({
               value={selectedData?.charge_paid_date || values.charge_paid_date}
               onChange={onChange}
             />
+            {errors.charge_paid_date && (
+              <span
+                style={{
+                  color: "#f3de05",
+                  margin: 0,
+                  letterSpacing: 1.5,
+                  fontSize: 10,
+                  fontWeight: 600,
+                  fontFamily: "Garet",
+                  lineHeight: 1,
+                }}
+              >
+                Charge Paid Date is Required *
+              </span>
+            )}
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <InputComponent
@@ -105,6 +120,8 @@ const ChargeColForm = ({
               name="mode_of_payment"
               value={selectedData?.mode_of_payment || values?.mode_of_payment}
               onChange={onChange}
+              error={errors.mode_of_payment}
+              validationMessage={"Mode Of Payment is Required *"}
             />
           </Grid>
           {["Cheque", "NEFT", "IMPS"].includes(
@@ -122,6 +139,11 @@ const ChargeColForm = ({
                     selectedData?.payment_type?.deposit_bank ||
                     values.payment_type.deposit_bank
                   }
+                  error={errors?.["payment_type.deposit_bank"]}
+                  validationMessage={
+                    errors?.["payment_type.deposit_bank"] &&
+                    "Deposit Bank is Required *"
+                  }
                 />
               </Grid>
               {values?.mode_of_payment === "Cheque" && (
@@ -137,6 +159,10 @@ const ChargeColForm = ({
                       }
                       size="small"
                       onChange={onChange}
+                      errorMessage={
+                        errors?.["payment_type.source_bank"] &&
+                        "Source Bank is Required *"
+                      }
                     />
                   </Grid>
                 </>
@@ -152,6 +178,10 @@ const ChargeColForm = ({
                   }
                   size="small"
                   onChange={onChange}
+                  errorMessage={
+                    errors?.["payment_type.cheque-trans_no"] &&
+                    "Transaction No is Required *"
+                  }
                 />
               </Grid>
               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -164,6 +194,21 @@ const ChargeColForm = ({
                   }
                   onChange={onChange}
                 />
+                {errors?.["payment_type.cheque-trans_date"] && (
+                  <span
+                    style={{
+                      color: "#f3de05",
+                      margin: 0,
+                      letterSpacing: 1.5,
+                      fontSize: 10,
+                      fontWeight: 600,
+                      fontFamily: "Garet",
+                      lineHeight: 1,
+                    }}
+                  >
+                    Cheque Transaction Date is Required *
+                  </span>
+                )}
               </Grid>
             </>
           )}
@@ -190,6 +235,9 @@ const ChargeColForm = ({
               name={"cashier_comment"}
               value={selectedData?.cashier_comment || values?.cashier_comment}
               onChange={onChange}
+              errorMessage={
+                errors.cashier_comment && "Cashier Comment is Required *"
+              }
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>

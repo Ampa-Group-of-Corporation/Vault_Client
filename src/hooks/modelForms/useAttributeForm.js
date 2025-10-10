@@ -12,7 +12,6 @@ import instance from "../../utills/instance";
 export function useAttributeForm({
   onClose,
   role,
-  action,
   update,
   label,
   dropDownData,
@@ -20,6 +19,7 @@ export function useAttributeForm({
   const [inputFields, setInputFields] = useState([{ id: 1, value: "" }]);
   const [updateDepartment, setUpdateDepartment] = useState(null);
   const [attributeUpdate, setAttributeUpdate] = useState();
+  const  [errorValidation, setErrorValidation] = useState({})
   const dispatch = useDispatch();
   let currentRole = "";
 
@@ -62,7 +62,6 @@ export function useAttributeForm({
           data: payload,
         })
       ).unwrap();
-      console.log(response, "response form create");
       if (response.data.status === 201) {
         update();
         setInputFields([{ id: null, value: "" }]);
@@ -99,6 +98,10 @@ export function useAttributeForm({
   const matchedDepartId = matches.length > 0 ? matches[0].id : undefined;
 
   const handleAttributeUpdate = async () => {
+    if(!updateDepartment){
+      toast.error("Please Select the Attribute Value")
+      return;
+    }
     const updated = {
       attribute: currentRole,
       newValue: updateDepartment.trim(),
@@ -130,6 +133,10 @@ export function useAttributeForm({
     }
   };
   const handleAttributeDelete = async () => {
+     if(!updateDepartment){
+      toast.error("Please Select the Attribute Value")
+      return;
+    }
     try {
       const response = await dispatch(
         deleteDynamicResource({
@@ -157,6 +164,7 @@ export function useAttributeForm({
     setInputFields([{ id: 1, value: "" }]);
     setUpdateDepartment("");
     setAttributeUpdate();
+    
   };
   return {
     inputFields,

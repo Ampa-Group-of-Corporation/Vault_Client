@@ -4,6 +4,7 @@ import {
   fetchDynamicResource,
 } from "../../redux/resourceSlice";
 import { useState } from "react";
+import Helpers from "../../utills/Helpers";
 
 export function useChargeColForm({ onClose, selectedData, role }) {
   const chargeAmt = JSON.parse(selectedData?.charge_values || "{}");
@@ -28,10 +29,20 @@ export function useChargeColForm({ onClose, selectedData, role }) {
   const [collectionValues, setCollectionValues] = useState(
     initialChargeColDetails
   );
+  const [errorValidation, setErrorValidation] = useState({});
   const dispatch = useDispatch();
 
   const handleChargeColChange = (e) => {
     const { name, value } = e.target;
+
+    setErrorValidation((prevErrors) => {
+      const updatedErrors = { ...prevErrors };
+      if (value && value.toString().trim() !== "") {
+        delete updatedErrors[name];
+      }
+      return updatedErrors;
+    });
+
     if (name.startsWith("payment_type.")) {
       const fieldName = name.split(".")[1];
 
@@ -110,6 +121,38 @@ export function useChargeColForm({ onClose, selectedData, role }) {
       cashier_executive: role,
       cashier_comment: collectionValues.cashier_comment,
     };
+
+    const commonFields = {
+      charge_paid_date: collectionValues.charge_paid_date,
+      mode_of_payment: collectionValues.mode_of_payment,
+      cashier_comment: collectionValues.cashier_comment,
+    };
+    const chargeFields = ["NEFT", "IMPS", "Cheque"].includes(
+      collectionValues?.mode_of_payment
+    )
+      ? {
+          "payment_type.deposit_bank":
+            collectionValues.payment_type.deposit_bank,
+          "payment_type.cheque-trans_no":
+            collectionValues.payment_type["cheque-trans_no"],
+          "payment_type.cheque-trans_date":
+            collectionValues.payment_type["cheque-trans_date"],
+          ...(collectionValues.mode_of_payment === "Cheque" && {
+            "payment_type.source_bank":
+              collectionValues.payment_type.source_bank,
+          }),
+          "payment_type.cheque_status": "realized",
+        }
+      : {};
+
+    const fieldsToValidate = { ...commonFields, ...chargeFields };
+
+    const { isValid, errorValidation } =
+      Helpers.validateAllFields(fieldsToValidate);
+    if (!isValid) {
+      setErrorValidation(errorValidation);
+      return;
+    }
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -166,6 +209,7 @@ export function useChargeColForm({ onClose, selectedData, role }) {
   const handleClearChargeCol = () => {
     onClose();
     setCollectionValues(initialChargeColDetails);
+    setErrorValidation({});
   };
 
   let handleSubmit;
@@ -194,5 +238,6 @@ export function useChargeColForm({ onClose, selectedData, role }) {
     handleClearChargeCol,
     handleSubmit,
     actionLabel,
+    errorValidation,
   };
 }
