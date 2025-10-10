@@ -1,0 +1,287 @@
+import { useEffect, useState } from "react";
+import Helpers from "../../utills/Helpers";
+import {
+  createDynamicResource,
+  fetchDynamicResource,
+} from "../../redux/resourceSlice";
+import { useDispatch } from "react-redux";
+
+export function useTransferForm({
+  onClose,
+  role,
+  applications,
+  selectedData,
+  dropDownData,
+}) {
+  const initialtransferDetails = {
+    chit_id: "",
+    full_name: "",
+    lot_no: "",
+    applicant_id: "",
+    amount: "",
+    received_amount: "",
+    remaining_amount: "",
+    installment_due: "",
+    duration: "",
+    latest_paid_insNo: "",
+    transfer_reason: "",
+  };
+  const [transferQuery, setTransferQuery] = useState(initialtransferDetails);
+  const [applicantData, setApplicantData] = useState(null);
+  const [errorValidation, setErrorValidation] = useState({});
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    if (!applications) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllApplications",
+        })
+      );
+    }
+  }, [dispatch, applications]);
+
+  const handleTransferChange = (e) => {
+    const { name, value } = e.target;
+
+    setErrorValidation((prevErrors) => {
+      const updatedErrors = { ...prevErrors };
+      if (value && value.toString().trim() !== "") {
+        delete updatedErrors[name];
+      }
+      return updatedErrors;
+    });
+
+    if (name === "chit_id") {
+      const selectedChitId = value;
+
+      const filteredApplications = applications.filter(
+        (application) =>
+          application.chit_id?.toLowerCase() ===
+            selectedChitId?.toLowerCase() &&
+          application.app_first_approval === true &&
+          application.app_final_approval === true
+      );
+
+      const applicantOptions = filteredApplications.map(
+        (application, index) => ({
+          id: index,
+          name: `${application.full_name} (${application?.lot_no})`,
+        })
+      );
+      setApplicantData(applicantOptions);
+      setTransferQuery((prev) => ({
+        ...prev,
+        ...initialtransferDetails,
+        chit_id: selectedChitId,
+      }));
+
+      return;
+    }
+
+    if (name === "full_name") {
+      const selectedChitId = transferQuery.chit_id;
+      const selectedApplicantName = value;
+      const user_name = selectedApplicantName.split("(")[0].trim();
+      const code = selectedApplicantName.match(/\(([^)]+)\)/)?.[1] || "";
+
+      if (!selectedChitId) {
+        setTransferQuery((prev) => ({
+          ...prev,
+          full_name: user_name,
+        }));
+        return;
+      }
+
+      const filteredApplication = applications.find(
+        (application) =>
+          application.chit_id?.toLowerCase() ===
+            selectedChitId?.toLowerCase() &&
+          application.lot_no?.toLowerCase() === code?.toLowerCase() &&
+          application.app_first_approval === true &&
+          application.app_final_approval === true
+      );
+
+      if (filteredApplication) {
+        const chitId = filteredApplication?.chit_id || "";
+        const chitAmount = chitId ? Helpers.convertValue(chitId) : 0;
+
+        const receivedAmount = filteredApplication?.installment_dues?.reduce(
+          (sum, item) =>
+            item.ins_paid === "paid" ? sum + (Number(item.ins_due) || 0) : sum,
+          0
+        );
+        const remainingAmount = chitAmount - receivedAmount;
+        const getLatestPaidInstallment = (key) => {
+          const paidInstallments = filteredApplication?.installment_dues
+            ?.filter(
+              (item) =>
+                item?.ins_paid === "paid" &&
+                !dropDownData[1]?.data?.data?.some(
+                  (transferItem) =>
+                    transferItem.latest_paid_insNo === item[key] &&
+                    transferItem.is_transfered_member
+                )
+            )
+            ?.sort((a, b) => b[key] - a[key]);
+
+          return paidInstallments?.length > 0
+            ? paidInstallments[0]
+            : { [key]: 0 };
+        };
+
+        const latestPaidInstallment = getLatestPaidInstallment("ins_no");
+        const latestPaidInsDue = getLatestPaidInstallment("ins_due");
+
+        const duration =
+          filteredApplication?.installment_dues?.length > 0
+            ? filteredApplication?.installment_dues?.length - 1
+            : 0;
+
+        setTransferQuery((prev) => ({
+          ...prev,
+          full_name: user_name,
+          applicant_id: filteredApplication?.applicant_id,
+          lot_no: filteredApplication?.lot_no,
+          amount: chitAmount,
+          duration,
+          received_amount: receivedAmount,
+          remaining_amount: remainingAmount,
+          installment_due: latestPaidInsDue?.ins_due,
+          latest_paid_insNo: latestPaidInstallment?.ins_no,
+          transfer_reason: prev?.transfer_reason,
+          created_by: role,
+        }));
+      } else {
+        setTransferQuery((prev) => ({
+          ...prev,
+          full_name: value,
+          applicant_id: "",
+          lot_no: "",
+          amount: "",
+          duration: "",
+          received_amount: "",
+          remaining_amount: "",
+          installment_due: 0,
+          latest_paid_insNo: "",
+          transfer_reason: "",
+        }));
+      }
+
+      return;
+    }
+
+    setTransferQuery((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const transferSubmit = async () => {
+    const { isValid, errorValidation } =
+      Helpers.validateAllFields(transferQuery);
+    if (!isValid) {
+      setErrorValidation(errorValidation);
+      return;
+    }
+    try {
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "createTransfer",
+          data: transferQuery,
+        })
+      );
+      if (response?.payload?.data?.status === 200) {
+        await dispatch(
+          fetchDynamicResource({ resourceType: "getAllTransferedApplications" })
+        );
+        setTransferQuery(initialtransferDetails);
+        onClose();
+      }
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
+  const handleTransferApproved = async () => {
+    const PostData = {
+      updated_by: role,
+      ...(role === "General Manager-Development"
+        ? { transfer_first_approval: true }
+        : role === "Senior Manager-Development"
+        ? { transfer_final_approval: true }
+        : null),
+    };
+    try {
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType:
+            role === "General Manager-Development"
+              ? "transferFirstApproval"
+              : role === "Senior Manager-Development"
+              ? "transferFinalApproval"
+              : null,
+          params: {
+            applicant_id: selectedData?.applicant_id,
+          },
+          data: PostData,
+        })
+      );
+      if (response?.payload?.data?.status === 200) {
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getAllTransferedApplications",
+          })
+        );
+        onClose();
+      } else {
+        console.error("Failed to approve transfer");
+      }
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
+  const handleFormSubmission = () => {
+    const isDevRole = [
+      "Associates-Development",
+      "Assistant Manager-Development",
+      "General Manager-Development",
+      "Senior Manager-Development",
+    ].includes(role);
+
+    if (isDevRole && !selectedData?.chit_id) {
+      return transferSubmit();
+    }
+
+    if (
+      role === "General Manager-Development" &&
+      !selectedData?.transfer_first_approval
+    ) {
+      return handleTransferApproved();
+    }
+
+    if (
+      role === "Senior Manager-Development" &&
+      selectedData?.transfer_first_approval &&
+      !selectedData?.transfer_final_approval
+    ) {
+      return handleTransferApproved();
+    }
+  };
+
+  const handleTransferFormCancel = () => {
+    setTransferQuery(initialtransferDetails);
+    onClose();
+    setErrorValidation({});
+  };
+
+  return {
+    transferQuery,
+    applicantData,
+    handleTransferChange,
+    handleFormSubmission,
+    handleTransferFormCancel,
+    errorValidation,
+  };
+}

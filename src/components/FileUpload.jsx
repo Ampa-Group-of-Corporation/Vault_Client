@@ -129,7 +129,14 @@ const UploadField = ({ fileNames, onFilesChange, multiple = false }) => {
   );
 };
 
-const FileUpload = ({ labels, onFileChange, data, errorText, formType, errorTextColor }) => {
+const FileUpload = ({
+  labels,
+  onFileChange,
+  data,
+  errorText,
+  formType,
+  errorTextColor,
+}) => {
   const labelKeyMap = {
     "Personal Photo*": "personal_photo",
     "Aadhar Card*": "aadhar_card",
@@ -146,7 +153,6 @@ const FileUpload = ({ labels, onFileChange, data, errorText, formType, errorText
     "Surety Attachment": "surety_attachment",
     "Document Upload": "document_upload",
   };
-  console.log(errorText, "errorText from the filupload page...");
   return (
     <Grid container spacing={3} justifyContent="center">
       {labels.map((label, index) => {
@@ -155,7 +161,10 @@ const FileUpload = ({ labels, onFileChange, data, errorText, formType, errorText
         const fileNames = Array.isArray(fileData)
           ? fileData.map((file) => file.name || file)
           : [fileData?.name || fileData || ""];
-        let errorMessage = errorText || errorText?.[key] || "";
+        //  let errorMessage = errorText || errorText?.[key] || "";
+        let errorMessage =
+          typeof errorText === "string" ? errorText : errorText?.[key] || "";
+
         if (fileData?.length > 0) {
           errorMessage = "";
         }

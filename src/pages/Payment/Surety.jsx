@@ -394,7 +394,7 @@ export default function Surety() {
             title={"Payment Charges"}
             open={modelCreation}
             onClose={handleCloseModal}
-            selectedProp="paymentCreation"
+            selectedProp="ChargeFormCreation"
             width={"650px"}
             applications={application}
           />

@@ -122,7 +122,7 @@ export const updateDynamicResource = createAsyncThunk(
         order,
       });
       Helpers.notifySuccess(
-        response?.data?.message || "Resource updated successfully"
+        successMessage || response?.data?.message || "Resource updated successfully"
       );
       return { resourceType, data: response };
     } catch (error) {

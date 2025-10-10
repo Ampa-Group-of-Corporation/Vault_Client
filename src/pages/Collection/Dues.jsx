@@ -212,45 +212,45 @@ export default function Dues() {
   // ];
 
   const getCommonHead = (withCheckbox = true) => {
-  const base = [
-    { id: 2, head: "branch" },
-    { id: 3, head: "chit_id" },
-    { id: 4, head: "lot_no" },
-    { id: 5, head: "full_name", change: () => "Member Name" },
-  ];
- 
-  if (!withCheckbox) return base;
- 
-  return [
-    {
-      id: 1,
-      head: "id",
-      change: () => (
-        <div onClick={(event) => event.stopPropagation()}>
-          <Checkbox
-            sx={{ color: "white" }}
-            onChange={toggleSelectionAll}
-            checked={
-              selectedIds.length === filteredIds.length &&
-              filteredIds.length > 0
-            }
-          />
-          <span>Select</span>
-        </div>
-      ),
-      transform: (value) => (
-        <div onClick={(event) => event.stopPropagation()}>
-          <Checkbox
-            sx={{ color: "white" }}
-            onChange={() => toggleSelection(value)}
-            checked={selectedIds.includes(value)}
-          />
-        </div>
-      ),
-    },
-    ...base,
-  ];
-};
+    const base = [
+      { id: 2, head: "branch" },
+      { id: 3, head: "chit_id" },
+      { id: 4, head: "lot_no" },
+      { id: 5, head: "full_name", change: () => "Member Name" },
+    ];
+
+    if (!withCheckbox) return base;
+
+    return [
+      {
+        id: 1,
+        head: "id",
+        change: () => (
+          <div onClick={(event) => event.stopPropagation()}>
+            <Checkbox
+              sx={{ color: "white" }}
+              onChange={toggleSelectionAll}
+              checked={
+                selectedIds.length === filteredIds.length &&
+                filteredIds.length > 0
+              }
+            />
+            <span>Select</span>
+          </div>
+        ),
+        transform: (value) => (
+          <div onClick={(event) => event.stopPropagation()}>
+            <Checkbox
+              sx={{ color: "white" }}
+              onChange={() => toggleSelection(value)}
+              checked={selectedIds.includes(value)}
+            />
+          </div>
+        ),
+      },
+      ...base,
+    ];
+  };
   const app_transfer_head = [
     ...getCommonHead(false),
     { id: 6, head: "ins_no" },
@@ -299,11 +299,7 @@ export default function Dues() {
     },
     {
       id: 8,
-      head: "payment_charge_approval",
-      transform: (e) => {
-        return e === false ? "Payment Charge Created" : "";
-      },
-      change: () => "Payment Charge Status",
+      head: "payment_charge_status",
     },
   ];
   const app_brs_head = [
@@ -321,8 +317,14 @@ export default function Dues() {
     {
       id: 9,
       head: "payment_type",
-      transform: (e) => e?.deposit_bank || "N/A",
+      transform: (e) => e?.deposit_bank || "",
       change: () => "Deposit Bank",
+    },
+    {
+      id: 10,
+      head: "payment_type",
+      transform: (e) => e?.cheque_status || "",
+      change: () => "Cheque Status",
     },
   ];
   const app_indivual_charges_head = [
@@ -457,10 +459,10 @@ export default function Dues() {
     setChitIds([]);
   };
 
-  const openTransferModal = () => {
-    setModalType("charges & discount");
-    setModalOpen(true);
-  };
+  // const openTransferModal = () => {
+  //   setModalType("charges & discount");
+  //   setModalOpen(true);
+  // };
 
   const openPaymentCharge = (rowData) => {
     setSelectedRowData(rowData);
@@ -661,7 +663,7 @@ export default function Dues() {
                   selectedData={selectedRowData}
                   modalForm
                   selectBulk={selectBulk}
-                  openTransferModal={openTransferModal}
+                  // openTransferModal={openTransferModal}
                   getInstallment={installment?.installments}
                   isWinner={isWinnered ? "Winner" : "Not Winner"}
                   excessAmount={installment?.excess_amount}
@@ -677,18 +679,14 @@ export default function Dues() {
         selectedData={selectedRowData}
         onClose={closeModal}
         selectedProp={
-          modalType === "charges & discount"
-            ? "chargeCreation"
-            : modalType === "paymentCharge"
+           modalType === "paymentCharge"
             ? "paymentChargeCreation"
             : modalType === "BRSCharge"
             ? "BRSChargeCreation"
             : ""
         }
         title={
-          modalType === "charges & discount"
-            ? "Charges & Discounts"
-            : modalType === "paymentCharge"
+          modalType === "paymentCharge"
             ? "Administrative Charges"
             : modalType === "BRSCharge"
             ? "BRS Charges"

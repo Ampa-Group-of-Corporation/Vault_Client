@@ -1,0 +1,197 @@
+import { Box, Grid } from "@mui/material";
+import DateComponent from "../DateComponent";
+import DropDown from "../DropDown";
+import InputComponent from "../InputComponent";
+import TouchButton from "../Buttons/TouchButton";
+import local from "../../utills/LocalDatabase";
+
+const modeOfPaymented = [
+  { id: 2, name: "Cheque" },
+  { id: 3, name: "NEFT" },
+  { id: 5, name: "Prize Money Adjustment" },
+];
+
+const defaultChequeBank = [
+  { id: 3, name: "98789876BankofBaruda" },
+  { id: 5, name: "Prize Money Adjustment" },
+];
+
+const PaymentForm = ({
+  customHeight,
+  values,
+  onChange,
+  onSubmit,
+  onCancel,
+  Label,
+  selectedData,
+  errors,
+}) => {
+  return (
+    <>
+      <Box
+        sx={{
+          height: customHeight,
+          overflow: "hidden",
+          overflowY: "scroll",
+          scrollbarWidth: "none",
+          msOverflowStyle: "none",
+          "&::-webkit-scrollbar": {
+            width: "0",
+          },
+        }}
+      >
+        <Grid container spacing={2}>
+          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+            <DateComponent
+              isLabel
+              label={"Transaction Date"}
+              name={"trans_date"}
+              value={values?.trans_date || selectedData?.trans_date}
+              onChange={onChange}
+            />
+            {errors.trans_date && (
+              <span
+                style={{
+                  color: "#f3de05",
+                  margin: 0,
+                  letterSpacing: 1.5,
+                  fontSize: 10,
+                  fontWeight: 600,
+                  fontFamily: "Garet",
+                  lineHeight: 1,
+                }}
+              >
+                Transaction Date is Required *
+              </span>
+            )}
+          </Grid>
+          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+            <DropDown
+              isLabel
+              label={"Mode Of Paymented"}
+              data={modeOfPaymented}
+              name="mode_of_pay"
+              value={values?.mode_of_pay || selectedData?.mode_of_pay}
+              onChange={onChange}
+              error={errors.mode_of_pay}
+              validationMessage={"Mode Of Pay is Required *"}
+            />
+          </Grid>
+          {["Cheque", "NEFT"].includes(
+            values?.mode_of_pay || selectedData?.mode_of_pay
+          ) && (
+            <>
+              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                <DropDown
+                  isLabel
+                  label={"Cheque bank"}
+                  data={defaultChequeBank}
+                  name="cheque_bank_name"
+                  value={
+                    values?.cheque_bank_name || selectedData?.cheque_bank_name
+                  }
+                  onChange={onChange}
+                  error={errors.cheque_bank_name}
+                  validationMessage={"Cheque Bank Name is Required *"}
+                />
+              </Grid>
+              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                <InputComponent
+                  isLabel
+                  label={"Cheque No"}
+                  size={"small"}
+                  name="cheque_no"
+                  value={Number(values?.cheque_no || selectedData?.cheque_no)}
+                  onChange={onChange}
+                  errorMessage={errors.cheque_no && "Cheque No is Required *"}
+                  number
+                />
+              </Grid>
+              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                <DateComponent
+                  isLabel
+                  label={"Cheque Date"}
+                  name={"cheque_date"}
+                  value={values?.cheque_date || selectedData?.cheque_date}
+                  onChange={onChange}
+                />
+                {errors.cheque_date && (
+                  <span
+                    style={{
+                      color: "#f3de05",
+                      margin: 0,
+                      letterSpacing: 1.5,
+                      fontSize: 10,
+                      fontWeight: 600,
+                      fontFamily: "Garet",
+                      lineHeight: 1,
+                    }}
+                  >
+                    Cheque Date is Required *
+                  </span>
+                )}
+              </Grid>
+            </>
+          )}
+          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+            <InputComponent
+              isLabel
+              label={"Amount Paid"}
+              size={"small"}
+              name="paying_amount"
+              value={
+                (selectedData?.prize_amount ?? 0) -
+                  ((selectedData?.company_commission * 18) / 100 ?? 0) ||
+                selectedData?.paying_amount
+              }
+              onChange={onChange}
+              disabled
+            />
+          </Grid>
+          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+            <DropDown
+              isLabel
+              label={"Cheque Hand Over"}
+              data={local.dropdown}
+              name="is_cheque_handed"
+              value={values?.is_cheque_handed}
+              onChange={onChange}
+            />
+          </Grid>
+        </Grid>
+      </Box>
+      {Boolean(Label) && (
+        <Grid item xl={12}>
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              flexWrap: "wrap",
+              padding: "0.3rem 0px",
+              marginTop: "2rem",
+            }}
+          >
+            <TouchButton
+              text={"Cancel"}
+              error
+              onClick={onCancel}
+              size="small"
+              touchStyle={{ padding: "6px 16px" }}
+            />
+            <TouchButton
+              success
+              variant="contained"
+              text={Label}
+              onClick={onSubmit}
+              size="small"
+              touchStyle={{ padding: "6px 16px" }}
+            />
+          </Box>
+        </Grid>
+      )}
+    </>
+  );
+};
+
+export default PaymentForm;

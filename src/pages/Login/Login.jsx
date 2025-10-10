@@ -26,7 +26,6 @@ const Login = () => {
   const handlechange = (e) => {
     const { name, value } = e.target;
     console.log(value, "input");
-    
 
     if (name === "emp_id") {
       // if (!/^\d*$/.test(value)) return;
@@ -63,8 +62,7 @@ const Login = () => {
   };
 
   const auth_creditials = async () => {
-
-     if (!state.emp_id) {
+    if (!state.emp_id) {
       showAlert("Please enter your Employee ID and Password for Login.");
       setLoading(false);
       return;
@@ -74,9 +72,7 @@ const Login = () => {
       setLoading(false);
       return;
     }
-
-    
-
+   setLoading(true)
     try {
       current_pwd = state.pwd;
       const response = await instance.post(`/auth_creditials`, {
@@ -101,6 +97,7 @@ const Login = () => {
         cookies.set("emp_id", response.data.emp_id, cookieOptions);
         cookies.set("emp_name", response.data.full_name, cookieOptions);
         setEmpRole(response.data);
+        setLoading(false)
       }
 
       return { data: response.data, status: response.status };
@@ -128,7 +125,6 @@ const Login = () => {
   if (!fontLoaded) return <Loader />;
   const handleLogInSubmit = async (e) => {
     // if (e) e.preventDefault();
-    setLoading(true);
 
     if (state.emp_id.trim() === "" && state.pwd.trim() === "") {
       setLoading(false);
@@ -205,11 +201,11 @@ const Login = () => {
       });
       return;
     }
-    setLoading(true);
     try {
       const auth_response = await auth_creditials();
       if (auth_response.status === 200) {
         const email = auth_response?.data?.email;
+        setLoading(true);
         try {
           const userCredential = await signInWithEmailAndPassword(
             auth,
@@ -227,6 +223,7 @@ const Login = () => {
               body: JSON.stringify({ email }),
             });
             if (response) {
+              setLoading(false);
               window.location.href = "/";
               notifySuccess("Login successfully");
             }

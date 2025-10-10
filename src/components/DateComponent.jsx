@@ -40,7 +40,7 @@ const DateComponent = ({
       color: "#ffffff !important",
       fontSize: "10px",
       fontWeight: "700",
-      fontFamily:"cambria",
+      fontFamily:"Cambria",
       WebkitTextFillColor: "#ffffff !important",
     },
     ".MuiStack-root": {

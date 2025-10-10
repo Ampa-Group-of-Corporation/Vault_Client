@@ -243,7 +243,7 @@ const EmployeeProfile = () => {
                 <Grid item xs={12} style={{ marginBottom: "8px" }}>
                   <h2
                     style={{
-                      fontFamily: "cambria",
+                      fontFamily: "Cambria",
                       fontWeight: "800",
                       fontSize: "30px",
                       lineHeight: "2",

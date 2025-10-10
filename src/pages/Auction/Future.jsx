@@ -98,6 +98,13 @@ const Future = () => {
 
   const [spinnerWinner, setSpinnerWinner] = useState(null);
   const [rejectConfirmation, setRejectConfirmation] = useState(false);
+  const disableInitialData = {
+    rejection: false,
+    addTohallMain: false,
+    submit: false,
+    addTohallLot: false,
+  };
+  const [disableBtn, setDisabelBtn] = useState(disableInitialData);
   const [todayParticipantPayload, setTodayParticipantPayload] = useState(false);
   const [rejectedParticipants, setRejectedParticipants] = useState([]);
   const [winnerDetails, setWinnerdetails] = useState([]);
@@ -131,9 +138,6 @@ const Future = () => {
     {
       id: 1,
       head: "auction_id",
-      transform: (e, i) => {
-        return i + 1;
-      },
       change: () => {
         return "S.No";
       },
@@ -464,12 +468,6 @@ const Future = () => {
     );
   };
 
-  // const handleSubmit = () => {
-  //   setConfirmationModal(true);
-  //   setWinner(findauctionWinner());
-  //   setBidConfirmationModal(true);
-  // };
-
   const AuctionsHallHeading = [
     { id: 1, head: "participant_id", change: (e) => "S.No" },
     { id: 5, head: "applicant_id" },
@@ -520,8 +518,12 @@ const Future = () => {
   ];
 
   const handleSubmit = () => {
-    const hasInvalidAmount = condition.some((c) => c === true);
+    if (!condition || condition.length === 0) {
+      toast.error("No participants in the auction hall.");
+      return;
+    }
 
+    const hasInvalidAmount = condition.some((c) => c === true);
     if (hasInvalidAmount) {
       Helpers.notifyError("Fill the correct amount...");
       return;
@@ -579,8 +581,8 @@ const Future = () => {
           resourceType: "fetchAuctionApplications",
           params: {
             chit_id: chit_id || data.chit_id,
-            ins_no: ins_no || data.ins_no,
-            auction_no: auction_no || data.auction_no,
+            ins_no: auction_no || data.auction_no,
+            auction_no: ins_no || data.auction_no,
           },
         })
       );
@@ -671,12 +673,15 @@ const Future = () => {
           `uploadWinnerSS?winner_id=${winner_id}`,
           formData
         );
-
         if (response1.status === 200) {
           await triggerFlash();
           toast.success("Screenshot uploaded successfully");
         }
         setConfirmationModal(false);
+        setDisabelBtn((prev) => ({
+          ...prev,
+          submit: true,
+        }));
       }
     } catch (error) {
       toast.error("Something went wrong!");
@@ -707,7 +712,6 @@ const Future = () => {
 
   const reset = () => {
     setSelectedAuction(false);
-    setSelectedAuction(false);
   };
 
   const filteredData = allAuctions?.filter((e) => {
@@ -729,11 +733,18 @@ const Future = () => {
   const resetAuctionHall = () => {
     setTodayAuctions([]);
     setAuctionHall(false);
+    setSelectedAuction(false);
     setFetchAuctionParticipant([]);
     setStyle({});
     setCondition([]);
     setGetAllParticipants();
     setState(false);
+    setDisabelBtn(disableInitialData);
+    setSelectedAuctionPayload({
+      auction_no: "",
+      ins_no: "",
+      chit_id: "",
+    });
   };
 
   const getAllParticipantDetails = async (data = {}) => {
@@ -755,7 +766,6 @@ const Future = () => {
       console.log("error while fetching data--==>", error);
     }
   };
-
   const selectedApplicantId = getAllParticipants?.map((e) => e.applicant_id);
 
   const processRows = auctionInstallmentSummary?.filter((row) => {
@@ -774,41 +784,11 @@ const Future = () => {
     return (suretyCondition && hasApprovedDue) || keepSelected;
   });
 
-  // const validateSelectedParticipants = () => {
-  //   if (selectedTab === 1) {
-  //     setSelectedRowData([]);
-  //     return [];
-  //   }
-
-  //   const filteredSelectedRows = selectedRowData.filter(
-  //     (row) => !selectedApplicantId?.includes(row.applicant_id)
-  //   );
-
-  //   let updatedSelectedRowData = [...filteredSelectedRows];
-
-  //   if (selectedTab === 2 && processRows?.length > 0) {
-  //     processRows.forEach((row) => {
-  //       if (!selectedApplicantId?.includes(row.applicant_id)) {
-  //         const alreadyExists = updatedSelectedRowData.some(
-  //           (r) => r.applicant_id === row.applicant_id
-  //         );
-  //         if (!alreadyExists) {
-  //           updatedSelectedRowData.push(row);
-  //         }
-  //       }
-  //     });
-  //   }
-  //   setSelectedRowData(updatedSelectedRowData);
-  //   return updatedSelectedRowData;
-  // };
-
   const validateSelectedParticipants = () => {
     if (selectedTab === 1) {
       setSelectedRowData([]);
       return [];
     }
-
-    // Start with filtered rows that are not in selectedApplicantId
     const filteredSelectedRows = selectedRowData.filter(
       (row) => !selectedApplicantId?.includes(row.applicant_id)
     );
@@ -817,7 +797,6 @@ const Future = () => {
 
     if (selectedTab === 2 && processRows?.length > 0) {
       processRows.forEach((row) => {
-        // Add row only if it's not already in updatedSelectedRowData
         const alreadyExists = updatedSelectedRowData.some(
           (r) => r.applicant_id === row.applicant_id
         );
@@ -827,7 +806,6 @@ const Future = () => {
       });
     }
 
-    // Optional: remove duplicates just in case
     updatedSelectedRowData = updatedSelectedRowData.filter(
       (v, i, a) => a.findIndex((t) => t.applicant_id === v.applicant_id) === i
     );
@@ -857,7 +835,6 @@ const Future = () => {
       });
     }
 
-    // Remove duplicates just in case
     updatedSelectedRowData = updatedSelectedRowData.filter(
       (v, i, a) => a.findIndex((t) => t.applicant_id === v.applicant_id) === i
     );
@@ -1100,15 +1077,11 @@ const Future = () => {
   const todayAuctionDetails = async () => {
     const text = "Ready to Start".split(" ").join("_");
     try {
-      // const response = await instance.get(
-      //   `getAllAuctions?auction_status=${text}&page=1`
-      // );
       const response = await dispatch(
         fetchDynamicResource({
-          resourceType: `getAllAuctions?auction_status=${text}&page=1`,
+          resourceType: `getAllAuctions?auction_status=${text}&limit=1000`,
         })
       );
-
       const auctions = response?.payload?.data?.data || [];
       if (auctions.length === 0) {
         toast.error("No auctions available for today.");
@@ -1121,6 +1094,13 @@ const Future = () => {
         error
       );
     }
+  };
+
+  const handleRejectionLen = () => {
+    if (selectedRowData.length === 0) {
+      return toast.error("Please select Members ");
+    }
+    setRejectConfirmation(true);
   };
 
   const rejectAuctionParticipant = async () => {
@@ -1145,6 +1125,7 @@ const Future = () => {
         setSelectedRowData([]);
         setDisSelect(true);
         setRejectConfirmation(false);
+        setDisabelBtn((prev) => ({ ...prev, rejection: true }));
       }
     } catch (error) {
       console.log("error while rejected member", error);
@@ -1152,8 +1133,7 @@ const Future = () => {
     }
   };
 
-  const addMemberToHall = async () => {
-    console.log(validateSelectedParticipants(), "selectedRowData");
+  const addMemberToHall = async (value) => {
     if (validateSelectedParticipants().length === 0) {
       return toast.error("Please select Members ");
     }
@@ -1181,7 +1161,6 @@ const Future = () => {
         is_by_lot: selectedTab === 2 ? true : false,
       };
     });
-
     try {
       const response = await instance.post(`moveAuctionParticipantIntoHall`, {
         participantsData: payload,
@@ -1193,6 +1172,17 @@ const Future = () => {
         setDisSelect(true);
         setSelectedTab(1);
         getAllParticipantDetails(todayParticipantPayload);
+        if (value === "main") {
+          setDisabelBtn((prev) => ({
+            ...prev,
+            addTohallMain: true,
+          }));
+        } else {
+          setDisabelBtn((prev) => ({
+            ...prev,
+            addTohallLot: true,
+          }));
+        }
       }
     } catch (error) {
       console.log("error while Move member", error);
@@ -1200,14 +1190,19 @@ const Future = () => {
     }
   };
   const getSelectedParticipantPayload = (data) => {
-    setTodayParticipantPayload(data);
-    getSelectedAuctionValidation({ ...data, ins_no: data.auction_no });
+    getSelectedAuctionDetails(data);
+    setAuctionHall(true);
+    getAuctionIsWinner();
+    setSelectedIds([]);
+    getSelectedAuctionValidation(data);
     getAllParticipantDetails(data);
     getSelectedTodayAuctionDetails(data);
   };
+
   const directResetTodayAuction = () => {
     setTest(false);
     setTodayParticipantPayload(false);
+    setDisSelect(disableInitialData);
   };
 
   return (
@@ -1271,13 +1266,15 @@ const Future = () => {
                   <Box sx={{ display: "flex", gap: "5px" }}>
                     <TouchButton
                       text={"Reject Member"}
-                      onClick={() => setRejectConfirmation(true)}
+                      onClick={handleRejectionLen}
+                      disable={disableBtn.rejection}
                       error
                     />
                     <TouchButton
                       success
                       text={"Add to hall"}
-                      onClick={addMemberToHall}
+                      onClick={() => addMemberToHall("main")}
+                      disable={disableBtn.addTohallMain}
                     />
                   </Box>
                 )}
@@ -1293,7 +1290,11 @@ const Future = () => {
                   setDisSelect={setDisSelect}
                 />
                 {winnerDetails?.length === 0 && (
-                  <TouchButton text={"Submit"} onClick={handleSubmit} />
+                  <TouchButton
+                    text={"Submit"}
+                    onClick={handleSubmit}
+                    disable={disableBtn.submit}
+                  />
                 )}
               </>
             )}
@@ -1323,14 +1324,10 @@ const Future = () => {
                 {winnerDetails?.length === 0 && (
                   <Box sx={{ display: "flex", gap: "5px" }}>
                     <TouchButton
-                      text={"Reject Member"}
-                      onClick={() => setRejectConfirmation(true)}
-                      error
-                    />
-                    <TouchButton
                       success
                       text={"Add to hall"}
-                      onClick={addMemberToHall}
+                      onClick={() => addMemberToHall("lot")}
+                      disable={disableBtn.addTohallLot}
                     />
                   </Box>
                 )}
@@ -1343,6 +1340,7 @@ const Future = () => {
               resetAuctionHall={directResetTodayAuction}
               auctionTab={auctionTab}
               setSelectedTab={setSelectedTab}
+              disableBtn={disableBtn}
               selectedTab={selectedTab}
               allAuctionsHeading={allAuctionsHeading}
               byLotHeading={byLotHeading}
@@ -1350,15 +1348,29 @@ const Future = () => {
               getAllParticipants={getAllParticipants}
               setSelectedRowData={setSelectedRowData}
               selectedRowData={selectedRowData}
-              setRejectConfirmation={setRejectConfirmation}
+              setRejectConfirmation={handleRejectionLen}
               addMemberToHall={addMemberToHall}
               AuctionsHallHeading={AuctionsHallHeading}
               disSelect={disSelect}
               setDisSelect={setDisSelect}
+              selectedIds={selectedIds}
+              setSelectedIds={setSelectedIds}
               handleSubmit={handleSubmit}
+              processedRows={processedRows}
               handleWinnerDetails={() => {
                 getAuctionWinnersDetail();
                 setOpenWinner(true);
+              }}
+              getCheckboxProps={(row) => {
+                const isPaid = row.installment_dues?.some(
+                  (due) =>
+                    due.ins_approval_status === "final_level_approved" &&
+                    due.ins_due
+                );
+                return {
+                  checked: isPaid,
+                  disabled: true,
+                };
               }}
             />
           </>
@@ -1374,11 +1386,10 @@ const Future = () => {
                   borderColor: "white",
                 },
               }}
-              onClick={reset}
+              onClick={resetAuctionHall}
             >
               Back
             </Button>
-
             <div
               style={{
                 paddingTop: "27px",
@@ -1560,10 +1571,10 @@ const Future = () => {
           </>
         )}
       </Card>
-      {loadingRedux && <Loader />}
+      {(loadingRedux || loading) && <Loader />}
       <ModalComponent
         open={openWinner}
-        width={500}
+        width={600}
         title={"Winner Details"}
         rejectSubmit={winnerRejected}
         onClose={handleClose}
@@ -1769,7 +1780,7 @@ const Future = () => {
       <ModalComponent
         open={rejectConfirmation}
         width={350}
-        height={150}
+        height={"auto"}
         padding={"17px"}
         text={"Are you sure want reject this tender?"}
         title={"Reject Confirmation"}
@@ -1780,7 +1791,7 @@ const Future = () => {
       <ModalComponent
         open={removeConfirmation}
         width={350}
-        height={150}
+        height={"auto"}
         padding={"17px"}
         text={"Are you sure want remove this participant?"}
         title={"Remove Participant Confirmation"}

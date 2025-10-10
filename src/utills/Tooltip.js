@@ -16,7 +16,7 @@ const TooltipHover = ({ title, icon }) => {
             backgroundColor: "#2e3565",
             color: "#fff",
             fontSize: "10px",
-            fontFamily: "cambria",
+            fontFamily: "Cambria",
             fontWeight: "500",
             padding: "5px 10px",
             borderRadius: "4px",

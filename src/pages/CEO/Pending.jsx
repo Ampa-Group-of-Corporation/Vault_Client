@@ -14,7 +14,7 @@ import {
 export default function PendingList({ selectedData }) {
   const [selected, setSelected] = useState("Application");
   const [selectedSeries, setSelectedSeries] = useState(null);
-  const loading = useSelector((state) => state.resource.loading)
+  const loading = useSelector((state) => state.resource.loading);
   const [open, setOpen] = useState(false);
   const theme = useTheme();
   const dispatch = useDispatch();
@@ -31,16 +31,9 @@ export default function PendingList({ selectedData }) {
     { id: 2, head: "employee_name" },
     { id: 3, head: "branch" },
     { id: 4, head: "chit_id" },
-    { id: 5, head: "lot_no" },
+    ...(selected === "Payment" ? [{ id: 5, head: "lot_no" }] : []),
     { id: 6, head: "consent_letter" },
-    ...(selected === "Payment"
-      ? [
-          { id: 7, head: "prize_amount" },
-          { id: 8, head: "auction_date" },
-        ]
-      : []),
   ];
-  
 
   useEffect(() => {
     if (!getConsentForm) {
@@ -67,21 +60,19 @@ export default function PendingList({ selectedData }) {
       );
     }
   }, [dispatch, getPaymentForm]);
-  
- console.log(getPaymentForm?.data, "getPaymentForm?.data");
+
   const getPaymentFormData = getPaymentForm?.data?.map((e, index) => ({
     ...e?.application,
     consent_letter: e?.payment_consent,
-    ...e?.auctionWinner
+    ...e?.auctionWinner,
   }));
-  
-  const handleSubmit = () => {
-    console.log("selectedSeries..", selectedSeries);
-  };
+
   const handleClose = () => {
     setOpen(false);
   };
 
+  const year = new Date().getFullYear();
+  
   return (
     <Grid
       className="ceo-background"
@@ -180,12 +171,16 @@ export default function PendingList({ selectedData }) {
               }}
             >
               <h1>{selected}</h1>
-              <p>Year : 2025</p>
+              <p>Year : {year}</p>
             </div>
             <div style={{ transform: "scale(0.9)" }}>
               <TableComponent
                 heading={dataHeading}
-                rows={selected === "Application" ? getConsentForm?.data : getPaymentFormData}
+                rows={
+                  selected === "Application"
+                    ? getConsentForm?.data
+                    : getPaymentFormData
+                }
                 openModal
                 selectedData={(e) => {
                   setSelectedSeries(e);
@@ -198,13 +193,12 @@ export default function PendingList({ selectedData }) {
         </Grid>
         {open && (
           <ModalComponent
-            selectedProp="ceo_approval_form2"
+            selectedProp="ceo_consent_form"
             title={"MD Approval Form"}
             open={open}
             onClose={handleClose}
             width={"650px"}
-            onSubmit={handleSubmit}
-            selectedData={[selectedSeries,selected]}
+            selectedData={[selectedSeries, selected]}
           />
         )}
       </Grid>

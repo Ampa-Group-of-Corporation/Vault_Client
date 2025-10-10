@@ -94,7 +94,7 @@ const Proposed = () => {
               onChange={() => toggleSelection(value)}
               checked={selectedIds.includes(value)}
             />
-            <span>{serialNo}</span>
+            {/* <span>{serialNo}</span> */}
           </div>
         );
       },
@@ -131,6 +131,7 @@ const Proposed = () => {
   };
   const handleonCloseModal = () => {
     setModelCreation(false);
+    setSelectedRowData([]);
   };
 
   const handleProposedModel = (rowData) => {

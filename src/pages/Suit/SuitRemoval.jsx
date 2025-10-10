@@ -23,9 +23,6 @@ const SuitRemoval = () => {
   const loadingRedux = useSelector((state) => state.resource.loading);
   const [modelCreation, setModelCreation] = useState(false);
   const [selectedRemoval, setSelectedRemoval] = useState(false);
-    const getTransferedApplications = useSelector((state) =>
-      getResourceCode(state, "getAllTransferedApplications")
-    );
   const [currentPage, setCurrentPage] = useState(1);
   const [currentRowPage, setCurrentRowPage] = useState(5);
   const [rowsPerPage, setRowsPerPage] = useState(5);
@@ -94,16 +91,6 @@ const SuitRemoval = () => {
       );
     }
   }, [dispatch, applications]);
-
-    useEffect(() => {
-    if (!getTransferedApplications) {
-      dispatch(
-        fetchDynamicResource({
-          resourceType: "getAllTransferedApplications",
-        })
-      );
-    }
-  }, [dispatch, getTransferedApplications]);
 
 
   const getRemoval = useSelector((state) =>
@@ -308,7 +295,6 @@ const SuitRemoval = () => {
           }
           selectedProp="suitRemovalCreation"
           selectedData={selectedRemoval}
-          dropDownData={getTransferedApplications}
           width={"650px"}
           update={getRemoval}
         />

@@ -1,0 +1,161 @@
+import { useDispatch } from "react-redux";
+import {
+  createDynamicResource,
+  fetchDynamicResource,
+  updateDynamicResource,
+} from "../../redux/resourceSlice";
+import { useState } from "react";
+import Helpers from "../../utills/Helpers";
+
+export function useMDApprovalForm({
+  onClose,
+  selectedData,
+  setShowForm,
+  label,
+}) {
+  const initialMDApprovalDetails = {
+    senior_consent_letter: "",
+    admin_consent_letter: "",
+    payment_consent: "",
+    open: false,
+  };
+  const [approvalValues, setApprovalValues] = useState(
+    initialMDApprovalDetails
+  );
+  const [errorValidation, setErrorValidation] = useState({});
+  const dispatch = useDispatch();
+
+  const handleFormChange = (e) => {
+    const { name, value } = e.target;
+
+    setErrorValidation((prevErrors) => {
+      const updatedErrors = { ...prevErrors };
+      if (value && value.toString().trim() !== "") {
+        delete updatedErrors[name];
+      }
+      return updatedErrors;
+    });
+
+    setApprovalValues((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const handleOpen = () => {
+    setApprovalValues((prev) => ({
+      ...prev,
+      open: !approvalValues.open,
+    }));
+  };
+
+  const handleForwardToCeo = async () => {
+    const payload = {
+      ...(label === "Payment"
+        ? { payment_consent: approvalValues?.payment_consent }
+        : {
+            consent_letter: approvalValues?.senior_consent_letter,
+            applicant_id: selectedData?.applicant_id,
+          }),
+    };
+    const { isValid, errorValidation } = Helpers.validateAllFields(payload);
+    if (!isValid) {
+      setErrorValidation(errorValidation);
+      return;
+    }
+    const resourceType =
+      label === "Payment" ? "mdPaymentConsentForm" : "mdConsentForm";
+    try {
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: resourceType,
+          params: {
+            applicant_id: selectedData?.applicant_id,
+          },
+          data: payload,
+        })
+      );
+      if (response.payload?.data?.status === 200) {
+        onClose();
+        await fetchDynamicResource({
+          resourceType: "getAllApplications",
+        });
+        if (label === "Payment") {
+          await fetchDynamicResource({
+            resourceType: "getAllPaymentConsent",
+          });
+        } else {
+          await fetchDynamicResource({
+            resourceType: "getAllApplicationConsent",
+          });
+        }
+        setShowForm(false);
+        setApprovalValues(initialMDApprovalDetails);
+      }
+    } catch (error) {
+      console.error("An error occurred:", error);
+    }
+  };
+
+  const handleCeoApproval = async (value) => {
+    const payload = {
+      [selectedData?.[1] === "Payment" ? "md_consent_reply" : "md_consent"]:
+        approvalValues.admin_consent_letter,
+      is_consent_approved: value,
+    };
+    const { isValid, errorValidation } = Helpers.validateAllFields(payload);
+    if (!isValid) {
+      setErrorValidation(errorValidation);
+      return;
+    }
+    try {
+      const response = await dispatch(
+        updateDynamicResource({
+          resourceType:
+            selectedData?.[1] === "Payment"
+              ? "mdPaymentConsentReply"
+              : "mdConsentReply",
+          params: {
+            applicant_id: selectedData?.[0]?.applicant_id,
+          },
+          data: payload,
+          successMessage: `MD Consent ${
+            value ? "approved" : "rejected"
+          } the application form successfully`,
+        })
+      );
+      console.log(response, "response");
+      if (response.payload?.data?.status === 200) {
+        await dispatch(
+          fetchDynamicResource({
+            resourceType:
+              selectedData?.[1] === "Payment"
+                ? "getAllPaymentConsent"
+                : "getAllApplicationConsent",
+          })
+        );
+        onClose();
+        setShowForm();
+      }
+    } catch (error) {
+      console.error("An error occurred:", error);
+    }
+  };
+
+  const handleClearForm = () => {
+    setApprovalValues(initialMDApprovalDetails);
+    onClose();
+    setErrorValidation({});
+  };
+
+  return {
+    approvalValues,
+    selectedData,
+    handleFormChange,
+    handleForwardToCeo,
+    handleClearForm,
+    handleOpen,
+    handleCeoApproval,
+    errorValidation,
+  };
+}

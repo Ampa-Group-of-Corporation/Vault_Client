@@ -132,11 +132,13 @@ export default function Dues() {
     }
   }, [dispatch, getPaymentCharge]);
 
-  console.log(getPaymentCharge?.data, "getPaymentCharge");
-
-  const isWinner = application?.filter((e) => e?.is_auction_winner === true);
+  const isWinner = application?.filter(
+    (e) =>
+      e?.is_auction_winner === true 
+  );
   
   const duesHeading = [
+    { id: 1, head: "chit_id" },
     {
       id: 2,
       head: "applicant_id",
@@ -163,6 +165,8 @@ export default function Dues() {
       },
       change: () => "Due Date",
     },
+    { id: 4, head: "lot_no" },
+    { id: 5, head: "full_name", change: () => "Member Name" },
     {
       id: 6,
       head: "applicant_id",
@@ -175,9 +179,6 @@ export default function Dues() {
       },
       change: () => "Auction Number",
     },
-    { id: 3, head: "chit_id" },
-    { id: 4, head: "lot_no" },
-    { id: 5, head: "full_name", change: () => "Member Name" },
     {
       id: 7,
       head: "applicant_id",
@@ -226,8 +227,9 @@ export default function Dues() {
       head: "applicant_id",
       transform: (e) => {
         let auctionNum;
-        auctionNum = isWinner?.find((winner) => winner.applicant_id === e)
-          ?.surety_details?.final_surety_status;
+        auctionNum = isWinner?.find(
+          (winner) => winner.applicant_id === e
+        )?.surety_details?.final_surety_status;
         return Helpers.transformString(auctionNum);
       },
       change: () => "Surety Status",

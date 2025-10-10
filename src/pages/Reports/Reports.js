@@ -46,7 +46,7 @@ const Reports = () => {
               fontWeight: "600",
               fontSize: "20px",
               color: text_color,
-              fontFamily: "cambria",
+              fontFamily: "Cambria",
             }}
           >
             Reports

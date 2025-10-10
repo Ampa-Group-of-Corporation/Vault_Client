@@ -74,8 +74,9 @@ export default function Paid() {
   }, [dispatch, winnerList]);
 
   const paymentPaidHeading = [
+    { id: 1, head: "trans_id", change: () => "Transaction ID" },
     {
-      id: 1,
+      id: 2,
       head: "applicant_id",
       transform: (e) => {
         let auctionNum;
@@ -86,7 +87,7 @@ export default function Paid() {
       change: () => "Branch",
     },
     {
-      id: 1,
+      id: 3,
       head: "applicant_id",
       transform: (e) => {
         let auctionDate;
@@ -100,16 +101,15 @@ export default function Paid() {
       change: () => "Due Date",
     },
     {
-      id: 1,
+      id: 4,
       head: "trans_date",
       change: () => "Transaction Date",
       transform: (e) => {
         return moment(e).format("DD-MM-YYYY");
       },
     },
-    { id: 2, head: "trans_id", change: () => "Transaction ID" },
     {
-      id: 3,
+      id: 5,
       head: "applicant_id",
       transform: (e) => {
         let chitId;
@@ -121,7 +121,7 @@ export default function Paid() {
       change: () => "Chit ID",
     },
     {
-      id: 4,
+      id: 6,
       head: "applicant_id",
       transform: (e) => {
         let lotNo;
@@ -131,7 +131,7 @@ export default function Paid() {
       change: () => "Lot Number",
     },
     {
-      id: 5,
+      id: 7,
       head: "applicant_id",
       transform: (e) => {
         let fullName;
@@ -143,7 +143,7 @@ export default function Paid() {
       change: () => "Member Name",
     },
     {
-      id: 6,
+      id: 8,
       head: "applicant_id",
       transform: (e) => {
         let auctionNum;
@@ -155,7 +155,7 @@ export default function Paid() {
       change: () => "Auction Number",
     },
     {
-      id: 7,
+      id: 9,
       head: "applicant_id",
       transform: (e) => {
         let priceAmt;
@@ -167,7 +167,7 @@ export default function Paid() {
       change: () => "Price Amount",
     },
     {
-      id: 8,
+      id: 10,
       head: "applicant_id",
       transform: (e) => {
         let GST;
