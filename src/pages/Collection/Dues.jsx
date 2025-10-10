@@ -535,9 +535,6 @@ export default function Dues() {
     );
     return Math.round(getInsTotal - paidDueTotal);
   };
-
-  console.log(installment,"get installment...");
-
   return (
     <div>
       <Card

@@ -19,7 +19,6 @@ export function useAttributeForm({
   const [inputFields, setInputFields] = useState([{ id: 1, value: "" }]);
   const [updateDepartment, setUpdateDepartment] = useState(null);
   const [attributeUpdate, setAttributeUpdate] = useState();
-  const  [errorValidation, setErrorValidation] = useState({})
   const dispatch = useDispatch();
   let currentRole = "";
 

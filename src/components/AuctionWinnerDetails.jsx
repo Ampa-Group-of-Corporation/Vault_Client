@@ -47,25 +47,7 @@ const AuctionWinnerDetails = ({
           };
         })
     : [];
-  // const ProcessRows = auctionInstallmentSummary
-  //     .filter(
-  //       (item) =>
-  //         item.surety_type !== "undertaking" &&
-  //         item.undertaking_months >= filterMonth
-  //     )
-  //     .map((row) => {
-  //       const isPaid = row.installment_dues?.some(
-  //         (due) =>
-  //           due.ins_approval_status === "final_level_approved" && due.ins_due
-  //       );
-  //       return {
-  //         ...row,
-  //         checkboxProps: {
-  //           checked: isPaid,
-  //           disabled: true,
-  //         },
-  //       };
-  //     });
+
   return (
     <div>
       <>

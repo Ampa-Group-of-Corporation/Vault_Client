@@ -169,10 +169,7 @@ const ApplicationForm = ({
   const [error, setError] = useState(false);
   const [ErrorMessage, setErrorMessage] = useState({});
   const [editGroupCreation, setEditGroupCreation] = useState(selectedData);
-  console.log(
-    "editGroupCreation?.auction_time",
-    editGroupCreation?.auction_time
-  );
+
   const [terminationDate, setTerminationDate] = useState("");
   const [firstAuctionDate, setFirstAuctionDate] = useState("");
   const [nextAuctionDate, setNextAuctionDate] = useState("");

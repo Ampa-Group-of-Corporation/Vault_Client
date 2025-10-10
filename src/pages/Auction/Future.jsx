@@ -528,9 +528,7 @@ const Future = () => {
       Helpers.notifyError("Fill the correct amount...");
       return;
     }
-
     const winnerData = findauctionWinner();
-
     setWinner(winnerData);
     const highestBidAmount = winnerData.max;
     const sameBidParticipants = getAllParticipants.filter(
@@ -1084,7 +1082,6 @@ const Future = () => {
           resourceType: `getAllAuctions?auction_status=${text}&limit=1000`,
         })
       );
-      console.log(response, "pre response");
       const auctions = response?.payload?.data?.data || [];
       if (auctions.length === 0) {
         toast.error("No auctions available for today.");
@@ -1141,7 +1138,6 @@ const Future = () => {
       return toast.error("Please select Members ");
     }
     const payload = validateSelectedParticipants()?.map((res) => {
-      console.log(res, "response....");
       return {
         full_name: res?.full_name,
         lot_no: res?.lot_no,

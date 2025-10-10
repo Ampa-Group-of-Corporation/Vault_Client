@@ -63,7 +63,7 @@ const Dashboard = () => {
   };
   const heading = [
     {
-      id: 7,
+      id: 1,
       head: "admin_decision_date",
       transform: (e,i) => {
         return i + 1;

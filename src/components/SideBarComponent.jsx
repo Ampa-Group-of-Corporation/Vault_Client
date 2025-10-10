@@ -136,16 +136,6 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
     };
   }, []);
 
-  const handleMenuClick = (item) => {
-    console.log(item.submenu, "item.submenu");
-    if (item.submenu) {
-      setDulicateContent(item.submenu);
-      const isAlreadyOpen = selectedSubMenu.length === item.submenu.length;
-      if (!isAlreadyOpen) {
-        setSelectedSubMenu(item.submenu);
-      }
-    }
-  };
 
   const popoverContentStyle = {
     height: 40,

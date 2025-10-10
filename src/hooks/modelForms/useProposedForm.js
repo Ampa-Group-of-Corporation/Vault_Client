@@ -2,7 +2,6 @@ import { useDispatch } from "react-redux";
 import { createDynamicResource } from "../../redux/resourceSlice";
 import dayjs from "dayjs";
 import { useState } from "react";
-import { Help } from "@mui/icons-material";
 import Helpers from "../../utills/Helpers";
 
 export function useProposedForm({ onClose, update }) {
