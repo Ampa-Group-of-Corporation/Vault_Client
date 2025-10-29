@@ -11288,7 +11288,7 @@ const ApplicationForm = ({
                       {pathname == "/hr" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <DateComponent
-                            label={"Birthday"}
+                            label={"Date of birth"}
                             name={"dob"}
                             value={newHrData?.dob}
                             onChange={handleInputChange}

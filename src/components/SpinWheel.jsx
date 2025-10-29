@@ -138,23 +138,40 @@ const SpinWheel = ({ userList, onSubmit, spinStyle, onClick, closeModale }) => {
             background: background_color,
             backdropFilter: "blur(10px)",
             width: "100%",
-            height: "90vh",
+            maxHeight: "90vh",
             padding: 1.1,
             margin: "1px auto",
-            scrollbarWidth: "none",
-            msOverflowStyle: "none",
+            overflowY: "auto",
+            overflowX: "hidden",
+            scrollbarWidth: "thin",
+            scrollbarColor: "rgba(255,255,255,0.3) transparent",
             "&::-webkit-scrollbar": {
-              width: "0px",
+              width: "8px",
             },
-            "@media (max-width:1280px)": {
-              overflowY: "scroll",
+            "&::-webkit-scrollbar-track": {
+              background: "transparent",
+            },
+            "&::-webkit-scrollbar-thumb": {
+              background: "rgba(255,255,255,0.3)",
+              borderRadius: "10px",
+              "&:hover": {
+                background: "rgba(255,255,255,0.5)",
+              },
             },
           }}
           style={{ ...spinStyle }}
         >
           <Grid container spacing={2}>
             <div className="close-icon-wrapper">
-              <RiCloseLargeFill size={30} color="red" onClick={handleClose} />
+              <RiCloseLargeFill
+                size={20}
+                color="red"
+                onClick={handleClose}
+                style={{
+                  boxShadow: "0px 1px 1px #000000",
+                  borderRadius: "10%",
+                }}
+              />
             </div>
             <Grid item xl={6} lg={6} md={12} sm={12} xs={12}>
               <div
@@ -169,7 +186,7 @@ const SpinWheel = ({ userList, onSubmit, spinStyle, onClick, closeModale }) => {
                     display: "flex",
                     flexDirection: { xs: "column", md: "row" },
                     alignItems: "center",
-                    gap: { xs: 2, md: "2.25rem" },
+                    gap: { xs: 2, md: "0.5rem" },
                     width: "100%",
                     justifyContent: "center",
                   }}
@@ -492,7 +509,7 @@ const SpinWheel = ({ userList, onSubmit, spinStyle, onClick, closeModale }) => {
                   />
                 </Grid>
                 <Grid item xl={12} lg={12} md={12} sm={12} xs={12} m={1} mt={2}>
-                  <div style={{ float: "right", padding: 5 }}>
+                  <div style={{ padding: 5 }}>
                     {winner && (
                       <SubmitButton
                         text={"Submit"}
