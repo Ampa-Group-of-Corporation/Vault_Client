@@ -43,6 +43,11 @@ const DateComponent = ({
       fontFamily:"Cambria",
       WebkitTextFillColor: "#ffffff !important",
     },
+    ".css-qa7bje-MuiButtonBase-root-MuiPickersDay-root": {
+      color: "#e5e5e5",
+      fontWeight: "500",
+      fontFamily:"Cambria",
+    },
     ".MuiStack-root": {
       paddingTop: "2px",
     },
@@ -57,43 +62,43 @@ const DateComponent = ({
     },
   };
 
-  const popperStyles = {
+    const popperStyles = {
     "& .MuiPaper-root": {
       backgroundColor: "rgba(255, 255, 255, 0.13)",
       color: "#fff",
       borderRadius: "1px",
       padding: "10px",
       backdropFilter: "blur(10px)",
-          font:"Garet",
-
+      fontFamily: "Garet",
     },
     "& .MuiSvgIcon-root": {
       color: "#e5e5e5",
     },
-    "& .css-rhmlg1-MuiTypography-root-MuiDayCalendar-weekDayLabel": {
+    "& .MuiDayCalendar-weekDayLabel": {
       color: "rgb(228, 187, 109)",
-      fontFamily:"Garet",
-      fontWeight:"600"
+      fontFamily: "Garet",
+      fontWeight: "600",
     },
-    "& .css-1wy8uaa-MuiButtonBase-root-MuiPickersDay-root": {
-      color: "#e5e5e5",
-      fontWeight: "500",
-      fontFamily:"Cambria",
+    "& .MuiPickersDay-root": {
+      color: "#fff", 
+      fontWeight: 500,
+      fontFamily: "Cambria",
+    },
+    "& .MuiPickersDay-root.Mui-selected": {
+      backgroundColor: "rgb(228, 187, 109)", 
+      color: "#000",
     },
     "& .MuiPickersDay-root.Mui-disabled": {
-      color: "#ffffff",
-      WebkitTextFillColor: "#ffffff",
+      color: "#ffffff80",
+      WebkitTextFillColor: "#ffffff80",
     },
-    // "& .css-23p0if-MuiButtonBase-root-MuiPickersDay-root:not(.Mui-selected)": {
-    //   color: "#ffffff",
-    //   border:"1px rgb(228, 187, 109)",
-    //   borderRadius:"50%"
-    // },
-    "& .css-dplwbx-MuiPickersCalendarHeader-label": {
-    marginRight: 6,
-    fontFamily: 'Garet',
-}
+    "& .MuiPickersCalendarHeader-label": {
+      marginRight: 6,
+      fontFamily: "Garet",
+      color: "#fff",
+    },
   };
+
   const handleChange = (date) => {
     const dateValue = date?.toISOString();
     onChange({

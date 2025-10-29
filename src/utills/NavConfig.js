@@ -7,6 +7,7 @@ import { RiSecurePaymentFill, RiDeviceRecoverLine } from "react-icons/ri";
 import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
 import Cookies from "universal-cookie";
 import local from "../utills/LocalDatabase"
+import { Support } from "@mui/icons-material";
 
 const cookies = new Cookies();
 const role = cookies.get("emp_role");
@@ -72,6 +73,7 @@ const auctionRoute = [
   },
 ];
 
+
 const hrRoute = [
   {
     id: 2,
@@ -98,6 +100,7 @@ const paymentRoute = [
   },
 ];
 
+
 const adminRoute = [
   {
     id: 7,
@@ -112,6 +115,7 @@ const adminRoute = [
     ],
   },
 ];
+
 
 const filterRoutesByRole = (role, roleMap) => {
   return Object.keys(roleMap)
@@ -142,7 +146,7 @@ const roleToRouteMap = {
       ...suitRecoveryRoute,
       ...auctionRoute,
       // ...individualRoute,
-      ...paymentRoute
+      ...paymentRoute,
     ],
   },
   collection: {
@@ -220,5 +224,11 @@ export const navItems = [
     route: "/banking",
     name: "Banking",
     icon: <AccountBalanceIcon />,
+  },
+  {
+    id: 5,
+    route: "/technical",
+    name: "Technical Support",
+    icon: <Support />,
   },
 ];

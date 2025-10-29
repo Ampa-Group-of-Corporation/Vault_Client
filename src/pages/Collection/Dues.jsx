@@ -212,45 +212,45 @@ export default function Dues() {
   // ];
 
   const getCommonHead = (withCheckbox = true) => {
-    const base = [
-      { id: 2, head: "branch" },
-      { id: 3, head: "chit_id" },
-      { id: 4, head: "lot_no" },
-      { id: 5, head: "full_name", change: () => "Member Name" },
-    ];
-
-    if (!withCheckbox) return base;
-
-    return [
-      {
-        id: 1,
-        head: "id",
-        change: () => (
-          <div onClick={(event) => event.stopPropagation()}>
-            <Checkbox
-              sx={{ color: "white" }}
-              onChange={toggleSelectionAll}
-              checked={
-                selectedIds.length === filteredIds.length &&
-                filteredIds.length > 0
-              }
-            />
-            <span>Select</span>
-          </div>
-        ),
-        transform: (value) => (
-          <div onClick={(event) => event.stopPropagation()}>
-            <Checkbox
-              sx={{ color: "white" }}
-              onChange={() => toggleSelection(value)}
-              checked={selectedIds.includes(value)}
-            />
-          </div>
-        ),
-      },
-      ...base,
-    ];
-  };
+  const base = [
+    { id: 2, head: "branch" },
+    { id: 3, head: "chit_id" },
+    { id: 4, head: "lot_no" },
+    { id: 5, head: "full_name", change: () => "Member Name" },
+  ];
+ 
+  if (!withCheckbox) return base;
+ 
+  return [
+    {
+      id: 1,
+      head: "S.No",
+      change: () => (
+        <div onClick={(event) => event.stopPropagation()}>
+          <Checkbox
+            sx={{ color: "white" }}
+            onChange={toggleSelectionAll}
+            checked={
+              selectedIds.length === filteredIds.length &&
+              filteredIds.length > 0
+            }
+          />
+          <span>Select</span>
+        </div>
+      ),
+      transform: (value) => (
+        <div onClick={(event) => event.stopPropagation()}>
+          <Checkbox
+            sx={{ color: "white" }}
+            onChange={() => toggleSelection(value)}
+            checked={selectedIds.includes(value)}
+          />
+        </div>
+      ),
+    },
+    ...base,
+  ];
+};
   const app_transfer_head = [
     ...getCommonHead(false),
     { id: 6, head: "ins_no" },

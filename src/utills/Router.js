@@ -38,6 +38,8 @@ import IndividualPaid from "../pages/Individual/Charge";
 import Banking from "../pages/Banking/Banking";
 import LegalIssue from "../pages/CEO/LegalIssue";
 import Reports from "../pages/Reports/Reports";
+import SpinWheel from "../components/SpinWheel";
+import TechnicalCard from "../pages/TechnicalSupport/Technical";
 
 const buildPrivateRoute = (path, element, allowedRoles) => ({
   path,
@@ -65,6 +67,7 @@ const Router = () => {
         { path: "/ceo/business", element: <Business /> },
         { path: "/ceo/legalissue", element: <LegalIssue /> },
         { path: "/banking", element: <Banking /> },
+        { path: "/technical", element: <TechnicalCard /> },
 
         buildPrivateRoute("development/application", <Application />, [
           ...local.development,
@@ -96,6 +99,13 @@ const Router = () => {
           ...local.adminResource,
         ]),
         buildPrivateRoute("development/reports", <Reports />, [
+          ...local.development,
+          ...local.individual,
+          ...local.collection,
+          ...local.auction,
+          ...local.adminResource,
+        ]),
+         buildPrivateRoute("development/SpinWheel", <SpinWheel />, [
           ...local.development,
           ...local.individual,
           ...local.collection,

@@ -116,6 +116,7 @@ const Future = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [currentRowPage, setCurrentRowPage] = useState(5);
   const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [disabledTabs, setDisabledTabs] = useState([]);
 
   const handleCurrentPage = (currentPage) => {
     setCurrentPage(currentPage);
@@ -132,6 +133,27 @@ const Future = () => {
     setRowsPerPage(newRowsPerPage);
     setCurrentPage(1);
     handleCurrentRowPage(newRowsPerPage);
+  };
+
+  const handleTabChange = (tabId) => {
+    if (disabledTabs.includes(tabId)) {
+      toast.warning("This tab is currently disabled");
+      return;
+    }
+    setSelectedTab(tabId);
+  };
+
+  const getTabStyles = () => {
+    return {
+      "& .MuiTab-root:nth-of-type(1)": {
+        opacity: disabledTabs.includes(0) ? 0.4 : 1,
+        pointerEvents: disabledTabs.includes(0) ? "none" : "auto",
+      },
+      "& .MuiTab-root:nth-of-type(3)": {
+        opacity: disabledTabs.includes(2) ? 0.4 : 1,
+        pointerEvents: disabledTabs.includes(2) ? "none" : "auto",
+      },
+    };
   };
 
   const heading = [
@@ -194,10 +216,28 @@ const Future = () => {
     setSelectedTab(selectedTab);
   }, [selectedTab]);
   const byLotHeading = [
+    // {
+    //   id: 1,
+    //   head: "_id",
+    //   change: (e) => "S.No",
+    // },
     {
       id: 1,
       head: "_id",
-      change: (e) => "S.No",
+      transform: (e, i) => {
+        return i + 1;
+      },
+      change: () => {
+        return "S.No";
+      },
+      transform: (value, index) => {
+        const serialNo = (currentPage - 1) * currentRowPage + index + 1;
+        return (
+          <div onClick={(event) => event.stopPropagation()}>
+            <span>{serialNo}</span>
+          </div>
+        );
+      },
     },
     { id: 2, head: "applicant_id" },
     { id: 3, head: "chit_id" },
@@ -469,7 +509,25 @@ const Future = () => {
   };
 
   const AuctionsHallHeading = [
-    { id: 1, head: "participant_id", change: (e) => "S.No" },
+    // { id: 1, head: "participant_id", change: (e) => "S.No" },
+    {
+      id: 1,
+      head: "participant_id",
+      transform: (e, i) => {
+        return i + 1;
+      },
+      change: () => {
+        return "S.No";
+      },
+      transform: (value, index) => {
+        const serialNo = (currentPage - 1) * currentRowPage + index + 1;
+        return (
+          <div onClick={(event) => event.stopPropagation()}>
+            <span>{serialNo}</span>
+          </div>
+        );
+      },
+    },
     { id: 5, head: "applicant_id" },
     { id: 3, head: "chit_id" },
     { id: 4, head: "auction_no" },
@@ -603,9 +661,11 @@ const Future = () => {
       toast.error("No winner selected.");
       return;
     }
-    const calCompanyCommission = Math.round(
-      Number((activeWinner?.amount * 5) / 100)
-    );
+    const isByLot = activeWinner?.is_by_lot || false;
+
+    const calCompanyCommission = isByLot
+      ? Number(activeWinner?.bid_amount || 0)
+      : Math.round(Number((activeWinner?.amount * 5) / 100));
 
     const installmentRes = auctionInstallmentSummary?.filter(
       (r) => r?.applicant_id === activeWinner.applicant_id
@@ -622,11 +682,19 @@ const Future = () => {
       ...participant,
       is_winner: participant?.applicant_id === activeWinner.applicant_id,
     }));
-    const totalDividend = Math.round(
-      activeWinner?.bid_amount - calCompanyCommission
-    );
-    const lot_no = selectedAuction?.lot_no || activeWinner?.lot_no || "";
+    const totalDividend = isByLot
+      ? Math.round(
+          Number(activeWinner?.amount) - Number(activeWinner?.bid_amount)
+        )
+      : Math.round(Number(activeWinner?.bid_amount) - calCompanyCommission);
 
+    console.log("isByLot:", isByLot);
+    console.log("bid_amount:", activeWinner?.bid_amount);
+    console.log("amount:", activeWinner?.amount);
+    console.log("calCompanyCommission:", calCompanyCommission);
+    console.log("totalDividend:", totalDividend);
+
+    const lot_no = selectedAuction?.lot_no || activeWinner?.lot_no || "";
     const payload = {
       participant_details: updatedParticipants,
       ...activeWinner,
@@ -638,9 +706,8 @@ const Future = () => {
       company_commission: calCompanyCommission,
       total_dividend: totalDividend,
       dividend_per_person: Math.round(
-        totalDividend / todayAuctionBidAmount?.groupDetails?.member
+        totalDividend / (todayAuctionBidAmount?.groupDetails?.member )
       ),
-
       updated_by: role,
       ins_due,
       net_dividend: totalDividend,
@@ -1170,6 +1237,11 @@ const Future = () => {
         toast.success("Member Moved successfully");
         setSelectedRowData([]);
         setDisSelect(true);
+        if (selectedTab === 0) {
+          setDisabledTabs([2]);
+        } else if (selectedTab === 2) {
+          setDisabledTabs([0]);
+        }
         setSelectedTab(1);
         getAllParticipantDetails(todayParticipantPayload);
         if (value === "main") {
@@ -1234,11 +1306,13 @@ const Future = () => {
                 flexWrap: "wrap",
               }}
             >
-              <TabComponent
-                data={auctionTab}
-                setSelected={setSelectedTab}
-                selected={selectedTab}
-              />
+              <Box sx={getTabStyles()}>
+                <TabComponent
+                  data={auctionTab}
+                  setSelected={handleTabChange}
+                  selected={selectedTab}
+                />
+              </Box>
               <Box>
                 <TouchButton
                   success
@@ -1288,6 +1362,12 @@ const Future = () => {
                   rows={getAllParticipants}
                   disSelect={disSelect}
                   setDisSelect={setDisSelect}
+                  getTotalPage={handleCurrentPage}
+                  getTotalRowPage={handleCurrentRowPage}
+                  onPageChange={handlePageChange}
+                  onRowsPerPageChange={handleRowsPerPageChange}
+                  initialCurrentPage={currentPage}
+                  initialRowsPerPage={rowsPerPage}
                 />
                 {winnerDetails?.length === 0 && (
                   <TouchButton
@@ -1309,6 +1389,12 @@ const Future = () => {
                   selectedCheckRowData={selectedRowData}
                   setDisSelect={setDisSelect}
                   checkString={"applicant_id"}
+                  getTotalPage={handleCurrentPage}
+                  getTotalRowPage={handleCurrentRowPage}
+                  onPageChange={handlePageChange}
+                  onRowsPerPageChange={handleRowsPerPageChange}
+                  initialCurrentPage={currentPage}
+                  initialRowsPerPage={rowsPerPage}
                   getCheckboxProps={(row) => {
                     const isPaid = row.installment_dues?.some(
                       (due) =>
@@ -1496,6 +1582,7 @@ const Future = () => {
               heading={heading}
               rows={todayAuctionFilterData}
               openModal
+              checkedArray={selectedIds}
               selectedData={getSelectedParticipantPayload}
               getTotalPage={handleCurrentPage}
               getTotalRowPage={handleCurrentRowPage}
