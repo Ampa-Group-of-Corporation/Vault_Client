@@ -24,7 +24,7 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
   const outSideRef = useRef(null);
   const hideTimeoutRef = useRef(null);
   const [dulicateContent, setDulicateContent] = useState([]);
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(false);
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
   const navigation = useNavigate();
@@ -33,11 +33,12 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
   let logoutTimer;
 
   const logout = async () => {
-    setLoading(true)
+    setLoading(true);
     try {
       const currentUser = auth.currentUser;
       if (!currentUser) {
         console.error("No current user is logged in");
+        navigation("/login");
         return;
       }
       const idToken = await currentUser.getIdToken(true);
@@ -50,16 +51,16 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
 
       if (response.status === 200) {
         await auth.signOut();
-        cookies.remove("emp_role");
-        cookies.remove("department");
-        cookies.remove("emp_id");
+        Object.keys(cookies.getAll()).forEach((cookieName) => {
+          cookies.remove(cookieName, { path: "/" });
+        });
         localStorage.removeItem("logoutExpiry");
         navigation("/login");
-        setLoading(false)
       }
     } catch (error) {
       console.log("Front end error during logout...", error);
-      setLoading(false)
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -136,7 +137,6 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
     };
   }, []);
 
-
   const popoverContentStyle = {
     height: 40,
     color: "#b1d0e0",
@@ -145,7 +145,7 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
 
   return (
     <div>
-      {loading && <Loader/>}
+      {loading && <Loader />}
       {isSidebarVisible && (
         <div
           style={{ position: "relative", borderRadius: "20px" }}
@@ -253,7 +253,10 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
                           scrollTop={scrollTop}
                           dulicateContent={dulicateContent}
                           setSelectedSubMenu={setSelectedSubMenu}
-                          popHoverStyle={{ textAlign: "left", marginLeft: "15px" }}
+                          popHoverStyle={{
+                            textAlign: "left",
+                            marginLeft: "15px",
+                          }}
                           activeIcon={
                             <Link
                               to={item.route}

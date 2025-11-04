@@ -42,7 +42,6 @@ const InputComponent = ({
   test_id,
   errorTextColor,
   errorMessage,
-  backDel,
 }) => {
   const [isvisible, setIsVisible] = useState(false);
   const [localError, setLocalError] = useState(null);
@@ -54,14 +53,24 @@ const InputComponent = ({
   const passwordValidation = /^[a-zA-Z]{6}$/;
 
   const handleKeyDown = (event) => {
-    if (backDel && (event.key === "Backspace" || event.key === "Delete")) {
-      const cursorPosition = event.target.selectionStart;
-      const inputLength = event.target.value.length;
+    const { key, target } = event;
 
-      if (cursorPosition < inputLength && event.key === "Backspace") {
-        event.preventDefault();
-      }
-      if (event.key === "Delete" && cursorPosition < inputLength) {
+    // Allow full edit control for numbers
+    if (number && maxLength) {
+      const { value, selectionStart, selectionEnd } = target;
+      const isNumberKey = /^[0-9]$/.test(key);
+
+      // Check if we are replacing (highlighted) text
+      const isReplacing = selectionEnd > selectionStart;
+
+      // Prevent typing extra digit only if not replacing and already at max length
+      if (
+        isNumberKey &&
+        !isReplacing &&
+        value.length >= maxLength &&
+        !event.ctrlKey &&
+        !event.metaKey
+      ) {
         event.preventDefault();
       }
     }
@@ -82,6 +91,7 @@ const InputComponent = ({
 
     let validationError = null;
 
+    // Aadhaar validation
     if (adhar) {
       value = value?.replace(/[^0-9]/g, "").slice(0, 12);
       if (value.length !== 12) {
@@ -94,35 +104,42 @@ const InputComponent = ({
       value = parts.join(" ");
     }
 
+    // Capitalize first letter
     if (capital) {
       value = value?.charAt(0).toUpperCase() + value.slice(1);
     }
 
+    // Number input
     if (number) {
       value = value.replace(/[^0-9]/g, "");
 
+      // Hard limit to maxLength
       if (maxLength && value.length > maxLength) {
         value = value.slice(0, maxLength);
       }
 
-      if (maxLength && value.length < maxLength && value.length > 0) {
+      // Validation message logic
+      if (maxLength && value.length > 0 && value.length < maxLength) {
         validationError = `Number must be ${maxLength} digits long`;
-      }
-
-      if (minLength && value.length < minLength && value.length > 0) {
+      } else if (minLength && value.length > 0 && value.length < minLength) {
         validationError = `Number must be at least ${minLength} digits long`;
+      } else {
+        validationError = null;
       }
     }
 
+    // Percent validation
     if (percent) {
       value = value.replace(/[^0-9.]/g, "");
       value = value.replace(/(\..*)\./g, "$1");
     }
 
+    // Letters only
     if (letter) {
       value = value?.replace(/[^a-zA-Z\s\.\,\-\']/g, "");
     }
 
+    // PAN validation
     if (pan) {
       const panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
       value = value
@@ -137,10 +154,12 @@ const InputComponent = ({
       }
     }
 
+    // Email validation
     if (email && value.length > 0 && !emailValidation.test(value)) {
       validationError = errorText || "Invalid email format";
     }
 
+    // Password validation
     if (password) {
       if (!passwordValidation.test(value)) {
         if (value.length === 5) {

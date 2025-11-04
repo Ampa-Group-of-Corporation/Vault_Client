@@ -61,10 +61,11 @@ const Dashboard = () => {
     setSelectedSeries(data);
     setSelectedAdmin(data);
   };
+
   const heading = [
     {
       id: 1,
-      head: "admin_decision_date",
+      head: "updatedAt",
       transform: (e,i) => {
         return i + 1;
       },

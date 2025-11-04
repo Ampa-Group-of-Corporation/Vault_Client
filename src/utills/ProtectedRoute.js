@@ -1,22 +1,24 @@
 import { useEffect, useState } from "react";
-import { Navigate, Outlet } from "react-router-dom";
-import { auth } from "./firebase_config"; 
+import { Navigate } from "react-router-dom";
 import DashboardLayout from "../pages/DashboardLayout";
 import Loader from "../components/loader/Loader";
+import Cookies from "universal-cookie";
 
 const ProtectedRoute = () => {
-  const [isAuthenticated, setIsAuthenticated] = useState(null);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const cookies = new Cookies();
+  const emp_id = cookies.get("emp_id");
 
   useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged((user) => {
-      setIsAuthenticated(!!user); 
-    });
+    if (emp_id) {
+      setIsAuthenticated(true);
+    } else {
+      setIsAuthenticated(false);
+    }
+  }, [emp_id]);
 
-    return unsubscribe;
-  }, []);
+  if (isAuthenticated === false) return <Loader />;
 
-  if (isAuthenticated === null) return <Loader/>;
-
-  return isAuthenticated ?  <DashboardLayout /> : <Navigate to="/login" replace />;
+  return isAuthenticated ? <DashboardLayout /> : <Navigate to="/login" replace />
 };
 export default ProtectedRoute;

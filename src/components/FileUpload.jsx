@@ -152,6 +152,7 @@ const FileUpload = ({
     "Others Document": "others_document",
     "Surety Attachment": "surety_attachment",
     "Document Upload": "document_upload",
+    "GST Document": "gst_doc"
   };
   return (
     <Grid container spacing={3} justifyContent="center">
