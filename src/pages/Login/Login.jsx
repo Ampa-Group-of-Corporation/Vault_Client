@@ -87,7 +87,7 @@ const Login = () => {
         sameSite: "strict",
         maxAge: 60 * 60 * 8, // 8 hours
       };
-
+      
       if (response.status === 200) {
         cookies.set("emp_role", response.data.emp_role, cookieOptions);
         cookies.set("department", response.data.department, cookieOptions);
@@ -96,6 +96,7 @@ const Login = () => {
         cookies.set("emp_rights", response.data.emp_rights, cookieOptions);
         cookies.set("emp_id", response.data.emp_id, cookieOptions);
         cookies.set("emp_name", response.data.full_name, cookieOptions);
+        cookies.set("branch", response.data.branch, cookieOptions)
         setEmpRole(response.data);
         setLoading(false)
       }

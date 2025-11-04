@@ -25,6 +25,11 @@ import Helpers from "../../utills/Helpers";
 import { generateReceiptPDF } from "../../utills/templates/individualChargeReceipt";
 import { collectionReceiptPDF } from "../../utills/templates/collectionAmountReceipt";
 import { passbookReceiptPDF } from "../../utills/templates/passBookReceipt";
+import {
+  generatePreviewPages,
+  ledgerReceiptPDF,
+} from "../../utills/templates/ledgerReceipt";
+import { generateFutureClosedGroupSummaryPDF } from "../../utills/templates/GroupSummary";
 
 const tableHeading = [
   { id: 1, name: "All" },
@@ -90,7 +95,6 @@ const app_subscribe_head = [
 ];
 
 const app_brs_head = [
-
   { id: 2, head: "receipt_no" },
   { id: 3, head: "chit_id" },
   { id: 4, head: "lot_no" },
@@ -147,6 +151,1006 @@ const app_indivual_charges_head = [
   { id: 6, head: "indiv_charge_status", change: () => "Charge Status" },
 ];
 
+const sampleChitData = {
+  // Page 1 Information
+  branch: "Puducherry",
+  commencementDate: "18.12.2023",
+  terminationDate: "18.02.2028",
+  subscription: "100000",
+  groupNo: "MC50L/2023/0001",
+  duration: "50",
+  subscriberNo: "33",
+  ticketsTaken: "1",
+  chitAmount: "5000000",
+  subscriberName: "John Doe",
+  subscriberAddress:
+    "13,Thirumurugan Street,Puducherry,Puducherry,Puducherry,605011",
+  registrationNo: "88/2023 - 18.12.2023",
+  registrationOffice: "Deputy Registrar of Chits, Mayiladuturai",
+
+  // Transaction data
+  transactions: [
+    {
+      date: "18.01.2024",
+      no: "1",
+      account: "SUB",
+      subscription: "100000",
+      dividend: "0",
+      interest: "100000",
+      received: "0",
+      total: "0",
+      balance: "100000",
+      voucher: "3742800",
+    },
+    {
+      date: "18.01.2024",
+      no: "2",
+      account: "SUB",
+      subscription: "100000",
+      dividend: "0",
+      interest: "100000",
+      received: "0",
+      total: "0",
+      balance: "200000",
+      voucher: "3742934",
+    },
+    {
+      date: "18.01.2024",
+      no: "3",
+      account: "DIV",
+      subscription: "0",
+      dividend: "25000",
+      interest: "0",
+      received: "0",
+      total: "0",
+      balance: "175000",
+      voucher: "3742869",
+    },
+    {
+      date: "18.02.2024",
+      no: "4",
+      account: "SUB",
+      subscription: "100000",
+      dividend: "0",
+      interest: "100000",
+      received: "0",
+      total: "0",
+      balance: "275000",
+      voucher: "3743001",
+    },
+    {
+      date: "18.02.2024",
+      no: "5",
+      account: "DIV",
+      subscription: "0",
+      dividend: "25000",
+      interest: "0",
+      received: "0",
+      total: "0",
+      balance: "250000",
+      voucher: "3743050",
+    },
+    {
+      date: "18.01.2024",
+      no: "1",
+      account: "SUB",
+      subscription: "100000",
+      dividend: "0",
+      interest: "100000",
+      received: "0",
+      total: "0",
+      balance: "100000",
+      voucher: "3742800",
+    },
+    {
+      date: "18.01.2024",
+      no: "2",
+      account: "SUB",
+      subscription: "100000",
+      dividend: "0",
+      interest: "100000",
+      received: "0",
+      total: "0",
+      balance: "200000",
+      voucher: "3742934",
+    },
+    {
+      date: "18.01.2024",
+      no: "3",
+      account: "DIV",
+      subscription: "0",
+      dividend: "25000",
+      interest: "0",
+      received: "0",
+      total: "0",
+      balance: "175000",
+      voucher: "3742869",
+    },
+    {
+      date: "18.02.2024",
+      no: "4",
+      account: "SUB",
+      subscription: "100000",
+      dividend: "0",
+      interest: "100000",
+      received: "0",
+      total: "0",
+      balance: "275000",
+      voucher: "3743001",
+    },
+    {
+      date: "18.02.2024",
+      no: "5",
+      account: "DIV",
+      subscription: "0",
+      dividend: "25000",
+      interest: "0",
+      received: "0",
+      total: "0",
+      balance: "250000",
+      voucher: "3743050",
+    },
+  ],
+
+  footer: {
+    closingBalance: "925000",
+    totalSubscription: "725000",
+    totalDividend: "200000",
+    totalInterest: "725000",
+    excessAmount: "0",
+  },
+};
+
+// Sample data for passbook (shorter format)
+export const samplePassbookData = {
+  subscriberInfo: {
+    ticketNo: "MC3L/2023/0004",
+    name: "Mr. Motcha Raju.I",
+    branch: "Puducherry",
+    chitId: "16",
+  },
+
+  transactions: [
+    {
+      date: "12.02.2024",
+      installment: "1",
+      particulars: "SUB",
+      receiptNo: "3755647",
+      subscription: "10000",
+      dividend: "0",
+      received: "0",
+      total: "10000",
+    },
+    {
+      date: "15.03.2024",
+      installment: "2",
+      particulars: "SUB",
+      receiptNo: "3772507",
+      subscription: "10000",
+      dividend: "0",
+      received: "0",
+      total: "20000",
+    },
+    {
+      date: "19.03.2024",
+      installment: "3",
+      particulars: "DIV",
+      receiptNo: "3774546",
+      subscription: "0",
+      dividend: "2500",
+      received: "0",
+      total: "22500",
+    },
+    {
+      date: "20.04.2024",
+      installment: "3",
+      particulars: "SUB",
+      receiptNo: "3787821",
+      subscription: "7500",
+      dividend: "0",
+      received: "0",
+      total: "30000",
+    },
+    {
+      date: "20.04.2024",
+      installment: "4",
+      particulars: "DIV",
+      receiptNo: "3788126",
+      subscription: "0",
+      dividend: "2500",
+      received: "0",
+      total: "32500",
+    },
+    {
+      date: "18.05.2024",
+      installment: "4",
+      particulars: "SUB",
+      receiptNo: "3798866",
+      subscription: "7500",
+      dividend: "0",
+      received: "0",
+      total: "40000",
+    },
+    {
+      date: "20.05.2024",
+      installment: "5",
+      particulars: "DIV",
+      receiptNo: "3799578",
+      subscription: "0",
+      dividend: "2500",
+      received: "0",
+      total: "42500",
+    },
+    {
+      date: "14.06.2024",
+      installment: "5",
+      particulars: "SUB",
+      receiptNo: "3807607",
+      subscription: "7500",
+      dividend: "0",
+      received: "0",
+      total: "50000",
+    },
+    {
+      date: "19.06.2024",
+      installment: "6",
+      particulars: "DIV",
+      receiptNo: "3809468",
+      subscription: "0",
+      dividend: "1867",
+      received: "0",
+      total: "51867",
+    },
+    {
+      date: "03.07.2024",
+      installment: "6",
+      particulars: "Prize Amount Paid - MC Debt Transferred To Future Dues",
+      receiptNo: "3813857",
+      subscription: "0",
+      dividend: "0",
+      received: "229000",
+      total: "248133",
+    },
+    {
+      date: "18.07.2024",
+      installment: "6",
+      particulars: "SUB",
+      receiptNo: "3818922",
+      subscription: "8133",
+      dividend: "0",
+      received: "0",
+      total: "240000",
+    },
+    {
+      date: "19.07.2024",
+      installment: "7",
+      particulars: "DIV",
+      receiptNo: "3819352",
+      subscription: "0",
+      dividend: "867",
+      received: "0",
+      total: "239133",
+    },
+    {
+      date: "19.08.2024",
+      installment: "7",
+      particulars: "SUB",
+      receiptNo: "3827292",
+      subscription: "9133",
+      dividend: "0",
+      received: "0",
+      total: "230000",
+    },
+    {
+      date: "19.08.2024",
+      installment: "8",
+      particulars: "DIV",
+      receiptNo: "3827520",
+      subscription: "0",
+      dividend: "1017",
+      received: "0",
+      total: "228983",
+    },
+    {
+      date: "19.09.2024",
+      installment: "8",
+      particulars: "SUB",
+      receiptNo: "3839324",
+      subscription: "8983",
+      dividend: "0",
+      received: "0",
+      total: "220000",
+    },
+    {
+      date: "19.09.2024",
+      installment: "9",
+      particulars: "DIV",
+      receiptNo: "3839519",
+      subscription: "0",
+      dividend: "700",
+      received: "0",
+      total: "219300",
+    },
+    {
+      date: "10.10.2024",
+      installment: "9,10,11,12,13,14,15",
+      particulars: "SUB",
+      receiptNo: "3848624",
+      subscription: "190000",
+      dividend: "0",
+      received: "0",
+      total: "29300",
+    },
+    {
+      date: "14.10.2024",
+      installment: "",
+      particulars: "SUB",
+      receiptNo: "3848953",
+      subscription: "29300",
+      dividend: "0",
+      received: "0",
+      total: "0",
+    },
+    {
+      date: "19.10.2024",
+      installment: "10",
+      particulars: "DIV",
+      receiptNo: "3853283",
+      subscription: "0",
+      dividend: "333",
+      received: "0",
+      total: "-333",
+    },
+    {
+      date: "19.11.2024",
+      installment: "11",
+      particulars: "DIV",
+      receiptNo: "3866677",
+      subscription: "0",
+      dividend: "167",
+      received: "0",
+      total: "-500",
+    },
+    {
+      date: "19.12.2024",
+      installment: "12",
+      particulars: "DIV",
+      receiptNo: "3880577",
+      subscription: "0",
+      dividend: "167",
+      received: "0",
+      total: "-667",
+    },
+    {
+      date: "20.01.2025",
+      installment: "13",
+      particulars: "DIV",
+      receiptNo: "3893475",
+      subscription: "0",
+      dividend: "167",
+      received: "0",
+      total: "-834",
+    },
+    {
+      date: "19.02.2025",
+      installment: "14",
+      particulars: "DIV",
+      receiptNo: "3908000",
+      subscription: "0",
+      dividend: "500",
+      received: "0",
+      total: "-1334",
+    },
+    {
+      date: "19.03.2025",
+      installment: "15",
+      particulars: "DIV",
+      receiptNo: "3926332",
+      subscription: "0",
+      dividend: "333",
+      received: "0",
+      total: "-1667",
+    },
+    {
+      date: "24.03.2025",
+      installment: "-1",
+      particulars: "Accrued Dividend Refund",
+      receiptNo: "3929243",
+      subscription: "0",
+      dividend: "0",
+      received: "1334",
+      total: "-333",
+    },
+  ],
+
+  footer: {
+    total: "288049",
+    excessAmount: "151667",
+    closingBalance: "-333 | 13618",
+  },
+};
+
+const SummaryreportData = {
+  fromDate: "2024-01-01",
+  toDate: "31-10-2025",
+  branch: "Chennai",
+  months: [
+    {
+      month: "11/2025",
+      groups: [
+        {
+          closingDate: "20/11/2025",
+          groupNo: "MC10L/2021/0002",
+          details: "(20000 x 50)",
+          chitValue: 1000000,
+          members: 49,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC1L/2024/0001",
+          details: "(5000 x 20)",
+          chitValue: 100000,
+          members: 19,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC2L/2024/0002",
+
+          details: "(10000 x 20)",
+          chitValue: 200000,
+          members: 19,
+        },
+        {
+          closingDate: "20/11/2025",
+          groupNo: "MC10L/2021/0002",
+          details: "(20000 x 50)",
+          chitValue: 1000000,
+          members: 49,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC1L/2024/0001",
+          details: "(5000 x 20)",
+          chitValue: 100000,
+          members: 19,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC2L/2024/0002",
+
+          details: "(10000 x 20)",
+          chitValue: 200000,
+          members: 19,
+        },
+        {
+          closingDate: "20/11/2025",
+          groupNo: "MC10L/2021/0002",
+          details: "(20000 x 50)",
+          chitValue: 1000000,
+          members: 49,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC1L/2024/0001",
+          details: "(5000 x 20)",
+          chitValue: 100000,
+          members: 19,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC2L/2024/0002",
+
+          details: "(10000 x 20)",
+          chitValue: 200000,
+          members: 19,
+        },
+        {
+          closingDate: "20/11/2025",
+          groupNo: "MC10L/2021/0002",
+          details: "(20000 x 50)",
+          chitValue: 1000000,
+          members: 49,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC1L/2024/0001",
+          details: "(5000 x 20)",
+          chitValue: 100000,
+          members: 19,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC2L/2024/0002",
+
+          details: "(10000 x 20)",
+          chitValue: 200000,
+          members: 19,
+        },
+        {
+          closingDate: "20/11/2025",
+          groupNo: "MC10L/2021/0002",
+          details: "(20000 x 50)",
+          chitValue: 1000000,
+          members: 49,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC1L/2024/0001",
+          details: "(5000 x 20)",
+          chitValue: 100000,
+          members: 19,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC2L/2024/0002",
+
+          details: "(10000 x 20)",
+          chitValue: 200000,
+          members: 19,
+        },
+        {
+          closingDate: "20/11/2025",
+          groupNo: "MC10L/2021/0002",
+          details: "(20000 x 50)",
+          chitValue: 1000000,
+          members: 49,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC1L/2024/0001",
+          details: "(5000 x 20)",
+          chitValue: 100000,
+          members: 19,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC2L/2024/0002",
+
+          details: "(10000 x 20)",
+          chitValue: 200000,
+          members: 19,
+        },
+        {
+          closingDate: "20/11/2025",
+          groupNo: "MC10L/2021/0002",
+          details: "(20000 x 50)",
+          chitValue: 1000000,
+          members: 49,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC1L/2024/0001",
+          details: "(5000 x 20)",
+          chitValue: 100000,
+          members: 19,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC2L/2024/0002",
+
+          details: "(10000 x 20)",
+          chitValue: 200000,
+          members: 19,
+        },
+        {
+          closingDate: "20/11/2025",
+          groupNo: "MC10L/2021/0002",
+          details: "(20000 x 50)",
+          chitValue: 1000000,
+          members: 49,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC1L/2024/0001",
+          details: "(5000 x 20)",
+          chitValue: 100000,
+          members: 19,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC2L/2024/0002",
+
+          details: "(10000 x 20)",
+          chitValue: 200000,
+          members: 19,
+        },
+        {
+          closingDate: "20/11/2025",
+          groupNo: "MC10L/2021/0002",
+          details: "(20000 x 50)",
+          chitValue: 1000000,
+          members: 49,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC1L/2024/0001",
+          details: "(5000 x 20)",
+          chitValue: 100000,
+          members: 19,
+        },
+        {
+          closingDate: "20/11/2025",
+          groupNo: "MC10L/2021/0002",
+          details: "(20000 x 50)",
+          chitValue: 1000000,
+          members: 49,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC1L/2024/0001",
+          details: "(5000 x 20)",
+          chitValue: 100000,
+          members: 19,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC2L/2024/0002",
+
+          details: "(10000 x 20)",
+          chitValue: 200000,
+          members: 19,
+        },
+        {
+          closingDate: "20/11/2025",
+          groupNo: "MC10L/2021/0002",
+          details: "(20000 x 50)",
+          chitValue: 1000000,
+          members: 49,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC1L/2024/0001",
+          details: "(5000 x 20)",
+          chitValue: 100000,
+          members: 19,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC2L/2024/0002",
+
+          details: "(10000 x 20)",
+          chitValue: 200000,
+          members: 19,
+        },
+        {
+          closingDate: "20/11/2025",
+          groupNo: "MC10L/2021/0002",
+          details: "(20000 x 50)",
+          chitValue: 1000000,
+          members: 49,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC1L/2024/0001",
+          details: "(5000 x 20)",
+          chitValue: 100000,
+          members: 19,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC2L/2024/0002",
+
+          details: "(10000 x 20)",
+          chitValue: 200000,
+          members: 19,
+        },
+        {
+          closingDate: "20/11/2025",
+          groupNo: "MC10L/2021/0002",
+          details: "(20000 x 50)",
+          chitValue: 1000000,
+          members: 49,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC1L/2024/0001",
+          details: "(5000 x 20)",
+          chitValue: 100000,
+          members: 19,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC2L/2024/0002",
+
+          details: "(10000 x 20)",
+          chitValue: 200000,
+          members: 19,
+        },
+        {
+          closingDate: "20/11/2025",
+          groupNo: "MC10L/2021/0002",
+          details: "(20000 x 50)",
+          chitValue: 1000000,
+          members: 49,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC1L/2024/0001",
+          details: "(5000 x 20)",
+          chitValue: 100000,
+          members: 19,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC2L/2024/0002",
+
+          details: "(10000 x 20)",
+          chitValue: 200000,
+          members: 19,
+        },
+        {
+          closingDate: "20/11/2025",
+          groupNo: "MC10L/2021/0002",
+          details: "(20000 x 50)",
+          chitValue: 1000000,
+          members: 49,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC1L/2024/0001",
+          details: "(5000 x 20)",
+          chitValue: 100000,
+          members: 19,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC2L/2024/0002",
+
+          details: "(10000 x 20)",
+          chitValue: 200000,
+          members: 19,
+        },
+        {
+          closingDate: "20/11/2025",
+          groupNo: "MC10L/2021/0002",
+          details: "(20000 x 50)",
+          chitValue: 1000000,
+          members: 49,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC1L/2024/0001",
+          details: "(5000 x 20)",
+          chitValue: 100000,
+          members: 19,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC2L/2024/0002",
+
+          details: "(10000 x 20)",
+          chitValue: 200000,
+          members: 19,
+        },
+        {
+          closingDate: "20/11/2025",
+          groupNo: "MC10L/2021/0002",
+          details: "(20000 x 50)",
+          chitValue: 1000000,
+          members: 49,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC1L/2024/0001",
+          details: "(5000 x 20)",
+          chitValue: 100000,
+          members: 19,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC2L/2024/0002",
+
+          details: "(10000 x 20)",
+          chitValue: 200000,
+          members: 19,
+        },
+        {
+          closingDate: "20/11/2025",
+          groupNo: "MC10L/2021/0002",
+          details: "(20000 x 50)",
+          chitValue: 1000000,
+          members: 49,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC1L/2024/0001",
+          details: "(5000 x 20)",
+          chitValue: 100000,
+          members: 19,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC2L/2024/0002",
+          details: "(10000 x 20)",
+          chitValue: 200000,
+          members: 19,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC1L/2024/0001",
+          details: "(5000 x 20)",
+          chitValue: 100000,
+          members: 19,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC2L/2024/0002",
+          details: "(10000 x 20)",
+          chitValue: 200000,
+          members: 19,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC1L/2024/0001",
+          details: "(5000 x 20)",
+          chitValue: 100000,
+          members: 19,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC2L/2024/0002",
+
+          details: "(10000 x 20)",
+          chitValue: 200000,
+          members: 19,
+        },
+        {
+          closingDate: "20/11/2025",
+          groupNo: "MC10L/2021/0002",
+          details: "(20000 x 50)",
+          chitValue: 1000000,
+          members: 49,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC1L/2024/0001",
+          details: "(5000 x 20)",
+          chitValue: 100000,
+          members: 19,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC2L/2024/0002",
+          details: "(10000 x 20)",
+          chitValue: 200000,
+          members: 19,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC1L/2024/0001",
+          details: "(5000 x 20)",
+          chitValue: 100000,
+          members: 19,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC2L/2024/0002",
+          details: "(10000 x 20)",
+          chitValue: 200000,
+          members: 19,
+        },
+        {
+          closingDate: "20/11/2025",
+          groupNo: "MC10L/2021/0002",
+          details: "(20000 x 50)",
+          chitValue: 1000000,
+          members: 49,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC1L/2024/0001",
+          details: "(5000 x 20)",
+          chitValue: 100000,
+          members: 19,
+        },
+        {
+          closingDate: "25/11/2025",
+          groupNo: "MC2L/2024/0002",
+
+          details: "(10000 x 20)",
+          chitValue: 200000,
+          members: 19,
+        },
+      ],
+      totalMembers: 87,
+      totalChitValue: 1300000,
+    },
+    {
+      month: "12/2025",
+      groups: [
+        {
+          closingDate: "22/12/2025",
+          groupNo: "MC5L/2023/0005",
+          details: "(20000 x 25)",
+          chitValue: 500000,
+          members: 24,
+        },
+        {
+          closingDate: "22/12/2025",
+          groupNo: "MC2L/2023/0007",
+          details: "(10000 x 20)",
+          chitValue: 200000,
+          members: 19,
+        },
+        {
+          closingDate: "22/12/2025",
+          groupNo: "MC5L/2023/0005",
+          details: "(20000 x 25)",
+          chitValue: 500000,
+          members: 24,
+        },
+        {
+          closingDate: "22/12/2025",
+          groupNo: "MC2L/2023/0007",
+          details: "(10000 x 20)",
+          chitValue: 200000,
+          members: 19,
+        },
+        {
+          closingDate: "22/12/2025",
+          groupNo: "MC5L/2023/0005",
+          details: "(20000 x 25)",
+          chitValue: 500000,
+          members: 24,
+        },
+        {
+          closingDate: "22/12/2025",
+          groupNo: "MC2L/2023/0007",
+          details: "(10000 x 20)",
+          chitValue: 200000,
+          members: 19,
+        },
+        {
+          closingDate: "22/12/2025",
+          groupNo: "MC5L/2023/0005",
+          details: "(20000 x 25)",
+          chitValue: 500000,
+          members: 24,
+        },
+        {
+          closingDate: "22/12/2025",
+          groupNo: "MC2L/2023/0007",
+          details: "(10000 x 20)",
+          chitValue: 200000,
+          members: 19,
+        },
+        {
+          closingDate: "22/12/2025",
+          groupNo: "MC5L/2023/0005",
+          details: "(20000 x 25)",
+          chitValue: 500000,
+          members: 24,
+        },
+        {
+          closingDate: "22/12/2025",
+          groupNo: "MC2L/2023/0007",
+          details: "(10000 x 20)",
+          chitValue: 200000,
+          members: 19,
+        },
+        {
+          closingDate: "22/12/2025",
+          groupNo: "MC5L/2023/0005",
+          details: "(20000 x 25)",
+          chitValue: 500000,
+          members: 24,
+        },
+        {
+          closingDate: "22/12/2025",
+          groupNo: "MC2L/2023/0007",
+          details: "(10000 x 20)",
+          chitValue: 200000,
+          members: 19,
+        },
+      ],
+      totalMembers: 43,
+      totalChitValue: 700000,
+    },
+  ],
+  grandTotalMembers: 130,
+  grandTotalChitValue: 2000000,
+};
+
 const bouncedReason = [
   { id: 1, name: "Signature Different" },
   { id: 2, name: "Fund Insufficient" },
@@ -164,6 +1168,8 @@ export default function Paid() {
   const [currentPage, setCurrentPage] = useState(1);
   const [currentRowPage, setCurrentRowPage] = useState(5);
   const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [showPreview, setShowPreview] = useState(false);
+  const [previewPages, setPreviewPages] = useState([]);
 
   const getAllChits = useSelector((state) =>
     getResourceCode(state, "getAllChits")
@@ -463,7 +1469,7 @@ export default function Paid() {
       setModalOpen(false);
     }
   };
-    const handlePassBookReceipt = async (receiptData) => {
+  const handlePassBookReceipt = async (receiptData) => {
     setIsGenerating(true);
     try {
       const result = await passbookReceiptPDF(receiptData);
@@ -479,6 +1485,41 @@ export default function Paid() {
       setModalOpen(false);
     }
   };
+
+  const handleDownloadLedger = async () => {
+    const result = await ledgerReceiptPDF(sampleChitData);
+    if (result.success) {
+      console.log("Ledger PDF downloaded:", result.filename);
+    } else {
+      console.error("Error:", result.error);
+    }
+  };
+  const handlePreview = async () => {
+    const result = await generatePreviewPages(sampleChitData);
+    if (result.success) {
+      setPreviewPages(result.pages); // Store in state
+      setShowPreview(true);
+    } else {
+      console.error("Error:", result.error);
+    }
+  };
+
+  const handleFutureCloseSummary = async () => {
+    const result = await generateFutureClosedGroupSummaryPDF(
+      SummaryreportData,
+      {
+        showMonthTotals: true,
+        dateName: "Starting Date",
+        title: "Future Closed Group Summary Report",
+      }
+    );
+    if (result.success) {
+      console.log("PDF generated:", result.filename);
+    } else {
+      console.error("Error:", result.error);
+    }
+  };
+
   return (
     <div>
       {isGenerating && <Loader />}
@@ -606,8 +1647,14 @@ export default function Paid() {
                   back={backwardModal}
                   updateData={updateData}
                   setShowForm={setPaidShowForm}
-                  onPrint={handleCollectReceipt}
-                  // onPrint={handlePassBookReceipt}
+                  // onPrint={handleCollectReceipt}
+                  onPrint={handleFutureCloseSummary}
+                  // onPrint={handleDownloadLedger}
+                  onPreview={handlePreview}
+                  setShowPreview={setShowPreview}
+                  setPreviewPages={setPreviewPages}
+                  previewPages={previewPages}
+                  showPreview={showPreview}
                 />
               </Box>
             )}

@@ -52,9 +52,12 @@ const ModalComponent = ({
   setShowForm,
   action,
   label,
+  previewPages,
+  setShowPreview,
 }) => {
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
+  const [currentPageIndex, setCurrentPageIndex] = useState(0);
   const dashboardForm = useGroupForm({ onClose, role, selectedData });
   const bankForm = useBankForm({ onClose, dropDownData, role });
   const transferForm = useTransferForm({
@@ -168,6 +171,12 @@ const ModalComponent = ({
 
   const customHeight = height || "60vh";
 
+  const pageBackgrounds = [
+    "https://res.cloudinary.com/djceg0ozc/image/upload/v1726732215/rwcvoqn9o77rjqyo8mfl.png",
+    "https://res.cloudinary.com/djceg0ozc/image/upload/v1726732326/gbhpfnaew18drqqnno4j.png",
+    "https://res.cloudinary.com/djceg0ozc/image/upload/v1726732326/gbhpfnaew18drqqnno4j.png",
+  ];
+
   const selectedBranch = applications?.find(
     (item) => item.applicant_id === selectedData?.applicant_id
   )?.branch;
@@ -231,18 +240,20 @@ const ModalComponent = ({
       />
     );
   } else if (selectedProp === "banking_details") {
-    <BankForm
-      values={bankForm.bankDetails}
-      errors={bankForm.errorValidation}
-      maturityDate={bankForm.maturityDate}
-      dropDownData={dropDownData}
-      selectedData={selectedData}
-      onChange={bankForm.handleBankchange}
-      onSubmit={bankForm.handleBankDetailSave}
-      onCancel={bankForm.handleCancelBank}
-      customHeight={customHeight}
-      role={role}
-    />;
+    content = (
+      <BankForm
+        values={bankForm.bankDetails}
+        errors={bankForm.errorValidation}
+        maturityDate={bankForm.maturityDate}
+        dropDownData={dropDownData}
+        selectedData={selectedData}
+        onChange={bankForm.handleBankchange}
+        onSubmit={bankForm.handleBankDetailSave}
+        onCancel={bankForm.handleCancelBank}
+        customHeight={customHeight}
+        role={role}
+      />
+    );
   } else if (selectedProp === "PaymentEntryCreation") {
     content = (
       <PaymentForm
@@ -565,6 +576,148 @@ const ModalComponent = ({
           />
         </Box>
       </Grid>
+    );
+  } else if (selectedProp === "preview_ledger_docs") {
+    content = (
+      <>
+        <div className="chit-preview-container">
+          <div
+            className="preview-page-wrapper"
+            style={{
+              backgroundImage: `url(${pageBackgrounds[currentPageIndex]})`,
+              backgroundRepeat: "no-repeat",
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+              width: "1840px",
+              height: "893px",
+            }}
+          >
+            <div
+              dangerouslySetInnerHTML={{
+                __html: previewPages[currentPageIndex],
+              }}
+            />
+          </div>
+
+          <div className="preview-controls">
+            <button
+              onClick={() =>
+                setCurrentPageIndex((prev) => Math.max(prev - 1, 0))
+              }
+              disabled={currentPageIndex === 0}
+            >
+              ← Previous
+            </button>
+
+            <span className="page-indicator">
+              Page {currentPageIndex + 1} of {previewPages.length}
+            </span>
+
+            <button
+              onClick={() =>
+                setCurrentPageIndex((prev) =>
+                  Math.min(prev + 1, previewPages.length - 1)
+                )
+              }
+              disabled={currentPageIndex === previewPages.length - 1}
+            >
+              Next →
+            </button>
+          </div>
+
+          <button onClick={() => setShowPreview(false)} className="close-btn">
+            X
+          </button>
+
+          <style jsx>{`
+            .chit-preview-container {
+              padding: 20px;
+              background: #ffffffff;
+              font-family: Arial, sans-serif;
+              max-width: 100%;
+              overflow-x: hidden;
+            }
+
+            .preview-page-wrapper {
+              width: 1836px;
+              height: 385px;
+              position: relative;
+              margin: 0 auto;
+              background-color: #fff;
+              border: 1px solid #ccc;
+              background-repeat: no-repeat;
+              background-size: cover;
+              background-position: center;
+            }
+
+            @media (max-width: 1900px) {
+              .preview-page-wrapper {
+                transform: scale(0.5);
+                transform-origin: top center;
+                left: -432px;
+              }
+            }
+
+            .preview-controls {
+              display: flex;
+              justify-content: center;
+              align-items: center;
+              gap: 20px;
+              margin: 20px 0;
+              position: relative;
+              top: -400px;
+            }
+
+            .preview-controls button {
+              padding: 8px 16px;
+              font-size: 14px;
+              cursor: pointer;
+            }
+
+            .preview-controls button:disabled {
+              opacity: 0.5;
+              cursor: not-allowed;
+            }
+
+            .page-indicator {
+              font-weight: bold;
+              min-width: 120px;
+              text-align: center;
+            }
+
+            .close-btn {
+              right: 10px;
+              top: 33px;
+              display: block;
+              margin: 20px auto;
+              padding: 10px 20px;
+              background: #e74c3c;
+              color: white;
+              border: none;
+              border-radius: 4px;
+              cursor: pointer;
+              position: absolute;
+            }
+
+            .close-btn:hover {
+              background: #c0392b;
+            }
+
+            @media print {
+              .preview-controls,
+              .close-btn {
+                display: none !important;
+              }
+              .preview-page-wrapper {
+                transform: none !important;
+                width: 1836px !important;
+                height: 892px !important;
+                box-shadow: none;
+              }
+            }
+          `}</style>
+        </div>
+      </>
     );
   } else {
     content = <div>No form available</div>;

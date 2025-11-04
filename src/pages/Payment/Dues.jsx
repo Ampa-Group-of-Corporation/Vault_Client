@@ -134,9 +134,11 @@ export default function Dues() {
 
   const isWinner = application?.filter(
     (e) =>
-      e?.is_auction_winner === true 
+      e?.is_auction_winner === true &&
+      e?.surety_details &&
+      e?.surety_details?.final_surety_status
   );
-  
+
   const duesHeading = [
     { id: 1, head: "chit_id" },
     {
@@ -227,9 +229,11 @@ export default function Dues() {
       head: "applicant_id",
       transform: (e) => {
         let auctionNum;
-        auctionNum = isWinner?.find(
-          (winner) => winner.applicant_id === e
-        )?.surety_details?.final_surety_status;
+        auctionNum = isWinner?.find((winner) => winner.applicant_id === e)
+          ?.surety_details?.final_surety_status;
+        if (!auctionNum) {
+          return "Payment Surety Not Initiated";
+        }
         return Helpers.transformString(auctionNum);
       },
       change: () => "Surety Status",
@@ -264,7 +268,6 @@ export default function Dues() {
     }
     setShowForm(true);
   };
-
   const applicationChitMatch = isWinner?.filter((e) => {
     const chitIdMatch = filterState?.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())

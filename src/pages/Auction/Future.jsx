@@ -335,11 +335,12 @@ const Future = () => {
         `getSelectedAuction?auction_no=${data.auction_no}&chit_id=${data.chit_id}`
       );
       if (response.status === 200) {
-        setLoading(false);
         setTodayAuctionAmount(response.data);
       }
     } catch (error) {
       toast.error("something went to wrong!");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -367,10 +368,11 @@ const Future = () => {
       if (Object.keys(response?.payload.data).length > 0) {
         setSelectedAuction(response?.payload?.data);
         setTodayAuctionAmount(response?.payload?.data);
-        setLoading(false);
       }
     } catch (error) {
       toast.error("something went to wrong!");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -601,6 +603,7 @@ const Future = () => {
   };
 
   const getAuctionWinnersDetail = async () => {
+    setLoading(true);
     try {
       const response = await instance.get(
         `getAuctionWinner?chit_id=${selectedAuctionDetails?.chit_id}&auction_no=${selectedAuctionDetails?.auction_no}`
@@ -613,9 +616,12 @@ const Future = () => {
       }
     } catch (error) {
       console.log("Error while fetching winner detail:", error);
+    } finally {
+      setLoading(false);
     }
   };
   const getAuctionIsWinner = async () => {
+    setLoading(true);
     try {
       const response = await instance.get(
         `getAuctionWinner?chit_id=${selectedAuctionDetails?.chit_id}&auction_no=${selectedAuctionDetails?.auction_no}`
@@ -627,6 +633,8 @@ const Future = () => {
       }
     } catch (error) {
       console.log("Error while fetching winner detail:", error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -647,10 +655,11 @@ const Future = () => {
       if (response?.payload?.data.length > 0) {
         setAuctionInstallmentSummary(response?.payload?.data);
         setFilterMonth(auction_no || data.auction_no);
-        setLoading(false);
       }
     } catch (error) {
       console.log("error:", error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -712,6 +721,7 @@ const Future = () => {
       ins_due,
       net_dividend: totalDividend,
     };
+    setLoading(true);
     try {
       const response = await instance.post("createAuctionWinner", payload);
       const responseData = await response.config.data;
@@ -752,6 +762,8 @@ const Future = () => {
       }
     } catch (error) {
       toast.error("Something went wrong!");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -763,10 +775,11 @@ const Future = () => {
       );
       if (response.status === 200) {
         setAllAuctions(response?.data?.data);
-        setLoading(false);
       }
     } catch (error) {
       toast.error("something went to wrong!");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -925,10 +938,11 @@ const Future = () => {
       );
       if (response.status === 200) {
         setRejectedParticipants(response?.data);
-        setLoading(false);
       }
     } catch (error) {
       console.log("error:", error);
+    } finally {
+      setLoading(false);
     }
   };
   const auction_details_arr = [
@@ -1036,6 +1050,7 @@ const Future = () => {
   };
 
   const removeParticipant = async () => {
+    setLoading(true);
     try {
       const response = await instance.post(`removeParticipant`, {
         removeParticipants_data: removeSelectedParticipants(),
@@ -1051,6 +1066,8 @@ const Future = () => {
       }
     } catch (error) {
       toast.error("Something went to wrong!");
+    } finally {
+      setLoading(false);
     }
   };
   const cookies = new Cookies();
@@ -1059,6 +1076,7 @@ const Future = () => {
   const navigate = useNavigate();
 
   const auctionsAuthorityDecision = async () => {
+    setLoading(true);
     try {
       let { winner_status, winner_id } = winnerDetails[0];
 
@@ -1123,6 +1141,8 @@ const Future = () => {
       }
     } catch (error) {
       toast.error("Something went to wrong!");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -1171,6 +1191,7 @@ const Future = () => {
   };
 
   const rejectAuctionParticipant = async () => {
+    setLoading(true);
     try {
       const payload = selectedRowData.map((row) => ({
         applicant_id: row.applicant_id,
@@ -1197,6 +1218,8 @@ const Future = () => {
     } catch (error) {
       console.log("error while rejected member", error);
       toast.error("Something went to wrong!");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -1228,6 +1251,7 @@ const Future = () => {
         is_by_lot: selectedTab === 2 ? true : false,
       };
     });
+    setLoading(true);
     try {
       const response = await instance.post(`moveAuctionParticipantIntoHall`, {
         participantsData: payload,
@@ -1259,6 +1283,8 @@ const Future = () => {
     } catch (error) {
       console.log("error while Move member", error);
       toast.error("Something went to wrong!");
+    } finally {
+      setLoading(false);
     }
   };
   const getSelectedParticipantPayload = (data) => {

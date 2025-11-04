@@ -22,12 +22,14 @@ import { useFlash } from "../../middleware/FlashContext";
 import Helpers from "../../utills/Helpers";
 import FallbackAvatar from "../../components/FallBackAvatar";
 import DefaultProfileImage from "../../components/assets/profileIcon.jpg";
+import Loader from "../../components/loader/Loader";
 
 const Dashboard = () => {
   const [currentMenuItem, setCurrentMenuItem] = useState("");
   const [isSearchActive, setIsSearchActive] = useState(true);
   const [selectedSubMenu, setSelectedSubMenu] = useState([]);
   const [isSidebarVisible, setIsSidebarVisible] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [scrollTop, setScrollTop] = useState(0);
   const [dulicateContent, setDulicateContent] = useState([]);
   const [route, setRoute] = useState("");
@@ -48,10 +50,12 @@ const Dashboard = () => {
   const empId = cookies.get("emp_id");
 
   const logout = async () => {
+    setIsLoading(true);
     try {
       const currentUser = auth.currentUser;
       if (!currentUser) {
         console.error("No current user is logged in");
+        navigation("/login");
         return;
       }
       const idToken = await currentUser.getIdToken(true);
@@ -63,14 +67,16 @@ const Dashboard = () => {
 
       if (response.status === 200) {
         await auth.signOut();
-        cookies.remove("emp_role");
-        cookies.remove("department");
-        cookies.remove("emp_id");
+        Object.keys(cookies.getAll()).forEach((cookieName) => {
+          cookies.remove(cookieName, { path: "/" });
+        });
         localStorage.removeItem("logoutExpiry");
         navigation("/login");
       }
     } catch (error) {
       console.log("Front end error during logout...", error);
+    } finally {
+      setIsLoading(false);
     }
   };
   useEffect(() => {
@@ -290,7 +296,7 @@ const Dashboard = () => {
       }
     };
   }, []);
-  
+
   const popoverContentStyle = {
     height: 40,
     color: "#b1d0e0",
@@ -338,6 +344,7 @@ const Dashboard = () => {
 
   return (
     <>
+      {isLoading && <Loader />}
       <main
         className={`dashboard-container ${isSearchActive ? "search" : ""}`}
         id={isFlashing ? "flash" : ""}
@@ -424,7 +431,7 @@ const Dashboard = () => {
                   hideTimeoutRef.current = setTimeout(() => {
                     setSelectedSubMenu([]);
                     setDulicateContent([]);
-                  }, 300); 
+                  }, 300);
                 }}
               >
                 <nav className="primary" ref={outSideRef}>

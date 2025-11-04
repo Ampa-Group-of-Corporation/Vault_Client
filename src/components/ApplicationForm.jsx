@@ -126,6 +126,11 @@ const ApplicationForm = ({
   selectBulk,
   isWinner,
   onPrint,
+  onPreview,
+  setShowPreview,
+  setPreviewPages,
+  previewPages,
+  showPreview,
 }) => {
   const [selected, setSelected] = useState(data[0].name);
   const [sliderValue, setSliderValue] = useState([0, 35]);
@@ -142,12 +147,6 @@ const ApplicationForm = ({
   const [selectedPersonalProperty, setSelectedPersonalProperty] =
     useState(null);
   const [finalPersonalProperty, setFinalPersonalProperty] = useState(null);
-  const [selectedDocuments, setSelectedDocuments] = useState([
-    "Personal Photo*",
-    "Aadhar Card*",
-    "Bank Passbook*",
-    "Signature Img*",
-  ]);
   const [editSelectedDocuments, setEditSelectedDocuments] = useState([]);
   const [getLotList, setGetLotList] = useState([]);
   const [transferdBy, setTransferedBy] = useState(null);
@@ -169,7 +168,6 @@ const ApplicationForm = ({
   const [error, setError] = useState(false);
   const [ErrorMessage, setErrorMessage] = useState({});
   const [editGroupCreation, setEditGroupCreation] = useState(selectedData);
-
   const [terminationDate, setTerminationDate] = useState("");
   const [firstAuctionDate, setFirstAuctionDate] = useState("");
   const [nextAuctionDate, setNextAuctionDate] = useState("");
@@ -327,14 +325,6 @@ const ApplicationForm = ({
     pincode: "",
     mobile_no: "",
     aadhar_no: "",
-    // personal_photo: "",
-    // driving_license: "",
-    // smart_card: "",
-    // pan_card: "",
-    // signature: "",
-    // bank_passbook: "",
-    // aadhar_card: "",
-    // voter_id: "",
   };
   const [newHrData, setNewHrData] = useState({
     ...defaultQuery,
@@ -375,6 +365,8 @@ const ApplicationForm = ({
     alt_mobile_no: "",
     updated_by: "",
     canvasser_comment: "",
+    is_gst: false,
+    gst_no: "",
   });
 
   const ins_number = selectBulk
@@ -466,6 +458,29 @@ const ApplicationForm = ({
     final_surety_comment: "",
     created_by: cookies.get("employee_role"),
   });
+
+  const [selectedDocuments, setSelectedDocuments] = useState([
+    "Personal Photo*",
+    "Aadhar Card*",
+    "Bank Passbook*",
+    "Signature Img*",
+  ]);
+
+  useEffect(() => {
+    if (newApplicationForm?.is_gst === "yes") {
+      setSelectedDocuments((prev) => {
+        // Only add if not already in the array
+        if (!prev.includes("GST Document")) {
+          return [...prev, "GST Document"];
+        }
+        return prev;
+      });
+    } else {
+      setSelectedDocuments((prev) =>
+        prev.filter((doc) => doc !== "GST Document")
+      );
+    }
+  }, [newApplicationForm?.is_gst]);
 
   const GroupDuration = getGroup?.find(
     (item) => item.chit_id === editApplication?.chit_id
@@ -2143,7 +2158,13 @@ const ApplicationForm = ({
             }
           }
           if (name === "branch") {
-            setShowIGST(allowedBranches.includes(value));
+            const isAllowed = allowedBranches.includes(value);
+            setShowIGST(isAllowed);
+            setNewApplicationForm((prev) => ({
+              ...prev,
+              branch: value,
+              is_igst: isAllowed,
+            }));
           }
           if (name === "replacement_for_transfer") {
             parsedValue =
@@ -2817,11 +2838,15 @@ const ApplicationForm = ({
     };
 
     const formData = Helpers.createFormData(postData);
+    const headers = {
+      "Content-Type": "multipart/form-data",
+    };
     try {
       const response = await dispatch(
         createDynamicResource({
           resourceType: "createEmployee",
           data: formData,
+          headers: headers,
         })
       );
       if (response.payload?.data?.status === 200) {
@@ -3011,6 +3036,9 @@ const ApplicationForm = ({
     : [
         ...local.commonApplicationLabels,
         { id: 9, name: "Passport", key: "passport" },
+        ...(newApplicationForm.is_gst === "yes" || editApplication?.is_gst
+          ? [{ id: 10, name: "GST Document", key: "gst_doc" }]
+          : []),
       ];
 
   const handleFileChange = (formType, key, file) => {
@@ -3188,6 +3216,7 @@ const ApplicationForm = ({
           }
         : {}),
       created_by: role,
+      is_gst: newApplicationForm.is_gst === "yes" ? true : false,
       aadhar_no: newApplicationForm.aadhar_no.replace(/\s/g, ""),
       ...(newApplicationForm?.introducer_type === "employee"
         ? {
@@ -3202,14 +3231,13 @@ const ApplicationForm = ({
           }
         : {}),
     };
-
     const formData = Helpers.createFormData(postData);
     try {
       const response = await dispatch(
         createDynamicResource({
           resourceType: "createApplication",
           data: formData,
-          header: {
+          headers: {
             "Content-Type": "multipart/form-data",
           },
         })
@@ -3231,6 +3259,7 @@ const ApplicationForm = ({
       ...defaultQuery,
       smart_card_no: "",
       replacement_for_transfer: false,
+      is_igst: false,
       chit_id: "",
       email: "",
       spouse_name: "",
@@ -3845,7 +3874,6 @@ const ApplicationForm = ({
     chitId: "",
     lotNo: "",
     applicantId: "",
-    applicantId: "",
     memberName: "",
     paymentMade: "",
     remaining_duration: "",
@@ -3873,11 +3901,6 @@ const ApplicationForm = ({
   const [caseValue, setCaseValue] = useState(initialFormData);
   const [fullName, setFullName] = useState([]);
 
-  useEffect(() => {
-    if (caseValue.chitId && caseValue.lotNo && caseValue.applicantId) {
-      getChargeDetails();
-    }
-  }, [caseValue.chitId, caseValue.lotNo, caseValue.applicantId]);
   const [applicantId, setApplicantId] = useState([]);
 
   useEffect(() => {
@@ -3916,8 +3939,6 @@ const ApplicationForm = ({
         });
 
       setFullName(applicantName);
-
-      setApplicantId(applicantID);
       const applicantID = filteredApplications?.map((app, index) => ({
         id: index,
         name: `${app.applicant_id}`,
@@ -5926,7 +5947,7 @@ const ApplicationForm = ({
                                     }
                                     number
                                     maxLength={10}
-                                    backDel
+                                    
                                   />
                                 </Grid>
                                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -7723,7 +7744,7 @@ const ApplicationForm = ({
                                       }
                                       number
                                       maxLength={10}
-                                      backDel
+                                      
                                     />
                                   </Grid>
                                   <Grid
@@ -9751,9 +9772,7 @@ const ApplicationForm = ({
                       label={"Collection / Paid Date"}
                       value={moment(
                         editApplication?.installments[0]?.ins_paid_date
-                      )
-                        .utc()
-                        .format("DD-MM-YYYY")}
+                      ).format("DD-MM-YYYY")}
                       disabled
                     />
                   </Grid>
@@ -9838,6 +9857,7 @@ const ApplicationForm = ({
                       size={"small"}
                     />
                   </Grid>
+                  
                   {[...local.collection, ...local.individual].includes(
                     role
                   ) && (
@@ -9861,8 +9881,12 @@ const ApplicationForm = ({
                       >
                         <TouchButton
                           text={"Print Receipt"}
-                          // onClick={() => onPrint(local.passbookData)}
-                          onClick={() => onPrint(editApplication)}
+                          onClick={() => onPrint(local.passbookData)}
+                          // onClick={() => onPrint(editApplication)}
+                        />
+                        <TouchButton
+                          text={"Preview"}
+                          onClick={() => onPreview(editApplication)}
                         />
                         {role === "Branch Manager-Collection" &&
                           editApplication?.installments[0]?.ins_approval ===
@@ -10034,215 +10058,6 @@ const ApplicationForm = ({
                   </Grid>
                 </Grid>
               )}
-              {/* {selected === "collection_details" && (
-                <Grid container spacing={2} p={3}>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <DateComponent
-                      label="Collection / Paid Date"
-                      name="ins_paid_date"
-                      value={collectionDetails.ins_paid_date}
-                      onChange={handleCollectionChange}
-                    />
-                  </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <InputComponent
-                      isLabel
-                      label="No Of Ins Due"
-                      value={
-                        selectBulk
-                          ? editApplication
-                              ?.map((item) => item.ins_no)
-                              .join(", ")
-                          : String(editApplication?.ins_no)
-                      }
-                      onChange={handleCollectionChange}
-                      size="small"
-                    />
-                  </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <InputComponent
-                      isLabel
-                      label="Amount Paid For"
-                      name="amount_type"
-                      value={Helpers.transformString(
-                        Number(ins_number) === 0
-                          ? "charges"
-                          : "monthly_subscription"
-                      )}
-                      size={"small"}
-                      onChange={handleCollectionChange}
-                    />
-                  </Grid>
-                  {collectionDetails.amount_type === "charges" && (
-                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                      <DropDown
-                        label="Charge Type"
-                        isLabel
-                        data={local.chargeTypes.slice(0, 2)}
-                        name="charge_type"
-                        value={collectState.dropdownValue}
-                        onChange={handleCollectionChange}
-                      />
-                    </Grid>
-                  )}
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <DropDown
-                      label="Mode Of Type"
-                      isLabel
-                      data={local.modeOfPayment}
-                      name="mode_of_payment"
-                      value={collectState.selectedMode}
-                      onChange={handleCollectionChange}
-                    />
-                  </Grid>
-                  {(collectState.selectedMode === "Cheque" ||
-                    collectState.selectedMode === "NEFT" ||
-                    collectState.selectedMode === "IMPS") && (
-                    <>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <DropDown
-                          label="Deposit Bank"
-                          isLabel
-                          data={local.depositBank}
-                          name={"payment_type.deposit_bank"}
-                          onChange={handleCollectionChange}
-                          value={collectionDetails.payment_type.deposit_bank}
-                        />
-                      </Grid>
-                      {collectState.selectedMode === "Cheque" && (
-                        <>
-                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                            <InputComponent
-                              isLabel
-                              label="Source Bank"
-                              name="payment_type.source_bank"
-                              value={collectionDetails.payment_type.source_bank}
-                              size="small"
-                              onChange={handleCollectionChange}
-                            />
-                          </Grid>
-                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                            <DropDown
-                              label="Cheque Status"
-                              isLabel
-                              data={local.checkStatus}
-                              name={"payment_type.cheque_status"}
-                              onChange={handleCollectionChange}
-                              value={
-                                collectionDetails.payment_type.cheque_status
-                              }
-                            />
-                          </Grid>
-                        </>
-                      )}
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label="Cheque/Trans No"
-                          name="payment_type.cheque-trans_no"
-                          value={
-                            collectionDetails.payment_type["cheque-trans_no"]
-                          }
-                          size="small"
-                          onChange={handleCollectionChange}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <DateComponent
-                          label="Cheque/Trans Date"
-                          name="payment_type.cheque-trans_date"
-                          value={
-                            collectionDetails.payment_type["cheque-trans_date"]
-                          }
-                          onChange={handleCollectionChange}
-                        />
-                      </Grid>
-                    </>
-                  )}
-                  {collectState.selectedMode === "Prize Money Adjustment" && (
-                    <>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <DropDown
-                          isLabel
-                          label="Chit ID"
-                          name="chit_id"
-                          value={collectionDetails.chit_id}
-                          data={getAllChits}
-                          onChange={handleCollectionChange}
-                          isSearch
-                          onScroll={handleScroll}
-                          loading={loading}
-                          itemsToShow={itemsToShow}
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label="Lot No"
-                          name="lot_no"
-                          value={collectionDetails.lot_no}
-                          size="small"
-                          onChange={handleCollectionChange}
-                        />
-                      </Grid>
-                    </>
-                  )}
-                  {selectBulk ? editApplication?.[0]?.ins_no  : editApplication?.ins_no !== 0 && (
-                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                      <InputComponent
-                        isLabel
-                        label="Excess Amount"
-                        name="excess_amount"
-                        value={
-                          excessAmount > 0
-                            ? excessAmount
-                            : collectionDetails.excess_amount
-                        }
-                        size="small"
-                        onChange={handleCollectionChange}
-                      />
-                    </Grid>
-                  )}
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <InputComponent
-                      isLabel
-                      label="Amount"
-                      name="available_amount"
-                      // value={
-                      //   selectBulk
-                      //     ? editApplication?.reduce(
-                      //         (acc, item) => acc + Number(item.ins_due) || 0,
-                      //         0
-                      //       )
-                      //     : String(editApplication?.ins_due || 0)
-                      // }
-                      value={collectionDetails?.available_amount}
-                      size="small"
-                      onChange={handleCollectionChange}
-                    />
-                  </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <InputComponent
-                      isLabel
-                      label="Cashier Name"
-                      name="cashier_executive"
-                      value={cashierExecutive}
-                      size="small"
-                      onChange={handleCollectionChange}
-                      disabled
-                    />
-                  </Grid>
-                  <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                    <TextAreaComponent
-                      textAreaLabel="Cashier Comments"
-                      name="cashier_comment"
-                      value={collectionDetails.cashier_comment}
-                      size="small"
-                      onChange={handleCollectionChange}
-                    />
-                  </Grid>
-                </Grid>
-              )} */}
               {selected === "collection_details" && (
                 <Grid container spacing={2} p={3}>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -10461,6 +10276,7 @@ const ApplicationForm = ({
                       value={collectionDetails?.available_amount || 0}
                       size="small"
                       onChange={handleCollectionChange}
+                      disabled
                     />
                   </Grid>
 
@@ -10951,31 +10767,6 @@ const ApplicationForm = ({
                             onChange={handleInputChange}
                             error={ErrorMessage.branch}
                           />
-                          {showIGST && (
-                            <div
-                              style={{
-                                marginTop: 8,
-                                display: "flex",
-                                alignItems: "center",
-                              }}
-                            >
-                              <Checkbox
-                                name="is_igst"
-                                sx={{ color: "white" }}
-                                value={"is_igst"}
-                              />
-                              <p
-                                style={{
-                                  fontSize: "12px",
-                                  color: "#b1d0e0",
-                                  // fontWeight: 700,
-                                  // fontFamily: "Garet",
-                                }}
-                              >
-                                IGST
-                              </p>
-                            </div>
-                          )}
                         </Grid>
                       )}
                       {pathname == "/hr" && (
@@ -11073,17 +10864,11 @@ const ApplicationForm = ({
                           >
                             <Checkbox
                               name="is_igst"
-                              checked={newApplicationForm.is_igst === true}
-                              onChange={(e) =>
-                                setNewApplicationForm({
-                                  ...newApplicationForm,
-                                  is_igst: e.target.checked,
-                                })
-                              }
+                              checked={showIGST}
                               sx={{
-                                color: "#ffff",
+                                color: "#fff",
                                 "&.Mui-checked": {
-                                  color: "#ffff",
+                                  color: "#fff",
                                 },
                               }}
                             />
@@ -11117,6 +10902,32 @@ const ApplicationForm = ({
                           />
                         </Grid>
                       )}
+                      {pathname !== "/hr" && (
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <DropDown
+                            isLabel
+                            label={"GST"}
+                            name="is_gst"
+                            data={local.dropdown}
+                            value={newApplicationForm?.is_gst}
+                            onChange={handleInputChange}
+                            // error={ErrorMessage.salutation}
+                          />
+                        </Grid>
+                      )}
+                      {newApplicationForm?.is_gst === "yes" &&
+                        pathname !== "/hr" && (
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              label={"GST No"}
+                              isLabel
+                              size={"small"}
+                              name={"gst_no"}
+                              value={newApplicationForm.gst_no}
+                              onChange={handleInputChange}
+                            />
+                          </Grid>
+                        )}
                       {pathname == "/hr" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <DropDown
@@ -11251,7 +11062,7 @@ const ApplicationForm = ({
                             adhar
                             helperText={ErrorMessage.aadhar_no}
                             errorText={"invalid aadhar_no"}
-                            backDel
+                            
                           />
                         </Grid>
                       )}
@@ -11372,7 +11183,7 @@ const ApplicationForm = ({
                             adhar={true}
                             helperText={ErrorMessage.aadhar_no}
                             errorText={"Aadhar Card Error"}
-                            backDel
+                            
                           />
                         </Grid>
                       )}
@@ -11420,7 +11231,7 @@ const ApplicationForm = ({
                             helperText={ErrorMessage.smart_card_no}
                             number
                             maxLength={12}
-                            backDel
+                            
                           />
                         </Grid>
                       )}
@@ -11527,7 +11338,7 @@ const ApplicationForm = ({
                             helperText={ErrorMessage.pincode}
                             number
                             maxLength={6}
-                            backDel
+                            
                           />
                         </Grid>
                       )}
@@ -11572,7 +11383,7 @@ const ApplicationForm = ({
                             number
                             maxLength={10}
                             prefix={"+91"}
-                            backDel
+                            
                           />
                         </Grid>
                       )}
@@ -11588,7 +11399,7 @@ const ApplicationForm = ({
                             number
                             maxLength={10}
                             prefix={"+91"}
-                            backDel
+                            
                           />
                         </Grid>
                       )}
@@ -11647,7 +11458,7 @@ const ApplicationForm = ({
                             number
                             maxLength={10}
                             prefix={"+91"}
-                            backDel
+                            
                           />
                         </Grid>
                       )}
@@ -11829,7 +11640,7 @@ const ApplicationForm = ({
                             helperText={ErrorMessage.pincode}
                             number
                             maxLength={6}
-                            backDel
+                            
                           />
                         </Grid>
                       )}
@@ -11846,7 +11657,7 @@ const ApplicationForm = ({
                             number
                             maxLength={10}
                             prefix={"+91"}
-                            backDel
+                            
                           />
                         </Grid>
                       )}
@@ -11861,7 +11672,7 @@ const ApplicationForm = ({
                             onChange={handleInputChange}
                             number
                             maxLength={10}
-                            backDel
+                            
                           />
                         </Grid>
                       )}
@@ -11968,7 +11779,7 @@ const ApplicationForm = ({
                             value={newHrData?.pan_number}
                             onChange={handleInputChange}
                             pan
-                            backDel
+                            
                             maxLength={10}
                             helperText={ErrorMessage.pan_number}
                           />
@@ -11983,7 +11794,7 @@ const ApplicationForm = ({
                             name={"password"}
                             password
                             maxLength={6}
-                            backDel
+                            
                             value={newHrData?.password}
                             onChange={handleInputChange}
                             helperText={ErrorMessage.password}
@@ -12277,6 +12088,32 @@ const ApplicationForm = ({
                           onChange={handleApplicationEdit}
                         />
                       </Grid>
+                      {pathname !== "/hr" && (
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <DropDown
+                            isLabel
+                            label={"GST"}
+                            name="is_gst"
+                            data={local.dropdown}
+                            value={editApplication?.is_gst ? "Yes" : "No"}
+                            onChange={handleApplicationEdit}
+                            disabled
+                            // error={ErrorMessage.salutation}
+                          />
+                        </Grid>
+                      )}
+                      {editApplication?.is_gst && pathname !== "/hr" && (
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <InputComponent
+                            label={"GST No"}
+                            isLabel
+                            size={"small"}
+                            name={"gst_no"}
+                            value={editApplication.gst_no}
+                            onChange={handleApplicationEdit}
+                          />
+                        </Grid>
+                      )}
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <InputComponent
                           label={"Full Name"}
@@ -12376,7 +12213,7 @@ const ApplicationForm = ({
                             onChange={handleApplicationEdit}
                             adhar
                             errorText={"Aadhar Card is not valid. Please"}
-                            backDel
+                            
                           />
                         </Grid>
                       )}
@@ -12391,7 +12228,7 @@ const ApplicationForm = ({
                             onChange={handleApplicationEdit}
                             adhar
                             errorText={"Aadhar Card Error"}
-                            backDel
+                            
                           />
                         </Grid>
                       )}
@@ -12419,7 +12256,7 @@ const ApplicationForm = ({
                             name={"smart_card_no"}
                             onChange={handleApplicationEdit}
                             number
-                            backDel
+                            
                             maxLength={12}
                           />
                         </Grid>
@@ -12662,7 +12499,7 @@ const ApplicationForm = ({
                             onChange={handleApplicationEdit}
                             number
                             maxLength={6}
-                            backDel
+                            
                           />
                         </Grid>
                       )}
@@ -12678,7 +12515,7 @@ const ApplicationForm = ({
                             number
                             maxLength={10}
                             prefix={"+91"}
-                            backDel
+                            
                           />
                         </Grid>
                       )}
@@ -12694,7 +12531,7 @@ const ApplicationForm = ({
                             number
                             maxLength={10}
                             prefix={"+91"}
-                            backDel
+                            
                           />
                         </Grid>
                       )}
@@ -12746,7 +12583,7 @@ const ApplicationForm = ({
                           onChange={handleApplicationEdit}
                           number
                           maxLength={6}
-                          backDel
+                          
                         />
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -12784,7 +12621,7 @@ const ApplicationForm = ({
                           number
                           maxLength={10}
                           prefix={"+91"}
-                          backDel
+                          
                         />
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -12798,7 +12635,7 @@ const ApplicationForm = ({
                           number
                           maxLength={10}
                           prefix={"+91"}
-                          backDel
+                          
                         />
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -12904,7 +12741,7 @@ const ApplicationForm = ({
                           number
                           maxLength={10}
                           prefix={"+91"}
-                          backDel
+                          
                         />
                       </Grid>
                       <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -13092,7 +12929,7 @@ const ApplicationForm = ({
                             name={"password"}
                             maxLength={6}
                             number
-                            backDel
+                            
                             value={editApplication?.password}
                             onChange={handleApplicationEdit}
                           />
@@ -13108,7 +12945,7 @@ const ApplicationForm = ({
                             value={editApplication.pan_number}
                             onChange={handleApplicationEdit}
                             pan
-                            backDel
+                            
                             maxLength={10}
                           />
                         </Grid>
@@ -13811,107 +13648,109 @@ const ApplicationForm = ({
                               onChange={handleFinalSurety}
                             />
                           </Grid>
-                          {local.finalSecurity.includes(finalPaymentSurety?.property_type) && (
-                         <Grid
-                            container
-                            sx={{
-                              paddingTop: "16px",
-                              paddingLeft: "24px",
-                              display: "flex",
-                              alignItems: "flex-start",
-                              gap: "0.5rem",
-                              flexDirection: "column",
-                            }}
-                          >
+                          {local.finalSecurity.includes(
+                            finalPaymentSurety?.property_type
+                          ) && (
                             <Grid
+                              container
                               sx={{
+                                paddingTop: "16px",
+                                paddingLeft: "24px",
                                 display: "flex",
-                                alignItems: "center",
+                                alignItems: "flex-start",
+                                gap: "0.5rem",
+                                flexDirection: "column",
                               }}
                             >
-                              <Checkbox
-                                name="type"
-                                value="registered_security_bond"
-                                checked={
-                                  finalPaymentSurety?.type ===
-                                    "registered_security_bond" ||
-                                  selectedfinalProperties ===
-                                    "registered_security_bond"
-                                }
-                                onChange={handleFinalSurety}
-                                sx={{ color: "white" }}
-                              />
-                              <p
-                                style={{
-                                  fontSize: "1rem",
-                                  color: "#b1d0e0",
-                                  fontWeight: 400,
+                              <Grid
+                                sx={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                }}
+                              >
+                                <Checkbox
+                                  name="type"
+                                  value="registered_security_bond"
+                                  checked={
+                                    finalPaymentSurety?.type ===
+                                      "registered_security_bond" ||
+                                    selectedfinalProperties ===
+                                      "registered_security_bond"
+                                  }
+                                  onChange={handleFinalSurety}
+                                  sx={{ color: "white" }}
+                                />
+                                <p
+                                  style={{
+                                    fontSize: "1rem",
+                                    color: "#b1d0e0",
+                                    fontWeight: 400,
+                                    fontFamily: "Garet",
+                                  }}
+                                >
+                                  Registered Security Bond
+                                </p>
+                              </Grid>
+                              <Grid
+                                sx={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: "4px",
                                   fontFamily: "Garet",
                                 }}
                               >
-                                Registered Security Bond
-                              </p>
-                            </Grid>
-                            <Grid
-                              sx={{
-                                display: "flex",
-                                alignItems: "center",
-                                gap: "4px",
-                                fontFamily: "Garet",
-                              }}
-                            >
-                              <Checkbox
-                                name="type"
-                                value="mere_deposit"
-                                checked={
-                                  finalPaymentSurety?.property_value ===
-                                    "mere_deposit" ||
-                                  selectedfinalProperties === "mere_deposit"
-                                }
-                                onChange={handleFinalSurety}
-                                sx={{ color: "white" }}
-                              />
-                              <p
-                                style={{
-                                  fontSize: "1rem",
-                                  color: "#b1d0e0",
-                                  fontWeight: 400,
+                                <Checkbox
+                                  name="type"
+                                  value="mere_deposit"
+                                  checked={
+                                    finalPaymentSurety?.property_value ===
+                                      "mere_deposit" ||
+                                    selectedfinalProperties === "mere_deposit"
+                                  }
+                                  onChange={handleFinalSurety}
+                                  sx={{ color: "white" }}
+                                />
+                                <p
+                                  style={{
+                                    fontSize: "1rem",
+                                    color: "#b1d0e0",
+                                    fontWeight: 400,
+                                  }}
+                                >
+                                  Mere Deposit
+                                </p>
+                              </Grid>
+                              <Grid
+                                sx={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: "4px",
+                                  fontFamily: "Garet",
                                 }}
                               >
-                                Mere Deposit
-                              </p>
+                                <Checkbox
+                                  name="type"
+                                  value="registered_memorandum"
+                                  checked={
+                                    finalPaymentSurety?.property_value ===
+                                      "registered_memorandum" ||
+                                    selectedfinalProperties ===
+                                      "registered_memorandum"
+                                  }
+                                  onChange={handleFinalSurety}
+                                  sx={{ color: "white" }}
+                                />
+                                <p
+                                  style={{
+                                    fontSize: "1rem",
+                                    color: "#b1d0e0",
+                                    fontWeight: 400,
+                                  }}
+                                >
+                                  Registered Memorandum
+                                </p>
+                              </Grid>
                             </Grid>
-                            <Grid
-                              sx={{
-                                display: "flex",
-                                alignItems: "center",
-                                gap: "4px",
-                                fontFamily: "Garet",
-                              }}
-                            >
-                              <Checkbox
-                                name="type"
-                                value="registered_memorandum"
-                                checked={
-                                  finalPaymentSurety?.property_value ===
-                                    "registered_memorandum" ||
-                                  selectedfinalProperties ===
-                                    "registered_memorandum"
-                                }
-                                onChange={handleFinalSurety}
-                                sx={{ color: "white" }}
-                              />
-                              <p
-                                style={{
-                                  fontSize: "1rem",
-                                  color: "#b1d0e0",
-                                  fontWeight: 400,
-                                }}
-                              >
-                                Registered Memorandum
-                              </p>
-                            </Grid>
-                          </Grid>
                           )}
                           {(isRegistered || isMere) && (
                             <Grid
@@ -14338,7 +14177,7 @@ const ApplicationForm = ({
                                         }
                                         number
                                         maxLength={10}
-                                        backDel
+                                        
                                       />
                                     </Grid>
                                     <Grid
@@ -16302,7 +16141,7 @@ const ApplicationForm = ({
                                             }
                                             number
                                             maxLength={10}
-                                            backDel
+                                            
                                           />
                                         </Grid>
                                         <Grid
@@ -18069,6 +17908,18 @@ const ApplicationForm = ({
                       </Grid>
                     )}
                 </>
+              )}
+              {showPreview && (
+               <ModalComponent 
+                selectedProp="preview_ledger_docs"
+                title={"Chit Fund Statement"}
+                open={showPreview}
+                onClose={() => setShowPreview(false)}
+                width={"80vw"}
+                height={"80vh"}
+                setShowPreview={setShowPreview}
+                previewPages={previewPages}
+               />
               )}
               {modalConfig.open && (
                 <ModalComponent

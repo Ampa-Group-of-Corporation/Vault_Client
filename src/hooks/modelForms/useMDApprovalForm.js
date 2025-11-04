@@ -25,6 +25,10 @@ export function useMDApprovalForm({
   const [errorValidation, setErrorValidation] = useState({});
   const dispatch = useDispatch();
 
+const filterdSelectedData = Array.isArray(selectedData)
+    ? selectedData?.[0]
+    : selectedData;
+
   const handleFormChange = (e) => {
     const { name, value } = e.target;
 
@@ -55,7 +59,7 @@ export function useMDApprovalForm({
         ? { payment_consent: approvalValues?.payment_consent }
         : {
             consent_letter: approvalValues?.senior_consent_letter,
-            applicant_id: selectedData?.applicant_id,
+            applicant_id: filterdSelectedData?.applicant_id,
           }),
     };
     const { isValid, errorValidation } = Helpers.validateAllFields(payload);
@@ -70,7 +74,7 @@ export function useMDApprovalForm({
         createDynamicResource({
           resourceType: resourceType,
           params: {
-            applicant_id: selectedData?.applicant_id,
+            applicant_id: filterdSelectedData?.applicant_id
           },
           data: payload,
         })
@@ -96,7 +100,6 @@ export function useMDApprovalForm({
       console.error("An error occurred:", error);
     }
   };
-
   const handleCeoApproval = async (value) => {
     const payload = {
       [selectedData?.[1] === "Payment" ? "md_consent_reply" : "md_consent"]:
