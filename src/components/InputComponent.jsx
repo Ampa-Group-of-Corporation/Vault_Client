@@ -52,22 +52,20 @@ const InputComponent = ({
 
   const passwordValidation = /^[a-zA-Z]{6}$/;
 
+
   const handleKeyDown = (event) => {
     const { key, target } = event;
 
-    // Allow full edit control for numbers
-    if (number && maxLength) {
+    if ((adhar || number) && maxLength) {
       const { value, selectionStart, selectionEnd } = target;
       const isNumberKey = /^[0-9]$/.test(key);
-
-      // Check if we are replacing (highlighted) text
       const isReplacing = selectionEnd > selectionStart;
 
-      // Prevent typing extra digit only if not replacing and already at max length
+      const digitsOnly = value.replace(/\D/g, "");
       if (
         isNumberKey &&
         !isReplacing &&
-        value.length >= maxLength &&
+        digitsOnly.length >= maxLength &&
         !event.ctrlKey &&
         !event.metaKey
       ) {
@@ -79,29 +77,39 @@ const InputComponent = ({
       onKeyPress(event);
     }
   };
-
+  
   const handleInputChange = (event) => {
     if (typeof onChange !== "function") {
       console.error("onChange prop is not a function");
       return;
     }
 
-    let { value } = event?.target || {};
-    if (!event?.target) return;
+    const input = event?.target;
+    if (!input) return;
 
+    let { value, selectionStart } = input;
     let validationError = null;
 
-    // Aadhaar validation
     if (adhar) {
-      value = value?.replace(/[^0-9]/g, "").slice(0, 12);
-      if (value.length !== 12) {
+      const rawValue = value.replace(/\D/g, "").slice(0, 12);
+      const formattedValue = rawValue.replace(/(\d{4})(?=\d)/g, "$1 ");
+      const prevValue = input.value;
+      const prevSpacesBefore = (
+        prevValue.slice(0, selectionStart).match(/\s/g) || []
+      ).length;
+      const newSpacesBefore = (
+        formattedValue.slice(0, selectionStart).match(/\s/g) || []
+      ).length;
+      const cursorOffset = newSpacesBefore - prevSpacesBefore;
+
+      value = formattedValue;
+      if (rawValue.length !== 12) {
         validationError = "Aadhaar must be 12 digits long";
       }
-      let parts = [];
-      for (let i = 0; i < value.length; i += 4) {
-        parts.push(value.substr(i, 4));
-      }
-      value = parts.join(" ");
+      requestAnimationFrame(() => {
+        input.selectionStart = input.selectionEnd =
+          selectionStart + cursorOffset;
+      });
     }
 
     // Capitalize first letter

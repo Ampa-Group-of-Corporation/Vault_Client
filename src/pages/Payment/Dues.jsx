@@ -246,13 +246,21 @@ export default function Dues() {
         auctionNum = getPaymentCharge?.data?.find(
           (winner) => winner.applicant_id === e
         );
-        return auctionNum?.payment_status || "Patment Not Initiated";
+        return auctionNum?.payment_status || "Payment Not Initiated";
       },
       change: () => "Payment Status",
     },
   ];
 
   const openApplicationModel = (rowData) => {
+    if (
+      rowData?.surety_details?.final_surety_status === "Payment_Surety_Created"
+    ) {
+      Helpers.notifyError(
+        "Payment Surety Not Approved. Cannot proceed to payment."
+      );
+      return;
+    }
     const winnerDetails = winnerList?.filter(
       (item) => item?.applicant_id === rowData?.applicant_id
     );
@@ -261,7 +269,7 @@ export default function Dues() {
       (item) => rowData?.applicant_id === item.applicant_id
     );
     setWinnerDetails(winnerDetails);
-    if (paymentCharge.length === 0) {
+    if (!paymentCharge?.[0]?.trans_id) {
       setSelectedRowData(winnerDetails);
     } else {
       setSelectedRowData(paymentCharge);

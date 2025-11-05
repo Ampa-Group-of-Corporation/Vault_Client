@@ -25,7 +25,7 @@ export function useMDApprovalForm({
   const [errorValidation, setErrorValidation] = useState({});
   const dispatch = useDispatch();
 
-const filterdSelectedData = Array.isArray(selectedData)
+  const filterdSelectedData = Array.isArray(selectedData)
     ? selectedData?.[0]
     : selectedData;
 
@@ -74,7 +74,7 @@ const filterdSelectedData = Array.isArray(selectedData)
         createDynamicResource({
           resourceType: resourceType,
           params: {
-            applicant_id: filterdSelectedData?.applicant_id
+            applicant_id: filterdSelectedData?.applicant_id,
           },
           data: payload,
         })
@@ -122,12 +122,11 @@ const filterdSelectedData = Array.isArray(selectedData)
             applicant_id: selectedData?.[0]?.applicant_id,
           },
           data: payload,
-          successMessage: `MD Consent ${
+          successMessage: `MD Consent Form ${
             value ? "approved" : "rejected"
-          } the application form successfully`,
+          } successfully for ${selectedData?.[1] === "Payment" ? "Payment" : "Application"}.`,
         })
       );
-      console.log(response, "response");
       if (response.payload?.data?.status === 200) {
         await dispatch(
           fetchDynamicResource({
