@@ -4,6 +4,8 @@ import DropDown from "../DropDown";
 import InputComponent from "../InputComponent";
 import TouchButton from "../Buttons/TouchButton";
 import local from "../../utills/LocalDatabase";
+import { Help } from "@mui/icons-material";
+import Helpers from "../../utills/Helpers";
 
 const modeOfPaymented = [
   { id: 2, name: "Cheque" },
@@ -84,7 +86,7 @@ const PaymentForm = ({
               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                 <DropDown
                   isLabel
-                  label={"Cheque bank"}
+                  label={"Cheque/Trans Bank Name"}
                   data={defaultChequeBank}
                   name="cheque_bank_name"
                   value={
@@ -98,7 +100,7 @@ const PaymentForm = ({
               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                 <InputComponent
                   isLabel
-                  label={"Cheque No"}
+                  label={"Cheque/Trans No"}
                   size={"small"}
                   name="cheque_no"
                   value={Number(values?.cheque_no || selectedData?.cheque_no)}
@@ -110,7 +112,7 @@ const PaymentForm = ({
               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                 <DateComponent
                   isLabel
-                  label={"Cheque Date"}
+                  label={"Cheque/Trans Date"}
                   name={"cheque_date"}
                   value={values?.cheque_date || selectedData?.cheque_date}
                   onChange={onChange}
@@ -139,11 +141,11 @@ const PaymentForm = ({
               label={"Amount Paid"}
               size={"small"}
               name="paying_amount"
-              value={
+              value={Helpers.priceFormate(
                 (selectedData?.prize_amount ?? 0) -
                   ((selectedData?.company_commission * 18) / 100 ?? 0) ||
-                selectedData?.paying_amount
-              }
+                  selectedData?.paying_amount
+              )}
               onChange={onChange}
               disabled
             />

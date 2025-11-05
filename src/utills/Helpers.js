@@ -23,11 +23,16 @@ class Helpers {
   };
   toCapitalize = (str) => {
     return str !== undefined && str?.charAt(0)?.toUpperCase() + str?.slice(1);
-    // console.log("helper functions...", str)
   };
   sequenceNumber = (length) => {
     return Array.from({ length }, (_, index) => index + 1);
   };
+  formatAadhar = (value = "") =>
+    value
+      .replace(/\D/g, "")
+      .slice(0, 12)
+      .replace(/(\d{4})(?=\d)/g, "$1 ");
+
   constructor() {
     this.defaultOptions = {
       position: "top-center",
@@ -187,7 +192,6 @@ class Helpers {
 
     return { isValid, errorValidation };
   };
-
 }
 
 export default new Helpers();

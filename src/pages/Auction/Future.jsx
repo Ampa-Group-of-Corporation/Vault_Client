@@ -86,6 +86,11 @@ const Future = () => {
     ins_no: "",
     chit_id: "",
   });
+  const initailBids = {
+    min_bid_amount: 0,
+    max_bid_amount: 0,
+  }
+  const [bidAmounts, setBidAmounts] = useState(initailBids);
   const [fetchTodayAuctionParticipant, setFetchAuctionParticipant] = useState(
     []
   );
@@ -257,33 +262,6 @@ const Future = () => {
     },
   ];
 
-  // const processedRows =
-  //   selectedTab === 2
-  //     ? auctionInstallmentSummary
-  //         .filter((item) => {
-  //           return (
-  //             item.surety_type !== "undertaking" ||
-  //             (item.surety_type == "undertaking" &&
-  //               filterMonth > item.undertaking_months &&
-  //               item.undertaking_months !== filterMonth)
-  //           );
-  //         })
-  //         .map((row) => {
-  //           const isPaid = row.installment_dues?.some(
-  //             (due) =>
-  //               due.ins_approval_status === "final_level_approved" &&
-  //               due.ins_due
-  //           );
-  //           return {
-  //             ...row,
-  //             checkboxProps: {
-  //               checked: isPaid,
-  //               disabled: true,
-  //             },
-  //           };
-  //         })
-  //     : [];
-
   const processedRows =
     selectedTab === 2
       ? auctionInstallmentSummary
@@ -336,6 +314,10 @@ const Future = () => {
       );
       if (response.status === 200) {
         setTodayAuctionAmount(response.data);
+        setBidAmounts({
+          min_bid_amount: response.data?.groupDetails?.min_bid_amount || 0,
+          max_bid_amount: response.data?.groupDetails?.max_bid_amount || 0,
+        })
       }
     } catch (error) {
       toast.error("something went to wrong!");
@@ -368,6 +350,10 @@ const Future = () => {
       if (Object.keys(response?.payload.data).length > 0) {
         setSelectedAuction(response?.payload?.data);
         setTodayAuctionAmount(response?.payload?.data);
+         setBidAmounts({
+          min_bid_amount: response?.payload.data?.groupDetails?.min_bid_amount || 0,
+          max_bid_amount: response?.payload.data?.groupDetails?.max_bid_amount || 0,
+        })
       }
     } catch (error) {
       toast.error("something went to wrong!");
@@ -665,7 +651,6 @@ const Future = () => {
 
   const createAuctionWinner = async () => {
     const activeWinner = spinnerWinner || winner?.winner_details;
-
     if (!activeWinner) {
       toast.error("No winner selected.");
       return;
@@ -689,19 +674,13 @@ const Future = () => {
 
     const updatedParticipants = getAllParticipants.map((participant) => ({
       ...participant,
+      min_bid_amount: bidAmounts.min_bid_amount,
+      max_bid_amount: bidAmounts.max_bid_amount,
       is_winner: participant?.applicant_id === activeWinner.applicant_id,
     }));
-    const totalDividend = isByLot
-      ? Math.round(
-          Number(activeWinner?.amount) - Number(activeWinner?.bid_amount)
-        )
-      : Math.round(Number(activeWinner?.bid_amount) - calCompanyCommission);
-
-    console.log("isByLot:", isByLot);
-    console.log("bid_amount:", activeWinner?.bid_amount);
-    console.log("amount:", activeWinner?.amount);
-    console.log("calCompanyCommission:", calCompanyCommission);
-    console.log("totalDividend:", totalDividend);
+    const totalDividend = Math.round(
+      Number(activeWinner?.bid_amount) - calCompanyCommission
+    );
 
     const lot_no = selectedAuction?.lot_no || activeWinner?.lot_no || "";
     const payload = {
@@ -715,18 +694,21 @@ const Future = () => {
       company_commission: calCompanyCommission,
       total_dividend: totalDividend,
       dividend_per_person: Math.round(
-        totalDividend / (todayAuctionBidAmount?.groupDetails?.member )
+        totalDividend / todayAuctionBidAmount?.groupDetails?.member
       ),
       updated_by: role,
       ins_due,
       net_dividend: totalDividend,
+      min_bid_amount: bidAmounts.min_bid_amount,
+      max_bid_amount: bidAmounts.max_bid_amount,
     };
-    setLoading(true);
+    setLoading(true);    
     try {
       const response = await instance.post("createAuctionWinner", payload);
       const responseData = await response.config.data;
       const AuctionWinner = JSON.parse(responseData)?.participant_details;
       if (response.status === 200) {
+        setBidAmounts(initailBids);
         AuctionWinner.forEach((e) => {
           if (e.is_winner) {
             toast.success(`${e?.full_name} winner details updated!`);
@@ -753,6 +735,7 @@ const Future = () => {
         if (response1.status === 200) {
           await triggerFlash();
           toast.success("Screenshot uploaded successfully");
+          setOpenSpinnerModal(false)
         }
         setConfirmationModal(false);
         setDisabelBtn((prev) => ({
@@ -825,6 +808,7 @@ const Future = () => {
       ins_no: "",
       chit_id: "",
     });
+    setBidAmounts(initailBids);
   };
 
   const getAllParticipantDetails = async (data = {}) => {
@@ -1504,8 +1488,6 @@ const Future = () => {
             </Button>
             <div
               style={{
-                paddingTop: "27px",
-                paddingLeft: "12px",
                 float: "right",
               }}
             >

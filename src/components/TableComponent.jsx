@@ -65,7 +65,10 @@ const TableComponent = ({
     key: "",
     direction: sort ? sort : "asc",
   });
-  const result = checkedArray?.map((e) => e[checkString]);
+  
+  const arr = Array.isArray(checkedArray) ? checkedArray : [];
+  const result = arr?.map((e) => e[checkString]);
+
   const [selected, setSelected] = React.useState([]);
   const [showEmptyState, setShowEmptyState] = React.useState(false);
   const [filters, setFilters] = React.useState({
@@ -87,7 +90,7 @@ const TableComponent = ({
     if (heading?.length && !sortConfig.key) {
       setSortConfig((prev) => ({
         ...prev,
-        key: heading[0].head
+        key: heading[0].head,
       }));
     }
   }, [heading, sortConfig.key]);

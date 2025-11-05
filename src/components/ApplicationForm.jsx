@@ -4457,8 +4457,8 @@ const ApplicationForm = ({
                         label={"Min Prize Amount"}
                         size={"small"}
                         value={Helpers.priceFormate(
-                          selectedData[0]?.groupDetails?.min_prize_amount ||
-                            selectedData?.groupDetails?.min_prize_amount ||
+                          selectedData[0]?.groupDetails?.max_prize_amount ||
+                            selectedData?.groupDetails?.max_prize_amount ||
                             0
                         )}
                       />
@@ -4469,8 +4469,8 @@ const ApplicationForm = ({
                         label={"Max Prize Amount"}
                         size={"small"}
                         value={Helpers.priceFormate(
-                          selectedData[0]?.groupDetails?.max_prize_amount ||
-                            selectedData?.groupDetails?.max_prize_amount ||
+                          selectedData[0]?.groupDetails?.min_prize_amount ||
+                            selectedData?.groupDetails?.min_prize_amount ||
                             0
                         )}
                       />
@@ -5947,7 +5947,6 @@ const ApplicationForm = ({
                                     }
                                     number
                                     maxLength={10}
-                                    
                                   />
                                 </Grid>
                                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -5963,8 +5962,8 @@ const ApplicationForm = ({
                                         e.target.value
                                       )
                                     }
-                                    number
                                     adhar
+                                    maxLength={12}
                                   />
                                 </Grid>
                                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -7744,7 +7743,6 @@ const ApplicationForm = ({
                                       }
                                       number
                                       maxLength={10}
-                                      
                                     />
                                   </Grid>
                                   <Grid
@@ -7767,8 +7765,8 @@ const ApplicationForm = ({
                                           e.target.value
                                         )
                                       }
-                                      number
                                       adhar
+                                      maxLength={12}
                                     />
                                   </Grid>
                                   <Grid
@@ -9592,11 +9590,9 @@ const ApplicationForm = ({
                     xs={12}
                     sx={{ textAlign: "right" }}
                   >
-                    {editApplication?.[0]?.final_surety_status ===
-                      "Payment_Surety_Approved" &&
-                      local.payment.includes(role) && (
-                        <TouchButton text={"Pay"} onClick={openPayModal} />
-                      )}
+                    {local.payment.includes(role) && (
+                      <TouchButton text={"Pay"} onClick={openPayModal} />
+                    )}
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <DateComponent
@@ -9857,7 +9853,7 @@ const ApplicationForm = ({
                       size={"small"}
                     />
                   </Grid>
-                  
+
                   {[...local.collection, ...local.individual].includes(
                     role
                   ) && (
@@ -11062,7 +11058,7 @@ const ApplicationForm = ({
                             adhar
                             helperText={ErrorMessage.aadhar_no}
                             errorText={"invalid aadhar_no"}
-                            
+                            maxLength={12}
                           />
                         </Grid>
                       )}
@@ -11180,10 +11176,10 @@ const ApplicationForm = ({
                             name={"aadhar_no"}
                             value={newHrData?.aadhar_no}
                             onChange={handleInputChange}
-                            adhar={true}
+                            adhar
                             helperText={ErrorMessage.aadhar_no}
                             errorText={"Aadhar Card Error"}
-                            
+                            maxLength={12}
                           />
                         </Grid>
                       )}
@@ -11231,7 +11227,6 @@ const ApplicationForm = ({
                             helperText={ErrorMessage.smart_card_no}
                             number
                             maxLength={12}
-                            
                           />
                         </Grid>
                       )}
@@ -11338,7 +11333,6 @@ const ApplicationForm = ({
                             helperText={ErrorMessage.pincode}
                             number
                             maxLength={6}
-                            
                           />
                         </Grid>
                       )}
@@ -11383,7 +11377,6 @@ const ApplicationForm = ({
                             number
                             maxLength={10}
                             prefix={"+91"}
-                            
                           />
                         </Grid>
                       )}
@@ -11399,7 +11392,6 @@ const ApplicationForm = ({
                             number
                             maxLength={10}
                             prefix={"+91"}
-                            
                           />
                         </Grid>
                       )}
@@ -11458,7 +11450,6 @@ const ApplicationForm = ({
                             number
                             maxLength={10}
                             prefix={"+91"}
-                            
                           />
                         </Grid>
                       )}
@@ -11640,7 +11631,6 @@ const ApplicationForm = ({
                             helperText={ErrorMessage.pincode}
                             number
                             maxLength={6}
-                            
                           />
                         </Grid>
                       )}
@@ -11657,7 +11647,6 @@ const ApplicationForm = ({
                             number
                             maxLength={10}
                             prefix={"+91"}
-                            
                           />
                         </Grid>
                       )}
@@ -11672,7 +11661,6 @@ const ApplicationForm = ({
                             onChange={handleInputChange}
                             number
                             maxLength={10}
-                            
                           />
                         </Grid>
                       )}
@@ -11779,7 +11767,6 @@ const ApplicationForm = ({
                             value={newHrData?.pan_number}
                             onChange={handleInputChange}
                             pan
-                            
                             maxLength={10}
                             helperText={ErrorMessage.pan_number}
                           />
@@ -11794,7 +11781,6 @@ const ApplicationForm = ({
                             name={"password"}
                             password
                             maxLength={6}
-                            
                             value={newHrData?.password}
                             onChange={handleInputChange}
                             helperText={ErrorMessage.password}
@@ -12209,11 +12195,11 @@ const ApplicationForm = ({
                             isLabel
                             size={"small"}
                             name={"aadhar_no"}
-                            value={editApplication?.aadhar_no}
+                            value={Helpers.formatAadhar(editApplication?.aadhar_no)}
                             onChange={handleApplicationEdit}
                             adhar
                             errorText={"Aadhar Card is not valid. Please"}
-                            
+                            maxLength={12}
                           />
                         </Grid>
                       )}
@@ -12224,11 +12210,11 @@ const ApplicationForm = ({
                             isLabel
                             size={"small"}
                             name={"aadhar_no"}
-                            value={editApplication?.aadhar_no}
+                            value={Helpers.formatAadhar(editApplication?.aadhar_no)}
                             onChange={handleApplicationEdit}
                             adhar
                             errorText={"Aadhar Card Error"}
-                            
+                            maxLength={12}
                           />
                         </Grid>
                       )}
@@ -12256,7 +12242,6 @@ const ApplicationForm = ({
                             name={"smart_card_no"}
                             onChange={handleApplicationEdit}
                             number
-                            
                             maxLength={12}
                           />
                         </Grid>
@@ -12499,7 +12484,6 @@ const ApplicationForm = ({
                             onChange={handleApplicationEdit}
                             number
                             maxLength={6}
-                            
                           />
                         </Grid>
                       )}
@@ -12515,7 +12499,6 @@ const ApplicationForm = ({
                             number
                             maxLength={10}
                             prefix={"+91"}
-                            
                           />
                         </Grid>
                       )}
@@ -12531,7 +12514,6 @@ const ApplicationForm = ({
                             number
                             maxLength={10}
                             prefix={"+91"}
-                            
                           />
                         </Grid>
                       )}
@@ -12583,7 +12565,6 @@ const ApplicationForm = ({
                           onChange={handleApplicationEdit}
                           number
                           maxLength={6}
-                          
                         />
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -12621,7 +12602,6 @@ const ApplicationForm = ({
                           number
                           maxLength={10}
                           prefix={"+91"}
-                          
                         />
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -12635,7 +12615,6 @@ const ApplicationForm = ({
                           number
                           maxLength={10}
                           prefix={"+91"}
-                          
                         />
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -12741,7 +12720,6 @@ const ApplicationForm = ({
                           number
                           maxLength={10}
                           prefix={"+91"}
-                          
                         />
                       </Grid>
                       <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -12929,7 +12907,6 @@ const ApplicationForm = ({
                             name={"password"}
                             maxLength={6}
                             number
-                            
                             value={editApplication?.password}
                             onChange={handleApplicationEdit}
                           />
@@ -12945,7 +12922,6 @@ const ApplicationForm = ({
                             value={editApplication.pan_number}
                             onChange={handleApplicationEdit}
                             pan
-                            
                             maxLength={10}
                           />
                         </Grid>
@@ -14177,7 +14153,6 @@ const ApplicationForm = ({
                                         }
                                         number
                                         maxLength={10}
-                                        
                                       />
                                     </Grid>
                                     <Grid
@@ -14200,8 +14175,8 @@ const ApplicationForm = ({
                                             e.target.value
                                           )
                                         }
-                                        number
                                         adhar
+                                        maxLength={12}
                                       />
                                     </Grid>
                                     <Grid
@@ -16141,7 +16116,6 @@ const ApplicationForm = ({
                                             }
                                             number
                                             maxLength={10}
-                                            
                                           />
                                         </Grid>
                                         <Grid
@@ -16164,7 +16138,7 @@ const ApplicationForm = ({
                                                 e.target.value
                                               )
                                             }
-                                            number
+                                            maxLength={12}
                                             adhar
                                           />
                                         </Grid>
@@ -17910,16 +17884,16 @@ const ApplicationForm = ({
                 </>
               )}
               {showPreview && (
-               <ModalComponent 
-                selectedProp="preview_ledger_docs"
-                title={"Chit Fund Statement"}
-                open={showPreview}
-                onClose={() => setShowPreview(false)}
-                width={"80vw"}
-                height={"80vh"}
-                setShowPreview={setShowPreview}
-                previewPages={previewPages}
-               />
+                <ModalComponent
+                  selectedProp="preview_ledger_docs"
+                  title={"Chit Fund Statement"}
+                  open={showPreview}
+                  onClose={() => setShowPreview(false)}
+                  width={"80vw"}
+                  height={"80vh"}
+                  setShowPreview={setShowPreview}
+                  previewPages={previewPages}
+                />
               )}
               {modalConfig.open && (
                 <ModalComponent
