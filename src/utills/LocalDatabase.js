@@ -895,8 +895,8 @@ const paymentTrackHeading = [
 ];
 
 const paymentStatus = [
-  { id: 1, name: "Payment Initiated" },
-  { id: 2, name: "First Level Approved" },
+  // { id: 1, name: "Payment Initiated" },
+  // { id: 2, name: "First Level Approved" },
   { id: 3, name: "Final Level Approved" },
   { id: 4, name: "Payment Completed" },
 ];
@@ -1427,11 +1427,19 @@ const passbookData = {
   },
 };
 
+const subLedger = [
+  "Account",
+  "Bank",
+  "Cash",
+  "Private"
+]
+
 export default {
   installList,
   entityConfig,
   paymentTrackHeading,
   paymentStatus,
+  subLedger,
   paymentDummyData,
   paymentTrackData,
   getsingleappHeading,

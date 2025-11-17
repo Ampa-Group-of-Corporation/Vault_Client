@@ -39,6 +39,10 @@ import Banking from "../pages/Banking/Banking";
 import LegalIssue from "../pages/CEO/LegalIssue";
 import Reports from "../pages/Reports/Reports";
 import SpinWheel from "../components/SpinWheel";
+import TransactionEntries from "../pages/Accounts/TransactionEntries";
+import JournalEntries from "../pages/Accounts/JournalEntries";
+import Headers from "../pages/Accounts/Headers";
+import OpeningBal from "../pages/Accounts/Headers/OpeningBal";
 
 const buildPrivateRoute = (path, element, allowedRoles) => ({
   path,
@@ -65,7 +69,10 @@ const Router = () => {
         { path: "/ceo/business", element: <Business /> },
         { path: "/ceo/legalissue", element: <LegalIssue /> },
         { path: "/banking", element: <Banking /> },
-
+        { path: "/account/transaction", element: <TransactionEntries /> },
+        { path: "/account/transaction/savings", element: <JournalEntries /> },
+        { path: "/account/headers", element: <Headers /> },
+        { path: "/account/headers/op_balance", element:<OpeningBal />},
         buildPrivateRoute("development/application", <Application />, [
           ...local.development,
           ...local.individual,
@@ -206,8 +213,8 @@ const Router = () => {
         { path: "/user", element: <UserList /> },
       ],
     },
-    { path: "/404", element: <NotFoundPage /> },
-    { path: "*", element: <Navigate to="/404" replace /> },
+    // { path: "/404", element: <NotFoundPage /> },
+    // { path: "*", element: <Navigate to="/404" replace /> },
   ]);
 };
 

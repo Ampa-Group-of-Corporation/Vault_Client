@@ -4,10 +4,11 @@ import { MdOutlineAddBusiness, MdAccountTree } from "react-icons/md";
 import { FaUsers } from "react-icons/fa";
 import { GiReceiveMoney, GiPayMoney, GiThroneKing } from "react-icons/gi";
 import { RiSecurePaymentFill, RiDeviceRecoverLine } from "react-icons/ri";
-import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
+import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
 import Cookies from "universal-cookie";
-import local from "../utills/LocalDatabase"
+import local from "../utills/LocalDatabase";
 import { Support } from "@mui/icons-material";
+import AccountBoxIcon from "@mui/icons-material/AccountBox";
 
 const cookies = new Cookies();
 const role = cookies.get("emp_role");
@@ -56,7 +57,7 @@ const suitRecoveryRoute = [
     submenu: [
       { id: 50, route: "/suit/recovery", text: "Suit & Recovery" },
       { id: 51, route: "/suit/removal", text: "Removal" },
-      { id: 71, route: "/individual/charge", text: "Charge" }
+      { id: 71, route: "/individual/charge", text: "Charge" },
     ],
   },
 ];
@@ -72,7 +73,6 @@ const auctionRoute = [
     ],
   },
 ];
-
 
 const hrRoute = [
   {
@@ -100,7 +100,6 @@ const paymentRoute = [
   },
 ];
 
-
 const adminRoute = [
   {
     id: 7,
@@ -115,7 +114,6 @@ const adminRoute = [
     ],
   },
 ];
-
 
 const filterRoutesByRole = (role, roleMap) => {
   return Object.keys(roleMap)
@@ -151,15 +149,15 @@ const roleToRouteMap = {
   },
   collection: {
     roles: local.collection,
-    routes: [...developmentRoute, ...collectionRoute,
+    routes: [
+      ...developmentRoute,
+      ...collectionRoute,
       // ...individualRoute
     ],
   },
   individual: {
     roles: local.individual,
-    routes: [...developmentRoute, ...collectionRoute, 
-      ,...suitRecoveryRoute
-    ],
+    routes: [...developmentRoute, ...collectionRoute, , ...suitRecoveryRoute],
   },
   auction: {
     roles: local.auction,
@@ -181,7 +179,9 @@ const roleToRouteMap = {
   // individualRoute: { roles: local.individual, routes: [...individualRoute] },
   paymentRoute: {
     roles: local.payment,
-    routes: [...paymentRoute, ...developmentRoute,
+    routes: [
+      ...paymentRoute,
+      ...developmentRoute,
       // ...individualRoute
     ],
   },
@@ -221,12 +221,22 @@ export const navItems = [
   },
   {
     id: 4,
+    route: "/account",
+    name: "Accounts",
+    icon: <AccountBoxIcon />,
+    submenu: [
+      { id: 16, route: "/account/headers", text: "Headers" },
+      { id: 17, route: "/account/transaction", text: "Transactions" },
+    ],
+  },
+  {
+    id: 5,
     route: "/banking",
     name: "Banking",
     icon: <AccountBalanceIcon />,
   },
   {
-    id: 5,
+    id: 6,
     route: "/technical",
     name: "Technical Support",
     icon: <Support />,

@@ -32,6 +32,10 @@ import { useBranchForm } from "../hooks/modelForms/useBranchForm";
 import { useAttributeForm } from "../hooks/modelForms/useAttributeForm.js";
 import BranchForm from "./modelComponent/BranchForm";
 import AttributeForm from "./modelComponent/AttributeForm";
+import { useOpeningBalForm } from "../hooks/modelForms/useOpeningBalForm.js";
+import OpeiningBalanceForm from "./modelComponent/OpeningBalanceForm.jsx";
+import { useAccountHeadForm } from "../hooks/modelForms/useAccountHeadForm.js";
+import AccountHeaderForm from "./modelComponent/AccountHeaderForm.jsx";
 
 const ModalComponent = ({
   open,
@@ -104,6 +108,16 @@ const ModalComponent = ({
     update,
     label,
   });
+  const openingBalForm = useOpeningBalForm({
+    setShowForm,
+    selectedData,
+    onClose,
+  });
+  const accountHeadForm = useAccountHeadForm({
+    setShowForm,
+    selectedData,
+    onClose,
+  });
   const [chitId, setChitId] = useState("");
   const [chitDetails, setChitDetails] = useState(null);
   const [currentPage, setCurrentPage] = useState(0);
@@ -169,7 +183,7 @@ const ModalComponent = ({
     );
   };
 
-  const customHeight = height || "60vh";
+  const customHeight = height || "65vh";
 
   const pageBackgrounds = [
     "https://res.cloudinary.com/djceg0ozc/image/upload/v1726732215/rwcvoqn9o77rjqyo8mfl.png",
@@ -719,6 +733,37 @@ const ModalComponent = ({
         </div>
       </>
     );
+  } else if (selectedProp === "openingBalanceCreation") {
+    content = (
+      <>
+        <OpeiningBalanceForm
+          values={openingBalForm.balanceValues}
+          errors={openingBalForm.errorValidation}
+          onChange={openingBalForm.handleFormChange}
+          onSubmit={openingBalForm.handleCreateOpeningBal}
+          onCancel={openingBalForm.handleClearForm}
+          selectedData={selectedData}
+          dropDownData={dropDownData}
+          customHeight={customHeight}
+        />
+      </>
+    );
+  } else if (selectedProp === "AccountsHeaderCreation") {
+    content = (
+      <>
+        <AccountHeaderForm
+          values={accountHeadForm.accountingValues}
+          errors={accountHeadForm.errorValidation}
+          onChange={accountHeadForm.handleFormChange}
+          onSubmit={accountHeadForm.CreateAccountingHead}
+          onCancel={accountHeadForm.handleClearForm}
+          selectedData={selectedData}
+          dropDownData={dropDownData}
+          customHeight={customHeight}
+          selectedDocuments={accountHeadForm.selectedDocuments}
+        />
+      </>
+    );
   } else {
     content = <div>No form available</div>;
   }
@@ -742,7 +787,7 @@ const ModalComponent = ({
             background: background_color,
             backdropFilter: "blur(10px)",
             width: width,
-            height: height || "500px",
+            height: height || "550px",
             padding: padding ? padding : "10px",
             overflowY: "scroll",
             scrollbarWidth: "none",

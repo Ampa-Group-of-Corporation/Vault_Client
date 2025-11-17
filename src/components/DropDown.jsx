@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useMemo } from "react";
 import {
   Box,
+  Checkbox,
   Chip,
   CircularProgress,
   FormControl,
@@ -29,9 +30,10 @@ const DropDown = ({
   resetTrigger,
   itemsToShow,
   errorTextColor,
-  validationMessage
+  validationMessage,
+  style,
+  showCheckbox
 }) => {
-  console.log(disabled, "disabled")
   const [search, setSearch] = useState("");
 
   const ITEM_HEIGHT = 48;
@@ -156,6 +158,7 @@ const DropDown = ({
           name={name}
           label="Name"
           onChange={handleChange}
+          style={style}
           multiple={multiple}
           onMouseDown={handleMouseDown}
           MenuProps={MenuProps}
@@ -163,7 +166,7 @@ const DropDown = ({
           renderValue={(selected) =>
             multiple ? (
               <Box sx={{ display: "flex", flexWrap: "wrap" }}>
-                {selected.map((val) => (
+                {selected?.map((val) => (
                   <Chip
                     key={val}
                     label={val}
@@ -230,28 +233,46 @@ const DropDown = ({
             </ListSubheader>
           )}
           {chits?.length > 0 ? (
-            chits?.map((item) => (
-              <MenuItem
-                disabled={
-                  disabled &&
-                  (item.name === "Weekly" || item.name === "fortnight")
-                }
-                value={item.name}
-                key={item.id}
-                sx={{
-                  fontSize: "14px",
-                  fontWeight: "300",
-                  fontFamily: "Cambria",
-                }}
-              >
-                {item?.change
-                  ? item?.change(item?.change)
-                  : Helpers.transformString(item?.name)}
-              </MenuItem>
-            ))
+            chits?.map((item) => {
+              const isChecked = multiple
+                ? value?.includes(item.name)
+                : value === item.name;
+
+              return (
+                <MenuItem
+                  disabled={
+                    disabled &&
+                    (item.name === "Weekly" || item.name === "fortnight")
+                  }
+                  value={item.name}
+                  key={item.id}
+                  sx={{
+                    fontSize: "14px",
+                    fontWeight: "300",
+                    fontFamily: "Cambria",
+                    display: "flex",
+                    gap: "8px",
+                    alignItems: "center",
+                  }}
+                >
+                  {showCheckbox && (
+                    <Checkbox
+                      size="small"
+                      checked={isChecked}
+                      sx={{ padding: 0, color: "white" }}
+                    />
+                  )}
+
+                  {item?.change
+                    ? item?.change(item?.change)
+                    : Helpers.transformString(item?.name)}
+                </MenuItem>
+              );
+            })
           ) : (
             <MenuItem disabled>No options found</MenuItem>
           )}
+
           {loading && (
             <div
               style={{
@@ -274,7 +295,7 @@ const DropDown = ({
               fontSize: 10,
               fontWeight: 600,
               fontFamily: "Garet",
-              lineHeight: 1,
+              lineHeight: 1.5,
             }}
           >
             {validationMessage ? validationMessage : error}

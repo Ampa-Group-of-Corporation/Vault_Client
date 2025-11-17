@@ -16,9 +16,19 @@ const DateComponent = ({
   minDate,
   maxDate,
   views,
-  format
+  format,
+  // New props for range filtering
+  isRangeFilter = false,
+  startDate,
+  endDate,
+  onRangeChange,
+  startDateLabel = "Start Date",
+  endDateLabel = "End Date"
 }) => {  
   const parsedValue = value ? dayjs(value) : null;
+  const parsedStartDate = startDate ? dayjs(startDate) : null;
+  const parsedEndDate = endDate ? dayjs(endDate) : null;
+
   const datePickerStyles = {
     width: "100%",
     height: "37px",
@@ -62,7 +72,7 @@ const DateComponent = ({
     },
   };
 
-    const popperStyles = {
+  const popperStyles = {
     "& .MuiPaper-root": {
       backgroundColor: "rgba(255, 255, 255, 0.13)",
       color: "#fff",
@@ -105,6 +115,87 @@ const DateComponent = ({
       target: { name, value: date ? moment(dateValue).format() : null },
     });
   };
+
+  const handleStartDateChange = (date) => {
+    const dateValue = date ? moment(date.toISOString()).format() : null;
+    if (onRangeChange) {
+      onRangeChange({ startDate: dateValue, endDate });
+    }
+  };
+
+  const handleEndDateChange = (date) => {
+    const dateValue = date ? moment(date.toISOString()).format() : null;
+    if (onRangeChange) {
+      onRangeChange({ startDate, endDate: dateValue });
+    }
+  };
+
+  // If range filter mode is enabled
+  if (isRangeFilter) {
+    return (
+      <LocalizationProvider dateAdapter={AdapterDayjs}>
+        <div style={{ display: "flex", gap: "16px", width: "100%" }}>
+          {/* Start Date Picker */}
+          <div style={{ flex: 1 }}>
+            <label style={{ color: "#b1d0e0", display: "block", marginBottom: "4px" }}>
+              {startDateLabel}
+            </label>
+            <DemoContainer components={["DatePicker"]}>
+              <DatePicker
+                sx={datePickerStyles}
+                disabled={disabled}
+                shouldDisableYear={
+                  disablePreviousYears
+                    ? (year) => year.year() < dayjs().year()
+                    : undefined
+                }
+                format={format || "DD-MM-YYYY"}
+                value={parsedStartDate}
+                maxDate={parsedEndDate || maxDate}
+                minDate={minDate}
+                views={views}
+                onChange={handleStartDateChange}
+                slotProps={{
+                  popper: {
+                    sx: popperStyles,
+                  },
+                }}
+              />
+            </DemoContainer>
+          </div>
+
+          {/* End Date Picker */}
+          <div style={{ flex: 1 }}>
+            <label style={{ color: "#b1d0e0", display: "block", marginBottom: "4px" }}>
+              {endDateLabel}
+            </label>
+            <DemoContainer components={["DatePicker"]}>
+              <DatePicker
+                sx={datePickerStyles}
+                disabled={disabled}
+                shouldDisableYear={
+                  disablePreviousYears
+                    ? (year) => year.year() < dayjs().year()
+                    : undefined
+                }
+                format={format || "DD-MM-YYYY"}
+                value={parsedEndDate}
+                minDate={parsedStartDate || minDate}
+                maxDate={maxDate}
+                views={views}
+                onChange={handleEndDateChange}
+                slotProps={{
+                  popper: {
+                    sx: popperStyles,
+                  },
+                }}
+              />
+            </DemoContainer>
+          </div>
+        </div>
+      </LocalizationProvider>
+    );
+  }
 
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>

@@ -44,6 +44,7 @@ export default function Surety() {
     getResourceCode(state, "allAuctionWinnerDetails")
   );
 
+  const getGroup = useSelector((state) => getResourceCode(state, "getGroups"));
   const dispatch = useDispatch();
   const [filterState, setFilterState] = useState({
     filteredall: "",
@@ -66,22 +67,22 @@ export default function Surety() {
     }));
   };
 
-  // const getInstaments = async (applicant_id) => {
-  //   if (!applicant_id) return;
-  //   try {
-  //     const response = await dispatch(
-  //       fetchDynamicResource({
-  //         resourceType: "getInstallmentsById",
-  //         params: {
-  //           applicant_id: applicant_id,
-  //         },
-  //       })
-  //     );
-  //     setIntallment(response.payload.data.installments);
-  //   } catch (e) {
-  //     console.error("Error fetching installments:", e);
-  //   }
-  // };
+  const getInstaments = async (applicant_id) => {
+    if (!applicant_id) return;
+    try {
+      const response = await dispatch(
+        fetchDynamicResource({
+          resourceType: "getInstallmentsById",
+          params: {
+            applicant_id: applicant_id,
+          },
+        })
+      );
+      setIntallment(response.payload.data.installments);
+    } catch (e) {
+      console.error("Error fetching installments:", e);
+    }
+  };
 
   const openApplicationModel = (rowData) => {
     setSelectedRowData(rowData);
@@ -108,6 +109,12 @@ export default function Surety() {
       dispatch(
         fetchDynamicResource({ resourceType: "allAuctionWinnerDetails" })
       );
+    }
+  }, [dispatch, winnerList]);
+
+  useEffect(() => {
+    if (!winnerList) {
+      dispatch(fetchDynamicResource({ resourceType: "getGroups" }));
     }
   }, [dispatch, winnerList]);
 
@@ -150,7 +157,7 @@ export default function Surety() {
         )?.prize_amount;
         return auctionPrice;
       },
-      change: () => "Price Amount",
+      change: () => "Prize Amount",
     },
     {
       id: 8,
@@ -164,17 +171,33 @@ export default function Surety() {
       },
       change: () => "Auction Status",
     },
+    {
+      id: 9,
+      head: "surety_details",
+      transform: (e) => {
+        let auctionStatus;
+        if (e && e.final_surety_status) {
+          auctionStatus = e.final_surety_status;
+        } else {
+          auctionStatus = "Surety Not Initiated";
+        }
+        return Helpers.transformString(auctionStatus);
+      },
+      change: () => "Surety Status",
+    },
   ];
 
   const filteredWinner = application?.filter(
     (e) =>
       e?.is_auction_winner === true &&
-      winnerList?.some(
-        (winner) =>
+      winnerList?.some((winner) => {
+        return (
           winner.applicant_id === e.applicant_id &&
           winner.winner_status === "Auction Final Approved"
-      )
+        );
+      })
   );
+
   const applicationChitMatch = filteredWinner?.filter((e) => {
     const chitIdMatch = filterState?.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
@@ -386,6 +409,9 @@ export default function Surety() {
                   selectedData={selectedRowData}
                   modelApplication
                   setShowForm={setShowForm}
+                  getInstaments={getInstaments}
+                  installment={installment}
+                  getGroup={getGroup}
                 />
               </Box>
             )}

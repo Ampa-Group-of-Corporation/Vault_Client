@@ -32,6 +32,10 @@ export function useChargeForm({ applications, onClose }) {
     return str.match(/\(([^)]+)\)/)?.[1];
   }
 
+  function removeName(str) {
+    return str.split("(")[0].trim();
+  }
+
   const handlePaymentChanges = (e) => {
     const { name, value } = e.target;
 
@@ -107,6 +111,7 @@ export function useChargeForm({ applications, onClose }) {
     const payload = {
       chit_id: paymentValue.chit_id,
       lot_no: removeId(paymentValue?.lot_no),
+      full_name: removeName(paymentValue?.lot_no),
       amount_type: "Charges",
       comments: paymentValue.comments,
       ...(isBasicCharge && { is_igst: paymentValue.is_igst }),

@@ -94,7 +94,7 @@ export function useAttributeForm({
     ? dropDownData.filter((item) => item?.name === attributeUpdate)
     : [];
 
-  const matchedDepartId = matches.length > 0 ? matches[0].id : undefined;
+  const matchedDepartId = matches.length > 0 ? matches[0]?.id : undefined;
 
   const handleAttributeUpdate = async () => {
     if(!updateDepartment){
