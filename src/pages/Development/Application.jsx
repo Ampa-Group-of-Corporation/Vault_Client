@@ -112,7 +112,7 @@ const Application = () => {
     getResourceCode(state, "getAllApplications")
   );
 
-  const group = useSelector((state) => getResourceCode(state, "getGroups"));
+  const getGroup = useSelector((state) => getResourceCode(state, "getGroups"));
 
   const getMainApplication = useSelector((state) =>
     getResourceCode(state, "getMainApplication")
@@ -202,10 +202,10 @@ const Application = () => {
   }, [dispatch, applications]);
 
   useEffect(() => {
-    if (!group) {
+    if (!getGroup) {
       dispatch(fetchDynamicResource({ resourceType: "getGroups" }));
     }
-  }, [dispatch, group]);
+  }, [dispatch, getGroup]);
 
   useEffect(() => {
     if (!getAllBranch) {
@@ -948,6 +948,7 @@ const Application = () => {
                   selectedData={selectedRowData}
                   modelApplication
                   setShowForm={setShowForm}
+                  getGroup={getGroup}
                 />
               )}
               {selected === 1 && (

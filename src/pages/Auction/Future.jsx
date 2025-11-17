@@ -89,7 +89,7 @@ const Future = () => {
   const initailBids = {
     min_bid_amount: 0,
     max_bid_amount: 0,
-  }
+  };
   const [bidAmounts, setBidAmounts] = useState(initailBids);
   const [fetchTodayAuctionParticipant, setFetchAuctionParticipant] = useState(
     []
@@ -317,7 +317,7 @@ const Future = () => {
         setBidAmounts({
           min_bid_amount: response.data?.groupDetails?.min_bid_amount || 0,
           max_bid_amount: response.data?.groupDetails?.max_bid_amount || 0,
-        })
+        });
       }
     } catch (error) {
       toast.error("something went to wrong!");
@@ -350,10 +350,12 @@ const Future = () => {
       if (Object.keys(response?.payload.data).length > 0) {
         setSelectedAuction(response?.payload?.data);
         setTodayAuctionAmount(response?.payload?.data);
-         setBidAmounts({
-          min_bid_amount: response?.payload.data?.groupDetails?.min_bid_amount || 0,
-          max_bid_amount: response?.payload.data?.groupDetails?.max_bid_amount || 0,
-        })
+        setBidAmounts({
+          min_bid_amount:
+            response?.payload.data?.groupDetails?.min_bid_amount || 0,
+          max_bid_amount:
+            response?.payload.data?.groupDetails?.max_bid_amount || 0,
+        });
       }
     } catch (error) {
       toast.error("something went to wrong!");
@@ -625,7 +627,6 @@ const Future = () => {
   };
 
   const getSelectedAuctionValidation = async (data = {}) => {
-    setLoading(true);
     const { chit_id, auction_no, ins_no } = selectedAuctionPayload;
     try {
       const response = await dispatch(
@@ -644,8 +645,6 @@ const Future = () => {
       }
     } catch (error) {
       console.log("error:", error);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -702,7 +701,7 @@ const Future = () => {
       min_bid_amount: bidAmounts.min_bid_amount,
       max_bid_amount: bidAmounts.max_bid_amount,
     };
-    setLoading(true);    
+    setLoading(true);
     try {
       const response = await instance.post("createAuctionWinner", payload);
       const responseData = await response.config.data;
@@ -718,24 +717,28 @@ const Future = () => {
         const winner_id = winnerDetails?.find(
           (r) => r.applicant_id === activeWinner?.applicant_id
         )?.winner_id;
-        const canvas = await html2canvas(document.body);
-        const screenshotURL = canvas.toDataURL("image/png");
 
-        const res = await fetch(screenshotURL);
-        const blob = await res.blob();
+        const canvas = await html2canvas(document.body);
+        const blob = await new Promise((resolve) =>
+          canvas.toBlob(resolve, "image/png")
+        );
         const file = new File([blob], "screenshot.png", { type: "image/png" });
 
         const formData = new FormData();
         formData.append("winner_ss_url", file);
-
         const response1 = await instance.post(
           `uploadWinnerSS?winner_id=${winner_id}`,
-          formData
+          formData,
+          {
+            headers: {
+              "Content-Type": "multipart/form-data",
+            },
+          }
         );
         if (response1.status === 200) {
           await triggerFlash();
           toast.success("Screenshot uploaded successfully");
-          setOpenSpinnerModal(false)
+          setOpenSpinnerModal(false);
         }
         setConfirmationModal(false);
         setDisabelBtn((prev) => ({
@@ -792,7 +795,6 @@ const Future = () => {
       : true;
     return auctionFiltered;
   });
-
   const resetAuctionHall = () => {
     setTodayAuctions([]);
     setAuctionHall(false);
@@ -809,6 +811,7 @@ const Future = () => {
       chit_id: "",
     });
     setBidAmounts(initailBids);
+    setAuctionInstallmentSummary([]);
   };
 
   const getAllParticipantDetails = async (data = {}) => {
@@ -1289,6 +1292,7 @@ const Future = () => {
 
   return (
     <>
+      {(loadingRedux || loading) && <Loader />}
       <Card sx={{ background: background_color, padding: "12px" }}>
         {auctionHall ? (
           <>
@@ -1666,7 +1670,6 @@ const Future = () => {
           </>
         )}
       </Card>
-      {(loadingRedux || loading) && <Loader />}
       <ModalComponent
         open={openWinner}
         width={600}

@@ -131,6 +131,7 @@ const ApplicationForm = ({
   setPreviewPages,
   previewPages,
   showPreview,
+  getGroup
 }) => {
   const [selected, setSelected] = useState(data[0].name);
   const [sliderValue, setSliderValue] = useState([0, 35]);
@@ -164,6 +165,7 @@ const ApplicationForm = ({
     React.useState(false);
   const [editApplication, setEditApplication] = useState(selectedData);
   const [selectedLot, setSelectedLot] = useState(null);
+  const [selectedIdx, setSelectedIdx] = useState(null);
   const [errorValidation, setErrorValidation] = useState({});
   const [error, setError] = useState(false);
   const [ErrorMessage, setErrorMessage] = useState({});
@@ -172,6 +174,9 @@ const ApplicationForm = ({
   const [firstAuctionDate, setFirstAuctionDate] = useState("");
   const [nextAuctionDate, setNextAuctionDate] = useState("");
   const [selectedSeries, setSelectedSeries] = useState(null);
+  const [suretyApplicantOption, setSuretyApplicantOptions] = useState({});
+  const [filteredApps, setFilteredApps] = useState({});
+
   const [chequeStatus, setChequeStatus] = useState({
     status: "Realized",
   });
@@ -191,7 +196,6 @@ const ApplicationForm = ({
   const getAllApplications = useSelector((state) =>
     getResourceCode(state, "getAllApplications")
   );
-  const getGroup = useSelector((state) => getResourceCode(state, "getGroups"));
   const loadingRedux = useSelector((state) => state.resource.loading);
   const getAllBranch = useSelector((state) =>
     getResourceCode(state, "getAllBranches")
@@ -223,6 +227,7 @@ const ApplicationForm = ({
   const [SuretysetData, setSuretysetData] = useState([]);
   const [getConsentForm, getSetConsentForm] = useState(null);
   const [finalSuretySetdata, setfinalSuretySetdata] = useState([]);
+  const [futuredDues, setFuturedDues] = useState(0);
   const [finalSuretyDetails, setFinalSuretyDetails] = useState({});
   const [showWinnerDetails, setShowWinnerDetails] = useState([]);
   const [isFinalSuretyAvailable, setIsFinalSuretyAvailable] = useState(false);
@@ -481,7 +486,6 @@ const ApplicationForm = ({
       );
     }
   }, [newApplicationForm?.is_gst]);
-
   const GroupDuration = getGroup?.find(
     (item) => item.chit_id === editApplication?.chit_id
   )?.duration;
@@ -502,83 +506,6 @@ const ApplicationForm = ({
       setPolicyData([]);
     }
   }, [numberOfPolicy]);
-
-  // useEffect(() => {
-  //   if (numberOfSurety > 0) {
-  //     const newPolicies = Array.from({ length: numberOfSurety }, () => {
-  //       if (finalPaymentSurety?.final_surety_type === "full_settlement") {
-  //         return {
-  //           chit_id: "",
-  //           full_name: "",
-  //           future_dues: "",
-  //           termination_date: "",
-  //           settlement_amt: "",
-  //         };
-  //       }
-  //       if (finalPaymentSurety?.final_surety_type === "personal_surety") {
-  //         return {
-  //           name: "",
-  //           ...(finalPaymentSurety?.personal_surety_type ===
-  //             "employee_surety" && {
-  //             employer_name: "",
-  //             monthly_income: "",
-  //             net_salary: "",
-  //           }),
-  //           ...(finalPaymentSurety?.personal_surety_type ===
-  //             "business_surety" && {
-  //             annual_income: "",
-  //             business_category: "",
-  //           }),
-  //           address: "",
-  //           aadhar_no: "",
-  //           phone_no: "",
-  //         };
-  //       }
-  //       if (finalPaymentSurety?.final_surety_type === "property_security") {
-  //         return {
-  //           pledged_chit_id: "",
-  //           pledged_name: "",
-  //           pledged_future_due: "",
-  //         };
-  //       }
-  //       if (finalPaymentSurety?.final_surety_type === "chit_undertaking") {
-  //         return {
-  //           chit_id: "",
-  //           full_name: "",
-  //           termination_date: "",
-  //           future_dues: "",
-  //         };
-  //       }
-  //       if (finalPaymentSurety?.final_surety_type === "continuous_property") {
-  //         return {
-  //           chit_id: "",
-  //           lot_no: "",
-  //           termination_date: "",
-  //           future_due: null,
-  //           document_type: "",
-  //         };
-  //       }
-  //       return {};
-  //     });
-  //     setSuretysetData(newPolicies);
-  //     setFinalSuretyDetails((prev) => ({
-  //       ...prev,
-  //       property_security_value: {
-  //         ...prev.property_security_value,
-  //         property_charges: newPolicies,
-  //       },
-  //     }));
-  //   } else {
-  //     setSuretysetData([]);
-  //     setFinalSuretyDetails((prev) => ({
-  //       ...prev,
-  //       property_security_value: {
-  //         ...prev.property_security_value,
-  //         property_charges: [],
-  //       },
-  //     }));
-  //   }
-  // }, [numberOfSurety, finalPaymentSurety?.final_surety_type]);
 
   useEffect(() => {
     if (numberOfSurety <= 0) {
@@ -618,7 +545,6 @@ const ApplicationForm = ({
         }
         return updated;
       });
-
       return;
     }
 
@@ -670,9 +596,9 @@ const ApplicationForm = ({
         case "continuous_property":
           return {
             chit_id: "",
-            lot_no: "",
+            full_name: "",
             termination_date: "",
-            future_due: null,
+            future_dues: null,
             document_type: "",
           };
 
@@ -960,6 +886,42 @@ const ApplicationForm = ({
   }, [numberOfGuaranty]);
 
   useEffect(() => {
+    if (!getAllApplications?.length || !finalSuretySetdata?.length) return;
+
+    const preFiltered = {};
+    const preOptions = {};
+
+    finalSuretySetdata.forEach((item, index) => {
+      const chitId = item.pledged_chit_id || item.chit_id;
+      if (!chitId) return;
+
+      const selectedChitId = chitId.toLowerCase();
+
+      // Filter for this chit_id
+      const filtered =
+        getAllApplications.filter(
+          (app) => app.chit_id?.toLowerCase() === selectedChitId
+        ) || [];
+
+      // Build dropdown options
+      const applicantOptions = filtered
+        .filter((app) => !app.lot_no?.startsWith("MFC-00"))
+        .map((app, i) => ({
+          id: i,
+          name: `${app.lot_no} (${app.full_name})`,
+        }));
+
+      // Store per index
+      preFiltered[index] = filtered;
+      preOptions[index] = applicantOptions;
+    });
+
+    // Set both once
+    setFilteredApps(preFiltered);
+    setSuretyApplicantOptions(preOptions);
+  }, [getAllApplications, finalSuretySetdata]);
+
+  useEffect(() => {
     if (numberoffinalSurety > 0) {
       const newPolicies = Array.from({ length: numberoffinalSurety }, () => ({
         guaranty_number: "",
@@ -971,19 +933,6 @@ const ApplicationForm = ({
       setSuretyFinalData([]);
     }
   }, [numberoffinalSurety]);
-
-  const toLower = (val) => val?.toLowerCase() || "";
-
-  const handleSuretysetChange = (index, field, value) => {
-    setSuretysetData((prev) =>
-      prev.map((policy, i) =>
-        i === index ? { ...policy, [field]: value } : policy
-      )
-    );
-    if (field === "chit_id" || field === "pledged_chit_id") {
-      setSelectedLot(value);
-    }
-  };
 
   useEffect(() => {
     const fetchData = async () => {
@@ -1021,117 +970,6 @@ const ApplicationForm = ({
     };
     fetchData();
   }, [editApplication?.applicant_id, selected]);
-
-  const handleSuretyupdateChange = (index, field, value) => {
-    setFinalSuretyDetails((prev) => {
-      const updatedSuretyData = (
-        prev.final_surety_type === "property_security"
-          ? prev.property_security_value?.property_charges
-          : prev.final_surety_type === "chit_undertaking"
-          ? JSON.parse(prev.chit_undertaking_value || "{}")?.prized_chit
-              ?.charges_value
-          : prev.final_surety_type === "full_settlement"
-          ? JSON.parse(prev.full_settlement_value || "{}")?.diminution_values
-          : prev.final_surety_type === "personal_surety"
-          ? JSON.parse(prev.personal_surety_value || "{}")?.guarantee_values
-          : prev.final_surety_type === "others" &&
-            prev.other_surety_type === "gold_guarantee"
-          ? JSON.parse(prev.gold_guarantee_value || "{}")?.item_details
-          : prev.final_surety_type === "others" &&
-            prev.other_surety_type === "sip_guarantee"
-          ? JSON.parse(prev.sip_guarantee_value || "{}")
-              ?.split_guarantee_details
-          : prev.final_surety_type === "others" &&
-            prev.other_surety_type === "lic_policy"
-          ? JSON.parse(prev.lic_policy_value || "{}")?.policy_details
-          : null
-      )?.map((item, i) => (i === index ? { ...item, [field]: value } : item));
-
-      if (prev.final_surety_type === "property_security") {
-        return {
-          ...prev,
-          property_security_value: {
-            ...prev.property_security_value,
-            property_charges: updatedSuretyData,
-          },
-        };
-      }
-
-      if (prev.final_surety_type === "chit_undertaking") {
-        const chitValue = JSON.parse(prev.chit_undertaking_value || "{}");
-
-        return {
-          ...prev,
-          chit_undertaking_value: JSON.stringify({
-            ...chitValue,
-            prized_chit: {
-              ...chitValue.prized_chit,
-              charges_value: updatedSuretyData,
-            },
-          }),
-        };
-      }
-      if (prev.final_surety_type === "full_settlement") {
-        const chitValue = JSON.parse(prev.full_settlement_value || "{}");
-        chitValue.diminution_values = updatedSuretyData;
-
-        return {
-          ...prev,
-          full_settlement_value: JSON.stringify(chitValue),
-        };
-      }
-
-      if (prev.final_surety_type === "personal_surety") {
-        const chitValue = JSON.parse(prev.personal_surety_value || "{}");
-        chitValue.guarantee_values = updatedSuretyData;
-
-        return {
-          ...prev,
-          personal_surety_value: JSON.stringify(chitValue),
-        };
-      }
-
-      if (
-        prev.final_surety_type === "others" &&
-        prev.other_surety_type === "gold_guarantee"
-      ) {
-        const chitValue = JSON.parse(prev.gold_guarantee_value || "{}");
-        chitValue.item_details = updatedSuretyData;
-        return {
-          ...prev,
-          gold_guarantee_value: JSON.stringify(chitValue),
-        };
-      }
-      if (
-        prev.final_surety_type === "others" &&
-        prev.other_surety_type === "sip_guarantee"
-      ) {
-        const chitValue = JSON.parse(prev.sip_guarantee_value || "{}");
-        chitValue.split_guarantee_details = updatedSuretyData;
-        return {
-          ...prev,
-          sip_guarantee_value: JSON.stringify(chitValue),
-        };
-      }
-      if (
-        prev.final_surety_type === "others" &&
-        prev.other_surety_type === "lic_policy"
-      ) {
-        const chitValue = JSON.parse(prev.lic_policy_value || "{}");
-        chitValue.policy_details = updatedSuretyData;
-        return {
-          ...prev,
-          lic_policy_value: JSON.stringify(chitValue),
-        };
-      }
-
-      return prev;
-    });
-
-    setfinalSuretySetdata((prev) =>
-      prev.map((item, i) => (i === index ? { ...item, [field]: value } : item))
-    );
-  };
 
   const handleChangeFinalSurety = (e) => {
     const { name, type, value, checked } = e.target;
@@ -1553,9 +1391,14 @@ const ApplicationForm = ({
     if (name === "type") setSelectedFinalProperties(value);
     if (name === "personal_surety_type") setFinalPersonalSurety(value);
     if (numberOf.includes(name)) setNumberOfSurety(value);
+    if (name === "other_chit_id") {
+      setFinalPaymentSurety((prev) => ({
+        ...prev,
+        other_full_name: "",
+      }));
+    }
 
     const numericValue = Number(value);
-
     if (name === "months" && GroupDuration && numericValue > GroupDuration) {
       return;
     }
@@ -1644,7 +1487,7 @@ const ApplicationForm = ({
       ...(Helpers.transform(finalPaymentSurety.final_surety_type) ===
         "undertaking" && {
         undertaking_values: {
-          months: finalPaymentSurety.months,
+          months: Number(finalPaymentSurety.months),
           final_surety_comment: finalPaymentSurety.final_surety_comment,
         },
       }),
@@ -1811,6 +1654,11 @@ const ApplicationForm = ({
       );
       if (response?.payload?.data?.status === 201) {
         setShowForm(false);
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getAllApplications",
+          })
+        );
       }
     } catch (e) {
       console.log(e);
@@ -2340,7 +2188,7 @@ const ApplicationForm = ({
   const filteredApplications = getAllApplications?.filter((application) => {
     const appChitId = application.chit_id?.toLowerCase();
     return (
-      appChitId === selectedLot?.toLowerCase() ||
+      // appChitId === selectedLot?.toLowerCase() ||
       appChitId === editApplication?.surety_chit_id?.toLowerCase() ||
       appChitId === finalPaymentSurety?.other_chit_id?.toLowerCase() ||
       pledgedChitIds.includes(appChitId) ||
@@ -2349,10 +2197,272 @@ const ApplicationForm = ({
       appChitId === chargesFinalsets
     );
   });
-  const applicantOptions = filteredApplications?.map((application, index) => ({
-    id: index,
-    name: `${application.lot_no}(${application.full_name})`,
-  }));
+
+  const handleSuretysetChange = (index, field, value) => {
+    const removeName = (str) => str?.split("(")[0]?.trim();
+
+    if (field === "chit_id" || field === "pledged_chit_id") {
+      setSelectedLot((prev) => ({
+        ...prev,
+        [index]: value,
+      }));
+
+      const selectedChitId = value?.toLowerCase();
+
+      const filteredApplications = getAllApplications?.filter((application) => {
+        const appChitId = application.chit_id?.toLowerCase();
+        return (
+          appChitId === selectedChitId ||
+          appChitId === editApplication?.surety_chit_id?.toLowerCase() ||
+          appChitId === finalPaymentSurety?.other_chit_id?.toLowerCase() ||
+          pledgedChitIds.includes(appChitId) ||
+          chargesChitIds.includes(appChitId) ||
+          chargesFullsets.includes(appChitId) ||
+          appChitId === chargesFinalsets
+        );
+      });
+
+      const applicantOptions = filteredApplications
+        ?.filter((app) => !app.lot_no?.startsWith("MFC-00"))
+        ?.map((application, i) => ({
+          id: i,
+          name: `${application.lot_no} (${application.full_name})`,
+        }));
+
+      setSuretysetData((prev) =>
+        prev.map((policy, i) =>
+          i === index
+            ? {
+                ...policy,
+                [field]: value,
+                ...(field === "pledged_chit_id"
+                  ? { pledged_name: "", pledged_future_due: "" }
+                  : { full_name: "", future_dues: "" }),
+              }
+            : policy
+        )
+      );
+
+      setSuretyApplicantOptions((prev) => ({
+        ...prev,
+        [index]: applicantOptions || [],
+      }));
+
+      setFilteredApps((prev) => ({
+        ...prev,
+        [index]: filteredApplications || [],
+      }));
+
+      return;
+    }
+
+    setSuretysetData((prev) =>
+      prev.map((policy, i) => {
+        if (i !== index) return policy;
+
+        const lotNo = removeName(value);
+        const filteredList = filteredApps?.[index] || [];
+
+        const futureDues =
+          filteredList.find((item) => item.lot_no === lotNo)?.future_dues || 0;
+
+        switch (field) {
+          case "pledged_name":
+            return {
+              ...policy,
+              pledged_name: value,
+              pledged_future_due: futureDues,
+            };
+
+          case "full_name":
+            return {
+              ...policy,
+              full_name: value,
+              future_dues: futureDues,
+            };
+
+          default:
+            return { ...policy, [field]: value };
+        }
+      })
+    );
+  };
+
+  const handleSuretyupdateChange = (index, field, value) => {
+    const removeName = (str) => str.split("(")[0].trim();
+
+    // Update the future dues for lot-based selections
+    const lotNo = removeName(value);
+    const futureDuesByChit = filteredApps?.[index]?.find(
+      (item) => item.lot_no === lotNo
+    )?.future_dues;
+
+    setFuturedDues(futureDuesByChit || 0);
+
+    setFinalSuretyDetails((prev) => {
+      const updatedSuretyData = (
+        prev.final_surety_type === "property_security"
+          ? prev.property_security_value?.property_charges
+          : prev.final_surety_type === "chit_undertaking"
+          ? JSON.parse(prev.chit_undertaking_value || "{}")?.prized_chit
+              ?.charges_value
+          : prev.final_surety_type === "full_settlement"
+          ? JSON.parse(prev.full_settlement_value || "{}")?.diminution_values
+          : prev.final_surety_type === "personal_surety"
+          ? JSON.parse(prev.personal_surety_value || "{}")?.guarantee_values
+          : prev.final_surety_type === "others" &&
+            prev.other_surety_type === "gold_guarantee"
+          ? JSON.parse(prev.gold_guarantee_value || "{}")?.item_details
+          : prev.final_surety_type === "others" &&
+            prev.other_surety_type === "sip_guarantee"
+          ? JSON.parse(prev.sip_guarantee_value || "{}")
+              ?.split_guarantee_details
+          : prev.final_surety_type === "others" &&
+            prev.other_surety_type === "lic_policy"
+          ? JSON.parse(prev.lic_policy_value || "{}")?.policy_details
+          : null
+      )?.map((item, i) => {
+        if (i !== index) return item;
+
+        // 🟢 Handle chit selection
+        if (field === "pledged_chit_id" || field === "chit_id") {
+          const selectedChitId = value?.toLowerCase();
+
+          // Filter applications only for this chit_id
+          const filtered =
+            getAllApplications?.filter(
+              (app) => app.chit_id?.toLowerCase() === selectedChitId
+            ) || [];
+
+          // Generate applicant options for dropdown
+          const applicantOptions = filtered
+            .filter((app) => !app.lot_no?.startsWith("MFC-00"))
+            .map((app, i) => ({
+              id: i,
+              name: `${app.lot_no} (${app.full_name})`,
+            }));
+
+          // Update per-index filtered data
+          setSelectedLot((prev) => ({ ...prev, [index]: value }));
+          setFilteredApps((prev) => ({ ...prev, [index]: filtered }));
+          setSuretyApplicantOptions((prev) => ({
+            ...prev,
+            [index]: applicantOptions,
+          }));
+
+          // Reset dependent fields
+          if (field === "pledged_chit_id") {
+            return {
+              ...item,
+              pledged_chit_id: value,
+              pledged_name: "",
+              pledged_future_due: "",
+            };
+          }
+
+          if (field === "chit_id") {
+            return {
+              ...item,
+              chit_id: value,
+              lot_no: "",
+              full_name: "",
+              future_dues: "",
+            };
+          }
+        }
+
+        // 🟢 Handle pledged_name selection — fetch future dues for this index
+        if (field === "pledged_name") {
+          return {
+            ...item,
+            pledged_name: value,
+            pledged_future_due: futureDuesByChit || 0,
+          };
+        }
+
+        // 🟢 Handle lot_no/full_name selection (normal chit)
+        if (["lot_no", "full_name"].includes(field)) {
+          return {
+            ...item,
+            [field]: value,
+            future_dues: futureDuesByChit || 0,
+          };
+        }
+
+        // Default case for all other fields
+        return { ...item, [field]: value };
+      });
+
+      // Preserve your complex final_surety_type structure updates
+      const update = (key, val) => ({ ...prev, [key]: val });
+
+      if (prev.final_surety_type === "property_security") {
+        return update("property_security_value", {
+          ...prev.property_security_value,
+          property_charges: updatedSuretyData,
+        });
+      }
+
+      if (prev.final_surety_type === "chit_undertaking") {
+        const chitValue = JSON.parse(prev.chit_undertaking_value || "{}");
+        chitValue.prized_chit.charges_value = updatedSuretyData;
+        return update("chit_undertaking_value", JSON.stringify(chitValue));
+      }
+
+      if (prev.final_surety_type === "full_settlement") {
+        const chitValue = JSON.parse(prev.full_settlement_value || "{}");
+        chitValue.diminution_values = updatedSuretyData;
+        return update("full_settlement_value", JSON.stringify(chitValue));
+      }
+
+      if (prev.final_surety_type === "personal_surety") {
+        const chitValue = JSON.parse(prev.personal_surety_value || "{}");
+        chitValue.guarantee_values = updatedSuretyData;
+        return update("personal_surety_value", JSON.stringify(chitValue));
+      }
+
+      if (
+        prev.final_surety_type === "others" &&
+        prev.other_surety_type === "gold_guarantee"
+      ) {
+        const chitValue = JSON.parse(prev.gold_guarantee_value || "{}");
+        chitValue.item_details = updatedSuretyData;
+        return update("gold_guarantee_value", JSON.stringify(chitValue));
+      }
+
+      if (
+        prev.final_surety_type === "others" &&
+        prev.other_surety_type === "sip_guarantee"
+      ) {
+        const chitValue = JSON.parse(prev.sip_guarantee_value || "{}");
+        chitValue.split_guarantee_details = updatedSuretyData;
+        return update("sip_guarantee_value", JSON.stringify(chitValue));
+      }
+
+      if (
+        prev.final_surety_type === "others" &&
+        prev.other_surety_type === "lic_policy"
+      ) {
+        const chitValue = JSON.parse(prev.lic_policy_value || "{}");
+        chitValue.policy_details = updatedSuretyData;
+        return update("lic_policy_value", JSON.stringify(chitValue));
+      }
+
+      return prev;
+    });
+
+    // Mirror data in local state
+    setfinalSuretySetdata((prev) =>
+      prev.map((item, i) => (i === index ? { ...item, [field]: value } : item))
+    );
+  };
+
+  const applicantOptions = filteredApplications
+    ?.filter((app) => !app.lot_no?.startsWith("MFC-00"))
+    ?.map((application, index) => ({
+      id: index,
+      name: `${application.lot_no}(${application.full_name})`,
+    }));
 
   const loadMoreItems = () => {
     if (isFetching || loading || itemsToShow >= cachedData?.length) return;
@@ -4035,7 +4145,6 @@ const ApplicationForm = ({
       return updatedValues;
     });
   };
-
   const getChargeDetails = async (param) => {
     try {
       const response = await dispatch(
@@ -5687,7 +5796,7 @@ const ApplicationForm = ({
                                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                   <DropDown
                                     isLabel
-                                    label={"Pledged ChitID"}
+                                    label={"Pledged Chit ID"}
                                     size={"small"}
                                     data={getAllChits}
                                     name={"pledged_chit_id"}
@@ -5705,7 +5814,7 @@ const ApplicationForm = ({
                                   <DropDown
                                     isLabel
                                     label={"Pledged Lot No"}
-                                    data={applicantOptions}
+                                    data={suretyApplicantOption[index] || []}
                                     name={"pledged_name"}
                                     value={guaranty?.pledged_name}
                                     onChange={(e) =>
@@ -5721,10 +5830,13 @@ const ApplicationForm = ({
                                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                   <InputComponent
                                     isLabel
-                                    label={"Futured Due"}
-                                    size={"small"}
-                                    name={"pledged_future_due"}
-                                    value={Number(guaranty.pledged_future_due)}
+                                    label="Futured Due"
+                                    size="small"
+                                    name="pledged_future_due"
+                                    value={
+                                      SuretysetData[index]
+                                        ?.pledged_future_due || 0
+                                    }
                                     onChange={(e) =>
                                       handleSuretysetChange(
                                         index,
@@ -6651,7 +6763,7 @@ const ApplicationForm = ({
                               <DropDown
                                 isLabel
                                 label={"Full Name"}
-                                data={applicantOptions}
+                                data={suretyApplicantOption[index] || []}
                                 value={guaranty?.full_name}
                                 onChange={(e) => {
                                   handleSuretysetChange(
@@ -6681,7 +6793,7 @@ const ApplicationForm = ({
                                 isLabel
                                 label={"Futur Dues"}
                                 size={"small"}
-                                value={guaranty?.future_dues}
+                                value={SuretysetData[index]?.future_dues || 0}
                                 onChange={(e) =>
                                   handleSuretysetChange(
                                     index,
@@ -6689,6 +6801,7 @@ const ApplicationForm = ({
                                     e.target.value
                                   )
                                 }
+                                disabled
                                 number
                               />
                             </Grid>
@@ -6797,7 +6910,7 @@ const ApplicationForm = ({
                                 label="Future Due "
                                 size="small"
                                 name={"future_dues"}
-                                value={guaranty.future_dues}
+                                value={SuretysetData[index]?.future_due || 0}
                                 onChange={(e) => {
                                   handleSuretysetChange(
                                     index,
@@ -6806,6 +6919,7 @@ const ApplicationForm = ({
                                   );
                                 }}
                                 number
+                                disabled
                               />
                             </Grid>
                           </Grid>
@@ -6860,13 +6974,13 @@ const ApplicationForm = ({
                               <DropDown
                                 isLabel
                                 label={"Lot No"}
-                                data={applicantOptions}
-                                name={"lot_no"}
-                                value={guaranty?.lot_no}
+                                data={suretyApplicantOption[index] || []}
+                                name={"full_name"}
+                                value={guaranty?.full_name}
                                 onChange={(e) =>
                                   handleSuretysetChange(
                                     index,
-                                    "lot_no",
+                                    "full_name",
                                     e.target.value
                                   )
                                 }
@@ -6892,16 +7006,17 @@ const ApplicationForm = ({
                                 isLabel
                                 label={"Futured Due"}
                                 size={"small"}
-                                name={"future_due"}
-                                value={Number(guaranty.future_due)}
+                                name={"future_dues"}
+                                value={SuretysetData[index]?.future_dues || 0}
                                 onChange={(e) =>
                                   handleSuretysetChange(
                                     index,
-                                    "future_due",
+                                    "future_dues",
                                     e.target.value
                                   )
                                 }
                                 number
+                                disabled
                               />
                             </Grid>
                             <Grid
@@ -7439,7 +7554,7 @@ const ApplicationForm = ({
                                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                   <DropDown
                                     isLabel
-                                    label="Pledged ChitID"
+                                    label="Pledged Chit ID"
                                     size="small"
                                     data={getAllChits}
                                     name="pledged_chit_id"
@@ -7457,7 +7572,7 @@ const ApplicationForm = ({
                                   <DropDown
                                     isLabel
                                     label="Pledged Lot No"
-                                    data={applicantOptions}
+                                    data={suretyApplicantOption[index] || []}
                                     name="pledged_name"
                                     value={guaranty?.pledged_name}
                                     onChange={(e) =>
@@ -7476,7 +7591,10 @@ const ApplicationForm = ({
                                     label="Futured Due"
                                     size="small"
                                     name="pledged_future_due"
-                                    value={Number(guaranty.pledged_future_due)}
+                                    value={
+                                      finalSuretySetdata?.[index]
+                                        ?.pledged_future_due || 0
+                                    }
                                     onChange={(e) =>
                                       handleSuretyupdateChange(
                                         index,
@@ -7485,6 +7603,7 @@ const ApplicationForm = ({
                                       )
                                     }
                                     number
+                                    disabled
                                   />
                                 </Grid>
                               </Grid>
@@ -8065,7 +8184,7 @@ const ApplicationForm = ({
                               <DropDown
                                 isLabel
                                 label={"Full Name"}
-                                data={applicantOptions}
+                                data={suretyApplicantOption[index] || []}
                                 value={guaranty?.full_name}
                                 onChange={(e) => {
                                   handleSuretyupdateChange(
@@ -8095,7 +8214,9 @@ const ApplicationForm = ({
                                 isLabel
                                 label={"Futur Dues"}
                                 size={"small"}
-                                value={guaranty?.future_dues}
+                                value={
+                                  finalSuretySetdata[index]?.future_dues || 0
+                                }
                                 onChange={(e) =>
                                   handleSuretyupdateChange(
                                     index,
@@ -8103,6 +8224,7 @@ const ApplicationForm = ({
                                     e.target.value
                                   )
                                 }
+                                disabled
                                 number
                               />
                             </Grid>
@@ -8181,8 +8303,8 @@ const ApplicationForm = ({
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                               <DropDown
                                 isLabel
-                                label={"Lot No"}
-                                data={applicantOptions}
+                                label={"Full Name"}
+                                data={suretyApplicantOption[index] || []}
                                 name={"full_name"}
                                 value={guaranty?.full_name}
                                 onChange={(e) =>
@@ -10491,7 +10613,6 @@ const ApplicationForm = ({
                           <DropDown
                             isLabel
                             label="Payment Status"
-                            isSearch
                             data={local.paymentStatus}
                             name={"payment_status"}
                             value={
@@ -10504,20 +10625,21 @@ const ApplicationForm = ({
                       </>
                     )}
                   {editApplication[0]?.payment_status ===
-                    "Final Level Approved" && (
-                    <Grid
-                      item
-                      xs={12}
-                      py={4}
-                      container
-                      justifyContent="flex-end"
-                    >
-                      <TouchButton
-                        text="Update"
-                        onClick={handleCompletePayment}
-                      />
-                    </Grid>
-                  )}
+                    "Final Level Approved" &&
+                    role === "Senior Manager-Payment" && (
+                      <Grid
+                        item
+                        xs={12}
+                        py={4}
+                        container
+                        justifyContent="flex-end"
+                      >
+                        <TouchButton
+                          text="Update"
+                          onClick={handleCompletePayment}
+                        />
+                      </Grid>
+                    )}
                 </Grid>
               )}
               {selected === "payment_paid_track" && (
@@ -11891,6 +12013,7 @@ const ApplicationForm = ({
                             value={selectedDocuments}
                             onChange={handleDocumentChange}
                             multiple
+                            showCheckbox
                           />
                           {error && (
                             <Typography
@@ -12195,7 +12318,9 @@ const ApplicationForm = ({
                             isLabel
                             size={"small"}
                             name={"aadhar_no"}
-                            value={Helpers.formatAadhar(editApplication?.aadhar_no)}
+                            value={Helpers.formatAadhar(
+                              editApplication?.aadhar_no
+                            )}
                             onChange={handleApplicationEdit}
                             adhar
                             errorText={"Aadhar Card is not valid. Please"}
@@ -12210,7 +12335,9 @@ const ApplicationForm = ({
                             isLabel
                             size={"small"}
                             name={"aadhar_no"}
-                            value={Helpers.formatAadhar(editApplication?.aadhar_no)}
+                            value={Helpers.formatAadhar(
+                              editApplication?.aadhar_no
+                            )}
                             onChange={handleApplicationEdit}
                             adhar
                             errorText={"Aadhar Card Error"}
@@ -13857,7 +13984,7 @@ const ApplicationForm = ({
                                     >
                                       <DropDown
                                         isLabel
-                                        label={"Pledged ChitID"}
+                                        label={"Pledged Chit ID"}
                                         size={"small"}
                                         data={getAllChits}
                                         name={"pledged_chit_id"}
@@ -13882,7 +14009,9 @@ const ApplicationForm = ({
                                       <DropDown
                                         isLabel
                                         label={"Pledged Lot No"}
-                                        data={applicantOptions}
+                                        data={
+                                          suretyApplicantOption[index] || []
+                                        }
                                         name={"pledged_name"}
                                         value={guaranty?.pledged_name}
                                         onChange={(e) =>
@@ -13908,9 +14037,10 @@ const ApplicationForm = ({
                                         label={"Futured Due"}
                                         size={"small"}
                                         name={"pledged_future_due"}
-                                        value={Number(
-                                          guaranty.pledged_future_due
-                                        )}
+                                        value={
+                                          SuretysetData[index]
+                                            ?.pledged_future_due || 0
+                                        }
                                         onChange={(e) =>
                                           handleSuretysetChange(
                                             index,
@@ -13919,6 +14049,7 @@ const ApplicationForm = ({
                                           )
                                         }
                                         number
+                                        disabled
                                       />
                                     </Grid>
                                   </Grid>
@@ -14954,7 +15085,7 @@ const ApplicationForm = ({
                                   <DropDown
                                     isLabel
                                     label={"Full Name"}
-                                    data={applicantOptions}
+                                    data={suretyApplicantOption[index] || []}
                                     value={guaranty?.full_name}
                                     onChange={(e) => {
                                       handleSuretysetChange(
@@ -14984,7 +15115,9 @@ const ApplicationForm = ({
                                     isLabel
                                     label={"Futur Dues"}
                                     size={"small"}
-                                    value={guaranty?.future_dues}
+                                    value={
+                                      SuretysetData[index]?.future_dues || 0
+                                    }
                                     onChange={(e) =>
                                       handleSuretysetChange(
                                         index,
@@ -14992,6 +15125,7 @@ const ApplicationForm = ({
                                         e.target.value
                                       )
                                     }
+                                    disabled
                                     number
                                   />
                                 </Grid>
@@ -15051,7 +15185,7 @@ const ApplicationForm = ({
                                   <DropDown
                                     isLabel
                                     label={"Lot No"}
-                                    data={applicantOptions}
+                                    data={suretyApplicantOption[index] || []}
                                     name={"full_name"}
                                     value={guaranty?.full_name}
                                     onChange={(e) =>
@@ -15163,13 +15297,13 @@ const ApplicationForm = ({
                                   <DropDown
                                     isLabel
                                     label={"Lot No"}
-                                    data={applicantOptions}
-                                    name={"lot_no"}
-                                    value={guaranty?.lot_no}
+                                    data={suretyApplicantOption[index] || []}
+                                    name={"full_name"}
+                                    value={guaranty?.full_name}
                                     onChange={(e) =>
                                       handleSuretysetChange(
                                         index,
-                                        "lot_no",
+                                        "full_name",
                                         e.target.value
                                       )
                                     }
@@ -15195,16 +15329,19 @@ const ApplicationForm = ({
                                     isLabel
                                     label={"Futured Due"}
                                     size={"small"}
-                                    name={"future_due"}
-                                    value={Number(guaranty.future_due)}
+                                    name={"future_dues"}
+                                    value={
+                                      SuretysetData[index]?.future_dues || 0
+                                    }
                                     onChange={(e) =>
                                       handleSuretysetChange(
                                         index,
-                                        "future_due",
+                                        "future_dues",
                                         e.target.value
                                       )
                                     }
                                     number
+                                    disabled
                                   />
                                 </Grid>
                                 <Grid
@@ -15762,7 +15899,6 @@ const ApplicationForm = ({
                                   number
                                 />
                               </Grid>
-
                               <Grid container pl={2} pt={2} spacing={2}>
                                 {finalSuretySetdata.map((guaranty, index) => (
                                   <Grid
@@ -15786,7 +15922,7 @@ const ApplicationForm = ({
                                     >
                                       <DropDown
                                         isLabel
-                                        label="Pledged ChitID"
+                                        label="Pledged Chit ID"
                                         size="small"
                                         data={getAllChits}
                                         name="pledged_chit_id"
@@ -15811,7 +15947,9 @@ const ApplicationForm = ({
                                       <DropDown
                                         isLabel
                                         label="Pledged Lot No"
-                                        data={applicantOptions}
+                                        data={
+                                          suretyApplicantOption[index] || []
+                                        }
                                         name="pledged_name"
                                         value={guaranty?.pledged_name}
                                         onChange={(e) =>
@@ -15837,9 +15975,10 @@ const ApplicationForm = ({
                                         label="Futured Due"
                                         size="small"
                                         name="pledged_future_due"
-                                        value={Number(
-                                          guaranty.pledged_future_due
-                                        )}
+                                        value={
+                                          finalSuretySetdata?.[index]
+                                            ?.pledged_future_due || 0
+                                        }
                                         onChange={(e) =>
                                           handleSuretyupdateChange(
                                             index,
@@ -16460,7 +16599,7 @@ const ApplicationForm = ({
                                   <DropDown
                                     isLabel
                                     label={"Full Name"}
-                                    data={applicantOptions}
+                                    data={suretyApplicantOption[index] || []}
                                     value={guaranty?.full_name}
                                     onChange={(e) => {
                                       handleSuretyupdateChange(
@@ -16490,7 +16629,10 @@ const ApplicationForm = ({
                                     isLabel
                                     label={"Futur Dues"}
                                     size={"small"}
-                                    value={guaranty?.future_dues}
+                                    value={
+                                      finalSuretySetdata[index]?.future_dues ||
+                                      0
+                                    }
                                     onChange={(e) =>
                                       handleSuretyupdateChange(
                                         index,
@@ -16499,6 +16641,7 @@ const ApplicationForm = ({
                                       )
                                     }
                                     number
+                                    disabled
                                   />
                                 </Grid>
                               </Grid>
@@ -16578,7 +16721,7 @@ const ApplicationForm = ({
                                   <DropDown
                                     isLabel
                                     label={"Lot No"}
-                                    data={applicantOptions}
+                                    data={suretyApplicantOption[index] || []}
                                     name={"full_name"}
                                     value={guaranty?.full_name}
                                     onChange={(e) =>
@@ -17836,6 +17979,7 @@ const ApplicationForm = ({
                             value={editSelectedDocuments}
                             onChange={handleDocumentChange}
                             multiple
+                            showCheckbox
                           />
                           {error && (
                             <Typography

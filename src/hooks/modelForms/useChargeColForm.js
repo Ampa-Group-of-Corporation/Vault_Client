@@ -61,27 +61,6 @@ export function useChargeColForm({ onClose, selectedData, role }) {
     }));
   };
 
-  //   const handleChargeColChange = (e) => {
-  //     const { name, value } = e.target;
-
-  //     if (name.startsWith("payment_type.")) {
-  //       const [, fieldName] = name.split("."); // cleaner destructuring
-
-  //       setCollectionValues((prev) => ({
-  //         ...prev,
-  //         payment_type: {
-  //           ...prev.payment_type,
-  //           [fieldName]: value,
-  //         },
-  //       }));
-  //     } else {
-  //       setCollectionValues((prev) => ({
-  //         ...prev,
-  //         [name]: value,
-  //       }));
-  //     }
-  //   };
-
   const isIndividual = ["Notice Charge", "Suit Charge"].includes(
     selectedData?.charge_type
   );

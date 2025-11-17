@@ -23,6 +23,7 @@ import TooltipHover from "../../utills/Tooltip";
 import axios from "axios";
 import Helpers from "../../utills/Helpers";
 import moment from "moment";
+import Swal from "sweetalert2";
 
 const suretyStatus = [
   { id: 1, name: "Payment Surety Approved" },
@@ -132,12 +133,18 @@ export default function Dues() {
     }
   }, [dispatch, getPaymentCharge]);
 
-  const isWinner = application?.filter(
-    (e) =>
-      e?.is_auction_winner === true &&
+  const isWinner = application?.filter((e) => {
+    const status = getPaymentCharge?.data?.find(
+      (i) => i.applicant_id === e.applicant_id
+    )?.payment_status;
+    return (
+      e?.is_auction_winner &&
       e?.surety_details &&
-      e?.surety_details?.final_surety_status
-  );
+      e?.surety_details?.final_surety_status &&
+      status !== "Payment Completed" &&
+      status !== "Final Level Approved"
+    );
+  });
 
   const duesHeading = [
     { id: 1, head: "chit_id" },
@@ -256,9 +263,11 @@ export default function Dues() {
     if (
       rowData?.surety_details?.final_surety_status === "Payment_Surety_Created"
     ) {
-      Helpers.notifyError(
-        "Payment Surety Not Approved. Cannot proceed to payment."
-      );
+      Swal.fire({
+        icon: "error",
+        title: "Error",
+        text: "Payment Surety Not Approved. Cannot proceed to payment.",
+      });
       return;
     }
     const winnerDetails = winnerList?.filter(
@@ -276,6 +285,7 @@ export default function Dues() {
     }
     setShowForm(true);
   };
+
   const applicationChitMatch = isWinner?.filter((e) => {
     const chitIdMatch = filterState?.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())

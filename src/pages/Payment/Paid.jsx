@@ -25,7 +25,7 @@ import moment from "moment";
 export default function Paid() {
   const [showForm, setShowForm] = useState(false);
   const [selectedRowData, setSelectedRowData] = useState(null);
-  const [isWinner,setIsWinner] = useState(null)
+  const [isWinner, setIsWinner] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalType, setModalType] = useState("");
   const loading = useSelector((state) => state.resource.loading);
@@ -214,7 +214,14 @@ export default function Paid() {
   };
 
   const filteredTransaction =
-    getPaymentCharge?.data?.filter((item) => Boolean(item.trans_id)) || [];
+    getPaymentCharge?.data?.filter(
+      (e) =>
+        Boolean(e.trans_id) &&
+        (e.payment_status === "Final Level Approved" ||
+         e.payment_status === "Payment Completed")
+    ) || [];
+
+  console.log(filteredTransaction, "filteredTransaction");
 
   const applicationChitMatch = filteredTransaction.filter((e) => {
     const chitIdMatch = filterState.filteredall
@@ -278,7 +285,7 @@ export default function Paid() {
     const paymentCharge = getPaymentCharge?.data?.filter(
       (item) => rowData?.applicant_id === item.applicant_id
     );
-    setIsWinner(winnerDetails)
+    setIsWinner(winnerDetails);
     setSelectedRowData(paymentCharge);
     setShowForm(true);
   };

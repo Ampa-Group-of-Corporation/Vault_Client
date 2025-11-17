@@ -77,7 +77,6 @@ const TableComponent = ({
     date: {},
   });
   const theme = useTheme();
-
   React.useEffect(() => {
     setCurrentPage(initialCurrentPage);
   }, [initialCurrentPage]);
@@ -132,13 +131,6 @@ const TableComponent = ({
       date: { ...prev.date, [key]: value },
     }));
   };
-
-  //  const checkBoxDisabledArray = checkBoxDisabled?.map((item) => {
-  //   item.installment_dues?.forEach((due) => {
-  //     due.ins_final_approval = true;
-  //   });
-  //   return item; // Return the updated item
-  // });
   const allFinalApprovals = checkBoxDisabled?.map((row) =>
     row.installment_dues?.map((due) => due.ins_final_approval)
   );
@@ -574,7 +566,6 @@ const TableComponent = ({
                             {item?.change
                               ? item?.change(item?.change)
                               : Helpers.transformString(item?.head)}
-                            {index === 0 && (
                               <>
                                 {sortConfig.key ===
                                 Helpers.transform(item.head) ? (
@@ -606,7 +597,6 @@ const TableComponent = ({
                                   />
                                 )}
                               </>
-                            )}
                           </div>
                         )}
                       </TableCell>
