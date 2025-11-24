@@ -243,7 +243,7 @@ const modeOfPayment = [
   { id: 1, name: "Cash" },
   { id: 2, name: "Cheque" },
   { id: 3, name: "NEFT" },
-  { id: 4, name: "IMPS" },
+  { id: 4, name: "Client Transfer" },
   { id: 5, name: "Prize Money Adjustment" },
 ];
 const suitModeOfPayment = [
@@ -351,9 +351,7 @@ const payment = [
   "Associates-Payment",
 ];
 const suitRecovery = [
-  "Senior Manager-Suit Recovery",
-  "General Manager-Suit Recovery",
-  "Assistant Manager-Suit Recovery",
+  "Assistant Manager-Suit & Recovery",
   "Associates-Suit Recovery",
 ];
 const accounts = [

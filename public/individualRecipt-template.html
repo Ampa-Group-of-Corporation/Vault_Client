@@ -24,8 +24,8 @@
   <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
     <div style="display: flex; flex-direction: column; gap: 16px;">
       <div>
-        <span style="font-weight: 600; color: #374151;">Received From: </span>
-        <span style="font-size: 18px;">{{full_name}}</span>
+        <span style="font-weight: 600; color: #374151;">Received By: </span>
+        <span style="font-size: 18px;">{{reciver_name}}</span>
       </div>
       <div>
         <span style="font-weight: 600; color: #374151;">Amount: </span>
@@ -43,7 +43,7 @@
         <div style="font-size: 24px; font-weight: bold;">₹ {{charge_amount_fixed}}</div>
       </div>
       <div>
-        <div style="font-weight: 600; color: #374151; margin-bottom: 8px;">Paid by:</div>
+        <div style="font-weight: 600; color: #374151; margin-bottom: 8px;">Paid by:{{full_name}}</div>
         <div style="margin-bottom: 4px;">
           {{mode_of_payment}} {{payment_details}}
         </div>

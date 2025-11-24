@@ -124,7 +124,7 @@ const ChargeColForm = ({
               validationMessage={"Mode Of Payment is Required *"}
             />
           </Grid>
-          {["Cheque", "NEFT", "IMPS"].includes(
+          {["Cheque", "NEFT", "Client Transfer"].includes(
             selectedData?.mode_of_payment || values?.mode_of_payment
           ) && (
             <>
@@ -219,8 +219,7 @@ const ChargeColForm = ({
               size={"small"}
               name={"charge_amount"}
               value={
-                selectedData?.charge_type === "Notice Charge" ||
-                selectedData?.charge_type === "Incidental Charges"
+                selectedData?.charge_type !== "Suit Charge"
                   ? chargeAmt?.total_amt
                   : advocateFees
               }
@@ -277,12 +276,16 @@ const ChargeColForm = ({
                 gap: "0.5rem",
               }}
             >
-              {print && (
+              {(print && label === "Approve") && (
                 <TouchButton
                   success
                   variant="contained"
                   text="Print"
-                  onClick={() => print(selectedData)}
+                  onClick={() =>
+                    print(selectedData, {
+                      type: "payment charge",
+                    })
+                  }
                   size="small"
                   touchStyle={{ padding: "6px 16px" }}
                 />

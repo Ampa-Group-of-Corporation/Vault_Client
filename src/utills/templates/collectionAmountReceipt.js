@@ -1,12 +1,22 @@
+import moment from "moment";
 
-export const collectionReceiptPDF = async (sampleData) => {
+export const collectionReceiptPDF = async (sampleData, option = {}) => {
+  const { type } = option;
+  const chargeAmt = JSON.parse(sampleData?.charge_values || "{}");
+  const advocateFees =
+    chargeAmt?.arbitration_fee +
+    chargeAmt?.advocate_fee +
+    chargeAmt?.paper_publication_fee?.total_amt;
+  const charges =
+    sampleData?.charge_type === "Incidental Charges"
+      ? chargeAmt?.basic_amt + chargeAmt?.gst_amt
+      : sampleData?.charge_type === "Suit Charge"
+      ? advocateFees 
+      : chargeAmt?.total_amt;
+
   const formatDate = (dateStr) => {
     if (!dateStr) return "";
-    return new Date(dateStr).toLocaleDateString("en-IN", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    });
+    return moment(dateStr).format("DD-MMM-YYYY");
   };
 
   try {
@@ -59,14 +69,33 @@ export const collectionReceiptPDF = async (sampleData) => {
     // Replace placeholders with actual data
     const replacePlaceholders = (doc) => {
       const placeholders = {
+        "{{reciver_name}}": sampleData?.cashier_executive || "",
         "{{full_name}}": sampleData?.full_name || "",
-        "{{charge_amount}}": sampleData?.installments?.length * sampleData?.installments[0]?.ins_due || 0,
+        "{{charge_amount}}":
+          type === "installment"
+            ? sampleData?.total_ins_due
+            : type === "brs charge"
+            ? sampleData?.payment_type?.brs_charge
+            : type === "payment charge"
+            ? charges
+            : 0,
         "{{charge_type}}": sampleData?.amount_type || "",
         "{{receipt_no}}": sampleData?.receipt_no || "",
-        "{{charge_paid_date}}": formatDate(sampleData?.installments[0]?.ins_paid_date),
-        "{{charge_amount_fixed}}": Number(sampleData?.installments?.length * sampleData.installments?.[0]?.ins_due ?? 0).toFixed(2),
+        "{{charge_paid_date}}":
+          type === "installment"
+            ? formatDate(sampleData?.collected_on)
+            : formatDate(sampleData?.charge_paid_date),
+        "{{charge_amount_fixed}}": Number(
+          type === "installment"
+            ? sampleData?.total_ins_due
+            : type === "brs charge"
+            ? sampleData?.payment_type?.brs_charge
+            : type === "payment charge"
+            ? charges
+            : 0
+        ).toFixed(2),
         "{{mode_of_payment}}": sampleData?.mode_of_payment || "",
-        "{{payment_details}}":"",
+        "{{payment_details}}": sampleData?.cashier_comment || "",
       };
 
       let htmlContent = doc.body.innerHTML;
@@ -83,7 +112,7 @@ export const collectionReceiptPDF = async (sampleData) => {
 
     // Generate canvas from iframe content
     const canvas = await window.html2canvas(iframeDoc.body, {
-      scale: 2,
+      scale: 1,
       useCORS: true,
       allowTaint: true,
       backgroundColor: "#ffffff",

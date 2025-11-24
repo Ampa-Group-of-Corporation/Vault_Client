@@ -121,12 +121,11 @@ export function useChargeForm({
       paymentValue.charge_type === "Notice Charge" ||
       paymentValue.charge_type === "Suit Charge";
 
-    const chargeType = isIndividualCharge
-      ? paymentValue.charge_type
-      : paymentValue.charge_type === "Incidental Charges"
-      ? "Incidental Charges"
-      : "Property Advocate Charges";
-    const basicCharges = ["Notice Charge", "Incidental Charges"];
+    const basicCharges = [
+      "Notice Charge",
+      "Incidental Charges",
+      "Property Advocate Charges",
+    ];
     const isBasicCharge = basicCharges.includes(paymentValue.charge_type);
     const payload = {
       chit_id: paymentValue.chit_id,
@@ -135,7 +134,7 @@ export function useChargeForm({
       amount_type: "Charges",
       comments: paymentValue.comments,
       ...(isBasicCharge && { is_igst: paymentValue.is_igst }),
-      charge_type: chargeType,
+      charge_type: paymentValue.charge_type,
       charge_values: isBasicCharge
         ? {
             basic_amt: Number(paymentValue.basic_amt),

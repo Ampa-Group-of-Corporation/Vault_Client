@@ -24,12 +24,12 @@ function AuctionWinnerDetails({
 
   if (
     role === "General Manager-Auction" &&
-    selectedData?.winner_status !== "Auction First Approved"
+    selectedData?.winner_status === "winner_created"
   ) {
     submitText = "First Approve";
   } else if (
     role === "Senior Manager-Auction" &&
-    selectedData?.winner_status !== "Auction Final Approved"
+    selectedData?.winner_status === "Auction First Approved"
   ) {
     submitText = "Final Approve";
   }

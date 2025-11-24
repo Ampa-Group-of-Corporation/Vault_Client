@@ -131,7 +131,8 @@ const ApplicationForm = ({
   setPreviewPages,
   previewPages,
   showPreview,
-  getGroup
+  getGroup,
+  bankingList,
 }) => {
   const [selected, setSelected] = useState(data[0].name);
   const [sliderValue, setSliderValue] = useState([0, 35]);
@@ -493,21 +494,6 @@ const ApplicationForm = ({
   useEffect(() => {}, [inputFields]);
 
   useEffect(() => {
-    if (numberOfPolicy > 0) {
-      const newPolicies = Array.from({ length: numberOfPolicy }, () => ({
-        policy_holder_name: "",
-        policy_holder_number: "",
-        registration_number: "",
-        registration_date: "",
-        surrounder_value: "",
-      }));
-      setPolicyData(newPolicies);
-    } else {
-      setPolicyData([]);
-    }
-  }, [numberOfPolicy]);
-
-  useEffect(() => {
     if (numberOfSurety <= 0) {
       setSuretysetData([]);
 
@@ -538,7 +524,7 @@ const ApplicationForm = ({
           updated.full_settlement_value = JSON.stringify(settlementValue);
         }
 
-        if (prev.final_surety_type === "personal_property") {
+        if (prev.final_surety_type === "personal_surety") {
           const personalValue = JSON.parse(prev.personal_surety_value || "{}");
           personalValue.guarantee_values = [];
           updated.personal_surety_value = JSON.stringify(personalValue);
@@ -548,7 +534,7 @@ const ApplicationForm = ({
       return;
     }
 
-    const newPolicies = Array.from({ length: numberOfSurety }, () => {
+    const createEmptyPolicy = () => {
       switch (finalPaymentSurety?.final_surety_type) {
         case "full_settlement":
           return {
@@ -626,93 +612,101 @@ const ApplicationForm = ({
         default:
           return {};
       }
-    });
+    };
 
-    setSuretysetData(newPolicies);
+    const existingData = Array.isArray(finalSuretySetdata)
+      ? finalSuretySetdata
+      : [];
+    const currentLength = existingData.length;
 
-    setFinalSuretyDetails((prev) => {
-      const updated = { ...prev };
+    let newPolicies = [];
 
-      if (prev.final_surety_type === "property_security") {
-        updated.property_security_value = {
-          ...prev.property_security_value,
-          property_charges: newPolicies,
-        };
-      }
+    if (numberOfSurety > currentLength) {
+      const additionalEntries = numberOfSurety - currentLength;
+      const newEntries = Array.from(
+        { length: additionalEntries },
+        createEmptyPolicy
+      );
+      newPolicies = [...existingData, ...newEntries];
+    } else if (numberOfSurety < currentLength) {
+      newPolicies = existingData.slice(0, numberOfSurety);
+    } else {
+      newPolicies = existingData;
+    }
 
-      if (prev.final_surety_type === "chit_undertaking") {
-        const chitValue = JSON.parse(prev.chit_undertaking_value || "{}");
-        chitValue.prized_chit = {
-          ...chitValue.prized_chit,
-          charges_value: newPolicies,
-        };
-        updated.chit_undertaking_value = JSON.stringify(chitValue);
-      }
+    if (JSON.stringify(newPolicies) !== JSON.stringify(existingData)) {
+      setSuretysetData(newPolicies);
 
-      if (prev.final_surety_type === "full_settlement") {
-        const settlementValue = JSON.parse(prev.full_settlement_value || "{}");
-        settlementValue.diminution_values = newPolicies;
-        updated.full_settlement_value = JSON.stringify(settlementValue);
-      }
+      setFinalSuretyDetails((prev) => {
+        const updated = { ...prev };
 
-      if (prev.final_surety_type === "personal_surety") {
-        const personalValue = JSON.parse(prev.personal_surety_value || "{}");
-        personalValue.guarantee_values = newPolicies;
-        updated.personal_surety_value = JSON.stringify(personalValue);
-      }
+        if (prev.final_surety_type === "property_security") {
+          updated.property_security_value = {
+            ...prev.property_security_value,
+            property_charges: newPolicies,
+          };
+        }
 
-      if (
-        prev.final_surety_type === "others" &&
-        prev.other_surety_type === "gold_guarantee"
-      ) {
-        const guaranteeData = JSON.parse(prev.gold_guarantee_value || "{}");
-        guaranteeData.item_details = newPolicies;
-        updated.gold_guarantee_value = JSON.stringify(guaranteeData);
-      }
+        if (prev.final_surety_type === "chit_undertaking") {
+          const chitValue = JSON.parse(prev.chit_undertaking_value || "{}");
+          chitValue.prized_chit = {
+            ...chitValue.prized_chit,
+            charges_value: newPolicies,
+          };
+          updated.chit_undertaking_value = JSON.stringify(chitValue);
+        }
 
-      if (
-        prev.final_surety_type === "others" &&
-        prev.other_surety_type === "sip_guarantee"
-      ) {
-        const guaranteeData = JSON.parse(prev.sip_guarantee_value || "{}");
-        guaranteeData.split_guarantee_details = newPolicies;
-        updated.sip_guarantee_value = JSON.stringify(guaranteeData);
-      }
+        if (prev.final_surety_type === "full_settlement") {
+          const settlementValue = JSON.parse(
+            prev.full_settlement_value || "{}"
+          );
+          settlementValue.diminution_values = newPolicies;
+          updated.full_settlement_value = JSON.stringify(settlementValue);
+        }
 
-      if (
-        prev.final_surety_type === "others" &&
-        prev.other_surety_type === "lic_policy"
-      ) {
-        const guaranteeData = JSON.parse(prev.lic_policy_value || "{}");
-        guaranteeData.policy_details = newPolicies;
-        updated.lic_policy_value = JSON.stringify(guaranteeData);
-      }
+        if (prev.final_surety_type === "personal_surety") {
+          const personalValue = JSON.parse(prev.personal_surety_value || "{}");
+          personalValue.guarantee_values = newPolicies;
+          updated.personal_surety_value = JSON.stringify(personalValue);
+        }
 
-      return updated;
-    });
+        if (
+          prev.final_surety_type === "others" &&
+          prev.other_surety_type === "gold_guarantee"
+        ) {
+          const guaranteeData = JSON.parse(prev.gold_guarantee_value || "{}");
+          guaranteeData.item_details = newPolicies;
+          updated.gold_guarantee_value = JSON.stringify(guaranteeData);
+        }
+
+        if (
+          prev.final_surety_type === "others" &&
+          prev.other_surety_type === "sip_guarantee"
+        ) {
+          const guaranteeData = JSON.parse(prev.sip_guarantee_value || "{}");
+          guaranteeData.split_guarantee_details = newPolicies;
+          updated.sip_guarantee_value = JSON.stringify(guaranteeData);
+        }
+
+        if (
+          prev.final_surety_type === "others" &&
+          prev.other_surety_type === "lic_policy"
+        ) {
+          const guaranteeData = JSON.parse(prev.lic_policy_value || "{}");
+          guaranteeData.policy_details = newPolicies;
+          updated.lic_policy_value = JSON.stringify(guaranteeData);
+        }
+
+        return updated;
+      });
+    }
   }, [
     numberOfSurety,
     finalPaymentSurety?.final_surety_type,
     finalPaymentSurety?.personal_surety_type,
+    finalPaymentSurety?.other_surety_type,
+    finalSuretySetdata, // Added to dependencies
   ]);
-
-  // useEffect(() => {
-  //   const existingSuretyData =
-  //     finalSuretyDetails?.property_security_value?.property_charges;
-  //   if (existingSuretyData?.length) {
-  //     setfinalSuretySetdata(existingSuretyData);
-  //   }
-  // }, [finalSuretyDetails]);
-
-  // useEffect(() => {
-  //   setFinalSuretyDetails((prev) => ({
-  //     ...prev,
-  //     property_security_value: {
-  //       ...prev.property_security_value,
-  //       property_charges: finalSuretySetdata,
-  //     },
-  //   }));
-  // }, []);
 
   useEffect(() => {
     const finalType = finalSuretyDetails?.final_surety_type;
@@ -795,17 +789,17 @@ const ApplicationForm = ({
         }
       }
       if (finalType === "chit_undertaking") {
-        const currentChitValue = JSON.parse(
-          prev?.chit_undertaking_value?.prized_chit?.charges_value || "{}"
-        );
+        const chitValue = JSON.parse(prev.chit_undertaking_value || "{}");
+        const currentChitValue = chitValue?.prized_chit?.charges_value || [];
         if (
-          JSON.stringify(currentChitValue || []) !==
+          JSON.stringify(currentChitValue) !==
           JSON.stringify(finalSuretySetdata)
         ) {
-          updatedDetails.chit_undertaking_value = JSON.stringify({
-            ...prev.chit_undertaking_value,
+          chitValue.prized_chit = {
+            ...chitValue.prized_chit,
             charges_value: finalSuretySetdata,
-          });
+          };
+          updatedDetails.chit_undertaking_value = JSON.stringify(chitValue);
         }
       }
       if (finalType === "full_settlement") {
@@ -825,12 +819,12 @@ const ApplicationForm = ({
 
       if (finalType === "personal_surety") {
         const guaranteeData = JSON.parse(prev.personal_surety_value || "{}");
-        const currentDiminution = guaranteeData?.guarantee_values || [];
+        const currentGuarantees = guaranteeData?.guarantee_values || [];
         if (
-          JSON.stringify(currentDiminution) !==
+          JSON.stringify(currentGuarantees) !==
           JSON.stringify(finalSuretySetdata)
         ) {
-          guaranteeData.diminution_values = finalSuretySetdata;
+          guaranteeData.guarantee_values = finalSuretySetdata;
           updatedDetails.personal_surety_value = JSON.stringify(guaranteeData);
         }
       }
@@ -873,15 +867,37 @@ const ApplicationForm = ({
   }, [finalSuretySetdata, finalPaymentSurety?.final_surety_type]);
 
   useEffect(() => {
+    const existingGuarantyData = Array.isArray(GuarantyData)
+      ? GuarantyData
+      : [];
+    const currentLength = existingGuarantyData.length;
+
     if (numberOfGuaranty > 0) {
-      const newPolicies = Array.from({ length: numberOfGuaranty }, () => ({
-        guaranty_number: "",
-        amount: "",
-        date_of_matured: "",
-      }));
-      setGuarantyData(newPolicies);
+      let newGuarantyData = [];
+
+      if (numberOfGuaranty > currentLength) {
+        const additionalEntries = numberOfGuaranty - currentLength;
+        const newEntries = Array.from({ length: additionalEntries }, () => ({
+          guaranty_number: "",
+          amount: "",
+          date_of_matured: "",
+        }));
+        newGuarantyData = [...existingGuarantyData, ...newEntries];
+      } else if (numberOfGuaranty < currentLength) {
+        newGuarantyData = existingGuarantyData.slice(0, numberOfGuaranty);
+      } else {
+        newGuarantyData = existingGuarantyData;
+      }
+
+      if (
+        JSON.stringify(newGuarantyData) !== JSON.stringify(existingGuarantyData)
+      ) {
+        setGuarantyData(newGuarantyData);
+      }
     } else {
-      setGuarantyData([]);
+      if (existingGuarantyData.length > 0) {
+        setGuarantyData([]);
+      }
     }
   }, [numberOfGuaranty]);
 
@@ -1382,7 +1398,11 @@ const ApplicationForm = ({
       "no_of_item",
       "no_of_split_guarantee",
     ];
-
+    if (numberOf.includes(name)) {
+      const num = Number(value);
+      if (num > 10) return;
+      setNumberOfSurety(num);
+    }
     if (name === "final_surety_type") {
       setFinalSelectedSurity(Helpers.transform(value));
       setNumberOfSurety(0);
@@ -1414,6 +1434,12 @@ const ApplicationForm = ({
     }));
   };
 
+  const documentList = Array.isArray(finalSuretyDetails?.document_upload)
+    ? finalSuretyDetails.document_upload
+        .map((item, index) => `${index + 1} : ${item}`)
+        .join("\n") + "\n"
+    : "";
+
   useEffect(() => {
     if (finalSuretyDetails?.final_surety_type) {
       setFinalSuretyDoc((prev) => ({
@@ -1422,20 +1448,6 @@ const ApplicationForm = ({
       }));
     }
   }, [finalSuretyDetails?.final_surety_type]);
-
-  const handleChangeMultiple = (e) => {
-    const { name, value } = e.target;
-    setFinalSuretyDoc((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
-  const documentList = Array.isArray(finalSuretyDetails?.document_upload)
-    ? finalSuretyDetails.document_upload
-        .map((item, index) => `${index + 1} : ${item}`)
-        .join("\n") + "\n"
-    : "";
 
   const isYes = (val) => {
     return val === "yes";
@@ -1783,7 +1795,7 @@ const ApplicationForm = ({
       ...(collectionDetails.amount_type === "charges" && {
         charge_type: collectionDetails.charge_type,
       }),
-      ...(["NEFT", "IMPS", "Cheque"].includes(
+      ...(["NEFT", "Client Transfer", "Cheque"].includes(
         collectionDetails.mode_of_payment
       ) && {
         payment_type: {
@@ -4757,7 +4769,6 @@ const ApplicationForm = ({
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <DateComponent
                       label={"Commencement Date"}
-                      // format={"DD-MM-YYYY"}
                       name={"commencement_date"}
                       value={editGroupCreation?.commencement_date}
                       onChange={handleCommencement}
@@ -5497,7 +5508,7 @@ const ApplicationForm = ({
                         <DropDown
                           label="Deposit Bank"
                           isLabel
-                          data={local.depositBank}
+                          data={bankingList}
                           name={"deposit_bank"}
                           onChange={handleCaseChanges}
                           value={
@@ -5796,6 +5807,7 @@ const ApplicationForm = ({
                                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                   <DropDown
                                     isLabel
+                                    isSearch
                                     label={"Pledged Chit ID"}
                                     size={"small"}
                                     data={getAllChits}
@@ -6956,6 +6968,7 @@ const ApplicationForm = ({
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                               <DropDown
                                 isLabel
+                                isSearch
                                 label={"Chit ID"}
                                 size={"small"}
                                 data={getAllChits}
@@ -7231,6 +7244,7 @@ const ApplicationForm = ({
                           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                             <DropDown
                               isLabel
+                              isSearch
                               label={"Chit ID"}
                               name={"other_chit_id"}
                               value={finalPaymentSurety?.other_chit_id}
@@ -7554,6 +7568,7 @@ const ApplicationForm = ({
                                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                   <DropDown
                                     isLabel
+                                    isSearch
                                     label="Pledged Chit ID"
                                     size="small"
                                     data={getAllChits}
@@ -8512,6 +8527,7 @@ const ApplicationForm = ({
                           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                             <DropDown
                               isLabel
+                              isSearch
                               label={"Chit ID"}
                               name={"other_chit_id"}
                               data={getAllChits}
@@ -9314,75 +9330,6 @@ const ApplicationForm = ({
                         </Box>
                       ) : null}
                     </Grid>
-                    <Grid
-                      container
-                      spacing={2}
-                      p={2}
-                      sx={{
-                        border: "2px solid #31396c",
-                        padding: "10px",
-                        margin: " 12px 0px 0px 16px",
-                      }}
-                    >
-                      <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                        <h1
-                          style={{
-                            fontFamily: "Garet",
-                            fontSize: "1rem",
-                            fontWeight: 600,
-                            color: "#adcbdd",
-                          }}
-                        >
-                          Upload Documents :
-                        </h1>
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <DropDown
-                          isLabel
-                          label={"Surety Type"}
-                          data={local.surety_type}
-                          name={"final_surety_type"}
-                          value={Helpers.transformString(
-                            finalsuretyDoc?.final_surety_type
-                          )}
-                          onChange={handleChangeMultiple}
-                        />
-                      </Grid>
-                      {isFinalSuretyAvailable && (
-                        <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                          <TextAreaComponent
-                            isLabel
-                            textAreaLabel={"Previous Document Url's"}
-                            name={"document_name"}
-                            value={documentList}
-                            size={"small"}
-                            style={{
-                              minHeight: "100px",
-                              height: "auto",
-                            }}
-                          />
-                        </Grid>
-                      )}
-                      <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                        <FileUpload
-                          labels={["Document Upload"]}
-                          onFileChange={handleFileChange}
-                          data={finalsuretyDoc?.document_upload}
-                          formType={"final_surety_doc"}
-                        />
-                      </Grid>
-                      {[
-                        "Assistant Manager-Payment",
-                        "Associates-Payment",
-                      ].includes(role) && (
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <SubmitButton
-                            onClick={handleUploadMultipleDoc}
-                            text={"Submit"}
-                          />
-                        </Grid>
-                      )}
-                    </Grid>
                   </Grid>
                 </>
               )}
@@ -9999,13 +9946,17 @@ const ApplicationForm = ({
                       >
                         <TouchButton
                           text={"Print Receipt"}
-                          onClick={() => onPrint(local.passbookData)}
-                          // onClick={() => onPrint(editApplication)}
+                          // onClick={() => onPrint(local.passbookData)}
+                          onClick={() =>
+                            onPrint(editApplication, {
+                              type: "installment",
+                            })
+                          }
                         />
-                        <TouchButton
+                        {/* <TouchButton
                           text={"Preview"}
                           onClick={() => onPreview(editApplication)}
-                        />
+                        /> */}
                         {role === "Branch Manager-Collection" &&
                           editApplication?.installments[0]?.ins_approval ===
                             false && (
@@ -10257,16 +10208,16 @@ const ApplicationForm = ({
                     />
                   </Grid>
 
-                  {/* Cheque / NEFT / IMPS */}
+                  {/* Cheque / NEFT / Client Transfer */}
                   {(collectState.selectedMode === "Cheque" ||
                     collectState.selectedMode === "NEFT" ||
-                    collectState.selectedMode === "IMPS") && (
+                    collectState.selectedMode === "Client Transfer") && (
                     <>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <DropDown
                           label="Deposit Bank"
                           isLabel
-                          data={local.depositBank}
+                          data={bankingList}
                           name="payment_type.deposit_bank"
                           onChange={handleCollectionChange}
                           value={
@@ -10274,7 +10225,6 @@ const ApplicationForm = ({
                           }
                         />
                       </Grid>
-
                       {collectState.selectedMode === "Cheque" && (
                         <>
                           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -10591,42 +10541,42 @@ const ApplicationForm = ({
                       size={"small"}
                     />
                   </Grid>
-                  {role === "Senior Manager-Payment" &&
-                    (editApplication[0]?.payment_status ===
-                      "Final Level Approved" ||
-                      editApplication[0]?.payment_status ===
-                        "Payment Completed") && (
-                      <>
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <DateComponent
-                            isLabel
-                            label={"Withdrawan Date"}
-                            name={"withdrawan_date"}
-                            value={
-                              editApplication?.withdrawan_date ||
-                              editApplication[0]?.withdrawan_date
-                            }
-                            onChange={handleApplicationEdit}
-                          />
-                        </Grid>
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <DropDown
-                            isLabel
-                            label="Payment Status"
-                            data={local.paymentStatus}
-                            name={"payment_status"}
-                            value={
-                              editApplication?.payment_status ||
-                              editApplication[0]?.payment_status
-                            }
-                            onChange={handleApplicationEdit}
-                          />
-                        </Grid>
-                      </>
-                    )}
+                  {(role === "Senior Manager-Payment" ||
+                    role === "Senior Manager-Banking") && (
+                    <>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <DateComponent
+                          isLabel
+                          label={"Withdrawan Date"}
+                          name={"withdrawan_date"}
+                          value={
+                            editApplication?.withdrawan_date ||
+                            editApplication[0]?.withdrawan_date
+                          }
+                          onChange={handleApplicationEdit}
+                        />
+                      </Grid>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <DropDown
+                          isLabel
+                          label="Payment Status"
+                          data={local.paymentStatus}
+                          name={"payment_status"}
+                          value={
+                            editApplication?.payment_status ||
+                            editApplication[0]?.payment_status
+                          }
+                          onChange={handleApplicationEdit}
+                        />
+                      </Grid>
+                    </>
+                  )}
                   {editApplication[0]?.payment_status ===
                     "Final Level Approved" &&
-                    role === "Senior Manager-Payment" && (
+                    [
+                      "Senior Manager-Payment",
+                      "Senior Manager-Banking",
+                    ].includes(role) && (
                       <Grid
                         item
                         xs={12}
@@ -10746,13 +10696,13 @@ const ApplicationForm = ({
                   </Grid>
                   {(collectState.selectedMode === "Cheque" ||
                     collectState.selectedMode === "NEFT" ||
-                    collectState.selectedMode === "IMPS") && (
+                    collectState.selectedMode === "Client Transfer") && (
                     <>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <DropDown
                           label="Deposit Bank"
                           isLabel
-                          data={local.depositBank}
+                          data={bankingList}
                           name={"payment_type.deposit_bank"}
                           onChange={handleCollectionChange}
                           value={collectionDetails.payment_type.deposit_bank}
@@ -13984,6 +13934,7 @@ const ApplicationForm = ({
                                     >
                                       <DropDown
                                         isLabel
+                                        isSearch
                                         label={"Pledged Chit ID"}
                                         size={"small"}
                                         data={getAllChits}
@@ -15279,6 +15230,7 @@ const ApplicationForm = ({
                                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                   <DropDown
                                     isLabel
+                                    isSearch
                                     label={"Chit ID"}
                                     size={"small"}
                                     data={getAllChits}
@@ -15557,6 +15509,7 @@ const ApplicationForm = ({
                               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                 <DropDown
                                   isLabel
+                                  isSearch
                                   label={"Chit ID"}
                                   name={"other_chit_id"}
                                   value={finalPaymentSurety?.other_chit_id}
@@ -15922,6 +15875,7 @@ const ApplicationForm = ({
                                     >
                                       <DropDown
                                         isLabel
+                                        isSearch
                                         label="Pledged Chit ID"
                                         size="small"
                                         data={getAllChits}
@@ -16579,6 +16533,7 @@ const ApplicationForm = ({
                                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                   <DropDown
                                     isLabel
+                                    isSearch
                                     label={"Chit Id"}
                                     data={getAllChits}
                                     value={guaranty?.chit_id}
@@ -16589,7 +16544,6 @@ const ApplicationForm = ({
                                         e.target.value
                                       );
                                     }}
-                                    isSearch
                                     onScroll={handleScroll}
                                     loading={loading}
                                     itemsToShow={itemsToShow}
@@ -16700,6 +16654,7 @@ const ApplicationForm = ({
                                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                   <DropDown
                                     isLabel
+                                    isSearch
                                     label={"Chit Id"}
                                     data={getAllChits}
                                     name={"chit_id"}
@@ -16711,7 +16666,6 @@ const ApplicationForm = ({
                                         e.target.value
                                       )
                                     }
-                                    isSearch
                                     onScroll={handleScroll}
                                     loading={loading}
                                     itemsToShow={itemsToShow}
@@ -16935,6 +16889,7 @@ const ApplicationForm = ({
                               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                 <DropDown
                                   isLabel
+                                  isSearch
                                   label={"Chit ID"}
                                   name={"other_chit_id"}
                                   data={getAllChits}
@@ -17774,16 +17729,53 @@ const ApplicationForm = ({
                                 justifyContent: "flex-end",
                               }}
                             >
-                              <Box
-                                sx={{ float: "right" }}
-                                // onClick={handleUpdateFinalSurety}
-                                onClick={openMDModal}
-                              >
+                              {/* {!selectedData?.consent_status && ( */}
+                              <Box onClick={openMDModal}>
                                 <SubmitButton
-                                  text={"Send To CEO"}
+                                  text="Send To CEO"
                                   buttonStyle={{ background: bg_color }}
                                 />
                               </Box>
+                              {/* )}
+                              {selectedData?.consent_status ===
+                                "Consent Created" && ( */}
+                              <SubmitButton
+                                text="Waiting For MD Approval"
+                                buttonStyle={{
+                                  background: btn_color,
+                                  width: "180px",
+                                }}
+                              />
+                              {/* )}
+                              {selectedData?.consent_status ===
+                                "Consent Approved" && ( */}
+                              <SubmitButton
+                                text="MD Approve Succeeded"
+                                buttonStyle={{
+                                  background: success,
+                                  width: "180px",
+                                }}
+                              />
+                              {/* )}
+                              {selectedData?.consent_status ===
+                                "Consent Rejected" && ( */}
+                              <SubmitButton
+                                text="Rejected by MD"
+                                buttonStyle={{
+                                  background: delete_bg_color,
+                                  width: "120px",
+                                }}
+                              />
+                              {/* )}
+                              {selectedData?.consent_status !==
+                                "Consent Rejected" && ( */}
+                              <Box onClick={handleFinalApproval}>
+                                <SubmitButton
+                                  text="Final Approve"
+                                  buttonStyle={{ background: success }}
+                                />
+                              </Box>
+                              {/* )} */}
                               <Box
                                 sx={{ float: "right" }}
                                 onClick={handleFinalSuretyApprove}
@@ -17817,41 +17809,37 @@ const ApplicationForm = ({
                             </Box>
                           ) : null}
                         </Grid>
-                        <Grid
-                          container
-                          spacing={2}
-                          p={2}
-                          sx={{
-                            border: "2px solid #31396c",
-                            padding: "10px",
-                            margin: " 12px 0px 0px 16px",
-                          }}
-                        >
-                          <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                            <h1
-                              style={{
-                                fontFamily: "Garet",
-                                fontSize: "1rem",
-                                fontWeight: 600,
-                                color: "#adcbdd",
-                              }}
-                            >
-                              Upload Documents :
-                            </h1>
-                          </Grid>
-                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                            <DropDown
-                              isLabel
-                              label={"Surety Type"}
-                              data={local.surety_type}
-                              name={"final_surety_type"}
-                              value={Helpers.transformString(
-                                finalsuretyDoc?.final_surety_type
-                              )}
-                              onChange={handleChangeMultiple}
-                            />
-                          </Grid>
-                          {isFinalSuretyAvailable && (
+                        {isFinalSuretyAvailable && (
+                          <Grid
+                            container
+                            spacing={2}
+                            p={2}
+                            sx={{
+                              border: "2px solid #31396c",
+                              padding: "10px",
+                              margin: " 12px 0px 0px 16px",
+                            }}
+                          >
+                            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                              <h1
+                                style={{
+                                  fontFamily: "Garet",
+                                  fontSize: "1rem",
+                                  fontWeight: 600,
+                                  color: "#adcbdd",
+                                }}
+                              >
+                                Upload Documents :
+                              </h1>
+                            </Grid>
+                            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                              <FileUpload
+                                labels={["Document Upload"]}
+                                onFileChange={handleFileChange}
+                                data={finalsuretyDoc?.document_upload}
+                                formType={"final_surety_doc"}
+                              />
+                            </Grid>
                             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                               <TextAreaComponent
                                 isLabel
@@ -17865,27 +17853,19 @@ const ApplicationForm = ({
                                 }}
                               />
                             </Grid>
-                          )}
-                          <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                            <FileUpload
-                              labels={["Document Upload"]}
-                              onFileChange={handleFileChange}
-                              data={finalsuretyDoc?.document_upload}
-                              formType={"final_surety_doc"}
-                            />
+                            {[
+                              "Assistant Manager-Payment",
+                              "Associates-Payment",
+                            ].includes(role) && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <SubmitButton
+                                  onClick={handleUploadMultipleDoc}
+                                  text={"Submit"}
+                                />
+                              </Grid>
+                            )}
                           </Grid>
-                          {[
-                            "Assistant Manager-Payment",
-                            "Associates-Payment",
-                          ].includes(role) && (
-                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <SubmitButton
-                                onClick={handleUploadMultipleDoc}
-                                text={"Submit"}
-                              />
-                            </Grid>
-                          )}
-                        </Grid>
+                        )}
                       </Grid>
                     </>
                   )}

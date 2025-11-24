@@ -668,7 +668,6 @@ const Future = () => {
       toast.error("Installment is not paid");
       return;
     }
-
     const ins_due = installmentRes?.[0]?.installment_dues?.[0]?.ins_due;
 
     const updatedParticipants = getAllParticipants.map((participant) => ({
@@ -723,7 +722,6 @@ const Future = () => {
           canvas.toBlob(resolve, "image/png")
         );
         const file = new File([blob], "screenshot.png", { type: "image/png" });
-
         const formData = new FormData();
         formData.append("winner_ss_url", file);
         const response1 = await instance.post(
@@ -1595,7 +1593,9 @@ const Future = () => {
               rows={todayAuctionFilterData}
               openModal
               checkedArray={selectedIds}
-              selectedData={getSelectedParticipantPayload}
+              onClick={() => setState(true)}
+              selectedData={getSelectedAuctionDetails}
+              // selectedData={getSelectedParticipantPayload}
               getTotalPage={handleCurrentPage}
               getTotalRowPage={handleCurrentRowPage}
               onPageChange={handlePageChange}
