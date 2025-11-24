@@ -50,13 +50,13 @@ const DateComponent = ({
       color: "#ffffff !important",
       fontSize: "10px",
       fontWeight: "700",
-      fontFamily:"Cambria",
+      fontFamily: "Cambria",
       WebkitTextFillColor: "#ffffff !important",
     },
     ".css-qa7bje-MuiButtonBase-root-MuiPickersDay-root": {
       color: "#e5e5e5",
       fontWeight: "500",
-      fontFamily:"Cambria",
+      fontFamily: "Cambria",
     },
     ".MuiStack-root": {
       paddingTop: "2px",
@@ -90,12 +90,12 @@ const DateComponent = ({
       fontWeight: "600",
     },
     "& .MuiPickersDay-root": {
-      color: "#fff", 
+      color: "#fff",
       fontWeight: 500,
       fontFamily: "Cambria",
     },
     "& .MuiPickersDay-root.Mui-selected": {
-      backgroundColor: "rgb(228, 187, 109)", 
+      backgroundColor: "rgb(228, 187, 109)",
       color: "#000",
     },
     "& .MuiPickersDay-root.Mui-disabled": {
@@ -217,6 +217,9 @@ const DateComponent = ({
           views={views}
           onChange={handleChange}
           slotProps={{
+            textField: {
+              inputProps: { readOnly: true }, // ✅ disables manual typing
+            },
             popper: {
               sx: popperStyles,
             },

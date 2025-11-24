@@ -30,6 +30,10 @@ export default function Paid() {
   const [modalType, setModalType] = useState("");
   const loading = useSelector((state) => state.resource.loading);
   const [hoverIndex, setHoverIndex] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [currentRowPage, setCurrentRowPage] = useState(5);
+  const [rowsPerPage, setRowsPerPage] = useState(5);
+
   const getAllChits = useSelector((state) =>
     getResourceCode(state, "getAllChits")
   );
@@ -213,12 +217,29 @@ export default function Paid() {
     }));
   };
 
+  const handleCurrentPage = (currentPage) => {
+    setCurrentPage(currentPage);
+  };
+  const handleCurrentRowPage = (currentPage) => {
+    setCurrentRowPage(currentPage);
+  };
+  const handlePageChange = (newPage) => {
+    setCurrentPage(newPage);
+    handleCurrentPage(newPage);
+  };
+
+  const handleRowsPerPageChange = (newRowsPerPage) => {
+    setRowsPerPage(newRowsPerPage);
+    setCurrentPage(1);
+    handleCurrentRowPage(newRowsPerPage);
+  };
+
   const filteredTransaction =
     getPaymentCharge?.data?.filter(
       (e) =>
         Boolean(e.trans_id) &&
         (e.payment_status === "Final Level Approved" ||
-         e.payment_status === "Payment Completed")
+          e.payment_status === "Payment Completed")
     ) || [];
 
   console.log(filteredTransaction, "filteredTransaction");
@@ -396,6 +417,12 @@ export default function Paid() {
                   loading={loading}
                   openModal={true}
                   selectedData={openApplicationModel}
+                  getTotalPage={handleCurrentPage}
+                  getTotalRowPage={handleCurrentRowPage}
+                  onPageChange={handlePageChange}
+                  onRowsPerPageChange={handleRowsPerPageChange}
+                  initialCurrentPage={currentPage}
+                  initialRowsPerPage={rowsPerPage}
                 />
               </Box>
             )}

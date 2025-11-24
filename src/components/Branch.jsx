@@ -6,14 +6,14 @@ import ModalComponent from "./ModalComponent";
 import { fetchDynamicResource, getResourceCode } from "../redux/resourceSlice";
 import { useDispatch, useSelector } from "react-redux";
 import TouchButton from "./Buttons/TouchButton";
-import local from "../utills/LocalDatabase";
 import moment from "moment";
 import SearchComponent from "./SearchComponent";
 
 const Branch = () => {
   const [modelCreation, setModelCreation] = useState(false);
   const [modalType, setModalType] = useState("");
-  const loading = useSelector((state) => state.resource.loading);
+  const [selectedBranch, setSelectedBranch] = useState(false);
+  const loading = useSelector((state) => state.resource?.loading);
   const getAllBranch = useSelector((state) =>
     getResourceCode(state, "getAllBranches")
   );
@@ -59,8 +59,9 @@ const Branch = () => {
   useEffect(() => {
     if (getAllBranch?.branches) {
       const transformedData = getAllBranch?.branches?.map((branch, index) => ({
-        id: branch.id,
+        id: branch?.id,
         branch: branch.branch || "",
+        branch_id:branch.branch_id,
         created_by: (
           <span
             style={{
@@ -111,6 +112,11 @@ const Branch = () => {
   const handleModalClose = () => {
     setModelCreation(false);
     setModalType("");
+  };
+  const handleBranchOpen = (data) => {
+    setSelectedBranch(data);
+    console.log(data, "data........sadskdj");
+    
   };
   const handleReset = () => {
     setIsSearch("");
@@ -178,9 +184,19 @@ const Branch = () => {
         <Box p={1}>
           <TableComponent
             heading={branchList}
+            openModal
             rows={filtredBranch}
             loading={loading}
-            selectedData
+            selectedData={handleBranchOpen}
+          />
+          <ModalComponent
+            title={"Branch Details View"}
+            open={selectedBranch}
+            onClose={() => setSelectedBranch(false)}
+            selectedProp="branchDetailsForm"
+            selectedData={selectedBranch}
+            width={"500px"}
+            height={selectedBranch ? "450px" : "0px"}
           />
         </Box>
         <ModalComponent
@@ -194,7 +210,7 @@ const Branch = () => {
               : ""
           }
           open={modelCreation}
-          height={ "auto"}
+          height={"auto"}
           onClose={handleModalClose}
           selectedProp={"branchCrudOperations"}
           dropDownData={getAllBranch}

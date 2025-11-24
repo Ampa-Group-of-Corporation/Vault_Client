@@ -4,10 +4,15 @@ import {
   fetchDynamicResource,
 } from "../../redux/resourceSlice";
 import Swal from "sweetalert2";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Helpers from "../../utills/Helpers";
 
-export function useChargeForm({ applications, onClose }) {
+export function useChargeForm({
+  applications,
+  onClose,
+  shouldResetForm,
+  setShouldResetForm,
+}) {
   const initialPaymentDetails = {
     chit_id: "",
     lot_no: "",
@@ -27,6 +32,21 @@ export function useChargeForm({ applications, onClose }) {
   const [lotList, setLotList] = useState([]);
   const [errorValidation, setErrorValidation] = useState({});
   const dispatch = useDispatch();
+
+  const resetForm = () => {
+    setpaymentValue(initialPaymentDetails);
+    setLotList([]);
+    setErrorValidation({});
+  };
+
+  useEffect(() => {
+    if (shouldResetForm) {
+      resetForm();
+      if (setShouldResetForm) {
+        setShouldResetForm(false);
+      }
+    }
+  }, [shouldResetForm, setShouldResetForm]);
 
   function removeId(str) {
     return str.match(/\(([^)]+)\)/)?.[1];
@@ -184,8 +204,8 @@ export function useChargeForm({ applications, onClose }) {
         await dispatch(
           fetchDynamicResource({ resourceType: getChargesResource })
         );
+        resetForm();
         onClose();
-        setpaymentValue(initialPaymentDetails);
       }
     } catch (error) {
       console.error("An error occurred:", error);
@@ -193,10 +213,10 @@ export function useChargeForm({ applications, onClose }) {
   };
 
   const handleCancel = () => {
-    setpaymentValue(initialPaymentDetails);
+    resetForm();
     onClose();
-    setErrorValidation({});
   };
+
   return {
     paymentValue,
     lotList,
@@ -204,5 +224,6 @@ export function useChargeForm({ applications, onClose }) {
     handleChargeSubmit,
     handleCancel,
     errorValidation,
+    resetForm,
   };
 }
