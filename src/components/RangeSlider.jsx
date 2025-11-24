@@ -212,7 +212,6 @@ export default function RangeSlider({
                 if (newMax !== null) {
                   if (isNaN(newMax)) newMax = null;
                   else if (value[0] !== null && newMax <= value[0]) {
-                    toast.error("Max should be greater than Min");
                   } else if (newMax > 35) {
                     newMax = 35;
                   }

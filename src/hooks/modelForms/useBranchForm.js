@@ -13,6 +13,12 @@ export function useBranchForm({ onClose, role, dropDownData }) {
   const [update, setUpdate] = useState();
   const [branchUpdate, setBranchUpdate] = useState([]);
   const [branchId, setBranchId] = useState();
+  const [bankBranchId, setBankBranchId] = useState(null);
+
+  const [bankFields, setBankFields] = useState([
+    { id: 1, bank_name: "", bank_account_no: "" },
+  ]);
+
   const dispatch = useDispatch();
 
   const addInputField = () => {
@@ -35,19 +41,27 @@ export function useBranchForm({ onClose, role, dropDownData }) {
     const selectedBranch = e.target.value;
     setBranchUpdate(selectedBranch);
     setUpdate(selectedBranch);
+    const matched = dropDownData?.branches?.find(
+      (b) => b.branch === selectedBranch
+    );
+
+    if (matched) {
+      setBranchId(matched.branch_id);
+      setBankBranchId(matched.branch_id);
+    }
   };
 
   useEffect(() => {
-    if (update) {
-      const matchedBranchId = dropDownData?.branches?.find(
+    if (branchUpdate) {
+      const matchedBranch = dropDownData?.branches?.find(
         (item) => item.branch === branchUpdate
-      )?.branch_id;
+      );
 
-      if (matchedBranchId) {
-        setBranchId(matchedBranchId);
+      if (matchedBranch) {
+        setBranchId(matchedBranch.branch_id);
       }
     }
-  }, [branchUpdate, update]);
+  }, [branchUpdate, dropDownData]);
 
   const updateBranch = async () => {
     if (!update) {
@@ -68,7 +82,6 @@ export function useBranchForm({ onClose, role, dropDownData }) {
           },
         })
       );
-      console.log(response);
       if (response.payload.data.status === 200) {
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllBranches" })
@@ -78,20 +91,9 @@ export function useBranchForm({ onClose, role, dropDownData }) {
         setUpdate(null);
       }
     } catch (error) {
-      console.error("Error fetching branch:", error);
+      console.error("Error updating branch:", error);
     }
   };
-
-  useEffect(() => {
-    if (branchUpdate) {
-      const matchedBranchId = dropDownData?.branches?.find(
-        (item) => item.branch === branchUpdate
-      )?.branch_id;
-      if (matchedBranchId) {
-        setBranchId(matchedBranchId);
-      }
-    }
-  }, [branchUpdate, dropDownData]);
 
   const deleteBranch = async () => {
     if (!branchId) {
@@ -114,7 +116,7 @@ export function useBranchForm({ onClose, role, dropDownData }) {
         onClose(false);
       }
     } catch (error) {
-      toast.error(error, "Error deleting branch:");
+      toast.error("Error deleting branch: " + error);
     }
   };
 
@@ -154,19 +156,78 @@ export function useBranchForm({ onClose, role, dropDownData }) {
     setUpdate(e.target.value);
   };
 
+  const addBankField = () => {
+    setBankFields((prev) => [
+      ...prev,
+      { id: prev.length + 1, bank_name: "", bank_account_no: "" },
+    ]);
+  };
+
+  const deleteBankField = (id) => {
+    if (bankFields.length === 1) return;
+    setBankFields(bankFields.filter((item) => item.id !== id));
+  };
+
+  const onSubmitForm = async (param) => {
+    const bankData = bankFields[0];
+
+    if (!bankData.bank_name.trim() || !bankData.bank_account_no.trim()) {
+      return toast.error("Please fill Bank Name and Account No");
+    }
+
+    const payload = {
+      bank_name: bankData.bank_name.trim(),
+      bank_account_no: bankData.bank_account_no.trim(),
+      updated_by: role,
+    };
+
+    try {
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "updateBranchBankDetiles",
+          data: payload,
+          params: { branch_id: param.branch_id },
+        })
+      );
+      if (response?.payload?.data?.status === 200) {
+        // await dispatch(
+        //   fetchDynamicResource({ resourceType: "getAllBranches" })
+        // );
+        resetForm();
+        onClose(false);
+        // toast.success("Bank details updated successfully!");
+      }
+    } catch (error) {
+      console.error("Error updating bank details:", error);
+      toast.error("Error updating bank details");
+    }
+  };
+
   const resetForm = () => {
     setInputFields([{ id: 1, value: "" }]);
+    setBankFields([{ id: 1, bank_name: "", bank_account_no: "" }]);
     setBranchId();
+    setBankBranchId(null);
     setUpdate();
     setBranchUpdate(null);
     onClose();
   };
 
+  const updateBankField = (id, key, value) => {
+    setBankFields((prev) =>
+      prev.map((field) =>
+        field.id === id ? { ...field, [key]: value } : field
+      )
+    );
+  };
+
   return {
     inputFields,
+    bankFields,
     update,
     branchUpdate,
     branchId,
+    bankBranchId,
     addInputField,
     removeInputField,
     updateInputFieldValue,
@@ -175,6 +236,10 @@ export function useBranchForm({ onClose, role, dropDownData }) {
     updateBranch,
     selectBranch,
     deleteBranch,
+    addBankField,
+    deleteBankField,
     resetForm,
+    onSubmitForm,
+    updateBankField,
   };
 }

@@ -36,6 +36,7 @@ import { useOpeningBalForm } from "../hooks/modelForms/useOpeningBalForm.js";
 import OpeiningBalanceForm from "./modelComponent/OpeningBalanceForm.jsx";
 import { useAccountHeadForm } from "../hooks/modelForms/useAccountHeadForm.js";
 import AccountHeaderForm from "./modelComponent/AccountHeaderForm.jsx";
+import BranchDetailView from "./modelComponent/BranchDetailView.jsx";
 
 const ModalComponent = ({
   open,
@@ -58,12 +59,15 @@ const ModalComponent = ({
   label,
   previewPages,
   setShowPreview,
+  shouldResetForm,
+  setShouldResetForm,
 }) => {
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
   const [currentPageIndex, setCurrentPageIndex] = useState(0);
   const dashboardForm = useGroupForm({ onClose, role, selectedData });
   const bankForm = useBankForm({ onClose, dropDownData, role });
+
   const transferForm = useTransferForm({
     onClose,
     applications,
@@ -84,6 +88,8 @@ const ModalComponent = ({
     role,
     selectedData,
     applications,
+    shouldResetForm,
+    setShouldResetForm,
   });
   const proposedForm = useProposedForm({ onClose, update });
   const paymentForm = usePaymentForm({
@@ -138,7 +144,6 @@ const ModalComponent = ({
     setChitDetails(selectedChit);
   };
   const chitList = selectedData?.chits_list?.map((chit) => chit?.chit_id);
-
   const convertChitIdsToMainType = (chitsList) => {
     return (
       chitsList?.map((chit, index) => ({
@@ -504,6 +509,22 @@ const ModalComponent = ({
         customHeight={customHeight}
         onCreate={branchForm.addBranch}
         onCancel={branchForm.resetForm}
+      />
+    );
+  } else if (selectedProp === "branchDetailsForm") {
+    content = (
+      <BranchDetailView
+        selectedData={selectedData}
+        dropDownData={dropDownData}
+        values={branchForm.inputFields}
+        bankFields={branchForm.bankFields}
+        customHeight={customHeight}
+        onAdd={branchForm.addBankField}
+        onCancel={branchForm.resetForm}
+        onRemove={branchForm.deleteBankField}
+        onSubmitForm={branchForm.onSubmitForm}
+        updateBankField={branchForm.updateBankField}
+        onSelectBranch={branchForm.selectBranch}
       />
     );
   } else if (selectedProp === "AttributeCurdOperation") {

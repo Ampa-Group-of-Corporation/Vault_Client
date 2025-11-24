@@ -26,26 +26,35 @@ import Helpers from "../../utills/Helpers";
 
 export default function Surety() {
   const [showForm, setShowForm] = useState(false);
-  const [installment, setIntallment] = useState([]);
   const [selectedRowData, setSelectedRowData] = useState(null);
+  const [installment, setIntallment] = useState([]);
   const loading = useSelector((state) => state.resource.loading);
   const [hoverIndex, setHoverIndex] = useState(null);
   const [modelCreation, setModelCreation] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [currentRowPage, setCurrentRowPage] = useState(5);
+  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [shouldResetForm, setShouldResetForm] = useState(false);
+
   const getAllChits = useSelector((state) =>
     getResourceCode(state, "getAllChits")
   );
+
   const getAllUnpaid = useSelector((state) =>
     getResourceCode(state, "getAllUnpaidDues")
   );
+
   const application = useSelector((state) =>
     getResourceCode(state, "getAllApplications")
   );
+
   const winnerList = useSelector((state) =>
     getResourceCode(state, "allAuctionWinnerDetails")
   );
 
   const getGroup = useSelector((state) => getResourceCode(state, "getGroups"));
   const dispatch = useDispatch();
+
   const [filterState, setFilterState] = useState({
     filteredall: "",
     searchFilter: "",
@@ -65,6 +74,25 @@ export default function Surety() {
       ...prevState,
       searchFilter: searchValue.toLowerCase(),
     }));
+  };
+
+  const handleCurrentPage = (currentPage) => {
+    setCurrentPage(currentPage);
+  };
+
+  const handleCurrentRowPage = (currentPage) => {
+    setCurrentRowPage(currentPage);
+  };
+
+  const handlePageChange = (newPage) => {
+    setCurrentPage(newPage);
+    handleCurrentPage(newPage);
+  };
+
+  const handleRowsPerPageChange = (newRowsPerPage) => {
+    setRowsPerPage(newRowsPerPage);
+    setCurrentPage(1);
+    handleCurrentRowPage(newRowsPerPage);
   };
 
   const getInstaments = async (applicant_id) => {
@@ -87,9 +115,6 @@ export default function Surety() {
   const openApplicationModel = (rowData) => {
     setSelectedRowData(rowData);
     setShowForm(true);
-    // if (rowData?.applicant_id) {
-    //   getInstaments(rowData.applicant_id);
-    // }
   };
 
   useEffect(() => {
@@ -209,6 +234,7 @@ export default function Surety() {
 
     return chitIdMatch && filterdName;
   });
+
   const handleReset = () => {
     setFilterState({
       filteredall: "",
@@ -307,10 +333,13 @@ export default function Surety() {
   ];
 
   const handleModalOpen = () => {
+    setShouldResetForm(false);
     setModelCreation(true);
   };
+
   const handleCloseModal = () => {
     setModelCreation(false);
+    setShouldResetForm(true);
   };
 
   return (
@@ -379,6 +408,12 @@ export default function Surety() {
                   openModal={true}
                   loading={loading}
                   selectedData={openApplicationModel}
+                  getTotalPage={handleCurrentPage}
+                  getTotalRowPage={handleCurrentRowPage}
+                  onPageChange={handlePageChange}
+                  onRowsPerPageChange={handleRowsPerPageChange}
+                  initialCurrentPage={currentPage}
+                  initialRowsPerPage={rowsPerPage}
                 />
               </Box>
             )}
@@ -423,6 +458,8 @@ export default function Surety() {
             selectedProp="ChargeFormCreation"
             width={"650px"}
             applications={application}
+            shouldResetForm={shouldResetForm}
+            setShouldResetForm={setShouldResetForm}
           />
         </Grid>
       </Card>
