@@ -84,23 +84,6 @@ export default function Dues() {
     getResourceCode(state, "getAllBankDetails")
   );
 
-  const handleCurrentPage = (currentPage) => {
-    setCurrentPage(currentPage);
-  };
-  const handleCurrentRowPage = (currentPage) => {
-    setCurrentRowPage(currentPage);
-  };
-  const handlePageChange = (newPage) => {
-    setCurrentPage(newPage);
-    handleCurrentPage(newPage);
-  };
-
-  const handleRowsPerPageChange = (newRowsPerPage) => {
-    setRowsPerPage(newRowsPerPage);
-    setCurrentPage(1);
-    handleCurrentRowPage(newRowsPerPage);
-  };
-
   const getAllChits = useSelector(
     (state) => state.resource.globalStore.getAllChits
   );
@@ -149,6 +132,23 @@ export default function Dues() {
       ...prevState,
       searchFilter: searchValue.toLowerCase(),
     }));
+  };
+
+  const handleCurrentPage = (currentPage) => {
+    setCurrentPage(currentPage);
+  };
+  const handleCurrentRowPage = (currentPage) => {
+    setCurrentRowPage(currentPage);
+  };
+  const handlePageChange = (newPage) => {
+    setCurrentPage(newPage);
+    handleCurrentPage(newPage);
+  };
+
+  const handleRowsPerPageChange = (newRowsPerPage) => {
+    setRowsPerPage(newRowsPerPage);
+    setCurrentPage(1);
+    handleCurrentRowPage(newRowsPerPage);
   };
 
   const getInstaments = async (applicant_id) => {
@@ -243,87 +243,87 @@ export default function Dues() {
       dispatch(fetchDynamicResource({ resourceType: "getAllBranches" }));
     }
   }, [dispatch, getAllBranch]);
-
-  // const commonHead = [
-  //   {
-  //     id: 1,
-  //     head: "id",
-  //     change: () => (
-  //       <div onClick={(event) => event.stopPropagation()}>
-  //         <Checkbox
-  //           sx={{ color: "white" }}
-  //           onChange={toggleSelectionAll}
-  //           checked={
-  //             selectedIds.length === filteredIds.length &&
-  //             filteredIds.length > 0
-  //           }
-  //         />
-  //         <span>S.No</span>
-  //       </div>
-  //     ),
-  //     transform: (value, index) => {
-  //       const serialNo = (currentPage - 1) * currentRowPage + index + 1;
-  //       return (
-  //         <div onClick={(event) => event.stopPropagation()}>
-  //           <Checkbox
-  //             sx={{ color: "white" }}
-  //             onChange={() => toggleSelection(value)}
-  //             checked={selectedIds.includes(value)}
-  //           />
-  //           <span>{serialNo}</span>
-  //         </div>
-  //       );
-  //     },
-  //   },
-  //   { id: 2, head: "branch" },
-  //   { id: 3, head: "chit_id" },
-  //   { id: 4, head: "lot_no" },
-  //   { id: 5, head: "full_name", change: () => "Member Name" },
-  // ];
-
-  const getCommonHead = (withCheckbox = true) => {
-    const base = [
-      { id: 2, head: "branch" },
-      { id: 3, head: "chit_id" },
-      { id: 4, head: "lot_no" },
-      { id: 5, head: "full_name", change: () => "Member Name" },
-    ];
-
-    if (!withCheckbox) return base;
-
-    return [
-      {
-        id: 1,
-        head: "S.No",
-        change: () => (
-          <div onClick={(event) => event.stopPropagation()}>
-            <Checkbox
-              sx={{ color: "white" }}
-              onChange={toggleSelectionAll}
-              checked={
-                selectedIds.length === filteredIds.length &&
-                filteredIds.length > 0
-              }
-            />
-            <span>Select</span>
-          </div>
-        ),
-        transform: (value) => (
+  
+  const commonHead = [
+    {
+      id: 1,
+      head: "id",
+      change: () => (
+        <div onClick={(event) => event.stopPropagation()}>
+          <Checkbox
+            sx={{ color: "white" }}
+            onChange={toggleSelectionAll}
+            checked={
+              selectedIds.length === filteredIds.length &&
+              filteredIds.length > 0
+            }
+          />
+          <span>S.No</span>
+        </div>
+      ),
+      transform: (value, index) => {
+        const serialNo = (currentPage - 1) * currentRowPage + index + 1;
+        return (
           <div onClick={(event) => event.stopPropagation()}>
             <Checkbox
               sx={{ color: "white" }}
               onChange={() => toggleSelection(value)}
               checked={selectedIds.includes(value)}
             />
+            <span>{serialNo}</span>
           </div>
-        ),
+        );
       },
-      ...base,
-    ];
-  };
+    },
+    { id: 2, head: "branch" },
+    { id: 3, head: "chit_id" },
+    { id: 4, head: "lot_no" },
+    { id: 5, head: "full_name", change: () => "Member Name" },
+  ];
+
+  //   const commonHead = (withCheckbox = true) => {
+  //   const base = [
+  //     { id: 2, head: "branch" },
+  //     { id: 3, head: "chit_id" },
+  //     { id: 4, head: "lot_no" },
+  //     { id: 5, head: "full_name", change: () => "Member Name" },
+  //   ];
+
+  //   if (!withCheckbox) return base;
+
+  //   return [
+  //     {
+  //       id: 1,
+  //       head: "S.No",
+  //       change: () => (
+  //         <div onClick={(event) => event.stopPropagation()}>
+  //           <Checkbox
+  //             sx={{ color: "white" }}
+  //             onChange={toggleSelectionAll}
+  //             checked={
+  //               selectedIds.length === filteredIds.length &&
+  //               filteredIds.length > 0
+  //             }
+  //           />
+  //           <span>Select</span>
+  //         </div>
+  //       ),
+  //       transform: (value) => (
+  //         <div onClick={(event) => event.stopPropagation()}>
+  //           <Checkbox
+  //             sx={{ color: "white" }}
+  //             onChange={() => toggleSelection(value)}
+  //             checked={selectedIds.includes(value)}
+  //           />
+  //         </div>
+  //       ),
+  //     },
+  //     ...base,
+  //   ];
+  // };
 
   const app_transfer_head = [
-    ...getCommonHead(false),
+    ...commonHead,
     { id: 6, head: "ins_no" },
     {
       id: 7,
@@ -335,7 +335,7 @@ export default function Dues() {
   ];
 
   const app_subscribe_head = [
-    ...getCommonHead(true),
+    ...commonHead,
     { id: 6, head: "ins_no" },
     {
       id: 8,

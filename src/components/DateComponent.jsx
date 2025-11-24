@@ -235,6 +235,9 @@ const DateComponent = ({
           views={views}
           onChange={handleChange}
           slotProps={{
+            textField: {
+              inputProps: { readOnly: true }, // ✅ disables manual typing
+            },
             popper: {
               sx: popperStyles,
             },
