@@ -13,7 +13,7 @@ import {
 import TouchButton from "../../components/Buttons/TouchButton";
 import Helpers from "../../utills/Helpers";
 import DropDown from "../../components/DropDown";
-
+import Cookies from "universal-cookie";
 const duesHeading = [
   {
     id: 1,
@@ -97,12 +97,17 @@ const checkqueList = [
 export default function Banking() {
   const [showForm, setShowForm] = useState(false);
   const [selectedRowData, setSelectedRowData] = useState(null);
+  const cookies = new Cookies();
   const loading = useSelector((state) => state.resource.loading);
   const getAllChit = useSelector((state) =>
     getResourceCode(state, "getAllChits")
   );
   const BankDetails = useSelector((state) =>
     getResourceCode(state, "getAllBankDetails")
+  );
+
+  const getAllBranch = useSelector(
+    (state) => state.resource.globalStore.getAllBranches
   );
 
   const application = useSelector((state) =>
@@ -115,8 +120,11 @@ export default function Banking() {
 
   const [filterState, setFilterState] = useState({
     chitFilter: "",
+    bankFilter: "",
     branchFilter: "",
   });
+
+  const role = cookies.get("emp_role");
 
   const handleSearch = (e) => {
     const selectValue = e.target.value;
@@ -127,6 +135,14 @@ export default function Banking() {
   };
 
   const handleSelect = (e) => {
+    const selectValue = e.target.value;
+    setFilterState((prevState) => ({
+      ...prevState,
+      bankFilter: selectValue,
+    }));
+  };
+
+  const handleBranchSelect = (e) => {
     const selectValue = e.target.value;
     setFilterState((prevState) => ({
       ...prevState,
@@ -144,6 +160,12 @@ export default function Banking() {
       dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
     }
   }, [dispatch, application]);
+
+  useEffect(() => {
+    if (!getAllBranch) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllBranches" }));
+    }
+  }, [dispatch, getAllBranch]);
 
   useEffect(() => {
     if (!getAllChit) {
@@ -173,23 +195,33 @@ export default function Banking() {
       ? e.chit_id === filterState?.chitFilter
       : true;
 
-    const branchName = filterState?.branchFilter
-      ? e.deposit_bank_name === filterState?.branchFilter
+    const bankName = filterState?.bankFilter
+      ? e.deposit_bank_name === filterState?.bankFilter
       : true;
 
-    return filterdName && branchName;
+    const branchName = filterState?.branchFilter
+      ? e.branch === filterState?.branchFilter
+      : true;
+
+    return filterdName && bankName && branchName;
   });
 
   const handleReset = () => {
     setFilterState({
       chitFilter: "",
-      branchFilter: "",
+      bankFilter: "",
+      branchFilter:""
     });
   };
 
   const handleClose = () => {
     setShowForm(false);
   };
+
+  const branchList = getAllBranch?.branches?.map((item, index) => ({
+    id: `${index + 1}`,
+    name: `${item.branch}`,
+  }));
 
   return (
     <>
@@ -207,7 +239,7 @@ export default function Banking() {
                 <DropDown
                   isLabel
                   isSearch
-                  label={"Chit ID"}
+                  label={"Select Chit ID"}
                   data={chitList}
                   value={filterState.chitFilter}
                   onChange={handleSearch}
@@ -217,19 +249,34 @@ export default function Banking() {
                 <DropDown
                   isLabel
                   isSearch
-                  label={"Bank Name"}
+                  label={"Select Bank Name"}
                   data={bankList}
-                  value={filterState.branchFilter}
+                  value={filterState.bankFilter}
                   onChange={handleSelect}
+                />
+              </Grid>
+               <Grid item xl={3} lg={3} md={3} sm={3} xs={12}>
+                <DropDown
+                  isLabel
+                  isSearch
+                  label={"Select Branch Name"}
+                  data={branchList}
+                  value={filterState.branchFilter}
+                  onChange={handleBranchSelect}
                 />
               </Grid>
               <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
                 <Box sx={{ display: "flex", marginTop: 3 }}>
-                  <TouchButton
-                    success
-                    onClick={openApplicationModel}
-                    text={"Add"}
-                  />
+                  {[
+                    "Senior Manager-Banking",
+                    "Genral Manager-Banking",
+                  ].includes(role) && (
+                    <TouchButton
+                      success
+                      onClick={openApplicationModel}
+                      text={"Add"}
+                    />
+                  )}
                   &nbsp; &nbsp;
                   <TouchButton error text={"Reset"} onClick={handleReset} />
                 </Box>
@@ -259,6 +306,7 @@ export default function Banking() {
           approvedStatus,
           checkqueList,
           groups,
+          branchList,
         ]}
       />
     </>

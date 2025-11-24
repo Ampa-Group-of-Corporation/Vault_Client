@@ -4,6 +4,7 @@ import DropDown from "../DropDown";
 import InputComponent from "../InputComponent";
 import DateComponent from "../DateComponent";
 import TouchButton from "../Buttons/TouchButton";
+import LocalDatabase from "../../utills/LocalDatabase";
 
 function BRSForm({
   values,
@@ -16,6 +17,7 @@ function BRSForm({
   label,
   selectedBranch,
   errors,
+  print,
 }) {
   return (
     <>
@@ -104,20 +106,35 @@ function BRSForm({
               disabled
             />
           </Grid>
-          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-            <DropDown
-              isLabel
-              label={"Cheque Status"}
-              size={"small"}
-              data={dropDownData[0]}
-              name={"chequeStatus"}
-              value={
-                values?.chequeStatus ||
-                selectedData?.payment_type?.cheque_status
-              }
-              onChange={onChange}
-            />
-          </Grid>
+          {selectedData?.payment_type?.cheque_status === "Realized" && (
+            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+              <DropDown
+                isLabel
+                label={"Cheque Status"}
+                size={"small"}
+                data={dropDownData[0]}
+                name={"chequeStatus"}
+                value={
+                  values?.chequeStatus ||
+                  selectedData?.payment_type?.cheque_status
+                }
+                onChange={onChange}
+              />
+            </Grid>
+          )}
+          {["Bounced", "Cleared"].includes(
+            selectedData?.payment_type?.cheque_status
+          ) && (
+            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+              <InputComponent
+                isLabel
+                label={"Cheque Status"}
+                size={"small"}
+                value={selectedData?.payment_type?.cheque_status}
+                disabled
+              />
+            </Grid>
+          )}
           {["Bounced", "Cleared"].includes(
             values?.chequeStatus || selectedData?.payment_type?.cheque_status
           ) && (
@@ -142,7 +159,7 @@ function BRSForm({
                   label={"BRS Reason"}
                   size={"small"}
                   name={"bouncedReason"}
-                  data={dropDownData[1]}
+                  data={dropDownData[2]}
                   value={
                     values?.bouncedReason ||
                     selectedData?.payment_type?.bounced_reason
@@ -201,33 +218,94 @@ function BRSForm({
                 )}
               </Grid>
               {selectedData?.payment_type?.cheque_status === "Bounced" && (
-                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                  <DateComponent
-                    isLabel
-                    label={"Cheque Collected Date"}
-                    name={"collected_date"}
-                    value={
-                      values?.collected_date ||
-                      selectedData?.payment_type?.collected_date
-                    }
-                    onChange={onChange}
-                  />
-                  {errors.collected_date && (
-                    <span
-                      style={{
-                        color: "#f3de05",
-                        margin: 0,
-                        letterSpacing: 1.5,
-                        fontSize: 10,
-                        fontWeight: 600,
-                        fontFamily: "Garet",
-                        lineHeight: 1,
-                      }}
-                    >
-                      Collected Date is Required *
-                    </span>
+                <>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <DropDown
+                      label="Mode Of Type"
+                      isLabel
+                      data={LocalDatabase.modeOfPayment.slice(0, -1)}
+                      name="mode_of_payment"
+                      value={values.mode_of_payment}
+                      onChange={onChange}
+                    />
+                  </Grid>
+                  {["Cheque", "NEFT", "Client Transfer"].includes(
+                    values.mode_of_payment
+                  ) && (
+                    <>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <DropDown
+                          label="Deposit Bank"
+                          isLabel
+                          isSearch
+                          data={LocalDatabase.depositBank}
+                          name={"deposit_bank"}
+                          value={values.deposit_bank}
+                          onChange={onChange}
+                        />
+                      </Grid>
+                      {values.mode_of_payment === "Cheque" && (
+                        <>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label="Source Bank"
+                              name="source_bank"
+                              value={values.source_bank}
+                              size="small"
+                              onChange={onChange}
+                            />
+                          </Grid>
+                        </>
+                      )}
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <InputComponent
+                          isLabel
+                          label="Cheque/Trans No"
+                          name="cheque-trans_no"
+                          value={values["cheque-trans_no"]}
+                          size="small"
+                          onChange={onChange}
+                        />
+                      </Grid>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <DateComponent
+                          label="Cheque/Trans Date"
+                          name="cheque-trans_date"
+                          value={values["cheque-trans_date"]}
+                          onChange={onChange}
+                        />
+                      </Grid>
+                    </>
                   )}
-                </Grid>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <DateComponent
+                      isLabel
+                      label={"Cheque Collected Date"}
+                      name={"collected_date"}
+                      value={
+                        values?.collected_date ||
+                        selectedData?.payment_type?.collected_date
+                      }
+                      onChange={onChange}
+                    />
+                    {errors.collected_date && (
+                      <span
+                        style={{
+                          color: "#f3de05",
+                          margin: 0,
+                          letterSpacing: 1.5,
+                          fontSize: 10,
+                          fontWeight: 600,
+                          fontFamily: "Garet",
+                          lineHeight: 1,
+                        }}
+                      >
+                        Collected Date is Required *
+                      </span>
+                    )}
+                  </Grid>
+                </>
               )}
             </>
           )}
@@ -252,14 +330,32 @@ function BRSForm({
               size="small"
               touchStyle={{ padding: "6px 16px" }}
             />
-            <TouchButton
-              success
-              variant="contained"
-              text={label}
-              onClick={onSubmit}
-              size="small"
-              touchStyle={{ padding: "6px 16px" }}
-            />
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "0.5rem",
+              }}
+            >
+              {(print && label === "Collect") && (
+                <TouchButton
+                  success
+                  variant="contained"
+                  text="Print"
+                  onClick={() => print(selectedData, { type: "brs charge" })}
+                  size="small"
+                  touchStyle={{ padding: "6px 16px" }}
+                />
+              )}
+              <TouchButton
+                success
+                variant="contained"
+                text={`${label}`}
+                onClick={onSubmit}
+                size="small"
+                touchStyle={{ padding: "6px 16px" }}
+              />
+            </div>
           </Box>
         </Grid>
       )}

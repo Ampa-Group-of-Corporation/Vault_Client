@@ -170,7 +170,7 @@ const roleToRouteMap = {
       // ...individualRoute
     ],
   },
-  suitRecovery: { roles: local.suitRecovery, routes: [...suitRecoveryRoute] },
+  suitRecoveryRoute: { roles: local.suitRecovery, routes: [...suitRecoveryRoute] },
   hrRoute: { roles: local.humanResource, routes: [...hrRoute] },
   adminRoute: {
     roles: local.adminResource,
@@ -186,7 +186,7 @@ const roleToRouteMap = {
     ],
   },
   accountsRoute: { roles: local.accounts, routes: [] },
-  bankingsRoute: { roles: local.bankings, routes: [] },
+  bankingsRoute: { roles: local.bankings, routes: [...paymentRoute] },
 };
 
 export const navItems = [

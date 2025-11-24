@@ -221,8 +221,6 @@ export default function Paid() {
          e.payment_status === "Payment Completed")
     ) || [];
 
-  console.log(filteredTransaction, "filteredTransaction");
-
   const applicationChitMatch = filteredTransaction.filter((e) => {
     const chitIdMatch = filterState.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())

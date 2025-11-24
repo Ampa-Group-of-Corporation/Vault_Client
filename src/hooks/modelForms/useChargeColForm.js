@@ -6,7 +6,7 @@ import {
 import { useState } from "react";
 import Helpers from "../../utills/Helpers";
 
-export function useChargeColForm({ onClose, selectedData, role }) {
+export function useChargeColForm({ onClose, selectedData, role, onPrint }) {
   const chargeAmt = JSON.parse(selectedData?.charge_values || "{}");
   const initialChargeColDetails = {
     charge_paid_date: "",
@@ -83,7 +83,7 @@ export function useChargeColForm({ onClose, selectedData, role }) {
           : advocateFees,
       mode_of_payment: collectionValues?.mode_of_payment,
       charge_paid_date: collectionValues?.charge_paid_date,
-      ...(["NEFT", "IMPS", "Cheque"].includes(
+      ...(["NEFT", "Client Transfer", "Cheque"].includes(
         collectionValues?.mode_of_payment
       ) && {
         payment_type: {
@@ -106,7 +106,7 @@ export function useChargeColForm({ onClose, selectedData, role }) {
       mode_of_payment: collectionValues.mode_of_payment,
       cashier_comment: collectionValues.cashier_comment,
     };
-    const chargeFields = ["NEFT", "IMPS", "Cheque"].includes(
+    const chargeFields = ["NEFT", "Client Transfer", "Cheque"].includes(
       collectionValues?.mode_of_payment
     )
       ? {
@@ -185,28 +185,50 @@ export function useChargeColForm({ onClose, selectedData, role }) {
       console.log(error);
     }
   };
+
   const handleClearChargeCol = () => {
     onClose();
     setCollectionValues(initialChargeColDetails);
     setErrorValidation({});
   };
-
+  console.log(isIndividual, "isIndividual");
   let handleSubmit;
-  if (!selectedData?.receipt_no) {
-    handleSubmit = handleChargeCollection;
-  } else if (selectedData?.receipt_no) {
-    handleSubmit = onApproveChargeCol;
-  }
 
+  if (!selectedData?.receipt_no && role === "Cashier-Collection") {
+    handleSubmit = handleChargeCollection;
+  } else if (
+    selectedData?.receipt_no &&
+    (isIndividual
+      ? !selectedData?.indiv_charge_approval
+      : !selectedData?.payment_charge_approval) &&
+    role === "Senior Manager-Individual"
+  ) {
+    handleSubmit = onApproveChargeCol;
+  } else if (
+    selectedData?.receipt_no &&
+    (role === "Cashier-Collection" || role === "Senior Manager-Individual")
+  ) {
+    handleSubmit = () =>
+      onPrint(selectedData, {
+        type: "payment charge",
+      });
+  } else {
+    handleSubmit = null;
+  }
+  console.log(selectedData, "selectedData?.payment_charge_approval");
   let actionLabel;
   if (!selectedData?.receipt_no && role === "Cashier-Collection") {
     actionLabel = "Collect";
   } else if (
     selectedData?.receipt_no &&
-    !selectedData?.payment_charge_approval &&
-    role === "Branch Manager-Collection"
+    (isIndividual
+      ? !selectedData?.indiv_charge_approval
+      : !selectedData?.payment_charge_approval) &&
+    role === "Senior Manager-Individual"
   ) {
     actionLabel = "Approve";
+  } else if (selectedData?.receipt_no) {
+    actionLabel = "Print";
   } else {
     actionLabel = null;
   }

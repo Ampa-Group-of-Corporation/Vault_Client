@@ -44,19 +44,19 @@ function BankForm({
               error={errors.deposit_bank_name}
               validationMessage={"Bank Name is Required *"}
               onChange={onChange}
-              size={"small"}
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-            <InputComponent
+            <DropDown
               isLabel
+              isSearch
               label={"Branch *"}
               name="branch"
-              value={values?.branch}
+              data={dropDownData[6]}
+              value={values?.branch || selectedData?.branch}
               onChange={onChange}
-              errorText={errors.branch}
-              size={"small"}
-              disabled
+              error={errors.branch}
+              validationMessage={errors.branch}
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -217,7 +217,6 @@ function BankForm({
               name="address"
               value={values.address || selectedData?.address}
               onChange={onChange}
-              size={"small"}
               disabled
             />
           </Grid>

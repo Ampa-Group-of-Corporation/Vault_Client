@@ -36,6 +36,8 @@ import { useOpeningBalForm } from "../hooks/modelForms/useOpeningBalForm.js";
 import OpeiningBalanceForm from "./modelComponent/OpeningBalanceForm.jsx";
 import { useAccountHeadForm } from "../hooks/modelForms/useAccountHeadForm.js";
 import AccountHeaderForm from "./modelComponent/AccountHeaderForm.jsx";
+import GroupedChequeForm from "./modelComponent/GroupedChequeForm.jsx";
+import { useGroupedChequeForm } from "../hooks/modelForms/useGroupedChequeForm.js";
 
 const ModalComponent = ({
   open,
@@ -61,6 +63,7 @@ const ModalComponent = ({
 }) => {
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
+  const employee = cookies.get("emp_name")
   const [currentPageIndex, setCurrentPageIndex] = useState(0);
   const dashboardForm = useGroupForm({ onClose, role, selectedData });
   const bankForm = useBankForm({ onClose, dropDownData, role });
@@ -98,8 +101,8 @@ const ModalComponent = ({
     setShowForm,
     label,
   });
-  const brsForm = useBRSForm({ onClose, selectedData, role });
-  const chargeColForm = useChargeColForm({ onClose, selectedData, role });
+  const brsForm = useBRSForm({ onClose, selectedData, role, onPrint });
+  const chargeColForm = useChargeColForm({ onClose, selectedData, role, onPrint});
   const branchForm = useBranchForm({ onClose, dropDownData, role });
   const attributeForm = useAttributeForm({
     onClose,
@@ -118,6 +121,11 @@ const ModalComponent = ({
     selectedData,
     onClose,
   });
+  const groupedCheque = useGroupedChequeForm({
+    employee,
+    dropDownData,
+    onClose
+  })
   const [chitId, setChitId] = useState("");
   const [chitDetails, setChitDetails] = useState(null);
   const [currentPage, setCurrentPage] = useState(0);
@@ -294,6 +302,22 @@ const ModalComponent = ({
         selectedData={selectedData}
         dropDownData={dropDownData}
         errors={brsForm.errorValidation}
+        print={onPrint}
+      />
+    );
+  } else if (selectedProp === "GroupedChitCreation") {
+    content = (
+      <GroupedChequeForm
+        values={groupedCheque.groupedChitDetails}
+        onChange={groupedCheque.handleGroupedChitchange}
+        onFileChange={groupedCheque.handleFileChange}
+        onSubmit={groupedCheque.handleGroupedChitSave}
+        onCancel={groupedCheque.handleCancelGroupedChit}
+        customHeight={customHeight}
+        selectedData={selectedData}
+        dropDownData={dropDownData}
+        errors={groupedCheque.errorValidation}
+        role={employee}
       />
     );
   } else if (selectedProp === "paymentChargeCreation") {
@@ -306,7 +330,7 @@ const ModalComponent = ({
         label={chargeColForm.actionLabel}
         selectedData={selectedData}
         customHeight={customHeight}
-        role={role}
+        role={employee}
         print={onPrint}
         errors={chargeColForm.errorValidation}
       />

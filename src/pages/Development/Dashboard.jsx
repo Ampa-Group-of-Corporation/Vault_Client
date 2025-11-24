@@ -66,10 +66,10 @@ const Dashboard = () => {
     {
       id: 1,
       head: "updatedAt",
-      transform: (e,i) => {
+      transform: (e, i) => {
         return i + 1;
       },
-      change:() => "S.No"
+      change: () => "S.No",
     },
     { id: 1, head: "chit_id" },
     { id: 2, head: "member" },
@@ -146,7 +146,7 @@ const Dashboard = () => {
       id: 7,
       head: "admin_decision_date",
       transform: (e) => {
-        if(!e) return "-";
+        if (!e) return "-";
         return moment(e).format("DD-MM-YYYY");
       },
     },
@@ -209,10 +209,14 @@ const Dashboard = () => {
   }
 
   const filterData = getGroups?.filter((e) => {
+    const formattedAdminDate = moment(e?.admin_decision_date)
+      .utc()
+      .format("DD-MM-YYYY");
     const dateMatch =
       day && month && year
-        ? e?.created_date?.toLowerCase()?.includes(`${day}/${month}/${year}`)
+        ? formattedAdminDate === `${day}-${month}-${year}`
         : true;
+
     const chitIdMatch = filteredChitIds
       ? e.chit_id?.toLowerCase().includes(filteredChitIds?.toLowerCase())
       : true;

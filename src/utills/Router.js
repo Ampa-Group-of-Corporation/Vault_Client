@@ -149,18 +149,21 @@ const Router = () => {
           ...local.development,
           ...local.auction,
           ...local.individual,
+          ...local.bankings
         ]),
         buildPrivateRoute("/payment/paid", <PaymentPaid />, [
           ...local.payment,
           ...local.development,
           ...local.auction,
           ...local.individual,
+          ...local.bankings
         ]),
         buildPrivateRoute("/payment/surety", <Surety />, [
           ...local.payment,
           ...local.development,
           ...local.auction,
           ...local.individual,
+          ...local.bankings
         ]),
         buildPrivateRoute("auction/future", <Future />, [
           ...local.auction,

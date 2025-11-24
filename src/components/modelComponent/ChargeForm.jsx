@@ -24,7 +24,6 @@ const ChargeForm = ({
     { id: 2, name: "Suit Charge" },
   ];
   const { pathname } = useLocation();
-  console.log(errors,"errors");
   return (
     <>
       <Box
@@ -93,8 +92,7 @@ const ChargeForm = ({
             />
           </Grid>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-            {(values.charge_type === "P/V Advocate Charge" ||
-              values.charge_type === "Suit Charge") && (
+            {values.charge_type === "Suit Charge" && (
               <div
                 style={{
                   display: "flex",
@@ -191,31 +189,48 @@ const ChargeForm = ({
               style={{
                 display: "flex",
                 alignItems: "center",
-                justifyContent: "center",
-                marginTop: "4px",
-                marginLeft: "-24px",
+                justifyContent: "space-evenly",
+                paddingLeft: "8rem",
+                paddingTop: "0.5rem",
               }}
             >
-              <Checkbox
-                sx={{ color: "white" }}
-                name="is_igst"
-                checked={values.is_igst}
-                onChange={onChange}
-                size="small"
-              />
-              <p
+              <div>
+                <p
+                  style={{
+                    fontSize: "12px",
+                    color: "#b1d0e0",
+                  }}
+                >
+                  {values.is_igst
+                    ? "[ Include IGST ]"
+                    : "[ Include SGST / CGST ]"}
+                </p>
+              </div>
+              <div
                 style={{
-                  fontSize: "12px",
-                  color: "#b1d0e0",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
                 }}
               >
-                {values.is_igst
-                  ? "[ Include IGST ]"
-                  : "[ Include SGST / CGST ]"}
-              </p>
+                <Checkbox
+                  sx={{ color: "white" }}
+                  name="is_igst"
+                  checked={values.is_igst}
+                  onChange={onChange}
+                  size="small"
+                />
+                <p
+                  style={{
+                    fontSize: "12px",
+                    color: "#b1d0e0",
+                  }}
+                >
+                  IGST
+                </p>
+              </div>
             </div>
           </Grid>
-
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
             <TextAreaComponent
               textAreaLabel={"Comment"}

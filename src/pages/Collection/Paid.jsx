@@ -1437,86 +1437,87 @@ export default function Paid() {
       name: "payment & receipt_records",
     },
   ];
-  const handleGeneratePDF = async (receiptData) => {
-    setIsGenerating(true);
-    try {
-      const result = await generateReceiptPDF(receiptData);
-      if (result.success) {
-        Helpers.notifySuccess(`PDF generated successfully: ${result.filename}`);
-      } else {
-        Helpers.notifyError(`Error generating PDF: ${result.error}`);
-      }
-    } catch (error) {
-      Helpers.notifyError(`Error: ${error.message}`);
-    } finally {
-      setIsGenerating(false);
-      setModalOpen(false);
-    }
-  };
-  const handleCollectReceipt = async (receiptData) => {
-    setIsGenerating(true);
-    try {
-      const result = await collectionReceiptPDF(receiptData);
-      if (result.success) {
-        Helpers.notifySuccess(`PDF generated successfully: ${result.filename}`);
-      } else {
-        Helpers.notifyError(`Error generating PDF: ${result.error}`);
-      }
-    } catch (error) {
-      Helpers.notifyError(`Error: ${error.message}`);
-    } finally {
-      setIsGenerating(false);
-      setModalOpen(false);
-    }
-  };
-  const handlePassBookReceipt = async (receiptData) => {
-    setIsGenerating(true);
-    try {
-      const result = await passbookReceiptPDF(receiptData);
-      if (result.success) {
-        Helpers.notifySuccess(`PDF generated successfully: ${result.filename}`);
-      } else {
-        Helpers.notifyError(`Error generating PDF: ${result.error}`);
-      }
-    } catch (error) {
-      Helpers.notifyError(`Error: ${error.message}`);
-    } finally {
-      setIsGenerating(false);
-      setModalOpen(false);
-    }
-  };
 
-  const handleDownloadLedger = async () => {
-    const result = await ledgerReceiptPDF(sampleChitData);
-    if (result.success) {
-      console.log("Ledger PDF downloaded:", result.filename);
-    } else {
-      console.error("Error:", result.error);
-    }
-  };
-  const handlePreview = async () => {
-    const result = await generatePreviewPages(sampleChitData);
-    if (result.success) {
-      setPreviewPages(result.pages); // Store in state
-      setShowPreview(true);
-    } else {
-      console.error("Error:", result.error);
-    }
-  };
+  // const handleGeneratePDF = async (receiptData) => {
+  //   console.log("click generate pdf");
+  //   setIsGenerating(true);
+  //   try {
+  //     const result = await generateReceiptPDF(receiptData);
+  //     if (result.success) {
+  //       Helpers.notifySuccess(`PDF generated successfully: ${result.filename}`);
+  //     } else {
+  //       Helpers.notifyError(`Error generating PDF: ${result.error}`);
+  //     }
+  //   } catch (error) {
+  //     Helpers.notifyError(`Error: ${error.message}`);
+  //   } finally {
+  //     setIsGenerating(false);
+  //     setModalOpen(false);
+  //   }
+  // };
+  // const handlePassBookReceipt = async (receiptData) => {
+  //   setIsGenerating(true);
+  //   try {
+  //     const result = await passbookReceiptPDF(receiptData);
+  //     if (result.success) {
+  //       Helpers.notifySuccess(`PDF generated successfully: ${result.filename}`);
+  //     } else {
+  //       Helpers.notifyError(`Error generating PDF: ${result.error}`);
+  //     }
+  //   } catch (error) {
+  //     Helpers.notifyError(`Error: ${error.message}`);
+  //   } finally {
+  //     setIsGenerating(false);
+  //     setModalOpen(false);
+  //   }
+  // };
+  // const handleDownloadLedger = async () => {
+  //   const result = await ledgerReceiptPDF(sampleChitData);
+  //   if (result.success) {
+  //     console.log("Ledger PDF downloaded:", result.filename);
+  //   } else {
+  //     console.error("Error:", result.error);
+  //   }
+  // };
+  // const handlePreview = async () => {
+  //   const result = await generatePreviewPages(sampleChitData);
+  //   if (result.success) {
+  //     setPreviewPages(result.pages); // Store in state
+  //     setShowPreview(true);
+  //   } else {
+  //     console.error("Error:", result.error);
+  //   }
+  // };
+  // const handleFutureCloseSummary = async () => {
+  //   const result = await generateFutureClosedGroupSummaryPDF(
+  //     SummaryreportData,
+  //     {
+  //       showMonthTotals: true,
+  //       dateName: "Starting Date",
+  //       title: "Future Closed Group Summary Report",
+  //     }
+  //   );
+  //   if (result.success) {
+  //     console.log("PDF generated:", result.filename);
+  //   } else {
+  //     console.error("Error:", result.error);
+  //   }
+  // };
 
-  const handleFutureCloseSummary = async () => {
-    const result = await generateFutureClosedGroupSummaryPDF(
-      SummaryreportData,
-      {
-        showMonthTotals: true,
-        dateName: "Starting Date",
-        title: "Future Closed Group Summary Report",
+  const handleCollectReceipt = async (receiptData, options = {}) => {
+    setIsGenerating(true);
+    try {
+      const result = await collectionReceiptPDF(receiptData, options);
+      if (result.success) {
+        Helpers.notifySuccess(`PDF generated successfully: ${result.filename}`);
+      } else {
+        Helpers.notifyError(`Error generating PDF: ${result.error}`);
       }
-    );
-    if (result.success) {
-      console.log("PDF generated:", result.filename);
-    } else {
-      console.error("Error:", result.error);
+    } catch (error) {
+      Helpers.notifyError(`Error: ${error.message}`);
+    } finally {
+      setIsGenerating(false);
+      setModalOpen(false);
     }
   };
 
@@ -1647,10 +1648,10 @@ export default function Paid() {
                   back={backwardModal}
                   updateData={updateData}
                   setShowForm={setPaidShowForm}
-                  // onPrint={handleCollectReceipt}
-                  onPrint={handleFutureCloseSummary}
+                  onPrint={handleCollectReceipt}
+                  // onPrint={handleFutureCloseSummary}
                   // onPrint={handleDownloadLedger}
-                  onPreview={handlePreview}
+                  // onPreview={handlePreview}
                   setShowPreview={setShowPreview}
                   setPreviewPages={setPreviewPages}
                   previewPages={previewPages}
@@ -1685,8 +1686,7 @@ export default function Paid() {
         }
         width={"600px"}
         applications={application}
-        onPrint={modalType === "paymentCharge" ? handleGeneratePDF : null}
-        // onSendMail={handleSendMail}
+        onPrint={handleCollectReceipt}
         dropDownData={[local.checkStatus, bouncedReason]}
       />
     </div>

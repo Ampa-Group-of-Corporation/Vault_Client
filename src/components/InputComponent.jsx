@@ -52,24 +52,38 @@ const InputComponent = ({
 
   const passwordValidation = /^[a-zA-Z]{6}$/;
 
-
   const handleKeyDown = (event) => {
     const { key, target } = event;
 
-    if ((adhar || number) && maxLength) {
+    if ((adhar || number || pan) && maxLength) {
       const { value, selectionStart, selectionEnd } = target;
       const isNumberKey = /^[0-9]$/.test(key);
+      const isLetterKey = /^[A-Za-z]$/.test(key);
       const isReplacing = selectionEnd > selectionStart;
 
-      const digitsOnly = value.replace(/\D/g, "");
-      if (
-        isNumberKey &&
-        !isReplacing &&
-        digitsOnly.length >= maxLength &&
-        !event.ctrlKey &&
-        !event.metaKey
-      ) {
-        event.preventDefault();
+      if (pan) {
+        const cleanValue = value.replace(/[^A-Za-z0-9]/g, "");
+        if (
+          (isNumberKey || isLetterKey) &&
+          !isReplacing &&
+          cleanValue.length >= 10 &&
+          !event.ctrlKey &&
+          !event.metaKey
+        ) {
+          event.preventDefault();
+        }
+      }
+      if ((adhar || number) && !pan) {
+        const digitsOnly = value.replace(/\D/g, "");
+        if (
+          isNumberKey &&
+          !isReplacing &&
+          digitsOnly.length >= maxLength &&
+          !event.ctrlKey &&
+          !event.metaKey
+        ) {
+          event.preventDefault();
+        }
       }
     }
 
@@ -77,13 +91,11 @@ const InputComponent = ({
       onKeyPress(event);
     }
   };
-  
+
   const handleInputChange = (event) => {
     if (typeof onChange !== "function") {
-      console.error("onChange prop is not a function");
       return;
     }
-
     const input = event?.target;
     if (!input) return;
 
@@ -112,21 +124,17 @@ const InputComponent = ({
       });
     }
 
-    // Capitalize first letter
     if (capital) {
       value = value?.charAt(0).toUpperCase() + value.slice(1);
     }
 
-    // Number input
     if (number) {
       value = value.replace(/[^0-9]/g, "");
 
-      // Hard limit to maxLength
       if (maxLength && value.length > maxLength) {
         value = value.slice(0, maxLength);
       }
 
-      // Validation message logic
       if (maxLength && value.length > 0 && value.length < maxLength) {
         validationError = `Number must be ${maxLength} digits long`;
       } else if (minLength && value.length > 0 && value.length < minLength) {
@@ -136,38 +144,36 @@ const InputComponent = ({
       }
     }
 
-    // Percent validation
     if (percent) {
       value = value.replace(/[^0-9.]/g, "");
       value = value.replace(/(\..*)\./g, "$1");
     }
 
-    // Letters only
     if (letter) {
       value = value?.replace(/[^a-zA-Z\s\.\,\-\']/g, "");
     }
 
-    // PAN validation
     if (pan) {
       const panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
+
       value = value
         .replace(/[^A-Za-z0-9]/g, "")
         .toUpperCase()
         .slice(0, 10);
-      if (!panRegex.test(value) && value.length === 10) {
-        validationError = "Invalid PAN format (e.g., AAAAA1234A)";
-      }
-      if (value.length < 10 && value.length > 0) {
+
+      if (value.length === 10) {
+        if (!panRegex.test(value)) {
+          validationError = "Invalid PAN format (e.g., AAAAA1234A)";
+        }
+      } else if (value.length > 0) {
         validationError = "PAN must be 10 characters long";
       }
     }
 
-    // Email validation
     if (email && value.length > 0 && !emailValidation.test(value)) {
       validationError = errorText || "Invalid email format";
     }
 
-    // Password validation
     if (password) {
       if (!passwordValidation.test(value)) {
         if (value.length === 5) {
@@ -177,11 +183,9 @@ const InputComponent = ({
         }
       }
     }
-
     setLocalError(validationError);
     onChange({ target: { name, value } });
   };
-
   return (
     <div
       style={{

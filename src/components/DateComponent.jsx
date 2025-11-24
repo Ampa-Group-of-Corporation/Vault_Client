@@ -50,13 +50,13 @@ const DateComponent = ({
       color: "#ffffff !important",
       fontSize: "10px",
       fontWeight: "700",
-      fontFamily:"Cambria",
+      fontFamily: "Cambria",
       WebkitTextFillColor: "#ffffff !important",
     },
     ".css-qa7bje-MuiButtonBase-root-MuiPickersDay-root": {
       color: "#e5e5e5",
       fontWeight: "500",
-      fontFamily:"Cambria",
+      fontFamily: "Cambria",
     },
     ".MuiStack-root": {
       paddingTop: "2px",
@@ -90,12 +90,12 @@ const DateComponent = ({
       fontWeight: "600",
     },
     "& .MuiPickersDay-root": {
-      color: "#fff", 
+      color: "#fff",
       fontWeight: 500,
       fontFamily: "Cambria",
     },
     "& .MuiPickersDay-root.Mui-selected": {
-      backgroundColor: "rgb(228, 187, 109)", 
+      backgroundColor: "rgb(228, 187, 109)",
       color: "#000",
     },
     "& .MuiPickersDay-root.Mui-disabled": {
@@ -110,24 +110,30 @@ const DateComponent = ({
   };
 
   const handleChange = (date) => {
-    const dateValue = date?.toISOString();
+    if (!date || !date.isValid()) {
+      onChange({ target: { name, value: null } });
+      return;
+    }
+
+    const iso = date.toDate().toISOString();
     onChange({
-      target: { name, value: date ? moment(dateValue).format() : null },
+      target: { name, value: moment(iso).format() },
     });
   };
-
   const handleStartDateChange = (date) => {
-    const dateValue = date ? moment(date.toISOString()).format() : null;
-    if (onRangeChange) {
-      onRangeChange({ startDate: dateValue, endDate });
-    }
+    const formatted =
+      date && date.isValid()
+        ? moment(date.toDate().toISOString()).format()
+        : null;
+    if (onRangeChange) onRangeChange({ startDate: formatted, endDate });
   };
 
   const handleEndDateChange = (date) => {
-    const dateValue = date ? moment(date.toISOString()).format() : null;
-    if (onRangeChange) {
-      onRangeChange({ startDate, endDate: dateValue });
-    }
+    const formatted =
+      date && date.isValid()
+        ? moment(date.toDate().toISOString()).format()
+        : null;
+    if (onRangeChange) onRangeChange({ startDate, endDate: formatted });
   };
 
   // If range filter mode is enabled
@@ -137,7 +143,13 @@ const DateComponent = ({
         <div style={{ display: "flex", gap: "16px", width: "100%" }}>
           {/* Start Date Picker */}
           <div style={{ flex: 1 }}>
-            <label style={{ color: "#b1d0e0", display: "block", marginBottom: "4px" }}>
+            <label
+              style={{
+                color: "#b1d0e0",
+                display: "block",
+                marginBottom: "4px",
+              }}
+            >
               {startDateLabel}
             </label>
             <DemoContainer components={["DatePicker"]}>
@@ -166,7 +178,13 @@ const DateComponent = ({
 
           {/* End Date Picker */}
           <div style={{ flex: 1 }}>
-            <label style={{ color: "#b1d0e0", display: "block", marginBottom: "4px" }}>
+            <label
+              style={{
+                color: "#b1d0e0",
+                display: "block",
+                marginBottom: "4px",
+              }}
+            >
               {endDateLabel}
             </label>
             <DemoContainer components={["DatePicker"]}>

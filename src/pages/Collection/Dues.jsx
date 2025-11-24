@@ -21,8 +21,9 @@ import local from "../../utills/LocalDatabase";
 import TouchButton from "../../components/Buttons/TouchButton";
 import TooltipHover from "../../utills/Tooltip";
 import TabComponent from "../../components/Tabs/TabComponent";
-import app from "../../utills/firebase_config";
-
+import Cookies from "universal-cookie";
+import moment from "moment";
+import { collectionReceiptPDF } from "../../utills/templates/collectionAmountReceipt";
 const tableHeading = [
   { id: 1, name: "All" },
   { id: 2, name: "Application/Transfer" },
@@ -30,8 +31,36 @@ const tableHeading = [
   { id: 4, name: "Payment Charges" },
   { id: 5, name: "BRS" },
   { id: 6, name: "Individual Charges" },
+  { id: 7, name: "Grouped-Cheque" },
+];
+const canvasserList = [
+  {
+    id: 1,
+    head: "branch",
+    transform: (e, i) => {
+      return i + 1;
+    },
+    change: () => "S.No",
+  },
+  { id: 2, head: "branch" },
+  { id: 3, head: "message" },
+  { id: 4, head: "canvasser_name" },
+  { id: 5, head: "document_file" },
+  {
+    id: 6,
+    head: "date",
+    transform: (e) => {
+      return moment(e).format("DD-MM-YYYY");
+    },
+  },
 ];
 
+const bouncedReason = [
+  { id: 1, name: "Signature Different" },
+  { id: 2, name: "Fund Insufficient" },
+  { id: 3, name: "Kindly Contact Drawer/Bank" },
+  { id: 4, name: "Others" },
+];
 export default function Dues() {
   const [DueShowForm, setDueShowForm] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
@@ -48,6 +77,12 @@ export default function Dues() {
   const [currentPage, setCurrentPage] = useState(1);
   const [currentRowPage, setCurrentRowPage] = useState(5);
   const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [isGenerating, setIsGenerating] = useState(false);
+
+  const cookies = new Cookies();
+  const BankDetails = useSelector((state) =>
+    getResourceCode(state, "getAllBankDetails")
+  );
 
   const handleCurrentPage = (currentPage) => {
     setCurrentPage(currentPage);
@@ -85,6 +120,14 @@ export default function Dues() {
 
   const getAllCheques = useSelector((state) =>
     getResourceCode(state, "getAllChequePayments")
+  );
+
+  const getAllCombineCheque = useSelector(
+    (state) => state.resource.globalStore.getAllCombinecheque
+  );
+
+  const getAllBranch = useSelector(
+    (state) => state.resource.globalStore.getAllBranches
   );
 
   const dispatch = useDispatch();
@@ -129,6 +172,21 @@ export default function Dues() {
     getInstaments();
   }, []);
 
+  useEffect(() => {
+    if (!BankDetails) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllBankDetails" }));
+    }
+  }, [dispatch, BankDetails]);
+
+  const branch = cookies.get("branch");
+  const filterBank =
+    BankDetails?.data?.filter((e) => e.branch === branch) || [];
+
+  const bankList = filterBank?.map((item, i) => ({
+    id: `${i + 1}`,
+    name: `${item.deposit_bank_name}`,
+  }));
+
   const openApplicationModel = (rowData) => {
     setSelectedRowData(rowData);
     setDueShowForm(true);
@@ -155,6 +213,12 @@ export default function Dues() {
   }, [dispatch, getAllUnpaid]);
 
   useEffect(() => {
+    if (!getAllCombineCheque) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllCombinecheque" }));
+    }
+  }, [dispatch, getAllCombineCheque]);
+
+  useEffect(() => {
     if (!paymentCharges) {
       dispatch(fetchDynamicResource({ resourceType: "getAllPaymentCharges" }));
     }
@@ -173,6 +237,12 @@ export default function Dues() {
       dispatch(fetchDynamicResource({ resourceType: "getAllChequePayments" }));
     }
   }, [dispatch, getAllCheques]);
+
+  useEffect(() => {
+    if (!getAllBranch) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllBranches" }));
+    }
+  }, [dispatch, getAllBranch]);
 
   // const commonHead = [
   //   {
@@ -212,45 +282,46 @@ export default function Dues() {
   // ];
 
   const getCommonHead = (withCheckbox = true) => {
-  const base = [
-    { id: 2, head: "branch" },
-    { id: 3, head: "chit_id" },
-    { id: 4, head: "lot_no" },
-    { id: 5, head: "full_name", change: () => "Member Name" },
-  ];
- 
-  if (!withCheckbox) return base;
- 
-  return [
-    {
-      id: 1,
-      head: "S.No",
-      change: () => (
-        <div onClick={(event) => event.stopPropagation()}>
-          <Checkbox
-            sx={{ color: "white" }}
-            onChange={toggleSelectionAll}
-            checked={
-              selectedIds.length === filteredIds.length &&
-              filteredIds.length > 0
-            }
-          />
-          <span>Select</span>
-        </div>
-      ),
-      transform: (value) => (
-        <div onClick={(event) => event.stopPropagation()}>
-          <Checkbox
-            sx={{ color: "white" }}
-            onChange={() => toggleSelection(value)}
-            checked={selectedIds.includes(value)}
-          />
-        </div>
-      ),
-    },
-    ...base,
-  ];
-};
+    const base = [
+      { id: 2, head: "branch" },
+      { id: 3, head: "chit_id" },
+      { id: 4, head: "lot_no" },
+      { id: 5, head: "full_name", change: () => "Member Name" },
+    ];
+
+    if (!withCheckbox) return base;
+
+    return [
+      {
+        id: 1,
+        head: "S.No",
+        change: () => (
+          <div onClick={(event) => event.stopPropagation()}>
+            <Checkbox
+              sx={{ color: "white" }}
+              onChange={toggleSelectionAll}
+              checked={
+                selectedIds.length === filteredIds.length &&
+                filteredIds.length > 0
+              }
+            />
+            <span>Select</span>
+          </div>
+        ),
+        transform: (value) => (
+          <div onClick={(event) => event.stopPropagation()}>
+            <Checkbox
+              sx={{ color: "white" }}
+              onChange={() => toggleSelection(value)}
+              checked={selectedIds.includes(value)}
+            />
+          </div>
+        ),
+      },
+      ...base,
+    ];
+  };
+
   const app_transfer_head = [
     ...getCommonHead(false),
     { id: 6, head: "ins_no" },
@@ -374,7 +445,6 @@ export default function Dues() {
     payments = [],
   } = getAllCheques?.data || {};
   const allChequesList = [...individuals, ...installments, ...payments];
-  console.log(basePaidinstallments, "basePaidinstallments=-=-=");
   const filteredData = (() => {
     switch (selected) {
       case 0:
@@ -397,6 +467,8 @@ export default function Dues() {
         ); // BRS
       case 5:
         return filterBySearch(individualCharge?.data); // individualCharges
+      case 6:
+        return getAllCombineCheque?.data;
       default:
         return [];
     }
@@ -476,6 +548,12 @@ export default function Dues() {
     setModalOpen(true);
   };
 
+  const openGroupChits = (rowData) => {
+    setSelectedRowData(rowData);
+    setModalType("GroupedChits");
+    setModalOpen(true);
+  };
+
   const closeModal = () => {
     setModalOpen(false);
     setModalType("");
@@ -535,8 +613,27 @@ export default function Dues() {
     );
     return Math.round(getInsTotal - paidDueTotal);
   };
+
+  const handleCollectReceipt = async (receiptData, options = {}) => {
+    setIsGenerating(true);
+    try {
+      const result = await collectionReceiptPDF(receiptData, options);
+      if (result.success) {
+        Helpers.notifySuccess(`PDF generated successfully: ${result.filename}`);
+      } else {
+        Helpers.notifyError(`Error generating PDF: ${result.error}`);
+      }
+    } catch (error) {
+      Helpers.notifyError(`Error: ${error.message}`);
+    } finally {
+      setIsGenerating(false);
+      setModalOpen(false);
+    }
+  };
+
   return (
     <div>
+      {isGenerating && <Loader />}
       <Card
         sx={{
           background: background_color,
@@ -588,6 +685,23 @@ export default function Dues() {
                   >
                     <TouchButton error text={"Reset"} onClick={handleReset} />
                   </Box>
+                  {selected === 6 && (
+                    <Box
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "2rem",
+                        marginTop: 5,
+                        ml: "auto",
+                      }}
+                    >
+                      <TouchButton
+                        success
+                        text={"Add Groped Chit"}
+                        onClick={openGroupChits}
+                      />
+                    </Box>
+                  )}
                   {getapplicantids?.length > 1 && (
                     <Box
                       sx={{
@@ -616,7 +730,9 @@ export default function Dues() {
                       ? app_charges_head
                       : selected === 4
                       ? app_brs_head
-                      : app_indivual_charges_head
+                      : selected === 5
+                      ? app_indivual_charges_head
+                      : canvasserList
                   }
                   rows={filteredData}
                   openModal={true}
@@ -633,7 +749,9 @@ export default function Dues() {
                       ? openApplicationModel
                       : [3, 5].includes(selected)
                       ? openPaymentCharge
-                      : openBRSCharge
+                      : selected === 4
+                      ? openBRSCharge
+                      : openGroupChits
                   }
                 />
               </Box>
@@ -666,6 +784,7 @@ export default function Dues() {
                   // openTransferModal={openTransferModal}
                   getInstallment={installment?.installments}
                   isWinner={isWinnered ? "Winner" : "Not Winner"}
+                  bankingList={bankList}
                   excessAmount={installment?.excess_amount}
                   setShowForm={setDueShowForm}
                 />
@@ -678,23 +797,24 @@ export default function Dues() {
         open={modalOpen}
         selectedData={selectedRowData}
         onClose={closeModal}
+        onPrint={handleCollectReceipt}
         selectedProp={
-           modalType === "paymentCharge"
+          modalType === "paymentCharge"
             ? "paymentChargeCreation"
             : modalType === "BRSCharge"
             ? "BRSChargeCreation"
-            : ""
+            : "GroupedChitCreation"
         }
         title={
           modalType === "paymentCharge"
             ? "Administrative Charges"
             : modalType === "BRSCharge"
             ? "BRS Charges"
-            : ""
+            : "Grouped Chits"
         }
         width={"600px"}
         applications={application}
-        dropDownData={[local.checkStatus]}
+        dropDownData={[local.checkStatus, getAllBranch, bouncedReason]}
       />
     </div>
   );

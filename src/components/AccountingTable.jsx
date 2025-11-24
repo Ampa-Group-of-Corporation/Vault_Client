@@ -9,15 +9,10 @@ import {
   Paper,
   IconButton,
   TextField,
-  Button,
   Box,
   Autocomplete,
   Typography,
 } from "@mui/material";
-import DeleteIcon from "@mui/icons-material/Delete";
-import EditIcon from "@mui/icons-material/Edit";
-import SaveIcon from "@mui/icons-material/Save";
-import CancelIcon from "@mui/icons-material/Cancel";
 import TouchButton from "./Buttons/TouchButton";
 
 const AccountingTable = ({
