@@ -262,32 +262,28 @@ const Future = () => {
     },
   ];
 
-  const processedRows =
-    selectedTab === 2
-      ? auctionInstallmentSummary
-          ?.filter((item) => {
-            return (
-              item.surety_type !== "undertaking" ||
-              (item.surety_type === "undertaking" &&
-                filterMonth > item.undertaking_months &&
-                item.undertaking_months !== filterMonth)
-            );
-          })
-          ?.map((row) => {
-            const isPaid = row.installment_dues?.some(
-              (due) =>
-                due.ins_approval_status === "final_level_approved" &&
-                due.ins_due
-            );
-            return {
-              ...row,
-              checkboxProps: {
-                checked: isPaid,
-                disabled: true,
-              },
-            };
-          })
-      : [];
+  const processedRows = auctionInstallmentSummary
+    ?.filter((item) => {
+      return (
+        item.surety_type !== "undertaking" ||
+        (item.surety_type === "undertaking" &&
+          filterMonth > item.undertaking_months &&
+          item.undertaking_months !== filterMonth)
+      );
+    })
+    ?.map((row) => {
+      const isPaid = row.installment_dues?.some(
+        (due) =>
+          due.ins_approval_status === "final_level_approved" && due.ins_due
+      );
+      return {
+        ...row,
+        checkboxProps: {
+          checked: isPaid,
+          disabled: true,
+        },
+      };
+    });
 
   const auctionsParticipantHeading = [
     {
@@ -647,6 +643,8 @@ const Future = () => {
       console.log("error:", error);
     }
   };
+
+  console.log(auctionInstallmentSummary, "auctionInstallmentSummary=-=-");
 
   const createAuctionWinner = async () => {
     const activeWinner = spinnerWinner || winner?.winner_details;
@@ -1390,7 +1388,7 @@ const Future = () => {
                 )}
               </>
             )}
-            {selectedTab === 2 && processedRows.length > 0 && (
+            {selectedTab === 2 &&  (
               <Box sx={{ paddingTop: "8px" }}>
                 <TableComponent
                   checkBox
