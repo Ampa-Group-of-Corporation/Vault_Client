@@ -38,6 +38,7 @@ import { useAccountHeadForm } from "../hooks/modelForms/useAccountHeadForm.js";
 import AccountHeaderForm from "./modelComponent/AccountHeaderForm.jsx";
 import GroupedChequeForm from "./modelComponent/GroupedChequeForm.jsx";
 import { useGroupedChequeForm } from "../hooks/modelForms/useGroupedChequeForm.js";
+import BranchDetailView from "./modelComponent/BranchDetailView.jsx";
 
 const ModalComponent = ({
   open,

@@ -379,8 +379,6 @@ const ApplicationForm = ({
     ? editApplication?.map((item) => item?.ins_no)
     : editApplication?.ins_no;
 
-  console.log(editApplication?.excess_amount, "excess amount...");
-
   const [collectionDetails, setCollectionDetails] = useState({
     ins_no: selectBulk
       ? editApplication?.map((item) => item?.ins_no)
@@ -1724,30 +1722,6 @@ const ApplicationForm = ({
           selectedMode: name === "mode_of_payment" ? value : prev.selectedMode,
           dropdownValue: name === "charge_type" ? value : prev.dropdownValue,
         }));
-
-        if (name === "ins_paid_date") {
-          const paidDate = moment(value, "YYYY-MM-DD");
-          const dueDate = moment(
-            selectBulk
-              ? editApplication[0]?.ins_due_date
-              : editApplication?.ins_due_date,
-            "YYYY-MM-DD"
-          );
-          const key = paidDate.isAfter(dueDate) ? "ins_actual_due" : "ins_due";
-          setCollectionDetails((prev) => ({
-            ...prev,
-            available_amount: selectBulk
-              ? Number(
-                  Math.abs(
-                    editApplication?.reduce(
-                      (acc, item) => acc + Number(item?.[key] || 0),
-                      0
-                    )
-                  )
-                )
-              : Number(editApplication?.[key]),
-          }));
-        }
         setCollectionDetails((prev) => ({
           ...prev,
           [name]: value,
@@ -1814,7 +1788,16 @@ const ApplicationForm = ({
         lot_no: collectionDetails.lot_no,
       }),
       excess_amount: Number(collectionDetails.excess_amount),
-      available_amount: collectionDetails.available_amount,
+      available_amount: selectBulk
+        ? Number(
+            Math.abs(
+              editApplication?.reduce(
+                (acc, item) => acc + Number(item?.ins_due || 0),
+                0
+              )
+            )
+          )
+        : Number(editApplication?.ins_due),
       cashier_executive: cashierExecutive,
       cashier_comment: collectionDetails.cashier_comment,
     };
@@ -10027,18 +10010,20 @@ const ApplicationForm = ({
               )}
               {selected === "dues_latest_details" && (
                 <Grid container spacing={2} p={3}>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <DateComponent
-                      isLabel
-                      label={"Collection/Due Date"}
-                      value={
-                        selectBulk
-                          ? editApplication[0]?.ins_due_date
-                          : editApplication?.ins_due_date
-                      }
-                      disabled
-                    />
-                  </Grid>
+                  {String(editApplication?.ins_no) !== "0" && (
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <DateComponent
+                        isLabel
+                        label={"Collection/Due Date"}
+                        value={
+                          selectBulk
+                            ? editApplication[0]?.ins_due_date
+                            : editApplication?.ins_due_date
+                        }
+                        disabled
+                      />
+                    </Grid>
+                  )}
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
                       isLabel
@@ -10341,7 +10326,19 @@ const ApplicationForm = ({
                       isLabel
                       label="Amount"
                       name="available_amount"
-                      value={collectionDetails?.available_amount || 0}
+                      value={
+                        selectBulk
+                          ? Number(
+                              Math.abs(
+                                editApplication?.reduce(
+                                  (acc, item) =>
+                                    acc + Number(item?.ins_due || 0),
+                                  0
+                                )
+                              )
+                            )
+                          : Number(editApplication?.ins_due)
+                      }
                       size="small"
                       onChange={handleCollectionChange}
                       disabled
@@ -10792,7 +10789,19 @@ const ApplicationForm = ({
                       isLabel
                       label="Amount"
                       name="available_amount"
-                      value={editApplication?.ins_due}
+                      value={
+                        selectBulk
+                          ? Number(
+                              Math.abs(
+                                editApplication?.reduce(
+                                  (acc, item) =>
+                                    acc + Number(item?.ins_due || 0),
+                                  0
+                                )
+                              )
+                            )
+                          : Number(editApplication?.ins_due)
+                      }
                       size="small"
                       onChange={handleCollectionChange}
                     />
@@ -12623,18 +12632,6 @@ const ApplicationForm = ({
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <InputComponent
                           isLabel
-                          label={"City"}
-                          size={"small"}
-                          name={"city"}
-                          value={editApplication?.city}
-                          onChange={handleApplicationEdit}
-                          capital
-                          letter
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
                           label={"Pincode"}
                           size={"small"}
                           name={"pincode"}
@@ -12711,10 +12708,10 @@ const ApplicationForm = ({
                         <InputComponent
                           isLabel
                           label={"First Approval"}
-                          name={"appFirstApproval"}
+                          name={"app_first_approval"}
                           size={"small"}
                           value={
-                            editApplication?.appFirstApproval ? "Yes" : "No"
+                            editApplication?.app_first_approval ? "Yes" : "No"
                           }
                           disabled
                         />
@@ -12725,9 +12722,9 @@ const ApplicationForm = ({
                           label={"Final Approval"}
                           size={"small"}
                           data={local.dropdown}
-                          name={"appFinalApproval"}
+                          name={"app_final_approval"}
                           value={Helpers.toCapitalize(
-                            editApplication?.appFinalApproval ? "yes" : "no"
+                            editApplication?.app_final_approval ? "yes" : "no"
                           )}
                           disabled
                         />
@@ -12737,8 +12734,10 @@ const ApplicationForm = ({
                           isLabel
                           label={"FirstIns Paid"}
                           size={"small"}
-                          name={"isFirstInsPaid"}
-                          value={editApplication?.isFirstInsPaid ? "Yes" : "No"}
+                          name={"is_first_ins_paid"}
+                          value={
+                            editApplication?.is_first_ins_paid ? "Yes" : "No"
+                          }
                           disabled
                         />
                       </Grid>
