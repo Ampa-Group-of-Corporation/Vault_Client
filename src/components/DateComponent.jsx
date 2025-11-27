@@ -17,15 +17,14 @@ const DateComponent = ({
   maxDate,
   views,
   format,
-  // New props for range filtering
   isRangeFilter = false,
   startDate,
   endDate,
   onRangeChange,
   startDateLabel = "Start Date",
   endDateLabel = "End Date",
-  isEdit
-}) => {  
+  isEdit,
+}) => {
   const parsedValue = value ? dayjs(value) : null;
   const parsedStartDate = startDate ? dayjs(startDate) : null;
   const parsedEndDate = endDate ? dayjs(endDate) : null;
@@ -121,7 +120,7 @@ const DateComponent = ({
       target: { name, value: moment(iso).format() },
     });
   };
-  
+
   const handleStartDateChange = (date) => {
     const formatted =
       date && date.isValid()
@@ -138,12 +137,10 @@ const DateComponent = ({
     if (onRangeChange) onRangeChange({ startDate, endDate: formatted });
   };
 
-  // If range filter mode is enabled
   if (isRangeFilter) {
     return (
       <LocalizationProvider dateAdapter={AdapterDayjs}>
         <div style={{ display: "flex", gap: "16px", width: "100%" }}>
-          {/* Start Date Picker */}
           <div style={{ flex: 1 }}>
             <label
               style={{
@@ -178,7 +175,6 @@ const DateComponent = ({
             </DemoContainer>
           </div>
 
-          {/* End Date Picker */}
           <div style={{ flex: 1 }}>
             <label
               style={{
@@ -238,7 +234,7 @@ const DateComponent = ({
           onChange={handleChange}
           slotProps={{
             textField: {
-              inputProps: { readOnly: isEdit ? true : false }, 
+              inputProps: { readOnly: isEdit ? true : false },
             },
             popper: {
               sx: popperStyles,

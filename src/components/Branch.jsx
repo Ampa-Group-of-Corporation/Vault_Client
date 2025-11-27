@@ -114,9 +114,7 @@ const Branch = () => {
     setModalType("");
   };
   const handleBranchOpen = (data) => {
-    setSelectedBranch(data);
-    console.log(data, "data........sadskdj");
-    
+    setSelectedBranch(data);    
   };
   const handleReset = () => {
     setIsSearch("");
