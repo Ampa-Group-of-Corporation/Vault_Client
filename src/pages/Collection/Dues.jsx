@@ -145,16 +145,11 @@ export default function Dues() {
     handleCurrentRowPage(newRowsPerPage);
   };
 
-  useEffect(() => {
-    if (gridRef?.current) {
-      gridRef.current.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  }, [rowsPerPage, currentPage]);
-
-  useEffect(() => {
+  const handleTabChange = (index) => {
+    setSelected(index);
     setCurrentPage(1);
-    setRowsPerPage(5);
-  }, [selected]);
+    setRowsPerPage(10);
+  };
 
   const getInstaments = async (applicant_id) => {
     if (!applicant_id) return;
@@ -620,7 +615,10 @@ export default function Dues() {
           <Box>
             {!DueShowForm && (
               <Box>
-                <TabComponent data={tableHeading} setSelected={setSelected} />
+                <TabComponent
+                  data={tableHeading}
+                  setSelected={handleTabChange}
+                />
                 <Grid
                   container
                   spacing={2}
