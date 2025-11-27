@@ -462,6 +462,7 @@ export default function Paid() {
       </Card>
       <ModalComponent
         open={modalOpen}
+        key={modalOpen ? "open" : "closed"}
         selectedData={selectedRowData}
         onClose={closeModal}
         selectedProp={modalType === "payment_track" ? "paymentTrack" : ""}

@@ -192,6 +192,7 @@ const Branch = () => {
           <ModalComponent
             title={"Branch Details View"}
             open={selectedBranch}
+            key={selectedBranch ? "open" : "closed"}
             onClose={() => setSelectedBranch(false)}
             selectedProp="branchDetailsForm"
             selectedData={selectedBranch}
@@ -210,6 +211,7 @@ const Branch = () => {
               : ""
           }
           open={modelCreation}
+          key={modelCreation ? "open" : "closed"}
           height={"auto"}
           onClose={handleModalClose}
           selectedProp={"branchCrudOperations"}

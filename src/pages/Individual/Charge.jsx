@@ -303,6 +303,7 @@ const IndividualPaid = () => {
           <ModalComponent
             title={"Individual Creation"}
             open={modelCreation}
+            key={modelCreation ? "open" : "closed"}
             onClose={handleCloseModal}
             selectedProp="ChargeFormCreation"
             width={"650px"}
@@ -311,6 +312,7 @@ const IndividualPaid = () => {
         </Box>
         <ModalComponent
           open={modalOpen}
+          key={modalOpen ? "open" : "closed"}
           selectedData={selectedRowData}
           onClose={closeModal}
           selectedProp={modalType === "payment_track" ? "paymentTrack" : ""}

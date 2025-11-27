@@ -1,24 +1,27 @@
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import DashboardLayout from "../pages/DashboardLayout";
-import Loader from "../components/loader/Loader";
 import Cookies from "universal-cookie";
+import Loader from "../components/loader/Loader";
 
 const ProtectedRoute = () => {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(null);
   const cookies = new Cookies();
-  const emp_id = cookies.get("emp_id");
 
   useEffect(() => {
-    if (emp_id) {
-      setIsAuthenticated(true);
-    } else {
-      setIsAuthenticated(false);
-    }
-  }, [emp_id]);
+    const emp_id = cookies.get("emp_id");
+    setIsAuthenticated(!!emp_id);
+  }, []);
 
-  if (isAuthenticated === false) return <Loader />;
+  if (isAuthenticated === null) {
+    return <Loader />;
+  }
 
-  return isAuthenticated ? <DashboardLayout /> : <Navigate to="/login" replace />
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return <DashboardLayout />;
 };
+
 export default ProtectedRoute;

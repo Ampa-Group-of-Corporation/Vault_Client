@@ -25,10 +25,10 @@ import ApplicationForm from "../../components/ApplicationForm";
 import TableComponent from "../../components/TableComponent";
 import local from "../../utills/LocalDatabase";
 import TouchButton from "../../components/Buttons/TouchButton";
+import TooltipHover from "../../utills/Tooltip";
 
 export default function GetSingleChit() {
   const { id } = useParams();
-  // const {chit_id}=id
   const [hoverIndex, setHoverIndex] = useState(null);
   const [showForm, setShowForm] = useState(false);
   const dispatch = useDispatch();
@@ -47,7 +47,7 @@ export default function GetSingleChit() {
     if (!getAllBranch) {
       dispatch(fetchDynamicResource({ resourceType: "getAllBranches" }));
     }
-  }, [dispatch,getAllBranch]);
+  }, [dispatch, getAllBranch]);
 
   const branch = getAllBranch?.branches?.map((item) => ({
     id: item?.id,
@@ -59,12 +59,8 @@ export default function GetSingleChit() {
       const response = await dispatch(
         fetchDynamicResource({
           resourceType: `getAllApplicationByChitId?chit_id=${id}`,
-          // params:{
-          //   chit_id:id
-          // }
         })
       );
-      
       setSelectedChitList([response.payload.data]);
     } catch (e) {
       console.log(e);
@@ -80,51 +76,79 @@ export default function GetSingleChit() {
   const arr1 = [
     {
       icon: (
-        <FaUser size={hoverIndex === 0 ? 25 : 20} color="rgb(228, 187, 109)" />
+        <TooltipHover
+          title={"Personal Details"}
+          icon={
+            <FaUser
+              size={hoverIndex === 0 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
+        />
       ),
       name: "personal_details",
     },
     {
       icon: (
-        <FaAddressCard
-          size={hoverIndex === 1 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Other Details"}
+          icon={
+            <FaAddressCard
+              size={hoverIndex === 1 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "other_details",
     },
     {
       icon: (
-        <IoDocuments
-          size={hoverIndex === 5 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Document Details"}
+          icon={
+            <IoDocuments
+              size={hoverIndex === 5 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "document_details",
     },
     {
       icon: (
-        <GiWallet
-          size={hoverIndex === 2 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Personal Surety"}
+          icon={
+            <GiWallet
+              size={hoverIndex === 2 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "proposed_surety",
     },
+    // {
+    //   icon: (
+    //     <PiWalletFill
+    //       size={hoverIndex === 3 ? 25 : 20}
+    //       color="rgb(228, 187, 109)"
+    //     />
+    //   ),
+    //   name: "surety_to_others",
+    // },
     {
       icon: (
-        <PiWalletFill
-          size={hoverIndex === 3 ? 25 : 20}
-          color="rgb(228, 187, 109)"
-        />
-      ),
-      name: "surety_to_others",
-    },
-    {
-      icon: (
-        <MdFamilyRestroom
-          size={hoverIndex === 4 ? 25 : 20}
-          color="rgb(228, 187, 109)"
+        <TooltipHover
+          title={"Family Chit Details"}
+          icon={
+            <MdFamilyRestroom
+              size={hoverIndex === 4 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
         />
       ),
       name: "family_chit_details",
@@ -136,9 +160,9 @@ export default function GetSingleChit() {
       const response = await dispatch(
         fetchDynamicResource({
           resourceType: `getAllApplicationByChitId`,
-          params:{
-            chit_id:id
-          }
+          params: {
+            chit_id: id,
+          },
         })
       );
       if (response?.payload?.data) {
@@ -158,18 +182,15 @@ export default function GetSingleChit() {
   useEffect(() => {
     updateData();
   }, []);
-  
   const foremanApplication = selectedChitList[0]?.foremanApplications || [];
 
   const filteredApp =
-    //  selectedChitList[0]?.filter(
     selectedChitList[0]?.applications?.filter(
       (app) =>
         app?.app_status !== "Application Transfered" &&
         app?.app_final_approval === true
     ) || [];
   const applicationChitMatch = [...foremanApplication, ...filteredApp]?.filter(
-    // const applicationChitMatch = filteredApp?.filter(
     (e) => {
       const filterdName = filterState.searchFilter
         ? e.full_name?.toLowerCase().includes(filterState.searchFilter)
@@ -296,7 +317,14 @@ export default function GetSingleChit() {
                           onChange={handleSearch}
                         />
                       </Grid>
-                      <Box sx={{ display: "flex", alignItems: "center", gap: "2rem", marginTop: 5 }}>
+                      <Box
+                        sx={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "2rem",
+                          marginTop: 5,
+                        }}
+                      >
                         <TouchButton
                           error
                           text={"Reset"}
@@ -304,16 +332,16 @@ export default function GetSingleChit() {
                         />
                       </Box>
                     </Grid>
-                      <TableComponent
-                        heading={local.getsingleappHeading}
-                        rows={applicationChitMatch}
-                        openModal
-                        loading={loadingRedux}
-                        selectedData={(e) => {
-                          setSelectedRowData(e);
-                          setShowForm(true);
-                        }}
-                      />
+                    <TableComponent
+                      heading={local.getsingleappHeading}
+                      rows={applicationChitMatch}
+                      openModal
+                      loading={loadingRedux}
+                      selectedData={(e) => {
+                        setSelectedRowData(e);
+                        setShowForm(true);
+                      }}
+                    />
                   </Box>
                 </>
               )}

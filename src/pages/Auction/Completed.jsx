@@ -138,6 +138,7 @@ const Completed = () => {
       : true;
     return test;
   });
+
   const getAuctionItem = (row) =>
     filteredData?.find((item) => row === item.auction_id);
   const heading = [
@@ -151,8 +152,6 @@ const Completed = () => {
       ),
       transform: (value, index) => {
         const serialNo = (currentPage - 1) * currentRowPage + index + 1;
-        console.log("serialNo", serialNo);
-
         return (
           <div onClick={(event) => event.stopPropagation()}>
             <span>{serialNo}</span>
@@ -220,68 +219,71 @@ const Completed = () => {
       ),
       name: "auction_basic_details",
     },
-    {
-      icon: (
-        <TooltipHover
-          title={"Participants Details"}
-          icon={
-            <FaAddressCard
-              size={hoverIndex === 1 ? 25 : 20}
-              color="rgb(228, 187, 109)"
-            />
-          }
-        />
-      ),
-      name: "participants_details",
-      transform: () => getAllParticipantDetails(),
-    },
-
-    {
-      icon: (
-        <TooltipHover
-          title={"Winner Details"}
-          icon={
-            <GiWallet
-              size={hoverIndex === 2 ? 25 : 20}
-              color="rgb(228, 187, 109)"
-            />
-          }
-        />
-      ),
-      name: "winner_details",
-      transform: () => getAuctionWinnersDetail(),
-    },
-
-    {
-      icon: (
-        <TooltipHover
-          title={"Auction Rejected Tender"}
-          icon={
-            <PiWalletFill
-              size={hoverIndex === 3 ? 25 : 20}
-              color="rgb(228, 187, 109)"
-            />
-          }
-        />
-      ),
-      name: "auction_rejected_tender",
-      transform: () => getrejectedParticipants(),
-    },
-    {
-      icon: (
-        <TooltipHover
-          title={"Special Member Permissions"}
-          icon={
-            <MdFamilyRestroom
-              size={hoverIndex === 4 ? 25 : 20}
-              color="rgb(228, 187, 109)"
-            />
-          }
-        />
-      ),
-      name: "special_member_permissions",
-    },
+    ...(selectedAuctionWinner?.auction_no !== 1
+      ? [
+          {
+            icon: (
+              <TooltipHover
+                title={"Participants Details"}
+                icon={
+                  <FaAddressCard
+                    size={hoverIndex === 1 ? 25 : 20}
+                    color="rgb(228, 187, 109)"
+                  />
+                }
+              />
+            ),
+            name: "participants_details",
+            transform: () => getAllParticipantDetails(),
+          },
+          {
+            icon: (
+              <TooltipHover
+                title={"Winner Details"}
+                icon={
+                  <GiWallet
+                    size={hoverIndex === 2 ? 25 : 20}
+                    color="rgb(228, 187, 109)"
+                  />
+                }
+              />
+            ),
+            name: "winner_details",
+            transform: () => getAuctionWinnersDetail(),
+          },
+          {
+            icon: (
+              <TooltipHover
+                title={"Auction Rejected Tender"}
+                icon={
+                  <PiWalletFill
+                    size={hoverIndex === 3 ? 25 : 20}
+                    color="rgb(228, 187, 109)"
+                  />
+                }
+              />
+            ),
+            name: "auction_rejected_tender",
+            transform: () => getrejectedParticipants(),
+          },
+          {
+            icon: (
+              <TooltipHover
+                title={"Special Member Permissions"}
+                icon={
+                  <MdFamilyRestroom
+                    size={hoverIndex === 4 ? 25 : 20}
+                    color="rgb(228, 187, 109)"
+                  />
+                }
+              />
+            ),
+            name: "special_member_permissions",
+          },
+        ]
+      : []),
   ];
+
   const reset = () => {
     setSelectedAuctionWinner(false);
   };
@@ -429,8 +431,6 @@ const Completed = () => {
               data={auction_details_arr}
               hoverIndex={hoverIndex}
               setHoverIndex={setHoverIndex}
-              // goBackToTable={reset}
-              // resetBtn
               selectedData={selectedAuctionWinner}
               modalForm
               groupedData={groupedValues}

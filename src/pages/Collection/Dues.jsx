@@ -55,12 +55,6 @@ const canvasserList = [
   },
 ];
 
-const bouncedReason = [
-  { id: 1, name: "Signature Different" },
-  { id: 2, name: "Fund Insufficient" },
-  { id: 3, name: "Kindly Contact Drawer/Bank" },
-  { id: 4, name: "Others" },
-];
 export default function Dues() {
   const [DueShowForm, setDueShowForm] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
@@ -78,7 +72,7 @@ export default function Dues() {
   const [currentRowPage, setCurrentRowPage] = useState(5);
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const [isGenerating, setIsGenerating] = useState(false);
-
+  const gridRef = useRef(null);
   const cookies = new Cookies();
   const BankDetails = useSelector((state) =>
     getResourceCode(state, "getAllBankDetails")
@@ -150,6 +144,17 @@ export default function Dues() {
     setCurrentPage(1);
     handleCurrentRowPage(newRowsPerPage);
   };
+
+  useEffect(() => {
+    if (gridRef?.current) {
+      gridRef.current.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [rowsPerPage, currentPage]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+    setRowsPerPage(5);
+  }, [selected]);
 
   const getInstaments = async (applicant_id) => {
     if (!applicant_id) return;
@@ -243,7 +248,7 @@ export default function Dues() {
       dispatch(fetchDynamicResource({ resourceType: "getAllBranches" }));
     }
   }, [dispatch, getAllBranch]);
-  
+
   const commonHead = [
     { id: 2, head: "branch" },
     { id: 3, head: "chit_id" },
@@ -403,20 +408,6 @@ export default function Dues() {
   ];
 
   const basePaidinstallments = getAllUnpaid?.installments || [];
-  const paymentChargeList =
-    paymentCharges?.data?.filter(
-      (item) => item.is_payment_charge_paid === false
-    ) || [];
-  const individualChargeList =
-    individualCharge?.data?.filter(
-      (item) => item.is_indiv_charge_paid === false
-    ) || [];
-
-  const isSubscription = (item) =>
-    item.amount_type === "monthly_subscription" && item.ins_no !== 0;
-
-  const isChequeOrNEFT = (item) =>
-    item.mode_of_payment === "Cheque" || item.mode_of_payment === "NEFT";
 
   const filterBySearch = (data) =>
     data?.filter((e) => {
@@ -530,11 +521,6 @@ export default function Dues() {
     setChitIds([]);
   };
 
-  // const openTransferModal = () => {
-  //   setModalType("charges & discount");
-  //   setModalOpen(true);
-  // };
-
   const openPaymentCharge = (rowData) => {
     setSelectedRowData(rowData);
     setModalType("paymentCharge");
@@ -603,16 +589,6 @@ export default function Dues() {
     },
   ];
 
-  const calculateExcessAmount = (chit_id, installment) => {
-    if (!chit_id || !installment || !installment.length) return 0;
-    const getInsTotal = Helpers.convertValue(chit_id);
-    const paidDueTotal = installment.reduce(
-      (acc, item) => (item.ins_paid === "paid" ? acc + item.ins_due : acc),
-      0
-    );
-    return Math.round(getInsTotal - paidDueTotal);
-  };
-
   const handleCollectReceipt = async (receiptData, options = {}) => {
     setIsGenerating(true);
     try {
@@ -631,13 +607,13 @@ export default function Dues() {
   };
 
   return (
-    <div>
+    <div className="scroll-to-top" ref={gridRef}>
       {isGenerating && <Loader />}
       <Card
         sx={{
           background: background_color,
-          backdropFilter: "blur(10px)",
           padding: "12px",
+          backdropFilter: "blur(10px)",
         }}
       >
         <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -794,6 +770,7 @@ export default function Dues() {
       </Card>
       <ModalComponent
         open={modalOpen}
+        key={modalOpen ? "open" : "closed"}
         selectedData={selectedRowData}
         onClose={closeModal}
         onPrint={handleCollectReceipt}
@@ -813,7 +790,7 @@ export default function Dues() {
         }
         width={"600px"}
         applications={application}
-        dropDownData={[local.checkStatus, getAllBranch, bouncedReason]}
+        dropDownData={[local.checkStatus, getAllBranch]}
       />
     </div>
   );

@@ -65,7 +65,6 @@ const TableComponent = ({
     key: "",
     direction: sort ? sort : "asc",
   });
-  
   const arr = Array.isArray(checkedArray) ? checkedArray : [];
   const result = arr?.map((e) => e[checkString]);
 
@@ -566,37 +565,37 @@ const TableComponent = ({
                             {item?.change
                               ? item?.change(item?.change)
                               : Helpers.transformString(item?.head)}
-                              <>
-                                {sortConfig.key ===
-                                Helpers.transform(item.head) ? (
-                                  sortConfig.direction === "asc" ? (
-                                    <SyncAltIcon
-                                      style={{
-                                        marginLeft: "5px",
-                                        transform: "rotate(90deg)",
-                                        fontSize: "18px",
-                                      }}
-                                    />
-                                  ) : (
-                                    <SyncAltIcon
-                                      style={{
-                                        marginLeft: "5px",
-                                        transform: "rotate(90deg)",
-                                        fontSize: "18px",
-                                      }}
-                                    />
-                                  )
+                            <>
+                              {sortConfig.key ===
+                              Helpers.transform(item.head) ? (
+                                sortConfig.direction === "asc" ? (
+                                  <SyncAltIcon
+                                    style={{
+                                      marginLeft: "5px",
+                                      transform: "rotate(90deg)",
+                                      fontSize: "18px",
+                                    }}
+                                  />
                                 ) : (
                                   <SyncAltIcon
                                     style={{
-                                      opacity: 0.5,
                                       marginLeft: "5px",
                                       transform: "rotate(90deg)",
-                                      fontSize: "16px",
+                                      fontSize: "18px",
                                     }}
                                   />
-                                )}
-                              </>
+                                )
+                              ) : (
+                                <SyncAltIcon
+                                  style={{
+                                    opacity: 0.5,
+                                    marginLeft: "5px",
+                                    transform: "rotate(90deg)",
+                                    fontSize: "16px",
+                                  }}
+                                />
+                              )}
+                            </>
                           </div>
                         )}
                       </TableCell>
@@ -606,127 +605,136 @@ const TableComponent = ({
               </TableHead>
               <TableBody>
                 {paginatedRows?.length > 0 ? (
-                  paginatedRows.map((row, rowIndex) => (
-                    <TableRow
-                      key={rowIndex}
-                      sx={{
-                        "&:last-child td, &:last-child th": {
-                          borderBottom: "0.5px solid rgb(255 255 255 / 50%)",
-                        },
-                        "&:nth-of-type(odd)": {
-                          backgroundColor: "rgba(255,255,255,0.07)",
-                        },
-                        cursor: "pointer",
-                      }}
-                      onClick={() => getSelectedData(row)}
-                    >
-                      {heading?.map((e, cellIndex) => (
-                        <TableCell
-                          key={cellIndex}
-                          size="small"
-                          align="left"
-                          onClick={onClick}
-                          sx={{
-                            color: "#e5e5e5",
-                            fontWeight: 600,
-                            borderBottom: "none",
-                            verticalAlign: "middle",
-                            padding: "16px",
-                            fontSize: "14px",
-                            fontFamily: "Garet",
-                            cursor: "pointer",
-                            borderRight:
-                              cellIndex === heading.length - 1
-                                ? "none"
-                                : "0.5px solid rgb(255 255 255 / 50%)",
-                          }}
-                        >
-                          {Helpers.transform(e.head) === "_id" ? (
-                            <div
-                              style={{
-                                display: "flex",
-                                justifyContent: "flex-start",
-                                alignItems: "center",
-                              }}
-                            >
-                              {checkBox && (
-                                <CheckBoxComponent
-                                  sx={{ color: "#fff" }}
-                                  // checked={
-                                  //   selected.includes(row[checkString])
-                                  //   // ||
-                                  //   // result.includes(row[checkString])
-                                  // }
-                                  checked={
-                                    getCheckboxProps
-                                      ? getCheckboxProps(row).checked
-                                      : selected.includes(row[checkString])
-                                  }
-                                  onChange={() =>
-                                    handleSelectRow(row, row[checkString])
-                                  }
-                                  onClick={(e) => e.stopPropagation()}
-                                  disabled={allFinalApprovals}
-                                  index={rowIndex}
-                                />
-                              )}
-                              <Typography sx={{ padding: "0.5rem" }}>
-                                {row?.[Helpers.transform(e.head)] ||
-                                  rowIndex + 1}
-                              </Typography>
-                            </div>
-                          ) : Helpers.transform(e.head) === "status" ? (
-                            <div
-                              style={{
-                                display: "flex",
-                                alignItems: "center",
-                                textAlign: "center",
-                                gap: "10px",
-                                position: "relative",
-                                zIndex: 5,
-                              }}
-                            >
-                              <span
+                  paginatedRows.map((row, rowIndex) => {
+                    const isDisabled = row.customer_type === "Management";
+                    return (
+                      <TableRow
+                        key={rowIndex}
+                        sx={{
+                          "&:last-child td, &:last-child th": {
+                            borderBottom: "0.5px solid rgb(255 255 255 / 50%)",
+                          },
+                          "&:nth-of-type(odd)": {
+                            backgroundColor: "rgba(255,255,255,0.07)",
+                          },
+                          cursor: isDisabled ? "not-allowed" : "pointer",
+                          opacity: isDisabled ? 0.5 : 1,
+                        }}
+                        onClick={() => {
+                          if (!isDisabled) {
+                            selectedData(row);
+                            getSelectedData(row);
+                          }
+                        }}
+                      >
+                        {heading?.map((e, cellIndex) => (
+                          <TableCell
+                            key={cellIndex}
+                            size="small"
+                            align="left"
+                            onClick={onClick}
+                            sx={{
+                              color: "#e5e5e5",
+                              fontWeight: 600,
+                              borderBottom: "none",
+                              verticalAlign: "middle",
+                              padding: "16px",
+                              fontSize: "14px",
+                              fontFamily: "Garet",
+                              cursor: "pointer",
+                              borderRight:
+                                cellIndex === heading.length - 1
+                                  ? "none"
+                                  : "0.5px solid rgb(255 255 255 / 50%)",
+                            }}
+                          >
+                            {Helpers.transform(e.head) === "_id" ? (
+                              <div
                                 style={{
-                                  height: "8px",
-                                  width: "8px",
-                                  borderRadius: "50%",
-                                  display: "inline-block",
-                                  marginRight: "12px",
-                                  verticalAlign: "middle",
-                                  position: "relative",
-                                  zIndex: 5,
-                                  backgroundColor:
-                                    row?.status === "Approved"
-                                      ? "green"
-                                      : row?.status === "Rejected"
-                                      ? "#cc0000"
-                                      : row?.status === "Pending"
-                                      ? "rgb(228, 187, 109)"
-                                      : null, // default color for undefined status
-                                }}
-                              />
-                              <Typography
-                                variant="body2"
-                                sx={{
-                                  verticalAlign: "middle",
-                                  fontSize: "14px",
-                                  fontFamily: "Garet",
-                                  fontWeight: 600,
+                                  display: "flex",
+                                  justifyContent: "flex-start",
+                                  alignItems: "center",
                                 }}
                               >
-                                {row?.status ?? null}{" "}
-                              </Typography>
-                            </div>
-                          ) : e?.transform ? (
-                            e?.transform(row[e.head], rowIndex)
-                          ) : (
-                            row?.[Helpers.transform(e.head)]
-                          )}
-                        </TableCell>
-                      ))}
-                    </TableRow>
-                  ))
+                                {checkBox && (
+                                  <CheckBoxComponent
+                                    sx={{ color: "#fff" }}
+                                    // checked={
+                                    //   selected.includes(row[checkString])
+                                    //   // ||
+                                    //   // result.includes(row[checkString])
+                                    // }
+                                    checked={
+                                      getCheckboxProps
+                                        ? getCheckboxProps(row).checked
+                                        : selected.includes(row[checkString])
+                                    }
+                                    onChange={() =>
+                                      handleSelectRow(row, row[checkString])
+                                    }
+                                    onClick={(e) => e.stopPropagation()}
+                                    disabled={allFinalApprovals}
+                                    index={rowIndex}
+                                  />
+                                )}
+                                <Typography sx={{ padding: "0.5rem" }}>
+                                  {row?.[Helpers.transform(e.head)] ||
+                                    rowIndex + 1}
+                                </Typography>
+                              </div>
+                            ) : Helpers.transform(e.head) === "status" ? (
+                              <div
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  textAlign: "center",
+                                  gap: "10px",
+                                  position: "relative",
+                                  zIndex: 5,
+                                }}
+                              >
+                                <span
+                                  style={{
+                                    height: "8px",
+                                    width: "8px",
+                                    borderRadius: "50%",
+                                    display: "inline-block",
+                                    marginRight: "12px",
+                                    verticalAlign: "middle",
+                                    position: "relative",
+                                    zIndex: 5,
+                                    backgroundColor:
+                                      row?.status === "Approved"
+                                        ? "green"
+                                        : row?.status === "Rejected"
+                                        ? "#cc0000"
+                                        : row?.status === "Pending"
+                                        ? "rgb(228, 187, 109)"
+                                        : null, // default color for undefined status
+                                  }}
+                                />
+                                <Typography
+                                  variant="body2"
+                                  sx={{
+                                    verticalAlign: "middle",
+                                    fontSize: "14px",
+                                    fontFamily: "Garet",
+                                    fontWeight: 600,
+                                  }}
+                                >
+                                  {row?.status ?? null}{" "}
+                                </Typography>
+                              </div>
+                            ) : e?.transform ? (
+                              e?.transform(row[e.head], rowIndex)
+                            ) : (
+                              row?.[Helpers.transform(e.head)]
+                            )}
+                          </TableCell>
+                        ))}
+                      </TableRow>
+                    );
+                  })
                 ) : showEmptyState ? (
                   <TableRow
                     sx={{

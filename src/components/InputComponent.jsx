@@ -66,7 +66,7 @@ const InputComponent = ({
         if (
           (isNumberKey || isLetterKey) &&
           !isReplacing &&
-          cleanValue.length >= 10 &&
+          cleanValue.length >= maxLength &&
           !event.ctrlKey &&
           !event.metaKey
         ) {
@@ -100,6 +100,7 @@ const InputComponent = ({
     if (!input) return;
 
     let { value, selectionStart } = input;
+    let newCursorPosition = selectionStart;
     let validationError = null;
 
     if (adhar) {
@@ -155,11 +156,18 @@ const InputComponent = ({
 
     if (pan) {
       const panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
+      const beforeCursor = value.slice(0, selectionStart);
+      const validCharsBeforeCursor = beforeCursor.replace(
+        /[^A-Za-z0-9]/g,
+        ""
+      ).length;
 
       value = value
         .replace(/[^A-Za-z0-9]/g, "")
         .toUpperCase()
         .slice(0, 10);
+
+      newCursorPosition = Math.min(validCharsBeforeCursor, value.length);
 
       if (value.length === 10) {
         if (!panRegex.test(value)) {
@@ -168,6 +176,12 @@ const InputComponent = ({
       } else if (value.length > 0) {
         validationError = "PAN must be 10 characters long";
       }
+      event.target.value = value;
+      requestAnimationFrame(() => {
+        if (event.target === document.activeElement) {
+          event.target.setSelectionRange(newCursorPosition, newCursorPosition);
+        }
+      });
     }
 
     if (email && value.length > 0 && !emailValidation.test(value)) {

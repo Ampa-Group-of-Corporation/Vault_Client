@@ -52,15 +52,6 @@ export function useBRSForm({ onClose, selectedData, role, onPrint }) {
         other_reason: chequeValues?.otherReason,
       }),
       cheque_return_date: chequeValues?.chequeReturnDate,
-      mode_of_payment: chequeValues?.mode_of_payment,
-      ...(chequeValues?.mode_of_payment !== "Cash" && {
-        payment_type: {
-          deposit_bank: chequeValues?.payment_type?.deposit_bank,
-          source_bank: chequeValues?.payment_type?.source_bank,
-          "cheque-trans_no": chequeValues?.payment_type["cheque-trans_no"],
-          "cheque-trans_date": chequeValues?.payment_type["cheque-trans_date"],
-        },
-      }),
     };
     const commonFields = {
       brsCharge: chequeValues?.brsCharge,
@@ -137,7 +128,7 @@ export function useBRSForm({ onClose, selectedData, role, onPrint }) {
             receipt_no: selectedData?.receipt_no,
           },
           data: {
-            collected_date: chequeValues?.collected_date,
+            payload
           },
         })
       );
