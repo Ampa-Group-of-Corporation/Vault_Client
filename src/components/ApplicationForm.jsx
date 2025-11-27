@@ -114,6 +114,7 @@ const ApplicationForm = ({
   openTransferModal,
   closeModal,
   updateApi,
+  goBackToTable,
   configrationText,
   back,
   getAllAttribute,
@@ -389,13 +390,12 @@ const ApplicationForm = ({
     mode_of_payment: "",
     excess_amount: selectBulk
       ? editApplication?.reduce(
-          (acc, item) => acc + Number(item?.excess_amount || 0),
-          0
+          (acc, item) => acc + Number(item?.excess_amount || 0)
         )
       : editApplication?.excess_amount,
     chit_id: "",
     lot_no: "",
-    available_amount: "",
+    amount_paid: "",
     payment_type: {
       deposit_bank: "",
       source_bank: "",
@@ -1701,8 +1701,56 @@ const ApplicationForm = ({
     }
   };
 
+  useEffect(() => {
+    const maxAmount = selectBulk
+      ? Number(
+          Math.abs(
+            editApplication?.reduce(
+              (acc, item) => acc + Number(item?.ins_due),
+              0
+            )
+          )
+        )
+      : Number(editApplication?.ins_due);
+
+    if (maxAmount && !collectionDetails?.amount_paid) {
+      setCollectionDetails((prev) => ({
+        ...prev,
+        amount_paid: maxAmount,
+      }));
+    }
+  }, [selectBulk, editApplication]);
+
   const handleCollectionChange = ({ target: { name, value } }) => {
     try {
+      if (name === "amount_paid") {
+        if (value === "") {
+          setCollectionDetails((prev) => ({
+            ...prev,
+            amount_paid: "",
+          }));
+          return;
+        }
+        const enteredValue = Number(value);
+        const maxAmount = selectBulk
+          ? Math.abs(
+              editApplication?.reduce(
+                (acc, item) => acc + Number(item?.ins_actual_due),
+                0
+              )
+            )
+          : Number(editApplication?.ins_actual_due);
+
+        if (enteredValue > maxAmount) {
+          return;
+        }
+        setCollectionDetails((prev) => ({
+          ...prev,
+          amount_paid: enteredValue,
+        }));
+        return;
+      }
+
       if (name.startsWith("payment_type.")) {
         const fieldName = name.split(".")[1];
         setCollectionDetails((prev) => ({
@@ -1712,21 +1760,23 @@ const ApplicationForm = ({
             [fieldName]: value,
           },
         }));
-      } else {
-        setCollectState((prev) => ({
-          ...prev,
-          selectedChargedValue:
-            name === "amount_type"
-              ? value === "charges"
-              : prev.selectedChargedValue,
-          selectedMode: name === "mode_of_payment" ? value : prev.selectedMode,
-          dropdownValue: name === "charge_type" ? value : prev.dropdownValue,
-        }));
-        setCollectionDetails((prev) => ({
-          ...prev,
-          [name]: value,
-        }));
+        return;
       }
+
+      setCollectState((prev) => ({
+        ...prev,
+        selectedChargedValue:
+          name === "amount_type"
+            ? value === "charges"
+            : prev.selectedChargedValue,
+        selectedMode: name === "mode_of_payment" ? value : prev.selectedMode,
+        dropdownValue: name === "charge_type" ? value : prev.dropdownValue,
+      }));
+
+      setCollectionDetails((prev) => ({
+        ...prev,
+        [name]: value,
+      }));
     } catch (error) {
       console.error("Error in form handling:", error);
     }
@@ -1760,10 +1810,19 @@ const ApplicationForm = ({
       return;
     }
     if (role !== "Cashier-Collection") return;
+    const formatPaidDate = (selectedDate) => {
+      const now = moment();
+      return moment(selectedDate)
+        .set({
+          hour: now.hour(),
+          minute: now.minute(),
+          second: now.second(),
+        })
+        .format("YYYY-MM-DDTHH:mm:ssZ");
+    };
     const payload = {
       ins_no: collectionDetails.ins_no,
-      ins_paid_date: collectionDetails.ins_paid_date,
-      amount_type: collectionDetails.amount_type,
+      ins_paid_date: formatPaidDate(collectionDetails.ins_paid_date),
       amount_type: collectionDetails.amount_type,
       mode_of_payment: collectionDetails.mode_of_payment,
       ...(collectionDetails.amount_type === "charges" && {
@@ -1788,16 +1847,7 @@ const ApplicationForm = ({
         lot_no: collectionDetails.lot_no,
       }),
       excess_amount: Number(collectionDetails.excess_amount),
-      available_amount: selectBulk
-        ? Number(
-            Math.abs(
-              editApplication?.reduce(
-                (acc, item) => acc + Number(item?.ins_due || 0),
-                0
-              )
-            )
-          )
-        : Number(editApplication?.ins_due),
+      amount_paid: collectionDetails?.amount_paid,
       cashier_executive: cashierExecutive,
       cashier_comment: collectionDetails.cashier_comment,
     };
@@ -1828,7 +1878,7 @@ const ApplicationForm = ({
           mode_of_payment: "",
           chit_id: "",
           lot_no: "",
-          available_amount: "",
+          amount_paid: "",
           payment_type: {
             deposit_bank: "",
             source_bank: "",
@@ -1859,12 +1909,6 @@ const ApplicationForm = ({
     return 0;
   };
 
-  // const handleAddInput = () => {
-  //   setInputFields([
-  //     ...inputFields,
-  //     { id: inputFields.length + 1, value: "", file: null },
-  //   ]);
-  // };
   const getAllEmployees = useSelector(
     (state) => state.resource.globalStore.getAllEmployees
   );
@@ -3949,7 +3993,9 @@ const ApplicationForm = ({
 
   const updateAuctionDetails = async () => {
     const payload = {
-      delayed_auction_date: editGroupCreation?.delayed_auction_date,
+      delayed_auction_date: moment(
+        editGroupCreation?.delayed_auction_date
+      ).utc(),
     };
     try {
       const response = await dispatch(
@@ -3963,7 +4009,13 @@ const ApplicationForm = ({
         })
       );
       if (response?.payload?.data?.status === 200) {
-        updateApi();
+        if (response?.payload?.data?.status === 200) {
+          await updateApi();
+          setTimeout(async () => {
+            await updateApi();
+            goBackToTable();
+          }, 500);
+        }
       }
     } catch (error) {
       console.log("error while updating auctiondate :", error.message);
@@ -4755,6 +4807,7 @@ const ApplicationForm = ({
                       name={"commencement_date"}
                       value={editGroupCreation?.commencement_date}
                       onChange={handleCommencement}
+                      isEdit
                     />
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -10312,7 +10365,7 @@ const ApplicationForm = ({
                         value={
                           excessAmount > 0
                             ? excessAmount
-                            : collectionDetails.excess_amount || 0
+                            : collectionDetails.excess_amount
                         }
                         size="small"
                         onChange={handleCollectionChange}
@@ -10324,24 +10377,11 @@ const ApplicationForm = ({
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
                       isLabel
-                      label="Amount"
-                      name="available_amount"
-                      value={
-                        selectBulk
-                          ? Number(
-                              Math.abs(
-                                editApplication?.reduce(
-                                  (acc, item) =>
-                                    acc + Number(item?.ins_due || 0),
-                                  0
-                                )
-                              )
-                            )
-                          : Number(editApplication?.ins_due)
-                      }
+                      label="Amounts"
+                      name="amount_paid"
+                      value={collectionDetails?.amount_paid}
                       size="small"
                       onChange={handleCollectionChange}
-                      disabled
                     />
                   </Grid>
 
@@ -10788,20 +10828,8 @@ const ApplicationForm = ({
                     <InputComponent
                       isLabel
                       label="Amount"
-                      name="available_amount"
-                      value={
-                        selectBulk
-                          ? Number(
-                              Math.abs(
-                                editApplication?.reduce(
-                                  (acc, item) =>
-                                    acc + Number(item?.ins_due || 0),
-                                  0
-                                )
-                              )
-                            )
-                          : Number(editApplication?.ins_due)
-                      }
+                      name="amount_paid"
+                      value={collectionDetails?.amount_paid}
                       size="small"
                       onChange={handleCollectionChange}
                     />
@@ -12995,7 +13023,7 @@ const ApplicationForm = ({
                             label={"Pan Number"}
                             size={"small"}
                             name={"pan_number"}
-                            value={editApplication.pan_number}
+                            value={editApplication.pan_number.toUpperCase()}
                             onChange={handleApplicationEdit}
                             pan
                             maxLength={10}
@@ -18035,6 +18063,7 @@ const ApplicationForm = ({
                       : "MD Approval Form"
                   }
                   open={modalConfig.open}
+                  key={modalConfig.open ? "open" : "closed"}
                   onClose={handleCloseForm}
                   setShowForm={setShowForm}
                   width="650px"

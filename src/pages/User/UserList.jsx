@@ -106,14 +106,14 @@ export default function UserList() {
   ]);
 
   useEffect(() => {
-    if(!getUser){
+    if (!getUser) {
       dispatch(
         fetchDynamicResource({
           resourceType: "getAllUsers",
         })
       );
     }
-  }, [dispatch,getUser]);
+  }, [dispatch, getUser]);
 
   useEffect(() => {
     const currentYear = new Date().getFullYear();
@@ -249,13 +249,13 @@ export default function UserList() {
                     </Button>
                   </Box>
                 </Grid>
-                  <TableComponent
-                    heading={paidHeading}
-                    rows={applicationChitMatch}
-                    openModal={true}
-                    selectedData={openApplicationModel}
-                    loading={loading}
-                  />
+                <TableComponent
+                  heading={paidHeading}
+                  rows={applicationChitMatch}
+                  openModal={true}
+                  selectedData={openApplicationModel}
+                  loading={loading}
+                />
               </Box>
             </>
           </Box>
@@ -263,6 +263,7 @@ export default function UserList() {
       </Card>
       <ModalComponent
         open={modalOpen}
+        key={modalOpen ? "open" : "closed"}
         selectedData={selectedRowData}
         onClose={closeModal}
         selectedProp={modalType === "user_list" ? "userCreation" : ""}

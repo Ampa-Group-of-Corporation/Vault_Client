@@ -291,6 +291,7 @@ const Proposed = () => {
           </Box>
           <ModalComponent
             open={modelCreation}
+            key={modelCreation ? "open" : "closed"}
             onClose={handleonCloseModal}
             update={handleUpdate}
             selectedProp="proposedCreation"

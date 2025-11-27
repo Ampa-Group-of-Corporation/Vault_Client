@@ -196,6 +196,7 @@ export default function PendingList({ selectedData }) {
             selectedProp="ceo_consent_form"
             title={"MD Approval Form"}
             open={open}
+            key={open ? "open" : "closed"}
             onClose={handleClose}
             width={"650px"}
             selectedData={[selectedSeries, selected]}

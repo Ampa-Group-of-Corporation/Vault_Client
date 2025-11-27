@@ -36,6 +36,32 @@ body {
   --c-card-side: #b1d0e040;
 }
 
+.swal2-textarea {
+  resize: none;
+  height: 100px !important;
+}
+.scroll-to-top {
+  height: 90vh;
+  overflow: auto;
+}
+
+.scroll-to-top::-webkit-scrollbar {
+  width: 1px;
+}
+
+.scroll-to-top::-webkit-scrollbar-thumb {
+  background-color: var(--background-color);
+  border-radius: 10px;
+}
+
+.scroll-to-top::-webkit-scrollbar-thumb:hover {
+  background-color: #555;
+}
+
+.scroll-to-top::-webkit-scrollbar-track {
+  background-color: transparent;
+}
+
 .home {
   background-image: url("../src/components/assets/Images/02.png");
   background-size: cover;

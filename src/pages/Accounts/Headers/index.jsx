@@ -223,6 +223,7 @@ export default function Headers() {
       </Card>
       <ModalComponent
         open={isOpen}
+        key={isOpen ? "open" : "closed"}
         onClose={handleHeaderClose}
         title={"Create Header"}
         width={"550px"}

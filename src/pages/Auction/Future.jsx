@@ -644,8 +644,6 @@ const Future = () => {
     }
   };
 
-  console.log(auctionInstallmentSummary, "auctionInstallmentSummary=-=-");
-
   const createAuctionWinner = async () => {
     const activeWinner = spinnerWinner || winner?.winner_details;
     if (!activeWinner) {
@@ -1509,7 +1507,7 @@ const Future = () => {
               configrationText={"auction_future_update"}
               hoverIndex={hoverIndex}
               setHoverIndex={setHoverIndex}
-              goBackToTable={reset}
+              goBackToTable={resetAuctionHall}
               resetBtn
               selectedData={[
                 selectedAuction,
@@ -1670,6 +1668,7 @@ const Future = () => {
       </Card>
       <ModalComponent
         open={openWinner}
+        // key={openWinner ? "open" : "closed"}
         width={600}
         title={"Winner Details"}
         rejectSubmit={winnerRejected}
@@ -1678,25 +1677,6 @@ const Future = () => {
         selectedData={winnerDetails[0]}
         onSubmit={auctionsAuthorityDecision}
       />{" "}
-      {/* <ModalComponent
-        open={bidConfirmationModal}
-        width={350}
-        height={"auto"}
-        padding={"17px"}
-        text={
-          <div style={{ fontSize: 14, fontFamily: font2, fontWeight: "600" }}>
-            All participants have bid amount same. Do you want to spin the wheel
-            to decide the winner?
-          </div>
-        }
-        title={"Bid Confirmation"}
-        onClose={() => setBidConfirmationModal(false)}
-        onSubmit={() => {
-          setBidConfirmationModal(false);
-          setOpenSpinnerModal(true);
-        }}
-        selectedProp="bid_confirmation_modal"
-      /> */}
       <ModalComponent
         open={bidConfirmationModal}
         width={350}

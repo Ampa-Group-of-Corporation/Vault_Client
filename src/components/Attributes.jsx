@@ -324,6 +324,7 @@ const Attributes = () => {
           action={action}
           label={label}
           open={modelCreation}
+          key={modelCreation ? "open" : "closed"}
           onClose={handleModalClose}
           width={"400px"}
           height={"auto"}

@@ -1,5 +1,5 @@
 import { Box, Button, Card, Checkbox, FormGroup, Grid } from "@mui/material";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import TabComponent from "../../components/Tabs/TabComponent";
 import { background_color } from "../../utills/style";
 import TableComponent from "../../components/TableComponent";
@@ -44,11 +44,11 @@ const rejectedHeadings = [
   { id: 5, head: "full_name" },
   { id: 6, head: "created_by" },
   { id: 7, head: "updated_by" },
-    {
+  {
     id: 8,
     head: "updatedAt",
     transform: (e) => {
-      if (!e) return "-"
+      if (!e) return "-";
       return moment(e).format("DD-MM-YYYY");
     },
   },
@@ -56,7 +56,7 @@ const rejectedHeadings = [
 ];
 
 const reConsiderHeadings = [
-    {
+  {
     id: 1,
     head: "updatedAt",
     change: () => "S.No",
@@ -82,11 +82,11 @@ const reConsiderHeadings = [
       return Helpers.transformString(e);
     },
   },
-   {
+  {
     id: 8,
     head: "updatedAt",
     transform: (e) => {
-      if (!e) return "-"
+      if (!e) return "-";
       return moment(e).format("DD-MM-YYYY");
     },
   },
@@ -101,7 +101,6 @@ const Application = () => {
   const [modalType, setModalType] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [selectedRowData, setSelectedRowData] = useState(false);
-  console.log(selectedRowData, "selectedRowData Appliaction");
   const Cookie = new Cookies();
   const role = Cookie.get("emp_role");
   const employeeList = useSelector(
@@ -121,7 +120,7 @@ const Application = () => {
   const getAllBranch = useSelector((state) =>
     getResourceCode(state, "getAllBranches")
   );
-
+  const gridRef = useRef(null);
   const getAllRemovedApplication =
     useSelector((state) =>
       getResourceCode(state, "getAllRemovedApplication")
@@ -332,6 +331,17 @@ const Application = () => {
     handleCurrentRowPage(newRowsPerPage);
   };
 
+  useEffect(() => {
+    if (gridRef?.current) {
+      gridRef.current.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [rowsPerPage, currentPage]);
+
+  useEffect(() => {
+    setRowsPerPage(5);
+    setCurrentPage(1);
+  }, [selected]);
+
   const handleSearch = (e) => {
     const searchValue = e.target.value;
     if (selected === 0) {
@@ -448,8 +458,6 @@ const Application = () => {
   });
 
   const rejectedApp = applications?.filter((item) => item.reject_app === true);
-
-  console.log(rejectedApp,"rejectedApp");
 
   const rejectdFilter = rejectedApp?.filter((e) => {
     const chitIdMatch = rejectState.filteredall
@@ -824,14 +832,13 @@ const Application = () => {
       : // : modalType === "surety"
         // ? "suretyCreation"
         "";
-
   return (
-    <div>
+    <div className="scroll-to-top" ref={gridRef}>
       <Card
         sx={{
           background: background_color,
-          backdropFilter: "blur(10px)",
           padding: "12px",
+          backdropFilter: "blur(10px)",
         }}
       >
         <Grid container spacing={2}>
@@ -857,7 +864,6 @@ const Application = () => {
             ) : (
               <TabComponent
                 data={tabNames}
-                selected={selected}
                 setSelected={setSelected}
               />
             )}
@@ -1150,6 +1156,7 @@ const Application = () => {
                     <ModalComponent
                       title={"Application Removal"}
                       open={selectedRemoval}
+                      key={selectedRemoval ? "open" : "closed"}
                       onClose={() => setSelectedRemoval(false)}
                       selectedProp="suitRemovalCreation"
                       selectedData={selectedRemoval}
@@ -1296,6 +1303,7 @@ const Application = () => {
         selectedData={selectedRowData}
         onClose={closeModal}
         selectedProp={selectedProp}
+        key={modalOpen ? "open" : "closed"}
         onSubmit={() => handleTransferApproved(selectedRowData?.applicant_id)}
         title={
           modalType === "transfer"

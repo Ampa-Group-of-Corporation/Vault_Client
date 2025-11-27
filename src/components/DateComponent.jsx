@@ -23,7 +23,8 @@ const DateComponent = ({
   endDate,
   onRangeChange,
   startDateLabel = "Start Date",
-  endDateLabel = "End Date"
+  endDateLabel = "End Date",
+  isEdit
 }) => {  
   const parsedValue = value ? dayjs(value) : null;
   const parsedStartDate = startDate ? dayjs(startDate) : null;
@@ -120,6 +121,7 @@ const DateComponent = ({
       target: { name, value: moment(iso).format() },
     });
   };
+  
   const handleStartDateChange = (date) => {
     const formatted =
       date && date.isValid()
@@ -236,7 +238,7 @@ const DateComponent = ({
           onChange={handleChange}
           slotProps={{
             textField: {
-              inputProps: { readOnly: true }, // ✅ disables manual typing
+              inputProps: { readOnly: isEdit ? true : false }, 
             },
             popper: {
               sx: popperStyles,

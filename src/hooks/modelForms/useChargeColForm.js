@@ -5,6 +5,7 @@ import {
 } from "../../redux/resourceSlice";
 import { useState } from "react";
 import Helpers from "../../utills/Helpers";
+import { useLocation } from "react-router-dom";
 
 export function useChargeColForm({ onClose, selectedData, role, onPrint }) {
   const chargeAmt = JSON.parse(selectedData?.charge_values || "{}");
@@ -31,6 +32,7 @@ export function useChargeColForm({ onClose, selectedData, role, onPrint }) {
   );
   const [errorValidation, setErrorValidation] = useState({});
   const dispatch = useDispatch();
+  const { pathname } = useLocation();
 
   const handleChargeColChange = (e) => {
     const { name, value } = e.target;
@@ -191,7 +193,6 @@ export function useChargeColForm({ onClose, selectedData, role, onPrint }) {
     setCollectionValues(initialChargeColDetails);
     setErrorValidation({});
   };
-  console.log(isIndividual, "isIndividual");
   let handleSubmit;
 
   if (!selectedData?.receipt_no && role === "Cashier-Collection") {
@@ -215,9 +216,13 @@ export function useChargeColForm({ onClose, selectedData, role, onPrint }) {
   } else {
     handleSubmit = null;
   }
-  console.log(selectedData, "selectedData?.payment_charge_approval");
+  
   let actionLabel;
-  if (!selectedData?.receipt_no && role === "Cashier-Collection") {
+  if (
+    !selectedData?.receipt_no &&
+    role === "Cashier-Collection" &&
+    pathname === "/collection/dues"
+  ) {
     actionLabel = "Collect";
   } else if (
     selectedData?.receipt_no &&

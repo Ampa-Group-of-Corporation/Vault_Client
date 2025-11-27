@@ -267,6 +267,7 @@ const SuitRemoval = () => {
       <ModalComponent
         title={"Removal Details"}
         open={modelCreation}
+        key={modelCreation ? "open" : "closed"}
         applications={applications}
         onClose={handleCloseModal}
         selectedProp="suitRemovalCreation"

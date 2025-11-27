@@ -59,7 +59,7 @@ const duesHeading = [
       return "Bank Status";
     },
     transform: (e) => {
-      return Helpers?.toCapitalize(e);
+      return Helpers?.toCapitalize(e) || "-";
     },
   },
 ];
@@ -294,6 +294,7 @@ export default function Banking() {
       </Card>
       <ModalComponent
         open={showForm}
+        key={showForm ? "open" : "closed"}
         selectedProp={"banking_details"}
         title={"Bank Details"}
         onClose={handleClose}

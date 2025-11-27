@@ -6,6 +6,13 @@ import DateComponent from "../DateComponent";
 import TouchButton from "../Buttons/TouchButton";
 import LocalDatabase from "../../utills/LocalDatabase";
 
+const bouncedReasonList = [
+  { id: 1, name: "Signature Different" },
+  { id: 2, name: "Fund Insufficient" },
+  { id: 3, name: "Kindly Contact Drawer/Bank" },
+  { id: 4, name: "Others" },
+];
+
 function BRSForm({
   values,
   onChange,
@@ -159,7 +166,7 @@ function BRSForm({
                   label={"BRS Reason"}
                   size={"small"}
                   name={"bouncedReason"}
-                  data={dropDownData[2]}
+                  data={bouncedReasonList}
                   value={
                     values?.bouncedReason ||
                     selectedData?.payment_type?.bounced_reason
@@ -337,7 +344,7 @@ function BRSForm({
                 gap: "0.5rem",
               }}
             >
-              {(print && label === "Collect") && (
+              {print && label === "Collect" && (
                 <TouchButton
                   success
                   variant="contained"

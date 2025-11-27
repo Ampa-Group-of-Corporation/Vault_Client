@@ -1,6 +1,6 @@
 import { Box, Button, Card, Dialog, Grid } from "@mui/material";
 import TableComponent from "../../components/TableComponent";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { background_color } from "../../utills/style";
 import Loader from "../../components/loader/Loader";
 import ApplicationForm from "../../components/ApplicationForm";
@@ -1151,13 +1151,6 @@ const SummaryreportData = {
   grandTotalChitValue: 2000000,
 };
 
-const bouncedReason = [
-  { id: 1, name: "Signature Different" },
-  { id: 2, name: "Fund Insufficient" },
-  { id: 3, name: "Kindly Contact Drawer/Bank" },
-  { id: 4, name: "Others" },
-];
-
 export default function Paid() {
   const [PaidShowForm, setPaidShowForm] = useState(false);
   const [selectedRowData, setSelectedRowData] = useState(null);
@@ -1170,7 +1163,7 @@ export default function Paid() {
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const [showPreview, setShowPreview] = useState(false);
   const [previewPages, setPreviewPages] = useState([]);
-
+  const gridRef = useRef(null);
   const getAllChits = useSelector((state) =>
     getResourceCode(state, "getAllChits")
   );
@@ -1407,6 +1400,18 @@ export default function Paid() {
     setCurrentPage(1);
     handleCurrentRowPage(newRowsPerPage);
   };
+
+  useEffect(() => {
+    if (gridRef?.current) {
+      gridRef.current.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [rowsPerPage, currentPage]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+    setRowsPerPage(5);
+  }, [selected]);
+
   const arr = [
     {
       icon: (
@@ -1522,13 +1527,13 @@ export default function Paid() {
   };
 
   return (
-    <div>
+    <div className="scroll-to-top" ref={gridRef}>
       {isGenerating && <Loader />}
       <Card
         sx={{
           background: background_color,
-          backdropFilter: "blur(10px)",
           padding: "12px",
+          backdropFilter: "blur(10px)",
         }}
       >
         <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -1664,6 +1669,7 @@ export default function Paid() {
       </Card>
       <ModalComponent
         open={modalOpen}
+        key={modalOpen ? "open" : "closed"}
         selectedData={selectedRowData}
         onClose={closeModal}
         selectedProp={
@@ -1687,7 +1693,7 @@ export default function Paid() {
         width={"600px"}
         applications={application}
         onPrint={handleCollectReceipt}
-        dropDownData={[local.checkStatus, bouncedReason]}
+        dropDownData={[local.checkStatus]}
       />
     </div>
   );

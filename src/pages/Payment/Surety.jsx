@@ -454,6 +454,7 @@ export default function Surety() {
           <ModalComponent
             title={"Payment Charges"}
             open={modelCreation}
+            key={modelCreation ? "open" : "closed"}
             onClose={handleCloseModal}
             selectedProp="ChargeFormCreation"
             width={"650px"}

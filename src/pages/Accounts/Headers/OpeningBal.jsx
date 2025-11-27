@@ -218,6 +218,7 @@ export default function OpeningBal() {
       </Card>
       <ModalComponent
         open={open}
+        key={open ? "open" : "closed"}
         onClose={handleClose}
         title={"Opening Balance"}
         width={"550px"}
