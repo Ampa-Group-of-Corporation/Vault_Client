@@ -1401,11 +1401,17 @@ export default function Paid() {
     handleCurrentRowPage(newRowsPerPage);
   };
 
-  const handleTabChange = (index) => {
-    setSelected(index);
+  useEffect(() => {
+    if (gridRef?.current) {
+      gridRef.current.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [rowsPerPage, currentPage]);
+
+  useEffect(() => {
     setCurrentPage(1);
-    setRowsPerPage(10);
-  };
+    setRowsPerPage(5);
+  }, [selected]);
+
   const arr = [
     {
       icon: (
@@ -1536,7 +1542,7 @@ export default function Paid() {
               <Box>
                 <TabComponent
                   data={tableHeading}
-                  setSelected={handleTabChange}
+                  setSelected={setSelected}
                 />
                 <Grid
                   container

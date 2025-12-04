@@ -622,7 +622,6 @@ const TableComponent = ({
                         }}
                         onClick={() => {
                           if (!isDisabled) {
-                            selectedData(row);
                             getSelectedData(row);
                           }
                         }}
