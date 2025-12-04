@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { styled } from "@mui/material/styles";
 import Tabs from "@mui/material/Tabs";
 import Tab from "@mui/material/Tab";
 import { Box, useTheme } from "@mui/material";
 import { background_color, btn_color } from "../../utills/style";
 import Cookies from "universal-cookie";
+import { useLocation } from "react-router-dom";
 
 const AntTabs = styled(Tabs)({
   "& .MuiTabs-indicator": {
@@ -60,13 +61,13 @@ const AntTab = styled((props) => <Tab disableRipple {...props} />)(
   })
 );
 
-const TabComponent = ({ data, setSelected, selected, variable }) => {
+const TabComponent = ({ data, setSelected }) => {
   const cookies = new Cookies();
   const [value, setValue] = useState(() => {
     const cachedValue = cookies.get("selectedValue");
     return cachedValue ? parseInt(cachedValue, 10) : 0;
   });
-  const theme = useTheme();
+  const { pathname } = useLocation();
 
   const handleChange = (event, newValue) => {
     setValue(newValue);
@@ -79,34 +80,48 @@ const TabComponent = ({ data, setSelected, selected, variable }) => {
       setSelected(parseInt(cachedValue, 10));
     }
   }, [value]);
+  // console.log(pathname, "pathame before useeffect");
+  // useEffect(() => {
+  //   if (pathname) {
+  //     cookies.remove("selectedValue");
+  //     setValue(0);
+  //     console.log(pathname, "pathame after useeffect");
+  //   }
+  // }, [pathname]);
+  const isFirstRender = useRef(true);
 
   useEffect(() => {
-    if (selected) {
-      handleChange(null, selected);
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
     }
-  }, [selected]);
+
+    cookies.remove("selectedValue");
+    setValue(0);
+    console.log(pathname, "pathname after useeffect");
+  }, [pathname]);
 
   return (
-      <Box
-        sx={{
-          bgcolor: background_color,
-          borderRadius: "5px",
-          backdropFilter: "blur(10px)",
-          maxWidth: {
-            sm: "fit-content", 
-          },
-        }}
-      >
-        <AntTabs value={value} onChange={handleChange} aria-label="ant example">
-          {data?.map((e, i) =>
-            e.transform ? (
-              <AntTab label={e.name} onClick={() => e?.transform()} />
-            ) : (
-              <AntTab label={e.name} />
-            )
-          )}
-        </AntTabs>
-      </Box>
+    <Box
+      sx={{
+        bgcolor: background_color,
+        borderRadius: "5px",
+        backdropFilter: "blur(10px)",
+        maxWidth: {
+          sm: "fit-content",
+        },
+      }}
+    >
+      <AntTabs value={value} onChange={handleChange} aria-label="ant example">
+        {data?.map((e, i) =>
+          e.transform ? (
+            <AntTab label={e.name} onClick={() => e?.transform()} />
+          ) : (
+            <AntTab label={e.name} />
+          )
+        )}
+      </AntTabs>
+    </Box>
   );
 };
 export default TabComponent;

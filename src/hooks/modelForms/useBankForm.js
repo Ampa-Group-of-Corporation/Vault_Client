@@ -7,7 +7,7 @@ import { useDispatch } from "react-redux";
 export function useBankForm({ onClose, dropDownData, role }) {
   const initialBankData = {
     deposit_bank_name: "",
-    branch: "",
+    branch: "Mayiladuthurai",
     type_ac: "Fixed Deposit",
     ac_no: "",
     address: "",
