@@ -586,24 +586,6 @@ const Future = () => {
     }
   };
 
-  const getAuctionWinnersDetail = async () => {
-    setLoading(true);
-    try {
-      const response = await instance.get(
-        `getAuctionWinner?chit_id=${selectedAuctionDetails?.chit_id}&auction_no=${selectedAuctionDetails?.auction_no}`
-      );
-      if (response.status === 200) {
-        const winnerData = response?.data;
-        setWinnerdetails(winnerData);
-        setOpenWinner(true);
-        return winnerData;
-      }
-    } catch (error) {
-      console.log("Error while fetching winner detail:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
   const getAuctionIsWinner = async () => {
     setLoading(true);
     try {
@@ -646,6 +628,104 @@ const Future = () => {
     }
   };
 
+  const getAllAuctions = async () => {
+    setLoading(true);
+    try {
+      const response = await instance.get(
+        `getAllAuctions?is_completed=false&limit=1000`
+      );
+      if (response.status === 200) {
+        setAllAuctions(response?.data?.data);
+      }
+    } catch (error) {
+      toast.error("something went to wrong!");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!getAllChits) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllChits" }));
+    }
+    getAllAuctions();
+  }, [dispatch, getAllChits]);
+
+  const reset = () => {
+    setSelectedAuction(false);
+  };
+
+  const filteredData = allAuctions?.filter((e) => {
+    const auctionFiltered = dropDownValue
+      ? e.chit_id?.toLowerCase().includes(dropDownValue?.toLowerCase())
+      : true;
+    return auctionFiltered;
+  });
+
+  const data = filteredData?.filter(
+    (e) =>
+      e.chit_id === selectedAuction?.chit_id &&
+      e.auction_id === selectedAuction?.auction_id
+  );
+  const getAuctionWinnersDetail = async () => {
+    setLoading(true);
+    try {
+      const response = await instance.get(
+        `getAuctionWinner?chit_id=${selectedAuctionDetails?.chit_id}&auction_no=${selectedAuctionDetails?.auction_no}`
+      );
+      if (response.status === 200) {
+        const winnerData = response?.data;
+        setWinnerdetails(winnerData);
+        const item = data[0];
+
+        if (role === "General Manager-Auction" && auctionHall === false) {
+          setOpenWinner(!item?.is_auction_first_approved);
+          return;
+        }
+
+        if (role === "Senior Manager-Auction" && auctionHall === false) {
+          setOpenWinner(
+            item?.is_auction_first_approved && !item?.is_auction_final_approved
+          );
+          return;
+        }
+
+        // const item = data[0];
+        // if (role === "General Manager-Auction") {
+        //   setOpenWinner(!item?.is_auction_first_approved);
+        //   return;
+        // }
+        // if (
+        //   data[0]?.is_auction_first_approved === false &&
+        //   role === "General Manager-Auction"
+        // ) {
+        //   setOpenWinner(true);
+        // } else if (
+        //   data[0]?.is_auction_first_approved === true &&
+        //   role === "General Manager-Auction" &&
+        //   setAuctionHall(false)
+        // ) {
+        //   setOpenWinner(false);
+        // } else if (
+        //   data[0]?.is_auction_first_approved === true &&
+        //   data[0]?.is_auction_final_approved === false &&
+        //   role === "Senior Manager-Auction"
+        // ) {
+        //   setOpenWinner(true);
+        // } else if (
+        //   data[0]?.is_auction_final_approved === true &&
+        //   role === "Senior Manager-Auction"
+        // ) {
+        //   setOpenWinner(false);
+        // }
+        return winnerData;
+      }
+    } catch (error) {
+      console.log("Error while fetching winner detail:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
   const createAuctionWinner = async () => {
     const activeWinner = spinnerWinner || winner?.winner_details;
     if (!activeWinner) {
@@ -750,41 +830,6 @@ const Future = () => {
       setLoading(false);
     }
   };
-
-  const getAllAuctions = async () => {
-    setLoading(true);
-    try {
-      const response = await instance.get(
-        `getAllAuctions?is_completed=false&limit=1000`
-      );
-      if (response.status === 200) {
-        setAllAuctions(response?.data?.data);
-      }
-    } catch (error) {
-      toast.error("something went to wrong!");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    if (!getAllChits) {
-      dispatch(fetchDynamicResource({ resourceType: "getAllChits" }));
-    }
-    getAllAuctions();
-  }, [dispatch, getAllChits]);
-
-  const reset = () => {
-    setSelectedAuction(false);
-  };
-
-  const filteredData = allAuctions?.filter((e) => {
-    const auctionFiltered = dropDownValue
-      ? e.chit_id?.toLowerCase().includes(dropDownValue?.toLowerCase())
-      : true;
-    return auctionFiltered;
-  });
-
   const todayAuctionFilterData = todayAuctions.filter((e) => {
     const auctionFiltered = todayAuctionDropDownValue
       ? e.chit_id
@@ -934,6 +979,7 @@ const Future = () => {
       setLoading(false);
     }
   };
+
   const auction_details_arr = [
     {
       icon: (
@@ -978,6 +1024,14 @@ const Future = () => {
         />
       ),
       name: "winner_details",
+      // transform: () => {
+      //   if (
+      //     data[0]?.is_auction_first_approved === false &&
+      //     role === "General Manager-Auction"
+      //   ) {
+      //     return getAuctionWinnersDetail();
+      //   }
+      // },
       transform: () => getAuctionWinnersDetail(),
     },
 
@@ -1011,7 +1065,6 @@ const Future = () => {
       name: "special_member_permissions",
     },
   ];
-
   const winner_heading = [
     { id: 1, head: "full_name" },
     { id: 7, head: "lot_no" },
@@ -1067,10 +1120,10 @@ const Future = () => {
   const shouldOpenWinnerModal = () => {
     const status = winnerDetails[0]?.winner_status;
     if (role === "General Manager-Auction") {
-      return status === "winner_created";
+      return status === "Auction First Approved";
     }
     if (role === "Senior Manager-Auction") {
-      return status === "Auction First Approved";
+      return status === "Auction Final Approved";
     }
     return false;
   };
@@ -1684,19 +1737,19 @@ const Future = () => {
           </>
         )}
       </Card>
-      {shouldOpenWinnerModal() && (
-        <ModalComponent
-          open={openWinner}
-          // key={openWinner ? "open" : "closed"}
-          width={600}
-          title={"Winner Details"}
-          rejectSubmit={winnerRejected}
-          onClose={handleClose}
-          selectedProp="auction_winner_details"
-          selectedData={winnerDetails[0]}
-          onSubmit={auctionsAuthorityDecision}
-        />
-      )}
+      {/* {shouldOpenWinnerModal() && ( */}
+      <ModalComponent
+        open={openWinner}
+        // key={openWinner ? "open" : "closed"}
+        width={600}
+        title={"Winner Details"}
+        rejectSubmit={winnerRejected}
+        onClose={handleClose}
+        selectedProp="auction_winner_details"
+        selectedData={winnerDetails[0]}
+        onSubmit={auctionsAuthorityDecision}
+      />
+      {/* )} */}
       <ModalComponent
         open={bidConfirmationModal}
         width={350}
