@@ -331,11 +331,16 @@ const Application = () => {
     handleCurrentRowPage(newRowsPerPage);
   };
 
-  const handleTabChange = (index) => {
-    setSelected(index);
+  useEffect(() => {
+    if (gridRef?.current) {
+      gridRef.current.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [rowsPerPage, currentPage]);
+
+  useEffect(() => {
+    setRowsPerPage(5);
     setCurrentPage(1);
-    setRowsPerPage(10);
-  };
+  }, [selected]);
 
   const handleSearch = (e) => {
     const searchValue = e.target.value;
@@ -857,11 +862,7 @@ const Application = () => {
                 Back
               </Button>
             ) : (
-              <TabComponent
-                data={tabNames}
-                selected={selected}
-                setSelected={handleTabChange}
-              />
+              <TabComponent data={tabNames} setSelected={setSelected} />
             )}
           </Grid>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
