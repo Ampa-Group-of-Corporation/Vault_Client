@@ -47,16 +47,13 @@ function BankForm({
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-            <DropDown
+            <InputComponent
               isLabel
-              isSearch
               label={"Branch *"}
               name="branch"
-              data={dropDownData[6]}
-              value={values?.branch || selectedData?.branch}
-              onChange={onChange}
-              error={errors.branch}
-              validationMessage={errors.branch}
+              size={"small"}
+              value={"Mayiladuthurai"}
+              disabled
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>

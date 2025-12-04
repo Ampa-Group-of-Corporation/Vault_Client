@@ -75,7 +75,7 @@ export default function Dues() {
   const gridRef = useRef(null);
   const cookies = new Cookies();
   const BankDetails = useSelector((state) =>
-    getResourceCode(state, "getAllBankDetails")
+    getResourceCode(state, "getAllBranches")
   );
 
   const getAllChits = useSelector(
@@ -174,17 +174,21 @@ export default function Dues() {
 
   useEffect(() => {
     if (!BankDetails) {
-      dispatch(fetchDynamicResource({ resourceType: "getAllBankDetails" }));
+      dispatch(fetchDynamicResource({ resourceType: "getAllBranches" }));
     }
   }, [dispatch, BankDetails]);
 
   const branch = cookies.get("branch");
-  const filterBank =
-    BankDetails?.data?.filter((e) => e.branch === branch) || [];
 
-  const bankList = filterBank?.map((item, i) => ({
+  const allBankDetails =
+    branch?.toLowerCase() === "mayiladuturai"
+      ? BankDetails?.branches?.flatMap((b) => b.bank_details || [])
+      : BankDetails?.branches?.find((b) => b.branch === branch)?.bank_details ||
+        [];
+
+  const bankList = allBankDetails?.map((item, i) => ({
     id: `${i + 1}`,
-    name: `${item.deposit_bank_name}`,
+    name: item.bank_account,
   }));
 
   const openApplicationModel = (rowData) => {
@@ -670,7 +674,7 @@ export default function Dues() {
                     >
                       <TouchButton
                         success
-                        text={"Add Groped Chit"}
+                        text={"Add Grouped Chit"}
                         onClick={openGroupChits}
                       />
                     </Box>

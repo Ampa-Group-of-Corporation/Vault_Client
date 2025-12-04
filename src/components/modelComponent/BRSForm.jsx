@@ -234,6 +234,11 @@ function BRSForm({
                       name="mode_of_payment"
                       value={values.mode_of_payment}
                       onChange={onChange}
+                      validationMessage={
+                        errors.mode_of_payment &&
+                        "Mode Of Payment is Required *"
+                      }
+                      error={errors.mode_of_payment}
                     />
                   </Grid>
                   {["Cheque", "NEFT", "Client Transfer"].includes(
@@ -249,6 +254,10 @@ function BRSForm({
                           name={"deposit_bank"}
                           value={values.deposit_bank}
                           onChange={onChange}
+                          error={errors.deposit_bank}
+                          validationMessage={
+                            errors.deposit_bank && "Deposit Bank is Required *"
+                          }
                         />
                       </Grid>
                       {values.mode_of_payment === "Cheque" && (
@@ -261,6 +270,10 @@ function BRSForm({
                               value={values.source_bank}
                               size="small"
                               onChange={onChange}
+                              errorMessage={
+                                errors.source_bank &&
+                                "Source Bank is Required *"
+                              }
                             />
                           </Grid>
                         </>
@@ -273,6 +286,10 @@ function BRSForm({
                           value={values["cheque-trans_no"]}
                           size="small"
                           onChange={onChange}
+                          errorMessage={
+                            errors["cheque-trans_no"] &&
+                            "Cheque/Trans No is Required *"
+                          }
                         />
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -281,7 +298,22 @@ function BRSForm({
                           name="cheque-trans_date"
                           value={values["cheque-trans_date"]}
                           onChange={onChange}
-                        />
+                        />{" "}
+                        {errors["cheque-trans_date"] && (
+                          <span
+                            style={{
+                              color: "#f3de05",
+                              margin: 0,
+                              letterSpacing: 1.5,
+                              fontSize: 10,
+                              fontWeight: 600,
+                              fontFamily: "Garet",
+                              lineHeight: 1,
+                            }}
+                          >
+                            Cheque transaction Date is Required *
+                          </span>
+                        )}
                       </Grid>
                     </>
                   )}
@@ -344,7 +376,7 @@ function BRSForm({
                 gap: "0.5rem",
               }}
             >
-              {print && label === "Collect" && (
+              {print && (label === "Collect" || label === "Approve") && (
                 <TouchButton
                   success
                   variant="contained"

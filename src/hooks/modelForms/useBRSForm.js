@@ -100,6 +100,15 @@ export function useBRSForm({ onClose, selectedData, role, onPrint }) {
   const handleClearCheque = async () => {
     const { isValid, errorValidation } = Helpers.validateAllFields({
       collected_date: chequeValues?.collected_date,
+      mode_of_payment: chequeValues?.mode_of_payment,
+      ...(chequeValues?.mode_of_payment !== "Cash" && {
+        deposit_bank: chequeValues?.deposit_bank,
+        "cheque-trans_no": chequeValues["cheque-trans_no"],
+        "cheque-trans_date": chequeValues["cheque-trans_date"],
+        ...(chequeValues?.mode_of_payment === "Cheque" && {
+          source_bank: chequeValues?.source_bank,
+        }),
+      }),
     });
     if (!isValid) {
       setErrorValidation(errorValidation);
@@ -127,9 +136,7 @@ export function useBRSForm({ onClose, selectedData, role, onPrint }) {
             applicant_id: selectedData?.applicant_id,
             receipt_no: selectedData?.receipt_no,
           },
-          data: {
-            payload
-          },
+          data: payload,
         })
       );
       if (response?.payload.data.status === 200) {
@@ -142,56 +149,76 @@ export function useBRSForm({ onClose, selectedData, role, onPrint }) {
       console.log(e, "Error on update the brs collecting");
     }
   };
+  const approveCheque = async () => {
+    if (
+      !selectedData?.applicant_id &&
+      !selectedData?.payment_type?.linked_receipt_no
+    ) {
+      Helpers.notifyError("Missing applicant ID or linked receipt number");
+      return;
+    }
+    const payload = {
+      brs_charge_approval: true,
+    };
+    try {
+      const response = await dispatch(
+        updateDynamicResource({
+          resourceType: "approveBrsCharge",
+          params: {
+            linked_receipt_no: selectedData?.payment_type?.linked_receipt_no,
+            applicant_id: selectedData?.applicant_id,
+          },
+          data: payload,
+        })
+      );
+      if (response?.payload.data.status === 200) {
+        await fetchDynamicResource({
+          resourceType: "getAllChequePayments",
+        });
+        onClose();
+      }
+    } catch (e) {
+      console.log(e, "Error on update the brs collecting");
+    }
+  };
+
   const handleCancel = () => {
     setChequeValues(initialChequeDetails);
     setErrorValidation({});
     onClose();
   };
-  let handleSubmit;
-  if (
-    (selectedData?.payment_type?.cheque_status || "").toLowerCase() ===
-      "realized" &&
-    role === "Branch Manager-Collection"
-  ) {
-    handleSubmit = handleUpdateCheques;
-  } else if (
-    role === "Cashier-Collection" &&
-    (selectedData?.payment_type?.cheque_status || "").toLowerCase() ===
-      "bounced"
-  ) {
-    handleSubmit = handleClearCheque;
-  } else if (
-    (selectedData?.payment_type?.cheque_status || "").toLowerCase() !==
-    "realized"
-  ) {
-    handleSubmit = () =>
-      onPrint(selectedData, {
-        type: "brs charge",
-      });
-  } else {
-    handleSubmit = null;
-  }
-  let actionLabel;
-  if (
-    (selectedData?.payment_type?.cheque_status || "").toLowerCase() ===
-      "realized" &&
-    role === "Branch Manager-Collection"
-  ) {
-    actionLabel = "Update";
-  } else if (
-    role === "Cashier-Collection" &&
-    (selectedData?.payment_type?.cheque_status || "").toLowerCase() ===
-      "bounced"
-  ) {
-    actionLabel = "Collect";
-  } else if (
-    (selectedData?.payment_type?.cheque_status || "").toLowerCase() !==
-    "realized"
-  ) {
-    actionLabel = "Print";
-  } else {
-    actionLabel = null;
-  }
+  const chequeStatus = (
+    selectedData?.payment_type?.cheque_status || ""
+  ).toLowerCase();
+  const isBM = role === "Branch Manager-Collection";
+  const isCashier = role === "Cashier-Collection";
+  const canAct = isBM || isCashier;
+
+  let handleSubmit =
+    chequeStatus === "realized" && canAct
+      ? handleUpdateCheques
+      : chequeStatus === "cleared" &&
+        isBM &&
+        !selectedData?.payment_type?.brs_charge_approval
+      ? approveCheque
+      : chequeStatus === "bounced" && canAct
+      ? handleClearCheque
+      : chequeStatus !== "realized"
+      ? () => onPrint(selectedData, { type: "brs charge" })
+      : null;
+
+  let actionLabel =
+    chequeStatus === "realized" && canAct
+      ? "Update"
+      : chequeStatus === "bounced" && canAct
+      ? "Collect"
+      : chequeStatus === "cleared" &&
+        isBM &&
+        !selectedData?.payment_type?.brs_charge_approval
+      ? "Approve"
+      : chequeStatus !== "realized"
+      ? "Print"
+      : null;
 
   return {
     chequeValues,
