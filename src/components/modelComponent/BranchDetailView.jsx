@@ -4,6 +4,12 @@ import DropDown from "../DropDown";
 import InputComponent from "../InputComponent";
 import { RiDeleteBin6Line } from "react-icons/ri";
 import TouchButton from "../Buttons/TouchButton";
+import {
+  fetchDynamicResource,
+  getResourceCode,
+} from "../../redux/resourceSlice";
+import { useDispatch, useSelector } from "react-redux";
+import { useEffect } from "react";
 
 const bankList = [
   { id: 1, name: "Indian Bank" },
@@ -25,10 +31,6 @@ const BranchDetailView = ({
   onSubmitForm,
   updateBankField,
 }) => {
-  const getAllBranchList = dropDownData?.branches?.map((item) => ({
-    id: item.id,
-    name: item.branch_id,
-  }));
   return (
     <Box
       sx={{
@@ -76,7 +78,7 @@ const BranchDetailView = ({
                 label="Bank Name"
                 isLabel={true}
                 name="bank_name"
-                value={item.bank_name}
+                value={item.bank_name || ""}
                 data={bankList}
                 onChange={(e) =>
                   updateBankField(item.id, "bank_name", e.target.value)
@@ -89,7 +91,9 @@ const BranchDetailView = ({
                 label="Bank Account No"
                 isLabel={true}
                 name="bank_account_no"
-                value={item.bank_account_no}
+                value={
+                  item.bank_account_no || ""
+                }
                 onChange={(e) =>
                   updateBankField(item.id, "bank_account_no", e.target.value)
                 }
@@ -108,7 +112,7 @@ const BranchDetailView = ({
                   cursor: bankFields.length === 1 ? "not-allowed" : "pointer",
                   marginTop: "20px",
                 }}
-                onClick={() => bankFields.length > 1 && onRemove(item.id)}
+                onClick={() => bankFields.length > 1 && onRemove(item)}
               />
             </Grid>
           </Grid>

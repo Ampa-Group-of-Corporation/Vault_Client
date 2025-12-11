@@ -29,7 +29,9 @@ const SuitRecovery = () => {
   const [hoverIndex, setHoverIndex] = useState(null);
   const [getAllRecoveries, setGetAllRecoveries] = useState([]);
   const loading = useSelector((state) => state.resource.loading);
-  const getAllSuitRecovery = useSelector((state) => getResourceCode(state, "getAllFilingSuitCases"))
+  const getAllSuitRecovery = useSelector((state) =>
+    getResourceCode(state, "getAllFilingSuitCases")
+  );
   const dispatch = useDispatch();
 
   const dummyRecoveryData = [
@@ -59,17 +61,17 @@ const SuitRecovery = () => {
     },
   ];
 
-  async function getAllSuitRecoveryApi (){
+  async function getAllSuitRecoveryApi() {
     await dispatch(
       fetchDynamicResource({ resourceType: "getAllFilingSuitCases" })
     );
   }
   useEffect(() => {
-    getAllSuitRecoveryApi()
+    getAllSuitRecoveryApi();
     setGetAllRecoveries(dummyRecoveryData);
   }, []);
 
-  console.log(getAllSuitRecovery, "getAllSuitRecovery")
+  console.log(getAllSuitRecovery, "getAllSuitRecovery");
   const getAllChits = useSelector((state) =>
     getResourceCode(state, "getAllChits")
   );
@@ -143,7 +145,7 @@ const SuitRecovery = () => {
   const openApplicationModel = (rowData) => {
     setSelectedRowData(rowData);
     setModelUpdated(true);
-    console.log(rowData, "openApplicationModel")
+    console.log(rowData, "openApplicationModel");
   };
 
   const arr = [
@@ -202,7 +204,7 @@ const SuitRecovery = () => {
         />
       ),
       name: "case_document_details",
-    },  
+    },
     {
       icon: (
         <TooltipHover
@@ -257,34 +259,27 @@ const SuitRecovery = () => {
                     sx={{
                       display: "flex",
                       alignItems: "center",
-                      gap: "2rem",
-                      marginTop: 5.3,
-                      marginLeft: "1rem",
+                      gap: "0.5rem",
+                      marginTop: 3,
+                      pt: "1rem",
+                      pl: "1rem",
                     }}
                   >
                     <TouchButton error text={"Reset"} onClick={handleReset} />
+                    <TouchButton
+                      success
+                      text={"Create Recovery"}
+                      onClick={handleModalOpen}
+                    />
                   </Box>
-                  <Grid item xl={2} lg={2} md={2} sm={12} xs={12}>
-                    <Box
-                      sx={{
-                        marginTop: 3.4,
-                      }}
-                    >
-                      <TouchButton
-                        success
-                        text={"Create Recovery"}
-                        onClick={handleModalOpen}
-                      />
-                    </Box>
-                  </Grid>
                 </Grid>
-                  <TableComponent
-                    heading={local.suitRecoveryHeading}
-                    rows={getAllSuitRecovery?.data}
-                    loading={loading}
-                    openModal={true}
-                    selectedData={openApplicationModel}
-                  />
+                <TableComponent
+                  heading={local.suitRecoveryHeading}
+                  rows={getAllSuitRecovery?.data}
+                  loading={loading}
+                  openModal={true}
+                  selectedData={openApplicationModel}
+                />
               </Box>
             )}
             {PaidShowForm && (

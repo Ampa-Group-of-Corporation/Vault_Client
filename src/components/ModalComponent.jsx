@@ -109,7 +109,7 @@ const ModalComponent = ({
   });
   const brsForm = useBRSForm({ onClose, selectedData, role, onPrint });
   const chargeColForm = useChargeColForm({ onClose, selectedData, role, onPrint});
-  const branchForm = useBranchForm({ onClose, dropDownData, role });
+  const branchForm = useBranchForm({ onClose, dropDownData, role, selectedData });
   const attributeForm = useAttributeForm({
     onClose,
     role,

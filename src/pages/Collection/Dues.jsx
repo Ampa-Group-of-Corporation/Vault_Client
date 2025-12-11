@@ -277,13 +277,13 @@ export default function Dues() {
     transform: (value, index) => {
       const serialNo = (currentPage - 1) * currentRowPage + index + 1;
       return (
-        <div onClick={(event) => event.stopPropagation()}>
+        <div onClick={(event) => event.stopPropagation()} style={{display: 'flex',gap:"10px", alignItems: 'center'}}>
           <Checkbox
             sx={{ color: "white" }}
             onChange={() => toggleSelection(value)}
             checked={selectedIds.includes(value)}
           />
-          <span>{serialNo}</span>
+          <span style={{marginLeft:-10}}>{serialNo}</span>
         </div>
       );
     },

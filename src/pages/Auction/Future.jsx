@@ -677,47 +677,18 @@ const Future = () => {
         const winnerData = response?.data;
         setWinnerdetails(winnerData);
         const item = data[0];
-
         if (role === "General Manager-Auction" && auctionHall === false) {
-          setOpenWinner(!item?.is_auction_first_approved);
+          setOpenWinner(
+            item?.winner_status && !item?.is_auction_first_approved
+          );
           return;
         }
-
         if (role === "Senior Manager-Auction" && auctionHall === false) {
           setOpenWinner(
             item?.is_auction_first_approved && !item?.is_auction_final_approved
           );
           return;
         }
-
-        // const item = data[0];
-        // if (role === "General Manager-Auction") {
-        //   setOpenWinner(!item?.is_auction_first_approved);
-        //   return;
-        // }
-        // if (
-        //   data[0]?.is_auction_first_approved === false &&
-        //   role === "General Manager-Auction"
-        // ) {
-        //   setOpenWinner(true);
-        // } else if (
-        //   data[0]?.is_auction_first_approved === true &&
-        //   role === "General Manager-Auction" &&
-        //   setAuctionHall(false)
-        // ) {
-        //   setOpenWinner(false);
-        // } else if (
-        //   data[0]?.is_auction_first_approved === true &&
-        //   data[0]?.is_auction_final_approved === false &&
-        //   role === "Senior Manager-Auction"
-        // ) {
-        //   setOpenWinner(true);
-        // } else if (
-        //   data[0]?.is_auction_final_approved === true &&
-        //   role === "Senior Manager-Auction"
-        // ) {
-        //   setOpenWinner(false);
-        // }
         return winnerData;
       }
     } catch (error) {
@@ -1024,14 +995,6 @@ const Future = () => {
         />
       ),
       name: "winner_details",
-      // transform: () => {
-      //   if (
-      //     data[0]?.is_auction_first_approved === false &&
-      //     role === "General Manager-Auction"
-      //   ) {
-      //     return getAuctionWinnersDetail();
-      //   }
-      // },
       transform: () => getAuctionWinnersDetail(),
     },
 
@@ -1737,7 +1700,6 @@ const Future = () => {
           </>
         )}
       </Card>
-      {/* {shouldOpenWinnerModal() && ( */}
       <ModalComponent
         open={openWinner}
         // key={openWinner ? "open" : "closed"}
@@ -1749,7 +1711,6 @@ const Future = () => {
         selectedData={winnerDetails[0]}
         onSubmit={auctionsAuthorityDecision}
       />
-      {/* )} */}
       <ModalComponent
         open={bidConfirmationModal}
         width={350}
