@@ -605,8 +605,8 @@ const TableComponent = ({
               </TableHead>
               <TableBody>
                 {paginatedRows?.length > 0 ? (
-                  paginatedRows.map((row, rowIndex) => {
-                    const isDisabled = row.customer_type === "Management";
+                  paginatedRows?.map((row, rowIndex) => {
+                    const isDisabled = row?.customer_type === "Management";
                     return (
                       <TableRow
                         key={rowIndex}

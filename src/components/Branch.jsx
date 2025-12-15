@@ -58,35 +58,39 @@ const Branch = () => {
 
   useEffect(() => {
     if (getAllBranch?.branches) {
-      const transformedData = getAllBranch?.branches?.map((branch, index) => ({
-        id: branch?.id,
-        branch: branch.branch || "",
-        branch_id:branch.branch_id,
-        created_by: (
-          <span
-            style={{
-              display: "inline-block",
-              width: "100%",
-              textAlign: "center",
-            }}
-          >
-            {branch?.created_by || "-"}
-          </span>
-        ),
-        createdAt: branch?.createdAt ? formatDate(branch?.createdAt) : "-",
-        updatedAt: branch?.updatedAt ? formatDate(branch?.updatedAt) : "-",
-        updated_by: (
-          <span
-            style={{
-              display: "inline-block",
-              width: "100%",
-              textAlign: "center",
-            }}
-          >
-            {branch?.updated_by || "-"}
-          </span>
-        ),
-      }));
+      const transformedData = getAllBranch?.branches?.map((branch, index) => {
+        return {
+          id: branch?.id,
+          branch: branch.branch || "",
+          branch_id: branch.branch_id,
+          bank_details: branch?.bank_details || [],
+          created_by: (
+            <span
+              style={{
+                display: "inline-block",
+                width: "100%",
+                textAlign: "center",
+              }}
+            >
+              {branch?.created_by || "-"}
+            </span>
+          ),
+          createdAt: branch?.createdAt ? formatDate(branch?.createdAt) : "-",
+          updatedAt: branch?.updatedAt ? formatDate(branch?.updatedAt) : "-",
+          updated_by: (
+            <span
+              style={{
+                display: "inline-block",
+                width: "100%",
+                textAlign: "center",
+              }}
+            >
+              {branch?.updated_by || "-"}
+            </span>
+          ),
+        };
+      });
+
       setBranchData(transformedData);
     }
   }, [getAllBranch]);
@@ -114,7 +118,7 @@ const Branch = () => {
     setModalType("");
   };
   const handleBranchOpen = (data) => {
-    setSelectedBranch(data);    
+    setSelectedBranch(data);
   };
   const handleReset = () => {
     setIsSearch("");

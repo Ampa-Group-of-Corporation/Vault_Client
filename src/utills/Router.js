@@ -43,6 +43,7 @@ import TransactionEntries from "../pages/Accounts/TransactionEntries";
 import JournalEntries from "../pages/Accounts/JournalEntries";
 import Headers from "../pages/Accounts/Headers";
 import OpeningBal from "../pages/Accounts/Headers/OpeningBal";
+import BranchBank from "../pages/Banking/BranchBank";
 
 const buildPrivateRoute = (path, element, allowedRoles) => ({
   path,
@@ -68,11 +69,11 @@ const Router = () => {
         { path: "/ceo/defaultrate", element: <DeRate /> },
         { path: "/ceo/business", element: <Business /> },
         { path: "/ceo/legalissue", element: <LegalIssue /> },
-        { path: "/banking", element: <Banking /> },
+        // { path: "/banking", element: <Banking /> },
         { path: "/account/transaction", element: <TransactionEntries /> },
         { path: "/account/transaction/savings", element: <JournalEntries /> },
         { path: "/account/headers", element: <Headers /> },
-        { path: "/account/headers/op_balance", element:<OpeningBal />},
+        { path: "/account/headers/op_balance", element: <OpeningBal /> },
         buildPrivateRoute("development/application", <Application />, [
           ...local.development,
           ...local.individual,
@@ -109,7 +110,7 @@ const Router = () => {
           ...local.auction,
           ...local.adminResource,
         ]),
-         buildPrivateRoute("development/SpinWheel", <SpinWheel />, [
+        buildPrivateRoute("development/SpinWheel", <SpinWheel />, [
           ...local.development,
           ...local.individual,
           ...local.collection,
@@ -149,21 +150,21 @@ const Router = () => {
           ...local.development,
           ...local.auction,
           ...local.individual,
-          ...local.bankings
+          ...local.bankings,
         ]),
         buildPrivateRoute("/payment/paid", <PaymentPaid />, [
           ...local.payment,
           ...local.development,
           ...local.auction,
           ...local.individual,
-          ...local.bankings
+          ...local.bankings,
         ]),
         buildPrivateRoute("/payment/surety", <Surety />, [
           ...local.payment,
           ...local.development,
           ...local.auction,
           ...local.individual,
-          ...local.bankings
+          ...local.bankings,
         ]),
         buildPrivateRoute("auction/future", <Future />, [
           ...local.auction,
@@ -188,6 +189,20 @@ const Router = () => {
           ...local.development,
           ...local.suitRecovery,
           ...local.individual,
+        ]),
+        buildPrivateRoute("/banking/banking", <Banking />, [
+          ...local.development,
+          ...local.suitRecovery,
+          ...local.individual,
+          ...local.bankings,
+          ...local.humanResource,
+        ]),
+        buildPrivateRoute("/banking/branchbank", <BranchBank />, [
+          ...local.development,
+          ...local.suitRecovery,
+          ...local.individual,
+          ...local.bankings,
+          ...local.humanResource,
         ]),
         buildPrivateRoute("/hr", <AddEmployee />, [
           ...local.humanResource,

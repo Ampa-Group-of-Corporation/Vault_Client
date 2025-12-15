@@ -62,6 +62,19 @@ const suitRecoveryRoute = [
   },
 ];
 
+const bankingRoute = [
+  {
+    id: 79,
+    route: "/banking",
+    name: "Banking",
+    icon: <RiDeviceRecoverLine />,
+    submenu: [
+      { id: 80, route: "/banking/banking", text: "Banking" },
+      { id: 81, route: "/banking/branchbank", text: "Branch Bank" },
+    ],
+  },
+];
+
 const auctionRoute = [
   {
     id: 58,
@@ -143,7 +156,7 @@ const roleToRouteMap = {
       ...collectionRoute,
       ...suitRecoveryRoute,
       ...auctionRoute,
-      // ...individualRoute,
+      ...bankingRoute,
       ...paymentRoute,
     ],
   },
@@ -171,7 +184,7 @@ const roleToRouteMap = {
     ],
   },
   suitRecoveryRoute: { roles: local.suitRecovery, routes: [...suitRecoveryRoute] },
-  hrRoute: { roles: local.humanResource, routes: [...hrRoute] },
+  hrRoute: { roles: local.humanResource, routes: [...hrRoute,...bankingRoute,] },
   adminRoute: {
     roles: local.adminResource,
     routes: [...adminRoute, ...hrRoute],
@@ -186,7 +199,7 @@ const roleToRouteMap = {
     ],
   },
   accountsRoute: { roles: local.accounts, routes: [] },
-  bankingsRoute: { roles: local.bankings, routes: [...paymentRoute] },
+  bankingsRoute: { roles: local.bankings, routes: [...bankingRoute,...paymentRoute] },
 };
 
 export const navItems = [
@@ -229,12 +242,12 @@ export const navItems = [
       { id: 17, route: "/account/transaction", text: "Transactions" },
     ],
   },
-  {
-    id: 5,
-    route: "/banking",
-    name: "Banking",
-    icon: <AccountBalanceIcon />,
-  },
+  // {
+  //   id: 5,
+  //   route: "/banking",
+  //   name: "Banking",
+  //   icon: <AccountBalanceIcon />,
+  // },
   {
     id: 6,
     route: "/technical",

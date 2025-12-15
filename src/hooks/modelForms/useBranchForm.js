@@ -8,7 +8,7 @@ import {
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 
-export function useBranchForm({ onClose, role, dropDownData }) {
+export function useBranchForm({ onClose, role, dropDownData, selectedData }) {
   const [inputFields, setInputFields] = useState([{ id: 1, value: "" }]);
   const [update, setUpdate] = useState();
   const [branchUpdate, setBranchUpdate] = useState([]);
@@ -163,13 +163,57 @@ export function useBranchForm({ onClose, role, dropDownData }) {
     ]);
   };
 
-  const deleteBankField = (id) => {
-    if (bankFields.length === 1) return;
-    setBankFields(bankFields.filter((item) => item.id !== id));
+
+  const deleteBankField = async (item) => {
+    if (bankFields.length === 1) {
+      toast.error("At least one bank detail required.");
+      return;
+    }
+
+    if (bankFields.length === 1) {
+      setBankFields((prev) => prev.filter((b) => b.id !== item.id));
+      return;
+    }
+
+    try {
+      const response = await dispatch(
+        deleteDynamicResource({
+          resourceType: "deleteBranchBankDetiles",
+          params: {
+            branch_id: selectedData?.branch_id,
+            bank_account_no: item?.bank_account_no,
+          },
+        })
+      );
+
+      if (response?.payload?.data?.status === 200) {
+        setBankFields((prev) => prev.filter((b) => b.id !== item.id));
+        await dispatch(
+          fetchDynamicResource({ resourceType: "getAllBranches" })
+        );
+        onClose(false);
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error("Delete failed!");
+    }
   };
 
+  useEffect(() => {
+    if (selectedData?.bank_details && selectedData.bank_details.length > 0) {
+      const mappedBankFields = selectedData.bank_details.map((bank, index) => ({
+        id: index + 1,
+        bank_name: bank.bank_name || "",
+        bank_account_no: bank.bank_account || "",
+      }));
+      setBankFields(mappedBankFields);
+    } else {
+      setBankFields([{ id: 1, bank_name: "", bank_account_no: "" }]);
+    }
+  }, [selectedData]);
+
   const onSubmitForm = async (param) => {
-    const bankData = bankFields[0];
+    const bankData = bankFields[bankFields.length - 1];
 
     if (!bankData.bank_name.trim() || !bankData.bank_account_no.trim()) {
       return toast.error("Please fill Bank Name and Account No");
@@ -190,9 +234,9 @@ export function useBranchForm({ onClose, role, dropDownData }) {
         })
       );
       if (response?.payload?.data?.status === 200) {
-        // await dispatch(
-        //   fetchDynamicResource({ resourceType: "getAllBranches" })
-        // );
+        await dispatch(
+          fetchDynamicResource({ resourceType: "getAllBranches" })
+        );
         resetForm();
         onClose(false);
         // toast.success("Bank details updated successfully!");

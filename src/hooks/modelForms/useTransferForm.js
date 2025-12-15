@@ -268,6 +268,7 @@ export function useTransferForm({
     ) {
       return handleTransferApproved();
     }
+    onClose();
   };
 
   const handleTransferFormCancel = () => {

@@ -227,10 +227,15 @@ const Application = () => {
     {
       id: 1,
       head: "updatedAt",
-      transform: (e, i) => {
-        return i + 1;
-      },
       change: () => "S.No",
+      transform: (value, index) => {
+        const serialNo = (currentPage - 1) * currentRowPage + index + 1;
+        return (
+          <div onClick={(event) => event.stopPropagation()}>
+            <span>{serialNo}</span>
+          </div>
+        );
+      },
     },
     { id: 1, head: "applicant_id" },
     { id: 2, head: "lot_no" },
