@@ -228,7 +228,11 @@ const Dashboard = () => {
             borderRadius: "0px",
             cursor: "pointer",
           }}
-          onClick={logout}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            logout();
+          }}
         >
           <div style={{ display: "flex", gap: 5, alignItems: "center" }}>
             <LogoutIcon

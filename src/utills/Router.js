@@ -44,6 +44,7 @@ import JournalEntries from "../pages/Accounts/JournalEntries";
 import Headers from "../pages/Accounts/Headers";
 import OpeningBal from "../pages/Accounts/Headers/OpeningBal";
 import BranchBank from "../pages/Banking/BranchBank";
+import PaymentCharge from "../pages/Payment/PaymentCharge";
 
 const buildPrivateRoute = (path, element, allowedRoles) => ({
   path,
@@ -151,6 +152,7 @@ const Router = () => {
           ...local.auction,
           ...local.individual,
           ...local.bankings,
+          ...local.collection
         ]),
         buildPrivateRoute("/payment/paid", <PaymentPaid />, [
           ...local.payment,
@@ -165,6 +167,13 @@ const Router = () => {
           ...local.auction,
           ...local.individual,
           ...local.bankings,
+        ]),
+        buildPrivateRoute("/payment/paymentcharge", <PaymentCharge />, [
+          ...local.payment,
+          ...local.development,
+          ...local.auction,
+          ...local.individual,
+          ...local.bankings
         ]),
         buildPrivateRoute("auction/future", <Future />, [
           ...local.auction,

@@ -1,6 +1,6 @@
 import { Box, Button, Card, Dialog, Grid } from "@mui/material";
 import TableComponent from "../../components/TableComponent";
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { background_color } from "../../utills/style";
 import Loader from "../../components/loader/Loader";
 import ApplicationForm from "../../components/ApplicationForm";
@@ -33,7 +33,7 @@ export default function Paid() {
   const [currentPage, setCurrentPage] = useState(1);
   const [currentRowPage, setCurrentRowPage] = useState(5);
   const [rowsPerPage, setRowsPerPage] = useState(5);
-
+  const gridRef = React.useRef();
   const getAllChits = useSelector((state) =>
     getResourceCode(state, "getAllChits")
   );
@@ -217,6 +217,12 @@ export default function Paid() {
     }));
   };
 
+  useEffect(() => {
+    if (gridRef?.current) {
+      gridRef.current.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [rowsPerPage, currentPage]);
+
   const handleCurrentPage = (currentPage) => {
     setCurrentPage(currentPage);
   };
@@ -347,7 +353,7 @@ export default function Paid() {
   ];
 
   return (
-    <div>
+    <div className="scroll-to-top" ref={gridRef}>
       <Card
         sx={{
           background: background_color,

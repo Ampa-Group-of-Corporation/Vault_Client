@@ -6,7 +6,7 @@ import DateComponent from "../DateComponent";
 import TouchButton from "../Buttons/TouchButton";
 import TextAreaComponent from "../TextAreaComponent";
 import FileUpload from "../FileUpload";
-import moment from "moment";
+import moment, { min } from "moment";
 
 function GroupedChequeForm({
   values,
@@ -33,7 +33,7 @@ function GroupedChequeForm({
     id: `${item.branch_id}`,
     name: `${item.branch}`,
   }));
- console.log(selectedData,"selected data");
+  console.log(selectedData, "selected data");
   return (
     <>
       <Box
@@ -157,13 +157,17 @@ function GroupedChequeForm({
               />
             </Grid>
           )}
-          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+          <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
             <TextAreaComponent
               textAreaLabel={"Message"}
               name={"message"}
               value={values.message || selectedData?.message}
               onChange={onChange}
               error={errors.message}
+              style={{
+                maxHeight: "150px",
+                minHeight: "150px",
+              }}
             />
           </Grid>
         </Grid>
@@ -190,7 +194,7 @@ function GroupedChequeForm({
             <TouchButton
               success
               variant="contained"
-              text={"Save"}
+              text={"Submit"}
               onClick={onSubmit}
               size="small"
               touchStyle={{ padding: "6px 16px" }}

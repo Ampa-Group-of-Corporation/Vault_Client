@@ -27,6 +27,8 @@ const Completed = () => {
   const [winnerDetails, setWinnerdetails] = useState([]);
   const [getAllParticipants, setGetAllParticipants] = useState([]);
   const [rejectedParticipants, setRejectedParticipants] = useState([]);
+  const gridRef = React.useRef();
+
   const getAllChits = async () => {
     try {
       const response = await instance.get("getAllChits");
@@ -186,6 +188,12 @@ const Completed = () => {
     },
     { id: 7, head: "auction_status" },
   ];
+
+  useEffect(() => {
+    if (gridRef?.current) {
+      gridRef.current.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [rowsPerPage, currentPage]);
 
   const handleCurrentPage = (currentPage) => {
     setCurrentPage(currentPage);
@@ -349,97 +357,99 @@ const Completed = () => {
   };
 
   return (
-    <Card sx={{ background: background_color, padding: "12px" }}>
-      <>
-        {!selectedAuctionWinner ? (
-          <>
-            <Grid container spacing={2}>
-              <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
-                <DropDown
-                  isLabel
-                  label={"Chit Id"}
-                  data={chits}
-                  isSearch
-                  value={dropDownValue}
-                  testid="dropdown-component"
-                  onChange={(e) => {
-                    setLoading(true);
-                    if (e.target.value) {
-                      setTimeout(() => {
-                        setLoading(false);
-                        setDropDownValue(e.target.value);
-                      }, 300);
-                    }
-                  }}
-                />
-              </Grid>
-              <Grid
-                item
-                xl={8}
-                lg={8}
-                md={8}
-                sm={12}
-                xs={12}
-                sx={{
-                  display: "flex",
-                  justifyContent: "flex-start",
-                  alignItems: "center",
-                }}
-              >
-                <div style={{ paddingTop: "27px" }}>
-                  <TouchButton
-                    error
-                    variant="contained"
-                    onClick={() => setDropDownValue("")}
-                    text={"Reset"}
+    <div className="scroll-to-top" ref={gridRef}>
+      <Card sx={{ background: background_color, padding: "12px" }}>
+        <>
+          {!selectedAuctionWinner ? (
+            <>
+              <Grid container spacing={2}>
+                <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
+                  <DropDown
+                    isLabel
+                    label={"Chit Id"}
+                    data={chits}
+                    isSearch
+                    value={dropDownValue}
+                    testid="dropdown-component"
+                    onChange={(e) => {
+                      setLoading(true);
+                      if (e.target.value) {
+                        setTimeout(() => {
+                          setLoading(false);
+                          setDropDownValue(e.target.value);
+                        }, 300);
+                      }
+                    }}
                   />
-                </div>
+                </Grid>
+                <Grid
+                  item
+                  xl={8}
+                  lg={8}
+                  md={8}
+                  sm={12}
+                  xs={12}
+                  sx={{
+                    display: "flex",
+                    justifyContent: "flex-start",
+                    alignItems: "center",
+                  }}
+                >
+                  <div style={{ paddingTop: "27px" }}>
+                    <TouchButton
+                      error
+                      variant="contained"
+                      onClick={() => setDropDownValue("")}
+                      text={"Reset"}
+                    />
+                  </div>
+                </Grid>
               </Grid>
-            </Grid>
-            <Box sx={{ paddingTop: "8px" }}>
-              <TableComponent
-                heading={heading}
-                rows={filteredData}
-                openModal
-                selectedData={getSelectedAuctionDetails}
-                getTotalPage={handleCurrentPage}
-                getTotalRowPage={handleCurrentRowPage}
-                onPageChange={handlePageChange}
-                onRowsPerPageChange={handleRowsPerPageChange}
-                initialCurrentPage={currentPage}
-                initialRowsPerPage={rowsPerPage}
-              />
-            </Box>
-          </>
-        ) : (
-          <>
-            <Button
-              variant="outlined"
-              startIcon={<IoIosArrowBack />}
-              sx={{
-                borderColor: "white",
-                color: "white",
-                "&:hover": {
+              <Box sx={{ paddingTop: "8px" }}>
+                <TableComponent
+                  heading={heading}
+                  rows={filteredData}
+                  openModal
+                  selectedData={getSelectedAuctionDetails}
+                  getTotalPage={handleCurrentPage}
+                  getTotalRowPage={handleCurrentRowPage}
+                  onPageChange={handlePageChange}
+                  onRowsPerPageChange={handleRowsPerPageChange}
+                  initialCurrentPage={currentPage}
+                  initialRowsPerPage={rowsPerPage}
+                />
+              </Box>
+            </>
+          ) : (
+            <>
+              <Button
+                variant="outlined"
+                startIcon={<IoIosArrowBack />}
+                sx={{
                   borderColor: "white",
-                },
-              }}
-              onClick={reset}
-            >
-              Back
-            </Button>
-            <ApplicationForm
-              data={auction_details_arr}
-              hoverIndex={hoverIndex}
-              setHoverIndex={setHoverIndex}
-              selectedData={selectedAuctionWinner}
-              modalForm
-              groupedData={groupedValues}
-            />
-          </>
-        )}
-      </>
-      {loading && <Loader />}
-    </Card>
+                  color: "white",
+                  "&:hover": {
+                    borderColor: "white",
+                  },
+                }}
+                onClick={reset}
+              >
+                Back
+              </Button>
+              <ApplicationForm
+                data={auction_details_arr}
+                hoverIndex={hoverIndex}
+                setHoverIndex={setHoverIndex}
+                selectedData={selectedAuctionWinner}
+                modalForm
+                groupedData={groupedValues}
+              />
+            </>
+          )}
+        </>
+        {loading && <Loader />}
+      </Card>
+    </div>
   );
 };
 

@@ -109,6 +109,7 @@ const paymentRoute = [
       { id: 66, route: "/payment/dues", text: "Dues" },
       { id: 67, route: "/payment/paid", text: "Paid" },
       { id: 68, route: "/payment/surety", text: "Surety" },
+      { id: 68, route: "/payment/paymentcharge", text: "Payment Charge" },
     ],
   },
 ];
@@ -165,6 +166,7 @@ const roleToRouteMap = {
     routes: [
       ...developmentRoute,
       ...collectionRoute,
+      ...paymentRoute,
       // ...individualRoute
     ],
   },

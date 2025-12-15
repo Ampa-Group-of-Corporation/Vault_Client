@@ -30,11 +30,10 @@ export default function Surety() {
   const [installment, setIntallment] = useState([]);
   const loading = useSelector((state) => state.resource.loading);
   const [hoverIndex, setHoverIndex] = useState(null);
-  const [modelCreation, setModelCreation] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [currentRowPage, setCurrentRowPage] = useState(5);
   const [rowsPerPage, setRowsPerPage] = useState(5);
-  const [shouldResetForm, setShouldResetForm] = useState(false);
+  const gridRef = useRef();
 
   const getAllChits = useSelector((state) =>
     getResourceCode(state, "getAllChits")
@@ -75,6 +74,12 @@ export default function Surety() {
       searchFilter: searchValue.toLowerCase(),
     }));
   };
+
+  useEffect(() => {
+    if (gridRef?.current) {
+      gridRef.current.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [rowsPerPage, currentPage]);
 
   const handleCurrentPage = (currentPage) => {
     setCurrentPage(currentPage);
@@ -138,10 +143,16 @@ export default function Surety() {
   }, [dispatch, winnerList]);
 
   useEffect(() => {
-    if (!winnerList) {
+    if (!getGroup) {
       dispatch(fetchDynamicResource({ resourceType: "getGroups" }));
     }
-  }, [dispatch, winnerList]);
+  }, [dispatch, getGroup]);
+
+  useEffect(() => {
+    if (!getAllChits) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllChits" }));
+    }
+  }, [dispatch, getAllChits]);
 
   const applicationHeading = [
     { id: 1, head: "branch" },
@@ -332,18 +343,8 @@ export default function Surety() {
     },
   ];
 
-  const handleModalOpen = () => {
-    setShouldResetForm(false);
-    setModelCreation(true);
-  };
-
-  const handleCloseModal = () => {
-    setModelCreation(false);
-    setShouldResetForm(true);
-  };
-
   return (
-    <div>
+    <div className="scroll-to-top" ref={gridRef}>
       <Card
         sx={{
           background: background_color,
@@ -395,11 +396,6 @@ export default function Surety() {
                     }}
                   >
                     <TouchButton error text={"Reset"} onClick={handleReset} />
-                    <TouchButton
-                      success
-                      text={"Payment Charges"}
-                      onClick={handleModalOpen}
-                    />
                   </Box>
                 </Grid>
                 <TableComponent
@@ -451,17 +447,6 @@ export default function Surety() {
               </Box>
             )}
           </Box>
-          <ModalComponent
-            title={"Payment Charges"}
-            open={modelCreation}
-            key={modelCreation ? "open" : "closed"}
-            onClose={handleCloseModal}
-            selectedProp="ChargeFormCreation"
-            width={"650px"}
-            applications={application}
-            shouldResetForm={shouldResetForm}
-            setShouldResetForm={setShouldResetForm}
-          />
         </Grid>
       </Card>
     </div>

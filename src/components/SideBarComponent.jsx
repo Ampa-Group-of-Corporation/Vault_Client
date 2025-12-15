@@ -318,7 +318,11 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
                 </Link>
                 <LogoutIcon
                   style={{ color: "#fff", fontSize: "30px" }}
-                  onClick={logout}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    logout();
+                  }}
                 />
               </div>
             </div>

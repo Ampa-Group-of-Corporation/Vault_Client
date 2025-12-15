@@ -9,7 +9,7 @@ import {
   fetchDynamicResource,
   getResourceCode,
 } from "../../../redux/resourceSlice";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import TableComponent from "../../../components/TableComponent";
 import TouchButton from "../../../components/Buttons/TouchButton";
 import ModalComponent from "../../../components/ModalComponent";
@@ -23,6 +23,86 @@ const dummyHead = [
   { id: 6, head: "account_code" },
 ];
 const dummyData = [
+  {
+    id: 1,
+    account_name: "IOB Bank",
+    branch: "Kancheepuram",
+    report_type: "Balance Sheet",
+    sub_ledger: "Assets",
+    account_code: "AC1001",
+  },
+  {
+    id: 2,
+    account_name: "HDFC Bank",
+    branch: "Chennai",
+    report_type: "Trial Balance",
+    sub_ledger: "Liabilities",
+    account_code: "AC1002",
+  },
+  {
+    id: 3,
+    account_name: "SBI Main",
+    branch: "Madurai",
+    report_type: "Income Statement",
+    sub_ledger: "Revenue",
+    account_code: "AC1003",
+  },
+  {
+    id: 4,
+    account_name: "Axis Bank",
+    branch: "Coimbatore",
+    report_type: "Ledger Summary",
+    sub_ledger: "Expenses",
+    account_code: "AC1004",
+  },
+  {
+    id: 5,
+    account_name: "Canara Bank",
+    branch: "Tiruchy",
+    report_type: "Day Book",
+    sub_ledger: "Capital",
+    account_code: "AC1005",
+  },
+  {
+    id: 1,
+    account_name: "IOB Bank",
+    branch: "Kancheepuram",
+    report_type: "Balance Sheet",
+    sub_ledger: "Assets",
+    account_code: "AC1001",
+  },
+  {
+    id: 2,
+    account_name: "HDFC Bank",
+    branch: "Chennai",
+    report_type: "Trial Balance",
+    sub_ledger: "Liabilities",
+    account_code: "AC1002",
+  },
+  {
+    id: 3,
+    account_name: "SBI Main",
+    branch: "Madurai",
+    report_type: "Income Statement",
+    sub_ledger: "Revenue",
+    account_code: "AC1003",
+  },
+  {
+    id: 4,
+    account_name: "Axis Bank",
+    branch: "Coimbatore",
+    report_type: "Ledger Summary",
+    sub_ledger: "Expenses",
+    account_code: "AC1004",
+  },
+  {
+    id: 5,
+    account_name: "Canara Bank",
+    branch: "Tiruchy",
+    report_type: "Day Book",
+    sub_ledger: "Capital",
+    account_code: "AC1005",
+  },
   {
     id: 1,
     account_name: "IOB Bank",
@@ -83,6 +163,10 @@ export default function Headers() {
   const [isOpen, setIsOpen] = useState(false);
   const [selectedRowData, setSelectedRowData] = useState(null);
   const navigate = useNavigate();
+  const [currentPage, setCurrentPage] = useState(1);
+  const [currentRowPage, setCurrentRowPage] = useState(5);
+  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const gridRef = useRef();
   const getAllBranch = useSelector((state) =>
     getResourceCode(state, "getAllBranches")
   );
@@ -96,6 +180,31 @@ export default function Headers() {
       );
     }
   }, [dispatch, getAllBranch]);
+
+  useEffect(() => {
+    if (gridRef?.current) {
+      gridRef.current.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [rowsPerPage, currentPage]);
+
+  const handleCurrentPage = (currentPage) => {
+    setCurrentPage(currentPage);
+  };
+
+  const handleCurrentRowPage = (currentPage) => {
+    setCurrentRowPage(currentPage);
+  };
+
+  const handlePageChange = (newPage) => {
+    setCurrentPage(newPage);
+    handleCurrentPage(newPage);
+  };
+
+  const handleRowsPerPageChange = (newRowsPerPage) => {
+    setRowsPerPage(newRowsPerPage);
+    setCurrentPage(1);
+    handleCurrentRowPage(newRowsPerPage);
+  };
 
   const handleAll = (e) => {
     const chitId = e.target.value;
@@ -149,7 +258,7 @@ export default function Headers() {
     });
   };
   return (
-    <>
+    <div className="scroll-to-top" ref={gridRef}>
       <Card
         sx={{
           background: background_color,
@@ -215,6 +324,12 @@ export default function Headers() {
               heading={dummyHead}
               rows={filteredData}
               openModal={true}
+              getTotalPage={handleCurrentPage}
+              getTotalRowPage={handleCurrentRowPage}
+              onPageChange={handlePageChange}
+              onRowsPerPageChange={handleRowsPerPageChange}
+              initialCurrentPage={currentPage}
+              initialRowsPerPage={rowsPerPage}
               // loading={loading}
               // selectedData={openApplicationModel}
             />
@@ -231,6 +346,6 @@ export default function Headers() {
         dropDownData={[branchList, dummyAccountTypes]}
         selectedData={selectedRowData}
       />
-    </>
+    </div>
   );
 }

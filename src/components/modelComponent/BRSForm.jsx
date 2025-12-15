@@ -100,7 +100,7 @@ function BRSForm({
               isLabel
               label={"Cheque Number"}
               size={"small"}
-              value={selectedData?.payment_type?.["cheque-trans_no"]}
+              value={selectedData?.payment_type?.payment_details?.["cheque-trans_no"]}
               disabled
             />
           </Grid>
@@ -109,11 +109,11 @@ function BRSForm({
               isLabel
               label={"Deposit Bank"}
               size={"small"}
-              value={selectedData?.payment_type?.deposit_bank}
+              value={selectedData?.payment_type?.payment_details?.deposit_bank}
               disabled
             />
           </Grid>
-          {selectedData?.payment_type?.cheque_status === "Realized" && (
+          {selectedData?.payment_type?.payment_details?.cheque_status === "Realized" && (
             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
               <DropDown
                 isLabel
@@ -123,27 +123,27 @@ function BRSForm({
                 name={"chequeStatus"}
                 value={
                   values?.chequeStatus ||
-                  selectedData?.payment_type?.cheque_status
+                  selectedData?.payment_type?.payment_details?.cheque_status
                 }
                 onChange={onChange}
               />
             </Grid>
           )}
           {["Bounced", "Cleared"].includes(
-            selectedData?.payment_type?.cheque_status
+            selectedData?.payment_type?.payment_details?.cheque_status
           ) && (
             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
               <InputComponent
                 isLabel
                 label={"Cheque Status"}
                 size={"small"}
-                value={selectedData?.payment_type?.cheque_status}
+                value={selectedData?.payment_type?.payment_details?.cheque_status}
                 disabled
               />
             </Grid>
           )}
           {["Bounced", "Cleared"].includes(
-            values?.chequeStatus || selectedData?.payment_type?.cheque_status
+            values?.chequeStatus || selectedData?.payment_type?.payment_details?.cheque_status
           ) && (
             <>
               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -153,7 +153,7 @@ function BRSForm({
                   size={"small"}
                   name={"brsCharge"}
                   value={
-                    values?.brsCharge || selectedData?.payment_type?.brs_charge
+                    values?.brsCharge || selectedData?.payment_type?.payment_details?.brs_charge
                   }
                   onChange={onChange}
                   number
@@ -169,7 +169,7 @@ function BRSForm({
                   data={bouncedReasonList}
                   value={
                     values?.bouncedReason ||
-                    selectedData?.payment_type?.bounced_reason
+                    selectedData?.payment_type?.payment_details?.bounced_reason
                   }
                   onChange={onChange}
                   error={errors.bouncedReason}
@@ -187,7 +187,7 @@ function BRSForm({
                     name={"otherReason"}
                     value={
                       values?.otherReason ||
-                      selectedData?.payment_type?.other_reason
+                      selectedData?.payment_type?.payment_details?.other_reason
                     }
                     onChange={onChange}
                     letter
@@ -204,7 +204,7 @@ function BRSForm({
                   name={"chequeReturnDate"}
                   value={
                     values?.chequeReturnDate ||
-                    selectedData?.payment_type?.cheque_return_date
+                    selectedData?.payment_type?.payment_details?.cheque_return_date
                   }
                   onChange={onChange}
                 />
@@ -224,7 +224,7 @@ function BRSForm({
                   </span>
                 )}
               </Grid>
-              {selectedData?.payment_type?.cheque_status === "Bounced" && (
+              {selectedData?.payment_type?.payment_details?.cheque_status === "Bounced" && (
                 <>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <DropDown
@@ -324,7 +324,7 @@ function BRSForm({
                       name={"collected_date"}
                       value={
                         values?.collected_date ||
-                        selectedData?.payment_type?.collected_date
+                        selectedData?.payment_type?.payment_details?.collected_date
                       }
                       onChange={onChange}
                     />

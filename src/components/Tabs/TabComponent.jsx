@@ -6,6 +6,7 @@ import { Box, useTheme } from "@mui/material";
 import { background_color, btn_color } from "../../utills/style";
 import Cookies from "universal-cookie";
 import { useLocation } from "react-router-dom";
+import { use } from "react";
 
 const AntTabs = styled(Tabs)({
   "& .MuiTabs-indicator": {
@@ -61,44 +62,24 @@ const AntTab = styled((props) => <Tab disableRipple {...props} />)(
   })
 );
 
-const TabComponent = ({ data, setSelected }) => {
+const TabComponent = ({ data, setSelected, selected }) => {
   const cookies = new Cookies();
+  const { pathname } = useLocation();
   const [value, setValue] = useState(() => {
     const cachedValue = cookies.get("selectedValue");
     return cachedValue ? parseInt(cachedValue, 10) : 0;
   });
-  const { pathname } = useLocation();
 
   const handleChange = (event, newValue) => {
     setValue(newValue);
     setSelected(newValue);
     cookies.set("selectedValue", newValue, { maxAge: 3600 });
   };
-  useEffect(() => {
-    const cachedValue = cookies.get("selectedValue");
-    if (cachedValue) {
-      setSelected(parseInt(cachedValue, 10));
-    }
-  }, [value]);
-  // console.log(pathname, "pathame before useeffect");
-  // useEffect(() => {
-  //   if (pathname) {
-  //     cookies.remove("selectedValue");
-  //     setValue(0);
-  //     console.log(pathname, "pathame after useeffect");
-  //   }
-  // }, [pathname]);
-  const isFirstRender = useRef(true);
 
   useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-      return;
-    }
-
     cookies.remove("selectedValue");
     setValue(0);
-    console.log(pathname, "pathname after useeffect");
+    setSelected(0);
   }, [pathname]);
 
   return (

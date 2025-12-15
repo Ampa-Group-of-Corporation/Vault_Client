@@ -35,7 +35,10 @@ const Attributes = () => {
   const getAllAttributes = useSelector((state) =>
     getResourceCode(state, "getAllEmployeeAttributes")
   );
-
+  const [currentPage, setCurrentPage] = useState(1);
+  const [currentRowPage, setCurrentRowPage] = useState(5);
+  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const gridRef = useRef();
   const dispatch = useDispatch();
 
   const cookies = new Cookies();
@@ -50,6 +53,31 @@ const Attributes = () => {
       );
     }
   }, [dispatch, getAllAttributes]);
+
+  useEffect(() => {
+    if (gridRef?.current) {
+      gridRef.current.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [rowsPerPage, currentPage]);
+
+  const handleCurrentPage = (currentPage) => {
+    setCurrentPage(currentPage);
+  };
+
+  const handleCurrentRowPage = (currentPage) => {
+    setCurrentRowPage(currentPage);
+  };
+
+  const handlePageChange = (newPage) => {
+    setCurrentPage(newPage);
+    handleCurrentPage(newPage);
+  };
+
+  const handleRowsPerPageChange = (newRowsPerPage) => {
+    setRowsPerPage(newRowsPerPage);
+    setCurrentPage(1);
+    handleCurrentRowPage(newRowsPerPage);
+  };
 
   const handleModalClose = () => {
     setModelCreation(false);
@@ -251,7 +279,7 @@ const Attributes = () => {
   const filteredgetAttributeList = attributeMapping[label] || [];
 
   return (
-    <div>
+    <div className="scroll-to-top" ref={gridRef}>
       <Card
         sx={{
           background: background_color,
@@ -316,6 +344,12 @@ const Attributes = () => {
             rows={filteredRows}
             loading={loading}
             selectedData
+            getTotalPage={handleCurrentPage}
+            getTotalRowPage={handleCurrentRowPage}
+            onPageChange={handlePageChange}
+            onRowsPerPageChange={handleRowsPerPageChange}
+            initialCurrentPage={currentPage}
+            initialRowsPerPage={rowsPerPage}
           />
         </Box>
         <ModalComponent

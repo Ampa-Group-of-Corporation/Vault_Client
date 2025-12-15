@@ -1,6 +1,6 @@
 import { Box, Card, Grid } from "@mui/material";
 import TableComponent from "../../components/TableComponent";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { background_color } from "../../utills/style";
 import Loader from "../../components/loader/Loader";
 import ModalComponent from "../../components/ModalComponent";
@@ -98,6 +98,9 @@ export default function Banking() {
   const [showForm, setShowForm] = useState(false);
   const [selectedRowData, setSelectedRowData] = useState(null);
   const cookies = new Cookies();
+  const [currentPage, setCurrentPage] = useState(1);
+  const [currentRowPage, setCurrentRowPage] = useState(5);
+  const [rowsPerPage, setRowsPerPage] = useState(5);
   const loading = useSelector((state) => state.resource.loading);
   const getAllChit = useSelector((state) =>
     getResourceCode(state, "getAllChits")
@@ -113,7 +116,7 @@ export default function Banking() {
   const application = useSelector((state) =>
     getResourceCode(state, "getAllApplications")
   );
-
+  const gridRef = useRef();
   const groups = useSelector((state) => getResourceCode(state, "getGroups"));
 
   const dispatch = useDispatch();
@@ -148,6 +151,31 @@ export default function Banking() {
       ...prevState,
       branchFilter: selectValue,
     }));
+  };
+
+  useEffect(() => {
+    if (gridRef?.current) {
+      gridRef.current.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [rowsPerPage, currentPage]);
+
+  const handleCurrentPage = (currentPage) => {
+    setCurrentPage(currentPage);
+  };
+
+  const handleCurrentRowPage = (currentPage) => {
+    setCurrentRowPage(currentPage);
+  };
+
+  const handlePageChange = (newPage) => {
+    setCurrentPage(newPage);
+    handleCurrentPage(newPage);
+  };
+
+  const handleRowsPerPageChange = (newRowsPerPage) => {
+    setRowsPerPage(newRowsPerPage);
+    setCurrentPage(1);
+    handleCurrentRowPage(newRowsPerPage);
   };
 
   const openApplicationModel = (rowData) => {
@@ -210,7 +238,7 @@ export default function Banking() {
     setFilterState({
       chitFilter: "",
       bankFilter: "",
-      branchFilter:""
+      branchFilter: "",
     });
   };
 
@@ -224,7 +252,7 @@ export default function Banking() {
   }));
 
   return (
-    <>
+    <div className="scroll-to-top" ref={gridRef}>
       <Card
         sx={{
           background: background_color,
@@ -255,7 +283,7 @@ export default function Banking() {
                   onChange={handleSelect}
                 />
               </Grid>
-               <Grid item xl={3} lg={3} md={3} sm={3} xs={12}>
+              <Grid item xl={3} lg={3} md={3} sm={3} xs={12}>
                 <DropDown
                   isLabel
                   isSearch
@@ -288,6 +316,12 @@ export default function Banking() {
               openModal={true}
               loading={loading}
               selectedData={openApplicationModel}
+              getTotalPage={handleCurrentPage}
+              getTotalRowPage={handleCurrentRowPage}
+              onPageChange={handlePageChange}
+              onRowsPerPageChange={handleRowsPerPageChange}
+              initialCurrentPage={currentPage}
+              initialRowsPerPage={rowsPerPage}
             />
           </Box>
         </Grid>
@@ -310,6 +344,6 @@ export default function Banking() {
           branchList,
         ]}
       />
-    </>
+    </div>
   );
 }

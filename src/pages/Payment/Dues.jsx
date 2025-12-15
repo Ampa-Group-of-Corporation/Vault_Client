@@ -40,7 +40,7 @@ export default function Dues() {
   const [currentPage, setCurrentPage] = useState(1);
   const [currentRowPage, setCurrentRowPage] = useState(5);
   const [rowsPerPage, setRowsPerPage] = useState(5);
-
+  const gridRef = React.useRef();
   const getAllChits = useSelector(
     (state) => state.resource.globalStore.getAllChits
   );
@@ -89,6 +89,13 @@ export default function Dues() {
       searchFilter: searchValue.toLowerCase(),
     }));
   };
+
+  useEffect(() => {
+    if (gridRef?.current) {
+      gridRef.current.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [rowsPerPage, currentPage]);
+
   const handleCurrentPage = (currentPage) => {
     setCurrentPage(currentPage);
   };
@@ -362,7 +369,7 @@ export default function Dues() {
   ];
 
   return (
-    <div>
+    <div className="scroll-to-top" ref={gridRef}>
       <Card
         sx={{
           background: background_color,

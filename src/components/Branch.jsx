@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Box, Card, Grid } from "@mui/material";
 import { background_color, text_color } from "../utills/style";
 import TableComponent from "./TableComponent";
@@ -14,6 +14,10 @@ const Branch = () => {
   const [modalType, setModalType] = useState("");
   const [selectedBranch, setSelectedBranch] = useState(false);
   const loading = useSelector((state) => state.resource?.loading);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [currentRowPage, setCurrentRowPage] = useState(5);
+  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const gridRef = useRef();
   const getAllBranch = useSelector((state) =>
     getResourceCode(state, "getAllBranches")
   );
@@ -109,6 +113,31 @@ const Branch = () => {
     }
   }, [dispatch, getAllBranch]);
 
+  useEffect(() => {
+    if (gridRef?.current) {
+      gridRef.current.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [rowsPerPage, currentPage]);
+
+  const handleCurrentPage = (currentPage) => {
+    setCurrentPage(currentPage);
+  };
+
+  const handleCurrentRowPage = (currentPage) => {
+    setCurrentRowPage(currentPage);
+  };
+
+  const handlePageChange = (newPage) => {
+    setCurrentPage(newPage);
+    handleCurrentPage(newPage);
+  };
+
+  const handleRowsPerPageChange = (newRowsPerPage) => {
+    setRowsPerPage(newRowsPerPage);
+    setCurrentPage(1);
+    handleCurrentRowPage(newRowsPerPage);
+  };
+
   const handleModalOpen = (type) => {
     setModalType(type);
     setModelCreation(true);
@@ -124,7 +153,7 @@ const Branch = () => {
     setIsSearch("");
   };
   return (
-    <div>
+    <div className="scroll-to-top" ref={gridRef}>
       <Card
         sx={{
           background: background_color,
@@ -190,6 +219,12 @@ const Branch = () => {
             rows={filtredBranch}
             loading={loading}
             selectedData={handleBranchOpen}
+            getTotalPage={handleCurrentPage}
+            getTotalRowPage={handleCurrentRowPage}
+            onPageChange={handlePageChange}
+            onRowsPerPageChange={handleRowsPerPageChange}
+            initialCurrentPage={currentPage}
+            initialRowsPerPage={rowsPerPage}
           />
           <ModalComponent
             title={"Branch Details View"}

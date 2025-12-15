@@ -216,7 +216,7 @@ export function useChargeColForm({ onClose, selectedData, role, onPrint }) {
   } else {
     handleSubmit = null;
   }
-  
+
   let actionLabel;
   if (
     !selectedData?.receipt_no &&
@@ -226,10 +226,12 @@ export function useChargeColForm({ onClose, selectedData, role, onPrint }) {
     actionLabel = "Collect";
   } else if (
     selectedData?.receipt_no &&
+    pathname === "/collection/paid" &&
     (isIndividual
       ? !selectedData?.indiv_charge_approval
       : !selectedData?.payment_charge_approval) &&
-    role === "Senior Manager-Individual"
+    (role === "Senior Manager-Individual" ||
+      role === "General Manager-Individual")
   ) {
     actionLabel = "Approve";
   } else if (selectedData?.receipt_no) {

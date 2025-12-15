@@ -38,7 +38,7 @@ function AccountHeaderForm({
       id: 4,
       name: "Vendor",
       key: "vendor",
-    }
+    },
   ];
   return (
     <>
@@ -85,25 +85,24 @@ function AccountHeaderForm({
               label={"Account Entry Type *"}
               name="account_type"
               data={dropDownData[1]}
-              value={Helpers.transformString(values?.account_type || selectedData?.account_type)}
+              value={Helpers.transformString(
+                values?.account_type || selectedData?.account_type
+              )}
               onChange={onChange}
               validationMessage={errors.account_type}
               error={errors.account_type}
             />
           </Grid>
-          <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <DropDown
               isLabel
-              isSearch
-              label={"Sub Ledger *"}
-              name="sub_ledger"
-              data={formLabel}
-              value={selectedDocuments}
+              label={"Is Bank *"}
+              name="is_bank"
+              data={LocalDatabase.dropdown}
+              value={values?.is_bank || selectedData?.is_bank}
               onChange={onChange}
-              validationMessage={errors.sub_ledger}
-              error={errors.sub_ledger}
-              multiple
-              showCheckbox
+              validationMessage={errors.is_bank}
+              error={errors.is_bank}
             />
           </Grid>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -121,7 +120,6 @@ function AccountHeaderForm({
               container
               sx={{
                 paddingTop: "16px",
-                paddingLeft: "24px",
                 display: "flex",
                 alignItems: "flex-start",
                 gap: "0.5rem",
@@ -198,16 +196,19 @@ function AccountHeaderForm({
               )}
             </Grid>
           </Grid>
-          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+          <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
             <DropDown
               isLabel
-              label={"Is Bank *"}
-              name="is_bank"
-              data={LocalDatabase.dropdown}
-              value={values?.is_bank || selectedData?.is_bank}
+              isSearch
+              label={"Sub Ledger *"}
+              name="sub_ledger"
+              data={formLabel}
+              value={selectedDocuments}
               onChange={onChange}
-              validationMessage={errors.is_bank}
-              error={errors.is_bank}
+              validationMessage={errors.sub_ledger}
+              error={errors.sub_ledger}
+              multiple
+              showCheckbox
             />
           </Grid>
         </Grid>

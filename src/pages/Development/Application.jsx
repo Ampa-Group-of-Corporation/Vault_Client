@@ -867,7 +867,11 @@ const Application = () => {
                 Back
               </Button>
             ) : (
-              <TabComponent data={tabNames} setSelected={setSelected} />
+              <TabComponent
+                data={tabNames}
+                setSelected={setSelected}
+                selected={selected}
+              />
             )}
           </Grid>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>

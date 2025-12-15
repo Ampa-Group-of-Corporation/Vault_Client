@@ -29,6 +29,7 @@ const Proposed = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [currentRowPage, setCurrentRowPage] = useState(5);
   const [rowsPerPage, setRowsPerPage] = useState(5);
+  const gridRef = React.useRef();
 
   const dispatch = useDispatch();
   const getProposedGroup = useSelector((state) =>
@@ -54,6 +55,13 @@ const Proposed = () => {
         : [...prevSelectedIds, id]
     );
   };
+
+  useEffect(() => {
+    if (gridRef?.current) {
+      gridRef.current.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [rowsPerPage, currentPage]);
+
   const handleCurrentPage = (currentPage) => {
     setCurrentPage(currentPage);
   };
@@ -213,7 +221,7 @@ const Proposed = () => {
   };
 
   return (
-    <div>
+     <div className="scroll-to-top" ref={gridRef}>
       <Card sx={{ background: background_color }}>
         <Box>
           <>

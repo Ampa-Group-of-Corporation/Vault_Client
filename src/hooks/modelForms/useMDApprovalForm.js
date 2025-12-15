@@ -124,7 +124,9 @@ export function useMDApprovalForm({
           data: payload,
           successMessage: `MD Consent Form ${
             value ? "approved" : "rejected"
-          } successfully for ${selectedData?.[1] === "Payment" ? "Payment" : "Application"}.`,
+          } successfully for ${
+            selectedData?.[1] === "Payment" ? "Payment" : "Application"
+          }.`,
         })
       );
       if (response.payload?.data?.status === 200) {

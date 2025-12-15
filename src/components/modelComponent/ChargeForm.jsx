@@ -14,6 +14,7 @@ const ChargeForm = ({
   lotList,
   getAllChits,
   errors,
+  selectedData,
 }) => {
   const PaymentTypes = [
     { id: 1, name: "Incidental Charges" },
@@ -24,6 +25,9 @@ const ChargeForm = ({
     { id: 2, name: "Suit Charge" },
   ];
   const { pathname } = useLocation();
+  const chargeValues = selectedData?.[2]?.charge_values
+    ? JSON.parse(selectedData[2].charge_values)
+    : null;
   return (
     <>
       <Box
@@ -46,7 +50,7 @@ const ChargeForm = ({
               isSearch
               name={"chit_id"}
               data={getAllChits}
-              value={values.chit_id}
+              value={values.chit_id || selectedData?.[2]?.chit_id || ""}
               onChange={onChange}
               error={errors.chit_id}
               validationMessage={errors.chit_id ? "Chit Id is Required *" : ""}
@@ -59,7 +63,11 @@ const ChargeForm = ({
               label={"Member Name"}
               data={lotList}
               name={"lot_no"}
-              value={values.lot_no}
+              value={
+                values.lot_no ||
+                selectedData?.[2]?.full_name + selectedData?.[2]?.lot_no ||
+                ""
+              }
               onChange={onChange}
               error={errors.lot_no}
               validationMessage={errors.lot_no ? "Lot No is Required *" : ""}
@@ -71,7 +79,7 @@ const ChargeForm = ({
               isLabel
               size={"small"}
               name={"amount_type"}
-              value={values.amount_type}
+              value={values.amount_type || selectedData?.[2]?.amount_type || ""}
               disabled
             />
           </Grid>
@@ -83,7 +91,7 @@ const ChargeForm = ({
                 pathname === "/individual/charge" ? ChargesTypes : PaymentTypes
               }
               name={"charge_type"}
-              value={values.charge_type}
+              value={values.charge_type || selectedData?.[2]?.charge_type || ""}
               onChange={onChange}
               error={errors.charge_type}
               validationMessage={
@@ -120,7 +128,11 @@ const ChargeForm = ({
                       isLabel
                       size={"small"}
                       name={"arbitration_fee"}
-                      value={values.arbitration_fee}
+                      value={
+                        values.arbitration_fee ||
+                        selectedData?.[2]?.arbitration_fee ||
+                        ""
+                      }
                       onChange={onChange}
                       errorMessage={
                         errors.arbitration_fee
@@ -135,7 +147,11 @@ const ChargeForm = ({
                       isLabel
                       size={"small"}
                       name={"advocate_fee"}
-                      value={values.advocate_fee}
+                      value={
+                        values.advocate_fee ||
+                        selectedData?.[2]?.advocate_fee ||
+                        ""
+                      }
                       onChange={onChange}
                       errorMessage={
                         errors.advocate_fee ? "Advocate Fee is Required *" : ""
@@ -159,7 +175,7 @@ const ChargeForm = ({
                 isLabel
                 size={"small"}
                 name={"basic_amt"}
-                value={values.basic_amt}
+                value={values.basic_amt || chargeValues?.basic_amt || ""}
                 onChange={onChange}
                 number
                 errorMessage={
@@ -171,7 +187,7 @@ const ChargeForm = ({
                 isLabel
                 size={"small"}
                 name={"gst_amt"}
-                value={values.gst_amt}
+                value={values.gst_amt || chargeValues?.gst_amt || ""}
                 onChange={onChange}
                 number
                 errorMessage={errors.gst_amt ? "GST Amount is Required *" : ""}
@@ -181,7 +197,10 @@ const ChargeForm = ({
                 isLabel
                 size={"small"}
                 name={"total_amt"}
-                value={Number(values.basic_amt) + Number(values.gst_amt)}
+                value={
+                  Number(values.basic_amt || chargeValues?.basic_amt) +
+                  Number(values.gst_amt || chargeValues?.gst_amt)
+                }
                 disabled
               />
             </div>
@@ -201,7 +220,7 @@ const ChargeForm = ({
                     color: "#b1d0e0",
                   }}
                 >
-                  {values.is_igst
+                  {values.is_igst || chargeValues?.igst_amt
                     ? "[ Include IGST ]"
                     : "[ Include SGST / CGST ]"}
                 </p>
@@ -216,7 +235,7 @@ const ChargeForm = ({
                 <Checkbox
                   sx={{ color: "white" }}
                   name="is_igst"
-                  checked={values.is_igst}
+                  checked={values.is_igst || chargeValues?.igst_amt || false}
                   onChange={onChange}
                   size="small"
                 />
@@ -235,41 +254,45 @@ const ChargeForm = ({
             <TextAreaComponent
               textAreaLabel={"Comment"}
               name={"comments"}
-              value={values.comments}
+              value={
+                values.comments || selectedData?.[2]?.cashier_comment || ""
+              }
               onChange={onChange}
               error={errors.comments ? "Comment is Required *" : ""}
             />
           </Grid>
         </Grid>
       </Box>
-      <Grid item xl={12}>
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            flexWrap: "wrap",
-            padding: "0.3rem 0px",
-            marginTop: "2rem",
-          }}
-        >
-          <TouchButton
-            text={"Cancel"}
-            error
-            onClick={onCancel}
-            size="small"
-            touchStyle={{ padding: "6px 16px" }}
-          />
-          <TouchButton
-            success
-            variant="contained"
-            text={"Save"}
-            onClick={onSubmit}
-            size="small"
-            touchStyle={{ padding: "6px 16px" }}
-          />
-        </Box>
-      </Grid>
+      {!selectedData?.[2]?.charge_type && (
+        <Grid item xl={12}>
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              flexWrap: "wrap",
+              padding: "0.3rem 0px",
+              marginTop: "2rem",
+            }}
+          >
+            <TouchButton
+              text={"Cancel"}
+              error
+              onClick={onCancel}
+              size="small"
+              touchStyle={{ padding: "6px 16px" }}
+            />
+            <TouchButton
+              success
+              variant="contained"
+              text={"Save"}
+              onClick={onSubmit}
+              size="small"
+              touchStyle={{ padding: "6px 16px" }}
+            />
+          </Box>
+        </Grid>
+      )}
     </>
   );
 };
