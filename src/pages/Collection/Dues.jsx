@@ -78,6 +78,8 @@ export default function Dues() {
     getResourceCode(state, "getAllBranches")
   );
 
+  const getGroup = useSelector((state) => getResourceCode(state, "getGroups"));
+  const [rocNumber, getRocNumber] = useState(null);
   const getAllChits = useSelector(
     (state) => state.resource.globalStore.getAllChits
   );
@@ -183,6 +185,12 @@ export default function Dues() {
     }
   }, [dispatch, BankDetails]);
 
+  useEffect(() => {
+    if (!getGroup) {
+      dispatch(fetchDynamicResource({ resourceType: "getGroups" }));
+    }
+  }, [dispatch, getGroup]);
+
   const branch = cookies.get("branch");
 
   const allBankDetails =
@@ -202,13 +210,16 @@ export default function Dues() {
     if (rowData?.applicant_id) {
       getInstaments(rowData.applicant_id);
     }
+    getRocNumber(
+      getGroup?.find((item) => item.chit_id === rowData?.chit_id)?.rocDetails[0]
+        ?.pso_no
+    );
     const isWinner = application?.find(
       (app) => app.applicant_id === rowData?.applicant_id
     )?.is_auction_winner;
     setIsWinner(isWinner);
     setSelectedBulk(false);
   };
-
   useEffect(() => {
     if (!application) {
       dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
@@ -439,6 +450,16 @@ export default function Dues() {
     payments = [],
   } = getAllCheques?.data || {};
   const allChequesList = [...individuals, ...installments, ...payments];
+  const createPayments = paymentCharges?.data?.filter(
+    (item) =>
+      item.payment_charge_status === "Property Advocate Charges Created" ||
+      item.payment_charge_status === "Incidental Charges Created"
+  );
+  const createIndividualCharges = individualCharge?.data?.filter(
+    (item) =>
+      item.indiv_charge_status === "Notice Charge Created" ||
+      item.indiv_charge_status === "Suit Charge Created"
+  );
   const filteredData = (() => {
     switch (selected) {
       case 0:
@@ -452,7 +473,7 @@ export default function Dues() {
           basePaidinstallments.filter((item) => item.ins_no !== 0)
         ); // Subscription
       case 3:
-        return filterBySearch(paymentCharges?.data); // Payment Charges
+        return filterBySearch(createPayments); // Payment Charges
       case 4:
         return filterBySearch(
           allChequesList?.filter(
@@ -460,7 +481,7 @@ export default function Dues() {
           )
         ); // BRS
       case 5:
-        return filterBySearch(individualCharge?.data); // individualCharges
+        return filterBySearch(createIndividualCharges); // individualCharges
       case 6:
         return getAllCombineCheque?.data;
       default:
@@ -592,7 +613,6 @@ export default function Dues() {
       name: "records",
     },
   ];
-
   const handleCollectReceipt = async (receiptData, options = {}) => {
     setIsGenerating(true);
     try {
@@ -609,7 +629,6 @@ export default function Dues() {
       setModalOpen(false);
     }
   };
-
   return (
     <div className="scroll-to-top" ref={gridRef}>
       {isGenerating && <Loader />}
@@ -624,7 +643,7 @@ export default function Dues() {
           <Box>
             {!DueShowForm && (
               <Box>
-                <TabComponent data={tableHeading} setSelected={setSelected} />
+                <TabComponent data={tableHeading} setSelected={setSelected} selected={selected}/>
                 <Grid
                   container
                   spacing={2}
@@ -676,7 +695,7 @@ export default function Dues() {
                     >
                       <TouchButton
                         success
-                        text={"Add Grouped Chit"}
+                        text={"Add Grouped Cheque"}
                         onClick={openGroupChits}
                       />
                     </Box>
@@ -766,6 +785,8 @@ export default function Dues() {
                   bankingList={bankList}
                   excessAmount={installment?.excess_amount}
                   setShowForm={setDueShowForm}
+                  onPrint={handleCollectReceipt}
+                  rocNo={rocNumber}
                 />
               </Box>
             )}
@@ -793,6 +814,7 @@ export default function Dues() {
             : "Grouped Chits"
         }
         width={"600px"}
+        height={modalType === "GroupedChits" && "auto"}
         applications={application}
         dropDownData={[local.checkStatus, getAllBranch]}
       />

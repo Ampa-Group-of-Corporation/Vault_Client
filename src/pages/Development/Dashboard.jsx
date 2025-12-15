@@ -39,7 +39,10 @@ const Dashboard = () => {
   const dispatch = useDispatch();
   const loadingRedux = useSelector((state) => state.resource.loading);
   const getGroups = useSelector((state) => getResourceCode(state, "getGroups"));
-
+  const gridRef = React.useRef();
+  const [currentPage, setCurrentPage] = useState(1);
+  const [currentRowPage, setCurrentRowPage] = useState(5);
+  const [rowsPerPage, setRowsPerPage] = useState(5);
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
 
@@ -189,6 +192,29 @@ const Dashboard = () => {
     }
   }, [dispatch, getGroups]);
 
+  useEffect(() => {
+    if (gridRef?.current) {
+      gridRef.current.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [rowsPerPage, currentPage]);
+
+  const handleCurrentPage = (currentPage) => {
+    setCurrentPage(currentPage);
+  };
+  const handleCurrentRowPage = (currentPage) => {
+    setCurrentRowPage(currentPage);
+  };
+  const handlePageChange = (newPage) => {
+    setCurrentPage(newPage);
+    handleCurrentPage(newPage);
+  };
+
+  const handleRowsPerPageChange = (newRowsPerPage) => {
+    setRowsPerPage(newRowsPerPage);
+    setCurrentPage(1);
+    handleCurrentRowPage(newRowsPerPage);
+  };
+
   const date = selectedDate
     ? moment(selectedDate?.target?.value).format("DD-MM-YYYY")
     : selectedDate;
@@ -315,7 +341,7 @@ const Dashboard = () => {
   ];
 
   return (
-    <div>
+    <div className="scroll-to-top" ref={gridRef}>
       <Card sx={{ background: background_color }}>
         <Box>
           <Grid container spacing={2} p={1}>
@@ -370,6 +396,12 @@ const Dashboard = () => {
               loading={loadingRedux}
               selectedData={(e) => handleAdminOpen(e)}
               openModal
+              getTotalPage={handleCurrentPage}
+              getTotalRowPage={handleCurrentRowPage}
+              onPageChange={handlePageChange}
+              onRowsPerPageChange={handleRowsPerPageChange}
+              initialCurrentPage={currentPage}
+              initialRowsPerPage={rowsPerPage}
             />
           </Box>
           <ModalComponent

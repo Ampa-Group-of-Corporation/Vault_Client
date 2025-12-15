@@ -3,16 +3,10 @@ import {
   createDynamicResource,
   fetchDynamicResource,
 } from "../../redux/resourceSlice";
-import Swal from "sweetalert2";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Helpers from "../../utills/Helpers";
 
-export function useChargeForm({
-  applications,
-  onClose,
-  shouldResetForm,
-  setShouldResetForm,
-}) {
+export function useChargeForm({ applications, onClose, selectedData }) {
   const initialPaymentDetails = {
     chit_id: "",
     lot_no: "",
@@ -38,15 +32,6 @@ export function useChargeForm({
     setLotList([]);
     setErrorValidation({});
   };
-
-  useEffect(() => {
-    if (shouldResetForm) {
-      resetForm();
-      if (setShouldResetForm) {
-        setShouldResetForm(false);
-      }
-    }
-  }, [shouldResetForm, setShouldResetForm]);
 
   function removeId(str) {
     return str.match(/\(([^)]+)\)/)?.[1];
@@ -83,8 +68,14 @@ export function useChargeForm({
           name: `${application.full_name} (${application.lot_no})`,
         })
       );
-
-      setLotList(applicantOptions);
+      const winnerNamesSet = new Set(
+        selectedData?.[1]?.map((winner) => winner.full_name) || []
+      );
+      const winningApplicants = applicantOptions?.filter((applicant) => {
+        const applicantName = removeName(applicant.name);
+        return winnerNamesSet.has(applicantName);
+      });
+      setLotList(winningApplicants);
       setpaymentValue((prev) => ({
         ...prev,
         chit_id: selectedChitId,
@@ -133,7 +124,6 @@ export function useChargeForm({
       full_name: removeName(paymentValue?.lot_no),
       amount_type: "Charges",
       comments: paymentValue.comments,
-      ...(isBasicCharge && { is_igst: paymentValue.is_igst }),
       charge_type:
         paymentValue.charge_type === "P/V Advocate Charge"
           ? "Property Advocate Charges"
@@ -144,6 +134,7 @@ export function useChargeForm({
             gst_amt: Number(paymentValue.gst_amt),
             total_amt:
               Number(paymentValue.basic_amt) + Number(paymentValue.gst_amt),
+            is_igst: paymentValue.is_igst,
           }
         : {
             arbitration_fee: Number(paymentValue.arbitration_fee),

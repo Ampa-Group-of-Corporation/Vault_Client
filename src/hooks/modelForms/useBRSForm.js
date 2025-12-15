@@ -8,12 +8,14 @@ import Helpers from "../../utills/Helpers";
 
 export function useBRSForm({ onClose, selectedData, role, onPrint }) {
   const initialChequeDetails = {
-    chequeStatus: selectedData?.payment_type?.cheque_status || "",
+    chequeStatus:
+      selectedData?.payment_type?.payment_details?.cheque_status || "",
     brsCharge: "",
     bouncedReason: "",
     otherReason: "",
     chequeReturnDate: "",
-    ...(selectedData?.payment_type?.cheque_status === "Bounced" && {
+    ...(selectedData?.payment_type?.payment_details?.cheque_status ===
+      "Bounced" && {
       collected_date: "",
     }),
     mode_of_payment: "",
@@ -119,12 +121,14 @@ export function useBRSForm({ onClose, selectedData, role, onPrint }) {
       mode_of_payment: chequeValues?.mode_of_payment,
       ...(chequeValues?.mode_of_payment !== "Cash" && {
         payment_type: {
-          deposit_bank: chequeValues?.deposit_bank,
-          "cheque-trans_no": chequeValues["cheque-trans_no"],
-          "cheque-trans_date": chequeValues["cheque-trans_date"],
-          ...(chequeValues?.mode_of_payment === "Cheque" && {
-            source_bank: chequeValues?.source_bank,
-          }),
+          payment_details: {
+            deposit_bank: chequeValues?.deposit_bank,
+            "cheque-trans_no": chequeValues["cheque-trans_no"],
+            "cheque-trans_date": chequeValues["cheque-trans_date"],
+            ...(chequeValues?.mode_of_payment === "Cheque" && {
+              source_bank: chequeValues?.source_bank,
+            }),
+          },
         },
       }),
     };
@@ -152,7 +156,7 @@ export function useBRSForm({ onClose, selectedData, role, onPrint }) {
   const approveCheque = async () => {
     if (
       !selectedData?.applicant_id &&
-      !selectedData?.payment_type?.linked_receipt_no
+      !selectedData?.payment_type?.payment_details?.linked_receipt_no
     ) {
       Helpers.notifyError("Missing applicant ID or linked receipt number");
       return;
@@ -165,7 +169,8 @@ export function useBRSForm({ onClose, selectedData, role, onPrint }) {
         updateDynamicResource({
           resourceType: "approveBrsCharge",
           params: {
-            linked_receipt_no: selectedData?.payment_type?.linked_receipt_no,
+            linked_receipt_no:
+              selectedData?.payment_type?.payment_details?.linked_receipt_no,
             applicant_id: selectedData?.applicant_id,
           },
           data: payload,
@@ -188,8 +193,9 @@ export function useBRSForm({ onClose, selectedData, role, onPrint }) {
     onClose();
   };
   const chequeStatus = (
-    selectedData?.payment_type?.cheque_status || ""
+    selectedData?.payment_type?.payment_details?.cheque_status || ""
   ).toLowerCase();
+  const isIndividual = role === "Senior Manager-Individual";
   const isBM = role === "Branch Manager-Collection";
   const isCashier = role === "Cashier-Collection";
   const canAct = isBM || isCashier;
@@ -198,8 +204,8 @@ export function useBRSForm({ onClose, selectedData, role, onPrint }) {
     chequeStatus === "realized" && canAct
       ? handleUpdateCheques
       : chequeStatus === "cleared" &&
-        isBM &&
-        !selectedData?.payment_type?.brs_charge_approval
+        isIndividual &&
+        !selectedData?.payment_type?.payment_details?.brs_charge_approval
       ? approveCheque
       : chequeStatus === "bounced" && canAct
       ? handleClearCheque
@@ -214,7 +220,7 @@ export function useBRSForm({ onClose, selectedData, role, onPrint }) {
       ? "Collect"
       : chequeStatus === "cleared" &&
         isBM &&
-        !selectedData?.payment_type?.brs_charge_approval
+        !selectedData?.payment_type?.payment_details?.brs_charge_approval
       ? "Approve"
       : chequeStatus !== "realized"
       ? "Print"

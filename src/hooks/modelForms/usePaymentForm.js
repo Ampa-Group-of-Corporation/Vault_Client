@@ -15,6 +15,7 @@ export function usePaymentForm({ onClose, selectedData, setShowForm, role }) {
     cheque_no: selectedData?.cheque_no || "",
     cheque_date: selectedData?.cheque_date || "",
     paying_amount: selectedData?.paying_amount || "",
+    cheque_issued_date: selectedData?.cheque_issued_date || "",
     is_cheque_handed:
       selectedData?.is_cheque_handed === true ? "yes" : "no" || "no",
   };
@@ -36,7 +37,6 @@ export function usePaymentForm({ onClose, selectedData, setShowForm, role }) {
       return updatedErrors;
     });
   };
-
   const handleSubmitPayment = async () => {
     const payload = {
       trans_date: paymentValue?.trans_date,
@@ -49,7 +49,6 @@ export function usePaymentForm({ onClose, selectedData, setShowForm, role }) {
       paying_amount:
         (selectedData?.prize_amount ?? 0) -
         ((selectedData?.company_commission * 18) / 100 ?? 0),
-      is_cheque_handed: paymentValue?.is_cheque_handed === "no" ? false : true,
     };
     const { isValid, errorValidation } = Helpers.validateAllFields(payload);
     if (!isValid) {
@@ -66,7 +65,7 @@ export function usePaymentForm({ onClose, selectedData, setShowForm, role }) {
           data: payload,
         })
       );
-      if (response.payload.data.status === 201) {
+      if (response.payload.data.status === 200) {
         await dispatch(
           fetchDynamicResource({
             resourceType: "getAllApplications",
@@ -87,10 +86,30 @@ export function usePaymentForm({ onClose, selectedData, setShowForm, role }) {
   };
 
   const handleUpdatePayment = async () => {
+    const prevPaymentValues = {
+      ...(selectedData?.mode_of_pay === "Prize Money Adjustment" && {
+        paying_amount: paymentValue?.paying_amount,
+        trans_date: paymentValue?.trans_date,
+        mode_of_pay: paymentValue?.mode_of_pay,
+      }),
+      ...(selectedData?.mode_of_pay !== "Prize Money Adjustment" && {
+        ...paymentValue,
+      }),
+    };
     const payload = {
-      ...paymentValue,
+      ...prevPaymentValues,
+      cheque_issued_date: paymentValue?.cheque_issued_date,
       is_cheque_handed: paymentValue?.is_cheque_handed === "yes" ? true : false,
     };
+    if (paymentValue?.is_cheque_handed === "no") {
+      Helpers.notifyInfo("Please set Cheque Handover to Yes.");
+      return;
+    }
+    const { isValid, errorValidation } = Helpers.validateAllFields(payload);
+    if (!isValid) {
+      setErrorValidation(errorValidation);
+      return;
+    }
     try {
       const response = await dispatch(
         updateDynamicResource({
@@ -175,7 +194,7 @@ export function usePaymentForm({ onClose, selectedData, setShowForm, role }) {
   let handleSubmit;
   if (
     selectedData?.trans_id &&
-    (role === "Assistant Manager-Payment" || role === "Associates-Payment")
+    (role === "Cashier-Collection" || role === "Branch Manager-Collection")
   ) {
     handleSubmit = handleUpdatePayment;
   } else if (
@@ -191,9 +210,9 @@ export function usePaymentForm({ onClose, selectedData, setShowForm, role }) {
   }
   let actionLabel;
   if (
-    selectedData?.trans_id &&
-    (role === "Assistant Manager-Payment" || role === "Associates-Payment") &&
-    !selectedData?.payment_first_approval
+     selectedData?.trans_id &&
+     !selectedData?.is_cheque_handed &&
+    (role === "Cashier-Collection" || role === "Branch Manager-Collection")
   ) {
     actionLabel = "Update";
   } else if (
@@ -207,6 +226,7 @@ export function usePaymentForm({ onClose, selectedData, setShowForm, role }) {
   ) {
     actionLabel = "Final Approval";
   } else if (
+    !selectedData?.trans_id &&
     role === "Assistant Manager-Payment" ||
     role === "Associates-Payment"
   ) {
@@ -221,6 +241,6 @@ export function usePaymentForm({ onClose, selectedData, setShowForm, role }) {
     handlePaymentChanges,
     handleSubmit,
     handlePaymentCancel,
-    errorValidation
+    errorValidation,
   };
 }

@@ -61,8 +61,6 @@ const ModalComponent = ({
   label,
   previewPages,
   setShowPreview,
-  shouldResetForm,
-  setShouldResetForm,
 }) => {
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
@@ -91,8 +89,6 @@ const ModalComponent = ({
     role,
     selectedData,
     applications,
-    shouldResetForm,
-    setShouldResetForm,
   });
   const proposedForm = useProposedForm({ onClose, update });
   const paymentForm = usePaymentForm({
@@ -135,9 +131,6 @@ const ModalComponent = ({
   const [chitId, setChitId] = useState("");
   const [chitDetails, setChitDetails] = useState(null);
   const [currentPage, setCurrentPage] = useState(0);
-  const getAllChits = useSelector((state) =>
-    getResourceCode(state, "getAllChits")
-  );
 
   useEffect(() => {
     setChitId("");
@@ -292,6 +285,7 @@ const ModalComponent = ({
         onCancel={paymentForm.handlePaymentCancel}
         selectedData={selectedData}
         errors={paymentForm.errorValidation}
+        role={role}
       />
     );
   } else if (selectedProp === "BRSChargeCreation") {
@@ -513,6 +507,7 @@ const ModalComponent = ({
         onApprove={mdApprovalForm.handleCeoApproval}
         errors={mdApprovalForm.errorValidation}
         label={label}
+        role={role}
       />
     );
   } else if (selectedProp === "branchCrudOperations") {
@@ -582,12 +577,13 @@ const ModalComponent = ({
       <ChargeForm
         values={chargeForm.paymentValue}
         lotList={chargeForm.lotList}
-        getAllChits={getAllChits}
+        getAllChits={selectedData?.[0]}
         customHeight={customHeight}
         onChange={chargeForm.handlePaymentChanges}
         onSubmit={chargeForm.handleChargeSubmit}
         onCancel={chargeForm.handleCancel}
         errors={chargeForm.errorValidation}
+        selectedData={selectedData}
       />
     );
   } else if (selectedProp === "proposedCreation") {

@@ -64,6 +64,7 @@ const app_transfer_head = [
     change: () => "Ins No",
   },
   { id: 7, head: "total_ins_due", change: () => "Ins Due" },
+  { id: 7, head: "mode_of_payment" },
   {
     id: 8,
     head: "installments",
@@ -1175,6 +1176,9 @@ export default function Paid() {
     (state) => state.resource.globalStore.getAllApplications
   );
 
+  const getGroup = useSelector((state) => getResourceCode(state, "getGroups"));
+  const [rocNumber, getRocNumber] = useState(null);
+
   const paymentCharges = useSelector((state) =>
     getResourceCode(state, "getAllPaymentCharges")
   );
@@ -1244,17 +1248,23 @@ export default function Paid() {
     }
   }, [dispatch, getAllCheques]);
 
+  useEffect(() => {
+    if (!getGroup) {
+      dispatch(fetchDynamicResource({ resourceType: "getGroups" }));
+    }
+  }, [dispatch, getGroup]);
+
   const basePaidinstallments = getPaid?.collections || [];
-  const paymentChargeList =
-    paymentCharges?.data?.filter(
-      (item) => item.is_payment_charge_paid === true
-    ) || [];
-
-  const individualChargeList =
-    individualCharge?.data?.filter(
-      (item) => item.is_indiv_charge_paid === true
-    ) || [];
-
+  const collectedPaymentCharges = paymentCharges?.data?.filter(
+    (item) =>
+      item.payment_charge_status === "Payment Charges Collected" ||
+      item.payment_charge_status === "Payment Charges Approved"
+  );
+  const collectedIndividualCharges = individualCharge?.data?.filter(
+    (item) =>
+      item.indiv_charge_status === "Individual Charges Collected" ||
+      item.indiv_charge_status === "Individual Charges Approved"
+  );
   const {
     individuals = [],
     installments = [],
@@ -1305,15 +1315,15 @@ export default function Paid() {
       case 2:
         return filterBySearch(subScribtion); // Subscription
       case 3:
-        return filterBySearch(paymentChargeList); // Payment Charges
+        return filterBySearch(collectedPaymentCharges); // Payment Charges
       case 4:
         return filterBySearch(
           allChequesList?.filter(
-            (item) => item.payment_type.cheque_status !== "Bounced"
+            (item) => item?.payment_type?.cheque_status !== "Bounced"
           )
         ); // BRS
       case 5:
-        return filterBySearch(individualChargeList); // Individual Charges
+        return filterBySearch(collectedIndividualCharges); // Individual Charges
       default:
         return [];
     }
@@ -1375,6 +1385,10 @@ export default function Paid() {
   const openApplicationModel = (rowData) => {
     setSelectedRowData(rowData);
     setPaidShowForm(true);
+    getRocNumber(
+      getGroup?.find((item) => item.chit_id === rowData?.chit_id)?.rocDetails[0]
+        ?.pso_no
+    );
   };
   const closeModal = () => {
     setModalOpen(false);
@@ -1540,10 +1554,7 @@ export default function Paid() {
           <Box>
             {!PaidShowForm && (
               <Box>
-                <TabComponent
-                  data={tableHeading}
-                  setSelected={setSelected}
-                />
+                <TabComponent data={tableHeading} setSelected={setSelected} selected={selected}/>
                 <Grid
                   container
                   spacing={2}
@@ -1657,6 +1668,7 @@ export default function Paid() {
                   updateData={updateData}
                   setShowForm={setPaidShowForm}
                   onPrint={handleCollectReceipt}
+                  rocNo={rocNumber}
                   // onPrint={handleFutureCloseSummary}
                   // onPrint={handleDownloadLedger}
                   // onPreview={handlePreview}

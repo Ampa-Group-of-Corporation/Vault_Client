@@ -14,8 +14,10 @@ const modeOfPaymented = [
 ];
 
 const defaultChequeBank = [
-  { id: 3, name: "98789876BankofBaruda" },
-  { id: 5, name: "Prize Money Adjustment" },
+  { id: 3, name: "SBI" },
+  { id: 5, name: "CUB" },
+  { id: 3, name: "IOB" },
+  { id: 5, name: "KVB" },
 ];
 
 const PaymentForm = ({
@@ -27,6 +29,7 @@ const PaymentForm = ({
   Label,
   selectedData,
   errors,
+  role,
 }) => {
   return (
     <>
@@ -150,16 +153,53 @@ const PaymentForm = ({
               disabled
             />
           </Grid>
-          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-            <DropDown
-              isLabel
-              label={"Cheque Hand Over"}
-              data={local.dropdown}
-              name="is_cheque_handed"
-              value={values?.is_cheque_handed}
-              onChange={onChange}
-            />
-          </Grid>
+          {selectedData?.trans_id &&
+            [
+              "Cashier-Collection",
+              "Branch Manager-Collection",
+              "General Manager-Payment",
+              "Senior Manager-Payment",
+            ].includes(role) && (
+              <>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <DropDown
+                    isLabel
+                    label={"Cheque Hand Over"}
+                    data={local.dropdown}
+                    name="is_cheque_handed"
+                    value={values?.is_cheque_handed}
+                    onChange={onChange}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <DateComponent
+                    isLabel
+                    label={"Cheque/Issue Date"}
+                    name={"cheque_issued_date"}
+                    value={
+                      values?.cheque_issued_date ||
+                      selectedData?.cheque_issued_date
+                    }
+                    onChange={onChange}
+                  />
+                  {errors.cheque_issued_date && (
+                    <span
+                      style={{
+                        color: "#f3de05",
+                        margin: 0,
+                        letterSpacing: 1.5,
+                        fontSize: 10,
+                        fontWeight: 600,
+                        fontFamily: "Garet",
+                        lineHeight: 1,
+                      }}
+                    >
+                      Cheque Issue Date is Required *
+                    </span>
+                  )}
+                </Grid>
+              </>
+            )}
         </Grid>
       </Box>
       {Boolean(Label) && (

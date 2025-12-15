@@ -181,7 +181,7 @@ const FileUpload = ({
               style={{
                 margin: 5,
                 color: text_color,
-                fontSize: 15,
+                fontSize: 14,
                 fontWeight: 600,
               }}
             >

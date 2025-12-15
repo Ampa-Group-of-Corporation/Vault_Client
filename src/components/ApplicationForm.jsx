@@ -134,6 +134,7 @@ const ApplicationForm = ({
   showPreview,
   getGroup,
   bankingList,
+  rocNo,
 }) => {
   const [selected, setSelected] = useState(data[0].name);
   const [sliderValue, setSliderValue] = useState([0, 35]);
@@ -211,6 +212,7 @@ const ApplicationForm = ({
   const getAllChits = useSelector((state) =>
     getResourceCode(state, "getAllChits")
   );
+
   const [isAddTaxDetailsOpen, setIsAddTaxDetailsOpen] = useState(false);
   const { id } = useParams();
   const dispatch = useDispatch();
@@ -2820,7 +2822,6 @@ const ApplicationForm = ({
       Helpers.notifyError(e);
     }
   };
-
   const handlePaidFirstApproval = async () => {
     if (role !== "General Manager-Individual") {
       Swal.fire({
@@ -3669,6 +3670,12 @@ const ApplicationForm = ({
   };
 
   const handleCompletePayment = async () => {
+    if (editApplication?.payment_status !== "Payment Completed") {
+      Helpers.notifyError(
+        "Cannot update payment. Please set Payment Status → Payment Completed."
+      );
+      return;
+    }
     const payload = {
       withdrawan_date: editApplication?.withdrawan_date,
       payment_status: editApplication?.payment_status,
@@ -5766,6 +5773,7 @@ const ApplicationForm = ({
                               value={finalPaymentSurety?.document_holder}
                               size={"small"}
                               onChange={handleFinalSurety}
+                              letter
                             />
                           </Grid>
                           {isRegistered && (
@@ -7504,6 +7512,7 @@ const ApplicationForm = ({
                               }
                               size="small"
                               onChange={handleChangeFinalSurety}
+                              letter
                             />
                           </Grid>
 
@@ -9344,6 +9353,7 @@ const ApplicationForm = ({
                       ) : [
                           "Assistant Manager-Payment",
                           "Associates-Payment",
+                          "General Manager-Payment",
                         ].includes(role) && !isFinalSuretyAvailable ? (
                         <Box
                           sx={{ float: "right" }}
@@ -9695,7 +9705,7 @@ const ApplicationForm = ({
                     xs={12}
                     sx={{ textAlign: "right" }}
                   >
-                    {local.payment.includes(role) && (
+                    {[...local.payment, ...local.collection].includes(role) && (
                       <TouchButton text={"Pay"} onClick={openPayModal} />
                     )}
                   </Grid>
@@ -9803,50 +9813,6 @@ const ApplicationForm = ({
                       size={"small"}
                     />
                   </Grid> */}
-                  {[...local.collection, ...local.individual].includes(
-                    role
-                  ) && (
-                    <Box
-                      sx={{
-                        width: "100%",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        paddingBlockStart: "24px",
-                        paddingInlineStart: "16px",
-                      }}
-                    >
-                      <Box
-                        sx={{
-                          display: "flex",
-                          alignItems: "center",
-                          flexWrap: "wrap",
-                          gap: "0.5rem",
-                        }}
-                      >
-                        <TouchButton
-                          text={
-                            role === "General Manager-Individual"
-                              ? "First Approve"
-                              : role === "Senior Manager-Individual"
-                              ? "Final Approve"
-                              : role === "Branch Manager-Collection"
-                              ? "Approve"
-                              : null
-                          }
-                          onClick={
-                            role === "General Manager-Individual"
-                              ? handlePaidFirstApproval
-                              : role === "Senior Manager-Individual"
-                              ? handlePaidFinalApproval
-                              : role === "Branch Manager-Collection"
-                              ? handleCollectionApproval
-                              : null
-                          }
-                        />
-                      </Box>
-                    </Box>
-                  )}
                 </Grid>
               )}
               {selected === "payment_track" && (
@@ -9986,6 +9952,7 @@ const ApplicationForm = ({
                           onClick={() =>
                             onPrint(editApplication, {
                               type: "installment",
+                              roc_no: rocNo,
                             })
                           }
                         />
@@ -10363,16 +10330,15 @@ const ApplicationForm = ({
                         label="Excess Amount"
                         name="excess_amount"
                         value={
-                          excessAmount > 0
-                            ? excessAmount
-                            : collectionDetails.excess_amount
+                          (Number(excessAmount) > 0
+                            ? Number(excessAmount)
+                            : Number(collectionDetails.excess_amount)) || "0"
                         }
                         size="small"
                         onChange={handleCollectionChange}
                       />
                     </Grid>
                   )}
-
                   {/* Amount */}
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
@@ -10471,10 +10437,29 @@ const ApplicationForm = ({
                 >
                   <Box>
                     {selected === "collection_details" && (
-                      <SubmitButton
-                        text={"Collect"}
-                        onClick={handleSaveCollection}
-                      />
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "0.5rem",
+                        }}
+                      >
+                        {editApplication?.partial_payment && (
+                          <TouchButton
+                            text={"Print Receipt"}
+                            onClick={() =>
+                              onPrint(editApplication, {
+                                type: "partcial_installment",
+                                roc_no: rocNo,
+                              })
+                            }
+                          />
+                        )}
+                        <SubmitButton
+                          text={"Collect"}
+                          onClick={handleSaveCollection}
+                        />
+                      </div>
                     )}
                   </Box>
                 </Box>
@@ -12361,7 +12346,7 @@ const ApplicationForm = ({
                         </Grid>
                       )}
                       {pathname !== "/hr/employeelist" &&
-                        editApplication?.is_igst === false && (
+                        editApplication?.replacement_for_transfer === true && (
                           <>
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                               <InputComponent
@@ -12383,26 +12368,46 @@ const ApplicationForm = ({
                                 disabled
                               />
                             </Grid>
-                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <InputComponent
-                                label={"Transfer Fee SGST"}
-                                isLabel
-                                size={"small"}
-                                value={editApplication?.transfer_sgst_amt}
-                                name={"transfer_sgst_amt"}
-                                disabled
-                              />
-                            </Grid>
-                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <InputComponent
-                                label={"Transfer Fee CGST"}
-                                isLabel
-                                size={"small"}
-                                value={editApplication?.transfer_cgst_amt}
-                                name={"transfer_cgst_amt"}
-                                disabled
-                              />
-                            </Grid>
+                            {editApplication?.is_igst ? (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  label={"IGST Amount"}
+                                  isLabel
+                                  size={"small"}
+                                  value={String(editApplication?.igst_amt)}
+                                  name={"igst_amt"}
+                                  disabled
+                                />
+                              </Grid>
+                            ) : (
+                              <>
+                                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                  <InputComponent
+                                    label={"Transfer Fee SGST"}
+                                    isLabel
+                                    size={"small"}
+                                    value={editApplication?.transfer_sgst_amt}
+                                    name={"transfer_sgst_amt"}
+                                    disabled
+                                  />
+                                </Grid>
+                                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                  <InputComponent
+                                    label={"Transfer Fee CGST"}
+                                    isLabel
+                                    size={"small"}
+                                    value={editApplication?.transfer_cgst_amt}
+                                    name={"transfer_cgst_amt"}
+                                    disabled
+                                  />
+                                </Grid>
+                              </>
+                            )}
+                          </>
+                        )}
+                      {pathname !== "/hr/employeelist" &&
+                        editApplication?.customer_type === "old" && (
+                          <>
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                               <InputComponent
                                 label={"Group Fees Amount"}
@@ -12423,40 +12428,42 @@ const ApplicationForm = ({
                                 disabled
                               />
                             </Grid>
-                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <InputComponent
-                                label={"Group Fee SGST"}
-                                isLabel
-                                size={"small"}
-                                value={editApplication?.group_sgst_amt}
-                                name={"group_sgst_amt"}
-                                disabled
-                              />
-                            </Grid>
-                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <InputComponent
-                                label={"Group Fee CGST"}
-                                isLabel
-                                size={"small"}
-                                value={editApplication?.group_cgst_amt}
-                                name={"group_cgst_amt"}
-                                disabled
-                              />
-                            </Grid>
+                            {editApplication?.is_igst ? (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  label={"IGST Amount"}
+                                  isLabel
+                                  size={"small"}
+                                  value={String(editApplication?.igst_amt)}
+                                  name={"igst_amt"}
+                                  disabled
+                                />
+                              </Grid>
+                            ) : (
+                              <>
+                                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                  <InputComponent
+                                    label={"Group Fee SGST"}
+                                    isLabel
+                                    size={"small"}
+                                    value={editApplication?.group_sgst_amt}
+                                    name={"group_sgst_amt"}
+                                    disabled
+                                  />
+                                </Grid>
+                                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                  <InputComponent
+                                    label={"Group Fee CGST"}
+                                    isLabel
+                                    size={"small"}
+                                    value={editApplication?.group_cgst_amt}
+                                    name={"group_cgst_amt"}
+                                    disabled
+                                  />
+                                </Grid>
+                              </>
+                            )}
                           </>
-                        )}
-                      {pathname !== "/hr/employeelist" &&
-                        editApplication?.is_igst === true && (
-                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                            <InputComponent
-                              label={"IGST Amount"}
-                              isLabel
-                              size={"small"}
-                              value={String(editApplication?.igst_amt)}
-                              name={"igst_amt"}
-                              disabled
-                            />
-                          </Grid>
                         )}
                       {pathname !== "/hr/employeelist" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -13847,6 +13854,7 @@ const ApplicationForm = ({
                                   value={finalPaymentSurety?.document_holder}
                                   size={"small"}
                                   onChange={handleFinalSurety}
+                                  letter
                                 />
                               </Grid>
                               {isRegistered && (
@@ -15764,6 +15772,7 @@ const ApplicationForm = ({
                                   }
                                   size="small"
                                   onChange={handleChangeFinalSurety}
+                                  letter
                                 />
                               </Grid>
 
@@ -17756,62 +17765,57 @@ const ApplicationForm = ({
                                 justifyContent: "flex-end",
                               }}
                             >
-                              {/* {!selectedData?.consent_status && ( */}
-                              <Box onClick={openMDModal}>
+                              {!finalSuretyDetails?.payment_consent_status && (
+                                <Box onClick={openMDModal}>
+                                  <SubmitButton
+                                    text="Send To CEO"
+                                    buttonStyle={{ background: bg_color }}
+                                  />
+                                </Box>
+                              )}
+
+                              {finalSuretyDetails?.payment_consent_status ===
+                                "Payment Consent Created" && (
                                 <SubmitButton
-                                  text="Send To CEO"
-                                  buttonStyle={{ background: bg_color }}
+                                  text="Waiting For MD Approval"
+                                  buttonStyle={{
+                                    background: btn_color,
+                                    width: "180px",
+                                  }}
                                 />
-                              </Box>
-                              {/* )}
-                              {selectedData?.consent_status ===
-                                "Consent Created" && ( */}
-                              <SubmitButton
-                                text="Waiting For MD Approval"
-                                buttonStyle={{
-                                  background: btn_color,
-                                  width: "180px",
-                                }}
-                              />
-                              {/* )}
-                              {selectedData?.consent_status ===
-                                "Consent Approved" && ( */}
-                              <SubmitButton
-                                text="MD Approve Succeeded"
-                                buttonStyle={{
-                                  background: success,
-                                  width: "180px",
-                                }}
-                              />
-                              {/* )}
-                              {selectedData?.consent_status ===
-                                "Consent Rejected" && ( */}
-                              <SubmitButton
-                                text="Rejected by MD"
-                                buttonStyle={{
-                                  background: delete_bg_color,
-                                  width: "120px",
-                                }}
-                              />
-                              {/* )}
-                              {selectedData?.consent_status !==
-                                "Consent Rejected" && ( */}
-                              <Box onClick={handleFinalApproval}>
+                              )}
+                              {finalSuretyDetails?.payment_consent_status ===
+                                "Payment Consent Approved" && (
                                 <SubmitButton
-                                  text="Final Approve"
-                                  buttonStyle={{ background: success }}
+                                  text="MD Approve Succeeded"
+                                  buttonStyle={{
+                                    background: success,
+                                    width: "180px",
+                                  }}
                                 />
-                              </Box>
-                              {/* )} */}
-                              <Box
-                                sx={{ float: "right" }}
-                                onClick={handleFinalSuretyApprove}
-                              >
+                              )}
+                              {finalSuretyDetails?.payment_consent_status ===
+                                "Payment Consent Rejected" && (
                                 <SubmitButton
-                                  text={"Final Approve"}
-                                  buttonStyle={{ background: success }}
+                                  text="Rejected by MD"
+                                  buttonStyle={{
+                                    background: delete_bg_color,
+                                    width: "120px",
+                                  }}
                                 />
-                              </Box>
+                              )}
+                              {finalSuretyDetails?.payment_consent_status !==
+                                "Payment Consent Rejected" && (
+                                <Box
+                                  sx={{ float: "right" }}
+                                  onClick={handleFinalSuretyApprove}
+                                >
+                                  <SubmitButton
+                                    text={"Final Approve"}
+                                    buttonStyle={{ background: success }}
+                                  />
+                                </Box>
+                              )}
                             </div>
                           ) : local.payment.includes(role) &&
                             !isFinalSuretyAvailable ? (

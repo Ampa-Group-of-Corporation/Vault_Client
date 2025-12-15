@@ -91,6 +91,7 @@ const Future = () => {
     max_bid_amount: 0,
   };
   const [bidAmounts, setBidAmounts] = useState(initailBids);
+  const gridRef = React.useRef();
   const [fetchTodayAuctionParticipant, setFetchAuctionParticipant] = useState(
     []
   );
@@ -220,6 +221,13 @@ const Future = () => {
   useEffect(() => {
     setSelectedTab(selectedTab);
   }, [selectedTab]);
+
+  useEffect(() => {
+    if (gridRef?.current) {
+      gridRef.current.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [rowsPerPage, currentPage]);
+
   const byLotHeading = [
     // {
     //   id: 1,
@@ -603,7 +611,6 @@ const Future = () => {
       setLoading(false);
     }
   };
-
   const getSelectedAuctionValidation = async (data = {}) => {
     const { chit_id, auction_no, ins_no } = selectedAuctionPayload;
     setLoading(true);
@@ -1250,16 +1257,14 @@ const Future = () => {
         auction_no: Number(res?.auction_no),
         auction_date: res.auction_date,
         amount: res?.amount,
-        max_bid_amount: 0,
-        min_bid_amount: 0,
-        bid_amount: res?.bid_amount
-          ? res?.bid_amount
-          : selectedTab === 2
+        max_bid_amount: bidAmounts?.max_bid_amount,
+        min_bid_amount: bidAmounts?.min_bid_amount,
+        bid_amount: value === "main"
           ? res.amount * (res.company_commission / 100)
-          : 0,
+          : bidAmounts?.min_bid_amount,
         prize_amount:
           selectedTab === 2
-            ? res.amount - res.amount * (res.company_commission / 100)
+            ? res.amount - bidAmounts?.min_bid_amount
             : 0,
         applicant_id: res?.applicant_id,
         branch: res?.branch,
@@ -1319,7 +1324,7 @@ const Future = () => {
   };
 
   return (
-    <>
+    <div className="scroll-to-top" ref={gridRef}>
       {(loadingRedux || loading) && <Loader />}
       <Card sx={{ background: background_color, padding: "12px" }}>
         {auctionHall ? (
@@ -1355,16 +1360,18 @@ const Future = () => {
                   selected={selectedTab}
                 />
               </Box>
-              <Box>
-                <TouchButton
-                  success
-                  text={"Winner Details"}
-                  onClick={() => {
-                    getAuctionWinnersDetail();
-                    setOpenWinner(true);
-                  }}
-                />
-              </Box>
+              {winnerDetails?.length > 0 && (
+                <Box>
+                  <TouchButton
+                    success
+                    text={"Winner Details"}
+                    onClick={() => {
+                      getAuctionWinnersDetail();
+                      setOpenWinner(true);
+                    }}
+                  />
+                </Box>
+              )}
             </Box>
             {selectedTab === 0 && (
               <Box sx={{ paddingTop: "8px" }}>
@@ -1377,6 +1384,12 @@ const Future = () => {
                   selectedCheckRowData={selectedRowData}
                   checkString={"applicant_id"}
                   checkBoxDisabled={auctionInstallmentSummary}
+                  getTotalPage={handleCurrentPage}
+                  getTotalRowPage={handleCurrentRowPage}
+                  onPageChange={handlePageChange}
+                  onRowsPerPageChange={handleRowsPerPageChange}
+                  initialCurrentPage={currentPage}
+                  initialRowsPerPage={rowsPerPage}
                 />
                 {winnerDetails?.length === 0 && (
                   <Box sx={{ display: "flex", gap: "5px" }}>
@@ -1909,7 +1922,7 @@ const Future = () => {
         selectedProp="confirmation_modal"
         onSubmit={removeParticipant}
       />
-    </>
+    </div>
   );
 };
 

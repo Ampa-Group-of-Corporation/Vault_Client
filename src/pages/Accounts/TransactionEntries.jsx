@@ -1,7 +1,7 @@
 import { Box, Card, Grid } from "@mui/material";
 import { background_color } from "../../utills/style";
 import DropDown from "../../components/DropDown";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import DateComponent from "../../components/DateComponent";
 import TableComponent from "../../components/TableComponent";
 import moment from "moment";
@@ -121,6 +121,35 @@ export default function TransactionEntries() {
     accountFilter: "",
   });
   const navigate = useNavigate();
+  const [currentPage, setCurrentPage] = useState(1);
+  const [currentRowPage, setCurrentRowPage] = useState(5);
+  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const gridRef = useRef();
+
+  useEffect(() => {
+    if (gridRef?.current) {
+      gridRef.current.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [rowsPerPage, currentPage]);
+
+  const handleCurrentPage = (currentPage) => {
+    setCurrentPage(currentPage);
+  };
+
+  const handleCurrentRowPage = (currentPage) => {
+    setCurrentRowPage(currentPage);
+  };
+
+  const handlePageChange = (newPage) => {
+    setCurrentPage(newPage);
+    handleCurrentPage(newPage);
+  };
+
+  const handleRowsPerPageChange = (newRowsPerPage) => {
+    setRowsPerPage(newRowsPerPage);
+    setCurrentPage(1);
+    handleCurrentRowPage(newRowsPerPage);
+  };
 
   const handleRangeChange = ({ startDate, endDate }) => {
     setDateRange({ startDate, endDate });
@@ -186,7 +215,7 @@ export default function TransactionEntries() {
   };
 
   return (
-    <>
+    <div className="scroll-to-top" ref={gridRef}>
       <Card
         sx={{
           background: background_color,
@@ -224,7 +253,7 @@ export default function TransactionEntries() {
                   </Box>
                   <Box
                     sx={{
-                      ml: { xl: "auto", lg: "auto", md: 0, sm: 0, xs: 0 }
+                      ml: { xl: "auto", lg: "auto", md: 0, sm: 0, xs: 0 },
                     }}
                   >
                     <DropDown
@@ -249,12 +278,18 @@ export default function TransactionEntries() {
               heading={entriesHeading}
               rows={filteredEntries}
               openModal={true}
+              getTotalPage={handleCurrentPage}
+              getTotalRowPage={handleCurrentRowPage}
+              onPageChange={handlePageChange}
+              onRowsPerPageChange={handleRowsPerPageChange}
+              initialCurrentPage={currentPage}
+              initialRowsPerPage={rowsPerPage}
               // loading={loading}
               // selectedData={openApplicationModel}
             />
           </Box>
         </Grid>
       </Card>
-    </>
+    </div>
   );
 }

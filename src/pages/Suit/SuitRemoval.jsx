@@ -26,6 +26,7 @@ const SuitRemoval = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [currentRowPage, setCurrentRowPage] = useState(5);
   const [rowsPerPage, setRowsPerPage] = useState(5);
+  const gridRef = React.useRef();
 
   const getAllChits = useSelector(
     (state) => state.resource.globalStore.getAllChits
@@ -65,6 +66,12 @@ const SuitRemoval = () => {
     setModelCreation(false);
   };
 
+  useEffect(() => {
+    if (gridRef?.current) {
+      gridRef.current.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [rowsPerPage, currentPage]);
+
   const handleCurrentPage = (currentPage) => {
     setCurrentPage(currentPage);
   };
@@ -91,7 +98,6 @@ const SuitRemoval = () => {
       );
     }
   }, [dispatch, applications]);
-
 
   const getRemoval = useSelector((state) =>
     getResourceCode(state, "getAllRemovedApplication")
@@ -201,7 +207,7 @@ const SuitRemoval = () => {
     });
   };
   return (
-    <div>
+    <div className="scroll-to-top" ref={gridRef}>
       {loadingRedux && <Loader />}
       <Box
         sx={{

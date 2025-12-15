@@ -160,6 +160,75 @@ class Helpers {
     }
     return new Intl.NumberFormat("en-IN").format(value);
   }
+  
+  numberToWords(num) {
+    if (num === 0) return "Zero";
+
+    const a = [
+      "",
+      "One",
+      "Two",
+      "Three",
+      "Four",
+      "Five",
+      "Six",
+      "Seven",
+      "Eight",
+      "Nine",
+      "Ten",
+      "Eleven",
+      "Twelve",
+      "Thirteen",
+      "Fourteen",
+      "Fifteen",
+      "Sixteen",
+      "Seventeen",
+      "Eighteen",
+      "Nineteen",
+    ];
+
+    const b = [
+      "",
+      "",
+      "Twenty",
+      "Thirty",
+      "Forty",
+      "Fifty",
+      "Sixty",
+      "Seventy",
+      "Eighty",
+      "Ninety",
+    ];
+
+    const places = [
+      { value: 10000000, str: "Crore" },
+      { value: 100000, str: "Lakh" },
+      { value: 1000, str: "Thousand" },
+      { value: 100, str: "Hundred" },
+    ];
+
+    function convert(n) {
+      if (n < 20) return a[n];
+      if (n < 100)
+        return b[Math.floor(n / 10)] + (n % 10 ? " " + a[n % 10] : "");
+      return "";
+    }
+
+    let result = "";
+
+    for (const p of places) {
+      if (num >= p.value) {
+        result += convert(Math.floor(num / p.value)) + " " + p.str + " ";
+        num = num % p.value;
+      }
+    }
+
+    if (num > 0) {
+      result += convert(num);
+    }
+
+    return result.trim() + " Only";
+  }
 
   createFormData(postData) {
     const formData = new FormData();

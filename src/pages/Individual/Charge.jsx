@@ -1,5 +1,5 @@
 import { Box, Button, Card, Dialog, Grid } from "@mui/material";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { background_color } from "../../utills/style";
 import DropDown from "../../components/DropDown";
 import {
@@ -35,6 +35,9 @@ const IndividualPaid = () => {
   );
   const getAllIndividualCharges = useSelector((state) =>
     getResourceCode(state, "getAllIndividualCharges")
+  );
+  const winnerList = useSelector((state) =>
+    getResourceCode(state, "allAuctionWinnerDetails")
   );
 
   const [PaidShowForm, setPaidShowForm] = useState(false);
@@ -123,11 +126,19 @@ const IndividualPaid = () => {
     }
   }, [dispatch, application]);
 
-    useEffect(() => {
+  useEffect(() => {
     if (!getAllChits) {
       dispatch(fetchDynamicResource({ resourceType: "getAllChits" }));
     }
   }, [dispatch, getAllChits]);
+
+  useEffect(() => {
+    if (!winnerList) {
+      dispatch(
+        fetchDynamicResource({ resourceType: "allAuctionWinnerDetails" })
+      );
+    }
+  }, [dispatch, winnerList]);
 
   const applicationChitMatch = getAllIndividualCharges?.data?.filter((e) => {
     const chitIdMatch = filterState.filteredall
@@ -139,6 +150,13 @@ const IndividualPaid = () => {
     //   : true;
     return chitIdMatch; // && filterdName;
   });
+
+  const winnerChitsList = useMemo(() => {
+    if (!getAllChits || !winnerList) return [];
+    return getAllChits?.filter((chit) =>
+      winnerList?.some((winner) => winner.chit_id === chit.name)
+    );
+  }, [getAllChits, winnerList]);
 
   const arr = [
     {
@@ -222,7 +240,7 @@ const IndividualPaid = () => {
                     gap: "1rem",
                   }}
                 >
-                  <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
+                  <Grid item xl={3} lg={3} md={6} sm={6} xs={12}>
                     <DropDown
                       isLabel
                       label="Chit Id"
@@ -232,8 +250,7 @@ const IndividualPaid = () => {
                       onChange={handleAll}
                     />
                   </Grid>
-
-                  <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
+                  <Grid item xl={4} lg={4} md={6} sm={6} xs={12}>
                     <Box
                       sx={{
                         display: "flex",
@@ -308,6 +325,7 @@ const IndividualPaid = () => {
             selectedProp="ChargeFormCreation"
             width={"650px"}
             applications={application}
+            selectedData={[winnerChitsList, winnerList]}
           />
         </Box>
         <ModalComponent

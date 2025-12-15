@@ -48,8 +48,12 @@ const EmployeeList = () => {
   const [employeeId, setEmployeeId] = useState(null);
   const dispatch = useDispatch();
   const cookies = new Cookies();
-  const empId = cookies.get("emp_id"); 
-  const navigate = useNavigate()
+  const empId = cookies.get("emp_id");
+  const navigate = useNavigate();
+  const [currentPage, setCurrentPage] = useState(1);
+  const [currentRowPage, setCurrentRowPage] = useState(5);
+  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const gridRef = React.useRef();
 
   const branchList = getAllbranches?.branches?.map((item) => ({
     id: item.id,
@@ -160,6 +164,31 @@ const EmployeeList = () => {
     }
   }, [dispatch, getallAttribute]);
 
+  useEffect(() => {
+    if (gridRef?.current) {
+      gridRef.current.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [rowsPerPage, currentPage]);
+
+  const handleCurrentPage = (currentPage) => {
+    setCurrentPage(currentPage);
+  };
+
+  const handleCurrentRowPage = (currentPage) => {
+    setCurrentRowPage(currentPage);
+  };
+
+  const handlePageChange = (newPage) => {
+    setCurrentPage(newPage);
+    handleCurrentPage(newPage);
+  };
+
+  const handleRowsPerPageChange = (newRowsPerPage) => {
+    setRowsPerPage(newRowsPerPage);
+    setCurrentPage(1);
+    handleCurrentRowPage(newRowsPerPage);
+  };
+
   const date = selectedDate
     ? moment(selectedDate?.target?.value).format("DD-MM-YYYY")
     : selectedDate;
@@ -266,7 +295,7 @@ const EmployeeList = () => {
         })
       );
       if (deleteResponse?.payload?.data?.status === 200) {
-        setShowForm(false)
+        setShowForm(false);
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllEmployees" })
         );
@@ -286,8 +315,8 @@ const EmployeeList = () => {
   };
 
   return (
-    <div>
-      <Card sx={{ background: background_color }}>
+    <div className="scroll-to-top" ref={gridRef}>
+      <Card sx={{ background: background_color, padding: "1rem" }}>
         <Box>
           {!showForm && (
             <Box
@@ -301,7 +330,7 @@ const EmployeeList = () => {
                 sx={{ width: "100%" }}
                 p={1}
                 mt={-2}
-                ml={-1}
+                ml={"-24px"}
               >
                 <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
                   <DropDown
@@ -335,14 +364,20 @@ const EmployeeList = () => {
                   <TouchButton text={"Reset"} error onClick={handleReset} />
                 </Grid>
               </Grid>
-                <TableComponent
-                  heading={local.empheadings}
-                  rows={filteredUsers}
-                  loading={loading}
-                  selectedData={handleEmployeeTypeChange}
-                  openModal
-                  checkBox
-                />
+              <TableComponent
+                heading={local.empheadings}
+                rows={filteredUsers}
+                loading={loading}
+                selectedData={handleEmployeeTypeChange}
+                openModal
+                checkBox
+                getTotalPage={handleCurrentPage}
+                getTotalRowPage={handleCurrentRowPage}
+                onPageChange={handlePageChange}
+                onRowsPerPageChange={handleRowsPerPageChange}
+                initialCurrentPage={currentPage}
+                initialRowsPerPage={rowsPerPage}
+              />
             </Box>
           )}
           {showForm && (

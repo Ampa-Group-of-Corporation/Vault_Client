@@ -19,6 +19,7 @@ export default function MDApprovalForm({
   title,
   label,
   errors,
+  role,
 }) {
   const filterdSelectedData = Array.isArray(selectedData)
     ? selectedData?.[0]
@@ -166,31 +167,43 @@ export default function MDApprovalForm({
               />
             </Grid>
           )}
-          <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-            <TextAreaComponent
-              textAreaLabel={"Comments"}
-              size={"small"}
-              name={
-                label === "Payment"
-                  ? "payment_consent"
-                  : "senior_consent_letter"
-              }
-              value={
-                (label === "Payment"
-                  ? values.payment_consent
-                  : values.senior_consent_letter) ||
-                filterdSelectedData?.consent_letter
-              }
-              onChange={onChange}
-              style={{ height: "150px" }}
-              error={
-                label === "Payment"
-                  ? errors?.payment_consent &&
-                    "Payment Consent Letter is required *"
-                  : errors?.consent_letter && "Consent Letter is required *"
-              }
-            />
-          </Grid>
+          {role === "Admin" && (
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <TextAreaComponent
+                textAreaLabel={"Comments"}
+                size={"small"}
+                value={filterdSelectedData?.consent_letter}
+                style={{ height: "150px" }}
+                disabled
+              />
+            </Grid>
+          )}
+          {role !== "Admin" && (
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <TextAreaComponent
+                textAreaLabel={"Comments"}
+                size={"small"}
+                name={
+                  label === "Payment"
+                    ? "payment_consent"
+                    : "senior_consent_letter"
+                }
+                value={
+                  label === "Payment"
+                    ? values.payment_consent
+                    : values.senior_consent_letter
+                }
+                onChange={onChange}
+                style={{ height: "150px" }}
+                error={
+                  label === "Payment"
+                    ? errors?.payment_consent &&
+                      "Payment Consent Letter is required *"
+                    : errors?.consent_letter && "Consent Letter is required *"
+                }
+              />
+            </Grid>
+          )}
         </Grid>
         <Modal
           open={values.open}
@@ -237,7 +250,8 @@ export default function MDApprovalForm({
                 error={
                   (selectedData[1] === "Payment"
                     ? errors?.md_consent_reply
-                    : errors?.md_consent) && "Consent Replay Letter is required *"
+                    : errors?.md_consent) &&
+                  "Consent Replay Letter is required *"
                 }
               />
               <div

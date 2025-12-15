@@ -40,22 +40,15 @@ export default function PendingList({ selectedData }) {
       dispatch(
         fetchDynamicResource({
           resourceType: "getAllApplicationConsent",
-          // params: {
-          //   applicant_id: selectedData?.applicant_id,
-          // },
         })
       );
     }
   }, [dispatch, getConsentForm]);
-
   useEffect(() => {
     if (!getPaymentForm) {
       dispatch(
         fetchDynamicResource({
           resourceType: "getAllPaymentConsent",
-          // params: {
-          //   applicant_id: selectedData?.applicant_id,
-          // },
         })
       );
     }
@@ -72,7 +65,7 @@ export default function PendingList({ selectedData }) {
   };
 
   const year = new Date().getFullYear();
-  
+
   return (
     <Grid
       className="ceo-background"

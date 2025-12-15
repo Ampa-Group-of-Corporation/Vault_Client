@@ -1,7 +1,9 @@
 import moment from "moment";
+import Helpers from "../Helpers";
 
 export const collectionReceiptPDF = async (sampleData, option = {}) => {
-  const { type } = option;
+  const { type, roc_no } = option;
+  console.log(roc_no,option,"pso details...");
   const chargeAmt = JSON.parse(sampleData?.charge_values || "{}");
   const advocateFees =
     chargeAmt?.arbitration_fee +
@@ -11,9 +13,36 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
     sampleData?.charge_type === "Incidental Charges"
       ? chargeAmt?.basic_amt + chargeAmt?.gst_amt
       : sampleData?.charge_type === "Suit Charge"
-      ? advocateFees 
+      ? advocateFees
       : chargeAmt?.total_amt;
+  const { min, max } = sampleData?.installment_range || {};
+  const insNo =
+    type === "partcial_installment"
+      ? sampleData?.ins_no
+      : min === max
+      ? min
+      : [min, max];
 
+  const amount =
+    type === "installment"
+      ? sampleData?.total_ins_due
+      : type === "brs charge"
+      ? sampleData?.payment_type?.brs_charge
+      : type === "payment charge"
+      ? charges
+      : type === "partcial_installment"
+      ? sampleData?.ins_actual_due
+      : 0;
+
+  const subAmount =
+    type === "partcial_installment"
+      ? sampleData?.partial_payment?.reduce(
+          (total, item) => total + (item.amount_paid || 0),
+          0
+        )
+      : 0;
+
+  const lastPayment = sampleData?.partial_payment?.at(-1);
   const formatDate = (dateStr) => {
     if (!dateStr) return "";
     return moment(dateStr).format("DD-MMM-YYYY");
@@ -69,35 +98,49 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
     // Replace placeholders with actual data
     const replacePlaceholders = (doc) => {
       const placeholders = {
-        "{{reciver_name}}": sampleData?.cashier_executive || "",
-        "{{full_name}}": sampleData?.full_name || "",
-        "{{charge_amount}}":
-          type === "installment"
-            ? sampleData?.total_ins_due
-            : type === "brs charge"
-            ? sampleData?.payment_type?.brs_charge
-            : type === "payment charge"
-            ? charges
-            : 0,
-        "{{charge_type}}": sampleData?.amount_type || "",
-        "{{receipt_no}}": sampleData?.receipt_no || "",
+        "{{reciver_name}}":
+          lastPayment?.cashier_executive ||
+          sampleData?.cashier_executive ||
+          "-",
+        "{{full_name}}": sampleData?.full_name || "-",
+        "{{roc_no}}":roc_no || "-",
+        "{{charge_amount}}": amount,
+        "{{charge_type}}": sampleData?.amount_type || "-",
+        "{{receipt_no}}":
+          lastPayment?.receipt_no || sampleData?.receipt_no || "-",
         "{{charge_paid_date}}":
           type === "installment"
             ? formatDate(sampleData?.collected_on)
+            : type === "partcial_installment"
+            ? formatDate(lastPayment?.ins_paid_date)
             : formatDate(sampleData?.charge_paid_date),
-        "{{charge_amount_fixed}}": Number(
-          type === "installment"
-            ? sampleData?.total_ins_due
-            : type === "brs charge"
-            ? sampleData?.payment_type?.brs_charge
-            : type === "payment charge"
-            ? charges
-            : 0
-        ).toFixed(2),
-        "{{mode_of_payment}}": sampleData?.mode_of_payment || "",
-        "{{payment_details}}": sampleData?.cashier_comment || "",
+        "{{charge_amount_fixed}}": Number(amount).toFixed(2),
+        "{{mode_of_payment}}":
+          (type === "partcial_installment"
+            ? lastPayment?.mode_of_payment
+            : sampleData?.mode_of_payment) || "-",
+        "{{branch}}": sampleData?.branch || "-",
+        "{{ticket_no}}": sampleData?.lot_no || "-",
+        "{{chit_id}}": sampleData?.chit_id || "-",
+        "{{installment_no}}": insNo || "-",
+        "{{amount_in_words}}": Helpers.numberToWords(amount),
+        "{{remarks}}": sampleData?.cashier_comment || "-",
+        "{{cheque_trans_date}}":
+          (type === "partcial_installment"
+            ? formatDate(lastPayment?.payment_type?.["cheque-trans_date"])
+            : formatDate(sampleData?.payment_type?.["cheque-trans_date"])) ||
+          "-",
+        "{{cheque_trans_no}}":
+          (type === "partcial_installment"
+            ? lastPayment?.payment_type?.["cheque-trans_no"]
+            : sampleData?.payment_type?.["cheque-trans_no"]) || "-",
+        "{{deposit_bank}}":
+          (type === "partcial_installment"
+            ? lastPayment?.payment_type?.deposit_bank
+            : sampleData?.payment_type?.deposit_bank) || "-",
+        "{{currents_due}}": sampleData?.ins_due || "0",
+        "{{sub_amount_paid}}": amount - subAmount || "0",
       };
-
       let htmlContent = doc.body.innerHTML;
       for (const [placeholder, value] of Object.entries(placeholders)) {
         htmlContent = htmlContent.replace(new RegExp(placeholder, "g"), value);
@@ -112,7 +155,7 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
 
     // Generate canvas from iframe content
     const canvas = await window.html2canvas(iframeDoc.body, {
-      scale: 1,
+      scale: 2,
       useCORS: true,
       allowTaint: true,
       backgroundColor: "#ffffff",
