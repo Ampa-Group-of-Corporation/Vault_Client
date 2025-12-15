@@ -6,18 +6,17 @@ export const REPORTS_DATA = {
   ],
 
   subModule: [
-    { id: 1, name: "Application" },
-    { id: 2, name: "Development" },
-    { id: 3, name: "Group" },
-    { id: 4, name: "Ledger" },
-    { id: 5, name: "Receipt" },
-    { id: 6, name: "Banking" },
-    { id: 7, name: "Auction" },
-    { id: 8, name: "Individual" },
-    { id: 9, name: "Payments" },
-    { id: 10, name: "Payments(Confirmation)" },
-    { id: 11, name: "Account Transation" },
-    { id: 12, name: "Forms" },
+    { id: 1, name: "Development" },
+    { id: 2, name: "Group" },
+    { id: 3, name: "Ledger" },
+    { id: 4, name: "Receipt" },
+    { id: 5, name: "Banking" },
+    { id: 6, name: "Auction" },
+    { id: 7, name: "Individual" },
+    { id: 8, name: "Payments" },
+    { id: 9, name: "Payments(Confirmation)" },
+    { id: 10, name: "Account Transation" },
+    { id: 11, name: "Forms" },
   ],
 
   exportType: [
@@ -26,10 +25,10 @@ export const REPORTS_DATA = {
   ],
 
   reportsList: [
-    {
-      category: "Application",
-      items: [{ id: 1, name: "Application List" }],
-    },
+    // {
+    //   category: "Application",
+    //   items: [{ id: 1, name: "Application List" }],
+    // },
     {
       category: "Account Transation",
       items: [
@@ -46,14 +45,16 @@ export const REPORTS_DATA = {
     {
       category: "Development",
       items: [
-        { id: 1, name: "Arrear Member List" },
-        { id: 2, name: "Budget Report" },
-        { id: 3, name: "Canvasser Report" },
-        { id: 4, name: "Closed Group Summery" },
-        { id: 5, name: "Commenced Groups Summery" },
-        { id: 6, name: "Future Closed Group Summery" },
-        { id: 7, name: "Retention List" },
-        { id: 8, name: "Subscribers Address List" },
+        { id: 1, name: "Application List" },
+        { id: 2, name: "Arrear Member List" },
+        { id: 3, name: "Budget Report" },
+        { id: 4, name: "Canvasser Report" },
+        { id: 5, name: "Closed Group Summery" },
+        { id: 6, name: "Commenced Groups Summery" },
+        { id: 7, name: "Future Closed Group Summery" },
+        { id: 8, name: "Retention List" },
+        { id: 9, name: "Subscribers Address List" },
+        { id: 10, name: "Individual Canvasser List" },
       ],
     },
     {
@@ -146,11 +147,17 @@ export const REPORTS_DATA = {
         { id: 3, name: "Minutes Report" },
         { id: 4, name: "Ordinary Tender In Minutes" },
         { id: 5, name: "Tender Not Recd In Minutes" },
-        { id: 6, name: "Tender Not Recd In Minutes (Percentage based auction)" },
+        {
+          id: 6,
+          name: "Tender Not Recd In Minutes (Percentage based auction)",
+        },
         { id: 7, name: "Tender Rect Bylot In Minutes" },
-        { id: 8, name: "Tender Rect Bylot In Minutes (Percentage based auction)" },
+        {
+          id: 8,
+          name: "Tender Rect Bylot In Minutes (Percentage based auction)",
+        },
       ],
-    }
+    },
   ],
 
   commonFields: [
@@ -168,10 +175,10 @@ export const REPORTS_DATA = {
     "Closed Group Summery",
     "Canvasser Report",
     "Commenced Groups Summery",
-    "Future Closed Group Summery",
     "Retention List",
     "Auction Statement",
     "Arrear Member List",
+    "Individual Canvasser List",
     "Groupwise subscribers payments summary",
     "Groupwise subscribers Receipts summary",
     "Subscription Statement",
@@ -190,13 +197,13 @@ export const REPORTS_DATA = {
     "SIP Guarantee Surety",
     "Sufficient Surety",
     "Daily report",
-    "Collection due details", 
+    "Collection due details",
     "Collection paid details",
-    "Collection dashboard"
+    "Collection dashboard",
   ],
 
   canvasserFields: ["Arrear Member List", "Canvasser Report"],
-  unAdjustedFields : ["Collection paid details", "Collection due details"]
+  unAdjustedFields: ["Collection paid details", "Collection due details"],
 };
 
 // API Configuration for different modules
@@ -215,9 +222,9 @@ export const API_CONFIG = {
       "Closing Balance": "/reports/accounts/closing-balance",
       "Opening Balance": "/reports/accounts/opening-balance",
     },
-    Application: {
-      "Application List": "/reports/application/list",
-    },
+    // Application: {
+    //   "Application List": "/reports/application/list",
+    // },
     Auction: {
       "Auction Performance Report": "/reports/auction/performance",
       "Auction Statement": "/reports/auction/statement",
@@ -234,9 +241,11 @@ export const API_CONFIG = {
         "/reports/auction/tender-receive-invalid-bylot-percentage",
     },
     Development: {
+      "Application List": "/reports/development/application-list",
       "Arrear Member List": "/reports/development/arrear-members",
       "Budget Report": "/reports/development/budget",
       "Canvasser Report": "/reports/development/canvasser",
+      "Individual Canvasser List": "/reports/development/individual-canvasser",
       "Closed Group Summery": "/reports/development/closed-group-summary",
       "Commenced Groups Summery":
         "/reports/development/commenced-groups-summary",
