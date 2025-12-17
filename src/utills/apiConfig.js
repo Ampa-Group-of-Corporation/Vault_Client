@@ -13,7 +13,7 @@ export function getApiBaseUrl() {
     return `http://${host}:8085`;
   }
 
-  return "http://192.168.1.48:8085";
+  return "http://192.168.1.4:8085";
 }
 
 /**

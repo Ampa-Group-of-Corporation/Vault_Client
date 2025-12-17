@@ -14,6 +14,7 @@ export function useSuitRemovalForm({
   selectedData,
   onSubmit,
   dropDownData,
+  winnerList
 }) {
   const initialSuitRemovalDetails = {
     chit_id: "",
@@ -31,6 +32,10 @@ export function useSuitRemovalForm({
   const [removalData, setRemovalData] = useState([]);
   const [errorValidation, setErrorValidation] = useState({});
   const dispatch = useDispatch();
+
+  function removeName(str) {
+    return str.split("(")[0].trim();
+  }
 
   const handleRemovalChange = (e) => {
     const { name, value } = e.target;
@@ -64,7 +69,14 @@ export function useSuitRemovalForm({
           name: `${application.full_name} (${application.lot_no})`,
         })
       );
-      setRemovalData(applicantOptions);
+      const winnerNamesSet = new Set(
+        winnerList?.map((winner) => winner.full_name) || []
+      );
+      const winningApplicants = applicantOptions?.filter((applicant) => {
+        const applicantName = removeName(applicant.name);
+        return !winnerNamesSet.has(applicantName);
+      });
+      setRemovalData(winningApplicants);
       setRemovalQuery((prev) => ({
         ...prev,
         ...initialSuitRemovalDetails,

@@ -63,6 +63,7 @@ const ModalComponent = ({
   label,
   previewPages,
   setShowPreview,
+  winnerList
 }) => {
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
@@ -77,6 +78,7 @@ const ModalComponent = ({
     role,
     selectedData,
     dropDownData,
+    winnerList
   });
   const suitRemovalForm = useSuitRemovalForm({
     onClose,
@@ -85,6 +87,7 @@ const ModalComponent = ({
     onSubmit,
     selectedData,
     dropDownData,
+    winnerList
   });
   const dividendForm = useDividendForm({
     onClose,

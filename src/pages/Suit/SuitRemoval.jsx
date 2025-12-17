@@ -1,5 +1,5 @@
 import { Box, Grid } from "@mui/material";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import DropDown from "../../components/DropDown";
 import TableComponent from "../../components/TableComponent";
 import local from "../../utills/LocalDatabase";
@@ -31,6 +31,11 @@ const SuitRemoval = () => {
   const getAllChits = useSelector(
     (state) => state.resource.globalStore.getAllChits
   );
+
+  const winnerList = useSelector((state) =>
+    getResourceCode(state, "allAuctionWinnerDetails")
+  );
+
   const applications = useSelector(
     (state) => state.resource.globalStore.getAllApplications
   );
@@ -71,6 +76,14 @@ const SuitRemoval = () => {
       gridRef.current.scrollTo({ top: 0, behavior: "smooth" });
     }
   }, [rowsPerPage, currentPage]);
+
+  useEffect(() => {
+    if (!winnerList) {
+      dispatch(
+        fetchDynamicResource({ resourceType: "allAuctionWinnerDetails" })
+      );
+    }
+  }, [dispatch, winnerList]);
 
   const handleCurrentPage = (currentPage) => {
     setCurrentPage(currentPage);
@@ -281,6 +294,7 @@ const SuitRemoval = () => {
         update={getRemoval}
         dropDownData={getAllChits}
         selectedData={selectedRemoval}
+        winnerList={winnerList}
       />
       <Box>
         <ModalComponent
@@ -304,6 +318,7 @@ const SuitRemoval = () => {
           selectedData={selectedRemoval}
           width={"650px"}
           update={getRemoval}
+          winnerList={winnerList}
         />
       </Box>
     </div>

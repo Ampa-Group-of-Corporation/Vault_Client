@@ -11,6 +11,7 @@ import ModalComponent from "../../components/ModalComponent";
 import SearchComponent from "../../components/SearchComponent";
 import DropDown from "../../components/DropDown";
 import { useDispatch, useSelector } from "react-redux";
+import Cookies from "universal-cookie";
 import {
   createDynamicResource,
   fetchDynamicResource,
@@ -40,6 +41,7 @@ export default function Dues() {
   const [currentPage, setCurrentPage] = useState(1);
   const [currentRowPage, setCurrentRowPage] = useState(5);
   const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [initiated, setInitiated] = useState(true);
   const gridRef = React.useRef();
   const getAllChits = useSelector(
     (state) => state.resource.globalStore.getAllChits
@@ -60,7 +62,8 @@ export default function Dues() {
   );
 
   const dispatch = useDispatch();
-
+  const cookies = new Cookies();
+  const role = cookies.get("emp_role");
   const [filterState, setFilterState] = useState({
     filteredall: "",
     searchFilter: "",
@@ -303,6 +306,7 @@ export default function Dues() {
     const paymentCharge = getPaymentCharge?.data?.filter(
       (item) => rowData?.applicant_id === item.applicant_id
     );
+    setInitiated(paymentCharge?.[0]?.payment_status);
     setWinnerDetails(winnerDetails);
     if (!paymentCharge?.[0]?.trans_id) {
       setSelectedRowData(winnerDetails);
@@ -311,7 +315,7 @@ export default function Dues() {
     }
     setShowForm(true);
   };
-
+  console.log(initiated,"!paymentCharge[0]?.payment_status=-=");
   const applicationChitMatch = isWinner?.filter((e) => {
     const chitIdMatch = filterState?.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
@@ -328,7 +332,6 @@ export default function Dues() {
       : true;
     return chitIdMatch && filterdName && fileredStatus;
   });
-
   const handleReset = () => {
     setFilterState({
       filteredall: "",
@@ -336,7 +339,6 @@ export default function Dues() {
       dropdownFilter: "",
     });
   };
-
   const arr = [
     {
       icon: (
@@ -434,7 +436,7 @@ export default function Dues() {
                 <TableComponent
                   heading={duesHeading}
                   rows={applicationChitMatch}
-                  openModal={true}
+                  openModal
                   loading={loading}
                   selectedData={openApplicationModel}
                   getTotalPage={handleCurrentPage}
@@ -474,6 +476,7 @@ export default function Dues() {
                   openTransferModal
                   // getInstallment={installment}
                   setShowForm={setShowForm}
+                  initiated={initiated}
                 />
               </Box>
             )}

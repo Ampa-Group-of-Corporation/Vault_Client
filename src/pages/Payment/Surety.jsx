@@ -327,20 +327,20 @@ export default function Surety() {
       ),
       name: "final_payment_surety",
     },
-    {
-      icon: (
-        <TooltipHover
-          title={"Family Chit Details"}
-          icon={
-            <MdFamilyRestroom
-              size={hoverIndex === 5 ? 25 : 20}
-              color="rgb(228, 187, 109)"
-            />
-          }
-        />
-      ),
-      name: "family_chit_details",
-    },
+    // {
+    //   icon: (
+    //     <TooltipHover
+    //       title={"Family Chit Details"}
+    //       icon={
+    //         <MdFamilyRestroom
+    //           size={hoverIndex === 5 ? 25 : 20}
+    //           color="rgb(228, 187, 109)"
+    //         />
+    //       }
+    //     />
+    //   ),
+    //   name: "family_chit_details",
+    // },
   ];
 
   return (

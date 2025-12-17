@@ -100,7 +100,7 @@ function BRSForm({
               isLabel
               label={"Cheque Number"}
               size={"small"}
-              value={selectedData?.payment_type?.payment_details?.["cheque-trans_no"]}
+              value={selectedData?.payment_type?.["cheque-trans_no"]}
               disabled
             />
           </Grid>
@@ -109,11 +109,12 @@ function BRSForm({
               isLabel
               label={"Deposit Bank"}
               size={"small"}
-              value={selectedData?.payment_type?.payment_details?.deposit_bank}
+              value={selectedData?.payment_type?.deposit_bank}
               disabled
             />
           </Grid>
-          {selectedData?.payment_type?.payment_details?.cheque_status === "Realized" && (
+          {selectedData?.payment_type?.cheque_status?.toLowerCase() ===
+            "realized" && (
             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
               <DropDown
                 isLabel
@@ -123,27 +124,27 @@ function BRSForm({
                 name={"chequeStatus"}
                 value={
                   values?.chequeStatus ||
-                  selectedData?.payment_type?.payment_details?.cheque_status
+                  selectedData?.payment_type?.cheque_status
                 }
                 onChange={onChange}
               />
             </Grid>
           )}
           {["Bounced", "Cleared"].includes(
-            selectedData?.payment_type?.payment_details?.cheque_status
+            selectedData?.payment_type?.cheque_status
           ) && (
             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
               <InputComponent
                 isLabel
                 label={"Cheque Status"}
                 size={"small"}
-                value={selectedData?.payment_type?.payment_details?.cheque_status}
+                value={selectedData?.payment_type?.cheque_status}
                 disabled
               />
             </Grid>
           )}
           {["Bounced", "Cleared"].includes(
-            values?.chequeStatus || selectedData?.payment_type?.payment_details?.cheque_status
+            values?.chequeStatus || selectedData?.payment_type?.cheque_status
           ) && (
             <>
               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -153,7 +154,7 @@ function BRSForm({
                   size={"small"}
                   name={"brsCharge"}
                   value={
-                    values?.brsCharge || selectedData?.payment_type?.payment_details?.brs_charge
+                    values?.brsCharge || selectedData?.payment_type?.brs_charge
                   }
                   onChange={onChange}
                   number
@@ -169,7 +170,7 @@ function BRSForm({
                   data={bouncedReasonList}
                   value={
                     values?.bouncedReason ||
-                    selectedData?.payment_type?.payment_details?.bounced_reason
+                    selectedData?.payment_type?.bounced_reason
                   }
                   onChange={onChange}
                   error={errors.bouncedReason}
@@ -187,7 +188,7 @@ function BRSForm({
                     name={"otherReason"}
                     value={
                       values?.otherReason ||
-                      selectedData?.payment_type?.payment_details?.other_reason
+                      selectedData?.payment_type?.other_reason
                     }
                     onChange={onChange}
                     letter
@@ -204,7 +205,7 @@ function BRSForm({
                   name={"chequeReturnDate"}
                   value={
                     values?.chequeReturnDate ||
-                    selectedData?.payment_type?.payment_details?.cheque_return_date
+                    selectedData?.payment_type?.cheque_return_date
                   }
                   onChange={onChange}
                 />
@@ -224,128 +225,152 @@ function BRSForm({
                   </span>
                 )}
               </Grid>
-              {selectedData?.payment_type?.payment_details?.cheque_status === "Bounced" && (
-                <>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <DropDown
-                      label="Mode Of Type"
-                      isLabel
-                      data={LocalDatabase.modeOfPayment.slice(0, -1)}
-                      name="mode_of_payment"
-                      value={values.mode_of_payment}
-                      onChange={onChange}
-                      validationMessage={
-                        errors.mode_of_payment &&
-                        "Mode Of Payment is Required *"
-                      }
-                      error={errors.mode_of_payment}
-                    />
-                  </Grid>
-                  {["Cheque", "NEFT", "Client Transfer"].includes(
-                    values.mode_of_payment
-                  ) && (
-                    <>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <DropDown
-                          label="Deposit Bank"
-                          isLabel
-                          isSearch
-                          data={LocalDatabase.depositBank}
-                          name={"deposit_bank"}
-                          value={values.deposit_bank}
-                          onChange={onChange}
-                          error={errors.deposit_bank}
-                          validationMessage={
-                            errors.deposit_bank && "Deposit Bank is Required *"
-                          }
-                        />
-                      </Grid>
-                      {values.mode_of_payment === "Cheque" && (
-                        <>
-                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                            <InputComponent
-                              isLabel
-                              label="Source Bank"
-                              name="source_bank"
-                              value={values.source_bank}
-                              size="small"
-                              onChange={onChange}
-                              errorMessage={
-                                errors.source_bank &&
-                                "Source Bank is Required *"
-                              }
-                            />
-                          </Grid>
-                        </>
-                      )}
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label="Cheque/Trans No"
-                          name="cheque-trans_no"
-                          value={values["cheque-trans_no"]}
-                          size="small"
-                          onChange={onChange}
-                          errorMessage={
-                            errors["cheque-trans_no"] &&
-                            "Cheque/Trans No is Required *"
-                          }
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <DateComponent
-                          label="Cheque/Trans Date"
-                          name="cheque-trans_date"
-                          value={values["cheque-trans_date"]}
-                          onChange={onChange}
-                        />{" "}
-                        {errors["cheque-trans_date"] && (
-                          <span
-                            style={{
-                              color: "#f3de05",
-                              margin: 0,
-                              letterSpacing: 1.5,
-                              fontSize: 10,
-                              fontWeight: 600,
-                              fontFamily: "Garet",
-                              lineHeight: 1,
-                            }}
-                          >
-                            Cheque transaction Date is Required *
-                          </span>
+              {selectedData?.payment_type?.cheque_status === "Bounced" ||
+                (selectedData?.payment_type?.cheque_status === "Cleared" && (
+                  <>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <DropDown
+                        label="Mode Of Type"
+                        isLabel
+                        data={LocalDatabase.modeOfPayment.slice(0, -1)}
+                        name="mode_of_payment"
+                        value={
+                          values.mode_of_payment ||
+                          selectedData?.payment_type?.payment_mode
+                        }
+                        onChange={onChange}
+                        validationMessage={
+                          errors.mode_of_payment &&
+                          "Mode Of Payment is Required *"
+                        }
+                        error={errors.mode_of_payment}
+                      />
+                    </Grid>
+                    {["Cheque", "NEFT", "Client Transfer"].includes(
+                      values.mode_of_payment ||
+                        selectedData?.payment_type?.payment_mode
+                    ) && (
+                      <>
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <DropDown
+                            label="Deposit Bank"
+                            isLabel
+                            isSearch
+                            data={LocalDatabase.depositBank}
+                            name={"deposit_bank"}
+                            value={
+                              values.deposit_bank ||
+                              selectedData?.payment_type?.payment_details
+                                ?.deposit_bank
+                            }
+                            onChange={onChange}
+                            error={errors.deposit_bank}
+                            validationMessage={
+                              errors.deposit_bank &&
+                              "Deposit Bank is Required *"
+                            }
+                          />
+                        </Grid>
+                        {values.mode_of_payment === "Cheque" && (
+                          <>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                isLabel
+                                label="Source Bank"
+                                name="source_bank"
+                                value={
+                                  values.source_bank ||
+                                  selectedData?.payment_type?.payment_details
+                                    ?.source_bank
+                                }
+                                size="small"
+                                onChange={onChange}
+                                errorMessage={
+                                  errors.source_bank &&
+                                  "Source Bank is Required *"
+                                }
+                              />
+                            </Grid>
+                          </>
                         )}
-                      </Grid>
-                    </>
-                  )}
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <DateComponent
-                      isLabel
-                      label={"Cheque Collected Date"}
-                      name={"collected_date"}
-                      value={
-                        values?.collected_date ||
-                        selectedData?.payment_type?.payment_details?.collected_date
-                      }
-                      onChange={onChange}
-                    />
-                    {errors.collected_date && (
-                      <span
-                        style={{
-                          color: "#f3de05",
-                          margin: 0,
-                          letterSpacing: 1.5,
-                          fontSize: 10,
-                          fontWeight: 600,
-                          fontFamily: "Garet",
-                          lineHeight: 1,
-                        }}
-                      >
-                        Collected Date is Required *
-                      </span>
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <InputComponent
+                            isLabel
+                            label="Cheque/Trans No"
+                            name="cheque-trans_no"
+                            value={
+                              values["cheque-trans_no"] ||
+                              selectedData?.payment_type?.payment_details?.[
+                                "cheque_trans_no"
+                              ]
+                            }
+                            size="small"
+                            onChange={onChange}
+                            errorMessage={
+                              errors["cheque-trans_no"] &&
+                              "Cheque/Trans No is Required *"
+                            }
+                          />
+                        </Grid>
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <DateComponent
+                            label="Cheque/Trans Date"
+                            name="cheque-trans_date"
+                            value={
+                              values["cheque-trans_date"] ||
+                              selectedData?.payment_type?.payment_details?.[
+                                "cheque_trans_date"
+                              ]
+                            }
+                            onChange={onChange}
+                          />{" "}
+                          {errors["cheque-trans_date"] && (
+                            <span
+                              style={{
+                                color: "#f3de05",
+                                margin: 0,
+                                letterSpacing: 1.5,
+                                fontSize: 10,
+                                fontWeight: 600,
+                                fontFamily: "Garet",
+                                lineHeight: 1,
+                              }}
+                            >
+                              Cheque transaction Date is Required *
+                            </span>
+                          )}
+                        </Grid>
+                      </>
                     )}
-                  </Grid>
-                </>
-              )}
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <DateComponent
+                        isLabel
+                        label={"Collected Date"}
+                        name={"collected_date"}
+                        value={
+                          values?.collected_date ||
+                          selectedData?.payment_type?.collected_date
+                        }
+                        onChange={onChange}
+                      />
+                      {errors.collected_date && (
+                        <span
+                          style={{
+                            color: "#f3de05",
+                            margin: 0,
+                            letterSpacing: 1.5,
+                            fontSize: 10,
+                            fontWeight: 600,
+                            fontFamily: "Garet",
+                            lineHeight: 1,
+                          }}
+                        >
+                          Collected Date is Required *
+                        </span>
+                      )}
+                    </Grid>
+                  </>
+                ))}
             </>
           )}
         </Grid>

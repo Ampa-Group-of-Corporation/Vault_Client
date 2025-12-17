@@ -254,7 +254,7 @@ export default function Paid() {
       : true;
 
     const filterdName = filterState.searchFilter
-      ? e.member_name?.toLowerCase().includes(filterState.searchFilter)
+      ? e.full_name?.toLowerCase().includes(filterState.searchFilter)
       : true;
 
     const fileredStatus = filterState?.dropdownFilter

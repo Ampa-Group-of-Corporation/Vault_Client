@@ -1554,7 +1554,11 @@ export default function Paid() {
           <Box>
             {!PaidShowForm && (
               <Box>
-                <TabComponent data={tableHeading} setSelected={setSelected} selected={selected}/>
+                <TabComponent
+                  data={tableHeading}
+                  setSelected={setSelected}
+                  selected={selected}
+                />
                 <Grid
                   container
                   spacing={2}

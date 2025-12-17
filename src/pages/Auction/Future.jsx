@@ -1191,6 +1191,7 @@ const Future = () => {
           resourceType: `getAllAuctions?auction_status=${text}&limit=1000`,
         })
       );
+      console.log(response, "response from ready to start");
       const auctions = response?.payload?.data?.data || [];
       if (auctions.length === 0) {
         toast.error("No auctions available for today.");
@@ -1259,13 +1260,9 @@ const Future = () => {
         amount: res?.amount,
         max_bid_amount: bidAmounts?.max_bid_amount,
         min_bid_amount: bidAmounts?.min_bid_amount,
-        bid_amount: value === "main"
-          ? res.amount * (res.company_commission / 100)
-          : bidAmounts?.min_bid_amount,
+        bid_amount: value === "lot" ? bidAmounts?.min_bid_amount : 0,
         prize_amount:
-          selectedTab === 2
-            ? res.amount - bidAmounts?.min_bid_amount
-            : 0,
+          value === "lot" ? res.amount - bidAmounts?.min_bid_amount : 0,
         applicant_id: res?.applicant_id,
         branch: res?.branch,
         is_by_lot: selectedTab === 2 ? true : false,

@@ -130,6 +130,7 @@ const ApplicationForm = ({
   onPreview,
   setShowPreview,
   setPreviewPages,
+  initiated,
   previewPages,
   showPreview,
   getGroup,
@@ -2766,7 +2767,6 @@ const ApplicationForm = ({
       }
     } catch (error) {
       console.error("An error occurred:", error);
-
       Swal.fire({
         title: "Error",
         text:
@@ -3574,7 +3574,13 @@ const ApplicationForm = ({
     if (name === "introducer_type") {
       setIntroducerType(value);
     }
-
+    setErrorValidation((prevErrors) => {
+      const updatedErrors = { ...prevErrors };
+      if (value && value.toString().trim() !== "") {
+        delete updatedErrors[name];
+      }
+      return updatedErrors;
+    });
     setEditApplication((prevState) => ({
       ...prevState,
       [name]: parsedValue,
@@ -3676,10 +3682,17 @@ const ApplicationForm = ({
       );
       return;
     }
+
     const payload = {
       withdrawan_date: editApplication?.withdrawan_date,
       payment_status: editApplication?.payment_status,
     };
+
+    const { isValid, errorValidation } = Helpers.validateAllFields(payload);
+    if (!isValid) {
+      setErrorValidation(errorValidation);
+      return;
+    }
     try {
       const response = await dispatch(
         updateDynamicResource({
@@ -4043,7 +4056,6 @@ const ApplicationForm = ({
   const openCEOModal = () => setModalConfig({ open: true, type: "ceo" });
   const openPayModal = () => setModalConfig({ open: true, type: "pay" });
   const handleCloseForm = () => setModalConfig({ open: false, type: "" });
-
   const initialFormData = {
     chitId: "",
     lotNo: "",
@@ -9715,9 +9727,13 @@ const ApplicationForm = ({
                     xs={12}
                     sx={{ textAlign: "right" }}
                   >
-                    {[...local.payment, ...local.collection].includes(role) && (
-                      <TouchButton text={"Pay"} onClick={openPayModal} />
-                    )}
+                    {initiated &&
+                      ![
+                        "Assistant Manager-Payment",
+                        "Associates-Payment",
+                      ].includes(role) && (
+                        <TouchButton text="Pay" onClick={openPayModal} />
+                      )}
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <DateComponent
@@ -10587,6 +10603,21 @@ const ApplicationForm = ({
                           }
                           onChange={handleApplicationEdit}
                         />
+                        {errorValidation?.withdrawan_date && (
+                          <span
+                            style={{
+                              color: "#f3de05",
+                              margin: 0,
+                              letterSpacing: 1.5,
+                              fontSize: 12,
+                              fontWeight: 600,
+                              fontFamily: "Garet",
+                              lineHeight: 1,
+                            }}
+                          >
+                            Withdrawan Date is Required *
+                          </span>
+                        )}
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <DropDown
@@ -12167,6 +12198,50 @@ const ApplicationForm = ({
                             </Grid>
                           </>
                         )}
+                      {pathname !== "/hr" && (
+                        <Grid
+                          item
+                          xl={3}
+                          lg={3}
+                          md={3}
+                          sm={12}
+                          xs={12}
+                          mt={4}
+                          // ml={0.5}
+                        >
+                          <div
+                            style={{
+                              marginTop: 8,
+                              display: "flex",
+                              alignItems: "center",
+                              // marginLeft: 50,
+                              marginTop: -8,
+                            }}
+                          >
+                            <Checkbox
+                              name="is_igst"
+                              checked={editApplication?.is_igst}
+                              sx={{
+                                color: "#fff",
+                                "&.Mui-checked": {
+                                  color: "#fff",
+                                },
+                              }}
+                            />
+
+                            <p
+                              style={{
+                                fontSize: "15px",
+                                color: "#b1d0e0",
+                                fontWeight: "600",
+                                fontFamily: "garet",
+                              }}
+                            >
+                              IGST
+                            </p>
+                          </div>
+                        </Grid>
+                      )}
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <DropDown
                           isLabel
@@ -13134,7 +13209,7 @@ const ApplicationForm = ({
                               editApplication?.surety_type
                             )}
                             error={errorValidation.surety_type}
-                            errorTextColor={"#ac0606"}
+                            errorTextColor={"#f3de05"}
                             validationMessage={"Surety Type is Required *"}
                             onChange={handleSuretyChange}
                           />
@@ -13152,7 +13227,7 @@ const ApplicationForm = ({
                                 editApplication?.property_type
                               )}
                               error={errorValidation.property_type}
-                              errorTextColor={"#ac0606"}
+                              errorTextColor={"#f3de05"}
                               validationMessage={"Property Type is Required *"}
                               onChange={handleSuretyChange}
                             />
@@ -13270,7 +13345,7 @@ const ApplicationForm = ({
                                 {errorValidation.property_value && (
                                   <span
                                     style={{
-                                      color: "#ac0606",
+                                      color: "#f3de05",
                                       margin: 0,
                                       letterSpacing: 1.5,
                                       fontSize: 12,
@@ -13299,7 +13374,7 @@ const ApplicationForm = ({
                                   ? "Undertaking Months is Required *"
                                   : ""
                               }
-                              errorTextColor={"#ac0606"}
+                              errorTextColor={"#f3de05"}
                               onChange={handleSuretyChange}
                               number
                             />
@@ -13320,7 +13395,7 @@ const ApplicationForm = ({
                               validationMessage={
                                 "Other Surety Type is Required *"
                               }
-                              errorTextColor={"#ac0606"}
+                              errorTextColor={"#f3de05"}
                               onChange={handleSuretyChange}
                             />
                           </Grid>
@@ -13341,7 +13416,7 @@ const ApplicationForm = ({
                               validationMessage={
                                 "Personal Surety Type is Required *"
                               }
-                              errorTextColor={"#ac0606"}
+                              errorTextColor={"#f3de05"}
                               onChange={handleSuretyChange}
                             />
                           </Grid>
@@ -13370,7 +13445,7 @@ const ApplicationForm = ({
                                     validationMessage={
                                       "Employee Type is Required *"
                                     }
-                                    errorTextColor={"#ac0606"}
+                                    errorTextColor={"#f3de05"}
                                     onChange={handleSuretyChange}
                                   />
                                 </Grid>
@@ -13386,7 +13461,7 @@ const ApplicationForm = ({
                                         ? "Annual Salary is Required *"
                                         : ""
                                     }
-                                    errorTextColor={"#ac0606"}
+                                    errorTextColor={"#f3de05"}
                                     onChange={handleSuretyChange}
                                     number
                                   />
@@ -13412,7 +13487,7 @@ const ApplicationForm = ({
                                       ? "Annual Income is Required *"
                                       : ""
                                   }
-                                  errorTextColor={"#ac0606"}
+                                  errorTextColor={"#f3de05"}
                                   onChange={handleSuretyChange}
                                   number
                                 />
@@ -13438,7 +13513,7 @@ const ApplicationForm = ({
                                       ? "No Of Guarantee is Required *"
                                       : ""
                                   }
-                                  errorTextColor={"#ac0606"}
+                                  errorTextColor={"#f3de05"}
                                   onChange={handleSuretyChange}
                                   number
                                 />
@@ -13452,7 +13527,7 @@ const ApplicationForm = ({
                                 name="surety_address"
                                 value={editApplication?.surety_address}
                                 error={errorValidation.surety_address}
-                                errorTextColor={"#ac0606"}
+                                errorTextColor={"#f3de05"}
                                 onChange={handleSuretyChange}
                               />
                             </Grid>
@@ -13487,7 +13562,7 @@ const ApplicationForm = ({
                                 value={editApplication?.surety_chit_id}
                                 error={errorValidation.surety_chit_id}
                                 validationMessage={"Chit ID is Required *"}
-                                errorTextColor={"#ac0606"}
+                                errorTextColor={"#f3de05"}
                                 onChange={handleSuretyChange}
                                 isSearch
                                 onScroll={handleScroll}
@@ -13504,7 +13579,7 @@ const ApplicationForm = ({
                                 value={editApplication?.surety_lot_no}
                                 error={errorValidation.surety_lot_no}
                                 validationMessage={"Lot No is Required *"}
-                                errorTextColor={"#ac0606"}
+                                errorTextColor={"#f3de05"}
                                 onChange={handleSuretyChange}
                                 isSearch
                               />
@@ -13521,7 +13596,7 @@ const ApplicationForm = ({
                                     ? "Future Due is Required *"
                                     : ""
                                 }
-                                errorTextColor={"#ac0606"}
+                                errorTextColor={"#f3de05"}
                                 onChange={handleSuretyChange}
                                 number
                               />
@@ -13537,7 +13612,7 @@ const ApplicationForm = ({
                               data={editApplication}
                               formType={"editDetails"}
                               errorText={errorValidation.surety_attachment}
-                              errorTextColor={"#ac0606"}
+                              errorTextColor={"#f3de05"}
                             />
                           </Grid>
                         )}
@@ -13549,7 +13624,7 @@ const ApplicationForm = ({
                             value={editApplication?.surety_comment}
                             onChange={handleSuretyChange}
                             error={errorValidation.surety_comment}
-                            errorTextColor={"#ac0606"}
+                            errorTextColor={"#f3de05"}
                             size={"small"}
                           />
                         </Grid>
@@ -17897,6 +17972,7 @@ const ApplicationForm = ({
                             {[
                               "Assistant Manager-Payment",
                               "Associates-Payment",
+                              "General Manager-Payment",
                             ].includes(role) && (
                               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                 <SubmitButton
