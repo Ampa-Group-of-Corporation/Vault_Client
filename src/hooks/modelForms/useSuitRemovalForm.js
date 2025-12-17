@@ -160,9 +160,10 @@ export function useSuitRemovalForm({
   const handleFormSubmission = () => {
     const isDevRole = [
       "emp_id",
-      "Associates-Development",
-      "Assistant Manager-Development",
-      "General Manager-Development",
+      "Associates-Suit & Recovery",
+      "Assistant Manager-Suit & Recovery",
+      "Senior Manager-Individual",
+      "General Manager-Individual",
       "Senior Manager-Development",
     ].includes(role);
 
@@ -184,6 +185,6 @@ export function useSuitRemovalForm({
     handleRemovalChange,
     handleFormSubmission,
     handleRemovalFormCancel,
-    errorValidation
+    errorValidation,
   };
 }

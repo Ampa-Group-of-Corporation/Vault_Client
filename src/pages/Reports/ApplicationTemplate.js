@@ -1,5 +1,5 @@
 export function generateApplicationTemplate(data, formData) {
-  const MfcLogo = "../../assets/Images/logo-mfc.png";
+  // const MfcLogo = "../../assets/Images/logo-mfc.png";
   const formatDate = (dateStr) => {
     if (!dateStr) return "-";
     const date = new Date(dateStr);
@@ -159,7 +159,6 @@ export function generateApplicationTemplate(data, formData) {
 
     <body>
      <div class="header-container">
-      <img src="${MfcLogo}" alt="Company Logo" />
       <h2>THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED</h2>
       <p>13 - A1, Cutchery Road, MAYILADUTURAI - 609 001, Tamil Nadu</p>
     </div>

@@ -1,5 +1,5 @@
 export const generateArrearsMembersTemplate = (data, formData) => {
-  const MfcLogo = "../../assets/Images/logo-mfc.png";
+  // const MfcLogo = "../../assets/Images/logo-mfc.png";
   const formatDate = (dateStr) => {
     if (!dateStr) return "-";
     const date = new Date(dateStr);
@@ -76,6 +76,7 @@ export const generateArrearsMembersTemplate = (data, formData) => {
       }
         .section-title {
         background-color: #eceff1;
+        font-size: 14px;
         font-weight: bold;
         padding: 8px;
         text-align: center;
@@ -138,7 +139,6 @@ export const generateArrearsMembersTemplate = (data, formData) => {
 
   <body>
     <div class="header-container">
-      <img src="${MfcLogo}" alt="Company Logo" />
       <h2>THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED</h2>
       <p>13 - A1, Cutchery Road, MAYILADUTURAI - 609 001, Tamil Nadu</p>
     </div>

@@ -37,7 +37,7 @@ const branchList1 = [
   { id: 1, name: "All" },
   { id: 2, name: "Chennai" },
   { id: 3, name: "Head Office" },
-  { id: 4, name: "Mayiladuthurai" },
+  { id: 4, name: "Mayiladuturai Head Office" },
 ];
 
 const reportsWithChitId = [

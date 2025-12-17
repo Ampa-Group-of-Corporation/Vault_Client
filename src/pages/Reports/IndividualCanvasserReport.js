@@ -4,9 +4,9 @@ export const generateIndividualCanvasserReport = (
 ) => {
   const data = Array.isArray(dataObj.data) ? dataObj.data : [];
 
-  const logoUrl =
-    formData.logoUrl ||
-    "sandbox:/mnt/data/1bcd033a-50af-43d5-8d15-0a03cd2bb984.png";
+  // const logoUrl =
+  //   formData.logoUrl ||
+  //   "sandbox:/mnt/data/1bcd033a-50af-43d5-8d15-0a03cd2bb984.png";
 
   const fmtDate = (d) => {
     if (!d) return "-";
@@ -86,7 +86,6 @@ export const generateIndividualCanvasserReport = (
 <body>
 
   <div class="header-row">
-    <img src="${logoUrl}" alt="Logo" class="logo-left" onerror="this.style.display='none'"/>
     <div class="title-wrap">
       <h2>THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED</h2>
       <p>13 - A1, Cutchery Road, MAYILADUTURAI - 609 001, Tamil Nadu</p>

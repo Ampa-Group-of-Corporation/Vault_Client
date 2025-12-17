@@ -352,7 +352,7 @@ const payment = [
 ];
 const suitRecovery = [
   "Assistant Manager-Suit & Recovery",
-  "Associates-Suit Recovery",
+  "Associates-Suit & Recovery",
 ];
 const accounts = [
   "Senior Manager-Accounts",

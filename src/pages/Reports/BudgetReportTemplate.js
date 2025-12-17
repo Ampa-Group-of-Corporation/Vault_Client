@@ -1,5 +1,5 @@
 export const generateBudgetReport = (data, formData) => {
-  const logo = "../../assets/Images/logo-mfc.png";
+  // const logo = "../../assets/Images/logo-mfc.png";
 
   const formatDate = (dateStr) => {
     if (!dateStr) return "-";
@@ -159,7 +159,6 @@ export const generateBudgetReport = (data, formData) => {
 
     <!-- Header Layout -->
     <div class="header-row">
-      <img src="${logo}" alt="Company Logo" class="logo-left" />
       <div class="title-wrap">
         <h2>THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED</h2>
         <p>13 - A1, Cutchery Road, MAYILADUTURAI - 609 001, Tamil Nadu</p>

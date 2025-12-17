@@ -10,6 +10,7 @@ import generateIndividualCanvasserReport from "./IndividualCanvasserReport.js";
 import generateRetentionListReport from "./RetentionListReport.js";
 import { generatePassbookTemplate } from "./PassbookTemplate.js";
 import { generateAuctionPerformance } from "./AuctionPerformance.js";
+import generateSubscriberAddressList from "./SubscribersAddressList.js";
 
 class ReportAPI {
   static async generateReport(
@@ -40,6 +41,12 @@ class ReportAPI {
         }
         if (reportValue === "Retention List") {
           return await this.generateRetentionListReport(formData, exportType);
+        }
+        if (reportValue === "Subscribers Address List") {
+          return await this.generateSubscribersAddressListReport(
+            formData,
+            exportType
+          );
         }
         if (reportValue === "Future Closed Group Summery") {
           return await this.generatedFutureClosedGroupReport(
@@ -336,14 +343,46 @@ class ReportAPI {
       if (exportType === "PDF") {
         const htmlContent = generateCanvasserTemplate(jsonData.data, formData);
 
-        const printWindow = window.open("", "_blank");
-        printWindow.document.open();
-        printWindow.document.write(htmlContent);
-        printWindow.document.close();
+        // Remove any existing print iframe
+        const existingIframe = document.getElementById("print-iframe");
+        if (existingIframe) {
+          existingIframe.remove();
+        }
 
-        printWindow.onload = () => {
-          printWindow.focus();
-          printWindow.print();
+        // Create a hidden iframe for printing
+        const iframe = document.createElement("iframe");
+        iframe.id = "print-iframe";
+        iframe.style.position = "fixed";
+        iframe.style.right = "0";
+        iframe.style.bottom = "0";
+        iframe.style.width = "0";
+        iframe.style.height = "0";
+        iframe.style.border = "none";
+        document.body.appendChild(iframe);
+
+        // Write content to iframe
+        const iframeDoc =
+          iframe.contentDocument || iframe.contentWindow.document;
+        iframeDoc.open();
+        iframeDoc.write(htmlContent);
+        iframeDoc.close();
+
+        // Wait for content to load, then print
+        iframe.onload = () => {
+          try {
+            iframe.contentWindow.focus();
+            iframe.contentWindow.print();
+
+            // Clean up after a delay (to allow print dialog to open)
+            setTimeout(() => {
+              if (iframe && iframe.parentNode) {
+                iframe.remove();
+              }
+            }, 1000);
+          } catch (printError) {
+            console.error("Print error:", printError);
+            iframe.remove();
+          }
         };
 
         return { success: true };
@@ -516,51 +555,102 @@ class ReportAPI {
     }
   }
   static async generatedFutureClosedGroupReport(formData, exportType) {
-    try {
-      const baseUrl = getApiBaseUrl();
-      const fmt = (d) => (d ? new Date(d).toISOString().split("T")[0] : "");
+  try {
+    const baseUrl = getApiBaseUrl();
+    const fmt = (d) => (d ? new Date(d).toISOString().split("T")[0] : "");
 
-      const params = new URLSearchParams({
-        branch: formData.branch || "Head Office",
-        date: fmt(formData.date),
-        export_type: exportType === "PDF" ? "pdf" : "excel",
-      });
+    const params = new URLSearchParams({
+      branch: formData.branch || "Mayiladuturai Head Office",
+      date: fmt(formData.date),
+      export_type: exportType === "PDF" ? "pdf" : "excel",
+    });
 
-      const apiUrl = `${baseUrl}/futureCloseReport?${params.toString()}`;
-      const res = await fetch(apiUrl);
-      if (!res.ok) throw new Error(`Network response ${res.status}`);
-      const json = await res.json();
+    const apiUrl = `${baseUrl}/futureCloseReport?${params.toString()}`;
+    const res = await fetch(apiUrl);
+    if (!res.ok) throw new Error(`Network response ${res.status}`);
+    const json = await res.json();
 
-      if (
-        !json ||
-        (!Array.isArray(json.data) && Object.keys(json).length === 0)
-      ) {
-        throw new Error("No data found for selected date range");
-      }
-
-      if (exportType === "PDF") {
-        const html = generateFutureClosedGroupReport(json, formData);
-        const printWindow = window.open("", "_blank");
-        printWindow.document.open();
-        printWindow.document.write(html);
-        printWindow.document.close();
-        printWindow.onload = () => {
-          printWindow.focus();
-          setTimeout(() => printWindow.print(), 300);
-        };
-        return { success: true };
-      }
-
-      if (exportType === "XLS") {
-        return await this.generateFutureClosedGroupExcel(json, formData);
-      }
-
-      return { success: true };
-    } catch (err) {
-      console.error("Future Closed Group report error:", err);
-      return { success: false, error: err.message };
+    if (
+      !json ||
+      (!Array.isArray(json.data) && Object.keys(json).length === 0)
+    ) {
+      throw new Error("No data found for selected date range");
     }
+
+    if (exportType === "PDF") {
+      const html = generateFutureClosedGroupReport(json, formData);
+      
+      // Generate filename
+      const date = fmt(formData.date).replace(/\//g, "-");
+      const branch = (formData.branch || "Mayiladuturai_Head_Office").replace(/\s+/g, "_");
+      const filename = `Future_Closed_Group_Report_${branch}_${date}.pdf`;
+
+      // Remove any existing print iframe
+      const existingIframe = document.getElementById('print-iframe-future');
+      if (existingIframe) {
+        existingIframe.remove();
+      }
+
+      // Create a hidden iframe for printing
+      const iframe = document.createElement('iframe');
+      iframe.id = 'print-iframe-future';
+      iframe.style.position = 'fixed';
+      iframe.style.right = '0';
+      iframe.style.bottom = '0';
+      iframe.style.width = '0';
+      iframe.style.height = '0';
+      iframe.style.border = 'none';
+      document.body.appendChild(iframe);
+
+      // Write content to iframe
+      const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+      
+      // Add title tag for PDF filename suggestion
+      const htmlWithTitle = html.replace(
+        '<head>',
+        `<head><title>${filename}</title>`
+      );
+      
+      iframeDoc.open();
+      iframeDoc.write(htmlWithTitle);
+      iframeDoc.close();
+
+      // Wait for content to load, then print
+      iframe.onload = () => {
+        try {
+          // Set the document title
+          iframeDoc.title = filename;
+          
+          iframe.contentWindow.focus();
+          setTimeout(() => {
+            iframe.contentWindow.print();
+          }, 300);
+          
+          // Clean up after a delay
+          setTimeout(() => {
+            if (iframe && iframe.parentNode) {
+              iframe.remove();
+            }
+          }, 1000);
+        } catch (printError) {
+          console.error("Print error:", printError);
+          iframe.remove();
+        }
+      };
+
+      return { success: true, filename };
+    }
+
+    if (exportType === "XLS") {
+      return await this.generateFutureClosedGroupExcel(json, formData);
+    }
+
+    return { success: true };
+  } catch (err) {
+    console.error("Future Closed Group report error:", err);
+    return { success: false, error: err.message };
   }
+}
   static async generateFutureClosedGroupExcel(jsonData, formData) {
     try {
       const data = Array.isArray(jsonData)
@@ -610,57 +700,109 @@ class ReportAPI {
       );
     }
   }
-  static async generateIndividualCanvasserReport(formData, exportType) {
-    const baseUrl = getApiBaseUrl();
+ static async generateIndividualCanvasserReport(formData, exportType) {
+  const baseUrl = getApiBaseUrl();
 
-    try {
-      const fmt = (d) => (d ? new Date(d).toISOString().split("T")[0] : "");
+  try {
+    const fmt = (d) => (d ? new Date(d).toISOString().split("T")[0] : "");
 
-      const params = new URLSearchParams({
-        ref_code: formData.ref_code?.split(" ")[1] || "",
-        branch: formData.branch || "Head Office",
-        from_date: fmt(formData.from_date),
-        to_date: fmt(formData.to_date),
-        export_type: exportType === "PDF" ? "pdf" : "excel",
-      });
+    const params = new URLSearchParams({
+      ref_code: formData.ref_code?.split(" ")[1] || "",
+      branch: formData.branch || "Head Office",
+      from_date: fmt(formData.from_date),
+      to_date: fmt(formData.to_date),
+      export_type: exportType === "PDF" ? "pdf" : "excel",
+    });
 
-      const apiUrl = `${baseUrl}/individualCanvasserReport?${params.toString()}`;
+    const apiUrl = `${baseUrl}/individualCanvasserReport?${params.toString()}`;
 
-      const res = await fetch(apiUrl);
+    const res = await fetch(apiUrl);
 
-      if (!res.ok) {
-        throw new Error(`Network response ${res.status}`);
-      }
-      const json = await res.json();
-
-      if (!json || !Array.isArray(json.data)) {
-        throw new Error("No data found for selected filters");
-      }
-      if (exportType === "PDF") {
-        const html = generateIndividualCanvasserReport(json, formData);
-        const printWindow = window.open("", "_blank");
-
-        printWindow.document.open();
-        printWindow.document.write(html);
-        printWindow.document.close();
-
-        printWindow.onload = () => {
-          printWindow.focus();
-          setTimeout(() => printWindow.print(), 300);
-        };
-
-        return { success: true };
-      }
-      if (exportType === "XLS") {
-        return await this.generateIndividualCanvasserExcel(json.data, formData);
-      }
-
-      return { success: true };
-    } catch (error) {
-      console.error("Individual Canvasser report error:", error);
-      return { success: false, error: error.message };
+    if (!res.ok) {
+      throw new Error(`Network response ${res.status}`);
     }
+    const json = await res.json();
+
+    if (!json || !Array.isArray(json.data)) {
+      throw new Error("No data found for selected filters");
+    }
+    
+    if (exportType === "PDF") {
+      const html = generateIndividualCanvasserReport(json, formData);
+      
+      // Generate filename
+      const fromDate = fmt(formData.from_date).replace(/\//g, "-");
+      const toDate = fmt(formData.to_date).replace(/\//g, "-");
+      const refCode = formData.ref_code?.split(" ")[1] || "Unknown";
+      const branch = (formData.branch || "Head_Office").replace(/\s+/g, "_");
+      const filename = `Individual_Canvasser_Report_${refCode}_${branch}_${fromDate}_to_${toDate}.pdf`;
+
+      // Remove any existing print iframe
+      const existingIframe = document.getElementById('print-iframe-individual');
+      if (existingIframe) {
+        existingIframe.remove();
+      }
+
+      // Create a hidden iframe for printing
+      const iframe = document.createElement('iframe');
+      iframe.id = 'print-iframe-individual';
+      iframe.style.position = 'fixed';
+      iframe.style.right = '0';
+      iframe.style.bottom = '0';
+      iframe.style.width = '0';
+      iframe.style.height = '0';
+      iframe.style.border = 'none';
+      document.body.appendChild(iframe);
+
+      // Write content to iframe
+      const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+      
+      // Add title tag for PDF filename suggestion
+      const htmlWithTitle = html.replace(
+        '<head>',
+        `<head><title>${filename}</title>`
+      );
+      
+      iframeDoc.open();
+      iframeDoc.write(htmlWithTitle);
+      iframeDoc.close();
+
+      // Wait for content to load, then print
+      iframe.onload = () => {
+        try {
+          // Set the document title
+          iframeDoc.title = filename;
+          
+          iframe.contentWindow.focus();
+          setTimeout(() => {
+            iframe.contentWindow.print();
+          }, 300);
+          
+          // Clean up after a delay
+          setTimeout(() => {
+            if (iframe && iframe.parentNode) {
+              iframe.remove();
+            }
+          }, 1000);
+        } catch (printError) {
+          console.error("Print error:", printError);
+          iframe.remove();
+        }
+      };
+
+      return { success: true, filename };
+    }
+    
+    if (exportType === "XLS") {
+      return await this.generateIndividualCanvasserExcel(json.data, formData);
+    }
+
+    return { success: true };
+  } catch (error) {
+    console.error("Individual Canvasser report error:", error);
+    return { success: false, error: error.message };
   }
+}
   static async generateIndividualCanvasserExcel(data, formData) {
     try {
       if (!Array.isArray(data)) {
@@ -808,9 +950,160 @@ class ReportAPI {
       return { success: false, error: error.message };
     }
   }
+  static async generateSubscribersAddressListReport(formData, exportType) {
+    try {
+      const baseUrl = getApiBaseUrl();
+
+      const params = new URLSearchParams({
+        chit_id: formData.chit_id,
+      });
+
+      const url = `${baseUrl}/subscriberAddressList?${params.toString()}`;
+
+      const response = await fetch(url);
+      const json = await response.json();
+
+      if (!json?.data || !Array.isArray(json.data)) {
+        alert("No data found");
+        return;
+      }
+
+      // ✅ PDF
+      if (exportType === "PDF") {
+        const html = generateSubscriberAddressList(json.data, formData);
+
+        const printWindow = window.open("", "_blank");
+        printWindow.document.open();
+        printWindow.document.write(html);
+        printWindow.document.close();
+
+        printWindow.onload = () => {
+          printWindow.focus();
+          setTimeout(() => printWindow.print(), 300);
+        };
+
+        return { success: true };
+      }
+
+      // ✅ EXCEL
+      if (exportType === "XLS") {
+        return await this.generateSubscriberAddressListExcel(
+          json.data,
+          formData
+        );
+      }
+    } catch (error) {
+      console.error("Subscriber Address List error:", error);
+      return { success: false };
+    }
+  }
+
+  static async generateSubscriberAddressListExcel(data, formData) {
+    try {
+      if (!Array.isArray(data)) {
+        throw new Error("Invalid API response format");
+      }
+
+      const wsData = [
+        ["S.No", "Full Name", "Father / Spouse Name", "Address", "Mobile No"],
+        ...data.map((item, index) => {
+          const relation =
+            item.marital_status === "married"
+              ? `W/o ${item.spouse_name || ""}`
+              : `S/o ${item.father_name || ""}`;
+
+          const fullAddress = [
+            item.address,
+            item.city,
+            item.state,
+            item.country,
+            item.pincode,
+          ]
+            .filter(Boolean)
+            .join(", ");
+
+          return [
+            index + 1,
+            item.full_name || "-",
+            relation || "-",
+            fullAddress,
+            item.mobile_no || "-",
+          ];
+        }),
+      ];
+
+      const worksheet = XLSX.utils.aoa_to_sheet(wsData);
+      const workbook = XLSX.utils.book_new();
+
+      XLSX.utils.book_append_sheet(
+        workbook,
+        worksheet,
+        "Subscriber Address List"
+      );
+
+      const filename = `Subscriber_Address_List_${formData.chit_id}.xlsx`;
+      XLSX.writeFile(workbook, filename);
+
+      return { success: true };
+    } catch (error) {
+      console.error("Subscriber Address List Excel error:", error);
+      return { success: false, error: error.message };
+    }
+  }
+
+  // static async generatePassbookReport(formData, exportType) {
+  //   try {
+  //     const baseUrl = getApiBaseUrl();
+
+  //     const params = new URLSearchParams({
+  //       applicant_id: formData.applicant_id,
+  //       chit_id: formData.chit_id,
+  //       export_type: exportType === "PDF" ? "pdf" : "excel",
+  //     });
+
+  //     const url = `${baseUrl}/chitStatementReport?${params.toString()}`;
+
+  //     const response = await fetch(url);
+  //     const json = await response.json();
+
+  //     if (!json?.data) {
+  //       alert("No data found");
+  //       return;
+  //     }
+
+  //     if (exportType === "PDF") {
+  //       const html = generatePassbookTemplate(json.data, formData);
+
+  //       const popup = window.open("", "_blank");
+  //       popup.document.write(html);
+  //       popup.document.close();
+
+  //       popup.onload = () => {
+  //         popup.focus();
+  //         setTimeout(() => popup.print(), 300);
+  //       };
+  //       return { success: true };
+  //     }
+
+  //     if (exportType === "XLS") {
+  //       return await this.generatePassbookExcel(json.data, formData);
+  //     }
+  //   } catch (error) {
+  //     console.error("Passbook Report Error:", error);
+  //   }
+  // }
+
   static async generatePassbookReport(formData, exportType) {
     try {
       const baseUrl = getApiBaseUrl();
+
+      // Validate required fields
+      if (!formData.applicant_id || !formData.chit_id) {
+        return {
+          success: false,
+          error: "Applicant ID and Chit ID are required",
+        };
+      }
 
       const params = new URLSearchParams({
         applicant_id: formData.applicant_id,
@@ -821,32 +1114,144 @@ class ReportAPI {
       const url = `${baseUrl}/chitStatementReport?${params.toString()}`;
 
       const response = await fetch(url);
+
+      // Check if response is ok
+      if (!response.ok) {
+        return {
+          success: false,
+          error: `Server error: ${response.status} ${response.statusText}`,
+        };
+      }
+
       const json = await response.json();
 
+      // Check if data exists
       if (!json?.data) {
-        alert("No data found");
-        return;
+        return {
+          success: false,
+          error: "No data found for the selected criteria",
+        };
       }
 
       if (exportType === "PDF") {
+        // Check if generatePassbookTemplate function exists
+        if (typeof generatePassbookTemplate !== "function") {
+          return {
+            success: false,
+            error: "PDF template function not found",
+          };
+        }
+
         const html = generatePassbookTemplate(json.data, formData);
 
-        const popup = window.open("", "_blank");
-        popup.document.write(html);
-        popup.document.close();
+        // Check if html is generated
+        if (!html) {
+          return {
+            success: false,
+            error: "Failed to generate PDF template",
+          };
+        }
 
-        popup.onload = () => {
-          popup.focus();
-          setTimeout(() => popup.print(), 300);
-        };
-        return { success: true };
+        // SOLUTION 1: Use blob URL instead of popup (RECOMMENDED)
+        try {
+          // Create a blob from the HTML
+          const blob = new Blob([html], { type: "text/html" });
+          const blobUrl = URL.createObjectURL(blob);
+
+          // Open in new tab using blob URL
+          const newWindow = window.open(blobUrl, "_blank");
+
+          if (
+            !newWindow ||
+            newWindow.closed ||
+            typeof newWindow.closed === "undefined"
+          ) {
+            // Fallback: Try opening with data URL
+            const dataUrl =
+              "data:text/html;charset=utf-8," + encodeURIComponent(html);
+            const fallbackWindow = window.open(dataUrl, "_blank");
+
+            if (!fallbackWindow) {
+              // Last resort: Download as HTML file
+              const link = document.createElement("a");
+              link.href = blobUrl;
+              link.download = `passbook_${formData.chit_id}_${formData.applicant_id}.html`;
+              document.body.appendChild(link);
+              link.click();
+              document.body.removeChild(link);
+              URL.revokeObjectURL(blobUrl);
+
+              return {
+                success: true,
+                message:
+                  "PDF downloaded as HTML file. Open it and use browser print.",
+              };
+            }
+
+            // Cleanup blob URL after delay
+            setTimeout(() => URL.revokeObjectURL(blobUrl), 100);
+
+            return { success: true };
+          }
+
+          // Wait for window to load, then trigger print
+          newWindow.onload = () => {
+            setTimeout(() => {
+              newWindow.focus();
+              newWindow.print();
+              // Cleanup blob URL after print
+              setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+            }, 500);
+          };
+
+          return { success: true };
+        } catch (popupError) {
+          console.error("Popup error:", popupError);
+          return {
+            success: false,
+            error:
+              "Failed to open print window. Please check your browser settings.",
+          };
+        }
       }
 
       if (exportType === "XLS") {
-        return await this.generatePassbookExcel(json.data, formData);
+        // Check if generatePassbookExcel method exists
+        if (typeof this.generatePassbookExcel !== "function") {
+          return {
+            success: false,
+            error: "Excel generation function not found",
+          };
+        }
+
+        const result = await this.generatePassbookExcel(json.data, formData);
+
+        // Ensure result has proper structure
+        if (!result) {
+          return {
+            success: false,
+            error: "Failed to generate Excel file",
+          };
+        }
+
+        return result;
       }
+
+      // If exportType is neither PDF nor XLS
+      return {
+        success: false,
+        error: `Unsupported export type: ${exportType}`,
+      };
     } catch (error) {
       console.error("Passbook Report Error:", error);
+
+      // Return detailed error information
+      return {
+        success: false,
+        error:
+          error.message ||
+          "An unexpected error occurred while generating the report",
+      };
     }
   }
   static async generatePassbookExcel(data, formData) {

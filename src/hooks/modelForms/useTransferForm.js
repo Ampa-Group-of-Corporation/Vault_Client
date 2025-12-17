@@ -31,15 +31,15 @@ export function useTransferForm({
   const [errorValidation, setErrorValidation] = useState({});
   const dispatch = useDispatch();
 
-  useEffect(() => {
-    if (!applications) {
-      dispatch(
-        fetchDynamicResource({
-          resourceType: "getAllApplications",
-        })
-      );
-    }
-  }, [dispatch, applications]);
+  // useEffect(() => {
+  //   if (!applications) {
+  //     dispatch(
+  //       fetchDynamicResource({
+  //         resourceType: "getAllApplications",
+  //       })
+  //     );
+  //   }
+  // }, [dispatch, applications]);
 
   const handleTransferChange = (e) => {
     const { name, value } = e.target;

@@ -38,6 +38,22 @@ const TimeComponent = ({ value, onChange, timeLabel, size, disabled }) => {
     setAnchorEl(null);
   };
 
+  const DEFAULT_START_TIME = dayjs("03:30 PM", "hh:mm A");
+  const DEFAULT_END_TIME = dayjs("03:45 PM", "hh:mm A");
+  useEffect(() => {
+    if (!value) {
+      setStartTime(DEFAULT_START_TIME);
+      setEndTime(DEFAULT_END_TIME);
+
+      const formatted = "03:30 PM - 03:45 PM";
+      setTimeString(formatted);
+
+      if (onChange) {
+        onChange(formatted);
+      }
+    }
+  }, []);
+
   useEffect(() => {
     if (value) {
       if (typeof value === "string") {

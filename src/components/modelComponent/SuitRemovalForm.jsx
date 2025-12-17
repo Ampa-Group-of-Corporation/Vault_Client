@@ -18,19 +18,19 @@ const SuitRemovalForm = ({
 }) => {
   const getButtonText = () => {
     const isDevRole = [
-      "Associates-Development",
-      "Assistant Manager-Development",
+      "Assistant Manager-Suit & Recovery",
       "General Manager-Development",
-      "Senior Manager-Development",
+      "Associates-Suit & Recovery",
+      "General Manager-Individual",
     ].includes(role);
     if (isDevRole && !selectedData?.chit_id) return "Submit";
     if (
-      role === "General Manager-Development" &&
+      role === "General Manager-Individual" &&
       selectedData?.removal_status === "Removal Application Created"
     )
       return "First Approve";
     if (
-      role === "Senior Manager-Development" &&
+      role === "Senior Manager-Individual" &&
       selectedData?.removal_status === "First Level Approved"
     )
       return "Final Approve";
@@ -164,6 +164,7 @@ const SuitRemovalForm = ({
               size={"small"}
               onChange={onChange}
               name={"removal_reason"}
+              style={{ width: "100%" }}
               value={
                 values.removal_reason ||
                 selectedData?.removal_reason ||

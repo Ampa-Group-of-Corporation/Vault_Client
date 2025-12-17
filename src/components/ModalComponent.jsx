@@ -39,6 +39,8 @@ import AccountHeaderForm from "./modelComponent/AccountHeaderForm.jsx";
 import GroupedChequeForm from "./modelComponent/GroupedChequeForm.jsx";
 import { useGroupedChequeForm } from "../hooks/modelForms/useGroupedChequeForm.js";
 import BranchDetailView from "./modelComponent/BranchDetailView.jsx";
+import DividendModalForm from "./modelComponent/DividendModalForm.jsx";
+import { useDividendForm } from "../hooks/modelForms/useDividendForm.js";
 
 const ModalComponent = ({
   open,
@@ -83,6 +85,11 @@ const ModalComponent = ({
     onSubmit,
     selectedData,
     dropDownData,
+  });
+  const dividendForm = useDividendForm({
+    onClose,
+    role,
+    selectedData,
   });
   const chargeForm = useChargeForm({
     onClose,
@@ -246,6 +253,14 @@ const ModalComponent = ({
         onCancel={suitRemovalForm.handleRemovalFormCancel}
         removalData={suitRemovalForm.removalData}
         errors={suitRemovalForm.errorValidation}
+      />
+    );
+  }else if (selectedProp === "DividendCreation") {
+    content = (
+     <DividendModalForm
+        values={dividendForm.dividendQuery}
+        role={role}
+        customHeight={customHeight}
       />
     );
   } else if (selectedProp === "auction_winner_details") {
