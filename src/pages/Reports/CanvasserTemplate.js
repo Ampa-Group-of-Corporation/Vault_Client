@@ -1,5 +1,5 @@
 export const generateCanvasserTemplate = (data, formData) => {
-  const MfcLogo = "../../assets/Images/logo-mfc.png";
+  // const MfcLogo = "../../assets/Images/logo-mfc.png";
 
   const formatCurrency = (amount) =>
     new Intl.NumberFormat("en-IN", {
@@ -171,7 +171,6 @@ export const generateCanvasserTemplate = (data, formData) => {
 <body>
 
   <div class="header-container">
-    <img src="${MfcLogo}" alt="Company Logo" />
     <h2>THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED</h2>
     <p>13 - A1, Cutchery Road, MAYILADUTURAI - 609 001, Tamil Nadu</p>
   </div>

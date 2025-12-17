@@ -190,22 +190,16 @@ const IndividualPaid = () => {
   ];
   const openApplicationModel = (rowData) => {
     setSelectedRowData(rowData);
-    setPaidShowForm(true);
+    setModelCreation(true);
   };
-  const openTransferModal = () => {
-    setModalType("payment_track");
-    setModalOpen(true);
-  };
-  const closeModal = () => {
-    setModalOpen(false);
-    setModalType("");
-  };
+
   const backwardModal = () => {
     setPaidShowForm(false);
   };
 
   const handleModalOpen = () => {
     setModelCreation(true);
+    setSelectedRowData([]);
   };
   const handleCloseModal = () => {
     setModelCreation(false);
@@ -271,7 +265,7 @@ const IndividualPaid = () => {
                 <TableComponent
                   heading={paidHeading}
                   rows={applicationChitMatch}
-                  openModal={true}
+                  openModal
                   loading={loading}
                   selectedData={openApplicationModel}
                   getTotalPage={handleCurrentPage}
@@ -308,7 +302,7 @@ const IndividualPaid = () => {
                   selectedData={selectedRowData}
                   modelPaid
                   modalForm
-                  openTransferModal={openTransferModal}
+                  // openTransferModal={openTransferModal}
                   back={backwardModal}
                   setShowForm={setPaidShowForm}
                 />
@@ -325,18 +319,9 @@ const IndividualPaid = () => {
             selectedProp="ChargeFormCreation"
             width={"650px"}
             applications={application}
-            selectedData={[winnerChitsList, winnerList]}
+            selectedData={[winnerChitsList, winnerList, selectedRowData]}
           />
         </Box>
-        <ModalComponent
-          open={modalOpen}
-          key={modalOpen ? "open" : "closed"}
-          selectedData={selectedRowData}
-          onClose={closeModal}
-          selectedProp={modalType === "payment_track" ? "paymentTrack" : ""}
-          title={modalType === "payment_track" ? "Payment Track" : ""}
-          width={"50%"}
-        />
       </Card>
     </div>
   );

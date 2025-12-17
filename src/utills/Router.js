@@ -45,6 +45,7 @@ import Headers from "../pages/Accounts/Headers";
 import OpeningBal from "../pages/Accounts/Headers/OpeningBal";
 import BranchBank from "../pages/Banking/BranchBank";
 import PaymentCharge from "../pages/Payment/PaymentCharge";
+import IndividualDividend from "../pages/Individual/Dividend";
 
 const buildPrivateRoute = (path, element, allowedRoles) => ({
   path,
@@ -123,6 +124,12 @@ const Router = () => {
           ...local.development,
           ...local.individual,
           ...local.suitRecovery,
+        ]),
+        buildPrivateRoute("individual/dividend", <IndividualDividend />, [
+          ...local.collection,
+          ...local.development,
+          ...local.suitRecovery,
+          ...local.individual,
         ]),
         buildPrivateRoute(
           "development/branch",
@@ -240,7 +247,7 @@ const Router = () => {
         { path: "/user", element: <UserList /> },
       ],
     },
-    // { path: "/404", element: <NotFoundPage /> },
+    { path: "/404", element: <NotFoundPage /> },
     // { path: "*", element: <Navigate to="/404" replace /> },
   ]);
 };

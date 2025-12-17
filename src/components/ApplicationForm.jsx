@@ -1914,7 +1914,7 @@ const ApplicationForm = ({
   const getAllEmployees = useSelector(
     (state) => state.resource.globalStore.getAllEmployees
   );
-
+  
   useEffect(() => {
     let allEmployee = getAllEmployees?.map((data, index) => ({
       id: index,
@@ -1924,11 +1924,11 @@ const ApplicationForm = ({
     setAllEmployeeData(allEmployee);
   }, [getAllEmployees]);
 
-  useEffect(() => {
-    if (!getAllEmployees) {
-      dispatch(fetchDynamicResource({ resourceType: "getAllEmployees" }));
-    }
-  }, [dispatch, getAllEmployees]);
+  // useEffect(() => {
+  //   if (!getAllEmployees) {
+  //     dispatch(fetchDynamicResource({ resourceType: "getAllEmployees" }));
+  //   }
+  // }, [dispatch, getAllEmployees]);
 
   const handleAddInput = () => {
     setInputFields((prevFields) => {
@@ -3878,6 +3878,11 @@ const ApplicationForm = ({
         );
         if (response.status === 200) {
           toast.success("ROC updated successfully!");
+          await dispatch(
+            fetchDynamicResource({
+              resourceType: "getGroups",
+            })
+          );
           closeModal(false);
           updateApi();
         }
@@ -3893,6 +3898,11 @@ const ApplicationForm = ({
         );
         if (response.status === 200) {
           toast.success("ROC created successfully!");
+          await dispatch(
+            fetchDynamicResource({
+              resourceType: "getGroups",
+            })
+          );
           closeModal(false);
           updateApi();
         }

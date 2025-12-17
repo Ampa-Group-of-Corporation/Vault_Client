@@ -26,7 +26,7 @@ const ChargeForm = ({
   ];
   const { pathname } = useLocation();
   const chargeValues = selectedData?.[2]?.charge_values
-    ? JSON.parse(selectedData[2].charge_values)
+    ? JSON.parse(selectedData[2]?.charge_values)
     : null;
   return (
     <>
@@ -100,67 +100,70 @@ const ChargeForm = ({
             />
           </Grid>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-            {values.charge_type === "Suit Charge" && (
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "flex-start",
-                }}
-              >
-                <h2
+            {values.charge_type === "Suit Charge" ||
+              (selectedData[2]?.charge_type === "Suit Charge" && (
+                <div
                   style={{
-                    fontSize: "12px",
-                    color: "#b1d0e0",
-                    fontFamily: "Cambria",
-                    fontWeight: 700,
-                    textAlign: "start",
-                    marginRight: 20,
-                    marginTop: 20,
-                    padding: 1,
+                    display: "flex",
+                    justifyContent: "flex-start",
                   }}
                 >
-                  Paper Publication Fee :
-                </h2>
-                <Grid xl={12} container spacing={2}>
-                  <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                    <InputComponent
-                      label={"Arbitration Fee"}
-                      isLabel
-                      size={"small"}
-                      name={"arbitration_fee"}
-                      value={
-                        values.arbitration_fee ||
-                        selectedData?.[2]?.arbitration_fee ||
-                        ""
-                      }
-                      onChange={onChange}
-                      errorMessage={
-                        errors.arbitration_fee
-                          ? "Arbitration Fee is Required *"
-                          : ""
-                      }
-                    />
+                  <h2
+                    style={{
+                      fontSize: "12px",
+                      color: "#b1d0e0",
+                      fontFamily: "Cambria",
+                      fontWeight: 700,
+                      textAlign: "start",
+                      marginRight: 20,
+                      marginTop: 20,
+                      padding: 1,
+                    }}
+                  >
+                    Paper Publication Fee :
+                  </h2>
+                  <Grid xl={12} container spacing={2}>
+                    <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                      <InputComponent
+                        label={"Arbitration Fee"}
+                        isLabel
+                        size={"small"}
+                        name={"arbitration_fee"}
+                        value={
+                          values.arbitration_fee ||
+                          chargeValues?.arbitration_fee ||
+                          ""
+                        }
+                        onChange={onChange}
+                        errorMessage={
+                          errors.arbitration_fee
+                            ? "Arbitration Fee is Required *"
+                            : ""
+                        }
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                      <InputComponent
+                        label={"Advocate Fee"}
+                        isLabel
+                        size={"small"}
+                        name={"advocate_fee"}
+                        value={
+                          values.advocate_fee ||
+                          chargeValues?.advocate_fee ||
+                          ""
+                        }
+                        onChange={onChange}
+                        errorMessage={
+                          errors.advocate_fee
+                            ? "Advocate Fee is Required *"
+                            : ""
+                        }
+                      />
+                    </Grid>
                   </Grid>
-                  <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-                    <InputComponent
-                      label={"Advocate Fee"}
-                      isLabel
-                      size={"small"}
-                      name={"advocate_fee"}
-                      value={
-                        values.advocate_fee ||
-                        selectedData?.[2]?.advocate_fee ||
-                        ""
-                      }
-                      onChange={onChange}
-                      errorMessage={
-                        errors.advocate_fee ? "Advocate Fee is Required *" : ""
-                      }
-                    />
-                  </Grid>
-                </Grid>
-              </div>
-            )}
+                </div>
+              ))}
           </Grid>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
             <div
@@ -175,7 +178,12 @@ const ChargeForm = ({
                 isLabel
                 size={"small"}
                 name={"basic_amt"}
-                value={values.basic_amt || chargeValues?.basic_amt || ""}
+                value={
+                  values.basic_amt ||
+                  selectedData?.[2]?.charge_type === "Suit Charge"
+                    ? chargeValues?.paper_publication_fee?.basic_amt
+                    : chargeValues?.basic_amt || ""
+                }
                 onChange={onChange}
                 number
                 errorMessage={
@@ -187,7 +195,12 @@ const ChargeForm = ({
                 isLabel
                 size={"small"}
                 name={"gst_amt"}
-                value={values.gst_amt || chargeValues?.gst_amt || ""}
+                value={
+                  values.gst_amt ||
+                  selectedData?.[2]?.charge_type === "Suit Charge"
+                    ? chargeValues?.paper_publication_fee?.gst_amt
+                    : chargeValues?.gst_amt || ""
+                }
                 onChange={onChange}
                 number
                 errorMessage={errors.gst_amt ? "GST Amount is Required *" : ""}
@@ -198,8 +211,18 @@ const ChargeForm = ({
                 size={"small"}
                 name={"total_amt"}
                 value={
-                  Number(values.basic_amt || chargeValues?.basic_amt) +
-                  Number(values.gst_amt || chargeValues?.gst_amt)
+                  Number(
+                    values.basic_amt ||
+                      selectedData?.[2]?.charge_type === "Suit Charge"
+                      ? chargeValues?.paper_publication_fee?.basic_amt
+                      : chargeValues?.basic_amt
+                  ) +
+                  Number(
+                    values.gst_amt ||
+                      selectedData?.[2]?.charge_type === "Suit Charge"
+                      ? chargeValues?.paper_publication_fee?.gst_amt
+                      : chargeValues?.gst_amt
+                  )
                 }
                 disabled
               />
@@ -220,7 +243,12 @@ const ChargeForm = ({
                     color: "#b1d0e0",
                   }}
                 >
-                  {values.is_igst || chargeValues?.igst_amt
+                  {(
+                    values.is_igst ||
+                    selectedData?.[2]?.charge_type === "Suit Charge"
+                      ? chargeValues?.paper_publication_fee?.igst_amt
+                      : chargeValues?.igst_amt
+                  )
                     ? "[ Include IGST ]"
                     : "[ Include SGST / CGST ]"}
                 </p>
@@ -235,7 +263,12 @@ const ChargeForm = ({
                 <Checkbox
                   sx={{ color: "white" }}
                   name="is_igst"
-                  checked={values.is_igst || chargeValues?.igst_amt || false}
+                  checked={
+                    values.is_igst ||
+                    selectedData?.[2]?.charge_type === "Suit Charge"
+                      ? chargeValues?.paper_publication_fee?.igst_amt
+                      : chargeValues?.igst_amt || false
+                  }
                   onChange={onChange}
                   size="small"
                 />

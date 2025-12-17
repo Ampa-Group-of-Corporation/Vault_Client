@@ -132,7 +132,7 @@ const UploadField = ({ fileNames, onFilesChange, multiple = false }) => {
 const FileUpload = ({
   labels,
   onFileChange,
-  data,
+  data = {},
   errorText,
   formType,
   errorTextColor,
@@ -146,14 +146,14 @@ const FileUpload = ({
     "Voter ID": "voter_id",
     "Smart Card": "smart_card",
     "Signature Img*": "signature",
-    "Passport": "passport",
+    Passport: "passport",
     "Registration Document": "registration_doc",
     "PSO Document": "pso_doc",
     "Others Document": "others_document",
     "Surety Attachment": "surety_attachment",
     "Document Upload": "document_upload",
     "GST Document": "gst_doc",
-    "Upload File":"documant_file"
+    "Upload File": "documant_file",
   };
   return (
     <Grid container spacing={3} justifyContent="center">
