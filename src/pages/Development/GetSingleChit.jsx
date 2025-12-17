@@ -139,20 +139,20 @@ export default function GetSingleChit() {
     //   ),
     //   name: "surety_to_others",
     // },
-    {
-      icon: (
-        <TooltipHover
-          title={"Family Chit Details"}
-          icon={
-            <MdFamilyRestroom
-              size={hoverIndex === 4 ? 25 : 20}
-              color="rgb(228, 187, 109)"
-            />
-          }
-        />
-      ),
-      name: "family_chit_details",
-    },
+    // {
+    //   icon: (
+    //     <TooltipHover
+    //       title={"Family Chit Details"}
+    //       icon={
+    //         <MdFamilyRestroom
+    //           size={hoverIndex === 4 ? 25 : 20}
+    //           color="rgb(228, 187, 109)"
+    //         />
+    //       }
+    //     />
+    //   ),
+    //   name: "family_chit_details",
+    // },
   ];
 
   const updateData = async () => {

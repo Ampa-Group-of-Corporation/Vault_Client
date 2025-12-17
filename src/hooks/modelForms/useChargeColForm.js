@@ -230,8 +230,7 @@ export function useChargeColForm({ onClose, selectedData, role, onPrint }) {
     (isIndividual
       ? !selectedData?.indiv_charge_approval
       : !selectedData?.payment_charge_approval) &&
-    (role === "Senior Manager-Individual" ||
-      role === "General Manager-Individual")
+    role === "Senior Manager-Individual" 
   ) {
     actionLabel = "Approve";
   } else if (selectedData?.receipt_no) {

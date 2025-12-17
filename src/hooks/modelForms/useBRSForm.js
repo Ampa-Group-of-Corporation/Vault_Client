@@ -8,14 +8,12 @@ import Helpers from "../../utills/Helpers";
 
 export function useBRSForm({ onClose, selectedData, role, onPrint }) {
   const initialChequeDetails = {
-    chequeStatus:
-      selectedData?.payment_type?.payment_details?.cheque_status || "",
+    chequeStatus: selectedData?.payment_type?.cheque_status || "",
     brsCharge: "",
     bouncedReason: "",
     otherReason: "",
     chequeReturnDate: "",
-    ...(selectedData?.payment_type?.payment_details?.cheque_status ===
-      "Bounced" && {
+    ...(selectedData?.payment_type?.cheque_status === "Bounced" && {
       collected_date: "",
     }),
     mode_of_payment: "",
@@ -156,7 +154,7 @@ export function useBRSForm({ onClose, selectedData, role, onPrint }) {
   const approveCheque = async () => {
     if (
       !selectedData?.applicant_id &&
-      !selectedData?.payment_type?.payment_details?.linked_receipt_no
+      !selectedData?.payment_type?.linked_receipt_no
     ) {
       Helpers.notifyError("Missing applicant ID or linked receipt number");
       return;
@@ -170,12 +168,13 @@ export function useBRSForm({ onClose, selectedData, role, onPrint }) {
           resourceType: "approveBrsCharge",
           params: {
             linked_receipt_no:
-              selectedData?.payment_type?.payment_details?.linked_receipt_no,
+              selectedData?.payment_type?.linked_receipt_no,
             applicant_id: selectedData?.applicant_id,
           },
           data: payload,
         })
       );
+      console.log(response, "response....");
       if (response?.payload.data.status === 200) {
         await fetchDynamicResource({
           resourceType: "getAllChequePayments",
@@ -193,7 +192,7 @@ export function useBRSForm({ onClose, selectedData, role, onPrint }) {
     onClose();
   };
   const chequeStatus = (
-    selectedData?.payment_type?.payment_details?.cheque_status || ""
+    selectedData?.payment_type?.cheque_status || ""
   ).toLowerCase();
   const isIndividual = role === "Senior Manager-Individual";
   const isBM = role === "Branch Manager-Collection";
@@ -203,9 +202,8 @@ export function useBRSForm({ onClose, selectedData, role, onPrint }) {
   let handleSubmit =
     chequeStatus === "realized" && canAct
       ? handleUpdateCheques
-      : chequeStatus === "cleared" &&
-        isIndividual &&
-        !selectedData?.payment_type?.payment_details?.brs_charge_approval
+      : isIndividual &&
+        selectedData?.payment_type?.is_brs_collected
       ? approveCheque
       : chequeStatus === "bounced" && canAct
       ? handleClearCheque
@@ -216,11 +214,13 @@ export function useBRSForm({ onClose, selectedData, role, onPrint }) {
   let actionLabel =
     chequeStatus === "realized" && canAct
       ? "Update"
-      : chequeStatus === "bounced" && canAct
+      : chequeStatus === "bounced" &&
+        canAct &&
+        !selectedData?.payment_type?.is_brs_collected
       ? "Collect"
-      : chequeStatus === "cleared" &&
-        isBM &&
-        !selectedData?.payment_type?.payment_details?.brs_charge_approval
+      : isIndividual &&
+        selectedData?.payment_type?.is_brs_collected &&
+        !selectedData?.payment_type?.brs_charge_approval
       ? "Approve"
       : chequeStatus !== "realized"
       ? "Print"

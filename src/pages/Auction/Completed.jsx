@@ -30,6 +30,7 @@ const Completed = () => {
   const gridRef = React.useRef();
 
   const getAllChits = async () => {
+    setLoading(true);
     try {
       const response = await instance.get("getAllChits");
       if (response.status === 200) {
@@ -37,6 +38,8 @@ const Completed = () => {
       }
     } catch (e) {
       console.log("eeeee", e);
+    } finally {
+      setLoading(false);
     }
   };
 

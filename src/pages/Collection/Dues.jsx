@@ -130,6 +130,13 @@ export default function Dues() {
     }));
   };
 
+  useEffect(() => {
+    setFilterState({
+      filteredall: "",
+      searchFilter: "",
+    });
+  }, [selected]);
+
   const handleCurrentPage = (currentPage) => {
     setCurrentPage(currentPage);
   };
@@ -288,13 +295,16 @@ export default function Dues() {
     transform: (value, index) => {
       const serialNo = (currentPage - 1) * currentRowPage + index + 1;
       return (
-        <div onClick={(event) => event.stopPropagation()} style={{display: 'flex',gap:"10px", alignItems: 'center'}}>
+        <div
+          onClick={(event) => event.stopPropagation()}
+          style={{ display: "flex", gap: "10px", alignItems: "center" }}
+        >
           <Checkbox
             sx={{ color: "white" }}
             onChange={() => toggleSelection(value)}
             checked={selectedIds.includes(value)}
           />
-          <span style={{marginLeft:-10}}>{serialNo}</span>
+          <span style={{ marginLeft: -10 }}>{serialNo}</span>
         </div>
       );
     },
@@ -643,7 +653,11 @@ export default function Dues() {
           <Box>
             {!DueShowForm && (
               <Box>
-                <TabComponent data={tableHeading} setSelected={setSelected} selected={selected}/>
+                <TabComponent
+                  data={tableHeading}
+                  setSelected={setSelected}
+                  selected={selected}
+                />
                 <Grid
                   container
                   spacing={2}

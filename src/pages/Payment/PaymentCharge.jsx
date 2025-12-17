@@ -143,7 +143,14 @@ export default function PaymentCharge() {
     { id: 2, head: "receipt_no" },
     { id: 3, head: "lot_no" },
     { id: 4, head: "full_name" },
-    { id: 5, head: "charge_amount" },
+    {
+      id: 5,
+      head: "charge_values",
+      transform: (e) => {
+        const JsonToParse = JSON.parse(e);
+        return JsonToParse?.total_amt;
+      },
+    },
     { id: 6, head: "charge_type" },
     { id: 7, head: "payment_charge_status", change: () => "Status" },
   ];

@@ -12,6 +12,7 @@ export function useTransferForm({
   applications,
   selectedData,
   dropDownData,
+  winnerList,
 }) {
   const initialtransferDetails = {
     chit_id: "",
@@ -41,6 +42,10 @@ export function useTransferForm({
   //   }
   // }, [dispatch, applications]);
 
+  function removeName(str) {
+    return str.split("(")[0].trim();
+  }
+
   const handleTransferChange = (e) => {
     const { name, value } = e.target;
 
@@ -69,7 +74,14 @@ export function useTransferForm({
           name: `${application.full_name} (${application?.lot_no})`,
         })
       );
-      setApplicantData(applicantOptions);
+      const winnerNamesSet = new Set(
+        winnerList?.map((winner) => winner.full_name) || []
+      );
+      const winningApplicants = applicantOptions?.filter((applicant) => {
+        const applicantName = removeName(applicant.name);
+        return !winnerNamesSet.has(applicantName);
+      });
+      setApplicantData(winningApplicants);
       setTransferQuery((prev) => ({
         ...prev,
         ...initialtransferDetails,

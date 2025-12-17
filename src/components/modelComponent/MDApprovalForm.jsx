@@ -139,7 +139,7 @@ export default function MDApprovalForm({
                       label={"Duration"}
                       isLabel
                       size={"small"}
-                      value={filterdSelectedData?.installment_dues?.length}
+                      value={filterdSelectedData?.installment_dues?.length - 1}
                       disabled
                     />
                   </Grid>

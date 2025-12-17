@@ -123,7 +123,7 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
         "{{ticket_no}}": sampleData?.lot_no || "-",
         "{{chit_id}}": sampleData?.chit_id || "-",
         "{{installment_no}}": insNo || "-",
-        "{{amount_in_words}}": Helpers.numberToWords(amount),
+        "{{amount_in_words}}": Helpers.numberToWords(amount - subAmount),
         "{{remarks}}": sampleData?.cashier_comment || "-",
         "{{cheque_trans_date}}":
           (type === "partcial_installment"

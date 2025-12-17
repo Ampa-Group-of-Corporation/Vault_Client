@@ -136,6 +136,12 @@ export function usePaymentForm({ onClose, selectedData, setShowForm, role }) {
   };
 
   const approvePayment = async () => {
+    if (role === "General Manager-Payment" && !selectedData?.is_cheque_handed) {
+      Helpers.notifyInfo(
+        "Cheque handover is not completed by Collection Team"
+      );
+      return;
+    }
     if (
       role === "Senior Manager-Payment" &&
       !selectedData?.payment_first_approval
@@ -210,24 +216,25 @@ export function usePaymentForm({ onClose, selectedData, setShowForm, role }) {
   }
   let actionLabel;
   if (
-     selectedData?.trans_id &&
-     !selectedData?.is_cheque_handed &&
+    selectedData?.trans_id &&
+    !selectedData?.is_cheque_handed &&
     (role === "Cashier-Collection" || role === "Branch Manager-Collection")
   ) {
     actionLabel = "Update";
   } else if (
+    selectedData?.trans_id &&
     role === "General Manager-Payment" &&
     !selectedData?.payment_first_approval
   ) {
     actionLabel = "First Approval";
   } else if (
+    selectedData?.trans_id &&
     role === "Senior Manager-Payment" &&
     !selectedData?.payment_final_approval
   ) {
     actionLabel = "Final Approval";
   } else if (
-    !selectedData?.trans_id &&
-    role === "Assistant Manager-Payment" ||
+    (!selectedData?.trans_id && role === "Assistant Manager-Payment") ||
     role === "Associates-Payment"
   ) {
     actionLabel = "Save";

@@ -111,6 +111,10 @@ const Application = () => {
     getResourceCode(state, "getAllApplications")
   );
 
+  const winnerList = useSelector((state) =>
+    getResourceCode(state, "allAuctionWinnerDetails")
+  );
+
   const getGroup = useSelector((state) => getResourceCode(state, "getGroups"));
 
   const getMainApplication = useSelector((state) =>
@@ -217,6 +221,14 @@ const Application = () => {
       dispatch(fetchDynamicResource({ resourceType: "getAllChits" }));
     }
   }, [dispatch, getAllChits]);
+
+  useEffect(() => {
+    if (!winnerList) {
+      dispatch(
+        fetchDynamicResource({ resourceType: "allAuctionWinnerDetails" })
+      );
+    }
+  }, [dispatch, winnerList]);
 
   const branchList = getAllBranch?.branches?.map((item) => ({
     id: item?.id,
@@ -698,20 +710,20 @@ const Application = () => {
           },
         ]
       : []),
-    {
-      icon: (
-        <TooltipHover
-          title={"Family Chit Details"}
-          icon={
-            <MdFamilyRestroom
-              size={hoverIndex === 4 ? 25 : 20}
-              color="rgb(228, 187, 109)"
-            />
-          }
-        />
-      ),
-      name: "family_chit_details",
-    },
+    // {
+    //   icon: (
+    //     <TooltipHover
+    //       title={"Family Chit Details"}
+    //       icon={
+    //         <MdFamilyRestroom
+    //           size={hoverIndex === 4 ? 25 : 20}
+    //           color="rgb(228, 187, 109)"
+    //         />
+    //       }
+    //     />
+    //   ),
+    //   name: "family_chit_details",
+    // },
     {
       icon: (
         <TooltipHover
@@ -1307,6 +1319,7 @@ const Application = () => {
         applications={applications}
         open={modalOpen}
         selectedData={selectedRowData}
+        winnerList={winnerList}
         onClose={closeModal}
         selectedProp={selectedProp}
         key={modalOpen ? "open" : "closed"}
