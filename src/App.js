@@ -6,6 +6,7 @@ import "./App.css";
 import "react-toastify/dist/ReactToastify.css";
 import { FlashProvider } from "./middleware/FlashContext";
 function App() {
+  console.log("App Rendered");
   return (
     <div>
       <FlashProvider>
