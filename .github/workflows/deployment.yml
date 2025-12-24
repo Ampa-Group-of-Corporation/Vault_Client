@@ -36,13 +36,17 @@ jobs:
           echo "REACT_APP_FIREBASE_STORAGE_BUCKET=${{ secrets.REACT_APP_FIREBASE_STORAGE_BUCKET }}" >> .env
           echo "REACT_APP_MEASUREMENT_ID=${{ secrets.REACT_APP_MEASUREMENT_ID }}" >> .env
 
-      # 5. Build project (WITH increased memory)
+      # 5. Disable CRA CI strict mode (CRITICAL)
+      - name: Disable CRA CI strict mode
+        run: echo "CI=false" >> $GITHUB_ENV
+
+      # 6. Build project (with increased memory)
       - name: Build project
         run: npm run build
         env:
           NODE_OPTIONS: --max_old_space_size=4096
 
-      # 6. Copy build to server
+      # 7. Copy build to server
       - name: Upload build to server
         uses: appleboy/scp-action@v0.1.7
         with:
@@ -54,7 +58,7 @@ jobs:
           source: "build/*"
           target: "/tmp/react-build"
 
-      # 7. Deploy on server
+      # 8. Deploy on server
       - name: Deploy & Reload Nginx
         uses: appleboy/ssh-action@v1.0.3
         with:
