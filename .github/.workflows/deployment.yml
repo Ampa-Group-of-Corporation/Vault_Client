@@ -48,17 +48,19 @@ jobs:
           username: ${{ secrets.SERVER_USER }}
           port: ${{ secrets.SERVER_PORT }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
+          passphrase: ${{ secrets.SSH_PASSPHRASE }}
           source: "build/*"
           target: "/tmp/react-build"
 
       # 7. Deploy on server
-      - name: Deploy & Restart Nginx
+      - name: Deploy & Reload Nginx
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.SERVER_HOST }}
           username: ${{ secrets.SERVER_USER }}
           port: ${{ secrets.SERVER_PORT }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
+          passphrase: ${{ secrets.SSH_PASSPHRASE }}
           script: |
             sudo rm -rf ${{ secrets.SERVER_PATH }}/*
             sudo cp -r /tmp/react-build/* ${{ secrets.SERVER_PATH }}/
