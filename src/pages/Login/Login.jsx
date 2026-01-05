@@ -25,8 +25,6 @@ const Login = () => {
 
   const handlechange = (e) => {
     const { name, value } = e.target;
-    console.log(value, "input");
-
     if (name === "emp_id") {
       // if (!/^\d*$/.test(value)) return;
       // if (value.length > 5) return;
@@ -103,7 +101,6 @@ const Login = () => {
 
       return { data: response.data, status: response.status };
     } catch (error) {
-      console.log("error", error);
       setEmp_idError({
         ...emp_idError,
         error: error.response?.data?.error || "Unknown error",
