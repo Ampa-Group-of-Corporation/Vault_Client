@@ -1,9 +1,8 @@
-
 .form {
-  width: 90%; 
-  max-width: 400px; 
-  height: auto; 
-  padding: 20px; 
+  width: 90%;
+  max-width: 400px;
+  height: auto;
+  padding: 20px;
   background-color: rgba(255, 255, 255, 0.13);
   border-radius: 10px;
   backdrop-filter: blur(10px);
@@ -14,20 +13,20 @@
   top: 50%;
   left: 40%;
 }
-.form *{
+.form * {
   color: #ffffff;
   letter-spacing: 0.5px;
   outline: none;
   border: none;
 }
 
-.form h3{
+.form h3 {
   font-size: 32px;
   font-weight: 500;
   line-height: 42px;
   text-align: center;
 }
-.form p{
+.form p {
   font-size: 16px;
   font-weight: 300;
   line-height: 42px;
@@ -35,28 +34,27 @@
   font-family: "Garet";
 }
 
-label{
+label {
   display: block;
   font-size: 14px;
   font-weight: 600;
   font-family: "Garet";
-
 }
-input{
+input {
   display: block;
   height: 50px;
   width: 100%;
-  background-color: rgba(255,255,255,0.07);
+  background-color: rgba(255, 255, 255, 0.07);
   border-radius: 3px;
   padding: 0 10px;
   margin-top: 8px;
   font-size: 14px;
   font-weight: 300;
 }
-::placeholder{
+::placeholder {
   color: #e5e5e5;
 }
-:is(.login_btn_loading,.login_btn){
+:is(.login_btn_loading, .login_btn) {
   margin-top: 28px;
   width: 100%;
   background-color: #ffffff;
@@ -66,20 +64,19 @@ input{
   border-radius: 5px;
   cursor: pointer;
 }
-.login_btn_loading{
+.login_btn_loading {
   padding: 10px 0;
 }
-.login_btn{
+.login_btn {
   padding: 16px 0;
 }
 
-.form p{
+.form p {
   color: #d32f2f;
   margin-top: 30px;
   cursor: pointer;
   text-decoration: underline;
 }
-
 
 @media screen and (max-width: 768px) {
   .background {
@@ -102,9 +99,8 @@ input{
 }
 
 input {
-  width: 100%; 
+  width: 100%;
 }
-
 
 .spinner {
   width: 28px;
@@ -246,8 +242,8 @@ input {
 }
 
 .swal2-popup-small {
-  padding: 10px !important;   
-  min-height: auto !important; 
+  padding: 10px !important;
+  min-height: auto !important;
 }
 
 .swal2-title-small {
@@ -262,3 +258,8 @@ input {
   margin: 0 !important;
 }
 
+/* Disable Microsoft Edge password reveal & clear icons */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}

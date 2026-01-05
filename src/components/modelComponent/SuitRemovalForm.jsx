@@ -80,7 +80,28 @@ const SuitRemovalForm = ({
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
             <InputComponent
-              label={"Total Amount"}
+              label={"Lot No"}
+              isLabel
+              size={"small"}
+              name={"lot_no"}
+              value={values?.lot_no || selectedData?.lot_no}
+              disabled
+            />
+          </Grid>
+          <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+            <InputComponent
+              label={"Applicant Id"}
+              isLabel
+              size={"small"}
+              name={"applicant_id"}
+              value={values.applicant_id || selectedData?.applicant_id}
+              number
+              disabled
+            />
+          </Grid>
+          <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+            <InputComponent
+              label={"Chit Amount"}
               isLabel
               size={"small"}
               name={"amount"}
@@ -112,31 +133,8 @@ const SuitRemovalForm = ({
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-            <InputComponent
-              label={"Applicant Id"}
-              isLabel
-              size={"small"}
-              name={"applicant_id"}
-              value={values.applicant_id || selectedData?.applicant_id}
-              number
-              disabled
-            />
-          </Grid>
-          <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-            <InputComponent
-              size={"small"}
-              label={"Ins No"}
-              isLabel
-              name={"latest_paid_insNo"}
-              value={
-                values.latest_paid_insNo || selectedData?.latest_paid_insNo
-              }
-              disabled
-            />
-          </Grid>
-          <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
             <Grid container spacing={2}>
-              <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+              <Grid item xl={3.5} lg={3.5} md={3.5} sm={3.5} xs={3.5}>
                 <InputComponent
                   size={"small"}
                   label={"Duration"}
@@ -145,17 +143,75 @@ const SuitRemovalForm = ({
                   value={values.duration || selectedData?.duration}
                 />
               </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+              <Grid item xl={3.5} lg={3.5} md={3.5} sm={3.5} xs={3.5}>
                 <InputComponent
                   size={"small"}
-                  label={"Lot No"}
+                  label={"Ins No"}
                   isLabel
-                  name={"lot_no"}
-                  value={values.lot_no || selectedData?.lot_no}
+                  name={"latest_paid_insNo"}
+                  value={
+                    values.latest_paid_insNo || selectedData?.latest_paid_insNo
+                  }
+                  disabled
+                />
+              </Grid>
+              <Grid item xl={4.9} lg={4.9} md={4.9} sm={4.9} xs={4.9}>
+                <InputComponent
+                  size={"small"}
+                  label={"Remaining Duration"}
+                  isLabel
+                  name={"remaining_duration"}
+                  value={
+                    values.remaining_duration ||
+                    selectedData?.remaining_duration ||
+                    0
+                  }
                   disabled
                 />
               </Grid>
             </Grid>
+          </Grid>
+          <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+            <InputComponent
+              size={"small"}
+              label={"Penalty Amount"}
+              isLabel
+              name={"penalty_amount"}
+              value={values.penalty_amount || selectedData?.penalty_amount}
+              disabled
+            />
+          </Grid>
+          <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+            <InputComponent
+              size={"small"}
+              label={"GST Penalty Amount"}
+              isLabel
+              name={"gst_penalty"}
+              value={values.gst_penalty || selectedData?.gst_penalty}
+              disabled
+            />
+          </Grid>
+          <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+            <InputComponent
+              size={"small"}
+              label={"Penalty Charges"}
+              isLabel
+              name={"penalty_charges"}
+              value={values.penalty_charges || selectedData?.penalty_charges}
+              disabled
+            />
+          </Grid>
+          <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+            <InputComponent
+              size={"small"}
+              label={"Settlement Amount"}
+              isLabel
+              name={"settlement_amount"}
+              value={
+                values.settlement_amount || selectedData?.settlement_amount
+              }
+              disabled
+            />
           </Grid>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
             <TextAreaComponent
