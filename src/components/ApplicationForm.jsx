@@ -3703,6 +3703,7 @@ const ApplicationForm = ({
     }
     const postData = {
       ...editApplication,
+      ...(isTransfer?.[0] && !isHRPath && { replacement_for_transfer: true }),
       ...(lot === true ? { lot_no: getLotno } : {}),
       updated_by: role,
     };
