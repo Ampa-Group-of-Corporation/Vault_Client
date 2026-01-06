@@ -146,15 +146,12 @@ const Completed = () => {
 
   const getAuctionItem = (row) =>
     filteredData?.find((item) => row === item.auction_id);
-  const heading = [
+
+  const latestListHead = [
     {
       id: 1,
-      head: "id",
-      change: () => (
-        <div onClick={(event) => event.stopPropagation()}>
-          <span>S.No</span>
-        </div>
-      ),
+      head: "updatedAt",
+      change: () => "S.No",
       transform: (value, index) => {
         const serialNo = (currentPage - 1) * currentRowPage + index + 1;
         return (
@@ -164,6 +161,10 @@ const Completed = () => {
         );
       },
     },
+  ];
+
+  const heading = [
+    ...latestListHead,
     { id: 2, head: "chit_id" },
     { id: 3, head: "auction_no" },
     { id: 4, head: "auction_winner" },

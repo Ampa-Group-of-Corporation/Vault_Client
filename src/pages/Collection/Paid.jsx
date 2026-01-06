@@ -47,111 +47,6 @@ const statusList = [
   { id: 4, name: "final_level_approved" },
 ];
 
-const commonHead = [
-  { id: 1, head: "receipt_no", change: () => "Receipt No" },
-  { id: 2, head: "branch" },
-  { id: 3, head: "chit_id" },
-  { id: 4, head: "lot_no" },
-  { id: 5, head: "full_name", change: () => "Member Name" },
-];
-
-const app_transfer_head = [
-  ...commonHead,
-  {
-    id: 6,
-    head: "installment_range",
-    transform: ({ min, max }) => (min === max ? min : `${min} - ${max}`),
-    change: () => "Ins No",
-  },
-  { id: 7, head: "total_ins_due", change: () => "Ins Due" },
-  { id: 7, head: "mode_of_payment" },
-  {
-    id: 8,
-    head: "installments",
-    transform: (e) => {
-      return Helpers.transformString(e[0]?.ins_approval_status);
-    },
-    change: () => "Approval Status",
-  },
-];
-
-const app_subscribe_head = [
-  ...commonHead,
-  {
-    id: 6,
-    head: "installment_range",
-    transform: ({ min, max }) => (min === max ? min : `${min} - ${max}`),
-    change: () => "Ins No",
-  },
-  { id: 7, head: "amount_type", change: () => "Charge Type" },
-  { id: 8, head: "total_ins_due", change: () => "Ins Due" },
-  {
-    id: 9,
-    head: "installments",
-    transform: (e) => {
-      return Helpers.transformString(e[0]?.ins_approval_status);
-    },
-    change: () => "Approval Status",
-  },
-];
-
-const app_brs_head = [
-  { id: 2, head: "receipt_no" },
-  { id: 3, head: "chit_id" },
-  { id: 4, head: "lot_no" },
-  { id: 5, head: "full_name", change: () => "Member Name" },
-  { id: 6, head: "mode_of_payment", change: () => "Payment Mode" },
-  {
-    id: 7,
-    head: "payment_type",
-    transform: (e) => e?.["cheque-trans_no"],
-    change: () => "Cheque Number",
-  },
-  {
-    id: 9,
-    head: "payment_type",
-    transform: (e) => e?.deposit_bank || "",
-    change: () => "Deposit Bank",
-  },
-  {
-    id: 10,
-    head: "payment_type",
-    transform: (e) => e?.cheque_status || "",
-    change: () => "Cheque Status",
-  },
-];
-
-const commonCharges = [
-  { id: 1, head: "chit_id" },
-  { id: 2, head: "lot_no" },
-  { id: 3, head: "applicant_id" },
-  { id: 4, head: "amount_type" },
-  { id: 5, head: "charge_type" },
-];
-const app_charges_head = [
-  ...commonCharges,
-  {
-    id: 6,
-    head: "charge_values",
-    transform: (e) => {
-      const totalAmount = JSON.parse(e);
-      return totalAmount?.total_amt;
-    },
-    change: () => {
-      return "Total Amount";
-    },
-  },
-  {
-    id: 7,
-    head: "payment_charge_status",
-  },
-];
-
-const app_indivual_charges_head = [
-  ...commonCharges,
-  { id: 6, head: "indiv_charge_status", change: () => "Charge Status" },
-];
-
 const sampleChitData = {
   // Page 1 Information
   branch: "Puducherry",
@@ -1168,7 +1063,11 @@ export default function Paid() {
   const getAllChits = useSelector((state) =>
     getResourceCode(state, "getAllChits")
   );
-  const [selected, setSelected] = useState(0);
+  const STORAGE_KEY = "tab-selected-value";
+  const [selected, setSelected] = useState(() => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved !== null ? Number(saved) : 0;
+  });
   const getPaid = useSelector((state) =>
     getResourceCode(state, "getAllPaidInstallments")
   );
@@ -1253,6 +1152,130 @@ export default function Paid() {
       dispatch(fetchDynamicResource({ resourceType: "getGroups" }));
     }
   }, [dispatch, getGroup]);
+
+  const latestListHead = [
+    {
+      id: 1,
+      head: "updatedAt",
+      change: () => "S.No",
+      transform: (value, index) => {
+        const serialNo = (currentPage - 1) * currentRowPage + index + 1;
+        return (
+          <div onClick={(event) => event.stopPropagation()}>
+            <span>{serialNo}</span>
+          </div>
+        );
+      },
+    },
+  ];
+
+  const commonHead = [
+    ...latestListHead,
+    { id: 1, head: "receipt_no", change: () => "Receipt No" },
+    { id: 2, head: "branch" },
+    { id: 3, head: "chit_id" },
+    { id: 4, head: "lot_no" },
+    { id: 5, head: "full_name", change: () => "Member Name" },
+  ];
+
+  const app_transfer_head = [
+    ...commonHead,
+    {
+      id: 6,
+      head: "installment_range",
+      transform: ({ min, max }) => (min === max ? min : `${min} - ${max}`),
+      change: () => "Ins No",
+    },
+    { id: 7, head: "total_ins_due", change: () => "Ins Due" },
+    { id: 7, head: "mode_of_payment" },
+    {
+      id: 8,
+      head: "installments",
+      transform: (e) => {
+        return Helpers.transformString(e[0]?.ins_approval_status);
+      },
+      change: () => "Approval Status",
+    },
+  ];
+
+  const app_subscribe_head = [
+    ...commonHead,
+    {
+      id: 6,
+      head: "installment_range",
+      transform: ({ min, max }) => (min === max ? min : `${min} - ${max}`),
+      change: () => "Ins No",
+    },
+    { id: 7, head: "amount_type", change: () => "Charge Type" },
+    { id: 8, head: "total_ins_due", change: () => "Ins Due" },
+    {
+      id: 9,
+      head: "installments",
+      transform: (e) => {
+        return Helpers.transformString(e[0]?.ins_approval_status);
+      },
+      change: () => "Approval Status",
+    },
+  ];
+
+  const app_brs_head = [
+    ...latestListHead,
+    { id: 2, head: "receipt_no" },
+    { id: 3, head: "chit_id" },
+    { id: 4, head: "lot_no" },
+    { id: 5, head: "full_name", change: () => "Member Name" },
+    { id: 6, head: "mode_of_payment", change: () => "Payment Mode" },
+    {
+      id: 7,
+      head: "payment_type",
+      transform: (e) => e?.["cheque-trans_no"],
+      change: () => "Cheque Number",
+    },
+    {
+      id: 9,
+      head: "payment_type",
+      transform: (e) => e?.deposit_bank || "",
+      change: () => "Deposit Bank",
+    },
+    {
+      id: 10,
+      head: "payment_type",
+      transform: (e) => e?.cheque_status || "",
+      change: () => "Cheque Status",
+    },
+  ];
+
+  const commonCharges = [
+    ...latestListHead,
+    { id: 1, head: "chit_id" },
+    { id: 2, head: "lot_no" },
+    { id: 3, head: "applicant_id" },
+    { id: 4, head: "amount_type" },
+    { id: 5, head: "charge_type" },
+  ];
+  const app_charges_head = [
+    ...commonCharges,
+    {
+      id: 6,
+      head: "charge_values",
+      transform: (e) => {
+        const totalAmount = JSON.parse(e);
+        return totalAmount?.total_amt;
+      },
+      change: () => {
+        return "Total Amount";
+      },
+    },
+    {
+      id: 7,
+      head: "payment_charge_status",
+    },
+  ];
+
+  const app_indivual_charges_head = [
+    ...commonCharges,
+    { id: 6, head: "indiv_charge_status", change: () => "Charge Status" },
+  ];
 
   const basePaidinstallments = getPaid?.collections || [];
   const collectedPaymentCharges = paymentCharges?.data?.filter(
@@ -1416,6 +1439,10 @@ export default function Paid() {
   };
 
   useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, String(selected));
+  }, [selected]);
+
+  useEffect(() => {
     if (gridRef?.current) {
       gridRef.current.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -1490,23 +1517,31 @@ export default function Paid() {
   //     setModalOpen(false);
   //   }
   // };
-  // const handleDownloadLedger = async () => {
-  //   const result = await ledgerReceiptPDF(sampleChitData);
-  //   if (result.success) {
-  //     console.log("Ledger PDF downloaded:", result.filename);
-  //   } else {
-  //     console.error("Error:", result.error);
-  //   }
-  // };
-  // const handlePreview = async () => {
-  //   const result = await generatePreviewPages(sampleChitData);
-  //   if (result.success) {
-  //     setPreviewPages(result.pages); // Store in state
-  //     setShowPreview(true);
-  //   } else {
-  //     console.error("Error:", result.error);
-  //   }
-  // };
+  const handleDownloadLedger = async () => {
+    setIsGenerating(true);
+    try {
+      const result = await ledgerReceiptPDF(sampleChitData);
+      if (result.success) {
+        Helpers.notifySuccess(`PDF generated successfully: ${result.filename}`);
+      } else {
+        Helpers.notifyError(`Error generating PDF: ${result.error}`);
+      }
+    } catch (error) {
+      Helpers.notifyError(`Error: ${error.message}`);
+    } finally {
+      setIsGenerating(false);
+      setModalOpen(false);
+    }
+  };
+  const handlePreview = async () => {
+    const result = await generatePreviewPages(sampleChitData);
+    if (result.success) {
+      setPreviewPages(result.pages); // Store in state
+      setShowPreview(true);
+    } else {
+      console.error("Error:", result.error);
+    }
+  };
   // const handleFutureCloseSummary = async () => {
   //   const result = await generateFutureClosedGroupSummaryPDF(
   //     SummaryreportData,
@@ -1671,11 +1706,11 @@ export default function Paid() {
                   back={backwardModal}
                   updateData={updateData}
                   setShowForm={setPaidShowForm}
-                  onPrint={handleCollectReceipt}
+                  onPrint={handleDownloadLedger}
                   rocNo={rocNumber}
                   // onPrint={handleFutureCloseSummary}
                   // onPrint={handleDownloadLedger}
-                  // onPreview={handlePreview}
+                  onPreview={handlePreview}
                   setShowPreview={setShowPreview}
                   setPreviewPages={setPreviewPages}
                   previewPages={previewPages}

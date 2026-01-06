@@ -84,6 +84,10 @@ html::-webkit-scrollbar-thumb {
     position: relative;
   } */
 
+.mobile-menu {
+  height: 80vh;
+}
+
 main .menu:hover,
 main .menu:active,
 main .mobile-menu:hover,
@@ -104,7 +108,7 @@ main .mobile-menu:active {
   max-width: 55px;
 }
 .dashboard-container .menu .avatar-name {
-display: grid;
+  display: grid;
 }
 .dashboard-container .menu .avatar-name .name {
   color: var(--c-elements);
@@ -112,7 +116,6 @@ display: grid;
   white-space: nowrap;
   transition: all 0.2s ease;
   user-select: none;
-
 }
 .dashboard-container .menu:hover .avatar-name .name,
 main .menu:active .avatar-name .name {

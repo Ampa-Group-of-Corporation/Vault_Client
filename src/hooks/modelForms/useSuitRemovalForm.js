@@ -16,6 +16,7 @@ export function useSuitRemovalForm({
   dropDownData,
   winnerList,
 }) {
+  console.log(winnerList, "winnerList=-=-=-");
   const initialSuitRemovalDetails = {
     chit_id: "",
     full_name: "",
@@ -34,115 +35,9 @@ export function useSuitRemovalForm({
   const [errorValidation, setErrorValidation] = useState({});
   const dispatch = useDispatch();
 
-  function removeName(str) {
-    return str.split("(")[0].trim();
+  function removeId(str) {
+    return str.match(/\(([^)]+)\)/)?.[1];
   }
-
-  // const handleRemovalChange = (e) => {
-  //   const { name, value } = e.target;
-
-  //   setErrorValidation((prevErrors) => {
-  //     const updatedErrors = { ...prevErrors };
-  //     if (value && value.toString().trim() !== "") {
-  //       delete updatedErrors[name];
-  //     }
-  //     return updatedErrors;
-  //   });
-
-  //   setRemovalQuery((prev) => ({
-  //     ...prev,
-  //     [name]: value,
-  //   }));
-
-  //   if (name === "chit_id") {
-  //     const selectedChitId = value;
-  //     const filteredApplications = applications?.filter(
-  //       (application) =>
-  //         application.chit_id?.toLowerCase() ===
-  //           selectedChitId?.toLowerCase() &&
-  //         application.app_first_approval === true &&
-  //         application.app_final_approval === true
-  //     );
-
-  //     const applicantOptions = filteredApplications?.map(
-  //       (application, index) => ({
-  //         id: index,
-  //         name: `${application.full_name} (${application.lot_no})`,
-  //       })
-  //     );
-  //     const winnerNamesSet = new Set(
-  //       winnerList?.map((winner) => winner.full_name) || []
-  //     );
-  //     const winningApplicants = applicantOptions?.filter((applicant) => {
-  //       const applicantName = removeName(applicant.name);
-  //       return !winnerNamesSet.has(applicantName);
-  //     });
-  //     setRemovalData(winningApplicants);
-  //     setRemovalQuery((prev) => ({
-  //       ...prev,
-  //       ...initialSuitRemovalDetails,
-  //       chit_id: selectedChitId,
-  //     }));
-  //   }
-
-  //   if (name === "full_name") {
-  //     const selectedMember = removalData.find(
-  //       (member) => member.name === value
-  //     );
-
-  //     if (selectedMember) {
-  //       const filteredApplication = applications.find(
-  //         (application) =>
-  //           application.full_name === selectedMember.name.split(" (")[0] &&
-  //           application.lot_no ===
-  //             selectedMember.name.split(" (")[1]?.replace(")", "") &&
-  //           application.app_first_approval === true &&
-  //           application.app_final_approval === true
-  //       );
-
-  //       if (filteredApplication) {
-  //         const chitAmount = Helpers.convertValue(filteredApplication.chit_id);
-  //         const receivedAmount = filteredApplication?.installment_dues?.reduce(
-  //           (sum, item) =>
-  //             item.ins_paid === "paid"
-  //               ? sum + (Number(item.ins_due) || 0)
-  //               : sum,
-  //           0
-  //         );
-  //         const remainingAmount = chitAmount - receivedAmount;
-  //         const duration =
-  //           filteredApplication?.installment_dues?.length === 0
-  //             ? 0
-  //             : filteredApplication?.installment_dues?.length - 1;
-  //         const latestPaidIns = filteredApplication?.installment_dues
-  //           ?.filter((item) => {
-  //             if (item?.ins_paid === "paid") {
-  //               const isTransferred = dropDownData[1]?.data?.data?.some(
-  //                 (transferItem) =>
-  //                   transferItem.latest_paid_insNo === item.ins_no
-  //               );
-  //               return !isTransferred;
-  //             }
-  //             return false;
-  //           })
-  //           ?.sort((a, b) => b.ins_no - a.ins_no)
-  //           ?.shift();
-
-  //         setRemovalQuery((prev) => ({
-  //           ...prev,
-  //           full_name: value,
-  //           lot_no: filteredApplication.lot_no,
-  //           amount: chitAmount,
-  //           received_amount: receivedAmount,
-  //           remaining_amount: remainingAmount,
-  //           duration: duration,
-  //           applicant_id: filteredApplication.applicant_id,
-  //           latest_paid_insNo: latestPaidIns?.ins_no,
-  //         }));
-  //       }
-  //     }
-  //   }
-  // };
 
   const handleRemovalChange = (e) => {
     const { name, value } = e.target;
@@ -176,16 +71,18 @@ export function useSuitRemovalForm({
           name: `${application.full_name} (${application.lot_no})`,
         })
       );
-      const winnerNamesSet = new Set(
-        winnerList?.map((winner) => winner.full_name) || []
+
+      const winnerKeys = new Set(
+        winnerList?.map((w) => `${w.lot_no}::${w.chit_id}`) ?? []
       );
 
-      const winningApplicants = applicantOptions?.filter((applicant) => {
-        const applicantName = removeName(applicant.name);
-        return !winnerNamesSet.has(applicantName);
+      const filteredApplicants = applicantOptions.filter((item) => {
+        const lot = removeId(item.name);
+        const key = `${lot}::${value}`;
+        return !winnerKeys.has(key);
       });
 
-      setRemovalData(winningApplicants);
+      setRemovalData(filteredApplicants);
       setRemovalQuery({
         ...initialSuitRemovalDetails,
         chit_id: selectedChitId,
@@ -205,7 +102,7 @@ export function useSuitRemovalForm({
               selectedMember.name.split(" (")[1]?.replace(")", "") &&
             application.app_first_approval === true &&
             application.app_final_approval === true &&
-            application.is_auction_winner === true 
+            application.is_auction_winner === true
         );
 
         if (filteredApplication) {

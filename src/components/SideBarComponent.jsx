@@ -14,6 +14,7 @@ import { auth } from "../utills/firebase_config";
 import { CgProfile } from "react-icons/cg";
 import { GiSettingsKnobs } from "react-icons/gi";
 import Loader from "./loader/Loader";
+import "../pages/Dashboard/Dashboard.css";
 
 const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
   const [currentMenuItem, setCurrentMenuItem] = useState("");
@@ -54,7 +55,7 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
         Object.keys(cookies.getAll()).forEach((cookieName) => {
           cookies.remove(cookieName, { path: "/" });
         });
-        localStorage.removeItem("logoutExpiry");
+        localStorage.clear();
         navigation("/login");
       }
     } catch (error) {
@@ -171,6 +172,9 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
               [`.css-dip3t8`]: {
                 background: "none",
                 border: "none",
+              },
+              [`.css-dip3t8::-webkit-scrollbar`]: {
+                width: 0,
               },
               [`.css-a6u2eu`]: {
                 borderColor: "none",
@@ -318,11 +322,7 @@ const SideBarComponent = ({ isSidebarVisible, toggleSidebar }) => {
                 </Link>
                 <LogoutIcon
                   style={{ color: "#fff", fontSize: "30px" }}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    logout();
-                  }}
+                  onClick={logout}
                 />
               </div>
             </div>

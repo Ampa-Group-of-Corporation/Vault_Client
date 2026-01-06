@@ -41,6 +41,7 @@ const TransforForm = ({
     return null;
   };
   const buttonText = getButtonText();
+  console.log(selectedData, "selectedData");
   return (
     <>
       <Box
@@ -73,7 +74,7 @@ const TransforForm = ({
             <DropDown
               isSearch
               isLabel
-              label={"Transferd by"}
+              label={"Member Name"}
               data={applicantData}
               name={"full_name"}
               value={values?.full_name || selectedData?.full_name}
@@ -104,7 +105,7 @@ const TransforForm = ({
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
             <InputComponent
-              label={"Total Amount"}
+              label={"Chit Amount"}
               isLabel
               size={"small"}
               name={"amount"}

@@ -85,6 +85,12 @@ const SuitRemoval = () => {
     }
   }, [dispatch, winnerList]);
 
+  useEffect(() => {
+    if (!getAllChits) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllChits" }));
+    }
+  }, [dispatch, getAllChits]);
+
   const handleCurrentPage = (currentPage) => {
     setCurrentPage(currentPage);
   };
@@ -219,6 +225,15 @@ const SuitRemoval = () => {
       searchFilter: "",
     });
   };
+
+  const finalizedWinners = useMemo(() => {
+    const winners =
+      winnerList?.filter((item) => {
+        return item.winner_status === "Auction Final Approved";
+      }) || [];
+    return winners;
+  });
+
   return (
     <div className="scroll-to-top" ref={gridRef}>
       {loadingRedux && <Loader />}
@@ -294,7 +309,7 @@ const SuitRemoval = () => {
         update={getRemoval}
         dropDownData={getAllChits}
         selectedData={selectedRemoval}
-        winnerList={winnerList}
+        winnerList={finalizedWinners}
       />
       <Box>
         <ModalComponent
@@ -318,7 +333,7 @@ const SuitRemoval = () => {
           selectedData={selectedRemoval}
           width={"650px"}
           update={getRemoval}
-          winnerList={winnerList}
+          winnerList={finalizedWinners}
         />
       </Box>
     </div>

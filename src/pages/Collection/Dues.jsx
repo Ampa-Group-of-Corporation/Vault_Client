@@ -33,27 +33,6 @@ const tableHeading = [
   { id: 6, name: "Individual Charges" },
   { id: 7, name: "Grouped-Cheque" },
 ];
-const canvasserList = [
-  {
-    id: 1,
-    head: "branch",
-    transform: (e, i) => {
-      return i + 1;
-    },
-    change: () => "S.No",
-  },
-  { id: 2, head: "branch" },
-  { id: 3, head: "message" },
-  { id: 4, head: "canvasser_name" },
-  { id: 5, head: "document_file" },
-  {
-    id: 6,
-    head: "date",
-    transform: (e) => {
-      return moment(e).format("DD-MM-YYYY");
-    },
-  },
-];
 
 export default function Dues() {
   const [DueShowForm, setDueShowForm] = useState(false);
@@ -63,7 +42,11 @@ export default function Dues() {
   const [selectedRowData, setSelectedRowData] = useState(null);
   const [selectedIds, setSelectedIds] = useState([]);
   const [chitIds, setChitIds] = useState();
-  const [selected, setSelected] = useState(0);
+  const STORAGE_KEY = "tab-selected-value";
+  const [selected, setSelected] = useState(() => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved !== null ? Number(saved) : 0;
+  });
   const [selectBulk, setSelectedBulk] = useState(false);
   const [isWinnered, setIsWinner] = useState();
   const loading = useSelector((state) => state.resource.loading);
@@ -129,6 +112,10 @@ export default function Dues() {
       searchFilter: searchValue.toLowerCase(),
     }));
   };
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, String(selected));
+  }, [selected]);
 
   useEffect(() => {
     setFilterState({
@@ -272,11 +259,12 @@ export default function Dues() {
   }, [dispatch, getAllBranch]);
 
   const commonHead = [
-    { id: 2, head: "branch" },
-    { id: 3, head: "chit_id" },
-    { id: 4, head: "lot_no" },
-    { id: 5, head: "full_name", change: () => "Member Name" },
+    { id: 1, head: "branch" },
+    { id: 2, head: "chit_id" },
+    { id: 3, head: "lot_no" },
+    { id: 4, head: "full_name", change: () => "Member Name" },
   ];
+
   const serialNumberHead = {
     id: 1,
     head: "id",
@@ -310,48 +298,24 @@ export default function Dues() {
     },
   };
 
-  //   const commonHead = (withCheckbox = true) => {
-  //   const base = [
-  //     { id: 2, head: "branch" },
-  //     { id: 3, head: "chit_id" },
-  //     { id: 4, head: "lot_no" },
-  //     { id: 5, head: "full_name", change: () => "Member Name" },
-  //   ];
-
-  //   if (!withCheckbox) return base;
-
-  //   return [
-  //     {
-  //       id: 1,
-  //       head: "S.No",
-  //       change: () => (
-  //         <div onClick={(event) => event.stopPropagation()}>
-  //           <Checkbox
-  //             sx={{ color: "white" }}
-  //             onChange={toggleSelectionAll}
-  //             checked={
-  //               selectedIds.length === filteredIds.length &&
-  //               filteredIds.length > 0
-  //             }
-  //           />
-  //           <span>Select</span>
-  //         </div>
-  //       ),
-  //       transform: (value) => (
-  //         <div onClick={(event) => event.stopPropagation()}>
-  //           <Checkbox
-  //             sx={{ color: "white" }}
-  //             onChange={() => toggleSelection(value)}
-  //             checked={selectedIds.includes(value)}
-  //           />
-  //         </div>
-  //       ),
-  //     },
-  //     ...base,
-  //   ];
-  // };
+  const latestListHead = [
+    {
+      id: 1,
+      head: "updatedAt",
+      change: () => "S.No",
+      transform: (value, index) => {
+        const serialNo = (currentPage - 1) * currentRowPage + index + 1;
+        return (
+          <div onClick={(event) => event.stopPropagation()}>
+            <span>{serialNo}</span>
+          </div>
+        );
+      },
+    },
+  ];
 
   const app_transfer_head = [
+    ...latestListHead,
     ...commonHead,
     { id: 6, head: "ins_no" },
     {
@@ -365,7 +329,7 @@ export default function Dues() {
 
   const app_subscribe_head = [
     serialNumberHead,
-    ...commonHead,
+    ...commonHead.slice(1),
     { id: 6, head: "ins_no" },
     {
       id: 8,
@@ -377,7 +341,8 @@ export default function Dues() {
     },
   ];
   const commonCharges = [
-    { id: 1, head: "receipt_no" },
+    ...latestListHead,
+    { id: 2, head: "receipt_no" },
     { id: 2, head: "chit_id" },
     { id: 3, head: "lot_no" },
     { id: 4, head: "applicant_id" },
@@ -403,6 +368,7 @@ export default function Dues() {
     },
   ];
   const app_brs_head = [
+    ...latestListHead,
     { id: 2, head: "receipt_no" },
     { id: 3, head: "chit_id" },
     { id: 4, head: "lot_no" },
@@ -430,6 +396,21 @@ export default function Dues() {
   const app_indivual_charges_head = [
     ...commonCharges,
     { id: 1, head: "indiv_charge_status", change: () => "Charge Status" },
+  ];
+
+  const groupedChequeHead = [
+    ...latestListHead,
+    { id: 1, head: "branch" },
+    { id: 2, head: "message" },
+    { id: 3, head: "canvasser_name" },
+    { id: 4, head: "document_file" },
+    {
+      id: 5,
+      head: "date",
+      transform: (e) => {
+        return moment(e).format("DD-MM-YYYY");
+      },
+    },
   ];
 
   const basePaidinstallments = getAllUnpaid?.installments || [];
@@ -744,7 +725,7 @@ export default function Dues() {
                       ? app_brs_head
                       : selected === 5
                       ? app_indivual_charges_head
-                      : canvasserList
+                      : groupedChequeHead
                   }
                   rows={filteredData}
                   openModal={true}

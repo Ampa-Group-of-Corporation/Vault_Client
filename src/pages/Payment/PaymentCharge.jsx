@@ -138,7 +138,24 @@ export default function PaymentCharge() {
     );
   }, [getAllChits, winnerList]);
 
+  const latestListHead = [
+    {
+      id: 1,
+      head: "updatedAt",
+      change: () => "S.No",
+      transform: (value, index) => {
+        const serialNo = (currentPage - 1) * currentRowPage + index + 1;
+        return (
+          <div onClick={(event) => event.stopPropagation()}>
+            <span>{serialNo}</span>
+          </div>
+        );
+      },
+    },
+  ];
+
   const applicationHeading = [
+    ...latestListHead,
     { id: 1, head: "chit_id" },
     { id: 2, head: "receipt_no" },
     { id: 3, head: "lot_no" },

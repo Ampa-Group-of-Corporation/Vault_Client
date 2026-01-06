@@ -174,7 +174,6 @@ export function useBRSForm({ onClose, selectedData, role, onPrint }) {
           data: payload,
         })
       );
-      console.log(response, "response....");
       if (response?.payload.data.status === 200) {
         await fetchDynamicResource({
           resourceType: "getAllChequePayments",
