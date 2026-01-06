@@ -16,7 +16,6 @@ export function useSuitRemovalForm({
   dropDownData,
   winnerList,
 }) {
-  console.log(winnerList, "winnerList=-=-=-");
   const initialSuitRemovalDetails = {
     chit_id: "",
     full_name: "",
@@ -101,8 +100,7 @@ export function useSuitRemovalForm({
             application.lot_no ===
               selectedMember.name.split(" (")[1]?.replace(")", "") &&
             application.app_first_approval === true &&
-            application.app_final_approval === true &&
-            application.is_auction_winner === true
+            application.app_final_approval === true
         );
 
         if (filteredApplication) {
@@ -115,8 +113,6 @@ export function useSuitRemovalForm({
                 : sum,
             0
           );
-
-          // const remainingAmount = chitAmount - receivedAmount;
 
           const remainingAmount = filteredApplication?.installment_dues?.reduce(
             (sum, item) =>
