@@ -70,7 +70,7 @@ const Dashboard = () => {
         Object.keys(cookies.getAll()).forEach((cookieName) => {
           cookies.remove(cookieName, { path: "/" });
         });
-        localStorage.removeItem("logoutExpiry");
+        localStorage.clear();
         navigation("/login");
       }
     } catch (error) {

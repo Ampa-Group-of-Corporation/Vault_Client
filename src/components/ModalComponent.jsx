@@ -358,7 +358,7 @@ const ModalComponent = ({
         container
         spacing={2}
         sx={{
-          maxHeight: "80vh",
+          height: "80vh",
           overflowY: "scroll",
           scrollbarWidth: "none",
           msOverflowStyle: "none",
@@ -371,9 +371,9 @@ const ModalComponent = ({
           <Grid
             container
             padding={2}
-            gap={2}
+            gap={1}
             sx={{
-              maxHeight: "65vh",
+              height: "65vh",
               overflowY: "scroll",
               scrollbarWidth: "none",
               msOverflowStyle: "none",
@@ -428,7 +428,7 @@ const ModalComponent = ({
             padding={2}
             gap={2}
             sx={{
-              maxHeight: "65vh",
+              height: "65vh",
               overflowY: "scroll",
               scrollbarWidth: "none",
               msOverflowStyle: "none",
@@ -846,7 +846,8 @@ const ModalComponent = ({
             background: background_color,
             backdropFilter: "blur(10px)",
             width: width,
-            height: height || "550px",
+            // height: height || "550px",
+            // height: customHeight,
             padding: padding ? padding : "10px",
             overflowY: "scroll",
             scrollbarWidth: "none",

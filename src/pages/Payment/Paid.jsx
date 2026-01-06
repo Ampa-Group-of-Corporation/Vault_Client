@@ -77,7 +77,24 @@ export default function Paid() {
     }
   }, [dispatch, winnerList]);
 
+  const latestListHead = [
+    {
+      id: 1,
+      head: "updatedAt",
+      change: () => "S.No",
+      transform: (value, index) => {
+        const serialNo = (currentPage - 1) * currentRowPage + index + 1;
+        return (
+          <div onClick={(event) => event.stopPropagation()}>
+            <span>{serialNo}</span>
+          </div>
+        );
+      },
+    },
+  ];
+
   const paymentPaidHeading = [
+    ...latestListHead,
     { id: 1, head: "trans_id", change: () => "Transaction ID" },
     {
       id: 2,

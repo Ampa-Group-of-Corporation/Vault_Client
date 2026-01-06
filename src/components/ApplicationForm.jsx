@@ -1,5 +1,6 @@
 import {
   Box,
+  Button,
   Card,
   Checkbox,
   Dialog,
@@ -57,6 +58,7 @@ import ModalComponent from "./ModalComponent";
 import { RiDeleteBin6Line } from "react-icons/ri";
 import { TiDocumentAdd } from "react-icons/ti";
 import axios from "axios";
+import { reset } from "canvas-confetti";
 
 const dataHeading = [
   { id: 1, head: "applicant_id" },
@@ -136,6 +138,7 @@ const ApplicationForm = ({
   getGroup,
   bankingList,
   rocNo,
+  isTransfer,
 }) => {
   const [selected, setSelected] = useState(data[0].name);
   const [sliderValue, setSliderValue] = useState([0, 35]);
@@ -163,6 +166,7 @@ const ApplicationForm = ({
   const [refCode, setRefCode] = useState(null);
   const [getLotno, setGetLotno] = useState(null);
   const [allEmployeeData, setAllEmployeeData] = useState(null);
+  const [transferChits, setTransferChits] = useState([]);
   const [triggerReconsidertAlert, setTriggerReconsiderAlert] =
     React.useState(false);
   const [triggerRejectedtAlert, setTriggerRejectedtAlert] =
@@ -180,7 +184,8 @@ const ApplicationForm = ({
   const [selectedSeries, setSelectedSeries] = useState(null);
   const [suretyApplicantOption, setSuretyApplicantOptions] = useState({});
   const [filteredApps, setFilteredApps] = useState({});
-
+  const [isOpen, setIsOpen] = useState(false);
+  const [selectedImage, setSelectedImage] = useState(null);
   const [chequeStatus, setChequeStatus] = useState({
     status: "Realized",
   });
@@ -466,17 +471,17 @@ const ApplicationForm = ({
     created_by: cookies.get("employee_role"),
   });
 
-  const [selectedDocuments, setSelectedDocuments] = useState([
+  const initialDocuments = [
     "Personal Photo*",
     "Aadhar Card*",
     "Bank Passbook*",
     "Signature Img*",
-  ]);
+  ];
+  const [selectedDocuments, setSelectedDocuments] = useState(initialDocuments);
 
   useEffect(() => {
     if (newApplicationForm?.is_gst === "yes") {
       setSelectedDocuments((prev) => {
-        // Only add if not already in the array
         if (!prev.includes("GST Document")) {
           return [...prev, "GST Document"];
         }
@@ -1360,17 +1365,18 @@ const ApplicationForm = ({
       console.log(e);
     }
   };
+
+  const handlePreview = (data) => {
+    setSelectedImage(data);
+    setIsOpen(true);
+  };
+  console.log(selectedImage, "selected images...");
+  const closePreviewModel = () => {
+    setIsOpen(false);
+    setSelectedImage(null);
+  };
+
   const handleDltfinalsurety = async () => {
-    // try {
-    //   const response = await instance.delete(
-    //     `deleteFinalSurety?applicant_id=${editApplication?.applicant_id}`
-    //   );
-    //   if(response.status === 200) {
-    //     setShowForm(false);
-    //   }
-    // } catch(e) {
-    //   console.log(e);
-    // }
     try {
       const response = await dispatch(
         deleteDynamicResource({
@@ -1902,7 +1908,13 @@ const ApplicationForm = ({
     name: `${item.branch}`,
   }));
   const [showIGST, setShowIGST] = useState(false);
-  const allowedBranches = ["Puducherry", "Puducherry Villianur", "Karaikal"];
+
+  const allowedBranches = [
+    "Puducherry",
+    "Puducherry Villianur",
+    "Karaikal",
+    "Chennai",
+  ];
 
   const convertToValue = (inputString) => {
     if (inputString) {
@@ -1915,7 +1927,7 @@ const ApplicationForm = ({
   const getAllEmployees = useSelector(
     (state) => state.resource.globalStore.getAllEmployees
   );
-  
+
   useEffect(() => {
     let allEmployee = getAllEmployees?.map((data, index) => ({
       id: index,
@@ -2001,11 +2013,6 @@ const ApplicationForm = ({
     }
     const integerFields = [];
 
-    // setErrorMessage((prev) => ({
-    //   ...prev,
-    //   [name]: "",
-    // }));
-
     setErrorMessage((prevErrors) => {
       const newErrors = { ...prevErrors };
       if (value && value.toString().trim() !== "") {
@@ -2062,8 +2069,16 @@ const ApplicationForm = ({
             setLOT(parsedValue);
           }
           if (name === "employee_name") {
+            const selectedEmployee = employeeList?.find(
+              (e) => e.full_name === value
+            );
             setRefCode(value);
+            setNewApplicationForm((prev) => ({
+              ...prev,
+              ref_code: selectedEmployee?.ref_code || "",
+            }));
           }
+
           if (name === "lot_no") {
             setGetLotno(value);
           }
@@ -2240,9 +2255,12 @@ const ApplicationForm = ({
     );
   });
 
-  const handleSuretysetChange = (index, field, value) => {
-    const removeName = (str) => str?.split("(")[0]?.trim();
+  function removeId(str) {
+    return str.match(/\(([^)]+)\)/)?.[1];
+  }
+  const removeName = (str) => str?.split("(")[0]?.trim();
 
+  const handleSuretysetChange = (index, field, value) => {
     if (field === "chit_id" || field === "pledged_chit_id") {
       setSelectedLot((prev) => ({
         ...prev,
@@ -3168,9 +3186,6 @@ const ApplicationForm = ({
     id: index + 1,
     name: e.full_name,
   }));
-  const getrefCode = employeeList?.find(
-    (e) => e.full_name === refCode
-  )?.ref_code;
 
   const isHRPath = pathname === "/hr" || pathname === "/hr/employeelist";
 
@@ -3190,6 +3205,8 @@ const ApplicationForm = ({
           ? [{ id: 10, name: "GST Document", key: "gst_doc" }]
           : []),
       ];
+
+  const isGST = ["yes", true].includes(editApplication?.is_gst);
 
   const handleFileChange = (formType, key, file) => {
     const updateState = (setStateFunction) => {
@@ -3247,6 +3264,7 @@ const ApplicationForm = ({
       setEditSelectedDocuments(editNewDocuments);
     }
   };
+
   useEffect(() => {
     if (editApplication) {
       const matchedLabels = formLabel.filter((label) => {
@@ -3308,6 +3326,38 @@ const ApplicationForm = ({
     } catch (e) {
       console.log(e, "error from upload multiple doc");
     }
+  };
+
+  const resetForm = () => {
+    setSelected(data[0]?.name || "");
+    setSelectedDocuments(initialDocuments);
+    setSelectedState(null);
+    setNewApplicationForm({
+      ...defaultQuery,
+      smart_card_no: "",
+      replacement_for_transfer: false,
+      is_igst: false,
+      chit_id: "",
+      email: "",
+      spouse_name: "",
+      occupation: "",
+      source_income: "",
+      monthly_income: "",
+      other_income: "",
+      nominee_name: "",
+      nominee_relation: "",
+      nominee_contact: "",
+      nominee_address: "",
+      introducer_type: "",
+      employee_name: "",
+      ref_code: "",
+      employee_share: "",
+      alt_mobile_no: "",
+      created_by: "",
+      updated_by: "",
+      canvasser_comment: "",
+      lot_no: "",
+    });
   };
 
   const handleSaveApplication = async () => {
@@ -3372,7 +3422,7 @@ const ApplicationForm = ({
         ? {
             employee_name: newApplicationForm.employee_name,
             employee_share: newApplicationForm.employee_share,
-            ref_code: getrefCode,
+            ref_code: newApplicationForm.ref_code,
           }
         : newApplicationForm?.introducer_type === "agent"
         ? {
@@ -3401,36 +3451,6 @@ const ApplicationForm = ({
     } catch (e) {
       console.log(e, "something Wrong create the application");
     }
-  };
-  const resetForm = () => {
-    setSelected(data[0]?.name || "");
-    setSelectedDocuments([]);
-    setNewApplicationForm({
-      ...defaultQuery,
-      smart_card_no: "",
-      replacement_for_transfer: false,
-      is_igst: false,
-      chit_id: "",
-      email: "",
-      spouse_name: "",
-      occupation: "",
-      source_income: "",
-      monthly_income: "",
-      other_income: "",
-      nominee_name: "",
-      nominee_relation: "",
-      nominee_contact: "",
-      nominee_address: "",
-      introducer_type: "",
-      employee_name: "",
-      ref_code: "",
-      employee_share: "",
-      alt_mobile_no: "",
-      created_by: "",
-      updated_by: "",
-      canvasser_comment: "",
-      lot_no: "",
-    });
   };
 
   const customClass = {
@@ -3548,16 +3568,72 @@ const ApplicationForm = ({
     if (integerFields.includes(name)) {
       parsedValue = parseInt(value, 10);
     }
-    if (name === "chit_id") {
-      setLotList(value);
+
+    if (name === "branch") {
+      setTransferChits(
+        isTransfer?.[2]?.filter((chit) => chit.branch === value)
+      );
+      const isAllowed = allowedBranches.includes(value);
+      setShowIGST(isAllowed);
       setEditApplication((prev) => ({
         ...prev,
-        chit_id: value,
-        employee_share: convertToValue(value),
+        branch: value,
+        is_igst: isAllowed,
+        chit_id: "",
       }));
     }
+    if (name === "chit_id") {
+      const employeeShare = convertToValue(value);
+
+      setEditApplication((prev) => ({
+        branch: prev?.branch || "", // 👈 keep existing branch
+        chit_id: value,
+        employee_share: employeeShare,
+      }));
+
+      setEditSelectedDocuments([]);
+    }
+
+    if (name === "lot_no") {
+      const selectedLot = filteredTransferLots?.find(
+        (lot) => lot.lot_no === removeId(value)
+      );
+
+      if (!selectedLot) return;
+
+      const updatedApp = {
+        ...editApplication,
+        ...selectedLot,
+        lot_no: removeId(value),
+        transfer_by: removeName(value),
+      };
+
+      setEditApplication(updatedApp);
+
+      const matchedLabels = formLabel
+        .filter((label) => updatedApp[label.key])
+        .map((label) => label.name);
+
+      setEditSelectedDocuments(matchedLabels);
+    }
+
+    if (name === "is_gst") {
+      setEditSelectedDocuments((prev) => {
+        if (value === "yes") {
+          return [...prev, "GST Document"];
+        } else {
+          return prev.filter((doc) => doc !== "GST Document");
+        }
+      });
+    }
+
     if (name === "employee_name") {
+      const selectedEmployee = employeeList?.find((e) => e.full_name === value);
       setRefCode(value);
+      setEditApplication((prev) => ({
+        ...prev,
+        ref_code: selectedEmployee?.ref_code || "",
+      }));
     }
     if (name === "lot_no") {
       setGetLotno(value);
@@ -3581,11 +3657,32 @@ const ApplicationForm = ({
       }
       return updatedErrors;
     });
+
     setEditApplication((prevState) => ({
       ...prevState,
       [name]: parsedValue,
     }));
   };
+
+  const filteredTransferChits = transferChits?.map((chit, index) => {
+    return {
+      id: index + 1,
+      name: chit.chit_id,
+    };
+  });
+
+  const filteredTransferLots = isTransfer?.[2]?.filter(
+    (chit) =>
+      chit.branch === editApplication?.branch &&
+      chit.chit_id === editApplication?.chit_id
+  );
+
+  const listOfLotNos = filteredTransferLots?.map((lot, index) => {
+    return {
+      id: index + 1,
+      name: `${lot.full_name}(${lot.lot_no})`,
+    };
+  });
 
   const handleEditAppUpdate = async () => {
     if (
@@ -3611,6 +3708,7 @@ const ApplicationForm = ({
     };
     const formData = Helpers.createFormData(postData);
     const Resource = isHRPath ? updateDynamicResource : createDynamicResource;
+
     try {
       const response = await dispatch(
         Resource({
@@ -3641,38 +3739,6 @@ const ApplicationForm = ({
     } catch (e) {
       console.log(e.message);
     }
-
-    // try {
-    //   const response = await axios.put(
-    //     isHRPath
-    //       ? `http://192.168.1.35:8085/updateEmployee?emp_id=${editApplication?.emp_id}` // your employee update endpoint
-    //       : "/api/updateApplication", // your application update endpoint
-    //     formData,
-    //     // {
-    //     //   params: {
-    //     //     applicant_id: !isHRPath ? editApplication?.applicant_id : null,
-    //     //     emp_id: isHRPath ? editApplication?.emp_id : null,
-    //     //   },
-    //     //   // Important: do NOT set Content-Type, browser will handle multipart/form-data
-    //     // }
-    //   );
-
-    //   if (response?.data?.status === 200) {
-    //     setShowForm(false);
-    //     if (!isHRPath) {
-    //       await dispatch(
-    //         fetchDynamicResource({ resourceType: "getAllApplications" })
-    //       );
-    //     } else {
-    //       await dispatch(
-    //         fetchDynamicResource({ resourceType: "getAllEmployees" })
-    //       );
-    //     }
-    //     updateData();
-    //   }
-    // } catch (error) {
-    //   console.error("Error uploading files:", error);
-    // }
   };
 
   const handleCompletePayment = async () => {
@@ -9982,10 +10048,10 @@ const ApplicationForm = ({
                             })
                           }
                         />
-                        {/* <TouchButton
+                        <TouchButton
                           text={"Preview"}
                           onClick={() => onPreview(editApplication)}
-                        /> */}
+                        />
                         {role === "Branch Manager-Collection" &&
                           editApplication?.installments[0]?.ins_approval ===
                             false && (
@@ -10936,7 +11002,7 @@ const ApplicationForm = ({
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <DropDown
                             isLabel
-                            label={"Replacement for Transfer"}
+                            label={"Subsuite"}
                             data={local.dropdown}
                             name={"replacement_for_transfer"}
                             value={Helpers.toCapitalize(
@@ -11637,7 +11703,7 @@ const ApplicationForm = ({
                                   label="Refferal Code"
                                   size="small"
                                   name="ref_code"
-                                  value={getrefCode}
+                                  value={newApplicationForm?.ref_code}
                                   onChange={handleInputChange}
                                   disabled
                                 />
@@ -12053,7 +12119,7 @@ const ApplicationForm = ({
                                   item
                                   xl={11}
                                   lg={11}
-                                  md={11}
+                                  md={12}
                                   sm={12}
                                   xs={12}
                                   key={key}
@@ -12117,7 +12183,9 @@ const ApplicationForm = ({
                             label={"Branch"}
                             isSearch
                             name="branch"
-                            data={branchLists}
+                            data={
+                              isTransfer?.[0] ? isTransfer?.[1] : branchLists
+                            }
                             value={editApplication?.branch}
                             onChange={handleApplicationEdit}
                             size={"small"}
@@ -12146,7 +12214,11 @@ const ApplicationForm = ({
                             name={"chit_id"}
                             value={editApplication?.chit_id}
                             size={"small"}
-                            data={getAllChits}
+                            data={
+                              isTransfer?.[0]
+                                ? filteredTransferChits
+                                : getAllChits
+                            }
                             onChange={handleApplicationEdit}
                             isSearch
                             onScroll={handleScroll}
@@ -12162,28 +12234,25 @@ const ApplicationForm = ({
                             isLabel
                             size={"small"}
                             name={"replacement_for_transfer"}
-                            value={Helpers.toCapitalize(
-                              editApplication?.replacement_for_transfer ===
-                                false
-                                ? "no"
-                                : "yes"
-                            )}
+                            value={"Yes"}
                             disabled
                           />
                         </Grid>
                       )}
                       {(editApplication?.replacement_for_transfer === true ||
+                        isTransfer?.[0] ||
                         lot) &&
                         pathname !== "/hr/employeelist" && (
                           <>
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <InputComponent
+                              <DropDown
                                 isLabel
                                 label={"Lot No"}
                                 name="lot_no"
                                 size={"small"}
+                                data={listOfLotNos}
                                 value={editApplication?.lot_no}
-                                disabled
+                                onChange={handleApplicationEdit}
                               />
                             </Grid>
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -12214,13 +12283,16 @@ const ApplicationForm = ({
                               marginTop: 8,
                               display: "flex",
                               alignItems: "center",
-                              // marginLeft: 50,
                               marginTop: -8,
                             }}
                           >
                             <Checkbox
                               name="is_igst"
-                              checked={editApplication?.is_igst}
+                              checked={
+                                isTransfer?.[0]
+                                  ? showIGST
+                                  : editApplication?.is_igst
+                              }
                               sx={{
                                 color: "#fff",
                                 "&.Mui-checked": {
@@ -12268,7 +12340,7 @@ const ApplicationForm = ({
                           />
                         </Grid>
                       )}
-                      {editApplication?.is_gst && pathname !== "/hr" && (
+                      {isGST && pathname !== "/hr" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <InputComponent
                             label={"GST No"}
@@ -12350,23 +12422,7 @@ const ApplicationForm = ({
                           size={"small"}
                           value={editApplication?.dob}
                           onChange={handleApplicationEdit}
-                          error={Boolean(ErrorMessage.dob)}
                         />
-                        {ErrorMessage.dob && (
-                          <span
-                            style={{
-                              color: "#f3de05",
-                              margin: 0,
-                              letterSpacing: 1.5,
-                              fontSize: 12,
-                              fontWeight: 600,
-                              fontFamily: "Garet",
-                              lineHeight: 1,
-                            }}
-                          >
-                            {ErrorMessage.dob}
-                          </span>
-                        )}
                       </Grid>
                       {pathname !== "/hr/employeelist" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -12824,63 +12880,76 @@ const ApplicationForm = ({
                           errorText="Invalid email address"
                         />
                       </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"First Approval"}
-                          name={"app_first_approval"}
-                          size={"small"}
-                          value={
-                            editApplication?.app_first_approval ? "Yes" : "No"
-                          }
-                          disabled
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"Final Approval"}
-                          size={"small"}
-                          data={local.dropdown}
-                          name={"app_final_approval"}
-                          value={Helpers.toCapitalize(
-                            editApplication?.app_final_approval ? "yes" : "no"
-                          )}
-                          disabled
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
-                          label={"FirstIns Paid"}
-                          size={"small"}
-                          name={"is_first_ins_paid"}
-                          value={
-                            editApplication?.is_first_ins_paid ? "Yes" : "No"
-                          }
-                          disabled
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          label={"Created By"}
-                          isLabel
-                          size={"small"}
-                          value={editApplication?.created_by}
-                          name={"created_by"}
-                          disabled
-                        />
-                      </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          label={"Updated By"}
-                          isLabel
-                          size={"small"}
-                          value={editApplication?.updated_by}
-                          name={"updated_by"}
-                          disabled
-                        />
-                      </Grid>
+                      {!isTransfer?.[0] && (
+                        <>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"First Approval"}
+                              name={"app_first_approval"}
+                              size={"small"}
+                              value={
+                                editApplication?.app_first_approval
+                                  ? "Yes"
+                                  : "No"
+                              }
+                              disabled
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Final Approval"}
+                              size={"small"}
+                              data={local.dropdown}
+                              name={"app_final_approval"}
+                              value={Helpers.toCapitalize(
+                                editApplication?.app_final_approval
+                                  ? "yes"
+                                  : "no"
+                              )}
+                              disabled
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"FirstIns Paid"}
+                              size={"small"}
+                              name={"is_first_ins_paid"}
+                              value={
+                                editApplication?.is_first_ins_paid
+                                  ? "Yes"
+                                  : "No"
+                              }
+                              disabled
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              label={"Created By"}
+                              isLabel
+                              size={"small"}
+                              value={editApplication?.created_by}
+                              name={"created_by"}
+                              disabled
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              label={"Updated By"}
+                              isLabel
+                              size={"small"}
+                              value={
+                                editApplication?.updated_by ||
+                                editApplication?.created_by
+                              }
+                              name={"updated_by"}
+                              disabled
+                            />
+                          </Grid>
+                        </>
+                      )}
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <InputComponent
                           isLabel
@@ -12942,22 +13011,34 @@ const ApplicationForm = ({
                           disabled={true}
                         />
                       </Grid>
-
                       {editApplication?.introducer_type === "employee" ? (
                         <>
-                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                            <InputComponent
-                              isLabel
-                              label="Employee Name"
-                              name="employee_name"
-                              data={getIntroducer}
-                              size="small"
-                              value={editApplication?.employee_name || ""}
-                              onChange={handleApplicationEdit}
-                              disabled
-                              helperText={ErrorMessage.employee_name}
-                            />
-                          </Grid>
+                          {" "}
+                          {isTransfer?.[0] ? (
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <DropDown
+                                isLabel
+                                isSearch
+                                label="Employee Names"
+                                name="employee_name"
+                                data={getIntroducer}
+                                size="small"
+                                value={editApplication?.employee_name || ""}
+                                onChange={handleApplicationEdit}
+                              />
+                            </Grid>
+                          ) : (
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                isLabel
+                                label="Employee Names"
+                                name="employee_name"
+                                size="small"
+                                value={editApplication?.employee_name || ""}
+                                disabled
+                              />
+                            </Grid>
+                          )}
                           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                             <InputComponent
                               isLabel
@@ -18094,26 +18175,66 @@ const ApplicationForm = ({
                           p={1}
                           mt={3}
                           paddingLeft={"16px"}
+                          gap={2}
                         >
                           {formLabel?.map((label) => {
                             const key = label.key;
                             if (editSelectedDocuments.includes(label.name)) {
                               return (
                                 <Grid
-                                  item
-                                  xl={11}
-                                  lg={11}
-                                  md={11}
+                                  sx={{
+                                    display: "flex",
+                                    alignItems: "flex-end",
+                                    gap: "16px",
+                                    justifyContent: "space-between",
+                                    marginLeft: "1.5rem",
+                                  }}
+                                  xl={12}
+                                  lg={12}
+                                  md={12}
                                   sm={12}
                                   xs={12}
-                                  key={key}
                                 >
-                                  <FileUpload
-                                    labels={[label.name]}
-                                    data={editApplication}
-                                    onFileChange={handleFileChange}
-                                    formType={"editDetails"}
-                                  />
+                                  <Grid
+                                    item
+                                    xl={9}
+                                    lg={9}
+                                    md={10}
+                                    sm={10}
+                                    xs={10}
+                                    key={key}
+                                  >
+                                    <FileUpload
+                                      labels={[label.name]}
+                                      data={editApplication}
+                                      onFileChange={handleFileChange}
+                                      formType={"editDetails"}
+                                    />
+                                  </Grid>
+                                  {Array.isArray(
+                                    editApplication?.[label.key]
+                                  ) &&
+                                    editApplication?.[label.key]?.length >
+                                      0 && (
+                                      <Grid
+                                        item
+                                        xl={2}
+                                        lg={2}
+                                        md={2}
+                                        sm={2}
+                                        xs={2}
+                                        key={key}
+                                      >
+                                        <TouchButton
+                                          text="View"
+                                          onClick={() =>
+                                            handlePreview(
+                                              editApplication[label.key]
+                                            )
+                                          }
+                                        />
+                                      </Grid>
+                                    )}
                                 </Grid>
                               );
                             }
@@ -18123,6 +18244,43 @@ const ApplicationForm = ({
                       </Grid>
                     )}
                 </>
+              )}
+              {isOpen && (
+                <div
+                  style={{
+                    position: "fixed",
+                    top: 0,
+                    left: 0,
+                    width: "100%",
+                    height: "100%",
+                    background: "rgba(0,0,0,0.5)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    zIndex: 1000,
+                  }}
+                  onClick={closePreviewModel}
+                >
+                  <div
+                    style={{
+                      background: "#fff",
+                      padding: "10px",
+                      borderRadius: "8px",
+                      position: "relative",
+                    }}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <img
+                      src={selectedImage}
+                      alt="Preview"
+                      style={{
+                        width: "350px",
+                        height: "auto",
+                        backgroundSize: "contain",
+                      }}
+                    />
+                  </div>
+                </div>
               )}
               {showPreview && (
                 <ModalComponent
@@ -18263,6 +18421,7 @@ const ApplicationForm = ({
                   validateFields={validateFields}
                   selectedData={selectedData}
                   gridRef={gridRef}
+                  isTransfer={isTransfer?.[0]}
                 />
               )}
           </Grid>

@@ -42,8 +42,8 @@ export function useTransferForm({
   //   }
   // }, [dispatch, applications]);
 
-  function removeName(str) {
-    return str.split("(")[0].trim();
+  function removeId(str) {
+    return str.match(/\(([^)]+)\)/)?.[1];
   }
 
   const handleTransferChange = (e) => {
@@ -67,21 +67,23 @@ export function useTransferForm({
           application.app_first_approval === true &&
           application.app_final_approval === true
       );
-
       const applicantOptions = filteredApplications.map(
         (application, index) => ({
           id: index,
           name: `${application.full_name} (${application?.lot_no})`,
         })
       );
-      const winnerNamesSet = new Set(
-        winnerList?.map((winner) => winner.full_name) || []
+      const winnerKeys = new Set(
+        winnerList?.map((w) => `${w.lot_no}::${w.chit_id}`) ?? []
       );
-      const winningApplicants = applicantOptions?.filter((applicant) => {
-        const applicantName = removeName(applicant.name);
-        return !winnerNamesSet.has(applicantName);
+
+      const filteredApplicants = applicantOptions.filter((item) => {
+        const lot = removeId(item.name);
+        const key = `${lot}::${value}`;
+        return !winnerKeys.has(key);
       });
-      setApplicantData(winningApplicants);
+
+      setApplicantData(filteredApplicants);
       setTransferQuery((prev) => ({
         ...prev,
         ...initialtransferDetails,
@@ -117,13 +119,31 @@ export function useTransferForm({
       if (filteredApplication) {
         const chitId = filteredApplication?.chit_id || "";
         const chitAmount = chitId ? Helpers.convertValue(chitId) : 0;
+        const validInstallments =
+          filteredApplication?.installment_dues?.filter(
+            (inst) => inst.ins_no !== 0
+          ) || [];
 
-        const receivedAmount = filteredApplication?.installment_dues?.reduce(
-          (sum, item) =>
-            item.ins_paid === "paid" ? sum + (Number(item.ins_due) || 0) : sum,
+        const fullyPaidAmount = validInstallments.reduce(
+          (total, inst) =>
+            inst.ins_paid === "paid"
+              ? total + Number(inst.ins_actual_due || 0)
+              : total,
           0
         );
-        const remainingAmount = chitAmount - receivedAmount;
+
+        const partiallyPaidAmount = validInstallments.reduce(
+          (total, inst) =>
+            inst.ins_paid !== "paid" &&
+            Number(inst.ins_actual_due) !== Number(inst.ins_due)
+              ? total + Number(inst.ins_due || 0)
+              : total,
+          0
+        );
+
+        const totalCollectedAmount = fullyPaidAmount + partiallyPaidAmount;
+        const remainingAmount = Number(chitAmount || 0) - totalCollectedAmount;
+
         const getLatestPaidInstallment = (key) => {
           const paidInstallments = filteredApplication?.installment_dues
             ?.filter(
@@ -157,7 +177,7 @@ export function useTransferForm({
           lot_no: filteredApplication?.lot_no,
           amount: chitAmount,
           duration,
-          received_amount: receivedAmount,
+          received_amount: totalCollectedAmount,
           remaining_amount: remainingAmount,
           installment_due: latestPaidInsDue?.ins_due,
           latest_paid_insNo: latestPaidInstallment?.ins_no,

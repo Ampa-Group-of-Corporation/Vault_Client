@@ -234,7 +234,7 @@ const IndividualPaid = () => {
                     gap: "1rem",
                   }}
                 >
-                  <Grid item xl={3} lg={3} md={6} sm={6} xs={12}>
+                  <Grid item xl={3} lg={3} md={4} sm={6} xs={12}>
                     <DropDown
                       isLabel
                       label="Chit Id"
@@ -244,7 +244,7 @@ const IndividualPaid = () => {
                       onChange={handleAll}
                     />
                   </Grid>
-                  <Grid item xl={4} lg={4} md={6} sm={6} xs={12}>
+                  <Grid item xl={3} lg={3} md={4} sm={6} xs={12}>
                     <Box
                       sx={{
                         display: "flex",

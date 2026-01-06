@@ -79,7 +79,11 @@ const Future = () => {
   const [todayAuctionDropDownValue, setTodayAuctionDropDownValue] =
     useState("");
   const [auctionHall, setAuctionHall] = useState(false);
-  const [selectedTab, setSelectedTab] = useState(0);
+  const STORAGE_KEY = "tab-selected-value";
+  const [selectedTab, setSelectedTab] = useState(() => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved !== null ? Number(saved) : 0;
+  });
   const [selectedIds, setSelectedIds] = useState(0);
   const [selectedAuctionPayload, setSelectedAuctionPayload] = useState({
     auction_no: "",
@@ -162,13 +166,11 @@ const Future = () => {
     };
   };
 
-  const heading = [
+  const latestListHead = [
     {
       id: 1,
-      head: "auction_id",
-      change: () => {
-        return "S.No";
-      },
+      head: "updatedAt",
+      change: () => "S.No",
       transform: (value, index) => {
         const serialNo = (currentPage - 1) * currentRowPage + index + 1;
         return (
@@ -178,6 +180,10 @@ const Future = () => {
         );
       },
     },
+  ];
+
+  const heading = [
+    ...latestListHead,
     { id: 2, head: "chit_id" },
     { id: 3, head: "auction_no" },
     {
@@ -217,6 +223,10 @@ const Future = () => {
       },
     },
   ];
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, String(selectedTab));
+  }, [selectedTab]);
 
   useEffect(() => {
     setSelectedTab(selectedTab);

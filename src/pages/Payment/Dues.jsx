@@ -175,7 +175,24 @@ export default function Dues() {
     );
   });
 
+  const latestListHead = [
+    {
+      id: 1,
+      head: "updatedAt",
+      change: () => "S.No",
+      transform: (value, index) => {
+        const serialNo = (currentPage - 1) * currentRowPage + index + 1;
+        return (
+          <div onClick={(event) => event.stopPropagation()}>
+            <span>{serialNo}</span>
+          </div>
+        );
+      },
+    },
+  ];
+
   const duesHeading = [
+    ...latestListHead,
     { id: 1, head: "chit_id" },
     {
       id: 2,
@@ -315,7 +332,7 @@ export default function Dues() {
     }
     setShowForm(true);
   };
-  console.log(initiated,"!paymentCharge[0]?.payment_status=-=");
+  console.log(initiated, "!paymentCharge[0]?.payment_status=-=");
   const applicationChitMatch = isWinner?.filter((e) => {
     const chitIdMatch = filterState?.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())

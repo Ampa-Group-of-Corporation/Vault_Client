@@ -1,5 +1,13 @@
-import { Box, Button, Card, Checkbox, FormGroup, Grid } from "@mui/material";
-import React, { useState, useEffect, useRef } from "react";
+import {
+  Box,
+  Button,
+  Card,
+  Checkbox,
+  FormGroup,
+  Grid,
+  preReleaseLabel,
+} from "@mui/material";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import TabComponent from "../../components/Tabs/TabComponent";
 import { background_color } from "../../utills/style";
 import TableComponent from "../../components/TableComponent";
@@ -96,10 +104,15 @@ const reConsiderHeadings = [
 
 const Application = () => {
   const [selectedChit, setSelectedChit] = useState("");
-  const [selected, setSelected] = useState(0);
+  const STORAGE_KEY = "tab-selected-value";
+  const [selected, setSelected] = useState(() => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved !== null ? Number(saved) : 0;
+  });
   const [modalOpen, setModalOpen] = useState(false);
   const [modalType, setModalType] = useState("");
   const [showForm, setShowForm] = useState(false);
+  const [isTransfer, setIsTransfer] = useState(false);
   const [selectedRowData, setSelectedRowData] = useState(false);
   const Cookie = new Cookies();
   const role = Cookie.get("emp_role");
@@ -154,7 +167,6 @@ const Application = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [currentRowPage, setCurrentRowPage] = useState(5);
   const [rowsPerPage, setRowsPerPage] = useState(5);
-
   const loadingRedux = useSelector((state) => state.resource.loading);
   const dispatch = useDispatch();
   const [selectedDate, setSelectedDate] = useState("");
@@ -178,6 +190,10 @@ const Application = () => {
     filteredall: "",
     searchFilter: "",
   });
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, String(selected));
+  }, [selected]);
 
   useEffect(() => {
     const resourceMapping = {
@@ -230,10 +246,13 @@ const Application = () => {
     }
   }, [dispatch, winnerList]);
 
-  const branchList = getAllBranch?.branches?.map((item) => ({
-    id: item?.id,
-    name: item?.branch,
-  }));
+  const finalizedWinners = useMemo(() => {
+    const winners =
+      winnerList?.filter((item) => {
+        return item.winner_status === "Auction Final Approved";
+      }) || [];
+    return winners;
+  });
 
   const allAplicationHeading = [
     {
@@ -598,6 +617,13 @@ const Application = () => {
     setShowForm(false);
   }, [selected]);
 
+  console.log(isTransfer, "isTransfer");
+  useEffect(() => {
+    if (!showForm && isTransfer) {
+      setSelected(2); // go back to Transfer tab
+    }
+  }, [showForm, isTransfer]);
+
   const openTransferModal = (rowData) => {
     setModalType("transfer");
     setSelectedRowData(rowData);
@@ -849,6 +875,24 @@ const Application = () => {
       : // : modalType === "surety"
         // ? "suretyCreation"
         "";
+
+  const TransferedApplication = applications?.filter(
+    (item) => item.app_status === "Application Transfered"
+  );
+
+  const TransferedApplicationBranch = Array.from(
+    new Set(TransferedApplication?.map((item) => item.branch))
+  )?.map((name, index) => ({
+    id: index + 1,
+    name,
+  }));
+
+  const transferProp = isTransfer
+    ? [isTransfer, TransferedApplicationBranch, TransferedApplication]
+    : undefined;
+
+  const arrayDetails = isTransfer ? arr1 : [...arr1, ...arr2];
+
   return (
     <div className="scroll-to-top" ref={gridRef}>
       <Card
@@ -951,6 +995,7 @@ const Application = () => {
                       selectedData={(e) => {
                         setSelectedRowData(e);
                         setShowForm(true);
+                        setIsTransfer(false);
                       }}
                       getTotalPage={handleCurrentPage}
                       getTotalRowPage={handleCurrentRowPage}
@@ -964,7 +1009,7 @@ const Application = () => {
               )}
               {showForm && (
                 <ApplicationForm
-                  data={[...arr1, ...arr2]}
+                  data={arrayDetails}
                   configrationText={"application_update"}
                   modalForm
                   hoverIndex={hoverIndex}
@@ -972,7 +1017,9 @@ const Application = () => {
                   selectedData={selectedRowData}
                   modelApplication
                   setShowForm={setShowForm}
+                  isTransfer={transferProp}
                   getGroup={getGroup}
+                  employeeList={employeeList}
                 />
               )}
               {selected === 1 && (
@@ -985,7 +1032,7 @@ const Application = () => {
                   employeeList={employeeList}
                 />
               )}
-              {selected === 2 && (
+              {selected === 2 && !showForm && (
                 <Box>
                   <>
                     <Grid container spacing={2} pt={2}>
@@ -1000,14 +1047,6 @@ const Application = () => {
                           onChange={handleselectedQuery}
                         />
                       </Grid>
-                      {/* <Grid item xl={2.4} lg={2.4} md={2.4} sm={12} xs={12}>
-                          <DateComponent
-                            name={"transfer_on"}
-                            format={"DD-MM-YYYY"}
-                            label={"joining Date"}
-                            onChange={(date) => handleselectedQuery(date)}
-                          />
-                        </Grid> */}
                       <Grid
                         item
                         xl={8.5}
@@ -1029,7 +1068,19 @@ const Application = () => {
                           variant="contained"
                           sx={{ float: "right" }}
                           onClick={openTransferModal}
-                          text={"Add"}
+                          text={"Create"}
+                        />
+                        <TouchButton
+                          success
+                          variant="contained"
+                          sx={{ float: "right" }}
+                          onClick={() => {
+                            setIsTransfer(true);
+                            setShowForm(true);
+                            setSelectedRowData(true);
+                            setSelected(2);
+                          }}
+                          text={"Add Transfer Application"}
                         />
                         <TouchButton
                           error
@@ -1319,7 +1370,7 @@ const Application = () => {
         applications={applications}
         open={modalOpen}
         selectedData={selectedRowData}
-        winnerList={winnerList}
+        winnerList={finalizedWinners}
         onClose={closeModal}
         selectedProp={selectedProp}
         key={modalOpen ? "open" : "closed"}

@@ -50,18 +50,6 @@ function GroupedChequeForm({
       >
         <Grid container spacing={2}>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-            <InputComponent
-              isLabel
-              label={"Canvasser Name *"}
-              size={"small"}
-              name="canvasser_name"
-              value={role || selectedData?.canvasser_name}
-              Canvasser={"Canvasser Name is Required *"}
-              onChange={onChange}
-              disabled
-            />
-          </Grid>
-          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <DropDown
               isLabel
               isSearch
@@ -72,6 +60,18 @@ function GroupedChequeForm({
               onChange={onChange}
               error={errors.branch}
               validationMessage={errors.branch}
+            />
+          </Grid>
+          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+            <InputComponent
+              isLabel
+              label={"Canvasser Name *"}
+              size={"small"}
+              name="canvasser_name"
+              value={role || selectedData?.canvasser_name}
+              Canvasser={"Canvasser Name is Required *"}
+              onChange={onChange}
+              disabled
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -102,14 +102,33 @@ function GroupedChequeForm({
           </Grid>
           {selectedData.branch && (
             <>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <InputComponent
-                  isLabel
-                  label={"Document File"}
-                  value={selectedData?.document_file || ""}
-                  size={"small"}
-                  onClick={handlePreview}
-                />
+              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    flexDirection: { xs: "column", sm: "row" },
+                    alignItems: { xs: "stretch", sm: "flex-end" },
+                    gap: 2,
+                  }}
+                >
+                  <InputComponent
+                    isLabel
+                    label="Document File"
+                    value={selectedData?.document_file || ""}
+                    size="small"
+                    disabled
+                    style={{
+                      flexGrow: 1,
+                      width: { xs: "100%", sm: "30rem" },
+                      maxWidth: "30rem",
+                    }}
+                  />
+                  <TouchButton
+                    text="Preview"
+                    onClick={handlePreview}
+                    sx={{ width: { xs: "100%", sm: "auto" } }}
+                  />
+                </Box>
               </Grid>
               {isOpen && (
                 <div
