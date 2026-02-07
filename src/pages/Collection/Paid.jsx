@@ -1061,7 +1061,7 @@ export default function Paid() {
   const [previewPages, setPreviewPages] = useState([]);
   const gridRef = useRef(null);
   const getAllChits = useSelector((state) =>
-    getResourceCode(state, "getAllChits")
+    getResourceCode(state, "getAllChits"),
   );
   const STORAGE_KEY = "tab-selected-value";
   const [selected, setSelected] = useState(() => {
@@ -1069,24 +1069,24 @@ export default function Paid() {
     return saved !== null ? Number(saved) : 0;
   });
   const getPaid = useSelector((state) =>
-    getResourceCode(state, "getAllPaidInstallments")
+    getResourceCode(state, "getAllPaidInstallments"),
   );
   const application = useSelector(
-    (state) => state.resource.globalStore.getAllApplications
+    (state) => state.resource.globalStore.getAllApplications,
   );
 
   const getGroup = useSelector((state) => getResourceCode(state, "getGroups"));
   const [rocNumber, getRocNumber] = useState(null);
 
   const paymentCharges = useSelector((state) =>
-    getResourceCode(state, "getAllPaymentCharges")
+    getResourceCode(state, "getAllPaymentCharges"),
   );
   const individualCharge = useSelector((state) =>
-    getResourceCode(state, "getAllIndividualCharges")
+    getResourceCode(state, "getAllIndividualCharges"),
   );
 
   const getAllCheques = useSelector((state) =>
-    getResourceCode(state, "getAllChequePayments")
+    getResourceCode(state, "getAllChequePayments"),
   );
   // const [devApplication, setDevApplication] = useState(getPaid);
 
@@ -1136,7 +1136,7 @@ export default function Paid() {
   useEffect(() => {
     if (!individualCharge) {
       dispatch(
-        fetchDynamicResource({ resourceType: "getAllIndividualCharges" })
+        fetchDynamicResource({ resourceType: "getAllIndividualCharges" }),
       );
     }
   }, [dispatch, individualCharge]);
@@ -1154,6 +1154,22 @@ export default function Paid() {
   }, [dispatch, getGroup]);
 
   const latestListHead = [
+    {
+      id: 1,
+      head: "collected_on",
+      change: () => "S.No",
+      transform: (value, index) => {
+        const serialNo = (currentPage - 1) * currentRowPage + index + 1;
+        return (
+          <div onClick={(event) => event.stopPropagation()}>
+            <span>{serialNo}</span>
+          </div>
+        );
+      },
+    },
+  ];
+
+  const latestChargeHead = [
     {
       id: 1,
       head: "updatedAt",
@@ -1219,7 +1235,7 @@ export default function Paid() {
   ];
 
   const app_brs_head = [
-    ...latestListHead,
+    ...latestChargeHead,
     { id: 2, head: "receipt_no" },
     { id: 3, head: "chit_id" },
     { id: 4, head: "lot_no" },
@@ -1246,7 +1262,7 @@ export default function Paid() {
   ];
 
   const commonCharges = [
-    ...latestListHead,
+    ...latestChargeHead,
     { id: 1, head: "chit_id" },
     { id: 2, head: "lot_no" },
     { id: 3, head: "applicant_id" },
@@ -1281,12 +1297,12 @@ export default function Paid() {
   const collectedPaymentCharges = paymentCharges?.data?.filter(
     (item) =>
       item.payment_charge_status === "Payment Charges Collected" ||
-      item.payment_charge_status === "Payment Charges Approved"
+      item.payment_charge_status === "Payment Charges Approved",
   );
   const collectedIndividualCharges = individualCharge?.data?.filter(
     (item) =>
       item.indiv_charge_status === "Individual Charges Collected" ||
-      item.indiv_charge_status === "Individual Charges Approved"
+      item.indiv_charge_status === "Individual Charges Approved",
   );
   const {
     individuals = [],
@@ -1297,11 +1313,11 @@ export default function Paid() {
 
   const appTransfer = basePaidinstallments?.filter(
     (item) =>
-      item?.installment_range?.min === 0 && item?.installment_range?.max === 0
+      item?.installment_range?.min === 0 && item?.installment_range?.max === 0,
   );
   const subScribtion = basePaidinstallments?.filter(
     (item) =>
-      item?.installment_range?.min !== 0 && item?.installment_range?.max !== 0
+      item?.installment_range?.min !== 0 && item?.installment_range?.max !== 0,
   );
   const isSubscription = (item) => item.amount_type === "monthly_subscription";
 
@@ -1342,8 +1358,8 @@ export default function Paid() {
       case 4:
         return filterBySearch(
           allChequesList?.filter(
-            (item) => item?.payment_type?.cheque_status !== "Bounced"
-          )
+            (item) => item?.payment_type?.cheque_status !== "Bounced",
+          ),
         ); // BRS
       case 5:
         return filterBySearch(collectedIndividualCharges); // Individual Charges
@@ -1367,7 +1383,7 @@ export default function Paid() {
   useEffect(() => {
     if (!getPaid)
       dispatch(
-        fetchDynamicResource({ resourceType: "getAllPaidInstallments" })
+        fetchDynamicResource({ resourceType: "getAllPaidInstallments" }),
       );
   }, [dispatch, getPaid]);
 
@@ -1378,7 +1394,7 @@ export default function Paid() {
         // setDevApplication(response?.data);
         if (selectedRowData) {
           const updatedSelected = response?.data?.installments?.find(
-            (row) => row.id === selectedRowData.id
+            (row) => row.id === selectedRowData.id,
           );
           setSelectedRowData(updatedSelected || {});
         }
@@ -1410,7 +1426,7 @@ export default function Paid() {
     setPaidShowForm(true);
     getRocNumber(
       getGroup?.find((item) => item.chit_id === rowData?.chit_id)?.rocDetails[0]
-        ?.pso_no
+        ?.pso_no,
     );
   };
   const closeModal = () => {
@@ -1630,7 +1646,7 @@ export default function Paid() {
                         label={"Status"}
                         data={statusList}
                         value={Helpers.transformString(
-                          filterState.dropdownFilter
+                          filterState.dropdownFilter,
                         )}
                         onChange={handleDropdown}
                       />
@@ -1652,24 +1668,25 @@ export default function Paid() {
                     selected === 0
                       ? app_transfer_head
                       : selected === 1
-                      ? app_transfer_head
-                      : selected === 2
-                      ? app_subscribe_head
-                      : selected === 3
-                      ? app_charges_head
-                      : selected === 4
-                      ? app_brs_head
-                      : app_indivual_charges_head
+                        ? app_transfer_head
+                        : selected === 2
+                          ? app_subscribe_head
+                          : selected === 3
+                            ? app_charges_head
+                            : selected === 4
+                              ? app_brs_head
+                              : app_indivual_charges_head
                   }
                   rows={filteredData}
                   openModal={true}
                   loading={loading}
+                  sort={"desc"}
                   selectedData={
                     [0, 1, 2].includes(selected)
                       ? openApplicationModel
                       : [3, 5].includes(selected)
-                      ? openPaymentCharge
-                      : openBRSCharge
+                        ? openPaymentCharge
+                        : openBRSCharge
                   }
                   onPageChange={handlePageChange}
                   onRowsPerPageChange={handleRowsPerPageChange}
@@ -1730,19 +1747,19 @@ export default function Paid() {
           modalType === "payment_track"
             ? "paymentTrack"
             : modalType === "paymentCharge"
-            ? "paymentChargeCreation"
-            : modalType === "BRSCharge"
-            ? "BRSChargeCreation"
-            : ""
+              ? "paymentChargeCreation"
+              : modalType === "BRSCharge"
+                ? "BRSChargeCreation"
+                : ""
         }
         title={
           modalType === "payment_track"
             ? "Payment Track"
             : modalType === "paymentCharge"
-            ? "Administrative Charges"
-            : modalType === "BRSCharge"
-            ? "BRS Charges"
-            : ""
+              ? "Administrative Charges"
+              : modalType === "BRSCharge"
+                ? "BRS Charges"
+                : ""
         }
         width={"600px"}
         applications={application}

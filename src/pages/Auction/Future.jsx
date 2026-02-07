@@ -169,7 +169,7 @@ const Future = () => {
   const latestListHead = [
     {
       id: 1,
-      head: "updatedAt",
+      head: "auction_date",
       change: () => "S.No",
       transform: (value, index) => {
         const serialNo = (currentPage - 1) * currentRowPage + index + 1;
@@ -671,14 +671,14 @@ const Future = () => {
   const reset = () => {
     setSelectedAuction(false);
   };
-
+  
   const filteredData = allAuctions?.filter((e) => {
     const auctionFiltered = dropDownValue
       ? e.chit_id?.toLowerCase().includes(dropDownValue?.toLowerCase())
       : true;
     return auctionFiltered;
   });
-
+  console.log(filteredData, "filteredData=-=-");
   const data = filteredData?.filter(
     (e) =>
       e.chit_id === selectedAuction?.chit_id &&
@@ -1706,6 +1706,7 @@ const Future = () => {
               <TableComponent
                 heading={heading}
                 rows={filteredData}
+                sort={"desc"}
                 openModal
                 onClick={() => setState(true)}
                 selectedData={getSelectedAuctionDetails}

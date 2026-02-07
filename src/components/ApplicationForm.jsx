@@ -203,20 +203,20 @@ const ApplicationForm = ({
   ]);
 
   const getAllApplications = useSelector((state) =>
-    getResourceCode(state, "getAllApplications")
+    getResourceCode(state, "getAllApplications"),
   );
   const loadingRedux = useSelector((state) => state.resource.loading);
   const getAllBranch = useSelector((state) =>
-    getResourceCode(state, "getAllBranches")
+    getResourceCode(state, "getAllBranches"),
   );
   const suitCharges = useSelector((state) =>
-    getResourceCode(state, "getChargeDetailsById")
+    getResourceCode(state, "getChargeDetailsById"),
   );
   const { pathname } = useLocation();
   const currentIndex = data.findIndex((item) => item.name === selected);
 
   const getAllChits = useSelector((state) =>
-    getResourceCode(state, "getAllChits")
+    getResourceCode(state, "getAllChits"),
   );
 
   const [isAddTaxDetailsOpen, setIsAddTaxDetailsOpen] = useState(false);
@@ -301,7 +301,7 @@ const ApplicationForm = ({
       registration_date: "",
       pso_doc: "",
       registration_doc: "",
-    }
+    },
   );
   const [finalsuretyDoc, setFinalSuretyDoc] = useState({
     final_surety_type: "",
@@ -398,7 +398,7 @@ const ApplicationForm = ({
     mode_of_payment: "",
     excess_amount: selectBulk
       ? editApplication?.reduce(
-          (acc, item) => acc + Number(item?.excess_amount || 0)
+          (acc, item) => acc + Number(item?.excess_amount || 0),
         )
       : editApplication?.excess_amount,
     chit_id: "",
@@ -489,12 +489,12 @@ const ApplicationForm = ({
       });
     } else {
       setSelectedDocuments((prev) =>
-        prev.filter((doc) => doc !== "GST Document")
+        prev.filter((doc) => doc !== "GST Document"),
       );
     }
   }, [newApplicationForm?.is_gst]);
   const GroupDuration = getGroup?.find(
-    (item) => item.chit_id === editApplication?.chit_id
+    (item) => item.chit_id === editApplication?.chit_id,
   )?.duration;
 
   useEffect(() => {}, [inputFields]);
@@ -524,7 +524,7 @@ const ApplicationForm = ({
 
         if (prev.final_surety_type === "full_settlement") {
           const settlementValue = JSON.parse(
-            prev.full_settlement_value || "{}"
+            prev.full_settlement_value || "{}",
           );
           settlementValue.diminution_values = [];
           updated.full_settlement_value = JSON.stringify(settlementValue);
@@ -631,7 +631,7 @@ const ApplicationForm = ({
       const additionalEntries = numberOfSurety - currentLength;
       const newEntries = Array.from(
         { length: additionalEntries },
-        createEmptyPolicy
+        createEmptyPolicy,
       );
       newPolicies = [...existingData, ...newEntries];
     } else if (numberOfSurety < currentLength) {
@@ -664,7 +664,7 @@ const ApplicationForm = ({
 
         if (prev.final_surety_type === "full_settlement") {
           const settlementValue = JSON.parse(
-            prev.full_settlement_value || "{}"
+            prev.full_settlement_value || "{}",
           );
           settlementValue.diminution_values = newPolicies;
           updated.full_settlement_value = JSON.stringify(settlementValue);
@@ -727,42 +727,42 @@ const ApplicationForm = ({
 
     if (finalType === "chit_undertaking") {
       const chitCharges = JSON.parse(
-        finalSuretyDetails?.chit_undertaking_value || "{}"
+        finalSuretyDetails?.chit_undertaking_value || "{}",
       );
       selectedData = chitCharges?.prized_chit?.charges_value || [];
     }
 
     if (finalType === "full_settlement") {
       const settlement = JSON.parse(
-        finalSuretyDetails?.full_settlement_value || "{}"
+        finalSuretyDetails?.full_settlement_value || "{}",
       );
       selectedData = settlement?.diminution_values || [];
     }
 
     if (finalType === "personal_surety") {
       const guarantee = JSON.parse(
-        finalSuretyDetails?.personal_surety_value || "{}"
+        finalSuretyDetails?.personal_surety_value || "{}",
       );
       selectedData = guarantee?.guarantee_values || [];
     }
 
     if (finalType === "others" && otherType === "gold_guarantee") {
       const guarantee = JSON.parse(
-        finalSuretyDetails?.gold_guarantee_value || "{}"
+        finalSuretyDetails?.gold_guarantee_value || "{}",
       );
       selectedData = guarantee?.item_details || [];
     }
 
     if (finalType === "others" && otherType === "sip_guarantee") {
       const guarantee = JSON.parse(
-        finalSuretyDetails?.sip_guarantee_value || "{}"
+        finalSuretyDetails?.sip_guarantee_value || "{}",
       );
       selectedData = guarantee?.split_guarantee_details || [];
     }
 
     if (finalType === "others" && otherType === "lic_policy") {
       const guarantee = JSON.parse(
-        finalSuretyDetails?.lic_policy_value || "{}"
+        finalSuretyDetails?.lic_policy_value || "{}",
       );
       selectedData = guarantee?.policy_details || [];
     }
@@ -810,7 +810,7 @@ const ApplicationForm = ({
       }
       if (finalType === "full_settlement") {
         const fullSettlementData = JSON.parse(
-          prev.full_settlement_value || "{}"
+          prev.full_settlement_value || "{}",
         );
         const currentDiminution = fullSettlementData?.diminution_values || [];
         if (
@@ -922,7 +922,7 @@ const ApplicationForm = ({
       // Filter for this chit_id
       const filtered =
         getAllApplications.filter(
-          (app) => app.chit_id?.toLowerCase() === selectedChitId
+          (app) => app.chit_id?.toLowerCase() === selectedChitId,
         ) || [];
 
       // Build dropdown options
@@ -966,10 +966,10 @@ const ApplicationForm = ({
           const response = await dispatch(
             fetchDynamicResource({
               resourceType: `getFinalSurety/${editApplication.applicant_id}`,
-            })
+            }),
           );
           setIsFinalSuretyAvailable(
-            !!response?.payload?.data?.final_surety_type
+            !!response?.payload?.data?.final_surety_type,
           );
           if (response.meta.requestStatus === "fulfilled") {
             setFinalSuretyDetails(response?.payload?.data);
@@ -977,12 +977,12 @@ const ApplicationForm = ({
             const winnerResponse = await dispatch(
               fetchDynamicResource({
                 resourceType: "allAuctionWinnerDetails",
-              })
+              }),
             );
             setShowWinnerDetails(
               winnerResponse?.payload?.data?.filter(
-                (item) => item.applicant_id === selectedData?.applicant_id
-              )
+                (item) => item.applicant_id === selectedData?.applicant_id,
+              ),
             );
           }
         }
@@ -1339,7 +1339,7 @@ const ApplicationForm = ({
   };
 
   const personalSurety = JSON.parse(
-    finalSuretyDetails?.personal_surety_value || "{}"
+    finalSuretyDetails?.personal_surety_value || "{}",
   );
   const isSalarySlip = personalSurety?.is_salary_slip;
   const isIncomeTax = personalSurety?.is_income_tax_paper;
@@ -1356,7 +1356,7 @@ const ApplicationForm = ({
             applicant_id: finalSuretyDetails?.applicant_id,
           },
           data: payload,
-        })
+        }),
       );
       if (response.payload.data.status === 200) {
         setShowForm(false);
@@ -1384,7 +1384,7 @@ const ApplicationForm = ({
           params: {
             applicant_id: editApplication?.applicant_id,
           },
-        })
+        }),
       );
       if (response?.payload?.data?.status === 200) {
         setShowForm(false);
@@ -1491,17 +1491,17 @@ const ApplicationForm = ({
     "registered_security_bond",
   ].includes(
     finalPaymentSurety?.type ||
-      finalSuretyDetails?.property_security_value?.property_value?.type
+      finalSuretyDetails?.property_security_value?.property_value?.type,
   );
   const isMere = ["mere_deposit"].includes(
     finalPaymentSurety?.type ||
-      finalSuretyDetails?.property_security_value?.property_value?.type
+      finalSuretyDetails?.property_security_value?.property_value?.type,
   );
 
   const handleFinalSurtySave = async () => {
     const postData = {
       final_surety_type: Helpers.transform(
-        finalPaymentSurety.final_surety_type
+        finalPaymentSurety.final_surety_type,
       ),
       ...(Helpers.transform(finalPaymentSurety.final_surety_type) ===
         "undertaking" && {
@@ -1558,7 +1558,7 @@ const ApplicationForm = ({
             other_chit_id: finalPaymentSurety?.other_chit_id,
             other_full_name: finalPaymentSurety?.other_full_name,
             other_settlement_amt: Number(
-              finalPaymentSurety?.other_settlement_amt
+              finalPaymentSurety?.other_settlement_amt,
             ),
           }),
           final_surety_comment: finalPaymentSurety.final_surety_comment,
@@ -1635,7 +1635,7 @@ const ApplicationForm = ({
             guarantee_amount: Number(finalPaymentSurety?.guarantee_amount),
             guarantee_no: finalPaymentSurety?.guarantee_no,
             no_of_split_guarantee: Number(
-              finalPaymentSurety?.no_of_split_guarantee
+              finalPaymentSurety?.no_of_split_guarantee,
             ),
             amt_paid_to_sub: Number(finalPaymentSurety?.amt_paid_to_sub),
             sep_deposit_amt: Number(finalPaymentSurety?.sep_deposit_amt),
@@ -1669,14 +1669,14 @@ const ApplicationForm = ({
             applicant_id: editApplication?.applicant_id,
           },
           data: postData,
-        })
+        }),
       );
       if (response?.payload?.data?.status === 201) {
         setShowForm(false);
         await dispatch(
           fetchDynamicResource({
             resourceType: "getAllApplications",
-          })
+          }),
         );
       }
     } catch (e) {
@@ -1695,13 +1695,13 @@ const ApplicationForm = ({
           data: {
             final_surety_approved: true,
           },
-        })
+        }),
       );
       if (response?.payload?.data?.status === 200) {
         await dispatch(
           fetchDynamicResource({
             resourceType: "getAllApplications",
-          })
+          }),
         );
         setShowForm(false);
       }
@@ -1716,9 +1716,9 @@ const ApplicationForm = ({
           Math.abs(
             editApplication?.reduce(
               (acc, item) => acc + Number(item?.ins_due),
-              0
-            )
-          )
+              0,
+            ),
+          ),
         )
       : Number(editApplication?.ins_due);
 
@@ -1745,8 +1745,8 @@ const ApplicationForm = ({
           ? Math.abs(
               editApplication?.reduce(
                 (acc, item) => acc + Number(item?.ins_actual_due),
-                0
-              )
+                0,
+              ),
             )
           : Number(editApplication?.ins_actual_due);
 
@@ -1838,7 +1838,7 @@ const ApplicationForm = ({
         charge_type: collectionDetails.charge_type,
       }),
       ...(["NEFT", "Client Transfer", "Cheque"].includes(
-        collectionDetails.mode_of_payment
+        collectionDetails.mode_of_payment,
       ) && {
         payment_type: {
           deposit_bank: collectionDetails.payment_type.deposit_bank,
@@ -1870,14 +1870,14 @@ const ApplicationForm = ({
               : editApplication?.applicant_id,
           },
           data: payload,
-        })
+        }),
       ).unwrap();
       if (response?.data?.status === 200) {
         setShowForm(false);
         await dispatch(
           fetchDynamicResource({
             resourceType: "getAllUnpaidDues",
-          })
+          }),
         );
         setCollectionDetails({
           ins_no: "",
@@ -1925,7 +1925,7 @@ const ApplicationForm = ({
   };
 
   const getAllEmployees = useSelector(
-    (state) => state.resource.globalStore.getAllEmployees
+    (state) => state.resource.globalStore.getAllEmployees,
   );
 
   useEffect(() => {
@@ -1962,10 +1962,10 @@ const ApplicationForm = ({
                   isNameEmpty && isFileEmpty
                     ? "Please enter document name and upload a file"
                     : isNameEmpty
-                    ? "Please enter document name"
-                    : "Please upload a file",
+                      ? "Please enter document name"
+                      : "Please upload a file",
               }
-            : field
+            : field,
         );
       }
 
@@ -1998,8 +1998,8 @@ const ApplicationForm = ({
                   ? "Please enter document name"
                   : "",
             }
-          : field
-      )
+          : field,
+      ),
     );
   };
 
@@ -2070,7 +2070,7 @@ const ApplicationForm = ({
           }
           if (name === "employee_name") {
             const selectedEmployee = employeeList?.find(
-              (e) => e.full_name === value
+              (e) => e.full_name === value,
             );
             setRefCode(value);
             setNewApplicationForm((prev) => ({
@@ -2218,27 +2218,27 @@ const ApplicationForm = ({
 
   const pledgedChitIds =
     finalSuretyDetails?.property_security_value?.property_charges?.map(
-      (charge) => charge?.pledged_chit_id?.toLowerCase()
+      (charge) => charge?.pledged_chit_id?.toLowerCase(),
     ) || [];
 
   const parsedChit = JSON.parse(
-    finalSuretyDetails?.chit_undertaking_value || "{}"
+    finalSuretyDetails?.chit_undertaking_value || "{}",
   );
   const chargesChitIds =
     parsedChit?.prized_chit?.charges_value?.map((charge) =>
-      charge?.chit_id?.toLowerCase()
+      charge?.chit_id?.toLowerCase(),
     ) || [];
 
   const parsedFull = JSON.parse(
-    finalSuretyDetails?.full_settlement_value || "{}"
+    finalSuretyDetails?.full_settlement_value || "{}",
   );
   const chargesFullsets =
     parsedFull?.diminution_values?.map((charge) =>
-      charge?.chit_id?.toLowerCase()
+      charge?.chit_id?.toLowerCase(),
     ) || [];
 
   const parsedFinal = JSON.parse(
-    finalSuretyDetails?.final_settlement_value || "{}"
+    finalSuretyDetails?.final_settlement_value || "{}",
   );
   const chargesFinalsets = parsedFinal?.other_chit_id?.toLowerCase();
 
@@ -2299,8 +2299,8 @@ const ApplicationForm = ({
                   ? { pledged_name: "", pledged_future_due: "" }
                   : { full_name: "", future_dues: "" }),
               }
-            : policy
-        )
+            : policy,
+        ),
       );
 
       setSuretyApplicantOptions((prev) => ({
@@ -2344,7 +2344,7 @@ const ApplicationForm = ({
           default:
             return { ...policy, [field]: value };
         }
-      })
+      }),
     );
   };
 
@@ -2354,7 +2354,7 @@ const ApplicationForm = ({
     // Update the future dues for lot-based selections
     const lotNo = removeName(value);
     const futureDuesByChit = filteredApps?.[index]?.find(
-      (item) => item.lot_no === lotNo
+      (item) => item.lot_no === lotNo,
     )?.future_dues;
 
     setFuturedDues(futureDuesByChit || 0);
@@ -2364,23 +2364,26 @@ const ApplicationForm = ({
         prev.final_surety_type === "property_security"
           ? prev.property_security_value?.property_charges
           : prev.final_surety_type === "chit_undertaking"
-          ? JSON.parse(prev.chit_undertaking_value || "{}")?.prized_chit
-              ?.charges_value
-          : prev.final_surety_type === "full_settlement"
-          ? JSON.parse(prev.full_settlement_value || "{}")?.diminution_values
-          : prev.final_surety_type === "personal_surety"
-          ? JSON.parse(prev.personal_surety_value || "{}")?.guarantee_values
-          : prev.final_surety_type === "others" &&
-            prev.other_surety_type === "gold_guarantee"
-          ? JSON.parse(prev.gold_guarantee_value || "{}")?.item_details
-          : prev.final_surety_type === "others" &&
-            prev.other_surety_type === "sip_guarantee"
-          ? JSON.parse(prev.sip_guarantee_value || "{}")
-              ?.split_guarantee_details
-          : prev.final_surety_type === "others" &&
-            prev.other_surety_type === "lic_policy"
-          ? JSON.parse(prev.lic_policy_value || "{}")?.policy_details
-          : null
+            ? JSON.parse(prev.chit_undertaking_value || "{}")?.prized_chit
+                ?.charges_value
+            : prev.final_surety_type === "full_settlement"
+              ? JSON.parse(prev.full_settlement_value || "{}")
+                  ?.diminution_values
+              : prev.final_surety_type === "personal_surety"
+                ? JSON.parse(prev.personal_surety_value || "{}")
+                    ?.guarantee_values
+                : prev.final_surety_type === "others" &&
+                    prev.other_surety_type === "gold_guarantee"
+                  ? JSON.parse(prev.gold_guarantee_value || "{}")?.item_details
+                  : prev.final_surety_type === "others" &&
+                      prev.other_surety_type === "sip_guarantee"
+                    ? JSON.parse(prev.sip_guarantee_value || "{}")
+                        ?.split_guarantee_details
+                    : prev.final_surety_type === "others" &&
+                        prev.other_surety_type === "lic_policy"
+                      ? JSON.parse(prev.lic_policy_value || "{}")
+                          ?.policy_details
+                      : null
       )?.map((item, i) => {
         if (i !== index) return item;
 
@@ -2391,7 +2394,7 @@ const ApplicationForm = ({
           // Filter applications only for this chit_id
           const filtered =
             getAllApplications?.filter(
-              (app) => app.chit_id?.toLowerCase() === selectedChitId
+              (app) => app.chit_id?.toLowerCase() === selectedChitId,
             ) || [];
 
           // Generate applicant options for dropdown
@@ -2513,7 +2516,7 @@ const ApplicationForm = ({
 
     // Mirror data in local state
     setfinalSuretySetdata((prev) =>
-      prev.map((item, i) => (i === index ? { ...item, [field]: value } : item))
+      prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)),
     );
   };
 
@@ -2588,7 +2591,7 @@ const ApplicationForm = ({
         personal_surety_type: editApplication?.personal_surety_type,
         surety_address: editApplication?.surety_address,
         ...(["employee_surety", "business_surety"].includes(
-          editApplication?.personal_surety_type
+          editApplication?.personal_surety_type,
         )
           ? {
               no_of_guarantee: editApplication?.no_of_guarantee,
@@ -2624,12 +2627,12 @@ const ApplicationForm = ({
           resourceType: `updateSuretyDetails/${editApplication?.applicant_id}`,
           data: finalData,
           header: headers,
-        })
+        }),
       ).unwrap();
       if (response?.data?.status === 200) {
         setShowForm(false);
         await dispatch(
-          fetchDynamicResource({ resourceType: "getAllApplications" })
+          fetchDynamicResource({ resourceType: "getAllApplications" }),
         );
       }
     } catch (error) {
@@ -2657,12 +2660,12 @@ const ApplicationForm = ({
           data: {
             app_first_approval: true,
           },
-        })
+        }),
       );
       if (response?.payload?.data?.status === 200) {
         setShowForm(false);
         await dispatch(
-          fetchDynamicResource({ resourceType: "getAllApplications" })
+          fetchDynamicResource({ resourceType: "getAllApplications" }),
         );
       }
     } catch (e) {
@@ -2692,12 +2695,12 @@ const ApplicationForm = ({
             applicant_id: selectedData?.applicant_id,
           },
           data: updatedReconsiderData,
-        })
+        }),
       );
       if (response?.payload?.data?.status === 200) {
         setShowForm(false);
         await dispatch(
-          fetchDynamicResource({ resourceType: "getAllApplications" })
+          fetchDynamicResource({ resourceType: "getAllApplications" }),
         );
       }
     } catch (e) {
@@ -2710,7 +2713,7 @@ const ApplicationForm = ({
       try {
         if (editApplication?.applicant_id && selected === "md_details") {
           const response = await instance.get(
-            `getConsentForm?applicant_id=${editApplication.applicant_id}`
+            `getConsentForm?applicant_id=${editApplication.applicant_id}`,
           );
           if (response?.status === 200) {
             getSetConsentForm(response?.data?.data);
@@ -2754,7 +2757,7 @@ const ApplicationForm = ({
             applicant_id: selectedData?.applicant_id,
           },
           data: payload,
-        })
+        }),
       );
       if (response?.payload?.data?.status === 200) {
         Swal.fire({
@@ -2772,14 +2775,14 @@ const ApplicationForm = ({
               chit_id: selectedData?.chit_id,
               // replacement_for_transfer: selectedData?.replacement_for_transfer,
             },
-          })
+          }),
         );
         await dispatch(
-          fetchDynamicResource({ resourceType: "getAllApplications" })
+          fetchDynamicResource({ resourceType: "getAllApplications" }),
         );
         if (preAppResponse?.payload?.data?.installments?.length > 0) {
           await dispatch(
-            fetchDynamicResource({ resourceType: "getAllUnpaidDues" })
+            fetchDynamicResource({ resourceType: "getAllUnpaidDues" }),
           );
         }
       }
@@ -2825,15 +2828,15 @@ const ApplicationForm = ({
             receipt_no: editApplication?.receipt_no,
           },
           data: postData,
-        })
+        }),
       );
       if (response?.payload?.data?.status === 200) {
         setShowForm(false);
         await dispatch(
-          fetchDynamicResource({ resourceType: "getAllApplications" })
+          fetchDynamicResource({ resourceType: "getAllApplications" }),
         );
         await dispatch(
-          fetchDynamicResource({ resourceType: "getAllPaidInstallments" })
+          fetchDynamicResource({ resourceType: "getAllPaidInstallments" }),
         );
       }
     } catch (e) {
@@ -2865,15 +2868,15 @@ const ApplicationForm = ({
             receipt_no: editApplication?.receipt_no,
           },
           data: postData,
-        })
+        }),
       );
       if (response?.payload?.data?.status === 200) {
         setShowForm(false);
         await dispatch(
-          fetchDynamicResource({ resourceType: "getAllApplications" })
+          fetchDynamicResource({ resourceType: "getAllApplications" }),
         );
         await dispatch(
-          fetchDynamicResource({ resourceType: "getAllPaidInstallments" })
+          fetchDynamicResource({ resourceType: "getAllPaidInstallments" }),
         );
       }
     } catch (e) {
@@ -2920,15 +2923,15 @@ const ApplicationForm = ({
             receipt_no: editApplication?.receipt_no,
           },
           data: postData,
-        })
+        }),
       );
       if (response?.payload?.data?.status === 200) {
         setShowForm(false);
         await dispatch(
-          fetchDynamicResource({ resourceType: "getAllApplications" })
+          fetchDynamicResource({ resourceType: "getAllApplications" }),
         );
         await dispatch(
-          fetchDynamicResource({ resourceType: "getAllPaidInstallments" })
+          fetchDynamicResource({ resourceType: "getAllPaidInstallments" }),
         );
       }
     } catch (e) {
@@ -2958,12 +2961,12 @@ const ApplicationForm = ({
             applicant_id: selectedData?.applicant_id,
           },
           data: updatedRejectedData,
-        })
+        }),
       );
       if (response?.payload?.data?.status === 200) {
         setShowForm(false);
         await dispatch(
-          fetchDynamicResource({ resourceType: "getAllApplications" })
+          fetchDynamicResource({ resourceType: "getAllApplications" }),
         );
       }
     } catch (e) {
@@ -2990,7 +2993,7 @@ const ApplicationForm = ({
     const { isValidation, sanitizedData, errors } = validateAndSanitizeData(
       newHrData,
       ["aadhar_no", "email", "pincode", "mobile_no", "pan_number"],
-      { maritalStatus: selectedStatus }
+      { maritalStatus: selectedStatus },
     );
 
     if (!isValidation) {
@@ -3015,13 +3018,13 @@ const ApplicationForm = ({
           resourceType: "createEmployee",
           data: formData,
           headers: headers,
-        })
+        }),
       );
       if (response.payload?.data?.status === 200) {
         await dispatch(
           fetchDynamicResource({
             resourceType: "getAllEmployees",
-          })
+          }),
         );
         navigate("/hr/employeelist");
         setShowForm(false);
@@ -3108,16 +3111,16 @@ const ApplicationForm = ({
     pathname === "/hr"
       ? ["email"]
       : pathname === "/development/application"
-      ? [
-          "other_income",
-          "chit_id",
-          "smart_card_no",
-          "canvasser_comment",
-          "occupation",
-          "source_income",
-          "monthly_income",
-        ]
-      : [];
+        ? [
+            "other_income",
+            "chit_id",
+            "smart_card_no",
+            "canvasser_comment",
+            "occupation",
+            "source_income",
+            "monthly_income",
+          ]
+        : [];
 
   const specificAddressFields =
     pathname === "/development/application"
@@ -3193,8 +3196,8 @@ const ApplicationForm = ({
     pathname === "/hr"
       ? newHrData
       : pathname === "/hr/employeelist"
-      ? editApplication
-      : newApplicationForm;
+        ? editApplication
+        : newApplicationForm;
 
   const formLabel = isHRPath
     ? local.commonApplicationLabels?.map((label) => label.name)
@@ -3281,18 +3284,18 @@ const ApplicationForm = ({
     if (getAllApplications) {
       const chitId = editApplication?.chit_id || lotList;
       const filteredApplications = getAllApplications?.filter(
-        (app) => app.chit_id === chitId && app.transfered_member === true
+        (app) => app.chit_id === chitId && app.transfered_member === true,
       );
       setGetLotList(
         filteredApplications?.map((app, index) => ({
           id: index + 1,
           name: app.lot_no,
-        }))
+        })),
       );
       setTransferedBy(
         filteredApplications?.find(
-          (app) => app.lot_no === newApplicationForm?.lot_no
-        )?.full_name || ""
+          (app) => app.lot_no === newApplicationForm?.lot_no,
+        )?.full_name || "",
       );
     }
   }, [
@@ -3313,14 +3316,14 @@ const ApplicationForm = ({
           resourceType: `finalSurety/uploadSuretyDocuments/${editApplication?.applicant_id}`,
           data: payload,
           headers: headers,
-        })
+        }),
       );
       if (response?.payload?.data?.status === 200) {
         setShowForm(false);
         await dispatch(
           fetchDynamicResource({
             resourceType: "getFinalSurety",
-          })
+          }),
         );
       }
     } catch (e) {
@@ -3387,7 +3390,7 @@ const ApplicationForm = ({
     const { isValidation, sanitizedData, errors } = validateAndSanitizeData(
       newApplicationForm,
       ["aadhar_no", "smart_card_no", "pincode", "mobile_no"],
-      { maritalStatus: selectedStatus }
+      { maritalStatus: selectedStatus },
     );
 
     if (!isValidation) {
@@ -3401,7 +3404,7 @@ const ApplicationForm = ({
       newApplicationForm.personal_photo,
     ];
     const hasAllFiles = requiredFiles.every(
-      (f) => f && (f instanceof File || (Array.isArray(f) && f.length > 0))
+      (f) => f && (f instanceof File || (Array.isArray(f) && f.length > 0)),
     );
     if (!hasAllFiles) {
       toast.error("Upload all 4 required documents");
@@ -3425,11 +3428,11 @@ const ApplicationForm = ({
             ref_code: newApplicationForm.ref_code,
           }
         : newApplicationForm?.introducer_type === "agent"
-        ? {
-            agent_name: newApplicationForm.agent_name,
-            agent_commission: newApplicationForm.agent_commission,
-          }
-        : {}),
+          ? {
+              agent_name: newApplicationForm.agent_name,
+              agent_commission: newApplicationForm.agent_commission,
+            }
+          : {}),
     };
     const formData = Helpers.createFormData(postData);
     try {
@@ -3440,11 +3443,11 @@ const ApplicationForm = ({
           headers: {
             "Content-Type": "multipart/form-data",
           },
-        })
+        }),
       );
       if (response?.payload?.data?.status === 200) {
         await dispatch(
-          fetchDynamicResource({ resourceType: "getAllApplications" })
+          fetchDynamicResource({ resourceType: "getAllApplications" }),
         );
         resetForm();
       }
@@ -3482,12 +3485,12 @@ const ApplicationForm = ({
     try {
       const response = await instance.post(
         `/getSecondAuctionDate?commencement_date=${formatedDate}`,
-        payload
+        payload,
       );
       if (response.status === 200) {
         setAllAuctions(response.data);
         setNextAuctionDate(
-          new Date(response.data[1]?.auction_date).toISOString()
+          new Date(response.data[1]?.auction_date).toISOString(),
         );
       }
     } catch (e) {
@@ -3571,7 +3574,7 @@ const ApplicationForm = ({
 
     if (name === "branch") {
       setTransferChits(
-        isTransfer?.[2]?.filter((chit) => chit.branch === value)
+        isTransfer?.[2]?.filter((chit) => chit.branch === value),
       );
       const isAllowed = allowedBranches.includes(value);
       setShowIGST(isAllowed);
@@ -3596,7 +3599,7 @@ const ApplicationForm = ({
 
     if (name === "lot_no") {
       const selectedLot = filteredTransferLots?.find(
-        (lot) => lot.lot_no === removeId(value)
+        (lot) => lot.lot_no === removeId(value),
       );
 
       if (!selectedLot) return;
@@ -3674,7 +3677,7 @@ const ApplicationForm = ({
   const filteredTransferLots = isTransfer?.[2]?.filter(
     (chit) =>
       chit.branch === editApplication?.branch &&
-      chit.chit_id === editApplication?.chit_id
+      chit.chit_id === editApplication?.chit_id,
   );
 
   const listOfLotNos = filteredTransferLots?.map((lot, index) => {
@@ -3701,15 +3704,43 @@ const ApplicationForm = ({
       });
       return;
     }
+
+    const { isValidation, sanitizedData, errors } = validateAndSanitizeData(
+      editApplication,
+      ["aadhar_no", "smart_card_no", "mobile_no"],
+      { maritalStatus: selectedStatus },
+    );
+
+    if (!isValidation) {
+      showValidationErrors(errors);
+      return;
+    }
+
+    const mandatoryFields = [
+      { name: "Aadhaar Card", value: editApplication.aadhar_card },
+      { name: "Bank PassBook", value: editApplication.bank_passbook },
+      { name: "Signature", value: editApplication.signature },
+      { name: "Profile Picture", value: editApplication.personal_photo },
+    ];
+
+    const missingField = mandatoryFields.find(
+      (field) => !field.value || field.value.toString().trim() === "",
+    );
+
+    if (missingField) {
+      toast.error(`${missingField.name} is required`);
+      return;
+    }
+
     const postData = {
       ...editApplication,
       ...(isTransfer?.[0] && !isHRPath && { replacement_for_transfer: true }),
       ...(lot === true ? { lot_no: getLotno } : {}),
       updated_by: role,
     };
+
     const formData = Helpers.createFormData(postData);
     const Resource = isHRPath ? updateDynamicResource : createDynamicResource;
-
     try {
       const response = await dispatch(
         Resource({
@@ -3722,17 +3753,17 @@ const ApplicationForm = ({
           headers: {
             "Content-Type": "multipart/form-data",
           },
-        })
+        }),
       ).unwrap();
       if (response?.data?.status === 200) {
         setShowForm(false);
         if (!isHRPath) {
           await dispatch(
-            fetchDynamicResource({ resourceType: "getAllApplications" })
+            fetchDynamicResource({ resourceType: "getAllApplications" }),
           );
         } else {
           await dispatch(
-            fetchDynamicResource({ resourceType: "getAllEmployees" })
+            fetchDynamicResource({ resourceType: "getAllEmployees" }),
           );
         }
         updateData();
@@ -3741,11 +3772,11 @@ const ApplicationForm = ({
       console.log(e.message);
     }
   };
-
+  console.log(editApplication, "selected");
   const handleCompletePayment = async () => {
     if (editApplication?.payment_status !== "Payment Completed") {
       Helpers.notifyError(
-        "Cannot update payment. Please set Payment Status → Payment Completed."
+        "Cannot update payment. Please set Payment Status → Payment Completed.",
       );
       return;
     }
@@ -3772,13 +3803,13 @@ const ApplicationForm = ({
               editApplication[1]?.trans_id || editApplication[0]?.trans_id,
           },
           data: payload,
-        })
+        }),
       );
       if (response?.payload.data.status === 200) {
         await dispatch(
           fetchDynamicResource({
             resourceType: "getAllPaymentCharges",
-          })
+          }),
         );
         setShowForm(false);
       }
@@ -3799,7 +3830,7 @@ const ApplicationForm = ({
     const filteredTaxData = {};
     if (tax_announcement_date)
       filteredTaxData.tax_announcement_date = moment(
-        tax_announcement_date
+        tax_announcement_date,
       ).format();
     if (group_fee_amt) filteredTaxData.group_fee_amt = group_fee_amt;
     if (group_gst_amt) filteredTaxData.group_gst_amt = group_gst_amt;
@@ -3855,19 +3886,19 @@ const ApplicationForm = ({
             group_id: editGroupCreation?.group_id,
           },
           data: payload,
-        })
+        }),
       ).unwrap();
       if (response?.data?.status === 200) {
         closeModal(false);
         await dispatch(
           fetchDynamicResource({
             resourceType: "getGroups",
-          })
+          }),
         );
       } else {
         console.error(
           "Error saving changes:",
-          response?.message || "Unknown error"
+          response?.message || "Unknown error",
         );
       }
     } catch (error) {
@@ -3911,7 +3942,7 @@ const ApplicationForm = ({
   const prev = dayjs(
     latestUpdate?.tax_announcement_date
       ? latestUpdate.tax_announcement_date
-      : null
+      : null,
   );
   const today = dayjs();
 
@@ -3920,7 +3951,7 @@ const ApplicationForm = ({
     try {
       const response = await instance.post(
         `addTaxDetails?group_id=${editGroupCreation.group_id}`,
-        taxData
+        taxData,
       );
       if (response.status === 200) {
         toast.success("Tax details created successfully!");
@@ -3954,14 +3985,14 @@ const ApplicationForm = ({
         const response = await instance.post(
           `/updateRocDetails?group_id=${editGroupCreation.group_id}`,
           formData,
-          { headers: { "Content-Type": "multipart/form-data" } }
+          { headers: { "Content-Type": "multipart/form-data" } },
         );
         if (response.status === 200) {
           toast.success("ROC updated successfully!");
           await dispatch(
             fetchDynamicResource({
               resourceType: "getGroups",
-            })
+            }),
           );
           closeModal(false);
           updateApi();
@@ -3974,14 +4005,14 @@ const ApplicationForm = ({
         const response = await instance.post(
           `/createRocDetail?group_id=${editGroupCreation.group_id}`,
           formData,
-          { headers: { "Content-Type": "multipart/form-data" } }
+          { headers: { "Content-Type": "multipart/form-data" } },
         );
         if (response.status === 200) {
           toast.success("ROC created successfully!");
           await dispatch(
             fetchDynamicResource({
               resourceType: "getGroups",
-            })
+            }),
           );
           closeModal(false);
           updateApi();
@@ -4091,7 +4122,7 @@ const ApplicationForm = ({
   const updateAuctionDetails = async () => {
     const payload = {
       delayed_auction_date: moment(
-        editGroupCreation?.delayed_auction_date
+        editGroupCreation?.delayed_auction_date,
       ).utc(),
     };
     try {
@@ -4103,7 +4134,7 @@ const ApplicationForm = ({
             chit_id: selectedData[0]?.chit_id,
           },
           data: payload,
-        })
+        }),
       );
       if (response?.payload?.data?.status === 200) {
         if (response?.payload?.data?.status === 200) {
@@ -4167,7 +4198,7 @@ const ApplicationForm = ({
 
     if (name === "chitId") {
       const filteredApplications = getAllApplications?.filter(
-        (app) => app.chit_id?.toLowerCase() === value.toLowerCase()
+        (app) => app.chit_id?.toLowerCase() === value.toLowerCase(),
       );
       const applicantOptions = filteredApplications?.map((app, index) => ({
         id: index,
@@ -4178,7 +4209,7 @@ const ApplicationForm = ({
       const applicantName = filteredApplications
         ?.filter(
           (app, index) =>
-            app.notice_charge_value !== null || app.suit_charge_values !== null
+            app.notice_charge_value !== null || app.suit_charge_values !== null,
         )
         ?.map((app, index) => {
           return {
@@ -4238,7 +4269,7 @@ const ApplicationForm = ({
             (app) =>
               app.chit_id?.toLowerCase() === selectedChitId.toLowerCase() &&
               app.full_name?.toLowerCase() ===
-                selectedApplicantName.toLowerCase()
+                selectedApplicantName.toLowerCase(),
           );
 
           if (filteredApplication) {
@@ -4298,7 +4329,7 @@ const ApplicationForm = ({
             lot_no: param[0].lotNo,
             applicant_id: param[0].applicantId,
           },
-        })
+        }),
       ).unwrap();
 
       if (response?.data) {
@@ -4322,13 +4353,13 @@ const ApplicationForm = ({
           ...item,
           total_amount: calculateItemTotal(
             item.charge_values,
-            item.is_indiv_charge_paid
+            item.is_indiv_charge_paid,
           ),
         }));
 
         const grandTotal = calculate_suit_charge.reduce(
           (sum, item) => sum + item.total_amount,
-          0
+          0,
         );
 
         setCaseValue((prev) => ({
@@ -4338,7 +4369,7 @@ const ApplicationForm = ({
       } else {
         console.error(
           "Error fetching charge details:",
-          response?.message || "Unknown error"
+          response?.message || "Unknown error",
         );
       }
     } catch (error) {
@@ -4361,7 +4392,7 @@ const ApplicationForm = ({
           };
         }
         return field;
-      })
+      }),
     );
   };
 
@@ -4395,7 +4426,7 @@ const ApplicationForm = ({
           createDynamicResource({
             resourceType: "filingSuitsCases",
             data: payload,
-          })
+          }),
         );
 
         if (response?.payload.data.status === 200) {
@@ -4422,14 +4453,14 @@ const ApplicationForm = ({
           await dispatch(
             fetchDynamicResource({
               resourceType: "getGroups",
-            })
+            }),
           );
           closeModal(false);
           await dispatch(fetchDynamicResource({ resourceType: "getAllChits" }));
         } else {
           console.error(
             "Error submitting form:",
-            response?.message || "Unknown error"
+            response?.message || "Unknown error",
           );
         }
       } catch (error) {
@@ -4477,7 +4508,7 @@ const ApplicationForm = ({
           resourceType: "recoveryDetails",
           data: payload,
           params: { applicant_id: selectedData.applicant_id },
-        })
+        }),
       );
 
       if (response?.payload.data.status === 200) {
@@ -4498,7 +4529,7 @@ const ApplicationForm = ({
         await dispatch(
           fetchDynamicResource({
             resourceType: "getGroups",
-          })
+          }),
         );
         closeModal(false);
         await dispatch(fetchDynamicResource({ resourceType: "getAllChits" }));
@@ -4506,7 +4537,7 @@ const ApplicationForm = ({
       } else {
         console.error(
           "Error submitting form:",
-          response?.message || "Unknown error"
+          response?.message || "Unknown error",
         );
       }
     } catch (error) {
@@ -4621,7 +4652,7 @@ const ApplicationForm = ({
                         label={"Amount"}
                         size={"small"}
                         value={Helpers.priceFormate(
-                          selectedData[0]?.amount || selectedData?.amount || 0
+                          selectedData[0]?.amount || selectedData?.amount || 0,
                         )}
                       />
                     </Grid>
@@ -4687,7 +4718,7 @@ const ApplicationForm = ({
                         value={Helpers.priceFormate(
                           selectedData[0]?.groupDetails?.min_bid_amount ||
                             selectedData?.groupDetails?.min_bid_amount ||
-                            0
+                            0,
                         )}
                       />
                     </Grid>
@@ -4699,7 +4730,7 @@ const ApplicationForm = ({
                         value={Helpers.priceFormate(
                           selectedData[0]?.groupDetails?.max_bid_amount ||
                             selectedData?.groupDetails?.max_bid_amount ||
-                            0
+                            0,
                         )}
                       />
                     </Grid>
@@ -4711,7 +4742,7 @@ const ApplicationForm = ({
                         value={Helpers.priceFormate(
                           selectedData[0]?.groupDetails?.max_prize_amount ||
                             selectedData?.groupDetails?.max_prize_amount ||
-                            0
+                            0,
                         )}
                       />
                     </Grid>
@@ -4723,7 +4754,7 @@ const ApplicationForm = ({
                         value={Helpers.priceFormate(
                           selectedData[0]?.groupDetails?.min_prize_amount ||
                             selectedData?.groupDetails?.min_prize_amount ||
-                            0
+                            0,
                         )}
                       />
                     </Grid>
@@ -5364,8 +5395,8 @@ const ApplicationForm = ({
                         selectedData.remaining_duration
                           ? String(selectedData.remaining_duration)
                           : caseValue?.remaining_duration !== undefined
-                          ? String(caseValue.remaining_duration)
-                          : "" || String(selectedData.remaining_duration)
+                            ? String(caseValue.remaining_duration)
+                            : "" || String(selectedData.remaining_duration)
                       }
                       // value={selectedData?.installment_dues?.length}
                       size={"small"}
@@ -5384,8 +5415,8 @@ const ApplicationForm = ({
                         selectedData.future_dues
                           ? selectedData.future_dues
                           : caseValue?.future_dues !== undefined
-                          ? String(caseValue.future_dues)
-                          : ""
+                            ? String(caseValue.future_dues)
+                            : ""
                       }
                       // value={selectedData?.future_dues?.length}
                       onChange={handleCaseChanges}
@@ -5950,7 +5981,7 @@ const ApplicationForm = ({
                                       handleSuretysetChange(
                                         index,
                                         "pledged_chit_id",
-                                        e.target.value
+                                        e.target.value,
                                       );
                                     }}
                                   />
@@ -5966,7 +5997,7 @@ const ApplicationForm = ({
                                       handleSuretysetChange(
                                         index,
                                         "pledged_name",
-                                        e.target.value
+                                        e.target.value,
                                       )
                                     }
                                     isSearch
@@ -5986,7 +6017,7 @@ const ApplicationForm = ({
                                       handleSuretysetChange(
                                         index,
                                         "pledged_future_due",
-                                        e.target.value
+                                        e.target.value,
                                       )
                                     }
                                     number
@@ -6012,7 +6043,7 @@ const ApplicationForm = ({
                         />
                       </Grid>
                       {["employee_surety", "business_surety"].includes(
-                        finalPersonalSurety
+                        finalPersonalSurety,
                       ) ? (
                         <>
                           {finalPersonalSurety === "employee_surety" && (
@@ -6062,7 +6093,7 @@ const ApplicationForm = ({
                                       handleSuretysetChange(
                                         index,
                                         "name",
-                                        e.target.value
+                                        e.target.value,
                                       )
                                     }
                                   />
@@ -6087,7 +6118,7 @@ const ApplicationForm = ({
                                           handleSuretysetChange(
                                             index,
                                             "employer_name",
-                                            e.target.value
+                                            e.target.value,
                                           )
                                         }
                                       />
@@ -6109,7 +6140,7 @@ const ApplicationForm = ({
                                           handleSuretysetChange(
                                             index,
                                             "net_salary",
-                                            e.target.value
+                                            e.target.value,
                                           )
                                         }
                                         number
@@ -6132,7 +6163,7 @@ const ApplicationForm = ({
                                           handleSuretysetChange(
                                             index,
                                             "monthly_income",
-                                            e.target.value
+                                            e.target.value,
                                           )
                                         }
                                         number
@@ -6159,7 +6190,7 @@ const ApplicationForm = ({
                                           handleSuretysetChange(
                                             index,
                                             "business_category",
-                                            e.target.value
+                                            e.target.value,
                                           )
                                         }
                                       />
@@ -6181,7 +6212,7 @@ const ApplicationForm = ({
                                           handleSuretysetChange(
                                             index,
                                             "annual_income",
-                                            e.target.value
+                                            e.target.value,
                                           )
                                         }
                                         number
@@ -6199,7 +6230,7 @@ const ApplicationForm = ({
                                       handleSuretysetChange(
                                         index,
                                         "phone_no",
-                                        e.target.value
+                                        e.target.value,
                                       )
                                     }
                                     number
@@ -6216,7 +6247,7 @@ const ApplicationForm = ({
                                       handleSuretysetChange(
                                         index,
                                         "aadhar_no",
-                                        e.target.value
+                                        e.target.value,
                                       )
                                     }
                                     adhar
@@ -6233,7 +6264,7 @@ const ApplicationForm = ({
                                       handleSuretysetChange(
                                         index,
                                         "address",
-                                        e.target.value
+                                        e.target.value,
                                       )
                                     }
                                   />
@@ -6266,7 +6297,7 @@ const ApplicationForm = ({
                           ) : null}
                         </>
                       ) : ["spouse_surety", "pensioner_surety"].includes(
-                          finalPaymentSurety?.personal_surety_type
+                          finalPaymentSurety?.personal_surety_type,
                         ) ? (
                         <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                           <TextAreaComponent
@@ -6413,7 +6444,7 @@ const ApplicationForm = ({
                                     handleSuretysetChange(
                                       index,
                                       "item_name",
-                                      e.target.value
+                                      e.target.value,
                                     )
                                   }
                                 />
@@ -6428,7 +6459,7 @@ const ApplicationForm = ({
                                     handleSuretysetChange(
                                       index,
                                       "item_weight",
-                                      e.target.value
+                                      e.target.value,
                                     )
                                   }
                                 />
@@ -6533,7 +6564,7 @@ const ApplicationForm = ({
                                     handleSuretysetChange(
                                       index,
                                       "split_guarantee_no",
-                                      e.target.value
+                                      e.target.value,
                                     )
                                   }
                                 />
@@ -6548,7 +6579,7 @@ const ApplicationForm = ({
                                     handleSuretysetChange(
                                       index,
                                       "split_amt",
-                                      e.target.value
+                                      e.target.value,
                                     )
                                   }
                                 />
@@ -6563,7 +6594,7 @@ const ApplicationForm = ({
                                     handleSuretysetChange(
                                       index,
                                       "maturity_amt",
-                                      e.target.value
+                                      e.target.value,
                                     )
                                   }
                                 />
@@ -6576,7 +6607,7 @@ const ApplicationForm = ({
                                     handleSuretysetChange(
                                       index,
                                       "maturity_date",
-                                      e.target.value
+                                      e.target.value,
                                     )
                                   }
                                 />
@@ -6683,7 +6714,7 @@ const ApplicationForm = ({
                                     handleSuretysetChange(
                                       index,
                                       "policy_holder_name",
-                                      e.target.value
+                                      e.target.value,
                                     )
                                   }
                                 />
@@ -6698,7 +6729,7 @@ const ApplicationForm = ({
                                     handleSuretysetChange(
                                       index,
                                       "policy_no",
-                                      e.target.value
+                                      e.target.value,
                                     )
                                   }
                                 />
@@ -6713,7 +6744,7 @@ const ApplicationForm = ({
                                     handleSuretysetChange(
                                       index,
                                       "policy_registration_no",
-                                      e.target.value
+                                      e.target.value,
                                     )
                                   }
                                 />
@@ -6726,7 +6757,7 @@ const ApplicationForm = ({
                                     handleSuretysetChange(
                                       index,
                                       "registration_date",
-                                      e.target.value
+                                      e.target.value,
                                     )
                                   }
                                 />
@@ -6741,7 +6772,7 @@ const ApplicationForm = ({
                                     handleSuretysetChange(
                                       index,
                                       "surrender_value",
-                                      e.target.value
+                                      e.target.value,
                                     )
                                   }
                                 />
@@ -6895,7 +6926,7 @@ const ApplicationForm = ({
                                   handleSuretysetChange(
                                     index,
                                     "chit_id",
-                                    e.target.value
+                                    e.target.value,
                                   );
                                 }}
                                 isSearch
@@ -6914,7 +6945,7 @@ const ApplicationForm = ({
                                   handleSuretysetChange(
                                     index,
                                     "full_name",
-                                    e.target.value
+                                    e.target.value,
                                   );
                                 }}
                                 isSearch
@@ -6928,7 +6959,7 @@ const ApplicationForm = ({
                                   handleSuretysetChange(
                                     index,
                                     "termination_date",
-                                    e.target.value
+                                    e.target.value,
                                   );
                                 }}
                               />
@@ -6943,7 +6974,7 @@ const ApplicationForm = ({
                                   handleSuretysetChange(
                                     index,
                                     "future_dues",
-                                    e.target.value
+                                    e.target.value,
                                   )
                                 }
                                 disabled
@@ -6993,7 +7024,7 @@ const ApplicationForm = ({
                                   handleSuretysetChange(
                                     index,
                                     "chit_id",
-                                    e.target.value
+                                    e.target.value,
                                   )
                                 }
                                 isSearch
@@ -7013,7 +7044,7 @@ const ApplicationForm = ({
                                   handleSuretysetChange(
                                     index,
                                     "full_name",
-                                    e.target.value
+                                    e.target.value,
                                   )
                                 }
                                 isSearch
@@ -7028,7 +7059,7 @@ const ApplicationForm = ({
                                   handleSuretysetChange(
                                     index,
                                     "termination_date",
-                                    e.target.value
+                                    e.target.value,
                                   );
                                 }}
                               />
@@ -7044,7 +7075,7 @@ const ApplicationForm = ({
                                   handleSuretysetChange(
                                     index,
                                     "settlement_amt",
-                                    e.target.value
+                                    e.target.value,
                                   );
                                 }}
                               />
@@ -7060,7 +7091,7 @@ const ApplicationForm = ({
                                   handleSuretysetChange(
                                     index,
                                     "future_dues",
-                                    e.target.value
+                                    e.target.value,
                                   );
                                 }}
                                 number
@@ -7111,7 +7142,7 @@ const ApplicationForm = ({
                                   handleSuretysetChange(
                                     index,
                                     "chit_id",
-                                    e.target.value
+                                    e.target.value,
                                   );
                                 }}
                               />
@@ -7127,7 +7158,7 @@ const ApplicationForm = ({
                                   handleSuretysetChange(
                                     index,
                                     "full_name",
-                                    e.target.value
+                                    e.target.value,
                                   )
                                 }
                                 isSearch
@@ -7142,7 +7173,7 @@ const ApplicationForm = ({
                                   handleSuretysetChange(
                                     index,
                                     "termination_date",
-                                    e.target.value
+                                    e.target.value,
                                   );
                                 }}
                               />
@@ -7158,7 +7189,7 @@ const ApplicationForm = ({
                                   handleSuretysetChange(
                                     index,
                                     "future_dues",
-                                    e.target.value
+                                    e.target.value,
                                   )
                                 }
                                 number
@@ -7191,7 +7222,7 @@ const ApplicationForm = ({
                                     handleSuretysetChange(
                                       index,
                                       "document_type",
-                                      e.target.value
+                                      e.target.value,
                                     )
                                   }
                                   sx={{ color: "white" }}
@@ -7223,7 +7254,7 @@ const ApplicationForm = ({
                                     handleSuretysetChange(
                                       index,
                                       "document_type",
-                                      e.target.value
+                                      e.target.value,
                                     )
                                   }
                                   sx={{ color: "white" }}
@@ -7255,7 +7286,7 @@ const ApplicationForm = ({
                                     handleSuretysetChange(
                                       index,
                                       "document_type",
-                                      e.target.value
+                                      e.target.value,
                                     )
                                   }
                                   sx={{ color: "white" }}
@@ -7431,7 +7462,7 @@ const ApplicationForm = ({
                       data={local.surety_type}
                       name={"final_surety_type"}
                       value={Helpers.transformString(
-                        finalSuretyDetails?.final_surety_type
+                        finalSuretyDetails?.final_surety_type,
                       )}
                       onChange={handleFinalSurety}
                     />
@@ -7446,7 +7477,7 @@ const ApplicationForm = ({
                           name={"months"}
                           value={
                             JSON.parse(
-                              finalSuretyDetails?.undertaking_values || "{}"
+                              finalSuretyDetails?.undertaking_values || "{}",
                             ).months || ""
                           }
                           onChange={handleChangeFinalSurety}
@@ -7461,7 +7492,7 @@ const ApplicationForm = ({
                           name={"final_surety_comment"}
                           value={
                             JSON.parse(
-                              finalSuretyDetails?.undertaking_values || "{}"
+                              finalSuretyDetails?.undertaking_values || "{}",
                             ).final_surety_comment || ""
                           }
                           onChange={handleChangeFinalSurety}
@@ -7480,7 +7511,7 @@ const ApplicationForm = ({
                           name={"property_type"}
                           value={Helpers.transformString(
                             finalSuretyDetails?.property_security_value
-                              ?.property_type
+                              ?.property_type,
                           )}
                           onChange={handleChangeFinalSurety}
                         />
@@ -7712,7 +7743,7 @@ const ApplicationForm = ({
                                       handleSuretyupdateChange(
                                         index,
                                         "pledged_chit_id",
-                                        e.target.value
+                                        e.target.value,
                                       )
                                     }
                                   />
@@ -7728,7 +7759,7 @@ const ApplicationForm = ({
                                       handleSuretyupdateChange(
                                         index,
                                         "pledged_name",
-                                        e.target.value
+                                        e.target.value,
                                       )
                                     }
                                     isSearch
@@ -7748,7 +7779,7 @@ const ApplicationForm = ({
                                       handleSuretyupdateChange(
                                         index,
                                         "pledged_future_due",
-                                        e.target.value
+                                        e.target.value,
                                       )
                                     }
                                     number
@@ -7785,14 +7816,14 @@ const ApplicationForm = ({
                           data={local.personalSurety}
                           name={"personal_surety_type"}
                           value={Helpers.transformString(
-                            finalSuretyDetails?.personal_surety_type
+                            finalSuretyDetails?.personal_surety_type,
                           )}
                           onChange={handleChangeFinalSurety}
                         />
                       </Grid>
                       <Grid container spacing={2} pl={2} pt={2}>
                         {["employee_surety", "business_surety"].includes(
-                          finalSuretyDetails?.personal_surety_type
+                          finalSuretyDetails?.personal_surety_type,
                         ) ? (
                           <>
                             {finalSuretyDetails?.personal_surety_type ===
@@ -7806,8 +7837,8 @@ const ApplicationForm = ({
                                   value={Helpers.transformString(
                                     JSON.parse(
                                       finalSuretyDetails?.personal_surety_value ||
-                                        "{}"
-                                    ).employee_type || ""
+                                        "{}",
+                                    ).employee_type || "",
                                   )}
                                   onChange={handleChangeFinalSurety}
                                 />
@@ -7822,7 +7853,7 @@ const ApplicationForm = ({
                                 value={
                                   JSON.parse(
                                     finalSuretyDetails?.personal_surety_value ||
-                                      "{}"
+                                      "{}",
                                   ).no_of_guarantee || ""
                                 }
                                 onChange={handleChangeFinalSurety}
@@ -7860,7 +7891,7 @@ const ApplicationForm = ({
                                         handleSuretyupdateChange(
                                           index,
                                           "name",
-                                          e.target.value
+                                          e.target.value,
                                         )
                                       }
                                     />
@@ -7886,7 +7917,7 @@ const ApplicationForm = ({
                                             handleSuretyupdateChange(
                                               index,
                                               "employer_name",
-                                              e.target.value
+                                              e.target.value,
                                             )
                                           }
                                         />
@@ -7908,7 +7939,7 @@ const ApplicationForm = ({
                                             handleSuretyupdateChange(
                                               index,
                                               "net_salary",
-                                              e.target.value
+                                              e.target.value,
                                             )
                                           }
                                           number
@@ -7931,7 +7962,7 @@ const ApplicationForm = ({
                                             handleSuretyupdateChange(
                                               index,
                                               "monthly_income",
-                                              e.target.value
+                                              e.target.value,
                                             )
                                           }
                                           number
@@ -7959,7 +7990,7 @@ const ApplicationForm = ({
                                             handleSuretyupdateChange(
                                               index,
                                               "business_category",
-                                              e.target.value
+                                              e.target.value,
                                             )
                                           }
                                         />
@@ -7981,7 +8012,7 @@ const ApplicationForm = ({
                                             handleSuretyupdateChange(
                                               index,
                                               "annual_income",
-                                              e.target.value
+                                              e.target.value,
                                             )
                                           }
                                           number
@@ -8006,7 +8037,7 @@ const ApplicationForm = ({
                                         handleSuretyupdateChange(
                                           index,
                                           "phone_no",
-                                          e.target.value
+                                          e.target.value,
                                         )
                                       }
                                       number
@@ -8030,7 +8061,7 @@ const ApplicationForm = ({
                                         handleSuretyupdateChange(
                                           index,
                                           "aadhar_no",
-                                          e.target.value
+                                          e.target.value,
                                         )
                                       }
                                       adhar
@@ -8054,7 +8085,7 @@ const ApplicationForm = ({
                                         handleSuretyupdateChange(
                                           index,
                                           "address",
-                                          e.target.value
+                                          e.target.value,
                                         )
                                       }
                                     />
@@ -8074,8 +8105,8 @@ const ApplicationForm = ({
                                     isIncomeTax === true
                                       ? "yes"
                                       : isIncomeTax === false
-                                      ? "no"
-                                      : ""
+                                        ? "no"
+                                        : "",
                                   )}
                                   onChange={handleChangeFinalSurety}
                                 />
@@ -8093,8 +8124,8 @@ const ApplicationForm = ({
                                     isSalarySlip === true
                                       ? "yes"
                                       : isSalarySlip === false
-                                      ? "no"
-                                      : ""
+                                        ? "no"
+                                        : "",
                                   )}
                                   onChange={handleChangeFinalSurety}
                                 />
@@ -8114,7 +8145,7 @@ const ApplicationForm = ({
                               value={
                                 JSON.parse(
                                   finalSuretyDetails?.personal_surety_value ||
-                                    "{}"
+                                    "{}",
                                 )?.address || ""
                               }
                               onChange={handleChangeFinalSurety}
@@ -8131,7 +8162,7 @@ const ApplicationForm = ({
                             value={
                               JSON.parse(
                                 finalSuretyDetails?.personal_surety_value ||
-                                  "{}"
+                                  "{}",
                               ).final_surety_comment || ""
                             }
                             onChange={handleChangeFinalSurety}
@@ -8173,7 +8204,7 @@ const ApplicationForm = ({
                             value={
                               JSON.parse(
                                 finalSuretyDetails?.chit_undertaking_value ||
-                                  "{}"
+                                  "{}",
                               )?.non_prized_chit?.chit_id || ""
                             }
                             size={"small"}
@@ -8188,7 +8219,7 @@ const ApplicationForm = ({
                             value={
                               JSON.parse(
                                 finalSuretyDetails?.chit_undertaking_value ||
-                                  "{}"
+                                  "{}",
                               )?.non_prized_chit?.full_name || ""
                             }
                             size={"small"}
@@ -8202,7 +8233,7 @@ const ApplicationForm = ({
                             value={
                               JSON.parse(
                                 finalSuretyDetails?.chit_undertaking_value ||
-                                  "{}"
+                                  "{}",
                               ).non_prized_chit?.termination_date || ""
                             }
                             onChange={handleChangeFinalSurety}
@@ -8216,7 +8247,7 @@ const ApplicationForm = ({
                             value={
                               JSON.parse(
                                 finalSuretyDetails?.chit_undertaking_value ||
-                                  "{}"
+                                  "{}",
                               ).non_prized_chit?.chit_credit?.credit_values
                                 ?.Amount || ""
                             }
@@ -8233,7 +8264,7 @@ const ApplicationForm = ({
                             value={
                               JSON.parse(
                                 finalSuretyDetails?.chit_undertaking_value ||
-                                  "{}"
+                                  "{}",
                               ).non_prized_chit?.chit_credit?.credit_values
                                 ?.Dividened || ""
                             }
@@ -8251,7 +8282,7 @@ const ApplicationForm = ({
                             value={
                               JSON.parse(
                                 finalSuretyDetails?.chit_undertaking_value ||
-                                  "{}"
+                                  "{}",
                               ).non_prized_chit?.chit_credit?.credit_values
                                 ?.Total || ""
                             }
@@ -8291,7 +8322,7 @@ const ApplicationForm = ({
                             value={
                               JSON.parse(
                                 finalSuretyDetails?.chit_undertaking_value ||
-                                  "{}"
+                                  "{}",
                               ).prized_chit?.no_of_charges || ""
                             }
                             onChange={handleChangeFinalSurety}
@@ -8320,7 +8351,7 @@ const ApplicationForm = ({
                                   handleSuretyupdateChange(
                                     index,
                                     "chit_id",
-                                    e.target.value
+                                    e.target.value,
                                   );
                                 }}
                                 isSearch
@@ -8339,7 +8370,7 @@ const ApplicationForm = ({
                                   handleSuretyupdateChange(
                                     index,
                                     "full_name",
-                                    e.target.value
+                                    e.target.value,
                                   );
                                 }}
                                 isSearch
@@ -8353,7 +8384,7 @@ const ApplicationForm = ({
                                   handleSuretyupdateChange(
                                     index,
                                     "termination_date",
-                                    e.target.value
+                                    e.target.value,
                                   );
                                 }}
                               />
@@ -8370,7 +8401,7 @@ const ApplicationForm = ({
                                   handleSuretyupdateChange(
                                     index,
                                     "future_dues",
-                                    e.target.value
+                                    e.target.value,
                                   )
                                 }
                                 disabled
@@ -8388,7 +8419,7 @@ const ApplicationForm = ({
                             value={
                               JSON.parse(
                                 finalSuretyDetails?.chit_undertaking_value ||
-                                  "{}"
+                                  "{}",
                               )?.final_surety_comment || ""
                             }
                             onChange={handleChangeFinalSurety}
@@ -8408,7 +8439,7 @@ const ApplicationForm = ({
                           name="no_of_diminution"
                           value={
                             JSON.parse(
-                              finalSuretyDetails?.full_settlement_value || "{}"
+                              finalSuretyDetails?.full_settlement_value || "{}",
                             )?.no_of_diminution || ""
                           }
                           onChange={handleChangeFinalSurety}
@@ -8440,7 +8471,7 @@ const ApplicationForm = ({
                                   handleSuretyupdateChange(
                                     index,
                                     "chit_id",
-                                    e.target.value
+                                    e.target.value,
                                   )
                                 }
                                 isSearch
@@ -8460,7 +8491,7 @@ const ApplicationForm = ({
                                   handleSuretyupdateChange(
                                     index,
                                     "full_name",
-                                    e.target.value
+                                    e.target.value,
                                   )
                                 }
                                 isSearch
@@ -8475,7 +8506,7 @@ const ApplicationForm = ({
                                   handleSuretyupdateChange(
                                     index,
                                     "termination_date",
-                                    e.target.value
+                                    e.target.value,
                                   );
                                 }}
                               />
@@ -8491,7 +8522,7 @@ const ApplicationForm = ({
                                   handleSuretyupdateChange(
                                     index,
                                     "settlement_amt",
-                                    e.target.value
+                                    e.target.value,
                                   );
                                 }}
                               />
@@ -8507,7 +8538,7 @@ const ApplicationForm = ({
                                   handleSuretyupdateChange(
                                     index,
                                     "future_dues",
-                                    e.target.value
+                                    e.target.value,
                                   );
                                 }}
                                 number
@@ -8524,7 +8555,7 @@ const ApplicationForm = ({
                             value={
                               JSON.parse(
                                 finalSuretyDetails?.full_settlement_value ||
-                                  "{}"
+                                  "{}",
                               )?.final_surety_comment || ""
                             }
                             onChange={handleChangeFinalSurety}
@@ -8543,7 +8574,8 @@ const ApplicationForm = ({
                           name={"chit_id"}
                           value={
                             JSON.parse(
-                              finalSuretyDetails?.final_settlement_value || "{}"
+                              finalSuretyDetails?.final_settlement_value ||
+                                "{}",
                             )?.chit_id || ""
                           }
                           disabled
@@ -8557,7 +8589,8 @@ const ApplicationForm = ({
                           name={"lot_no"}
                           value={
                             JSON.parse(
-                              finalSuretyDetails?.final_settlement_value || "{}"
+                              finalSuretyDetails?.final_settlement_value ||
+                                "{}",
                             )?.lot_no || ""
                           }
                           disabled
@@ -8572,7 +8605,8 @@ const ApplicationForm = ({
                           name={"future_dues"}
                           value={
                             JSON.parse(
-                              finalSuretyDetails?.final_settlement_value || "{}"
+                              finalSuretyDetails?.final_settlement_value ||
+                                "{}",
                             )?.future_dues || ""
                           }
                           onChange={handleChangeFinalSurety}
@@ -8585,7 +8619,8 @@ const ApplicationForm = ({
                           name="termination_date"
                           value={
                             JSON.parse(
-                              finalSuretyDetails?.final_settlement_value || "{}"
+                              finalSuretyDetails?.final_settlement_value ||
+                                "{}",
                             )?.termination_date || ""
                           }
                           onChange={handleChangeFinalSurety}
@@ -8599,7 +8634,8 @@ const ApplicationForm = ({
                           name={"remaining_duration"}
                           value={
                             JSON.parse(
-                              finalSuretyDetails?.final_settlement_value || "{}"
+                              finalSuretyDetails?.final_settlement_value ||
+                                "{}",
                             )?.remaining_duration || ""
                           }
                           onChange={handleChangeFinalSurety}
@@ -8632,7 +8668,8 @@ const ApplicationForm = ({
                         <Checkbox
                           checked={
                             !!JSON.parse(
-                              finalSuretyDetails?.final_settlement_value || "{}"
+                              finalSuretyDetails?.final_settlement_value ||
+                                "{}",
                             )?.other_settlement
                           }
                           name={"other_settlement"}
@@ -8650,7 +8687,7 @@ const ApplicationForm = ({
                         />
                       </Grid>
                       {JSON.parse(
-                        finalSuretyDetails?.final_settlement_value || "{}"
+                        finalSuretyDetails?.final_settlement_value || "{}",
                       )?.other_settlement === true && (
                         <Grid
                           container
@@ -8668,7 +8705,7 @@ const ApplicationForm = ({
                               value={
                                 JSON.parse(
                                   finalSuretyDetails?.final_settlement_value ||
-                                    "{}"
+                                    "{}",
                                 )?.other_chit_id || ""
                               }
                               onChange={handleChangeFinalSurety}
@@ -8684,7 +8721,7 @@ const ApplicationForm = ({
                               value={
                                 JSON.parse(
                                   finalSuretyDetails?.final_settlement_value ||
-                                    "{}"
+                                    "{}",
                                 )?.other_full_name || ""
                               }
                               onChange={handleChangeFinalSurety}
@@ -8699,7 +8736,7 @@ const ApplicationForm = ({
                               value={
                                 JSON.parse(
                                   finalSuretyDetails?.final_settlement_value ||
-                                    "{}"
+                                    "{}",
                                 )?.other_settlement_amt || ""
                               }
                               onChange={handleChangeFinalSurety}
@@ -8716,7 +8753,8 @@ const ApplicationForm = ({
                           name={"final_surety_comment"}
                           value={
                             JSON.parse(
-                              finalSuretyDetails?.final_settlement_value || "{}"
+                              finalSuretyDetails?.final_settlement_value ||
+                                "{}",
                             )?.final_surety_comment || ""
                           }
                           onChange={handleChangeFinalSurety}
@@ -8733,7 +8771,7 @@ const ApplicationForm = ({
                           data={local.otherstype}
                           name={"other_surety_type"}
                           value={Helpers.transformString(
-                            finalSuretyDetails?.other_surety_type
+                            finalSuretyDetails?.other_surety_type,
                           )}
                           onChange={handleChangeFinalSurety}
                         />
@@ -8749,7 +8787,7 @@ const ApplicationForm = ({
                               value={
                                 JSON.parse(
                                   finalSuretyDetails?.bank_guarantee_value ||
-                                    "{}"
+                                    "{}",
                                 )?.bank_name || ""
                               }
                               onChange={handleChangeFinalSurety}
@@ -8764,7 +8802,7 @@ const ApplicationForm = ({
                               value={
                                 JSON.parse(
                                   finalSuretyDetails?.bank_guarantee_value ||
-                                    "{}"
+                                    "{}",
                                 )?.bank_guarantee_no || ""
                               }
                               onChange={handleChangeFinalSurety}
@@ -8779,7 +8817,7 @@ const ApplicationForm = ({
                               value={
                                 JSON.parse(
                                   finalSuretyDetails?.bank_guarantee_value ||
-                                    "{}"
+                                    "{}",
                                 )?.bank_guarantee_amt || ""
                               }
                               onChange={handleChangeFinalSurety}
@@ -8794,7 +8832,7 @@ const ApplicationForm = ({
                               value={
                                 JSON.parse(
                                   finalSuretyDetails?.bank_guarantee_value ||
-                                    "{}"
+                                    "{}",
                                 )?.issue_date || ""
                               }
                               onChange={handleChangeFinalSurety}
@@ -8808,7 +8846,7 @@ const ApplicationForm = ({
                               value={
                                 JSON.parse(
                                   finalSuretyDetails?.bank_guarantee_value ||
-                                    "{}"
+                                    "{}",
                                 )?.valid_date || ""
                               }
                               onChange={handleChangeFinalSurety}
@@ -8823,7 +8861,7 @@ const ApplicationForm = ({
                               value={
                                 JSON.parse(
                                   finalSuretyDetails?.bank_guarantee_value ||
-                                    "{}"
+                                    "{}",
                                 )?.final_surety_comment || ""
                               }
                               onChange={handleChangeFinalSurety}
@@ -8842,7 +8880,7 @@ const ApplicationForm = ({
                               value={
                                 JSON.parse(
                                   finalSuretyDetails?.gold_guarantee_value ||
-                                    "{}"
+                                    "{}",
                                 )?.total_weight || ""
                               }
                               onChange={handleChangeFinalSurety}
@@ -8857,7 +8895,7 @@ const ApplicationForm = ({
                               value={
                                 JSON.parse(
                                   finalSuretyDetails?.gold_guarantee_value ||
-                                    "{}"
+                                    "{}",
                                 )?.valuation_amt || ""
                               }
                               onChange={handleChangeFinalSurety}
@@ -8873,7 +8911,7 @@ const ApplicationForm = ({
                               value={
                                 JSON.parse(
                                   finalSuretyDetails?.gold_guarantee_value ||
-                                    "{}"
+                                    "{}",
                                 )?.locker_location || ""
                               }
                               onChange={handleChangeFinalSurety}
@@ -8890,7 +8928,7 @@ const ApplicationForm = ({
                               value={
                                 JSON.parse(
                                   finalSuretyDetails?.gold_guarantee_value ||
-                                    "{}"
+                                    "{}",
                                 )?.no_of_item || ""
                               }
                               onChange={handleChangeFinalSurety}
@@ -8919,7 +8957,7 @@ const ApplicationForm = ({
                                     handleSuretyupdateChange(
                                       index,
                                       "item_name",
-                                      e.target.value
+                                      e.target.value,
                                     )
                                   }
                                 />
@@ -8934,7 +8972,7 @@ const ApplicationForm = ({
                                     handleSuretyupdateChange(
                                       index,
                                       "item_weight",
-                                      e.target.value
+                                      e.target.value,
                                     )
                                   }
                                 />
@@ -8950,7 +8988,7 @@ const ApplicationForm = ({
                               value={
                                 JSON.parse(
                                   finalSuretyDetails?.gold_guarantee_value ||
-                                    "{}"
+                                    "{}",
                                 )?.final_surety_comment || ""
                               }
                               onChange={handleChangeFinalSurety}
@@ -8969,7 +9007,7 @@ const ApplicationForm = ({
                               value={
                                 JSON.parse(
                                   finalSuretyDetails?.sip_guarantee_value ||
-                                    "{}"
+                                    "{}",
                                 )?.bank_name || ""
                               }
                               onChange={handleChangeFinalSurety}
@@ -8984,7 +9022,7 @@ const ApplicationForm = ({
                               value={
                                 JSON.parse(
                                   finalSuretyDetails?.sip_guarantee_value ||
-                                    "{}"
+                                    "{}",
                                 )?.issued_date || ""
                               }
                               onChange={handleChangeFinalSurety}
@@ -8998,7 +9036,7 @@ const ApplicationForm = ({
                               value={
                                 JSON.parse(
                                   finalSuretyDetails?.sip_guarantee_value ||
-                                    "{}"
+                                    "{}",
                                 )?.valid_date || ""
                               }
                               onChange={handleChangeFinalSurety}
@@ -9012,7 +9050,7 @@ const ApplicationForm = ({
                               value={
                                 JSON.parse(
                                   finalSuretyDetails?.sip_guarantee_value ||
-                                    "{}"
+                                    "{}",
                                 )?.prize_amount || ""
                               }
                               onChange={handleChangeFinalSurety}
@@ -9028,7 +9066,7 @@ const ApplicationForm = ({
                               value={
                                 JSON.parse(
                                   finalSuretyDetails?.sip_guarantee_value ||
-                                    "{}"
+                                    "{}",
                                 )?.guarantee_amount || ""
                               }
                               onChange={handleChangeFinalSurety}
@@ -9044,7 +9082,7 @@ const ApplicationForm = ({
                               value={
                                 JSON.parse(
                                   finalSuretyDetails?.sip_guarantee_value ||
-                                    "{}"
+                                    "{}",
                                 )?.guarantee_no || ""
                               }
                               onChange={handleChangeFinalSurety}
@@ -9060,7 +9098,7 @@ const ApplicationForm = ({
                               value={
                                 JSON.parse(
                                   finalSuretyDetails?.sip_guarantee_value ||
-                                    "{}"
+                                    "{}",
                                 )?.no_of_split_guarantee || ""
                               }
                               onChange={handleChangeFinalSurety}
@@ -9089,7 +9127,7 @@ const ApplicationForm = ({
                                     handleSuretyupdateChange(
                                       index,
                                       "split_guarantee_no",
-                                      e.target.value
+                                      e.target.value,
                                     )
                                   }
                                 />
@@ -9104,7 +9142,7 @@ const ApplicationForm = ({
                                     handleSuretyupdateChange(
                                       index,
                                       "split_amt",
-                                      e.target.value
+                                      e.target.value,
                                     )
                                   }
                                 />
@@ -9119,7 +9157,7 @@ const ApplicationForm = ({
                                     handleSuretyupdateChange(
                                       index,
                                       "maturity_amt",
-                                      e.target.value
+                                      e.target.value,
                                     )
                                   }
                                 />
@@ -9132,7 +9170,7 @@ const ApplicationForm = ({
                                     handleSuretyupdateChange(
                                       index,
                                       "maturity_date",
-                                      e.target.value
+                                      e.target.value,
                                     )
                                   }
                                 />
@@ -9147,7 +9185,7 @@ const ApplicationForm = ({
                               value={
                                 JSON.parse(
                                   finalSuretyDetails?.sip_guarantee_value ||
-                                    "{}"
+                                    "{}",
                                 )?.amt_paid_to_sub || ""
                               }
                               onChange={handleChangeFinalSurety}
@@ -9162,7 +9200,7 @@ const ApplicationForm = ({
                               value={
                                 JSON.parse(
                                   finalSuretyDetails?.sip_guarantee_value ||
-                                    "{}"
+                                    "{}",
                                 )?.sep_deposit_amt || ""
                               }
                               onChange={handleChangeFinalSurety}
@@ -9178,7 +9216,7 @@ const ApplicationForm = ({
                               value={
                                 JSON.parse(
                                   finalSuretyDetails?.sip_guarantee_value ||
-                                    "{}"
+                                    "{}",
                                 )?.sep_deposit_no || ""
                               }
                               onChange={handleChangeFinalSurety}
@@ -9194,7 +9232,7 @@ const ApplicationForm = ({
                               value={
                                 JSON.parse(
                                   finalSuretyDetails?.sip_guarantee_value ||
-                                    "{}"
+                                    "{}",
                                 )?.sep_maturity_amt || ""
                               }
                               onChange={handleChangeFinalSurety}
@@ -9208,7 +9246,7 @@ const ApplicationForm = ({
                               value={
                                 JSON.parse(
                                   finalSuretyDetails?.sip_guarantee_value ||
-                                    "{}"
+                                    "{}",
                                 )?.sep_deposit_maturity_date || ""
                               }
                               onChange={handleChangeFinalSurety}
@@ -9222,7 +9260,7 @@ const ApplicationForm = ({
                               value={
                                 JSON.parse(
                                   finalSuretyDetails?.sip_guarantee_value ||
-                                    "{}"
+                                    "{}",
                                 )?.interest_rate || ""
                               }
                               onChange={handleChangeFinalSurety}
@@ -9239,7 +9277,7 @@ const ApplicationForm = ({
                               value={
                                 JSON.parse(
                                   finalSuretyDetails?.sip_guarantee_value ||
-                                    "{}"
+                                    "{}",
                                 )?.final_surety_comment || ""
                               }
                               onChange={handleChangeFinalSurety}
@@ -9257,7 +9295,7 @@ const ApplicationForm = ({
                               name={"no_of_policy"}
                               value={
                                 JSON.parse(
-                                  finalSuretyDetails?.lic_policy_value || "{}"
+                                  finalSuretyDetails?.lic_policy_value || "{}",
                                 )?.no_of_policy || ""
                               }
                               onChange={handleChangeFinalSurety}
@@ -9286,7 +9324,7 @@ const ApplicationForm = ({
                                     handleSuretyupdateChange(
                                       index,
                                       "policy_holder_name",
-                                      e.target.value
+                                      e.target.value,
                                     )
                                   }
                                 />
@@ -9301,7 +9339,7 @@ const ApplicationForm = ({
                                     handleSuretyupdateChange(
                                       index,
                                       "policy_no",
-                                      e.target.value
+                                      e.target.value,
                                     )
                                   }
                                 />
@@ -9316,7 +9354,7 @@ const ApplicationForm = ({
                                     handleSuretyupdateChange(
                                       index,
                                       "policy_registration_no",
-                                      e.target.value
+                                      e.target.value,
                                     )
                                   }
                                 />
@@ -9329,7 +9367,7 @@ const ApplicationForm = ({
                                     handleSuretyupdateChange(
                                       index,
                                       "registration_date",
-                                      e.target.value
+                                      e.target.value,
                                     )
                                   }
                                 />
@@ -9344,7 +9382,7 @@ const ApplicationForm = ({
                                     handleSuretyupdateChange(
                                       index,
                                       "surrender_value",
-                                      e.target.value
+                                      e.target.value,
                                     )
                                   }
                                 />
@@ -9359,7 +9397,7 @@ const ApplicationForm = ({
                               name={"final_surety_comment"}
                               value={
                                 JSON.parse(
-                                  finalSuretyDetails?.lic_policy_value || "{}"
+                                  finalSuretyDetails?.lic_policy_value || "{}",
                                 )?.final_surety_comment || ""
                               }
                               onChange={handleChangeFinalSurety}
@@ -9377,7 +9415,7 @@ const ApplicationForm = ({
                             name={"final_surety_comment"}
                             value={
                               JSON.parse(
-                                finalSuretyDetails?.own_signature_value || "{}"
+                                finalSuretyDetails?.own_signature_value || "{}",
                               )?.final_surety_comment || ""
                             }
                             onChange={handleChangeFinalSurety}
@@ -9869,7 +9907,7 @@ const ApplicationForm = ({
                       isLabel
                       label={"GST(-)"}
                       value={Helpers.priceFormate(
-                        (isWinner[0]?.company_commission * 18) / 100
+                        (isWinner[0]?.company_commission * 18) / 100,
                       )}
                       size={"small"}
                       disabled
@@ -9881,7 +9919,7 @@ const ApplicationForm = ({
                       label={"Total Amount to Pay"}
                       value={Helpers.priceFormate(
                         (isWinner[0]?.prize_amount ?? 0) -
-                          ((isWinner[0]?.company_commission * 18) / 100 ?? 0)
+                          ((isWinner[0]?.company_commission * 18) / 100 ?? 0),
                       )}
                       size={"small"}
                       disabled
@@ -9892,7 +9930,7 @@ const ApplicationForm = ({
                       isLabel
                       label={"Winner Status"}
                       value={Helpers.transformString(
-                        isWinner[0]?.winner_status
+                        isWinner[0]?.winner_status,
                       )}
                       size={"small"}
                       disabled
@@ -9931,7 +9969,7 @@ const ApplicationForm = ({
                       size={"small"}
                       label={"Collection / Paid Date"}
                       value={moment(
-                        editApplication?.installments[0]?.ins_paid_date
+                        editApplication?.installments[0]?.ins_paid_date,
                       ).format("DD-MM-YYYY")}
                       disabled
                     />
@@ -10019,7 +10057,7 @@ const ApplicationForm = ({
                   </Grid>
 
                   {[...local.collection, ...local.individual].includes(
-                    role
+                    role,
                   ) && (
                     <Box
                       sx={{
@@ -10208,7 +10246,7 @@ const ApplicationForm = ({
                         selectBulk
                           ? editApplication?.reduce(
                               (acc, item) => acc + Number(item?.ins_due || 0),
-                              0
+                              0,
                             )
                           : String(editApplication?.ins_due || 0)
                       }
@@ -10249,15 +10287,15 @@ const ApplicationForm = ({
                                   item.ins_no !== undefined &&
                                   item.ins_no !== null
                                     ? item.ins_no
-                                    : ""
+                                    : "",
                                 )
                                 .join(", ")
                             : ""
                           : editApplication &&
-                            editApplication.ins_no !== undefined &&
-                            editApplication.ins_no !== null
-                          ? String(editApplication.ins_no)
-                          : ""
+                              editApplication.ins_no !== undefined &&
+                              editApplication.ins_no !== null
+                            ? String(editApplication.ins_no)
+                            : ""
                       }
                       onChange={handleCollectionChange}
                       size="small"
@@ -10273,7 +10311,7 @@ const ApplicationForm = ({
                       value={Helpers.transformString(
                         Number(ins_number) === 0
                           ? "charges"
-                          : "monthly_subscription"
+                          : "monthly_subscription",
                       )}
                       size="small"
                       onChange={handleCollectionChange}
@@ -10622,7 +10660,7 @@ const ApplicationForm = ({
                       isLabel
                       label={"GST"}
                       value={Helpers.priceFormate(
-                        isWinner[0]?.company_commission
+                        isWinner[0]?.company_commission,
                       )}
                       size={"small"}
                     />
@@ -10651,7 +10689,7 @@ const ApplicationForm = ({
                       isLabel
                       label={"Amount Paid"}
                       value={Helpers.priceFormate(
-                        editApplication[0]?.paying_amount
+                        editApplication[0]?.paying_amount,
                       )}
                       size={"small"}
                     />
@@ -11010,7 +11048,7 @@ const ApplicationForm = ({
                               newApplicationForm.replacement_for_transfer ===
                                 false
                                 ? "no"
-                                : "yes"
+                                : "yes",
                             )}
                             onChange={handleInputChange}
                           />
@@ -11093,7 +11131,7 @@ const ApplicationForm = ({
                             name="salutation"
                             data={local.salutation}
                             value={Helpers.toCapitalize(
-                              newApplicationForm.salutation
+                              newApplicationForm.salutation,
                             )}
                             onChange={handleInputChange}
                             error={ErrorMessage.salutation}
@@ -11162,7 +11200,7 @@ const ApplicationForm = ({
                             data={local.gender}
                             name={"gender"}
                             value={Helpers.toCapitalize(
-                              newApplicationForm.gender
+                              newApplicationForm.gender,
                             )}
                             onChange={handleInputChange}
                             capital={true}
@@ -11179,7 +11217,7 @@ const ApplicationForm = ({
                             data={local.marital_status}
                             name={"marital_status"}
                             value={Helpers.toCapitalize(
-                              newApplicationForm.marital_status
+                              newApplicationForm.marital_status,
                             )}
                             onChange={handleInputChange}
                             error={ErrorMessage.marital_status}
@@ -11209,7 +11247,7 @@ const ApplicationForm = ({
                             size={"small"}
                             onChange={handleInputChange}
                             value={Helpers.toCapitalize(
-                              newApplicationForm.spouse_name
+                              newApplicationForm.spouse_name,
                             )}
                             name={"spouse_name"}
                             capital
@@ -11329,7 +11367,7 @@ const ApplicationForm = ({
                             data={local.marital_status}
                             name={"marital_status"}
                             value={Helpers.toCapitalize(
-                              newHrData?.marital_status
+                              newHrData?.marital_status,
                             )}
                             onChange={handleInputChange}
                             error={ErrorMessage.marital_status}
@@ -11440,7 +11478,7 @@ const ApplicationForm = ({
                             data={local.source_income}
                             size={"small"}
                             value={Helpers.transformString(
-                              newApplicationForm.source_income
+                              newApplicationForm.source_income,
                             )}
                             name={"source_income"}
                             onChange={handleInputChange}
@@ -11634,7 +11672,7 @@ const ApplicationForm = ({
                             data={local.nominee_relationship}
                             name={"nominee_relation"}
                             value={Helpers.transformString(
-                              newApplicationForm.nominee_relation
+                              newApplicationForm.nominee_relation,
                             )}
                             onChange={handleInputChange}
                           />
@@ -11675,7 +11713,7 @@ const ApplicationForm = ({
                             data={local.introducer_type}
                             name={"introducer_type"}
                             value={Helpers.toCapitalize(
-                              newApplicationForm.introducer_type
+                              newApplicationForm.introducer_type,
                             )}
                             onChange={handleInputChange}
                             error={ErrorMessage.introducer_type}
@@ -11952,7 +11990,7 @@ const ApplicationForm = ({
                             data={local.employeeRights}
                             name={"emp_rights"}
                             value={Helpers.transformString(
-                              newHrData?.emp_rights
+                              newHrData?.emp_rights,
                             )}
                             onChange={handleInputChange}
                             error={ErrorMessage.emp_rights}
@@ -12322,7 +12360,7 @@ const ApplicationForm = ({
                           name="salutation"
                           data={local.salutation}
                           value={Helpers.toCapitalize(
-                            editApplication?.salutation
+                            editApplication?.salutation,
                           )}
                           onChange={handleApplicationEdit}
                         />
@@ -12383,7 +12421,7 @@ const ApplicationForm = ({
                           name={"marital_status"}
                           data={local.marital_status}
                           value={Helpers.toCapitalize(
-                            editApplication?.marital_status
+                            editApplication?.marital_status,
                           )}
                           onChange={handleApplicationEdit}
                         />
@@ -12410,7 +12448,7 @@ const ApplicationForm = ({
                           letter
                           partnername
                           disabled={["unmarried", "divorced"].includes(
-                            selectedStatus
+                            selectedStatus,
                           )}
                           onChange={handleApplicationEdit}
                         />
@@ -12433,7 +12471,7 @@ const ApplicationForm = ({
                             size={"small"}
                             name={"aadhar_no"}
                             value={Helpers.formatAadhar(
-                              editApplication?.aadhar_no
+                              editApplication?.aadhar_no,
                             )}
                             onChange={handleApplicationEdit}
                             adhar
@@ -12450,7 +12488,7 @@ const ApplicationForm = ({
                             size={"small"}
                             name={"aadhar_no"}
                             value={Helpers.formatAadhar(
-                              editApplication?.aadhar_no
+                              editApplication?.aadhar_no,
                             )}
                             onChange={handleApplicationEdit}
                             adhar
@@ -12615,7 +12653,7 @@ const ApplicationForm = ({
                             data={local.source_income}
                             size={"small"}
                             value={Helpers.transformString(
-                              editApplication?.source_income
+                              editApplication?.source_income,
                             )}
                             name={"source_income"}
                             onChange={handleApplicationEdit}
@@ -12629,7 +12667,7 @@ const ApplicationForm = ({
                             isLabel
                             size={"small"}
                             value={Helpers.priceFormate(
-                              editApplication?.monthly_income
+                              editApplication?.monthly_income,
                             )}
                             name={"monthly_income"}
                             number
@@ -12644,7 +12682,7 @@ const ApplicationForm = ({
                             isLabel
                             size={"small"}
                             value={Helpers.priceFormate(
-                              editApplication?.other_income
+                              editApplication?.other_income,
                             )}
                             name={"other_income"}
                             number
@@ -12907,7 +12945,7 @@ const ApplicationForm = ({
                               value={Helpers.toCapitalize(
                                 editApplication?.app_final_approval
                                   ? "yes"
-                                  : "no"
+                                  : "no",
                               )}
                               disabled
                             />
@@ -12970,7 +13008,7 @@ const ApplicationForm = ({
                           name={"nominee_relation"}
                           data={local.nominee_relationship}
                           value={Helpers.transformString(
-                            editApplication?.nominee_relation
+                            editApplication?.nominee_relation,
                           )}
                           onChange={handleApplicationEdit}
                         />
@@ -13006,7 +13044,7 @@ const ApplicationForm = ({
                           size={"small"}
                           data={local.introducer_type}
                           value={Helpers.toCapitalize(
-                            editApplication?.introducer_type
+                            editApplication?.introducer_type,
                           )}
                           onChange={handleApplicationEdit}
                           disabled={true}
@@ -13169,7 +13207,7 @@ const ApplicationForm = ({
                             data={local.employeeRights}
                             name={"emp_rights"}
                             value={Helpers.transformString(
-                              editApplication.emp_rights
+                              editApplication.emp_rights,
                             )}
                             onChange={handleApplicationEdit}
                             error={ErrorMessage.emp_rights}
@@ -13288,7 +13326,7 @@ const ApplicationForm = ({
                             data={local.surety_type}
                             name={"surety_type"}
                             value={Helpers.transformString(
-                              editApplication?.surety_type
+                              editApplication?.surety_type,
                             )}
                             error={errorValidation.surety_type}
                             errorTextColor={"#f3de05"}
@@ -13306,7 +13344,7 @@ const ApplicationForm = ({
                               data={local.PropertySecurityDrop}
                               name={"property_type"}
                               value={Helpers.transformString(
-                                editApplication?.property_type
+                                editApplication?.property_type,
                               )}
                               error={errorValidation.property_type}
                               errorTextColor={"#f3de05"}
@@ -13317,7 +13355,7 @@ const ApplicationForm = ({
                         )}
                         {(PropertySecurity.includes(selectedPersonalProperty) ||
                           PropertySecurity.includes(
-                            editApplication?.property_type
+                            editApplication?.property_type,
                           )) &&
                           (editApplication?.surety_type ===
                             "property_security" ||
@@ -13471,7 +13509,7 @@ const ApplicationForm = ({
                               data={local.otherstype}
                               name={"other_surety_type"}
                               value={Helpers.transformString(
-                                editApplication?.other_surety_type
+                                editApplication?.other_surety_type,
                               )}
                               error={errorValidation.other_surety_type}
                               validationMessage={
@@ -13492,7 +13530,7 @@ const ApplicationForm = ({
                               data={local.personalSurety}
                               name={"personal_surety_type"}
                               value={Helpers.transformString(
-                                editApplication?.personal_surety_type
+                                editApplication?.personal_surety_type,
                               )}
                               error={errorValidation.personal_surety_type}
                               validationMessage={
@@ -13508,10 +13546,10 @@ const ApplicationForm = ({
                             "personal_surety") && (
                           <Grid container spacing={2} pl={2} py={2}>
                             {["employee_surety"].includes(
-                              selectedPersonalSurety
+                              selectedPersonalSurety,
                             ) ||
                             ["employee_surety"].includes(
-                              editApplication?.personal_surety_type
+                              editApplication?.personal_surety_type,
                             ) ? (
                               <>
                                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -13521,7 +13559,7 @@ const ApplicationForm = ({
                                     data={local.employeeType}
                                     name="employee_type"
                                     value={Helpers.transformString(
-                                      editApplication?.employee_type
+                                      editApplication?.employee_type,
                                     )}
                                     error={errorValidation.employee_type}
                                     validationMessage={
@@ -13552,10 +13590,10 @@ const ApplicationForm = ({
                             ) : null}
 
                             {["business_surety"].includes(
-                              selectedPersonalSurety
+                              selectedPersonalSurety,
                             ) ||
                             ["business_surety"].includes(
-                              editApplication?.personal_surety_type
+                              editApplication?.personal_surety_type,
                             ) ? (
                               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                 <InputComponent
@@ -13577,10 +13615,10 @@ const ApplicationForm = ({
                             ) : null}
 
                             {["employee_surety", "business_surety"].includes(
-                              selectedPersonalSurety
+                              selectedPersonalSurety,
                             ) ||
                             ["employee_surety", "business_surety"].includes(
-                              editApplication?.personal_surety_type
+                              editApplication?.personal_surety_type,
                             ) ? (
                               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                 <InputComponent
@@ -13870,7 +13908,7 @@ const ApplicationForm = ({
                           data={local.surety_type}
                           name={"final_surety_type"}
                           value={Helpers.transformString(
-                            finalPaymentSurety.final_surety_type
+                            finalPaymentSurety.final_surety_type,
                           )}
                           onChange={handleFinalSurety}
                         />
@@ -13897,13 +13935,13 @@ const ApplicationForm = ({
                               data={local.finalSecurityDrop}
                               name={"property_type"}
                               value={Helpers.transformString(
-                                finalPaymentSurety?.property_type
+                                finalPaymentSurety?.property_type,
                               )}
                               onChange={handleFinalSurety}
                             />
                           </Grid>
                           {local.finalSecurity.includes(
-                            finalPaymentSurety?.property_type
+                            finalPaymentSurety?.property_type,
                           ) && (
                             <Grid
                               container
@@ -14146,7 +14184,7 @@ const ApplicationForm = ({
                                           handleSuretysetChange(
                                             index,
                                             "pledged_chit_id",
-                                            e.target.value
+                                            e.target.value,
                                           );
                                         }}
                                       />
@@ -14171,7 +14209,7 @@ const ApplicationForm = ({
                                           handleSuretysetChange(
                                             index,
                                             "pledged_name",
-                                            e.target.value
+                                            e.target.value,
                                           )
                                         }
                                         isSearch
@@ -14198,7 +14236,7 @@ const ApplicationForm = ({
                                           handleSuretysetChange(
                                             index,
                                             "pledged_future_due",
-                                            e.target.value
+                                            e.target.value,
                                           )
                                         }
                                         number
@@ -14221,13 +14259,13 @@ const ApplicationForm = ({
                               data={local.personalSurety}
                               name={"personal_surety_type"}
                               value={Helpers.transformString(
-                                finalPaymentSurety?.personal_surety_type
+                                finalPaymentSurety?.personal_surety_type,
                               )}
                               onChange={handleFinalSurety}
                             />
                           </Grid>
                           {["employee_surety", "business_surety"].includes(
-                            finalPersonalSurety
+                            finalPersonalSurety,
                           ) ? (
                             <>
                               {finalPersonalSurety === "employee_surety" && (
@@ -14238,7 +14276,7 @@ const ApplicationForm = ({
                                     data={local.employeeType}
                                     name="employee_type"
                                     value={Helpers.transformString(
-                                      finalPaymentSurety?.employee_type
+                                      finalPaymentSurety?.employee_type,
                                     )}
                                     onChange={handleFinalSurety}
                                   />
@@ -14286,7 +14324,7 @@ const ApplicationForm = ({
                                           handleSuretysetChange(
                                             index,
                                             "name",
-                                            e.target.value
+                                            e.target.value,
                                           )
                                         }
                                       />
@@ -14312,7 +14350,7 @@ const ApplicationForm = ({
                                               handleSuretysetChange(
                                                 index,
                                                 "employer_name",
-                                                e.target.value
+                                                e.target.value,
                                               )
                                             }
                                           />
@@ -14334,7 +14372,7 @@ const ApplicationForm = ({
                                               handleSuretysetChange(
                                                 index,
                                                 "net_salary",
-                                                e.target.value
+                                                e.target.value,
                                               )
                                             }
                                             number
@@ -14357,7 +14395,7 @@ const ApplicationForm = ({
                                               handleSuretysetChange(
                                                 index,
                                                 "monthly_income",
-                                                e.target.value
+                                                e.target.value,
                                               )
                                             }
                                             number
@@ -14385,7 +14423,7 @@ const ApplicationForm = ({
                                               handleSuretysetChange(
                                                 index,
                                                 "business_category",
-                                                e.target.value
+                                                e.target.value,
                                               )
                                             }
                                           />
@@ -14407,7 +14445,7 @@ const ApplicationForm = ({
                                               handleSuretysetChange(
                                                 index,
                                                 "annual_income",
-                                                e.target.value
+                                                e.target.value,
                                               )
                                             }
                                             number
@@ -14432,7 +14470,7 @@ const ApplicationForm = ({
                                           handleSuretysetChange(
                                             index,
                                             "phone_no",
-                                            e.target.value
+                                            e.target.value,
                                           )
                                         }
                                         number
@@ -14456,7 +14494,7 @@ const ApplicationForm = ({
                                           handleSuretysetChange(
                                             index,
                                             "aadhar_no",
-                                            e.target.value
+                                            e.target.value,
                                           )
                                         }
                                         adhar
@@ -14480,7 +14518,7 @@ const ApplicationForm = ({
                                           handleSuretysetChange(
                                             index,
                                             "address",
-                                            e.target.value
+                                            e.target.value,
                                           )
                                         }
                                       />
@@ -14495,7 +14533,7 @@ const ApplicationForm = ({
                                     label="Business IT Paper"
                                     name={"is_income_tax_paper"}
                                     value={Helpers.toCapitalize(
-                                      finalPaymentSurety?.is_income_tax_paper
+                                      finalPaymentSurety?.is_income_tax_paper,
                                     )}
                                     data={local.dropdown}
                                     onChange={handleFinalSurety}
@@ -14508,7 +14546,7 @@ const ApplicationForm = ({
                                     label="Salary Slip"
                                     name={"is_salary_slip"}
                                     value={Helpers.toCapitalize(
-                                      finalPaymentSurety.is_salary_slip
+                                      finalPaymentSurety.is_salary_slip,
                                     )}
                                     data={local.dropdown}
                                     onChange={handleFinalSurety}
@@ -14517,7 +14555,7 @@ const ApplicationForm = ({
                               ) : null}
                             </>
                           ) : ["spouse_surety", "pensioner_surety"].includes(
-                              finalPaymentSurety?.personal_surety_type
+                              finalPaymentSurety?.personal_surety_type,
                             ) ? (
                             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                               <TextAreaComponent
@@ -14541,7 +14579,7 @@ const ApplicationForm = ({
                               data={local.otherstype}
                               name={"other_surety_type"}
                               value={Helpers.transformString(
-                                finalPaymentSurety?.other_surety_type
+                                finalPaymentSurety?.other_surety_type,
                               )}
                               onChange={handleFinalSurety}
                             />
@@ -14673,7 +14711,7 @@ const ApplicationForm = ({
                                         handleSuretysetChange(
                                           index,
                                           "item_name",
-                                          e.target.value
+                                          e.target.value,
                                         )
                                       }
                                     />
@@ -14695,7 +14733,7 @@ const ApplicationForm = ({
                                         handleSuretysetChange(
                                           index,
                                           "item_weight",
-                                          e.target.value
+                                          e.target.value,
                                         )
                                       }
                                     />
@@ -14807,7 +14845,7 @@ const ApplicationForm = ({
                                         handleSuretysetChange(
                                           index,
                                           "split_guarantee_no",
-                                          e.target.value
+                                          e.target.value,
                                         )
                                       }
                                     />
@@ -14829,7 +14867,7 @@ const ApplicationForm = ({
                                         handleSuretysetChange(
                                           index,
                                           "split_amt",
-                                          e.target.value
+                                          e.target.value,
                                         )
                                       }
                                     />
@@ -14851,7 +14889,7 @@ const ApplicationForm = ({
                                         handleSuretysetChange(
                                           index,
                                           "maturity_amt",
-                                          e.target.value
+                                          e.target.value,
                                         )
                                       }
                                     />
@@ -14871,7 +14909,7 @@ const ApplicationForm = ({
                                         handleSuretysetChange(
                                           index,
                                           "maturity_date",
-                                          e.target.value
+                                          e.target.value,
                                         )
                                       }
                                     />
@@ -14985,7 +15023,7 @@ const ApplicationForm = ({
                                         handleSuretysetChange(
                                           index,
                                           "policy_holder_name",
-                                          e.target.value
+                                          e.target.value,
                                         )
                                       }
                                     />
@@ -15007,7 +15045,7 @@ const ApplicationForm = ({
                                         handleSuretysetChange(
                                           index,
                                           "policy_no",
-                                          e.target.value
+                                          e.target.value,
                                         )
                                       }
                                     />
@@ -15029,7 +15067,7 @@ const ApplicationForm = ({
                                         handleSuretysetChange(
                                           index,
                                           "policy_registration_no",
-                                          e.target.value
+                                          e.target.value,
                                         )
                                       }
                                     />
@@ -15049,7 +15087,7 @@ const ApplicationForm = ({
                                         handleSuretysetChange(
                                           index,
                                           "registration_date",
-                                          e.target.value
+                                          e.target.value,
                                         )
                                       }
                                     />
@@ -15071,7 +15109,7 @@ const ApplicationForm = ({
                                         handleSuretysetChange(
                                           index,
                                           "surrender_value",
-                                          e.target.value
+                                          e.target.value,
                                         )
                                       }
                                     />
@@ -15225,7 +15263,7 @@ const ApplicationForm = ({
                                       handleSuretysetChange(
                                         index,
                                         "chit_id",
-                                        e.target.value
+                                        e.target.value,
                                       );
                                     }}
                                     isSearch
@@ -15244,7 +15282,7 @@ const ApplicationForm = ({
                                       handleSuretysetChange(
                                         index,
                                         "full_name",
-                                        e.target.value
+                                        e.target.value,
                                       );
                                     }}
                                     isSearch
@@ -15258,7 +15296,7 @@ const ApplicationForm = ({
                                       handleSuretysetChange(
                                         index,
                                         "termination_date",
-                                        e.target.value
+                                        e.target.value,
                                       );
                                     }}
                                   />
@@ -15275,7 +15313,7 @@ const ApplicationForm = ({
                                       handleSuretysetChange(
                                         index,
                                         "future_dues",
-                                        e.target.value
+                                        e.target.value,
                                       )
                                     }
                                     disabled
@@ -15325,7 +15363,7 @@ const ApplicationForm = ({
                                       handleSuretysetChange(
                                         index,
                                         "chit_id",
-                                        e.target.value
+                                        e.target.value,
                                       )
                                     }
                                     isSearch
@@ -15345,7 +15383,7 @@ const ApplicationForm = ({
                                       handleSuretysetChange(
                                         index,
                                         "full_name",
-                                        e.target.value
+                                        e.target.value,
                                       )
                                     }
                                     isSearch
@@ -15360,7 +15398,7 @@ const ApplicationForm = ({
                                       handleSuretysetChange(
                                         index,
                                         "termination_date",
-                                        e.target.value
+                                        e.target.value,
                                       );
                                     }}
                                   />
@@ -15376,7 +15414,7 @@ const ApplicationForm = ({
                                       handleSuretysetChange(
                                         index,
                                         "settlement_amt",
-                                        e.target.value
+                                        e.target.value,
                                       );
                                     }}
                                   />
@@ -15392,7 +15430,7 @@ const ApplicationForm = ({
                                       handleSuretysetChange(
                                         index,
                                         "future_dues",
-                                        e.target.value
+                                        e.target.value,
                                       );
                                     }}
                                     number
@@ -15442,7 +15480,7 @@ const ApplicationForm = ({
                                       handleSuretysetChange(
                                         index,
                                         "chit_id",
-                                        e.target.value
+                                        e.target.value,
                                       );
                                     }}
                                   />
@@ -15458,7 +15496,7 @@ const ApplicationForm = ({
                                       handleSuretysetChange(
                                         index,
                                         "full_name",
-                                        e.target.value
+                                        e.target.value,
                                       )
                                     }
                                     isSearch
@@ -15473,7 +15511,7 @@ const ApplicationForm = ({
                                       handleSuretysetChange(
                                         index,
                                         "termination_date",
-                                        e.target.value
+                                        e.target.value,
                                       );
                                     }}
                                   />
@@ -15491,7 +15529,7 @@ const ApplicationForm = ({
                                       handleSuretysetChange(
                                         index,
                                         "future_dues",
-                                        e.target.value
+                                        e.target.value,
                                       )
                                     }
                                     number
@@ -15524,7 +15562,7 @@ const ApplicationForm = ({
                                         handleSuretysetChange(
                                           index,
                                           "document_type",
-                                          e.target.value
+                                          e.target.value,
                                         )
                                       }
                                       sx={{ color: "white" }}
@@ -15556,7 +15594,7 @@ const ApplicationForm = ({
                                         handleSuretysetChange(
                                           index,
                                           "document_type",
-                                          e.target.value
+                                          e.target.value,
                                         )
                                       }
                                       sx={{ color: "white" }}
@@ -15589,7 +15627,7 @@ const ApplicationForm = ({
                                         handleSuretysetChange(
                                           index,
                                           "document_type",
-                                          e.target.value
+                                          e.target.value,
                                         )
                                       }
                                       sx={{ color: "white" }}
@@ -15768,7 +15806,7 @@ const ApplicationForm = ({
                           data={local.surety_type}
                           name={"final_surety_type"}
                           value={Helpers.transformString(
-                            finalSuretyDetails?.final_surety_type
+                            finalSuretyDetails?.final_surety_type,
                           )}
                           onChange={handleFinalSurety}
                         />
@@ -15784,7 +15822,8 @@ const ApplicationForm = ({
                               name={"months"}
                               value={
                                 JSON.parse(
-                                  finalSuretyDetails?.undertaking_values || "{}"
+                                  finalSuretyDetails?.undertaking_values ||
+                                    "{}",
                                 ).months || ""
                               }
                               onChange={handleChangeFinalSurety}
@@ -15799,7 +15838,8 @@ const ApplicationForm = ({
                               name={"final_surety_comment"}
                               value={
                                 JSON.parse(
-                                  finalSuretyDetails?.undertaking_values || "{}"
+                                  finalSuretyDetails?.undertaking_values ||
+                                    "{}",
                                 ).final_surety_comment || ""
                               }
                               onChange={handleChangeFinalSurety}
@@ -15818,7 +15858,7 @@ const ApplicationForm = ({
                               name={"property_type"}
                               value={Helpers.transformString(
                                 finalSuretyDetails?.property_security_value
-                                  ?.property_type
+                                  ?.property_type,
                               )}
                               onChange={handleChangeFinalSurety}
                             />
@@ -16088,7 +16128,7 @@ const ApplicationForm = ({
                                           handleSuretyupdateChange(
                                             index,
                                             "pledged_chit_id",
-                                            e.target.value
+                                            e.target.value,
                                           )
                                         }
                                       />
@@ -16113,7 +16153,7 @@ const ApplicationForm = ({
                                           handleSuretyupdateChange(
                                             index,
                                             "pledged_name",
-                                            e.target.value
+                                            e.target.value,
                                           )
                                         }
                                         isSearch
@@ -16140,7 +16180,7 @@ const ApplicationForm = ({
                                           handleSuretyupdateChange(
                                             index,
                                             "pledged_future_due",
-                                            e.target.value
+                                            e.target.value,
                                           )
                                         }
                                         number
@@ -16176,14 +16216,14 @@ const ApplicationForm = ({
                               data={local.personalSurety}
                               name={"personal_surety_type"}
                               value={Helpers.transformString(
-                                finalSuretyDetails?.personal_surety_type
+                                finalSuretyDetails?.personal_surety_type,
                               )}
                               onChange={handleChangeFinalSurety}
                             />
                           </Grid>
                           <Grid container spacing={2} pl={2} pt={2}>
                             {["employee_surety", "business_surety"].includes(
-                              finalSuretyDetails?.personal_surety_type
+                              finalSuretyDetails?.personal_surety_type,
                             ) ? (
                               <>
                                 {finalSuretyDetails?.personal_surety_type ===
@@ -16204,8 +16244,8 @@ const ApplicationForm = ({
                                       value={Helpers.transformString(
                                         JSON.parse(
                                           finalSuretyDetails?.personal_surety_value ||
-                                            "{}"
-                                        ).employee_type || ""
+                                            "{}",
+                                        ).employee_type || "",
                                       )}
                                       onChange={handleChangeFinalSurety}
                                     />
@@ -16220,7 +16260,7 @@ const ApplicationForm = ({
                                     value={
                                       JSON.parse(
                                         finalSuretyDetails?.personal_surety_value ||
-                                          "{}"
+                                          "{}",
                                       ).no_of_guarantee || ""
                                     }
                                     onChange={handleChangeFinalSurety}
@@ -16259,7 +16299,7 @@ const ApplicationForm = ({
                                               handleSuretyupdateChange(
                                                 index,
                                                 "name",
-                                                e.target.value
+                                                e.target.value,
                                               )
                                             }
                                           />
@@ -16285,7 +16325,7 @@ const ApplicationForm = ({
                                                   handleSuretyupdateChange(
                                                     index,
                                                     "employer_name",
-                                                    e.target.value
+                                                    e.target.value,
                                                   )
                                                 }
                                               />
@@ -16307,7 +16347,7 @@ const ApplicationForm = ({
                                                   handleSuretyupdateChange(
                                                     index,
                                                     "net_salary",
-                                                    e.target.value
+                                                    e.target.value,
                                                   )
                                                 }
                                                 number
@@ -16330,7 +16370,7 @@ const ApplicationForm = ({
                                                   handleSuretyupdateChange(
                                                     index,
                                                     "monthly_income",
-                                                    e.target.value
+                                                    e.target.value,
                                                   )
                                                 }
                                                 number
@@ -16360,7 +16400,7 @@ const ApplicationForm = ({
                                                   handleSuretyupdateChange(
                                                     index,
                                                     "business_category",
-                                                    e.target.value
+                                                    e.target.value,
                                                   )
                                                 }
                                               />
@@ -16382,7 +16422,7 @@ const ApplicationForm = ({
                                                   handleSuretyupdateChange(
                                                     index,
                                                     "annual_income",
-                                                    e.target.value
+                                                    e.target.value,
                                                   )
                                                 }
                                                 number
@@ -16407,7 +16447,7 @@ const ApplicationForm = ({
                                               handleSuretyupdateChange(
                                                 index,
                                                 "phone_no",
-                                                e.target.value
+                                                e.target.value,
                                               )
                                             }
                                             number
@@ -16431,7 +16471,7 @@ const ApplicationForm = ({
                                               handleSuretyupdateChange(
                                                 index,
                                                 "aadhar_no",
-                                                e.target.value
+                                                e.target.value,
                                               )
                                             }
                                             maxLength={12}
@@ -16455,13 +16495,13 @@ const ApplicationForm = ({
                                               handleSuretyupdateChange(
                                                 index,
                                                 "address",
-                                                e.target.value
+                                                e.target.value,
                                               )
                                             }
                                           />
                                         </Grid>
                                       </Grid>
-                                    )
+                                    ),
                                   )}
                                 </Grid>
                                 {finalSuretyDetails?.personal_surety_type ===
@@ -16482,8 +16522,8 @@ const ApplicationForm = ({
                                         isIncomeTax === true
                                           ? "yes"
                                           : isIncomeTax === false
-                                          ? "no"
-                                          : ""
+                                            ? "no"
+                                            : "",
                                       )}
                                       onChange={handleChangeFinalSurety}
                                       data={local.dropdown}
@@ -16508,8 +16548,8 @@ const ApplicationForm = ({
                                         isSalarySlip === true
                                           ? "yes"
                                           : isSalarySlip === false
-                                          ? "no"
-                                          : ""
+                                            ? "no"
+                                            : "",
                                       )}
                                       onChange={handleChangeFinalSurety}
                                       data={local.dropdown}
@@ -16537,7 +16577,7 @@ const ApplicationForm = ({
                                   value={
                                     JSON.parse(
                                       finalSuretyDetails?.personal_surety_value ||
-                                        "{}"
+                                        "{}",
                                     )?.address || ""
                                   }
                                   onChange={handleChangeFinalSurety}
@@ -16554,7 +16594,7 @@ const ApplicationForm = ({
                                 value={
                                   JSON.parse(
                                     finalSuretyDetails?.personal_surety_value ||
-                                      "{}"
+                                      "{}",
                                   ).final_surety_comment || ""
                                 }
                                 onChange={handleChangeFinalSurety}
@@ -16596,7 +16636,7 @@ const ApplicationForm = ({
                                 value={
                                   JSON.parse(
                                     finalSuretyDetails?.chit_undertaking_value ||
-                                      "{}"
+                                      "{}",
                                   )?.non_prized_chit?.chit_id || ""
                                 }
                                 size={"small"}
@@ -16611,7 +16651,7 @@ const ApplicationForm = ({
                                 value={
                                   JSON.parse(
                                     finalSuretyDetails?.chit_undertaking_value ||
-                                      "{}"
+                                      "{}",
                                   )?.non_prized_chit?.full_name || ""
                                 }
                                 size={"small"}
@@ -16625,7 +16665,7 @@ const ApplicationForm = ({
                                 value={
                                   JSON.parse(
                                     finalSuretyDetails?.chit_undertaking_value ||
-                                      "{}"
+                                      "{}",
                                   ).non_prized_chit?.termination_date || ""
                                 }
                                 onChange={handleChangeFinalSurety}
@@ -16639,7 +16679,7 @@ const ApplicationForm = ({
                                 value={
                                   JSON.parse(
                                     finalSuretyDetails?.chit_undertaking_value ||
-                                      "{}"
+                                      "{}",
                                   ).non_prized_chit?.chit_credit?.credit_values
                                     ?.Amount || ""
                                 }
@@ -16656,7 +16696,7 @@ const ApplicationForm = ({
                                 value={
                                   JSON.parse(
                                     finalSuretyDetails?.chit_undertaking_value ||
-                                      "{}"
+                                      "{}",
                                   ).non_prized_chit?.chit_credit?.credit_values
                                     ?.Dividened || ""
                                 }
@@ -16674,7 +16714,7 @@ const ApplicationForm = ({
                                 value={
                                   JSON.parse(
                                     finalSuretyDetails?.chit_undertaking_value ||
-                                      "{}"
+                                      "{}",
                                   ).non_prized_chit?.chit_credit?.credit_values
                                     ?.Total || ""
                                 }
@@ -16714,7 +16754,7 @@ const ApplicationForm = ({
                                 value={
                                   JSON.parse(
                                     finalSuretyDetails?.chit_undertaking_value ||
-                                      "{}"
+                                      "{}",
                                   ).prized_chit?.no_of_charges || ""
                                 }
                                 onChange={handleChangeFinalSurety}
@@ -16744,7 +16784,7 @@ const ApplicationForm = ({
                                       handleSuretyupdateChange(
                                         index,
                                         "chit_id",
-                                        e.target.value
+                                        e.target.value,
                                       );
                                     }}
                                     onScroll={handleScroll}
@@ -16762,7 +16802,7 @@ const ApplicationForm = ({
                                       handleSuretyupdateChange(
                                         index,
                                         "full_name",
-                                        e.target.value
+                                        e.target.value,
                                       );
                                     }}
                                     isSearch
@@ -16776,7 +16816,7 @@ const ApplicationForm = ({
                                       handleSuretyupdateChange(
                                         index,
                                         "termination_date",
-                                        e.target.value
+                                        e.target.value,
                                       );
                                     }}
                                   />
@@ -16794,7 +16834,7 @@ const ApplicationForm = ({
                                       handleSuretyupdateChange(
                                         index,
                                         "future_dues",
-                                        e.target.value
+                                        e.target.value,
                                       )
                                     }
                                     number
@@ -16812,7 +16852,7 @@ const ApplicationForm = ({
                                 value={
                                   JSON.parse(
                                     finalSuretyDetails?.chit_undertaking_value ||
-                                      "{}"
+                                      "{}",
                                   )?.final_surety_comment || ""
                                 }
                                 onChange={handleChangeFinalSurety}
@@ -16833,7 +16873,7 @@ const ApplicationForm = ({
                               value={
                                 JSON.parse(
                                   finalSuretyDetails?.full_settlement_value ||
-                                    "{}"
+                                    "{}",
                                 )?.no_of_diminution || ""
                               }
                               onChange={handleChangeFinalSurety}
@@ -16866,7 +16906,7 @@ const ApplicationForm = ({
                                       handleSuretyupdateChange(
                                         index,
                                         "chit_id",
-                                        e.target.value
+                                        e.target.value,
                                       )
                                     }
                                     onScroll={handleScroll}
@@ -16885,7 +16925,7 @@ const ApplicationForm = ({
                                       handleSuretyupdateChange(
                                         index,
                                         "full_name",
-                                        e.target.value
+                                        e.target.value,
                                       )
                                     }
                                     isSearch
@@ -16900,7 +16940,7 @@ const ApplicationForm = ({
                                       handleSuretyupdateChange(
                                         index,
                                         "termination_date",
-                                        e.target.value
+                                        e.target.value,
                                       );
                                     }}
                                   />
@@ -16916,7 +16956,7 @@ const ApplicationForm = ({
                                       handleSuretyupdateChange(
                                         index,
                                         "settlement_amt",
-                                        e.target.value
+                                        e.target.value,
                                       );
                                     }}
                                   />
@@ -16932,7 +16972,7 @@ const ApplicationForm = ({
                                       handleSuretyupdateChange(
                                         index,
                                         "future_dues",
-                                        e.target.value
+                                        e.target.value,
                                       );
                                     }}
                                     number
@@ -16949,7 +16989,7 @@ const ApplicationForm = ({
                                 value={
                                   JSON.parse(
                                     finalSuretyDetails?.full_settlement_value ||
-                                      "{}"
+                                      "{}",
                                   )?.final_surety_comment || ""
                                 }
                                 onChange={handleChangeFinalSurety}
@@ -16969,7 +17009,7 @@ const ApplicationForm = ({
                               value={
                                 JSON.parse(
                                   finalSuretyDetails?.final_settlement_value ||
-                                    "{}"
+                                    "{}",
                                 )?.chit_id || ""
                               }
                               disabled
@@ -16984,7 +17024,7 @@ const ApplicationForm = ({
                               value={
                                 JSON.parse(
                                   finalSuretyDetails?.final_settlement_value ||
-                                    "{}"
+                                    "{}",
                                 )?.lot_no || ""
                               }
                               disabled
@@ -17000,7 +17040,7 @@ const ApplicationForm = ({
                               value={
                                 JSON.parse(
                                   finalSuretyDetails?.final_settlement_value ||
-                                    "{}"
+                                    "{}",
                                 )?.future_dues || ""
                               }
                               onChange={handleChangeFinalSurety}
@@ -17014,7 +17054,7 @@ const ApplicationForm = ({
                               value={
                                 JSON.parse(
                                   finalSuretyDetails?.final_settlement_value ||
-                                    "{}"
+                                    "{}",
                                 )?.termination_date || ""
                               }
                               onChange={handleChangeFinalSurety}
@@ -17029,7 +17069,7 @@ const ApplicationForm = ({
                               value={
                                 JSON.parse(
                                   finalSuretyDetails?.final_settlement_value ||
-                                    "{}"
+                                    "{}",
                                 )?.remaining_duration || ""
                               }
                               onChange={handleChangeFinalSurety}
@@ -17063,7 +17103,7 @@ const ApplicationForm = ({
                               checked={
                                 !!JSON.parse(
                                   finalSuretyDetails?.final_settlement_value ||
-                                    "{}"
+                                    "{}",
                                 )?.other_settlement
                               }
                               name={"other_settlement"}
@@ -17081,7 +17121,7 @@ const ApplicationForm = ({
                             />
                           </Grid>
                           {JSON.parse(
-                            finalSuretyDetails?.final_settlement_value || "{}"
+                            finalSuretyDetails?.final_settlement_value || "{}",
                           )?.other_settlement === true && (
                             <Grid
                               container
@@ -17099,7 +17139,7 @@ const ApplicationForm = ({
                                   value={
                                     JSON.parse(
                                       finalSuretyDetails?.final_settlement_value ||
-                                        "{}"
+                                        "{}",
                                     )?.other_chit_id || ""
                                   }
                                   onChange={handleChangeFinalSurety}
@@ -17115,7 +17155,7 @@ const ApplicationForm = ({
                                   value={
                                     JSON.parse(
                                       finalSuretyDetails?.final_settlement_value ||
-                                        "{}"
+                                        "{}",
                                     )?.other_full_name || ""
                                   }
                                   onChange={handleChangeFinalSurety}
@@ -17130,7 +17170,7 @@ const ApplicationForm = ({
                                   value={
                                     JSON.parse(
                                       finalSuretyDetails?.final_settlement_value ||
-                                        "{}"
+                                        "{}",
                                     )?.other_settlement_amt || ""
                                   }
                                   onChange={handleChangeFinalSurety}
@@ -17148,7 +17188,7 @@ const ApplicationForm = ({
                               value={
                                 JSON.parse(
                                   finalSuretyDetails?.final_settlement_value ||
-                                    "{}"
+                                    "{}",
                                 )?.final_surety_comment || ""
                               }
                               onChange={handleChangeFinalSurety}
@@ -17165,7 +17205,7 @@ const ApplicationForm = ({
                               data={local.otherstype}
                               name={"other_surety_type"}
                               value={Helpers.transformString(
-                                finalSuretyDetails?.other_surety_type
+                                finalSuretyDetails?.other_surety_type,
                               )}
                               onChange={handleChangeFinalSurety}
                             />
@@ -17181,7 +17221,7 @@ const ApplicationForm = ({
                                   value={
                                     JSON.parse(
                                       finalSuretyDetails?.bank_guarantee_value ||
-                                        "{}"
+                                        "{}",
                                     )?.bank_name || ""
                                   }
                                   onChange={handleChangeFinalSurety}
@@ -17196,7 +17236,7 @@ const ApplicationForm = ({
                                   value={
                                     JSON.parse(
                                       finalSuretyDetails?.bank_guarantee_value ||
-                                        "{}"
+                                        "{}",
                                     )?.bank_guarantee_no || ""
                                   }
                                   onChange={handleChangeFinalSurety}
@@ -17211,7 +17251,7 @@ const ApplicationForm = ({
                                   value={
                                     JSON.parse(
                                       finalSuretyDetails?.bank_guarantee_value ||
-                                        "{}"
+                                        "{}",
                                     )?.bank_guarantee_amt || ""
                                   }
                                   onChange={handleChangeFinalSurety}
@@ -17226,7 +17266,7 @@ const ApplicationForm = ({
                                   value={
                                     JSON.parse(
                                       finalSuretyDetails?.bank_guarantee_value ||
-                                        "{}"
+                                        "{}",
                                     )?.issue_date || ""
                                   }
                                   onChange={handleChangeFinalSurety}
@@ -17240,7 +17280,7 @@ const ApplicationForm = ({
                                   value={
                                     JSON.parse(
                                       finalSuretyDetails?.bank_guarantee_value ||
-                                        "{}"
+                                        "{}",
                                     )?.valid_date || ""
                                   }
                                   onChange={handleChangeFinalSurety}
@@ -17255,7 +17295,7 @@ const ApplicationForm = ({
                                   value={
                                     JSON.parse(
                                       finalSuretyDetails?.bank_guarantee_value ||
-                                        "{}"
+                                        "{}",
                                     )?.final_surety_comment || ""
                                   }
                                   onChange={handleChangeFinalSurety}
@@ -17274,7 +17314,7 @@ const ApplicationForm = ({
                                   value={
                                     JSON.parse(
                                       finalSuretyDetails?.gold_guarantee_value ||
-                                        "{}"
+                                        "{}",
                                     )?.total_weight || ""
                                   }
                                   onChange={handleChangeFinalSurety}
@@ -17289,7 +17329,7 @@ const ApplicationForm = ({
                                   value={
                                     JSON.parse(
                                       finalSuretyDetails?.gold_guarantee_value ||
-                                        "{}"
+                                        "{}",
                                     )?.valuation_amt || ""
                                   }
                                   onChange={handleChangeFinalSurety}
@@ -17305,7 +17345,7 @@ const ApplicationForm = ({
                                   value={
                                     JSON.parse(
                                       finalSuretyDetails?.gold_guarantee_value ||
-                                        "{}"
+                                        "{}",
                                     )?.locker_location || ""
                                   }
                                   onChange={handleChangeFinalSurety}
@@ -17322,7 +17362,7 @@ const ApplicationForm = ({
                                   value={
                                     JSON.parse(
                                       finalSuretyDetails?.gold_guarantee_value ||
-                                        "{}"
+                                        "{}",
                                     )?.no_of_item || ""
                                   }
                                   onChange={handleChangeFinalSurety}
@@ -17358,7 +17398,7 @@ const ApplicationForm = ({
                                         handleSuretyupdateChange(
                                           index,
                                           "item_name",
-                                          e.target.value
+                                          e.target.value,
                                         )
                                       }
                                     />
@@ -17380,7 +17420,7 @@ const ApplicationForm = ({
                                         handleSuretyupdateChange(
                                           index,
                                           "item_weight",
-                                          e.target.value
+                                          e.target.value,
                                         )
                                       }
                                     />
@@ -17396,7 +17436,7 @@ const ApplicationForm = ({
                                   value={
                                     JSON.parse(
                                       finalSuretyDetails?.gold_guarantee_value ||
-                                        "{}"
+                                        "{}",
                                     )?.final_surety_comment || ""
                                   }
                                   onChange={handleChangeFinalSurety}
@@ -17415,7 +17455,7 @@ const ApplicationForm = ({
                                   value={
                                     JSON.parse(
                                       finalSuretyDetails?.sip_guarantee_value ||
-                                        "{}"
+                                        "{}",
                                     )?.bank_name || ""
                                   }
                                   onChange={handleChangeFinalSurety}
@@ -17430,7 +17470,7 @@ const ApplicationForm = ({
                                   value={
                                     JSON.parse(
                                       finalSuretyDetails?.sip_guarantee_value ||
-                                        "{}"
+                                        "{}",
                                     )?.issued_date || ""
                                   }
                                   onChange={handleChangeFinalSurety}
@@ -17444,7 +17484,7 @@ const ApplicationForm = ({
                                   value={
                                     JSON.parse(
                                       finalSuretyDetails?.sip_guarantee_value ||
-                                        "{}"
+                                        "{}",
                                     )?.valid_date || ""
                                   }
                                   onChange={handleChangeFinalSurety}
@@ -17458,7 +17498,7 @@ const ApplicationForm = ({
                                   value={
                                     JSON.parse(
                                       finalSuretyDetails?.sip_guarantee_value ||
-                                        "{}"
+                                        "{}",
                                     )?.prize_amount || ""
                                   }
                                   onChange={handleChangeFinalSurety}
@@ -17474,7 +17514,7 @@ const ApplicationForm = ({
                                   value={
                                     JSON.parse(
                                       finalSuretyDetails?.sip_guarantee_value ||
-                                        "{}"
+                                        "{}",
                                     )?.guarantee_amount || ""
                                   }
                                   onChange={handleChangeFinalSurety}
@@ -17490,7 +17530,7 @@ const ApplicationForm = ({
                                   value={
                                     JSON.parse(
                                       finalSuretyDetails?.sip_guarantee_value ||
-                                        "{}"
+                                        "{}",
                                     )?.guarantee_no || ""
                                   }
                                   onChange={handleChangeFinalSurety}
@@ -17506,7 +17546,7 @@ const ApplicationForm = ({
                                   value={
                                     JSON.parse(
                                       finalSuretyDetails?.sip_guarantee_value ||
-                                        "{}"
+                                        "{}",
                                     )?.no_of_split_guarantee || ""
                                   }
                                   onChange={handleChangeFinalSurety}
@@ -17542,7 +17582,7 @@ const ApplicationForm = ({
                                         handleSuretyupdateChange(
                                           index,
                                           "split_guarantee_no",
-                                          e.target.value
+                                          e.target.value,
                                         )
                                       }
                                     />
@@ -17564,7 +17604,7 @@ const ApplicationForm = ({
                                         handleSuretyupdateChange(
                                           index,
                                           "split_amt",
-                                          e.target.value
+                                          e.target.value,
                                         )
                                       }
                                     />
@@ -17586,7 +17626,7 @@ const ApplicationForm = ({
                                         handleSuretyupdateChange(
                                           index,
                                           "maturity_amt",
-                                          e.target.value
+                                          e.target.value,
                                         )
                                       }
                                     />
@@ -17606,7 +17646,7 @@ const ApplicationForm = ({
                                         handleSuretyupdateChange(
                                           index,
                                           "maturity_date",
-                                          e.target.value
+                                          e.target.value,
                                         )
                                       }
                                     />
@@ -17621,7 +17661,7 @@ const ApplicationForm = ({
                                   value={
                                     JSON.parse(
                                       finalSuretyDetails?.sip_guarantee_value ||
-                                        "{}"
+                                        "{}",
                                     )?.amt_paid_to_sub || ""
                                   }
                                   onChange={handleChangeFinalSurety}
@@ -17636,7 +17676,7 @@ const ApplicationForm = ({
                                   value={
                                     JSON.parse(
                                       finalSuretyDetails?.sip_guarantee_value ||
-                                        "{}"
+                                        "{}",
                                     )?.sep_deposit_amt || ""
                                   }
                                   onChange={handleChangeFinalSurety}
@@ -17652,7 +17692,7 @@ const ApplicationForm = ({
                                   value={
                                     JSON.parse(
                                       finalSuretyDetails?.sip_guarantee_value ||
-                                        "{}"
+                                        "{}",
                                     )?.sep_deposit_no || ""
                                   }
                                   onChange={handleChangeFinalSurety}
@@ -17668,7 +17708,7 @@ const ApplicationForm = ({
                                   value={
                                     JSON.parse(
                                       finalSuretyDetails?.sip_guarantee_value ||
-                                        "{}"
+                                        "{}",
                                     )?.sep_maturity_amt || ""
                                   }
                                   onChange={handleChangeFinalSurety}
@@ -17682,7 +17722,7 @@ const ApplicationForm = ({
                                   value={
                                     JSON.parse(
                                       finalSuretyDetails?.sip_guarantee_value ||
-                                        "{}"
+                                        "{}",
                                     )?.sep_deposit_maturity_date || ""
                                   }
                                   onChange={handleChangeFinalSurety}
@@ -17696,7 +17736,7 @@ const ApplicationForm = ({
                                   value={
                                     JSON.parse(
                                       finalSuretyDetails?.sip_guarantee_value ||
-                                        "{}"
+                                        "{}",
                                     )?.interest_rate || ""
                                   }
                                   onChange={handleChangeFinalSurety}
@@ -17713,7 +17753,7 @@ const ApplicationForm = ({
                                   value={
                                     JSON.parse(
                                       finalSuretyDetails?.sip_guarantee_value ||
-                                        "{}"
+                                        "{}",
                                     )?.final_surety_comment || ""
                                   }
                                   onChange={handleChangeFinalSurety}
@@ -17732,7 +17772,7 @@ const ApplicationForm = ({
                                   value={
                                     JSON.parse(
                                       finalSuretyDetails?.lic_policy_value ||
-                                        "{}"
+                                        "{}",
                                     )?.no_of_policy || ""
                                   }
                                   onChange={handleChangeFinalSurety}
@@ -17768,7 +17808,7 @@ const ApplicationForm = ({
                                         handleSuretyupdateChange(
                                           index,
                                           "policy_holder_name",
-                                          e.target.value
+                                          e.target.value,
                                         )
                                       }
                                     />
@@ -17790,7 +17830,7 @@ const ApplicationForm = ({
                                         handleSuretyupdateChange(
                                           index,
                                           "policy_no",
-                                          e.target.value
+                                          e.target.value,
                                         )
                                       }
                                     />
@@ -17812,7 +17852,7 @@ const ApplicationForm = ({
                                         handleSuretyupdateChange(
                                           index,
                                           "policy_registration_no",
-                                          e.target.value
+                                          e.target.value,
                                         )
                                       }
                                     />
@@ -17832,7 +17872,7 @@ const ApplicationForm = ({
                                         handleSuretyupdateChange(
                                           index,
                                           "registration_date",
-                                          e.target.value
+                                          e.target.value,
                                         )
                                       }
                                     />
@@ -17854,7 +17894,7 @@ const ApplicationForm = ({
                                         handleSuretyupdateChange(
                                           index,
                                           "surrender_value",
-                                          e.target.value
+                                          e.target.value,
                                         )
                                       }
                                     />
@@ -17870,7 +17910,7 @@ const ApplicationForm = ({
                                   value={
                                     JSON.parse(
                                       finalSuretyDetails?.lic_policy_value ||
-                                        "{}"
+                                        "{}",
                                     )?.final_surety_comment || ""
                                   }
                                   onChange={handleChangeFinalSurety}
@@ -17889,7 +17929,7 @@ const ApplicationForm = ({
                                 value={
                                   JSON.parse(
                                     finalSuretyDetails?.own_signature_value ||
-                                      "{}"
+                                      "{}",
                                   )?.final_surety_comment || ""
                                 }
                                 onChange={handleChangeFinalSurety}
@@ -18213,7 +18253,7 @@ const ApplicationForm = ({
                                     />
                                   </Grid>
                                   {Array.isArray(
-                                    editApplication?.[label.key]
+                                    editApplication?.[label.key],
                                   ) &&
                                     editApplication?.[label.key]?.length >
                                       0 && (
@@ -18230,7 +18270,7 @@ const ApplicationForm = ({
                                           text="View"
                                           onClick={() =>
                                             handlePreview(
-                                              editApplication[label.key]
+                                              editApplication[label.key],
                                             )
                                           }
                                         />
@@ -18301,15 +18341,15 @@ const ApplicationForm = ({
                     modalConfig.type === "pay"
                       ? "PaymentEntryCreation"
                       : ["md", "ceo"].includes(modalConfig.type)
-                      ? "ceo_consent_form"
-                      : null
+                        ? "ceo_consent_form"
+                        : null
                   }
                   title={
                     modalConfig.type === "pay"
                       ? "Payment Entry"
                       : modalConfig.type === "md"
-                      ? "Approval Form"
-                      : "MD Approval Form"
+                        ? "Approval Form"
+                        : "MD Approval Form"
                   }
                   open={modalConfig.open}
                   key={modalConfig.open ? "open" : "closed"}
@@ -18320,17 +18360,17 @@ const ApplicationForm = ({
                     modalConfig.type === "ceo1"
                       ? handleFormSubmit
                       : modalConfig.type === "pay"
-                      ? handlePaySubmit
-                      : undefined
+                        ? handlePaySubmit
+                        : undefined
                   }
                   selectedData={
                     modalConfig.type === "ceo1"
                       ? selectedSeries
                       : modalConfig.type === "pay"
-                      ? editApplication[0]
-                      : modalConfig.type === "md"
-                      ? [editApplication, showWinnerDetails]
-                      : editApplication
+                        ? editApplication[0]
+                        : modalConfig.type === "md"
+                          ? [editApplication, showWinnerDetails]
+                          : editApplication
                   }
                   label={modalConfig.type === "md" ? "Payment" : "Application"}
                 />
@@ -18466,8 +18506,8 @@ const ApplicationForm = ({
                           selected == "lawyer_details"
                             ? "Submit"
                             : selected == "case_document_details"
-                            ? "Update"
-                            : "Save"
+                              ? "Update"
+                              : "Save"
                         }
                         onClick={() =>
                           handleConfiguration(configrationText, currentIndex)
