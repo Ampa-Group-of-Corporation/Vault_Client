@@ -1,7 +1,6 @@
 import axios from "axios"
  
-const baseUrl= 'http://192.168.1.4:8085/'
-// const baseUrl= 'https://5231bc6f2ddc.ngrok-free.app/'
+const baseUrl= process.env.REACT_APP_BASE_URL
  const instance=axios.create({
   baseURL:baseUrl,
   headers:{

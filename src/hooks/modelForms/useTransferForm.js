@@ -132,14 +132,22 @@ export function useTransferForm({
           0
         );
 
-        const partiallyPaidAmount = validInstallments.reduce(
-          (total, inst) =>
+        const partiallyPaidAmount = validInstallments.reduce((total, inst) => {
+          if (
             inst.ins_paid !== "paid" &&
-            Number(inst.ins_actual_due) !== Number(inst.ins_due)
-              ? total + Number(inst.ins_due || 0)
-              : total,
-          0
-        );
+            Array.isArray(inst.partial_payment) &&
+            inst.partial_payment.length > 0
+          ) {
+            return (
+              total +
+              inst.partial_payment.reduce(
+                (sum, p) => sum + Number(p.amount_paid || 0),
+                0
+              )
+            );
+          }
+          return total;
+        }, 0);
 
         const totalCollectedAmount = fullyPaidAmount + partiallyPaidAmount;
         const remainingAmount = Number(chitAmount || 0) - totalCollectedAmount;

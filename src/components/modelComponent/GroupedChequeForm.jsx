@@ -33,7 +33,6 @@ function GroupedChequeForm({
     id: `${item.branch_id}`,
     name: `${item.branch}`,
   }));
-  console.log(selectedData, "selected data");
   return (
     <>
       <Box

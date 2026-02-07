@@ -89,89 +89,92 @@ export function useSuitRemovalForm({
     }
 
     if (name === "full_name") {
-      const selectedMember = removalData.find(
-        (member) => member.name === value
+      const selectedChitId = removalQuery.chit_id;
+      const selectedApplicantName = value;
+      const user_name = selectedApplicantName.split("(")[0].trim();
+      const code = selectedApplicantName.match(/\(([^)]+)\)/)?.[1] || "";
+
+      if (!selectedChitId) {
+        setRemovalQuery((prev) => ({
+          ...prev,
+          full_name: user_name,
+        }));
+        return;
+      }
+
+      const filteredApplication = applications.find(
+        (application) =>
+          application.chit_id?.toLowerCase() ===
+            selectedChitId?.toLowerCase() &&
+          application.lot_no?.toLowerCase() === code?.toLowerCase() &&
+          application.app_first_approval === true &&
+          application.app_final_approval === true
       );
 
-      if (selectedMember) {
-        const filteredApplication = applications.find(
-          (application) =>
-            application.full_name === selectedMember.name.split(" (")[0] &&
-            application.lot_no ===
-              selectedMember.name.split(" (")[1]?.replace(")", "") &&
-            application.app_first_approval === true &&
-            application.app_final_approval === true
+      if (filteredApplication) {
+        const chitAmount = Helpers.convertValue(filteredApplication.chit_id);
+
+        const receivedAmount = filteredApplication?.installment_dues?.reduce(
+          (sum, item) =>
+            item.ins_paid === "paid" ? sum + (Number(item.ins_due) || 0) : sum,
+          0
+        );
+        const remainingAmount = filteredApplication?.installment_dues?.reduce(
+          (sum, item) =>
+            item.ins_paid === "unpaid"
+              ? sum + (Number(item.ins_due) || 0)
+              : sum,
+          0
         );
 
-        if (filteredApplication) {
-          const chitAmount = Helpers.convertValue(filteredApplication.chit_id);
+        const duration =
+          filteredApplication?.installment_dues?.length === 0
+            ? 0
+            : filteredApplication?.installment_dues?.length - 1;
 
-          const receivedAmount = filteredApplication?.installment_dues?.reduce(
-            (sum, item) =>
-              item.ins_paid === "paid"
-                ? sum + (Number(item.ins_due) || 0)
-                : sum,
-            0
-          );
+        const latestPaidIns = filteredApplication?.installment_dues
+          ?.filter((item) => {
+            if (item?.ins_paid === "paid") {
+              const isTransferred = dropDownData[1]?.data?.data?.some(
+                (transferItem) => transferItem.latest_paid_insNo === item.ins_no
+              );
+              return !isTransferred;
+            }
+            return false;
+          })
+          ?.sort((a, b) => b.ins_no - a.ins_no)
+          ?.shift();
 
-          const remainingAmount = filteredApplication?.installment_dues?.reduce(
-            (sum, item) =>
-              item.ins_paid === "unpaid"
-                ? sum + (Number(item.ins_due) || 0)
-                : sum,
-            0
-          );
+        // ========== PENALTY CALCULATIONS ==========
 
-          const duration =
-            filteredApplication?.installment_dues?.length === 0
-              ? 0
-              : filteredApplication?.installment_dues?.length - 1;
+        // 1. Penalty Amount = 1% of Chit Amount
+        const penaltyAmount = Math.round(chitAmount * 0.01);
 
-          const latestPaidIns = filteredApplication?.installment_dues
-            ?.filter((item) => {
-              if (item?.ins_paid === "paid") {
-                const isTransferred = dropDownData[1]?.data?.data?.some(
-                  (transferItem) =>
-                    transferItem.latest_paid_insNo === item.ins_no
-                );
-                return !isTransferred;
-              }
-              return false;
-            })
-            ?.sort((a, b) => b.ins_no - a.ins_no)
-            ?.shift();
+        // 2. GST Penalty = 18% of Penalty Amount
+        const gstPenalty = Math.round(penaltyAmount * 0.18);
 
-          // ========== PENALTY CALCULATIONS ==========
+        // 3. Penalty Charges = Penalty Amount + GST Penalty
+        const penaltyCharges = penaltyAmount + gstPenalty;
 
-          // 1. Penalty Amount = 1% of Chit Amount
-          const penaltyAmount = Math.round(chitAmount * 0.01);
+        // 4. Settlement Amount = Received Amount - Penalty Charges
+        const settlementAmount = receivedAmount - penaltyCharges;
 
-          // 2. GST Penalty = 18% of Penalty Amount
-          const gstPenalty = Math.round(penaltyAmount * 0.18);
-
-          // 3. Penalty Charges = Penalty Amount + GST Penalty
-          const penaltyCharges = penaltyAmount + gstPenalty;
-
-          // 4. Settlement Amount = Received Amount - Penalty Charges
-          const settlementAmount = receivedAmount - penaltyCharges;
-
-          setRemovalQuery((prev) => ({
-            ...prev,
-            full_name: value,
-            lot_no: filteredApplication.lot_no,
-            amount: chitAmount,
-            received_amount: receivedAmount,
-            remaining_amount: remainingAmount,
-            duration: duration,
-            applicant_id: filteredApplication.applicant_id,
-            latest_paid_insNo: latestPaidIns?.ins_no,
-            penalty_amount: penaltyAmount,
-            gst_penalty: gstPenalty,
-            penalty_charges: penaltyCharges,
-            settlement_amount: settlementAmount,
-            remaining_duration: filteredApplication?.remaining_duration,
-          }));
-        }
+        setRemovalQuery((prev) => ({
+          ...prev,
+          full_name: value,
+          lot_no: filteredApplication.lot_no,
+          amount: chitAmount,
+          received_amount: receivedAmount,
+          remaining_amount: remainingAmount,
+          duration: duration,
+          applicant_id: filteredApplication.applicant_id,
+          latest_paid_insNo: latestPaidIns?.ins_no,
+          penalty_amount: penaltyAmount,
+          gst_penalty: gstPenalty,
+          penalty_charges: penaltyCharges,
+          settlement_amount: settlementAmount,
+          remaining_duration: filteredApplication?.remaining_duration,
+        }));
       }
     }
   };
