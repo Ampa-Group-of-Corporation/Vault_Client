@@ -477,3 +477,22 @@ body {
   white-space: nowrap;
   font-size: 12px;
 }
+
+.compact-swal {
+  padding: 1rem !important;
+  width: 28em !important;
+  height: auto !important;
+}
+
+.compact-swal p {
+  margin: 4px 0 !important;
+}
+.compact-swal .swal2-title {
+  font-size: 1.2rem !important;
+}
+.wide-swal {
+  width: 650px !important;
+}
+.wide-swal .swal2-title {
+  font-size: 1.5rem !important;
+}

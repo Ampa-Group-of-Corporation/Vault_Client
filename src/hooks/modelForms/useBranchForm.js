@@ -163,14 +163,13 @@ export function useBranchForm({ onClose, role, dropDownData, selectedData }) {
     ]);
   };
 
-
   const deleteBankField = async (item) => {
     if (bankFields.length === 1) {
       toast.error("At least one bank detail required.");
       return;
     }
 
-    if (bankFields.length === 1) {
+    if (!item.bank_name && !item.bank_account_no) {
       setBankFields((prev) => prev.filter((b) => b.id !== item.id));
       return;
     }

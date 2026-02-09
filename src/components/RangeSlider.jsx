@@ -53,17 +53,17 @@ export default function RangeSlider({
   onChange,
   rangeLabel,
   rangeStyle,
-  sliderValue = [0, 35],
+  sliderValue = [0, 100],
 }) {
   const [value, setValue] = useState(sliderValue);
-
+  
   useEffect(() => {
     setValue(sliderValue);
   }, [sliderValue]);
 
   const handleSliderChange = (event, newValue) => {
-    const minVal = Math.max(0, Math.min(newValue[0], 35));
-    const maxVal = Math.max(0, Math.min(newValue[1], 35));
+    const minVal = Math.max(0, Math.min(newValue[0], 100));
+    const maxVal = Math.max(0, Math.min(newValue[1], 100));
 
     const fixedValue = [minVal, maxVal];
     setValue(fixedValue);
@@ -84,7 +84,7 @@ export default function RangeSlider({
         <Grid xl={6} lg={6} md={6} sm={6} xs={12}>
           <IOSSlider
             value={value}
-            min={0}
+            min={5}
             max={100}
             onChange={handleSliderChange}
             valueLabelDisplay="auto"
@@ -112,7 +112,7 @@ export default function RangeSlider({
                 marginLeft: "-35px",
               }}
             >
-              0%
+              5%
             </h2>
             <h2
               style={{
@@ -144,7 +144,7 @@ export default function RangeSlider({
               placeholder="Min"
               size="small"
               value={value[0] === null ? "" : value[0]} // stays empty until typed
-              inputProps={{ min: 0, max: value[1] || 35 }}
+              inputProps={{ min: 0, max: value[1] || 100 }}
               onChange={(e) => {
                 let newMin =
                   e.target.value === "" ? null : parseInt(e.target.value);
@@ -203,7 +203,7 @@ export default function RangeSlider({
               value={value[1] === null ? "" : value[1]}
               inputProps={{
                 min: value[0] !== null,
-                max: 35,
+                max: 100,
               }}
               onChange={(e) => {
                 let newMax =
@@ -212,8 +212,8 @@ export default function RangeSlider({
                 if (newMax !== null) {
                   if (isNaN(newMax)) newMax = null;
                   else if (value[0] !== null && newMax <= value[0]) {
-                  } else if (newMax > 35) {
-                    newMax = 35;
+                  } else if (newMax > 100) {
+                    newMax = 100;
                   }
                 }
 
@@ -227,7 +227,7 @@ export default function RangeSlider({
                 borderRadius: "4px",
                 "& .MuiOutlinedInput-root": {
                   height: "30px",
-                  width: "65px",
+                  width: "70px",
                   padding: 0.7,
                   marginTop: "10px",
                   marginLeft: "2px",

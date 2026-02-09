@@ -146,7 +146,7 @@ const FileUpload = ({
     "Voter ID": "voter_id",
     "Smart Card": "smart_card",
     "Signature Img*": "signature",
-    Passport: "passport",
+    "Passport": "passport",
     "Registration Document": "registration_doc",
     "PSO Document": "pso_doc",
     "Others Document": "others_document",
@@ -154,6 +154,7 @@ const FileUpload = ({
     "Document Upload": "document_upload",
     "GST Document": "gst_doc",
     "Upload File": "documant_file",
+    "Removal Document": "removal_doc",
   };
   return (
     <Grid container spacing={3} justifyContent="center">

@@ -1,5 +1,4 @@
 export const generateArrearsMembersTemplate = (data, formData) => {
-  // const MfcLogo = "../../assets/Images/logo-mfc.png";
   const formatDate = (dateStr) => {
     if (!dateStr) return "-";
     const date = new Date(dateStr);
@@ -8,6 +7,7 @@ export const generateArrearsMembersTemplate = (data, formData) => {
       date.getMonth() + 1
     ).padStart(2, "0")}-${date.getFullYear()}`;
   };
+
   return `
   <html>
   <head>
@@ -18,20 +18,37 @@ export const generateArrearsMembersTemplate = (data, formData) => {
     <style>
       body {
         font-family: Arial, sans-serif;
-        background: #fff;
+        background: #f2f4f7;   /* contrast for shadow */
         margin: 0;
-        padding: 10px 20px;
+        padding: 0;
+      }
+
+      /* PAGE SHADOW */
+      .page-wrapper {
+        display: flex;
+        justify-content: center;
+        padding: 20px 0;
+      }
+      .section-title { 
+        background-color: #eceff1;
+        font-size: 14px;
+        font-weight: bold;
+        padding: 8px; 
+        text-align: center;
+        margin-top: 10px; 
+        }
+      .page-box {
+        width: 80%;
+        background: #fff;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+        border-radius: 6px;
+        padding: 20px;
       }
 
       /* HEADER */
       .header-container {
         text-align: center;
         margin-bottom: 10px;
-      }
-
-      .header-container img {
-        width: 90px;
-        max-width: 100%;
       }
 
       .header-container h2 {
@@ -53,14 +70,9 @@ export const generateArrearsMembersTemplate = (data, formData) => {
         line-height: 1.4;
       }
 
-      h2.section {
-        text-align: center;
-      }
-
-      /* META INFO */
       .meta-info {
         font-size: 14px;
-        margin: 12px 0;
+        margin: 1px 0;
       }
 
       .meta-info strong {
@@ -68,58 +80,29 @@ export const generateArrearsMembersTemplate = (data, formData) => {
         width: 90px;
       }
 
-      /* TABLE WRAPPER FOR RESPONSIVE */
-      .table-container {
-        width: 100%;
-        overflow-x: auto;
-        margin-top: 10px;
-      }
-        .section-title {
-        background-color: #eceff1;
-        font-size: 14px;
-        font-weight: bold;
-        padding: 8px;
-        text-align: center;
-        margin-top: 10px;
-      }
+      /* TABLE */
       table {
         width: 100%;
         border-collapse: collapse;
         font-size: 12px;
-        min-width: 600px;
+        margin-top: 10px;
       }
 
       th, td {
         border: 1px solid #888;
         padding: 8px;
         text-align: center;
-        word-wrap: break-word;
       }
 
       th {
         background-color: #d0d7db;
       }
 
-      /* MOBILE RESPONSIVE */
+      /* MOBILE */
       @media (max-width: 600px) {
-        body {
-          padding: 10px;
-        }
-
-        .header-container img {
-          width: 65px;
-        }
-
-        .header-container h2 {
-          font-size: 16px;
-        }
-
-        .header-container p {
-          font-size: 11px;
-        }
-
-        .meta-info {
-          font-size: 12px;
+        .page-box {
+          width: 95%;
+          padding: 15px;
         }
 
         table {
@@ -129,61 +112,61 @@ export const generateArrearsMembersTemplate = (data, formData) => {
         th, td {
           padding: 5px;
         }
-
-        table {
-          min-width: 500px;
-        }
       }
     </style>
   </head>
 
   <body>
-    <div class="header-container">
-      <h2>THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED</h2>
-      <p>13 - A1, Cutchery Road, MAYILADUTURAI - 609 001, Tamil Nadu</p>
-    </div>
+    <div class="page-wrapper">
+      <div class="page-box">
 
-    <div class="rule">
-      LEDGER TO BE MAINTAINED UNDER SECTION 23 OF THE CHIT FUNDS ACT 1982 (ACT 40/82)
-      AND RULES 25 OF THE TAMILNADU CHIT FUNDS RULES 1984 / PUDUCHERRY CHIT FUNDS RULES
-    </div>
+        <div class="header-container">
+          <h2>THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED</h2>
+          <p>13 - A1, Cutchery Road, MAYILADUTURAI - 609 001, Tamil Nadu</p>
+        </div>
 
-    <h2 class="section-title">Arrears Members List</h2>
+        <div class="rule">
+          LEDGER TO BE MAINTAINED UNDER SECTION 23 OF THE CHIT FUNDS ACT 1982 (ACT 40/82)
+          AND RULES 25 OF THE TAMILNADU CHIT FUNDS RULES 1984 / PUDUCHERRY CHIT FUNDS RULES
+        </div>
 
-    <div class="meta-info">
-      <p><strong>Branch:</strong> ${formData.branch}</p>
-      <p><strong>From:</strong>${formatDate(formData.from_date)}</p>
-      <p><strong>To:</strong> ${formatDate(formData.to_date)}</p>
-    </div>
+        <h2 class="section-title">Arrears Members List</h2>
 
-    <div class="table-container">
-      <table>
-        <thead>
-          <tr>
-            <th>Chit ID</th>
-            <th>Branch</th>
-            <th>Applicant ID</th>
-            <th>Full Name</th>
-            <th>Lot No</th>
-            <th>Total Amount Pending</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${data
-            .map(
-              (row) => `
-              <tr>
-                <td>${row.chit_id}</td>
-                <td>${row.branch}</td>
-                <td>${row.applicant_id}</td>
-                <td>${row.full_name}</td>
-                <td>${row.lot_no}</td>
-                <td>${row.total_pending_due}</td>
-              </tr>`
-            )
-            .join("")}
-        </tbody>
-      </table>
+        <div class="meta-info">
+          <p><strong>Branch:</strong> ${formData.branch}</p>
+          <p><strong>From Date:</strong> ${formatDate(formData.from_date)}</p>
+          <p><strong>To Date:</strong> ${formatDate(formData.to_date)}</p>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Chit ID</th>
+              <th>Branch</th>
+              <th>Applicant ID</th>
+              <th>Full Name</th>
+              <th>Lot No</th>
+              <th>Total Amount Pending</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${data
+              .map(
+                (row) => `
+                <tr>
+                  <td>${row.chit_id}</td>
+                  <td>${row.branch}</td>
+                  <td>${row.applicant_id}</td>
+                  <td>${row.full_name}</td>
+                  <td>${row.lot_no}</td>
+                  <td>${row.total_pending_due}</td>
+                </tr>`
+              )
+              .join("")}
+          </tbody>
+        </table>
+
+      </div>
     </div>
   </body>
   </html>

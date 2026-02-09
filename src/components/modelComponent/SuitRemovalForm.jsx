@@ -3,6 +3,9 @@ import DropDown from "../DropDown";
 import InputComponent from "../InputComponent";
 import TouchButton from "../Buttons/TouchButton";
 import TextAreaComponent from "../TextAreaComponent";
+import FileUpload from "../FileUpload";
+import { useState } from "react";
+import { FilePreview } from "../FilePreviewService";
 
 const SuitRemovalForm = ({
   values,
@@ -15,7 +18,17 @@ const SuitRemovalForm = ({
   onCancel,
   removalData,
   errors,
+  onFileChange,
 }) => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  const handlePreview = () => {
+    setIsOpen(true);
+  };
+
+  const closeModal = () => {
+    setIsOpen(false);
+  };
   const getButtonText = () => {
     const isDevRole = [
       "Assistant Manager-Suit & Recovery",
@@ -177,7 +190,7 @@ const SuitRemovalForm = ({
               label={"Penalty Amount"}
               isLabel
               name={"penalty_amount"}
-              value={values.penalty_amount || selectedData?.penalty_amount}
+              value={values.penalty_amount || selectedData?.penalty_amount || 0}
               disabled
             />
           </Grid>
@@ -187,7 +200,7 @@ const SuitRemovalForm = ({
               label={"GST Penalty Amount"}
               isLabel
               name={"gst_penalty"}
-              value={values.gst_penalty || selectedData?.gst_penalty}
+              value={values.gst_penalty || selectedData?.gst_penalty || 0}
               disabled
             />
           </Grid>
@@ -197,7 +210,9 @@ const SuitRemovalForm = ({
               label={"Penalty Charges"}
               isLabel
               name={"penalty_charges"}
-              value={values.penalty_charges || selectedData?.penalty_charges}
+              value={
+                values.penalty_charges || selectedData?.penalty_charges || 0
+              }
               disabled
             />
           </Grid>
@@ -206,13 +221,89 @@ const SuitRemovalForm = ({
               size={"small"}
               label={"Settlement Amount"}
               isLabel
-              name={"settlement_amount"}
+              name={"final_amount_to_pay"}
               value={
-                values.settlement_amount || selectedData?.settlement_amount
+                values.final_amount_to_pay ||
+                selectedData?.final_amount_to_pay ||
+                0
               }
               disabled
             />
           </Grid>
+          {selectedData.is_removed_member && (
+            <>
+              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    flexDirection: { xs: "column", sm: "row" },
+                    alignItems: { xs: "stretch", sm: "flex-end" },
+                    gap: 2,
+                  }}
+                >
+                  <InputComponent
+                    isLabel
+                    label="Removal Document"
+                    value={selectedData?.removal_doc || ""}
+                    size="small"
+                    disabled
+                    style={{
+                      flexGrow: 1,
+                      width: { xs: "100%", sm: "30rem" },
+                      maxWidth: "30rem",
+                    }}
+                  />
+
+                  <TouchButton
+                    text="Preview"
+                    onClick={handlePreview}
+                    sx={{ width: { xs: "100%", sm: "auto" } }}
+                  />
+                </Box>
+              </Grid>
+              {isOpen && (
+                <div
+                  style={{
+                    position: "fixed",
+                    top: 0,
+                    left: 0,
+                    width: "100%",
+                    height: "100%",
+                    background: "rgba(0,0,0,0.5)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    zIndex: 1000,
+                  }}
+                  onClick={closeModal}
+                >
+                  <div
+                    style={{
+                      padding: "10px",
+                      borderRadius: "2px",
+                      position: "relative",
+                    }}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {selectedData?.removal_doc?.map((file, index) => (
+                      <FilePreview key={index} fileUrl={file} />
+                    ))}
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+          {!selectedData?.is_removed_member && (
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <FileUpload
+                labels={["Removal Document"]}
+                data={values.removal_doc}
+                onFileChange={onFileChange}
+                formType="removal_doc"
+                errorText={errors.removal_doc}
+              />
+            </Grid>
+          )}
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
             <TextAreaComponent
               textAreaLabel={"Removal Reason"}

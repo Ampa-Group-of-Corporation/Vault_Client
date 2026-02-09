@@ -149,7 +149,7 @@ function GroupedChequeForm({
                     style={{
                       background: "#fff",
                       padding: "10px",
-                      borderRadius: "8px",
+                      borderRadius: "2px",
                       position: "relative",
                     }}
                     onClick={(e) => e.stopPropagation()}
@@ -157,7 +157,7 @@ function GroupedChequeForm({
                     <img
                       src={selectedData?.document_file}
                       alt="Preview"
-                      style={{ width: "500px", height: "auto" }}
+                      style={{ width: "150px", height: "auto" }}
                     />
                   </div>
                 </div>

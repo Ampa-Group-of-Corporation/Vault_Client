@@ -372,9 +372,6 @@ const generateHTMLContent = (chitData, page1BgBase64) => {
     `;
 };
 
-// ============================================
-// MAIN FUNCTION: Download PDF
-// ============================================
 export const ledgerReceiptPDF = async (chitData) => {
   try {
     const loadScript = (src) => {
@@ -446,22 +443,22 @@ export const ledgerReceiptPDF = async (chitData) => {
       const page = pages[i];
 
       const canvas = await window.html2canvas(page, {
-        scale: 2,
+        scale: 1.8,
         useCORS: true,
-        allowTaint: true,
+        // allowTaint: true,
         backgroundColor: "#ffffff",
         width: 1836,
         height: 892,
         logging: false,
       });
 
-      const imgData = canvas.toDataURL("image/png");
+      const imgData = canvas.toDataURL("image/jpeg", 0.82);
 
       if (i > 0) {
         pdf.addPage([1836, 892], "landscape");
       }
 
-      pdf.addImage(imgData, "PNG", 0, 0, 1836, 892);
+      pdf.addImage(imgData, "JPEG", 0, 0, 1836, 892, undefined, "FAST");
     }
 
     document.body.removeChild(iframe);
@@ -478,9 +475,6 @@ export const ledgerReceiptPDF = async (chitData) => {
   }
 };
 
-// ============================================
-// PREVIEW FUNCTION: Generate preview pages
-// ============================================
 export const generatePreviewPages = async (chitData) => {
   try {
     // Convert image to base64 (or use Cloudinary)

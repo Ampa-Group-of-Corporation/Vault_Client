@@ -63,11 +63,11 @@ const ModalComponent = ({
   label,
   previewPages,
   setShowPreview,
-  winnerList
+  winnerList,
 }) => {
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
-  const employee = cookies.get("emp_name")
+  const employee = cookies.get("emp_name");
   const [currentPageIndex, setCurrentPageIndex] = useState(0);
   const dashboardForm = useGroupForm({ onClose, role, selectedData });
   const bankForm = useBankForm({ onClose, dropDownData, role });
@@ -78,7 +78,7 @@ const ModalComponent = ({
     role,
     selectedData,
     dropDownData,
-    winnerList
+    winnerList,
   });
   const suitRemovalForm = useSuitRemovalForm({
     onClose,
@@ -87,7 +87,7 @@ const ModalComponent = ({
     onSubmit,
     selectedData,
     dropDownData,
-    winnerList
+    winnerList,
   });
   const dividendForm = useDividendForm({
     onClose,
@@ -114,8 +114,18 @@ const ModalComponent = ({
     label,
   });
   const brsForm = useBRSForm({ onClose, selectedData, role, onPrint });
-  const chargeColForm = useChargeColForm({ onClose, selectedData, role, onPrint});
-  const branchForm = useBranchForm({ onClose, dropDownData, role, selectedData });
+  const chargeColForm = useChargeColForm({
+    onClose,
+    selectedData,
+    role,
+    onPrint,
+  });
+  const branchForm = useBranchForm({
+    onClose,
+    dropDownData,
+    role,
+    selectedData,
+  });
   const attributeForm = useAttributeForm({
     onClose,
     role,
@@ -136,8 +146,8 @@ const ModalComponent = ({
   const groupedCheque = useGroupedChequeForm({
     employee,
     dropDownData,
-    onClose
-  })
+    onClose,
+  });
   const [chitId, setChitId] = useState("");
   const [chitDetails, setChitDetails] = useState(null);
   const [currentPage, setCurrentPage] = useState(0);
@@ -256,11 +266,12 @@ const ModalComponent = ({
         onCancel={suitRemovalForm.handleRemovalFormCancel}
         removalData={suitRemovalForm.removalData}
         errors={suitRemovalForm.errorValidation}
+        onFileChange={suitRemovalForm.handleFileChange}
       />
     );
-  }else if (selectedProp === "DividendCreation") {
+  } else if (selectedProp === "DividendCreation") {
     content = (
-     <DividendModalForm
+      <DividendModalForm
         values={dividendForm.dividendQuery}
         role={role}
         customHeight={customHeight}

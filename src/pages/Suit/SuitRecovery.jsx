@@ -32,6 +32,9 @@ const SuitRecovery = () => {
   const getAllSuitRecovery = useSelector((state) =>
     getResourceCode(state, "getAllFilingSuitCases")
   );
+  const getAllEmployees = useSelector((state) =>
+    getResourceCode(state, "getAllEmployees")
+  );
   const dispatch = useDispatch();
 
   const dummyRecoveryData = [
@@ -106,6 +109,12 @@ const SuitRecovery = () => {
   //   return chitMatch;
   // });
   useEffect(() => {
+    if (!getAllEmployees) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllEmployees" }));
+    }
+  }, [dispatch, getAllEmployees]);
+
+  useEffect(() => {
     if (!application) {
       dispatch(
         fetchDynamicResource({
@@ -148,6 +157,11 @@ const SuitRecovery = () => {
     console.log(rowData, "openApplicationModel");
   };
 
+  const allEmployee = getAllEmployees?.map((item, index) => ({
+    id: index,
+    name: item?.full_name,
+  }));
+  
   const arr = [
     {
       icon: (
@@ -337,6 +351,7 @@ const SuitRecovery = () => {
                 modalForm
                 selectedData={modelCreation}
                 closeModal={setModelCreation}
+                employeeList={allEmployee}
               />
             </Card>
           </Modal>
@@ -372,6 +387,7 @@ const SuitRecovery = () => {
                 modalForm
                 selectedData={selectedRowData}
                 closeModal={setModelUpdated}
+                employeeList={allEmployee}
               />
             </Card>
           </Modal>
