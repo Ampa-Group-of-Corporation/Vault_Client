@@ -32,6 +32,8 @@ const SuitRemoval = () => {
     (state) => state.resource.globalStore.getAllChits
   );
 
+  const getGroups = useSelector((state) => getResourceCode(state, "getGroups"));
+
   const winnerList = useSelector((state) =>
     getResourceCode(state, "allAuctionWinnerDetails")
   );
@@ -91,6 +93,27 @@ const SuitRemoval = () => {
     }
   }, [dispatch, getAllChits]);
 
+  useEffect(() => {
+    if (!getGroups) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getGroups",
+        })
+      );
+    }
+  }, [dispatch, getGroups]);
+
+
+  const startedGroups = useMemo(() => {
+    return (getGroups || [])
+      .filter((g) => g.active_status === "Started")
+      .map((g) => ({
+        name: g.chit_id,
+        value: g.chit_id,
+      }));
+  }, [getGroups]);
+
+
   const handleCurrentPage = (currentPage) => {
     setCurrentPage(currentPage);
   };
@@ -131,6 +154,7 @@ const SuitRemoval = () => {
       );
     }
   }, [dispatch, getRemoval.data.length > 0]);
+
 
   const RemovalApp = getRemoval?.data?.filter(
     (app) => app?.removal_status !== "Final Approval Approved"
@@ -206,6 +230,7 @@ const SuitRemoval = () => {
           },
           data: {
             removal_final_approval: true,
+            updated_by: role,
           },
         })
       );
@@ -307,7 +332,7 @@ const SuitRemoval = () => {
         selectedProp="suitRemovalCreation"
         width={"650px"}
         update={getRemoval}
-        dropDownData={getAllChits}
+        dropDownData={startedGroups}
         selectedData={selectedRemoval}
         winnerList={finalizedWinners}
       />
@@ -317,8 +342,8 @@ const SuitRemoval = () => {
             role === "General Manager-Individual"
               ? "Removal First Approval"
               : role === "Senior Manager-Individual"
-              ? "Removal Final Approval"
-              : null
+                ? "Removal Final Approval"
+                : null
           }
           open={selectedRemoval}
           onClose={() => setSelectedRemoval(false)}
@@ -326,8 +351,8 @@ const SuitRemoval = () => {
             role === "General Manager-Individual"
               ? handleFirstRemoval
               : role === "Senior Manager-Individual"
-              ? handleFinalRemoval
-              : null
+                ? handleFinalRemoval
+                : null
           }
           selectedProp="suitRemovalCreation"
           selectedData={selectedRemoval}

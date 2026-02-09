@@ -28,6 +28,11 @@ export function useSuitRemovalForm({
     remaining_duration: "",
     lot_no: "",
     removal_reason: "",
+    removal_doc: "",
+    penalty_amount: "",
+    gst_penalty: "",
+    penalty_charges: "",
+    final_amount_to_pay: "",
   };
   const [removalQuery, setRemovalQuery] = useState(initialSuitRemovalDetails);
   const [removalData, setRemovalData] = useState([]);
@@ -61,9 +66,11 @@ export function useSuitRemovalForm({
           application.chit_id?.toLowerCase() ===
             selectedChitId?.toLowerCase() &&
           application.app_first_approval === true &&
-          application.app_final_approval === true
+          application.app_final_approval === true &&
+          application.is_auction_winner === false
       );
-
+      console.log("filteredApplications..",filteredApplications);
+      
       const applicantOptions = filteredApplications?.map(
         (application, index) => ({
           id: index,
@@ -75,7 +82,7 @@ export function useSuitRemovalForm({
         winnerList?.map((w) => `${w.lot_no}::${w.chit_id}`) ?? []
       );
 
-      const filteredApplicants = applicantOptions.filter((item) => {
+      const filteredApplicants = applicantOptions?.filter((item) => {
         const lot = removeId(item.name);
         const key = `${lot}::${value}`;
         return !winnerKeys.has(key);
@@ -108,8 +115,9 @@ export function useSuitRemovalForm({
             selectedChitId?.toLowerCase() &&
           application.lot_no?.toLowerCase() === code?.toLowerCase() &&
           application.app_first_approval === true &&
-          application.app_final_approval === true
-      );
+          application.app_final_approval === true 
+      )
+      
 
       if (filteredApplication) {
         const chitAmount = Helpers.convertValue(filteredApplication.chit_id);
@@ -119,6 +127,7 @@ export function useSuitRemovalForm({
             item.ins_paid === "paid" ? sum + (Number(item.ins_due) || 0) : sum,
           0
         );
+
         const remainingAmount = filteredApplication?.installment_dues?.reduce(
           (sum, item) =>
             item.ins_paid === "unpaid"
@@ -172,10 +181,25 @@ export function useSuitRemovalForm({
           penalty_amount: penaltyAmount,
           gst_penalty: gstPenalty,
           penalty_charges: penaltyCharges,
-          settlement_amount: settlementAmount,
+          final_amount_to_pay: settlementAmount,
           remaining_duration: filteredApplication?.remaining_duration,
         }));
       }
+    }
+  };
+
+  const handleFileChange = (formType, key, file) => {
+    const updateState = (setStateFunction) => {
+      setStateFunction((prevData) => {
+        const updatedData = {
+          ...prevData,
+          [key]: file || null,
+        };
+        return updatedData;
+      });
+    };
+    if (formType === "removal_doc") {
+      updateState(setRemovalQuery);
     }
   };
 
@@ -186,11 +210,15 @@ export function useSuitRemovalForm({
       setErrorValidation(errorValidation);
       return;
     }
+    const finalData = Helpers.createFormData(removalQuery);
     try {
       const response = await dispatch(
         createDynamicResource({
           resourceType: "removeApplication",
-          data: removalQuery,
+          data: finalData,
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
         })
       );
       if (response?.payload?.data?.status === 200) {
@@ -233,6 +261,7 @@ export function useSuitRemovalForm({
     handleRemovalChange,
     handleFormSubmission,
     handleRemovalFormCancel,
+    handleFileChange,
     errorValidation,
   };
 }

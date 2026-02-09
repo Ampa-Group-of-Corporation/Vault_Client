@@ -122,7 +122,7 @@ const ReportForm = ({ modules }) => {
     ?.filter((item) => item.chit_id === formData.chit_id)
     .map((item) => ({
       id: item.applicant_id,
-      name: `${item.applicant_id}`,
+      name: `${item.applicant_id} - (${item.full_name})`,
     }));
 
   const nameList = useMemo(() => {
@@ -180,6 +180,58 @@ const ReportForm = ({ modules }) => {
     setSuccess("");
   };
 
+  // const handleExport = async () => {
+  //   setError("");
+  //   setSuccess("");
+  //   setLoading(true);
+
+  //   try {
+  //     const validation = ReportAPI.validateFormData(
+  //       subModules,
+  //       reportValue,
+  //       formData
+  //     );
+  //     if (!validation.isValid) {
+  //       setError(validation.errors.join(", "));
+  //       setLoading(false);
+  //       return;
+  //     }
+
+  //     const result = await ReportAPI.generateReport(
+  //       subModules,
+  //       reportValue,
+  //       formData,
+  //       formData.export_type || "PDF"
+  //     );
+
+  //     if (result.success) {
+  //       if (result.type === "file") {
+  //         if (
+  //           subModules === "Development" &&
+  //           reportValue === "Canvasser Report" &&
+  //           formData.export_type === "PDF"
+  //         ) {
+  //           setSuccess("PDF generated and downloaded successfully!");
+  //         } else {
+  //           ReportAPI.downloadFile(result.data.blob, result.data.filename);
+  //           setSuccess("Report generated and downloaded successfully!");
+  //         }
+  //       } else {
+  //         setSuccess("Report generated successfully!");
+  //       }
+  //     } else {
+  //       setError(result.error || "Failed to generate report");
+  //     }
+  //   } catch (error) {
+  //     setError("An unexpected error occurred while generating the report.");
+  //     console.error("Export error:", error);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+
+  // Update the handleExport function in ReportForm.js
+
   const handleExport = async () => {
     setError("");
     setSuccess("");
@@ -197,12 +249,22 @@ const ReportForm = ({ modules }) => {
         return;
       }
 
-      const result = await ReportAPI.generateReport(
-        subModules,
-        reportValue,
-        formData,
-        formData.export_type || "PDF"
-      );
+      // For Passbook report, pass applications data
+      let result;
+      if (subModules === "Ledger" && reportValue === "Passbook report") {
+        result = await ReportAPI.generatePassbookReport(
+          formData,
+          formData.export_type || "PDF",
+          applications // Pass applications data as third parameter
+        );
+      } else {
+        result = await ReportAPI.generateReport(
+          subModules,
+          reportValue,
+          formData,
+          formData.export_type || "PDF"
+        );
+      }
 
       if (result.success) {
         if (result.type === "file") {
@@ -217,7 +279,7 @@ const ReportForm = ({ modules }) => {
             setSuccess("Report generated and downloaded successfully!");
           }
         } else {
-          setSuccess("Report generated successfully!");
+          setSuccess(result.message || "Report generated successfully!");
         }
       } else {
         setError(result.error || "Failed to generate report");

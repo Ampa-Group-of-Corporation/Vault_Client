@@ -141,7 +141,7 @@ const ApplicationForm = ({
   isTransfer,
 }) => {
   const [selected, setSelected] = useState(data[0].name);
-  const [sliderValue, setSliderValue] = useState([0, 35]);
+  const [sliderValue, setSliderValue] = useState([5, 100]);
   const [selectedStatus, setSelectedStatus] = useState(null);
   const [introducerType, setIntroducerType] = useState(null);
   const [itemsToShow, setItemsToShow] = useState(10);
@@ -158,6 +158,9 @@ const ApplicationForm = ({
   const [editSelectedDocuments, setEditSelectedDocuments] = useState([]);
   const [getLotList, setGetLotList] = useState([]);
   const [transferdBy, setTransferedBy] = useState(null);
+  const [removalBy, setRemovalBy] = useState(null);
+  console.log("removalBy",removalBy);
+  
   const [searchValue, setSearchValue] = useState(null);
   const [suretyData, setSuretyData] = useState(null);
   const [triggerSuretyAlert, setTriggerSuretyAlert] = React.useState(false);
@@ -364,6 +367,8 @@ const ApplicationForm = ({
     ...defaultQuery,
     smart_card_no: "",
     replacement_for_transfer: false,
+    substitute_application: false,
+    removal_by: "",
     is_igst: false,
     chit_id: "",
     email: "",
@@ -382,8 +387,7 @@ const ApplicationForm = ({
     canvasser_comment: "",
     is_gst: false,
     gst_no: "",
-  });
-
+  });  
   const ins_number = selectBulk
     ? editApplication?.map((item) => item?.ins_no)
     : editApplication?.ins_no;
@@ -1337,6 +1341,7 @@ const ApplicationForm = ({
       return updated;
     });
   };
+console.log("newApplicationForm.substitute_application",newApplicationForm.substitute_application);
 
   const personalSurety = JSON.parse(
     finalSuretyDetails?.personal_surety_value || "{}",
@@ -1370,7 +1375,6 @@ const ApplicationForm = ({
     setSelectedImage(data);
     setIsOpen(true);
   };
-  console.log(selectedImage, "selected images...");
   const closePreviewModel = () => {
     setIsOpen(false);
     setSelectedImage(null);
@@ -1928,14 +1932,8 @@ const ApplicationForm = ({
     (state) => state.resource.globalStore.getAllEmployees,
   );
 
-  useEffect(() => {
-    let allEmployee = getAllEmployees?.map((data, index) => ({
-      id: index,
-      name: data?.full_name,
-    }));
-
-    setAllEmployeeData(allEmployee);
-  }, [getAllEmployees]);
+  //   setAllEmployeeData(allEmployee);
+  // }, [getAllEmployees]);
 
   // useEffect(() => {
   //   if (!getAllEmployees) {
@@ -2068,6 +2066,26 @@ const ApplicationForm = ({
               value === "yes" ? true : value === "no" ? false : prev[name];
             setLOT(parsedValue);
           }
+          if (name === "substitute_application") {
+            const isYes = value === "yes";
+
+            setNewApplicationForm((prev) => ({
+              ...prev,
+              substitute_application: isYes,
+              lot_no: "",
+              removal_by: "",
+            }));
+            if (isYes && newApplicationForm.chit_id) {
+              dispatch(
+                fetchDynamicResource({
+                  resourceType: "getAllRemovedApplication",
+                })
+              );
+            } else {
+              setGetLotList([]);
+            }
+          }
+
           if (name === "employee_name") {
             const selectedEmployee = employeeList?.find(
               (e) => e.full_name === value,
@@ -2080,7 +2098,11 @@ const ApplicationForm = ({
           }
 
           if (name === "lot_no") {
-            setGetLotno(value);
+            setNewApplicationForm((prev) => ({
+              ...prev,
+              removal_by:removeName(value),
+              lot_no: removeId(value),
+            }));
           }
           if (name === "marital_status") {
             setSelectedStatus(value);
@@ -2105,15 +2127,56 @@ const ApplicationForm = ({
       }
 
       if (name === "chit_id") {
-        setLotList(value);
+        setLotList([]);
         setNewApplicationForm((prev) => ({
           ...prev,
           employee_share: convertToValue(value),
+          lot_no: "",
         }));
       }
       if (name === "introducer_type") setSelectedState(value);
     }
   };
+
+  const getRemoval = useSelector((state) =>
+    getResourceCode(state, "getAllRemovedApplication")
+  ) || { data: [] };
+
+  useEffect(() => {
+    if (getRemoval?.data?.length === 0) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllRemovedApplication",
+        })
+      );
+    }
+  }, [dispatch, getRemoval.data.length > 0]);
+
+  console.log("getRemoval...",getRemoval);
+  
+
+  useEffect(() => {
+    if (
+      newApplicationForm.substitute_application === true &&
+      newApplicationForm.chit_id &&
+      getRemoval?.data?.length > 0
+    ) {
+      const filteredLots = getRemoval.data
+        .filter((item) => item.chit_id === newApplicationForm.chit_id)
+        .map((application, index) => ({
+          id: index,
+          name: `${application.full_name} (${application.lot_no})`,
+          value: application.lot_no,
+          fullData: application,
+        }));
+
+      setGetLotList(filteredLots);
+    }
+  }, [
+    getRemoval.data,
+    newApplicationForm.chit_id,
+    newApplicationForm.substitute_application,
+  ]);
 
   const handleSuretyChange = (e) => {
     // if (role === "senior_manager") return;
@@ -2975,21 +3038,6 @@ const ApplicationForm = ({
   };
 
   const handleSubmit = async () => {
-    // if (
-    //   role !== "Senior Manager-Human Resource" &&
-    //   role !== "Admin" &&
-    //   role !== "Associates-Development" &&
-    //   role !== "General Manager-Human Resource"
-    // ) {
-    //   Swal.fire({
-    //     title: "Warning",
-    //     text: "You are not authorized to create an application",
-    //     icon: "warning",
-    //     confirmButtonText: "Ok",
-    //   });
-    //   return;
-    // }
-
     const { isValidation, sanitizedData, errors } = validateAndSanitizeData(
       newHrData,
       ["aadhar_no", "email", "pincode", "mobile_no", "pan_number"],
@@ -2997,7 +3045,7 @@ const ApplicationForm = ({
     );
 
     if (!isValidation) {
-      showValidationErrors(errors); // shows toast for all errors
+      showValidationErrors(errors);
       return;
     }
 
@@ -3009,25 +3057,67 @@ const ApplicationForm = ({
     };
 
     const formData = Helpers.createFormData(postData);
-    const headers = {
-      "Content-Type": "multipart/form-data",
-    };
+
     try {
       const response = await dispatch(
         createDynamicResource({
           resourceType: "createEmployee",
           data: formData,
-          headers: headers,
-        }),
+          headers: { "Content-Type": "multipart/form-data" },
+        })
       );
-      if (response.payload?.data?.status === 200) {
+
+      if (response?.payload?.data?.status === 200) {
+        const listRes = await dispatch(
+          fetchDynamicResource({
+            resourceType: "getAllEmployees",
+          })
+        );
+        const employees =
+          listRes?.payload?.data?.data || listRes?.payload?.data || [];
+
+        const createdEmployee = employees.find(
+          (emp) => emp.email === newHrData.email
+        );
+
+        const empId = createdEmployee.emp_id;
+        const password = createdEmployee.password;
+
+        await Swal.fire({
+          title: "Employee Created Successfully",
+          html: `
+               <div style="font-size:14px; line-height:1.3">
+              <b>Kindly note down the Credential for Future Reference</b><br/>
+               <br/>
+               <div style="display:flex;justify-content:center;">
+               <div style="width:90px;text-align:center;"><b>Emp-ID:</b></div>
+               <div><b>${empId}</b></div>
+               </div>
+
+               <div style="display:flex;justify-content:center;">
+               <div style="width:90px;text-align:center;"><b>Password:</b></div>
+               <div><b>${password}</b></div>
+               </div>
+                </div>
+              `,
+          icon: "success",
+          confirmButtonText: "OK",
+          customClass: {
+            popup: "compact-swal",
+          },
+          width: "50vw",
+          allowOutsideClick: false,
+        });
+
         await dispatch(
           fetchDynamicResource({
             resourceType: "getAllEmployees",
           }),
         );
+
         navigate("/hr/employeelist");
         setShowForm(false);
+
         setNewHrData({
           ...defaultQuery,
           ot_applicable: "",
@@ -3297,6 +3387,11 @@ const ApplicationForm = ({
           (app) => app.lot_no === newApplicationForm?.lot_no,
         )?.full_name || "",
       );
+      setRemovalBy(
+        filteredApplications?.find(
+          (app) => app.lot_no === newApplicationForm?.lot_no
+        )?.full_name || ""
+      );
     }
   }, [
     editApplication,
@@ -3414,8 +3509,9 @@ const ApplicationForm = ({
       ...newApplicationForm,
       ...(lot
         ? {
-            lot_no: getLotno,
+            lot_no: newApplicationForm.lot_no,
             transfer_by: transferdBy,
+            removal_by: removalBy,
           }
         : {}),
       created_by: role,
@@ -3434,7 +3530,10 @@ const ApplicationForm = ({
             }
           : {}),
     };
+    console.log("postData...", postData);
+    
     const formData = Helpers.createFormData(postData);
+
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -3445,6 +3544,8 @@ const ApplicationForm = ({
           },
         }),
       );
+      console.log("response...", response);
+      
       if (response?.payload?.data?.status === 200) {
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllApplications" }),
@@ -4023,6 +4124,9 @@ const ApplicationForm = ({
     }
   };
 
+  const lastInsPaidDate =
+    editApplication?.partial_payment?.at(-1)?.ins_paid_date ?? null;
+
   function handleConfiguration(configrationText, index) {
     if (
       configrationText === "group_update" &&
@@ -4396,9 +4500,6 @@ const ApplicationForm = ({
     );
   };
 
-  // const handleCaseDetailsSubmit = async () => {
-  //   alert("Case submitted successfully!");
-  // };
   const handleSuitsCaseSubmit = async () => {
     const payload = {
       chit_id: caseValue.chitId,
@@ -4428,8 +4529,7 @@ const ApplicationForm = ({
             data: payload,
           }),
         );
-
-        if (response?.payload.data.status === 200) {
+        if (response?.payload.data.status === 201) {
           setCaseValue({
             chit_id: "",
             member_name: "",
@@ -4447,7 +4547,6 @@ const ApplicationForm = ({
             suit_status: "",
             notes: "",
           });
-          toast.success("Suit Case details submitted successfully..!");
           closeModal(false);
           updateApi();
           await dispatch(
@@ -4456,7 +4555,6 @@ const ApplicationForm = ({
             }),
           );
           closeModal(false);
-          await dispatch(fetchDynamicResource({ resourceType: "getAllChits" }));
         } else {
           console.error(
             "Error submitting form:",
@@ -5629,8 +5727,9 @@ const ApplicationForm = ({
                     ) : (
                       <DropDown
                         label="Canvasser Name"
+                        isSearch
                         isLabel
-                        data={allEmployeeData}
+                        data={employeeList}
                         name="canvasser_name"
                         value={
                           caseValue.canvasser_name ||
@@ -9832,13 +9931,7 @@ const ApplicationForm = ({
                     xs={12}
                     sx={{ textAlign: "right" }}
                   >
-                    {initiated &&
-                      ![
-                        "Assistant Manager-Payment",
-                        "Associates-Payment",
-                      ].includes(role) && (
-                        <TouchButton text="Pay" onClick={openPayModal} />
-                      )}
+                    <TouchButton text="Pay" onClick={openPayModal} />
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <DateComponent
@@ -10261,6 +10354,29 @@ const ApplicationForm = ({
                       size={"small"}
                     />
                   </Grid>
+                  {editApplication?.partial_payment?.length > 0 && (
+                    <>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <InputComponent
+                          isLabel
+                          label={"Partial Payment Status"}
+                          value={"It's a partial payment"}
+                          size={"small"}
+                        />
+                      </Grid>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <InputComponent
+                          isLabel
+                          label={"Partial Payment Date"}
+                          value={moment(
+                            editApplication?.partial_payment?.[0]?.ins_paid_date
+                          ).format("DD-MM-YYYY")}
+                          disabled
+                          size={"small"}
+                        />
+                      </Grid>
+                    </>
+                  )}
                 </Grid>
               )}
               {selected === "collection_details" && (
@@ -11043,9 +11159,9 @@ const ApplicationForm = ({
                             isLabel
                             label={"Subsuite"}
                             data={local.dropdown}
-                            name={"replacement_for_transfer"}
+                            name={"substitute_application"}
                             value={Helpers.toCapitalize(
-                              newApplicationForm.replacement_for_transfer ===
+                              newApplicationForm.substitute_application ===
                                 false
                                 ? "no"
                                 : "yes",
@@ -11054,30 +11170,32 @@ const ApplicationForm = ({
                           />
                         </Grid>
                       )}
-                      {lot && pathname !== "/hr" && (
-                        <>
-                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                            <DropDown
-                              isLabel
-                              label={"Lot No"}
-                              name="lot_no"
-                              data={getLotList}
-                              value={newApplicationForm.lot_no}
-                              onChange={handleInputChange}
-                              error={ErrorMessage.lot_no}
-                            />
-                          </Grid>
-                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                            <InputComponent
-                              label={"Transfered By"}
-                              isLabel
-                              size={"small"}
-                              name={"transfer_by"}
-                              value={transferdBy}
-                            />
-                          </Grid>
-                        </>
-                      )}
+                      {newApplicationForm.substitute_application &&
+                        // lot &&
+                        pathname !== "/hr" && (
+                          <>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <DropDown
+                                isLabel
+                                label={"Lot No"}
+                                name="lot_no"
+                                data={getLotList}
+                                value={newApplicationForm.lot_no}
+                                onChange={handleInputChange}
+                                error={ErrorMessage.lot_no}
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                label={"Removal By"}
+                                isLabel
+                                size={"small"}
+                                name={"removal_by"}
+                                value={newApplicationForm.removal_by}
+                              />
+                            </Grid>
+                          </>
+                        )}
                       {pathname !== "/hr" && (
                         <Grid
                           item

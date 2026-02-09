@@ -742,12 +742,9 @@ const Future = () => {
       max_bid_amount: bidAmounts.max_bid_amount,
       is_winner: participant?.applicant_id === activeWinner.applicant_id,
     }));
-    const totalDividend = isByLot
-      ? Math.round(
-          Number(activeWinner?.amount) - Number(activeWinner?.bid_amount)
-        )
-      : Math.round(Number(activeWinner?.bid_amount) - calCompanyCommission);
-
+    const totalDividend = Math.round(
+      Number(activeWinner?.bid_amount) - calCompanyCommission
+    );
     const lot_no = selectedAuction?.lot_no || activeWinner?.lot_no || "";
     const payload = {
       participant_details: updatedParticipants,

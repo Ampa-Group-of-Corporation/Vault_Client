@@ -532,7 +532,7 @@ const transferCreation = [
     id: 1,
     head: "updatedAt",
     transform: (e) => {
-      if (!e) return "-"
+      if (!e) return "-";
       return moment(e).format("DD-MM-YYYY");
     },
   },
@@ -550,7 +550,7 @@ const removalCreation = [
     id: 2,
     head: "createdAt",
     change: () => "S.No",
-    transform: (e,i) => {
+    transform: (e, i) => {
       return i + 1;
     },
   },
@@ -593,6 +593,44 @@ const removalCreation = [
   },
   {
     id: 10,
+    head: "penalty_amount",
+    transform: (e) => {
+      return Helpers.priceFormate(e);
+    },
+  },
+  {
+    id: 11,
+    head: "gst_penalty",
+    transform: (e) => {
+      return Helpers.priceFormate(e);
+    },
+  },
+  {
+    id: 12,
+    head: "penalty_charges",
+    transform: (e) => {
+      return Helpers.priceFormate(e);
+    },
+  },
+  {
+    id: 13,
+    head: "final_amount_to_pay",
+    transform: (e) => {
+      return Helpers.priceFormate(e);
+    },
+    change: (e) => {
+      return (e.final_amount_to_pay = "Settlement Amount");
+    },
+  },
+  {
+    id: 14,
+    head: "removal_doc",
+    change: (e) => {
+      return (e.removal_doc = "Removal Document");
+    },
+  },
+  {
+    id: 15,
     head: "removal_status",
     change: (e) => {
       return (e.removal_status = "Status");
@@ -1277,7 +1315,7 @@ const passbookData = {
       received: 1334,
       total: -333,
     },
-        {
+    {
       date: "12.02.2024",
       installment: "1",
       particulars: "SUB",
@@ -1425,12 +1463,7 @@ const passbookData = {
   },
 };
 
-const subLedger = [
-  "Account",
-  "Bank",
-  "Cash",
-  "Private"
-]
+const subLedger = ["Account", "Bank", "Cash", "Private"];
 
 export default {
   installList,

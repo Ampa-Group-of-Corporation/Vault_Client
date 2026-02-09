@@ -103,7 +103,7 @@ tfoot td { background:#d1e7dd; font-weight:bold;text-align:center; }
           <th>Receipt No</th>
           <th>Dividend</th>
           <th>Subscription Paid</th>
-          <th>Amount Received</th>
+          <th>Prized Amount</th>
           <th>Total</th>
         </tr>
       </thead>
