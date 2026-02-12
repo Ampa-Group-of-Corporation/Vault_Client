@@ -11,17 +11,19 @@ export function useAccountHeadForm({
   onClose,
   selectedData,
   setShowForm,
-  label,
+  dropDownData,
 }) {
   const initialAccountingDetails = {
-    branch: "",
-    account_name: "",
-    account_type: "",
-    sub_ledger: "",
+    branch_id: "",
+    acc_name: "",
+    acc_entry: "",
+    subledger: "",
     report_type: "",
-    is_bank: "",
+    is_bank: "no",
   };
-  const [accountingValues, setAccountingValues] = useState(initialAccountingDetails);
+  const [accountingValues, setAccountingValues] = useState(
+    initialAccountingDetails,
+  );
   const [selectedDocuments, setSelectedDocuments] = useState([]);
   const [errorValidation, setErrorValidation] = useState({});
   const dispatch = useDispatch();
@@ -40,9 +42,9 @@ export function useAccountHeadForm({
       ...prev,
       [name]: value,
     }));
-    if (name === "sub_ledger") {
-      setSelectedDocuments(value); // correct value is array
-    }
+    // if (name === "subledger") {
+    //   setSelectedDocuments(value); // correct value is array
+    // }
   };
 
   const CreateAccountingHead = async () => {
@@ -52,25 +54,35 @@ export function useAccountHeadForm({
       setErrorValidation(errorValidation);
       return;
     }
-    console.log(accountingValues, "create balance values");
-    // try {
-    //   const response = await dispatch(
-    //     createDynamicResource({
-    //       resourceType: "createopeingbalance",
-    //       data: accountingValues,
-    //     })
-    //   );
-    //   if (response.payload?.data?.status === 200) {
-    //     onClose();
-    //     await fetchDynamicResource({
-    //       resourceType: "getAllOpeningBalance",
-    //     });
-    //     setShowForm(false);
-    //     setAccountingValues(initialOpeningBalDetails);
-    //   }
-    // } catch (error) {
-    //   console.error("An error occurred:", error);
-    // }
+
+    const matchedID = dropDownData[0]?.find(
+      (item) => item.name === accountingValues.branch_id,
+    )?.id;
+
+    const payload = {
+      ...accountingValues,
+      branch_id: matchedID,
+      is_bank: accountingValues?.is_bank === "no" ? false : true,
+    };
+
+    try {
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "createAccount",
+          data: payload,
+        }),
+      );
+      if (response.payload?.data?.status === 200) {
+        onClose();
+        await fetchDynamicResource({
+          resourceType: "getAccounts",
+        });
+        setShowForm(false);
+        setAccountingValues(initialAccountingDetails);
+      }
+    } catch (error) {
+      console.error("An error occurred:", error);
+    }
   };
   const UpdateAccountingDetails = async (value) => {
     const { isValid, errorValidation } =
@@ -84,13 +96,13 @@ export function useAccountHeadForm({
         updateDynamicResource({
           resourceType: "updateopeningbalance",
           data: accountingValues,
-        })
+        }),
       );
       if (response.payload?.data?.status === 200) {
         await dispatch(
           fetchDynamicResource({
             resourceType: "getAllOpeningBalance",
-          })
+          }),
         );
         onClose();
         setShowForm();

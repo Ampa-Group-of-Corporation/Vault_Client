@@ -55,7 +55,7 @@ const Future = () => {
   const [getAllParticipants, setGetAllParticipants] = useState();
 
   const getAllChits = useSelector(
-    (state) => getResourceCode(state, "getAllChits")
+    (state) => getResourceCode(state, "getAllChits"),
     //  state.resource.globalStore.getAllChits
   );
   const [selectedRowData, setSelectedRowData] = useState([]);
@@ -97,11 +97,11 @@ const Future = () => {
   const [bidAmounts, setBidAmounts] = useState(initailBids);
   const gridRef = React.useRef();
   const [fetchTodayAuctionParticipant, setFetchAuctionParticipant] = useState(
-    []
+    [],
   );
   const [test, setTest] = useState(false);
   const [auctionInstallmentSummary, setAuctionInstallmentSummary] = useState(
-    []
+    [],
   );
 
   const [filterMonth, setFilterMonth] = useState(Number);
@@ -217,7 +217,7 @@ const Future = () => {
       change: (e) => "Due Status",
       transform: (e) => {
         const approvedInstallment = e?.find(
-          (item) => item.ins_approval_status === "final_level_approved"
+          (item) => item.ins_approval_status === "final_level_approved",
         );
         return approvedInstallment ? "Paid" : "Pending";
       },
@@ -273,7 +273,7 @@ const Future = () => {
       transform: (e) => {
         const approvedInstallment = e?.some(
           (item) =>
-            item.ins_approval_status === "final_level_approved" && item.ins_due
+            item.ins_approval_status === "final_level_approved" && item.ins_due,
         );
         return approvedInstallment ? "Paid" : "Pending";
       },
@@ -292,7 +292,7 @@ const Future = () => {
     ?.map((row) => {
       const isPaid = row.installment_dues?.some(
         (due) =>
-          due.ins_approval_status === "final_level_approved" && due.ins_due
+          due.ins_approval_status === "final_level_approved" && due.ins_due,
       );
       return {
         ...row,
@@ -324,7 +324,7 @@ const Future = () => {
     setLoading(true);
     try {
       const response = await instance.get(
-        `getSelectedAuction?auction_no=${data.auction_no}&chit_id=${data.chit_id}`
+        `getSelectedAuction?auction_no=${data.auction_no}&chit_id=${data.chit_id}`,
       );
       if (response.status === 200) {
         setTodayAuctionAmount(response.data);
@@ -359,7 +359,7 @@ const Future = () => {
             auction_no: data.auction_no,
             chit_id: data.chit_id,
           },
-        })
+        }),
       );
       if (Object.keys(response?.payload.data).length > 0) {
         setSelectedAuction(response?.payload?.data);
@@ -381,7 +381,7 @@ const Future = () => {
   const validateParticipant = (
     participant,
     todayAuctionBidAmount,
-    selectedAuction
+    selectedAuction,
   ) => {
     const bidAmount = Number(participant?.bid_amount) || 0;
     const participantAmount = Number(participant?.amount) || 0;
@@ -454,7 +454,7 @@ const Future = () => {
       const { styleColor, isInvalid, prize_amount } = validateParticipant(
         updatedParticipant,
         todayAuctionBidAmount,
-        selectedAuction
+        selectedAuction,
       );
 
       updatedParticipant.prize_amount = prize_amount;
@@ -479,7 +479,7 @@ const Future = () => {
         const { styleColor, isInvalid, prize_amount } = validateParticipant(
           p,
           todayAuctionBidAmount,
-          selectedAuction
+          selectedAuction,
         );
 
         newStyles[i] = styleColor;
@@ -508,7 +508,7 @@ const Future = () => {
         }
         return result;
       },
-      { max: 0, winner_details: null }
+      { max: 0, winner_details: null },
     );
   };
 
@@ -594,7 +594,7 @@ const Future = () => {
     setWinner(winnerData);
     const highestBidAmount = winnerData.max;
     const sameBidParticipants = getAllParticipants.filter(
-      (p) => Number(p.bid_amount) === highestBidAmount
+      (p) => Number(p.bid_amount) === highestBidAmount,
     );
     if (sameBidParticipants.length > 1) {
       setBidConfirmationModal(true);
@@ -608,7 +608,7 @@ const Future = () => {
     setLoading(true);
     try {
       const response = await instance.get(
-        `getAuctionWinner?chit_id=${selectedAuctionDetails?.chit_id}&auction_no=${selectedAuctionDetails?.auction_no}`
+        `getAuctionWinner?chit_id=${selectedAuctionDetails?.chit_id}&auction_no=${selectedAuctionDetails?.auction_no}`,
       );
       if (response.status === 200) {
         const winnerData = response?.data;
@@ -633,7 +633,7 @@ const Future = () => {
             ins_no: auction_no || data.auction_no,
             auction_no: ins_no || data.auction_no,
           },
-        })
+        }),
       );
       if (response?.payload?.data.length > 0) {
         setAuctionInstallmentSummary(response?.payload?.data);
@@ -649,7 +649,7 @@ const Future = () => {
     setLoading(true);
     try {
       const response = await instance.get(
-        `getAllAuctions?is_completed=false&limit=1000`
+        `getAllAuctions?is_completed=false&limit=1000`,
       );
       if (response.status === 200) {
         setAllAuctions(response?.data?.data);
@@ -671,7 +671,7 @@ const Future = () => {
   const reset = () => {
     setSelectedAuction(false);
   };
-  
+
   const filteredData = allAuctions?.filter((e) => {
     const auctionFiltered = dropDownValue
       ? e.chit_id?.toLowerCase().includes(dropDownValue?.toLowerCase())
@@ -682,13 +682,13 @@ const Future = () => {
   const data = filteredData?.filter(
     (e) =>
       e.chit_id === selectedAuction?.chit_id &&
-      e.auction_id === selectedAuction?.auction_id
+      e.auction_id === selectedAuction?.auction_id,
   );
   const getAuctionWinnersDetail = async () => {
     setLoading(true);
     try {
       const response = await instance.get(
-        `getAuctionWinner?chit_id=${selectedAuctionDetails?.chit_id}&auction_no=${selectedAuctionDetails?.auction_no}`
+        `getAuctionWinner?chit_id=${selectedAuctionDetails?.chit_id}&auction_no=${selectedAuctionDetails?.auction_no}`,
       );
       if (response.status === 200) {
         const winnerData = response?.data;
@@ -696,13 +696,13 @@ const Future = () => {
         const item = data[0];
         if (role === "General Manager-Auction" && auctionHall === false) {
           setOpenWinner(
-            item?.winner_status && !item?.is_auction_first_approved
+            item?.winner_status && !item?.is_auction_first_approved,
           );
           return;
         }
         if (role === "Senior Manager-Auction" && auctionHall === false) {
           setOpenWinner(
-            item?.is_auction_first_approved && !item?.is_auction_final_approved
+            item?.is_auction_first_approved && !item?.is_auction_final_approved,
           );
           return;
         }
@@ -714,20 +714,20 @@ const Future = () => {
       setLoading(false);
     }
   };
+
   const createAuctionWinner = async () => {
     const activeWinner = spinnerWinner || winner?.winner_details;
     if (!activeWinner) {
       toast.error("No winner selected.");
       return;
     }
-    const isByLot = activeWinner?.is_by_lot || false;
-
-    const calCompanyCommission = isByLot
-      ? Number(activeWinner?.bid_amount || 0)
-      : Math.round(Number((activeWinner?.amount * 5) / 100));
+    
+    const calCompanyCommission = Math.round(
+      Number((activeWinner?.amount * 5) / 100),
+    );
 
     const installmentRes = auctionInstallmentSummary?.filter(
-      (r) => r?.applicant_id === activeWinner.applicant_id
+      (r) => r?.applicant_id === activeWinner.applicant_id,
     );
 
     if (installmentRes?.[0]?.installment_dues?.length === 0) {
@@ -742,8 +742,14 @@ const Future = () => {
       max_bid_amount: bidAmounts.max_bid_amount,
       is_winner: participant?.applicant_id === activeWinner.applicant_id,
     }));
+
+    const isEmployeeEligible = auctionInstallmentSummary?.find(
+      (r) => r?.applicant_id === activeWinner.applicant_id,
+    )?.is_employee_chit;
+
+    const deductedCommission = isEmployeeEligible ? 0 : calCompanyCommission;
     const totalDividend = Math.round(
-      Number(activeWinner?.bid_amount) - calCompanyCommission
+      Number(activeWinner?.bid_amount) - deductedCommission,
     );
     const lot_no = selectedAuction?.lot_no || activeWinner?.lot_no || "";
     const payload = {
@@ -754,10 +760,10 @@ const Future = () => {
       auction_status: "Auction waiting for Approval",
       created_by: role,
       chit_amount: Number(activeWinner?.amount),
-      company_commission: calCompanyCommission,
+      company_commission: deductedCommission,
       total_dividend: totalDividend,
       dividend_per_person: Math.round(
-        totalDividend / todayAuctionBidAmount?.groupDetails?.member
+        totalDividend / todayAuctionBidAmount?.groupDetails?.member,
       ),
       updated_by: role,
       ins_due,
@@ -779,12 +785,12 @@ const Future = () => {
         });
         const winnerDetails = await getAuctionWinnersDetail();
         const winner_id = winnerDetails?.find(
-          (r) => r.applicant_id === activeWinner?.applicant_id
+          (r) => r.applicant_id === activeWinner?.applicant_id,
         )?.winner_id;
 
         const canvas = await html2canvas(document.body);
         const blob = await new Promise((resolve) =>
-          canvas.toBlob(resolve, "image/png")
+          canvas.toBlob(resolve, "image/png"),
         );
         const file = new File([blob], "screenshot.png", { type: "image/png" });
         const formData = new FormData();
@@ -796,7 +802,7 @@ const Future = () => {
             headers: {
               "Content-Type": "multipart/form-data",
             },
-          }
+          },
         );
         if (response1.status === 200) {
           await triggerFlash();
@@ -852,7 +858,7 @@ const Future = () => {
             chit_id: selectedAuction?.chit_id || data.chit_id,
             auction_no: selectedAuction?.auction_no || data.auction_no,
           },
-        })
+        }),
       );
       setGetAllParticipants(response?.payload?.data);
       if (response.payload?.data?.length > 0) {
@@ -874,7 +880,8 @@ const Future = () => {
         row.undertaking_months !== filterMonth);
 
     const hasApprovedDue = row.installment_dues?.some(
-      (due) => due.ins_approval_status === "final_level_approved" && due.ins_due
+      (due) =>
+        due.ins_approval_status === "final_level_approved" && due.ins_due,
     );
 
     const keepSelected = selectedApplicantId?.includes(row.applicant_id);
@@ -888,7 +895,7 @@ const Future = () => {
       return [];
     }
     const filteredSelectedRows = selectedRowData.filter(
-      (row) => !selectedApplicantId?.includes(row.applicant_id)
+      (row) => !selectedApplicantId?.includes(row.applicant_id),
     );
 
     let updatedSelectedRowData = [...filteredSelectedRows];
@@ -896,7 +903,7 @@ const Future = () => {
     if (selectedTab === 2 && processRows?.length > 0) {
       processRows.forEach((row) => {
         const alreadyExists = updatedSelectedRowData.some(
-          (r) => r.applicant_id === row.applicant_id
+          (r) => r.applicant_id === row.applicant_id,
         );
         if (!alreadyExists) {
           updatedSelectedRowData.push(row);
@@ -905,7 +912,7 @@ const Future = () => {
     }
 
     updatedSelectedRowData = updatedSelectedRowData.filter(
-      (v, i, a) => a.findIndex((t) => t.applicant_id === v.applicant_id) === i
+      (v, i, a) => a.findIndex((t) => t.applicant_id === v.applicant_id) === i,
     );
 
     setSelectedRowData(updatedSelectedRowData);
@@ -943,7 +950,7 @@ const Future = () => {
 
   const removeSelectedParticipants = () => {
     const updatedSelectedRowData = selectedRowData.filter((row) =>
-      selectedApplicantId.includes(row.applicant_id)
+      selectedApplicantId.includes(row.applicant_id),
     );
     return updatedSelectedRowData;
   };
@@ -953,7 +960,7 @@ const Future = () => {
     const { chit_id, auction_no, ins_no } = selectedAuctionPayload;
     try {
       const response = await instance.get(
-        `fetchRejectedAuctionApplications?chit_id=${chit_id}&ins_no=${ins_no}&auction_no=${auction_no}`
+        `fetchRejectedAuctionApplications?chit_id=${chit_id}&ins_no=${ins_no}&auction_no=${auction_no}`,
       );
       if (response.status === 200) {
         setRejectedParticipants(response?.data);
@@ -1048,7 +1055,6 @@ const Future = () => {
     { id: 2, head: "applicant_id" },
     { id: 3, head: "prize_amount" },
     { id: 4, head: "net_dividend" },
-    { id: 5, head: "net_due", transform: (e) => (e ? e : "0") },
     { id: 6, head: "winner_status" },
   ];
   const groupedValues = {
@@ -1149,7 +1155,7 @@ const Future = () => {
       }
       const response = await instance.post(
         `/auctions/authority/decision?winner_status=${winner_status}&winner_id=${winner_id}`,
-        payload
+        payload,
       );
       if (response.status === 200) {
         setOpenWinner(false);
@@ -1196,7 +1202,7 @@ const Future = () => {
       const response = await dispatch(
         fetchDynamicResource({
           resourceType: `getAllAuctions?auction_status=${text}&limit=1000`,
-        })
+        }),
       );
       console.log(response, "response from ready to start");
       const auctions = response?.payload?.data?.data || [];
@@ -1208,7 +1214,7 @@ const Future = () => {
     } catch (error) {
       console.log(
         "Error while fetching auction based on query parameters",
-        error
+        error,
       );
     }
   };
@@ -1458,7 +1464,7 @@ const Future = () => {
                     const isPaid = row.installment_dues?.some(
                       (due) =>
                         due.ins_approval_status === "final_level_approved" &&
-                        due.ins_due
+                        due.ins_due,
                     );
                     return {
                       checked: isPaid,
@@ -1510,7 +1516,7 @@ const Future = () => {
                 const isPaid = row.installment_dues?.some(
                   (due) =>
                     due.ins_approval_status === "final_level_approved" &&
-                    due.ins_due
+                    due.ins_due,
                 );
                 return {
                   checked: isPaid,
@@ -1565,7 +1571,7 @@ const Future = () => {
                 ...filteredData.filter(
                   (e) =>
                     e.chit_id === selectedAuction?.chit_id &&
-                    e.auction_id === selectedAuction?.auction_id
+                    e.auction_id === selectedAuction?.auction_id,
                 ),
               ]}
               modalForm
@@ -1784,10 +1790,10 @@ const Future = () => {
                     const totalParticipants = participants.length;
 
                     const maxBid = Math.max(
-                      ...participants.map((p) => Number(p.bid_amount) || 0)
+                      ...participants.map((p) => Number(p.bid_amount) || 0),
                     );
                     const maxBidParticipants = participants.filter(
-                      (p) => Number(p.bid_amount) === maxBid
+                      (p) => Number(p.bid_amount) === maxBid,
                     );
 
                     if (maxBidParticipants.length === totalParticipants) {

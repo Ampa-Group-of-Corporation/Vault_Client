@@ -142,6 +142,7 @@ const ModalComponent = ({
     setShowForm,
     selectedData,
     onClose,
+    dropDownData
   });
   const groupedCheque = useGroupedChequeForm({
     employee,

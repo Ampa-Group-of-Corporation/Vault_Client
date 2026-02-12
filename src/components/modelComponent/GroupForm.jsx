@@ -143,8 +143,9 @@ const GroupForm = ({
               textAlign: "center",
             }}
           >
-            Note : Click the employee chit, whether the chit is creating for
-            employees alone.
+            {role !== "Admin"
+              ? "Note : Click the employee chit, whether the chit is creating for employees alone."
+              : "Note : This is an employee chit"}
           </p>
         </div>
       </Grid>

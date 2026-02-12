@@ -7,6 +7,7 @@ import TouchButton from "../Buttons/TouchButton";
 import TextAreaComponent from "../TextAreaComponent";
 import FileUpload from "../FileUpload";
 import moment, { min } from "moment";
+import { FilePreview } from "../FilePreviewService";
 
 function GroupedChequeForm({
   values,
@@ -123,7 +124,7 @@ function GroupedChequeForm({
                     }}
                   />
                   <TouchButton
-                    text="Preview"
+                    text="View"
                     onClick={handlePreview}
                     sx={{ width: { xs: "100%", sm: "auto" } }}
                   />
@@ -154,11 +155,7 @@ function GroupedChequeForm({
                     }}
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <img
-                      src={selectedData?.document_file}
-                      alt="Preview"
-                      style={{ width: "150px", height: "auto" }}
-                    />
+                    <FilePreview fileUrl={selectedData?.document_file} />
                   </div>
                 </div>
               )}

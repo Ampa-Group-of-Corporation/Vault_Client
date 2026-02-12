@@ -117,30 +117,30 @@ const Application = () => {
   const Cookie = new Cookies();
   const role = Cookie.get("emp_role");
   const employeeList = useSelector(
-    (state) => getResourceCode(state, "getAllEmployees")
+    (state) => getResourceCode(state, "getAllEmployees"),
     // state.resource.globalStore.getAllEmployees
   );
   const applications = useSelector((state) =>
-    getResourceCode(state, "getAllApplications")
+    getResourceCode(state, "getAllApplications"),
   );
 
   const winnerList = useSelector((state) =>
-    getResourceCode(state, "allAuctionWinnerDetails")
+    getResourceCode(state, "allAuctionWinnerDetails"),
   );
 
   const getGroup = useSelector((state) => getResourceCode(state, "getGroups"));
 
   const getMainApplication = useSelector((state) =>
-    getResourceCode(state, "getMainApplication")
+    getResourceCode(state, "getMainApplication"),
   );
 
   const getAllBranch = useSelector((state) =>
-    getResourceCode(state, "getAllBranches")
+    getResourceCode(state, "getAllBranches"),
   );
   const gridRef = useRef(null);
   const getAllRemovedApplication =
     useSelector((state) =>
-      getResourceCode(state, "getAllRemovedApplication")
+      getResourceCode(state, "getAllRemovedApplication"),
     ) || [];
 
   const tabNames = [
@@ -158,11 +158,11 @@ const Application = () => {
   ];
 
   const getAllChits = useSelector(
-    (state) => getResourceCode(state, "getAllChits")
+    (state) => getResourceCode(state, "getAllChits"),
     // state.resource.globalStore.getAllChits
   );
   const getTransferedApplications = useSelector((state) =>
-    getResourceCode(state, "getAllTransferedApplications")
+    getResourceCode(state, "getAllTransferedApplications"),
   );
   const [currentPage, setCurrentPage] = useState(1);
   const [currentRowPage, setCurrentRowPage] = useState(5);
@@ -241,7 +241,7 @@ const Application = () => {
   useEffect(() => {
     if (!winnerList) {
       dispatch(
-        fetchDynamicResource({ resourceType: "allAuctionWinnerDetails" })
+        fetchDynamicResource({ resourceType: "allAuctionWinnerDetails" }),
       );
     }
   }, [dispatch, winnerList]);
@@ -310,7 +310,7 @@ const Application = () => {
   const insNoOneApplications = getMainApplication?.applications?.filter(
     (item) =>
       item.ins_no === 1 &&
-      (item?.ins_first_approval && item.ins_final_approval) === true
+      (item?.ins_first_approval && item.ins_final_approval) === true,
   );
 
   const handleChitId = (e) => {
@@ -409,8 +409,8 @@ const Application = () => {
       ...(role === "General Manager-Development"
         ? { transfer_first_approval: true }
         : role === "Senior Manager-Development"
-        ? { transfer_final_approval: true }
-        : null),
+          ? { transfer_final_approval: true }
+          : null),
     };
     const response = await dispatch(
       createDynamicResource({
@@ -418,13 +418,13 @@ const Application = () => {
           role === "General Manager-Development"
             ? "transferFirstApproval"
             : role === "Senior Manager-Development"
-            ? "transferFinalApproval"
-            : null,
+              ? "transferFinalApproval"
+              : null,
         params: {
           applicant_id: id,
         },
         data: PostData,
-      })
+      }),
     );
     if (response?.payload?.data?.status === 200) {
       setModalOpen(false);
@@ -432,7 +432,7 @@ const Application = () => {
       await dispatch(
         fetchDynamicResource({
           resourceType: "getAllTransferedApplications",
-        })
+        }),
       );
     } else {
       console.error("Failed to approve transfer");
@@ -444,7 +444,7 @@ const Application = () => {
       app?.app_status !== "Application Transfered" &&
       app?.app_status !== "Application Reconsider" &&
       app.app_status !== "Application Rejected" &&
-      app.app_status !== "Application Removed"
+      app.app_status !== "Application Removed",
   );
 
   const applicationChitMatch = fillteredApp?.filter((e) => {
@@ -468,13 +468,13 @@ const Application = () => {
       dispatch(
         fetchDynamicResource({
           resourceType: "getAllRemovedApplication",
-        })
+        }),
       );
     }
   }, [dispatch]);
 
   const RemovalApp = getAllRemovedApplication?.data?.filter(
-    (app) => app?.removal_status === "Final Approval Approved"
+    (app) => app?.removal_status === "Final Approval Approved",
   );
 
   const removalFilter = RemovalApp?.filter((e) => {
@@ -511,7 +511,7 @@ const Application = () => {
 
   const updateChitIds = (selectedIds) => {
     const selectedFilteredData = insNoOneApplications?.filter((item) =>
-      selectedIds.includes(item.id)
+      selectedIds.includes(item.id),
     );
     const applicantIds = selectedFilteredData?.map((item) => item.applicant_id);
     setChitIds(applicantIds || []);
@@ -617,7 +617,6 @@ const Application = () => {
     setShowForm(false);
   }, [selected]);
 
-  console.log(isTransfer, "isTransfer");
   useEffect(() => {
     if (!showForm && isTransfer) {
       setSelected(2); // go back to Transfer tab
@@ -767,7 +766,7 @@ const Application = () => {
   ];
 
   const ReconsiderApp = applications?.filter(
-    (app) => app?.reconsider_app == true
+    (app) => app?.reconsider_app == true,
   );
 
   // const filterData = insNoOneApplications?.filter((e) => {
@@ -797,7 +796,7 @@ const Application = () => {
         data: {
           applicant_id: getapplicantids,
         },
-      })
+      }),
     );
   };
 
@@ -871,24 +870,25 @@ const Application = () => {
     modalType === "transfer"
       ? "transferCreation"
       : modalType === "removal"
-      ? "removalCreation"
-      : // : modalType === "surety"
-        // ? "suretyCreation"
-        "";
+        ? "removalCreation"
+        : // : modalType === "surety"
+          // ? "suretyCreation"
+          "";
 
-  const TransferedApplication = applications?.filter(
-    (item) => item.app_status === "Application Transfered"
-  );
+  const transferredApplications =
+    applications?.filter(
+      (item) => item.app_status === "Application Transfered",
+    ) || [];
 
-  const TransferedApplicationBranch = Array.from(
-    new Set(TransferedApplication?.map((item) => item.branch))
-  )?.map((name, index) => ({
+  const transferredBranches = Array.from(
+    new Set(transferredApplications.map((item) => item.branch)),
+  ).map((branchName, index) => ({
     id: index + 1,
-    name,
+    name: branchName,
   }));
 
   const transferProp = isTransfer
-    ? [isTransfer, TransferedApplicationBranch, TransferedApplication]
+    ? [isTransfer, transferredBranches, transferredApplications]
     : undefined;
 
   const arrayDetails = isTransfer ? arr1 : [...arr1, ...arr2];
@@ -1030,6 +1030,7 @@ const Application = () => {
                   setHoverIndex={setHoverIndex}
                   modalForm
                   employeeList={employeeList}
+                  getGroup={getGroup}
                 />
               )}
               {selected === 2 && !showForm && (
@@ -1379,10 +1380,10 @@ const Application = () => {
           modalType === "transfer"
             ? "Transfer Details"
             : modalType === "removal"
-            ? "Removal Details"
-            : // : modalType === "surety"
-              // ? "Surety Details"
-              ""
+              ? "Removal Details"
+              : // : modalType === "surety"
+                // ? "Surety Details"
+                ""
         }
         width={"650px"}
       />
