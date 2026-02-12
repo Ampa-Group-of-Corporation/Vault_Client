@@ -65,8 +65,7 @@ const BranchBank = () => {
         id: branch?.id,
         branch: branch.branch || "",
         branch_id: branch.branch_id,
-        bank_name: branch?.bank_name || "",
-        bank_account_no: branch?.bank_account_no || "",
+        bank_details: branch?.bank_details || [],
         created_by: (
           <span
             style={{

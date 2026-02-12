@@ -160,7 +160,6 @@ const ApplicationForm = ({
   const [getLotList, setGetLotList] = useState([]);
   const [transferdBy, setTransferedBy] = useState(null);
   const [removalBy, setRemovalBy] = useState(null);
-
   const [searchValue, setSearchValue] = useState(null);
   const [suretyData, setSuretyData] = useState(null);
   const [triggerSuretyAlert, setTriggerSuretyAlert] = React.useState(false);
@@ -2180,7 +2179,12 @@ const ApplicationForm = ({
       getRemoval?.data?.length > 0
     ) {
       const filteredLots = getRemoval.data
-        .filter((item) => item.chit_id === newApplicationForm.chit_id)
+        .filter(
+          (item) =>
+            item.chit_id === newApplicationForm.chit_id &&
+            item.removal_final_approval &&
+            !item.is_substitute_application,
+        )
         .map((application, index) => ({
           id: index,
           name: `${application.full_name} (${application.lot_no})`,

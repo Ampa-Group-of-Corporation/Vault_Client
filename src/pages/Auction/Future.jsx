@@ -280,6 +280,32 @@ const Future = () => {
     },
   ];
 
+  const spinnerListt = [
+  { lot_no: "L001", full_name: "Arun Kumar" },
+  { lot_no: "L002", full_name: "Priya Sharma" },
+  { lot_no: "L003", full_name: "Rahul Singh" },
+  { lot_no: "L004", full_name: "Divya Patel" },
+  { lot_no: "L005", full_name: "Karthik Raj" },
+  { lot_no: "L006", full_name: "Sneha Reddy" },
+  { lot_no: "L007", full_name: "Vikram Das" },
+  { lot_no: "L008", full_name: "Anjali Mehta" },
+  { lot_no: "L009", full_name: "Suresh Babu" },
+  { lot_no: "L010", full_name: "Meena Devi" },
+  { lot_no: "L011", full_name: "Ramesh Kumar" },
+  { lot_no: "L012", full_name: "Lakshmi Nair" },
+  { lot_no: "L013", full_name: "Ajay Verma" },
+  { lot_no: "L014", full_name: "Pooja Gupta" },
+  { lot_no: "L015", full_name: "Naveen Kumar" },
+  { lot_no: "L016", full_name: "Keerthi Raj" },
+  { lot_no: "L017", full_name: "Manoj Singh" },
+  { lot_no: "L018", full_name: "Deepika Rao" },
+  { lot_no: "L019", full_name: "Harish Kumar" },
+  { lot_no: "L020", full_name: "Swathi Priya" },
+];
+
+
+  const dynamicHeight = spinnerList.length <= 8 ? spinnerList.length * 40 : 210;
+
   const processedRows = auctionInstallmentSummary
     ?.filter((item) => {
       return (
@@ -730,11 +756,9 @@ const Future = () => {
       (r) => r?.applicant_id === activeWinner.applicant_id,
     );
 
-    if (installmentRes?.[0]?.installment_dues?.length === 0) {
-      toast.error("Installment is not paid");
-      return;
-    }
-    const ins_due = installmentRes?.[0]?.installment_dues?.[0]?.ins_due;
+    const file = new File([blob], "screenshot.png", { type: "image/png" });
+    const formData = new FormData();
+    formData.append("winner_ss_url", file);
 
     const updatedParticipants = getAllParticipants.map((participant) => ({
       ...participant,
@@ -820,7 +844,8 @@ const Future = () => {
     } finally {
       setLoading(false);
     }
-  };
+};
+
   const todayAuctionFilterData = todayAuctions.filter((e) => {
     const auctionFiltered = todayAuctionDropDownValue
       ? e.chit_id
@@ -1746,42 +1771,43 @@ const Future = () => {
               <>
                 <div
                   style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    fontFamily: font2,
-                    fontSize: 14,
-                    fontWeight: 600,
-                    marginLeft: "4.4rem",
-                    textAlign: "right",
+                    border: "1px solid #e4bb6d",
+                    borderRadius: "10px",
+                    background: "rgba(228, 187, 109, 0.1)",
+                    padding: "15px",
+                    width: "310px",
+                    height: "320px",
+                    overflow: "hidden",
+                    maxHeight: `${dynamicHeight}px`,
                   }}
                 >
-                  {spinnerList.map((p, i) => (
-                    <div key={i} style={{ display: "flex", gap: "8px" }}>
-                      <span style={{ minWidth: "70px" }}>
-                        <strong
-                          style={{
-                            color: "#e4bb6d",
-                            fontFamily: "garet",
-                            fontWeight: "700",
-                          }}
-                        >
-                          {p.lot_no}
-                        </strong>
-                      </span>
-                      -
-                      <span>
-                        <strong
-                          style={{
-                            color: "#e4bb6d",
-                            fontFamily: "garet",
-                            fontWeight: "700",
-                          }}
-                        >
-                          {p.full_name}
-                        </strong>
-                      </span>
-                    </div>
-                  ))}
+                  <div
+                    className="hide-scroll"
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "6px",
+                      maxHeight: "100%",
+                      overflowY: "auto",
+                      paddingRight: "5px",
+                    }}
+                  >
+                    {spinnerList.map((p, i) => (
+                      <div key={i} style={{ display: "flex", gap: "8px" }}>
+                        <span style={{ minWidth: "70px" }}>
+                          <strong style={{ color: "#e4bb6d" }}>
+                            {p.lot_no}
+                          </strong>
+                        </span>
+                        -
+                        <span>
+                          <strong style={{ color: "#e4bb6d" }}>
+                            {p.full_name}
+                          </strong>
+                        </span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
 
                 <div style={{ marginTop: "10px" }}>
@@ -1870,7 +1896,7 @@ const Future = () => {
             <SpinWheel
               userList={spinnerList}
               closeModale={setOpenSpinnerModal}
-              onClick={createAuctionWinner}
+              onClick={uploadWinnerScreenshot}
               onSubmit={setSpinnerWinner}
             />
           </div>
@@ -1909,7 +1935,7 @@ const Future = () => {
         title={"Confirmation"}
         onClose={() => setConfirmationModal(false)}
         selectedProp="confirmation_modal"
-        onSubmit={createAuctionWinner}
+        onSubmit={uploadWinnerScreenshot}
       />
       <ModalComponent
         open={rejectConfirmation}
