@@ -19,27 +19,29 @@ function AccountHeaderForm({
   selectedDocuments,
 }) {
   const formLabel = [
+    { id: 1, name: "Subscriber", key: "Subscriber" },
+    { id: 2, name: "Employee", key: "Employee" },
+    { id: 3, name: "Land", key: "Land" },
+    { id: 4, name: "Mutual Fund", key: "Mutual Fund" },
+    { id: 5, name: "Building", key: "Building" },
+    { id: 6, name: "Furniture", key: "Furniture" },
+    { id: 7, name: "Plant & Machinery", key: "Plant & Machinery" },
+    { id: 8, name: "Software Package", key: "Software Package" },
+    { id: 9, name: "Lease Hold Improvements", key: "Lease Hold Improvements" },
     {
-      id: 1,
-      name: "Subscriber",
-      key: "subscriber",
+      id: 10,
+      name: "Site For Office Building A/C",
+      key: "Site For Office Building A/C",
     },
-    {
-      id: 2,
-      name: "Employee",
-      key: "employee",
-    },
-    {
-      id: 3,
-      name: "Land",
-      key: "land",
-    },
-    {
-      id: 4,
-      name: "Vendor",
-      key: "vendor",
-    },
+    { id: 11, name: "Shares", key: "Shares" },
+    { id: 12, name: "Sbi Shares", key: "Sbi Shares" },
+    { id: 13, name: "Land No: 13", key: "Land No: 13" },
+    { id: 14, name: "Land No: 14", key: "Land No: 14" },
+    { id: 15, name: "Land No: 15", key: "Land No: 15" },
+    { id: 16, name: "Land No: 23-3c(East)", key: "Land No: 23-3c(East)" },
+    { id: 17, name: "23-3c(west)", key: "23-3c(west)" },
   ];
+
   return (
     <>
       <Box
@@ -58,39 +60,40 @@ function AccountHeaderForm({
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <DropDown
               isLabel
+              isSearch
               label={"Branch *"}
-              name="branch"
+              name="branch_id"
               size={"small"}
               data={dropDownData[0]}
-              value={values?.branch || selectedData?.branch}
+              value={values?.branch_id || selectedData?.branch_id}
               onChange={onChange}
-              error={errors.branch}
-              validationMessage={errors.branch}
+              error={errors.branch_id}
+              validationMessage={errors.branch_id}
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <InputComponent
               isLabel
               label={"Account Name *"}
-              name="account_name"
+              name="acc_name"
               size={"small"}
-              value={values?.account_name || selectedData?.account_name}
+              value={values?.acc_name || selectedData?.acc_name}
               onChange={onChange}
-              errorMessage={errors.account_name}
+              errorMessage={errors.acc_name}
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <DropDown
               isLabel
               label={"Account Entry Type *"}
-              name="account_type"
+              name="acc_entry"
               data={dropDownData[1]}
               value={Helpers.transformString(
-                values?.account_type || selectedData?.account_type
+                values?.acc_entry || selectedData?.acc_entry,
               )}
               onChange={onChange}
-              validationMessage={errors.account_type}
-              error={errors.account_type}
+              validationMessage={errors.acc_entry}
+              error={errors.acc_entry}
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -99,7 +102,9 @@ function AccountHeaderForm({
               label={"Is Bank *"}
               name="is_bank"
               data={LocalDatabase.dropdown}
-              value={values?.is_bank || selectedData?.is_bank}
+              value={Helpers.transformString(
+                values?.is_bank || selectedData?.is_bank,
+              )}
               onChange={onChange}
               validationMessage={errors.is_bank}
               error={errors.is_bank}
@@ -201,14 +206,15 @@ function AccountHeaderForm({
               isLabel
               isSearch
               label={"Sub Ledger *"}
-              name="sub_ledger"
+              name="subledger"
               data={formLabel}
-              value={selectedDocuments}
+              value={values.subledger || selectedData?.subledger}
+              // value={selectedDocuments}
               onChange={onChange}
-              validationMessage={errors.sub_ledger}
-              error={errors.sub_ledger}
-              multiple
-              showCheckbox
+              validationMessage={errors.subledger}
+              error={errors.subledger}
+              // multiple
+              // showCheckbox
             />
           </Grid>
         </Grid>

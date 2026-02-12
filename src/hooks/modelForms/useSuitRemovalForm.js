@@ -67,19 +67,18 @@ export function useSuitRemovalForm({
             selectedChitId?.toLowerCase() &&
           application.app_first_approval === true &&
           application.app_final_approval === true &&
-          application.is_auction_winner === false
+          application.is_auction_winner === false,
       );
-      console.log("filteredApplications..",filteredApplications);
-      
+
       const applicantOptions = filteredApplications?.map(
         (application, index) => ({
           id: index,
           name: `${application.full_name} (${application.lot_no})`,
-        })
+        }),
       );
 
       const winnerKeys = new Set(
-        winnerList?.map((w) => `${w.lot_no}::${w.chit_id}`) ?? []
+        winnerList?.map((w) => `${w.lot_no}::${w.chit_id}`) ?? [],
       );
 
       const filteredApplicants = applicantOptions?.filter((item) => {
@@ -115,9 +114,8 @@ export function useSuitRemovalForm({
             selectedChitId?.toLowerCase() &&
           application.lot_no?.toLowerCase() === code?.toLowerCase() &&
           application.app_first_approval === true &&
-          application.app_final_approval === true 
-      )
-      
+          application.app_final_approval === true,
+      );
 
       if (filteredApplication) {
         const chitAmount = Helpers.convertValue(filteredApplication.chit_id);
@@ -125,7 +123,7 @@ export function useSuitRemovalForm({
         const receivedAmount = filteredApplication?.installment_dues?.reduce(
           (sum, item) =>
             item.ins_paid === "paid" ? sum + (Number(item.ins_due) || 0) : sum,
-          0
+          0,
         );
 
         const remainingAmount = filteredApplication?.installment_dues?.reduce(
@@ -133,7 +131,7 @@ export function useSuitRemovalForm({
             item.ins_paid === "unpaid"
               ? sum + (Number(item.ins_due) || 0)
               : sum,
-          0
+          0,
         );
 
         const duration =
@@ -145,7 +143,8 @@ export function useSuitRemovalForm({
           ?.filter((item) => {
             if (item?.ins_paid === "paid") {
               const isTransferred = dropDownData[1]?.data?.data?.some(
-                (transferItem) => transferItem.latest_paid_insNo === item.ins_no
+                (transferItem) =>
+                  transferItem.latest_paid_insNo === item.ins_no,
               );
               return !isTransferred;
             }
@@ -190,16 +189,22 @@ export function useSuitRemovalForm({
 
   const handleFileChange = (formType, key, file) => {
     const updateState = (setStateFunction) => {
-      setStateFunction((prevData) => {
-        const updatedData = {
-          ...prevData,
-          [key]: file || null,
-        };
-        return updatedData;
-      });
+      setStateFunction((prevData) => ({
+        ...prevData,
+        [key]: file || null,
+      }));
     };
+
     if (formType === "removal_doc") {
       updateState(setRemovalQuery);
+
+      if (file) {
+        setErrorValidation((prevErrors) => {
+          const updatedErrors = { ...prevErrors };
+          delete updatedErrors[key];
+          return updatedErrors;
+        });
+      }
     }
   };
 
@@ -219,11 +224,11 @@ export function useSuitRemovalForm({
           headers: {
             "Content-Type": "multipart/form-data",
           },
-        })
+        }),
       );
       if (response?.payload?.data?.status === 200) {
         await dispatch(
-          fetchDynamicResource({ resourceType: "getAllRemovedApplication" })
+          fetchDynamicResource({ resourceType: "getAllRemovedApplication" }),
         );
         setRemovalQuery({ chit_id: "", full_name: "" });
         onClose(false);
@@ -241,6 +246,7 @@ export function useSuitRemovalForm({
       "Senior Manager-Individual",
       "General Manager-Individual",
       "Senior Manager-Development",
+      "General Manager-Development",
     ].includes(role);
 
     if (isDevRole && !selectedData?.chit_id) {

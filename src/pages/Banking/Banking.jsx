@@ -14,6 +14,7 @@ import TouchButton from "../../components/Buttons/TouchButton";
 import Helpers from "../../utills/Helpers";
 import DropDown from "../../components/DropDown";
 import Cookies from "universal-cookie";
+import LocalDatabase from "../../utills/LocalDatabase";
 const duesHeading = [
   {
     id: 1,
@@ -103,18 +104,18 @@ export default function Banking() {
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const loading = useSelector((state) => state.resource.loading);
   const getAllChit = useSelector((state) =>
-    getResourceCode(state, "getAllChits")
+    getResourceCode(state, "getAllChits"),
   );
   const BankDetails = useSelector((state) =>
-    getResourceCode(state, "getAllBankDetails")
+    getResourceCode(state, "getAllBankDetails"),
   );
 
   const getAllBranch = useSelector(
-    (state) => state.resource.globalStore.getAllBranches
+    (state) => state.resource.globalStore.getAllBranches,
   );
 
   const application = useSelector((state) =>
-    getResourceCode(state, "getAllApplications")
+    getResourceCode(state, "getAllApplications"),
   );
   const gridRef = useRef();
   const groups = useSelector((state) => getResourceCode(state, "getGroups"));
@@ -251,6 +252,8 @@ export default function Banking() {
     name: `${item.branch}`,
   }));
 
+  const isBankEmployee = LocalDatabase.bankings?.includes(role);
+
   return (
     <div className="scroll-to-top" ref={gridRef}>
       <Card
@@ -295,10 +298,7 @@ export default function Banking() {
               </Grid>
               <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
                 <Box sx={{ display: "flex", marginTop: 3 }}>
-                  {[
-                    "Senior Manager-Banking",
-                    "Genral Manager-Banking",
-                  ].includes(role) && (
+                  {isBankEmployee && (
                     <TouchButton
                       success
                       onClick={openApplicationModel}

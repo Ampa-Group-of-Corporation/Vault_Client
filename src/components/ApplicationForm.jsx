@@ -59,6 +59,7 @@ import { RiDeleteBin6Line } from "react-icons/ri";
 import { TiDocumentAdd } from "react-icons/ti";
 import axios from "axios";
 import { reset } from "canvas-confetti";
+import { FilePreview } from "./FilePreviewService";
 
 const dataHeading = [
   { id: 1, head: "applicant_id" },
@@ -159,8 +160,7 @@ const ApplicationForm = ({
   const [getLotList, setGetLotList] = useState([]);
   const [transferdBy, setTransferedBy] = useState(null);
   const [removalBy, setRemovalBy] = useState(null);
-  console.log("removalBy",removalBy);
-  
+
   const [searchValue, setSearchValue] = useState(null);
   const [suretyData, setSuretyData] = useState(null);
   const [triggerSuretyAlert, setTriggerSuretyAlert] = React.useState(false);
@@ -188,6 +188,8 @@ const ApplicationForm = ({
   const [suretyApplicantOption, setSuretyApplicantOptions] = useState({});
   const [filteredApps, setFilteredApps] = useState({});
   const [isOpen, setIsOpen] = useState(false);
+  const [isOpened, setIsOpened] = useState(false);
+  const [openDocs, setOpenDocs] = useState("");
   const [selectedImage, setSelectedImage] = useState(null);
   const [chequeStatus, setChequeStatus] = useState({
     status: "Realized",
@@ -343,6 +345,7 @@ const ApplicationForm = ({
     pincode: "",
     mobile_no: "",
     aadhar_no: "",
+    is_employee_chit: false,
   };
   const [newHrData, setNewHrData] = useState({
     ...defaultQuery,
@@ -387,7 +390,7 @@ const ApplicationForm = ({
     canvasser_comment: "",
     is_gst: false,
     gst_no: "",
-  });  
+  });
   const ins_number = selectBulk
     ? editApplication?.map((item) => item?.ins_no)
     : editApplication?.ins_no;
@@ -1341,7 +1344,6 @@ const ApplicationForm = ({
       return updated;
     });
   };
-console.log("newApplicationForm.substitute_application",newApplicationForm.substitute_application);
 
   const personalSurety = JSON.parse(
     finalSuretyDetails?.personal_surety_value || "{}",
@@ -1369,6 +1371,15 @@ console.log("newApplicationForm.substitute_application",newApplicationForm.subst
     } catch (e) {
       console.log(e);
     }
+  };
+
+  const handlePreviewed = (value) => {
+    setOpenDocs(value);
+    setIsOpened(true);
+  };
+
+  const closeModaled = () => {
+    setIsOpened(false);
   };
 
   const handlePreview = (data) => {
@@ -1906,7 +1917,7 @@ console.log("newApplicationForm.substitute_application",newApplicationForm.subst
       console.log("Error: " + e.message);
     }
   };
-
+  
   const branchLists = getAllBranch?.branches?.map((item) => ({
     id: `${item.id}`,
     name: `${item.branch}`,
@@ -2052,6 +2063,16 @@ console.log("newApplicationForm.substitute_application",newApplicationForm.subst
               return prev;
             }
           }
+          if (name === "chit_id") {
+            const isEmployee = getGroup?.find(
+              (item) => item.chit_id === value,
+            )?.is_employee_chit;
+
+            setNewApplicationForm((prev) => ({
+              ...prev,
+              is_employee_chit: isEmployee,
+            }));
+          }
           if (name === "branch") {
             const isAllowed = allowedBranches.includes(value);
             setShowIGST(isAllowed);
@@ -2067,7 +2088,8 @@ console.log("newApplicationForm.substitute_application",newApplicationForm.subst
             setLOT(parsedValue);
           }
           if (name === "substitute_application") {
-            const isYes = value === "yes";
+            const isYes =
+              value === "yes" ? true : value === "no" ? false : prev[name];
 
             setNewApplicationForm((prev) => ({
               ...prev,
@@ -2079,7 +2101,7 @@ console.log("newApplicationForm.substitute_application",newApplicationForm.subst
               dispatch(
                 fetchDynamicResource({
                   resourceType: "getAllRemovedApplication",
-                })
+                }),
               );
             } else {
               setGetLotList([]);
@@ -2100,7 +2122,7 @@ console.log("newApplicationForm.substitute_application",newApplicationForm.subst
           if (name === "lot_no") {
             setNewApplicationForm((prev) => ({
               ...prev,
-              removal_by:removeName(value),
+              removal_by: removeName(value),
               lot_no: removeId(value),
             }));
           }
@@ -2139,7 +2161,7 @@ console.log("newApplicationForm.substitute_application",newApplicationForm.subst
   };
 
   const getRemoval = useSelector((state) =>
-    getResourceCode(state, "getAllRemovedApplication")
+    getResourceCode(state, "getAllRemovedApplication"),
   ) || { data: [] };
 
   useEffect(() => {
@@ -2147,14 +2169,10 @@ console.log("newApplicationForm.substitute_application",newApplicationForm.subst
       dispatch(
         fetchDynamicResource({
           resourceType: "getAllRemovedApplication",
-        })
+        }),
       );
     }
   }, [dispatch, getRemoval.data.length > 0]);
-
-  console.log("getRemoval...",getRemoval);
-  
-
   useEffect(() => {
     if (
       newApplicationForm.substitute_application === true &&
@@ -2862,7 +2880,6 @@ console.log("newApplicationForm.substitute_application",newApplicationForm.subst
       });
     }
   };
-
   const { min, max } = editApplication?.installment_range || {};
   const insNo = min === max ? min : [min, max];
 
@@ -3064,20 +3081,20 @@ console.log("newApplicationForm.substitute_application",newApplicationForm.subst
           resourceType: "createEmployee",
           data: formData,
           headers: { "Content-Type": "multipart/form-data" },
-        })
+        }),
       );
 
       if (response?.payload?.data?.status === 200) {
         const listRes = await dispatch(
           fetchDynamicResource({
             resourceType: "getAllEmployees",
-          })
+          }),
         );
         const employees =
           listRes?.payload?.data?.data || listRes?.payload?.data || [];
 
         const createdEmployee = employees.find(
-          (emp) => emp.email === newHrData.email
+          (emp) => emp.email === newHrData.email,
         );
 
         const empId = createdEmployee.emp_id;
@@ -3389,8 +3406,8 @@ console.log("newApplicationForm.substitute_application",newApplicationForm.subst
       );
       setRemovalBy(
         filteredApplications?.find(
-          (app) => app.lot_no === newApplicationForm?.lot_no
-        )?.full_name || ""
+          (app) => app.lot_no === newApplicationForm?.lot_no,
+        )?.full_name || "",
       );
     }
   }, [
@@ -3530,8 +3547,7 @@ console.log("newApplicationForm.substitute_application",newApplicationForm.subst
             }
           : {}),
     };
-    console.log("postData...", postData);
-    
+
     const formData = Helpers.createFormData(postData);
 
     try {
@@ -3544,8 +3560,6 @@ console.log("newApplicationForm.substitute_application",newApplicationForm.subst
           },
         }),
       );
-      console.log("response...", response);
-      
       if (response?.payload?.data?.status === 200) {
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllApplications" }),
@@ -3581,6 +3595,7 @@ console.log("newApplicationForm.substitute_application",newApplicationForm.subst
       // auction_start_time: editGroupCreation?.auction_start_time,
       // auction_end_time: editGroupCreation.auction_end_time,
       auction_time: editGroupCreation?.auction_time,
+      is_employee_chit: editGroupCreation?.is_employee_chit,
     };
 
     try {
@@ -3688,11 +3703,15 @@ console.log("newApplicationForm.substitute_application",newApplicationForm.subst
     }
     if (name === "chit_id") {
       const employeeShare = convertToValue(value);
+      const isEmployee = getGroup?.find(
+        (item) => item.chit_id === value,
+      )?.is_employee_chit;
 
       setEditApplication((prev) => ({
         branch: prev?.branch || "", // 👈 keep existing branch
         chit_id: value,
         employee_share: employeeShare,
+        is_employee_chit: isEmployee,
       }));
 
       setEditSelectedDocuments([]);
@@ -3873,7 +3892,7 @@ console.log("newApplicationForm.substitute_application",newApplicationForm.subst
       console.log(e.message);
     }
   };
-  console.log(editApplication, "selected");
+
   const handleCompletePayment = async () => {
     if (editApplication?.payment_status !== "Payment Completed") {
       Helpers.notifyError(
@@ -5395,21 +5414,53 @@ console.log("newApplicationForm.substitute_application",newApplicationForm.subst
                         onChange={handleRocChange}
                       />
                     </Grid>
-                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                      <FileUpload
-                        labels={["PSO Document"]}
-                        data={rocData}
-                        onFileChange={handleFileChange}
-                        formType={"roc_file"}
-                      />
+                    <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                      <Box
+                        sx={{
+                          display: "flex",
+                          flexDirection: { xs: "column", sm: "row" },
+                          alignItems: { xs: "stretch", sm: "flex-end" },
+                          gap: 2,
+                        }}
+                      >
+                        <FileUpload
+                          labels={["PSO Document"]}
+                          data={rocData}
+                          onFileChange={handleFileChange}
+                          formType={"roc_file"}
+                        />
+                        {editApplication?.rocDetails?.length > 0 && (
+                          <TouchButton
+                            text="View"
+                            onClick={() => handlePreviewed("pso_docs")}
+                            sx={{ width: { xs: "100%", sm: "auto" } }}
+                          />
+                        )}
+                      </Box>
                     </Grid>
-                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                      <FileUpload
-                        labels={["Registration Document"]}
-                        data={rocData}
-                        onFileChange={handleFileChange}
-                        formType={"roc_file"}
-                      />
+                    <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                      <Box
+                        sx={{
+                          display: "flex",
+                          flexDirection: { xs: "column", sm: "row" },
+                          alignItems: { xs: "stretch", sm: "flex-end" },
+                          gap: 2,
+                        }}
+                      >
+                        <FileUpload
+                          labels={["Registration Document"]}
+                          data={rocData}
+                          onFileChange={handleFileChange}
+                          formType={"roc_file"}
+                        />
+                        {editApplication?.rocDetails?.length > 0 && (
+                          <TouchButton
+                            text="View"
+                            onClick={() => handlePreviewed("roc_docs")}
+                            sx={{ width: { xs: "100%", sm: "auto" } }}
+                          />
+                        )}
+                      </Box>
                     </Grid>
                   </Grid>
                 </div>
@@ -10369,7 +10420,8 @@ console.log("newApplicationForm.substitute_application",newApplicationForm.subst
                           isLabel
                           label={"Partial Payment Date"}
                           value={moment(
-                            editApplication?.partial_payment?.[0]?.ins_paid_date
+                            editApplication?.partial_payment?.[0]
+                              ?.ins_paid_date,
                           ).format("DD-MM-YYYY")}
                           disabled
                           size={"small"}
@@ -11151,9 +11203,22 @@ console.log("newApplicationForm.substitute_application",newApplicationForm.subst
                             loading={loading}
                             itemsToShow={itemsToShow}
                           />
+                          {newApplicationForm?.is_employee_chit && (
+                            <p
+                              style={{
+                                fontSize: "14px",
+                                fontFamily: "garet",
+                                fontWeight: "bold",
+                                paddingTop:"0.5rem",
+                                color:"#f35c88"
+                              }}
+                            >
+                              * It is an employee chit
+                            </p>
+                          )}
                         </Grid>
                       )}
-                      {pathname !== "/hr" && (
+                      {pathname === "/development/application" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <DropDown
                             isLabel
@@ -11196,50 +11261,75 @@ console.log("newApplicationForm.substitute_application",newApplicationForm.subst
                             </Grid>
                           </>
                         )}
-                      {pathname !== "/hr" && (
-                        <Grid
-                          item
-                          xl={3}
-                          lg={3}
-                          md={3}
-                          sm={12}
-                          xs={12}
-                          mt={4}
-                          // ml={0.5}
-                        >
-                          <div
-                            style={{
-                              marginTop: 8,
-                              display: "flex",
-                              alignItems: "center",
-                              // marginLeft: 50,
-                              marginTop: -8,
-                            }}
-                          >
-                            <Checkbox
-                              name="is_igst"
-                              checked={showIGST}
-                              sx={{
-                                color: "#fff",
-                                "&.Mui-checked": {
-                                  color: "#fff",
-                                },
-                              }}
+                      {lot && pathname !== "/hr" && (
+                        <>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <DropDown
+                              isLabel
+                              label={"Lot No"}
+                              name="lot_no"
+                              data={getLotList}
+                              value={newApplicationForm.lot_no}
+                              onChange={handleInputChange}
+                              error={ErrorMessage.lot_no}
                             />
-
-                            <p
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              label={"Transfered By"}
+                              isLabel
+                              size={"small"}
+                              name={"transfer_by"}
+                              value={transferdBy}
+                            />
+                          </Grid>
+                        </>
+                      )}
+                      {pathname !== "/hr" &&
+                        pathname !== "/hr/employeelist" && (
+                          <Grid
+                            item
+                            xl={6}
+                            lg={6}
+                            md={6}
+                            sm={12}
+                            xs={12}
+                            mt={4}
+                            // ml={0.5}
+                          >
+                            <div
                               style={{
-                                fontSize: "15px",
-                                color: "#b1d0e0",
-                                fontWeight: "600",
-                                fontFamily: "garet",
+                                marginTop: 8,
+                                display: "flex",
+                                alignItems: "center",
+                                // marginLeft: 50,
+                                marginTop: -8,
                               }}
                             >
-                              IGST
-                            </p>
-                          </div>
-                        </Grid>
-                      )}
+                              <Checkbox
+                                name="is_igst"
+                                checked={showIGST}
+                                sx={{
+                                  color: "#fff",
+                                  "&.Mui-checked": {
+                                    color: "#fff",
+                                  },
+                                }}
+                              />
+
+                              <p
+                                style={{
+                                  fontSize: "15px",
+                                  color: "#b1d0e0",
+                                  fontWeight: "600",
+                                  fontFamily: "garet",
+                                }}
+                              >
+                                IGST
+                              </p>
+                            </div>
+                          </Grid>
+                        )}
 
                       {pathname !== "/hr" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -11256,21 +11346,23 @@ console.log("newApplicationForm.substitute_application",newApplicationForm.subst
                           />
                         </Grid>
                       )}
-                      {pathname !== "/hr" && (
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <DropDown
-                            isLabel
-                            label={"GST"}
-                            name="is_gst"
-                            data={local.dropdown}
-                            value={newApplicationForm?.is_gst}
-                            onChange={handleInputChange}
-                            // error={ErrorMessage.salutation}
-                          />
-                        </Grid>
-                      )}
+                      {pathname !== "/hr" &&
+                        pathname !== "/hr/employeelist" && (
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <DropDown
+                              isLabel
+                              label={"GST"}
+                              name="is_gst"
+                              data={local.dropdown}
+                              value={newApplicationForm?.is_gst}
+                              onChange={handleInputChange}
+                              // error={ErrorMessage.salutation}
+                            />
+                          </Grid>
+                        )}
                       {newApplicationForm?.is_gst === "yes" &&
-                        pathname !== "/hr" && (
+                        pathname !== "/hr" &&
+                        pathname !== "/hr/employeelist" && (
                           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                             <InputComponent
                               label={"GST No"}
@@ -12382,95 +12474,122 @@ console.log("newApplicationForm.substitute_application",newApplicationForm.subst
                             loading={loading}
                             itemsToShow={itemsToShow}
                           />
-                        </Grid>
-                      )}
-                      {pathname !== "/hr/employeelist" && (
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <InputComponent
-                            label={"Replacement For Transfer"}
-                            isLabel
-                            size={"small"}
-                            name={"replacement_for_transfer"}
-                            value={"Yes"}
-                            disabled
-                          />
-                        </Grid>
-                      )}
-                      {(editApplication?.replacement_for_transfer === true ||
-                        isTransfer?.[0] ||
-                        lot) &&
-                        pathname !== "/hr/employeelist" && (
-                          <>
-                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <DropDown
-                                isLabel
-                                label={"Lot No"}
-                                name="lot_no"
-                                size={"small"}
-                                data={listOfLotNos}
-                                value={editApplication?.lot_no}
-                                onChange={handleApplicationEdit}
-                              />
-                            </Grid>
-                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <InputComponent
-                                label={"Transfered By"}
-                                isLabel
-                                size={"small"}
-                                name={"transfer_by"}
-                                value={editApplication?.transfer_by}
-                                disabled
-                              />
-                            </Grid>
-                          </>
-                        )}
-                      {pathname !== "/hr" && (
-                        <Grid
-                          item
-                          xl={3}
-                          lg={3}
-                          md={3}
-                          sm={12}
-                          xs={12}
-                          mt={4}
-                          // ml={0.5}
-                        >
-                          <div
-                            style={{
-                              marginTop: 8,
-                              display: "flex",
-                              alignItems: "center",
-                              marginTop: -8,
-                            }}
-                          >
-                            <Checkbox
-                              name="is_igst"
-                              checked={
-                                isTransfer?.[0]
-                                  ? showIGST
-                                  : editApplication?.is_igst
-                              }
-                              sx={{
-                                color: "#fff",
-                                "&.Mui-checked": {
-                                  color: "#fff",
-                                },
-                              }}
-                            />
-
+                          {editApplication?.is_employee_chit && (
                             <p
                               style={{
-                                fontSize: "15px",
-                                color: "#b1d0e0",
-                                fontWeight: "600",
+                                fontSize: "14px",
                                 fontFamily: "garet",
+                                fontWeight: "bold",
+                                paddingTop:"0.5rem",
+                                color:"#f35c88"
                               }}
                             >
-                              IGST
+                              * It is an employee chit
                             </p>
-                          </div>
+                          )}
                         </Grid>
                       )}
+                      {isTransfer?.[0] && (
+                        <>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              label={"Replacement For Transfer"}
+                              isLabel
+                              size={"small"}
+                              name={"replacement_for_transfer"}
+                              value={"Yes"}
+                              disabled
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <DropDown
+                              isLabel
+                              label={"Lot No"}
+                              name="lot_no"
+                              size={"small"}
+                              data={listOfLotNos}
+                              value={editApplication?.lot_no}
+                              onChange={handleApplicationEdit}
+                            />
+                          </Grid>
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              label={"Transfered By"}
+                              isLabel
+                              size={"small"}
+                              name={"transfer_by"}
+                              value={editApplication?.transfer_by}
+                              disabled
+                            />
+                          </Grid>
+                        </>
+                      )}
+                      {pathname === "/development/application" &&
+                        !isTransfer?.[0] && (
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <InputComponent
+                              isLabel
+                              label={"Subsuite"}
+                              size={"small"}
+                              name={"substitute_application"}
+                              value={Helpers.toCapitalize(
+                                editApplication?.substitute_application ===
+                                  false
+                                  ? "no"
+                                  : "yes",
+                              )}
+                              disabled
+                            />
+                          </Grid>
+                        )}
+                      {pathname !== "/hr" &&
+                        pathname !== "/hr/employeelist" && (
+                          <Grid
+                            item
+                            xl={6}
+                            lg={6}
+                            md={6}
+                            sm={12}
+                            xs={12}
+                            mt={4}
+                            // ml={0.5}
+                          >
+                            <div
+                              style={{
+                                marginTop: 8,
+                                display: "flex",
+                                alignItems: "center",
+                                marginTop: -8,
+                              }}
+                            >
+                              <Checkbox
+                                name="is_igst"
+                                checked={
+                                  isTransfer?.[0]
+                                    ? showIGST
+                                    : editApplication?.is_igst
+                                }
+                                sx={{
+                                  color: "#fff",
+                                  "&.Mui-checked": {
+                                    color: "#fff",
+                                  },
+                                }}
+                              />
+
+                              <p
+                                style={{
+                                  fontSize: "15px",
+                                  color: "#b1d0e0",
+                                  fontWeight: "600",
+                                  fontFamily: "garet",
+                                }}
+                              >
+                                IGST
+                              </p>
+                            </div>
+                          </Grid>
+                        )}
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <DropDown
                           isLabel
@@ -12483,20 +12602,21 @@ console.log("newApplicationForm.substitute_application",newApplicationForm.subst
                           onChange={handleApplicationEdit}
                         />
                       </Grid>
-                      {pathname !== "/hr" && (
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <DropDown
-                            isLabel
-                            label={"GST"}
-                            name="is_gst"
-                            data={local.dropdown}
-                            value={editApplication?.is_gst ? "Yes" : "No"}
-                            onChange={handleApplicationEdit}
-                            disabled
-                            // error={ErrorMessage.salutation}
-                          />
-                        </Grid>
-                      )}
+                      {pathname !== "/hr" &&
+                        pathname !== "/hr/employeelist" && (
+                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                            <DropDown
+                              isLabel
+                              label={"GST"}
+                              name="is_gst"
+                              data={local.dropdown}
+                              value={editApplication?.is_gst ? "Yes" : "No"}
+                              onChange={handleApplicationEdit}
+                              disabled
+                              // error={ErrorMessage.salutation}
+                            />
+                          </Grid>
+                        )}
                       {isGST && pathname !== "/hr" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <InputComponent
@@ -18429,15 +18549,7 @@ console.log("newApplicationForm.substitute_application",newApplicationForm.subst
                     }}
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <img
-                      src={selectedImage}
-                      alt="Preview"
-                      style={{
-                        width: "350px",
-                        height: "auto",
-                        backgroundSize: "contain",
-                      }}
-                    />
+                    <FilePreview fileUrl={selectedImage?.[0]} />
                   </div>
                 </div>
               )}
@@ -18492,6 +18604,42 @@ console.log("newApplicationForm.substitute_application",newApplicationForm.subst
                   }
                   label={modalConfig.type === "md" ? "Payment" : "Application"}
                 />
+              )}
+              {isOpened && (
+                <div
+                  style={{
+                    position: "fixed",
+                    top: 0,
+                    left: 0,
+                    width: "100%",
+                    height: "100%",
+                    background: "rgba(0,0,0,0.5)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    zIndex: 1000,
+                  }}
+                  onClick={closeModaled}
+                >
+                  <div
+                    style={{
+                      background: "#fff",
+                      padding: "10px",
+                      borderRadius: "2px",
+                      position: "relative",
+                    }}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <FilePreview
+                      fileUrl={
+                        openDocs === "pso_docs"
+                          ? editApplication?.rocDetails[0]?.pso_doc?.[0]
+                          : editApplication?.rocDetails[0]
+                              ?.registration_doc?.[0]
+                      }
+                    />
+                  </div>
+                </div>
               )}
               {triggerReconsidertAlert && (
                 <SweetAlert

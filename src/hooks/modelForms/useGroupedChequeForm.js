@@ -16,7 +16,7 @@ export function useGroupedChequeForm({ onClose, employee, dropDownData }) {
     branch_id: "",
   };
   const [groupedChitDetails, setGroupedChitDetails] = useState(
-    initialGroupedChitData
+    initialGroupedChitData,
   );
   const [errorValidation, setErrorValidation] = useState({});
   const dispatch = useDispatch();
@@ -54,6 +54,13 @@ export function useGroupedChequeForm({ onClose, employee, dropDownData }) {
     };
     if (formType === "documant_file") {
       updateState(setGroupedChitDetails);
+      if (file) {
+        setErrorValidation((prevErrors) => {
+          const updatedErrors = { ...prevErrors };
+          delete updatedErrors[key];
+          return updatedErrors;
+        });
+      }
     }
   };
 
@@ -74,13 +81,13 @@ export function useGroupedChequeForm({ onClose, employee, dropDownData }) {
           headers: {
             "Content-Type": "multipart/form-data",
           },
-        })
+        }),
       );
       if (response.payload.data.status === 200) {
         await dispatch(
           fetchDynamicResource({
             resourceType: "getAllCombinecheque",
-          })
+          }),
         );
         setGroupedChitDetails(initialGroupedChitData);
         onClose();

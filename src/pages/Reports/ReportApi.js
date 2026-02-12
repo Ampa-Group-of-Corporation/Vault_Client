@@ -11,7 +11,7 @@ import generateRetentionListReport from "./RetentionListReport.js";
 import { generatePassbookTemplate } from "./PassbookTemplate.js";
 import { generateAuctionPerformance } from "./AuctionPerformance.js";
 import generateSubscriberAddressList from "./SubscribersAddressList.js";
-import { dummyIndividualLedgerResponse } from "./dummyIndividualLedgerData.js";
+// import { dummyIndividualLedgerResponse } from "./dummyIndividualLedgerData.js";
 import { ledgerReceiptPDF } from "../../utills/templates/ledgerReceipt.js";
 
 class ReportAPI {
@@ -1274,58 +1274,58 @@ class ReportAPI {
     }
   }
 
-  static async generateIndividualLedgerReport(formData, exportType) {
-    try {
-      // ✅ USE DUMMY DATA
-      const json = dummyIndividualLedgerResponse;
+  // static async generateIndividualLedgerReport(formData, exportType) {
+  //   try {
+  //     // ✅ USE DUMMY DATA
+  //     const json = dummyIndividualLedgerResponse;
 
-      if (!json?.data || json.data.length === 0) {
-        return {
-          success: false,
-          error: "No data found",
-        };
-      }
+  //     if (!json?.data || json.data.length === 0) {
+  //       return {
+  //         success: false,
+  //         error: "No data found",
+  //       };
+  //     }
 
-      // ✅ Extract single ledger object
-      const ledgerData = json.data[0];
+  //     // ✅ Extract single ledger object
+  //     const ledgerData = json.data[0];
 
-      // ========== PDF EXPORT ==========
-      if (exportType === "PDF") {
-        const result = await ledgerReceiptPDF(ledgerData);
+  //     // ========== PDF EXPORT ==========
+  //     if (exportType === "PDF") {
+  //       const result = await ledgerReceiptPDF(ledgerData);
 
-        if (result.success) {
-          return {
-            success: true,
-            message: "PDF downloaded successfully",
-          };
-        } else {
-          return {
-            success: false,
-            error: result.error || "Failed to generate PDF",
-          };
-        }
-      }
+  //       if (result.success) {
+  //         return {
+  //           success: true,
+  //           message: "PDF downloaded successfully",
+  //         };
+  //       } else {
+  //         return {
+  //           success: false,
+  //           error: result.error || "Failed to generate PDF",
+  //         };
+  //       }
+  //     }
 
-      // ========== EXCEL EXPORT ==========
-      if (exportType === "XLS") {
-        return await this.generateIndividualLedgerExcel(
-          ledgerData.transactions || [],
-          formData
-        );
-      }
+  //     // ========== EXCEL EXPORT ==========
+  //     if (exportType === "XLS") {
+  //       return await this.generateIndividualLedgerExcel(
+  //         ledgerData.transactions || [],
+  //         formData
+  //       );
+  //     }
 
-      return {
-        success: false,
-        error: "Unsupported export type",
-      };
-    } catch (error) {
-      console.error("Individual Ledger Report error:", error);
-      return {
-        success: false,
-        error: error.message || "Failed to generate report",
-      };
-    }
-  }
+  //     return {
+  //       success: false,
+  //       error: "Unsupported export type",
+  //     };
+  //   } catch (error) {
+  //     console.error("Individual Ledger Report error:", error);
+  //     return {
+  //       success: false,
+  //       error: error.message || "Failed to generate report",
+  //     };
+  //   }
+  // }
 
   static async generateIndividualLedgerExcel(transactions, formData) {
     try {

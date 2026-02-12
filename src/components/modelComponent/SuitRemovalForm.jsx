@@ -4,7 +4,7 @@ import InputComponent from "../InputComponent";
 import TouchButton from "../Buttons/TouchButton";
 import TextAreaComponent from "../TextAreaComponent";
 import FileUpload from "../FileUpload";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { FilePreview } from "../FilePreviewService";
 
 const SuitRemovalForm = ({
@@ -21,9 +21,20 @@ const SuitRemovalForm = ({
   onFileChange,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const containerRef = useRef();
 
   const handlePreview = () => {
     setIsOpen(true);
+  };
+
+  const handleOnSubmit = () => {
+    onSubmit();
+    if (containerRef.current) {
+      containerRef.current.scrollTo({
+        top: containerRef.current.scrollHeight,
+        behavior: "smooth",
+      });
+    }
   };
 
   const closeModal = () => {
@@ -32,6 +43,7 @@ const SuitRemovalForm = ({
   const getButtonText = () => {
     const isDevRole = [
       "Assistant Manager-Suit & Recovery",
+      "General Manager-Development",
       "General Manager-Development",
       "Associates-Suit & Recovery",
       "General Manager-Individual",
@@ -53,6 +65,7 @@ const SuitRemovalForm = ({
   return (
     <>
       <Box
+        ref={containerRef}
         sx={{
           height: customHeight,
           overflow: "hidden",
@@ -299,7 +312,7 @@ const SuitRemovalForm = ({
                 labels={["Removal Document"]}
                 data={values.removal_doc}
                 onFileChange={onFileChange}
-                formType="removal_doc"
+                formType={"removal_doc"}
                 errorText={errors.removal_doc}
               />
             </Grid>
@@ -347,7 +360,7 @@ const SuitRemovalForm = ({
               success
               variant="contained"
               text={buttonText}
-              onClick={onSubmit}
+              onClick={handleOnSubmit}
               size="small"
               touchStyle={{ padding: "6px 16px" }}
             />

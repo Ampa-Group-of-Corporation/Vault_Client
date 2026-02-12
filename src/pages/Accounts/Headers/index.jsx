@@ -13,146 +13,33 @@ import { useEffect, useRef, useState } from "react";
 import TableComponent from "../../../components/TableComponent";
 import TouchButton from "../../../components/Buttons/TouchButton";
 import ModalComponent from "../../../components/ModalComponent";
+import Helpers from "../../../utills/Helpers";
 
 const dummyHead = [
-  { id: 1, head: "id" },
-  { id: 2, head: "account_name" },
-  { id: 3, head: "branch" },
-  { id: 4, head: "report_type" },
-  { id: 5, head: "sub_ledger" },
-  { id: 6, head: "account_code" },
-];
-const dummyData = [
-  {
-    id: 1,
-    account_name: "IOB Bank",
-    branch: "Kancheepuram",
-    report_type: "Balance Sheet",
-    sub_ledger: "Assets",
-    account_code: "AC1001",
-  },
-  {
-    id: 2,
-    account_name: "HDFC Bank",
-    branch: "Chennai",
-    report_type: "Trial Balance",
-    sub_ledger: "Liabilities",
-    account_code: "AC1002",
-  },
-  {
-    id: 3,
-    account_name: "SBI Main",
-    branch: "Madurai",
-    report_type: "Income Statement",
-    sub_ledger: "Revenue",
-    account_code: "AC1003",
-  },
+  { id: 1, head: "acc_id" },
+  { id: 2, head: "acc_code" },
+  { id: 3, head: "acc_name" },
   {
     id: 4,
-    account_name: "Axis Bank",
-    branch: "Coimbatore",
-    report_type: "Ledger Summary",
-    sub_ledger: "Expenses",
-    account_code: "AC1004",
+    head: "BranchesModal",
+    transform: (e) => {
+      return e?.branch;
+    },
   },
   {
     id: 5,
-    account_name: "Canara Bank",
-    branch: "Tiruchy",
-    report_type: "Day Book",
-    sub_ledger: "Capital",
-    account_code: "AC1005",
+    head: "report_type",
+    transform: (e) => {
+      return Helpers.transformString(e);
+    },
   },
-  {
-    id: 1,
-    account_name: "IOB Bank",
-    branch: "Kancheepuram",
-    report_type: "Balance Sheet",
-    sub_ledger: "Assets",
-    account_code: "AC1001",
-  },
-  {
-    id: 2,
-    account_name: "HDFC Bank",
-    branch: "Chennai",
-    report_type: "Trial Balance",
-    sub_ledger: "Liabilities",
-    account_code: "AC1002",
-  },
-  {
-    id: 3,
-    account_name: "SBI Main",
-    branch: "Madurai",
-    report_type: "Income Statement",
-    sub_ledger: "Revenue",
-    account_code: "AC1003",
-  },
-  {
-    id: 4,
-    account_name: "Axis Bank",
-    branch: "Coimbatore",
-    report_type: "Ledger Summary",
-    sub_ledger: "Expenses",
-    account_code: "AC1004",
-  },
-  {
-    id: 5,
-    account_name: "Canara Bank",
-    branch: "Tiruchy",
-    report_type: "Day Book",
-    sub_ledger: "Capital",
-    account_code: "AC1005",
-  },
-  {
-    id: 1,
-    account_name: "IOB Bank",
-    branch: "Kancheepuram",
-    report_type: "Balance Sheet",
-    sub_ledger: "Assets",
-    account_code: "AC1001",
-  },
-  {
-    id: 2,
-    account_name: "HDFC Bank",
-    branch: "Chennai",
-    report_type: "Trial Balance",
-    sub_ledger: "Liabilities",
-    account_code: "AC1002",
-  },
-  {
-    id: 3,
-    account_name: "SBI Main",
-    branch: "Madurai",
-    report_type: "Income Statement",
-    sub_ledger: "Revenue",
-    account_code: "AC1003",
-  },
-  {
-    id: 4,
-    account_name: "Axis Bank",
-    branch: "Coimbatore",
-    report_type: "Ledger Summary",
-    sub_ledger: "Expenses",
-    account_code: "AC1004",
-  },
-  {
-    id: 5,
-    account_name: "Canara Bank",
-    branch: "Tiruchy",
-    report_type: "Day Book",
-    sub_ledger: "Capital",
-    account_code: "AC1005",
-  },
+  { id: 6, head: "subledger" },
+  { id: 7, head: "acc_entry" },
 ];
 
 const dummyAccountTypes = [
-  { id: 1, name: "savings" },
-  { id: 2, name: "current" },
-  { id: 3, name: "fixed_deposit" },
-  { id: 4, name: "recurring_deposit" },
-  { id: 5, name: "nri_account" },
-  { id: 6, name: "joint_account" },
-  { id: 7, name: "demat_acount" },
+  { id: 1, name: "MANUAL" },
+  { id: 2, name: "AUTOMATIC" },
 ];
 
 export default function Headers() {
@@ -168,7 +55,10 @@ export default function Headers() {
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const gridRef = useRef();
   const getAllBranch = useSelector((state) =>
-    getResourceCode(state, "getAllBranches")
+    getResourceCode(state, "getAllBranches"),
+  );
+  const getAllAccHeaders = useSelector((state) =>
+    getResourceCode(state, "getAccounts"),
   );
   const dispatch = useDispatch();
   useEffect(() => {
@@ -176,10 +66,20 @@ export default function Headers() {
       dispatch(
         fetchDynamicResource({
           resourceType: "getAllBranches",
-        })
+        }),
       );
     }
   }, [dispatch, getAllBranch]);
+
+  useEffect(() => {
+    if (!getAllAccHeaders) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getAccounts",
+        }),
+      );
+    }
+  }, [dispatch, getAllAccHeaders]);
 
   useEffect(() => {
     if (gridRef?.current) {
@@ -234,11 +134,11 @@ export default function Headers() {
   };
 
   const branchList = getAllBranch?.branches?.map((item, index) => ({
-    id: index,
+    id: item.branch_id,
     name: item.branch,
   }));
 
-  const filteredData = dummyData.filter((e) => {
+  const filteredData = getAllAccHeaders?.data?.filter((e) => {
     const branch = filterState?.branchFilter
       ? e.branch?.toLowerCase().includes(filterState.branchFilter.toLowerCase())
       : true;
@@ -331,7 +231,7 @@ export default function Headers() {
               initialCurrentPage={currentPage}
               initialRowsPerPage={rowsPerPage}
               // loading={loading}
-              // selectedData={openApplicationModel}
+              selectedData={openHeaderApplicationModel}
             />
           </Box>
         </Grid>
