@@ -10,6 +10,7 @@ import {
   createDynamicResource,
   fetchDynamicResource,
   getResourceCode,
+  updateDynamicResource,
 } from "../redux/resourceSlice";
 import Cookies from "universal-cookie";
 import Loader from "./loader/Loader";
@@ -90,11 +91,11 @@ const ChangePassword = () => {
     };
     try {
       const response = await dispatch(
-        createDynamicResource({
+        updateDynamicResource({
           resourceType: "updateEmployee",
           data: payload,
           params: { emp_id: empId },
-          header: { "Content-Type": "multipart/form-data" },
+          headers: { "Content-Type": "multipart/form-data" },
         })
       );
       if (response.data.status === 200) {

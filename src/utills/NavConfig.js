@@ -150,6 +150,11 @@ const filterRoutesByRole = (role, roleMap) => {
 //   return matchedRoutes;
 // };
 
+const collectionPaymentRoute = paymentRoute.map((menu) => ({
+  ...menu,
+  submenu: menu.submenu.filter((sub) => sub.route === "/payment/dues"),
+}));
+
 const roleToRouteMap = {
   development: {
     roles: local.development,
@@ -167,7 +172,7 @@ const roleToRouteMap = {
     routes: [
       ...developmentRoute,
       ...collectionRoute,
-      ...paymentRoute,
+      ...collectionPaymentRoute,
       // ...individualRoute
     ],
   },

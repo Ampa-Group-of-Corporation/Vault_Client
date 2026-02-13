@@ -60,10 +60,11 @@ const GroupForm = ({
           <InputComponent
             isLabel
             label={"Amount"}
-            value={selectedData?.amount || amount || ""}
+            value={selectedData?.amount || values?.amount || ""}
             size={"small"}
             name={"amount"}
-            disabled
+            onChange={onChange}
+            // disabled
           />
         </Grid>
         <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>

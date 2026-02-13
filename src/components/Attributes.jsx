@@ -33,7 +33,7 @@ const Attributes = () => {
   const [action, setAction] = useState(null);
   const [getAttributeList, setGetAttributeList] = useState([]);
   const getAllAttributes = useSelector((state) =>
-    getResourceCode(state, "getAllEmployeeAttributes")
+    getResourceCode(state, "getAllEmployeeAttributes"),
   );
   const [currentPage, setCurrentPage] = useState(1);
   const [currentRowPage, setCurrentRowPage] = useState(5);
@@ -49,7 +49,7 @@ const Attributes = () => {
       dispatch(
         fetchDynamicResource({
           resourceType: "getAllEmployeeAttributes",
-        })
+        }),
       );
     }
   }, [dispatch, getAllAttributes]);
@@ -167,7 +167,7 @@ const Attributes = () => {
         </span>
       ),
       createdAt: item?.createdAt ? formatDate(item.createdAt) : "-",
-    }))
+    })),
   );
 
   const handleAttributeChange = (e) => {
@@ -328,13 +328,21 @@ const Attributes = () => {
                 onChange={handleAttributeChange}
               />
             </Grid>
-            <Grid item xl={2} lg={3} md={3} sm={12} xs={12}>
-              <TouchButton
-                text={"Reset"}
-                error
-                onClick={handleReset}
-                touchStyle={{}}
-              />
+            <Grid
+              item
+              xl={3}
+              lg={3}
+              md={3}
+              sm={12}
+              xs={12}
+              sx={{
+                mt: 0,
+                "@media (min-width:1536px)": {
+                  mt: 3.25,
+                },
+              }}
+            >
+              <TouchButton text={"Reset"} error onClick={handleReset} />
             </Grid>
           </Grid>
         </Box>

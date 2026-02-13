@@ -36,8 +36,10 @@ const Pagination = ({ currentPage, totalPages, onPageChange }) => {
             className={currentPage === i ? "active" : ""}
             onClick={() => handleClick(i)}
           >
-            <a href="#">{i}</a>
-          </li>
+            <a href="#" onClick={(e) => e.preventDefault()}>
+              {i}
+            </a>
+          </li>,
         );
       }
     } else {
@@ -49,8 +51,10 @@ const Pagination = ({ currentPage, totalPages, onPageChange }) => {
               className={currentPage === i ? "active" : ""}
               onClick={() => handleClick(i)}
             >
-              <a href="#">{i}</a>
-            </li>
+              <a href="/#" onClick={(e) => e.preventDefault()}>
+                {i}
+              </a>
+            </li>,
           );
         }
         pageNumbers.push(
@@ -64,7 +68,7 @@ const Pagination = ({ currentPage, totalPages, onPageChange }) => {
             <FiberManualRecordIcon
               sx={{ fontSize: "0.35rem", color: "#e4bb6d" }}
             />
-          </li>
+          </li>,
         );
         pageNumbers.push(
           <li
@@ -72,8 +76,10 @@ const Pagination = ({ currentPage, totalPages, onPageChange }) => {
             className={currentPage === totalPages ? "active" : ""}
             onClick={() => handleClick(totalPages)}
           >
-            <a href="#">{totalPages}</a>
-          </li>
+            <a href="/#" onClick={(e) => e.preventDefault()}>
+              {totalPages}
+            </a>
+          </li>,
         );
       } else if (currentPage >= totalPages - halfMaxPagesToShow) {
         pageNumbers.push(
@@ -82,8 +88,10 @@ const Pagination = ({ currentPage, totalPages, onPageChange }) => {
             className={currentPage === 1 ? "active" : ""}
             onClick={() => handleClick(1)}
           >
-            <a href="#">1</a>
-          </li>
+            <a href="/#" onClick={(e) => e.preventDefault()}>
+              1
+            </a>
+          </li>,
         );
         pageNumbers.push(
           <li key="ellipsis2" className="ellipsis">
@@ -96,7 +104,7 @@ const Pagination = ({ currentPage, totalPages, onPageChange }) => {
             <FiberManualRecordIcon
               sx={{ fontSize: "0.35rem", color: "#e4bb6d" }}
             />
-          </li>
+          </li>,
         );
         for (let i = totalPages - (maxPagesToShow - 3); i <= totalPages; i++) {
           pageNumbers.push(
@@ -105,8 +113,10 @@ const Pagination = ({ currentPage, totalPages, onPageChange }) => {
               className={currentPage === i ? "active" : ""}
               onClick={() => handleClick(i)}
             >
-              <a href="#">{i}</a>
-            </li>
+              <a href="/#" onClick={(e) => e.preventDefault()}>
+                {i}
+              </a>
+            </li>,
           );
         }
       } else {
@@ -116,8 +126,10 @@ const Pagination = ({ currentPage, totalPages, onPageChange }) => {
             className={currentPage === 1 ? "active" : ""}
             onClick={() => handleClick(1)}
           >
-            <a href="#">1</a>
-          </li>
+            <a href="/#" onClick={(e) => e.preventDefault()}>
+              1
+            </a>
+          </li>,
         );
         pageNumbers.push(
           <li key="ellipsis3" className="ellipsis">
@@ -130,7 +142,7 @@ const Pagination = ({ currentPage, totalPages, onPageChange }) => {
             <FiberManualRecordIcon
               sx={{ fontSize: "0.35rem", color: "#e4bb6d" }}
             />
-          </li>
+          </li>,
         );
         for (let i = currentPage - 1; i <= currentPage + 1; i++) {
           pageNumbers.push(
@@ -139,8 +151,10 @@ const Pagination = ({ currentPage, totalPages, onPageChange }) => {
               className={currentPage === i ? "active" : ""}
               onClick={() => handleClick(i)}
             >
-              <a href="#">{i}</a>
-            </li>
+              <a href="/#" onClick={(e) => e.preventDefault()}>
+                {i}
+              </a>
+            </li>,
           );
         }
         pageNumbers.push(
@@ -154,7 +168,7 @@ const Pagination = ({ currentPage, totalPages, onPageChange }) => {
             <FiberManualRecordIcon
               sx={{ fontSize: "0.35rem", color: "#e4bb6d" }}
             />
-          </li>
+          </li>,
         );
         pageNumbers.push(
           <li
@@ -162,8 +176,10 @@ const Pagination = ({ currentPage, totalPages, onPageChange }) => {
             className={currentPage === totalPages ? "active" : ""}
             onClick={() => handleClick(totalPages)}
           >
-            <a href="#">{totalPages}</a>
-          </li>
+            <a href="/#" onClick={(e) => e.preventDefault()}>
+              {totalPages}
+            </a>
+          </li>,
         );
       }
     }
@@ -177,14 +193,18 @@ const Pagination = ({ currentPage, totalPages, onPageChange }) => {
           className={`prev ${currentPage === 1 ? "disabled" : ""}`}
           onClick={handlePrevClick}
         >
-          <a href="#">◄</a>
+          <a href="/#" onClick={(e) => e.preventDefault()}>
+            ◄
+          </a>
         </li>
         {renderPageNumbers()}
         <li
           className={`next ${currentPage === totalPages ? "disabled" : ""}`}
           onClick={handleNextClick}
         >
-          <a href="#">►</a>
+          <a href="/#" onClick={(e) => e.preventDefault()}>
+            ►
+          </a>
         </li>
       </ul>
     </div>
@@ -192,3 +212,4 @@ const Pagination = ({ currentPage, totalPages, onPageChange }) => {
 };
 
 export default Pagination;
+ 

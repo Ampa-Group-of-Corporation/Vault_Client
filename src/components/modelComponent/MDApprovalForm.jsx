@@ -25,6 +25,9 @@ export default function MDApprovalForm({
     ? selectedData?.[0]
     : selectedData;
 
+  const isPayment = selectedData?.[1] === "Payment";
+  const consentField = isPayment ? "md_consent_reply" : "md_consent";
+
   return (
     <>
       <Box
@@ -167,7 +170,7 @@ export default function MDApprovalForm({
               />
             </Grid>
           )}
-          {role === "Admin" && (
+          {role !== "Admin" && (
             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
               <TextAreaComponent
                 textAreaLabel={"Comments"}
@@ -178,28 +181,16 @@ export default function MDApprovalForm({
               />
             </Grid>
           )}
-          {role !== "Admin" && (
+          {role === "Admin" && (
             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
               <TextAreaComponent
-                textAreaLabel={"Comments"}
-                size={"small"}
-                name={
-                  label === "Payment"
-                    ? "payment_consent"
-                    : "senior_consent_letter"
-                }
-                value={
-                  label === "Payment"
-                    ? values.payment_consent
-                    : values.senior_consent_letter
-                }
+                name={consentField}
+                textAreaLabel="Consent Letter"
+                value={values?.[consentField]}
                 onChange={onChange}
-                style={{ height: "150px" }}
+                style={{ height: "150px", maxHeight: "150px" }}
                 error={
-                  label === "Payment"
-                    ? errors?.payment_consent &&
-                      "Payment Consent Letter is required *"
-                    : errors?.consent_letter && "Consent Letter is required *"
+                  errors?.[consentField] && "Consent Reply Letter is required *"
                 }
               />
             </Grid>
@@ -242,16 +233,24 @@ export default function MDApprovalForm({
                 {title}
               </Typography>
               <TextAreaComponent
-                name={"admin_consent_letter"}
+                name={
+                  selectedData[1] === "Payment"
+                    ? "md_consent_reply"
+                    : "md_consent"
+                }
                 textAreaLabel={"Consent Letter"}
-                value={values.admin_consent_letter}
+                value={
+                  selectedData[1] === "Payment"
+                    ? values.md_consent_reply
+                    : values.md_consent
+                }
                 onChange={onChange}
                 style={{ height: "150px", maxHeight: "150px" }}
                 error={
                   (selectedData[1] === "Payment"
                     ? errors?.md_consent_reply
                     : errors?.md_consent) &&
-                  "Consent Replay Letter is required *"
+                  "Consent Reply Letter is required *"
                 }
               />
               <div
@@ -269,7 +268,7 @@ export default function MDApprovalForm({
                 />
                 <TouchButton
                   success
-                  text={"Approved"}
+                  text={"Approve"}
                   onClick={() => onApprove(true)}
                 />
               </div>

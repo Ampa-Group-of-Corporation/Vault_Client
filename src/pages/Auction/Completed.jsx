@@ -175,7 +175,7 @@ const Completed = () => {
       transform: (row) => {
         const auctionItem = getAuctionItem(row);
         return !auctionItem?.delayed_auction_date
-          ? moment(auctionItem?.auction_date).format("DD-MM-YYYY")
+          ? moment(auctionItem?.auction_date).utc().format("DD-MM-YYYY")
           : "-";
       },
     },
@@ -186,7 +186,7 @@ const Completed = () => {
       transform: (row) => {
         const auctionItem = getAuctionItem(row);
         return auctionItem?.delayed_auction_date
-          ? moment(auctionItem.delayed_auction_date).format("DD-MM-YYYY")
+          ? moment(auctionItem.delayed_auction_date).utc().format("DD-MM-YYYY")
           : "-";
       },
     },

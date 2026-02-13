@@ -130,7 +130,7 @@ const ApplicationForm = ({
   selectBulk,
   isWinner,
   onPrint,
-  onPreview,
+  // onPreview,
   setShowPreview,
   setPreviewPages,
   initiated,
@@ -484,21 +484,21 @@ const ApplicationForm = ({
     "Signature Img*",
   ];
   const [selectedDocuments, setSelectedDocuments] = useState(initialDocuments);
-
   useEffect(() => {
     if (newApplicationForm?.is_gst === "yes") {
       setSelectedDocuments((prev) => {
-        if (!prev.includes("GST Document")) {
-          return [...prev, "GST Document"];
+        if (!prev.includes("GST Document*")) {
+          return [...prev, "GST Document*"];
         }
         return prev;
       });
     } else {
       setSelectedDocuments((prev) =>
-        prev.filter((doc) => doc !== "GST Document"),
+        prev.filter((doc) => doc !== "GST Document*"),
       );
     }
   }, [newApplicationForm?.is_gst]);
+
   const GroupDuration = getGroup?.find(
     (item) => item.chit_id === editApplication?.chit_id,
   )?.duration;
@@ -1916,19 +1916,14 @@ const ApplicationForm = ({
       console.log("Error: " + e.message);
     }
   };
-  
+
   const branchLists = getAllBranch?.branches?.map((item) => ({
     id: `${item.id}`,
     name: `${item.branch}`,
   }));
   const [showIGST, setShowIGST] = useState(false);
 
-  const allowedBranches = [
-    "Puducherry",
-    "Puducherry Villianur",
-    "Karaikal",
-    "Chennai",
-  ];
+  const allowedBranches = ["Puducherry", "Puducherry Villianur", "Karaikal"];
 
   const convertToValue = (inputString) => {
     if (inputString) {
@@ -3316,7 +3311,7 @@ const ApplicationForm = ({
         ...local.commonApplicationLabels,
         { id: 9, name: "Passport", key: "passport" },
         ...(newApplicationForm.is_gst === "yes" || editApplication?.is_gst
-          ? [{ id: 10, name: "GST Document", key: "gst_doc" }]
+          ? [{ id: 10, name: "GST Document*", key: "gst_doc" }]
           : []),
       ];
 
@@ -3513,19 +3508,27 @@ const ApplicationForm = ({
       showValidationErrors(errors);
       return;
     }
+    const isGST = newApplicationForm?.is_gst === "yes";
+
     const requiredFiles = [
       newApplicationForm.aadhar_card,
       newApplicationForm.bank_passbook,
       newApplicationForm.signature,
       newApplicationForm.personal_photo,
+      ...(isGST ? [newApplicationForm?.gst_doc] : []),
     ];
+
     const hasAllFiles = requiredFiles.every(
-      (f) => f && (f instanceof File || (Array.isArray(f) && f.length > 0)),
+      (file) =>
+        file &&
+        (file instanceof File || (Array.isArray(file) && file.length > 0)),
     );
+
     if (!hasAllFiles) {
-      toast.error("Upload all 4 required documents");
+      toast.error(`Upload all ${isGST ? 5 : 4} required documents`);
       return;
     }
+
     const postData = {
       ...newApplicationForm,
       ...(lot
@@ -3705,20 +3708,29 @@ const ApplicationForm = ({
         chit_id: "",
       }));
     }
+
     if (name === "chit_id") {
+      const selectedGroup = getGroup?.find((item) => item.chit_id === value);
+      const isEmployee = selectedGroup?.is_employee_chit;
       const employeeShare = convertToValue(value);
-      const isEmployee = getGroup?.find(
-        (item) => item.chit_id === value,
-      )?.is_employee_chit;
+      setEditApplication((prev) => {
+        if (isTransfer?.[0]) {
+          return {
+            branch: prev?.branch || "",
+            chit_id: value,
+            employee_share: employeeShare,
+            is_employee_chit: isEmployee,
+            canvasser_comment: "",
+          };
+        }
 
-      setEditApplication((prev) => ({
-        branch: prev?.branch || "", // 👈 keep existing branch
-        chit_id: value,
-        employee_share: employeeShare,
-        is_employee_chit: isEmployee,
-      }));
-
-      setEditSelectedDocuments([]);
+        return {
+          ...prev,
+          chit_id: value,
+          employee_share: employeeShare,
+          is_employee_chit: isEmployee,
+        };
+      });
     }
 
     if (name === "lot_no") {
@@ -3747,15 +3759,17 @@ const ApplicationForm = ({
     if (name === "is_gst") {
       setEditSelectedDocuments((prev) => {
         if (value === "yes") {
-          return [...prev, "GST Document"];
+          return [...prev, "GST Document*"];
         } else {
-          return prev.filter((doc) => doc !== "GST Document");
+          return prev.filter((doc) => doc !== "GST Document*");
         }
       });
     }
 
     if (name === "employee_name") {
-      const selectedEmployee = employeeList?.find((e) => e.full_name === value);
+      const selectedEmployee = employeeList?.find(
+        (e) => e.full_name === value,
+      );
       setRefCode(value);
       setEditApplication((prev) => ({
         ...prev,
@@ -3865,10 +3879,13 @@ const ApplicationForm = ({
 
     const formData = Helpers.createFormData(postData);
     const Resource = isHRPath ? updateDynamicResource : createDynamicResource;
+    const updateTransferApplic = isTransfer?.[0]
+      ? "updateTransferApplication"
+      : "updateApplication";
     try {
       const response = await dispatch(
         Resource({
-          resourceType: isHRPath ? "updateEmployee" : "updateApplication",
+          resourceType: isHRPath ? "updateEmployee" : updateTransferApplic,
           data: formData,
           params: {
             applicant_id: !isHRPath ? editApplication?.applicant_id : null,
@@ -10235,10 +10252,10 @@ const ApplicationForm = ({
                             })
                           }
                         />
-                        <TouchButton
+                        {/* <TouchButton
                           text={"Preview"}
                           onClick={() => onPreview(editApplication)}
-                        />
+                        /> */}
                         {role === "Branch Manager-Collection" &&
                           editApplication?.installments[0]?.ins_approval ===
                             false && (
@@ -10522,10 +10539,11 @@ const ApplicationForm = ({
                     collectState.selectedMode === "Client Transfer") && (
                     <>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <DropDown
+                        <InputComponent
                           label="Deposit Bank"
                           isLabel
-                          data={bankingList}
+                          // data={bankingList}
+                          size={"small"}
                           name="payment_type.deposit_bank"
                           onChange={handleCollectionChange}
                           value={
@@ -11213,8 +11231,8 @@ const ApplicationForm = ({
                                 fontSize: "14px",
                                 fontFamily: "garet",
                                 fontWeight: "bold",
-                                paddingTop:"0.5rem",
-                                color:"#f35c88"
+                                paddingTop: "0.5rem",
+                                color: "#f35c88",
                               }}
                             >
                               * It is an employee chit
@@ -11256,7 +11274,7 @@ const ApplicationForm = ({
                             </Grid>
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                               <InputComponent
-                                label={"Removal By"}
+                                label={"Removal Member"}
                                 isLabel
                                 size={"small"}
                                 name={"removal_by"}
@@ -12484,8 +12502,8 @@ const ApplicationForm = ({
                                 fontSize: "14px",
                                 fontFamily: "garet",
                                 fontWeight: "bold",
-                                paddingTop:"0.5rem",
-                                color:"#f35c88"
+                                paddingTop: "0.5rem",
+                                color: "#f35c88",
                               }}
                             >
                               * It is an employee chit

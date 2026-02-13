@@ -152,7 +152,7 @@ const FileUpload = ({
     "Others Document": "others_document",
     "Surety Attachment": "surety_attachment",
     "Document Upload": "document_upload",
-    "GST Document": "gst_doc",
+    "GST Document*": "gst_doc",
     "Upload File": "documant_file",
     "Removal Document": "removal_doc",
   };

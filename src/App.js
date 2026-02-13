@@ -1,5 +1,5 @@
 import React from "react";
-import { BrowserRouter } from "react-router-dom";
+import { BrowserRouter, HashRouter } from "react-router-dom";
 import Router from "./utills/Router";
 import { ToastContainer } from "react-toastify";
 import "./App.css";
@@ -9,12 +9,12 @@ function App() {
   return (
     <div>
       <FlashProvider>
-        {/* <HashRouter> */}
-        <BrowserRouter>
+        <HashRouter>
+        {/* <BrowserRouter> */}
           <Router />
           <ToastContainer />
-        </BrowserRouter>
-        {/* </HashRouter> */}
+        {/* </BrowserRouter> */}
+        </HashRouter>
       </FlashProvider>
     </div>
   );

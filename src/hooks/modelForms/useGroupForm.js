@@ -45,15 +45,15 @@ export function useGroupForm({ onClose, role, selectedData }) {
       }
     }
 
-    if (name === "amount") {
-      setConvertAmount(newValue);
-      setSeriesCreation((prev) => ({
-        ...prev,
-        amount: newValue,
-        monthly_due: "",
-      }));
-      return;
-    }
+    // if (name === "amount") {
+    //   setConvertAmount(newValue);
+    //   setSeriesCreation((prev) => ({
+    //     ...prev,
+    //     amount: newValue,
+    //     monthly_due: "",
+    //   }));
+    //   return;
+    // }
 
     if (name === "monthly_due") {
       const amount = Number(seriesCreation.amount || convertAmount || 0);
@@ -63,46 +63,46 @@ export function useGroupForm({ onClose, role, selectedData }) {
       }
     }
 
-    if (name === "chit_id") {
-      if (/\s/.test(newValue) || /[^a-zA-Z0-9.]/.test(newValue)) return;
+    // if (name === "chit_id") {
+    //   if (/\s/.test(newValue) || /[^a-zA-Z0-9.]/.test(newValue)) return;
 
-      if (newValue === "") {
-        setSeriesCreation((prev) => ({
-          ...prev,
-          chit_id: "",
-          monthly_due: "",
-        }));
-        setConvertAmount(0);
-        return;
-      }
+    //   if (newValue === "") {
+    //     setSeriesCreation((prev) => ({
+    //       ...prev,
+    //       chit_id: "",
+    //       monthly_due: "",
+    //     }));
+    //     setConvertAmount(0);
+    //     return;
+    //   }
 
-      const alphabets = newValue.match(/[a-zA-Z]/g) || [];
-      if (alphabets.length > 1) return;
+    //   const alphabets = newValue.match(/[a-zA-Z]/g) || [];
+    //   if (alphabets.length > 1) return;
 
-      if (
-        alphabets.length === 1 &&
-        !["K", "L", "C", "B", "M"].includes(alphabets[0].toUpperCase())
-      ) {
-        return;
-      }
+    //   if (
+    //     alphabets.length === 1 &&
+    //     !["K", "L", "C", "B", "M"].includes(alphabets[0].toUpperCase())
+    //   ) {
+    //     return;
+    //   }
 
-      setSeriesCreation((prev) => ({
-        ...prev,
-        chit_id: newValue,
-        monthly_due: "",
-      }));
+    //   setSeriesCreation((prev) => ({
+    //     ...prev,
+    //     chit_id: newValue,
+    //     monthly_due: "",
+    //   }));
 
-      if (
-        alphabets.length === 1 &&
-        /^[0-9]*\.?[0-9]*[a-zA-Z]$/.test(newValue)
-      ) {
-        const convertedValue = Helpers.convertToNumericValue(newValue);
-        setConvertAmount(Number(convertedValue).toFixed());
-      } else if (alphabets.length === 0) {
-        setConvertAmount(0);
-      }
-      return;
-    }
+    //   if (
+    //     alphabets.length === 1 &&
+    //     /^[0-9]*\.?[0-9]*[a-zA-Z]$/.test(newValue)
+    //   ) {
+    //     const convertedValue = Helpers.convertToNumericValue(newValue);
+    //     setConvertAmount(Number(convertedValue).toFixed());
+    //   } else if (alphabets.length === 0) {
+    //     setConvertAmount(0);
+    //   }
+    //   return;
+    // }
 
     setSeriesCreation((prev) => ({ ...prev, [name]: newValue }));
   };
@@ -126,7 +126,8 @@ export function useGroupForm({ onClose, role, selectedData }) {
     const updatedData = {
       ...seriesCreation,
       chit_id: `MC${seriesCreation.chit_id}`.toUpperCase(),
-      amount: convertAmount,
+      amount: Number(seriesCreation?.amount),
+      monthly_due:Number(seriesCreation?.monthly_due),
       created_by: role,
       is_group_fee: true,
       is_transferfee: true,

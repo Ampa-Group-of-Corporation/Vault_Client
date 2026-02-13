@@ -1723,11 +1723,11 @@ export default function Paid() {
                   back={backwardModal}
                   updateData={updateData}
                   setShowForm={setPaidShowForm}
-                  onPrint={handleDownloadLedger}
+                  onPrint={handleCollectReceipt}
                   rocNo={rocNumber}
                   // onPrint={handleFutureCloseSummary}
                   // onPrint={handleDownloadLedger}
-                  onPreview={handlePreview}
+                  // onPreview={handlePreview}
                   setShowPreview={setShowPreview}
                   setPreviewPages={setPreviewPages}
                   previewPages={previewPages}

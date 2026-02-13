@@ -73,7 +73,7 @@ const PaymentForm = ({
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <DropDown
               isLabel
-              label={"Mode Of Paymented"}
+              label={"Mode Of Payment"}
               data={modeOfPaymented}
               name="mode_of_pay"
               value={values?.mode_of_pay || selectedData?.mode_of_pay}
@@ -87,17 +87,17 @@ const PaymentForm = ({
           ) && (
             <>
               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <DropDown
+                <InputComponent
                   isLabel
                   label={"Cheque/Trans Bank Name"}
-                  data={defaultChequeBank}
+                  // data={defaultChequeBank}
+                  size={"small"}
                   name="cheque_bank_name"
                   value={
                     values?.cheque_bank_name || selectedData?.cheque_bank_name
                   }
                   onChange={onChange}
-                  error={errors.cheque_bank_name}
-                  validationMessage={"Cheque Bank Name is Required *"}
+                  errorMessage={"Cheque Bank Name is Required *"}
                 />
               </Grid>
               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
