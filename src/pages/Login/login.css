@@ -73,9 +73,8 @@ input {
 
 .form p {
   color: #d32f2f;
-  margin-top: 30px;
   cursor: pointer;
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 @media screen and (max-width: 768px) {

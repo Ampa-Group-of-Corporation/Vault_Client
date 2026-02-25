@@ -131,7 +131,7 @@ const TableComponent = ({
     }));
   };
   const allFinalApprovals = checkBoxDisabled?.map((row) =>
-    row.installment_dues?.map((due) => due.ins_final_approval)
+    row.installment_dues?.map((due) => due.ins_final_approval),
   );
 
   const filteredRows =
@@ -227,8 +227,8 @@ const TableComponent = ({
         sortConfig.key.toLowerCase() === "updatedat"
           ? "updatedAt"
           : sortConfig.key.toLowerCase() === "createdat"
-          ? "createdAt"
-          : sortConfig.key;
+            ? "createdAt"
+            : sortConfig.key;
 
       const valA = a[key];
       const valB = b[key];
@@ -256,6 +256,7 @@ const TableComponent = ({
       const bVal = valB ?? "";
       const isNumeric = !isNaN(aVal) && !isNaN(bVal);
       if (isNumeric) {
+        // return;
         return sortConfig.direction === "asc"
           ? Number(aVal) - Number(bVal)
           : Number(bVal) - Number(aVal);
@@ -269,7 +270,7 @@ const TableComponent = ({
 
   const paginatedRows = sortedFilteredRows.slice(
     (currentPage - 1) * rowsPerPage,
-    currentPage * rowsPerPage
+    currentPage * rowsPerPage,
   );
 
   const handleRowsPerPageChange = (event) => {
@@ -313,7 +314,7 @@ const TableComponent = ({
           return _id !== rowSNo;
         });
         setSelectedRowData((prevRowData) =>
-          prevRowData?.filter((row) => row[checkString] !== rowSNo)
+          prevRowData?.filter((row) => row[checkString] !== rowSNo),
         );
         return updatedSelected;
       } else {
@@ -655,7 +656,7 @@ const TableComponent = ({
                                   alignItems: "center",
                                 }}
                               >
-                                {checkBox && (
+                                {/* {checkBox && (
                                   <CheckBoxComponent
                                     sx={{ color: "#fff" }}
                                     // checked={
@@ -673,6 +674,31 @@ const TableComponent = ({
                                     }
                                     onClick={(e) => e.stopPropagation()}
                                     disabled={allFinalApprovals}
+                                    index={rowIndex}
+                                  />
+                                )} */}
+                                {checkBox && (
+                                  <CheckBoxComponent
+                                    sx={{ color: "#fff" }}
+                                    checked={
+                                      // 1️⃣ First priority → if getCheckboxProps gives checked explicitly (ByLot case)
+                                      getCheckboxProps?.(row)?.checked !==
+                                      undefined
+                                        ? getCheckboxProps(row).checked
+                                        : // 2️⃣ Otherwise use parent checkedArray
+                                          arr.includes(row[checkString]) ||
+                                          selected.includes(row[checkString])
+                                    }
+                                    onChange={() =>
+                                      !arr.includes(row[checkString]) &&
+                                      handleSelectRow(row, row[checkString])
+                                    }
+                                    onClick={(e) => e.stopPropagation()}
+                                    disabled={
+                                      // Disabled if parent says so
+                                      getCheckboxProps?.(row)?.disabled ||
+                                      allFinalApprovals
+                                    }
                                     index={rowIndex}
                                   />
                                 )}
@@ -706,10 +732,10 @@ const TableComponent = ({
                                       row?.status === "Approved"
                                         ? "green"
                                         : row?.status === "Rejected"
-                                        ? "#cc0000"
-                                        : row?.status === "Pending"
-                                        ? "rgb(228, 187, 109)"
-                                        : null, // default color for undefined status
+                                          ? "#cc0000"
+                                          : row?.status === "Pending"
+                                            ? "rgb(228, 187, 109)"
+                                            : null, // default color for undefined status
                                   }}
                                 />
                                 <Typography

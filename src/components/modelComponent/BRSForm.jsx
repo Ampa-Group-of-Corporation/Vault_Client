@@ -25,7 +25,9 @@ function BRSForm({
   selectedBranch,
   errors,
   print,
+  bankDetails,
 }) {
+  console.log(selectedData, "selected data...");
   return (
     <>
       <Box
@@ -83,6 +85,15 @@ function BRSForm({
               label={"Member Name"}
               size={"small"}
               value={selectedData?.full_name}
+              disabled
+            />
+          </Grid>
+          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+            <InputComponent
+              isLabel
+              label={"Ins No"}
+              size={"small"}
+              value={String(selectedData?.ins_no) || "-"}
               disabled
             />
           </Grid>
@@ -246,6 +257,23 @@ function BRSForm({
                       error={errors.mode_of_payment}
                     />
                   </Grid>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <InputComponent
+                      isLabel
+                      label={"Receipt Number"}
+                      size={"small"}
+                      name={"linked_receipt_no"}
+                      value={
+                        values?.linked_receipt_no ||
+                        selectedData?.payment_type?.linked_receipt_no
+                      }
+                      onChange={onChange}
+                      errorMessage={
+                        errors.linked_receipt_no &&
+                        "Linked Receipt Number is Required*"
+                      }
+                    />
+                  </Grid>
                   {["Cheque", "NEFT", "Client Transfer"].includes(
                     values.mode_of_payment ||
                       selectedData?.payment_type?.payment_mode,
@@ -256,7 +284,7 @@ function BRSForm({
                           label="Deposit Bank"
                           isLabel
                           isSearch
-                          data={LocalDatabase.depositBank}
+                          data={bankDetails}
                           name={"deposit_bank"}
                           value={
                             values.deposit_bank ||

@@ -348,8 +348,7 @@ export default function Dues() {
     { id: 6, head: "ins_no" },
     {
       id: 8,
-      head: "ins_actual_due",
-      change: () => "Ins Due",
+      head: "ins_due",
       transform: (e) => {
         return Helpers.priceFormate(e);
       },
@@ -466,7 +465,7 @@ export default function Dues() {
       item.indiv_charge_status === "Notice Charge Created" ||
       item.indiv_charge_status === "Suit Charge Created",
   );
- 
+
   const filteredData = (() => {
     switch (selected) {
       case 0:
@@ -495,7 +494,6 @@ export default function Dues() {
         return [];
     }
   })();
-
   const filteredIds = filteredData?.map((item) => item.id) || [];
 
   const updateChitIds = (selectedIds) => {
@@ -539,6 +537,8 @@ export default function Dues() {
     if (!allSame) {
       Helpers.notifyError("Selected rows must have the same Applicant ID");
       return;
+    } else {
+      getInstaments(getapplicantids?.[0]?.applicant_id);
     }
     setDueShowForm(true);
     setSelectedBulk(true);
@@ -551,6 +551,7 @@ export default function Dues() {
     });
     setSelectedIds([]);
     setChitIds([]);
+    // setSelectedRowData([])
   };
 
   const openPaymentCharge = (rowData) => {
@@ -780,6 +781,7 @@ export default function Dues() {
                   }}
                   onClick={() => {
                     setDueShowForm(false);
+                    // setSelectedIds([]);
                   }}
                 >
                   Back
@@ -829,6 +831,7 @@ export default function Dues() {
         height={modalType === "GroupedChits" && "auto"}
         applications={application}
         dropDownData={[local.checkStatus, getAllBranch]}
+        bankingList={bankList}
       />
     </div>
   );

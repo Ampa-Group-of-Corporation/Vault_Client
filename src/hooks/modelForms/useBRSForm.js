@@ -5,6 +5,7 @@ import {
   updateDynamicResource,
 } from "../../redux/resourceSlice";
 import Helpers from "../../utills/Helpers";
+import { toast } from "react-toastify";
 
 export function useBRSForm({ onClose, selectedData, role, onPrint }) {
   const initialChequeDetails = {
@@ -19,6 +20,7 @@ export function useBRSForm({ onClose, selectedData, role, onPrint }) {
     mode_of_payment: "",
     deposit_bank: "",
     source_bank: "",
+    linked_receipt_no:"",
     "cheque-trans_no": "",
     "cheque-trans_date": "",
   };
@@ -42,8 +44,11 @@ export function useBRSForm({ onClose, selectedData, role, onPrint }) {
       [name]: value,
     }));
   };
-
   const handleUpdateCheques = async () => {
+    if (chequeValues?.chequeStatus.toLowerCase() === "realized") {
+      toast.info(`Kindly change the Cheque Status to "Bounced"`);
+      return;
+    }
     const payload = {
       cheque_status: chequeValues?.chequeStatus,
       brs_charge: Number(chequeValues?.brsCharge) || 0,
@@ -83,13 +88,13 @@ export function useBRSForm({ onClose, selectedData, role, onPrint }) {
             receipt_no: selectedData?.receipt_no,
           },
           data: payload,
-        })
+        }),
       );
       if (response?.payload.data.status === 200) {
         await dispatch(
           fetchDynamicResource({
             resourceType: "getAllChequePayments",
-          })
+          }),
         );
         onClose();
       }
@@ -117,6 +122,7 @@ export function useBRSForm({ onClose, selectedData, role, onPrint }) {
     const payload = {
       collected_date: chequeValues?.collected_date,
       mode_of_payment: chequeValues?.mode_of_payment,
+      linked_receipt_no:chequeValues.linked_receipt_no,
       ...(chequeValues?.mode_of_payment !== "Cash" && {
         payment_type: {
           payment_details: {
@@ -139,7 +145,7 @@ export function useBRSForm({ onClose, selectedData, role, onPrint }) {
             receipt_no: selectedData?.receipt_no,
           },
           data: payload,
-        })
+        }),
       );
       if (response?.payload.data.status === 200) {
         await fetchDynamicResource({
@@ -167,12 +173,11 @@ export function useBRSForm({ onClose, selectedData, role, onPrint }) {
         updateDynamicResource({
           resourceType: "approveBrsCharge",
           params: {
-            linked_receipt_no:
-              selectedData?.payment_type?.linked_receipt_no,
+            linked_receipt_no: selectedData?.payment_type?.linked_receipt_no,
             applicant_id: selectedData?.applicant_id,
           },
           data: payload,
-        })
+        }),
       );
       if (response?.payload.data.status === 200) {
         await fetchDynamicResource({
@@ -201,29 +206,28 @@ export function useBRSForm({ onClose, selectedData, role, onPrint }) {
   let handleSubmit =
     chequeStatus === "realized" && canAct
       ? handleUpdateCheques
-      : isIndividual &&
-        selectedData?.payment_type?.is_brs_collected
-      ? approveCheque
-      : chequeStatus === "bounced" && canAct
-      ? handleClearCheque
-      : chequeStatus !== "realized"
-      ? () => onPrint(selectedData, { type: "brs charge" })
-      : null;
+      : isIndividual && selectedData?.payment_type?.is_brs_collected
+        ? approveCheque
+        : chequeStatus === "bounced" && canAct
+          ? handleClearCheque
+          : chequeStatus !== "realized"
+            ? () => onPrint(selectedData, { type: "brs charge" })
+            : null;
 
   let actionLabel =
     chequeStatus === "realized" && canAct
       ? "Update"
       : chequeStatus === "bounced" &&
-        canAct &&
-        !selectedData?.payment_type?.is_brs_collected
-      ? "Collect"
-      : isIndividual &&
-        selectedData?.payment_type?.is_brs_collected &&
-        !selectedData?.payment_type?.brs_charge_approval
-      ? "Approve"
-      : chequeStatus !== "realized"
-      ? "Print"
-      : null;
+          canAct &&
+          !selectedData?.payment_type?.is_brs_collected
+        ? "Collect"
+        : isIndividual &&
+            selectedData?.payment_type?.is_brs_collected &&
+            !selectedData?.payment_type?.brs_charge_approval
+          ? "Approve"
+          : chequeStatus !== "realized"
+            ? "Print"
+            : null;
 
   return {
     chequeValues,

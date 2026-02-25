@@ -193,7 +193,7 @@ export default function Surety() {
         auctionDate = winnerList?.find(
           (winner) => winner.applicant_id === e
         )?.auction_date;
-        return moment(auctionDate).utc().format("DD-MM-YYYY");
+        return moment(auctionDate).format("DD-MM-YYYY");
       },
       change: () => "Auction Date",
     },

@@ -12,7 +12,7 @@ import { fetchDynamicResource } from "../../redux/resourceSlice";
 const paidHeading = [
   { id: 1, head: "s_no" },
   { id: 1, head: "user_name" },
-  { id: 2, head: "branch" },
+  // { id: 2, head: "branch" },
   { id: 3, head: "introducer_name" },
   { id: 4, head: "no_of_chits" },
   { id: 5, head: "active_status" },

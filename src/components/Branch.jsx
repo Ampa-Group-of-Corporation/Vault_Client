@@ -226,7 +226,7 @@ const Branch = () => {
             initialCurrentPage={currentPage}
             initialRowsPerPage={rowsPerPage}
           />
-          <ModalComponent
+          {/* <ModalComponent
             title={"Branch Details View"}
             open={selectedBranch}
             key={selectedBranch ? "open" : "closed"}
@@ -235,7 +235,7 @@ const Branch = () => {
             selectedData={selectedBranch}
             width={"500px"}
             height={selectedBranch ? "450px" : "0px"}
-          />
+          /> */}
         </Box>
         <ModalComponent
           title={

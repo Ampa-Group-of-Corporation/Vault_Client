@@ -27,7 +27,6 @@ export default function MDApprovalForm({
 
   const isPayment = selectedData?.[1] === "Payment";
   const consentField = isPayment ? "md_consent_reply" : "md_consent";
-
   return (
     <>
       <Box
@@ -49,7 +48,10 @@ export default function MDApprovalForm({
               isLabel
               size={"small"}
               name={"future_dues"}
-              value={filterdSelectedData?.employee_name}
+              value={
+                filterdSelectedData?.employee_name ||
+                filterdSelectedData?.agent_name
+              }
               disabled
             />
           </Grid>
@@ -175,9 +177,11 @@ export default function MDApprovalForm({
               <TextAreaComponent
                 textAreaLabel={"Comments"}
                 size={"small"}
+                name={"consent_letter"}
                 value={filterdSelectedData?.consent_letter}
                 style={{ height: "150px" }}
-                disabled
+                onChange={onChange}
+                disabled={role === "Admin" ? true : false}
               />
             </Grid>
           )}
@@ -297,18 +301,8 @@ export default function MDApprovalForm({
           <TouchButton
             success
             variant="contained"
-            text={
-              selectedData?.[1] === "Payment" ||
-              selectedData?.[1] === "Application"
-                ? "Reply"
-                : "Submit"
-            }
-            onClick={
-              selectedData?.[1] === "Payment" ||
-              selectedData?.[1] === "Application"
-                ? onReplay
-                : onSubmit
-            }
+            text={role === "Admin" ? "Reply" : "Submit"}
+            onClick={role === "Admin" ? onReplay : onSubmit}
             size="small"
             touchStyle={{ padding: "6px 16px" }}
           />

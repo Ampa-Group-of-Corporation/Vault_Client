@@ -415,6 +415,7 @@ const Dashboard = () => {
           {(role === "Admin" || role === "admin") && (
             <ModalComponent
               title={"Admin Approval Status"}
+              key={adminOpen ? "open" : "closed"}
               open={adminOpen}
               onClose={() => setAdminOpen(false)}
               selectedProp="seriesCretion"

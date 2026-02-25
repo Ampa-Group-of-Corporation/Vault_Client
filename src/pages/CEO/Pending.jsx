@@ -20,19 +20,30 @@ export default function PendingList({ selectedData }) {
   const dispatch = useDispatch();
   const handleSelect = (type) => setSelected(type);
   const getConsentForm = useSelector((state) =>
-    getResourceCode(state, "getAllApplicationConsent")
+    getResourceCode(state, "getAllApplicationConsent"),
   );
   const getPaymentForm = useSelector((state) =>
-    getResourceCode(state, "getAllPaymentConsent")
+    getResourceCode(state, "getAllPaymentConsent"),
   );
 
   const dataHeading = [
     { id: 1, head: "applicant_id" },
-    { id: 2, head: "employee_name" },
-    { id: 3, head: "branch" },
-    { id: 4, head: "chit_id" },
-    ...(selected === "Payment" ? [{ id: 5, head: "lot_no" }] : []),
-    { id: 6, head: "consent_letter" },
+    {
+      id: 2,
+      head: "employee_name",
+      transform: (e) => (e?.toString().trim() ? e : "—"),
+    },
+    {
+      id: 3,
+      head: "agent_name",
+      transform: (e) => (
+        e?.toString().trim() ? e : "—"
+      ),
+    },
+    { id: 4, head: "branch" },
+    { id: 5, head: "chit_id" },
+    ...(selected === "Payment" ? [{ id: 6, head: "lot_no" }] : []),
+    { id: 7, head: "consent_letter" },
   ];
 
   useEffect(() => {
@@ -40,16 +51,17 @@ export default function PendingList({ selectedData }) {
       dispatch(
         fetchDynamicResource({
           resourceType: "getAllApplicationConsent",
-        })
+        }),
       );
     }
   }, [dispatch, getConsentForm]);
+
   useEffect(() => {
     if (!getPaymentForm) {
       dispatch(
         fetchDynamicResource({
           resourceType: "getAllPaymentConsent",
-        })
+        }),
       );
     }
   }, [dispatch, getPaymentForm]);

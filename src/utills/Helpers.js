@@ -160,7 +160,7 @@ class Helpers {
     }
     return new Intl.NumberFormat("en-IN").format(value);
   }
-  
+
   numberToWords(num) {
     if (num === 0) return "Zero";
 
@@ -260,6 +260,15 @@ class Helpers {
     });
 
     return { isValid, errorValidation };
+  };
+  
+  formatLotId = (value) => {
+    if (!value) return "";
+
+    // remove prefix if already exists
+    const num = String(value).replace(/[^0-9]/g, "");
+
+    return `MFC-${num.padStart(2, "0")}`;
   };
 }
 

@@ -1,4 +1,4 @@
-import { IconButton, InputAdornment, TextField } from "@mui/material";
+import { createTheme, IconButton, InputAdornment, TextField } from "@mui/material";
 import React, { useState, useRef } from "react";
 import { IoIosEye } from "react-icons/io";
 import { FaEyeSlash } from "react-icons/fa";
@@ -42,6 +42,7 @@ const InputComponent = ({
   test_id,
   errorTextColor,
   errorMessage,
+  numericspl,
 }) => {
   const [isvisible, setIsVisible] = useState(false);
   const [localError, setLocalError] = useState(null);
@@ -129,6 +130,10 @@ const InputComponent = ({
       value = value?.charAt(0).toUpperCase() + value.slice(1);
     }
 
+    if (numericspl) {
+      value = value.replace(/[^0-9/\\]/g, "");
+    }
+
     if (number) {
       value = value.replace(/[^0-9]/g, "");
 
@@ -159,7 +164,7 @@ const InputComponent = ({
       const beforeCursor = value.slice(0, selectionStart);
       const validCharsBeforeCursor = beforeCursor.replace(
         /[^A-Za-z0-9]/g,
-        ""
+        "",
       ).length;
 
       value = value
@@ -190,10 +195,10 @@ const InputComponent = ({
 
     if (password) {
       if (!passwordValidation.test(value)) {
-        if (value.length === 5) {
-          validationError = "Password must be exactly 6 characters long";
-        } else if (value.length < 5 && value.length > 0) {
-          validationError = "Password must be at least 6 characters long";
+        if (value.length === 7) {
+          validationError = "Password must be exactly 8 characters long";
+        } else if (value.length < 8 && value.length > 0) {
+          validationError = "Password must be at least 8 characters long";
         }
       }
     }
@@ -222,6 +227,7 @@ const InputComponent = ({
         value={value === 0 ? "0" : value || ""}
         size={size}
         name={name}
+        
         onChange={handleInputChange}
         onClick={onClick}
         multiline={multiline}

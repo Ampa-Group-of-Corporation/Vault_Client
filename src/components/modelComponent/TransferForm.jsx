@@ -4,6 +4,7 @@ import InputComponent from "../InputComponent";
 import TouchButton from "../Buttons/TouchButton";
 import Helpers from "../../utills/Helpers";
 import TextAreaComponent from "../TextAreaComponent";
+import { useRef } from "react";
 
 const TransforForm = ({
   values,
@@ -17,6 +18,9 @@ const TransforForm = ({
   applicantData,
   errors,
 }) => {
+
+  const containerRef = useRef();
+  
   const getButtonText = () => {
     const isDevRole = [
       "emp_id",
@@ -41,10 +45,20 @@ const TransforForm = ({
     return null;
   };
   const buttonText = getButtonText();
-  console.log(selectedData, "selectedData");
+
+  const handleSubmit = () => {
+    onSubmit();
+    if (containerRef.current) {
+      containerRef.current.scrollTo({
+        top: containerRef.current.scrollHeight,
+        behavior: "smooth",
+      });
+    }
+  };
   return (
     <>
       <Box
+        ref={containerRef}
         sx={{
           height: customHeight,
           overflow: "hidden",
@@ -110,7 +124,7 @@ const TransforForm = ({
               size={"small"}
               name={"amount"}
               value={Helpers.priceFormate(
-                selectedData?.amount ?? values?.amount
+                selectedData?.amount ?? values?.amount,
               )}
               disabled
               number
@@ -123,7 +137,7 @@ const TransforForm = ({
               size={"small"}
               name={"received_amount"}
               value={Helpers.priceFormate(
-                selectedData?.received_amount ?? values?.received_amount
+                selectedData?.received_amount ?? values?.received_amount,
               )}
               disabled
               number
@@ -136,7 +150,7 @@ const TransforForm = ({
               size={"small"}
               name={"remaining_amount"}
               value={Helpers.priceFormate(
-                selectedData?.remaining_amount ?? values?.remaining_amount
+                selectedData?.remaining_amount ?? values?.remaining_amount,
               )}
               disabled
               number
@@ -189,7 +203,9 @@ const TransforForm = ({
                 values?.transfer_reason ||
                 selectedData?.transfer_status
               }
-              error={errors.transfer_reason ? "Transfer Reason is required *" : ""}
+              error={
+                errors.transfer_reason ? "Transfer Reason is required *" : ""
+              }
             />
           </Grid>
         </Grid>
@@ -217,7 +233,7 @@ const TransforForm = ({
               success
               variant="contained"
               text={buttonText}
-              onClick={onSubmit}
+              onClick={handleSubmit}
               size="small"
               touchStyle={{ padding: "6px 16px" }}
             />

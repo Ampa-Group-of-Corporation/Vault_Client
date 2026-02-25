@@ -78,6 +78,11 @@ const empStatus = [
   { id: 5, name: "Absconded" },
 ];
 
+const customerType = [
+  { id: 1, name: "old" },
+  { id: 2, name: "new" },
+];
+
 const paymentTrackHeading = [
   { id: 1, head: "mode_of_pay" },
   { id: 2, head: "paying_amount" },
@@ -140,6 +145,8 @@ const ApplicationForm = ({
   bankingList,
   rocNo,
   isTransfer,
+  fetchAuctionApplications,
+  onSpecialPermissionSubmit,
 }) => {
   const [selected, setSelected] = useState(data[0].name);
   const [sliderValue, setSliderValue] = useState([5, 100]);
@@ -344,7 +351,6 @@ const ApplicationForm = ({
     pincode: "",
     mobile_no: "",
     aadhar_no: "",
-    is_employee_chit: false,
   };
   const [newHrData, setNewHrData] = useState({
     ...defaultQuery,
@@ -370,9 +376,11 @@ const ApplicationForm = ({
     smart_card_no: "",
     replacement_for_transfer: false,
     substitute_application: false,
+    customer_type: "",
     removal_by: "",
     is_igst: false,
     chit_id: "",
+    lot_no: "",
     email: "",
     spouse_name: "",
     occupation: "",
@@ -409,6 +417,7 @@ const ApplicationForm = ({
       : editApplication?.excess_amount,
     chit_id: "",
     lot_no: "",
+    receipt_no: "",
     amount_paid: "",
     payment_type: {
       deposit_bank: "",
@@ -484,6 +493,16 @@ const ApplicationForm = ({
     "Signature Img*",
   ];
   const [selectedDocuments, setSelectedDocuments] = useState(initialDocuments);
+  const [filteredData, setFilteredData] = useState({
+    chit_id: selectedData?.[0]?.chit_id,
+    applicant_id: "",
+    full_name: "",
+    auction_no: selectedData?.[0]?.auction_no,
+    lot_no: "",
+    auction_message: "",
+    auction_attachments: "",
+  });
+
   useEffect(() => {
     if (newApplicationForm?.is_gst === "yes") {
       setSelectedDocuments((prev) => {
@@ -933,10 +952,18 @@ const ApplicationForm = ({
 
       // Build dropdown options
       const applicantOptions = filtered
-        .filter((app) => !app.lot_no?.startsWith("MFC-00"))
-        .map((app, i) => ({
+        ?.filter(
+          (app) =>
+            !app.lot_no?.startsWith("MFC-00") &&
+            !(
+              String(app.chit_id).toLowerCase() ===
+                String(editApplication?.chit_id).toLowerCase() &&
+              String(app.lot_no) === String(editApplication?.lot_no)
+            ),
+        )
+        ?.map((application, i) => ({
           id: i,
-          name: `${app.lot_no} (${app.full_name})`,
+          name: `${application.lot_no} (${application.full_name})`,
         }));
 
       // Store per index
@@ -1390,6 +1417,90 @@ const ApplicationForm = ({
     setSelectedImage(null);
   };
 
+  const handleSpecialPermissonChange = (e) => {
+    const { name, value } = e.target;
+
+    if (name === "full_name") {
+      const user_name = value.split("(")[0].trim();
+      const applicant_id = value.match(/\(([^)]+)\)/)?.[1] || "";
+      const selectedMember = fetchAuctionApplications.find(
+        (item) => item.applicant_id === applicant_id,
+      );
+
+      if (selectedMember) {
+        setFilteredData((prev) => ({
+          ...prev,
+          applicant_id: applicant_id,
+          full_name: user_name,
+          lot_no: selectedMember.lot_no,
+          auction_no: filteredData.auction_no,
+          auction_attachments: selectedMember.auction_attachments,
+          auction_message: selectedMember.auction_message || "",
+        }));
+      } else {
+        setFilteredData((prev) => ({
+          ...prev,
+          full_name: user_name,
+          applicant_id: applicant_id,
+        }));
+      }
+    } else {
+      setFilteredData((prev) => ({
+        ...prev,
+        [name]: value,
+      }));
+    }
+  };
+
+  const handleSpecialPermissonFileChange = (formType, key, file) => {
+    const updateState = (setStateFunction) => {
+      setStateFunction((prevData) => ({
+        ...prevData,
+        [key]: file || null,
+      }));
+    };
+
+    if (formType === "auction_attachments") {
+      updateState(setFilteredData);
+
+      if (file) {
+        setErrorValidation((prevErrors) => {
+          const updatedErrors = { ...prevErrors };
+          delete updatedErrors[key];
+          return updatedErrors;
+        });
+      }
+    }
+  };
+
+  const installmentsData = (fetchAuctionApplications ?? [])
+    .filter((member) =>
+      member.installment_dues?.some(
+        (due) => due.ins_paid?.toLowerCase() === "unpaid",
+      ),
+    )
+    .map((member, index) => ({
+      id: index + 1,
+      name: `${member.full_name} (${member.applicant_id})`,
+    }));
+
+  const handleSpecialPermissionSubmit = async () => {
+    if (onSpecialPermissionSubmit) {
+      const success = await onSpecialPermissionSubmit(filteredData);
+      if (success) {
+        setFilteredData({
+          chit_id: "",
+          applicant_id: "",
+          full_name: "",
+          auction_no: "",
+          lot_no: "",
+          auction_message: "",
+          auction_attachments: "",
+        });
+      }
+    }
+  };
+
   const handleDltfinalsurety = async () => {
     try {
       const response = await dispatch(
@@ -1804,35 +1915,67 @@ const ApplicationForm = ({
       console.error("Error in form handling:", error);
     }
   };
-  const departmentType = getAllAttribute?.departments?.map((depart) => ({
-    id: depart?.id,
-    name: depart?.department,
-  }));
-  const designationType = getAllAttribute?.designations?.map((desc) => ({
-    id: desc?.id,
-    name: desc?.designation,
-  }));
-  const employeeRole = getAllAttribute?.emp_roles?.map((emp) => ({
-    id: emp?.id,
-    name: emp?.emp_role,
-  }));
+  const departmentType = getAllAttribute?.departments
+    ?.filter((item) => item?.department !== null && item?.department !== "NULL")
+    ?.map((depart) => ({
+      id: depart?.id,
+      name: depart?.department,
+    }));
+  const designationType = getAllAttribute?.designations
+    ?.filter(
+      (item) => item?.designation !== null && item?.designation !== "NULL",
+    )
+    ?.map((desc) => ({
+      id: desc?.id,
+      name: desc?.designation,
+    }));
 
-  const selectedInsNum = selectBulk
-    ? editApplication[0]?.ins_no
-    : editApplication?.ins_no;
-  const checkPrevCollection =
-    editApplication?.ins_no === 0
-      ? true
-      : getInstallment?.find((item) => item.ins_no === selectedInsNum - 1)
-          ?.ins_paid === "paid";
+  const employeeRole = getAllAttribute?.emp_roles
+    ?.filter((item) => item?.emp_role !== null && item?.emp_role !== "NULL")
+    ?.map((desc) => ({
+      item: desc?.id,
+      name: desc?.emp_role,
+    }));
 
-  const previousCollectionStatus = Boolean(checkPrevCollection);
   const handleSaveCollection = async () => {
-    if (!previousCollectionStatus) {
-      toast.info("Prevoius collection is Required");
+    // if (role !== "Cashier-Collection") return;
+
+    const selectedInsNums = selectBulk
+      ? editApplication.map((i) => i.ins_no).sort((a, b) => a - b)
+      : [editApplication?.ins_no];
+
+    const minSelected = Math.min(...selectedInsNums);
+    const previousUnpaid = getInstallment?.find(
+      (item) => item.ins_no < minSelected && item.ins_paid !== "paid",
+    );
+
+    if (previousUnpaid) {
+      toast.error(`Installment ${previousUnpaid.ins_no} must be paid first`);
       return;
     }
-    if (role !== "Cashier-Collection") return;
+
+    let missingUnpaid = null;
+
+    for (let i = 0; i < selectedInsNums.length - 1; i++) {
+      const start = selectedInsNums[i];
+      const end = selectedInsNums[i + 1];
+
+      for (let num = start + 1; num < end; num++) {
+        const found = getInstallment?.find((item) => item.ins_no === num);
+
+        if (found && found.ins_paid !== "paid") {
+          missingUnpaid = num;
+          break;
+        }
+      }
+
+      if (missingUnpaid) break;
+    }
+
+    if (missingUnpaid) {
+      toast.error(`Installment ${missingUnpaid} is not paid`);
+      return;
+    }
     const formatPaidDate = (selectedDate) => {
       const now = moment();
       return moment(selectedDate)
@@ -1845,6 +1988,7 @@ const ApplicationForm = ({
     };
     const payload = {
       ins_no: collectionDetails.ins_no,
+      receipt_no: collectionDetails.receipt_no,
       ins_paid_date: formatPaidDate(collectionDetails.ins_paid_date),
       amount_type: collectionDetails.amount_type,
       mode_of_payment: collectionDetails.mode_of_payment,
@@ -1891,6 +2035,11 @@ const ApplicationForm = ({
         await dispatch(
           fetchDynamicResource({
             resourceType: "getAllUnpaidDues",
+          }),
+        );
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getAllPaidInstallments",
           }),
         );
         setCollectionDetails({
@@ -2010,9 +2159,11 @@ const ApplicationForm = ({
     // if (role === "senior_manager") return;
 
     const { name, value } = e.target || {};
+    console.log(name, "event listenert");
+    console.log(value, "event listenert");
     if (name === "password") {
-      if (!/^\d*$/.test(value)) return;
-      if (value.length > 6) return;
+      if (!/^[a-zA-Z0-9@#$%^&*]*$/.test(value)) return;
+      if (value.length > 8) return;
     }
     const integerFields = [];
 
@@ -2057,16 +2208,6 @@ const ApplicationForm = ({
               return prev;
             }
           }
-          if (name === "chit_id") {
-            const isEmployee = getGroup?.find(
-              (item) => item.chit_id === value,
-            )?.is_employee_chit;
-
-            setNewApplicationForm((prev) => ({
-              ...prev,
-              is_employee_chit: isEmployee,
-            }));
-          }
           if (name === "branch") {
             const isAllowed = allowedBranches.includes(value);
             setShowIGST(isAllowed);
@@ -2080,6 +2221,14 @@ const ApplicationForm = ({
             parsedValue =
               value === "yes" ? true : value === "no" ? false : prev[name];
             setLOT(parsedValue);
+          }
+          if (name === "is_gst") {
+            parsedValue =
+              value === "yes" ? true : value === "no" ? false : prev[name];
+            setNewApplicationForm((prev) => ({
+              ...prev,
+              is_gst: parsedValue,
+            }));
           }
           if (name === "substitute_application") {
             const isYes =
@@ -2101,9 +2250,8 @@ const ApplicationForm = ({
               setGetLotList([]);
             }
           }
-
           if (name === "employee_name") {
-            const selectedEmployee = employeeList?.find(
+            const selectedEmployee = employeeList?.data?.find(
               (e) => e.full_name === value,
             );
             setRefCode(value);
@@ -2114,11 +2262,18 @@ const ApplicationForm = ({
           }
 
           if (name === "lot_no") {
-            setNewApplicationForm((prev) => ({
-              ...prev,
-              removal_by: removeName(value),
-              lot_no: removeId(value),
-            }));
+            if (newApplicationForm.substitute_application) {
+              setNewApplicationForm((prev) => ({
+                ...prev,
+                removal_by: removeName(value),
+                lot_no: removeId(value),
+              }));
+            } else {
+              setNewApplicationForm((prev) => ({
+                ...prev,
+                lot_no: value,
+              }));
+            }
           }
           if (name === "marital_status") {
             setSelectedStatus(value);
@@ -2167,6 +2322,7 @@ const ApplicationForm = ({
       );
     }
   }, [dispatch, getRemoval.data.length > 0]);
+
   useEffect(() => {
     if (
       newApplicationForm.substitute_application === true &&
@@ -2195,6 +2351,8 @@ const ApplicationForm = ({
     newApplicationForm.substitute_application,
   ]);
 
+  const isDisabled = ["unmarried", "divorced"].includes(selectedStatus);
+  const isAbled = ["married", "widowed"].includes(selectedStatus);
   const handleSuretyChange = (e) => {
     // if (role === "senior_manager") return;
 
@@ -2363,7 +2521,15 @@ const ApplicationForm = ({
       });
 
       const applicantOptions = filteredApplications
-        ?.filter((app) => !app.lot_no?.startsWith("MFC-00"))
+        ?.filter(
+          (app) =>
+            !app.lot_no?.startsWith("MFC-00") &&
+            !(
+              String(app.chit_id).toLowerCase() ===
+                String(editApplication?.chit_id).toLowerCase() &&
+              String(app.lot_no) === String(editApplication?.lot_no)
+            ),
+        )
         ?.map((application, i) => ({
           id: i,
           name: `${application.lot_no} (${application.full_name})`,
@@ -2479,10 +2645,18 @@ const ApplicationForm = ({
 
           // Generate applicant options for dropdown
           const applicantOptions = filtered
-            .filter((app) => !app.lot_no?.startsWith("MFC-00"))
-            .map((app, i) => ({
+            ?.filter(
+              (app) =>
+                !app.lot_no?.startsWith("MFC-00") &&
+                !(
+                  String(app.chit_id).toLowerCase() ===
+                    String(editApplication?.chit_id).toLowerCase() &&
+                  String(app.lot_no) === String(editApplication?.lot_no)
+                ),
+            )
+            ?.map((application, i) => ({
               id: i,
-              name: `${app.lot_no} (${app.full_name})`,
+              name: `${application.lot_no} (${application.full_name})`,
             }));
 
           // Update per-index filtered data
@@ -2601,10 +2775,18 @@ const ApplicationForm = ({
   };
 
   const applicantOptions = filteredApplications
-    ?.filter((app) => !app.lot_no?.startsWith("MFC-00"))
-    ?.map((application, index) => ({
-      id: index,
-      name: `${application.lot_no}(${application.full_name})`,
+    ?.filter(
+      (app) =>
+        !app.lot_no?.startsWith("MFC-00") &&
+        !(
+          String(app.chit_id).toLowerCase() ===
+            String(editApplication?.chit_id).toLowerCase() &&
+          String(app.lot_no) === String(editApplication?.lot_no)
+        ),
+    )
+    ?.map((application, i) => ({
+      id: i,
+      name: `${application.lot_no} (${application.full_name})`,
     }));
 
   const loadMoreItems = () => {
@@ -2626,6 +2808,8 @@ const ApplicationForm = ({
     }
   };
 
+  const filteredApplicationOption = suretyApplicantOption?.[0];
+
   const handleSaveSurety = async () => {
     if (
       role !== "General Manager-Development" &&
@@ -2640,7 +2824,6 @@ const ApplicationForm = ({
       });
       return;
     }
-
     const postData = {
       updated_by: role,
       surety_type: Helpers.transform(editApplication.surety_type),
@@ -2684,29 +2867,52 @@ const ApplicationForm = ({
             }
           : {}),
       }),
-
       ...((editApplication.surety_type === "others" ||
         selectedSurity === "others") && {
         surety_attachment: editApplication.surety_attachment,
         other_surety_type: editApplication.other_surety_type,
       }),
     };
-    const finalData = Helpers.createFormData(postData);
+    const getapplicant = getAllApplications?.find(
+      (item) =>
+        item.chit_id === editApplication?.chit_id &&
+        item.lot_no === removeId(editApplication?.lot_no),
+    )?.applicant_id;
+
+    const isTransferUpdated = isTransfer?.[0]
+      ? {
+          ...editApplication,
+          ...postData,
+          replacement_for_transfer: true,
+          lot_no: removeId(editApplication?.lot_no),
+        }
+      : postData;
+
+    const finalData = Helpers.createFormData(isTransferUpdated);
     const headers = {
       "Content-Type": "multipart/form-data",
     };
-    const { isValid, errorValidation } = Helpers.validateAllFields(postData);
-    if (!isValid) {
-      setErrorValidation(errorValidation);
-      return;
+    if (!isTransfer?.[0]) {
+      const { isValid, errorValidation } =
+        Helpers.validateAllFields(isTransferUpdated);
+      if (!isValid) {
+        setErrorValidation(errorValidation);
+        return;
+      }
     }
+    const updateTransferApplic = isTransfer?.[0]
+      ? "updateTransferApplication"
+      : `updateSuretyDetails/${editApplication?.applicant_id}`;
 
     try {
       const response = await dispatch(
         createDynamicResource({
-          resourceType: `updateSuretyDetails/${editApplication?.applicant_id}`,
+          resourceType: updateTransferApplic,
           data: finalData,
-          header: headers,
+          params: {
+            applicant_id: isTransfer?.[0] ? getapplicant : null,
+          },
+          headers: headers,
         }),
       ).unwrap();
       if (response?.data?.status === 200) {
@@ -2847,6 +3053,9 @@ const ApplicationForm = ({
           confirmButtonText: "OK",
         });
         setShowForm(false);
+        await dispatch(
+          fetchDynamicResource({ resourceType: "getAllApplications" }),
+        );
         const preAppResponse = await dispatch(
           fetchDynamicResource({
             resourceType: `preApplication`,
@@ -2856,9 +3065,6 @@ const ApplicationForm = ({
               // replacement_for_transfer: selectedData?.replacement_for_transfer,
             },
           }),
-        );
-        await dispatch(
-          fetchDynamicResource({ resourceType: "getAllApplications" }),
         );
         if (preAppResponse?.payload?.data?.installments?.length > 0) {
           await dispatch(
@@ -3056,7 +3262,8 @@ const ApplicationForm = ({
   const handleSubmit = async () => {
     const { isValidation, sanitizedData, errors } = validateAndSanitizeData(
       newHrData,
-      ["aadhar_no", "email", "pincode", "mobile_no", "pan_number"],
+      // ["aadhar_no", "email", "pincode", "mobile_no", "pan_number"],
+      ["mobile_no"],
       { maritalStatus: selectedStatus },
     );
 
@@ -3064,7 +3271,6 @@ const ApplicationForm = ({
       showValidationErrors(errors);
       return;
     }
-
     const postData = {
       ...newHrData,
       created_by: role,
@@ -3185,11 +3391,10 @@ const ApplicationForm = ({
 
   const commonPersonalFields = [
     "branch",
+    "dob",
     "salutation",
     "gender",
     "marital_status",
-    "father_name",
-    "aadhar_no",
     "full_name",
   ];
 
@@ -3207,10 +3412,12 @@ const ApplicationForm = ({
     "department",
     "designation",
     "emp_rights",
-    "pan_number",
+    // "pan_number",
     "reporting_manager",
+    "date_of_joining",
     "password",
-    "epf_number",
+    "ot_applicable",
+    // "epf_number",
   ];
 
   const specificPersonalFields =
@@ -3218,17 +3425,25 @@ const ApplicationForm = ({
       ? ["email"]
       : pathname === "/development/application"
         ? [
-            "other_income",
+            // "other_income",
             "chit_id",
-            "smart_card_no",
+            "lot_no",
+            "father_name",
+            "aadhar_no",
             "canvasser_comment",
             "occupation",
             "source_income",
             "monthly_income",
+            "customer_type",
+            ...(isAbled ? ["spouse_name"] : []),
+            ...(isTransfer?.[0] ? ["lot_no"] : []),
+            ...(newApplicationForm?.is_gst || editApplication?.is_gst
+              ? ["gst_no"]
+              : []),
           ]
         : [];
 
-  const specificAddressFields =
+  const specificOtherDetailsFields =
     pathname === "/development/application"
       ? [
           "introducer_type",
@@ -3241,37 +3456,60 @@ const ApplicationForm = ({
         ]
       : [];
 
+  const specificAddressFields =
+    pathname === "/hr" ? ["country", "city", "state", "mobile_no"] : [];
+
   const requiredFields = {
     personal_details: [...commonPersonalFields, ...specificPersonalFields],
-    address_details: [...commonAddressFields, ...specificAddressFields],
+    address_details: [...specificAddressFields],
     "roles&rights": [...commonRolesFields],
-    other_details: [...commonAddressFields, ...specificAddressFields],
+    other_details: [...commonAddressFields, ...specificOtherDetailsFields],
   };
+
+  const isEditApplicant = editApplication?.branch
+    ? editApplication
+    : newApplicationForm;
 
   const validateFields = (section) => {
     const newErrors = {};
-    const dataToValidate = pathname === "/hr" ? newHrData : newApplicationForm;
+    const dataToValidate = pathname === "/hr" ? newHrData : isEditApplicant;
     const fieldsToValidate = requiredFields[section] || [];
 
     const hrPaths = ["/hr", "/hr/employeelist"];
-    if (
-      (pathname === "/development/application" &&
-        selected === "personal_details" &&
-        !newApplicationForm?.dob) ||
-      (hrPaths.includes(pathname) &&
-        selected === "personal_details" &&
-        !newHrData?.dob)
-    ) {
-      newErrors.dob = "Date of Birth is required";
-    }
+    // if (
+    //   (pathname === "/development/application" &&
+    //     selected === "personal_details" &&
+    //     !isEditApplicant?.dob) ||
+    //   (hrPaths.includes(pathname) &&
+    //     selected === "personal_details" &&
+    //     !newHrData?.dob)
+    // ) {
+    //   newErrors.dob = "Date of Birth is required";
+    // }
 
-    if (
-      hrPaths.includes(pathname) &&
-      selected === "roles&rights" &&
-      !newHrData?.date_of_joining
-    ) {
-      newErrors.date_of_joining = "Date of joining is required";
-    }
+    // if (
+    //   hrPaths.includes(pathname) &&
+    //   selected === "roles&rights" &&
+    //   !newHrData?.date_of_joining
+    // ) {
+    //   newErrors.date_of_joining = "Date of joining is required";
+    // }
+
+    // if (
+    //   hrPaths.includes(pathname) &&
+    //   selected === "roles&rights" &&
+    //   (!newHrData?.password  || newHrData?.password.length < 8)
+    // ) {
+    //   newErrors.password = "Password must be at least 8 characters long";
+    // }
+
+    // if (hrPaths.includes(pathname) && selected === "roles&rights") {
+    //   if (!newHrData?.pan_number) {
+    //     newErrors.pan_number = "PAN number is required";
+    //   } else if (!/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(newHrData.pan_number)) {
+    //     newErrors.pan_number = "Invalid PAN format (Example: ABCDE1234F)";
+    //   }
+    // }
 
     fieldsToValidate.forEach((field) => {
       const value = dataToValidate[field];
@@ -3279,7 +3517,8 @@ const ApplicationForm = ({
         const formattedField = field
           .replace(/_/g, " ")
           .replace(/([a-z])([A-Z])/g, "$1 $2");
-        newErrors[field] = `${formattedField} is required`;
+        newErrors[field] =
+          `${Helpers.transformString(formattedField)} is required*`;
       }
     });
 
@@ -3291,10 +3530,17 @@ const ApplicationForm = ({
     return true;
   };
 
-  const getIntroducer = employeeList?.map((e, index) => ({
+  const getIntroducer = employeeList?.data?.map((e, index) => ({
     id: index + 1,
     name: e.full_name,
   }));
+
+  const filteredReportingManagers = employeeList?.data
+    ?.filter((emp) => emp?.emp_role === newHrData?.emp_role)
+    ?.map((emp, index) => ({
+      id: index + 1,
+      name: emp.full_name,
+    }));
 
   const isHRPath = pathname === "/hr" || pathname === "/hr/employeelist";
 
@@ -3303,21 +3549,20 @@ const ApplicationForm = ({
       ? newHrData
       : pathname === "/hr/employeelist"
         ? editApplication
-        : newApplicationForm;
+        : isEditApplicant;
 
   const formLabel = isHRPath
     ? local.commonApplicationLabels?.map((label) => label.name)
     : [
         ...local.commonApplicationLabels,
         { id: 9, name: "Passport", key: "passport" },
-        ...(newApplicationForm.is_gst === "yes" || editApplication?.is_gst
+        ...(isEditApplicant.is_gst || editApplication?.is_gst
           ? [{ id: 10, name: "GST Document*", key: "gst_doc" }]
           : []),
       ];
 
-  const isGST = ["yes", true].includes(editApplication?.is_gst);
-
   const handleFileChange = (formType, key, file) => {
+    console.log("formType:", formType, "key", key, "file", file);
     const updateState = (setStateFunction) => {
       setStateFunction((prevData) => {
         const updatedData = {
@@ -3500,7 +3745,7 @@ const ApplicationForm = ({
 
     const { isValidation, sanitizedData, errors } = validateAndSanitizeData(
       newApplicationForm,
-      ["aadhar_no", "smart_card_no", "pincode", "mobile_no"],
+      ["aadhar_no", "pincode", "mobile_no"],
       { maritalStatus: selectedStatus },
     );
 
@@ -3508,24 +3753,28 @@ const ApplicationForm = ({
       showValidationErrors(errors);
       return;
     }
-    const isGST = newApplicationForm?.is_gst === "yes";
 
-    const requiredFiles = [
-      newApplicationForm.aadhar_card,
-      newApplicationForm.bank_passbook,
-      newApplicationForm.signature,
-      newApplicationForm.personal_photo,
-      ...(isGST ? [newApplicationForm?.gst_doc] : []),
+    const requiredDocs = [
+      { name: "Aadhar", value: newApplicationForm.aadhar_card },
+      { name: "Signature", value: newApplicationForm.signature },
+      ...(newApplicationForm.is_gst
+        ? [{ name: "GST Certificate", value: newApplicationForm.gst_doc }]
+        : []),
     ];
 
-    const hasAllFiles = requiredFiles.every(
-      (file) =>
-        file &&
-        (file instanceof File || (Array.isArray(file) && file.length > 0)),
-    );
+    const missingDocs = requiredDocs
+      .filter(
+        (doc) =>
+          !doc.value ||
+          !(
+            doc.value instanceof File ||
+            (Array.isArray(doc.value) && doc.value.length > 0)
+          ),
+      )
+      .map((doc) => doc.name);
 
-    if (!hasAllFiles) {
-      toast.error(`Upload all ${isGST ? 5 : 4} required documents`);
+    if (missingDocs.length > 0) {
+      toast.error(`Please upload: ${missingDocs.join(", ")}`);
       return;
     }
 
@@ -3537,9 +3786,9 @@ const ApplicationForm = ({
             transfer_by: transferdBy,
             removal_by: removalBy,
           }
-        : {}),
+        : { lot_no: Helpers.formatLotId(newApplicationForm.lot_no) }),
       created_by: role,
-      is_gst: newApplicationForm.is_gst === "yes" ? true : false,
+      is_gst: newApplicationForm.is_gst,
       aadhar_no: newApplicationForm.aadhar_no.replace(/\s/g, ""),
       ...(newApplicationForm?.introducer_type === "employee"
         ? {
@@ -3556,7 +3805,6 @@ const ApplicationForm = ({
     };
 
     const formData = Helpers.createFormData(postData);
-
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -3602,7 +3850,6 @@ const ApplicationForm = ({
       // auction_start_time: editGroupCreation?.auction_start_time,
       // auction_end_time: editGroupCreation.auction_end_time,
       auction_time: editGroupCreation?.auction_time,
-      is_employee_chit: editGroupCreation?.is_employee_chit,
     };
 
     try {
@@ -3689,6 +3936,15 @@ const ApplicationForm = ({
 
     const { name, value } = e.target;
     const integerFields = [];
+
+    setErrorMessage((prevErrors) => {
+      const newErrors = { ...prevErrors };
+      if (value && value.toString().trim() !== "") {
+        delete newErrors[name];
+      }
+      return newErrors;
+    });
+
     let parsedValue = value;
 
     if (integerFields.includes(name)) {
@@ -3710,53 +3966,43 @@ const ApplicationForm = ({
     }
 
     if (name === "chit_id") {
-      const selectedGroup = getGroup?.find((item) => item.chit_id === value);
-      const isEmployee = selectedGroup?.is_employee_chit;
       const employeeShare = convertToValue(value);
       setEditApplication((prev) => {
-        if (isTransfer?.[0]) {
-          return {
-            branch: prev?.branch || "",
-            chit_id: value,
-            employee_share: employeeShare,
-            is_employee_chit: isEmployee,
-            canvasser_comment: "",
-          };
-        }
-
         return {
-          ...prev,
+          branch: prev?.branch || "",
           chit_id: value,
           employee_share: employeeShare,
-          is_employee_chit: isEmployee,
+          canvasser_comment: "",
         };
       });
     }
 
     if (name === "lot_no") {
-      const selectedLot = filteredTransferLots?.find(
-        (lot) => lot.lot_no === removeId(value),
-      );
-
-      if (!selectedLot) return;
+      const cleared = Object.keys(editApplication || {}).reduce((acc, key) => {
+        acc[key] = null;
+        return acc;
+      }, {});
 
       const updatedApp = {
-        ...editApplication,
-        ...selectedLot,
+        ...cleared,
+        chit_id: editApplication?.chit_id,
+        branch: editApplication?.branch,
         lot_no: removeId(value),
         transfer_by: removeName(value),
+        employee_share: editApplication?.employee_share,
       };
 
       setEditApplication(updatedApp);
-
-      const matchedLabels = formLabel
-        .filter((label) => updatedApp[label.key])
-        .map((label) => label.name);
-
-      setEditSelectedDocuments(matchedLabels);
+      setEditSelectedDocuments(initialDocuments);
     }
 
     if (name === "is_gst") {
+      parsedValue =
+        value === "yes" ? true : value === "no" ? false : prev[name];
+      setEditApplication((prev) => ({
+        ...prev,
+        is_gst: parsedValue,
+      }));
       setEditSelectedDocuments((prev) => {
         if (value === "yes") {
           return [...prev, "GST Document*"];
@@ -3767,7 +4013,7 @@ const ApplicationForm = ({
     }
 
     if (name === "employee_name") {
-      const selectedEmployee = employeeList?.find(
+      const selectedEmployee = employeeList?.data?.find(
         (e) => e.full_name === value,
       );
       setRefCode(value);
@@ -3842,10 +4088,11 @@ const ApplicationForm = ({
       });
       return;
     }
+    const fieldsToValidate = ["aadhar_no", "mobile_no"];
 
     const { isValidation, sanitizedData, errors } = validateAndSanitizeData(
       editApplication,
-      ["aadhar_no", "smart_card_no", "mobile_no"],
+      fieldsToValidate,
       { maritalStatus: selectedStatus },
     );
 
@@ -3854,22 +4101,29 @@ const ApplicationForm = ({
       return;
     }
 
-    const mandatoryFields = [
-      { name: "Aadhaar Card", value: editApplication.aadhar_card },
-      { name: "Bank PassBook", value: editApplication.bank_passbook },
+    const requiredDocs = [
+      { name: "Aadhar", value: editApplication.aadhar_card },
       { name: "Signature", value: editApplication.signature },
-      { name: "Profile Picture", value: editApplication.personal_photo },
+      ...(editApplication?.is_gst
+        ? [{ name: "GST Certificate", value: editApplication.gst_doc }]
+        : []),
     ];
 
-    const missingField = mandatoryFields.find(
-      (field) => !field.value || field.value.toString().trim() === "",
-    );
+    const missingDocs = requiredDocs
+      .filter(
+        (doc) =>
+          !doc.value ||
+          !(
+            doc.value instanceof File ||
+            (Array.isArray(doc.value) && doc.value.length > 0)
+          ),
+      )
+      .map((doc) => doc.name);
 
-    if (missingField) {
-      toast.error(`${missingField.name} is required`);
+    if (missingDocs.length > 0 && !isHRPath) {
+      toast.error(`Please upload: ${missingDocs.join(", ")}`);
       return;
     }
-
     const postData = {
       ...editApplication,
       ...(isTransfer?.[0] && !isHRPath && { replacement_for_transfer: true }),
@@ -3879,13 +4133,10 @@ const ApplicationForm = ({
 
     const formData = Helpers.createFormData(postData);
     const Resource = isHRPath ? updateDynamicResource : createDynamicResource;
-    const updateTransferApplic = isTransfer?.[0]
-      ? "updateTransferApplication"
-      : "updateApplication";
     try {
       const response = await dispatch(
         Resource({
-          resourceType: isHRPath ? "updateEmployee" : updateTransferApplic,
+          resourceType: isHRPath ? "updateEmployee" : "updateApplication",
           data: formData,
           params: {
             applicant_id: !isHRPath ? editApplication?.applicant_id : null,
@@ -4463,6 +4714,9 @@ const ApplicationForm = ({
       return updatedValues;
     });
   };
+
+  console.log(editApplication, "editapplication");
+
   const getChargeDetails = async (param) => {
     try {
       const response = await dispatch(
@@ -4682,6 +4936,18 @@ const ApplicationForm = ({
       console.error("Error submitting form:", error);
     }
   };
+
+  //   const lengthOfGroup = getGroup?.find((item) => item.chit_id === newApplicationForm.chit_id)?.duration
+  //   const length = Number(lengthOfGroup)
+  //   const result = Array.from({ length}, (_, i) => ({
+  //   id: i + 1,
+  //   name: i + 1
+  // }));
+
+  const isEditMode = Object.keys(editApplication ?? {}).length > 0;
+  const isGroup =
+    Array.isArray(editApplication?.rocDetails) &&
+    editApplication.rocDetails.length > 0;
 
   return (
     <>
@@ -4955,6 +5221,85 @@ const ApplicationForm = ({
                       loading={loadingRedux}
                     />
                   </>
+                )}
+              {selected === "special_member_permissions" &&
+                (pathname === "/auction/future" ||
+                  pathname === "/auction/completed") && (
+                  <Grid container spacing={2} p={3}>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label="Chit Id"
+                        name="chit_id"
+                        size={"small"}
+                        value={filteredData.chit_id}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <DropDown
+                        isLabel
+                        label="Member Name"
+                        data={installmentsData}
+                        name="full_name"
+                        value={
+                          selectedData?.full_name ||
+                          filteredData.full_name ||
+                          ""
+                        }
+                        onChange={handleSpecialPermissonChange}
+                        validationMessage="Full Name is Required *"
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        label={"Auction No"}
+                        isLabel
+                        size={"small"}
+                        name={"auction_no"}
+                        value={
+                          selectedData[0]?.auction_no ||
+                          filteredData.auction_no ||
+                          ""
+                        }
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <FileUpload
+                        labels={["Auction Attachments"]}
+                        data={filteredData?.auction_attachments}
+                        formType={"auction_attachments"}
+                        onFileChange={handleSpecialPermissonFileChange}
+                        // errorText={errors.auction_attachments}
+                      />
+                    </Grid>
+                    <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                      <TextAreaComponent
+                        textAreaLabel={"Message to MD"}
+                        name="auction_message"
+                        value={
+                          selectedData[0]?.auction_message ||
+                          filteredData.auction_message
+                        }
+                        onChange={handleSpecialPermissonChange}
+                      />
+                    </Grid>
+                    <Grid container py={2}>
+                      <Grid
+                        item
+                        xs={12}
+                        sx={{
+                          display: "flex",
+                          justifyContent: "flex-end",
+                          marginTop: "10px",
+                        }}
+                      >
+                        <TouchButton
+                          text="Submit"
+                          onClick={handleSpecialPermissionSubmit}
+                        />
+                      </Grid>
+                    </Grid>
+                  </Grid>
                 )}
               {selected === "winner_details" &&
                 (pathname === "/auction/future" ||
@@ -5401,7 +5746,7 @@ const ApplicationForm = ({
                       <InputComponent
                         label={"PSO No"}
                         isLabel
-                        number
+                        numericspl
                         size={"small"}
                         name={"pso_no"}
                         value={rocData?.pso_no}
@@ -5420,7 +5765,7 @@ const ApplicationForm = ({
                       <InputComponent
                         label={"Registration No"}
                         isLabel
-                        number
+                        numericspl
                         size={"small"}
                         name={"registration_no"}
                         value={rocData?.registration_no}
@@ -10179,6 +10524,15 @@ const ApplicationForm = ({
                       size={"small"}
                     />
                   </Grid>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <InputComponent
+                      isLabel
+                      size={"small"}
+                      label={"Receipt Number"}
+                      value={editApplication?.receipt_no}
+                      disabled
+                    />
+                  </Grid>
                   {/* <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
                       isLabel
@@ -10539,11 +10893,10 @@ const ApplicationForm = ({
                     collectState.selectedMode === "Client Transfer") && (
                     <>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
+                        <DropDown
                           label="Deposit Bank"
                           isLabel
-                          // data={bankingList}
-                          size={"small"}
+                          data={bankingList}
                           name="payment_type.deposit_bank"
                           onChange={handleCollectionChange}
                           value={
@@ -10660,11 +11013,20 @@ const ApplicationForm = ({
                       />
                     </Grid>
                   )}
-                  {/* Amount */}
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
                       isLabel
-                      label="Amounts"
+                      label="Receipt Number"
+                      name="receipt_no"
+                      value={collectionDetails?.receipt_no}
+                      size="small"
+                      onChange={handleCollectionChange}
+                    />
+                  </Grid>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <InputComponent
+                      isLabel
+                      label="Amount"
                       name="amount_paid"
                       value={collectionDetails?.amount_paid}
                       size="small"
@@ -10746,7 +11108,7 @@ const ApplicationForm = ({
                   </Box>
                 </Grid>
               )}
-              {role === "Cashier-Collection" && (
+              {[...local.collection, ...local.individual].includes(role) && (
                 <Box
                   sx={{
                     width: "100%",
@@ -11209,37 +11571,54 @@ const ApplicationForm = ({
                           />
                         </Grid>
                       )}
-                      {pathname !== "/hr" && (
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <DropDown
-                            isLabel
-                            label={"Chit ID"}
-                            data={getAllChits}
-                            // data={chitList}
-                            name={"chit_id"}
-                            value={newApplicationForm.chit_id}
-                            onChange={handleInputChange}
-                            error={ErrorMessage.chit_id}
-                            isSearch
-                            onScroll={handleScroll}
-                            loading={loading}
-                            itemsToShow={itemsToShow}
-                          />
-                          {newApplicationForm?.is_employee_chit && (
-                            <p
-                              style={{
-                                fontSize: "14px",
-                                fontFamily: "garet",
-                                fontWeight: "bold",
-                                paddingTop: "0.5rem",
-                                color: "#f35c88",
-                              }}
-                            >
-                              * It is an employee chit
-                            </p>
-                          )}
-                        </Grid>
-                      )}
+                      {pathname !== "/hr" &&
+                        pathname !== "/hr/employeelist" && (
+                          <>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <DropDown
+                                isLabel
+                                label={"Chit ID"}
+                                data={getAllChits}
+                                // data={chitList}
+                                name={"chit_id"}
+                                value={newApplicationForm.chit_id}
+                                onChange={handleInputChange}
+                                error={ErrorMessage.chit_id}
+                                isSearch
+                                onScroll={handleScroll}
+                                loading={loading}
+                                itemsToShow={itemsToShow}
+                              />
+                              {/* {newApplicationForm?.is_employee_chit && (
+                              <p
+                                style={{
+                                  fontSize: "14px",
+                                  fontFamily: "garet",
+                                  fontWeight: "bold",
+                                  paddingTop: "0.5rem",
+                                  color: "#f35c88",
+                                }}
+                              >
+                                * It is an employee chit
+                              </p>
+                            )} */}
+                            </Grid>
+                            {!newApplicationForm.substitute_application && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  isLabel
+                                  label={"Lot No"}
+                                  size={"small"}
+                                  name={"lot_no"}
+                                  value={newApplicationForm.lot_no}
+                                  onChange={handleInputChange}
+                                  errorMessage={ErrorMessage.lot_no}
+                                  number
+                                />
+                              </Grid>
+                            )}
+                          </>
+                        )}
                       {pathname === "/development/application" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <DropDown
@@ -11247,12 +11626,12 @@ const ApplicationForm = ({
                             label={"Subsuite"}
                             data={local.dropdown}
                             name={"substitute_application"}
-                            value={Helpers.toCapitalize(
+                            value={
                               newApplicationForm.substitute_application ===
-                                false
-                                ? "no"
-                                : "yes",
-                            )}
+                              false
+                                ? "No"
+                                : "Yes"
+                            }
                             onChange={handleInputChange}
                           />
                         </Grid>
@@ -11376,13 +11755,17 @@ const ApplicationForm = ({
                               label={"GST"}
                               name="is_gst"
                               data={local.dropdown}
-                              value={newApplicationForm?.is_gst}
+                              value={
+                                newApplicationForm?.is_gst === false
+                                  ? "No"
+                                  : "Yes"
+                              }
                               onChange={handleInputChange}
-                              // error={ErrorMessage.salutation}
+                              error={ErrorMessage.is_gst}
                             />
                           </Grid>
                         )}
-                      {newApplicationForm?.is_gst === "yes" &&
+                      {newApplicationForm?.is_gst &&
                         pathname !== "/hr" &&
                         pathname !== "/hr/employeelist" && (
                           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -11393,6 +11776,7 @@ const ApplicationForm = ({
                               name={"gst_no"}
                               value={newApplicationForm.gst_no}
                               onChange={handleInputChange}
+                              helperText={ErrorMessage.gst_no}
                             />
                           </Grid>
                         )}
@@ -11484,10 +11868,8 @@ const ApplicationForm = ({
                             name={"spouse_name"}
                             capital
                             letter
-                            partnername
-                            disabled={["unmarried", "divorced"]
-                              .filter((e) => e === selectedStatus)
-                              .includes(selectedStatus)}
+                            disabled={isDisabled}
+                            errorMessage={ErrorMessage.spouse_name}
                           />
                         </Grid>
                       )}
@@ -11507,7 +11889,7 @@ const ApplicationForm = ({
                                 color: "#f3de05",
                                 margin: 0,
                                 letterSpacing: 1.5,
-                                fontSize: 12,
+                                fontSize: 10,
                                 fontWeight: 600,
                                 fontFamily: "Garet",
                                 lineHeight: 1,
@@ -11579,7 +11961,7 @@ const ApplicationForm = ({
                                 color: "#f3de05",
                                 margin: 0,
                                 letterSpacing: 1.5,
-                                fontSize: 12,
+                                fontSize: 10,
                                 fontWeight: 600,
                                 fontFamily: "Garet",
                                 lineHeight: 1,
@@ -11632,10 +12014,23 @@ const ApplicationForm = ({
                             onChange={handleInputChange}
                             capital
                             letter
-                            partnername
-                            disabled={["unmarried", "divorced"]
-                              .filter((e) => e === selectedStatus)
-                              .includes(selectedStatus)}
+                            disabled={isDisabled}
+                            errorMessage={ErrorMessage.spouse_name}
+                          />
+                        </Grid>
+                      )}
+                      {pathname !== "/hr" && (
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <DropDown
+                            isLabel
+                            label={"Customer Type"}
+                            name="customer_type"
+                            data={customerType}
+                            value={Helpers.transformString(
+                              newApplicationForm.customer_type,
+                            )}
+                            onChange={handleInputChange}
+                            error={ErrorMessage.customer_type}
                           />
                         </Grid>
                       )}
@@ -11742,7 +12137,6 @@ const ApplicationForm = ({
                             name={"other_income"}
                             onChange={handleInputChange}
                             helperText={ErrorMessage.other_income}
-                            number
                           />
                         </Grid>
                       )}
@@ -11899,6 +12293,7 @@ const ApplicationForm = ({
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <DropDown
                             isLabel
+                            isSearch
                             label={"Nominee Relationship"}
                             size={"small"}
                             data={local.nominee_relationship}
@@ -12062,17 +12457,16 @@ const ApplicationForm = ({
                       )}
                       {pathname == "/hr" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <InputComponent
-                            isLabel
+                          <DropDown
                             label={"State"}
+                            isLabel
+                            data={local.allState}
                             size={"small"}
-                            name={"state"}
+                            isSearch
                             value={newHrData?.state}
+                            name={"state"}
                             onChange={handleInputChange}
-                            capital
-                            letter
-                            edit={!!ErrorMessage.state}
-                            helperText={ErrorMessage.state}
+                            error={ErrorMessage.state}
                           />
                         </Grid>
                       )}
@@ -12143,6 +12537,7 @@ const ApplicationForm = ({
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <DropDown
                           isLabel
+                          isSearch
                           label={"Role"}
                           data={employeeRole}
                           name={"emp_role"}
@@ -12165,9 +12560,10 @@ const ApplicationForm = ({
                             <span
                               style={{
                                 color: "#f3de05",
-                                fontSize: "12px",
+                                fontSize: "10px",
                                 lineHeight: 1,
                                 letterSpacing: 1.5,
+                                fontWeight: 600,
                               }}
                             >
                               {ErrorMessage.date_of_joining}
@@ -12179,6 +12575,7 @@ const ApplicationForm = ({
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <DropDown
                             isLabel
+                            isSearch
                             label={"Department"}
                             data={departmentType}
                             name={"department"}
@@ -12192,6 +12589,7 @@ const ApplicationForm = ({
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <DropDown
                             isLabel
+                            isSearch
                             label={"Designation"}
                             data={designationType}
                             name={"designation"}
@@ -12205,6 +12603,7 @@ const ApplicationForm = ({
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <DropDown
                             isLabel
+                            isSearch
                             label={"Reporting Manager"}
                             data={getIntroducer}
                             name={"reporting_manager"}
@@ -12252,7 +12651,7 @@ const ApplicationForm = ({
                             size={"small"}
                             name={"password"}
                             password
-                            maxLength={6}
+                            maxLength={8}
                             value={newHrData?.password}
                             onChange={handleInputChange}
                             helperText={ErrorMessage.password}
@@ -12315,6 +12714,19 @@ const ApplicationForm = ({
                               index={0}
                             />
                           </div>
+                          {ErrorMessage.ot_applicable && (
+                            <span
+                              style={{
+                                color: "#f3de05",
+                                fontSize: "10px",
+                                lineHeight: 1,
+                                letterSpacing: 1.5,
+                                fontWeight: 600,
+                              }}
+                            >
+                              {ErrorMessage.ot_applicable}
+                            </span>
+                          )}
                         </Grid>
                       )}
                       {pathname !== "/hr" && (
@@ -12365,7 +12777,7 @@ const ApplicationForm = ({
                             multiple
                             showCheckbox
                           />
-                          {error && (
+                          {/* {error && (
                             <Typography
                               color="error"
                               variant="body2"
@@ -12373,7 +12785,7 @@ const ApplicationForm = ({
                             >
                               Please select at least 4 documents.
                             </Typography>
-                          )}
+                          )} */}
                         </Grid>
                         <Grid
                           container
@@ -12449,18 +12861,28 @@ const ApplicationForm = ({
                     <Grid container spacing={2} p={3}>
                       {pathname !== "/hr/employeelist" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <DropDown
-                            isLabel
-                            label={"Branch"}
-                            isSearch
-                            name="branch"
-                            data={
-                              isTransfer?.[0] ? isTransfer?.[1] : branchLists
-                            }
-                            value={editApplication?.branch}
-                            onChange={handleApplicationEdit}
-                            size={"small"}
-                          />
+                          {isTransfer?.[0] ? (
+                            <DropDown
+                              isLabel
+                              label={"Branch"}
+                              isSearch
+                              name="branch"
+                              data={isTransfer?.[1]}
+                              value={editApplication?.branch}
+                              onChange={handleApplicationEdit}
+                              size={"small"}
+                              error={ErrorMessage.branch}
+                            />
+                          ) : (
+                            <InputComponent
+                              isLabel
+                              label={"Branch"}
+                              size={"small"}
+                              name="branch"
+                              value={editApplication?.branch}
+                              disabled
+                            />
+                          )}
                         </Grid>
                       )}
                       {pathname == "/hr/employeelist" && (
@@ -12479,24 +12901,33 @@ const ApplicationForm = ({
                       )}
                       {pathname !== "/hr/employeelist" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <DropDown
-                            isLabel
-                            label={"Chit Id"}
-                            name={"chit_id"}
-                            value={editApplication?.chit_id}
-                            size={"small"}
-                            data={
-                              isTransfer?.[0]
-                                ? filteredTransferChits
-                                : getAllChits
-                            }
-                            onChange={handleApplicationEdit}
-                            isSearch
-                            onScroll={handleScroll}
-                            loading={loading}
-                            itemsToShow={itemsToShow}
-                          />
-                          {editApplication?.is_employee_chit && (
+                          {isTransfer?.[0] ? (
+                            <DropDown
+                              isLabel
+                              label={"Chit Id"}
+                              name={"chit_id"}
+                              value={editApplication?.chit_id}
+                              size={"small"}
+                              data={filteredTransferChits}
+                              onChange={handleApplicationEdit}
+                              isSearch
+                              onScroll={handleScroll}
+                              loading={loading}
+                              itemsToShow={itemsToShow}
+                              error={ErrorMessage.chit_id}
+                            />
+                          ) : (
+                            <InputComponent
+                              isLabel
+                              label={"Chit Id"}
+                              name={"chit_id"}
+                              value={editApplication?.chit_id}
+                              size={"small"}
+                              disabled
+                            />
+                          )}
+
+                          {/* {editApplication?.is_employee_chit && (
                             <p
                               style={{
                                 fontSize: "14px",
@@ -12508,10 +12939,11 @@ const ApplicationForm = ({
                             >
                               * It is an employee chit
                             </p>
-                          )}
+                          )} */}
                         </Grid>
                       )}
-                      {isTransfer?.[0] && (
+                      {(isTransfer?.[0] ||
+                        editApplication?.replacement_for_transfer) && (
                         <>
                           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                             <InputComponent
@@ -12532,6 +12964,7 @@ const ApplicationForm = ({
                               data={listOfLotNos}
                               value={editApplication?.lot_no}
                               onChange={handleApplicationEdit}
+                              error={ErrorMessage.lot_no}
                             />
                           </Grid>
                           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -12548,21 +12981,37 @@ const ApplicationForm = ({
                       )}
                       {pathname === "/development/application" &&
                         !isTransfer?.[0] && (
-                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                            <InputComponent
-                              isLabel
-                              label={"Subsuite"}
-                              size={"small"}
-                              name={"substitute_application"}
-                              value={Helpers.toCapitalize(
-                                editApplication?.substitute_application ===
+                          <>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <InputComponent
+                                isLabel
+                                label={"Subsuite"}
+                                size={"small"}
+                                name={"substitute_application"}
+                                value={
+                                  editApplication?.substitute_application ===
                                   false
-                                  ? "no"
-                                  : "yes",
-                              )}
-                              disabled
-                            />
-                          </Grid>
+                                    ? "No"
+                                    : "Yes"
+                                }
+                                disabled
+                              />
+                            </Grid>
+                            {["yes", true].includes(
+                              editApplication?.substitute_application,
+                            ) && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <InputComponent
+                                  label={"Removal Member"}
+                                  isLabel
+                                  size={"small"}
+                                  name={"removal_by"}
+                                  value={editApplication.removal_by}
+                                  disabled
+                                />
+                              </Grid>
+                            )}
+                          </>
                         )}
                       {pathname !== "/hr" &&
                         pathname !== "/hr/employeelist" && (
@@ -12612,6 +13061,7 @@ const ApplicationForm = ({
                             </div>
                           </Grid>
                         )}
+
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <DropDown
                           isLabel
@@ -12622,6 +13072,7 @@ const ApplicationForm = ({
                             editApplication?.salutation,
                           )}
                           onChange={handleApplicationEdit}
+                          error={ErrorMessage.salutation}
                         />
                       </Grid>
                       {pathname !== "/hr" &&
@@ -12632,14 +13083,15 @@ const ApplicationForm = ({
                               label={"GST"}
                               name="is_gst"
                               data={local.dropdown}
-                              value={editApplication?.is_gst ? "Yes" : "No"}
+                              value={
+                                editApplication?.is_gst === false ? "No" : "Yes"
+                              }
                               onChange={handleApplicationEdit}
-                              disabled
-                              // error={ErrorMessage.salutation}
+                              error={ErrorMessage.is_gst}
                             />
                           </Grid>
                         )}
-                      {isGST && pathname !== "/hr" && (
+                      {editApplication?.is_gst && pathname !== "/hr" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <InputComponent
                             label={"GST No"}
@@ -12648,6 +13100,7 @@ const ApplicationForm = ({
                             name={"gst_no"}
                             value={editApplication.gst_no}
                             onChange={handleApplicationEdit}
+                            errorMessage={ErrorMessage.gst_no}
                           />
                         </Grid>
                       )}
@@ -12661,6 +13114,7 @@ const ApplicationForm = ({
                           value={editApplication?.full_name}
                           letter
                           capital
+                          errorMessage={ErrorMessage.full_name}
                         />
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -12671,6 +13125,7 @@ const ApplicationForm = ({
                           name={"gender"}
                           value={Helpers.toCapitalize(editApplication?.gender)}
                           onChange={handleApplicationEdit}
+                          error={ErrorMessage.gender}
                         />
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -12684,17 +13139,19 @@ const ApplicationForm = ({
                             editApplication?.marital_status,
                           )}
                           onChange={handleApplicationEdit}
+                          error={ErrorMessage.marital_status}
                         />
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <InputComponent
-                          label={"Father's Name"}
+                          label={"Father Name"}
                           isLabel
                           size={"small"}
                           name={"father_name"}
                           value={editApplication?.father_name}
                           onChange={handleApplicationEdit}
                           letter
+                          errorMessage={ErrorMessage.father_name}
                         />
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -12703,14 +13160,12 @@ const ApplicationForm = ({
                           isLabel
                           size={"small"}
                           value={editApplication?.spouse_name}
+                          onChange={handleApplicationEdit}
                           name={"spouse_name"}
                           capital
                           letter
-                          partnername
-                          disabled={["unmarried", "divorced"].includes(
-                            selectedStatus,
-                          )}
-                          onChange={handleApplicationEdit}
+                          disabled={isDisabled}
+                          errorMessage={ErrorMessage.spouse_name}
                         />
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -12721,7 +13176,23 @@ const ApplicationForm = ({
                           size={"small"}
                           value={editApplication?.dob}
                           onChange={handleApplicationEdit}
+                          error={Boolean(ErrorMessage.dob)}
                         />
+                        {ErrorMessage.dob && (
+                          <span
+                            style={{
+                              color: "#f3de05",
+                              margin: 0,
+                              letterSpacing: 1.5,
+                              fontSize: 10,
+                              fontWeight: 600,
+                              fontFamily: "Garet",
+                              lineHeight: 1,
+                            }}
+                          >
+                            {ErrorMessage.dob}
+                          </span>
+                        )}
                       </Grid>
                       {pathname !== "/hr/employeelist" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -12737,6 +13208,7 @@ const ApplicationForm = ({
                             adhar
                             errorText={"Aadhar Card is not valid. Please"}
                             maxLength={12}
+                            errorMessage={ErrorMessage.aadhar_no}
                           />
                         </Grid>
                       )}
@@ -12754,6 +13226,22 @@ const ApplicationForm = ({
                             adhar
                             errorText={"Aadhar Card Error"}
                             maxLength={12}
+                            errorMessage={ErrorMessage.aadhar_no}
+                          />
+                        </Grid>
+                      )}
+                      {pathname !== "/hr/employeelist" && (
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <DropDown
+                            isLabel
+                            label={"Customer Type"}
+                            name="customer_type"
+                            data={customerType}
+                            value={Helpers.transformString(
+                              editApplication.customer_type,
+                            )}
+                            onChange={handleApplicationEdit}
+                            error={ErrorMessage.customer_type}
                           />
                         </Grid>
                       )}
@@ -12768,6 +13256,7 @@ const ApplicationForm = ({
                             onChange={handleApplicationEdit}
                             capital
                             letter
+                            errorMessage={ErrorMessage.occupation}
                           />
                         </Grid>
                       )}
@@ -12846,7 +13335,8 @@ const ApplicationForm = ({
                           </>
                         )}
                       {pathname !== "/hr/employeelist" &&
-                        editApplication?.customer_type === "old" && (
+                        editApplication?.customer_type === "old" &&
+                        !isTransfer?.[0] && (
                           <>
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                               <InputComponent
@@ -12917,6 +13407,7 @@ const ApplicationForm = ({
                             )}
                             name={"source_income"}
                             onChange={handleApplicationEdit}
+                            error={ErrorMessage.source_income}
                           />
                         </Grid>
                       )}
@@ -12932,6 +13423,7 @@ const ApplicationForm = ({
                             name={"monthly_income"}
                             number
                             onChange={handleApplicationEdit}
+                            errorMessage={ErrorMessage.monthly_income}
                           />
                         </Grid>
                       )}
@@ -12941,11 +13433,8 @@ const ApplicationForm = ({
                             label={"Other Income"}
                             isLabel
                             size={"small"}
-                            value={Helpers.priceFormate(
-                              editApplication?.other_income,
-                            )}
+                            value={editApplication?.other_income}
                             name={"other_income"}
-                            number
                             onChange={handleApplicationEdit}
                           />
                         </Grid>
@@ -12962,6 +13451,7 @@ const ApplicationForm = ({
                             email
                             required
                             errorText="Invalid email address"
+                            errorMessage={ErrorMessage.email}
                           />
                         </Grid>
                       )}
@@ -12989,6 +13479,7 @@ const ApplicationForm = ({
                             value={editApplication?.canvasser_comment}
                             name={"canvasser_comment"}
                             onChange={handleApplicationEdit}
+                            error={ErrorMessage.canvasser_comment}
                           />
                         </Grid>
                       )}
@@ -13003,20 +13494,21 @@ const ApplicationForm = ({
                             name={"address"}
                             value={editApplication.address || ""}
                             onChange={handleApplicationEdit}
+                            error={ErrorMessage.address}
                           />
                         </Grid>
                       )}
                       {pathname == "/hr/employeelist" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <InputComponent
-                            isLabel
+                          <DropDown
                             label={"State"}
-                            size={"small"}
+                            isLabel
+                            isSearch
+                            data={local.allState}
+                            value={editApplication.state}
                             name={"state"}
-                            value={editApplication.state || ""}
                             onChange={handleApplicationEdit}
-                            capital
-                            letter
+                            error={ErrorMessage.state}
                           />
                         </Grid>
                       )}
@@ -13031,6 +13523,7 @@ const ApplicationForm = ({
                             onChange={handleApplicationEdit}
                             capital
                             letter
+                            errorMessage={ErrorMessage.country}
                           />
                         </Grid>
                       )}
@@ -13045,6 +13538,7 @@ const ApplicationForm = ({
                             onChange={handleApplicationEdit}
                             number
                             maxLength={6}
+                            errorMessage={ErrorMessage.pincode}
                           />
                         </Grid>
                       )}
@@ -13060,6 +13554,7 @@ const ApplicationForm = ({
                             number
                             maxLength={10}
                             prefix={"+91"}
+                            errorMessage={ErrorMessage.mobile_no}
                           />
                         </Grid>
                       )}
@@ -13090,6 +13585,7 @@ const ApplicationForm = ({
                           name={"address"}
                           value={editApplication?.address}
                           onChange={handleApplicationEdit}
+                          error={ErrorMessage.address}
                         />
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -13102,6 +13598,7 @@ const ApplicationForm = ({
                           onChange={handleApplicationEdit}
                           capital
                           letter
+                          errorMessage={ErrorMessage.city}
                         />
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -13114,18 +13611,19 @@ const ApplicationForm = ({
                           onChange={handleApplicationEdit}
                           number
                           maxLength={6}
+                          errorMessage={ErrorMessage.pincode}
                         />
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
+                        <DropDown
                           label={"State"}
-                          size={"small"}
+                          isLabel
+                          isSearch
+                          data={local.allState}
+                          value={editApplication.state}
                           name={"state"}
-                          value={editApplication?.state}
                           onChange={handleApplicationEdit}
-                          letter
-                          capital
+                          error={ErrorMessage.state}
                         />
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -13138,6 +13636,7 @@ const ApplicationForm = ({
                           onChange={handleApplicationEdit}
                           capital
                           letter
+                          errorMessage={ErrorMessage.country}
                         />
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -13151,6 +13650,7 @@ const ApplicationForm = ({
                           number
                           maxLength={10}
                           prefix={"+91"}
+                          errorMessage={ErrorMessage.country}
                         />
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -13297,18 +13797,31 @@ const ApplicationForm = ({
                         />
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <DropDown
-                          isLabel
-                          label={"Introducer Type"}
-                          name={"introducer_type"}
-                          size={"small"}
-                          data={local.introducer_type}
-                          value={Helpers.toCapitalize(
-                            editApplication?.introducer_type,
-                          )}
-                          onChange={handleApplicationEdit}
-                          disabled={true}
-                        />
+                        {isTransfer?.[0] ? (
+                          <DropDown
+                            isLabel
+                            label={"Introducer Type"}
+                            name={"introducer_type"}
+                            size={"small"}
+                            data={local.introducer_type}
+                            value={Helpers.toCapitalize(
+                              editApplication?.introducer_type,
+                            )}
+                            onChange={handleApplicationEdit}
+                            error={ErrorMessage.introducer_type}
+                          />
+                        ) : (
+                          <InputComponent
+                            isLabel
+                            label={"Introducer Type"}
+                            name={"introducer_type"}
+                            size={"small"}
+                            value={Helpers.toCapitalize(
+                              editApplication?.introducer_type,
+                            )}
+                            disabled
+                          />
+                        )}
                       </Grid>
                       {editApplication?.introducer_type === "employee" ? (
                         <>
@@ -13324,6 +13837,7 @@ const ApplicationForm = ({
                                 size="small"
                                 value={editApplication?.employee_name || ""}
                                 onChange={handleApplicationEdit}
+                                error={ErrorMessage.employee_name}
                               />
                             </Grid>
                           ) : (
@@ -13355,7 +13869,6 @@ const ApplicationForm = ({
                               size={"small"}
                               name={"employee_share"}
                               value={editApplication.employee_share}
-                              helperText={ErrorMessage.employee_share}
                               disabled
                             />
                           </Grid>
@@ -13405,6 +13918,7 @@ const ApplicationForm = ({
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <DropDown
                           isLabel
+                          isSearch
                           label={"Role"}
                           data={employeeRole}
                           name={"emp_role"}
@@ -13427,6 +13941,7 @@ const ApplicationForm = ({
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <DropDown
                             isLabel
+                            isSearch
                             label={"Department"}
                             data={departmentType}
                             name={"department"}
@@ -13439,6 +13954,7 @@ const ApplicationForm = ({
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <DropDown
                             isLabel
+                            isSearch
                             label={"Designation"}
                             data={designationType}
                             name={"designation"}
@@ -13451,6 +13967,7 @@ const ApplicationForm = ({
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <DropDown
                             isLabel
+                            isSearch
                             label={"Reporting Manager"}
                             data={getIntroducer}
                             name={"reporting_manager"}
@@ -13481,10 +13998,11 @@ const ApplicationForm = ({
                             label={"Password"}
                             size={"small"}
                             name={"password"}
-                            maxLength={6}
+                            maxLength={8}
                             number
                             value={editApplication?.password}
                             onChange={handleApplicationEdit}
+                            errorMessage={ErrorMessage.password}
                           />
                         </Grid>
                       )}
@@ -13495,10 +14013,11 @@ const ApplicationForm = ({
                             label={"Pan Number"}
                             size={"small"}
                             name={"pan_number"}
-                            value={editApplication.pan_number.toUpperCase()}
+                            value={editApplication.pan_number}
                             onChange={handleApplicationEdit}
                             pan
                             maxLength={10}
+                            errorMessage={ErrorMessage.pan_number}
                           />
                         </Grid>
                       )}
@@ -13934,7 +14453,7 @@ const ApplicationForm = ({
                             }}
                           >
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <DropDown
+                              {/* <DropDown
                                 isLabel
                                 label={"Chit Id"}
                                 data={getAllChits}
@@ -13948,10 +14467,19 @@ const ApplicationForm = ({
                                 onScroll={handleScroll}
                                 loading={loading}
                                 itemsToShow={itemsToShow}
+                              /> */}
+                              <InputComponent
+                                isLabel
+                                label={"Chit Id"}
+                                size={"small"}
+                                name={"surety_chit_id"}
+                                value={editApplication?.surety_chit_id}
+                                onChange={handleSuretyChange}
+                                errorMessage={errorValidation.surety_chit_id}
                               />
                             </Grid>
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <DropDown
+                              {/* <DropDown
                                 isLabel
                                 label={"Lot No"}
                                 data={applicantOptions}
@@ -13962,6 +14490,15 @@ const ApplicationForm = ({
                                 errorTextColor={"#f3de05"}
                                 onChange={handleSuretyChange}
                                 isSearch
+                              /> */}
+                              <InputComponent
+                                isLabel
+                                label={"Lot No"}
+                                size={"small"}
+                                name={"surety_lot_no"}
+                                value={editApplication?.surety_lot_no}
+                                onChange={handleSuretyChange}
+                                errorMessage={errorValidation.surety_lot_no}
                               />
                             </Grid>
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -14071,7 +14608,7 @@ const ApplicationForm = ({
                                   {!selectedData?.consent_status && (
                                     <Box onClick={openCEOModal}>
                                       <SubmitButton
-                                        text="Send To CEO"
+                                        text="Send To MD"
                                         buttonStyle={{ background: bg_color }}
                                       />
                                     </Box>
@@ -18235,7 +18772,7 @@ const ApplicationForm = ({
                               {!finalSuretyDetails?.payment_consent_status && (
                                 <Box onClick={openMDModal}>
                                   <SubmitButton
-                                    text="Send To CEO"
+                                    text="Send To MD"
                                     buttonStyle={{ background: bg_color }}
                                   />
                                 </Box>
@@ -18460,7 +18997,7 @@ const ApplicationForm = ({
                             multiple
                             showCheckbox
                           />
-                          {error && (
+                          {/* {error && (
                             <Typography
                               color="error"
                               variant="body2"
@@ -18468,7 +19005,7 @@ const ApplicationForm = ({
                             >
                               Please select at least 4 documents.
                             </Typography>
-                          )}
+                          )} */}
                         </Grid>
                         <Grid
                           container
@@ -18607,6 +19144,7 @@ const ApplicationForm = ({
                   key={modalConfig.open ? "open" : "closed"}
                   onClose={handleCloseForm}
                   setShowForm={setShowForm}
+                  bankingList={bankingList}
                   width="650px"
                   onSubmit={
                     modalConfig.type === "ceo1"
@@ -18787,22 +19325,29 @@ const ApplicationForm = ({
               selected !== "records" && (
                 <>
                   {!isAddTaxDetailsOpen &&
-                    (role == "Associates-Development" || "Admin") && (
+                    (role == "Associates-Development" || "Admin") &&
+                    (isTransfer?.[0] ? null : (
                       <TouchButton
                         text={
-                          selected == "relieving_details" ||
-                          selected == "lawyer_details"
+                          selected === "relieving_details" ||
+                          selected === "lawyer_details"
                             ? "Submit"
-                            : selected == "case_document_details"
+                            : selected === "case_document_details"
                               ? "Update"
-                              : "Save"
+                              : selected === "group_roc_details"
+                                ? isEditMode && isGroup
+                                  ? "Update"
+                                  : "Save"
+                                : isEditMode
+                                  ? "Update"
+                                  : "Save"
                         }
                         onClick={() =>
                           handleConfiguration(configrationText, currentIndex)
                         }
                         style={{ float: "right", marginBottom: "15px" }}
                       />
-                    )}
+                    ))}
                 </>
               )}
           </Grid>

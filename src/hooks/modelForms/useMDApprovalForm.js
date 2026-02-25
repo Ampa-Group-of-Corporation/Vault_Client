@@ -58,7 +58,7 @@ export function useMDApprovalForm({
       ...(label === "Payment"
         ? { payment_consent: approvalValues?.payment_consent }
         : {
-            consent_letter: approvalValues?.senior_consent_letter,
+            consent_letter: approvalValues?.consent_letter,
             applicant_id: filterdSelectedData?.applicant_id,
           }),
     };

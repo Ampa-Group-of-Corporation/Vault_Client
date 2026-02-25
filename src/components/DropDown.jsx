@@ -32,7 +32,7 @@ const DropDown = ({
   errorTextColor,
   validationMessage,
   style,
-  showCheckbox
+  showCheckbox,
 }) => {
   const [search, setSearch] = useState("");
 
@@ -66,8 +66,8 @@ const DropDown = ({
       },
       onScroll: onScroll,
     },
-    autoFocus: false,
-    disableAutoFocusItem: true,
+    // autoFocus: false,
+    // disableAutoFocusItem: true,
   };
 
   const handleChange = (event) => {
@@ -93,7 +93,7 @@ const DropDown = ({
 
   const filteredOptions = useMemo(() => {
     return data?.filter((item) =>
-      item?.name?.toLowerCase().includes(search?.toLowerCase() || "")
+      item?.name?.toLowerCase().includes(search?.toLowerCase() || ""),
     );
   }, [data, search]);
 
@@ -158,6 +158,11 @@ const DropDown = ({
           name={name}
           label="Name"
           onChange={handleChange}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowDown") {
+              e.preventDefault();
+            }
+          }}
           style={style}
           multiple={multiple}
           onMouseDown={handleMouseDown}

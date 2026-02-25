@@ -172,7 +172,7 @@ export default function PaymentCharge() {
     { id: 7, head: "payment_charge_status", change: () => "Status" },
   ];
 
-  const paymentChargeList = paymentCharges?.data;
+  const paymentChargeList = paymentCharges?.data?.filter((item) => item.charge_type) || [];
   const applicationChitMatch = paymentChargeList?.filter((e) => {
     const chitIdMatch = filterState?.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())

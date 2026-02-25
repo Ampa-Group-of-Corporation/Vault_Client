@@ -23,17 +23,6 @@ const NavigationButton = ({
   const handleNext = () => {
     const currentSection = data[currentIndex]?.name;
 
-    if (isTransfer) {
-      if (currentIndex < totalIndex - 1) {
-        setSelected(data[currentIndex + 1].name);
-      }
-    }
-    if (!isTransfer) {
-      if (selectedData && currentIndex < totalIndex - 1) {
-        setSelected(data[currentIndex + 1].name);
-      }
-    }
-
     if (validateFields(currentSection) && currentIndex < totalIndex - 1) {
       setSelected(data[currentIndex + 1].name);
     }

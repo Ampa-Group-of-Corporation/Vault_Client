@@ -13,13 +13,6 @@ const modeOfPaymented = [
   { id: 5, name: "Prize Money Adjustment" },
 ];
 
-const defaultChequeBank = [
-  { id: 3, name: "SBI" },
-  { id: 5, name: "CUB" },
-  { id: 3, name: "IOB" },
-  { id: 5, name: "KVB" },
-];
-
 const PaymentForm = ({
   customHeight,
   values,
@@ -30,6 +23,7 @@ const PaymentForm = ({
   selectedData,
   errors,
   role,
+  bankDetails,
 }) => {
   return (
     <>
@@ -83,21 +77,21 @@ const PaymentForm = ({
             />
           </Grid>
           {["Cheque", "NEFT"].includes(
-            values?.mode_of_pay || selectedData?.mode_of_pay
+            values?.mode_of_pay || selectedData?.mode_of_pay,
           ) && (
             <>
               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <InputComponent
+                <DropDown
                   isLabel
                   label={"Cheque/Trans Bank Name"}
-                  // data={defaultChequeBank}
+                  data={bankDetails}
                   size={"small"}
                   name="cheque_bank_name"
                   value={
                     values?.cheque_bank_name || selectedData?.cheque_bank_name
                   }
                   onChange={onChange}
-                  errorMessage={"Cheque Bank Name is Required *"}
+                  error={errors.cheque_bank_name && "Cheque Bank Name is Required *"}
                 />
               </Grid>
               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -109,7 +103,6 @@ const PaymentForm = ({
                   value={Number(values?.cheque_no || selectedData?.cheque_no)}
                   onChange={onChange}
                   errorMessage={errors.cheque_no && "Cheque No is Required *"}
-                  number
                 />
               </Grid>
               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -147,7 +140,7 @@ const PaymentForm = ({
               value={Helpers.priceFormate(
                 (selectedData?.prize_amount ?? 0) -
                   ((selectedData?.company_commission * 18) / 100 ?? 0) ||
-                  selectedData?.paying_amount
+                  selectedData?.paying_amount,
               )}
               onChange={onChange}
               disabled
@@ -158,7 +151,8 @@ const PaymentForm = ({
               "Cashier-Collection",
               "Branch Manager-Collection",
               "General Manager-Payment",
-              "Senior Manager-Payment",
+              "Assistant Manager-Payment",
+              "Associates-Payment"
             ].includes(role) && (
               <>
                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>

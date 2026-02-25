@@ -77,8 +77,7 @@ function BankForm({
               onChange={onChange}
               errorMessage={errors.ac_no ? "Account Number is required *" : ""}
               size={"small"}
-              number
-              minLength={18}
+              numericspl
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>

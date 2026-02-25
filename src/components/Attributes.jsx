@@ -163,7 +163,9 @@ const Attributes = () => {
             textAlign: "center",
           }}
         >
-          {item?.updated_by || "-"}
+          {(item?.updated_by === "NULL" || !item?.updated_by)
+            ? "-"
+            : item?.updated_by}
         </span>
       ),
       createdAt: item?.createdAt ? formatDate(item.createdAt) : "-",
@@ -179,7 +181,11 @@ const Attributes = () => {
     setSelectedAttribute(value);
   };
 
-  const filteredRows = transformedRows
+  const filteredAttribute = transformedRows?.filter(
+    (item) => item.value !== "NULL",
+  );
+
+  const filteredRows = filteredAttribute
     .filter((row) => {
       if (selectedValue.selectAttribute === "Departments") {
         return row.attribute === "Department";

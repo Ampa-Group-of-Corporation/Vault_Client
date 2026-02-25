@@ -16,6 +16,7 @@ const ChargeColForm = ({
   role,
   print,
   errors,
+  bankDetails,
 }) => {
   const chargeAmt = JSON.parse(selectedData?.charge_values || "{}");
   const advocateFees =
@@ -125,14 +126,14 @@ const ChargeColForm = ({
             />
           </Grid>
           {["Cheque", "NEFT", "Client Transfer"].includes(
-            selectedData?.mode_of_payment || values?.mode_of_payment
+            selectedData?.mode_of_payment || values?.mode_of_payment,
           ) && (
             <>
               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                 <DropDown
                   label="Deposit Bank"
                   isLabel
-                  data={local.depositBank}
+                  data={bankDetails}
                   name={"payment_type.deposit_bank"}
                   onChange={onChange}
                   value={
@@ -229,6 +230,17 @@ const ChargeColForm = ({
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <InputComponent
               isLabel
+              label={"Receipt Number"}
+              size={"small"}
+              name={"receipt_no"}
+              value={values?.receipt_no || selectedData?.receipt_no}
+              onChange={onChange}
+              errorMessage={errors.receipt_no && "Receipt Number is Required*"}
+            />
+          </Grid>
+          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+            <InputComponent
+              isLabel
               label={"Cashier Comment"}
               size={"small"}
               name={"cashier_comment"}
@@ -276,7 +288,7 @@ const ChargeColForm = ({
                 gap: "0.5rem",
               }}
             >
-              {(print && label === "Approve") && (
+              {print && label === "Approve" && (
                 <TouchButton
                   success
                   variant="contained"

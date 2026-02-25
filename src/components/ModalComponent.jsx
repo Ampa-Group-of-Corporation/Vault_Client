@@ -64,6 +64,7 @@ const ModalComponent = ({
   previewPages,
   setShowPreview,
   winnerList,
+  bankingList
 }) => {
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
@@ -316,6 +317,7 @@ const ModalComponent = ({
         selectedData={selectedData}
         errors={paymentForm.errorValidation}
         role={role}
+        bankDetails={bankingList}
       />
     );
   } else if (selectedProp === "BRSChargeCreation") {
@@ -332,6 +334,7 @@ const ModalComponent = ({
         dropDownData={dropDownData}
         errors={brsForm.errorValidation}
         print={onPrint}
+        bankDetails={bankingList}
       />
     );
   } else if (selectedProp === "GroupedChitCreation") {
@@ -362,6 +365,7 @@ const ModalComponent = ({
         role={employee}
         print={onPrint}
         errors={chargeColForm.errorValidation}
+        bankDetails={bankingList}
       />
     );
   } else if (selectedProp === "userCreation") {
@@ -574,6 +578,9 @@ const ModalComponent = ({
         onSubmitForm={branchForm.onSubmitForm}
         updateBankField={branchForm.updateBankField}
         onSelectBranch={branchForm.selectBranch}
+        setEditedIndex={branchForm.setEditedIndex}
+        editedIndex={branchForm.editedIndex}
+        addNewbank={branchForm.addNewbank}
       />
     );
   } else if (selectedProp === "AttributeCurdOperation") {

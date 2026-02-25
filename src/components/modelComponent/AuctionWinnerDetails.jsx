@@ -39,7 +39,7 @@ function AuctionWinnerDetails({
   if (role === "General Manager-Auction") {
     cancelAuction = onCancel;
   } else if (role === "Senior Manager-Auction") {
-    cancelAuction = onReject;
+    cancelAuction = onCancel;
   } else {
     cancelAuction = null;
   }
@@ -218,7 +218,7 @@ function AuctionWinnerDetails({
             }}
           >
             <TouchButton
-              text={role === "General Manager-Auction" ? "Cancel" : "Reject"}
+              text={"Cancel"}
               error
               onClick={cancelAuction}
               size="small"

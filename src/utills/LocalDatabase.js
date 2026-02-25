@@ -107,7 +107,9 @@ const nominee_relationship = [
   { id: 13, name: "Grand_Daughter" },
   { id: 14, name: "Niece" },
   { id: 15, name: "Nephew" },
+  { id: 16, name: "Friend" },
 ];
+
 const suretyDataType = [
   { id: 1, name: "Surety To" },
   { id: 2, name: "Surety From" },
@@ -191,7 +193,9 @@ const personalSurety = [
 const employeeRights = [
   { id: 1, name: "first_approval" },
   { id: 2, name: "final_approval" },
-  { id: 3, name: "no_rights" },
+  { id: 3, name: "read_and_write" },
+  { id: 4, name: "no_rights" },
+  { id: 5, name: "all" },
 ];
 
 const source_income = [
@@ -396,7 +400,6 @@ const empheadings = [
   { id: 3, head: "email" },
   { id: 5, head: "mobile_no" },
   { id: 6, head: "department" },
-  { id: 7, head: "designation" },
   { id: 8, head: "emp_role" },
   {
     id: 9,
@@ -1006,14 +1009,15 @@ const allState = [
   { id: 18, name: "Nagaland" },
   { id: 19, name: "Odisha" },
   { id: 20, name: "Punjab" },
-  { id: 21, name: "Rajasthan" },
-  { id: 22, name: "Sikkim" },
-  { id: 23, name: "Tamil Nadu" },
-  { id: 24, name: "Telangana" },
-  { id: 25, name: "Tripura" },
-  { id: 26, name: "Uttar Pradesh" },
-  { id: 27, name: "Uttarakhand" },
-  { id: 28, name: "West Bengal" },
+  { id: 21, name: "Puducherry" },
+  { id: 22, name: "Rajasthan" },
+  { id: 23, name: "Sikkim" },
+  { id: 24, name: "Tamil Nadu" },
+  { id: 25, name: "Telangana" },
+  { id: 26, name: "Tripura" },
+  { id: 27, name: "Uttar Pradesh" },
+  { id: 28, name: "Uttarakhand" },
+  { id: 29, name: "West Bengal" },
 ];
 
 const checkStatus = [

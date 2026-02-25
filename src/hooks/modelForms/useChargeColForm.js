@@ -14,6 +14,7 @@ export function useChargeColForm({ onClose, selectedData, role, onPrint }) {
     amount_type: "",
     charge_type: "",
     mode_of_payment: "",
+    receipt_no:"",
     chit_id: "",
     lot_no: "",
     full_name: "",
@@ -78,6 +79,7 @@ export function useChargeColForm({ onClose, selectedData, role, onPrint }) {
       amount_type: selectedData?.amount_type,
       charge_type: selectedData?.charge_type,
       full_name: selectedData?.full_name,
+      receipt_no:collectionValues?.receipt_no,
       charge_amount:
         selectedData?.charge_type === "Notice Charge" ||
         selectedData?.charge_type === "Incidental Charges"

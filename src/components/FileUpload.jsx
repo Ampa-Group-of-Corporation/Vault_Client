@@ -155,6 +155,7 @@ const FileUpload = ({
     "GST Document*": "gst_doc",
     "Upload File": "documant_file",
     "Removal Document": "removal_doc",
+    "Auction Attachments": "auction_attachments",
   };
   return (
     <Grid container spacing={3} justifyContent="center">

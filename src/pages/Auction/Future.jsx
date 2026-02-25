@@ -75,6 +75,7 @@ const Future = () => {
   const [todayAuctions, setTodayAuctions] = useState([]);
   const [loading, setLoading] = useState(false);
   const loadingRedux = useSelector((state) => state.resource.loading);
+  const groups = useSelector((state) => getResourceCode(state, "getGroups"));
   const [dropDownValue, setDropDownValue] = useState("");
   const [todayAuctionDropDownValue, setTodayAuctionDropDownValue] =
     useState("");
@@ -127,6 +128,10 @@ const Future = () => {
   const [currentRowPage, setCurrentRowPage] = useState(5);
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const [disabledTabs, setDisabledTabs] = useState([]);
+  const [specialAuctionRequests, setSpecialAuctionRequests] = useState([]);
+  const getFetchAuctionApplications = useSelector((state) =>
+    getResourceCode(state, "fetchAuctionApplications"),
+  );
 
   const handleCurrentPage = (currentPage) => {
     setCurrentPage(currentPage);
@@ -144,24 +149,28 @@ const Future = () => {
     setCurrentPage(1);
     handleCurrentRowPage(newRowsPerPage);
   };
-
   const handleTabChange = (tabId) => {
-    if (disabledTabs.includes(tabId)) {
+    const currentChit = selectedAuctionPayload?.chit_id;
+    const disabledForCurrentChit = disabledTabs?.[currentChit]?.includes(tabId);
+    if (disabledForCurrentChit) {
       toast.warning("This tab is currently disabled");
       return;
     }
     setSelectedTab(tabId);
   };
-
   const getTabStyles = () => {
+    const currentChit = selectedAuctionPayload?.chit_id;
+
+    const disabledForCurrentChit = disabledTabs?.[currentChit] || [];
+
     return {
       "& .MuiTab-root:nth-of-type(1)": {
-        opacity: disabledTabs.includes(0) ? 0.4 : 1,
-        pointerEvents: disabledTabs.includes(0) ? "none" : "auto",
+        opacity: disabledForCurrentChit.includes(0) ? 0.4 : 1,
+        pointerEvents: disabledForCurrentChit.includes(0) ? "none" : "auto",
       },
       "& .MuiTab-root:nth-of-type(3)": {
-        opacity: disabledTabs.includes(2) ? 0.4 : 1,
-        pointerEvents: disabledTabs.includes(2) ? "none" : "auto",
+        opacity: disabledForCurrentChit.includes(2) ? 0.4 : 1,
+        pointerEvents: disabledForCurrentChit.includes(2) ? "none" : "auto",
       },
     };
   };
@@ -206,7 +215,15 @@ const Future = () => {
       head: "_id",
       change: (e) => "S.No",
     },
-    { id: 2, head: "applicant_id" },
+    {
+      id: 2,
+      head: "applicant_id",
+      transform: (e) => {
+        return specialAuctionRequests.includes(e)
+          ? `Special Permission (${e})`
+          : e;
+      },
+    },
     { id: 3, head: "chit_id" },
     { id: 4, head: "full_name" },
     { id: 5, head: "lot_no" },
@@ -651,7 +668,7 @@ const Future = () => {
     setLoading(true);
     try {
       const response = await instance.get(
-        `getAllAuctions?is_completed=false&limit=1000`,
+        `getAllAuctions?is_completed=false&limit=1000000`,
       );
       if (response.status === 200) {
         setAllAuctions(response?.data?.data);
@@ -670,6 +687,128 @@ const Future = () => {
     getAllAuctions();
   }, [dispatch, getAllChits]);
 
+  useEffect(() => {
+    if (!groups) {
+      dispatch(fetchDynamicResource({ resourceType: "getGroups" }));
+    }
+  }, [dispatch, groups]);
+
+  useEffect(() => {
+    if (!getFetchAuctionApplications) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "fetchAuctionApplications",
+        }),
+      );
+    }
+  }, [dispatch, getFetchAuctionApplications]);
+
+  const getSpecialAuctionList = async () => {
+    try {
+      const { chit_id, auction_no } = selectedAuctionPayload;
+
+      const response = await dispatch(
+        fetchDynamicResource({
+          resourceType: "getspecialAuctionList",
+          params: {
+            chit_id: chit_id,
+            auction_no: auction_no,
+          },
+        }),
+      );
+
+      if (
+        response?.payload?.data?.data &&
+        response?.payload?.data?.data.length > 0
+      ) {
+        const specialApplicantIds = response.payload.data.data
+          .filter(
+            (item) =>
+              item.special_auction_request === true &&
+              item.auction_no === auction_no &&
+              item.chit_id === chit_id,
+          )
+          .map((item) => item.applicant_id);
+
+        setSpecialAuctionRequests(specialApplicantIds);
+
+        setSelectedIds((prev) => {
+          const prevArray = Array.isArray(prev) ? prev : [];
+          return prevArray.filter((id) => !specialApplicantIds.includes(id));
+        });
+
+        setSelectedRowData((prevData) => {
+          const prevArray = Array.isArray(prevData) ? prevData : [];
+          return prevArray.filter(
+            (row) => !specialApplicantIds.includes(row.applicant_id),
+          );
+        });
+      } else {
+        setSpecialAuctionRequests([]);
+      }
+    } catch (error) {
+      console.log("Error fetching special auction list:", error);
+    }
+  };
+
+  const handleSpecialPermissionSubmit = async (formData) => {
+    let errorMessage = "";
+    const payload = {
+      lot_no: formData.lot_no,
+      chit_id: formData.chit_id,
+      auction_attachments: formData.auction_attachments,
+      auction_message: formData.auction_message,
+    };
+    const fieldLabels = {
+      lot_no: "Member Name",
+      chit_id: "Chit Id",
+      auction_attachments: "Auction Attachment",
+      auction_message: "Message to MD",
+    };
+    const missingFields = Object.entries(payload)
+      .filter(([key, value]) => {
+        if (Array.isArray(value)) return value.length === 0;
+        return !value;
+      })
+      .map(([key]) => fieldLabels[key] || key);
+
+    if (missingFields.length > 0) {
+      errorMessage = `Please Fill: ${Helpers.transformString(missingFields.join(", "))}`;
+      // return;
+    }
+    const fileData = Helpers.createFormData(payload);
+    setLoading(true);
+    try {
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "addSpecialParticipant",
+          data: fileData,
+          params: {
+            applicant_id: formData.applicant_id,
+            auction_no: formData.auction_no,
+          },
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+          errorMessage: errorMessage,
+        }),
+      );
+
+      if (response?.payload?.data?.status === 200) {
+        getSelectedAuctionValidation();
+        getSpecialAuctionList();
+        getSelectedAuctionValidation();
+        setAuctionHall(true);
+        getAuctionIsWinner();
+        setSelectedIds([]);
+      }
+    } catch (error) {
+      console.log("error while updating special permission:", error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const reset = () => {
     setSelectedAuction(false);
   };
@@ -680,7 +819,6 @@ const Future = () => {
       : true;
     return auctionFiltered;
   });
-  console.log(filteredData, "filteredData=-=-");
   const data = filteredData?.filter(
     (e) =>
       e.chit_id === selectedAuction?.chit_id &&
@@ -743,11 +881,10 @@ const Future = () => {
       max_bid_amount: bidAmounts.max_bid_amount,
       is_winner: participant?.applicant_id === activeWinner.applicant_id,
     }));
-
-    const isEmployeeEligible = auctionInstallmentSummary?.find(
-      (r) => r?.applicant_id === activeWinner.applicant_id,
+    const groupChitIds = auctionInstallmentSummary?.map((item) => item.chit_id);
+    const isEmployeeEligible = groups?.find((r) =>
+      groupChitIds.includes(r.chit_id),
     )?.is_employee_chit;
-
     const deductedCommission = isEmployeeEligible ? 0 : calCompanyCommission;
     const totalDividend = Math.round(
       Number(activeWinner?.bid_amount) - deductedCommission,
@@ -779,6 +916,10 @@ const Future = () => {
       const AuctionWinner = JSON.parse(responseData)?.participant_details;
       if (response.status === 200) {
         setBidAmounts(initailBids);
+        getAllAuctions();
+        setTimeout(() => {
+          getAllAuctions();
+        }, 500);
         AuctionWinner.forEach((e) => {
           if (e.is_winner) {
             toast.success(`${e?.full_name} winner details updated!`);
@@ -862,9 +1003,37 @@ const Future = () => {
           },
         }),
       );
-      setGetAllParticipants(response?.payload?.data);
       if (response.payload?.data?.length > 0) {
-        setGetAllParticipants(response?.payload?.data);
+        const hallParticipants = response.payload.data;
+        setGetAllParticipants(hallParticipants);
+
+        // Set selectedIds from hall participants
+        const hallParticipantIds = hallParticipants.map((p) => p.applicant_id);
+        setSelectedIds(hallParticipantIds);
+
+        if (hallParticipants.length > 0) {
+          setDisabelBtn((prev) => ({
+            ...prev,
+            addTohallMain: true,
+            addTohallLot: true,
+          }));
+        }
+
+        const currentChit = data.chit_id || selectedAuction?.chit_id;
+        if (hallParticipants.length > 0) {
+          const isLot = hallParticipants[0]?.is_by_lot;
+          setDisabledTabs({
+            [currentChit]: isLot ? [0] : [2],
+          });
+        } else {
+          // No participants in hall = no disabled tabs
+          setDisabledTabs({});
+        }
+      } else {
+        // No hall participants = no disabled tabs
+        setGetAllParticipants([]);
+        setSelectedIds([]);
+        setDisabledTabs({});
       }
     } catch (error) {
       console.log("error while fetching data--==>", error);
@@ -1049,6 +1218,10 @@ const Future = () => {
         />
       ),
       name: "special_member_permissions",
+      transform: () => {
+        getSelectedAuctionValidation();
+        getSpecialAuctionList();
+      },
     },
   ];
   const winner_heading = [
@@ -1163,6 +1336,10 @@ const Future = () => {
         setOpenWinner(false);
         getAuctionWinnersDetail();
         getAllAuctions();
+        // second call after delay
+        setTimeout(() => {
+          getAllAuctions();
+        }, 500);
         if (
           role === "Senior Manager-Auction" &&
           winnerStatus !== "auction_rejected"
@@ -1203,10 +1380,9 @@ const Future = () => {
     try {
       const response = await dispatch(
         fetchDynamicResource({
-          resourceType: `getAllAuctions?auction_status=${text}&limit=1000`,
+          resourceType: `getAllAuctions?auction_status=${text}&limit=1000000`,
         }),
       );
-      console.log(response, "response from ready to start");
       const auctions = response?.payload?.data?.data || [];
       if (auctions.length === 0) {
         toast.error("No auctions available for today.");
@@ -1243,8 +1419,9 @@ const Future = () => {
       }));
 
       const response = await instance.post(`rejectAuctionParticipant`, {
-        reject_trender: payload,
+        reject_tender: payload,
       });
+
       if (response.status === 200) {
         getSelectedAuctionValidation(todayParticipantPayload);
         toast.success("Member Rejected  successfully");
@@ -1261,11 +1438,128 @@ const Future = () => {
     }
   };
 
+  // const addMemberToHall = async (value) => {
+  //   const manuallySelected = validateSelectedParticipants();
+
+  //   const specialRequestParticipants = auctionInstallmentSummary.filter((row) =>
+  //     specialAuctionRequests.includes(row.applicant_id),
+  //   );
+
+  //   const allParticipantsToMove = [
+  //     ...manuallySelected,
+  //     ...specialRequestParticipants.filter(
+  //       (special) =>
+  //         !manuallySelected.some(
+  //           (manual) => manual.applicant_id === special.applicant_id,
+  //         ),
+  //     ),
+  //   ];
+
+  //   if (allParticipantsToMove.length === 0) {
+  //     return toast.error("Please select Members");
+  //   }
+
+  //   const payload = validateSelectedParticipants()?.map((res) => {
+  //     return {
+  //       full_name: res?.full_name,
+  //       lot_no: res?.lot_no,
+  //       chit_id: res?.chit_id,
+  //       auction_no: Number(res?.auction_no),
+  //       auction_date: res.auction_date,
+  //       amount: res?.amount,
+  //       max_bid_amount: bidAmounts?.max_bid_amount,
+  //       min_bid_amount: bidAmounts?.min_bid_amount,
+  //       bid_amount: value === "lot" ? bidAmounts?.min_bid_amount : 0,
+  //       prize_amount:
+  //         value === "lot" ? res.amount - bidAmounts?.min_bid_amount : 0,
+  //       applicant_id: res?.applicant_id,
+  //       branch: res?.branch,
+  //       is_by_lot: selectedTab === 2 ? true : false,
+  //     };
+  //   });
+  //   setLoading(true);
+  //   try {
+  //     const response = await instance.post(`moveAuctionParticipantIntoHall`, {
+  //       participantsData: payload,
+  //     });
+  //     if (response.status === 200) {
+  //       getSelectedAuctionValidation(todayParticipantPayload);
+  //       toast.success("Member Moved successfully");
+  //       const movedIds = validateSelectedParticipants().map(
+  //         (item) => item.applicant_id,
+  //       );
+  //       setSelectedIds((prev) => [...new Set([...prev, ...movedIds])]);
+  //       // setSelectedIds(movedIds);
+  //       // setSelectedRowData(validateSelectedParticipants());
+  //       setSelectedRowData([]);
+  //       setDisSelect(true);
+  //       // if (selectedTab === 0) {
+  //       //   setDisabledTabs([2]);
+  //       // } else if (selectedTab === 2) {
+  //       //   setDisabledTabs([0]);
+  //       // }
+  //       // const currentChit = payload[0]?.chit_id;
+
+  //       // let updatedDisabled;
+
+  //       // if (selectedTab === 0) {
+  //       //   updatedDisabled = {
+  //       //     ...disabledTabs,
+  //       //     [currentChit]: [2],
+  //       //   };
+  //       // } else if (selectedTab === 2) {
+  //       //   updatedDisabled = {
+  //       //     ...disabledTabs,
+  //       //     [currentChit]: [0],
+  //       //   };
+  //       // }
+
+  //       // setDisabledTabs(updatedDisabled);
+  //       setSelectedTab(1);
+  //       getAllParticipantDetails(todayParticipantPayload);
+  //       setSpecialAuctionRequests([]);
+  //       if (value === "main") {
+  //         setDisabelBtn((prev) => ({
+  //           ...prev,
+  //           addTohallMain: true,
+  //         }));
+  //       } else {
+  //         setDisabelBtn((prev) => ({
+  //           ...prev,
+  //           addTohallLot: true,
+  //         }));
+  //       }
+  //     }
+  //   } catch (error) {
+  //     console.log("error while Move member", error);
+  //     toast.error("Something went to wrong!");
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+
   const addMemberToHall = async (value) => {
-    if (validateSelectedParticipants().length === 0) {
-      return toast.error("Please select Members ");
+    const manuallySelected = validateSelectedParticipants();
+
+    const specialRequestParticipants = auctionInstallmentSummary.filter((row) =>
+      specialAuctionRequests.includes(row.applicant_id),
+    );
+
+    const allParticipantsToMove = [
+      ...manuallySelected,
+      ...specialRequestParticipants.filter(
+        (special) =>
+          !manuallySelected.some(
+            (manual) => manual.applicant_id === special.applicant_id,
+          ),
+      ),
+    ];
+
+    if (allParticipantsToMove.length === 0) {
+      return toast.error("Please select Members");
     }
-    const payload = validateSelectedParticipants()?.map((res) => {
+
+    const payload = allParticipantsToMove.map((res) => {
       return {
         full_name: res?.full_name,
         lot_no: res?.lot_no,
@@ -1288,18 +1582,22 @@ const Future = () => {
       const response = await instance.post(`moveAuctionParticipantIntoHall`, {
         participantsData: payload,
       });
+
       if (response.status === 200) {
-        getSelectedAuctionValidation(todayParticipantPayload);
-        toast.success("Member Moved successfully");
+        await getSelectedAuctionValidation(todayParticipantPayload);
+        toast.success("Members Moved successfully");
+
+        const movedIds = allParticipantsToMove.map((item) => item.applicant_id);
+        setSelectedIds((prev) => [...new Set([...prev, ...movedIds])]);
+
         setSelectedRowData([]);
         setDisSelect(true);
-        if (selectedTab === 0) {
-          setDisabledTabs([2]);
-        } else if (selectedTab === 2) {
-          setDisabledTabs([0]);
-        }
         setSelectedTab(1);
-        getAllParticipantDetails(todayParticipantPayload);
+
+        await getAllParticipantDetails(todayParticipantPayload);
+
+        setSpecialAuctionRequests([]);
+
         if (value === "main") {
           setDisabelBtn((prev) => ({
             ...prev,
@@ -1319,6 +1617,7 @@ const Future = () => {
       setLoading(false);
     }
   };
+
   const getSelectedParticipantPayload = (data) => {
     getSelectedAuctionDetails(data);
     setAuctionHall(true);
@@ -1579,6 +1878,8 @@ const Future = () => {
               modalForm
               groupedData={groupedValues}
               updateApi={getAllAuctions}
+              fetchAuctionApplications={getFetchAuctionApplications}
+              onSpecialPermissionSubmit={handleSpecialPermissionSubmit}
             />
           </>
         ) : todayAuctions.length > 0 ? (
@@ -1731,7 +2032,8 @@ const Future = () => {
         // key={openWinner ? "open" : "closed"}
         width={600}
         title={"Winner Details"}
-        rejectSubmit={winnerRejected}
+        // rejectSubmit={winnerRejected}
+        rejectSubmit={handleClose}
         onClose={handleClose}
         selectedProp="auction_winner_details"
         selectedData={winnerDetails[0]}
