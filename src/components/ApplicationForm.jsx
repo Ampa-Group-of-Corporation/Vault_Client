@@ -1917,7 +1917,7 @@ const ApplicationForm = ({
       console.log("Error: " + e.message);
     }
   };
-  
+
   const branchLists = getAllBranch?.branches?.map((item) => ({
     id: `${item.id}`,
     name: `${item.branch}`,
@@ -4662,6 +4662,11 @@ const ApplicationForm = ({
     }
   };
 
+  const isEditMode = Object.keys(editApplication ?? {}).length > 0;
+  const isGroup =
+    Array.isArray(editApplication?.rocDetails) &&
+    editApplication.rocDetails.length > 0;
+
   return (
     <>
       {loadingRedux && <Loader />}
@@ -5051,7 +5056,6 @@ const ApplicationForm = ({
                       name={"commencement_date"}
                       value={editGroupCreation?.commencement_date}
                       onChange={handleCommencement}
-                      isEdit
                     />
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -11209,8 +11213,8 @@ const ApplicationForm = ({
                                 fontSize: "14px",
                                 fontFamily: "garet",
                                 fontWeight: "bold",
-                                paddingTop:"0.5rem",
-                                color:"#f35c88"
+                                paddingTop: "0.5rem",
+                                color: "#f35c88",
                               }}
                             >
                               * It is an employee chit
@@ -12480,8 +12484,8 @@ const ApplicationForm = ({
                                 fontSize: "14px",
                                 fontFamily: "garet",
                                 fontWeight: "bold",
-                                paddingTop:"0.5rem",
-                                color:"#f35c88"
+                                paddingTop: "0.5rem",
+                                color: "#f35c88",
                               }}
                             >
                               * It is an employee chit
@@ -18768,12 +18772,20 @@ const ApplicationForm = ({
                     (role == "Associates-Development" || "Admin") && (
                       <TouchButton
                         text={
-                          selected == "relieving_details" ||
-                          selected == "lawyer_details"
+                          selected === "relieving_details" ||
+                          selected === "lawyer_details"
                             ? "Submit"
-                            : selected == "case_document_details"
-                              ? "Update"
-                              : "Save"
+                            : selected === "auction_intimation_details"
+                              ? "Intimation Letter"
+                              : selected === "case_document_details"
+                                ? "Update"
+                                : selected === "group_roc_details"
+                                  ? isEditMode && isGroup
+                                    ? "Update"
+                                    : "Save"
+                                  : isEditMode
+                                    ? "Update"
+                                    : "Save"
                         }
                         onClick={() =>
                           handleConfiguration(configrationText, currentIndex)
