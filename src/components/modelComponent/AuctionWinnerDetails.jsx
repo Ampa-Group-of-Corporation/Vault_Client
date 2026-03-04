@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import InputComponent from "../InputComponent";
 import TouchButton from "../Buttons/TouchButton";
 import { FilePreview } from "../FilePreviewService";
+import Helpers from "../../utills/Helpers";
 
 function AuctionWinnerDetails({
   selectedData,
@@ -140,40 +141,43 @@ function AuctionWinnerDetails({
               size={"small"}
             />
           </Grid>
-          <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
+            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <InputComponent
-              value={selectedData?.winner_status}
+              value={Helpers.transformString(selectedData?.winner_status)}
               isLabel
               label={"Status"}
               size={"small"}
             />
           </Grid>
-          <Grid item xl={9} lg={9} md={9} sm={12} xs={12}>
-            <Box
+           <Grid item xl={10} lg={10} md={10} sm={10} xs={10}>
+            {/* <Box
               sx={{
                 display: "flex",
                 flexDirection: { xs: "column", sm: "row" },
                 alignItems: { xs: "stretch", sm: "flex-end" },
                 gap: 2,
+                width:"100%"
               }}
-            >
+            > */}
               <InputComponent
                 isLabel
                 label={"Screenshot"}
                 value={selectedData?.winner_ss_url}
                 size={"small"}
                 placeholder={"Click to Preview Image"}
-                style={{
-                  width: "20rem",
-                }}
               />
+              </Grid>
+              <Grid item xl={2} lg={2} md={2} sm={2} xs={2}>
               <TouchButton
                 text="View"
                 onClick={handlePreview}
-                sx={{ width: { xs: "100%", sm: "auto" } }}
-              />
-            </Box>
+                style={{
+                  marginTop:"1.5rem"
+                }}              />
+            {/* </Box> */}
           </Grid>
+        
+         
         </Grid>
       </Box>
       {isOpen && (

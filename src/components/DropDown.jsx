@@ -66,8 +66,8 @@ const DropDown = ({
       },
       onScroll: onScroll,
     },
-    // autoFocus: false,
-    // disableAutoFocusItem: true,
+    autoFocus: true,
+    disableAutoFocusItem: true,
   };
 
   const handleChange = (event) => {

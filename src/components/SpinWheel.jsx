@@ -8,14 +8,46 @@ import { RiCloseLargeFill } from "react-icons/ri";
 import SubmitButton from "./Buttons/SubmitButton";
 import confetti from "canvas-confetti";
 import { useFlash } from "../middleware/FlashContext";
+import { toast } from "react-toastify";
+import DropDown from "./DropDown";
 
-const SpinWheel = ({ userList, onSubmit, spinStyle, onClick, closeModale }) => {
+const styles = {
+  backdrop: {
+    position: "fixed",
+    top: 0,
+    left: 0,
+    width: "100%",
+    height: "100vh",
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+    zIndex: 1000,
+  },
+};
+
+const SpinWheel = ({
+  userList,
+  spinStyle,
+  onClick,
+  closeModale,
+  selectedData,
+}) => {
   const [isSpinning, setIsSpinning] = useState(false);
   const [winner, setWinner] = useState(null);
   const [data, setData] = useState([]);
   const [isOpen, setIsOpen] = useState(true);
   const { isFlashing, triggerFlash } = useFlash();
   const [winnerIndex, setWinnerIndex] = useState(null);
+  const [winnerError, setWinnerError] = useState(false);
+  const containerRef = useRef();
+  const [isSpinner, setIsSpinner] = useState({
+    full_name: "",
+    lot_no: "",
+    chit_id: "",
+    auction_no: "",
+    bid_amount: "",
+    prize_amount: "",
+  });
 
   const boxRef = useRef(null);
   const currentRotation = useRef(0);
@@ -33,6 +65,42 @@ const SpinWheel = ({ userList, onSubmit, spinStyle, onClick, closeModale }) => {
         : [];
     setData(selected);
   }, [userList]);
+
+  function removeId(str) {
+    return str.match(/\(([^)]+)\)/)?.[1];
+  }
+
+  const handleSpinnerChange = (e) => {
+    const { name, value } = e.target;
+
+    if (name === "full_name") {
+      setWinner(removeId(value));
+      setIsSpinner((prev) => ({
+        ...prev,
+        lot_no: removeId(value),
+      }));
+    }
+    setIsSpinner((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  useEffect(() => {
+    if (!selectedData?.length) return;
+    setIsSpinner((prev) => ({
+      ...prev,
+      chit_id: selectedData[0]?.chit_id,
+      auction_no: selectedData[0]?.auction_no,
+      bid_amount: selectedData[0]?.groupDetails?.min_bid_amount,
+      prize_amount: selectedData[0]?.groupDetails?.min_prize_amount,
+    }));
+  }, [selectedData]);
+
+  const filteredUserList = userList?.map((item, index) => ({
+    id: index + 1,
+    name: `${item.full_name}(${item.lot_no})`,
+  }));
 
   const handleSpinRotate = () => {
     if (isSpinning || data.length === 0) return;
@@ -73,7 +141,7 @@ const SpinWheel = ({ userList, onSubmit, spinStyle, onClick, closeModale }) => {
       if (!winnerData) return;
 
       const fullWinnerData = userList?.find(
-        (member) => member?.full_name === winnerData.fullName
+        (member) => member?.full_name === winnerData.fullName,
       );
       if (!fullWinnerData) return alert("Winner not found!");
 
@@ -97,7 +165,7 @@ const SpinWheel = ({ userList, onSubmit, spinStyle, onClick, closeModale }) => {
       });
 
       triggerFlash?.();
-      onSubmit?.(fullWinnerData);
+      // onSubmit?.(fullWinnerData);
 
       setIsSpinning(false);
     }, 5000);
@@ -130,39 +198,81 @@ const SpinWheel = ({ userList, onSubmit, spinStyle, onClick, closeModale }) => {
     return `M ${centerX} ${centerY} L ${x1} ${y1} A ${radius} ${radius} 0 ${largeArcFlag} 1 ${x2} ${y2} Z`;
   };
 
+  const fullWinnerData = userList?.find(
+    (member) => String(member?.lot_no) === winner,
+  );
+
+  const handleClick = () => {
+    if (!fullWinnerData) {
+      toast.error("Please Select the Member Name!");
+      return;
+    }
+    containerRef.current?.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+    onClick(fullWinnerData);
+  };
+
   return (
-    <div>
+    <div
+      style={{
+        width: "100%",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
       {isOpen && (
-        <Card
-          sx={{
-            background: background_color,
-            backdropFilter: "blur(10px)",
-            width: "100%",
-            maxHeight: "90vh",
-            padding: 1.1,
-            margin: "1px auto",
-            overflowY: "auto",
-            overflowX: "hidden",
-            scrollbarWidth: "thin",
-            scrollbarColor: "rgba(255,255,255,0.3) transparent",
-            "&::-webkit-scrollbar": {
-              width: "8px",
-            },
-            "&::-webkit-scrollbar-track": {
-              background: "transparent",
-            },
-            "&::-webkit-scrollbar-thumb": {
-              background: "rgba(255,255,255,0.3)",
-              borderRadius: "10px",
-              "&:hover": {
-                background: "rgba(255,255,255,0.5)",
-              },
-            },
-          }}
-          style={{ ...spinStyle }}
-        >
-          <Grid container spacing={2}>
-            <div className="close-icon-wrapper">
+        <div style={styles.backdrop} onClick={handleClose}>
+          <div
+            style={styles.modal}
+            onClick={(e) => e.stopPropagation()} // Prevent closing when clicking inside
+          >
+            <Card
+              // sx={{
+              //   background: background_color,
+              //   backdropFilter: "blur(10px)",
+              //   width: "70%",
+              //   maxHeight: "90vh",
+              //   padding: 1.1,
+              //   margin: "1px auto",
+              //   overflowY: "auto",
+              //   overflowX: "hidden",
+              //   scrollbarWidth: "thin",
+              //   scrollbarColor: "rgba(255,255,255,0.3) transparent",
+              //   "&::-webkit-scrollbar": {
+              //     width: "8px",
+              //   },
+              //   "&::-webkit-scrollbar-track": {
+              //     background: "transparent",
+              //   },
+              //   "&::-webkit-scrollbar-thumb": {
+              //     background: "rgba(255,255,255,0.3)",
+              //     borderRadius: "10px",
+              //     "&:hover": {
+              //       background: "rgba(255,255,255,0.5)",
+              //     },
+              //   },
+              // }}
+              // style={{ ...spinStyle }}
+              ref={containerRef}
+              sx={{
+                background: background_color,
+                backdropFilter: "blur(10px)",
+                width: "60vw",
+                padding: "10px",
+                height: "80vh",
+                overflowY: "scroll",
+                scrollbarWidth: "none",
+                msOverflowStyle: "none",
+                "&::-webkit-scrollbar": {
+                  width: "0",
+                },
+              }}
+            >
+              <Grid container spacing={2}>
+                {/* <div className="close-icon-wrapper">
               <RiCloseLargeFill
                 size={20}
                 color="red"
@@ -172,8 +282,8 @@ const SpinWheel = ({ userList, onSubmit, spinStyle, onClick, closeModale }) => {
                   borderRadius: "10%",
                 }}
               />
-            </div>
-            <Grid item xl={6} lg={6} md={12} sm={12} xs={12}>
+            </div> */}
+                {/* <Grid item xl={6} lg={6} md={12} sm={12} xs={12}>
               <div
                 style={{
                   display: "flex",
@@ -410,89 +520,180 @@ const SpinWheel = ({ userList, onSubmit, spinStyle, onClick, closeModale }) => {
                   </Box>
                 </Box>
               </div>
-            </Grid>
-            <Grid item xl={5.5} lg={5.5} md={12} sm={12} xs={12}>
-              <Box
-                sx={{
-                  padding: 3,
-                  background: bg_color,
-                  height: "116vh",
-                  marginTop: 4,
-                  marginLeft: { xl: 3, lg: 3, md: 0, sm: 0, xs: 0 },
-                }}
-              >
-                <h2
+            </Grid> */}
+                <RiCloseLargeFill
+                  size={20}
+                  color="red"
+                  onClick={handleClose}
                   style={{
-                    color: "#ffff",
-                    fontSize: 16,
-                    fontFamily: font3,
-                    textAlign: "center",
-                    padding: 2,
+                    boxShadow: "0px 1px 1px #464646",
+                    borderRadius: "10%",
+                    top: "0.5rem",
+                    left: "0.5rem",
+                    position: "relative",
                   }}
-                >
-                  Winner Announcement
-                </h2>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12} m={1} mt={2}>
+                />
+                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                  <Box
+                    sx={{
+                      padding: 3,
+                      background: bg_color,
+                      height: "auto",
+                      // marginTop: 4,
+                      // marginLeft: { xl: 3, lg: 3, md: 0, sm: 0, xs: 0 },
+                    }}
+                  >
+                    <h2
+                      style={{
+                        color: "#ffff",
+                        fontSize: 16,
+                        fontFamily: font3,
+                        textAlign: "center",
+                        padding: 2,
+                      }}
+                    >
+                      Winner Announcement
+                    </h2>
+                    {/* <Grid item xl={12} lg={12} md={12} sm={12} xs={12} m={1} mt={2}>
                   <InputComponent
                     isLabel
                     label={"Member Name:"}
                     size={"small"}
-                    name={"memberName"}
-                    value={winner?.fullName || ""}
-                    readOnly
+                    // name={"memberName"}
+                    // value={winner?.fullName || ""}
+                    onChange={handleSpinnerChange}
+                    name={"full_name"}
+                    value={isSpinner.full_name}
                   />
-                </Grid>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12} m={1} mt={2}>
-                  <InputComponent
-                    isLabel
-                    label={"Lot No:"}
-                    size={"small"}
-                    name={"lotNo"}
-                    value={winner?.lotNo || ""}
-                    readOnly
-                  />
-                </Grid>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12} m={1} mt={2}>
-                  <InputComponent
-                    isLabel
-                    label={"Chit Id:"}
-                    size={"small"}
-                    name={"chitId"}
-                    value={winner?.chitId || ""}
-                    readOnly
-                  />
-                </Grid>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12} m={1} mt={2}>
-                  <InputComponent
-                    isLabel
-                    label={"Auction Number:"}
-                    size={"small"}
-                    name={"auctionNumber"}
-                    value={winner?.auctionNumber || ""}
-                    readOnly
-                  />
-                </Grid>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12} m={1} mt={2}>
-                  <InputComponent
-                    isLabel
-                    label={"Bid Amount:"}
-                    size={"small"}
-                    name={"bidAmount"}
-                    value={winner?.bidAmount || ""}
-                    readOnly
-                  />
-                </Grid>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12} m={1} mt={2}>
-                  <InputComponent
-                    isLabel
-                    label={"Prize Amount:"}
-                    size={"small"}
-                    name={"prizeAmount"}
-                    value={winner?.prizeAmount || ""}
-                    readOnly
-                  />
-                </Grid>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12} m={1} mt={2}>
+                </Grid> */}
+                    <Grid
+                      item
+                      xl={12}
+                      lg={12}
+                      md={12}
+                      sm={12}
+                      xs={12}
+                      m={1}
+                      mt={2}
+                    >
+                      <DropDown
+                        isLabel
+                        isSearch
+                        label={"Member Name"}
+                        data={filteredUserList}
+                        onChange={handleSpinnerChange}
+                        name={"full_name"}
+                        value={isSpinner.full_name}
+                      />
+                    </Grid>
+                    <Grid
+                      item
+                      xl={12}
+                      lg={12}
+                      md={12}
+                      sm={12}
+                      xs={12}
+                      m={1}
+                      mt={2}
+                    >
+                      <InputComponent
+                        isLabel
+                        label={"Lot No:"}
+                        size={"small"}
+                        // name={"lotNo"}
+                        // value={winner?.lotNo || ""}
+                        disabled
+                        name={"lot_no"}
+                        value={isSpinner.lot_no}
+                      />
+                    </Grid>
+                    <Grid
+                      item
+                      xl={12}
+                      lg={12}
+                      md={12}
+                      sm={12}
+                      xs={12}
+                      m={1}
+                      mt={2}
+                    >
+                      <InputComponent
+                        isLabel
+                        label={"Chit Id:"}
+                        size={"small"}
+                        // name={"chitId"}
+                        // value={winner?.chitId || ""}
+                        name={"chit_id"}
+                        value={selectedData?.[0]?.chit_id}
+                        disabled
+                      />
+                    </Grid>
+                    <Grid
+                      item
+                      xl={12}
+                      lg={12}
+                      md={12}
+                      sm={12}
+                      xs={12}
+                      m={1}
+                      mt={2}
+                    >
+                      <InputComponent
+                        isLabel
+                        label={"Auction Number:"}
+                        size={"small"}
+                        // name={"auctionNumber"}
+                        // value={winner?.auctionNumber || ""}
+                        name={"auction_no"}
+                        value={selectedData?.[0]?.auction_no}
+                        disabled
+                      />
+                    </Grid>
+                    <Grid
+                      item
+                      xl={12}
+                      lg={12}
+                      md={12}
+                      sm={12}
+                      xs={12}
+                      m={1}
+                      mt={2}
+                    >
+                      <InputComponent
+                        isLabel
+                        label={"Bid Amount:"}
+                        size={"small"}
+                        // name={"bidAmount"}
+                        // value={winner?.bidAmount || ""}
+                        name={"bid_amount"}
+                        value={selectedData?.[0]?.groupDetails?.min_bid_amount}
+                        disabled
+                      />
+                    </Grid>
+                    <Grid
+                      item
+                      xl={12}
+                      lg={12}
+                      md={12}
+                      sm={12}
+                      xs={12}
+                      m={1}
+                      mt={2}
+                    >
+                      <InputComponent
+                        isLabel
+                        label={"Prize Amount:"}
+                        size={"small"}
+                        // name={"prizeAmount"}
+                        // value={winner?.prizeAmount || ""}
+                        name={"prize_amount"}
+                        value={
+                          selectedData?.[0]?.groupDetails?.min_prize_amount
+                        }
+                        disabled
+                      />
+                    </Grid>
+                    {/* <Grid item xl={12} lg={12} md={12} sm={12} xs={12} m={1} mt={2}>
                   <InputComponent
                     isLabel
                     label={"Winner SS Url:"}
@@ -507,23 +708,34 @@ const SpinWheel = ({ userList, onSubmit, spinStyle, onClick, closeModale }) => {
                     // }
                     readOnly
                   />
+                </Grid> */}
+                    <Grid
+                      item
+                      xl={12}
+                      lg={12}
+                      md={12}
+                      sm={12}
+                      xs={12}
+                      m={1}
+                      mt={2}
+                    >
+                      <div style={{ padding: 5 }}>
+                        {/* {winner && ( */}
+                        <SubmitButton
+                          text={"Submit"}
+                          onClick={handleClick}
+                          buttonStyle={{ background: success }}
+                          // disabled={isSpinning}
+                        />
+                        {/* )} */}
+                      </div>
+                    </Grid>
+                  </Box>
                 </Grid>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12} m={1} mt={2}>
-                  <div style={{ padding: 5 }}>
-                    {winner && (
-                      <SubmitButton
-                        text={"Submit"}
-                        onClick={onClick}
-                        buttonStyle={{ background: success }}
-                        disabled={isSpinning}
-                      />
-                    )}
-                  </div>
-                </Grid>
-              </Box>
-            </Grid>
-          </Grid>
-        </Card>
+              </Grid>
+            </Card>
+          </div>
+        </div>
       )}
     </div>
   );

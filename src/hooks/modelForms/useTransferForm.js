@@ -26,6 +26,7 @@ export function useTransferForm({
     duration: "",
     latest_paid_insNo: "",
     transfer_reason: "",
+    transfered_date: "",
   };
   const [transferQuery, setTransferQuery] = useState(initialtransferDetails);
   const [applicantData, setApplicantData] = useState(null);
@@ -65,16 +66,16 @@ export function useTransferForm({
           application.chit_id?.toLowerCase() ===
             selectedChitId?.toLowerCase() &&
           application.app_first_approval === true &&
-          application.app_final_approval === true
+          application.app_final_approval === true,
       );
       const applicantOptions = filteredApplications.map(
         (application, index) => ({
           id: index,
           name: `${application.full_name} (${application?.lot_no})`,
-        })
+        }),
       );
       const winnerKeys = new Set(
-        winnerList?.map((w) => `${w.lot_no}::${w.chit_id}`) ?? []
+        winnerList?.map((w) => `${w.lot_no}::${w.chit_id}`) ?? [],
       );
 
       const filteredApplicants = applicantOptions.filter((item) => {
@@ -113,7 +114,7 @@ export function useTransferForm({
             selectedChitId?.toLowerCase() &&
           application.lot_no?.toLowerCase() === code?.toLowerCase() &&
           application.app_first_approval === true &&
-          application.app_final_approval === true
+          application.app_final_approval === true,
       );
 
       if (filteredApplication) {
@@ -121,7 +122,7 @@ export function useTransferForm({
         const chitAmount = chitId ? Helpers.convertValue(chitId) : 0;
         const validInstallments =
           filteredApplication?.installment_dues?.filter(
-            (inst) => inst.ins_no !== 0
+            (inst) => inst.ins_no !== 0,
           ) || [];
 
         const fullyPaidAmount = validInstallments.reduce(
@@ -129,7 +130,7 @@ export function useTransferForm({
             inst.ins_paid === "paid"
               ? total + Number(inst.ins_actual_due || 0)
               : total,
-          0
+          0,
         );
 
         const partiallyPaidAmount = validInstallments.reduce((total, inst) => {
@@ -142,7 +143,7 @@ export function useTransferForm({
               total +
               inst.partial_payment.reduce(
                 (sum, p) => sum + Number(p.amount_paid || 0),
-                0
+                0,
               )
             );
           }
@@ -160,8 +161,8 @@ export function useTransferForm({
                 !dropDownData[1]?.data?.data?.some(
                   (transferItem) =>
                     transferItem.latest_paid_insNo === item[key] &&
-                    transferItem.is_transfered_member
-                )
+                    transferItem.is_transfered_member,
+                ),
             )
             ?.sort((a, b) => b[key] - a[key]);
 
@@ -218,8 +219,9 @@ export function useTransferForm({
   };
 
   const transferSubmit = async () => {
-    const { isValid, errorValidation } =
-      Helpers.validateAllFields(transferQuery);
+    const { transfered_date, ...restData } = transferQuery;
+
+    const { isValid, errorValidation } = Helpers.validateAllFields(restData);
     if (!isValid) {
       setErrorValidation(errorValidation);
       return;
@@ -229,11 +231,13 @@ export function useTransferForm({
         createDynamicResource({
           resourceType: "createTransfer",
           data: transferQuery,
-        })
+        }),
       );
       if (response?.payload?.data?.status === 200) {
         await dispatch(
-          fetchDynamicResource({ resourceType: "getAllTransferedApplications" })
+          fetchDynamicResource({
+            resourceType: "getAllTransferedApplications",
+          }),
         );
         setTransferQuery(initialtransferDetails);
         onClose();
@@ -249,8 +253,11 @@ export function useTransferForm({
       ...(role === "General Manager-Development"
         ? { transfer_first_approval: true }
         : role === "Senior Manager-Development"
-        ? { transfer_final_approval: true }
-        : null),
+          ? {
+              transfer_final_approval: true,
+              transfered_date: transferQuery?.transfered_date,
+            }
+          : null),
     };
     try {
       const response = await dispatch(
@@ -259,19 +266,24 @@ export function useTransferForm({
             role === "General Manager-Development"
               ? "transferFirstApproval"
               : role === "Senior Manager-Development"
-              ? "transferFinalApproval"
-              : null,
+                ? "transferFinalApproval"
+                : null,
           params: {
             applicant_id: selectedData?.applicant_id,
           },
           data: PostData,
-        })
+        }),
       );
       if (response?.payload?.data?.status === 200) {
         await dispatch(
           fetchDynamicResource({
             resourceType: "getAllTransferedApplications",
-          })
+          }),
+        );
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getAllApplications",
+          }),
         );
         onClose();
       } else {

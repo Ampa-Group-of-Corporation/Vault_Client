@@ -84,6 +84,10 @@ export default function Dues() {
     getResourceCode(state, "getAllChequePayments"),
   );
 
+  const getBrancheList = useSelector((state) =>
+    getResourceCode(state, "getAllBranches"),
+  );
+
   const getAllCombineCheque = useSelector(
     (state) => state.resource.globalStore.getAllCombinecheque,
   );
@@ -96,6 +100,7 @@ export default function Dues() {
   const [filterState, setFilterState] = useState({
     filteredall: "",
     searchFilter: "",
+    branchFilter: "",
   });
 
   const handleAll = (e) => {
@@ -103,6 +108,14 @@ export default function Dues() {
     setFilterState((prevState) => ({
       ...prevState,
       filteredall: chitId,
+    }));
+  };
+
+  const handleBranch = (e) => {
+    const branch = e.target.value;
+    setFilterState((prevState) => ({
+      ...prevState,
+      branchFilter: branch,
     }));
   };
   const handleSearch = (e) => {
@@ -121,6 +134,7 @@ export default function Dues() {
     setFilterState({
       filteredall: "",
       searchFilter: "",
+      branchFilter: "",
     });
   }, [selected]);
 
@@ -233,6 +247,12 @@ export default function Dues() {
   }, [dispatch, getAllCombineCheque]);
 
   useEffect(() => {
+    if (!getBrancheList) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllBranches" }));
+    }
+  }, [dispatch, getBrancheList]);
+
+  useEffect(() => {
     if (!paymentCharges) {
       dispatch(fetchDynamicResource({ resourceType: "getAllPaymentCharges" }));
     }
@@ -257,6 +277,11 @@ export default function Dues() {
       dispatch(fetchDynamicResource({ resourceType: "getAllBranches" }));
     }
   }, [dispatch, getAllBranch]);
+
+  const branchList = getBrancheList?.branches?.map((item, index) => ({
+    id: index + 1,
+    name: item.branch,
+  }));
 
   const commonHead = [
     { id: 1, head: "branch" },
@@ -344,7 +369,7 @@ export default function Dues() {
 
   const app_subscribe_head = [
     serialNumberHead,
-    ...commonHead.slice(1),
+    ...commonHead,
     { id: 6, head: "ins_no" },
     {
       id: 8,
@@ -436,13 +461,18 @@ export default function Dues() {
             ?.toLowerCase()
             .includes(filterState.filteredall.toLowerCase())
         : true;
+      const branchMatch = filterState.branchFilter
+        ? e.branch
+            ?.toLowerCase()
+            .includes(filterState.branchFilter.toLowerCase())
+        : true;
       const nameMatch = filterState.searchFilter
-        ? e.full_name
+        ? e.lot_no
             ?.toLowerCase()
             .includes(filterState.searchFilter.toLowerCase())
         : true;
 
-      return chitMatch && nameMatch;
+      return chitMatch && nameMatch && branchMatch;
     });
 
   useEffect(() => {
@@ -548,6 +578,7 @@ export default function Dues() {
     setFilterState({
       filteredall: "",
       searchFilter: "",
+      branchFilter: "",
     });
     setSelectedIds([]);
     setChitIds([]);
@@ -677,10 +708,20 @@ export default function Dues() {
                     />
                   </Grid>
                   <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                    <DropDown
+                      isLabel
+                      label="Branch"
+                      isSearch
+                      data={branchList}
+                      value={filterState.branchFilter}
+                      onChange={handleBranch}
+                    />
+                  </Grid>
+                  <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
                     <SearchComponent
                       isLabel
-                      labelSearch={"User Name"}
-                      placeholder="Search Username"
+                      labelSearch={"Lot No"}
+                      placeholder="Search Lot No"
                       value={filterState.searchFilter}
                       onChange={handleSearch}
                     />

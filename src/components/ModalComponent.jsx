@@ -64,7 +64,8 @@ const ModalComponent = ({
   previewPages,
   setShowPreview,
   winnerList,
-  bankingList
+  bankingList,
+  onFinalApprove
 }) => {
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
@@ -143,7 +144,7 @@ const ModalComponent = ({
     setShowForm,
     selectedData,
     onClose,
-    dropDownData
+    dropDownData,
   });
   const groupedCheque = useGroupedChequeForm({
     employee,
@@ -162,7 +163,7 @@ const ModalComponent = ({
     const selectedChitId = e.target.value;
     setChitId(selectedChitId);
     const selectedChit = selectedData?.chits_list.find(
-      (chit) => chit.chit_id === selectedChitId
+      (chit) => chit.chit_id === selectedChitId,
     );
     setChitDetails(selectedChit);
   };
@@ -220,7 +221,7 @@ const ModalComponent = ({
   ];
 
   const selectedBranch = applications?.find(
-    (item) => item.applicant_id === selectedData?.applicant_id
+    (item) => item.applicant_id === selectedData?.applicant_id,
   )?.branch;
 
   let content = null;
@@ -265,6 +266,7 @@ const ModalComponent = ({
         dropDownData={dropDownData}
         onChange={suitRemovalForm.handleRemovalChange}
         onSubmit={suitRemovalForm.handleFormSubmission}
+        onFinalApprove={onFinalApprove}
         onCancel={suitRemovalForm.handleRemovalFormCancel}
         removalData={suitRemovalForm.removalData}
         errors={suitRemovalForm.errorValidation}
@@ -596,8 +598,8 @@ const ModalComponent = ({
           label === "Departments"
             ? attributeForm.addDepartments
             : label === "Designations"
-            ? attributeForm.addDesignation
-            : attributeForm.addRoles
+              ? attributeForm.addDesignation
+              : attributeForm.addRoles
         }
         onSelectBranch={attributeForm.selectAttribute}
         onUpdate={attributeForm.handleAttributeUpdate}
@@ -708,7 +710,7 @@ const ModalComponent = ({
             <button
               onClick={() =>
                 setCurrentPageIndex((prev) =>
-                  Math.min(prev + 1, previewPages.length - 1)
+                  Math.min(prev + 1, previewPages.length - 1),
                 )
               }
               disabled={currentPageIndex === previewPages.length - 1}
@@ -856,6 +858,9 @@ const ModalComponent = ({
           alignItems: "center",
           justifyContent: "center",
           "& .css-i9fmh8-MuiBackdrop-root-MuiModal-backdrop": {
+            backgroundColor: "rgba(0, 10, 73, 0.70)",
+          },
+          "& .css-919eu4": {
             backgroundColor: "rgba(0, 10, 73, 0.70)",
           },
         }}

@@ -1,4 +1,9 @@
-import { createTheme, IconButton, InputAdornment, TextField } from "@mui/material";
+import {
+  createTheme,
+  IconButton,
+  InputAdornment,
+  TextField,
+} from "@mui/material";
 import React, { useState, useRef } from "react";
 import { IoIosEye } from "react-icons/io";
 import { FaEyeSlash } from "react-icons/fa";
@@ -43,6 +48,7 @@ const InputComponent = ({
   errorTextColor,
   errorMessage,
   numericspl,
+  range,
 }) => {
   const [isvisible, setIsVisible] = useState(false);
   const [localError, setLocalError] = useState(null);
@@ -131,7 +137,7 @@ const InputComponent = ({
     }
 
     if (numericspl) {
-      value = value.replace(/[^0-9/\\]/g, "");
+      value = value.replace(/[^0-9\/\\-]/g, "");
     }
 
     if (number) {
@@ -150,6 +156,14 @@ const InputComponent = ({
       }
     }
 
+    if (Array.isArray(range) && range.length === 2) {
+      const [min, max] = range;
+      const length = value?.length || 0;
+
+      if (length < min || length > max) {
+        validationError = `Value must be between ${min} and ${max} characters`;
+      }
+    }
     if (percent) {
       value = value.replace(/[^0-9.]/g, "");
       value = value.replace(/(\..*)\./g, "$1");
@@ -227,7 +241,6 @@ const InputComponent = ({
         value={value === 0 ? "0" : value || ""}
         size={size}
         name={name}
-        
         onChange={handleInputChange}
         onClick={onClick}
         multiline={multiline}

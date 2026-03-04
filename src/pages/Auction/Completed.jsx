@@ -8,7 +8,7 @@ import { toast } from "react-toastify";
 import moment from "moment";
 import { background_color } from "../../utills/style";
 import ApplicationForm from "../../components/ApplicationForm";
-import { MdFamilyRestroom } from "react-icons/md";
+import { MdAttachEmail, MdFamilyRestroom } from "react-icons/md";
 import { PiWalletFill } from "react-icons/pi";
 import { GiWallet } from "react-icons/gi";
 import { FaAddressCard, FaUser } from "react-icons/fa";
@@ -46,7 +46,7 @@ const Completed = () => {
   const getAllAuctions = async () => {
     try {
       const response = await instance.get(
-        `getAllAuctions?is_completed=true&limit=1000`
+        `getAllAuctions?is_completed=true&limit=1000`,
       );
       if (response.status === 200) {
         setAllAuctions(response.data.data);
@@ -81,7 +81,7 @@ const Completed = () => {
         ins_no: data.auction_no,
       });
       const response = await instance.get(
-        `getSelectedAuction?auction_no=${data.auction_no}&chit_id=${data.chit_id}`
+        `getSelectedAuction?auction_no=${data.auction_no}&chit_id=${data.chit_id}`,
       );
       if (response.status === 200) {
         // setSelectedAuction(response.data);
@@ -97,7 +97,7 @@ const Completed = () => {
     const { chit_id, auction_no, ins_no } = selectedAuctionPayload;
     try {
       const response = await instance.get(
-        `fetchRejectedAuctionApplications?chit_id=${chit_id}&ins_no=${ins_no}&auction_no=${auction_no}`
+        `fetchRejectedAuctionApplications?chit_id=${chit_id}&ins_no=${ins_no}&auction_no=${auction_no}`,
       );
       if (response.status === 200) {
         setRejectedParticipants(response.data);
@@ -110,7 +110,7 @@ const Completed = () => {
   const getAllParticipantDetails = async () => {
     try {
       const response = await instance.get(
-        `getAllParticipants?chit_id=${selectedAuctionWinner?.chit_id}&auction_no=${selectedAuctionWinner?.auction_no}`
+        `getAllParticipants?chit_id=${selectedAuctionWinner?.chit_id}&auction_no=${selectedAuctionWinner?.auction_no}`,
       );
       if (response.status === 200) {
         setGetAllParticipants(response?.data);
@@ -123,7 +123,7 @@ const Completed = () => {
   const getAuctionWinnersDetail = async () => {
     try {
       const response = await instance.get(
-        `getAuctionWinner?chit_id=${selectedAuctionDetails?.chit_id}&auction_no=${selectedAuctionDetails?.auction_no}`
+        `getAuctionWinner?chit_id=${selectedAuctionDetails?.chit_id}&auction_no=${selectedAuctionDetails?.auction_no}`,
       );
       if (response.status === 200) {
         setWinnerdetails(response.data);
@@ -293,7 +293,22 @@ const Completed = () => {
             name: "special_member_permissions",
           },
         ]
-      : []),
+      : [
+          {
+            icon: (
+              <TooltipHover
+                title={"Auction Intimation Details"}
+                icon={
+                  <MdAttachEmail
+                    size={hoverIndex === 0 ? 25 : 20}
+                    color="rgb(228, 187, 109)"
+                  />
+                }
+              />
+            ),
+            name: "auction_intimation_details",
+          },
+        ]),
   ];
 
   const reset = () => {
@@ -442,6 +457,7 @@ const Completed = () => {
               </Button>
               <ApplicationForm
                 data={auction_details_arr}
+                configrationText={"auction_details_created"}
                 hoverIndex={hoverIndex}
                 setHoverIndex={setHoverIndex}
                 selectedData={selectedAuctionWinner}

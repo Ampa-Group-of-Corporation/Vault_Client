@@ -27,7 +27,6 @@ function BRSForm({
   print,
   bankDetails,
 }) {
-  console.log(selectedData, "selected data...");
   return (
     <>
       <Box

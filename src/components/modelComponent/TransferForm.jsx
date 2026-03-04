@@ -5,6 +5,7 @@ import TouchButton from "../Buttons/TouchButton";
 import Helpers from "../../utills/Helpers";
 import TextAreaComponent from "../TextAreaComponent";
 import { useRef } from "react";
+import DateComponent from "../DateComponent";
 
 const TransforForm = ({
   values,
@@ -18,9 +19,8 @@ const TransforForm = ({
   applicantData,
   errors,
 }) => {
-
   const containerRef = useRef();
-  
+
   const getButtonText = () => {
     const isDevRole = [
       "emp_id",
@@ -55,6 +55,12 @@ const TransforForm = ({
       });
     }
   };
+  function removeId(str) {
+    return str.match(/\(([^)]+)\)/)?.[1];
+  }
+  const filteredRemovalData = applicantData?.filter(
+    (item) => removeId(item.name) !== "MFC-00",
+  );
   return (
     <>
       <Box
@@ -89,7 +95,7 @@ const TransforForm = ({
               isSearch
               isLabel
               label={"Member Name"}
-              data={applicantData}
+              data={filteredRemovalData}
               name={"full_name"}
               value={values?.full_name || selectedData?.full_name}
               onChange={onChange}
@@ -193,6 +199,17 @@ const TransforForm = ({
               </Grid>
             </Grid>
           </Grid>
+          {selectedData?.transfer_first_approval && (
+            <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+              <DateComponent
+                label={"Transfered Date"}
+                size={"small"}
+                name={"transfered_date"}
+                value={selectedData?.transfered_date ?? values?.transfered_date}
+                onChange={onChange}
+              />
+            </Grid>
+          )}
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
             <TextAreaComponent
               name={"transfer_reason"}

@@ -56,7 +56,7 @@ export default function RangeSlider({
   sliderValue = [0, 100],
 }) {
   const [value, setValue] = useState(sliderValue);
-  
+
   useEffect(() => {
     setValue(sliderValue);
   }, [sliderValue]);
@@ -182,10 +182,17 @@ export default function RangeSlider({
                 "& .MuiInputLabel-root": {
                   color: "#fff",
                 },
-
                 ".css-1jy569b-MuiFormLabel-root-MuiInputLabel-root": {
                   position: "absolute",
-                  left: -10,
+                  left: "-10px",
+                  top: "10px",
+                  fontSize: "14px",
+                  fontWeight: "500",
+                  fontFamily: "Garet",
+                },
+                "& .css-1ald77x": {
+                  position: "absolute",
+                  left: "-10px",
                   top: "10px",
                   fontSize: "14px",
                   fontWeight: "500",
@@ -244,7 +251,15 @@ export default function RangeSlider({
                 },
                 ".css-1jy569b-MuiFormLabel-root-MuiInputLabel-root": {
                   position: "absolute",
-                  left: -10,
+                  left: "-10px",
+                  top: "10px",
+                  fontSize: "14px",
+                  fontWeight: "500",
+                  fontFamily: "Garet",
+                },
+                "& .css-1ald77x": {
+                  position: "absolute",
+                  left: "-10px",
                   top: "10px",
                   fontSize: "14px",
                   fontWeight: "500",

@@ -29,17 +29,17 @@ const SuitRemoval = () => {
   const gridRef = React.useRef();
 
   const getAllChits = useSelector(
-    (state) => state.resource.globalStore.getAllChits
+    (state) => state.resource.globalStore.getAllChits,
   );
 
   const getGroups = useSelector((state) => getResourceCode(state, "getGroups"));
 
   const winnerList = useSelector((state) =>
-    getResourceCode(state, "allAuctionWinnerDetails")
+    getResourceCode(state, "allAuctionWinnerDetails"),
   );
 
   const applications = useSelector(
-    (state) => state.resource.globalStore.getAllApplications
+    (state) => state.resource.globalStore.getAllApplications,
   );
   const [filterState, setFilterState] = useState({
     filteredall: "",
@@ -82,7 +82,7 @@ const SuitRemoval = () => {
   useEffect(() => {
     if (!winnerList) {
       dispatch(
-        fetchDynamicResource({ resourceType: "allAuctionWinnerDetails" })
+        fetchDynamicResource({ resourceType: "allAuctionWinnerDetails" }),
       );
     }
   }, [dispatch, winnerList]);
@@ -98,11 +98,10 @@ const SuitRemoval = () => {
       dispatch(
         fetchDynamicResource({
           resourceType: "getGroups",
-        })
+        }),
       );
     }
   }, [dispatch, getGroups]);
-
 
   const startedGroups = useMemo(() => {
     return (getGroups || [])
@@ -112,7 +111,6 @@ const SuitRemoval = () => {
         value: g.chit_id,
       }));
   }, [getGroups]);
-
 
   const handleCurrentPage = (currentPage) => {
     setCurrentPage(currentPage);
@@ -136,13 +134,13 @@ const SuitRemoval = () => {
       dispatch(
         fetchDynamicResource({
           resourceType: "getAllApplications",
-        })
+        }),
       );
     }
   }, [dispatch, applications]);
 
   const getRemoval = useSelector((state) =>
-    getResourceCode(state, "getAllRemovedApplication")
+    getResourceCode(state, "getAllRemovedApplication"),
   ) || { data: [] };
 
   useEffect(() => {
@@ -150,14 +148,13 @@ const SuitRemoval = () => {
       dispatch(
         fetchDynamicResource({
           resourceType: "getAllRemovedApplication",
-        })
+        }),
       );
     }
   }, [dispatch, getRemoval.data.length > 0]);
 
-
   const RemovalApp = getRemoval?.data?.filter(
-    (app) => app?.removal_status !== "Final Approval Approved"
+    (app) => app?.removal_status !== "Final Approval Approved",
   );
 
   const filterBySearch = RemovalApp?.filter((e) => {
@@ -198,12 +195,12 @@ const SuitRemoval = () => {
           data: {
             removal_first_approval: true,
           },
-        })
+        }),
       );
       if (response?.payload?.data?.status === 200) {
         setSelectedRemoval(false);
         await dispatch(
-          fetchDynamicResource({ resourceType: "getAllRemovedApplication" })
+          fetchDynamicResource({ resourceType: "getAllRemovedApplication" }),
         );
       }
     } catch (e) {
@@ -211,7 +208,7 @@ const SuitRemoval = () => {
     }
   };
 
-  const handleFinalRemoval = async () => {
+  const handleFinalRemoval = async (data = "") => {
     if (role !== "Senior Manager-Individual") {
       Swal.fire({
         title: "Warning",
@@ -231,13 +228,14 @@ const SuitRemoval = () => {
           data: {
             removal_final_approval: true,
             updated_by: role,
+            removal_date: data,
           },
-        })
+        }),
       );
       if (response?.payload?.data?.status === 200) {
         setSelectedRemoval(false);
         await dispatch(
-          fetchDynamicResource({ resourceType: "getAllRemovedApplication" })
+          fetchDynamicResource({ resourceType: "getAllRemovedApplication" }),
         );
       }
     } catch (e) {
@@ -297,7 +295,7 @@ const SuitRemoval = () => {
               onChange={handleSearch}
             />
           </Grid>
-          <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3.3}>
+          <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={2.5}>
             <div style={{ display: "flex", gap: 20 }}>
               <TouchButton text={"Add"} onClick={handleRemovalOpen} success />
               <TouchButton
@@ -347,13 +345,8 @@ const SuitRemoval = () => {
           }
           open={selectedRemoval}
           onClose={() => setSelectedRemoval(false)}
-          onSubmit={
-            role === "General Manager-Individual"
-              ? handleFirstRemoval
-              : role === "Senior Manager-Individual"
-                ? handleFinalRemoval
-                : null
-          }
+          onSubmit={handleFirstRemoval}
+          onFinalApprove={handleFinalRemoval}
           selectedProp="suitRemovalCreation"
           selectedData={selectedRemoval}
           width={"650px"}

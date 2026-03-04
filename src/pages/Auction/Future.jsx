@@ -107,7 +107,7 @@ const Future = () => {
 
   const [filterMonth, setFilterMonth] = useState(Number);
 
-  const [spinnerWinner, setSpinnerWinner] = useState(null);
+  const [spinnerWinner, setSpinnerWinner] = useState({});
   const [rejectConfirmation, setRejectConfirmation] = useState(false);
   const disableInitialData = {
     rejection: false,
@@ -129,9 +129,6 @@ const Future = () => {
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const [disabledTabs, setDisabledTabs] = useState([]);
   const [specialAuctionRequests, setSpecialAuctionRequests] = useState([]);
-  const getFetchAuctionApplications = useSelector((state) =>
-    getResourceCode(state, "fetchAuctionApplications"),
-  );
 
   const handleCurrentPage = (currentPage) => {
     setCurrentPage(currentPage);
@@ -209,38 +206,6 @@ const Future = () => {
     },
   ];
 
-  const allAuctionsHeading = [
-    {
-      id: 1,
-      head: "_id",
-      change: (e) => "S.No",
-    },
-    {
-      id: 2,
-      head: "applicant_id",
-      transform: (e) => {
-        return specialAuctionRequests.includes(e)
-          ? `Special Permission (${e})`
-          : e;
-      },
-    },
-    { id: 3, head: "chit_id" },
-    { id: 4, head: "full_name" },
-    { id: 5, head: "lot_no" },
-
-    {
-      id: 6,
-      head: "installment_dues",
-      change: (e) => "Due Status",
-      transform: (e) => {
-        const approvedInstallment = e?.find(
-          (item) => item.ins_approval_status === "final_level_approved",
-        );
-        return approvedInstallment ? "Paid" : "Pending";
-      },
-    },
-  ];
-
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, String(selectedTab));
   }, [selectedTab]);
@@ -254,48 +219,6 @@ const Future = () => {
       gridRef.current.scrollTo({ top: 0, behavior: "smooth" });
     }
   }, [rowsPerPage, currentPage]);
-
-  const byLotHeading = [
-    // {
-    //   id: 1,
-    //   head: "_id",
-    //   change: (e) => "S.No",
-    // },
-    {
-      id: 1,
-      head: "_id",
-      transform: (e, i) => {
-        return i + 1;
-      },
-      change: () => {
-        return "S.No";
-      },
-      transform: (value, index) => {
-        const serialNo = (currentPage - 1) * currentRowPage + index + 1;
-        return (
-          <div onClick={(event) => event.stopPropagation()}>
-            <span>{serialNo}</span>
-          </div>
-        );
-      },
-    },
-    { id: 2, head: "applicant_id" },
-    { id: 3, head: "chit_id" },
-    { id: 4, head: "full_name" },
-    { id: 5, head: "lot_no" },
-    {
-      id: 6,
-      head: "installment_dues",
-      change: (e) => "Due Status",
-      transform: (e) => {
-        const approvedInstallment = e?.some(
-          (item) =>
-            item.ins_approval_status === "final_level_approved" && item.ins_due,
-        );
-        return approvedInstallment ? "Paid" : "Pending";
-      },
-    },
-  ];
 
   const dynamicHeight = spinnerList.length <= 8 ? spinnerList.length * 40 : 210;
 
@@ -389,6 +312,7 @@ const Future = () => {
           max_bid_amount:
             response?.payload.data?.groupDetails?.max_bid_amount || 0,
         });
+        getSpecialAuctionList();
       }
     } catch (error) {
       toast.error("something went to wrong!");
@@ -654,7 +578,7 @@ const Future = () => {
           },
         }),
       );
-      if (response?.payload?.data.length > 0) {
+      if (Array.isArray(response?.payload?.data)) {
         setAuctionInstallmentSummary(response?.payload?.data);
         setFilterMonth(auction_no || data.auction_no);
         setLoading(false);
@@ -693,16 +617,6 @@ const Future = () => {
     }
   }, [dispatch, groups]);
 
-  useEffect(() => {
-    if (!getFetchAuctionApplications) {
-      dispatch(
-        fetchDynamicResource({
-          resourceType: "fetchAuctionApplications",
-        }),
-      );
-    }
-  }, [dispatch, getFetchAuctionApplications]);
-
   const getSpecialAuctionList = async () => {
     try {
       const { chit_id, auction_no } = selectedAuctionPayload;
@@ -731,12 +645,6 @@ const Future = () => {
           .map((item) => item.applicant_id);
 
         setSpecialAuctionRequests(specialApplicantIds);
-
-        setSelectedIds((prev) => {
-          const prevArray = Array.isArray(prev) ? prev : [];
-          return prevArray.filter((id) => !specialApplicantIds.includes(id));
-        });
-
         setSelectedRowData((prevData) => {
           const prevArray = Array.isArray(prevData) ? prevData : [];
           return prevArray.filter(
@@ -750,6 +658,83 @@ const Future = () => {
       console.log("Error fetching special auction list:", error);
     }
   };
+
+  const allAuctionsHeading = [
+    {
+      id: 1,
+      head: "_id",
+      change: (e) => "S.No",
+    },
+    {
+      id: 2,
+      head: "applicant_id",
+      transform: (e) => {
+        return specialAuctionRequests.includes(e)
+          ? `Special Permission (${e})`
+          : e;
+      },
+    },
+    { id: 3, head: "chit_id" },
+    { id: 4, head: "full_name" },
+    { id: 5, head: "lot_no" },
+
+    {
+      id: 6,
+      head: "installment_dues",
+      change: (e) => "Due Status",
+      transform: (e) => {
+        const approvedInstallment = e?.find(
+          (item) => item.ins_approval_status === "final_level_approved",
+        );
+        return approvedInstallment ? "Paid" : "Pending";
+      },
+    },
+  ];
+
+  const byLotHeading = [
+    {
+      id: 1,
+      head: "_id",
+      transform: (e, i) => {
+        return i + 1;
+      },
+      change: () => {
+        return "S.No";
+      },
+      transform: (value, index) => {
+        const serialNo = (currentPage - 1) * currentRowPage + index + 1;
+        return (
+          <div onClick={(event) => event.stopPropagation()}>
+            <span>{serialNo}</span>
+          </div>
+        );
+      },
+    },
+    {
+      id: 2,
+      head: "applicant_id",
+      transform: (e) => {
+        return specialAuctionRequests.includes(e)
+          ? `Special Permission (${e})`
+          : e;
+      },
+    },
+    { id: 3, head: "chit_id" },
+    { id: 4, head: "full_name" },
+    { id: 5, head: "lot_no" },
+    {
+      id: 6,
+      head: "installment_dues",
+      change: (e) => "Due Status",
+      transform: (e) => {
+        const approvedInstallment = e?.some(
+          (item) =>
+            item.ins_approval_status === "final_level_approved" && item.ins_due,
+        );
+        return approvedInstallment ? "Paid" : "Pending";
+      },
+    },
+  ];
 
   const handleSpecialPermissionSubmit = async (formData) => {
     let errorMessage = "";
@@ -797,10 +782,10 @@ const Future = () => {
       if (response?.payload?.data?.status === 200) {
         getSelectedAuctionValidation();
         getSpecialAuctionList();
-        getSelectedAuctionValidation();
         setAuctionHall(true);
         getAuctionIsWinner();
-        setSelectedIds([]);
+        // setSelectedIds([]);
+        getAllParticipantDetails();
       }
     } catch (error) {
       console.log("error while updating special permission:", error.message);
@@ -855,8 +840,9 @@ const Future = () => {
     }
   };
 
-  const createAuctionWinner = async () => {
-    const activeWinner = spinnerWinner || winner?.winner_details;
+  const createAuctionWinner = async (data) => {
+    const activeWinner = data;
+
     if (!activeWinner) {
       toast.error("No winner selected.");
       return;
@@ -909,7 +895,6 @@ const Future = () => {
       min_bid_amount: bidAmounts.min_bid_amount,
       max_bid_amount: bidAmounts.max_bid_amount,
     };
-    setLoading(true);
     try {
       const response = await instance.post("createAuctionWinner", payload);
       const responseData = await response.config.data;
@@ -949,7 +934,9 @@ const Future = () => {
         if (response1.status === 200) {
           await triggerFlash();
           toast.success("Screenshot uploaded successfully");
-          setOpenSpinnerModal(false);
+          setTimeout(() => {
+            setOpenSpinnerModal(false);
+          }, 500);
         }
         setConfirmationModal(false);
         setDisabelBtn((prev) => ({
@@ -962,6 +949,10 @@ const Future = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const createWinnerAuction = () => {
+    createAuctionWinner(winner?.winner_details);
   };
 
   const todayAuctionFilterData = todayAuctions.filter((e) => {
@@ -1016,6 +1007,7 @@ const Future = () => {
             ...prev,
             addTohallMain: true,
             addTohallLot: true,
+            rejection: true,
           }));
         }
 
@@ -1041,6 +1033,7 @@ const Future = () => {
       setLoading(false);
     }
   };
+
   const selectedApplicantId = getAllParticipants?.map((e) => e.applicant_id);
 
   const processRows = auctionInstallmentSummary?.filter((row) => {
@@ -1142,7 +1135,6 @@ const Future = () => {
       setLoading(false);
     }
   };
-
   const auction_details_arr = [
     {
       icon: (
@@ -1205,6 +1197,8 @@ const Future = () => {
       name: "auction_rejected_tender",
       transform: () => getrejectedParticipants(),
     },
+    // ...(specialAuctionRequests.length === 0
+    //   ? [
     {
       icon: (
         <TooltipHover
@@ -1223,7 +1217,10 @@ const Future = () => {
         getSpecialAuctionList();
       },
     },
+    //   ]
+    // : []),
   ];
+
   const winner_heading = [
     { id: 1, head: "full_name" },
     { id: 7, head: "lot_no" },
@@ -1547,12 +1544,7 @@ const Future = () => {
 
     const allParticipantsToMove = [
       ...manuallySelected,
-      ...specialRequestParticipants.filter(
-        (special) =>
-          !manuallySelected.some(
-            (manual) => manual.applicant_id === special.applicant_id,
-          ),
-      ),
+      ...specialRequestParticipants,
     ];
 
     if (allParticipantsToMove.length === 0) {
@@ -1588,16 +1580,17 @@ const Future = () => {
         toast.success("Members Moved successfully");
 
         const movedIds = allParticipantsToMove.map((item) => item.applicant_id);
-        setSelectedIds((prev) => [...new Set([...prev, ...movedIds])]);
-
+        setSelectedIds((prev) => {
+          const updatedIds = [...new Set([...prev, ...movedIds])];
+          return updatedIds;
+        });
         setSelectedRowData([]);
         setDisSelect(true);
         setSelectedTab(1);
+        getSpecialAuctionList();
 
         await getAllParticipantDetails(todayParticipantPayload);
-
-        setSpecialAuctionRequests([]);
-
+        // setSpecialAuctionRequests([]);
         if (value === "main") {
           setDisabelBtn((prev) => ({
             ...prev,
@@ -1700,7 +1693,7 @@ const Future = () => {
                   onPageChange={handlePageChange}
                   onRowsPerPageChange={handleRowsPerPageChange}
                   initialCurrentPage={currentPage}
-                  initialRowsPerPage={rowsPerPage}
+                  initialRowsPerPage={100}
                 />
                 {winnerDetails?.length === 0 && (
                   <Box sx={{ display: "flex", gap: "5px" }}>
@@ -1855,7 +1848,7 @@ const Future = () => {
                   getSelectedAuctionValidation();
                   setAuctionHall(true);
                   getAuctionIsWinner();
-                  setSelectedIds([]);
+                  getSpecialAuctionList();
                 }}
                 text={"Update Bids"}
               />
@@ -1878,8 +1871,8 @@ const Future = () => {
               modalForm
               groupedData={groupedValues}
               updateApi={getAllAuctions}
-              fetchAuctionApplications={getFetchAuctionApplications}
               onSpecialPermissionSubmit={handleSpecialPermissionSubmit}
+              isSpecialMember={specialAuctionRequests}
             />
           </>
         ) : todayAuctions.length > 0 ? (
@@ -2105,8 +2098,7 @@ const Future = () => {
                       return (
                         <>
                           All {totalParticipants} participants have the same bid
-                          amount. Do you want to spin the wheel to decide the
-                          winner?
+                          amount. Please choose the winner.
                         </>
                       );
                     } else {
@@ -2114,8 +2106,8 @@ const Future = () => {
                         <>
                           {maxBidParticipants.length} participant
                           {maxBidParticipants.length > 1 ? "s" : ""} have the
-                          same maximum bid amount ({maxBid}). Do you want to
-                          spin the wheel to decide the winner?
+                          same maximum bid amount ({maxBid}). Please choose the
+                          winner.
                         </>
                       );
                     }
@@ -2123,7 +2115,7 @@ const Future = () => {
                 </div>
               </>
             ) : (
-              "All participants have bid amount same. Do you want to spin the wheel to decide the winner?"
+              "All participants have bid amount same.  Please choose the winner."
             )}
           </div>
         }
@@ -2176,7 +2168,14 @@ const Future = () => {
               userList={spinnerList}
               closeModale={setOpenSpinnerModal}
               onClick={createAuctionWinner}
-              onSubmit={setSpinnerWinner}
+              selectedData={[
+                selectedAuction,
+                ...filteredData.filter(
+                  (e) =>
+                    e.chit_id === selectedAuction?.chit_id &&
+                    e.auction_id === selectedAuction?.auction_id,
+                ),
+              ]}
             />
           </div>
         </div>
@@ -2214,7 +2213,7 @@ const Future = () => {
         title={"Confirmation"}
         onClose={() => setConfirmationModal(false)}
         selectedProp="confirmation_modal"
-        onSubmit={createAuctionWinner}
+        onSubmit={createWinnerAuction}
       />
       <ModalComponent
         open={rejectConfirmation}

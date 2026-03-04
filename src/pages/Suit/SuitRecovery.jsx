@@ -30,10 +30,10 @@ const SuitRecovery = () => {
   const [getAllRecoveries, setGetAllRecoveries] = useState([]);
   const loading = useSelector((state) => state.resource.loading);
   const getAllSuitRecovery = useSelector((state) =>
-    getResourceCode(state, "getAllFilingSuitCases")
+    getResourceCode(state, "getAllFilingSuitCases"),
   );
   const getAllEmployees = useSelector((state) =>
-    getResourceCode(state, "getAllEmployees")
+    getResourceCode(state, "getAllEmployees"),
   );
   const dispatch = useDispatch();
 
@@ -66,7 +66,7 @@ const SuitRecovery = () => {
 
   async function getAllSuitRecoveryApi() {
     await dispatch(
-      fetchDynamicResource({ resourceType: "getAllFilingSuitCases" })
+      fetchDynamicResource({ resourceType: "getAllFilingSuitCases" }),
     );
   }
   useEffect(() => {
@@ -76,10 +76,10 @@ const SuitRecovery = () => {
 
   console.log(getAllSuitRecovery, "getAllSuitRecovery");
   const getAllChits = useSelector((state) =>
-    getResourceCode(state, "getAllChits")
+    getResourceCode(state, "getAllChits"),
   );
   const application = useSelector((state) =>
-    getResourceCode(state, "getAllApplications")
+    getResourceCode(state, "getAllApplications"),
   );
   const handleAll = (e) => {
     const chitId = e.target.value;
@@ -89,7 +89,7 @@ const SuitRecovery = () => {
     }));
   };
   const getSuitRecovery = useSelector((state) =>
-    getResourceCode(state, "getAllRemovedApplication")
+    getResourceCode(state, "getAllRemovedApplication"),
   ) || { data: [] };
 
   useEffect(() => {
@@ -97,7 +97,7 @@ const SuitRecovery = () => {
       dispatch(
         fetchDynamicResource({
           resourceType: "getAllRemovedApplication",
-        })
+        }),
       );
     }
   }, [dispatch, getSuitRecovery.data.length > 0]);
@@ -119,7 +119,7 @@ const SuitRecovery = () => {
       dispatch(
         fetchDynamicResource({
           resourceType: "getAllApplications",
-        })
+        }),
       );
     }
   }, [dispatch, application]);
@@ -129,7 +129,7 @@ const SuitRecovery = () => {
       dispatch(
         fetchDynamicResource({
           resourceType: "getAllApplications",
-        })
+        }),
       );
     }
   }, [dispatch, application]);
@@ -161,7 +161,7 @@ const SuitRecovery = () => {
     id: index,
     name: item?.full_name,
   }));
-  
+
   const arr = [
     {
       icon: (
@@ -331,6 +331,9 @@ const SuitRecovery = () => {
                 background: "rgba(0, 10, 73, 0.70)",
                 outline: "none",
               },
+              "& .css-919eu4": {
+                backgroundColor: "rgba(0, 10, 73, 0.70)",
+              },
             }}
           >
             <Card
@@ -366,6 +369,9 @@ const SuitRecovery = () => {
               "& .css-i9fmh8-MuiBackdrop-root-MuiModal-backdrop": {
                 background: "rgba(0, 10, 73, 0.70)",
                 outline: "none",
+              },
+              "& .css-919eu4": {
+                backgroundColor: "rgba(0, 10, 73, 0.70)",
               },
             }}
           >

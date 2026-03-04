@@ -235,7 +235,7 @@ const DateComponent = ({
           slotProps={{
             textField: {
               // inputProps: { readOnly: isEdit ? true : false },
-              inputProps: { readOnly: true },
+              inputProps: { readOnly: false },
             },
             popper: {
               sx: popperStyles,

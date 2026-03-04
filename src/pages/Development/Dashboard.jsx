@@ -28,7 +28,7 @@ const Dashboard = () => {
   const [modelCreation, setModelCreation] = useState(false);
   const [adminModal, setAdminModal] = useState(false);
   const getallChits = useSelector((state) =>
-    getResourceCode(state, "getAllChits")
+    getResourceCode(state, "getAllChits"),
   );
   const [filteredChitIds, setFilteredChitIds] = useState("");
   const [selectedDate, setSelectedDate] = useState(null);
@@ -125,8 +125,8 @@ const Dashboard = () => {
                     e === "APPROVED"
                       ? "#58e458"
                       : e === "REJECTED"
-                      ? "#dd2a2a"
-                      : "yellow",
+                        ? "#dd2a2a"
+                        : "yellow",
                 }}
               >
                 {e}
@@ -187,7 +187,7 @@ const Dashboard = () => {
       dispatch(
         fetchDynamicResource({
           resourceType: "getGroups",
-        })
+        }),
       );
     }
   }, [dispatch, getGroups]);
@@ -227,9 +227,9 @@ const Dashboard = () => {
   }
 
   const filterData = getGroups?.filter((e) => {
-    const formattedAdminDate = moment(e?.admin_decision_date)
-      .utc()
-      .format("DD-MM-YYYY");
+    const formattedAdminDate = moment(e?.admin_decision_date).format(
+      "DD-MM-YYYY",
+    );
     const dateMatch =
       day && month && year
         ? formattedAdminDate === `${day}-${month}-${year}`
@@ -436,6 +436,9 @@ const Dashboard = () => {
           "& .css-i9fmh8-MuiBackdrop-root-MuiModal-backdrop": {
             background: "rgba(0, 10, 73, 0.70)",
             outline: "none",
+          },
+          "& .css-919eu4": {
+            backgroundColor: "rgba(0, 10, 73, 0.70)",
           },
         }}
       >

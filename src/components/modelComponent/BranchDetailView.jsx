@@ -9,9 +9,12 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 
 const bankList = [
-  { id: 1, name: "Indian Bank" },
-  { id: 2, name: "State Bank of India" },
-  { id: 3, name: "HDFC Bank" },
+  { id: 1, name: "City Union Bank Ltd" },
+  { id: 2, name: "The Karur Vysya  Bank Ltd" },
+  { id: 3, name: "DBS" },
+  { id: 4, name: "Axis Bank" },
+  { id: 5, name: "State Bank Of India" },
+  { id: 6, name: "Canara Bank" },
 ];
 
 const BranchDetailView = ({
@@ -47,22 +50,22 @@ const BranchDetailView = ({
       >
         <Grid container spacing={2}>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "flex-end",
-                  position: "absolute",
-                  marginTop: -33,
-                  right: 115,
-                }}
-              >
-                <BsFillPlusCircleFill
-                  size={23}
-                  color="#fff"
-                  cursor={"pointer"}
-                  onClick={onAdd}
-                />
-              </div>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "flex-end",
+                position: "absolute",
+                marginTop: -33,
+                right: 115,
+              }}
+            >
+              <BsFillPlusCircleFill
+                size={23}
+                color="#fff"
+                cursor={"pointer"}
+                onClick={onAdd}
+              />
+            </div>
             <InputComponent
               label="Branch Name"
               isLabel={true}

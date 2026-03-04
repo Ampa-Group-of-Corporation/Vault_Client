@@ -70,6 +70,7 @@ const salutation = [
   { id: 1, name: "mr" },
   { id: 2, name: "mrs" },
   { id: 3, name: "miss" },
+  { id: 4, name: "m/s" },
 ];
 const gender = [
   { id: 1, name: "male" },
@@ -108,6 +109,8 @@ const nominee_relationship = [
   { id: 14, name: "Niece" },
   { id: 15, name: "Nephew" },
   { id: 16, name: "Friend" },
+  { id: 17, name: "Partner" },
+  { id: 18, name: "Proprietor" },
 ];
 
 const suretyDataType = [
@@ -236,6 +239,7 @@ const paymentMode = [
 const chargeTypes = [
   { id: 1, name: "Application Fees" },
   { id: 2, name: "Transfer Fees" },
+  { id: 3, name: "Application-Transfer charges" },
   { id: 3, name: "Bank Charges" },
   { id: 4, name: "Document Charges" },
   { id: 5, name: "Notice Charges" },

@@ -130,9 +130,6 @@ const TableComponent = ({
       date: { ...prev.date, [key]: value },
     }));
   };
-  const allFinalApprovals = checkBoxDisabled?.map((row) =>
-    row.installment_dues?.map((due) => due.ins_final_approval),
-  );
 
   const filteredRows =
     rows?.filter((row) => {
@@ -323,6 +320,10 @@ const TableComponent = ({
       }
     });
   };
+
+  const allFinalApprovals = checkBoxDisabled?.map((row) => {
+    return row.installment_dues?.map((due) => due.ins_final_approval);
+  });
 
   return (
     <div style={{ width: "100%" }} className="table-pagenation">
@@ -689,10 +690,17 @@ const TableComponent = ({
                                           arr.includes(row[checkString]) ||
                                           selected.includes(row[checkString])
                                     }
-                                    onChange={() =>
-                                      !arr.includes(row[checkString]) &&
-                                      handleSelectRow(row, row[checkString])
-                                    }
+                                    // onChange={() =>
+                                    //   !arr.includes(row[checkString]) &&
+                                    //   handleSelectRow(row, row[checkString])
+                                    // }
+                                    onChange={() => {
+                                      const props = getCheckboxProps?.(row);
+                                      if (props?.disabled) return;
+                                      if (!arr.includes(row[checkString])) {
+                                        handleSelectRow(row, row[checkString]);
+                                      }
+                                    }}
                                     onClick={(e) => e.stopPropagation()}
                                     disabled={
                                       // Disabled if parent says so

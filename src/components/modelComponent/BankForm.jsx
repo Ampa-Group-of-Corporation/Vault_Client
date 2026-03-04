@@ -78,6 +78,7 @@ function BankForm({
               errorMessage={errors.ac_no ? "Account Number is required *" : ""}
               size={"small"}
               numericspl
+              range={[8, 18]}
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>

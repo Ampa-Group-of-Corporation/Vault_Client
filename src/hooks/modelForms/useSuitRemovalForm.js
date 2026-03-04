@@ -33,6 +33,7 @@ export function useSuitRemovalForm({
     gst_penalty: "",
     penalty_charges: "",
     final_amount_to_pay: "",
+    removal_date: "",
   };
   const [removalQuery, setRemovalQuery] = useState(initialSuitRemovalDetails);
   const [removalData, setRemovalData] = useState([]);
@@ -209,8 +210,8 @@ export function useSuitRemovalForm({
   };
 
   const handleRemovalSubmit = async () => {
-    const { isValid, errorValidation } =
-      Helpers.validateAllFields(removalQuery);
+    const { removal_date, ...resetData } = removalQuery;
+    const { isValid, errorValidation } = Helpers.validateAllFields(resetData);
     if (!isValid) {
       setErrorValidation(errorValidation);
       return;

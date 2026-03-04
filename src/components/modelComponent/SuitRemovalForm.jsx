@@ -6,6 +6,7 @@ import TextAreaComponent from "../TextAreaComponent";
 import FileUpload from "../FileUpload";
 import { useRef, useState } from "react";
 import { FilePreview } from "../FilePreviewService";
+import DateComponent from "../DateComponent";
 
 const SuitRemovalForm = ({
   values,
@@ -19,6 +20,7 @@ const SuitRemovalForm = ({
   removalData,
   errors,
   onFileChange,
+  onFinalApprove,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef();
@@ -26,9 +28,12 @@ const SuitRemovalForm = ({
   const handlePreview = () => {
     setIsOpen(true);
   };
-
   const handleOnSubmit = () => {
-    onSubmit();
+    if (role === "Senior Manager-Individual") {
+      onFinalApprove(values?.removal_date);
+    } else {
+      onSubmit();
+    }
     if (containerRef.current) {
       containerRef.current.scrollTo({
         top: containerRef.current.scrollHeight,
@@ -62,6 +67,13 @@ const SuitRemovalForm = ({
     return null;
   };
   const buttonText = getButtonText();
+  function removeId(str) {
+    return str.match(/\(([^)]+)\)/)?.[1];
+  }
+  const filteredRemovalData = removalData?.filter(
+    (item) => removeId(item.name) !== "MFC-00",
+  );
+
   return (
     <>
       <Box
@@ -96,7 +108,7 @@ const SuitRemovalForm = ({
               isSearch
               isLabel
               label={"Member Name"}
-              data={removalData}
+              data={filteredRemovalData}
               name={"full_name"}
               value={values.full_name || selectedData?.full_name}
               onChange={onChange}
@@ -335,6 +347,17 @@ const SuitRemovalForm = ({
               }
             />
           </Grid>
+          {selectedData?.removal_first_approval && (
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <DateComponent
+                label={"Removal Date"}
+                size={"small"}
+                name={"removal_date"}
+                value={selectedData?.removal_date ?? values?.removal_date}
+                onChange={onChange}
+              />
+            </Grid>
+          )}
         </Grid>
       </Box>
       {Boolean(buttonText) && (
