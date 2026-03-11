@@ -263,6 +263,7 @@ const ModalComponent = ({
         onCancel={onClose}
         onReject={rejectSubmit}
         role={role}
+        groupDetail={dropDownData}
       />
     );
   } else if (selectedProp === "banking_details") {
@@ -344,7 +345,7 @@ const ModalComponent = ({
       />
     );
   } else if (selectedProp === "userCreation") {
-    content = <UserListForm selectedData={selectedData} />;
+    content = <UserListForm selectedData={selectedData} onClose={onClose} />;
   } else if (selectedProp === "ceo_consent_form") {
     content = (
       <MDApprovalForm

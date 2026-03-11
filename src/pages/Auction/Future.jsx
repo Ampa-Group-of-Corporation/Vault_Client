@@ -2178,6 +2178,7 @@ const Future = () => {
         selectedProp="auction_winner_details"
         selectedData={winnerDetails[0]}
         onSubmit={auctionsAuthorityDecision}
+        dropDownData={groups}
       />
       <ModalComponent
         open={bidConfirmationModal}

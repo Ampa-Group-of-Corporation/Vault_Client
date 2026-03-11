@@ -399,10 +399,16 @@ export default function Dues() {
 
   const allBankDetails =
     branch?.toLowerCase() === "mayiladuturai"
-      ? BankDetails?.branches?.flatMap((b) => b.bank_details || [])
+      ? [
+          ...new Map(
+            BankDetails?.branches
+              ?.flatMap((b) => b.bank_details || [])
+              .map((item) => [item.bank_account, item]), // unique key
+          ).values(),
+        ]
       : BankDetails?.branches?.find((b) => b.branch === branch)?.bank_details ||
         [];
-
+        
   const bankList = allBankDetails?.map((item, i) => ({
     id: `${i + 1}`,
     name: item.bank_account,

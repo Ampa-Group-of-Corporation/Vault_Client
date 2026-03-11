@@ -4,7 +4,7 @@ import InputComponent from "../InputComponent";
 import DropDown from "../DropDown";
 import TouchButton from "../Buttons/TouchButton";
 
-export default function UserListForm({ selectedData }) {
+export default function UserListForm({ selectedData, onClose }) {
   const [chitId, setChitId] = useState("");
   const [chitDetails, setChitDetails] = useState(null);
   const [chitStatus, setChitStatus] = useState("");
@@ -224,8 +224,15 @@ export default function UserListForm({ selectedData }) {
                 position: "absolute",
                 bottom: "24px",
                 right: "24px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                right: "0px",
+                padding: "0.5rem",
+                width: "100%",
               }}
             >
+              <TouchButton text={"Cancel"} onClick={onClose} error/>
               <TouchButton text={"Previous"} onClick={handlePrevPage} />
             </div>
           </Grid>

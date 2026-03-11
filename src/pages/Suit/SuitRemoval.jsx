@@ -176,7 +176,7 @@ const SuitRemoval = () => {
   };
 
   const handleFirstRemoval = async () => {
-    if (role !== "General Manager-Individual") {
+    if (role !== "General Manager-Development") {
       Swal.fire({
         title: "Warning",
         text: "You are not authorized to create an application",
@@ -209,7 +209,7 @@ const SuitRemoval = () => {
   };
 
   const handleFinalRemoval = async (data = "") => {
-    if (role !== "Senior Manager-Individual") {
+    if (role !== "Senior Manager-Development") {
       Swal.fire({
         title: "Warning",
         text: "You are not authorized to create an application",
@@ -337,9 +337,9 @@ const SuitRemoval = () => {
       <Box>
         <ModalComponent
           title={
-            role === "General Manager-Individual"
+            role === "General Manager-Development"
               ? "Removal First Approval"
-              : role === "Senior Manager-Individual"
+              : role === "Senior Manager-Development"
                 ? "Removal Final Approval"
                 : null
           }

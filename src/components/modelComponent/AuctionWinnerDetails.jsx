@@ -12,16 +12,22 @@ function AuctionWinnerDetails({
   customHeight,
   onCancel,
   role,
+  groupDetail,
 }) {
   const [isOpen, setIsOpen] = useState(false);
-
+  
   const handlePreview = () => {
     setIsOpen(true);
   };
-
   const closeModal = () => {
     setIsOpen(false);
   };
+
+  const getDuration = groupDetail?.find(
+    (item) => item.chit_id === selectedData.chit_id,
+  ).duration;
+  const isLastAuction = Number(getDuration) == Number(selectedData?.auction_no);
+ 
   let submitText = null;
 
   if (
@@ -133,16 +139,18 @@ function AuctionWinnerDetails({
               size={"small"}
             />
           </Grid>
-          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-            <InputComponent
-              value={Number(
-                selectedData?.ins_due - selectedData?.dividend_per_person,
-              )}
-              isLabel
-              label={"Installment"}
-              size={"small"}
-            />
-          </Grid>
+          {!isLastAuction && (
+            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+              <InputComponent
+                value={Number(
+                  selectedData?.ins_due - selectedData?.dividend_per_person,
+                )}
+                isLabel
+                label={"Installment"}
+                size={"small"}
+              />
+            </Grid>
+          )}
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <InputComponent
               value={Helpers.transformString(selectedData?.winner_status)}
