@@ -41,6 +41,8 @@ import { useGroupedChequeForm } from "../hooks/modelForms/useGroupedChequeForm.j
 import BranchDetailView from "./modelComponent/BranchDetailView.jsx";
 import DividendModalForm from "./modelComponent/DividendModalForm.jsx";
 import { useDividendForm } from "../hooks/modelForms/useDividendForm.js";
+import TextAreaComponent from "./TextAreaComponent.jsx";
+import UserListForm from "./modelComponent/UserListForm.jsx";
 
 const ModalComponent = ({
   open,
@@ -65,7 +67,12 @@ const ModalComponent = ({
   setShowPreview,
   winnerList,
   bankingList,
-  onFinalApprove
+  onFinalApprove,
+  isInput,
+  onChange,
+  state,
+  name,
+  error,
 }) => {
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
@@ -151,40 +158,6 @@ const ModalComponent = ({
     dropDownData,
     onClose,
   });
-  const [chitId, setChitId] = useState("");
-  const [chitDetails, setChitDetails] = useState(null);
-  const [currentPage, setCurrentPage] = useState(0);
-
-  useEffect(() => {
-    setChitId("");
-    setChitDetails(null);
-  }, [selectedData]);
-  const handleSelectChit = (e) => {
-    const selectedChitId = e.target.value;
-    setChitId(selectedChitId);
-    const selectedChit = selectedData?.chits_list.find(
-      (chit) => chit.chit_id === selectedChitId,
-    );
-    setChitDetails(selectedChit);
-  };
-  const chitList = selectedData?.chits_list?.map((chit) => chit?.chit_id);
-  const convertChitIdsToMainType = (chitsList) => {
-    return (
-      chitsList?.map((chit, index) => ({
-        id: index + 1,
-        name: chit,
-      })) || []
-    );
-  };
-  const mainTypes = convertChitIdsToMainType(chitList);
-
-  const handleNextPage = () => {
-    setCurrentPage(currentPage + 1);
-  };
-
-  const handlePrevPage = () => {
-    setCurrentPage(currentPage - 1);
-  };
 
   // const getCancelText = (selectedProp, role) => {
   //   const suitRemoveProps = selectedData ? Object.keys(selectedData).length : 0;
@@ -371,164 +344,7 @@ const ModalComponent = ({
       />
     );
   } else if (selectedProp === "userCreation") {
-    content = (
-      <Grid
-        container
-        spacing={2}
-        sx={{
-          height: "80vh",
-          overflowY: "scroll",
-          scrollbarWidth: "none",
-          msOverflowStyle: "none",
-          "&::-webkit-scrollbar": {
-            width: "0",
-          },
-        }}
-      >
-        {currentPage === 0 && (
-          <Grid
-            container
-            padding={2}
-            gap={1}
-            sx={{
-              height: "65vh",
-              overflowY: "scroll",
-              scrollbarWidth: "none",
-              msOverflowStyle: "none",
-              "&::-webkit-scrollbar": {
-                width: "0",
-              },
-            }}
-          >
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-              <InputComponent
-                value={selectedData.branch}
-                isLabel
-                label="Branch"
-                sx={{ colors: "white" }}
-                size="small"
-              />
-            </Grid>
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-              <InputComponent
-                value={selectedData.user_name}
-                isLabel
-                label="User Name"
-                sx={{ colors: "white" }}
-                size="small"
-              />
-            </Grid>
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-              <InputComponent
-                value={selectedData.no_of_chits}
-                isLabel
-                label="No of Chits"
-                sx={{ colors: "white" }}
-                size="small"
-              />
-            </Grid>
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-              <div
-                style={{
-                  position: "absolute",
-                  bottom: "24px",
-                  right: "24px",
-                }}
-              >
-                <TouchButton text={"Next"} onClick={handleNextPage} />
-              </div>
-            </Grid>
-          </Grid>
-        )}
-        {currentPage === 1 && (
-          <Grid
-            container
-            padding={2}
-            gap={2}
-            sx={{
-              height: "65vh",
-              overflowY: "scroll",
-              scrollbarWidth: "none",
-              msOverflowStyle: "none",
-              "&::-webkit-scrollbar": {
-                width: "0",
-              },
-            }}
-          >
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-              <DropDown
-                isSearch
-                isLabel
-                label="Chit No"
-                value={chitId}
-                onChange={handleSelectChit}
-                data={mainTypes}
-              />
-            </Grid>
-            {chitDetails && (
-              <>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                  <InputComponent
-                    value={chitDetails.chit_status}
-                    isLabel
-                    label="Chit Status"
-                    sx={{ colors: "white" }}
-                    size="small"
-                  />
-                </Grid>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                  <InputComponent
-                    value={chitDetails.chit_value}
-                    isLabel
-                    label="Chit Value"
-                    sx={{ colors: "white" }}
-                    size="small"
-                  />
-                </Grid>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                  <InputComponent
-                    value={chitDetails.amount_pending}
-                    isLabel
-                    label="Amount Pending"
-                    sx={{ colors: "white" }}
-                    size="small"
-                  />
-                </Grid>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                  <InputComponent
-                    value={chitDetails.total_duration}
-                    isLabel
-                    label="Total Duration"
-                    sx={{ colors: "white" }}
-                    size="small"
-                  />
-                </Grid>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                  <InputComponent
-                    value={chitDetails.remaining_duration}
-                    isLabel
-                    label="Remaining Duration"
-                    sx={{ colors: "white" }}
-                    size="small"
-                  />
-                </Grid>
-              </>
-            )}
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-              <div
-                style={{
-                  position: "absolute",
-                  bottom: "24px",
-                  right: "24px",
-                }}
-              >
-                <TouchButton text={"Previous"} onClick={handlePrevPage} />
-              </div>
-            </Grid>
-          </Grid>
-        )}
-      </Grid>
-    );
+    content = <UserListForm selectedData={selectedData} />;
   } else if (selectedProp === "ceo_consent_form") {
     content = (
       <MDApprovalForm
@@ -642,34 +458,49 @@ const ModalComponent = ({
     selectedProp === "confirmation_modal"
   ) {
     content = (
-      <Grid item xl={12}>
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            flexWrap: "wrap",
-            padding: "0.3rem 0px",
-            marginTop: "2rem",
-          }}
-        >
-          <TouchButton
-            text={"Cancel"}
-            error
-            onClick={onClose}
-            size="small"
-            touchStyle={{ padding: "6px 16px" }}
+      <>
+        {isInput && (
+          <TextAreaComponent
+            name={name}
+            size={"small"}
+            value={state}
+            onChange={onChange}
+            style={{
+              height: "100px",
+              maxHeight: "250px",
+            }}
+            error={error}
           />
-          <TouchButton
-            success
-            variant="contained"
-            text={getActionText(selectedProp)}
-            onClick={getActionHandler(selectedProp)}
-            size="small"
-            touchStyle={{ padding: "6px 16px" }}
-          />
-        </Box>
-      </Grid>
+        )}
+        <Grid item xl={12}>
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              flexWrap: "wrap",
+              padding: "0.3rem 0px",
+              marginTop: "2rem",
+            }}
+          >
+            <TouchButton
+              text={"Cancel"}
+              error
+              onClick={onClose}
+              size="small"
+              touchStyle={{ padding: "6px 16px" }}
+            />
+            <TouchButton
+              success
+              variant="contained"
+              text={getActionText(selectedProp)}
+              onClick={getActionHandler(selectedProp)}
+              size="small"
+              touchStyle={{ padding: "6px 16px" }}
+            />
+          </Box>
+        </Grid>
+      </>
     );
   } else if (selectedProp === "preview_ledger_docs") {
     content = (

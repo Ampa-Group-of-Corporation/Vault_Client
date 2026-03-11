@@ -110,15 +110,19 @@ const DateComponent = ({
   };
 
   const handleChange = (date) => {
-    if (!date || !date.isValid()) {
+    if (!date) {
       onChange({ target: { name, value: null } });
       return;
     }
 
-    const iso = date.toDate().toISOString();
-    onChange({
-      target: { name, value: moment(iso).format() },
-    });
+    if (date.isValid()) {
+      onChange({
+        target: {
+          name,
+          value: date.toISOString(), 
+        },
+      });
+    }
   };
 
   const handleStartDateChange = (date) => {

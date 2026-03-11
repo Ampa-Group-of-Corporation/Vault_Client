@@ -1891,6 +1891,17 @@ const ApplicationForm = ({
     }
   }, [selectBulk, editApplication]);
 
+  useEffect(() => {
+    setCollectionDetails((prev) => {
+      const newExcess = excessAmount > 0 ? excessAmount : prev?.excess_amount;
+      if (prev.excess_amount === newExcess) return prev;
+      return {
+        ...prev,
+        excess_amount: newExcess,
+      };
+    });
+  }, [excessAmount]);
+
   const handleCollectionChange = ({ target: { name, value } }) => {
     try {
       if (name === "amount_paid") {
@@ -1901,6 +1912,7 @@ const ApplicationForm = ({
           }));
           return;
         }
+
         const enteredValue = Number(value);
         const maxAmount = selectBulk
           ? Math.abs(
@@ -2003,6 +2015,16 @@ const ApplicationForm = ({
   const handleSaveCollection = async () => {
     // if (role !== "Cashier-Collection") return;
 
+    const insDue = Number(editApplication?.ins_due) || 0;
+    const amountPaid = Number(collectionDetails?.amount_paid) || 0;
+    const excess = Number(collectionDetails?.excess_amount) || 0;
+
+    const pending = Math.max(insDue - amountPaid, 0);
+    const useFromExcess = Math.min(pending, excess);
+
+    const finalAmountPaid = amountPaid + useFromExcess;
+    const finalExcess = excess - useFromExcess;
+
     const selectedInsNums = selectBulk
       ? editApplication.map((i) => i.ins_no).sort((a, b) => a - b)
       : [editApplication?.ins_no];
@@ -2049,6 +2071,7 @@ const ApplicationForm = ({
         })
         .format("YYYY-MM-DDTHH:mm:ssZ");
     };
+
     const payload = {
       ins_no: collectionDetails.ins_no,
       receipt_no: collectionDetails.receipt_no,
@@ -2076,8 +2099,8 @@ const ApplicationForm = ({
         chit_id: collectionDetails.chit_id,
         lot_no: removeId(collectionDetails.lot_no),
       }),
-      excess_amount: Number(collectionDetails.excess_amount),
-      amount_paid: collectionDetails?.amount_paid,
+      excess_amount: finalExcess,
+      amount_paid: finalAmountPaid,
       cashier_executive: cashierExecutive,
       cashier_comment: collectionDetails.cashier_comment,
     };
@@ -2403,7 +2426,7 @@ const ApplicationForm = ({
       newApplicationForm.chit_id &&
       getRemoval?.data?.length > 0
     ) {
-      const filteredLots = getRemoval.data
+      const filteredLots = getRemoval?.data
         .filter(
           (item) =>
             item.chit_id === newApplicationForm.chit_id &&
@@ -2420,7 +2443,7 @@ const ApplicationForm = ({
       setGetLotList(filteredLots);
     }
   }, [
-    getRemoval.data,
+    getRemoval?.data,
     newApplicationForm.chit_id,
     newApplicationForm.substitute_application,
   ]);
@@ -3630,16 +3653,10 @@ const ApplicationForm = ({
     }));
 
   const isHRPath = pathname === "/hr" || pathname === "/hr/employeelist";
-
-  const formData =
-    pathname === "/hr"
-      ? newHrData
-      : pathname === "/hr/employeelist"
-        ? editApplication
-        : isEditApplicant;
+  const formData = isHRPath ? newHrData : newApplicationForm;
 
   const formLabel = isHRPath
-    ? local.commonApplicationLabels?.map((label) => label.name)
+    ? local.commonApplicationLabels
     : [
         ...local.commonApplicationLabels,
         { id: 9, name: "Passport", key: "passport" },
@@ -3783,6 +3800,7 @@ const ApplicationForm = ({
       ...defaultQuery,
       smart_card_no: "",
       replacement_for_transfer: false,
+      substitute_application:false,
       is_igst: false,
       chit_id: "",
       email: "",
@@ -4181,7 +4199,11 @@ const ApplicationForm = ({
       });
       return;
     }
-    const fieldsToValidate = ["aadhar_no", "mobile_no"];
+
+    const fieldsToValidate = [
+      ...(editApplication?.salutation !== "m/s" ? ["aadhar_no"] : []),
+      "mobile_no",
+    ];
 
     const { isValidation, sanitizedData, errors } = validateAndSanitizeData(
       editApplication,
@@ -5403,7 +5425,7 @@ const ApplicationForm = ({
                         }
                         onChange={handleSpecialPermissonChange}
                         style={{
-                          minHeight:"150px"
+                          minHeight: "150px",
                         }}
                       />
                     </Grid>
@@ -10478,7 +10500,9 @@ const ApplicationForm = ({
                     <DateComponent
                       isLabel
                       label={"Payment Due Date"}
-                      value={isWinner[0]?.auction_date}
+                      value={moment(isWinner[0]?.auction_date)
+                        .add(30, "days")
+                        .format()}
                       disabled
                     />
                   </Grid>
@@ -10940,7 +10964,6 @@ const ApplicationForm = ({
                       onChange={handleCollectionChange}
                     />
                   </Grid>
-
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
                       isLabel
@@ -11017,31 +11040,30 @@ const ApplicationForm = ({
                     collectState.selectedMode === "Client Transfer") && (
                     <>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
+                        <DropDown
+                          label="Deposit Bank"
                           isLabel
-                          label="Source Bank"
-                          name="payment_type.source_bank"
-                          value={
-                            collectionDetails.payment_type?.source_bank || ""
-                          }
-                          size="small"
+                          data={bankingList}
+                          name="payment_type.deposit_bank"
                           onChange={handleCollectionChange}
+                          value={
+                            collectionDetails.payment_type?.deposit_bank || ""
+                          }
                         />
                       </Grid>
-
                       {collectState.selectedMode === "Cheque" && (
                         <>
                           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                            <DropDown
-                              label="Deposit Bank"
+                            <InputComponent
                               isLabel
-                              data={bankingList}
-                              name="payment_type.deposit_bank"
-                              onChange={handleCollectionChange}
+                              label="Source Bank"
+                              name="payment_type.source_bank"
                               value={
-                                collectionDetails.payment_type?.deposit_bank ||
+                                collectionDetails.payment_type?.source_bank ||
                                 ""
                               }
+                              size="small"
+                              onChange={handleCollectionChange}
                             />
                           </Grid>
                           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -11139,11 +11161,7 @@ const ApplicationForm = ({
                         isLabel
                         label="Excess Amount"
                         name="excess_amount"
-                        value={
-                          (Number(excessAmount) > 0
-                            ? Number(excessAmount)
-                            : Number(collectionDetails.excess_amount)) || "0"
-                        }
+                        value={collectionDetails.excess_amount}
                         size="small"
                         onChange={handleCollectionChange}
                       />
@@ -11289,7 +11307,9 @@ const ApplicationForm = ({
                     <DateComponent
                       isLabel
                       label={"Payment Due Date"}
-                      value={moment(isWinner[0]?.due_date).add(30, "days")}
+                      value={moment(isWinner[0]?.auction_date)
+                        .add(30, "days")
+                        .format()}
                       disabled
                     />
                   </Grid>
@@ -12933,35 +12953,20 @@ const ApplicationForm = ({
                       )}
                     </Grid>
                   )}
-                  {selected === "document_details" && pathname == "/hr" && (
-                    <Grid container spacing={2} p={1} mt={3}>
-                      <Grid item xl={11} lg={11} md={12} sm={12} xs={12}>
-                        <FileUpload
-                          labels={formLabel}
-                          data={formData}
-                          onFileChange={handleFileChange}
-                          errorText={ErrorMessage}
-                          setErrorMessage={setErrorMessage}
-                          formType={"newHrData"}
+                  {selected === "document_details" && (
+                    <Grid container spacing={2} mt={3}>
+                      <Grid item xl={11} lg={11} md={11} sm={12} xs={12}>
+                        <DropDown
+                          isLabel
+                          label="Select Documents"
+                          data={formLabel}
+                          name="documents"
+                          value={selectedDocuments}
+                          onChange={handleDocumentChange}
+                          multiple
+                          showCheckbox
                         />
-                      </Grid>
-                    </Grid>
-                  )}
-                  {selected === "document_details" &&
-                    pathname === "/development/application" && (
-                      <Grid container spacing={2} mt={3}>
-                        <Grid item xl={11} lg={11} md={11} sm={12} xs={12}>
-                          <DropDown
-                            isLabel
-                            label="Select Documents"
-                            data={formLabel}
-                            name="documents"
-                            value={selectedDocuments}
-                            onChange={handleDocumentChange}
-                            multiple
-                            showCheckbox
-                          />
-                          {/* {error && (
+                        {/* {error && (
                             <Typography
                               color="error"
                               variant="body2"
@@ -12970,41 +12975,80 @@ const ApplicationForm = ({
                               Please select at least 4 documents.
                             </Typography>
                           )} */}
-                        </Grid>
-                        <Grid
-                          container
-                          spacing={2}
-                          p={1}
-                          mt={3}
-                          paddingLeft={"16px"}
-                        >
-                          {formLabel?.map((label) => {
-                            const key = label.key;
-                            if (selectedDocuments.includes(label.name)) {
-                              return (
+                      </Grid>
+                      <Grid
+                        container
+                        spacing={2}
+                        p={1}
+                        mt={3}
+                        paddingLeft={"16px"}
+                        gap={2}
+                      >
+                        {formLabel?.map((label) => {
+                          const key = label.key;
+                          if (selectedDocuments.includes(label.name)) {
+                            return (
+                              <Grid
+                                sx={{
+                                  display: "flex",
+                                  alignItems: "flex-end",
+                                  gap: "16px",
+                                  justifyContent: "space-between",
+                                  marginLeft: "1.5rem",
+                                }}
+                                xl={12}
+                                lg={12}
+                                md={12}
+                                sm={12}
+                                xs={12}
+                              >
                                 <Grid
                                   item
-                                  xl={11}
-                                  lg={11}
-                                  md={12}
-                                  sm={12}
-                                  xs={12}
+                                  xl={9}
+                                  lg={9}
+                                  md={10}
+                                  sm={10}
+                                  xs={10}
                                   key={key}
                                 >
                                   <FileUpload
                                     labels={[label.name]}
-                                    data={newApplicationForm}
+                                    data={formData}
                                     onFileChange={handleFileChange}
-                                    formType="newApplicationForm"
+                                    formType={
+                                      isHRPath
+                                        ? "newHrData"
+                                        : "newApplicationForm"
+                                    }
                                   />
                                 </Grid>
-                              );
-                            }
-                            return null;
-                          })}
-                        </Grid>
+                                {Array.isArray(formData?.[label.key]) &&
+                                  formData?.[label.key]?.length > 0 && (
+                                    <Grid
+                                      item
+                                      xl={2}
+                                      lg={2}
+                                      md={2}
+                                      sm={2}
+                                      xs={2}
+                                      key={key}
+                                    >
+                                      <TouchButton
+                                        text="View"
+                                        onClick={() =>
+                                          handlePreview(formData[label.key])
+                                        }
+                                      />
+                                    </Grid>
+                                  )}
+                              </Grid>
+                            );
+                          }
+                          return null;
+                        })}
                       </Grid>
-                    )}
+                    </Grid>
+                  )}
                   {pathname !== "/collection/dues" &&
                     pathname !== "/collection/paid" &&
                     selected !== "final_payment_surety" &&
@@ -14335,6 +14379,7 @@ const ApplicationForm = ({
                       )}
                     </Grid>
                   )}
+
                   {selected === "proposed_surety" && (
                     <Grid container spacing={2} p={3}>
                       <Grid container spacing={2} p={3}>
@@ -19162,21 +19207,100 @@ const ApplicationForm = ({
                       </Grid>
                     </Grid>
                   )}
-                  {selected === "document_details" &&
-                    pathname == "/hr/employeelist" && (
-                      <Grid container spacing={2} p={1} mt={3}>
-                        <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                          <FileUpload
-                            labels={formLabel}
-                            data={editApplication}
-                            onFileChange={handleFileChange}
-                            errorText={ErrorMessage}
-                            setErrorMessage={setErrorMessage}
-                            formType={"editDetails"}
-                          />
-                        </Grid>
+                  {selected === "document_details" && (
+                    <Grid container spacing={2} mt={3}>
+                      <Grid item xl={11} lg={11} md={11} sm={12} xs={12}>
+                        <DropDown
+                          isLabel
+                          label="Select Documents"
+                          data={formLabel}
+                          name="documents"
+                          value={editSelectedDocuments}
+                          onChange={handleDocumentChange}
+                          multiple
+                          showCheckbox
+                        />
+                        {/* {error && (
+                            <Typography
+                              color="error"
+                              variant="body2"
+                              sx={{ fontWeight: 600, fontFamily: "garet" }}
+                            >
+                              Please select at least 4 documents.
+                            </Typography>
+                          )} */}
                       </Grid>
-                    )}
+                      <Grid
+                        container
+                        spacing={2}
+                        p={1}
+                        mt={3}
+                        paddingLeft={"16px"}
+                        gap={2}
+                      >
+                        {formLabel?.map((label) => {
+                          const key = label.key;
+                          if (editSelectedDocuments.includes(label.name)) {
+                            return (
+                              <Grid
+                                sx={{
+                                  display: "flex",
+                                  alignItems: "flex-end",
+                                  gap: "16px",
+                                  justifyContent: "space-between",
+                                  marginLeft: "1.5rem",
+                                }}
+                                xl={12}
+                                lg={12}
+                                md={12}
+                                sm={12}
+                                xs={12}
+                              >
+                                <Grid
+                                  item
+                                  xl={9}
+                                  lg={9}
+                                  md={10}
+                                  sm={10}
+                                  xs={10}
+                                  key={key}
+                                >
+                                  <FileUpload
+                                    labels={[label.name]}
+                                    data={editApplication}
+                                    onFileChange={handleFileChange}
+                                    formType={"editDetails"}
+                                  />
+                                </Grid>
+                                {Array.isArray(editApplication?.[label.key]) &&
+                                  editApplication?.[label.key]?.length > 0 && (
+                                    <Grid
+                                      item
+                                      xl={2}
+                                      lg={2}
+                                      md={2}
+                                      sm={2}
+                                      xs={2}
+                                      key={key}
+                                    >
+                                      <TouchButton
+                                        text="View"
+                                        onClick={() =>
+                                          handlePreview(
+                                            editApplication[label.key],
+                                          )
+                                        }
+                                      />
+                                    </Grid>
+                                  )}
+                              </Grid>
+                            );
+                          }
+                          return null;
+                        })}
+                      </Grid>
+                    </Grid>
+                  )}
                   {selected === "relieving_details" &&
                     pathname == "/hr/employeelist" && (
                       <div>
@@ -19220,106 +19344,6 @@ const ApplicationForm = ({
                           </Grid>
                         </Grid>
                       </div>
-                    )}
-                  {selected === "document_details" &&
-                    (pathname === "/development/application" ||
-                      pathname === "/payment/surety" ||
-                      isDynamicGroupPath === true) && (
-                      <Grid container spacing={2} mt={3}>
-                        <Grid item xl={11} lg={11} md={11} sm={12} xs={12}>
-                          <DropDown
-                            isLabel
-                            label="Select Documents"
-                            data={formLabel}
-                            name="documents"
-                            value={editSelectedDocuments}
-                            onChange={handleDocumentChange}
-                            multiple
-                            showCheckbox
-                          />
-                          {/* {error && (
-                            <Typography
-                              color="error"
-                              variant="body2"
-                              sx={{ fontWeight: 600 }}
-                            >
-                              Please select at least 4 documents.
-                            </Typography>
-                          )} */}
-                        </Grid>
-                        <Grid
-                          container
-                          spacing={2}
-                          p={1}
-                          mt={3}
-                          paddingLeft={"16px"}
-                          gap={2}
-                        >
-                          {formLabel?.map((label) => {
-                            const key = label.key;
-                            if (editSelectedDocuments.includes(label.name)) {
-                              return (
-                                <Grid
-                                  sx={{
-                                    display: "flex",
-                                    alignItems: "flex-end",
-                                    gap: "16px",
-                                    justifyContent: "space-between",
-                                    marginLeft: "1.5rem",
-                                  }}
-                                  xl={12}
-                                  lg={12}
-                                  md={12}
-                                  sm={12}
-                                  xs={12}
-                                >
-                                  <Grid
-                                    item
-                                    xl={9}
-                                    lg={9}
-                                    md={10}
-                                    sm={10}
-                                    xs={10}
-                                    key={key}
-                                  >
-                                    <FileUpload
-                                      labels={[label.name]}
-                                      data={editApplication}
-                                      onFileChange={handleFileChange}
-                                      formType={"editDetails"}
-                                    />
-                                  </Grid>
-                                  {Array.isArray(
-                                    editApplication?.[label.key],
-                                  ) &&
-                                    editApplication?.[label.key]?.length >
-                                      0 && (
-                                      <Grid
-                                        item
-                                        xl={2}
-                                        lg={2}
-                                        md={2}
-                                        sm={2}
-                                        xs={2}
-                                        key={key}
-                                      >
-                                        <TouchButton
-                                          text="View"
-                                          onClick={() =>
-                                            handlePreview(
-                                              editApplication[label.key],
-                                            )
-                                          }
-                                        />
-                                      </Grid>
-                                    )}
-                                </Grid>
-                              );
-                            }
-                            return null;
-                          })}
-                        </Grid>
-                      </Grid>
                     )}
                 </>
               )}

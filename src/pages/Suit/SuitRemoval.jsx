@@ -151,7 +151,7 @@ const SuitRemoval = () => {
         }),
       );
     }
-  }, [dispatch, getRemoval.data.length > 0]);
+  }, [dispatch, getRemoval?.data?.length > 0]);
 
   const RemovalApp = getRemoval?.data?.filter(
     (app) => app?.removal_status !== "Final Approval Approved",

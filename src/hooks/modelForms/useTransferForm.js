@@ -172,7 +172,9 @@ export function useTransferForm({
         };
 
         const latestPaidInstallment = getLatestPaidInstallment("ins_no");
-        const latestPaidInsDue = getLatestPaidInstallment("ins_due");
+        const latestPaidIns = filteredApplication?.installment_dues?.find(
+          (item) => item.ins_no === 1,
+        )?.ins_due;
 
         const duration =
           filteredApplication?.installment_dues?.length > 0
@@ -188,7 +190,7 @@ export function useTransferForm({
           duration,
           received_amount: totalCollectedAmount,
           remaining_amount: remainingAmount,
-          installment_due: latestPaidInsDue?.ins_due,
+          installment_due: latestPaidIns,
           latest_paid_insNo: latestPaidInstallment?.ins_no,
           transfer_reason: prev?.transfer_reason,
           created_by: role,
@@ -230,7 +232,7 @@ export function useTransferForm({
       const response = await dispatch(
         createDynamicResource({
           resourceType: "createTransfer",
-          data: transferQuery,
+          data: restData,
         }),
       );
       if (response?.payload?.data?.status === 200) {

@@ -710,10 +710,6 @@ const TableComponent = ({
                                     index={rowIndex}
                                   />
                                 )}
-                                <Typography sx={{ padding: "0.5rem" }}>
-                                  {row?.[Helpers.transform(e.head)] ||
-                                    rowIndex + 1}
-                                </Typography>
                               </div>
                             ) : Helpers.transform(e.head) === "status" ? (
                               <div

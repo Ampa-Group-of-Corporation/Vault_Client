@@ -934,6 +934,7 @@ const Application = () => {
                 onClick={() => {
                   setSelectedRowData(false);
                   setShowForm(false);
+                  setIsTransfer(false)
                 }}
               >
                 Back

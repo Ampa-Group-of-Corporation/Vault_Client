@@ -181,11 +181,11 @@ const GroupForm = ({
                 textAlign: "center",
               }}
             >
-              {selectedData?.is_employee_chit || values?.is_employee_chit
-                ? "Note : This is an employee chit"
+              {selectedData?.is_employee_chit
+                ? "Note : This is an Employee chit"
                 : role !== "Admin"
-                ? "Note : Click the employee chit, whether the chit is creating for employees alone."
-                : "" }
+                  ? "Note : Click the employee chit, whether the chit is creating for employees alone."
+                  : "Note : This is a Normal chit.Foreman will created cutomatically"}
             </p>
           </div>
         </Grid>

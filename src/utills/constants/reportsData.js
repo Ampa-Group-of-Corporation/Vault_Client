@@ -13,10 +13,10 @@ export const REPORT_DATA = {
     { id: 5, name: "Receipt" },
     { id: 6, name: "Banking" },
     { id: 7, name: "Auction" },
-    { id: 8, name: "Individual" }, 
+    { id: 8, name: "Individual" },
     { id: 9, name: "Payment" },
     { id: 10, name: "Payments (Confirmation)" },
-    { id: 11, name: "Account Transaction" }, 
+    { id: 11, name: "Account Transaction" },
     { id: 12, name: "Forms" },
   ],
 
@@ -61,10 +61,10 @@ export const REPORT_DATA = {
       items: [
         { id: 1, name: "Auction Performance Report" },
         { id: 2, name: "Auction Statement" },
-        { id: 3, name: "Bylot Tender" },
+        { id: 3, name: "Spinner(Same-Bid)" },
         { id: 4, name: "Groupwise Auction Summary" },
         { id: 5, name: "Ordinary Tender Auction" },
-        { id: 6, name: "Tender Not Received Bylot Auction" },
+        { id: 6, name: "Spinner(By-Lot)" },
         { id: 7, name: "Tender Not Received Bylot (Percentage based auction)" },
         { id: 8, name: "Tender Received Invalid Bylot Auction" },
         {
@@ -91,7 +91,6 @@ export const REPORT_DATA = {
       category: "Ledger",
       items: [
         { id: 1, name: "Individual Ledger" },
-        { id: 2, name: "Individual Ledger V2" },
         { id: 3, name: "Passbook Report" },
         { id: 4, name: "Ticketwise Vital Summary Report" },
       ],
@@ -110,7 +109,7 @@ export const REPORT_DATA = {
       items: [{ id: 1, name: "Banking Dashboard" }],
     },
   ],
-   commonFeilds : [
+  commonFeilds: [
     "Daybook Report",
     "Cancelled Recipt Report",
     "Closing Balance",
@@ -127,9 +126,5 @@ export const REPORT_DATA = {
     "Commenced Groups Summery",
     "Future Closed Group Summery",
     "Retention List",
-  ]
+  ],
 };
-
-
-
-

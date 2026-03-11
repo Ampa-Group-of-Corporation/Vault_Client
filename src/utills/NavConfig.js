@@ -9,6 +9,7 @@ import Cookies from "universal-cookie";
 import local from "../utills/LocalDatabase";
 import { Support } from "@mui/icons-material";
 import AccountBoxIcon from "@mui/icons-material/AccountBox";
+import { GrDocumentCloud } from "react-icons/gr";
 
 const cookies = new Cookies();
 const role = cookies.get("emp_role");
@@ -22,8 +23,6 @@ const developmentRoute = [
       { id: 27, route: "/development/groups", text: "Groups" },
       { id: 28, route: "/development/application", text: "Application" },
       { id: 29, route: "/development/proposed", text: "Proposed" },
-      { id: 30, route: "/development/reports", text: "Reports" },
-      // { id: 31, route: "/development/SpinWheel", text: "Spin-Wheel" },
     ],
   },
 ];
@@ -124,8 +123,6 @@ const adminRoute = [
       { id: 8, route: "/development/groups", text: "Groups" },
       { id: 9, route: "/development/application", text: "Application" },
       { id: 10, route: "/development/proposed", text: "Proposed" },
-      { id: 11, route: "/development/reports", text: "Reports" },
-      // { id: 12, route: "/development/branch", text: "Branch" },
     ],
   },
 ];
@@ -201,7 +198,15 @@ const roleToRouteMap = {
   },
   adminRoute: {
     roles: local.adminResource,
-    routes: [...adminRoute, ...hrRoute],
+    routes: [
+      ...developmentRoute,
+      ...collectionRoute,
+      ...suitRecoveryRoute,
+      ...auctionRoute,
+      ...bankingRoute,
+      ...paymentRoute,
+      ...hrRoute,
+    ],
   },
   // individualRoute: { roles: local.individual, routes: [...individualRoute] },
   paymentRoute: {
@@ -209,7 +214,7 @@ const roleToRouteMap = {
     routes: [
       ...paymentRoute,
       ...developmentRoute,
-      // ...individualRoute
+      ...suitRecoveryRoute,
     ],
   },
   accountsRoute: { roles: local.accounts, routes: [] },
@@ -235,6 +240,12 @@ export const navItems = [
   },
   {
     id: 3,
+    route: "/reports",
+    name: "Reports",
+    icon: <GrDocumentCloud />,
+  },
+  {
+    id: 4,
     route: "/ceo",
     name: "CEO Dashboard",
     icon: <MdAccountTree />,
@@ -250,7 +261,7 @@ export const navItems = [
     ],
   },
   {
-    id: 4,
+    id: 5,
     route: "/account",
     name: "Accounts",
     icon: <AccountBoxIcon />,
@@ -265,10 +276,10 @@ export const navItems = [
   //   name: "Banking",
   //   icon: <AccountBalanceIcon />,
   // },
-  {
-    id: 6,
-    route: "/technical",
-    name: "Technical Support",
-    icon: <Support />,
-  },
+  // {
+  //   id: 6,
+  //   route: "/technical",
+  //   name: "Technical Support",
+  //   icon: <Support />,
+  // },
 ];

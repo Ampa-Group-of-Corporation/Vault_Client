@@ -624,7 +624,7 @@ const SpinWheel = ({
                         // name={"chitId"}
                         // value={winner?.chitId || ""}
                         name={"chit_id"}
-                        value={selectedData?.[0]?.chit_id}
+                        value={userList?.[0]?.chit_id}
                         disabled
                       />
                     </Grid>
@@ -645,7 +645,7 @@ const SpinWheel = ({
                         // name={"auctionNumber"}
                         // value={winner?.auctionNumber || ""}
                         name={"auction_no"}
-                        value={selectedData?.[0]?.auction_no}
+                        value={userList?.[0]?.auction_no}
                         disabled
                       />
                     </Grid>
@@ -666,7 +666,7 @@ const SpinWheel = ({
                         // name={"bidAmount"}
                         // value={winner?.bidAmount || ""}
                         name={"bid_amount"}
-                        value={selectedData?.[0]?.groupDetails?.min_bid_amount}
+                        value={userList?.[0]?.bid_amount}
                         disabled
                       />
                     </Grid>
@@ -688,7 +688,7 @@ const SpinWheel = ({
                         // value={winner?.prizeAmount || ""}
                         name={"prize_amount"}
                         value={
-                          selectedData?.[0]?.groupDetails?.min_prize_amount
+                          userList?.[0]?.prize_amount
                         }
                         disabled
                       />

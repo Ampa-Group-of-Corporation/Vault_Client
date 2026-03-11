@@ -135,13 +135,15 @@ function AuctionWinnerDetails({
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <InputComponent
-              value={selectedData?.ins_due}
+              value={Number(
+                selectedData?.ins_due - selectedData?.dividend_per_person,
+              )}
               isLabel
               label={"Installment"}
               size={"small"}
             />
           </Grid>
-            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <InputComponent
               value={Helpers.transformString(selectedData?.winner_status)}
               isLabel
@@ -149,7 +151,7 @@ function AuctionWinnerDetails({
               size={"small"}
             />
           </Grid>
-           <Grid item xl={10} lg={10} md={10} sm={10} xs={10}>
+          <Grid item xl={10} lg={10} md={10} sm={10} xs={10}>
             {/* <Box
               sx={{
                 display: "flex",
@@ -159,25 +161,24 @@ function AuctionWinnerDetails({
                 width:"100%"
               }}
             > */}
-              <InputComponent
-                isLabel
-                label={"Screenshot"}
-                value={selectedData?.winner_ss_url}
-                size={"small"}
-                placeholder={"Click to Preview Image"}
-              />
-              </Grid>
-              <Grid item xl={2} lg={2} md={2} sm={2} xs={2}>
-              <TouchButton
-                text="View"
-                onClick={handlePreview}
-                style={{
-                  marginTop:"1.5rem"
-                }}              />
+            <InputComponent
+              isLabel
+              label={"Screenshot"}
+              value={selectedData?.winner_ss_url}
+              size={"small"}
+              placeholder={"Click to Preview Image"}
+            />
+          </Grid>
+          <Grid item xl={2} lg={2} md={2} sm={2} xs={2}>
+            <TouchButton
+              text="View"
+              onClick={handlePreview}
+              style={{
+                marginTop: "1.5rem",
+              }}
+            />
             {/* </Box> */}
           </Grid>
-        
-         
         </Grid>
       </Box>
       {isOpen && (

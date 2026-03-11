@@ -1,7 +1,4 @@
-// Import your local background image
-import page1Background from "../../components/assets/letest.png";
 
-// Helper function to convert local image to base64
 export const imageToBase64 = (imagePath) => {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -31,8 +28,9 @@ export const imageToBase64 = (imagePath) => {
   });
 };
 
-// Generate HTML content
-const generateHTMLContent = (chitData, page1BgBase64) => {
+const generateHTMLContent = (chitData, page1BgBase64,formData = {}) => {
+  console.log("formData..",formData);
+  
   return `
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
@@ -55,66 +53,67 @@ const generateHTMLContent = (chitData, page1BgBase64) => {
         background-size: 1836px 892px;
         page-break-after: always;
       }
-      p {
-        margin: 0;
-        padding: 0;
-      }
-      .ft10 {
-        font-size: 13px;
-        font-family: Helvetica;
-        color: #000000;
-      }
-      .ft11 {
-        font-size: 13px;
-        font-family: Helvetica;
-        color: #000000;
-        font-weight: bold;
-      }
-      .ft12 {
-        font-size: 13px;
-        line-height: 17px;
-        font-family: Helvetica;
-        color: #000000;
-      }
-      .ft20 {
-        font-size: 13px;
-        font-family: Helvetica;
-        color: #000000;
-      }
-      .ft21 {
-        font-size: 13px;
-        font-family: Helvetica;
-        color: #000000;
-        font-weight: bold;
-      }
-      .ft30 {
-        font-size: 13px;
-        font-family: Helvetica;
-        color: #000000;
-      }
-      .ft31 {
-        font-size: 13px;
-        font-family: Helvetica;
-        color: #000000;
-        font-weight: bold;
-      }
+      p { margin: 0; padding: 0; }
+      .ft10 { font-size: 13px; font-family: Helvetica; color: #000000; }
+      .ft11 { font-size: 13px; font-family: Helvetica; color: #000000; font-weight: bold; }
+      .ft12 { font-size: 13px; line-height: 17px; font-family: Helvetica; color: #000000; }
+      .ft20 { font-size: 13px; font-family: Helvetica; color: #000000; }
+      .ft21 { font-size: 13px; font-family: Helvetica; color: #000000; font-weight: bold; }
+      .ft30 { font-size: 13px; font-family: Helvetica; color: #000000; }
+      .ft31 { font-size: 13px; font-family: Helvetica; color: #000000; font-weight: bold; }
     </style>
   </head>
   <body>
     <div id="chit-document"></div>
     <script>
-      const allTransactions = ${JSON.stringify(chitData?.transactions || [])};
+      const singleTransactions = ${JSON.stringify(chitData?.Entry_section?.[0] || {})};
+     const allTransactions = ${JSON.stringify(
+       (chitData?.Entry_section || [])
+         .slice(1)
+         .filter((txn) => txn.date !== null),
+     )};
       const chitInfo = ${JSON.stringify(chitData || {})};
-      
-      // Base64 images passed from parent
-   
-     
-      
+      const groupInfo = ${JSON.stringify(chitData.Main_section.group || {})};
+      const applicationInfo = ${JSON.stringify(chitData.Main_section.application || {})};
+      const auctionList     = ${JSON.stringify(chitData?.Main_section?.auction     || [])};
+      const paymentInfo = ${JSON.stringify(chitData.Main_section.payment || {})};
+      const rocDetailsInfo = ${JSON.stringify(chitData.Main_section.roc || {})};
+      const selectedLotNo   = ${JSON.stringify(formData?.lot_no || "")};
+      console.log("selectedLotNo",selectedLotNo)
+      const auctionInfo = auctionList.find(a => a.lot_no === selectedLotNo) || auctionList[0] || {};
+      const formatDate = (str) => {
+      if (!str) return "-";
+      const date = new Date(str);
+      if (isNaN(date.getTime())) return "-";
+      const day = String(date.getUTCDate()).padStart(2, "0");
+      const month = String(date.getUTCMonth() + 1).padStart(2, "0");
+      const year = date.getUTCFullYear();
+      return day + "-" + month + "-" + year;
+      };
+
+      const formateCommence  = formatDate(groupInfo.commencement_date);
+      const formateTerminate = formatDate(groupInfo.termination_date);
+      const formateAuction   = formatDate(auctionInfo.auction_date);
+      const formatePayment   = formatDate(paymentInfo.cheque_issued_date);
+      const formateSingle    = formatDate(singleTransactions.date);
+      const formatePso          = formatDate(rocDetailsInfo.pso_date);
+      const formateRegistration = formatDate(rocDetailsInfo.registration_date);
+
+      const formatAmountType = (type) => {
+        if (!type) return "-";
+        const map = {
+          "PRIZE AMOUNT PAID (MC to FD)": "PRIZE AMOUNT<br/>PAID (MC to FD)",
+          "SUB": "SUB",
+          "DIV": "DIV",
+        };
+        return map[type] || type;
+      };
+
       function createPage1() {
         const page = document.createElement("div");
         page.className = "chit-page";
         page.style.backgroundImage = "url(https://res.cloudinary.com/djceg0ozc/image/upload/v1726732215/rwcvoqn9o77rjqyo8mfl.png)";
-        
+        const singleTotal = (Number(singleTransactions.ins_due) || 0) + (Number(singleTransactions.ins_dividend) || 0);
         const html = \`
     <p style="position:absolute;top:90px;left:760px;white-space:nowrap" class="ft10">13 - A1, Cutchery Road, MAYILADUTURAI - 609 001, Tamil Nadu</p>
     <p style="position:absolute;top:50px;left:752px;white-space:nowrap" class="ft11">THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED</p>
@@ -130,22 +129,22 @@ const generateHTMLContent = (chitData, page1BgBase64) => {
     <p style="position:absolute;top:206px;left:858px;white-space:nowrap" class="ft11">( MONTHS )</p>
     <p style="position:absolute;top:185px;left:975px;white-space:nowrap" class="ft11">DATE OF</p>
     <p style="position:absolute;top:206px;left:974px;white-space:nowrap" class="ft11">AUCTION</p>
-    <p style="position:absolute;top:234px;left:1002px;white-space:nowrap" class="ft11">\${chitInfo.date_auction || '-'}</p>
+    <p style="position:absolute;top:234px;left:970px;white-space:nowrap" class="ft11">\${formateAuction}</p>
     <p style="position:absolute;top:185px;left:1092px;white-space:nowrap" class="ft11">NO OF</p>
     <p style="position:absolute;top:206px;left:1082px;white-space:nowrap" class="ft11">AUCTION</p>
-    <p style="position:absolute;top:234px;left:1110px;white-space:nowrap" class="ft11">\${chitInfo.no_auction || '-'}</p>
+    <p style="position:absolute;top:234px;left:1110px;white-space:nowrap" class="ft11">\${auctionInfo.auction_no || '-'}</p>
     <p style="position:absolute;top:197px;left:1205px;white-space:nowrap" class="ft11">PRIZE AMOUNT RS.</p>
-    <p style="position:absolute;top:234px;left:1250px;white-space:nowrap" class="ft10">\${chitInfo.prizeAmount || '50000'}</p>
+    <p style="position:absolute;top:234px;left:1250px;white-space:nowrap" class="ft10">\${auctionInfo.prize_amount || '-'}</p>
     <p style="position:absolute;top:197px;left:1440px;white-space:nowrap" class="ft11">VOUCHER NO.</p>
-    <p style="position:absolute;top:234px;left:1480px;white-space:nowrap" class="ft10">\${chitInfo.voucher_no || '-'}</p>
+    <p style="position:absolute;top:234px;left:1430px;white-space:nowrap" class="ft10">\${paymentInfo.trans_id || '-'}</p>
     <p style="position:absolute;top:197px;left:1632px;white-space:nowrap" class="ft11">DATE OF PAYMENT</p>
-    <p style="position:absolute;top:234px;left:1672px;white-space:nowrap" class="ft10">\${chitInfo.date_payment || '-'}</p>
-    <p style="position:absolute;top:159px;left:215px;white-space:nowrap" class="ft10">\${chitInfo.branch || 'Puducherry'}</p>
-    <p style="position:absolute;top:309px;left:1268px;white-space:nowrap" class="ft10">\${chitInfo.subscriberNo || '33'}</p>
-    <p style="position:absolute;top:234px;left:237px;white-space:nowrap" class="ft10">\${chitInfo.terminationDate || '18.02.2028'}</p>
-    <p style="position:absolute;top:234px;left:392px;white-space:nowrap" class="ft10">\${chitInfo.subscription || '100000'}</p>
-    <p style="position:absolute;top:234px;left:604px;white-space:nowrap" class="ft10">\${chitInfo.groupNo || 'MC50L/2023/0001'}</p>
-    <p style="position:absolute;top:234px;left:892px;white-space:nowrap" class="ft10">\${chitInfo.duration || '50'}</p>
+    <p style="position:absolute;top:234px;left:1672px;white-space:nowrap" class="ft10">\${formatePayment}</p>
+    <p style="position:absolute;top:159px;left:215px;white-space:nowrap" class="ft10">\${applicationInfo.branch || '--'}</p>
+    <p style="position:absolute;top:309px;left:1268px;white-space:nowrap" class="ft10">\${groupInfo.member || '-'}</p>
+    <p style="position:absolute;top:234px;left:237px;white-space:nowrap" class="ft10">\${formateTerminate}</p>
+    <p style="position:absolute;top:234px;left:392px;white-space:nowrap" class="ft10">\${groupInfo.monthly_due || '-'}</p>
+    <p style="position:absolute;top:234px;left:604px;white-space:nowrap" class="ft10">\${groupInfo.chit_id || '-'}</p>
+    <p style="position:absolute;top:234px;left:892px;white-space:nowrap" class="ft10">\${groupInfo.duration || '-'}</p>
     <p style="position:absolute;top:260px;left:113px;white-space:nowrap" class="ft11">OFFICE WHERE THE CHIT AGREEMENT</p>
     <p style="position:absolute;top:281px;left:150px;white-space:nowrap" class="ft11">OF THE CHIT IS REGISTERED</p>
     <p style="position:absolute;top:260px;left:494px;white-space:nowrap" class="ft11">REGISTRATION NO. OF THE CHIT AGREEMENT</p>
@@ -154,29 +153,29 @@ const generateHTMLContent = (chitData, page1BgBase64) => {
     <p style="position:absolute;top:263px;left:966px;white-space:nowrap" class="ft11">SECTION - I</p>
     <p style="position:absolute;top:285px;left:908px;white-space:nowrap" class="ft11">RECEIPTS AND PAYMENTS</p>
     <p style="position:absolute;top:307px;left:899px;white-space:nowrap" class="ft11">IN RESPECT OF SUBSCRIBER</p>
-    <p style="position:absolute;top:309px;left:30px;white-space:nowrap" class="ft10">\${chitInfo.registrationOffice || 'Deputy Registrar of Chits, Mayiladuturai'}</p>
-    <p style="position:absolute;top:347px;left:503px;white-space:nowrap" class="ft10">\${chitInfo.registrationNo || '88/2023 - 18.12.2023'}</p>
-    <p style="position:absolute;top:347px;left:682px;white-space:nowrap" class="ft10">\${chitInfo.psoNo || '88/2025 - 23.11.2025'}</p>
-    <p style="position:absolute;top:234px;left:77px;white-space:nowrap" class="ft10">\${chitInfo.commencementDate || '18.12.2023'}</p>
+    <p style="position:absolute;top:309px;left:100px;white-space:nowrap" class="ft10">\${rocDetailsInfo.registration_office_name || '---'}</p>
+    <p style="position:absolute;top:347px;left:490px;white-space:nowrap" class="ft10">\${rocDetailsInfo.registration_no || '-'} - \${formateRegistration || '-'}</p>
+    <p style="position:absolute;top:347px;left:682px;white-space:nowrap" class="ft10">\${rocDetailsInfo.pso_no || '-'} - \${formatePso || '-'}</p>
+    <p style="position:absolute;top:234px;left:77px;white-space:nowrap"  class="ft10">\${formateCommence}</p>
     <p style="position:absolute;top:272px;left:1199px;white-space:nowrap" class="ft11">NO. OF SUBSCRIBER</p>
     <p style="position:absolute;top:272px;left:1405px;white-space:nowrap" class="ft11">NO. OF TICKETS TAKEN</p>
     <p style="position:absolute;top:272px;left:1637px;white-space:nowrap" class="ft11">CHIT AMOUNT RS.</p>
-    <p style="position:absolute;top:309px;left:1488px;white-space:nowrap" class="ft10">\${chitInfo.ticketsTaken || '1'}</p>
-    <p style="position:absolute;top:309px;left:1675px;white-space:nowrap" class="ft10">\${chitInfo.chitAmount || '5000000'}</p>
+    <p style="position:absolute;top:309px;left:1488px;white-space:nowrap" class="ft10">\${auctionInfo.lot_no || '-'}</p>
+    <p style="position:absolute;top:309px;left:1675px;white-space:nowrap" class="ft10">\${groupInfo.amount || '-'}</p>
     <p style="position:absolute;top:384px;left:86px;white-space:nowrap" class="ft11">NAME OF THE SUBSCRIBER</p>
-    <p style="position:absolute;top:421px;left:70px;white-space:nowrap" class="ft10">\${chitInfo.subscriberName || 'Mr.Thiyagu'}</p>
+    <p style="font-size:18px;position:absolute;top:421px;left:130px;white-space:nowrap" class="ft10">\${applicationInfo.full_name || '---'}</p>
     <p style="position:absolute;top:384px;left:1185px;white-space:nowrap" class="ft11">NAME OF THE SURETY AND ADDRESS</p>
     <p style="position:absolute;top:384px;left:370px;white-space:nowrap" class="ft11">SUBSCRIBER ADRESS</p>
-    <p style="position:absolute;top:421px;left:350px;white-space:nowrap" class="ft10">\${chitInfo.subscriberAddress || '13,Thirumurugan Street,Puducherry,Puducherry,Puducherry,605011'}</p>
-    <p style="position:absolute;top:429px;left:865px;white-space:nowrap" class="ft10">-</p>
+    <p style="position:absolute;top:421px;left:400px;white-space:nowrap" class="ft10">\${applicationInfo.address || '--'}</p>
+    <p style="position:absolute;top:429px;left:885px;white-space:nowrap" class="ft10">\${applicationInfo.surety_address || '--'}</p>
     <p style="position:absolute;top:472px;left:30px;white-space:nowrap" class="ft11">SECTION - II DEPOSIT AND WITHDRAWAL ACCOUNT OF THE FOREMAN</p>
     <p style="position:absolute;top:493px;left:30px;white-space:nowrap" class="ft11">NAME OF THE BANK IN WHICH MONEY IS DEPOSITED</p>
     <p style="position:absolute;top:472px;left:865px;white-space:nowrap" class="ft11">MODE OF</p>
     <p style="position:absolute;top:493px;left:862px;white-space:nowrap" class="ft11">SECURITY</p>
-    <p style="position:absolute;top:484px;left:1540px;white-space:nowrap" class="ft11">STATUS : OPERATIVE</p>
-    <p style="position:absolute;top:475px;left:965px;white-space:nowrap" class="ft12">Property Security<br/>House Property - Terraced</p>
+    <p style="position:absolute;top:484px;left:1540px;white-space:nowrap" class="ft11">STATUS :  \${groupInfo.active_status || '-'}</p>
+    <p style="position:absolute;top:475px;left:965px;white-space:nowrap" class="ft12">\${applicationInfo.surety_type || '--'}</p>
     <p style="position:absolute;top:546px;left:50px;white-space:nowrap" class="ft11">DATE</p>
-    <p style="position:absolute;top:600px;left:45px;white-space:nowrap" class="ft11">22-09-2025</p>
+    <p style="position:absolute;top:600px;left:45px;white-space:nowrap" class="ft11">-</p>
     <p style="position:absolute;top:522px;left:159px;white-space:nowrap" class="ft11">FOR WHAT PURPOSE</p>
     <p style="position:absolute;top:544px;left:132px;white-space:nowrap" class="ft11">DEPOSITED OR WITHDRAWN</p>
     <p style="position:absolute;top:534px;left:384px;white-space:nowrap" class="ft11">AMOUNT</p>
@@ -191,44 +190,44 @@ const generateHTMLContent = (chitData, page1BgBase64) => {
     <p style="position:absolute;top:544px;left:1620px;white-space:nowrap" class="ft11">OF THE</p>
     <p style="position:absolute;top:566px;left:1609px;white-space:nowrap" class="ft11">FOREMAN</p>
     <p style="position:absolute;top:702px;left:58px;white-space:nowrap" class="ft21">DATE</p>
-    <p style="position:absolute;top:790px;left:40px;white-space:nowrap" class="ft11">22-09-2025</p>
+    <p style="position:absolute;top:790px;left:40px;white-space:nowrap" class="ft11">\${formateSingle}</p>
     <p style="position:absolute;top:665px;left:131px;white-space:nowrap" class="ft21">NUMBER</p>
     <p style="position:absolute;top:686px;left:153px;white-space:nowrap" class="ft21">OF</p>
     <p style="position:absolute;top:707px;left:132px;white-space:nowrap" class="ft21">INSTALL</p>
     <p style="position:absolute;top:728px;left:142px;white-space:nowrap" class="ft21">MENT</p>
-    <p style="position:absolute;top:790px;left:145px;white-space:nowrap" class="ft21">0</p>
+    <p style="position:absolute;top:790px;left:145px;white-space:nowrap" class="ft21">\${singleTransactions.ins_no || "0"}</p>
     <p style="position:absolute;top:670px;left:224px;white-space:nowrap" class="ft21">ON WHAT A/C</p>
     <p style="position:absolute;top:691px;left:212px;white-space:nowrap" class="ft21">RECEIVED / PAID</p>
     <p style="position:absolute;top:712px;left:207px;white-space:nowrap" class="ft21">BY THE FOREMAN</p>
-    <p style="position:absolute;top:790px;left:207px;white-space:nowrap" class="ft21">SUB</p>
+    <p style="position:absolute;top:790px;left:207px;white-space:nowrap" class="ft21">\${formatAmountType(singleTransactions.amount_type) || "-"}</p>
     <p style="position:absolute;top:665px;left:372px;white-space:nowrap" class="ft21">AMOUNT OF</p>
     <p style="position:absolute;top:686px;left:360px;white-space:nowrap" class="ft21">SUBSCRIPTION</p>
     <p style="position:absolute;top:707px;left:378px;white-space:nowrap" class="ft21">FOR EACH</p>
     <p style="position:absolute;top:728px;left:364px;white-space:nowrap" class="ft21">INSTALLMENT</p>
-     <p style="position:absolute;top:790px;left:364px;white-space:nowrap" class="ft21">0</p>
+    <p style="position:absolute;top:790px;left:364px;white-space:nowrap" class="ft21">\${singleTransactions.ins_due || "0"}</p>
     <p style="position:absolute;top:665px;left:491px;white-space:nowrap" class="ft21">DIVIDEND DUE TO THE</p>
     <p style="position:absolute;top:686px;left:507px;white-space:nowrap" class="ft21">SUBSCRIBER FOR</p>
     <p style="position:absolute;top:707px;left:498px;white-space:nowrap" class="ft21">EACH INSTALLMENT</p>
-    <p style="position:absolute;top:790px;left:498px;white-space:nowrap" class="ft21">0</p>
+    <p style="position:absolute;top:790px;left:498px;white-space:nowrap" class="ft21">\${singleTransactions.ins_dividend || "0"}</p>
     <p style="position:absolute;top:686px;left:675px;white-space:nowrap" class="ft21">JOURNAL VOUCHER /</p>
     <p style="position:absolute;top:707px;left:707px;white-space:nowrap" class="ft21">RECEIPT NO.</p>
-    <p style="position:absolute;top:790px;left:707px;white-space:nowrap" class="ft21">3742800</p>
+    <p style="position:absolute;top:790px;left:707px;white-space:nowrap" class="ft21">\${singleTransactions.receipt_no || "-"}</p>
     <p style="position:absolute;top:686px;left:867px;white-space:nowrap" class="ft21">DATE OF</p>
     <p style="position:absolute;top:707px;left:849px;white-space:nowrap" class="ft21">REALISATION</p>
     <p style="position:absolute;top:665px;left:997px;white-space:nowrap" class="ft21">AMOUNT PAID BY</p>
     <p style="position:absolute;top:686px;left:1012px;white-space:nowrap" class="ft21">SUBSCRIBER</p>
     <p style="position:absolute;top:710px;left:982px;white-space:nowrap" class="ft21">SHARE</p>
     <p style="position:absolute;top:732px;left:975px;white-space:nowrap" class="ft21">AMOUNT</p>
-    <p style="position:absolute;top:790px;left:970px;white-space:nowrap" class="ft21">0</p>
+    <p style="position:absolute;top:790px;left:970px;white-space:nowrap" class="ft21">\${singleTransactions.ins_due || "-"}</p>
     <p style="position:absolute;top:725px;left:1079px;white-space:nowrap" class="ft21">INTEREST</p>
     <p style="position:absolute;top:790px;left:1075px;white-space:nowrap" class="ft21">0</p>
     <p style="position:absolute;top:665px;left:1191px;white-space:nowrap" class="ft21">AMOUNT</p>
     <p style="position:absolute;top:686px;left:1186px;white-space:nowrap" class="ft21">RECEIVED</p>
     <p style="position:absolute;top:710px;left:1190px;white-space:nowrap" class="ft21">BACK BY</p>
     <p style="position:absolute;top:725px;left:1174px;white-space:nowrap" class="ft21">SUBSCRIBER</p>
-    <p style="position:absolute;top:790px;left:1180px;white-space:nowrap" class="ft21">0</p>
+    <p style="position:absolute;top:790px;left:1180px;white-space:nowrap" class="ft21">\${singleTransactions.prize_amount || "-"}</p>
     <p style="position:absolute;top:705px;left:1306px;white-space:nowrap" class="ft21">TOTAL</p>
-    <p style="position:absolute;top:790px;left:1300px;white-space:nowrap" class="ft21">0</p>
+    <p style="position:absolute;top:790px;left:1300px;white-space:nowrap" class="ft21">\${singleTransactions.total || "-"}</p>
     <p style="position:absolute;top:665px;left:1385px;white-space:nowrap" class="ft21">THE GENERAL</p>
     <p style="position:absolute;top:686px;left:1396px;white-space:nowrap" class="ft21">NUMBER IN</p>
     <p style="position:absolute;top:707px;left:1398px;white-space:nowrap" class="ft21">DAY BOOK</p>
@@ -236,17 +235,15 @@ const generateHTMLContent = (chitData, page1BgBase64) => {
     <p style="position:absolute;top:725px;left:1498px;white-space:nowrap" class="ft21">SUBSCRIBER</p>
     <p style="position:absolute;top:725px;left:1609px;white-space:nowrap" class="ft21">FOREMAN</p>
     <p style="position:absolute;top:705px;left:1711px;white-space:nowrap" class="ft21">REMARKS</p>
-    
-  \`;
+        \`;
         page.innerHTML = html;
         return page;
       }
-      
+
       function createDataPage(transactions, pageIndex, lastPageIndex) {
         const page = document.createElement("div");
         page.className = "chit-page";
-       page.style.backgroundImage =
-           "url(https://res.cloudinary.com/djceg0ozc/image/upload/v1726732326/gbhpfnaew18drqqnno4j.png)";
+        page.style.backgroundImage = "url(https://res.cloudinary.com/djceg0ozc/image/upload/v1726732326/gbhpfnaew18drqqnno4j.png)";
 
         const headers = \`
     <p style="position:absolute;top:87px;left:982px;white-space:nowrap" class="ft21">SHARE</p>
@@ -285,27 +282,33 @@ const generateHTMLContent = (chitData, page1BgBase64) => {
     <p style="position:absolute;top:50px;left:224px;white-space:nowrap" class="ft21">ON WHAT A/C</p>
     <p style="position:absolute;top:72px;left:212px;white-space:nowrap" class="ft21">RECEIVED / PAID</p>
     <p style="position:absolute;top:94px;left:207px;white-space:nowrap" class="ft21">BY THE FOREMAN</p>
-  \`;
+        \`;
         page.innerHTML = headers;
 
         const START_TOP = 161;
         const ROW_SPACING = 72;
-        transactions.forEach((txn, i) => {
+        transactions.forEach((txn, i, rowData) => {
           const top = START_TOP + i * ROW_SPACING;
           const accountLeft = (txn.account && txn.account.length > 6) ? "244px" : "259px";
           const ftClass = "ft20";
+           const due = Number(txn.ins_due) || 0;
+           const dividend = Number(txn.ins_dividend) || 0;
+            runningTotal += due;   
+            grandDueTotal += due;
+            grandDividendTotal += dividend;
+            const txnTotal = runningTotal;          
           page.innerHTML += \`
-      <p style="position:absolute;top:\${top}px;left:32px;white-space:nowrap" class="\${ftClass}">\${txn.date || ''}</p>
-      <p style="position:absolute;top:\${top}px;left:145px;white-space:nowrap" class="\${ftClass}">\${txn.no || ''}</p>
-      <p style="position:absolute;top:\${top}px;left:\${accountLeft};white-space:nowrap" class="\${ftClass}">\${txn.account || ''}</p>
-      <p style="position:absolute;top:\${top}px;left:425px;white-space:nowrap" class="\${ftClass}">\${txn.subscription || ''}</p>
-      <p style="position:absolute;top:\${top}px;left:610px;white-space:nowrap" class="\${ftClass}">\${txn.dividend || ''}</p>
-      <p style="position:absolute;top:\${top}px;left:1005px;white-space:nowrap" class="\${ftClass}">\${txn.interest || ''}</p>
-      <p style="position:absolute;top:\${top}px;left:1143px;white-space:nowrap" class="\${ftClass}">\${txn.received || ''}</p>
-      <p style="position:absolute;top:\${top}px;left:1254px;white-space:nowrap" class="\${ftClass}">\${txn.total || ''}</p>
-      <p style="position:absolute;top:\${top}px;left:1317px;white-space:nowrap" class="\${ftClass}">\${txn.balance || ''}</p>
-      <p style="position:absolute;top:\${top}px;left:703px;white-space:nowrap" class="\${ftClass}">\${txn.voucher || ''}</p>
-    \`;
+      <p style="position:absolute;top:\${top}px;left:42px;white-space:nowrap" class="\${ftClass}">\${formatDate(txn.date)}</p>
+      <p style="position:absolute;top:\${top}px;left:145px;white-space:nowrap" class="\${ftClass}">\${txn.ins_no || '-'}</p>
+      <p style="position:absolute;top:\${top}px;left:425px;white-space:nowrap" class="\${ftClass}">\${txn.ins_due || '0'}</p>
+      <p style="position:absolute;top:\${top}px;left:255px;white-space:nowrap" class="\${ftClass}">\${formatAmountType(txn.amount_type) || "-"}</p>
+      <p style="position:absolute;top:\${top}px;left:540px;white-space:nowrap" class="\${ftClass}">\${txn.ins_dividend || '0'}</p>
+      <p style="position:absolute;top:\${top}px;left:703px;white-space:nowrap" class="\${ftClass}">\${txn.receipt_no || '-'}</p>
+      <p style="position:absolute;top:\${top}px;left:1005px;white-space:nowrap" class="\${ftClass}">\${txn.ins_due || '0'}</p>
+      <p style="position:absolute;top:\${top}px;left:1200px;white-space:nowrap" class="\${ftClass}">\${txn.prize_amount || '0'}</p>
+      <p style="position:absolute;top:\${top}px;left:1317px;white-space:nowrap" class="\${ftClass}">\${txn.total || '0'}</p>
+
+          \`;
         });
 
         if (pageIndex === lastPageIndex) {
@@ -314,25 +317,40 @@ const generateHTMLContent = (chitData, page1BgBase64) => {
             footerTop = 200;
           } else {
             const lastRowTop = START_TOP + (transactions.length - 1) * ROW_SPACING;
-            footerTop = lastRowTop + 70;
+            footerTop = lastRowTop + 90;
           }
 
           const footer = chitInfo.footer || {};
           page.innerHTML += \`
-      <p style="position:absolute;top:\${footerTop}px;left:1085px;white-space:nowrap" class="ft31"><b>CLOSING BALANCE</b></p>
-      <p style="position:absolute;top:\${footerTop}px;left:1316px;white-space:nowrap" class="ft30">\${footer.closingBalance || '925000'}</p>
-      <p style="position:absolute;top:\${footerTop}px;left:1000px;white-space:nowrap" class="ft30">\${footer.totalInterest || '725000'}</p>
-      <p style="position:absolute;top:\${footerTop}px;left:600px;white-space:nowrap" class="ft30">\${footer.totalDividend || '200000'}</p>
-      <p style="position:absolute;top:\${footerTop}px;left:417px;white-space:nowrap" class="ft30">\${footer.totalSubscription || '725000'}</p>
-      <p style="position:absolute;top:\${footerTop + 45}px;left:35px;white-space:nowrap" class="ft31"><b>EXCESS AMOUNT</b></p>
-      <p style="position:absolute;top:\${footerTop + 45}px;left:327px;white-space:nowrap" class="ft30">\${footer.excessAmount || '0'}</p>
-    \`;
+  <p style="position:absolute;top:\${footerTop - 18}px;left:360px;white-space:nowrap;letter-spacing:1px;" class="ft30">- - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</p>
+  <p style="position:absolute;top:\${footerTop - 18}px;left:960px;white-space:nowrap;letter-spacing:1px;" class="ft30">- - - - - - - - - - - - -</p>
+  <p style="position:absolute;top:\${footerTop - 18}px;left:1270px;white-space:nowrap;letter-spacing:1px;" class="ft30">- - - - - - - - - - - - -</p>
+
+  <p style="position:absolute;top:\${footerTop}px;left:417px;white-space:nowrap" class="ft31"><b>\${grandDueTotal}</b></p>
+  <p style="position:absolute;top:\${footerTop}px;left:540px;white-space:nowrap" class="ft31"><b>\${grandDividendTotal}</b></p>
+  <p style="position:absolute;top:\${footerTop}px;left:1000px;white-space:nowrap" class="ft31"><b>\${grandDueTotal}</b></p>
+  <p style="position:absolute;top:\${footerTop}px;left:1085px;white-space:nowrap" class="ft31"><b>CLOSING BALANCE</b></p>
+  <p style="position:absolute;top:\${footerTop}px;left:1316px;white-space:nowrap" class="ft30">\${footer.closingBalance || '0'}</p>
+
+  <p style="position:absolute;top:\${footerTop + 18}px;left:360px;white-space:nowrap;letter-spacing:1px;" class="ft30">- - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</p>
+  <p style="position:absolute;top:\${footerTop + 18}px;left:960px;white-space:nowrap;letter-spacing:1px;" class="ft30">- - - - - - - - - - - - -</p>
+  <p style="position:absolute;top:\${footerTop + 18}px;left:1270px;white-space:nowrap;letter-spacing:1px;" class="ft30">- - - - - - - - - - - - -</p>
+
+  <p style="position:absolute;top:\${footerTop + 45}px;left:35px;white-space:nowrap" class="ft31"><b>EXCESS AMOUNT</b></p>
+  <p style="position:absolute;top:\${footerTop + 45}px;left:327px;white-space:nowrap" class="ft30">\${footer.excessAmount || '0'}</p>
+
+  <!-- Dashed line BELOW excess amount -->
+  <p style="position:absolute;top:\${footerTop + 63}px;left:200px;white-space:nowrap;letter-spacing:1px;" class="ft30">- - - - - - - - - - - - - - - - - - - -</p>
+          \`;
         }
 
         return page;
       }
 
       function renderDocument() {
+        runningTotal = 0; 
+        grandDueTotal = 0;
+        grandDividendTotal = 0;
         const container = document.getElementById("chit-document");
         container.innerHTML = "";
         container.appendChild(createPage1());
@@ -344,7 +362,6 @@ const generateHTMLContent = (chitData, page1BgBase64) => {
 
         const ROWS_PER_PAGE = 10;
         let chunks = [];
-
         for (let i = 0; i < allTransactions.length; i += ROWS_PER_PAGE) {
           chunks.push(allTransactions.slice(i, i + ROWS_PER_PAGE));
         }
@@ -365,14 +382,15 @@ const generateHTMLContent = (chitData, page1BgBase64) => {
           container.appendChild(createDataPage(chunk, i, lastPageIndex));
         });
       }
+
       renderDocument();
     </script>
   </body>
 </html>
-    `;
+  `;
 };
-
-export const ledgerReceiptPDF = async (chitData) => {
+export const ledgerReceiptPDF = async (chitData, formData = {}) => {
+ 
   try {
     const loadScript = (src) => {
       return new Promise((resolve, reject) => {
@@ -389,10 +407,10 @@ export const ledgerReceiptPDF = async (chitData) => {
     };
 
     await loadScript(
-      "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"
+      "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
     );
     await loadScript(
-      "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"
+      "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
     );
     await new Promise((resolve) => setTimeout(resolve, 200));
 
@@ -418,7 +436,7 @@ export const ledgerReceiptPDF = async (chitData) => {
     const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
 
     // Build HTML with base64 backgrounds
-    const htmlContent = generateHTMLContent(chitData, page1Bg);
+    const htmlContent = generateHTMLContent(chitData, page1Bg,formData);
 
     iframeDoc.open();
     iframeDoc.write(htmlContent);
@@ -475,7 +493,7 @@ export const ledgerReceiptPDF = async (chitData) => {
   }
 };
 
-export const generatePreviewPages = async (chitData) => {
+export const generatePreviewPages = async (chitData,formData = {}) => {
   try {
     // Convert image to base64 (or use Cloudinary)
     const page1Bg =
@@ -490,7 +508,7 @@ export const generatePreviewPages = async (chitData) => {
     document.body.appendChild(iframe);
 
     const iframeDoc = iframe.contentDocument;
-    const htmlContent = generateHTMLContent(chitData, page1Bg);
+    const htmlContent = generateHTMLContent(chitData, page1Bg,formData);
 
     iframeDoc.open();
     iframeDoc.write(htmlContent);

@@ -337,9 +337,6 @@ const development = [
   "General Manager-Development",
   "Assistant Manager-Development",
   "Associates-Development",
-  "general_manager",
-  "senior_manager",
-  "manager",
 ];
 
 const individual = ["Senior Manager-Individual", "General Manager-Individual"];

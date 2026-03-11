@@ -7,6 +7,7 @@ import FileUpload from "../FileUpload";
 import { useRef, useState } from "react";
 import { FilePreview } from "../FilePreviewService";
 import DateComponent from "../DateComponent";
+import LocalDatabase from "../../utills/LocalDatabase";
 
 const SuitRemovalForm = ({
   values,
@@ -29,7 +30,7 @@ const SuitRemovalForm = ({
     setIsOpen(true);
   };
   const handleOnSubmit = () => {
-    if (role === "Senior Manager-Individual") {
+    if (role === "Senior Manager-Development") {
       onFinalApprove(values?.removal_date);
     } else {
       onSubmit();
@@ -46,21 +47,15 @@ const SuitRemovalForm = ({
     setIsOpen(false);
   };
   const getButtonText = () => {
-    const isDevRole = [
-      "Assistant Manager-Suit & Recovery",
-      "General Manager-Development",
-      "General Manager-Development",
-      "Associates-Suit & Recovery",
-      "General Manager-Individual",
-    ].includes(role);
-    if (isDevRole && !selectedData?.chit_id) return "Submit";
+   
+    if (LocalDatabase.development.includes(role) && !selectedData?.chit_id) return "Submit";
     if (
-      role === "General Manager-Individual" &&
+      role === "General Manager-Development" &&
       selectedData?.removal_status === "Removal Application Created"
     )
       return "First Approve";
     if (
-      role === "Senior Manager-Individual" &&
+      role === "Senior Manager-Development" &&
       selectedData?.removal_status === "First Level Approved"
     )
       return "Final Approve";
