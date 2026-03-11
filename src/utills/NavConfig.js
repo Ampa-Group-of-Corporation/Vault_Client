@@ -9,6 +9,7 @@ import Cookies from "universal-cookie";
 import local from "../utills/LocalDatabase";
 import { Support } from "@mui/icons-material";
 import AccountBoxIcon from "@mui/icons-material/AccountBox";
+import { GrDocumentCloud } from "react-icons/gr";
 
 const cookies = new Cookies();
 const role = cookies.get("emp_role");
@@ -22,11 +23,10 @@ const developmentRoute = [
       { id: 27, route: "/development/groups", text: "Groups" },
       { id: 28, route: "/development/application", text: "Application" },
       { id: 29, route: "/development/proposed", text: "Proposed" },
-      { id: 30, route: "/development/reports", text: "Reports" },
-      // { id: 31, route: "/development/SpinWheel", text: "Spin-Wheel" },
     ],
   },
 ];
+
 const collectionRoute = [
   {
     id: 46,
@@ -115,21 +115,6 @@ const paymentRoute = [
   },
 ];
 
-const adminRoute = [
-  {
-    id: 7,
-    name: "Development",
-    icon: <MdOutlineAddBusiness />,
-    submenu: [
-      { id: 8, route: "/development/groups", text: "Groups" },
-      { id: 9, route: "/development/application", text: "Application" },
-      { id: 10, route: "/development/proposed", text: "Proposed" },
-      { id: 11, route: "/development/reports", text: "Reports" },
-      // { id: 12, route: "/development/branch", text: "Branch" },
-    ],
-  },
-];
-
 const filterRoutesByRole = (role, roleMap) => {
   return Object.keys(roleMap)
     .filter((key) => roleMap[key].roles.includes(role))
@@ -196,7 +181,14 @@ const roleToRouteMap = {
   },
   adminRoute: {
     roles: local.adminResource,
-    routes: [...adminRoute, ...hrRoute],
+    routes: [
+      ...hrRoute,
+      ...developmentRoute,
+      ...collectionRoute,
+      ...suitRecoveryRoute,
+      ...auctionRoute,
+      ...paymentRoute,
+    ],
   },
   // individualRoute: { roles: local.individual, routes: [...individualRoute] },
   paymentRoute: {
@@ -254,16 +246,22 @@ export const navItems = [
       { id: 17, route: "/account/transaction", text: "Transactions" },
     ],
   },
+  {
+    id: 5,
+    route: "/reports",
+    name: "Reports",
+    icon: <GrDocumentCloud />,
+  },
   // {
   //   id: 5,
   //   route: "/banking",
   //   name: "Banking",
   //   icon: <AccountBalanceIcon />,
   // },
-  {
-    id: 6,
-    route: "/technical",
-    name: "Technical Support",
-    icon: <Support />,
-  },
+  // {
+  //   id: 6,
+  //   route: "/technical",
+  //   name: "Technical Support",
+  //   icon: <Support />,
+  // },
 ];

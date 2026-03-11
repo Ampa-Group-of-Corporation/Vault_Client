@@ -179,15 +179,6 @@ const SuitRemoval = () => {
   };
 
   const handleFirstRemoval = async () => {
-    if (role !== "General Manager-Individual") {
-      Swal.fire({
-        title: "Warning",
-        text: "You are not authorized to create an application",
-        icon: "warning",
-        confirmButtonText: "Ok",
-      });
-      return;
-    }
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -212,15 +203,6 @@ const SuitRemoval = () => {
   };
 
   const handleFinalRemoval = async () => {
-    if (role !== "Senior Manager-Individual") {
-      Swal.fire({
-        title: "Warning",
-        text: "You are not authorized to create an application",
-        icon: "warning",
-        confirmButtonText: "Ok",
-      });
-      return;
-    }
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -339,18 +321,18 @@ const SuitRemoval = () => {
       <Box>
         <ModalComponent
           title={
-            role === "General Manager-Individual"
+            role === "General Manager-Development"
               ? "Removal First Approval"
-              : role === "Senior Manager-Individual"
+              : role === "Senior Manager-Development"
                 ? "Removal Final Approval"
                 : null
           }
           open={selectedRemoval}
           onClose={() => setSelectedRemoval(false)}
           onSubmit={
-            role === "General Manager-Individual"
+            role === "General Manager-Development"
               ? handleFirstRemoval
-              : role === "Senior Manager-Individual"
+              : role === "Senior Manager-Development"
                 ? handleFinalRemoval
                 : null
           }

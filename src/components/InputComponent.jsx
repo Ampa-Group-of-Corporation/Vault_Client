@@ -42,6 +42,8 @@ const InputComponent = ({
   test_id,
   errorTextColor,
   errorMessage,
+  numericspl,
+  range,
 }) => {
   const [isvisible, setIsVisible] = useState(false);
   const [localError, setLocalError] = useState(null);
@@ -129,6 +131,10 @@ const InputComponent = ({
       value = value?.charAt(0).toUpperCase() + value.slice(1);
     }
 
+    if (numericspl) {
+      value = value.replace(/[^0-9\/\\-]/g, "");
+    }
+
     if (number) {
       value = value.replace(/[^0-9]/g, "");
 
@@ -142,6 +148,15 @@ const InputComponent = ({
         validationError = `Number must be at least ${minLength} digits long`;
       } else {
         validationError = null;
+      }
+    }
+
+    if (Array.isArray(range) && range.length === 2) {
+      const [min, max] = range;
+      const length = value?.length || 0;
+
+      if (length < min || length > max) {
+        validationError = `Value must be between ${min} and ${max} characters`;
       }
     }
 
@@ -159,7 +174,7 @@ const InputComponent = ({
       const beforeCursor = value.slice(0, selectionStart);
       const validCharsBeforeCursor = beforeCursor.replace(
         /[^A-Za-z0-9]/g,
-        ""
+        "",
       ).length;
 
       value = value

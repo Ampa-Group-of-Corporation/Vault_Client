@@ -5384,7 +5384,7 @@ const ApplicationForm = ({
                       <InputComponent
                         label={"PSO No"}
                         isLabel
-                        number
+                        numericspl
                         size={"small"}
                         name={"pso_no"}
                         value={rocData?.pso_no}
@@ -5403,7 +5403,7 @@ const ApplicationForm = ({
                       <InputComponent
                         label={"Registration No"}
                         isLabel
-                        number
+                        numericspl
                         size={"small"}
                         name={"registration_no"}
                         value={rocData?.registration_no}

@@ -373,7 +373,7 @@ const Dashboard = () => {
                 ? "0 10px 10px 0"
                 : "",
             width:
-              selectedSubMenu?.length || dulicateContent.length ? "200px" : "",
+              selectedSubMenu?.length || dulicateContent.length ? "220px" : "",
           }}
         >
           <div style={{ position: "sticky", top: "0" }}>

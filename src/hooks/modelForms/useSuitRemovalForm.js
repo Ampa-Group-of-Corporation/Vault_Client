@@ -6,6 +6,7 @@ import {
   getResourceCode,
 } from "../../redux/resourceSlice";
 import { useDispatch, useSelector } from "react-redux";
+import LocalDatabase from "../../utills/LocalDatabase";
 
 export function useSuitRemovalForm({
   onClose,
@@ -119,7 +120,6 @@ export function useSuitRemovalForm({
 
       if (filteredApplication) {
         const chitAmount = Helpers.convertValue(filteredApplication.chit_id);
-
         const receivedAmount = filteredApplication?.installment_dues?.reduce(
           (sum, item) =>
             item.ins_paid === "paid" ? sum + (Number(item.ins_due) || 0) : sum,
@@ -138,7 +138,7 @@ export function useSuitRemovalForm({
           filteredApplication?.installment_dues?.length === 0
             ? 0
             : filteredApplication?.installment_dues?.length - 1;
-
+        
         const latestPaidIns = filteredApplication?.installment_dues
           ?.filter((item) => {
             if (item?.ins_paid === "paid") {
@@ -153,6 +153,8 @@ export function useSuitRemovalForm({
           ?.sort((a, b) => b.ins_no - a.ins_no)
           ?.shift();
 
+          console.log(filteredApplication?.installment_dues, "installment dues...");
+
         // ========== PENALTY CALCULATIONS ==========
 
         // 1. Penalty Amount = 1% of Chit Amount
@@ -164,8 +166,14 @@ export function useSuitRemovalForm({
         // 3. Penalty Charges = Penalty Amount + GST Penalty
         const penaltyCharges = penaltyAmount + gstPenalty;
 
+        // 3.1 Remove Charges = Subscribtion Fees Only
+        const isSubscribtionFees = filteredApplication?.installment_dues?.find(
+          (item) => item.ins_no === 0,
+        )?.ins_due || 0;
+
         // 4. Settlement Amount = Received Amount - Penalty Charges
-        const settlementAmount = receivedAmount - penaltyCharges;
+        const settlementAmount =
+          receivedAmount - penaltyCharges - Number(isSubscribtionFees);
 
         setRemovalQuery((prev) => ({
           ...prev,
@@ -239,17 +247,7 @@ export function useSuitRemovalForm({
   };
 
   const handleFormSubmission = () => {
-    const isDevRole = [
-      "emp_id",
-      "Associates-Suit & Recovery",
-      "Assistant Manager-Suit & Recovery",
-      "Senior Manager-Individual",
-      "General Manager-Individual",
-      "Senior Manager-Development",
-      "General Manager-Development",
-    ].includes(role);
-
-    if (isDevRole && !selectedData?.chit_id) {
+    if (LocalDatabase.development.includes(role) && !selectedData?.chit_id) {
       return handleRemovalSubmit();
     } else {
       return onSubmit();
