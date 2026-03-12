@@ -1314,36 +1314,36 @@ class ReportAPI {
         };
       }
 
-      let getSubData = json.Entry_section.filter(
-        (data) =>
-          data.amount_type == "SUB" &&
-          data.ins_no !== 0 &&
-          data.ins_paid == "paid",
-      ).sort((a, b) => a.ins_no - b.ins_no);
-      let getDivData = json.Entry_section.filter(
-        (data) => data.amount_type == "DIV",
-      );
-      let getPrizeData = json.Entry_section.filter(
-        (data) => data.amount_type == "PRIZE AMOUNT PAID (MC to FD)",
-      );
+      // let getSubData = json.Entry_section.filter(
+      //   (data) =>
+      //     data.amount_type == "SUB" &&
+      //     data.ins_no !== 0 &&
+      //     data.ins_paid == "paid",
+      // ).sort((a, b) => a.ins_no - b.ins_no);
+      // let getDivData = json.Entry_section.filter(
+      //   (data) => data.amount_type == "DIV",
+      // );
+      // let getPrizeData = json.Entry_section.filter(
+      //   (data) => data.amount_type == "PRIZE AMOUNT PAID (MC to FD)",
+      // );
 
-      let formatData = [];
-      getSubData.forEach((insData) => {
-        let checkDivIns = getDivData.filter(
-          (data) => data.auction_no == insData.ins_no,
-        );
-        let checkPrizeData = getPrizeData.filter(
-          (data) => data.auction_no == insData.ins_no,
-        );
-        formatData.push(insData);
-        if (checkDivIns?.length !== 0) {
-          formatData.push(checkDivIns[0]);
-        }
-        if (checkPrizeData?.length !== 0) {
-          formatData.push(checkPrizeData[0]);
-        }
-      });
-      json.Entry_section = formatData;
+      // let formatData = [];
+      // getSubData.forEach((insData) => {
+      //   let checkDivIns = getDivData.filter(
+      //     (data) => data.auction_no == insData.ins_no,
+      //   );
+      //   let checkPrizeData = getPrizeData.filter(
+      //     (data) => data.auction_no == insData.ins_no,
+      //   );
+      //   formatData.push(insData);
+      //   if (checkDivIns?.length !== 0) {
+      //     formatData.push(checkDivIns[0]);
+      //   }
+      //   if (checkPrizeData?.length !== 0) {
+      //     formatData.push(checkPrizeData[0]);
+      //   }
+      // });
+      // json.Entry_section = formatData;
 
       // ================= PDF EXPORT =================
       if (exportType === "PDF") {

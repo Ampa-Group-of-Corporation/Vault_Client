@@ -1,4 +1,3 @@
-
 export const imageToBase64 = (imagePath) => {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -28,9 +27,8 @@ export const imageToBase64 = (imagePath) => {
   });
 };
 
-const generateHTMLContent = (chitData, page1BgBase64,formData = {}) => {
-  console.log("formData..",formData);
-  
+const generateHTMLContent = (chitData, page1BgBase64, formData = {}) => {
+
   return `
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
@@ -66,20 +64,18 @@ const generateHTMLContent = (chitData, page1BgBase64,formData = {}) => {
   <body>
     <div id="chit-document"></div>
     <script>
-      const singleTransactions = ${JSON.stringify(chitData?.Entry_section?.[0] || {})};
-     const allTransactions = ${JSON.stringify(
-       (chitData?.Entry_section || [])
-         .slice(1)
-         .filter((txn) => txn.date !== null),
-     )};
+      const validTransactions = ${JSON.stringify(
+        (chitData?.Entry_section || []).filter((txn) => txn?.date),
+      )};
+      const singleTransactions = validTransactions[0] || {};
+      const allTransactions = validTransactions.slice(1);
       const chitInfo = ${JSON.stringify(chitData || {})};
       const groupInfo = ${JSON.stringify(chitData.Main_section.group || {})};
       const applicationInfo = ${JSON.stringify(chitData.Main_section.application || {})};
-      const auctionList     = ${JSON.stringify(chitData?.Main_section?.auction     || [])};
+      const auctionList     = ${JSON.stringify(chitData?.Main_section?.auction || [])};
       const paymentInfo = ${JSON.stringify(chitData.Main_section.payment || {})};
       const rocDetailsInfo = ${JSON.stringify(chitData.Main_section.roc || {})};
       const selectedLotNo   = ${JSON.stringify(formData?.lot_no || "")};
-      console.log("selectedLotNo",selectedLotNo)
       const auctionInfo = auctionList.find(a => a.lot_no === selectedLotNo) || auctionList[0] || {};
       const formatDate = (str) => {
       if (!str) return "-";
@@ -108,6 +104,19 @@ const generateHTMLContent = (chitData, page1BgBase64,formData = {}) => {
         };
         return map[type] || type;
       };
+
+     const getAmountTypeDisplay = (txn) => {
+      if (txn.amount_type === "DIV") {
+        return txn.auction_no ? String(txn.auction_no) : "-";
+      } else if (txn.amount_type === "SUB") {
+        return txn.ins_no ? String(txn.ins_no) : "-";
+      }
+       return txn.auction_no ? String(txn.auction_no) : "-";
+    };
+
+    let runningTotal = 0;
+      let grandDueTotal = 0;
+      let grandDividendTotal = 0;
 
       function createPage1() {
         const page = document.createElement("div");
@@ -166,7 +175,7 @@ const generateHTMLContent = (chitData, page1BgBase64,formData = {}) => {
     <p style="font-size:18px;position:absolute;top:421px;left:130px;white-space:nowrap" class="ft10">\${applicationInfo.full_name || '---'}</p>
     <p style="position:absolute;top:384px;left:1185px;white-space:nowrap" class="ft11">NAME OF THE SURETY AND ADDRESS</p>
     <p style="position:absolute;top:384px;left:370px;white-space:nowrap" class="ft11">SUBSCRIBER ADRESS</p>
-    <p style="position:absolute;top:421px;left:400px;white-space:nowrap" class="ft10">\${applicationInfo.address || '--'}</p>
+    <p style="position:absolute;top:421px;left:358px;white-space:nowrap" class="ft10">\${applicationInfo.address || '-'}, <br /> \${applicationInfo.city}, \${applicationInfo.state}, \${applicationInfo.pincode}</p>
     <p style="position:absolute;top:429px;left:885px;white-space:nowrap" class="ft10">\${applicationInfo.surety_address || '--'}</p>
     <p style="position:absolute;top:472px;left:30px;white-space:nowrap" class="ft11">SECTION - II DEPOSIT AND WITHDRAWAL ACCOUNT OF THE FOREMAN</p>
     <p style="position:absolute;top:493px;left:30px;white-space:nowrap" class="ft11">NAME OF THE BANK IN WHICH MONEY IS DEPOSITED</p>
@@ -227,7 +236,7 @@ const generateHTMLContent = (chitData, page1BgBase64,formData = {}) => {
     <p style="position:absolute;top:725px;left:1174px;white-space:nowrap" class="ft21">SUBSCRIBER</p>
     <p style="position:absolute;top:790px;left:1180px;white-space:nowrap" class="ft21">\${singleTransactions.prize_amount || "-"}</p>
     <p style="position:absolute;top:705px;left:1306px;white-space:nowrap" class="ft21">TOTAL</p>
-    <p style="position:absolute;top:790px;left:1300px;white-space:nowrap" class="ft21">\${singleTransactions.total || "-"}</p>
+    <p style="position:absolute;top:790px;left:1300px;white-space:nowrap" class="ft21">\${Math.abs(Number(singleTransactions.total)) || "-"}</p>
     <p style="position:absolute;top:665px;left:1385px;white-space:nowrap" class="ft21">THE GENERAL</p>
     <p style="position:absolute;top:686px;left:1396px;white-space:nowrap" class="ft21">NUMBER IN</p>
     <p style="position:absolute;top:707px;left:1398px;white-space:nowrap" class="ft21">DAY BOOK</p>
@@ -299,14 +308,14 @@ const generateHTMLContent = (chitData, page1BgBase64,formData = {}) => {
             const txnTotal = runningTotal;          
           page.innerHTML += \`
       <p style="position:absolute;top:\${top}px;left:42px;white-space:nowrap" class="\${ftClass}">\${formatDate(txn.date)}</p>
-      <p style="position:absolute;top:\${top}px;left:145px;white-space:nowrap" class="\${ftClass}">\${txn.ins_no || '-'}</p>
+      <p style="position:absolute;top:\${top}px;left:145px;white-space:nowrap" class="\${ftClass}">\${getAmountTypeDisplay(txn)}</p>
       <p style="position:absolute;top:\${top}px;left:425px;white-space:nowrap" class="\${ftClass}">\${txn.ins_due || '0'}</p>
-      <p style="position:absolute;top:\${top}px;left:255px;white-space:nowrap" class="\${ftClass}">\${formatAmountType(txn.amount_type) || "-"}</p>
+      <p style="position:absolute;top:\${top}px;left:251px;white-space:nowrap" class="\${ftClass}">\${formatAmountType(txn.amount_type) || "-"}</p>
       <p style="position:absolute;top:\${top}px;left:540px;white-space:nowrap" class="\${ftClass}">\${txn.ins_dividend || '0'}</p>
       <p style="position:absolute;top:\${top}px;left:703px;white-space:nowrap" class="\${ftClass}">\${txn.receipt_no || '-'}</p>
       <p style="position:absolute;top:\${top}px;left:1005px;white-space:nowrap" class="\${ftClass}">\${txn.ins_due || '0'}</p>
       <p style="position:absolute;top:\${top}px;left:1200px;white-space:nowrap" class="\${ftClass}">\${txn.prize_amount || '0'}</p>
-      <p style="position:absolute;top:\${top}px;left:1317px;white-space:nowrap" class="\${ftClass}">\${txn.total || '0'}</p>
+      <p style="position:absolute;top:\${top}px;left:1317px;white-space:nowrap" class="\${ftClass}">\${Math.abs(Number(txn.total)) || '0'}</p>
 
           \`;
         });
@@ -348,9 +357,11 @@ const generateHTMLContent = (chitData, page1BgBase64,formData = {}) => {
       }
 
       function renderDocument() {
-        runningTotal = 0; 
-        grandDueTotal = 0;
-        grandDividendTotal = 0;
+        const singleDue = Number(singleTransactions.ins_due) || 0;
+        const singleDividend = Number(singleTransactions.ins_dividend) || 0;
+        runningTotal = singleDue;
+        grandDueTotal = singleDue;
+        grandDividendTotal = singleDividend;
         const container = document.getElementById("chit-document");
         container.innerHTML = "";
         container.appendChild(createPage1());
@@ -390,7 +401,6 @@ const generateHTMLContent = (chitData, page1BgBase64,formData = {}) => {
   `;
 };
 export const ledgerReceiptPDF = async (chitData, formData = {}) => {
- 
   try {
     const loadScript = (src) => {
       return new Promise((resolve, reject) => {
@@ -436,7 +446,7 @@ export const ledgerReceiptPDF = async (chitData, formData = {}) => {
     const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
 
     // Build HTML with base64 backgrounds
-    const htmlContent = generateHTMLContent(chitData, page1Bg,formData);
+    const htmlContent = generateHTMLContent(chitData, page1Bg, formData);
 
     iframeDoc.open();
     iframeDoc.write(htmlContent);
@@ -481,8 +491,8 @@ export const ledgerReceiptPDF = async (chitData, formData = {}) => {
 
     document.body.removeChild(iframe);
 
-    const filename = `ChitStatement_${
-      chitData?.groupNo || "Statement"
+    const filename = `Individual${
+      chitData?.groupNo || "Ledger"
     }_${new Date().toLocaleDateString("en-IN").replace(/\//g, "-")}.pdf`;
     pdf.save(filename);
 
@@ -493,7 +503,7 @@ export const ledgerReceiptPDF = async (chitData, formData = {}) => {
   }
 };
 
-export const generatePreviewPages = async (chitData,formData = {}) => {
+export const generatePreviewPages = async (chitData, formData = {}) => {
   try {
     // Convert image to base64 (or use Cloudinary)
     const page1Bg =
@@ -508,7 +518,7 @@ export const generatePreviewPages = async (chitData,formData = {}) => {
     document.body.appendChild(iframe);
 
     const iframeDoc = iframe.contentDocument;
-    const htmlContent = generateHTMLContent(chitData, page1Bg,formData);
+    const htmlContent = generateHTMLContent(chitData, page1Bg, formData);
 
     iframeDoc.open();
     iframeDoc.write(htmlContent);

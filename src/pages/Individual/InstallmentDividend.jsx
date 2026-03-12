@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Box, Grid, Card, Modal, Button } from "@mui/material";
 import DropDown from "../../components/DropDown";
 import TouchButton from "../../components/Buttons/TouchButton";
@@ -20,9 +20,14 @@ const InstallmentDividend = () => {
   const [modelCreation, setModelCreation] = useState(false);
   const gridRef = React.useRef();
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const getallChits = useSelector((state) =>
     getResourceCode(state, "getAllChits"),
   );
+  const getAllDividends = useSelector((state) =>
+    getResourceCode(state, "getAllDividends"),
+  );
+
   const status = [
     { id: 1, name: "Revoked Dividend" },
     { id: 2, name: "Granted Dividend" },
@@ -30,48 +35,63 @@ const InstallmentDividend = () => {
   const heading = [
     {
       id: 1,
-      head: "updatedAt",
-      transform: (e, i) => {
-        return i + 1;
-      },
-      change: () => "S.No",
+      head: "ins_no",
     },
-    { id: 1, head: "chit_id" },
-    { id: 2, head: "member" },
+    { id: 2, head: "applicant_id" },
+    { id: 3, head: "chit_id" },
     {
-      id: 3,
-      head: "amount",
+      id: 4,
+      head: "ins_dividend",
+      change: () => "Dividend",
     },
-    { id: 4, head: "duration" },
-    { id: 6, head: "active_status" },
+    { id: 5, head: "active_status" },
   ];
 
-  const filterData = [
-    {
-      chit_id: "MC6L/2024/0001",
-      member: "Ramesh.K",
-      amount: 12000,
-      duration: "12 Months",
-      active_status: "Granted Dividend",
-      updatedAt: "2024-07-01",
-    },
-    {
-      chit_id: "MC6L/2024/0002",
-      member: "Suresh.P",
-      amount: 15000,
-      duration: "10 Months",
-      active_status: "Revoked Dividend",
-      updatedAt: "2024-07-02",
-    },
-    {
-      chit_id: "MC6L/2024/0003",
-      member: "Priya.R",
-      amount: 18000,
-      duration: "15 Months",
-      active_status: "Granted Dividend",
-      updatedAt: "2024-07-03",
-    },
-  ];
+  const rowsWithStatus = (getAllDividends?.data || []).map((row) => {
+    let active_status = "-";
+
+    if (row.dividend_revoked) {
+      active_status = "Revoked Dividend";
+    } else if (row.dividend_granted_back) {
+      active_status = "Granted Dividend";
+    }
+
+    return {
+      ...row,
+      active_status,
+    };
+  });
+
+  const filteredRows = rowsWithStatus.filter((row) => {
+    let chitMatch = true;
+    let statusMatch = true;
+
+    if (filteredChitIds) {
+      chitMatch = row.chit_id === filteredChitIds;
+    }
+
+    if (filteredStatus) {
+      if (Number(filteredStatus) === 1) {
+        statusMatch = row.dividend_revoked === true;
+      }
+
+      if (Number(filteredStatus) === 2) {
+        statusMatch = row.dividend_granted_back === true;
+      }
+    }
+
+    return chitMatch && statusMatch;
+  });
+
+  useEffect(() => {
+    if (!getAllDividends) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllDividends",
+        }),
+      );
+    }
+  }, [dispatch, getAllDividends]);
 
   const handleModalOpen = () => {
     setModelCreation(true);
@@ -82,6 +102,11 @@ const InstallmentDividend = () => {
   const handleBack = () => {
     navigate(-1);
   };
+  const handleReset = () => {
+    setFilteredStatus("");
+    setFilteredChitIds("");
+  };
+
   return (
     <div className="scroll-to-top" ref={gridRef}>
       <Card sx={{ background: background_color }}>
@@ -124,11 +149,7 @@ const InstallmentDividend = () => {
             </Grid>
             <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
               <Box sx={{ display: "flex", marginTop: 3.3 }}>
-                <TouchButton
-                  error
-                  text={"Reset"}
-                  //  onClick={handleReset}
-                />
+                <TouchButton error text={"Reset"} onClick={handleReset} />
               </Box>
             </Grid>
           </Grid>
@@ -136,7 +157,7 @@ const InstallmentDividend = () => {
             <TableComponent
               heading={heading}
               sort={"desc"}
-              rows={filterData}
+              rows={filteredRows}
               loading={loadingRedux}
               selectedData={(e) => handleModalOpen(e)}
               openModal

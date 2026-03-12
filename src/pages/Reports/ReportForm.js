@@ -150,7 +150,9 @@ const ReportForm = ({ modules }) => {
   if (!reportValue) return null;
 
   const getLotNo = applications
-    ?.filter((item) => item.chit_id === formData.chit_id && item.lot_no !== "MFC-00")
+    ?.filter(
+      (item) => item.chit_id === formData.chit_id && item.lot_no !== "MFC-00",
+    )
     .map((item) => ({
       id: item.lot_no,
       name: `${item.lot_no}`,
@@ -290,6 +292,9 @@ const ReportForm = ({ modules }) => {
         setFilteredChitIds("");
         setError("");
         setSuccess("");
+        setTimeout(() => {
+          window.location.reload();
+        }, 500);
       } else {
         toast.error(result.error || "Failed to generate report", {
           position: "top-center",

@@ -12,6 +12,7 @@ import { background_color } from "../../utills/style";
 import ModalComponent from "../../components/ModalComponent";
 import moment from "moment";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 
 const IndividualDividend = () => {
   const [modelCreation, setModelCreation] = useState(false);
@@ -27,6 +28,7 @@ const IndividualDividend = () => {
   const getDividendById = useSelector((state) =>
     getResourceCode(state, "getDividendById"),
   );
+  const [dividentData, setDividentData] = useState([]);
   const getGroups = useSelector((state) => getResourceCode(state, "getGroups"));
   const gridRef = React.useRef();
   const navigate = useNavigate();
@@ -93,17 +95,28 @@ const IndividualDividend = () => {
       })),
     );
 
-  const handleGet = () => {
-    if (!filteredData.chit_id || !filteredData.ins_no) return;
-    dispatch(
-      fetchDynamicResource({
-        resourceType: "getDividendById",
-        params: {
-          chit_id: filteredData.chit_id,
-          ins_no: filteredData.ins_no,
-        },
-      }),
-    );
+  const handleGet = async () => {
+    if (!filteredData.chit_id || !filteredData.ins_no) {
+      toast.error("Please Fill the Chit ID and Installment No...");
+      return;
+    }
+    try {
+      const response = await dispatch(
+        fetchDynamicResource({
+          resourceType: "getDividendById",
+          params: {
+            chit_id: filteredData.chit_id,
+            ins_no: filteredData.ins_no,
+          },
+        }),
+      );
+      const payload = response.payload.data.data || [];
+      if (payload.length > 0) {
+        setDividentData(response.payload.data.data);
+      }
+    } catch (e) {
+      console.log(e);
+    }
   };
 
   const handleReset = () => {
@@ -111,6 +124,7 @@ const IndividualDividend = () => {
       chit_id: "",
       ins_no: "",
     });
+    setDividentData([]);
   };
 
   const handleModalOpen = () => {
@@ -172,7 +186,7 @@ const IndividualDividend = () => {
           <Box p={1}>
             <TableComponent
               heading={heading}
-              rows={getDividendById?.data}
+              rows={dividentData}
               loading={loadingRedux}
               // selectedData={(e) => handleModalOpen(e)}
               // openModal

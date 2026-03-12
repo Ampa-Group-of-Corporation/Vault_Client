@@ -167,7 +167,9 @@ export const generateOrdinaryTenderAuction = (data, formData) => {
     }
 
     /* ── Header ── */
-    .header        { text-align: center; margin-bottom: 3px; }
+    .header        { display: flex; text-align: center; margin-bottom: 3px; }
+    .header-logo   { width: 85px; height: 66px; object-fit: contain; margin-left: 1rem; flex-shrink: 0; }
+    .header-center { text-align: center; flex: 1; margin-left: -1rem;}
     .company-name  { font-size: 13px; font-weight: bold; margin-bottom: 2px; }
     .company-sub   { font-size: 11px; margin-bottom: 1px; }
 
@@ -230,7 +232,7 @@ export const generateOrdinaryTenderAuction = (data, formData) => {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      margin-bottom: 8px;
+      margin-top: 25rem;
     }
     .next-auc-txt   { font-size: 11px; line-height: 1.6; flex: 1; }
     .next-auc-txt b { font-weight: bold; }
@@ -265,9 +267,12 @@ export const generateOrdinaryTenderAuction = (data, formData) => {
 
   <!-- Header -->
   <div class="header">
-    <div class="company-name">THE MAYAVARAM FINANCIAL CHIT CORPORATION LTD</div>
-    <div class="company-sub">13 - A1, Cutchery Road, MAYILADUTURAI - 609 001</div>
-    <div class="company-sub">Ph. 04364 - 223132, 223360 &nbsp;&nbsp;&nbsp; E-mail : auction@thinkmfc.com</div>
+    <img class="header-logo" src="data:image/jpeg;base64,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" alt="MFC Logo"/>
+    <div class="header-center" style="margin-left:-7rem;">
+      <div class="company-name">THE MAYAVARAM FINANCIAL CHIT CORPORATION LTD</div>
+      <div class="company-sub">13 - A1, Cutchery Road, MAYILADUTURAI - 609 001</div>
+      <div class="company-sub">Ph. 04364 - 223132, 223360 &nbsp;&nbsp;&nbsp; E-mail : auction@thinkmfc.com</div>
+    </div>
   </div>
 
   <!-- Title -->
@@ -423,7 +428,7 @@ Subscriber</span>
   </table>
 
   <!-- ✅ AUTHORISED OFFICER - right side, above HR line -->
-  <div style="text-align:right;font-size:11px;font-weight:bold;margin-bottom:4px;margin-top:14px;">
+  <div style="text-align:right;font-size:11px;font-weight:bold;margin-bottom:4px;margin-top:25px;">
     AUTHORISED OFFICER
   </div>
 
@@ -448,8 +453,6 @@ Subscriber</span>
 
   <!-- ══════════ PAGE 2 ══════════ -->
   <div class="page-break">
-
-    <!-- Previous auction filled data -->
     <p class="p2-text">
       The prize amount of
       <b>Rs.${
@@ -485,24 +488,10 @@ Subscriber</span>
           : '<span class="blank-s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>'
       }</b>
     </p>
-
-    <!-- Blank deposited line -->
-    <p class="p2-text">
-      The prize amount of Rs.<span class="blank-s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-      in the auction No.<span class="blank-s">&nbsp;&nbsp;&nbsp;&nbsp;</span>
-      held on <span class="blank-s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-      was deposited on <span class="blank-s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> in the
-      <span class="blank-l">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-      Bank Ltd., at <span class="blank-s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-      for the subscriber
-      <span class="blank-l">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-      Chit No.<span class="blank-s">&nbsp;&nbsp;&nbsp;&nbsp;</span>
-      of <span class="blank-s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>.
-    </p>
-
   </div>
 
 </body>
 </html>
   `;
 };
+ 
