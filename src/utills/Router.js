@@ -46,6 +46,7 @@ import OpeningBal from "../pages/Accounts/Headers/OpeningBal";
 import BranchBank from "../pages/Banking/BranchBank";
 import PaymentCharge from "../pages/Payment/PaymentCharge";
 import IndividualDividend from "../pages/Individual/Dividend";
+import InstallmentDividend from "../pages/Individual/InstallmentDividend";
 
 const buildPrivateRoute = (path, element, allowedRoles) => ({
   path,
@@ -72,6 +73,7 @@ const Router = () => {
         { path: "/ceo/business", element: <Business /> },
         { path: "/ceo/legalissue", element: <LegalIssue /> },
         // { path: "/banking", element: <Banking /> },
+        { path: "/installmentDividend", element: <InstallmentDividend /> },
         { path: "/account/transaction", element: <TransactionEntries /> },
         { path: "/account/transaction/savings", element: <JournalEntries /> },
         { path: "/account/headers", element: <Headers /> },
@@ -105,12 +107,17 @@ const Router = () => {
           ...local.auction,
           ...local.adminResource,
         ]),
-        buildPrivateRoute("development/reports", <Reports />, [
+        buildPrivateRoute("/reports", <Reports />, [
           ...local.development,
           ...local.individual,
           ...local.collection,
           ...local.auction,
           ...local.adminResource,
+          ...local.humanResource,
+          ...local.payment,
+          ...local.suitRecovery,
+          ...local.bankings,
+          ...local.accounts,
         ]),
         buildPrivateRoute("development/SpinWheel", <SpinWheel />, [
           ...local.development,
@@ -124,18 +131,20 @@ const Router = () => {
           ...local.development,
           ...local.individual,
           ...local.suitRecovery,
+          ...local.adminResource,
         ]),
         buildPrivateRoute("individual/dividend", <IndividualDividend />, [
           ...local.collection,
           ...local.development,
           ...local.suitRecovery,
           ...local.individual,
+          ...local.adminResource,
         ]),
         buildPrivateRoute(
           "development/branch",
           <Branch />,
           local.adminResource,
-          [...local.humanResource]
+          [...local.humanResource],
         ),
         buildPrivateRoute("/collection/dues", <Dues />, [
           ...local.individual,
@@ -144,6 +153,7 @@ const Router = () => {
           ...local.auction,
           ...local.individual,
           ...local.payment,
+          ...local.adminResource,
         ]),
         buildPrivateRoute("/collection/paid", <Paid />, [
           ...local.individual,
@@ -152,6 +162,7 @@ const Router = () => {
           ...local.auction,
           ...local.individual,
           ...local.payment,
+          ...local.adminResource,
         ]),
         buildPrivateRoute("/payment/dues", <PaymentDues />, [
           ...local.payment,
@@ -159,7 +170,8 @@ const Router = () => {
           ...local.auction,
           ...local.individual,
           ...local.bankings,
-          ...local.collection
+          ...local.collection,
+          ...local.adminResource,
         ]),
         buildPrivateRoute("/payment/paid", <PaymentPaid />, [
           ...local.payment,
@@ -167,6 +179,7 @@ const Router = () => {
           ...local.auction,
           ...local.individual,
           ...local.bankings,
+          ...local.adminResource,
         ]),
         buildPrivateRoute("/payment/surety", <Surety />, [
           ...local.payment,
@@ -174,23 +187,27 @@ const Router = () => {
           ...local.auction,
           ...local.individual,
           ...local.bankings,
+          ...local.adminResource,
         ]),
         buildPrivateRoute("/payment/paymentcharge", <PaymentCharge />, [
           ...local.payment,
           ...local.development,
           ...local.auction,
           ...local.individual,
-          ...local.bankings
+          ...local.bankings,
+          ...local.adminResource,
         ]),
         buildPrivateRoute("auction/future", <Future />, [
           ...local.auction,
           ...local.collection,
           ...local.development,
+          ...local.adminResource,
         ]),
         buildPrivateRoute("auction/completed", <Completed />, [
           ...local.auction,
           ...local.collection,
           ...local.development,
+          ...local.adminResource,
         ]),
         buildPrivateRoute("suit/recovery", <SuitRecovery />, [
           ...local.auction,
@@ -198,6 +215,7 @@ const Router = () => {
           ...local.development,
           ...local.suitRecovery,
           ...local.individual,
+          ...local.adminResource,
         ]),
         buildPrivateRoute("suit/removal", <SuitRemoval />, [
           ...local.auction,
@@ -205,6 +223,7 @@ const Router = () => {
           ...local.development,
           ...local.suitRecovery,
           ...local.individual,
+          ...local.adminResource,
         ]),
         buildPrivateRoute("/banking/banking", <Banking />, [
           ...local.development,
@@ -212,6 +231,7 @@ const Router = () => {
           ...local.individual,
           ...local.bankings,
           ...local.humanResource,
+          ...local.adminResource,
         ]),
         buildPrivateRoute("/banking/branchbank", <BranchBank />, [
           ...local.development,
@@ -219,6 +239,7 @@ const Router = () => {
           ...local.individual,
           ...local.bankings,
           ...local.humanResource,
+          ...local.adminResource,
         ]),
         buildPrivateRoute("/hr", <AddEmployee />, [
           ...local.humanResource,
@@ -239,10 +260,14 @@ const Router = () => {
         buildPrivateRoute("/hr/employeeprofile", <EmployeeProfile />, [
           ...local.humanResource,
           ...local.development,
-          ...local.individual[1],
+          ...local.individual,
           ...local.collection,
           ...local.auction,
           ...local.adminResource,
+          ...local.payment,
+          ...local.suitRecovery,
+          ...local.accounts,
+          ...local.bankings,
         ]),
         { path: "/user", element: <UserList /> },
       ],

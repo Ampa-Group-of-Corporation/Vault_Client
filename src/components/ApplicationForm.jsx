@@ -60,6 +60,7 @@ import { TiDocumentAdd } from "react-icons/ti";
 import axios from "axios";
 import { reset } from "canvas-confetti";
 import { FilePreview } from "./FilePreviewService";
+import { downloadIntimationPDF } from "../pages/Reports/IntimationReport";
 
 const dataHeading = [
   { id: 1, head: "applicant_id" },
@@ -140,6 +141,7 @@ const ApplicationForm = ({
   bankingList,
   rocNo,
   isTransfer,
+  onSpecialPermissionSubmit,
 }) => {
   const [selected, setSelected] = useState(data[0].name);
   const [sliderValue, setSliderValue] = useState([5, 100]);
@@ -222,6 +224,13 @@ const ApplicationForm = ({
   const getAllChits = useSelector((state) =>
     getResourceCode(state, "getAllChits"),
   );
+  const getspecialAuctionList = useSelector((state) =>
+    getResourceCode(state, "getspecialAuctionList"),
+  );
+  const getFetchAuctionApplications = useSelector((state) =>
+    getResourceCode(state, "fetchAuctionApplications"),
+  );
+  const getGroups = useSelector((state) => getResourceCode(state, "getGroups"));
 
   const [isAddTaxDetailsOpen, setIsAddTaxDetailsOpen] = useState(false);
   const { id } = useParams();
@@ -245,6 +254,17 @@ const ApplicationForm = ({
   const [finalSuretyDetails, setFinalSuretyDetails] = useState({});
   const [showWinnerDetails, setShowWinnerDetails] = useState([]);
   const [isFinalSuretyAvailable, setIsFinalSuretyAvailable] = useState(false);
+  const [filteredData, setFilteredData] = useState({
+    chit_id: "",
+    applicant_id: "",
+    full_name: "",
+    auction_no: "",
+    ins_no: "",
+    lot_no: "",
+    auction_message: "",
+    auction_attachments: [],
+  });
+
   const { duration, bankDetails = {}, rocDetails = {} } = selectedData || {};
   const isDynamicGroupPath = pathname.startsWith("/development/groups/");
   const recentTaxDetails = (() => {
@@ -1916,7 +1936,7 @@ const ApplicationForm = ({
       console.log("Error: " + e.message);
     }
   };
-  
+
   const branchLists = getAllBranch?.branches?.map((item) => ({
     id: `${item.id}`,
     name: `${item.branch}`,
@@ -2016,8 +2036,8 @@ const ApplicationForm = ({
 
     const { name, value } = e.target || {};
     if (name === "password") {
-      if (!/^\d*$/.test(value)) return;
-      if (value.length > 6) return;
+      if (!/^[a-zA-Z0-9@#$%^&*]*$/.test(value)) return;
+      if (value.length > 8) return;
     }
     const integerFields = [];
 
@@ -2108,7 +2128,7 @@ const ApplicationForm = ({
           }
 
           if (name === "employee_name") {
-            const selectedEmployee = employeeList?.find(
+            const selectedEmployee = employeeList?.data.find(
               (e) => e.full_name === value,
             );
             setRefCode(value);
@@ -2146,6 +2166,13 @@ const ApplicationForm = ({
           };
         });
       }
+      if (name === "emp_role") {
+        setNewHrData((prev) => ({
+          ...prev,
+          emp_role: value,
+          reporting_manager: "",
+        }));
+      }
 
       if (name === "chit_id") {
         setLotList([]);
@@ -2171,7 +2198,7 @@ const ApplicationForm = ({
         }),
       );
     }
-  }, [dispatch, getRemoval.data.length > 0]);
+  }, [dispatch, getRemoval?.data?.length > 0]);
   useEffect(() => {
     if (
       newApplicationForm.substitute_application === true &&
@@ -3103,7 +3130,7 @@ const ApplicationForm = ({
 
         const empId = createdEmployee.emp_id;
         const password = createdEmployee.password;
-
+        // if (/^[a-zA-Z0-9]{8}$/.test(newHrData.password)) {
         await Swal.fire({
           title: "Employee Created Successfully",
           html: `
@@ -3153,6 +3180,7 @@ const ApplicationForm = ({
           epf_number: "",
           pan_number: "",
         });
+        // }
       }
     } catch (e) {
       console.log(e);
@@ -3215,7 +3243,7 @@ const ApplicationForm = ({
     "pan_number",
     "reporting_manager",
     "password",
-    "epf_number",
+    // "epf_number",
   ];
 
   const specificPersonalFields =
@@ -3278,6 +3306,22 @@ const ApplicationForm = ({
       newErrors.date_of_joining = "Date of joining is required";
     }
 
+    if (
+      hrPaths.includes(pathname) &&
+      selected === "roles&rights" &&
+      (!newHrData?.password || newHrData?.password.length < 8)
+    ) {
+      newErrors.password = "Password must be at least 8 characters long";
+    }
+
+    if (hrPaths.includes(pathname) && selected === "roles&rights") {
+      if (!newHrData?.pan_number) {
+        newErrors.pan_number = "PAN number is required";
+      } else if (!/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(newHrData.pan_number)) {
+        newErrors.pan_number = "Invalid PAN format (Example: ABCDE1234F)";
+      }
+    }
+
     fieldsToValidate.forEach((field) => {
       const value = dataToValidate[field];
       if (!value || value.toString().trim() === "") {
@@ -3296,10 +3340,17 @@ const ApplicationForm = ({
     return true;
   };
 
-  const getIntroducer = employeeList?.map((e, index) => ({
+  const getIntroducer = employeeList?.data?.map((e, index) => ({
     id: index + 1,
     name: e.full_name,
   }));
+
+  const filteredReportingManagers = employeeList?.data
+    ?.filter((emp) => emp?.emp_role === newHrData?.emp_role)
+    ?.map((emp, index) => ({
+      id: index + 1,
+      name: emp.full_name,
+    }));
 
   const isHRPath = pathname === "/hr" || pathname === "/hr/employeelist";
 
@@ -4147,6 +4198,32 @@ const ApplicationForm = ({
     }
   };
 
+  useEffect(() => {
+    if (!getGroups) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getGroups",
+        }),
+      );
+    }
+  }, [dispatch, getGroups]);
+
+  const handleIntimationSubmit = () => {
+    if (!getGroups || getGroups.length === 0) {
+      setError("No groups data available");
+      return;
+    }
+
+    const selectedGroup = getGroups.find(
+      (g) => g.chit_id === selectedData?.chit_id,
+    );
+    if (!selectedGroup) {
+      setError("Group not found");
+      return;
+    }
+    downloadIntimationPDF(selectedGroup);
+  };
+
   const lastInsPaidDate =
     editApplication?.partial_payment?.at(-1)?.ins_paid_date ?? null;
 
@@ -4178,6 +4255,11 @@ const ApplicationForm = ({
       handleSubmit();
     } else if (configrationText === "auction_future_update") {
       updateAuctionDetails();
+    } else if (
+      configrationText === "special_member_permissions" &&
+      selected === "auction_details"
+    ) {
+      onSpecialPermissionSubmit();
     } else if (
       configrationText === "application_update" &&
       selected === "relieving_details"
@@ -4225,10 +4307,10 @@ const ApplicationForm = ({
     ) {
       // handleCaseProceedingDetailsSubmit();
     } else if (
-      configrationText === "suit_recovery_updated" &&
-      selected === "case_document_details"
+      configrationText === "auction_details_created" &&
+      selected === "auction_intimation_details"
     ) {
-      handleCaseProceedingDetailsSubmit();
+      handleIntimationSubmit();
     } else if (
       configrationText === "suit_recovery_updated" &&
       selected !== "guarantor_details"
@@ -4274,6 +4356,139 @@ const ApplicationForm = ({
       }
     } catch (error) {
       console.log("error while updating auctiondate :", error.message);
+    }
+  };
+
+  const handleSpecialPermissonChange = (e) => {
+    const { name, value } = e.target;
+
+    if (name === "full_name") {
+      const user_name = value.split("(")[0].trim();
+      const applicant_id = value.match(/\(([^)]+)\)/)?.[1] || "";
+      const selectedMember = getFetchAuctionApplications.find(
+        (item) => item.applicant_id === applicant_id,
+      );
+
+      if (selectedMember) {
+        setFilteredData((prev) => ({
+          ...prev,
+          applicant_id: applicant_id,
+          full_name: user_name,
+          lot_no: selectedMember.lot_no,
+          auction_no: selectedMember.auction_no || selectedData[0]?.auction_no,
+          ins_no: selectedMember.installment_dues?.[0]?.ins_no,
+          auction_attachments: selectedMember.auction_attachments,
+          auction_message: selectedMember.auction_message || "",
+        }));
+      } else {
+        setFilteredData((prev) => ({
+          ...prev,
+          full_name: user_name,
+          applicant_id: applicant_id,
+        }));
+      }
+    } else {
+      setFilteredData((prev) => ({
+        ...prev,
+        [name]: value,
+      }));
+    }
+  };
+
+  const handleSpecialPermissonFileChange = (formType, key, file) => {
+    const updateState = (setStateFunction) => {
+      setStateFunction((prevData) => ({
+        ...prevData,
+        [key]: file || null,
+      }));
+    };
+
+    if (formType === "auction_attachments") {
+      updateState(setFilteredData);
+
+      if (file) {
+        setErrorValidation((prevErrors) => {
+          const updatedErrors = { ...prevErrors };
+          delete updatedErrors[key];
+          return updatedErrors;
+        });
+      }
+    }
+  };
+
+  useEffect(() => {
+    if (!filteredData?.chit_id) return;
+
+    dispatch(
+      fetchDynamicResource({
+        resourceType: "fetchAuctionApplications",
+        params: {
+          chit_id: filteredData.chit_id,
+          ins_no: filteredData.ins_no,
+          auction_no: filteredData.auction_no,
+        },
+      }),
+    );
+  }, [dispatch, filteredData.chit_id]);
+
+  useEffect(() => {
+    if (selected === "special_member_permissions") {
+      setFilteredData((prev) => ({
+        ...prev,
+        chit_id: selectedData?.[0]?.chit_id,
+        auction_no: selectedData?.[0]?.auction_no,
+      }));
+    }
+  }, [selected]);
+
+  const installmentsData = (getFetchAuctionApplications ?? [])
+    .filter((member) =>
+      member.installment_dues?.some(
+        (due) => due.ins_paid?.toLowerCase() === "unpaid",
+      ),
+    )
+    .map((member, index) => ({
+      id: index + 1,
+      name: `${member.full_name} (${member.applicant_id})`,
+    }));
+
+  //  useEffect(() => {
+  //   if (!getspecialAuctionList) {
+  //     dispatch(
+  //       fetchDynamicResource({
+  //         resourceType: "getspecialAuctionList",
+  //       }),
+  //     );
+  //   }
+  // }, [dispatch, getspecialAuctionList]);
+
+  // useEffect(() => {
+  //   if (!Array.isArray(getspecialAuctionList)) return;
+
+  //   const hasSpecialRequest = getspecialAuctionList.some(
+  //     (item) => item.special_auction_request === true,
+  //   );
+
+  //   if (hasSpecialRequest) {
+  //     console.log("Has Special Auction Request");
+  //   }
+  // }, [getspecialAuctionList]);
+
+  const handleSpecialPermissionSubmit = async () => {
+    if (onSpecialPermissionSubmit) {
+      const success = await onSpecialPermissionSubmit(filteredData);
+
+      if (success) {
+        setFilteredData({
+          chit_id: "",
+          applicant_id: "",
+          full_name: "",
+          auction_no: "",
+          lot_no: "",
+          auction_message: "",
+          auction_attachments: [],
+        });
+      }
     }
   };
 
@@ -4916,7 +5131,29 @@ const ApplicationForm = ({
                     </>
                   </Grid>
                 )}
-
+              {selected === "auction_intimation_details" &&
+                pathname === "/auction/completed" && (
+                  <Grid container spacing={2} p={3}>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Chit Id"}
+                        size={"small"}
+                        value={
+                          selectedData[0]?.chit_id || selectedData?.chit_id
+                        }
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label={"Auction No"}
+                        size={"small"}
+                        value={"01"}
+                      />
+                    </Grid>
+                  </Grid>
+                )}
               {selected === "participants_details" &&
                 (pathname === "/auction/future" ||
                   pathname === "/auction/completed") && (
@@ -4938,6 +5175,85 @@ const ApplicationForm = ({
                       loading={loadingRedux}
                     />
                   </>
+                )}
+              {selected === "special_member_permissions" &&
+                (pathname === "/auction/future" ||
+                  pathname === "/auction/completed") && (
+                  <Grid container spacing={2} p={3}>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label="Chit Id"
+                        name="chit_id"
+                        size={"small"}
+                        value={selectedData[0]?.chit_id || filteredData.chit_id}
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <DropDown
+                        isLabel
+                        label="Member Name"
+                        data={installmentsData}
+                        name="full_name"
+                        value={
+                          selectedData?.full_name ||
+                          filteredData.full_name ||
+                          ""
+                        }
+                        onChange={handleSpecialPermissonChange}
+                        validationMessage="Full Name is Required *"
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        label={"Auction No"}
+                        isLabel
+                        size={"small"}
+                        name={"auction_no"}
+                        value={
+                          selectedData[0]?.auction_no ||
+                          filteredData.auction_no ||
+                          ""
+                        }
+                      />
+                    </Grid>
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <FileUpload
+                        labels={["Auction Attachments"]}
+                        data={filteredData?.auction_attachments}
+                        formType={"auction_attachments"}
+                        onFileChange={handleSpecialPermissonFileChange}
+                        // errorText={errors.auction_attachments}
+                      />
+                    </Grid>
+                    <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                      <TextAreaComponent
+                        textAreaLabel={"Message to MD"}
+                        name="auction_message"
+                        value={
+                          selectedData[0]?.auction_message ||
+                          filteredData.auction_message
+                        }
+                        onChange={handleSpecialPermissonChange}
+                      />
+                    </Grid>
+                    <Grid container py={2}>
+                      <Grid
+                        item
+                        xs={12}
+                        sx={{
+                          display: "flex",
+                          justifyContent: "flex-end",
+                          marginTop: "10px",
+                        }}
+                      >
+                        <TouchButton
+                          text="Submit"
+                          onClick={handleSpecialPermissionSubmit}
+                        />
+                      </Grid>
+                    </Grid>
+                  </Grid>
                 )}
               {selected === "winner_details" &&
                 (pathname === "/auction/future" ||
@@ -11213,8 +11529,8 @@ const ApplicationForm = ({
                                 fontSize: "14px",
                                 fontFamily: "garet",
                                 fontWeight: "bold",
-                                paddingTop:"0.5rem",
-                                color:"#f35c88"
+                                paddingTop: "0.5rem",
+                                color: "#f35c88",
                               }}
                             >
                               * It is an employee chit
@@ -12132,7 +12448,6 @@ const ApplicationForm = ({
                           onChange={handleInputChange}
                           error={ErrorMessage.emp_role}
                         />
-                        {/* current , tempotry,bussiness */}
                       </Grid>
                       {pathname == "/hr" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -12188,7 +12503,7 @@ const ApplicationForm = ({
                           <DropDown
                             isLabel
                             label={"Reporting Manager"}
-                            data={getIntroducer}
+                            data={filteredReportingManagers}
                             name={"reporting_manager"}
                             value={newHrData?.reporting_manager}
                             onChange={handleInputChange}
@@ -12234,7 +12549,7 @@ const ApplicationForm = ({
                             size={"small"}
                             name={"password"}
                             password
-                            maxLength={6}
+                            maxLength={8}
                             value={newHrData?.password}
                             onChange={handleInputChange}
                             helperText={ErrorMessage.password}
@@ -12484,8 +12799,8 @@ const ApplicationForm = ({
                                 fontSize: "14px",
                                 fontFamily: "garet",
                                 fontWeight: "bold",
-                                paddingTop:"0.5rem",
-                                color:"#f35c88"
+                                paddingTop: "0.5rem",
+                                color: "#f35c88",
                               }}
                             >
                               * It is an employee chit
@@ -12712,7 +13027,7 @@ const ApplicationForm = ({
                             isLabel
                             size={"small"}
                             name={"aadhar_no"}
-                            value={Helpers.formatAadhar(
+                            value={Helpers?.formatAadhar(
                               editApplication?.aadhar_no,
                             )}
                             onChange={handleApplicationEdit}
@@ -13434,7 +13749,7 @@ const ApplicationForm = ({
                           <DropDown
                             isLabel
                             label={"Reporting Manager"}
-                            data={getIntroducer}
+                            data={filteredReportingManagers}
                             name={"reporting_manager"}
                             value={editApplication.reporting_manager}
                             onChange={handleInputChange}
@@ -13463,7 +13778,7 @@ const ApplicationForm = ({
                             label={"Password"}
                             size={"small"}
                             name={"password"}
-                            maxLength={6}
+                            maxLength={8}
                             number
                             value={editApplication?.password}
                             onChange={handleApplicationEdit}
@@ -13477,7 +13792,7 @@ const ApplicationForm = ({
                             label={"Pan Number"}
                             size={"small"}
                             name={"pan_number"}
-                            value={editApplication.pan_number.toUpperCase()}
+                            value={editApplication?.pan_number?.toUpperCase()}
                             onChange={handleApplicationEdit}
                             pan
                             maxLength={10}
@@ -18777,8 +19092,10 @@ const ApplicationForm = ({
                             ? "Submit"
                             : selected == "case_document_details"
                               ? "Update"
-                              : "Save"
-                        }
+                              : selected == "auction_intimation_details"
+                                ? "Intimation Letter"
+                                : "Save"
+                        }                     
                         onClick={() =>
                           handleConfiguration(configrationText, currentIndex)
                         }

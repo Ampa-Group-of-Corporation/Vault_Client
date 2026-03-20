@@ -15,9 +15,9 @@ export const validateAndSanitizeInput = (inputs) => {
 
   if (inputs.pwd) {
     const pwd = inputs.pwd.trim();
-    if (pwd.length < 6) {
-      errors.push("Password must be at least 6 characters");
-    } else if (pwd.length > 50) {
+    if (pwd.length < 8) {
+      errors.push("Password must be at least 8 characters");
+    } else if (pwd.length > 15) {
       errors.push("Password too long");
     } else {
       sanitized.pwd = pwd;
