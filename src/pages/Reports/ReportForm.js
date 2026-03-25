@@ -155,7 +155,7 @@ const ReportForm = ({ modules }) => {
     )
     .map((item) => ({
       id: item.lot_no,
-      name: `${item.lot_no}`,
+      name: `${item.lot_no} - (${item.full_name})`,
     }));
 
   const handleInputChange = (e) => {
@@ -165,6 +165,16 @@ const ReportForm = ({ modules }) => {
 
       if (name === "chit_id") {
         updated.applicant_id = "";
+        updated.full_name = "";
+      }
+      if (name === "lot_no") {
+        const pureLotNo = value.includes(" - ") ? value.split(" - ")[0] : value;
+        const selected = applications?.find(
+          (item) =>
+            item.lot_no === pureLotNo && item.chit_id === updated.chit_id,
+        );
+        updated.lot_no = pureLotNo;
+        updated.full_name = selected?.full_name || "";
       }
 
       return updated;
@@ -278,7 +288,7 @@ const ReportForm = ({ modules }) => {
       }
 
       if (result.success) {
-        if (result.type === "file") {
+        if (result.type === "file" && result.data.blob) {
           ReportAPI.downloadFile(
             result.data.blob,
             result.data.filename || "Report.pdf",
@@ -292,9 +302,9 @@ const ReportForm = ({ modules }) => {
         setFilteredChitIds("");
         setError("");
         setSuccess("");
-        setTimeout(() => {
-          window.location.reload();
-        }, 500);
+        // setTimeout(() => {
+        //   window.location.reload();
+        // }, 500);
       } else {
         toast.error(result.error || "Failed to generate report", {
           position: "top-center",
@@ -712,7 +722,6 @@ const ReportForm = ({ modules }) => {
         );
       }
     }
-
     if (subModules === "Ledger") {
       fields.push(
         <Grid item xs={12} key={"chit_id"}>
@@ -726,33 +735,36 @@ const ReportForm = ({ modules }) => {
             onChange={handleInputChange}
           />
         </Grid>,
-        <Grid item xs={12} key="applicant_id">
-          <DropDown
-            isLabel
-            label={"Lot No"}
-            data={getLotNo}
-            name={"lot_no"}
-            value={formData.lot_no || ""}
-            onChange={handleInputChange}
-          />
-        </Grid>,
       );
-      if (reportValue === "Ticketwise vital summary report") {
+      if (reportValue === "Passbook report") {
         fields.push(
-          <Grid item xs={12} key={"branch"}>
+          <Grid item xs={12} key="applicant_id">
             <DropDown
               isLabel
-              label={"Branch"}
-              name={"branch"}
-              value={formData.branch || ""}
-              data={branchList}
+              label={"ApplicantID"}
+              data={getMemberNamesMap}
+              name={"applicant_id"}
+              value={formData.applicant_id || ""}
+              onChange={handleInputChange}
+            />
+          </Grid>,
+        );
+      }
+      if (reportValue === "Individual ledger") {
+        fields.push(
+          <Grid item xs={12} key="lot_no">
+            <DropDown
+              isLabel
+              label={"Lot No"}
+              data={getLotNo}
+              name={"lot_no"}
+              value={formData.lot_no || ""}
               onChange={handleInputChange}
             />
           </Grid>,
         );
       }
     }
-
     if (subModules === "Payments") {
       if (
         ["Pending Prize Amount Details", "Payment Dashboard"].includes(
@@ -984,16 +996,16 @@ const ReportForm = ({ modules }) => {
           onChange={handleInputChange}
         />
       </Grid>,
-      <Grid item xs={12} key="receipt_nos">
-        <InputComponent
-          label="Receipt Nos To Change"
-          isLabel
-          name="receipt_nos"
-          size="small"
-          value={formData.receipt_nos || ""}
-          onChange={handleInputChange}
-        />
-      </Grid>,
+      // <Grid item xs={12} key="receipt_nos">
+      //   <InputComponent
+      //     label="Receipt Nos To Change"
+      //     isLabel
+      //     name="receipt_nos"
+      //     size="small"
+      //     value={formData.receipt_nos || ""}
+      //     onChange={handleInputChange}
+      //   />
+      // </Grid>,
     );
     if (REPORTS_DATA.canvasserFields.includes(reportValue)) {
       fields.push(

@@ -47,6 +47,7 @@ import BranchBank from "../pages/Banking/BranchBank";
 import PaymentCharge from "../pages/Payment/PaymentCharge";
 import IndividualDividend from "../pages/Individual/Dividend";
 import InstallmentDividend from "../pages/Individual/InstallmentDividend";
+import RemovalPayments from "../pages/Individual/RemovalPayment";
 
 const buildPrivateRoute = (path, element, allowedRoles) => ({
   path,
@@ -139,6 +140,7 @@ const Router = () => {
           ...local.suitRecovery,
           ...local.individual,
           ...local.adminResource,
+          ...local.auction
         ]),
         buildPrivateRoute("development/branch", <Branch />, [
           ...local.humanResource,
@@ -220,9 +222,18 @@ const Router = () => {
           ...local.collection,
           ...local.development,
           ...local.suitRecovery,
-          ...local.individual.slice(1),
+          ...local.individual,
           ...local.adminResource,
-          ...local.payment.slice(1)
+          ...local.payment
+        ]),
+         buildPrivateRoute("suit/removal/payment", <RemovalPayments />, [
+          ...local.auction,
+          ...local.collection,
+          ...local.development,
+          ...local.suitRecovery,
+          ...local.individual,
+          ...local.adminResource,
+          ...local.payment
         ]),
         buildPrivateRoute("/banking/banking", <Banking />, [
           ...local.development,

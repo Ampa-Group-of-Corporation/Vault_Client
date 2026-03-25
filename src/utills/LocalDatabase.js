@@ -58,7 +58,7 @@ const installmentDues = [
     head: "ins_due_date",
     change: () => "Paid Date",
     transform: (e) => {
-      return moment(e).utc().format("DD-MM-YYYY");
+      return moment(e).format("DD-MM-YYYY");
     },
   },
   { id: 4, head: "ins_due" },
@@ -111,6 +111,7 @@ const nominee_relationship = [
   { id: 16, name: "Friend" },
   { id: 17, name: "Partner" },
   { id: 18, name: "Proprietor" },
+  { id: 19, name: "Proprietrix" },
 ];
 
 const suretyDataType = [
@@ -228,6 +229,7 @@ const commonApplicationLabels = [
   { id: 6, name: "Voter ID", key: "voter_id" },
   { id: 7, name: "Smart Card", key: "smart_card" },
   { id: 8, name: "Signature Img*", key: "signature" },
+  { id: 9, name: "Application Documents Others", key: "other_doc" },
 ];
 
 const paymentMode = [
@@ -275,7 +277,7 @@ const heading = [
     head: "tax_announcement_date",
     change: () => "Tax Announcement",
     transform: (e) => {
-      return moment(e).utc().format("DD-MM-YYYY");
+      return moment(e).format("DD-MM-YYYY");
     },
   },
   { id: 2, head: "group_fee_amt" },
@@ -406,7 +408,7 @@ const empheadings = [
     id: 9,
     head: "date_of_joining",
     transform: (e) => {
-      return moment(e).utc().format("DD-MM-YYYY");
+      return moment(e).format("DD-MM-YYYY");
     },
   },
 ];
@@ -562,12 +564,9 @@ const removalCreation = [
   { id: 4, head: "full_name" },
   {
     id: 5,
-    head: "createdAt",
-    change: (e) => {
-      return (e.createdAt = "Removal Date");
-    },
+    head: "removal_date",
     transform: (e) => {
-      return moment(e).utc().format("DD-MM-YYYY");
+      return moment(e).format("DD-MM-YYYY");
     },
   },
   { id: 6, head: "duration" },

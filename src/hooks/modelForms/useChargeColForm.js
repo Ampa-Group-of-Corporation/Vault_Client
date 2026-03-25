@@ -14,7 +14,7 @@ export function useChargeColForm({ onClose, selectedData, role, onPrint }) {
     amount_type: "",
     charge_type: "",
     mode_of_payment: "",
-    receipt_no:"",
+    receipt_no: "",
     chit_id: "",
     lot_no: "",
     full_name: "",
@@ -29,7 +29,7 @@ export function useChargeColForm({ onClose, selectedData, role, onPrint }) {
     charge_amount: "",
   };
   const [collectionValues, setCollectionValues] = useState(
-    initialChargeColDetails
+    initialChargeColDetails,
   );
   const [errorValidation, setErrorValidation] = useState({});
   const dispatch = useDispatch();
@@ -65,7 +65,7 @@ export function useChargeColForm({ onClose, selectedData, role, onPrint }) {
   };
 
   const isIndividual = ["Notice Charge", "Suit Charge"].includes(
-    selectedData?.charge_type
+    selectedData?.charge_type,
   );
   const advocateFees =
     chargeAmt?.arbitration_fee +
@@ -79,7 +79,7 @@ export function useChargeColForm({ onClose, selectedData, role, onPrint }) {
       amount_type: selectedData?.amount_type,
       charge_type: selectedData?.charge_type,
       full_name: selectedData?.full_name,
-      receipt_no:collectionValues?.receipt_no,
+      receipt_no: collectionValues?.receipt_no,
       charge_amount:
         selectedData?.charge_type === "Notice Charge" ||
         selectedData?.charge_type === "Incidental Charges"
@@ -88,7 +88,7 @@ export function useChargeColForm({ onClose, selectedData, role, onPrint }) {
       mode_of_payment: collectionValues?.mode_of_payment,
       charge_paid_date: collectionValues?.charge_paid_date,
       ...(["NEFT", "Client Transfer", "Cheque"].includes(
-        collectionValues?.mode_of_payment
+        collectionValues?.mode_of_payment,
       ) && {
         payment_type: {
           deposit_bank: collectionValues.payment_type.deposit_bank,
@@ -111,7 +111,7 @@ export function useChargeColForm({ onClose, selectedData, role, onPrint }) {
       cashier_comment: collectionValues.cashier_comment,
     };
     const chargeFields = ["NEFT", "Client Transfer", "Cheque"].includes(
-      collectionValues?.mode_of_payment
+      collectionValues?.mode_of_payment,
     )
       ? {
           "payment_type.deposit_bank":
@@ -144,9 +144,10 @@ export function useChargeColForm({ onClose, selectedData, role, onPrint }) {
             : "markPaymentChargeAsPaid",
           params: {
             applicant_id: selectedData?.applicant_id,
+            ...(isIndividual && { id: selectedData?.id }),
           },
           data: payload,
-        })
+        }),
       );
       if (response.payload.data.status === 200) {
         onClose();
@@ -176,7 +177,7 @@ export function useChargeColForm({ onClose, selectedData, role, onPrint }) {
             receipt_no: selectedData?.receipt_no,
           },
           data: payload,
-        })
+        }),
       );
       if (response.payload.data.status === 200) {
         onClose();
@@ -195,12 +196,21 @@ export function useChargeColForm({ onClose, selectedData, role, onPrint }) {
     setCollectionValues(initialChargeColDetails);
     setErrorValidation({});
   };
+
+  const isEmpty = (val) =>
+    !val ||
+    (typeof val === "string" && val.trim() === "") ||
+    (Array.isArray(val) && val.length === 0);
+
+  const hasReceipt = !isEmpty(selectedData?.receipt_no);
+
+  // ================= HANDLE SUBMIT =================
   let handleSubmit;
 
-  if (!selectedData?.receipt_no && role === "Cashier-Collection") {
+  if (!hasReceipt && role === "Cashier-Collection") {
     handleSubmit = handleChargeCollection;
   } else if (
-    selectedData?.receipt_no &&
+    hasReceipt &&
     (isIndividual
       ? !selectedData?.indiv_charge_approval
       : !selectedData?.payment_charge_approval) &&
@@ -208,7 +218,7 @@ export function useChargeColForm({ onClose, selectedData, role, onPrint }) {
   ) {
     handleSubmit = onApproveChargeCol;
   } else if (
-    selectedData?.receipt_no &&
+    hasReceipt &&
     (role === "Cashier-Collection" || role === "Senior Manager-Individual")
   ) {
     handleSubmit = () =>
@@ -219,23 +229,25 @@ export function useChargeColForm({ onClose, selectedData, role, onPrint }) {
     handleSubmit = null;
   }
 
+  // ================= ACTION LABEL =================
   let actionLabel;
+
   if (
-    !selectedData?.receipt_no &&
+    !hasReceipt &&
     role === "Cashier-Collection" &&
     pathname === "/collection/dues"
   ) {
     actionLabel = "Collect";
   } else if (
-    selectedData?.receipt_no &&
+    hasReceipt &&
     pathname === "/collection/paid" &&
     (isIndividual
       ? !selectedData?.indiv_charge_approval
       : !selectedData?.payment_charge_approval) &&
-    role === "Senior Manager-Individual" 
+    role === "Senior Manager-Individual"
   ) {
     actionLabel = "Approve";
-  } else if (selectedData?.receipt_no) {
+  } else if (hasReceipt) {
     actionLabel = "Print";
   } else {
     actionLabel = null;

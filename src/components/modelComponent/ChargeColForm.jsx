@@ -18,6 +18,7 @@ const ChargeColForm = ({
   errors,
   bankDetails,
 }) => {
+ 
   const chargeAmt = JSON.parse(selectedData?.charge_values || "{}");
   const advocateFees =
     chargeAmt?.arbitration_fee +

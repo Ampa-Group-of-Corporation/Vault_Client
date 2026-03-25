@@ -4,6 +4,7 @@ import { Box, Checkbox, Grid } from "@mui/material";
 import TextAreaComponent from "../TextAreaComponent";
 import TouchButton from "../Buttons/TouchButton";
 import { useLocation } from "react-router-dom";
+import DateComponent from "../DateComponent";
 
 const ChargeForm = ({
   values,
@@ -98,6 +99,29 @@ const ChargeForm = ({
                 errors.charge_type ? "Charge Type is Required *" : ""
               }
             />
+          </Grid>
+          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+            <DateComponent
+              label={"Created Date"}
+              name={"charge_created_date"}
+              value={values.charge_created_date || selectedData?.[2]?.createdAt}
+              onChange={onChange}
+            />
+            {errors.charge_created_date && (
+              <span
+                style={{
+                  color: "#f3de05",
+                  margin: 0,
+                  letterSpacing: 1.5,
+                  fontSize: 10,
+                  fontWeight: 600,
+                  fontFamily: "Garet",
+                  lineHeight: 1,
+                }}
+              >
+                Created Date is Required *
+              </span>
+            )}
           </Grid>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
             {(values.charge_type === "Suit Charge" ||
@@ -213,13 +237,13 @@ const ChargeForm = ({
                     values.basic_amt ||
                       (selectedData?.[2]?.charge_type === "Suit Charge"
                         ? chargeValues?.paper_publication_fee?.basic_amt
-                        : chargeValues?.basic_amt)
+                        : chargeValues?.basic_amt),
                   ) +
                   Number(
                     values.gst_amt ||
                       (selectedData?.[2]?.charge_type === "Suit Charge"
                         ? chargeValues?.paper_publication_fee?.gst_amt
-                        : chargeValues?.gst_amt)
+                        : chargeValues?.gst_amt),
                   )
                 }
                 disabled

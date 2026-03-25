@@ -54,6 +54,7 @@ export function useMDApprovalForm({
   };
 
   const handleForwardToCeo = async () => {
+    console.log("click....");
     const payload = {
       ...(label === "Payment"
         ? { payment_consent: approvalValues?.payment_consent }
@@ -65,6 +66,7 @@ export function useMDApprovalForm({
     const { isValid, errorValidation } = Helpers.validateAllFields(payload);
     if (!isValid) {
       setErrorValidation(errorValidation);
+      console.log(errorValidation,"errorValidation");
       return;
     }
     const resourceType =

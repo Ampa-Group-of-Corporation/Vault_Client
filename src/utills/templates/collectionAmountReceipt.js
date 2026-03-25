@@ -3,7 +3,6 @@ import Helpers from "../Helpers";
 
 export const collectionReceiptPDF = async (sampleData, option = {}) => {
   const { type, roc_no } = option;
-  console.log(roc_no,option,"pso details...");
   const chargeAmt = JSON.parse(sampleData?.charge_values || "{}");
   const advocateFees =
     chargeAmt?.arbitration_fee +

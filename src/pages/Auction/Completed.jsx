@@ -16,6 +16,8 @@ import { IoIosArrowBack } from "react-icons/io";
 import Helpers from "../../utills/Helpers";
 import TouchButton from "../../components/Buttons/TouchButton";
 import TooltipHover from "../../utills/Tooltip";
+import { useSelector } from "react-redux";
+import { getResourceCode } from "../../redux/resourceSlice";
 
 const Completed = () => {
   const [allAuctions, setAllAuctions] = useState([]);
@@ -27,6 +29,9 @@ const Completed = () => {
   const [winnerDetails, setWinnerdetails] = useState([]);
   const [getAllParticipants, setGetAllParticipants] = useState([]);
   const [rejectedParticipants, setRejectedParticipants] = useState([]);
+  const getAllGroups = useSelector((state) =>
+    getResourceCode(state, "getGroups"),
+  );
   const gridRef = React.useRef();
 
   const getAllChits = async () => {
@@ -215,6 +220,8 @@ const Completed = () => {
     setCurrentPage(1);
     handleCurrentRowPage(newRowsPerPage);
   };
+
+  console.log(selectedAuctionWinner, "selectedAuctionWinner");
 
   const auction_details_arr = [
     {

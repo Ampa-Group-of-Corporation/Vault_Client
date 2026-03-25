@@ -25,6 +25,15 @@ export default function PendingList({ selectedData }) {
   const getPaymentForm = useSelector((state) =>
     getResourceCode(state, "getAllPaymentConsent"),
   );
+  const applications = useSelector((state) =>
+    getResourceCode(state, "getAllApplications"),
+  );
+
+  useEffect(() => {
+    if (!applications) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
+    }
+  }, [dispatch, applications]);
 
   const dataHeading = [
     { id: 1, head: "applicant_id" },
@@ -36,9 +45,7 @@ export default function PendingList({ selectedData }) {
     {
       id: 3,
       head: "agent_name",
-      transform: (e) => (
-        e?.toString().trim() ? e : "—"
-      ),
+      transform: (e) => (e?.toString().trim() ? e : "—"),
     },
     { id: 4, head: "branch" },
     { id: 5, head: "chit_id" },
@@ -204,7 +211,7 @@ export default function PendingList({ selectedData }) {
             key={open ? "open" : "closed"}
             onClose={handleClose}
             width={"650px"}
-            selectedData={[selectedSeries, selected]}
+            selectedData={[selectedSeries, selected, applications]}
           />
         )}
       </Grid>

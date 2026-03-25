@@ -1,5 +1,7 @@
 // generateOrdinaryTenderAuction.js
 
+import moment from "moment";
+
 const formatDate = (value) => {
   if (!value) return "-";
   const date = new Date(value);
@@ -33,15 +35,23 @@ export const generateOrdinaryTenderAuction = (data, formData) => {
   const applicant = data?.applicant_details || {};
   const participants = data?.participants || [];
   const nextInstalment = data?.next_installment_amount || 0;
-  const previousAuction = data?.previous_auction || {};
-
+  const previousAuction = data?.previousWinner || {};
+  const bidRange = group.bid_range || "0-30";
+  const minPercentage = Number(bidRange.split("-")[0]);
+  const calculatedValue = Number(group.amount * minPercentage) / 100;
+  const previousAuctionDate = moment(data?.current_auction?.auction_date)
+    .subtract(30, "days")
+    .format("DD-MM-YYYY");
+  const formatMFC = (num) => {
+    const value = Math.abs(Number(num));
+    return `MFC-${value.toString().padStart(2, "0")}`;
+  };
   const chitId = formData?.chit_id || "-";
   const auctionNo = formData?.auction_no || "-";
 
   const auctionDate = formatDate(winner.auction_date);
   const nextAuctionDate = formatDate(nextAuction.auction_date);
   const prevAuctionDate = formatDate(previousAuction.auction_date);
-  const prevPaidDate = formatDate(previousAuction.paid_date);
 
   // ✅ Sort - winner first, then by bid_amount descending
   const sorted = [...participants].sort((a, b) => {
@@ -232,7 +242,7 @@ export const generateOrdinaryTenderAuction = (data, formData) => {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      margin-top: 25rem;
+      margin-top: auto;
     }
     .next-auc-txt   { font-size: 11px; line-height: 1.6; flex: 1; }
     .next-auc-txt b { font-weight: bold; }
@@ -337,7 +347,7 @@ export const generateOrdinaryTenderAuction = (data, formData) => {
 
   <!-- SI.Nos -->
   <p class="si-line">
-    <b>SI.Nos :______</b> are invalidated, as ___________________________________________________________________.
+    <b>SI.Nos :______ are invalidated, as ___________________________________________________________________.</b>
   </p>
 
   <!-- Dividend Assessment Memo -->
@@ -453,45 +463,75 @@ Subscriber</span>
 
   <!-- ══════════ PAGE 2 ══════════ -->
   <div class="page-break">
+    ${
+      auctionNo == 2
+        ? `
     <p class="p2-text">
       The prize amount of
-      <b>Rs.${
+      <b>Rs.${formatAmount(group.amount - calculatedValue)}/-</b>
+      in the auction No.<b>1</b>
+      held on <b>${previousAuctionDate}</b>
+      was paid to the subscriber Sri
+      <b>The Foreman and Managing Director</b>
+      Chit No.<b>${formatMFC(group.duration)}</b>
+      of <b>Mayiladuturai Head Office</b>
+      on <b>_____________</b>
+    </p>
+  `
+        : `<p class="p2-text">
+    The prize amount of
+    <b>
+      Rs.${
         previousAuction.prize_amount
           ? formatAmount(previousAuction.prize_amount) + "/-"
           : '<span class="blank-s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>'
-      }</b>
-      in the auction No.<b>${
+      }
+    </b>
+ 
+    in the auction No.<b>
+      ${
         previousAuction.auction_no ||
         '<span class="blank-s">&nbsp;&nbsp;&nbsp;&nbsp;</span>'
-      }</b>
-      held on <b>${
+      }
+    </b>
+ 
+    held on <b>
+      ${
         prevAuctionDate !== "-"
           ? prevAuctionDate
           : '<span class="blank-s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>'
-      }</b>
-      was paid to the subscriber Sri
-      <b>${
-        previousAuction.subscriber_name ||
+      }
+    </b>
+ 
+    was paid to the subscriber Sri
+    <b>
+      ${
+        previousAuction.full_name ||
         '<span class="blank-l">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>'
-      }</b>
-      Chit No.<b>${
-        previousAuction.chit_no ||
+      }
+    </b>
+ 
+    Chit No.<b>
+      ${
+        previousAuction.lot_no ||
         '<span class="blank-s">&nbsp;&nbsp;&nbsp;&nbsp;</span>'
-      }</b>
-      of <b>${
+      }
+    </b>
+ 
+    of <b>
+      ${
         previousAuction.branch ||
         '<span class="blank-s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>'
-      }</b>
-      on <b>${
-        prevPaidDate !== "-"
-          ? prevPaidDate
-          : '<span class="blank-s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>'
-      }</b>
-    </p>
+      }
+    </b>
+ 
+    on <b>_____________</b>
+  </p>`
+    }
+ 
   </div>
 
 </body>
 </html>
   `;
 };
- 

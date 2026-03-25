@@ -100,7 +100,6 @@ const ModalComponent = ({
   });
   const dividendForm = useDividendForm({
     onClose,
-    role,
     selectedData,
   });
   const chargeForm = useChargeForm({
@@ -115,6 +114,7 @@ const ModalComponent = ({
     selectedData,
     setShowForm,
     role,
+    update
   });
   const mdApprovalForm = useMDApprovalForm({
     onClose,
@@ -122,7 +122,7 @@ const ModalComponent = ({
     setShowForm,
     label,
   });
-  const brsForm = useBRSForm({ onClose, selectedData, role, onPrint });
+  const brsForm = useBRSForm({ onClose, selectedData, role, onPrint, applications });
   const chargeColForm = useChargeColForm({
     onClose,
     selectedData,
@@ -193,10 +193,6 @@ const ModalComponent = ({
     "https://res.cloudinary.com/djceg0ozc/image/upload/v1726732326/gbhpfnaew18drqqnno4j.png",
   ];
 
-  const selectedBranch = applications?.find(
-    (item) => item.applicant_id === selectedData?.applicant_id,
-  )?.branch;
-
   let content = null;
 
   if (selectedProp === "seriesCretion") {
@@ -244,14 +240,23 @@ const ModalComponent = ({
         removalData={suitRemovalForm.removalData}
         errors={suitRemovalForm.errorValidation}
         onFileChange={suitRemovalForm.handleFileChange}
+        bankDetails={bankingList}
+        setShowForm={setShowForm}
+        update={update}
       />
     );
   } else if (selectedProp === "DividendCreation") {
     content = (
       <DividendModalForm
         values={dividendForm.dividendQuery}
+        onFileChange={dividendForm.handleFileChange}
+        onChange={dividendForm.handleDividentChange}
+        onSubmit={dividendForm.handleGrandDivident}
+        onCancel={dividendForm.handleResetDivident}
+        errors={dividendForm.errorValidation}
         role={role}
         customHeight={customHeight}
+        selectedData={selectedData}
       />
     );
   } else if (selectedProp === "auction_winner_details") {
@@ -304,9 +309,9 @@ const ModalComponent = ({
         onSubmit={brsForm.handleSubmit}
         onCancel={brsForm.handleCancel}
         label={brsForm.actionLabel}
-        selectedBranch={selectedBranch}
         customHeight={customHeight}
         selectedData={selectedData}
+        selectedBranch={applications}
         dropDownData={dropDownData}
         errors={brsForm.errorValidation}
         print={onPrint}

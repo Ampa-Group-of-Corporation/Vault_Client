@@ -16,6 +16,7 @@ import {
   Box,
   Grid,
   useTheme,
+  Checkbox,
 } from "@mui/material";
 import Loader from "./loader/Loader";
 import DropDown from "./DropDown";
@@ -61,6 +62,7 @@ const TableComponent = ({
 }) => {
   const [currentPage, setCurrentPage] = React.useState(1);
   const [rowsPerPage, setRowsPerPage] = React.useState(5);
+  const [disabledCheck, setDisabledCheck] = React.useState(null);
   const [sortConfig, setSortConfig] = React.useState({
     key: "",
     direction: sort ? sort : "asc",
@@ -501,11 +503,6 @@ const TableComponent = ({
                             >
                               {checkBox && (
                                 <CheckBoxComponent
-                                  // sx={{
-                                  //   color: "#fff",
-                                  //   position: "relative",
-                                  //   left: "1rem",
-                                  // }}
                                   style={{
                                     color:
                                       theme.palette.mode === "#f0f8ff"
@@ -657,57 +654,33 @@ const TableComponent = ({
                                   alignItems: "center",
                                 }}
                               >
-                                {/* {checkBox && (
-                                  <CheckBoxComponent
-                                    sx={{ color: "#fff" }}
-                                    // checked={
-                                    //   selected.includes(row[checkString])
-                                    //   // ||
-                                    //   // result.includes(row[checkString])
-                                    // }
-                                    checked={
-                                      getCheckboxProps
-                                        ? getCheckboxProps(row).checked
-                                        : selected.includes(row[checkString])
-                                    }
-                                    onChange={() =>
-                                      handleSelectRow(row, row[checkString])
-                                    }
-                                    onClick={(e) => e.stopPropagation()}
-                                    disabled={allFinalApprovals}
-                                    index={rowIndex}
-                                  />
-                                )} */}
                                 {checkBox && (
-                                  <CheckBoxComponent
-                                    sx={{ color: "#fff" }}
+                                  <Checkbox
+                                    sx={{
+                                      color: "#fff",
+                                      "&.Mui-checked": {
+                                        color: "#fff",
+                                      },
+                                    }}
                                     checked={
-                                      // 1️⃣ First priority → if getCheckboxProps gives checked explicitly (ByLot case)
                                       getCheckboxProps?.(row)?.checked !==
                                       undefined
                                         ? getCheckboxProps(row).checked
-                                        : // 2️⃣ Otherwise use parent checkedArray
-                                          arr.includes(row[checkString]) ||
+                                        : arr.includes(row[checkString]) ||
                                           selected.includes(row[checkString])
                                     }
-                                    // onChange={() =>
-                                    //   !arr.includes(row[checkString]) &&
-                                    //   handleSelectRow(row, row[checkString])
-                                    // }
                                     onChange={() => {
-                                      const props = getCheckboxProps?.(row);
-                                      if (props?.disabled) return;
                                       if (!arr.includes(row[checkString])) {
                                         handleSelectRow(row, row[checkString]);
                                       }
                                     }}
                                     onClick={(e) => e.stopPropagation()}
                                     disabled={
-                                      // Disabled if parent says so
-                                      getCheckboxProps?.(row)?.disabled ||
-                                      allFinalApprovals
+                                      row.installment_dues?.[0]
+                                        ?.ins_final_approval === false ||
+                                      getCheckboxProps?.(row)?.disabled
                                     }
-                                    index={rowIndex}
+                                    disableRipple
                                   />
                                 )}
                               </div>

@@ -15,9 +15,10 @@ import { IoIosArrowBack } from "react-icons/io";
 
 const InstallmentDividend = () => {
   const [filteredChitIds, setFilteredChitIds] = useState("");
-  const [filteredStatus, setFilteredStatus] = useState("");
+  const [filteredStatus, setFilteredStatus] = useState("Revoked Dividend");
   const loadingRedux = useSelector((state) => state.resource.loading);
   const [modelCreation, setModelCreation] = useState(false);
+  const [selectedRowData, setSelectedRowData] = useState(null);
   const gridRef = React.useRef();
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -63,6 +64,7 @@ const InstallmentDividend = () => {
   });
 
   const filteredRows = rowsWithStatus.filter((row) => {
+    console.log(filteredStatus, "filteredStatus");
     let chitMatch = true;
     let statusMatch = true;
 
@@ -71,11 +73,11 @@ const InstallmentDividend = () => {
     }
 
     if (filteredStatus) {
-      if (Number(filteredStatus) === 1) {
+      if (filteredStatus === "Revoked Dividend") {
         statusMatch = row.dividend_revoked === true;
       }
 
-      if (Number(filteredStatus) === 2) {
+      if (filteredStatus === "Granted Dividend") {
         statusMatch = row.dividend_granted_back === true;
       }
     }
@@ -93,19 +95,25 @@ const InstallmentDividend = () => {
     }
   }, [dispatch, getAllDividends]);
 
-  const handleModalOpen = () => {
+  const handleModalOpen = (e) => {
     setModelCreation(true);
+    setSelectedRowData(e);
   };
+
   const handleonCloseModal = () => {
     setModelCreation(false);
   };
+
   const handleBack = () => {
     navigate(-1);
   };
+
   const handleReset = () => {
-    setFilteredStatus("");
+    setFilteredStatus("Revoked Dividend");
     setFilteredChitIds("");
   };
+
+  console.log(selectedRowData, "selectedRowData");
 
   return (
     <div className="scroll-to-top" ref={gridRef}>
@@ -168,6 +176,7 @@ const InstallmentDividend = () => {
             key={modelCreation ? "open" : "closed"}
             open={modelCreation}
             onClose={handleonCloseModal}
+            selectedData={selectedRowData}
             selectedProp="DividendCreation"
             width={"600px"}
             height={"370px"}
@@ -179,4 +188,3 @@ const InstallmentDividend = () => {
 };
 
 export default InstallmentDividend;
- 

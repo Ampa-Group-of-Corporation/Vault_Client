@@ -49,6 +49,7 @@ const InputComponent = ({
   errorMessage,
   numericspl,
   range,
+  isSplLetter
 }) => {
   const [isvisible, setIsVisible] = useState(false);
   const [localError, setLocalError] = useState(null);
@@ -171,6 +172,10 @@ const InputComponent = ({
 
     if (letter) {
       value = value?.replace(/[^a-zA-Z\s\.\,\-\']/g, "");
+    }
+
+    if (isSplLetter) {
+      value = value?.replace(/[^a-zA-Z\s&]/g, "");
     }
 
     if (pan) {

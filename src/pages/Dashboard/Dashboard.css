@@ -85,7 +85,11 @@ html::-webkit-scrollbar-thumb {
   } */
 
 .mobile-menu {
-  height: 80vh;
+  height: 67.5vh;
+  overflow-y: scroll;
+}
+.mobile-menu::-webkit-scrollbar {
+  width: 0;
 }
 
 main .menu:hover,

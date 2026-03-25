@@ -15,6 +15,9 @@ import generateSubscriberAddressList from "./SubscribersAddressList.js";
 import { ledgerReceiptPDF } from "../../utills/templates/ledgerReceipt.js";
 import { generateOrdinaryTenderAuction } from "./OrdinaryTenderAuction.js";
 import html2pdf from "html2pdf.js";
+import { generateIndividualLedgerExcel } from "./IndividualLedgerExcel.js";
+import { generateOrdinaryTenderAuctionExcel } from "./OrdinaryTenderAuctionExcel.js";
+import { generatePassbookExcel } from "./PassbookExcel.js";
 
 class ReportAPI {
   static async generateReport(
@@ -1208,31 +1211,10 @@ class ReportAPI {
       }
 
       if (exportType === "XLS") {
-        const result = await this.generatePassbookExcel(json.data, formData);
-
-        if (!result) {
-          return {
-            success: false,
-            error: "Failed to generate Excel file",
-          };
-        }
-
-        return result;
+        return await generatePassbookExcel(json.data, formData);
       }
-
-      return {
-        success: false,
-        error: `Unsupported export type: ${exportType}`,
-      };
     } catch (error) {
       console.error("Passbook Report Error:", error);
-
-      return {
-        success: false,
-        error:
-          error.message ||
-          "An unexpected error occurred while generating the report",
-      };
     }
   }
   static async generatePassbookExcel(data, formData) {
@@ -1294,11 +1276,12 @@ class ReportAPI {
 
       params.append("chit_id", formData.chit_id);
       params.append("lot_no", formData.lot_no);
-      params.append("export_type", exportType === "PDF" ? "pdf" : "excel");
+      params.append("full_name", formData.full_name);
 
       const url = `${baseUrl}/individualLedger?${params.toString()}`;
 
       const response = await fetch(url);
+      console.log(response, "response");
       if (!response.ok) {
         return {
           success: false,
@@ -1314,36 +1297,36 @@ class ReportAPI {
         };
       }
 
-      // let getSubData = json.Entry_section.filter(
-      //   (data) =>
-      //     data.amount_type == "SUB" &&
-      //     data.ins_no !== 0 &&
-      //     data.ins_paid == "paid",
-      // ).sort((a, b) => a.ins_no - b.ins_no);
-      // let getDivData = json.Entry_section.filter(
-      //   (data) => data.amount_type == "DIV",
-      // );
-      // let getPrizeData = json.Entry_section.filter(
-      //   (data) => data.amount_type == "PRIZE AMOUNT PAID (MC to FD)",
-      // );
+      let getSubData = json.Entry_section?.filter(
+        (data) =>
+          data.amount_type == "SUB" &&
+          data.ins_no !== 0 &&
+          data.ins_paid == "paid",
+      ).sort((a, b) => a.ins_no - b.ins_no);
+      let getDivData = json.Entry_section?.filter(
+        (data) => data.amount_type == "DIV",
+      );
+      let getPrizeData = json.Entry_section?.filter(
+        (data) => data.amount_type == "PRIZE AMOUNT PAID (MC to FD)",
+      );
 
-      // let formatData = [];
-      // getSubData.forEach((insData) => {
-      //   let checkDivIns = getDivData.filter(
-      //     (data) => data.auction_no == insData.ins_no,
-      //   );
-      //   let checkPrizeData = getPrizeData.filter(
-      //     (data) => data.auction_no == insData.ins_no,
-      //   );
-      //   formatData.push(insData);
-      //   if (checkDivIns?.length !== 0) {
-      //     formatData.push(checkDivIns[0]);
-      //   }
-      //   if (checkPrizeData?.length !== 0) {
-      //     formatData.push(checkPrizeData[0]);
-      //   }
-      // });
-      // json.Entry_section = formatData;
+      let formatData = [];
+      getSubData?.forEach((insData) => {
+        let checkDivIns = getDivData?.filter(
+          (data) => data.auction_no == insData.ins_no,
+        );
+        let checkPrizeData = getPrizeData?.filter(
+          (data) => data.auction_no == insData.ins_no,
+        );
+        formatData.push(insData);
+        if (checkDivIns?.length !== 0) {
+          formatData.push(checkDivIns[0]);
+        }
+        if (checkPrizeData?.length !== 0) {
+          formatData.push(checkPrizeData[0]);
+        }
+      });
+      json.Entry_section = formatData;
 
       // ================= PDF EXPORT =================
       if (exportType === "PDF") {
@@ -1385,13 +1368,9 @@ class ReportAPI {
         };
       }
       // ================= EXCEL EXPORT =================
-      // if (exportType === "XLS") {
-      //   return await this.generateIndividualLedgerExcel(
-      //     ledgerData.transactions || [],
-      //     formData,
-      //   );
-      // }
-
+      if (exportType === "XLS") {
+        return await generateIndividualLedgerExcel(json, formData);
+      }
       return {
         success: false,
         error: "Unsupported export type",
@@ -1401,68 +1380,6 @@ class ReportAPI {
       return {
         success: false,
         error: error.message || "Failed to generate report",
-      };
-    }
-  }
-  static async generateIndividualLedgerExcel(transactions, formData) {
-    try {
-      const fmtDate = (d) => {
-        if (!d) return "-";
-        try {
-          const dt = new Date(d);
-          if (isNaN(dt)) return d;
-          return dt.toLocaleDateString("en-GB");
-        } catch {
-          return d;
-        }
-      };
-
-      const wsData = [
-        [
-          "Date",
-          "Installment No",
-          "Account",
-          "Amount Paid",
-          "Subscription",
-          "Dividend Due",
-          "Amount Received",
-          "Total",
-          "Receipt No",
-          "Date of Realisation",
-          "Day Book No",
-          "Remarks",
-        ],
-        ...transactions.map((txn) => [
-          fmtDate(txn.date),
-          txn.installmentNo || txn.no || "-",
-          txn.account || "-",
-          txn.amountPaid || txn.interest || "0",
-          txn.subscriptionAmount || txn.subscription || "0",
-          txn.dividendDue || txn.dividend || "0",
-          txn.amountReceivedBack || txn.received || "0",
-          txn.total || "0",
-          txn.receiptNo || txn.voucher || "-",
-          fmtDate(txn.dateOfRealisation || txn.date),
-          txn.dayBookNo || txn.balance || "-",
-          txn.remarks || "-",
-        ]),
-      ];
-
-      const sheet = XLSX.utils.aoa_to_sheet(wsData);
-      const book = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(book, sheet, "Individual Ledger");
-
-      XLSX.writeFile(
-        book,
-        `Individual_Ledger_${formData.chit_id}_${formData.applicant_id}.xlsx`,
-      );
-
-      return { success: true };
-    } catch (error) {
-      console.error("Excel generation error:", error);
-      return {
-        success: false,
-        error: error.message,
       };
     }
   }
@@ -1614,114 +1531,10 @@ class ReportAPI {
       }
 
       if (exportType === "XLS") {
-        return await this.generateOrdinaryTenderAuctionExcel(
-          json.data,
-          formData,
-        );
+        return await generateOrdinaryTenderAuctionExcel(json, formData);
       }
     } catch (error) {
       console.error("Ordinary Tender Auction Report error:", error);
-      return { success: false, error: error.message };
-    }
-  }
-  static async generateOrdinaryTenderAuctionExcel(data, formData) {
-    try {
-      const participants = data?.tenders || [];
-      const group = data?.group || {};
-      const auction = data?.auction || {};
-      const dividend = data?.dividend || {};
-
-      const rows = participants.map((p, i) => ({
-        "S.No": i + 1,
-        "C.No": p.lot_no || p.c_no || "-",
-        Name: p.full_name || p.subscriber_name || "-",
-        Branch: p.branch || "-",
-        "Discount Rs.": p.bid_amount || "0",
-        Winner: p.is_winner ? "Yes" : "No",
-      }));
-
-      const summaryRows = [
-        {},
-        {
-          "S.No": "Prize Amount",
-          "C.No": "",
-          Name: "",
-          Branch: "Rs.",
-          "Discount Rs.": auction.prize_amount || 0,
-        },
-        {
-          "S.No": "Commission",
-          "C.No": "Rs.",
-          Name: "",
-          Branch: "",
-          "Discount Rs.": dividend.commission || 0,
-        },
-        {
-          "S.No": "Dividend",
-          "C.No": "Rs.",
-          Name: "",
-          Branch: "",
-          "Discount Rs.": dividend.dividend || 0,
-        },
-        {
-          "S.No": "Round Off A/C",
-          "C.No": "Rs.",
-          Name: "",
-          Branch: "",
-          "Discount Rs.": dividend.round_off || 0,
-        },
-        {
-          "S.No": "Discount",
-          "C.No": "",
-          Name: "",
-          Branch: "Rs.",
-          "Discount Rs.": auction.discount || 0,
-        },
-        {
-          "S.No": "Auction Amount",
-          "C.No": "",
-          Name: "",
-          Branch: "Rs.",
-          "Discount Rs.": group.amount || 0,
-        },
-        {},
-        {
-          "S.No": "Dividend Distributable",
-          "C.No": "Rs.",
-          Name: "",
-          Branch: "",
-          "Discount Rs.": dividend.dividend_distributable || 0,
-        },
-        {
-          "S.No": "Dividend for each Subscriber",
-          "C.No": "Rs.",
-          Name: "",
-          Branch: "",
-          "Discount Rs.": dividend.dividend_per_subscriber || 0,
-        },
-      ];
-
-      const allRows = [...rows, ...summaryRows];
-      const headers = Object.keys(allRows[0] || {});
-
-      const csvContent = [
-        headers.join(","),
-        ...allRows.map((row) =>
-          headers.map((h) => `"${row[h] ?? ""}"`).join(","),
-        ),
-      ].join("\n");
-
-      const blob = new Blob([csvContent], { type: "text/csv" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `OrdinaryTenderAuction_${formData.chit_id || "report"}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-
-      return { success: true, type: "file" };
-    } catch (error) {
-      console.error("Excel generation error:", error);
       return { success: false, error: error.message };
     }
   }

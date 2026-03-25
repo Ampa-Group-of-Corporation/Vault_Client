@@ -56,8 +56,10 @@ const suitRecoveryRoute = [
     submenu: [
       { id: 50, route: "/suit/recovery", text: "Suit & Recovery" },
       { id: 51, route: "/suit/removal", text: "Removal" },
+      { id: 72, route: "/suit/removal/payment", text: "Removal Payment" },
       { id: 71, route: "/individual/charge", text: "Charge" },
       { id: 72, route: "/individual/dividend", text: "Dividend" },
+      
     ],
   },
 ];
@@ -170,6 +172,7 @@ const roleToRouteMap = {
       ...developmentRoute,
       ...collectionRoute,
       ...collectionPaymentRoute,
+      ...suitRecoveryRoute
       // ...individualRoute
     ],
   },

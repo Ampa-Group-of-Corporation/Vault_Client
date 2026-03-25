@@ -137,23 +137,26 @@ export function useSuitRemovalForm({
         );
 
         const duration =
-          filteredApplication?.installment_dues?.length === 0
-            ? 0
-            : filteredApplication?.installment_dues?.length - 1;
+          (filteredApplication?.installment_dues?.length || 0) -
+          (filteredApplication?.certain_app_fee === "yes" ? 1 : 0);
 
-        const latestPaidIns = filteredApplication?.installment_dues
-          ?.filter((item) => {
-            if (item?.ins_paid === "paid") {
-              const isTransferred = dropDownData[1]?.data?.data?.some(
-                (transferItem) =>
-                  transferItem.latest_paid_insNo === item.ins_no,
-              );
-              return !isTransferred;
-            }
-            return false;
-          })
-          ?.sort((a, b) => b.ins_no - a.ins_no)
-          ?.shift();
+        const latestPaidIns =
+          filteredApplication?.installment_dues
+            ?.filter((item) => {
+              if (item?.ins_paid === "paid") {
+                const isTransferred = dropDownData[1]?.data?.data?.some(
+                  (transferItem) =>
+                    transferItem.latest_paid_insNo === item.ins_no,
+                );
+                return !isTransferred;
+              }
+              return false;
+            })
+            ?.sort((a, b) => b.ins_no - a.ins_no)
+            ?.shift() || 0;
+
+        const installment_num =
+          latestPaidIns == 0 ? latestPaidIns : latestPaidIns.ins_no;
 
         // ========== PENALTY CALCULATIONS ==========
 
@@ -166,9 +169,10 @@ export function useSuitRemovalForm({
         // 3. Penalty Charges = Penalty Amount + GST Penalty
         const penaltyCharges = penaltyAmount + gstPenalty;
 
-        const isSubscribtionFees = filteredApplication?.installment_dues?.find(
-          (item) => item.ins_no === 0,
-        ).ins_due;
+        const isSubscribtionFees =
+          filteredApplication?.installment_dues?.find(
+            (item) => item.ins_no === 0,
+          )?.ins_due || 0;
 
         // 4. Settlement Amount = Received Amount - Penalty Charges
         const settlementAmount =
@@ -183,7 +187,7 @@ export function useSuitRemovalForm({
           remaining_amount: remainingAmount,
           duration: duration,
           applicant_id: filteredApplication.applicant_id,
-          latest_paid_insNo: latestPaidIns?.ins_no,
+          latest_paid_insNo: installment_num,
           penalty_amount: penaltyAmount,
           gst_penalty: gstPenalty,
           penalty_charges: penaltyCharges,
@@ -214,15 +218,16 @@ export function useSuitRemovalForm({
       }
     }
   };
-
   const handleRemovalSubmit = async () => {
     const { removal_date, ...resetData } = removalQuery;
     const { isValid, errorValidation } = Helpers.validateAllFields(resetData);
     if (!isValid) {
       setErrorValidation(errorValidation);
+      console.log(errorValidation, "errovlidation");
       return;
     }
-    const finalData = Helpers.createFormData(removalQuery);
+
+    const finalData = Helpers.createFormData(resetData);
     try {
       const response = await dispatch(
         createDynamicResource({

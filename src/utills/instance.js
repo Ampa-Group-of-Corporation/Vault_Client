@@ -22,3 +22,16 @@ instance.interceptors.request.use(
 );
 
 export default instance;
+
+// import axios from "axios"
+ 
+// const baseUrl= process.env.REACT_APP_API_URL
+//  const instance=axios.create({
+//   baseURL:baseUrl,
+//   headers:{
+//     "Content-Type":"application/json",
+//     "ngrok-skip-browser-warning": "true",
+//   }
+// })
+ 
+// export default instance

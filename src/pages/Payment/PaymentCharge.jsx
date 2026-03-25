@@ -37,18 +37,18 @@ export default function PaymentCharge() {
   const gridRef = useRef();
 
   const paymentCharges = useSelector((state) =>
-    getResourceCode(state, "getAllPaymentCharges")
+    getResourceCode(state, "getAllPaymentCharges"),
   );
   const getAllChits = useSelector((state) =>
-    getResourceCode(state, "getAllChits")
+    getResourceCode(state, "getAllChits"),
   );
 
   const application = useSelector((state) =>
-    getResourceCode(state, "getAllApplications")
+    getResourceCode(state, "getAllApplications"),
   );
 
   const winnerList = useSelector((state) =>
-    getResourceCode(state, "allAuctionWinnerDetails")
+    getResourceCode(state, "allAuctionWinnerDetails"),
   );
 
   const dispatch = useDispatch();
@@ -120,7 +120,7 @@ export default function PaymentCharge() {
   useEffect(() => {
     if (!winnerList) {
       dispatch(
-        fetchDynamicResource({ resourceType: "allAuctionWinnerDetails" })
+        fetchDynamicResource({ resourceType: "allAuctionWinnerDetails" }),
       );
     }
   }, [dispatch, winnerList]);
@@ -134,7 +134,7 @@ export default function PaymentCharge() {
   const winnerChitsList = useMemo(() => {
     if (!getAllChits || !winnerList) return [];
     return getAllChits?.filter((chit) =>
-      winnerList?.some((winner) => winner.chit_id === chit.name)
+      winnerList?.some((winner) => winner.chit_id === chit.name),
     );
   }, [getAllChits, winnerList]);
 
@@ -170,9 +170,17 @@ export default function PaymentCharge() {
     },
     { id: 6, head: "charge_type" },
     { id: 7, head: "payment_charge_status", change: () => "Status" },
+    {
+      id: 8,
+      head: "createdAt",
+      transform: (e) => {
+        return moment(e).format("DD-MM-YYYY");
+      },
+    },
   ];
 
-  const paymentChargeList = paymentCharges?.data?.filter((item) => item.charge_type) || [];
+  const paymentChargeList =
+    paymentCharges?.data?.filter((item) => item.charge_type) || [];
   const applicationChitMatch = paymentChargeList?.filter((e) => {
     const chitIdMatch = filterState?.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())

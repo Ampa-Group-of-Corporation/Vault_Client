@@ -5,6 +5,7 @@ import {
 } from "../../redux/resourceSlice";
 import { useState } from "react";
 import Helpers from "../../utills/Helpers";
+import moment from "moment";
 
 export function useChargeForm({ applications, onClose, selectedData }) {
   const initialPaymentDetails = {
@@ -20,6 +21,7 @@ export function useChargeForm({ applications, onClose, selectedData }) {
     amount: "",
     arbitration_fee: "",
     advocate_fee: "",
+    charge_created_date:""
   };
 
   const [paymentValue, setpaymentValue] = useState(initialPaymentDetails);
@@ -124,6 +126,7 @@ export function useChargeForm({ applications, onClose, selectedData }) {
       full_name: removeName(paymentValue?.lot_no),
       amount_type: "Charges",
       comments: paymentValue.comments,
+      charge_created_date:moment(paymentValue?.charge_created_date).format("YYYY-MM-DD"),
       charge_type:
         paymentValue.charge_type === "P/V Advocate Charge"
           ? "Property Advocate Charges"
@@ -160,6 +163,7 @@ export function useChargeForm({ applications, onClose, selectedData }) {
       lot_no: paymentValue.lot_no,
       charge_type: paymentValue.charge_type,
       comments: paymentValue.comments,
+      charge_created_date:paymentValue?.charge_created_date
     };
 
     const chargeFields = isBasicCharge

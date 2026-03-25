@@ -3,36 +3,22 @@ import Helpers from "../../utills/Helpers";
 import {
   createDynamicResource,
   fetchDynamicResource,
-  getResourceCode,
 } from "../../redux/resourceSlice";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 
-export function useDividendForm({
-  onClose,
-  role,
-  applications,
-  selectedData,
-  onSubmit,
-  dropDownData,
-}) {
-  const initialSuitRemovalDetails = {
-    chit_id: "",
-    full_name: "",
-    amount: "",
-    received_amount: "",
-    remaining_amount: "",
-    applicant_id: "",
-    latest_paid_insNo: "",
-    duration: "",
-    lot_no: "",
-    removal_reason: "",
+export function useDividendForm({ onClose, selectedData }) {
+  const initialDividentDetails = {
+    chit_id: selectedData?.chit_id || "",
+    amount: selectedData?.ins_dividend || "",
+    ins_no: selectedData?.ins_no || "",
+    dividend_grant_date: "",
+    dividend_doc: "",
   };
-  const [removalQuery, setRemovalQuery] = useState(initialSuitRemovalDetails);
-  const [removalData, setRemovalData] = useState([]);
+  const [dividendQuery, setDividentQuery] = useState(initialDividentDetails);
   const [errorValidation, setErrorValidation] = useState({});
   const dispatch = useDispatch();
 
-  const handleRemovalChange = (e) => {
+  const handleDividentChange = (e) => {
     const { name, value } = e.target;
 
     setErrorValidation((prevErrors) => {
@@ -43,147 +29,81 @@ export function useDividendForm({
       return updatedErrors;
     });
 
-    setRemovalQuery((prev) => ({
+    setDividentQuery((prev) => ({
       ...prev,
       [name]: value,
     }));
+  };
 
-    if (name === "chit_id") {
-      const selectedChitId = value;
-      const filteredApplications = applications?.filter(
-        (application) =>
-          application.chit_id?.toLowerCase() ===
-            selectedChitId?.toLowerCase() &&
-          application.app_first_approval === true &&
-          application.app_final_approval === true
-      );
-
-      const applicantOptions = filteredApplications?.map(
-        (application, index) => ({
-          id: index,
-          name: `${application.full_name} (${application.lot_no})`,
-        })
-      );
-      setRemovalData(applicantOptions);
-      setRemovalQuery((prev) => ({
-        ...prev,
-        ...initialSuitRemovalDetails,
-        chit_id: selectedChitId,
+  const handleFileChange = (formType, key, file) => {
+    const updateState = (setStateFunction) => {
+      setStateFunction((prevData) => ({
+        ...prevData,
+        [key]: file || null,
       }));
-    }
+    };
 
-    if (name === "full_name") {
-      const selectedMember = removalData.find(
-        (member) => member.name === value
-      );
+    if (formType === "dividend_doc") {
+      updateState(setDividentQuery);
 
-      if (selectedMember) {
-        const filteredApplication = applications.find(
-          (application) =>
-            application.full_name === selectedMember.name.split(" (")[0] &&
-            application.lot_no ===
-              selectedMember.name.split(" (")[1]?.replace(")", "") &&
-            application.app_first_approval === true &&
-            application.app_final_approval === true
-        );
-
-        if (filteredApplication) {
-          const chitAmount = Helpers.convertValue(filteredApplication.chit_id);
-          const receivedAmount = filteredApplication?.installment_dues?.reduce(
-            (sum, item) =>
-              item.ins_paid === "paid"
-                ? sum + (Number(item.ins_due) || 0)
-                : sum,
-            0
-          );
-          const remainingAmount = chitAmount - receivedAmount;
-          const duration =
-            filteredApplication?.installment_dues?.length === 0
-              ? 0
-              : filteredApplication?.installment_dues?.length - 1;
-          const latestPaidIns = filteredApplication?.installment_dues
-            ?.filter((item) => {
-              if (item?.ins_paid === "paid") {
-                const isTransferred = dropDownData[1]?.data?.data?.some(
-                  (transferItem) =>
-                    transferItem.latest_paid_insNo === item.ins_no
-                );
-                return !isTransferred;
-              }
-              return false;
-            })
-            ?.sort((a, b) => b.ins_no - a.ins_no)
-            ?.shift();
-
-          setRemovalQuery((prev) => ({
-            ...prev,
-            full_name: value,
-            lot_no: filteredApplication.lot_no,
-            amount: chitAmount,
-            received_amount: receivedAmount,
-            remaining_amount: remainingAmount,
-            duration: duration,
-            applicant_id: filteredApplication.applicant_id,
-            latest_paid_insNo: latestPaidIns?.ins_no,
-          }));
-        }
+      if (file) {
+        setErrorValidation((prevErrors) => {
+          const updatedErrors = { ...prevErrors };
+          delete updatedErrors[key];
+          return updatedErrors;
+        });
       }
     }
   };
 
-  const handleRemovalSubmit = async () => {
+  const handleResetDivident = () => {
+    setDividentQuery(initialDividentDetails);
+    onClose();
+    setErrorValidation({});
+  };
+
+  const handleGrandDivident = async () => {
     const { isValid, errorValidation } =
-      Helpers.validateAllFields(removalQuery);
+      Helpers.validateAllFields(dividendQuery);
     if (!isValid) {
       setErrorValidation(errorValidation);
       return;
     }
+    const finalData = Helpers.createFormData(dividendQuery);
     try {
       const response = await dispatch(
         createDynamicResource({
-          resourceType: "removeApplication",
-          data: removalQuery,
-        })
+          resourceType: "grantDividend",
+          params: {
+            applicant_id: selectedData?.applicant_id,
+            chit_id: selectedData?.chit_id,
+            ins_no: selectedData?.ins_no,
+          },
+          data: finalData,
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }),
       );
-      if (response?.payload?.data?.status === 200) {
+      if (response.payload.data.status === 200) {
         await dispatch(
-          fetchDynamicResource({ resourceType: "getAllRemovedApplication" })
+          fetchDynamicResource({
+            resourceType: "getAllDividends",
+          }),
         );
-        setRemovalQuery({ chit_id: "", full_name: "" });
-        onClose(false);
+        handleResetDivident();
       }
     } catch (e) {
-      Helpers.notifyError(e);
+      console.log(e);
     }
   };
 
-  const handleFormSubmission = () => {
-    const isDevRole = [
-      "emp_id",
-      "Associates-Development",
-      "Assistant Manager-Development",
-      "General Manager-Development",
-      "Senior Manager-Development",
-    ].includes(role);
-
-    if (isDevRole && !selectedData?.chit_id) {
-      return handleRemovalSubmit();
-    } else {
-      return onSubmit();
-    }
-  };
-
-  const handleRemovalFormCancel = () => {
-    setRemovalQuery(initialSuitRemovalDetails);
-    onClose();
-    setErrorValidation({});
-  };
   return {
-    // dividendQuery,
-    removalData,
-    handleRemovalChange,
-    handleFormSubmission,
-    handleRemovalFormCancel,
+    dividendQuery,
     errorValidation,
+    handleResetDivident,
+    handleFileChange,
+    handleDividentChange,
+    handleGrandDivident,
   };
 }

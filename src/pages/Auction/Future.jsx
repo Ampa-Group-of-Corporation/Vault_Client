@@ -405,21 +405,14 @@ const Future = () => {
   };
 
   const isAuctionWinner = getAllParticipants?.some((item) => item.is_winner);
-  const iswinnerBidAmount = getAllParticipants?.find(
-    (item) => item.is_winner,
-  )?.bid_amount;
 
   const handleBidAmountChange = (e, index) => {
     const value = Number(e.target.value);
 
-    // if (
-    //   isAuctionWinner &&
-    //   role === "General Manager-Auction" &&
-    //   value > iswinnerBidAmount - 1
-    // ) {
-    //   toast.error(`Bid amount cannot be greater than ${iswinnerBidAmount}`);
-    //   return;
-    // }
+    if (role === "Senior Manager-Auction") {
+      toast.error(`Kindly contact the authorized members of your team.`);
+      return;
+    }
 
     const newParticipants = [...getAllParticipants];
     const newStyles = { ...style };
@@ -935,7 +928,6 @@ const Future = () => {
       return;
     }
     const ins_due = installmentRes?.[0]?.installment_dues?.[0]?.ins_due;
-
     const updatedParticipants = getAllParticipants.map((participant) => ({
       ...participant,
       min_bid_amount: bidAmounts.min_bid_amount,
@@ -1098,7 +1090,7 @@ const Future = () => {
             chit_id: isWinnerDetils?.chit_id,
           },
           data: isPayload,
-          successMessage:"Bid Amount Updated Successfully!"
+          successMessage: "Bid Amount Updated Successfully!",
         }),
       );
 
@@ -1110,9 +1102,9 @@ const Future = () => {
         await getAllAuctions();
 
         if (role === "Senior Manager-Auction") {
-           toast.success(
-          `${winner?.winner_details?.full_name} winner details updated!`,
-        );
+          toast.success(
+            `${winner?.winner_details?.full_name} winner details updated!`,
+          );
           const winner_id = winnerDetails?.find(
             (r) => r.applicant_id === winner?.winner_details?.applicant_id,
           )?.winner_id;
@@ -1812,7 +1804,7 @@ const Future = () => {
                   setSelectedRowData={setSelectedRowData}
                   selectedCheckRowData={selectedRowData}
                   checkString={"applicant_id"}
-                  checkBoxDisabled={auctionInstallmentSummary}
+                  checkBoxDisabled={fetchNonRejectedMembers}
                   getTotalPage={handleCurrentPage}
                   getTotalRowPage={handleCurrentRowPage}
                   onPageChange={handlePageChange}

@@ -244,24 +244,135 @@ class Helpers {
     return formData;
   }
   // validationMiddleware.js
+  // validateAllFields = (data) => {
+  //   let errorValidation = {};
+  //   let isValid = true;
+
+  //   Object.keys(data).forEach((field) => {
+  //     if (
+  //       data[field] === undefined ||
+  //       data[field] === null ||
+  //       data[field].toString().trim() === ""
+  //     ) {
+  //       errorValidation[field] = `${this.toCapitalize(field.replace(/_/g, " "))} is required*`;
+  //       isValid = false;
+  //     }
+  //   });
+  //   return { isValid, errorValidation };
+  // };
+
+  // validateAllFields = (data) => {
+  //   let errorValidation = {};
+  //   let isValid = true;
+
+  //   const validate = (obj, parentKey = "") => {
+  //     Object.keys(obj).forEach((key) => {
+  //       const value = obj[key];
+
+  //       // ✅ build full key (for nested fields)
+  //       const fieldName = parentKey ? `${parentKey}.${key}` : key;
+
+  //       // ✅ If object → recursive
+  //       if (
+  //         typeof value === "object" &&
+  //         value !== null &&
+  //         !Array.isArray(value)
+  //       ) {
+  //         validate(value, fieldName);
+  //       }
+  //       // ✅ If array
+  //       else if (Array.isArray(value)) {
+  //         if (value.length === 0) {
+  //           errorValidation[fieldName] =
+  //             `${this.toCapitalize(key.replace(/_/g, " "))} is required*`;
+  //           isValid = false;
+  //         }
+  //       }
+  //       // ✅ Normal field
+  //       else {
+  //         if (
+  //           value === undefined ||
+  //           value === null ||
+  //           value.toString().trim() === ""
+  //         ) {
+  //           errorValidation[fieldName] =
+  //             `${this.toCapitalize(key.replace(/_/g, " "))} is required*`;
+  //           isValid = false;
+  //         }
+  //       }
+  //     });
+  //   };
+
+  //   validate(data); // ✅ start recursion
+
+  //   return { isValid, errorValidation };
+  // };
+
   validateAllFields = (data) => {
     let errorValidation = {};
     let isValid = true;
 
-    Object.keys(data).forEach((field) => {
-      if (
-        data[field] === undefined ||
-        data[field] === null ||
-        data[field].toString().trim() === ""
-      ) {
-        errorValidation[field] = `${field.replace(/_/g, " ")} is required`;
-        isValid = false;
-      }
-    });
+    const formatLabel = (key) => this.toCapitalize(key.replace(/_/g, " "));
+
+    const validate = (obj, parentKey = "") => {
+      Object.keys(obj).forEach((key) => {
+        const value = obj[key];
+        const fieldName = parentKey ? `${parentKey}.${key}` : key;
+
+        // ✅ If object → recursive
+        if (
+          typeof value === "object" &&
+          value !== null &&
+          !Array.isArray(value)
+        ) {
+          validate(value, fieldName);
+        }
+
+        // ✅ If array
+        else if (Array.isArray(value)) {
+          if (value.length === 0) {
+            errorValidation[fieldName] = `${formatLabel(key)} is required*`;
+            isValid = false;
+          } else {
+            // 🔥 Validate each item inside array
+            value.forEach((item, index) => {
+              if (typeof item === "object" && item !== null) {
+                validate(item, `${fieldName}.${index}`);
+              } else {
+                // for primitive arrays
+                if (
+                  item === undefined ||
+                  item === null ||
+                  item.toString().trim() === ""
+                ) {
+                  errorValidation[`${fieldName}.${index}`] =
+                    `${formatLabel(key)} is required*`;
+                  isValid = false;
+                }
+              }
+            });
+          }
+        }
+
+        // ✅ Normal field
+        else {
+          if (
+            value === undefined ||
+            value === null ||
+            value.toString().trim() === ""
+          ) {
+            errorValidation[fieldName] = `${formatLabel(key)} is required*`;
+            isValid = false;
+          }
+        }
+      });
+    };
+
+    validate(data);
 
     return { isValid, errorValidation };
   };
-  
+
   formatLotId = (value) => {
     if (!value) return "";
 

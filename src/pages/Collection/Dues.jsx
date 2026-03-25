@@ -387,7 +387,6 @@ export default function Dues() {
   ];
   const commonCharges = [
     ...latestListHead,
-    { id: 2, head: "receipt_no" },
     { id: 2, head: "chit_id" },
     { id: 3, head: "lot_no" },
     { id: 4, head: "applicant_id" },
@@ -418,24 +417,28 @@ export default function Dues() {
     { id: 3, head: "chit_id" },
     { id: 4, head: "lot_no" },
     { id: 5, head: "full_name", change: () => "Member Name" },
-    { id: 6, head: "mode_of_payment", change: () => "Payment Mode" },
     {
-      id: 7,
-      head: "payment_type",
-      transform: (e) => e?.["cheque-trans_no"],
+      id: 6,
+      head: "cheque-trans_no",
+      transform: (e) => {
+        console.log(e, "cheque tarsntion num");
+        return e;
+      },
       change: () => "Cheque Number",
     },
     {
-      id: 9,
-      head: "payment_type",
-      transform: (e) => e?.deposit_bank || "",
-      change: () => "Deposit Bank",
+      id: 7,
+      head: "cheque-trans_date",
+      transform: (e) => moment(e).format("DD-MM-YYYY"),
+      change: () => "Cheque Date",
     },
     {
-      id: 10,
-      head: "payment_type",
-      transform: (e) => e?.cheque_status || "",
-      change: () => "Cheque Status",
+      id: 8,
+      head: "deposit_bank",
+    },
+    {
+      id: 9,
+      head: "cheque_status",
     },
   ];
   const app_indivual_charges_head = [
@@ -491,6 +494,9 @@ export default function Dues() {
     payments = [],
   } = getAllCheques?.data || {};
   const allChequesList = [...individuals, ...installments, ...payments];
+  const filteredCheques = getAllCheques?.data?.brs?.filter(
+    (item) => item.cheque_status === "Bounced",
+  );
   const createPayments = paymentCharges?.data?.filter(
     (item) =>
       item.payment_charge_status === "Property Advocate Charges Created" ||
@@ -517,11 +523,7 @@ export default function Dues() {
       case 3:
         return filterBySearch(createPayments); // Payment Charges
       case 4:
-        return filterBySearch(
-          allChequesList?.filter(
-            (item) => item.payment_type.cheque_status === "Bounced",
-          ),
-        ); // BRS
+        return filterBySearch(filteredCheques); // BRS
       case 5:
         return filterBySearch(createIndividualCharges); // individualCharges
       case 6:

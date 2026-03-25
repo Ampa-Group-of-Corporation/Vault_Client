@@ -33,8 +33,20 @@ const dummyHead = [
       return Helpers.transformString(e);
     },
   },
-  { id: 6, head: "subledger" },
-  { id: 7, head: "acc_entry" },
+  {
+    id: 6,
+    head: "subledger",
+    transform: (e) => {
+      return e ? e : "-";
+    },
+  },
+  {
+    id: 7,
+    head: "acc_entry",
+    transform: (e) => {
+      return e ? e : "-";
+    },
+  },
 ];
 
 const dummyAccountTypes = [

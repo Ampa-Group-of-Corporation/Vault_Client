@@ -15,7 +15,7 @@ function AuctionWinnerDetails({
   groupDetail,
 }) {
   const [isOpen, setIsOpen] = useState(false);
-  
+
   const handlePreview = () => {
     setIsOpen(true);
   };
@@ -26,8 +26,13 @@ function AuctionWinnerDetails({
   const getDuration = groupDetail?.find(
     (item) => item.chit_id === selectedData.chit_id,
   ).duration;
+
   const isLastAuction = Number(getDuration) == Number(selectedData?.auction_no);
- 
+
+  const monthlyDue = groupDetail?.find(
+    (item) => item.chit_id === selectedData.chit_id,
+  ).monthly_due;
+
   let submitText = null;
 
   if (
@@ -142,11 +147,9 @@ function AuctionWinnerDetails({
           {!isLastAuction && (
             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
               <InputComponent
-                value={Number(
-                  selectedData?.ins_due - selectedData?.dividend_per_person,
-                )}
+                value={Number(monthlyDue - selectedData?.dividend_per_person)}
                 isLabel
-                label={"Installment"}
+                label={"Next Installment"}
                 size={"small"}
               />
             </Grid>
