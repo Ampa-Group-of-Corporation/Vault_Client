@@ -48,6 +48,7 @@ import PaymentCharge from "../pages/Payment/PaymentCharge";
 import IndividualDividend from "../pages/Individual/Dividend";
 import InstallmentDividend from "../pages/Individual/InstallmentDividend";
 import RemovalPayments from "../pages/Individual/RemovalPayment";
+import ForemanProfit from "../pages/Accounts/ForemanProfit";
 
 const buildPrivateRoute = (path, element, allowedRoles) => ({
   path,
@@ -77,6 +78,7 @@ const Router = () => {
         { path: "/account/transaction", element: <TransactionEntries /> },
         { path: "/account/transaction/savings", element: <JournalEntries /> },
         { path: "/account/headers", element: <Headers /> },
+        { path: "/account/foremanprofit", element: <ForemanProfit /> },
         { path: "/account/headers/op_balance", element: <OpeningBal /> },
         { path: "/installmentDividend", element: <InstallmentDividend /> },
         buildPrivateRoute("development/application", <Application />, [
@@ -93,6 +95,7 @@ const Router = () => {
           ...local.individual,
           ...local.collection,
           ...local.auction,
+          ...local.payment,
         ]),
         buildPrivateRoute("development/groups/:id", <GetSingleChit />, [
           ...local.development,
@@ -100,6 +103,7 @@ const Router = () => {
           ...local.individual,
           ...local.collection,
           ...local.auction,
+          ...local.payment,
         ]),
         buildPrivateRoute("development/proposed", <Proposed />, [
           ...local.development,
@@ -140,7 +144,7 @@ const Router = () => {
           ...local.suitRecovery,
           ...local.individual,
           ...local.adminResource,
-          ...local.auction
+          ...local.auction,
         ]),
         buildPrivateRoute("development/branch", <Branch />, [
           ...local.humanResource,
@@ -224,16 +228,16 @@ const Router = () => {
           ...local.suitRecovery,
           ...local.individual,
           ...local.adminResource,
-          ...local.payment
+          ...local.payment,
         ]),
-         buildPrivateRoute("suit/removal/payment", <RemovalPayments />, [
+        buildPrivateRoute("suit/removal/payment", <RemovalPayments />, [
           ...local.auction,
           ...local.collection,
           ...local.development,
           ...local.suitRecovery,
           ...local.individual,
           ...local.adminResource,
-          ...local.payment
+          ...local.payment,
         ]),
         buildPrivateRoute("/banking/banking", <Banking />, [
           ...local.development,

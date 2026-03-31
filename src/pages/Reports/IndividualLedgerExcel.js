@@ -1,6 +1,9 @@
 import ExcelJS from "exceljs";
 import { saveAs } from "file-saver";
-import logoImage from "../../components/assets/Images/xlsLogo.png";
+
+// ✅ Lion logo URL (Cloudinary)
+const logoImage =
+  "https://res.cloudinary.com/dga5mslky/image/upload/v1774688992/logo_vp24bq.png";
 
 async function getLogoBase64(src) {
   try {
@@ -29,8 +32,10 @@ export async function generateIndividualLedgerExcel(json, formData) {
     const roc = main?.roc || {};
     const payment = main?.payment || {};
     const auctionList = Array.isArray(main?.auction) ? main.auction : [];
-    const auction =
-      auctionList?.filter((item) => item.lot_no == application?.lot_no) || {};
+
+    const auctionInfo =
+      auctionList.find((a) => a.lot_no == application?.lot_no) || {};
+
     const transactions = Array.isArray(json?.Entry_section)
       ? json.Entry_section
       : [];
@@ -57,7 +62,6 @@ export async function generateIndividualLedgerExcel(json, formData) {
       return String(v);
     };
 
-    // ── ✅ Surety helpers (same as PDF) ───────────────────────────
     const formatLabel = (str) => {
       if (!str || str === "-" || str === "--") return "--";
       return str
@@ -87,14 +91,10 @@ export async function generateIndividualLedgerExcel(json, formData) {
       return day.padStart(2, "0") + "-" + month.padStart(2, "0") + "-" + year;
     };
 
-    // ── ✅ Prize row check ────────────────────────────────────────
-    const hasPrize = transactions.some(
-      (t) =>
-        typeof t.amount_type === "string" &&
-        t.amount_type.toUpperCase().includes("PRIZE"),
-    );
+    const isPaymentCompleted =
+      payment.payment_final_approval === true && !!payment.cheque_issued_date;
 
-    // ── ✅ Full getSuretyDisplay (same as PDF) ────────────────────
+    // ── Full getSuretyDisplay ──────────────────────────────────────
     const getSuretyDisplay = () => {
       const a = application;
       const p = payment;
@@ -145,6 +145,8 @@ export async function generateIndividualLedgerExcel(json, formData) {
 
       const getFinalDisplay = () => {
         if (!finalType) return null;
+
+        // PROPERTY SECURITY
         if (finalType === "property_security") {
           const data = safeParse(p.property_security_value);
           if (!data) return null;
@@ -153,7 +155,6 @@ export async function generateIndividualLedgerExcel(json, formData) {
           const charges = Array.isArray(data?.property_charges)
             ? data.property_charges
             : [];
-
           const docHolder = propData.document_holder
             ? capFirst(propData.document_holder)
             : null;
@@ -161,7 +162,6 @@ export async function generateIndividualLedgerExcel(json, formData) {
           const regDate = propData.registration_date
             ? fmtDateSurety(propData.registration_date)
             : null;
-
           const chargesStr =
             charges.length > 0
               ? charges
@@ -176,7 +176,6 @@ export async function generateIndividualLedgerExcel(json, formData) {
                   .filter(Boolean)
                   .join(" | ")
               : null;
-
           return [
             formatLabel(data.property_type),
             formatLabel(propValueType),
@@ -191,10 +190,23 @@ export async function generateIndividualLedgerExcel(json, formData) {
             .filter((v) => v && v !== "--" && v !== "-")
             .join(" , ");
         }
+
+        // UNDERTAKING
         if (finalType === "undertaking") {
           const data = safeParse(p.undertaking_values);
-          return data?.months || "--";
+          return (
+            [
+              data?.months,
+              data?.final_surety_comment
+                ? capFirst(data.final_surety_comment)
+                : null,
+            ]
+              .filter((v) => v && v !== "--")
+              .join(" , ") || "--"
+          );
         }
+
+        // PERSONAL SURETY
         if (finalType === "personal_surety") {
           const data = safeParse(p.personal_surety_value);
           if (!data) return null;
@@ -202,58 +214,21 @@ export async function generateIndividualLedgerExcel(json, formData) {
           const guarantees = Array.isArray(data.guarantee_values)
             ? data.guarantee_values
             : [];
-
-          let guaranteeStr = "";
-          if (noOfGuarantee <= 2) {
-            guaranteeStr = guarantees
-              .map((g) =>
-                [
-                  g.name ? capFirst(g.name) : null,
-                  g.employer_name ? capFirst(g.employer_name) : null,
-                  g.address ? capFirst(g.address) : null,
-                  g.monthly_income || null,
-                  g.net_salary || null,
-                  g.aadhar_no || null,
-                  g.phone_no || null,
-                ]
-                  .filter(Boolean)
-                  .join(" - "),
-              )
-              .filter(Boolean)
-              .join(" | ");
-          } else if (noOfGuarantee <= 5) {
-            guaranteeStr = [
-              data.employee_type ? formatLabel(data.employee_type) : null,
-              ...guarantees.map((g) =>
-                [
-                  g.employer_name ? capFirst(g.employer_name) : null,
-                  g.address ? capFirst(g.address) : null,
-                ]
-                  .filter(Boolean)
-                  .join(" - "),
-              ),
-            ]
-              .filter(Boolean)
-              .join(" | ");
-          } else {
-            guaranteeStr = [
-              data.employee_type ? formatLabel(data.employee_type) : null,
-              ...guarantees.map((g) =>
-                [
-                  g.employer_name ? capFirst(g.employer_name) : null,
-                  g.address ? capFirst(g.address) : null,
-                ]
-                  .filter(Boolean)
-                  .join(" - "),
-              ),
-            ]
-              .filter(Boolean)
-              .join(" | ");
-          }
-
+          const displayCount = Math.min(noOfGuarantee, 5);
+          const displayList = guarantees.slice(0, displayCount);
+          const guaranteeStr = displayList
+            .map((g, i) => {
+              const parts = [
+                g.name ? capFirst(g.name) : null,
+                g.address ? capFirst(g.address) : null,
+              ]
+                .filter(Boolean)
+                .join(" , ");
+              return i + 1 + ". " + parts;
+            })
+            .join(" | ");
           return [
-            formatLabel(p.personal_surety_type),
-            noOfGuarantee ? String(noOfGuarantee) : null,
+            formatLabel(`${p?.personal_surety_type} (${formatLabel(data?.employee_type)})`),
             guaranteeStr || null,
             data.final_surety_comment
               ? capFirst(data.final_surety_comment)
@@ -262,7 +237,130 @@ export async function generateIndividualLedgerExcel(json, formData) {
             .filter((v) => v && v !== "-" && v !== "--")
             .join(" , ");
         }
-        if (finalType === "others") return formatLabel(p.other_surety_type);
+
+        // OTHERS
+        if (finalType === "others") {
+          const type = p.other_surety_type;
+
+          if (type === "gold_guarantee") {
+            const data = safeParse(p.gold_guarantee_value);
+            if (!data) return null;
+            const items = Array.isArray(data.item_details)
+              ? data.item_details
+              : [];
+            const itemStr =
+              items.length > 0
+                ? items
+                    .map(
+                      (it, i) =>
+                        i +
+                        1 +
+                        ". " +
+                        [
+                          it.item_name,
+                          it.item_weight ? "Wt: " + it.item_weight : null,
+                        ]
+                          .filter(Boolean)
+                          .join(" - "),
+                    )
+                    .join(" | ")
+                : null;
+            return [
+              formatLabel(type),
+              data.total_weight ? "Weight: " + data.total_weight : null,
+              data.no_of_item != null ? "Items: " + data.no_of_item : null,
+              data.valuation_amt != null
+                ? "Value: " + data.valuation_amt
+                : null,
+              data.locker_location,
+              itemStr,
+              data.final_surety_comment
+                ? capFirst(data.final_surety_comment)
+                : null,
+            ]
+              .filter(Boolean)
+              .join(" , ");
+          }
+
+          if (type === "sip_guarantee") {
+            const data = safeParse(p.sip_guarantee_value);
+            if (!data) return null;
+            return [
+              formatLabel(type),
+              data.bank_name,
+              data.issued_date ? fmtDateSurety(data.issued_date) : null,
+              data.valid_date ? fmtDateSurety(data.valid_date) : null,
+              data.prize_amount != null ? "Prize: " + data.prize_amount : null,
+              data.no_of_split_guarantee != null
+                ? "Split: " + data.no_of_split_guarantee
+                : null,
+              data.final_surety_comment
+                ? capFirst(data.final_surety_comment)
+                : null,
+            ]
+              .filter(Boolean)
+              .join(" , ");
+          }
+
+          if (type === "lic_policy") {
+            const data = safeParse(p.lic_policy_value);
+            if (!data) return null;
+            const policies = Array.isArray(data.policy_details)
+              ? data.policy_details
+              : [];
+            const policyStr = policies
+              .map((pol, i) => {
+                const parts = [
+                  pol.policy_holder_name,
+                  pol.policy_no ? "Policy No: " + pol.policy_no : null,
+                  pol.policy_registration_no
+                    ? "Reg No: " + pol.policy_registration_no
+                    : null,
+                  pol.registration_date
+                    ? fmtDateSurety(pol.registration_date)
+                    : null,
+                  pol.surrender_value ? "Value: " + pol.surrender_value : null,
+                ]
+                  .filter(Boolean)
+                  .join(" - ");
+                return i + 1 + ". " + parts;
+              })
+              .join(" | ");
+            return [
+              formatLabel(type),
+              policyStr,
+              data.final_surety_comment
+                ? capFirst(data.final_surety_comment)
+                : null,
+            ]
+              .filter(Boolean)
+              .join(" , ");
+          }
+
+          if (type === "bank_guarantee") {
+            const data = safeParse(p.bank_guarantee_value);
+            if (!data) return null;
+            return [
+              formatLabel(type),
+              data.bank_name,
+              data.bank_guarantee_no,
+              data.bank_guarantee_amt != null
+                ? "Amt: " + data.bank_guarantee_amt
+                : null,
+              data.issue_date ? fmtDateSurety(data.issue_date) : null,
+              data.valid_date ? fmtDateSurety(data.valid_date) : null,
+              data.final_surety_comment
+                ? capFirst(data.final_surety_comment)
+                : null,
+            ]
+              .filter(Boolean)
+              .join(" , ");
+          }
+
+          return formatLabel(type);
+        }
+
+        // CHIT TYPE SURETIES
         if (
           [
             "chit_undertaking",
@@ -279,6 +377,154 @@ export async function generateIndividualLedgerExcel(json, formData) {
           };
           const data = safeParse(p[keyMap[finalType]]);
           if (!data) return null;
+
+          // ✅ CONTINUOUS PROPERTY — PDF logic-ஐ match பண்ணி add பண்ணினோம்
+          if (finalType === "continuous_property") {
+            const charges = Array.isArray(data.charges_datas)
+              ? data.charges_datas
+              : [];
+            const chargesStr = charges
+              .map((c, i) => {
+                const parts = [
+                  c.chit_id,
+                  c.full_name,
+                  c.termination_date ? fmtDateSurety(c.termination_date) : null,
+                  c.future_dues != null ? "Due: " + c.future_dues : null,
+                  c.document_type ? formatLabel(c.document_type) : null,
+                ]
+                  .filter(Boolean)
+                  .join(" - ");
+                return i + 1 + ". " + parts;
+              })
+              .join(" | "); // ✅ Excel-ல <br> இல்லை, | use பண்றோம்
+            return [
+              chargesStr,
+              data.final_surety_comment
+                ? capFirst(data.final_surety_comment)
+                : null,
+            ]
+              .filter((v) => v && v !== "--")
+              .join(" , ");
+          }
+
+          // CHIT UNDERTAKING
+          if (finalType === "chit_undertaking") {
+            let resultArr = [];
+            if (data.non_prized_chit) {
+              const npc = data.non_prized_chit;
+              const npcStr = [
+                npc.chit_id,
+                npc.full_name,
+                npc.termination_date
+                  ? fmtDateSurety(npc.termination_date)
+                  : null,
+                npc.chit_credit?.credit_values?.Total
+                  ? "Total: " + npc.chit_credit.credit_values.Total
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(" - ");
+              resultArr.push(npcStr);
+            }
+            if (
+              data.prized_chit &&
+              Array.isArray(data.prized_chit.charges_value)
+            ) {
+              const chargesStr = data.prized_chit.charges_value
+                .map((c, i) => {
+                  const parts = [
+                    c.chit_id,
+                    c.full_name,
+                    c.termination_date
+                      ? fmtDateSurety(c.termination_date)
+                      : null,
+                    c.future_dues != null ? "Due: " + c.future_dues : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" - ");
+                  return i + 1 + ". " + parts;
+                })
+                .join(" | ");
+              resultArr.push(chargesStr);
+            }
+            return [
+              resultArr.join(" | "),
+              data.final_surety_comment
+                ? capFirst(data.final_surety_comment)
+                : null,
+            ]
+              .filter(Boolean)
+              .join(" , ");
+          }
+
+          // FINAL SETTLEMENT
+          if (finalType === "final_settlement") {
+            const mainStr = [
+              data.chit_id,
+              data.lot_no,
+              data.full_name,
+              data.termination_date
+                ? fmtDateSurety(data.termination_date)
+                : null,
+              data.remaining_duration != null
+                ? "Remaining: " + data.remaining_duration
+                : null,
+              data.future_dues != null ? "Due: " + data.future_dues : null,
+            ]
+              .filter(Boolean)
+              .join(" - ");
+            let otherStr = null;
+            if (data.other_settlement) {
+              otherStr = [
+                data.other_chit_id,
+                data.other_full_name,
+                data.other_settlement_amt != null
+                  ? "Settle: " + data.other_settlement_amt
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(" - ");
+            }
+            return [
+              mainStr,
+              otherStr ? " | " + otherStr : null,
+              data.final_surety_comment
+                ? capFirst(data.final_surety_comment)
+                : null,
+            ]
+              .filter(Boolean)
+              .join(" , ");
+          }
+
+          // DIMINUTION VALUES
+          if (
+            Array.isArray(data.diminution_values) &&
+            data.diminution_values.length > 0
+          ) {
+            const dimStr = data.diminution_values
+              .map((d, i) => {
+                const parts = [
+                  d.chit_id,
+                  d.full_name,
+                  d.future_dues != null ? "Due: " + d.future_dues : null,
+                  d.settlement_amt ? "Settle: " + d.settlement_amt : null,
+                ]
+                  .filter(Boolean)
+                  .join(" , ");
+                return i + 1 + ". " + parts;
+              })
+              .join(" | ");
+            return [
+              dimStr,
+              data.final_surety_comment
+                ? capFirst(data.final_surety_comment)
+                : null,
+            ]
+              .filter((v) => v && v !== "--")
+              .join(" , ");
+          }
+
+          // Normal / fallback
           return [
             data.surety_chit_id || data.chit_id,
             data.surety_lot_no || data.lot_no,
@@ -288,40 +534,39 @@ export async function generateIndividualLedgerExcel(json, formData) {
             .filter((v) => v && v !== "--")
             .join(" , ");
         }
+
         return null;
       };
 
-      if (hasPrize && finalType) {
+      const hasValidPayment =
+        p &&
+        typeof p === "object" &&
+        Object.keys(p).length > 0 &&
+        p.final_surety_type;
+
+      if (hasValidPayment) {
         const finalDisplay = getFinalDisplay();
-        return finalDisplay || getAppDisplay();
+        return finalDisplay || "--";
       }
+
       return getAppDisplay() || "--";
     };
 
     const suretyInfo = getSuretyDisplay();
 
-    // ── ✅ MODE OF SECURITY — surety_type label ───────────────────
     const modeOfSec =
-      formatLabel(application.surety_type) || fmt(application.mode_of_security);
+      formatLabel(payment?.final_surety_type || application?.surety_type) ||
+      fmt(application.mode_of_security);
 
-    // ── Payment Completed check ───────────────────────────────────
-    const isPaymentCompleted =
-      payment.payment_final_approval === true && !!payment.cheque_issued_date;
-
-    // ── Field mapping ─────────────────────────────────────────────
     const branch = fmt(application.branch);
     const commDate = fmtDate(group.commencement_date);
     const termDate = fmtDate(group.termination_date);
     const subscription = fmtAmt(group.monthly_due);
     const groupNo = fmt(group.chit_id || formData?.chit_id);
     const duration = fmt(group.duration);
-    const auctionDate = fmtDate(
-      auction?.auction_date || auction?.[0]?.auction_date,
-    );
-    const noOfAuction = auction?.auction_no || auction?.[0]?.auction_no || "";
-    const prizeAmount = fmtAmt(
-      auction?.prize_amount || auction?.[0]?.prize_amount,
-    );
+    const auctionDate = fmtDate(auctionInfo.auction_date);
+    const noOfAuction = fmt(auctionInfo.auction_no);
+    const prizeAmount = fmtAmt(auctionInfo.prize_amount);
     const voucherNo = isPaymentCompleted ? fmt(payment.trans_id || "-") : "-";
     const paymentDate = isPaymentCompleted
       ? fmtDate(payment.cheque_issued_date)
@@ -335,9 +580,7 @@ export async function generateIndividualLedgerExcel(json, formData) {
       (roc.registration_date ? " - " + fmtDate(roc.registration_date) : "");
     const psoNo =
       fmt(roc.pso_no) + (roc.pso_date ? " - " + fmtDate(roc.pso_date) : "");
-    const lotNo = fmt(
-      application?.lot_no || auction?.lot_no || auction?.[0]?.lot_no,
-    );
+    const lotNo = fmt(application?.lot_no || auctionInfo?.lot_no);
     const chitAmount = fmtAmt(group.amount);
     const status = fmt(application.app_status || "-");
 
@@ -359,26 +602,48 @@ export async function generateIndividualLedgerExcel(json, formData) {
       .filter(Boolean)
       .join(", ");
 
-    // ── Transaction mapper ────────────────────────────────────────
+    const visibleAll = transactions.filter(
+      (t) => t.date !== null && t.date !== undefined && t.date !== "",
+    );
+
+    const filteredTxns = visibleAll.filter((t) => {
+      const isPrize =
+        typeof t.amount_type === "string" &&
+        t.amount_type.toUpperCase().includes("PRIZE");
+      if (isPrize && !isPaymentCompleted) return false;
+      return true;
+    });
+
+    const singleTransactions = transactions[0] || {};
+    let grandDueTotal = Number(singleTransactions.ins_due) || 0;
+    let grandDividendTotal = Number(singleTransactions.ins_dividend) || 0;
+
+    filteredTxns.forEach((t) => {
+      grandDueTotal += Number(t.ins_due) || 0;
+      grandDividendTotal += Number(t.ins_dividend) || 0;
+    });
+
+    const lastFilteredTxn = filteredTxns[filteredTxns.length - 1];
+    const closingBal = fmtAmt(lastFilteredTxn?.total || 0);
+    const totalSub = fmtAmt(grandDueTotal);
+    const totalDiv = fmtAmt(grandDividendTotal);
+    const totalShare = fmtAmt(grandDueTotal);
+
     const mapTxn = (txn) => {
       const isSub = txn.amount_type === "SUB";
       const isDiv = txn.amount_type === "DIV";
       const isPrize =
         typeof txn.amount_type === "string" &&
         txn.amount_type.toUpperCase().includes("PRIZE");
-
       const installNo =
         txn.ins_no != null
           ? String(txn.ins_no)
           : txn.auction_no != null
             ? String(txn.auction_no)
             : "";
-
-      // ✅ amount_type — <br> tag clean பண்ணு
       const amountTypeClean = fmt(txn.amount_type)
         .replace(/<\/?\s*br\s*\/?>/gi, " ")
         .trim();
-
       const subAmt2 = isSub ? fmtAmt(txn.ins_due) : "";
       const divAmt = isDiv ? fmtAmt(txn.ins_dividend) : "";
       const shareAmt = isSub
@@ -387,54 +652,24 @@ export async function generateIndividualLedgerExcel(json, formData) {
           ? fmtAmt(txn.prize_amount)
           : "";
       const receivedBk = isPrize ? fmtAmt(txn.prize_amount) : "";
-
       return [
-        fmtDate(txn.date), // A  DATE
-        installNo, // B  NUMBER OF INSTALLMENT
-        amountTypeClean, // C  ON WHAT A/C ✅ br cleaned
-        subAmt2, // D  SUBSCRIPTION AMT
-        divAmt, // E  DIVIDEND DUE
-        fmtReceipt(txn.receipt_no), // F  VOUCHER / RECEIPT NO
-        fmtDate(txn.date), // G  DATE OF REALISATION
-        shareAmt, // H  SHARE AMOUNT
-        fmtAmt(txn.interest || txn.interest_amount || 0), // I  INTEREST
-        receivedBk, // J  AMOUNT RECEIVED BACK
-        fmtAmt(txn.total), // K  TOTAL (API cumulative)
-        "", // L  DAY BOOK
-        "", // M  SUBSCRIBER SIG
-        "", // N  FOREMAN SIG
-        fmt(txn.remarks || ""), // O  REMARKS
+        fmtDate(txn.date),
+        installNo,
+        amountTypeClean,
+        subAmt2,
+        divAmt,
+        fmtReceipt(txn.receipt_no),
+        fmtDate(txn.date),
+        shareAmt,
+        fmtAmt(txn.interest || txn.interest_amount || 0),
+        receivedBk,
+        fmtAmt(txn.total),
+        "",
+        "",
+        "",
+        fmt(txn.remarks || ""),
       ];
     };
-
-    // ── Summary ───────────────────────────────────────────────────
-    const visibleTxns = transactions.filter(
-      (t) => t.date !== null && t.date !== undefined && t.date !== "",
-    );
-
-    const filteredTxns = visibleTxns.filter((t) => {
-      const isPrize =
-        typeof t.amount_type === "string" &&
-        t.amount_type.toUpperCase().includes("PRIZE");
-      if (isPrize && !isPaymentCompleted) return false;
-      return true;
-    });
-
-    const subRows = filteredTxns.filter((t) => t.amount_type === "SUB");
-    const divRows = filteredTxns.filter((t) => t.amount_type === "DIV");
-
-    const totalSub = fmtAmt(
-      subRows.reduce((s, t) => s + (parseFloat(t.ins_due) || 0), 0),
-    );
-    const totalDiv = fmtAmt(
-      divRows.reduce((s, t) => s + (parseFloat(t.ins_dividend) || 0), 0),
-    );
-    const totalShare = fmtAmt(
-      subRows.reduce((s, t) => s + (parseFloat(t.ins_due) || 0), 0),
-    );
-
-    const lastFilteredTxn = filteredTxns[filteredTxns.length - 1];
-    const closingBal = fmtAmt(lastFilteredTxn?.total || 0);
 
     // ── Load logo ─────────────────────────────────────────────────
     const logoData = await getLogoBase64(logoImage);
@@ -490,7 +725,11 @@ export async function generateIndividualLedgerExcel(json, formData) {
     ) => {
       if (value !== null) cell.value = value;
       cell.font = { name: "Arial", size: sz, bold };
-      cell.alignment = { horizontal: halign, vertical: valign, wrapText: wrap };
+      cell.alignment = {
+        horizontal: halign,
+        vertical: valign,
+        wrapText: wrap,
+      };
       if (border) cell.border = thinBorder;
     };
 
@@ -537,9 +776,10 @@ export async function generateIndividualLedgerExcel(json, formData) {
       });
       ws.addImage(logoId, {
         tl: { col: 0, row: 0 },
-        ext: { width: 180, height: 80 },
+        ext: { width: 100, height: 80 }, // ✅ Lion logo size
       });
     }
+
     ms(1, 1, 1, 15, "THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED", {
       bold: true,
       sz: 14,
@@ -637,7 +877,7 @@ export async function generateIndividualLedgerExcel(json, formData) {
 
     ms(12, 1, 12, 3, subName, { sz: 9, halign: "left" });
     ms(12, 4, 12, 6, subAddress, { sz: 9, halign: "left" });
-    ms(12, 7, 12, 15, suretyInfo, { sz: 9 }); // ✅ Full surety display
+    ms(12, 7, 12, 15, suretyInfo, { sz: 9 });
 
     ms(
       13,
@@ -648,7 +888,7 @@ export async function generateIndividualLedgerExcel(json, formData) {
       { bold: true, sz: 8 },
     );
     ms(13, 7, 13, 7, "MODE OF\nSECURITY", { bold: true, sz: 8 });
-    ms(13, 8, 13, 9, modeOfSec, { sz: 9 }); // ✅ formatLabel surety_type
+    ms(13, 8, 13, 9, modeOfSec, { sz: 9 });
     ms(13, 10, 13, 11, "STATUS :", { bold: true, sz: 8 });
     ms(13, 12, 13, 15, status, { bold: true, sz: 9 });
 

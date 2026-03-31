@@ -1,7 +1,6 @@
 import ExcelJS from "exceljs";
 import { saveAs } from "file-saver";
 import logoImage from "../../components/assets/Images/xlsLogo.png";
-import moment from "moment";
 
 async function getLogoBase64(src) {
   try {
@@ -33,36 +32,36 @@ export async function generateOrdinaryTenderAuctionExcel(data, formData) {
     const applicant = data?.applicant_details || {};
     const nextInstalment = data?.next_installment_amount ?? 0;
     const previousWinner = data?.previousWinner || {};
-    const bidRange = groupDetails.bid_range || "0-30";
-    const minPercentage = Number(bidRange.split("-")[0]);
-    const calculatedValue = Number(groupDetails.amount * minPercentage) / 100;
-    const previousAuctionDate = moment(data?.current_auction?.auction_date)
-      .subtract(30, "days")
-      .format("YYYY-MM-DD");
-    const formatMFC = (num) => {
-      const value = Math.abs(Number(num));
-      return `MFC-${value.toString().padStart(2, "0")}`;
-    };
+
     const chitId = formData?.chit_id || currentAuction?.chit_id || "";
     const auctionNo = formData?.auction_no ?? currentAuction?.auction_no ?? "";
 
     // ── Helpers ───────────────────────────────────────────────────
     const fmt = (v) => (v == null ? "" : String(v));
+
     const fmtAmount = (v) => {
       const num = parseFloat(v);
       return isNaN(num) ? "" : num.toLocaleString("en-IN");
     };
+
     const fmtDate = (d) => {
       if (!d) return "";
       const dt = new Date(d);
-      return isNaN(dt.getTime())
-        ? ""
-        : dt.toLocaleDateString("en-IN", {
-            day: "2-digit",
-            month: "2-digit",
-            year: "numeric",
-          });
+      if (isNaN(dt.getTime())) return "";
+      const day = String(dt.getDate()).padStart(2, "0");
+      const month = String(dt.getMonth() + 1).padStart(2, "0");
+      const year = dt.getFullYear();
+      return `${day}.${month}.${year}`;
     };
+
+    // ── Sort — winner first, then by bid_amount descending ────────
+    const sorted = [...participants].sort((a, b) => {
+      const aIsWinner = a.lot_no === winnerDetails.lot_no;
+      const bIsWinner = b.lot_no === winnerDetails.lot_no;
+      if (aIsWinner) return -1;
+      if (bIsWinner) return 1;
+      return (Number(b.bid_amount) || 0) - (Number(a.bid_amount) || 0);
+    });
 
     // ── Derived values ────────────────────────────────────────────
     const winner =
@@ -70,8 +69,8 @@ export async function generateOrdinaryTenderAuctionExcel(data, formData) {
     const aucTimeParts = groupDetails.auction_time
       ? groupDetails.auction_time.split(" - ")
       : [];
-    const startTime = aucTimeParts[0] || "";
-    const endTime = aucTimeParts[1] || "";
+    const startTime = aucTimeParts[0] || "03:30";
+    const endTime = aucTimeParts[1] || "03:45 P.M.";
 
     const monthlyDue = fmtAmount(groupDetails.monthly_due);
     const chitValue = fmtAmount(groupDetails.amount);
@@ -85,10 +84,22 @@ export async function generateOrdinaryTenderAuctionExcel(data, formData) {
 
     const prevPrizeAmount = fmtAmount(previousWinner.prize_amount);
     const prevAuctionNo = fmt(previousWinner.auction_no);
-    const prevAucDate = fmtDate(previousWinner.auction_date);
+
+    // ── auction_no == 2 → first_auction_date, else → auction_date ──
+    const prevAucDate =
+      Number(auctionNo) === 2
+        ? fmtDate(previousWinner.first_auction_date)
+        : fmtDate(previousWinner.auction_date);
+
     const prevWinnerName = previousWinner.full_name || "";
     const prevLotNo = previousWinner.lot_no || "";
-    const prevBranch = previousWinner.branch || "";
+    // auction_no == 2 → branch first word only
+    const prevBranch =
+      Number(auctionNo) === 2
+        ? previousWinner.branch
+          ? previousWinner.branch.split(" ")[0]
+          : ""
+        : previousWinner.branch || "";
 
     const winnerName = winner.full_name || applicant.full_name || "";
     const winnerAddr = applicant.address || winner.address || "";
@@ -110,21 +121,21 @@ export async function generateOrdinaryTenderAuctionExcel(data, formData) {
       },
     });
 
-    // ── Column widths (matching original wpx) ─────────────────────
+    // ── Column widths ─────────────────────────────────────────────
     ws.columns = [
-      { width: 9 }, // A  63px
-      { width: 6 }, // B  40px
-      { width: 4 }, // C  25px
-      { width: 14 }, // D  96px
-      { width: 4 }, // E  25px
-      { width: 4 }, // F  28px
-      { width: 13 }, // G  94px
-      { width: 4 }, // H  26px
-      { width: 4 }, // I  24px
-      { width: 20 }, // J  138px
-      { width: 4 }, // K  29px
-      { width: 16 }, // L  108px
-      { width: 1 }, // M  1px
+      { width: 9 }, // A
+      { width: 6 }, // B
+      { width: 4 }, // C
+      { width: 14 }, // D
+      { width: 4 }, // E
+      { width: 4 }, // F
+      { width: 13 }, // G
+      { width: 4 }, // H
+      { width: 4 }, // I
+      { width: 20 }, // J
+      { width: 4 }, // K
+      { width: 16 }, // L
+      { width: 1 }, // M
     ];
 
     // ── Style helpers ─────────────────────────────────────────────
@@ -150,10 +161,7 @@ export async function generateOrdinaryTenderAuctionExcel(data, formData) {
       }
     };
 
-    // Merge helper (1-indexed rows & cols)
     const ms = (r1, c1, r2, c2) => ws.mergeCells(r1, c1, r2, c2);
-
-    // ── ROW HEIGHTS ───────────────────────────────────────────────
     const setH = (r, h) => {
       ws.getRow(r).height = h;
     };
@@ -163,7 +171,6 @@ export async function generateOrdinaryTenderAuctionExcel(data, formData) {
     setH(2, 20);
     setH(3, 20);
 
-    // Logo: rows 1-3, col A-B (left side)
     if (logoData) {
       const logoId = wb.addImage({
         base64: logoData.base64,
@@ -171,12 +178,12 @@ export async function generateOrdinaryTenderAuctionExcel(data, formData) {
       });
       ws.addImage(logoId, {
         tl: { col: 0, row: 0 },
-        ext: { width: 90, height: 70 },
+        ext: { width: 70, height: 60 },
         editAs: "oneCell",
       });
     }
 
-    // Company name — col C:K rows 1-3
+    ms(1, 1, 3, 2);
     ms(1, 3, 1, 11);
     applyStyle(ws.getCell(1, 3), {
       value: "THE MAYAVARAM FINANCIAL CHIT CORPORATION LTD",
@@ -199,8 +206,6 @@ export async function generateOrdinaryTenderAuctionExcel(data, formData) {
       halign: "center",
       valign: "middle",
     });
-    // Style logo area (A-B rows 1-3)
-    ms(1, 1, 3, 2);
 
     // ── ROW 4: Title ──────────────────────────────────────────────
     setH(4, 20);
@@ -335,57 +340,33 @@ export async function generateOrdinaryTenderAuctionExcel(data, formData) {
 
     // ── ROW 11: Table headers ─────────────────────────────────────
     setH(11, 20);
-    applyStyle(ws.getCell(11, 1), {
-      value: "S.No.",
-      bold: true,
-      sz: 10,
-      halign: "center",
-      border: true,
-    });
+    const hdrBorder = { top: { style: "thin" }, bottom: { style: "thin" } };
+    const setHdr = (cell, value, halign = "center") => {
+      cell.value = value;
+      cell.font = { name: "Arial", size: 10, bold: true };
+      cell.alignment = { horizontal: halign, vertical: "middle" };
+      cell.border = hdrBorder;
+    };
+    setHdr(ws.getCell(11, 1), "S.No.", "center");
     ms(11, 2, 11, 3);
-    applyStyle(ws.getCell(11, 2), {
-      value: "C.No.",
-      bold: true,
-      sz: 10,
-      halign: "center",
-      border: true,
-    });
+    setHdr(ws.getCell(11, 2), "C.No.", "center");
     ms(11, 4, 11, 9);
-    applyStyle(ws.getCell(11, 4), {
-      value: "Name of the Subscribers",
-      bold: true,
-      sz: 10,
-      halign: "left",
-      border: true,
-    });
+    setHdr(ws.getCell(11, 4), "Name of the Subscribers", "left");
     ms(11, 10, 11, 11);
-    applyStyle(ws.getCell(11, 10), {
-      value: "Branch",
-      bold: true,
-      sz: 10,
-      halign: "left",
-      border: true,
-    });
+    setHdr(ws.getCell(11, 10), "Branch", "left");
     ms(11, 12, 11, 13);
-    applyStyle(ws.getCell(11, 12), {
-      value: "Discount Rs.",
-      bold: true,
-      sz: 10,
-      halign: "right",
-      border: true,
-    });
+    setHdr(ws.getCell(11, 12), "Discount Rs.", "right");
 
-    // ── ROW 12+: Participants ─────────────────────────────────────
-    participants.forEach((p, idx) => {
+    // ── ROW 12+: Participants (sorted — winner first) ─────────────
+    sorted.forEach((p, idx) => {
       const r = 12 + idx;
-      setH(r, 20);
       const bld = p.lot_no === winnerDetails.lot_no;
+      setH(r, 20);
       applyStyle(ws.getCell(r, 1), {
         value: idx + 1,
         bold: bld,
         sz: 10,
         halign: "center",
-        border: true,
       });
       ms(r, 2, r, 3);
       applyStyle(ws.getCell(r, 2), {
@@ -393,7 +374,6 @@ export async function generateOrdinaryTenderAuctionExcel(data, formData) {
         bold: bld,
         sz: 10,
         halign: "center",
-        border: true,
       });
       ms(r, 4, r, 9);
       applyStyle(ws.getCell(r, 4), {
@@ -401,7 +381,6 @@ export async function generateOrdinaryTenderAuctionExcel(data, formData) {
         bold: bld,
         sz: 10,
         halign: "left",
-        border: true,
       });
       ms(r, 10, r, 11);
       applyStyle(ws.getCell(r, 10), {
@@ -409,7 +388,6 @@ export async function generateOrdinaryTenderAuctionExcel(data, formData) {
         bold: bld,
         sz: 10,
         halign: "left",
-        border: true,
       });
       ms(r, 12, r, 13);
       applyStyle(ws.getCell(r, 12), {
@@ -417,33 +395,36 @@ export async function generateOrdinaryTenderAuctionExcel(data, formData) {
         bold: bld,
         sz: 10,
         halign: "right",
-        border: true,
       });
+
+      // Bottom border after last participant
+      if (idx === sorted.length - 1) {
+        [1, 2, 4, 10, 12].forEach((c) => {
+          ws.getCell(r, c).border = { bottom: { style: "thin" } };
+        });
+      }
     });
 
     // ── Dynamic rows ──────────────────────────────────────────────
-    const emptyRow = 12 + participants.length;
+    const emptyRow = 12 + sorted.length;
     const noteRow = emptyRow + 1;
     const divHead = noteRow + 1;
-    const d0 = divHead + 1; // 1-indexed
-    const f0 = d0 + 8; // d0+6=Auth Officer, d0+7=bottom line, f0=footer start
+    const d0 = divHead + 1;
+    const f0 = d0 + 8;
 
-    // Empty row
     setH(emptyRow, 20);
     ms(emptyRow, 1, emptyRow, 13);
 
-    // Note row
     setH(noteRow, 20);
     ms(noteRow, 1, noteRow, 13);
     applyStyle(ws.getCell(noteRow, 1), {
       value:
-        "SI.Nos :______are invalidated, as ___________________________________________________________________.  ",
+        "SI.Nos :______are invalidated, as ___________________________________________________________________.",
       bold: true,
       sz: 10,
       halign: "left",
     });
 
-    // Dividend heading
     setH(divHead, 20);
     ms(divHead, 1, divHead, 13);
     applyStyle(ws.getCell(divHead, 1), {
@@ -455,64 +436,6 @@ export async function generateOrdinaryTenderAuctionExcel(data, formData) {
     });
 
     // ── Dividend rows ─────────────────────────────────────────────
-    const dRow = (
-      r,
-      labelCol,
-      label,
-      rsCol,
-      amtCol,
-      amt,
-      rLabel2,
-      rsCol2,
-      amtCol2,
-      amt2,
-    ) => {
-      setH(r, 20);
-      if (label)
-        applyStyle(ws.getCell(r, labelCol), {
-          value: label,
-          bold: true,
-          sz: 10,
-          halign: "left",
-        });
-      if (amt)
-        applyStyle(ws.getCell(r, rsCol), {
-          value: "Rs.",
-          bold: false,
-          sz: 10,
-          halign: "right",
-        });
-      if (amt)
-        applyStyle(ws.getCell(r, amtCol), {
-          value: amt,
-          bold: false,
-          sz: 10,
-          halign: "right",
-        });
-      if (rLabel2)
-        applyStyle(ws.getCell(r, 9), {
-          value: rLabel2,
-          bold: true,
-          sz: 10,
-          halign: "left",
-        });
-      if (rsCol2)
-        applyStyle(ws.getCell(r, rsCol2), {
-          value: "Rs.",
-          bold: false,
-          sz: 10,
-          halign: "right",
-        });
-      if (amtCol2)
-        applyStyle(ws.getCell(r, amtCol2), {
-          value: amt2,
-          bold: false,
-          sz: 10,
-          halign: "right",
-        });
-    };
-
-    // Merge left label areas
     ms(d0, 1, d0, 4);
     ms(d0 + 1, 1, d0 + 1, 2);
     ms(d0 + 2, 1, d0 + 2, 2);
@@ -523,24 +446,20 @@ export async function generateOrdinaryTenderAuctionExcel(data, formData) {
     ms(d0 + 5, 1, d0 + 5, 4);
     ms(d0 + 5, 6, d0 + 5, 7);
     ms(d0 + 1, 9, d0 + 1, 10);
-    ms(d0 + 1, 12, d0 + 2, 12);
 
+    const dash = { style: "dashDot" };
+    const dashBorder = { bottom: dash };
+
+    // Prize Amount
     setH(d0, 20);
     applyStyle(ws.getCell(d0, 1), {
       value: "Prize Amount",
       bold: true,
       sz: 10,
-      halign: "left",
     });
-    applyStyle(ws.getCell(d0, 5), {
-      value: "Rs.",
-      bold: false,
-      sz: 10,
-      halign: "right",
-    });
+    applyStyle(ws.getCell(d0, 5), { value: "Rs.", sz: 10, halign: "right" });
     applyStyle(ws.getCell(d0, 6), {
       value: prizeAmount,
-      bold: false,
       sz: 10,
       halign: "right",
     });
@@ -548,141 +467,127 @@ export async function generateOrdinaryTenderAuctionExcel(data, formData) {
       value: "Dividend Distributable",
       bold: true,
       sz: 10,
-      halign: "left",
     });
-    applyStyle(ws.getCell(d0, 11), {
-      value: "Rs.",
-      bold: false,
-      sz: 10,
-      halign: "right",
-    });
+    applyStyle(ws.getCell(d0, 11), { value: "Rs.", sz: 10, halign: "right" });
     applyStyle(ws.getCell(d0, 12), {
       value: dividend,
-      bold: false,
       sz: 10,
       halign: "right",
     });
 
-    setH(d0 + 1, 20);
+    // Commission
+    setH(d0 + 1, 35);
     applyStyle(ws.getCell(d0 + 1, 1), {
       value: "Commission",
       bold: true,
       sz: 10,
-      halign: "left",
+      valign: "middle",
     });
     applyStyle(ws.getCell(d0 + 1, 3), {
       value: "Rs.",
-      bold: false,
       sz: 10,
       halign: "right",
+      valign: "middle",
     });
     applyStyle(ws.getCell(d0 + 1, 4), {
       value: commission,
-      bold: false,
       sz: 10,
       halign: "right",
+      valign: "middle",
     });
+    ws.getCell(d0 + 1, 4).border = dashBorder;
     applyStyle(ws.getCell(d0 + 1, 9), {
-      value: "Dividend for each Subscriber",
+      value: "Dividend for each\nSubscriber",
       bold: true,
       sz: 10,
-      halign: "left",
+      valign: "middle",
       wrap: true,
     });
     applyStyle(ws.getCell(d0 + 1, 11), {
       value: "Rs.",
-      bold: false,
       sz: 10,
       halign: "right",
+      valign: "middle",
     });
     applyStyle(ws.getCell(d0 + 1, 12), {
       value: divPerPerson,
-      bold: false,
       sz: 10,
       halign: "right",
+      valign: "middle",
     });
 
+    // Dividend
     setH(d0 + 2, 20);
     applyStyle(ws.getCell(d0 + 2, 1), {
       value: "Dividend",
       bold: true,
       sz: 10,
-      halign: "left",
     });
     applyStyle(ws.getCell(d0 + 2, 3), {
       value: "Rs.",
-      bold: false,
       sz: 10,
       halign: "right",
     });
     applyStyle(ws.getCell(d0 + 2, 4), {
       value: dividend,
-      bold: false,
       sz: 10,
       halign: "right",
     });
+    ws.getCell(d0 + 2, 4).border = dashBorder;
 
+    // Round Off A/C
     setH(d0 + 3, 20);
     applyStyle(ws.getCell(d0 + 3, 1), {
       value: "Round Off A/C",
       bold: true,
       sz: 10,
-      halign: "left",
     });
     applyStyle(ws.getCell(d0 + 3, 3), {
       value: "Rs.",
-      bold: false,
       sz: 10,
       halign: "right",
     });
-    applyStyle(ws.getCell(d0 + 3, 4), {
-      value: "0",
-      bold: false,
-      sz: 10,
-      halign: "right",
-    });
+    applyStyle(ws.getCell(d0 + 3, 4), { value: "0", sz: 10, halign: "right" });
 
+    // Discount
     setH(d0 + 4, 20);
     applyStyle(ws.getCell(d0 + 4, 1), {
       value: "Discount",
       bold: true,
       sz: 10,
-      halign: "left",
     });
     applyStyle(ws.getCell(d0 + 4, 5), {
       value: "Rs.",
-      bold: false,
       sz: 10,
       halign: "right",
     });
     applyStyle(ws.getCell(d0 + 4, 6), {
       value: discount,
-      bold: false,
       sz: 10,
       halign: "right",
     });
+    ws.getCell(d0 + 4, 6).border = dashBorder;
 
+    // Auction Amount
     setH(d0 + 5, 20);
     applyStyle(ws.getCell(d0 + 5, 1), {
       value: "Auction Amount",
       bold: true,
       sz: 10,
-      halign: "left",
     });
     applyStyle(ws.getCell(d0 + 5, 5), {
       value: "Rs.",
-      bold: false,
       sz: 10,
       halign: "right",
     });
     applyStyle(ws.getCell(d0 + 5, 6), {
       value: chitValue,
-      bold: false,
       sz: 10,
       halign: "right",
     });
+    ws.getCell(d0 + 5, 6).border = dashBorder;
 
-    // Authorised officer
+    // Authorised Officer
     setH(d0 + 6, 65);
     ms(d0 + 6, 1, d0 + 6, 13);
     applyStyle(ws.getCell(d0 + 6, 1), {
@@ -694,8 +599,12 @@ export async function generateOrdinaryTenderAuctionExcel(data, formData) {
     });
 
     // Bottom line
-    setH(d0 + 7, 1);
+    setH(d0 + 7, 3);
     ms(d0 + 7, 1, d0 + 7, 13);
+    const solidLine = { style: "medium" };
+    for (let c = 1; c <= 13; c++) {
+      ws.getCell(d0 + 7, c).border = { bottom: solidLine };
+    }
 
     // ── Footer ────────────────────────────────────────────────────
     setH(f0, 30);
@@ -716,19 +625,23 @@ export async function generateOrdinaryTenderAuctionExcel(data, formData) {
       wrap: true,
     });
 
+    // ── Page 2 text — auction_no == 2 → first_auction_date ────────
     setH(f0 + 2, 40);
     ms(f0 + 2, 1, f0 + 2, 13);
+
+    const prevText = prevPrizeAmount
+      ? Number(auctionNo) === 2
+        ? `The prize amount of Rs.${prevPrizeAmount}/- in the auction No.${prevAuctionNo} held on ${fmtDate(previousWinner.first_auction_date)} was paid to the subscriber Sri ${prevWinnerName} Chit No.${prevLotNo} of ${prevBranch} on _____________`
+        : `The prize amount of Rs.${prevPrizeAmount}/- in the auction No.${prevAuctionNo} held on ${prevAucDate} was paid to the subscriber Sri ${prevWinnerName} Chit No.${prevLotNo} of ${prevBranch} on _____________`
+      : "";
+
     applyStyle(ws.getCell(f0 + 2, 1), {
-      value:
-        Number(auctionNo) !== 2 && prevPrizeAmount
-          ? `The prize amount of Rs.${prevPrizeAmount}/- in the auction No.${prevAuctionNo} held on ${prevAucDate} was paid to the subscriber ${prevWinnerName} Chit No.${prevLotNo} of ${prevBranch} on _____________`
-          : Number(auctionNo) === 2
-            ? `The prize amount of Rs.${Number(groupDetails.amount - calculatedValue)}/- in the auction No.1 held on ${previousAuctionDate} was paid to the subscriber The Foreman and Managing Director Chit No.${formatMFC(groupDetails.duration)} of Mayiladuturai Head Office on _____________`
-            : "",
+      value: prevText,
       sz: 10,
       halign: "justify",
       wrap: true,
     });
+
     setH(f0 + 3, 65);
     ms(f0 + 3, 1, f0 + 3, 13);
 
@@ -737,7 +650,10 @@ export async function generateOrdinaryTenderAuctionExcel(data, formData) {
     const blob = new Blob([buffer], {
       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     });
-    saveAs(blob, `OrdinaryTenderAuction_${chitId}.xlsx`);
+    saveAs(
+      blob,
+      `AuctionReport_${chitId}_${auctionNo}_${new Date().toLocaleDateString("en-IN").replace(/\//g, "-")}.xlsx`,
+    );
 
     return { success: true, type: "file" };
   } catch (error) {
@@ -745,3 +661,4 @@ export async function generateOrdinaryTenderAuctionExcel(data, formData) {
     return { success: false, error: error.message };
   }
 }
+ 

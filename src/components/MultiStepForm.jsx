@@ -77,10 +77,9 @@ const cancelButtonStyle = {
 
 const primaryButtonStyle = {
   backgroundColor: "#2564eb00",
-  color: "white",
-  border: "2px solid white",
+  color: "#b1d0e0",
+  border: "2px solid #b1d0e0",
   borderRadius: "50%",
-  padding: "0.25rem",
   cursor: "pointer",
   transition: "background-color 0.2s ease",
   marginLeft: "auto",
@@ -88,10 +87,9 @@ const primaryButtonStyle = {
 
 const secondaryButtonStyle = {
   backgroundColor: "#2564eb00",
-  color: "#ffffff",
-  border: "2px solid white",
+   color: "#b1d0e0",
+  border: "2px solid #b1d0e0",
   borderRadius: "50%",
-  padding: "0.25rem",
   cursor: "pointer",
   transition: "background-color 0.2s ease",
 };

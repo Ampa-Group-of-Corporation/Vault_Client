@@ -77,6 +77,7 @@ const ModalComponent = ({
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
   const employee = cookies.get("emp_name");
+  const employeeId = cookies.get("emp_id");
   const [currentPageIndex, setCurrentPageIndex] = useState(0);
   const dashboardForm = useGroupForm({ onClose, role, selectedData });
   const bankForm = useBankForm({ onClose, dropDownData, role });
@@ -114,7 +115,8 @@ const ModalComponent = ({
     selectedData,
     setShowForm,
     role,
-    update
+    update,
+    employeeId,
   });
   const mdApprovalForm = useMDApprovalForm({
     onClose,
@@ -122,7 +124,13 @@ const ModalComponent = ({
     setShowForm,
     label,
   });
-  const brsForm = useBRSForm({ onClose, selectedData, role, onPrint, applications });
+  const brsForm = useBRSForm({
+    onClose,
+    selectedData,
+    role,
+    onPrint,
+    applications,
+  });
   const chargeColForm = useChargeColForm({
     onClose,
     selectedData,
@@ -271,7 +279,21 @@ const ModalComponent = ({
         groupDetail={dropDownData}
       />
     );
-  } else if (selectedProp === "banking_details") {
+  }
+  //  else if (selectedProp === "ForemanCreation") {
+  //   content = (
+  //     <AuctionWinnerDetails
+  //       selectedData={selectedData}
+  //       customHeight={customHeight}
+  //       onSubmit={onSubmit}
+  //       onCancel={onClose}
+  //       onReject={rejectSubmit}
+  //       role={role}
+  //       groupDetail={dropDownData}
+  //     />
+  //   );
+  // } 
+  else if (selectedProp === "banking_details") {
     content = (
       <BankForm
         values={bankForm.bankDetails}

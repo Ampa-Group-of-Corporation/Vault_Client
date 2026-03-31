@@ -7,6 +7,8 @@ import {
 } from "../../redux/resourceSlice";
 import Helpers from "../../utills/Helpers";
 import { useLocation } from "react-router-dom";
+import { toast } from "react-toastify";
+import LocalDatabase from "../../utills/LocalDatabase";
 
 export function usePaymentForm({
   onClose,
@@ -14,6 +16,7 @@ export function usePaymentForm({
   setShowForm,
   role,
   update,
+  employeeId,
 }) {
   const initialPaymentDetails = {
     trans_id: selectedData?.trans_id || "",
@@ -29,6 +32,7 @@ export function usePaymentForm({
       selectedData?.is_cheque_handed === true ? "yes" : "no" || "no",
     settlement_status: selectedData?.settlement_status || "",
     withdrawan_date: selectedData?.withdrawan_date || "",
+    cheque_issued_by: employeeId || "",
   };
   const [paymentValue, setPaymentValue] = useState(initialPaymentDetails);
   const [errorValidation, setErrorValidation] = useState({});
@@ -37,6 +41,13 @@ export function usePaymentForm({
 
   const handlePaymentChanges = (e) => {
     const { name, value } = e.target;
+
+    if (LocalDatabase.collection.includes(role)) {
+      if (name !== "cheque_issued_date" && name !== "is_cheque_handed") {
+        toast.error("You are not allowed to change this field");
+        return;
+      }
+    }
     setPaymentValue((prev) => ({
       ...prev,
       [name]: value,
@@ -114,21 +125,18 @@ export function usePaymentForm({
   };
 
   const handleUpdatePayment = async () => {
-    const {withdrawan_date, settlement_status, ...restData} = paymentValue 
-    const prevPaymentValues = {
-      ...(selectedData?.mode_of_pay === "Prize Money Adjustment" && {
-        paying_amount: paymentValue?.paying_amount,
-        trans_date: paymentValue?.trans_date,
-      }),
-      ...(selectedData?.mode_of_pay !== "Prize Money Adjustment" && {
-        ...restData,
-      }),
-    };
+
+    const { withdrawan_date, settlement_status, cheque_issued_by, ...restData } = paymentValue;
+
     const payload = {
-      ...prevPaymentValues,
+      ...restData,
       cheque_issued_date: paymentValue?.cheque_issued_date,
       is_cheque_handed: paymentValue?.is_cheque_handed === "yes" ? true : false,
+      ...(selectedData?.cheque_issued_by == null && {
+        cheque_issued_by: paymentValue?.cheque_issued_by,
+      }),
     };
+
     if (paymentValue?.is_cheque_handed === "no") {
       Helpers.notifyInfo("Please set Cheque Handover to Yes.");
       return;
@@ -146,6 +154,7 @@ export function usePaymentForm({
     const getApiName = isRemoval
       ? "getAllRemovedApplication"
       : "getAllPaymentCharges";
+
     try {
       const response = await dispatch(
         updateDynamicResource({
@@ -194,7 +203,6 @@ export function usePaymentForm({
       );
       return;
     }
-
     try {
       let approveAPI;
       let approvePayload;
@@ -343,7 +351,6 @@ export function usePaymentForm({
   }
   let actionLabel;
   const isNotDev = pathname !== "/development/application";
-  console.log(selectedData, "selected data..");
   if (
     selectedData?.trans_id &&
     !selectedData?.is_cheque_handed &&

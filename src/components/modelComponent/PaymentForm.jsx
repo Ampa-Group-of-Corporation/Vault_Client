@@ -63,6 +63,7 @@ const PaymentForm = ({
               name={"trans_date"}
               value={values?.trans_date || selectedData?.trans_date}
               onChange={onChange}
+              disabled={["Cashier-Collection","Branch Manager-Collection"].includes(role)}
             />
             {errors.trans_date && (
               <span
@@ -131,6 +132,7 @@ const PaymentForm = ({
                   name={"cheque_date"}
                   value={values?.cheque_date || selectedData?.cheque_date}
                   onChange={onChange}
+                  disabled={["Cashier-Collection","Branch Manager-Collection"].includes(role)}
                 />
                 {errors.cheque_date && (
                   <span

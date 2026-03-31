@@ -1,34 +1,80 @@
 import ExcelJS from "exceljs";
 import { saveAs } from "file-saver";
+import logoImage from "../../components/assets/Images/xlsLogo.png";
 
-export async function generatePassbookExcel(apiData, formData) {
+// ⭐ Convert image to base64
+async function getLogoBase64(src) {
+  try {
+    const response = await fetch(src);
+    const blob = await response.blob();
+
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64 = reader.result.split(",")[1];
+        resolve({
+          base64,
+          ext: blob.type.includes("png") ? "png" : "jpeg",
+        });
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  } catch (e) {
+    console.warn("Logo load failed:", e);
+    return null;
+  }
+}
+
+export async function generatePassbookExcel(apiData) {
   const header = apiData.applicantData || {};
   const rows = apiData.passbook || [];
-
+  const excessAmount = apiData?.excess_amount ?? 0;
   const workbook = new ExcelJS.Workbook();
   const worksheet = workbook.addWorksheet("Passbook");
 
-  // ⭐ Title
-  worksheet.mergeCells("A1:H1");
-  worksheet.getCell("A1").value =
-    "THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED";
-  worksheet.getCell("A1").alignment = { horizontal: "center" };
-  worksheet.getCell("A1").font = { bold: true, size: 14 };
+  // ⭐ Load Logo
+  const logoData = await getLogoBase64(logoImage);
 
-  worksheet.mergeCells("A2:H2");
-  worksheet.getCell("A2").value =
-    "13 - A1, Cutchery Road, MAYILADUTURAI - 609 001, Tamil Nadu";
-  worksheet.getCell("A2").alignment = { horizontal: "center" };
+  if (logoData) {
+    const logoId = workbook.addImage({
+      base64: logoData.base64,
+      extension: logoData.ext,
+    });
 
+    worksheet.addImage(logoId, {
+      tl: { col: 1.3, row: 1.5 },
+      ext: { width: 120, height: 100 },
+    });
+  }
+
+  // ⭐ HEADER (Shifted down because of logo)
   worksheet.mergeCells("A3:H3");
-  worksheet.getCell("A3").value = "Ph. 04364 - 223132, 223360";
+  worksheet.getCell("A3").value =
+    "THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED";
   worksheet.getCell("A3").alignment = { horizontal: "center" };
+  worksheet.getCell("A3").font = { bold: true, size: 14 };
 
-  // ⭐ Passbook Title
+  worksheet.mergeCells("A4:H4");
+  worksheet.getCell("A4").value =
+    "13 - A1, Cutchery Road, MAYILADUTURAI - 609001, Tamil Nadu";
+  worksheet.getCell("A4").alignment = { horizontal: "center" };
+
   worksheet.mergeCells("A5:H5");
-  worksheet.getCell("A5").value = "PassBook";
+  worksheet.getCell("A5").value = "Ph: 04364-223132, 223360";
   worksheet.getCell("A5").alignment = { horizontal: "center" };
-  worksheet.getCell("A5").font = { bold: true };
+
+  // ⭐ Title
+  worksheet.mergeCells("A7:H7");
+  worksheet.getCell("A7").value = "PassBook";
+  worksheet.getCell("A7").alignment = { horizontal: "center" };
+  worksheet.getCell("A7").font = { bold: true };
+
+  // ⭐ Salutation
+  const salutation = header?.salutation
+    ? header.salutation.charAt(0).toUpperCase() +
+      header.salutation.slice(1).toLowerCase()
+    : "";
 
   // ⭐ Info Section
   worksheet.addRow([]);
@@ -37,7 +83,7 @@ export async function generatePassbookExcel(apiData, formData) {
     header.branch || "-",
     "",
     "Name:",
-    header.full_name || "-",
+    `${salutation ? salutation + ". " : ""}${header.full_name || "-"}`,
   ]);
 
   worksheet.addRow([
@@ -59,7 +105,7 @@ export async function generatePassbookExcel(apiData, formData) {
     "Dividend",
     "Subscription Paid",
     "Prized Amount",
-    "Total",
+    "Closing Balance",
   ];
 
   const headerRow = worksheet.addRow(tableHeader);
@@ -75,11 +121,20 @@ export async function generatePassbookExcel(apiData, formData) {
     };
   });
 
-  // ⭐ Date format
+  // ⭐ Date Format
   const fmtDate = (d) => {
     if (!d) return "-";
     const dt = new Date(d);
     return isNaN(dt) ? d : dt.toLocaleDateString("en-GB");
+  };
+
+  // ⭐ Particulars (line break support)
+  const formatParticulars = (text) => {
+    if (!text) return "-";
+    if (text.includes("MC Debt")) {
+      return text.replace("MC Debt", "\nMC Debt");
+    }
+    return text;
   };
 
   // ⭐ Rows
@@ -87,7 +142,7 @@ export async function generatePassbookExcel(apiData, formData) {
     const row = worksheet.addRow([
       fmtDate(r.date),
       r.ins_no || "-",
-      r.particulars || "-",
+      formatParticulars(r.particulars),
       Array.isArray(r.receipt_no)
         ? r.receipt_no.join(", ")
         : r.receipt_no || "-",
@@ -98,11 +153,11 @@ export async function generatePassbookExcel(apiData, formData) {
     ]);
 
     row.eachCell((cell) => {
-      cell.alignment = { horizontal: "center" };
+      cell.alignment = { horizontal: "center", wrapText: true };
       cell.border = borderStyle();
     });
 
-    // ⭐ Highlight special row
+    // ⭐ Special Row Highlight
     if (r.is_special) {
       row.eachCell((cell) => {
         cell.fill = {
@@ -115,24 +170,26 @@ export async function generatePassbookExcel(apiData, formData) {
     }
   });
 
-  // ⭐ Totals Calculation
+  // ⭐ Totals
   const totalDividend = rows.reduce(
     (sum, r) => sum + Number(r.Dividend || 0),
     0,
   );
+
   const totalSubscription = rows.reduce(
     (sum, r) => sum + Number(r.Subscription_paid || 0),
     0,
   );
+
   const totalReceived = rows.reduce(
     (sum, r) => sum + Number(r.amount_received_back || 0),
     0,
   );
 
   const lastTotalSubscription =
-    rows.length > 0 ? rows[rows.length - 1].total_subscription : 0;
+    rows.length > 0 ? Number(rows[rows.length - 1].total_subscription || 0) : 0;
 
-  // ⭐ TOTAL ROW (Merged like PDF)
+  // ⭐ TOTAL ROW
   const totalRow = worksheet.addRow([
     "",
     "",
@@ -140,7 +197,7 @@ export async function generatePassbookExcel(apiData, formData) {
     "TOTAL",
     totalDividend,
     totalSubscription,
-    totalReceived,
+    "Closing Balance",
     lastTotalSubscription,
   ]);
 
@@ -149,13 +206,7 @@ export async function generatePassbookExcel(apiData, formData) {
   totalRow.eachCell((cell, col) => {
     cell.font = { bold: true };
     cell.border = borderStyle();
-    cell.fill = {
-      type: "pattern",
-      pattern: "solid",
-      fgColor: { argb: "FFD1E7DD" },
-    };
 
-    // Align TOTAL text right
     if (col === 4) {
       cell.alignment = { horizontal: "right" };
     } else {
@@ -163,43 +214,32 @@ export async function generatePassbookExcel(apiData, formData) {
     }
   });
 
-  // ⭐ Excess Amount Row (Correct Alignment)
+  // ⭐ Excess Amount (PDF style)
+  worksheet.addRow([]);
+
   const excessRow = worksheet.addRow([
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "Excess Amount",
-    header.excess_amount || 0,
+    "Excess Amount :",
+    Number(excessAmount),
   ]);
 
-  worksheet.mergeCells(`A${excessRow.number}:F${excessRow.number}`);
+  worksheet.mergeCells(`A${excessRow.number}:G${excessRow.number}`);
 
-  excessRow.getCell(7).alignment = { horizontal: "right" };
-  excessRow.getCell(8).alignment = { horizontal: "center" };
+  excessRow.getCell(1).alignment = { horizontal: "left" };
+  excessRow.getCell(1).font = { bold: true };
 
-  excessRow.eachCell((cell) => {
-    cell.font = { bold: true };
-    cell.border = borderStyle();
-    cell.fill = {
-      type: "pattern",
-      pattern: "solid",
-      fgColor: { argb: "FFFFEBAA" },
-    };
-  });
+  excessRow.getCell(2).alignment = { horizontal: "left" };
+  excessRow.getCell(2).font = { bold: true };
 
   // ⭐ Column Width
   worksheet.columns = [
     { width: 15 },
     { width: 18 },
-    { width: 20 },
+    { width: 30 },
     { width: 18 },
     { width: 15 },
     { width: 20 },
     { width: 20 },
-    { width: 15 },
+    { width: 18 },
   ];
 
   // ⭐ Export
@@ -207,7 +247,7 @@ export async function generatePassbookExcel(apiData, formData) {
   saveAs(new Blob([buffer]), "Passbook_Report.xlsx");
 }
 
-// ⭐ Reusable Border
+// ⭐ Border Style
 function borderStyle() {
   return {
     top: { style: "thin" },
@@ -216,4 +256,3 @@ function borderStyle() {
     right: { style: "thin" },
   };
 }
- 

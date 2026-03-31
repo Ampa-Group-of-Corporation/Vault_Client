@@ -1076,79 +1076,14 @@ class ReportAPI {
     }
   }
 
-  // static async generatePassbookReport(formData, exportType) {
-  //   try {
-  //     const baseUrl = getApiBaseUrl();
-
-  //     const params = new URLSearchParams({
-  //       applicant_id: formData.applicant_id,
-  //       chit_id: formData.chit_id,
-  //       export_type: exportType === "PDF" ? "pdf" : "excel",
-  //     });
-
-  //     const url = `${baseUrl}/chitStatementReport?${params.toString()}`;
-
-  //     const response = await fetch(url);
-  //     const json = await response.json();
-
-  //     if (!json?.data) {
-  //       alert("No data found");
-  //       return;
-  //     }
-
-  //     if (exportType === "PDF") {
-  //       const html = generatePassbookTemplate(json.data, formData);
-
-  //       const popup = window.open("", "_blank");
-  //       popup.document.write(html);
-  //       popup.document.close();
-
-  //       popup.onload = () => {
-  //         popup.focus();
-  //         setTimeout(() => popup.print(), 300);
-  //       };
-  //       return { success: true };
-  //     }
-
-  //     if (exportType === "XLS") {
-  //       return await this.generatePassbookExcel(json.data, formData);
-  //     }
-  //   } catch (error) {
-  //     console.error("Passbook Report Error:", error);
-  //   }
-  // }
-
-  // Remove the useSelector hook from the static method
-  // Instead, pass the applications data as a parameter
-
-  // Remove the useSelector hook from the static method
-  // Instead, pass the applications data as a parameter
-
-  static async generatePassbookReport(
-    formData,
-    exportType,
-    applications = null,
-  ) {
+  static async generatePassbookReport(formData, exportType) {
+    const lot_no = formData.lot_no.split(" - ")[0] || "";
     try {
       const baseUrl = getApiBaseUrl();
 
-      if (!formData.applicant_id || !formData.chit_id) {
-        return {
-          success: false,
-          error: "Applicant ID and Chit ID are required",
-        };
-      }
-
-      let applicantId = formData.applicant_id;
-
-      if (applications && formData.applicant_id.includes(" - ")) {
-        applicantId = formData.applicant_id.split(" - ")[0].trim();
-      }
-
       const params = new URLSearchParams({
-        applicant_id: applicantId,
+        lot_no: lot_no,
         chit_id: formData.chit_id,
-        export_type: exportType === "PDF" ? "pdf" : "excel",
       });
 
       const url = `${baseUrl}/chitStatementReport?${params.toString()}`;
@@ -1173,7 +1108,7 @@ class ReportAPI {
       }
 
       if (exportType === "PDF") {
-        const html = generatePassbookTemplate(json.data, formData);
+        const html = await generatePassbookTemplate(json.data, formData);
 
         if (!html) {
           return {
@@ -1209,14 +1144,20 @@ class ReportAPI {
           };
         }
       }
-
       if (exportType === "XLS") {
-        return await generatePassbookExcel(json.data, formData);
+        const xlsResult = await generatePassbookExcel(json.data, formData);
+        return { success: true, ...xlsResult };
       }
+
+      return {
+        success: false,
+        error: "Unsupported export type",
+      };
     } catch (error) {
       console.error("Passbook Report Error:", error);
     }
   }
+
   static async generatePassbookExcel(data, formData) {
     const fmtDate = (d) => {
       if (!d) return "-";
@@ -1269,14 +1210,16 @@ class ReportAPI {
     exportType,
     applications = null,
   ) {
+    const full_name = formData.lot_no.match(/\((.*?)\)/)?.[1] || "";
+    const lot_no = formData.lot_no.split(" - ")[0];
     try {
       const baseUrl = getApiBaseUrl();
 
       const params = new URLSearchParams();
 
       params.append("chit_id", formData.chit_id);
-      params.append("lot_no", formData.lot_no);
-      params.append("full_name", formData.full_name);
+      params.append("lot_no", lot_no);
+      params.append("full_name", full_name);
 
       const url = `${baseUrl}/individualLedger?${params.toString()}`;
 
@@ -1297,12 +1240,146 @@ class ReportAPI {
         };
       }
 
-      let getSubData = json.Entry_section?.filter(
-        (data) =>
-          data.amount_type == "SUB" &&
-          data.ins_no !== 0 &&
-          data.ins_paid == "paid",
-      ).sort((a, b) => a.ins_no - b.ins_no);
+      // let getSubData = json.Entry_section?.filter(
+      //   (data) =>
+      //     data.amount_type == "SUB" &&
+      //     data.ins_no !== 0 &&
+      //     data.ins_paid == "paid",
+      // ).sort((a, b) => a.ins_no - b.ins_no);
+      // let getDivData = json.Entry_section?.filter(
+      //   (data) => data.amount_type == "DIV",
+      // );
+      // let getPrizeData = json.Entry_section?.filter(
+      //   (data) => data.amount_type == "PRIZE AMOUNT PAID (MC to FD)",
+      // );
+
+      // let formatData = [];
+      // getSubData?.forEach((insData) => {
+      //   let checkDivIns = getDivData?.filter(
+      //     (data) => data.auction_no == insData.ins_no,
+      //   );
+      //   let checkPrizeData = getPrizeData?.filter(
+      //     (data) => data.auction_no == insData.ins_no,
+      //   );
+      //   formatData.push(insData);
+      //   if (checkDivIns?.length !== 0) {
+      //     formatData.push(checkDivIns[0]);
+      //   }
+      //   if (checkPrizeData?.length !== 0) {
+      //     formatData.push(checkPrizeData[0]);
+      //   }
+      // });
+      // json.Entry_section = formatData.map((txn) => ({
+      //   ...txn,
+      //   amount_type: (txn.amount_type || "")
+      //     .replace(
+      //       /PRIZE AMOUNT PAID \(MC to FD\)/gi,
+      //       "PRIZE AMOUNT<br>PAID<br>(MC to FD)",
+      //     )
+      //     .replace(/PRIZE AMOUNT PAID/gi, "PRIZE AMOUNT<br>PAID"),
+      // }));
+
+      const latestPaid =
+        json?.Main_section?.transfer?.latest_paid_insNo ||
+        json?.Main_section?.removal?.latest_paid_insNo;
+
+      const isSubsuiteMember = json?.Main_section?.application?.removal_by
+        ? json?.Main_section?.application?.removal_by.trim() !== ""
+        : false;
+
+      let updatedEntrySection =
+        latestPaid != null
+          ? json?.Entry_section?.filter(
+              (item) => Number(item.ins_no) <= Number(latestPaid),
+            )
+          : json?.Entry_section;
+
+      const transformByReceipt = (data) => {
+        const receiptMap = {};
+        const others = [];
+
+        data.forEach((item) => {
+          const receipt = Array.isArray(item.receipt_no)
+            ? item.receipt_no[0]
+            : item.receipt_no;
+
+          // ❌ skip invalid or unpaid
+          if (!receipt || receipt === "-" || item.ins_paid !== "paid") {
+            others.push(item);
+            return;
+          }
+
+          if (!receiptMap[receipt]) {
+            receiptMap[receipt] = {
+              items: [],
+            };
+          }
+
+          receiptMap[receipt].items.push(item);
+        });
+
+        const result = [];
+
+        Object.values(receiptMap).forEach((group) => {
+          const items = group.items;
+
+          // sort by ins_no
+          const sorted = items
+            .filter((i) => i.ins_no !== null)
+            .sort((a, b) => a.ins_no - b.ins_no);
+
+          if (sorted.length === 0) return;
+
+          const first = sorted[0];
+          const last = sorted[sorted.length - 1];
+
+          if (isSubsuiteMember) {
+            // ✅ same receipt_no group-ல max ins_no row-ஓட date எடுக்கிறோம்
+            const maxInsNoRow = sorted.reduce(
+              (max, item) =>
+                Number(item.ins_no) > Number(max.ins_no) ? item : max,
+              sorted[0],
+            );
+
+            result.push({
+              ...last,
+              ins_no:
+                sorted.length > 1
+                  ? `${first.ins_no}-${last.ins_no}` // ✅ 1-9 format
+                  : `${last.ins_no}`,
+              date: maxInsNoRow.date, // ✅ max ins_no row-ஓட date
+              ins_due: last.total || last.ins_due, // ✅ last row total
+              total: last.total || last.ins_due,
+            });
+          } else {
+            // ✅ normal case — existing logic
+            result.push({
+              ...last,
+              ins_no:
+                sorted.length > 1
+                  ? `${first.ins_no}-${last.ins_no}` // ✅ 1-9 format
+                  : `${last.ins_no}`,
+              ins_due: last.total || last.ins_due, // ✅ last row total
+              total: last.total || last.ins_due,
+            });
+          }
+        });
+
+        return [...result, ...others];
+      };
+
+      updatedEntrySection = isSubsuiteMember
+        ? transformByReceipt(updatedEntrySection)
+        : updatedEntrySection;
+
+      let getSubData = updatedEntrySection
+        ?.filter(
+          (data) =>
+            data.amount_type == "SUB" &&
+            data.ins_no !== 0 &&
+            data.ins_paid == "paid",
+        )
+        .sort((a, b) => a.ins_no - b.ins_no);
       let getDivData = json.Entry_section?.filter(
         (data) => data.amount_type == "DIV",
       );
@@ -1326,7 +1403,15 @@ class ReportAPI {
           formatData.push(checkPrizeData[0]);
         }
       });
-      json.Entry_section = formatData;
+      json.Entry_section = formatData.map((txn) => ({
+        ...txn,
+        amount_type: (txn.amount_type || "")
+          .replace(
+            /PRIZE AMOUNT PAID \(MC to FD\)/gi,
+            "PRIZE AMOUNT <br/> PAID <br/> (MC to FD)",
+          )
+          .replace(/PRIZE AMOUNT PAID/gi, "PRIZE AMOUNT <br/> PAID"),
+      }));
 
       // ================= PDF EXPORT =================
       if (exportType === "PDF") {

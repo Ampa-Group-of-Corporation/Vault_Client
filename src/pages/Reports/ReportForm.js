@@ -92,6 +92,35 @@ const ReportForm = ({ modules }) => {
     (state) => state.resource.globalStore.getAllEmployees,
   );
 
+  const getTransferedApplications = useSelector((state) =>
+    getResourceCode(state, "getAllTransferedApplications"),
+  );
+
+  const getAllRemovedApplication =
+    useSelector((state) =>
+      getResourceCode(state, "getAllRemovedApplication"),
+    ) || [];
+
+  useEffect(() => {
+    if (getAllRemovedApplication) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllRemovedApplication",
+        }),
+      );
+    }
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (!getTransferedApplications) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllTransferedApplications",
+        }),
+      );
+    }
+  }, [dispatch]);
+
   useEffect(() => {
     if (!getAllBranch) {
       dispatch(
@@ -149,7 +178,47 @@ const ReportForm = ({ modules }) => {
 
   if (!reportValue) return null;
 
-  const getLotNo = applications
+  const removedList = Array.isArray(getAllRemovedApplication)
+    ? getAllRemovedApplication
+    : Array.isArray(getAllRemovedApplication?.data)
+      ? getAllRemovedApplication.data
+      : [];
+
+  const transferredList = Array.isArray(getTransferedApplications)
+    ? getTransferedApplications
+    : Array.isArray(getTransferedApplications?.data)
+      ? getTransferedApplications.data
+      : [];
+
+  const removedLotNos = removedList.filter(
+    (item) => item.chit_id === formData.chit_id,
+  );
+
+  const transferredLotNos = transferredList.filter(
+    (item) => item.chit_id === formData.chit_id,
+  );
+
+  const allLotNos = [
+    ...(applications || []).map((item) => ({
+      lot_no: item.lot_no,
+      full_name: item.full_name,
+      chit_id: item.chit_id,
+    })),
+
+    ...removedLotNos.map((lot) => ({
+      lot_no: lot.lot_no,
+      full_name: lot.full_name,
+      chit_id: formData.chit_id,
+    })),
+
+    ...transferredLotNos.map((lot) => ({
+      lot_no: lot.lot_no,
+      full_name: lot.full_name,
+      chit_id: formData.chit_id,
+    })),
+  ];
+
+  const getLotNo = allLotNos
     ?.filter(
       (item) => item.chit_id === formData.chit_id && item.lot_no !== "MFC-00",
     )
@@ -162,21 +231,9 @@ const ReportForm = ({ modules }) => {
     const { name, value } = e.target;
     setFormData((prev) => {
       let updated = { ...prev, [name]: value };
-
       if (name === "chit_id") {
         updated.applicant_id = "";
-        updated.full_name = "";
       }
-      if (name === "lot_no") {
-        const pureLotNo = value.includes(" - ") ? value.split(" - ")[0] : value;
-        const selected = applications?.find(
-          (item) =>
-            item.lot_no === pureLotNo && item.chit_id === updated.chit_id,
-        );
-        updated.lot_no = pureLotNo;
-        updated.full_name = selected?.full_name || "";
-      }
-
       return updated;
     });
     if (name === "chit_id") {
@@ -738,13 +795,13 @@ const ReportForm = ({ modules }) => {
       );
       if (reportValue === "Passbook report") {
         fields.push(
-          <Grid item xs={12} key="applicant_id">
+          <Grid item xs={12} key="lot_no">
             <DropDown
               isLabel
-              label={"ApplicantID"}
-              data={getMemberNamesMap}
-              name={"applicant_id"}
-              value={formData.applicant_id || ""}
+              label={"Lot No"}
+              data={getLotNo}
+              name={"lot_no"}
+              value={formData.lot_no || ""}
               onChange={handleInputChange}
             />
           </Grid>,

@@ -1,5 +1,24 @@
 import { useState } from "react";
 import TouchButton from "./Buttons/TouchButton";
+import { SkipNext, SkipPrevious } from "@mui/icons-material";
+
+const primaryButtonStyle = {
+  backgroundColor: "#2564eb00",
+  color: "rgb(33 42 97)",
+  border: "2px solid rgb(33 42 97)",
+  borderRadius: "50%",
+  cursor: "pointer",
+  transition: "background-color 0.2s ease",
+};
+
+const secondaryButtonStyle = {
+  backgroundColor: "#2564eb00",
+  color: "rgb(33 42 97)",
+  border: "2px solid rgb(33 42 97)",
+  borderRadius: "50%",
+  cursor: "pointer",
+  transition: "background-color 0.2s ease",
+};
 
 const getFileExtension = (file) => {
   if (typeof file === "string") {
@@ -12,63 +31,6 @@ const getFileExtension = (file) => {
 
   return "";
 };
-
-// export const FilePreview = ({ fileUrl }) => {
-//   if (!fileUrl) return <p>No file selected</p>;
-
-//   const extension = getFileExtension(fileUrl);
-
-//   if (["png", "jpg", "jpeg", "gif", "svg", "webp"].includes(extension)) {
-//     return (
-//       <img
-//         src={
-//           typeof fileUrl === "string" ? fileUrl : URL.createObjectURL(fileUrl)
-//         }
-//         alt="Preview"
-//         style={{ width: "375px", height: "auto" }}
-//       />
-//     );
-//   }
-
-//   if (extension === "pdf") {
-//     return (
-//       <iframe
-//         src={
-//           typeof fileUrl === "string" ? fileUrl : URL.createObjectURL(fileUrl)
-//         }
-//         width="375"
-//         height="450"
-//         title="PDF Preview"
-//         style={{ border: "none" }}
-//       />
-//     );
-//   }
-
-//   if (["doc", "docx", "xls", "xlsx", "ppt", "pptx"].includes(extension)) {
-//     return (
-//       <iframe
-//         src={`https://docs.google.com/gview?url=${encodeURIComponent(
-//           typeof fileUrl === "string" ? fileUrl : URL.createObjectURL(fileUrl),
-//         )}&embedded=true`}
-//         width="375"
-//         height="450"
-//         title="Document Preview"
-//       />
-//     );
-//   }
-
-//   return (
-//     <a
-//       href={
-//         typeof fileUrl === "string" ? fileUrl : URL.createObjectURL(fileUrl)
-//       }
-//       target="_blank"
-//       rel="noopener noreferrer"
-//     >
-//       Open File
-//     </a>
-//   );
-// };
 
 export const FilePreview = ({ fileUrl }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -89,6 +51,7 @@ export const FilePreview = ({ fileUrl }) => {
     setCurrentIndex((prev) => (prev === 0 ? files.length - 1 : prev - 1));
   };
 
+  console.log(files.length, currentIndex, "current index valus....");
   return (
     <div style={{ textAlign: "center" }}>
       {/* 📸 Preview */}
@@ -97,8 +60,8 @@ export const FilePreview = ({ fileUrl }) => {
           src={src}
           alt="Preview"
           style={{
-            width: "400px",
-            height: "350px",
+            width: "375px",
+            height: "375px",                
             objectFit: "contain",
           }}
         />
@@ -106,7 +69,7 @@ export const FilePreview = ({ fileUrl }) => {
         <iframe
           src={src}
           width="375"
-          height="400"
+          height="375"
           title="PDF Preview"
           style={{ border: "none" }}
         />
@@ -126,7 +89,22 @@ export const FilePreview = ({ fileUrl }) => {
             justifyContent: "space-between",
           }}
         >
-          <TouchButton text={"Prev"} onClick={prev} />
+          <button
+            onClick={prev}
+            style={{
+              ...secondaryButtonStyle,
+              cursor: currentIndex === 0 ? "not-allowed" : "pointer",
+            }}
+            disabled={currentIndex === 0}
+          >
+            <SkipPrevious
+              sx={{
+                mt: "4px",
+                ml: "2px",
+                mr: "2px",
+              }}
+            />
+          </button>
           <span
             style={{
               margin: "0 10px",
@@ -136,7 +114,23 @@ export const FilePreview = ({ fileUrl }) => {
           >
             {currentIndex + 1} / {files.length}
           </span>
-          <TouchButton text={"Next"} onClick={next} />
+          <button
+            onClick={next}
+            style={{
+              ...primaryButtonStyle,
+              cursor:
+                currentIndex === files.length - 1 ? "not-allowed" : "pointer",
+            }}
+            disabled={currentIndex === files.length - 1}
+          >
+            <SkipNext
+              sx={{
+                mt: "4px",
+                ml: "2px",
+                mr: "2px",
+              }}
+            />
+          </button>
         </div>
       )}
     </div>

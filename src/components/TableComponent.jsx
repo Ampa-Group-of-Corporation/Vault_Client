@@ -606,6 +606,10 @@ const TableComponent = ({
                 {paginatedRows?.length > 0 ? (
                   paginatedRows?.map((row, rowIndex) => {
                     const isDisabled = row?.customer_type === "Management";
+                    const isDisabledAuction =
+                      row.installment_dues?.[0]?.ins_final_approval === false ||
+                      !row.installment_dues?.length ||
+                      getCheckboxProps?.(row)?.disabled;
                     return (
                       <TableRow
                         key={rowIndex}
@@ -675,11 +679,7 @@ const TableComponent = ({
                                       }
                                     }}
                                     onClick={(e) => e.stopPropagation()}
-                                    disabled={
-                                      row.installment_dues?.[0]
-                                        ?.ins_final_approval === false ||
-                                      getCheckboxProps?.(row)?.disabled
-                                    }
+                                    disabled={isDisabledAuction}
                                     disableRipple
                                   />
                                 )}

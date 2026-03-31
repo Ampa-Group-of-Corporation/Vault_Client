@@ -59,7 +59,6 @@ const suitRecoveryRoute = [
       { id: 72, route: "/suit/removal/payment", text: "Removal Payment" },
       { id: 71, route: "/individual/charge", text: "Charge" },
       { id: 72, route: "/individual/dividend", text: "Dividend" },
-      
     ],
   },
 ];
@@ -172,7 +171,7 @@ const roleToRouteMap = {
       ...developmentRoute,
       ...collectionRoute,
       ...collectionPaymentRoute,
-      ...suitRecoveryRoute
+      ...suitRecoveryRoute,
       // ...individualRoute
     ],
   },
@@ -214,11 +213,7 @@ const roleToRouteMap = {
   // individualRoute: { roles: local.individual, routes: [...individualRoute] },
   paymentRoute: {
     roles: local.payment,
-    routes: [
-      ...paymentRoute,
-      ...developmentRoute,
-      ...suitRecoveryRoute,
-    ],
+    routes: [...paymentRoute, ...developmentRoute, ...suitRecoveryRoute],
   },
   accountsRoute: { roles: local.accounts, routes: [] },
   bankingsRoute: {
@@ -271,6 +266,7 @@ export const navItems = [
     submenu: [
       { id: 16, route: "/account/headers", text: "Headers" },
       { id: 17, route: "/account/transaction", text: "Transactions" },
+      { id: 18, route: "/account/foremanprofit", text: "Foreman Profit" },
     ],
   },
   // {

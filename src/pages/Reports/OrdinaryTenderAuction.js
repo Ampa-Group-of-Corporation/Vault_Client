@@ -1,5 +1,3 @@
-// generateOrdinaryTenderAuction.js
-
 import moment from "moment";
 
 const formatDate = (value) => {
@@ -36,22 +34,14 @@ export const generateOrdinaryTenderAuction = (data, formData) => {
   const participants = data?.participants || [];
   const nextInstalment = data?.next_installment_amount || 0;
   const previousAuction = data?.previousWinner || {};
-  const bidRange = group.bid_range || "0-30";
-  const minPercentage = Number(bidRange.split("-")[0]);
-  const calculatedValue = Number(group.amount * minPercentage) / 100;
-  const previousAuctionDate = moment(data?.current_auction?.auction_date)
-    .subtract(30, "days")
-    .format("DD-MM-YYYY");
-  const formatMFC = (num) => {
-    const value = Math.abs(Number(num));
-    return `MFC-${value.toString().padStart(2, "0")}`;
-  };
   const chitId = formData?.chit_id || "-";
   const auctionNo = formData?.auction_no || "-";
 
   const auctionDate = formatDate(winner.auction_date);
   const nextAuctionDate = formatDate(nextAuction.auction_date);
-  const prevAuctionDate = formatDate(previousAuction.auction_date);
+  const prevAuctionDate = previousAuction?.first_auction_date
+    ? formatDate(previousAuction.first_auction_date)
+    : "-";
 
   // ✅ Sort - winner first, then by bid_amount descending
   const sorted = [...participants].sort((a, b) => {
@@ -242,7 +232,7 @@ export const generateOrdinaryTenderAuction = (data, formData) => {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      margin-top: auto;
+      margin-top: "auto";
     }
     .next-auc-txt   { font-size: 11px; line-height: 1.6; flex: 1; }
     .next-auc-txt b { font-weight: bold; }
@@ -260,7 +250,7 @@ export const generateOrdinaryTenderAuction = (data, formData) => {
     .therefore-txt b { font-weight: bold; }
 
     /* ── Page 2 ── */
-    .p2-text    { font-size: 11px; line-height: 1.9; margin-bottom: 1px; }
+    .p2-text    { font-size: 11px; line-height: 1.9; }
     .p2-text b  { font-weight: bold; }
     .blank-s    { display: inline-block; border-bottom: 1px solid #000; min-width: 60px; }
     .blank-l    { display: inline-block; border-bottom: 1px solid #000; min-width: 140px; }
@@ -410,7 +400,7 @@ export const generateOrdinaryTenderAuction = (data, formData) => {
           <span class="div-rs"></span>
           <span class="div-val"></span>
           <span class="div-rs">Rs.</span>
-          <span class="div-val u2">${formatAmount(group.amount)}</span>
+          <span class="div-val u1">${formatAmount(group.amount)}</span>
         </div>
 
       </td>
@@ -463,73 +453,95 @@ Subscriber</span>
 
   <!-- ══════════ PAGE 2 ══════════ -->
   <div class="page-break">
-    ${
-      auctionNo == 2
-        ? `
+
+${
+  auctionNo == 2
+    ? `
     <p class="p2-text">
       The prize amount of
-      <b>Rs.${formatAmount(group.amount - calculatedValue)}/-</b>
-      in the auction No.<b>1</b>
-      held on <b>${previousAuctionDate}</b>
+      <b>
+        ${
+          previousAuction.prize_amount
+            ? "Rs." + formatAmount(previousAuction.prize_amount) + "/-"
+            : '<span class="blank-s"></span>'
+        }
+      </b>
+
+      in the auction No.<b>
+        ${previousAuction.auction_no || '<span class="blank-s"></span>'}
+      </b>
+
+      held on <b>
+        ${
+          previousAuction.first_auction_date
+            ? formatDate(previousAuction.first_auction_date)
+            : '<span class="blank-s"></span>'
+        }
+      </b>
+
       was paid to the subscriber Sri
-      <b>The Foreman and Managing Director</b>
-      Chit No.<b>${formatMFC(group.duration)}</b>
-      of <b>Mayiladuturai Head Office</b>
+      <b>
+        ${previousAuction.full_name || '<span class="blank-l"></span>'}
+      </b>
+
+      Chit No.<b>
+        ${previousAuction.lot_no || '<span class="blank-s"></span>'}
+      </b>
+
+      of <b>
+        ${
+          previousAuction.branch
+            ? previousAuction.branch.split(" ")[0]
+            : '<span class="blank-s"></span>'
+        }
+      </b>
+
       on <b>_____________</b>
     </p>
   `
-        : `<p class="p2-text">
-    The prize amount of
-    <b>
-      Rs.${
-        previousAuction.prize_amount
-          ? formatAmount(previousAuction.prize_amount) + "/-"
-          : '<span class="blank-s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>'
-      }
-    </b>
- 
-    in the auction No.<b>
-      ${
-        previousAuction.auction_no ||
-        '<span class="blank-s">&nbsp;&nbsp;&nbsp;&nbsp;</span>'
-      }
-    </b>
- 
-    held on <b>
-      ${
-        prevAuctionDate !== "-"
-          ? prevAuctionDate
-          : '<span class="blank-s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>'
-      }
-    </b>
- 
-    was paid to the subscriber Sri
-    <b>
-      ${
-        previousAuction.full_name ||
-        '<span class="blank-l">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>'
-      }
-    </b>
- 
-    Chit No.<b>
-      ${
-        previousAuction.lot_no ||
-        '<span class="blank-s">&nbsp;&nbsp;&nbsp;&nbsp;</span>'
-      }
-    </b>
- 
-    of <b>
-      ${
-        previousAuction.branch ||
-        '<span class="blank-s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>'
-      }
-    </b>
- 
-    on <b>_____________</b>
-  </p>`
-    }
- 
-  </div>
+    : `
+    <p class="p2-text">
+      The prize amount of
+      <b>
+        ${
+          previousAuction.prize_amount
+            ? "Rs." + formatAmount(previousAuction.prize_amount) + "/-"
+            : '<span class="blank-s"></span>'
+        }
+      </b>
+
+      in the auction No.<b>
+        ${previousAuction.auction_no || '<span class="blank-s"></span>'}
+      </b>
+
+      held on <b>
+       ${
+         previousAuction.auction_date
+           ? formatDate(previousAuction.auction_date)
+           : '<span class="blank-s"></span>'
+       }
+      </b>
+
+      was paid to the subscriber Sri
+      <b>
+        ${previousAuction.full_name || '<span class="blank-l"></span>'}
+      </b>
+
+      Chit No.<b>
+        ${previousAuction.lot_no || '<span class="blank-s"></span>'}
+      </b>
+
+      of <b>
+        ${previousAuction.branch || '<span class="blank-s"></span>'}
+      </b>
+
+      on <b>_____________</b>
+    </p>
+  `
+}
+
+</div>
+
 
 </body>
 </html>

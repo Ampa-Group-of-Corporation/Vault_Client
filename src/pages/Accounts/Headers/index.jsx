@@ -30,7 +30,7 @@ const dummyHead = [
     id: 5,
     head: "report_type",
     transform: (e) => {
-      return Helpers.transformString(e);
+      return e ? Helpers.transformString(e) : "-";
     },
   },
   {

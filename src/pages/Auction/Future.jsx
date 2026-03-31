@@ -1861,7 +1861,11 @@ const Future = () => {
                   LocalDatabase.auction.includes(role) && (
                     <Box sx={{ marginTop: "2rem" }}>
                       <TouchButton
-                        text={"Update Auction"}
+                        text={
+                          role === "Senior Manager-Auction"
+                            ? "Update Winner"
+                            : "Update Auction"
+                        }
                         onClick={
                           role === "Senior Manager-Auction"
                             ? handleSubmit
