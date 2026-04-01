@@ -43,6 +43,7 @@ import DividendModalForm from "./modelComponent/DividendModalForm.jsx";
 import { useDividendForm } from "../hooks/modelForms/useDividendForm.js";
 import TextAreaComponent from "./TextAreaComponent.jsx";
 import UserListForm from "./modelComponent/UserListForm.jsx";
+import ForemanProfitForm from "./modelComponent/ForemanProfitForm.js";
 
 const ModalComponent = ({
   open,
@@ -279,21 +280,20 @@ const ModalComponent = ({
         groupDetail={dropDownData}
       />
     );
-  }
-  //  else if (selectedProp === "ForemanCreation") {
-  //   content = (
-  //     <AuctionWinnerDetails
-  //       selectedData={selectedData}
-  //       customHeight={customHeight}
-  //       onSubmit={onSubmit}
-  //       onCancel={onClose}
-  //       onReject={rejectSubmit}
-  //       role={role}
-  //       groupDetail={dropDownData}
-  //     />
-  //   );
-  // } 
-  else if (selectedProp === "banking_details") {
+  } else if (selectedProp === "ForemanCreation") {
+    content = (
+      <ForemanProfitForm
+        selectedData={selectedData}
+        customHeight={customHeight}
+        onSubmit={onSubmit}
+        onCancel={onClose}
+        role={role}
+        onChange={onChange}
+        state={state}
+        name={name}
+      />
+    );
+  } else if (selectedProp === "banking_details") {
     content = (
       <BankForm
         values={bankForm.bankDetails}

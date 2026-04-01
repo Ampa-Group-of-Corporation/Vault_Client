@@ -7334,69 +7334,64 @@ const ApplicationForm = ({
                       size={"small"}
                     />
                   </Grid>
-
-                  {[...local.collection, ...local.individual].includes(
-                    role,
-                  ) && (
+                  <Box
+                    sx={{
+                      width: "100%",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "flex-end",
+                      paddingBlockStart: "24px",
+                      paddingInlineStart: "16px",
+                    }}
+                  >
                     <Box
                       sx={{
-                        width: "100%",
                         display: "flex",
                         alignItems: "center",
-                        justifyContent: "flex-end",
-                        paddingBlockStart: "24px",
-                        paddingInlineStart: "16px",
+                        flexWrap: "wrap",
+                        gap: "0.5rem",
                       }}
                     >
-                      <Box
-                        sx={{
-                          display: "flex",
-                          alignItems: "center",
-                          flexWrap: "wrap",
-                          gap: "0.5rem",
-                        }}
-                      >
-                        <TouchButton
-                          text={"Print Receipt"}
-                          // onClick={() => onPrint(local.passbookData)}
-                          onClick={() =>
-                            onPrint(editApplication, {
-                              type: "installment",
-                              roc_no: rocNo,
-                            })
-                          }
-                        />
-                        {/* <TouchButton
+                      <TouchButton
+                        text={"Print Receipt"}
+                        // onClick={() => onPrint(local.passbookData)}
+                        onClick={() =>
+                          onPrint(editApplication, {
+                            type: "installment",
+                            roc_no: rocNo,
+                          })
+                        }
+                      />
+                      {/* <TouchButton
                           text={"Preview"}
                           onClick={() => onPreview(editApplication)}
                         /> */}
-                        {role === "Branch Manager-Collection" &&
-                          editApplication?.installments[0]?.ins_approval ===
-                            false && (
-                            <SubmitButton
-                              text={"Approve"}
-                              onClick={handleCollectionApproval}
-                            />
-                          )}
-                        {role === "General Manager-Individual" &&
-                          editApplication?.installments[0]
-                            ?.ins_first_approval === false && (
-                            <SubmitButton
-                              text={"First Approve"}
-                              onClick={handlePaidFirstApproval}
-                            />
-                          )}
-                        {role === "Senior Manager-Individual" &&
-                          editApplication?.installments[0]
-                            ?.ins_final_approval === false && (
-                            <SubmitButton
-                              text={"Final Approve"}
-                              onClick={handlePaidFinalApproval}
-                            />
-                          )}
-                      </Box>
+                      {role === "Branch Manager-Collection" &&
+                        editApplication?.installments[0]?.ins_approval ===
+                          false && (
+                          <SubmitButton
+                            text={"Approve"}
+                            onClick={handleCollectionApproval}
+                          />
+                        )}
+                      {role === "General Manager-Individual" &&
+                        editApplication?.installments[0]?.ins_first_approval ===
+                          false && (
+                          <SubmitButton
+                            text={"First Approve"}
+                            onClick={handlePaidFirstApproval}
+                          />
+                        )}
+                      {role === "Senior Manager-Individual" &&
+                        editApplication?.installments[0]?.ins_final_approval ===
+                          false && (
+                          <SubmitButton
+                            text={"Final Approve"}
+                            onClick={handlePaidFinalApproval}
+                          />
+                        )}
                     </Box>
-                  )}
+                  </Box>
                 </Grid>
               )}
               {selected === "payment & receipt_records" && (

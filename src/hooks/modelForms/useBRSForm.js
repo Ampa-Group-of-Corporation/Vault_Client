@@ -14,7 +14,6 @@ export function useBRSForm({
   onPrint,
   applications,
 }) {
-  console.log(selectedData, "selected");
   const initialChequeDetails = {
     chequeStatus: selectedData?.cheque_status || "",
     brsCharge: "",

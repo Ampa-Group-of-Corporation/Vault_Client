@@ -11,8 +11,10 @@ import Helpers from "../../utills/Helpers";
 import ModalComponent from "../../components/ModalComponent";
 import { useDispatch, useSelector } from "react-redux";
 import {
+  createDynamicResource,
   fetchDynamicResource,
   getResourceCode,
+  updateDynamicResource,
 } from "../../redux/resourceSlice";
 
 export default function ForemanProfit() {
@@ -27,12 +29,17 @@ export default function ForemanProfit() {
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const [open, setOpen] = useState(false);
   const [selectedRowData, setSelectedRowData] = useState(null);
+  const [dividendDate, setDividendDate] = useState("");
   const loading = useSelector((state) => state.resource.loading);
   const getDivident = useSelector((state) =>
     getResourceCode(state, "getAllForemanDividendDetails"),
   );
   const gridRef = useRef();
   const dispatch = useDispatch();
+
+  const handleDividendDate = (e) => {
+    setDividendDate(e.target.value);
+  };
 
   const entriesHeading = [
     {
@@ -51,8 +58,9 @@ export default function ForemanProfit() {
     { id: 2, head: "branch" },
     { id: 3, head: "full_name" },
     { id: 4, head: "chit_id" },
-    { id: 5, head: "foreman_dividend" },
-    { id: 6, head: "foreman_div_date" },
+    { id: 5, head: "auction_no" },
+    { id: 6, head: "foreman_dividend" }, // dividend per person
+    { id: 7, head: "foreman_div_date" }, //auction_date
   ];
 
   useEffect(() => {
@@ -99,37 +107,35 @@ export default function ForemanProfit() {
     setOpen((prev) => !prev);
   };
 
-  const formattedData = getDivident?.map((item) => ({
+  const formattedData = getDivident?.data?.map((item) => ({
     ...item,
-    foreman_div_date: item.foreman_div_date
-      ? moment(item.foreman_div_date).format("DD-MM-YYYY")
-      : null,
+    foreman_div_date: item.foreman_div_date ? item.foreman_div_date : null,
   }));
 
   const filteredEntries = useMemo(() => {
-    let filtered = [...formattedData];
+    let filtered = formattedData;
 
-    // Filter by date range
     if (dateRange.startDate || dateRange.endDate) {
+      const start = moment(dateRange.startDate);
+      const end = moment(dateRange.endDate);
+
       filtered = filtered.filter((entry) => {
-        const entryDate = moment(entry.foreman_div_date, "DD-MM-YYYY");
+        if (!entry.foreman_div_date) return false;
 
-        // If only start date is selected
+        const entryDate = moment(entry.foreman_div_date, "DD-MM-YYYY", true);
+
+        if (!entryDate.isValid()) return false;
+
         if (dateRange.startDate && !dateRange.endDate) {
-          return entryDate.isSameOrAfter(moment(dateRange.startDate), "day");
+          return entryDate.isSameOrAfter(start, "day");
         }
 
-        // If only end date is selected
         if (!dateRange.startDate && dateRange.endDate) {
-          return entryDate.isSameOrBefore(moment(dateRange.endDate), "day");
+          return entryDate.isSameOrBefore(end, "day");
         }
 
-        // If both dates are selected
         if (dateRange.startDate && dateRange.endDate) {
-          return (
-            entryDate.isSameOrAfter(moment(dateRange.startDate), "day") &&
-            entryDate.isSameOrBefore(moment(dateRange.endDate), "day")
-          );
+          return entryDate.isBetween(start, end, "day", "[]");
         }
 
         return true;
@@ -137,11 +143,43 @@ export default function ForemanProfit() {
     }
 
     return filtered;
-  }, [dateRange.startDate, dateRange.endDate]);
+  }, [formattedData, dateRange.startDate, dateRange.endDate]);
 
-  // Reset filters function
+  const handleMoveDividendAmt = async () => {
+    try {
+      const response = await dispatch(
+        updateDynamicResource({
+          resourceType: "transferForemanDividend",
+          params: {
+            chit_id: selectedRowData?.chit_id,
+            auction_no: selectedRowData?.auction_no,
+          },
+          data: {
+            foreman_div_moved_date: dividendDate,
+            auction_date: selectedRowData?.foreman_div_date,
+          },
+        }),
+      );
+      if (response.payload.data.status) {
+        setOpen(false);
+        dispatch(
+          fetchDynamicResource({
+            resourceType: "getAllForemanDividendDetails",
+          }),
+        );
+      }
+    } catch (e) {
+      console.log(e, "Something went wrong");
+    }
+  };
+
   const handleResetFilters = () => {
     setDateRange({ startDate: null, endDate: null });
+  };
+
+  const handleClose = () => {
+    setOpen(false);
+    setDividendDate("");
   };
 
   return (
@@ -167,21 +205,13 @@ export default function ForemanProfit() {
                 />
               </Grid>
               <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
-                <Box sx={{ display: "flex", marginTop: 3, gap: 1.5 }}>
-                  <Box mt={0.75}>
-                    <TouchButton text={"Reset"} onClick={handleResetFilters} />
-                  </Box>
-                  <Box
-                    sx={{
-                      ml: { xl: "auto", lg: "auto", md: 0, sm: 0, xs: 0 },
-                    }}
-                  >
-                    <TouchButton
-                      text={"Add"}
-                      success
-                      onClick={() => setOpen(true)}
-                    />
-                  </Box>
+                <Box sx={{ display: "flex", marginTop: 3.5, gap: 1.5 }}>
+                  <TouchButton text={"Reset"} onClick={handleResetFilters} />
+                  <TouchButton
+                    text={"Add"}
+                    success
+                    onClick={() => setOpen(true)}
+                  />
                 </Box>
               </Grid>
             </Grid>
@@ -201,9 +231,15 @@ export default function ForemanProfit() {
             />
             <ModalComponent
               open={open}
-              onClose={() => setOpen(false)}
+              onClose={handleClose}
               title={"Foreman Dividend Profit"}
               selectedProp="ForemanCreation"
+              selectedData={selectedRowData}
+              width={"600px"}
+              state={dividendDate}
+              name={"dividendDate"}
+              onChange={handleDividendDate}
+              onSubmit={handleMoveDividendAmt}
             />
           </Box>
         </Grid>
