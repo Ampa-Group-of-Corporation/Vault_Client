@@ -3,9 +3,12 @@ import InputComponent from "../InputComponent";
 import TextAreaComponent from "../TextAreaComponent";
 import TouchButton from "../Buttons/TouchButton";
 import DateComponent from "../DateComponent";
-import ModalComponent from "../ModalComponent";
 import { background_color } from "../../utills/style";
 import Helpers from "../../utills/Helpers";
+import { useLocation } from "react-router-dom";
+import { useState } from "react";
+import MultiStepForm from "./MultiStepForm";
+import { useSelector } from "react-redux";
 
 export default function MDApprovalForm({
   values,
@@ -24,6 +27,25 @@ export default function MDApprovalForm({
   const filterdSelectedData = Array.isArray(selectedData)
     ? selectedData?.[0]
     : selectedData;
+
+  const loading = useSelector((state) => state.resource.loading)
+  const pathname = useLocation();
+  const [userDetails, setUserDetails] = useState({});
+  const [isOpen, setIsOpen] = useState(false);
+
+  console.log(selectedData,"selectedData");
+  const handleOpenApplicant = (value) => {
+    setIsOpen(true);
+    let getApplicant;
+    getApplicant = selectedData[2]?.filter(
+      (item) => item.applicant_id === value,
+    );
+    return setUserDetails(getApplicant);
+  };
+
+  const handleCloseApplicant = () => {
+    setIsOpen(false);
+  };
 
   return (
     <>
@@ -46,7 +68,10 @@ export default function MDApprovalForm({
               isLabel
               size={"small"}
               name={"future_dues"}
-              value={filterdSelectedData?.employee_name}
+              value={
+                filterdSelectedData?.employee_name ||
+                filterdSelectedData?.agent_name
+              }
               disabled
             />
           </Grid>
@@ -167,39 +192,32 @@ export default function MDApprovalForm({
               />
             </Grid>
           )}
-          {role === "Admin" && (
+          {pathname.pathname !== "/payment/surety" && (
             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
               <TextAreaComponent
                 textAreaLabel={"Comments"}
                 size={"small"}
+                name={"consent_letter"}
                 value={filterdSelectedData?.consent_letter}
                 style={{ height: "150px" }}
-                disabled
+                onChange={onChange}
+                disabled={role === "Admin" ? true : false}
+                 error={
+                  errors?.consent_letter && "Comments is required *"
+                }
               />
             </Grid>
           )}
-          {role !== "Admin" && (
+          {role !== "Admin" && pathname.pathname === "/payment/surety" && (
             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
               <TextAreaComponent
-                textAreaLabel={"Comments"}
-                size={"small"}
-                name={
-                  label === "Payment"
-                    ? "payment_consent"
-                    : "senior_consent_letter"
-                }
-                value={
-                  label === "Payment"
-                    ? values.payment_consent
-                    : values.senior_consent_letter
-                }
+                name={"payment_consent"}
+                textAreaLabel="Consent Letterss"
+                value={values?.payment_consent}
                 onChange={onChange}
-                style={{ height: "150px" }}
+                style={{ height: "150px", maxHeight: "150px" }}
                 error={
-                  label === "Payment"
-                    ? errors?.payment_consent &&
-                      "Payment Consent Letter is required *"
-                    : errors?.consent_letter && "Consent Letter is required *"
+                  errors?.payment_consent && "Consent Letter is required *"
                 }
               />
             </Grid>
@@ -242,16 +260,24 @@ export default function MDApprovalForm({
                 {title}
               </Typography>
               <TextAreaComponent
-                name={"admin_consent_letter"}
+                name={
+                  selectedData[1] === "Payment"
+                    ? "md_consent_reply"
+                    : "md_consent"
+                }
                 textAreaLabel={"Consent Letter"}
-                value={values.admin_consent_letter}
+                value={
+                  selectedData[1] === "Payment"
+                    ? values.md_consent_reply
+                    : values.md_consent
+                }
                 onChange={onChange}
                 style={{ height: "150px", maxHeight: "150px" }}
                 error={
                   (selectedData[1] === "Payment"
                     ? errors?.md_consent_reply
                     : errors?.md_consent) &&
-                  "Consent Replay Letter is required *"
+                  "Consent Reply Letter is required *"
                 }
               />
               <div
@@ -269,12 +295,27 @@ export default function MDApprovalForm({
                 />
                 <TouchButton
                   success
-                  text={"Approved"}
+                  text={"Approve"}
                   onClick={() => onApprove(true)}
                 />
               </div>
             </Card>
           </Box>
+        </Modal>
+        <Modal
+          open={isOpen}
+          onClose={handleCloseApplicant}
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            "& .css-i9fmh8-MuiBackdrop-root-MuiModal-backdrop": {
+              backgroundColor: "rgba(229, 229, 229, 0.4)",
+              backdropFilter: "blur(5px)",
+            },
+          }}
+        >
+          <MultiStepForm data={userDetails} onCancel={handleCloseApplicant} />
         </Modal>
       </Box>
       <Grid item xl={12}>
@@ -295,24 +336,52 @@ export default function MDApprovalForm({
             size="small"
             touchStyle={{ padding: "6px 16px" }}
           />
-          <TouchButton
-            success
-            variant="contained"
-            text={
-              selectedData?.[1] === "Payment" ||
-              selectedData?.[1] === "Application"
-                ? "Reply"
-                : "Submit"
-            }
-            onClick={
-              selectedData?.[1] === "Payment" ||
-              selectedData?.[1] === "Application"
-                ? onReplay
-                : onSubmit
-            }
-            size="small"
-            touchStyle={{ padding: "6px 16px" }}
-          />
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "1rem",
+            }}
+          >
+            {role === "Admin" && pathname.pathname === "/ceo/pendings" && (
+              <TouchButton
+                text={"View Application"}
+                onClick={() =>
+                  handleOpenApplicant(filterdSelectedData?.applicant_id)
+                }
+                size="small"
+                touchStyle={{
+                  background:
+                    "linear-gradient(180deg, rgb(243 178 53) 0%, #cd7e03 50%);",
+                  "&:hover": {
+                    background:
+                      "linear-gradient(180deg, rgb(243 178 53) 0%, #cd7e03 50%);",
+                  },
+                }}
+              />
+            )}
+            <TouchButton
+              success
+              variant="contained"
+              text={
+                role === "Admin"
+                  ? "Reply"
+                  : role !== "Admin" && pathname.pathname !== "/ceo/pendings"
+                    ? "Submit"
+                    : "Waiting For MD Approval"
+              }
+              onClick={
+                role === "Admin"
+                  ? onReplay
+                  : role !== "Admin" && pathname.pathname !== "/ceo/pendings"
+                    ? onSubmit
+                    : null
+              }
+              size="small"
+              touchStyle={{ padding: "6px 16px" }}
+            />
+          </div>
         </Box>
       </Grid>
     </>

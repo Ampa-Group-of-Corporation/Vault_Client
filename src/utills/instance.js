@@ -15,9 +15,10 @@ instance.interceptors.request.use(
       config.headers["Employee-ID"] = empId;
     }
 
+    config.headers["ngrok-skip-browser-warning"] = "true"; // only use when ngrok connect
     return config;
   },
-  (error) => Promise.reject(error)
+  (error) => Promise.reject(error),
 );
 
 export default instance;
