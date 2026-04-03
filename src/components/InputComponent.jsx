@@ -49,7 +49,7 @@ const InputComponent = ({
   errorMessage,
   numericspl,
   range,
-  isSplLetter
+  isSplLetter,
 }) => {
   const [isvisible, setIsVisible] = useState(false);
   const [localError, setLocalError] = useState(null);
@@ -242,6 +242,7 @@ const InputComponent = ({
         inputProps={{
           "data-testid": test_id,
           ref: inputRef,
+          autoComplete: "off",
         }}
         value={value === 0 ? "0" : value || ""}
         size={size}

@@ -333,7 +333,6 @@ const Future = () => {
           max_bid_amount:
             response?.payload.data?.groupDetails?.max_bid_amount || 0,
         });
-        getSpecialAuctionList();
       }
     } catch (error) {
       toast.error("something went to wrong!");
