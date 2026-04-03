@@ -1625,7 +1625,7 @@ const ApplicationForm = ({
         },
       }),
     );
-  }, [selected, filteredData, dispatch]);
+  }, [selected, filteredData?.chit_id, filteredData?.auction_no, dispatch]);
 
   const alterName =
     (newApplicationForm.salutation || editApplication?.salutation) === "m/s"
