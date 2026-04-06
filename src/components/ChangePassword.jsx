@@ -10,6 +10,7 @@ import {
   createDynamicResource,
   fetchDynamicResource,
   getResourceCode,
+  updateDynamicResource,
 } from "../redux/resourceSlice";
 import Cookies from "universal-cookie";
 import Loader from "./loader/Loader";
@@ -35,7 +36,7 @@ const ChangePassword = () => {
         const response = await dispatch(
           fetchDynamicResource({
             resourceType: `getSelectedEmployee?emp_id=${empId}`,
-          })
+          }),
         );
         setEmployee(response.payload.data);
       } catch (error) {
@@ -67,6 +68,10 @@ const ChangePassword = () => {
       const newEmailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (value && !newEmailRegex.test(value)) return;
     }
+    if (name === "newPassword" || name === "retypePassword") {
+      const passwordRegex = /^[A-Za-z0-9@#$]*$/; 
+      if (!passwordRegex.test(value) || value.length > 8) return;
+    }
 
     setEmpList((prev) => ({
       ...prev,
@@ -90,19 +95,19 @@ const ChangePassword = () => {
     };
     try {
       const response = await dispatch(
-        createDynamicResource({
+        updateDynamicResource({
           resourceType: "updateEmployee",
           data: payload,
           params: { emp_id: empId },
           header: { "Content-Type": "multipart/form-data" },
-        })
+        }),
       );
       if (response.data.status === 200) {
         await dispatch(
           fetchDynamicResource({
             resourceType: "getSelectedEmployee",
             params: { emp_id: empId },
-          })
+          }),
         );
       }
     } catch (error) {
@@ -162,6 +167,7 @@ const ChangePassword = () => {
               size="small"
               type="text"
               name="newPassword"
+              maxLength={8}
               labelStyle={{
                 margin: 5,
                 color: "#b1d0e0",
@@ -179,6 +185,7 @@ const ChangePassword = () => {
               size="small"
               type="text"
               name="retypePassword"
+              maxLength={8}
               labelStyle={{
                 margin: 5,
                 color: "#b1d0e0",

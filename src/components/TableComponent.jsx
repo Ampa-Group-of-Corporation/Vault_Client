@@ -107,11 +107,11 @@ const TableComponent = ({
       if (timer) clearTimeout(timer);
     };
   }, [loading]);
+  // ✅ Correct
   React.useEffect(() => {
-    if (result) {
-      setSelected(result);
-    }
-  }, [result.length > 0]);
+    setSelected(Array.isArray(arr) ? arr : []);
+  }, [JSON.stringify(arr)]);
+
   const handleSearchChange = (field, value) => {
     setFilters((prev) => ({
       ...prev,
@@ -131,7 +131,7 @@ const TableComponent = ({
     }));
   };
   const allFinalApprovals = checkBoxDisabled?.map((row) =>
-    row.installment_dues?.map((due) => due.ins_final_approval)
+    row.installment_dues?.map((due) => due.ins_final_approval),
   );
 
   const filteredRows =
@@ -227,8 +227,8 @@ const TableComponent = ({
         sortConfig.key.toLowerCase() === "updatedat"
           ? "updatedAt"
           : sortConfig.key.toLowerCase() === "createdat"
-          ? "createdAt"
-          : sortConfig.key;
+            ? "createdAt"
+            : sortConfig.key;
 
       const valA = a[key];
       const valB = b[key];
@@ -269,11 +269,12 @@ const TableComponent = ({
 
   const paginatedRows = sortedFilteredRows.slice(
     (currentPage - 1) * rowsPerPage,
-    currentPage * rowsPerPage
+    currentPage * rowsPerPage,
   );
 
   const handleRowsPerPageChange = (event) => {
     const newRowsPerPage = parseInt(event.target.value, 10);
+    setSelected([]);
     setRowsPerPage(newRowsPerPage);
     if (
       typeof getTotalRowPage == "function" &&
@@ -313,7 +314,7 @@ const TableComponent = ({
           return _id !== rowSNo;
         });
         setSelectedRowData((prevRowData) =>
-          prevRowData?.filter((row) => row[checkString] !== rowSNo)
+          prevRowData?.filter((row) => row[checkString] !== rowSNo),
         );
         return updatedSelected;
       } else {
@@ -607,9 +608,12 @@ const TableComponent = ({
                 {paginatedRows?.length > 0 ? (
                   paginatedRows?.map((row, rowIndex) => {
                     const isDisabled = row?.customer_type === "Management";
+                    const isFinalApproved = row.installment_dues?.some(
+                      (due) => due.ins_final_approval === true,
+                    );                    
                     return (
                       <TableRow
-                        key={rowIndex}
+                        key={row[checkString]}
                         sx={{
                           "&:last-child td, &:last-child th": {
                             borderBottom: "0.5px solid rgb(255 255 255 / 50%)",
@@ -655,7 +659,7 @@ const TableComponent = ({
                                   alignItems: "center",
                                 }}
                               >
-                                {checkBox && (
+                                {/* {checkBox && (
                                   <CheckBoxComponent
                                     sx={{ color: "#fff" }}
                                     // checked={
@@ -675,7 +679,38 @@ const TableComponent = ({
                                     disabled={allFinalApprovals}
                                     index={rowIndex}
                                   />
+                                )} */}
+                                {checkBox && (
+                                  <>
+                                    <CheckBoxComponent
+                                      sx={{ color: "#fff" }}
+                                      checked={
+                                        getCheckboxProps?.(row)?.checked !==
+                                        undefined
+                                          ? getCheckboxProps(row).checked
+                                          : arr.includes(row[checkString]) ||
+                                            selected.includes(row[checkString])
+                                      }
+                                      onChange={() => {
+                                        const props = getCheckboxProps?.(row);
+                                        if (props?.disabled) return;
+                                        if (!arr.includes(row[checkString])) {
+                                          handleSelectRow(
+                                            row,
+                                            row[checkString],
+                                          );
+                                        }
+                                      }}
+                                      onClick={(e) => e.stopPropagation()}
+                                      disabled={
+                                        getCheckboxProps?.(row)?.disabled ||
+                                        allFinalApprovals
+                                      }
+                                      index={rowIndex}
+                                    />
+                                  </>
                                 )}
+
                                 <Typography sx={{ padding: "0.5rem" }}>
                                   {row?.[Helpers.transform(e.head)] ||
                                     rowIndex + 1}
@@ -706,10 +741,10 @@ const TableComponent = ({
                                       row?.status === "Approved"
                                         ? "green"
                                         : row?.status === "Rejected"
-                                        ? "#cc0000"
-                                        : row?.status === "Pending"
-                                        ? "rgb(228, 187, 109)"
-                                        : null, // default color for undefined status
+                                          ? "#cc0000"
+                                          : row?.status === "Pending"
+                                            ? "rgb(228, 187, 109)"
+                                            : null, // default color for undefined status
                                   }}
                                 />
                                 <Typography
@@ -868,7 +903,6 @@ const TableComponent = ({
           <Pagination
             currentPage={currentPage}
             totalPages={totalPages}
-            // onPageChange={onPageChange}
             onPageChange={handlePageChange}
           />
         </Box>

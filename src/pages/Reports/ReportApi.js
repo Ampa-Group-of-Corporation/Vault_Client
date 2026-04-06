@@ -11,15 +11,23 @@ import generateRetentionListReport from "./RetentionListReport.js";
 import { generatePassbookTemplate } from "./PassbookTemplate.js";
 import { generateAuctionPerformance } from "./AuctionPerformance.js";
 import generateSubscriberAddressList from "./SubscribersAddressList.js";
-// import { dummyIndividualLedgerResponse } from "./dummyIndividualLedgerData.js";
 import { ledgerReceiptPDF } from "../../utills/templates/ledgerReceipt.js";
+import ExcelJS from "exceljs";
+import html2pdf from "html2pdf.js";
+import { dummyIndividualLedgerResponse } from "./dummyIndividualLedgerData.js";
+import { generateAuctionSpinnerSameBid } from "./AuctionSpinnerSameBid.js";
+import { generateOrdinaryTenderAuction } from "./OrdinaryTenderAuction.js";
+import { generateIndividualLedgerExcel } from "./IndividualLedgerExcel.js";
+import { generateAuctionSpinnerByLot } from "./AuctionSpinnerByLot.js";
+import { generateRetentionListExcel } from "./RetentionListExcel.js";
+import { generateOrdinaryTenderAuctionExcel } from "./OrdinaryTenderAuctionExcel.js";
 
 class ReportAPI {
   static async generateReport(
     subModule,
     reportValue,
     formData,
-    exportType = "PDF"
+    exportType = "PDF",
   ) {
     try {
       if (subModule === "Development") {
@@ -29,7 +37,7 @@ class ReportAPI {
         if (reportValue === "Individual Canvasser List") {
           return await this.generateIndividualCanvasserReport(
             formData,
-            exportType
+            exportType,
           );
         }
         if (reportValue === "Arrear Member List") {
@@ -47,13 +55,13 @@ class ReportAPI {
         if (reportValue === "Subscribers Address List") {
           return await this.generateSubscribersAddressListReport(
             formData,
-            exportType
+            exportType,
           );
         }
         if (reportValue === "Future Closed Group Summery") {
           return await this.generatedFutureClosedGroupReport(
             formData,
-            exportType
+            exportType,
           );
         }
       }
@@ -65,7 +73,7 @@ class ReportAPI {
         if (reportValue === "Individual ledger") {
           return await this.generateIndividualLedgerReport(
             formData,
-            exportType
+            exportType,
           );
         }
       }
@@ -73,7 +81,25 @@ class ReportAPI {
         if (reportValue === "Auction Performance Report") {
           return await this.generateAuctionPerformanceReport(
             formData,
-            exportType
+            exportType,
+          );
+        }
+        if (reportValue === "Ordinary Tender Auction") {
+          return await this.generateOrdinaryTenderAuctionReport(
+            formData,
+            exportType,
+          );
+        }
+        if (reportValue === "Spinner(Same-Bid)") {
+          return await this.generateAuctionSpinnerSameBidReport(
+            formData,
+            exportType,
+          );
+        }
+        if (reportValue === "Spinner(By-Lot)") {
+          return await this.generateAuctionSpinnerByLotReport(
+            formData,
+            exportType,
           );
         }
       }
@@ -104,7 +130,7 @@ class ReportAPI {
         this.getFilenameFromResponse(response) ||
         `${reportValue.replace(
           /\s+/g,
-          "_"
+          "_",
         )}_${Date.now()}.${exportType.toLowerCase()}`;
 
       this.downloadFile(blob, filename);
@@ -170,50 +196,146 @@ class ReportAPI {
       return { success: false, error: err.message };
     }
   }
-  static async generateApplicationListExcel(data, formData) {
-    try {
-      const worksheetData = [
-        [
-          "Chit ID",
-          "Branch",
-          "Lot No",
-          "Full Name",
-          "Occupation",
-          "Age",
-          "Status",
-          "Application ID",
-          "Income",
-          "Operative Status",
-          "Introducer Name",
-          "Date of Joining",
-        ],
-        ...data.map((item) => [
-          item.chit_id || "-",
-          item.branch || "-",
-          item.lot_no || "-",
-          item.full_name || "-",
-          item.occupation || "-",
-          item.age || "-",
-          item.status || "-",
-          item.application_id || "-",
-          item.income || "-",
-          item.operativeStatus || "-",
-          item.introducer_name || "-",
-          item.doj || "-",
-        ]),
+  static async generateApplicationListExcel(data) {
+    const workbook = new ExcelJS.Workbook();
+    const sheet = workbook.addWorksheet("Application List");
+
+    const imageResponse = await fetch(
+      "https://image2url.com/r2/default/images/1770786421577-89a26e99-dc5a-4a92-8321-73687c84461e.png",
+    );
+    const imageBuffer = await imageResponse.arrayBuffer();
+
+    const logoId = workbook.addImage({
+      buffer: imageBuffer,
+      extension: "png",
+    });
+
+    sheet.addImage(logoId, {
+      tl: { col: 3.5, row: 0 },
+      ext: { width: 150, height: 90 },
+    });
+
+    sheet.mergeCells("C1:K1");
+    sheet.getCell("C1").value = "THE MAYAVARAM FINANCIAL CHIT CORPORATION LTD";
+    sheet.getCell("C1").font = { bold: true, size: 14 };
+    sheet.getCell("C1").alignment = { horizontal: "center" };
+
+    sheet.mergeCells("C2:K2");
+    sheet.getCell("C2").value =
+      "13 - A1, Cutchery Road, MAYILADUTURAI - 609 001";
+    sheet.getCell("C2").alignment = { horizontal: "center" };
+
+    sheet.mergeCells("C3:K3");
+    sheet.getCell("C3").value = "Ph. 04364 - 223132, 223360";
+    sheet.getCell("C3").alignment = { horizontal: "center" };
+
+    sheet.mergeCells("A5:K5");
+    sheet.getCell("A5").value = "Application List";
+    sheet.getCell("A5").font = { bold: true, underline: true };
+    sheet.getCell("A5").alignment = { horizontal: "center" };
+
+    const headerRowIndex = 7;
+    const headerRow = sheet.getRow(headerRowIndex);
+
+    headerRow.values = [
+      "BRANCH",
+      "CHIT ID",
+      "TKT",
+      "FIRST NAME",
+      "AGE",
+      "OCCUPATION",
+      "INCOME",
+      "Introducer Name",
+      "STATUS",
+      "OPERATIVE STATUS",
+      "DATE OF JOINING",
+    ];
+
+    headerRow.height = 30;
+
+    headerRow.eachCell((cell) => {
+      cell.font = { bold: true };
+      cell.alignment = {
+        horizontal: "center",
+        vertical: "middle",
+        wrapText: true,
+      };
+      cell.border = {
+        top: { style: "thin" },
+        left: { style: "thin" },
+        bottom: { style: "thin" },
+        right: { style: "thin" },
+      };
+    });
+
+    data.forEach((item, index) => {
+      const row = sheet.getRow(headerRowIndex + index + 1);
+
+      row.values = [
+        item.branch,
+        item.chit_id,
+        item.lot_no,
+        item.full_name,
+        item.age,
+        item.occupation,
+        item.income,
+        item.introducer_name,
+        item.status,
+        item.operativeStatus,
+        item.doj ? new Date(item.doj) : "",
       ];
 
-      const worksheet = XLSX.utils.aoa_to_sheet(worksheetData);
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, "Application List");
+      row.eachCell((cell, colNumber) => {
+        cell.alignment = {
+          vertical: "middle",
+          // horizontal: colNumber === 3 || colNumber === 5 ? "center" : "left",
+          horizontal: "center",
+          wrapText: true,
+        };
+        // cell.fill = {
+        //   type: "pattern",
+        //   pattern: "solid",
+        //   fgColor: { argb: "FFEFEFEF" },
+        // };
 
-      const filename = `Application_List_${formData.chit_id}.xlsx`;
-      XLSX.writeFile(workbook, filename);
+        if (colNumber === 11) {
+          cell.numFmt = "dd.mm.yyyy";
+        }
 
-      return { success: true };
-    } catch (err) {
-      throw new Error("Excel generation failed: " + err.message);
-    }
+        cell.border = {
+          top: { style: "thin" },
+          left: { style: "thin" },
+          bottom: { style: "thin" },
+          right: { style: "thin" },
+        };
+      });
+    });
+
+    sheet.columns = [
+      { width: 20 },
+      { width: 24 },
+      { width: 10 },
+      { width: 28 },
+      { width: 10 },
+      { width: 20 },
+      { width: 14 },
+      { width: 32 },
+      { width: 20 },
+      { width: 22 },
+      { width: 18 },
+    ];
+
+    const buffer = await workbook.xlsx.writeBuffer();
+    const blob = new Blob([buffer], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    });
+
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "Application_List.xlsx";
+    link.click();
+
+    return { success: true };
   }
   static async generateArrearsMembersReport(formData, exportType) {
     try {
@@ -240,11 +362,10 @@ class ReportAPI {
       if (!jsonData.data || jsonData.data.length === 0)
         throw new Error("No arrears members found for the selected period");
 
-      // ---- PDF EXPORT ----
       if (exportType === "PDF") {
         const htmlContent = generateArrearsMembersTemplate(
           jsonData.data,
-          formData
+          formData,
         );
 
         const printWindow = window.open("", "_blank");
@@ -260,7 +381,6 @@ class ReportAPI {
         return { success: true };
       }
 
-      // ---- EXCEL EXPORT ----
       if (exportType === "XLS") {
         return await this.generateArrearsMembersExcel(jsonData.data, formData);
       }
@@ -269,58 +389,130 @@ class ReportAPI {
       return { success: false, error: error.message };
     }
   }
+
   static async generateArrearsMembersExcel(data, formData) {
-    try {
-      // Prepare worksheet rows
-      const worksheetData = [
-        [
-          "Chit ID",
-          "Branch",
-          "Applicant ID",
-          "Full Name",
-          "Lot No",
-          "Total Pending Due",
-        ],
-        ...data.map((item) => [
-          item.chit_id,
-          item.branch,
-          item.applicant_id,
-          item.full_name,
-          item.lot_no,
-          item.total_pending_due,
-        ]),
+    const workbook = new ExcelJS.Workbook();
+    const sheet = workbook.addWorksheet("Arrears Members");
+
+    const imageResponse = await fetch(
+      "https://image2url.com/r2/default/images/1770786421577-89a26e99-dc5a-4a92-8321-73687c84461e.png",
+    );
+    const imageBuffer = await imageResponse.arrayBuffer();
+
+    const logoId = workbook.addImage({
+      buffer: imageBuffer,
+      extension: "png",
+    });
+
+    sheet.addImage(logoId, {
+      tl: { col: 3.5, row: 0 },
+      ext: { width: 150, height: 90 },
+    });
+
+    sheet.mergeCells("C1:H1");
+    sheet.getCell("C1").value = "THE MAYAVARAM FINANCIAL CHIT CORPORATION LTD";
+    sheet.getCell("C1").font = { bold: true, size: 14 };
+    sheet.getCell("C1").alignment = { horizontal: "center" };
+
+    sheet.mergeCells("C2:H2");
+    sheet.getCell("C2").value =
+      "13 - A1, Cutchery Road, MAYILADUTURAI - 609 001";
+    sheet.getCell("C2").alignment = { horizontal: "center" };
+
+    sheet.mergeCells("C3:H3");
+    sheet.getCell("C3").value = "Ph. 04364 - 223132, 223360";
+    sheet.getCell("C3").alignment = { horizontal: "center" };
+
+    sheet.mergeCells("A5:F5");
+    sheet.getCell("A5").value = "Arrears Members Report";
+    sheet.getCell("A5").font = { bold: true, underline: true };
+    sheet.getCell("A5").alignment = { horizontal: "center" };
+
+    const headerRowIndex = 7;
+    const headerRow = sheet.getRow(headerRowIndex);
+
+    headerRow.values = [
+      "Chit ID",
+      "Branch",
+      "Applicant ID",
+      "Full Name",
+      "Lot No",
+      "Total Pending Due",
+    ];
+
+    headerRow.height = 30;
+
+    headerRow.eachCell((cell) => {
+      cell.font = { bold: true };
+      cell.alignment = {
+        horizontal: "center",
+        vertical: "middle",
+        wrapText: true,
+      };
+      cell.border = {
+        top: { style: "thin" },
+        left: { style: "thin" },
+        bottom: { style: "thin" },
+        right: { style: "thin" },
+      };
+    });
+
+    data.forEach((item, index) => {
+      const row = sheet.getRow(headerRowIndex + index + 1);
+
+      row.values = [
+        item.chit_id,
+        item.branch,
+        item.applicant_id,
+        item.full_name,
+        item.lot_no,
+        item.total_pending_due,
       ];
 
-      // Create worksheet
-      const worksheet = XLSX.utils.aoa_to_sheet(worksheetData);
+      row.eachCell((cell) => {
+        cell.alignment = {
+          vertical: "middle",
+          horizontal: "center",
+          wrapText: true,
+        };
 
-      // Create workbook
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, "Arrears Members");
-
-      // Create Excel file buffer
-      const excelBuffer = XLSX.write(workbook, {
-        bookType: "xlsx",
-        type: "array",
+        cell.border = {
+          top: { style: "thin" },
+          left: { style: "thin" },
+          bottom: { style: "thin" },
+          right: { style: "thin" },
+        };
       });
+    });
 
-      // Convert buffer to Blob
-      const blob = new Blob([excelBuffer], {
-        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      });
+    sheet.columns = [
+      { width: 22 },
+      { width: 20 },
+      { width: 20 },
+      { width: 28 },
+      { width: 12 },
+      { width: 20 },
+    ];
 
-      const filename = `ArrearsMembers_${formData.from_date}_to_${formData.to_date}.xlsx`;
+    const buffer = await workbook.xlsx.writeBuffer();
+    const blob = new Blob([buffer], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    });
 
-      return { success: true, data: { blob, filename }, type: "file" };
-    } catch (err) {
-      throw new Error("Excel generation failed: " + err.message);
-    }
+    const filename = `ArrearsMembers_${formData.from_date}_to_${formData.to_date}.xlsx`;
+
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    link.click();
+
+    return { success: true };
   }
   static async generateCanvasserReport(formData, exportType) {
     try {
       if (!formData.from_date || !formData.to_date) {
         throw new Error(
-          "From Date and To Date are required for Canvasser Report"
+          "From Date and To Date are required for Canvasser Report",
         );
       }
 
@@ -406,17 +598,132 @@ class ReportAPI {
   }
   static async generateCanvasserExcel(data, formData) {
     try {
-      // Convert data to worksheet
-      const worksheetData = [
-        ["Canvasser Name", "Branch", "Old", "New", "Total", "Secured Business"],
+      const workbook = new ExcelJS.Workbook();
+      const sheet = workbook.addWorksheet("Canvasser Report");
+
+      // Define where your content will actually start after padding for centering
+      const CONTENT_START_COL_OFFSET = 2; // This means content starts from column C (A, B are blank)
+      const getColLetter = (colIndex) => String.fromCharCode(64 + colIndex); // Helper to get A, B, C...
+
+      let currentRow = 1; // Start from row 1
+
+      /* ---------- LOGO ---------- */
+      try {
+        const imageResponse = await fetch(
+          "https://image2url.com/r2/default/images/1770786421577-89a26e99-dc5a-4a92-8321-73687c84461e.png",
+        );
+        const imageBuffer = await imageResponse.arrayBuffer();
+
+        const logoId = workbook.addImage({
+          // Place logo based on new content offset, e.g., in column 1 (A)
+          tl: { col: 1, row: currentRow - 1 },
+          ext: { width: 150, height: 90 },
+        });
+      } catch (e) {
+        console.warn("Could not load logo image:", e);
+      }
+
+      /* ---------- HEADER ---------- */
+      // Calculate new merge range for header, considering the offset
+      const headerStartCol = CONTENT_START_COL_OFFSET + 1; // C
+      const headerEndCol = headerStartCol + 5; // C+5 = H (Canvasser Name, Branch, Old, New, Total, Secured Business = 6 columns)
+      const headerEndColLetter = getColLetter(headerEndCol);
+
+      sheet.mergeCells(
+        `${getColLetter(headerStartCol)}${currentRow}:${headerEndColLetter}${currentRow}`,
+      );
+      sheet.getCell(`${getColLetter(headerStartCol)}${currentRow}`).value =
+        "THE MAYAVARAM FINANCIAL CHIT CORPORATION LTD";
+      sheet.getCell(`${getColLetter(headerStartCol)}${currentRow}`).font = {
+        bold: true,
+        size: 14,
+      };
+      sheet.getCell(`${getColLetter(headerStartCol)}${currentRow}`).alignment =
+        { horizontal: "center" };
+      currentRow++;
+
+      sheet.mergeCells(
+        `${getColLetter(headerStartCol)}${currentRow}:${headerEndColLetter}${currentRow}`,
+      );
+      sheet.getCell(`${getColLetter(headerStartCol)}${currentRow}`).value =
+        "13 - A1, Cutchery Road, MAYILADUTURAI - 609 001";
+      sheet.getCell(`${getColLetter(headerStartCol)}${currentRow}`).alignment =
+        { horizontal: "center" };
+      currentRow++;
+
+      sheet.mergeCells(
+        `${getColLetter(headerStartCol)}${currentRow}:${headerEndColLetter}${currentRow}`,
+      );
+      sheet.getCell(`${getColLetter(headerStartCol)}${currentRow}`).value =
+        "Ph. 04364 - 223132, 223360";
+      sheet.getCell(`${getColLetter(headerStartCol)}${currentRow}`).alignment =
+        { horizontal: "center" };
+      currentRow += 2;
+
+      /* ---------- TITLE ---------- */
+      // Calculate new merge range for title
+      const titleStartCol = CONTENT_START_COL_OFFSET + 1; // C
+      const titleEndCol = CONTENT_START_COL_OFFSET + 6; // C + 6-1 = H (Covers 6 columns of data)
+      const titleEndColLetter = getColLetter(titleEndCol);
+
+      sheet.mergeCells(
+        `${getColLetter(titleStartCol)}${currentRow}:${titleEndColLetter}${currentRow}`,
+      );
+      sheet.getCell(`${getColLetter(titleStartCol)}${currentRow}`).value =
+        "Canvasser Report";
+      sheet.getCell(`${getColLetter(titleStartCol)}${currentRow}`).font = {
+        bold: true,
+        underline: true,
+      };
+      sheet.getCell(`${getColLetter(titleStartCol)}${currentRow}`).alignment = {
+        horizontal: "center",
+      };
+      currentRow += 2;
+
+      /* ---------- TABLE HEADER ---------- */
+      const headerRowIndex = currentRow;
+      const headerRow = sheet.getRow(headerRowIndex);
+
+      // Add empty strings for the blank columns at the start
+      headerRow.values = [
+        ...Array(CONTENT_START_COL_OFFSET).fill(""), // Blank cells for padding
+        "Canvasser Name",
+        "Branch",
+        "Old",
+        "New",
+        "Total",
+        "Secured Business",
       ];
 
+      headerRow.height = 30;
+
+      // Iterate starting from the first actual data column (CONTENT_START_COL_OFFSET + 1)
+      for (let i = 1; i <= 6; i++) {
+        // There are 6 actual table columns
+        const cell = headerRow.getCell(CONTENT_START_COL_OFFSET + i);
+        cell.font = { bold: true };
+        cell.alignment = {
+          horizontal: "center",
+          vertical: "middle",
+          wrapText: true,
+        };
+        cell.border = {
+          top: { style: "thin" },
+          left: { style: "thin" },
+          bottom: { style: "thin" },
+          right: { style: "thin" },
+        };
+      }
+      currentRow++;
+
+      /* ---------- DATA ROWS ---------- */
       let totalOld = 0,
         totalNew = 0,
         totalTotal = 0,
         totalBusiness = 0;
 
       data.forEach((item) => {
+        // Removed index as it's not directly used here
         const old = Number(item.old || 0);
         const newVal = Number(item.new || 0);
         const total = Number(item.total || 0);
@@ -427,48 +734,98 @@ class ReportAPI {
         totalTotal += total;
         totalBusiness += business;
 
-        worksheetData.push([
+        const row = sheet.getRow(currentRow);
+
+        // Add empty strings for the blank columns at the start
+        row.values = [
+          ...Array(CONTENT_START_COL_OFFSET).fill(""), // Blank cells for padding
           item.canvasser_name || "-",
           item.branch || "-",
           old,
           newVal,
           total,
           business,
-        ]);
+        ];
+
+        // Iterate starting from the first actual data column
+        for (let i = 1; i <= 6; i++) {
+          const cell = row.getCell(CONTENT_START_COL_OFFSET + i);
+          cell.alignment = {
+            horizontal: "center",
+            vertical: "middle",
+          };
+          cell.border = {
+            top: { style: "thin" },
+            left: { style: "thin" },
+            bottom: { style: "thin" },
+            right: { style: "thin" },
+          };
+        }
+        currentRow++;
       });
 
-      worksheetData.push([
+      /* ---------- GRAND TOTAL ROW ---------- */
+      const totalRowIndex = currentRow; // This is now the current row after all data rows
+      const totalRow = sheet.getRow(totalRowIndex);
+
+      // Add empty strings for the blank columns at the start
+      totalRow.values = [
+        ...Array(CONTENT_START_COL_OFFSET).fill(""), // Blank cells for padding
         "Grand Total",
-        "",
+        "", // This cell will be merged with "Grand Total"
         totalOld,
         totalNew,
         totalTotal,
         totalBusiness,
-      ]);
+      ];
 
-      // Create worksheet + workbook
-      const worksheet = XLSX.utils.aoa_to_sheet(worksheetData);
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, "Report");
+      // Merge "Grand Total" across the first two data columns (C and D in this case)
+      sheet.mergeCells(
+        `${getColLetter(CONTENT_START_COL_OFFSET + 1)}${totalRowIndex}:${getColLetter(CONTENT_START_COL_OFFSET + 2)}${totalRowIndex}`,
+      );
 
-      // Create Excel buffer
-      const excelBuffer = XLSX.write(workbook, {
-        bookType: "xlsx",
-        type: "array",
-      });
+      // Apply styles starting from the first data column (CONTENT_START_COL_OFFSET + 1)
+      for (let i = 1; i <= 6; i++) {
+        const cell = totalRow.getCell(CONTENT_START_COL_OFFSET + i);
+        cell.font = { bold: true };
+        cell.alignment = { horizontal: "center", vertical: "middle" };
+        cell.border = {
+          top: { style: "thin" },
+          left: { style: "thin" },
+          bottom: { style: "thin" },
+          right: { style: "thin" },
+        };
+      }
+      currentRow++; // Move to the next row after grand total
 
-      const blob = new Blob([excelBuffer], {
+      /* ---------- COLUMN WIDTH ---------- */
+      sheet.columns = [
+        { width: 5 }, // Blank Column A
+        { width: 5 }, // Blank Column B
+        { width: 28 }, // Canvasser Name (now C)
+        { width: 20 }, // Branch (now D)
+        { width: 12 }, // Old (now E)
+        { width: 12 }, // New (now F)
+        { width: 14 }, // Total (now G)
+        { width: 20 }, // Secured Business (now H)
+      ];
+
+      /* ---------- DOWNLOAD ---------- */
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], {
         type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       });
 
       const filename = `Canvasser_Report_${formData.from_date}_to_${formData.to_date}.xlsx`;
 
-      return {
-        success: true,
-        data: { blob, filename },
-        type: "file",
-      };
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = filename;
+      link.click();
+
+      return { success: true };
     } catch (error) {
+      console.error("Failed to generate Excel file:", error);
       throw new Error("Failed to generate Excel file: " + error.message);
     }
   }
@@ -524,41 +881,357 @@ class ReportAPI {
     }
   }
   static async generateBudgetExcel(data, formData) {
+    // 'data' here is the direct API response object
     try {
-      const groups = [
-        ...(data.terminationGroup || []),
-        ...(data.proposedGroup || []),
-        ...(data.commencementGroup || []),
-      ];
+      const workbook = new ExcelJS.Workbook();
+      const sheet = workbook.addWorksheet("Budget Report");
 
-      if (!groups.length) {
-        throw new Error("No groups available for Excel export");
+      // Define standard styles for reuse
+      const headerFont = { bold: true, size: 14, color: { argb: "FF000000" } };
+      const centerAlignment = {
+        horizontal: "center",
+        vertical: "middle",
+        wrapText: true,
+      };
+      const leftAlignment = {
+        horizontal: "left",
+        vertical: "middle",
+        wrapText: true,
+      };
+      const thinBorder = {
+        top: { style: "thin" },
+        left: { style: "thin" },
+        bottom: { style: "thin" },
+        right: { style: "thin" },
+      };
+      const sectionTitleFont = { bold: true, underline: true, size: 12 };
+      const tableHeaderFont = { bold: true, size: 10 };
+      const totalRowFont = { bold: true, size: 10 };
+      const lightGrayFill = {
+        type: "pattern",
+        pattern: "solid",
+        fgColor: { argb: "FFF2F2F2" },
+      }; // Light gray for header
+
+      let currentRow = 1; // Start from row 1
+
+      /* ---------- LOGO ---------- */
+      try {
+        const imageResponse = await fetch(
+          "https://image2url.com/r2/default/images/1770786421577-89a26e99-dc5a-4a92-8321-73687c84461e.png",
+        );
+        const imageBuffer = await imageResponse.arrayBuffer();
+
+        const logoId = workbook.addImage({
+          buffer: imageBuffer,
+          extension: "png",
+        });
+
+        sheet.addImage(logoId, {
+          tl: { col: 1, row: currentRow - 1 }, // Adjust based on currentRow
+          ext: { width: 100, height: 60 },
+        });
+      } catch (e) {
+        console.warn("Could not load logo image:", e);
       }
 
-      const wsData = [
-        ["Chit ID", "Chit Value", "Members", "Status", "Date"],
-        ...groups.map((item) => [
-          item.chit_id || "",
-          item.amount || "",
-          item.member || "",
-          item.active_status || "",
-          item.termination_date ||
-            item.proposed_date ||
-            item.commencement_date ||
-            "",
-        ]),
+      /* ---------- HEADER ---------- */
+      sheet.mergeCells(`C${currentRow}:H${currentRow}`);
+      sheet.getCell(`C${currentRow}`).value =
+        "THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED";
+      sheet.getCell(`C${currentRow}`).font = headerFont;
+      sheet.getCell(`C${currentRow}`).alignment = centerAlignment;
+      currentRow++;
+
+      sheet.mergeCells(`C${currentRow}:H${currentRow}`);
+      sheet.getCell(`C${currentRow}`).value =
+        "13 - A1, Cutchery Road, MAYILADUTURAI - 609 001, Tamil Nadu";
+      sheet.getCell(`C${currentRow}`).alignment = centerAlignment;
+      currentRow++;
+
+      sheet.mergeCells(`C${currentRow}:H${currentRow}`);
+      sheet.getCell(`C${currentRow}`).value = "Ph. 04364 - 223132, 223360";
+      sheet.getCell(`C${currentRow}`).alignment = centerAlignment;
+      currentRow += 2; // Add space after header
+
+      /* ---------- MAIN REPORT TITLE ---------- */
+      sheet.mergeCells(`A${currentRow}:H${currentRow}`);
+      sheet.getCell(`A${currentRow}`).value = "BUDGET REPORT";
+      sheet.getCell(`A${currentRow}`).font = {
+        bold: true,
+        size: 16,
+        underline: true,
+      };
+      sheet.getCell(`A${currentRow}`).alignment = centerAlignment;
+      currentRow += 2; // Space after main title
+
+      /* ---------- Date Range (Optional, if you want to add it like in PDF header) ---------- */
+      sheet.mergeCells(`A${currentRow}:B${currentRow}`);
+      sheet.getCell(`A${currentRow}`).value =
+        `Branch: ${formData.branch || "All"}`;
+      sheet.getCell(`A${currentRow}`).font = { bold: true };
+      currentRow++;
+
+      sheet.mergeCells(`A${currentRow}:B${currentRow}`);
+      sheet.getCell(`A${currentRow}`).value =
+        `From Date:${formData.from_date ? new Date(formData.from_date).toLocaleDateString("en-GB") : ""}`;
+      sheet.getCell(`A${currentRow}`).font = { bold: true };
+      currentRow++;
+
+      sheet.mergeCells(`A${currentRow}:B${currentRow}`);
+      sheet.getCell(`A${currentRow}`).value =
+        `To Date:${formData.to_date ? new Date(formData.to_date).toLocaleDateString("en-GB") : ""}`;
+      sheet.getCell(`A${currentRow}`).font = { bold: true };
+      currentRow += 2; // Space after dates
+
+      /* ---------- Closed Groups FY Report ---------- */
+      sheet.mergeCells(`A${currentRow}:H${currentRow}`);
+      sheet.getCell(`A${currentRow}`).value = "Closed Groups FY Report";
+      sheet.getCell(`A${currentRow}`).font = sectionTitleFont;
+      sheet.getCell(`A${currentRow}`).alignment = leftAlignment;
+      currentRow++;
+
+      if (data.terminationGroup && data.terminationGroup.length > 0) {
+        const closedHeaders = [
+          "TERMINATION DATE",
+          "Groups/Chit ID",
+          "Monthly Subscription",
+          "Members",
+          "Status",
+          "Chit Value",
+        ];
+        const closedHeaderRow = sheet.getRow(currentRow);
+        closedHeaderRow.values = closedHeaders;
+        closedHeaderRow.eachCell((cell) => {
+          cell.font = tableHeaderFont;
+          cell.alignment = centerAlignment;
+          cell.border = thinBorder;
+          cell.fill = lightGrayFill;
+        });
+        closedHeaderRow.height = 25;
+        currentRow++;
+
+        let totalClosedMembers = 0;
+        let totalClosedValue = 0;
+
+        data.terminationGroup.forEach((item) => {
+          const row = sheet.getRow(currentRow);
+          row.values = [
+            item.termination_date
+              ? new Date(item.termination_date).toLocaleDateString("en-GB")
+              : "",
+            item.chit_id || "", // Corrected field name
+            item.monthly_due || "", // Corrected field name
+            item.member || "", // Corrected field name
+            item.active_status || "", // Corrected field name
+            { formula: `="₹"&TEXT(${item.amount || 0}, "#,##0")` }, // Corrected field name
+          ];
+          row.eachCell((cell) => {
+            cell.alignment = centerAlignment;
+            cell.border = thinBorder;
+          });
+          totalClosedMembers += parseInt(item.member || 0); // Parse to int for calculation
+          totalClosedValue += parseFloat(item.amount || 0); // Parse to float for calculation
+          currentRow++;
+        });
+
+        // Total row for Closed Groups
+        sheet.mergeCells(`A${currentRow}:D${currentRow}`);
+        sheet.getCell(`A${currentRow}`).value = ""; // Empty cell for alignment with PDF
+        sheet.mergeCells(`E${currentRow}:F${currentRow}`); // Merge for total text and value
+        sheet.getCell(`E${currentRow}`).value =
+          `Total Members: ${totalClosedMembers} | Total Value: ₹${totalClosedValue.toLocaleString("en-IN")}`;
+        sheet.getCell(`E${currentRow}`).font = totalRowFont;
+        sheet.getCell(`E${currentRow}`).alignment = centerAlignment;
+        sheet.getCell(`A${currentRow}`).border = thinBorder; // Border for merged cells
+        sheet.getCell(`D${currentRow}`).border = thinBorder;
+        sheet.getCell(`E${currentRow}`).border = thinBorder;
+        sheet.getCell(`F${currentRow}`).border = thinBorder;
+        sheet.getRow(currentRow).fill = lightGrayFill;
+        currentRow += 2; // Space after table
+      } else {
+        sheet.mergeCells(`A${currentRow}:H${currentRow}`);
+        sheet.getCell(`A${currentRow}`).value = "No records available.";
+        sheet.getCell(`A${currentRow}`).alignment = centerAlignment;
+        sheet.getCell(`A${currentRow}`).font = { italic: true };
+        currentRow += 2;
+      }
+
+      /* ---------- Proposed Groups Report ---------- */
+      sheet.mergeCells(`A${currentRow}:H${currentRow}`);
+      sheet.getCell(`A${currentRow}`).value = "Proposed Groups Report";
+      sheet.getCell(`A${currentRow}`).font = sectionTitleFont;
+      sheet.getCell(`A${currentRow}`).alignment = leftAlignment;
+      currentRow++;
+
+      if (data.proposedGroup && data.proposedGroup.length > 0) {
+        // Headers for Proposed Groups (similar to Closed Groups, adjust if different)
+        const proposedHeaders = [
+          "PROPOSED DATE",
+          "Groups/Chit ID",
+          "Monthly Subscription",
+          "Members",
+          "Status",
+          "Chit Value",
+        ];
+        const proposedHeaderRow = sheet.getRow(currentRow);
+        proposedHeaderRow.values = proposedHeaders;
+        proposedHeaderRow.eachCell((cell) => {
+          cell.font = tableHeaderFont;
+          cell.alignment = centerAlignment;
+          cell.border = thinBorder;
+          cell.fill = lightGrayFill;
+        });
+        proposedHeaderRow.height = 25;
+        currentRow++;
+
+        let totalProposedMembers = 0;
+        let totalProposedValue = 0;
+
+        data.proposedGroup.forEach((item) => {
+          const row = sheet.getRow(currentRow);
+          row.values = [
+            item.proposed_date
+              ? new Date(item.proposed_date).toLocaleDateString("en-GB")
+              : "", // Assuming a proposed_date field
+            item.chit_id || "",
+            item.monthly_due || "",
+            item.member || "",
+            item.active_status || "",
+            { formula: `="₹"&TEXT(${item.amount || 0}, "#,##0")` },
+          ];
+          row.eachCell((cell) => {
+            cell.alignment = centerAlignment;
+            cell.border = thinBorder;
+          });
+          totalProposedMembers += parseInt(item.member || 0);
+          totalProposedValue += parseFloat(item.amount || 0);
+          currentRow++;
+        });
+
+        // Total row for Proposed Groups
+        sheet.mergeCells(`A${currentRow}:D${currentRow}`);
+        sheet.getCell(`A${currentRow}`).value = "";
+        sheet.mergeCells(`E${currentRow}:F${currentRow}`);
+        sheet.getCell(`E${currentRow}`).value =
+          `Total Members: ${totalProposedMembers} | Total Value: ₹${totalProposedValue.toLocaleString("en-IN")}`;
+        sheet.getCell(`E${currentRow}`).font = totalRowFont;
+        sheet.getCell(`E${currentRow}`).alignment = centerAlignment;
+        sheet.getCell(`A${currentRow}`).border = thinBorder;
+        sheet.getCell(`D${currentRow}`).border = thinBorder;
+        sheet.getCell(`E${currentRow}`).border = thinBorder;
+        sheet.getCell(`F${currentRow}`).border = thinBorder;
+        sheet.getRow(currentRow).fill = lightGrayFill;
+        currentRow += 2; // Space after table
+      } else {
+        sheet.mergeCells(`A${currentRow}:H${currentRow}`);
+        sheet.getCell(`A${currentRow}`).value = "No records available.";
+        sheet.getCell(`A${currentRow}`).alignment = centerAlignment;
+        sheet.getCell(`A${currentRow}`).font = { italic: true };
+        currentRow += 2;
+      }
+
+      /* ---------- Commenced Groups Report ---------- */
+      sheet.mergeCells(`A${currentRow}:H${currentRow}`);
+      sheet.getCell(`A${currentRow}`).value = "Commenced Groups Report";
+      sheet.getCell(`A${currentRow}`).font = sectionTitleFont;
+      sheet.getCell(`A${currentRow}`).alignment = leftAlignment;
+      currentRow++;
+
+      if (data.commencementGroup && data.commencementGroup.length > 0) {
+        const commencedHeaders = [
+          "COMMENCEMENT DATE",
+          "Groups/Chit ID",
+          "Monthly Subscription",
+          "Members",
+          "Status",
+          "Chit Value",
+        ];
+        const commencedHeaderRow = sheet.getRow(currentRow);
+        commencedHeaderRow.values = commencedHeaders;
+        commencedHeaderRow.eachCell((cell) => {
+          cell.font = tableHeaderFont;
+          cell.alignment = centerAlignment;
+          cell.border = thinBorder;
+          cell.fill = lightGrayFill;
+        });
+        commencedHeaderRow.height = 25;
+        currentRow++;
+
+        let totalCommencedMembers = 0;
+        let totalCommencedValue = 0;
+
+        data.commencementGroup.forEach((item) => {
+          const row = sheet.getRow(currentRow);
+          row.values = [
+            item.commencement_date
+              ? new Date(item.commencement_date).toLocaleDateString("en-GB")
+              : "",
+            item.chit_id || "",
+            item.monthly_due || "",
+            item.member || "",
+            item.active_status || "",
+            { formula: `="₹"&TEXT(${item.amount || 0}, "#,##0")` },
+          ];
+          row.eachCell((cell) => {
+            cell.alignment = centerAlignment;
+            cell.border = thinBorder;
+          });
+          totalCommencedMembers += parseInt(item.member || 0);
+          totalCommencedValue += parseFloat(item.amount || 0);
+          currentRow++;
+        });
+
+        // Total row for Commenced Groups
+        sheet.mergeCells(`A${currentRow}:D${currentRow}`);
+        sheet.getCell(`A${currentRow}`).value = "";
+        sheet.mergeCells(`E${currentRow}:F${currentRow}`);
+        sheet.getCell(`E${currentRow}`).value =
+          `Total Members: ${totalCommencedMembers} | Total Value: ₹${totalCommencedValue.toLocaleString("en-IN")}`;
+        sheet.getCell(`E${currentRow}`).font = totalRowFont;
+        sheet.getCell(`E${currentRow}`).alignment = centerAlignment;
+        sheet.getCell(`A${currentRow}`).border = thinBorder;
+        sheet.getCell(`D${currentRow}`).border = thinBorder;
+        sheet.getCell(`E${currentRow}`).border = thinBorder;
+        sheet.getCell(`F${currentRow}`).border = thinBorder;
+        sheet.getRow(currentRow).fill = lightGrayFill;
+        currentRow += 2; // Space after table
+      } else {
+        sheet.mergeCells(`A${currentRow}:H${currentRow}`);
+        sheet.getCell(`A${currentRow}`).value = "No records available.";
+        sheet.getCell(`A${currentRow}`).alignment = centerAlignment;
+        sheet.getCell(`A${currentRow}`).font = { italic: true };
+        currentRow += 2;
+      }
+
+      /* ---------- COLUMN WIDTH ---------- */
+      sheet.columns = [
+        { width: 22 }, // Date
+        { width: 25 }, // Groups/Chit ID
+        { width: 20 }, // Monthly Subscription
+        { width: 15 }, // Members
+        { width: 18 }, // Status
+        { width: 20 }, // Chit Value
+        { width: 10 }, // Extra space
+        { width: 10 }, // Extra space
       ];
 
-      const worksheet = XLSX.utils.aoa_to_sheet(wsData);
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, "Budget Report");
+      /* ---------- DOWNLOAD ---------- */
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      });
 
       const filename = `Budget_Report_${formData.from_date}_to_${formData.to_date}.xlsx`;
 
-      XLSX.writeFile(workbook, filename);
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = filename;
+      link.click();
 
       return { success: true };
     } catch (error) {
+      console.error("Failed to generate Budget Excel:", error);
       throw new Error("Failed to generate Budget Excel: " + error.message);
     }
   }
@@ -592,7 +1265,7 @@ class ReportAPI {
         const date = fmt(formData.date).replace(/\//g, "-");
         const branch = (formData.branch || "Mayiladuturai_Head_Office").replace(
           /\s+/g,
-          "_"
+          "_",
         );
         const filename = `Future_Closed_Group_Report_${branch}_${date}.pdf`;
 
@@ -620,7 +1293,7 @@ class ReportAPI {
         // Add title tag for PDF filename suggestion
         const htmlWithTitle = html.replace(
           "<head>",
-          `<head><title>${filename}</title>`
+          `<head><title>${filename}</title>`,
         );
 
         iframeDoc.open();
@@ -668,8 +1341,8 @@ class ReportAPI {
       const data = Array.isArray(jsonData)
         ? jsonData
         : Array.isArray(jsonData.data)
-        ? jsonData.data
-        : [];
+          ? jsonData.data
+          : [];
       const groups = data.filter((it) => it && it.active_status === "Closed");
 
       if (!groups.length) {
@@ -708,7 +1381,7 @@ class ReportAPI {
       return { success: true, filename };
     } catch (err) {
       throw new Error(
-        "Failed to generate Future Closed Group Excel: " + err.message
+        "Failed to generate Future Closed Group Excel: " + err.message,
       );
     }
   }
@@ -751,7 +1424,7 @@ class ReportAPI {
 
         // Remove any existing print iframe
         const existingIframe = document.getElementById(
-          "print-iframe-individual"
+          "print-iframe-individual",
         );
         if (existingIframe) {
           existingIframe.remove();
@@ -775,7 +1448,7 @@ class ReportAPI {
         // Add title tag for PDF filename suggestion
         const htmlWithTitle = html.replace(
           "<head>",
-          `<head><title>${filename}</title>`
+          `<head><title>${filename}</title>`,
         );
 
         iframeDoc.open();
@@ -856,7 +1529,7 @@ class ReportAPI {
       const fmt = (d) => (d ? new Date(d).toISOString().split("T")[0] : "");
 
       const filename = `Individual_Canvasser_Report_${fmt(
-        formData.from_date
+        formData.from_date,
       )}_to_${fmt(formData.to_date)}.xlsx`;
 
       XLSX.writeFile(workbook, filename);
@@ -903,69 +1576,13 @@ class ReportAPI {
         return { success: true };
       }
       if (exportType === "XLS") {
-        return await this.generateRetentionListExcel(json.data, formData);
+        return await generateRetentionListExcel(json.data, formData);
       }
     } catch (error) {
       console.error("Retention report error:", error);
     }
   }
-  static async generateRetentionListExcel(data, formData) {
-    try {
-      if (!Array.isArray(data)) {
-        throw new Error("Invalid API response format");
-      }
-      const wsData = [
-        [
-          "S.No",
-          "Full Name",
-          "Branch",
-          "Last Group Details",
-          "Mobile",
-          "Address",
-        ],
-        ...data.map((item, index) => {
-          const fullAddress = [
-            item.address,
-            item.city,
-            item.state,
-            item.country,
-            item.pincode,
-          ]
-            .filter(Boolean)
-            .join(", ");
-
-          const groupDetails = Array.isArray(item.lates_chit)
-            ? item.lates_chit.join(" / ")
-            : "";
-
-          return [
-            index + 1,
-            item.full_name || "-",
-            item.branch || "-",
-            groupDetails,
-            item.mobile || "-",
-            fullAddress,
-          ];
-        }),
-      ];
-      const worksheet = XLSX.utils.aoa_to_sheet(wsData);
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, "Retention List");
-
-      const fmt = (d) => (d ? new Date(d).toISOString().split("T")[0] : "");
-
-      const filename = `Retention_List_${fmt(formData.from_date)}_to_${fmt(
-        formData.to_date
-      )}.xlsx`;
-      XLSX.writeFile(workbook, filename);
-
-      return { success: true };
-    } catch (error) {
-      console.error("Retention List Excel error:", error);
-      return { success: false, error: error.message };
-    }
-  }
-  static async generateSubscribersAddressListReport(formData, exportType) {
+ static async generateSubscribersAddressListReport(formData, exportType) {
     try {
       const baseUrl = getApiBaseUrl();
 
@@ -1004,7 +1621,7 @@ class ReportAPI {
       if (exportType === "XLS") {
         return await this.generateSubscriberAddressListExcel(
           json.data,
-          formData
+          formData,
         );
       }
     } catch (error) {
@@ -1052,7 +1669,7 @@ class ReportAPI {
       XLSX.utils.book_append_sheet(
         workbook,
         worksheet,
-        "Subscriber Address List"
+        "Subscriber Address List",
       );
 
       const filename = `Subscriber_Address_List_${formData.chit_id}.xlsx`;
@@ -1064,59 +1681,10 @@ class ReportAPI {
       return { success: false, error: error.message };
     }
   }
-
-  // static async generatePassbookReport(formData, exportType) {
-  //   try {
-  //     const baseUrl = getApiBaseUrl();
-
-  //     const params = new URLSearchParams({
-  //       applicant_id: formData.applicant_id,
-  //       chit_id: formData.chit_id,
-  //       export_type: exportType === "PDF" ? "pdf" : "excel",
-  //     });
-
-  //     const url = `${baseUrl}/chitStatementReport?${params.toString()}`;
-
-  //     const response = await fetch(url);
-  //     const json = await response.json();
-
-  //     if (!json?.data) {
-  //       alert("No data found");
-  //       return;
-  //     }
-
-  //     if (exportType === "PDF") {
-  //       const html = generatePassbookTemplate(json.data, formData);
-
-  //       const popup = window.open("", "_blank");
-  //       popup.document.write(html);
-  //       popup.document.close();
-
-  //       popup.onload = () => {
-  //         popup.focus();
-  //         setTimeout(() => popup.print(), 300);
-  //       };
-  //       return { success: true };
-  //     }
-
-  //     if (exportType === "XLS") {
-  //       return await this.generatePassbookExcel(json.data, formData);
-  //     }
-  //   } catch (error) {
-  //     console.error("Passbook Report Error:", error);
-  //   }
-  // }
-
-  // Remove the useSelector hook from the static method
-  // Instead, pass the applications data as a parameter
-
-  // Remove the useSelector hook from the static method
-  // Instead, pass the applications data as a parameter
-
   static async generatePassbookReport(
     formData,
     exportType,
-    applications = null
+    applications = null,
   ) {
     try {
       const baseUrl = getApiBaseUrl();
@@ -1273,119 +1841,121 @@ class ReportAPI {
       return { success: false };
     }
   }
-
-  // static async generateIndividualLedgerReport(formData, exportType) {
-  //   try {
-  //     // ✅ USE DUMMY DATA
-  //     const json = dummyIndividualLedgerResponse;
-
-  //     if (!json?.data || json.data.length === 0) {
-  //       return {
-  //         success: false,
-  //         error: "No data found",
-  //       };
-  //     }
-
-  //     // ✅ Extract single ledger object
-  //     const ledgerData = json.data[0];
-
-  //     // ========== PDF EXPORT ==========
-  //     if (exportType === "PDF") {
-  //       const result = await ledgerReceiptPDF(ledgerData);
-
-  //       if (result.success) {
-  //         return {
-  //           success: true,
-  //           message: "PDF downloaded successfully",
-  //         };
-  //       } else {
-  //         return {
-  //           success: false,
-  //           error: result.error || "Failed to generate PDF",
-  //         };
-  //       }
-  //     }
-
-  //     // ========== EXCEL EXPORT ==========
-  //     if (exportType === "XLS") {
-  //       return await this.generateIndividualLedgerExcel(
-  //         ledgerData.transactions || [],
-  //         formData
-  //       );
-  //     }
-
-  //     return {
-  //       success: false,
-  //       error: "Unsupported export type",
-  //     };
-  //   } catch (error) {
-  //     console.error("Individual Ledger Report error:", error);
-  //     return {
-  //       success: false,
-  //       error: error.message || "Failed to generate report",
-  //     };
-  //   }
-  // }
-
-  static async generateIndividualLedgerExcel(transactions, formData) {
+  static async generateIndividualLedgerReport(
+    formData,
+    exportType,
+    applications = null,
+  ) {
     try {
-      const fmtDate = (d) => {
-        if (!d) return "-";
-        try {
-          const dt = new Date(d);
-          if (isNaN(dt)) return d;
-          return dt.toLocaleDateString("en-GB");
-        } catch {
-          return d;
-        }
-      };
+      const baseUrl = getApiBaseUrl();
 
-      const wsData = [
-        [
-          "Date",
-          "Installment No",
-          "Account",
-          "Amount Paid",
-          "Subscription",
-          "Dividend Due",
-          "Amount Received",
-          "Total",
-          "Receipt No",
-          "Date of Realisation",
-          "Day Book No",
-          "Remarks",
-        ],
-        ...transactions.map((txn) => [
-          fmtDate(txn.date),
-          txn.installmentNo || txn.no || "-",
-          txn.account || "-",
-          txn.amountPaid || txn.interest || "0",
-          txn.subscriptionAmount || txn.subscription || "0",
-          txn.dividendDue || txn.dividend || "0",
-          txn.amountReceivedBack || txn.received || "0",
-          txn.total || "0",
-          txn.receiptNo || txn.voucher || "-",
-          fmtDate(txn.dateOfRealisation || txn.date),
-          txn.dayBookNo || txn.balance || "-",
-          txn.remarks || "-",
-        ]),
-      ];
+      const params = new URLSearchParams();
 
-      const sheet = XLSX.utils.aoa_to_sheet(wsData);
-      const book = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(book, sheet, "Individual Ledger");
+      params.append("chit_id", formData.chit_id);
+      params.append("lot_no", formData.lot_no);
+      params.append("export_type", exportType === "PDF" ? "pdf" : "excel");
 
-      XLSX.writeFile(
-        book,
-        `Individual_Ledger_${formData.chit_id}_${formData.applicant_id}.xlsx`
+      const url = `${baseUrl}/individualLedger?${params.toString()}`;
+
+      const response = await fetch(url);
+      if (!response.ok) {
+        return {
+          success: false,
+          error: `Server error: ${response.status} ${response.statusText}`,
+        };
+      }
+
+      const json = await response.json();
+      if (!json || json.length === 0) {
+        return {
+          success: false,
+          error: "No data found for the selected criteria",
+        };
+      }
+
+      let getSubData = json.Entry_section?.filter(
+        (data) =>
+          data.amount_type == "SUB" &&
+          data.ins_no !== 0 &&
+          data.ins_paid == "paid",
+      ).sort((a, b) => a.ins_no - b.ins_no);
+      let getDivData = json.Entry_section?.filter(
+        (data) => data.amount_type == "DIV",
+      );
+      let getPrizeData = json.Entry_section?.filter(
+        (data) => data.amount_type == "PRIZE AMOUNT PAID (MC to FD)",
       );
 
-      return { success: true };
-    } catch (error) {
-      console.error("Excel generation error:", error);
+      let formatData = [];
+      getSubData?.forEach((insData) => {
+        let checkDivIns = getDivData?.filter(
+          (data) => data.auction_no == insData.ins_no,
+        );
+        let checkPrizeData = getPrizeData?.filter(
+          (data) => data.auction_no == insData.ins_no,
+        );
+        formatData.push(insData);
+        if (checkDivIns?.length !== 0) {
+          formatData.push(checkDivIns[0]);
+        }
+        if (checkPrizeData?.length !== 0) {
+          formatData.push(checkPrizeData[0]);
+        }
+      });
+      json.Entry_section = formatData;
+
+      // ================= PDF EXPORT =================
+      if (exportType === "PDF") {
+        const result = await ledgerReceiptPDF(json, formData);
+
+        const htmlContent =
+          typeof result === "string" ? result : result?.html || "";
+
+        if (!htmlContent) {
+          console.error("PDF function returned:", result);
+          return {
+            success: true,
+            error: "Invalid PDF template",
+          };
+        }
+
+        const container = document.createElement("div");
+        container.style.position = "fixed";
+        container.style.left = "-9999px";
+        container.innerHTML = htmlContent;
+
+        document.body.appendChild(container);
+
+        const opt = {
+          margin: 5,
+          filename: `individualLedger_${formData.chit_id}_${formData.lot_no}.pdf`,
+          image: { type: "jpeg", quality: 1 },
+          html2canvas: { scale: 2 },
+          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+        };
+
+        await html2pdf().set(opt).from(container).save();
+
+        document.body.removeChild(container);
+
+        return {
+          success: true,
+          message: "PDF downloaded successfully",
+        };
+      }
+      if (exportType === "XLS") {
+        return await generateIndividualLedgerExcel(json, formData);
+      }
+
       return {
         success: false,
-        error: error.message,
+        error: "Unsupported export type",
+      };
+    } catch (error) {
+      console.error("Individual Ledger Report error:", error);
+      return {
+        success: false,
+        error: error.message || "Failed to generate report",
       };
     }
   }
@@ -1440,8 +2010,8 @@ class ReportAPI {
       const rows = Array.isArray(data)
         ? data
         : Array.isArray(data.data)
-        ? data.data
-        : [];
+          ? data.data
+          : [];
 
       const wsData = [
         [
@@ -1462,7 +2032,7 @@ class ReportAPI {
 
       const totalDividend = rows.reduce(
         (sum, r) => sum + Number(r.dividend_per_person || 0),
-        0
+        0,
       );
 
       wsData.push(["", "", "", "Total", totalDividend]);
@@ -1473,7 +2043,7 @@ class ReportAPI {
 
       XLSX.writeFile(
         book,
-        `AuctionPerformance_${formData.chit_id || "report"}.xlsx`
+        `AuctionPerformance_${formData.chit_id || "report"}.xlsx`,
       );
 
       return { success: true };
@@ -1482,7 +2052,253 @@ class ReportAPI {
       return { success: false };
     }
   }
+  static async generateAuctionSpinnerSameBidReport(formData, exportType) {
+    try {
+      const baseUrl = getApiBaseUrl();
 
+      const params = new URLSearchParams({
+        chit_id: formData.chit_id,
+        auction_no: formData.auction_no,
+        export_type: exportType === "PDF" ? "pdf" : "excel",
+      });
+
+      const apiUrl = `${baseUrl}/AuctionSpinnerSameBid?${params.toString()}`;
+      const response = await fetch(apiUrl);
+      const json = await response.json();
+
+      if (!json?.data) {
+        alert("No data found");
+        return;
+      }
+
+      if (exportType === "PDF") {
+        const html = generateAuctionSpinnerSameBid(json.data, formData);
+
+        const popup = window.open("", "_blank");
+        popup.document.write(html);
+        popup.document.close();
+
+        popup.onload = () => {
+          popup.focus();
+          setTimeout(() => popup.print(), 300);
+        };
+        return { success: true };
+      }
+
+      if (exportType === "XLS") {
+        return await this.generateAuctionSpinnerSameBidExcel(
+          json.data,
+          formData,
+        );
+      }
+    } catch (error) {
+      console.error("Auction Performance Report error:", error);
+    }
+  }
+  static async generateAuctionSpinnerSameBidExcel(data, formData) {
+    try {
+      const fmtDate = (d) => {
+        if (!d) return "-";
+        const dt = new Date(d);
+        return isNaN(dt.getTime()) ? d : dt.toLocaleDateString("en-GB");
+      };
+      const rows = Array.isArray(data)
+        ? data
+        : Array.isArray(data.data)
+          ? data.data
+          : [];
+
+      const wsData = [
+        [
+          "S.No",
+          "Group Name",
+          "Auction No",
+          "Auction Date",
+          "Dividend per Person",
+        ],
+        ...rows.map((r, index) => [
+          index + 1,
+          r.chit_id || "-",
+          r.auction_no ?? "-",
+          fmtDate(r.auction_date),
+          Number(r.dividend_per_person || 0),
+        ]),
+      ];
+
+      const totalDividend = rows.reduce(
+        (sum, r) => sum + Number(r.dividend_per_person || 0),
+        0,
+      );
+
+      wsData.push(["", "", "", "Total", totalDividend]);
+
+      const sheet = XLSX.utils.aoa_to_sheet(wsData);
+      const book = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(book, sheet, "AuctionPerformance");
+
+      XLSX.writeFile(
+        book,
+        `AuctionPerformance_${formData.chit_id || "report"}.xlsx`,
+      );
+
+      return { success: true };
+    } catch (err) {
+      console.error("Excel Error:", err);
+      return { success: false };
+    }
+  }
+  static async generateOrdinaryTenderAuctionReport(formData, exportType) {
+    try {
+      const baseUrl = getApiBaseUrl();
+
+      const params = new URLSearchParams({
+        chit_id: formData.chit_id,
+        auction_no: formData.auction_no,
+        export_type: exportType === "PDF" ? "pdf" : "excel",
+      });
+
+      const apiUrl = `${baseUrl}/regularAuctionReport?${params.toString()}`;
+      const response = await fetch(apiUrl);
+      
+      if (!response.ok && response.status !== 304) {
+        return { success: false, error: `Server error: ${response.status}` };
+      }
+      const json = await response.json();
+
+      if (exportType === "PDF") {
+        const html = generateOrdinaryTenderAuction(json, formData);
+
+        return new Promise((resolve) => {
+          const iframe = document.createElement("iframe");
+          iframe.style.position = "fixed";
+          iframe.style.right = "0";
+          iframe.style.bottom = "0";
+          iframe.style.width = "0";
+          iframe.style.height = "0";
+          iframe.style.border = "none";
+
+          document.body.appendChild(iframe);
+
+          iframe.onload = () => {
+            try {
+              iframe.contentWindow.focus();
+              iframe.contentWindow.print();
+              setTimeout(() => {
+                document.body.removeChild(iframe);
+              }, 1000);
+
+              resolve({ success: true, type: "print" });
+            } catch (err) {
+              console.error("Print error:", err);
+              document.body.removeChild(iframe);
+              resolve({ success: false, error: err.message });
+            }
+          };
+
+          iframe.srcdoc = html;
+        });
+      }
+
+      if (exportType === "XLS") {
+        return await generateOrdinaryTenderAuctionExcel(json, formData);
+      }
+    } catch (error) {
+      console.error("Ordinary Tender Auction Report error:", error);
+      return { success: false, error: error.message };
+    }
+  }
+  static async generateAuctionSpinnerByLotReport(formData, exportType) {
+    try {
+      const baseUrl = getApiBaseUrl();
+
+      const params = new URLSearchParams({
+        chit_id: formData.chit_id,
+        auction_no: formData.auction_no,
+        export_type: exportType === "PDF" ? "pdf" : "excel",
+      });
+
+      const apiUrl = `${baseUrl}/AuctionSpinnerSameBid?${params.toString()}`;
+      const response = await fetch(apiUrl);
+      const json = await response.json();
+
+      if (!json?.data) {
+        alert("No data found");
+        return;
+      }
+
+      if (exportType === "PDF") {
+        const html = generateAuctionSpinnerByLot(json.data, formData);
+
+        const popup = window.open("", "_blank");
+        popup.document.write(html);
+        popup.document.close();
+
+        popup.onload = () => {
+          popup.focus();
+          setTimeout(() => popup.print(), 300);
+        };
+        return { success: true };
+      }
+
+      if (exportType === "XLS") {
+        return await this.generateAuctionSpinnerByLotExcel(json.data, formData);
+      }
+    } catch (error) {
+      console.error("Auction Performance Report error:", error);
+    }
+  }
+  static async generateAuctionSpinnerByLotExcel(data, formData) {
+    try {
+      const fmtDate = (d) => {
+        if (!d) return "-";
+        const dt = new Date(d);
+        return isNaN(dt.getTime()) ? d : dt.toLocaleDateString("en-GB");
+      };
+      const rows = Array.isArray(data)
+        ? data
+        : Array.isArray(data.data)
+          ? data.data
+          : [];
+
+      const wsData = [
+        [
+          "S.No",
+          "Group Name",
+          "Auction No",
+          "Auction Date",
+          "Dividend per Person",
+        ],
+        ...rows.map((r, index) => [
+          index + 1,
+          r.chit_id || "-",
+          r.auction_no ?? "-",
+          fmtDate(r.auction_date),
+          Number(r.dividend_per_person || 0),
+        ]),
+      ];
+
+      const totalDividend = rows.reduce(
+        (sum, r) => sum + Number(r.dividend_per_person || 0),
+        0,
+      );
+
+      wsData.push(["", "", "", "Total", totalDividend]);
+
+      const sheet = XLSX.utils.aoa_to_sheet(wsData);
+      const book = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(book, sheet, "AuctionPerformance");
+
+      XLSX.writeFile(
+        book,
+        `AuctionPerformance_${formData.chit_id || "report"}.xlsx`,
+      );
+
+      return { success: true };
+    } catch (err) {
+      console.error("Excel Error:", err);
+      return { success: false };
+    }
+  }
   static getFilenameFromResponse(response) {
     const contentDisposition = response.headers.get("content-disposition");
     if (contentDisposition) {

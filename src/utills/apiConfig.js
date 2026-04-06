@@ -8,12 +8,8 @@ export function getApiBaseUrl() {
     return savedUrl;
   }
 
-  const host = window.location.hostname;
-  if (host && host !== "localhost" && host !== "127.0.0.1") {
-    return `http://${host}:8085`;
-  }
-
-  return "http://192.168.1.4:8085";
+  return "http://192.168.0.105:8085";
+  // return "https://023b-45-251-32-76.ngrok-free.app";
 }
 
 /**
@@ -23,13 +19,11 @@ export function getApiBaseUrl() {
 export function setApiBaseUrl(url) {
   if (url) {
     localStorage.setItem("api_base_url", url);
-    console.log("API Base URL updated:", url);
   }
 }
 
 export function clearApiBaseUrl() {
   localStorage.removeItem("api_base_url");
-  console.log("API Base URL cleared from storage");
 }
 
 export default {

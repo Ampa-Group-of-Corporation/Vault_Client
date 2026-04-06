@@ -14,11 +14,10 @@ const DividendModalForm = ({
   role,
   onChange,
   onSubmit,
-  dropDownData,
   onCancel,
-  removalData,
   errors,
   onFileChange,
+  applications,
 }) => {
   const getButtonText = () => {
     const isDevRole = [
@@ -29,20 +28,28 @@ const DividendModalForm = ({
       "General Manager-Individual",
       "Senior Manager-Individual",
     ].includes(role);
-    if (isDevRole && !selectedData?.chit_id) return "Submit";
-    if (
-      role === "General Manager-Development" &&
-      selectedData?.removal_status === "Removal Application Created"
-    )
-      return "First Approve";
-    if (
-      role === "Senior Manager-Development" &&
-      selectedData?.removal_status === "First Level Approved"
-    )
-      return "Final Approve";
+    if (isDevRole && selectedData?.chit_id) return "Submit";
     return null;
   };
   const buttonText = getButtonText();
+  console.log("selectedData...", selectedData);
+
+  const chitId = values?.chit_id || selectedData?.chit_id;
+
+  const matchedApplication = applications?.find(
+    (app) => app.chit_id === chitId,
+  );
+  console.log("matchedApplication..",matchedApplication);
+  
+  const fullName =
+    matchedApplication?.full_name ||
+    selectedData?.full_name ||
+    values?.full_name ||
+    "";
+  const lotNo =
+    matchedApplication?.lot_no || selectedData?.lot_no || values?.lot_no || "";
+  console.log("applications..",applications);
+  
   return (
     <>
       <Box
@@ -59,29 +66,23 @@ const DividendModalForm = ({
       >
         <Grid container spacing={2}>
           <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-            <DropDown
-              isSearch
-              isLabel
+            <InputComponent
+              size={"small"}
               label={"Chit Id"}
-              data={dropDownData}
+              isLabel
               name={"chit_id"}
               value={values?.chit_id || selectedData?.chit_id}
-              onChange={onChange}
-              error={errors?.chit_id}
-              validationMessage={"Chit ID is Required *"}
+              disabled
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-            <DropDown
-              isSearch
-              isLabel
+            <InputComponent
+              size={"small"}
               label={"Member Name"}
-              data={removalData}
+              isLabel
               name={"full_name"}
-              value={values?.full_name || selectedData?.full_name}
-              onChange={onChange}
-              error={errors?.full_name}
-              validationMessage={"Full Name is Required *"}
+              value={fullName}
+              disabled
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
@@ -89,10 +90,8 @@ const DividendModalForm = ({
               size={"small"}
               label={"Ins No"}
               isLabel
-              name={"latest_paid_insNo"}
-              value={
-                values?.latest_paid_insNo || selectedData?.latest_paid_insNo
-              }
+              name={"ins_no"}
+              value={values?.ins_no || selectedData?.ins_no}
               disabled
             />
           </Grid>
@@ -102,7 +101,7 @@ const DividendModalForm = ({
               label={"Lot No"}
               isLabel
               name={"lot_no"}
-              value={values?.lot_no || selectedData?.lot_no}
+              value={lotNo}
               disabled
             />
           </Grid>
@@ -112,7 +111,7 @@ const DividendModalForm = ({
               isLabel
               size={"small"}
               name={"amount"}
-              value={selectedData?.amount ?? values?.amount}
+              value={selectedData?.ins_dividend ?? values?.ins_dividend}
               number
               disabled
             />
@@ -122,18 +121,20 @@ const DividendModalForm = ({
               label="Granting Date"
               name="date"
               value={
-                values?.date ||
-                (selectedData?.date ? moment(selectedData?.date) : null)
+                values?.granting_date ||
+                (selectedData?.granting_date
+                  ? moment(selectedData?.granting_date)
+                  : null)
               }
               onChange={onChange}
             />
           </Grid>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
             <FileUpload
-              labels={["Upload File"]}
+              labels={["Dividend File"]}
               data={values?.documant_file}
               onFileChange={onFileChange}
-            //   formType={"documant_file"}
+              //   formType={"documant_file"}
               errorText={errors?.documant_file}
             />
           </Grid>

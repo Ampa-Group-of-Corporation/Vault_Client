@@ -8,7 +8,7 @@ import { toast } from "react-toastify";
 import moment from "moment";
 import { background_color } from "../../utills/style";
 import ApplicationForm from "../../components/ApplicationForm";
-import { MdFamilyRestroom } from "react-icons/md";
+import { MdAttachEmail, MdFamilyRestroom } from "react-icons/md";
 import { PiWalletFill } from "react-icons/pi";
 import { GiWallet } from "react-icons/gi";
 import { FaAddressCard, FaUser } from "react-icons/fa";
@@ -231,6 +231,20 @@ const Completed = () => {
       ),
       name: "auction_basic_details",
     },
+     {
+      icon: (
+        <TooltipHover
+          title={"Auction Intimation Details"}
+          icon={
+            <MdAttachEmail
+              size={hoverIndex === 0 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
+        />
+      ),
+      name: "auction_intimation_details",
+    },
     ...(selectedAuctionWinner?.auction_no !== 1
       ? [
           {
@@ -441,6 +455,7 @@ const Completed = () => {
                 Back
               </Button>
               <ApplicationForm
+                configrationText={"auction_details_created"}
                 data={auction_details_arr}
                 hoverIndex={hoverIndex}
                 setHoverIndex={setHoverIndex}

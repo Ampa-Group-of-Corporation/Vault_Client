@@ -13,6 +13,7 @@ import {
   fetchDynamicResource,
   getResourceCode,
 } from "../../redux/resourceSlice";
+import { toast } from "react-toastify";
 
 const OrderData = [
   { id: 1, name: "Business Value" },
@@ -59,6 +60,7 @@ const ReportForm = ({ modules }) => {
     canvasser_comment: "",
     export_type: "PDF",
     applicant_id: "",
+    lot_no: "",
     auction_no: "",
     date: "",
     financial_year: "",
@@ -79,16 +81,16 @@ const ReportForm = ({ modules }) => {
   const dispatch = useDispatch();
 
   const getAllBranch = useSelector(
-    (state) => state.resource.globalStore.getAllBranches
+    (state) => state.resource.globalStore.getAllBranches,
   );
   const getallChits = useSelector((state) =>
-    getResourceCode(state, "getAllChits")
+    getResourceCode(state, "getAllChits"),
   );
   const applications = useSelector((state) =>
-    getResourceCode(state, "getAllApplications")
+    getResourceCode(state, "getAllApplications"),
   );
   const employeeList = useSelector(
-    (state) => state.resource.globalStore.getAllEmployees
+    (state) => state.resource.globalStore.getAllEmployees,
   );
 
   useEffect(() => {
@@ -96,7 +98,7 @@ const ReportForm = ({ modules }) => {
       dispatch(
         fetchDynamicResource({
           resourceType: "getAllBranches",
-        })
+        }),
       );
     }
   }, [dispatch, getAllBranch]);
@@ -125,6 +127,13 @@ const ReportForm = ({ modules }) => {
       name: `${item.applicant_id} - (${item.full_name})`,
     }));
 
+  const getLotNo = applications
+    ?.filter((item) => item.chit_id === formData.chit_id)
+    .map((item) => ({
+      id: item.lot_no,
+      name: `${item.lot_no}`,
+    }));
+
   const nameList = useMemo(() => {
     if (
       !employeeList ||
@@ -133,7 +142,7 @@ const ReportForm = ({ modules }) => {
     ) {
       return [];
     }
-    return employeeList.map((item) => ({
+    return employeeList?.map((item) => ({
       id: `${item.id}`,
       name: `${item.full_name} ${item.ref_code}`,
     }));
@@ -233,61 +242,66 @@ const ReportForm = ({ modules }) => {
   // Update the handleExport function in ReportForm.js
 
   const handleExport = async () => {
-    setError("");
-    setSuccess("");
     setLoading(true);
 
     try {
       const validation = ReportAPI.validateFormData(
         subModules,
         reportValue,
-        formData
+        formData,
       );
+
       if (!validation.isValid) {
-        setError(validation.errors.join(", "));
+        toast.error(validation.errors.join(", "), {
+          position: "top-center",
+        });
         setLoading(false);
         return;
       }
 
-      // For Passbook report, pass applications data
       let result;
+
       if (subModules === "Ledger" && reportValue === "Passbook report") {
         result = await ReportAPI.generatePassbookReport(
           formData,
           formData.export_type || "PDF",
-          applications // Pass applications data as third parameter
+          applications,
         );
       } else {
         result = await ReportAPI.generateReport(
           subModules,
           reportValue,
           formData,
-          formData.export_type || "PDF"
+          formData.export_type || "PDF",
         );
       }
 
       if (result.success) {
-        if (result.type === "file") {
-          if (
-            subModules === "Development" &&
-            reportValue === "Canvasser Report" &&
-            formData.export_type === "PDF"
-          ) {
-            setSuccess("PDF generated and downloaded successfully!");
-          } else {
-            ReportAPI.downloadFile(result.data.blob, result.data.filename);
-            setSuccess("Report generated and downloaded successfully!");
-          }
-        } else {
-          setSuccess(result.message || "Report generated successfully!");
+        if (result.type === "file" && result.data?.blob) {
+          ReportAPI.downloadFile(
+            result.data.blob,
+            result.data.filename || "Report.pdf",
+          );
         }
+
+        toast.success("Report generated and downloaded successfully!", {
+          position: "top-center",
+        });
+        setLoading(false);
+        setFormData(initialFormState);
+        setFilteredChitIds("");
+        setError("");
+        setSuccess("");
+        // setTimeout(() => {
+        //   window.location.reload();
+        // }, 500);
       } else {
-        setError(result.error || "Failed to generate report");
+        toast.error(result.error || "Failed to generate report", {
+          position: "top-center",
+        });
+        setLoading(false);
       }
     } catch (error) {
-      setError("An unexpected error occurred while generating the report.");
-      console.error("Export error:", error);
-    } finally {
       setLoading(false);
     }
   };
@@ -305,7 +319,7 @@ const ReportForm = ({ modules }) => {
             data={branchList}
             onChange={handleInputChange}
           />
-        </Grid>
+        </Grid>,
       );
 
       if (reportValue === "Daybook Report") {
@@ -329,7 +343,7 @@ const ReportForm = ({ modules }) => {
               value={formData.ticket_no || ""}
               onChange={handleInputChange}
             />
-          </Grid>
+          </Grid>,
         );
       }
 
@@ -355,7 +369,7 @@ const ReportForm = ({ modules }) => {
               value={formData.bank_list || ""}
               onChange={handleInputChange}
             />
-          </Grid>
+          </Grid>,
         );
       }
 
@@ -390,7 +404,7 @@ const ReportForm = ({ modules }) => {
               value={formData.consolidate_tb || ""}
               onChange={handleInputChange}
             />
-          </Grid>
+          </Grid>,
         );
       }
     }
@@ -435,7 +449,7 @@ const ReportForm = ({ modules }) => {
             value={filteredChitIds || formData.chit_id}
             onChange={handleInputChange}
           />
-        </Grid>
+        </Grid>,
       );
       //  if (reportValue === "Auction Performance Report") {
       //   fields.push(
@@ -465,7 +479,7 @@ const ReportForm = ({ modules }) => {
               value={formData.auction_no || ""}
               onChange={handleInputChange}
             />
-          </Grid>
+          </Grid>,
         );
       }
     }
@@ -488,7 +502,7 @@ const ReportForm = ({ modules }) => {
               name={"date"}
               onChange={handleDateChange}
             />
-          </Grid>
+          </Grid>,
         );
       }
 
@@ -509,7 +523,7 @@ const ReportForm = ({ modules }) => {
               data={branchList1}
               onChange={handleInputChange}
             />
-          </Grid>
+          </Grid>,
         );
       }
     }
@@ -526,7 +540,7 @@ const ReportForm = ({ modules }) => {
               data={nameList || []}
               onChange={handleInputChange}
             />
-          </Grid>
+          </Grid>,
         );
       }
 
@@ -542,7 +556,7 @@ const ReportForm = ({ modules }) => {
               value={filteredChitIds || formData.chit_id}
               onChange={handleInputChange}
             />
-          </Grid>
+          </Grid>,
         );
       }
       if (reportValue === "Canvasser Report") {
@@ -568,7 +582,7 @@ const ReportForm = ({ modules }) => {
                 onChange={handleInputChange}
               />
             </Grid>
-          </>
+          </>,
         );
       }
     }
@@ -585,7 +599,7 @@ const ReportForm = ({ modules }) => {
               value={formData.chit_id || ""}
               onChange={handleInputChange}
             />
-          </Grid>
+          </Grid>,
         );
       }
       if (reportValue === "Group List") {
@@ -611,7 +625,7 @@ const ReportForm = ({ modules }) => {
                 onChange={handleInputChange}
               />
             </Grid>
-          </>
+          </>,
         );
       }
       if (reportValue === "Groupwise subscribers Receipts summary") {
@@ -647,7 +661,7 @@ const ReportForm = ({ modules }) => {
                 onChange={handleInputChange}
               />
             </Grid>
-          </>
+          </>,
         );
       }
       if (
@@ -663,7 +677,7 @@ const ReportForm = ({ modules }) => {
               value={formData.auction_no || ""}
               onChange={handleInputChange}
             />
-          </Grid>
+          </Grid>,
         );
       }
       if (reportValue === "Subscriber Details summary") {
@@ -677,7 +691,7 @@ const ReportForm = ({ modules }) => {
               value={formData.ticket_no || ""}
               onChange={handleInputChange}
             />
-          </Grid>
+          </Grid>,
         );
       }
     }
@@ -694,7 +708,7 @@ const ReportForm = ({ modules }) => {
               data={branchList}
               onChange={handleInputChange}
             />
-          </Grid>
+          </Grid>,
         );
       }
     }
@@ -715,13 +729,13 @@ const ReportForm = ({ modules }) => {
         <Grid item xs={12} key="applicant_id">
           <DropDown
             isLabel
-            label={"ApplicantID"}
-            data={getMemberNamesMap}
-            name={"applicant_id"}
-            value={formData.applicant_id || ""}
+            label={"Lot No"}
+            data={getLotNo}
+            name={"lot_no"}
+            value={formData.lot_no || ""}
             onChange={handleInputChange}
           />
-        </Grid>
+        </Grid>,
       );
       if (reportValue === "Ticketwise vital summary report") {
         fields.push(
@@ -734,7 +748,7 @@ const ReportForm = ({ modules }) => {
               data={branchList}
               onChange={handleInputChange}
             />
-          </Grid>
+          </Grid>,
         );
       }
     }
@@ -742,7 +756,7 @@ const ReportForm = ({ modules }) => {
     if (subModules === "Payments") {
       if (
         ["Pending Prize Amount Details", "Payment Dashboard"].includes(
-          reportValue
+          reportValue,
         )
       ) {
         fields.push(
@@ -755,7 +769,7 @@ const ReportForm = ({ modules }) => {
               data={branchList}
               onChange={handleInputChange}
             />
-          </Grid>
+          </Grid>,
         );
       }
       if (reportValue === "Memo") {
@@ -791,7 +805,7 @@ const ReportForm = ({ modules }) => {
                 onChange={handleInputChange}
               />
             </Grid>
-          </>
+          </>,
         );
       }
     }
@@ -829,7 +843,7 @@ const ReportForm = ({ modules }) => {
               onChange={handleInputChange}
             />
           </Grid>
-        </>
+        </>,
       );
     }
 
@@ -844,11 +858,11 @@ const ReportForm = ({ modules }) => {
             data={branchList}
             onChange={handleInputChange}
           />
-        </Grid>
+        </Grid>,
       );
       if (
         ["Collection due details", "Collection paid details"].includes(
-          reportValue
+          reportValue,
         )
       ) {
         fields.push(
@@ -873,7 +887,7 @@ const ReportForm = ({ modules }) => {
                 onChange={handleInputChange}
               />
             </Grid>
-          </>
+          </>,
         );
       }
     }
@@ -901,7 +915,7 @@ const ReportForm = ({ modules }) => {
               onChange={handleInputChange}
             />
           </Grid>
-        </>
+        </>,
       );
     }
 
@@ -927,7 +941,7 @@ const ReportForm = ({ modules }) => {
             name={"to_date"}
             onChange={handleDateChange}
           />
-        </Grid>
+        </Grid>,
       );
     }
 
@@ -942,7 +956,7 @@ const ReportForm = ({ modules }) => {
             value={formData.un_adjusted || ""}
             onChange={handleInputChange}
           />
-        </Grid>
+        </Grid>,
       );
     }
     if (reportValue === "Daily report") {
@@ -956,9 +970,10 @@ const ReportForm = ({ modules }) => {
             value={formData.mode_of_pay || ""}
             onChange={handleInputChange}
           />
-        </Grid>
+        </Grid>,
       );
     }
+
     fields.push(
       <Grid item xs={12} key="export_type">
         <DropDown
@@ -970,16 +985,17 @@ const ReportForm = ({ modules }) => {
           onChange={handleInputChange}
         />
       </Grid>,
-      <Grid item xs={12} key="receipt_nos">
-        <InputComponent
-          label="Receipt Nos To Change"
-          isLabel
-          name="receipt_nos"
-          size="small"
-          value={formData.receipt_nos || ""}
-          onChange={handleInputChange}
-        />
-      </Grid>
+
+      // <Grid item xs={12} key="receipt_nos">
+      //   <InputComponent
+      //     label="Receipt Nos To Change"
+      //     isLabel
+      //     name="receipt_nos"
+      //     size="small"
+      //     value={formData.receipt_nos || ""}
+      //     onChange={handleInputChange}
+      //   />
+      // </Grid>,
     );
     if (REPORTS_DATA.canvasserFields.includes(reportValue)) {
       fields.push(
@@ -992,7 +1008,7 @@ const ReportForm = ({ modules }) => {
             value={formData.canvasser_comment || ""}
             onChange={handleInputChange}
           />
-        </Grid>
+        </Grid>,
       );
     }
     return fields;

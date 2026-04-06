@@ -62,10 +62,10 @@ export const REPORTS_DATA = {
       items: [
         { id: 1, name: "Auction Performance Report" },
         { id: 2, name: "Auction Statement" },
-        { id: 3, name: "Bylot Tender" },
+        { id: 3, name: "Spinner(Same-Bid)" },
         { id: 4, name: "Groupwise Auction Summary" },
         { id: 5, name: "Ordinary Tender Auction" },
-        { id: 6, name: "Tender Not Receive Bylot Auction" },
+        { id: 6, name: "Spinner(By-Lot)" },
         { id: 7, name: "Tender Not Receive Bylot (Percentage based auction)" },
         { id: 8, name: "Tender Receive Invalid Bylot Auction" },
         {
@@ -92,9 +92,8 @@ export const REPORTS_DATA = {
       category: "Ledger",
       items: [
         { id: 1, name: "Individual ledger" },
-        { id: 2, name: "Individual ledger v2" },
-        { id: 3, name: "Passbook report" },
-        { id: 4, name: "Ticketwise vital summary report" },
+        { id: 2, name: "Passbook report" },
+        { id: 3, name: "Ticketwise vital summary" },
       ],
     },
     {
@@ -143,17 +142,16 @@ export const REPORTS_DATA = {
       category: "Forms",
       items: [
         { id: 1, name: "Final Payment In Minutes" },
-        { id: 2, name: "Intimation Letter" },
-        { id: 3, name: "Minutes Report" },
-        { id: 4, name: "Ordinary Tender In Minutes" },
-        { id: 5, name: "Tender Not Recd In Minutes" },
+        { id: 2, name: "Minutes Report" },
+        { id: 3, name: "Ordinary Tender In Minutes" },
+        { id: 4, name: "Tender Not Recd In Minutes" },
         {
-          id: 6,
+          id: 5,
           name: "Tender Not Recd In Minutes (Percentage based auction)",
         },
-        { id: 7, name: "Tender Rect Bylot In Minutes" },
+        { id: 6, name: "Tender Rect Bylot In Minutes" },
         {
-          id: 8,
+          id: 7,
           name: "Tender Rect Bylot In Minutes (Percentage based auction)",
         },
       ],
@@ -228,11 +226,10 @@ export const API_CONFIG = {
     Auction: {
       "Auction Performance Report": "/reports/auction/performance",
       "Auction Statement": "/reports/auction/statement",
-      "Bylot Tender": "/reports/auction/bylot-tender",
+      "Spinner(Same-Bid)": "/reports/auction/bylot-tender",
       "Groupwise Auction Summary": "/reports/auction/groupwise-summary",
       "Ordinary Tender Auction": "/reports/auction/ordinary-tender",
-      "Tender Not Receive Bylot Auction":
-        "/reports/auction/tender-not-receive-bylot",
+      "Spinner(By-Lot)": "/reports/auction/tender-not-receive-bylot",
       "Tender Not Receive Bylot (Percentage based auction)":
         "/reports/auction/tender-not-receive-bylot-percentage",
       "Tender Receive Invalid Bylot Auction":
@@ -269,7 +266,6 @@ export const API_CONFIG = {
     },
     Ledger: {
       "Individual ledger": "/reports/ledger/individual",
-      "Individual ledger v2": "/reports/ledger/individual-v2",
       "Passbook report": "/reports/ledger/passbook",
       "Ticketwise vital summary report": "/reports/ledger/ticketwise-vital",
     },

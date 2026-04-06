@@ -4,7 +4,7 @@ import Bg from "../../components/assets/Images/01.jpg";
 import LoginImg1 from "../../components/assets/vault_image.png";
 import InputComponent from "../../components/InputComponent";
 import instance from "../../utills/instance";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "../../utills/firebase_config";
 import { notifySuccess } from "../../components/NotificationService/Notification";
@@ -70,7 +70,7 @@ const Login = () => {
       setLoading(false);
       return;
     }
-   setLoading(true)
+    setLoading(true);
     try {
       current_pwd = state.pwd;
       const response = await instance.post(`/auth_creditials`, {
@@ -85,7 +85,7 @@ const Login = () => {
         sameSite: "strict",
         maxAge: 60 * 60 * 8, // 8 hours
       };
-      
+
       if (response.status === 200) {
         cookies.set("emp_role", response.data.emp_role, cookieOptions);
         cookies.set("department", response.data.department, cookieOptions);
@@ -94,9 +94,9 @@ const Login = () => {
         cookies.set("emp_rights", response.data.emp_rights, cookieOptions);
         cookies.set("emp_id", response.data.emp_id, cookieOptions);
         cookies.set("emp_name", response.data.full_name, cookieOptions);
-        cookies.set("branch", response.data.branch, cookieOptions)
+        cookies.set("branch", response.data.branch, cookieOptions);
         setEmpRole(response.data);
-        setLoading(false)
+        setLoading(false);
       }
 
       return { data: response.data, status: response.status };
@@ -107,7 +107,7 @@ const Login = () => {
       });
       showAlert(
         "Login Failed",
-        error.response?.data?.error || "Invalid credentials!"
+        error.response?.data?.error || "Invalid credentials!",
       );
     } finally {
       setLoading(false); // ✅ always reset loading
@@ -208,7 +208,7 @@ const Login = () => {
           const userCredential = await signInWithEmailAndPassword(
             auth,
             auth_response?.data?.email,
-            state.pwd
+            state.pwd,
           );
           const user = userCredential.user;
           if (user) {
@@ -361,9 +361,14 @@ const Login = () => {
           )}
         </button>
 
-        <div>
-          <p
-            onClick={() => navigation("/forgetPassword")}
+        <div
+          style={{
+            paddingTop: "16px",
+          }}
+        >
+          <Link
+            to="/forgetPassword"
+            // onClick={() => navigation("/forgetPassword")}
             data-testid="forgot_btn"
             style={{
               color: "#8f1212",
@@ -372,7 +377,7 @@ const Login = () => {
             }}
           >
             Forgot password?
-          </p>
+          </Link>
         </div>
       </div>
     </div>

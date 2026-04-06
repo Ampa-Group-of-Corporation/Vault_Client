@@ -153,7 +153,7 @@ const SuitRemoval = () => {
         })
       );
     }
-  }, [dispatch, getRemoval.data.length > 0]);
+  }, [dispatch, getRemoval?.data?.length > 0]);
 
 
   const RemovalApp = getRemoval?.data?.filter(

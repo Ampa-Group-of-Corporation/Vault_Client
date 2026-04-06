@@ -77,7 +77,6 @@ const Reports = () => {
                 isLabel
                 label="Reports"
                 name="reportValue"
-                isSearch
                 data={filteredReports}
                 value={modules.reportValue}
                 onChange={handleModuleChange}

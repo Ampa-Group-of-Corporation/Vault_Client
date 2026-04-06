@@ -93,6 +93,9 @@ const ModalComponent = ({
     onClose,
     role,
     selectedData,
+    applications,
+    onSubmit,
+    dropDownData
   });
   const chargeForm = useChargeForm({
     onClose,
@@ -274,8 +277,14 @@ const ModalComponent = ({
     content = (
       <DividendModalForm
         values={dividendForm.dividendQuery}
+        selectedData={selectedData}
+        applications={applications}
+        dropDownData={dropDownData}
         role={role}
         customHeight={customHeight}
+        onChange={dividendForm.handleDividendChange}
+        onSubmit={dividendForm.handleDividendSubmission}
+        onCancel={dividendForm.handleDividendFormCancel}
       />
     );
   } else if (selectedProp === "auction_winner_details") {
