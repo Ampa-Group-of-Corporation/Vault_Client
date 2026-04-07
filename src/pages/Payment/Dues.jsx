@@ -254,7 +254,7 @@ export default function Dues() {
         )?.prize_amount;
         return Helpers.priceFormate(priceAmt);
       },
-      change: () => "Price Amount",
+      change: () => "Prize Amount",
     },
     {
       id: 8,

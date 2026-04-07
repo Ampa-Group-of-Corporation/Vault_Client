@@ -16,7 +16,7 @@ async function getBase64Image(imgUrl) {
 export async function generatePassbookTemplate(apiData, formData) {
   const header = apiData.applicantData || {};
   const excessAmount = apiData.excess_amount || 0;
-  const rows = apiData.passbook || [];
+  const rows = apiData.passbook?.sort((a,b) => new Date(a.date) - new Date(b.date)) || [];
 
   // 🔥 Convert logo
   const logoBase64 = await getBase64Image(logoImage);

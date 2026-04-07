@@ -157,7 +157,7 @@ const FileUpload = ({
     "Removal Document": "removal_doc",
     "Auction Attachments": "auction_attachments",
     "Divident Document": "dividend_doc",
-    "Application Documents Others":"other_doc"
+    "Application Documents Others": "other_doc",
   };
   return (
     <Grid container spacing={3} justifyContent="center">
@@ -177,7 +177,7 @@ const FileUpload = ({
         const allowMultiple = [
           // "Surety Attachment",
           "Document Upload",
-          "Application Documents Others"
+          "Application Documents Others",
           // "Aadhar Card*",
         ].includes(label);
         return (

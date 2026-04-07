@@ -114,7 +114,7 @@ export const generateIndividualCanvasserReport = (
         <th>S.No</th>
         <th>Chit ID</th>
         <th>Lot No</th>
-        <th>Priced</th>
+        <th>Prized</th>
         <th>Surety Type</th>
         <th>Status</th>
         <th>Arrear</th>

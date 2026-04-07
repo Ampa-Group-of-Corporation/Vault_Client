@@ -324,43 +324,29 @@ const Completed = () => {
   const allAuctionsHeading = [
     {
       id: 1,
-      head: "_id",
-      change: (e) => "S.No",
+      head: "reject_id",
     },
     { id: 2, head: "applicant_id" },
     { id: 3, head: "chit_id" },
-    // { id: 4, head: "auction_no" },
     { id: 4, head: "full_name" },
-    // { id: 6, head: "bid_amount" },
-
     {
       id: 5,
-      // head: "comment",
       head: "installment_dues",
       change: (e) => "status",
       transform: (e) =>
         e?.length > 0 ? Helpers.toCapitalize(e[0].ins_paid) : "Pending",
-      // transform: (e) => (e ? Helpers.toCapitalize(e) : "-"),
     },
-    // { id: 6, head: "ins_paid",change:(e)=>"status" },
   ];
   const auctionsParticipantHeading = [
     {
       id: 1,
-      head: "_id",
-      change: (e) => "S.No",
+      head: "participant_id",
     },
     { id: 2, head: "lot_no" },
     { id: 3, head: "chit_id" },
     { id: 4, head: "branch" },
     { id: 5, head: "auction_no" },
     { id: 6, head: "full_name" },
-    // {
-    //   id: 6,
-    //   head: "ins_paid",
-    //   change: (e) => "Eligibility",
-    //   transform: (e) => (e ? Helpers.toCapitalize(e) : "-"),
-    // },
     { id: 7, head: "bid_amount" },
   ];
   const winner_heading = [

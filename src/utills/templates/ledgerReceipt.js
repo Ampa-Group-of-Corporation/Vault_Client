@@ -99,22 +99,43 @@ const generateHTMLContent = (chitData, page1BgBase64, formData = {}) => {
               capFirst(a.surety_comment),
             ].filter(v => v && v !== "--").join(" , ");
           }
-          if (appType === "undertaking") return a.undertaking_months || "--";
+          if (appType === "undertaking") return [
+          a.undertaking_months ,
+          capFirst(a.surety_comment),
+          ].filter(v => v && v !== "--").join(" , ");
           if (appType === "personal_surety") {
-            return [
-              formatLabel(a.personal_surety_type),
+          let arr = [];
+          if (a.personal_surety_type === "employee_surety") {
+            arr.push(
+              formatLabel(a.employee_type),
               a.annual_salary,
               a.no_of_guarantee,
-              capFirst(a.surety_address),
-            ].filter(v => v && v !== "--").join(" , ");
+            );
+          } else if (a.personal_surety_type === "business_surety") {
+            arr.push(
+              a.annual_salary,
+              a.no_of_guarantee,
+            );
           }
-          if (appType === "others") return formatLabel(a.other_surety_type);
+          arr.push(
+            formatLabel(a.personal_surety_type),
+            capFirst(a.surety_address),
+            capFirst(a.surety_comment)
+          );
+          return arr.filter(v => v && v !== "--").join(" , ");
+          }
+          if (appType === "others") return
+          [
+          formatLabel(a.other_surety_type),
+          capFirst(a.surety_comment),
+          ].filter(v => v && v !== "--").join(" , ");
           if (["chit_undertaking","full_settlement","continuous_property","final_settlement"].includes(appType)) {
             return [
               a.surety_chit_id,
               a.surety_lot_no,
               a.surety_future_due,
               capFirst(a.surety_address),
+              capFirst(a.surety_comment),
             ].filter(v => v && v !== "--").join(" , ");
           }
           return "--";
@@ -499,6 +520,11 @@ const generateHTMLContent = (chitData, page1BgBase64, formData = {}) => {
         return getAppDisplay() || "--";
       };
 
+      const truncateText = (text, limit = 120) => {
+          if (!text) return "";
+          return text.length > limit ? text.substring(0, limit) + "..." : text;
+      };
+
       const suretyDisplay = getSuretyDisplay();
 
       const formateCommence     = formatDate(groupInfo.commencement_date);
@@ -562,7 +588,7 @@ const generateHTMLContent = (chitData, page1BgBase64, formData = {}) => {
     <p style="position:absolute;top:234px;left:970px;white-space:nowrap" class="ft10">\${formateAuction}</p>
     <p style="position:absolute;top:185px;left:1092px;white-space:nowrap" class="ft11">NO OF</p>
     <p style="position:absolute;top:206px;left:1082px;white-space:nowrap" class="ft11">AUCTION</p>
-    <p style="position:absolute;top:234px;left:1110px;white-space:nowrap" class="ft10">\${auctionInfo.auction_no || '-'}</p>
+    <p style="position:absolute;top:234px;left:1110px;white-space:nowrap" class="ft10">\${auctionInfo.auction_no || '-'}/\${groupInfo.duration || '-'}</p>
     <p style="position:absolute;top:197px;left:1205px;white-space:nowrap" class="ft11">PRIZE AMOUNT RS.</p>
     <p style="position:absolute;top:234px;left:1250px;white-space:nowrap" class="ft10">\${auctionInfo.prize_amount || '-'}</p>
     <p style="position:absolute;top:197px;left:1440px;white-space:nowrap" class="ft11">VOUCHER NO.</p>
@@ -578,7 +604,7 @@ const generateHTMLContent = (chitData, page1BgBase64, formData = {}) => {
     <p style="position:absolute;top:260px;left:113px;white-space:nowrap" class="ft11">OFFICE WHERE THE CHIT AGREEMENT</p>
     <p style="position:absolute;top:281px;left:150px;white-space:nowrap" class="ft11">OF THE CHIT IS REGISTERED</p>
     <p style="position:absolute;top:260px;left:494px;white-space:nowrap" class="ft11">REGISTRATION NO. OF THE CHIT AGREEMENT</p>
-    <p style="position:absolute;top:309px;left:508px;white-space:nowrap" class="ft11">AGGREMENT NO</p>
+    <p style="position:absolute;top:309px;left:508px;white-space:nowrap" class="ft11">AGREEMENT NO</p>
     <p style="position:absolute;top:309px;left:703px;white-space:nowrap" class="ft11">PSO NO</p>
     <p style="position:absolute;top:263px;left:966px;white-space:nowrap" class="ft11">SECTION - I</p>
     <p style="position:absolute;top:285px;left:908px;white-space:nowrap" class="ft11">RECEIPTS AND PAYMENTS</p>
@@ -597,7 +623,7 @@ const generateHTMLContent = (chitData, page1BgBase64, formData = {}) => {
     <p style="position:absolute;top:384px;left:1185px;white-space:nowrap" class="ft11">NAME OF THE SURETY AND ADDRESS</p>
     <p style="position:absolute;top:384px;left:370px;white-space:nowrap" class="ft11">SUBSCRIBER ADRESS</p>
     <p style="position:absolute;top:410px;left:358px;white-space:nowrap" class="ft10">\${applicationInfo.address || ''}, <br /> \${applicationInfo.city || ''}, \${applicationInfo.state || ''}, \${applicationInfo.pincode || ''}</p>
-    <p style="position:absolute;top:409px;left:860px;white-space:nowrap;width:970px;white-space:normal;word-break:break-word;" class="ft9">\${suretyDisplay}</p>
+    <p style="position:absolute;top:405px;left:850px;white-space:nowrap;width:950px;display: -webkit-box;-webkit-line-clamp: 3;-webkit-box-orient: vertical;white-space:normal;word-break:break-word;" class="ft9">\${truncateText(suretyDisplay, 440)}</p>
     <p style="position:absolute;top:472px;left:30px;white-space:nowrap" class="ft11">SECTION - II DEPOSIT AND WITHDRAWAL ACCOUNT OF THE FOREMAN</p>
     <p style="position:absolute;top:493px;left:30px;white-space:nowrap" class="ft11">NAME OF THE BANK IN WHICH MONEY IS DEPOSITED</p>
     <p style="position:absolute;top:472px;left:865px;white-space:nowrap" class="ft11">MODE OF</p>
@@ -624,7 +650,7 @@ const generateHTMLContent = (chitData, page1BgBase64, formData = {}) => {
     <p style="position:absolute;top:686px;left:153px;white-space:nowrap" class="ft21">OF</p>
     <p style="position:absolute;top:707px;left:132px;white-space:nowrap" class="ft21">INSTALL</p>
     <p style="position:absolute;top:728px;left:142px;white-space:nowrap" class="ft21">MENT</p>
-    <p style="position:absolute;top:790px;left:145px;white-space:nowrap" class="ft22">\${singleTransactions.ins_no || "0"}</p>
+    <p style="position:absolute;top:790px;left:145px;white-space:nowrap" class="ft22">\${(singleTransactions.amount_type || "").toUpperCase() === "SUB" ? singleTransactions.ins_no : singleTransactions.auction_no ?? "-"}</p>
     <p style="position:absolute;top:670px;left:224px;white-space:nowrap" class="ft21">ON WHAT A/C</p>
     <p style="position:absolute;top:691px;left:212px;white-space:nowrap" class="ft21">RECEIVED / PAID</p>
     <p style="position:absolute;top:712px;left:207px;white-space:nowrap" class="ft21">BY THE FOREMAN</p>
@@ -739,7 +765,7 @@ const generateHTMLContent = (chitData, page1BgBase64, formData = {}) => {
 
           page.innerHTML += \`
       <p style="position:absolute;top:\${top}px;left:42px;white-space:nowrap"   class="\${ftClass}">\${formatDate(txn.date)}</p>
-      <p style="position:absolute;top:\${top}px;left:145px;white-space:nowrap"  class="\${ftClass}">\${txn.ins_no || txn.auction_no || "-"}</p>
+      <p style="position:absolute;top:\${top}px;left:145px;white-space:nowrap"  class="\${ftClass}">\${(txn.amount_type || "").toUpperCase() === "SUB" ? txn.ins_no : txn.auction_no ?? "-"}</p>
       <div style="position:absolute;top:\${top}px;left:221px;white-space:normal;line-height:18px;margin-top:-15px" class="\${ftClass}">\${txn.amount_type || "-"}</div>      <p style="position:absolute;top:\${top}px;left:390px;white-space:nowrap"  class="\${ftClass}">\${txn.ins_due || '0'}</p>
       <p style="position:absolute;top:\${top}px;left:540px;white-space:nowrap"  class="\${ftClass}">\${txn.ins_dividend || '0'}</p>
       <p style="position:absolute;top:\${top}px;left:680px;white-space:nowrap"  class="\${ftClass}">\${receiptDisplay}</p>

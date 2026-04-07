@@ -186,7 +186,7 @@ export default function Paid() {
         )?.prize_amount;
         return priceAmt ? Helpers.priceFormate(priceAmt) : "";
       },
-      change: () => "Price Amount",
+      change: () => "Prize Amount",
     },
     {
       id: 10,

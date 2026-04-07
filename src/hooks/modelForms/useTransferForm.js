@@ -33,16 +33,6 @@ export function useTransferForm({
   const [errorValidation, setErrorValidation] = useState({});
   const dispatch = useDispatch();
 
-  // useEffect(() => {
-  //   if (!applications) {
-  //     dispatch(
-  //       fetchDynamicResource({
-  //         resourceType: "getAllApplications",
-  //       })
-  //     );
-  //   }
-  // }, [dispatch, applications]);
-
   function removeId(str) {
     return str.match(/\(([^)]+)\)/)?.[1];
   }
@@ -177,9 +167,8 @@ export function useTransferForm({
         )?.ins_due;
 
         const duration =
-          filteredApplication?.installment_dues?.length > 0
-            ? filteredApplication?.installment_dues?.length - 1
-            : 0;
+          (filteredApplication?.installment_dues?.length || 0) -
+          (filteredApplication?.certain_app_fee === "yes" ? 1 : 0);
 
         setTransferQuery((prev) => ({
           ...prev,

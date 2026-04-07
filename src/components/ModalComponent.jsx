@@ -78,7 +78,6 @@ const ModalComponent = ({
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
   const employee = cookies.get("emp_name");
-  const employeeId = cookies.get("emp_id");
   const [currentPageIndex, setCurrentPageIndex] = useState(0);
   const dashboardForm = useGroupForm({ onClose, role, selectedData });
   const bankForm = useBankForm({ onClose, dropDownData, role });
@@ -117,7 +116,7 @@ const ModalComponent = ({
     setShowForm,
     role,
     update,
-    employeeId,
+    employee,
   });
   const mdApprovalForm = useMDApprovalForm({
     onClose,

@@ -16,7 +16,7 @@ export function usePaymentForm({
   setShowForm,
   role,
   update,
-  employeeId,
+  employee,
 }) {
   const initialPaymentDetails = {
     trans_id: selectedData?.trans_id || "",
@@ -32,7 +32,7 @@ export function usePaymentForm({
       selectedData?.is_cheque_handed === true ? "yes" : "no" || "no",
     settlement_status: selectedData?.settlement_status || "",
     withdrawan_date: selectedData?.withdrawan_date || "",
-    cheque_issued_by: employeeId || "",
+    cheque_issued_by: employee || "",
   };
   const [paymentValue, setPaymentValue] = useState(initialPaymentDetails);
   const [errorValidation, setErrorValidation] = useState({});

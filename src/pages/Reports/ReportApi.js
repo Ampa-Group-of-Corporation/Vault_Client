@@ -1108,7 +1108,7 @@ class ReportAPI {
       }
 
       if (exportType === "PDF") {
-        const html = await generatePassbookTemplate(json.data, formData);
+        const html = await generatePassbookTemplate(json?.data, formData);
 
         if (!html) {
           return {
@@ -1381,7 +1381,7 @@ class ReportAPI {
         )
         .sort((a, b) => a.ins_no - b.ins_no);
       let getDivData = json.Entry_section?.filter(
-        (data) => data.amount_type == "DIV",
+        (data) => data.amount_type == "DIV" && data.auction_no !== 0,
       );
       let getPrizeData = json.Entry_section?.filter(
         (data) => data.amount_type == "PRIZE AMOUNT PAID (MC to FD)",
@@ -1403,7 +1403,21 @@ class ReportAPI {
           formatData.push(checkPrizeData[0]);
         }
       });
-      json.Entry_section = formatData.map((txn) => ({
+      // json.Entry_section = formatData.map((txn) => ({
+      //   ...txn,
+      //   amount_type: (txn.amount_type || "")
+      //     .replace(
+      //       /PRIZE AMOUNT PAID \(MC to FD\)/gi,
+      //       "PRIZE AMOUNT <br/> PAID <br/> (MC to FD)",
+      //     )
+      //     .replace(/PRIZE AMOUNT PAID/gi, "PRIZE AMOUNT <br/> PAID"),
+      // }));
+
+      const sortedData = [...formatData].sort(
+        (a, b) => new Date(a.date) - new Date(b.date),
+      );
+
+      json.Entry_section = (sortedData || []).map((txn) => ({
         ...txn,
         amount_type: (txn.amount_type || "")
           .replace(

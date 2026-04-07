@@ -213,7 +213,12 @@ const roleToRouteMap = {
   // individualRoute: { roles: local.individual, routes: [...individualRoute] },
   paymentRoute: {
     roles: local.payment,
-    routes: [...paymentRoute, ...developmentRoute, ...suitRecoveryRoute],
+    routes: [
+      ...paymentRoute,
+      ...developmentRoute,
+      ...suitRecoveryRoute,
+      ...collectionRoute,
+    ],
   },
   accountsRoute: { roles: local.accounts, routes: [] },
   bankingsRoute: {

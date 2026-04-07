@@ -7,10 +7,9 @@ const NavigationButton = ({
   setSelected,
   data,
   validateFields,
-  selectedData,
   gridRef,
-  isTransfer,
 }) => {
+  
   const handlePrev = () => {
     if (currentIndex > 0) {
       setSelected(data[currentIndex - 1].name);

@@ -62,7 +62,6 @@ const TableComponent = ({
 }) => {
   const [currentPage, setCurrentPage] = React.useState(1);
   const [rowsPerPage, setRowsPerPage] = React.useState(5);
-  const [disabledCheck, setDisabledCheck] = React.useState(null);
   const [sortConfig, setSortConfig] = React.useState({
     key: "",
     direction: sort ? sort : "asc",

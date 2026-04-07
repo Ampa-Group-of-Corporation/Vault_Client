@@ -379,6 +379,7 @@ const ReportForm = ({ modules }) => {
       fields.push(
         <Grid item xs={12} key={"branch"}>
           <DropDown
+            isSearch
             isLabel
             label={"Branch"}
             name={"branch"}
@@ -584,6 +585,7 @@ const ReportForm = ({ modules }) => {
           <Grid item xs={12} key="branch">
             <DropDown
               isLabel
+              isSearch
               label={"Branch"}
               name={"branch"}
               value={formData.branch || ""}
@@ -601,6 +603,7 @@ const ReportForm = ({ modules }) => {
           <Grid item xs={12} key={"full_name"}>
             <DropDown
               isLabel
+              isSearch
               label="Canvasser Name"
               name="ref_code"
               value={formData.ref_code || ""}
@@ -632,6 +635,7 @@ const ReportForm = ({ modules }) => {
             <Grid item xs={12} key={"financial_year"}>
               <DropDown
                 isLabel
+                isSearch
                 label={"Financial Year"}
                 name={"financial_year"}
                 value={formData.financial_year || ""}
@@ -642,6 +646,7 @@ const ReportForm = ({ modules }) => {
             <Grid item xs={12} key={"order_by_topper"}>
               <DropDown
                 isLabel
+                isSearch
                 label={"Order By Topper"}
                 name={"order_by_topper"}
                 value={formData.order_by_topper || ""}
@@ -675,6 +680,7 @@ const ReportForm = ({ modules }) => {
             <Grid item xs={12} key={"duration_type"}>
               <DropDown
                 isLabel
+                isSearch
                 label={"Duration Type"}
                 name={"duration_type"}
                 value={formData.duration_type || ""}
@@ -685,6 +691,7 @@ const ReportForm = ({ modules }) => {
             <Grid item xs={12} key={"group_status"}>
               <DropDown
                 isLabel
+                isSearch
                 label={"Group Status"}
                 name={"group_status"}
                 value={formData.group_status || ""}
@@ -701,6 +708,7 @@ const ReportForm = ({ modules }) => {
             <Grid item xs={12} key={"group_status"}>
               <DropDown
                 isLabel
+                isSearch
                 label={"Group Status"}
                 name={"group_status"}
                 value={formData.group_status || ""}
@@ -711,6 +719,7 @@ const ReportForm = ({ modules }) => {
             <Grid item xs={12} key={"ticket_status"}>
               <DropDown
                 isLabel
+                isSearch
                 label={"Ticket Status"}
                 name={"ticket_status"}
                 value={formData.ticket_status || ""}
@@ -721,6 +730,7 @@ const ReportForm = ({ modules }) => {
             <Grid item xs={12} key={"branch"}>
               <DropDown
                 isLabel
+                isSearch
                 label={"Branch"}
                 name={"branch"}
                 value={formData.branch || ""}
@@ -769,6 +779,7 @@ const ReportForm = ({ modules }) => {
           <Grid item xs={12} key={"branch"}>
             <DropDown
               isLabel
+              isSearch
               label={"Branch"}
               name={"branch"}
               value={formData.branch || ""}
@@ -797,6 +808,7 @@ const ReportForm = ({ modules }) => {
         fields.push(
           <Grid item xs={12} key="lot_no">
             <DropDown
+              isSearch
               isLabel
               label={"Lot No"}
               data={getLotNo}
@@ -811,6 +823,7 @@ const ReportForm = ({ modules }) => {
         fields.push(
           <Grid item xs={12} key="lot_no">
             <DropDown
+              isSearch
               isLabel
               label={"Lot No"}
               data={getLotNo}
@@ -832,6 +845,7 @@ const ReportForm = ({ modules }) => {
           <Grid item xs={12} key={"branch"}>
             <DropDown
               isLabel
+              isSearch
               label={"Branch"}
               name={"branch"}
               value={formData.branch || ""}
@@ -905,6 +919,7 @@ const ReportForm = ({ modules }) => {
           <Grid item xs={12} key={"branch"}>
             <DropDown
               isLabel
+              isSearch
               label={"Branch"}
               name={"branch"}
               value={formData.branch || ""}
@@ -921,6 +936,7 @@ const ReportForm = ({ modules }) => {
         <Grid item xs={12} key={"branch"}>
           <DropDown
             isLabel
+            isSearch
             label={"Branch"}
             name={"branch"}
             value={formData.branch || ""}

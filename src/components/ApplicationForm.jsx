@@ -89,14 +89,21 @@ const paymentTrackHeading = [
   { id: 2, head: "paying_amount" },
   { id: 3, head: "cheque_no" },
   { id: 4, head: "cheque_bank_name" },
-  { id: 5, head: "cheque_bank_name" },
+  {
+    id: 5,
+    head: "cheque_issued_date",
+    transform: (e) => {
+      return e ? moment(e).format("DD-MM-YYYY") : "-";
+    },
+    change: (e) => "Cheque Handed Date",
+  },
   {
     id: 6,
-    head: "cheque_issue_by",
+    head: "cheque_issued_by",
     transform: (e) => {
       return e ? e : "-";
     },
-    change: (e) => "Cheque Handed Date",
+    change: (e) => "Cheque Handed By",
   },
   {
     id: 7,
@@ -200,6 +207,7 @@ const ApplicationForm = ({
   const [isOpened, setIsOpened] = useState(false);
   const [openDocs, setOpenDocs] = useState("");
   const [selectedImage, setSelectedImage] = useState(null);
+  const [previewTrigger, setPreviewTrigger] = useState(0);
   const getGroups = useSelector((state) => getResourceCode(state, "getGroups"));
   const [chequeStatus, setChequeStatus] = useState({
     status: "Realized",
@@ -1179,17 +1187,18 @@ const ApplicationForm = ({
         );
 
         const isAvailable = !!response?.payload?.data?.final_surety_type;
+        setSelectedImage(response?.payload?.data?.document_upload);
         setIsFinalSuretyAvailable(isAvailable);
-
-        if (response.meta.requestStatus === "fulfilled") {
+        if (
+          response.meta.requestStatus === "fulfilled" &&
+          previewTrigger == 0
+        ) {
           setFinalSuretyDetails(response?.payload?.data);
-
           const winnerResponse = await dispatch(
             fetchDynamicResource({
               resourceType: "allAuctionWinnerDetails",
             }),
           );
-
           const filtered =
             winnerResponse?.payload?.data?.filter(
               (item) => item.applicant_id === selectedData?.applicant_id,
@@ -1203,7 +1212,13 @@ const ApplicationForm = ({
     };
 
     fetchData();
-  }, [applicant_id, selected_field, selectedData?.applicant_id, dispatch]);
+  }, [
+    applicant_id,
+    selected_field,
+    selectedData?.applicant_id,
+    previewTrigger,
+    dispatch,
+  ]);
 
   const handleChangeFinalSurety = (e) => {
     const { name, type, value, checked } = e.target;
@@ -2685,6 +2700,7 @@ const ApplicationForm = ({
 
   const isDisabled = ["unmarried", "divorced"].includes(selectedStatus);
   const isAbled = ["married", "widowed"].includes(selectedStatus);
+
   const handleSuretyChange = (e) => {
     // if (role === "senior_manager") return;
 
@@ -2696,6 +2712,22 @@ const ApplicationForm = ({
     if (name === "surety_type") {
       setSelectedSurity(value);
       setPricedValue(null);
+      setEditApplication((prev) => ({
+        ...prev,
+        surety_comment: null,
+        surety_chit_id: null,
+        surety_future_due: null,
+        surety_lot_no: null,
+        undertaking_months: null,
+        property_type: null,
+        property_value: null,
+        personal_surety_type: null,
+        surety_address: null,
+        no_of_guarantee: null,
+        annual_salary: null,
+        employee_type: null,
+        other_surety_type: null,
+      }));
     }
     if (name === "property_type") {
       setSelectedPersonalProperty(value);
@@ -3259,8 +3291,6 @@ const ApplicationForm = ({
       loadMoreItems();
     }
   };
-
-  const filteredApplicationOption = suretyApplicantOption?.[0];
 
   const handleSaveSurety = async () => {
     if (
@@ -4022,7 +4052,6 @@ const ApplicationForm = ({
       ];
 
   const handleFileChange = (formType, key, file) => {
-    console.log("formType:", formType, "key", key, "file", file);
     const updateState = (setStateFunction) => {
       setStateFunction((prevData) => {
         const updatedData = {
@@ -4122,6 +4151,14 @@ const ApplicationForm = ({
   ]);
 
   const handleUploadMultipleDoc = async () => {
+    if (finalsuretyDoc?.document_upload?.length === 0) {
+      toast.info("At least one document must be uploaded.");
+      return;
+    }
+    if (finalsuretyDoc?.document_upload?.length > 10) {
+      toast.info("You can upload a maximum of 10 documents.");
+      return;
+    }
     const payload = Helpers.createFormData(finalsuretyDoc);
     const headers = {
       "Content-Type": "multipart/form-data",
@@ -5162,7 +5199,9 @@ const ApplicationForm = ({
 
   const updateAuctionDetails = async () => {
     const payload = {
-      delayed_auction_date: moment(editGroupCreation?.delayed_auction_date),
+      delayed_auction_date: moment(
+        editGroupCreation?.delayed_auction_date,
+      ).format("YYYY-MM-DD"),
     };
     try {
       const response = await dispatch(
@@ -8048,7 +8087,7 @@ const ApplicationForm = ({
                   {editApplication[0]?.payment_status ===
                     "Final Level Approved" &&
                     [
-                      "Senior Manager-Payment",
+                      "General Manager-Banking",
                       "Senior Manager-Banking",
                     ].includes(role) && (
                       <Grid
@@ -10563,6 +10602,9 @@ const ApplicationForm = ({
                       value={finalPaymentSurety?.final_surety_comment}
                       onChange={handleFinalSurety}
                       size={"small"}
+                      style={{
+                        height: "125px",
+                      }}
                       error={
                         suretyComments.some((key) => errorValidation[key])
                           ? "Final surety comment is required*"
@@ -10571,7 +10613,7 @@ const ApplicationForm = ({
                     />
                   </Grid>
                 </Grid>
-              ) : isFinalSuretyAvailable ? (
+              ) : selected_field && isFinalSuretyAvailable ? (
                 <Grid container spacing={2} p={3}>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <DropDown
@@ -10602,10 +10644,10 @@ const ApplicationForm = ({
                           number
                         />
                       </Grid>
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
+                      <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                        <TextAreaComponent
                           isLabel
-                          label={"Final Surety Comment"}
+                          textAreaLabel={"Final Surety Comment"}
                           size={"small"}
                           name={"final_surety_comment"}
                           value={
@@ -10613,6 +10655,9 @@ const ApplicationForm = ({
                               finalSuretyDetails?.undertaking_values || "{}",
                             ).final_surety_comment || ""
                           }
+                          style={{
+                            height: "125px",
+                          }}
                           onChange={handleChangeFinalSurety}
                         />
                       </Grid>
@@ -10905,16 +10950,19 @@ const ApplicationForm = ({
                               </Grid>
                             ))}
                           </Grid>
-                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                            <InputComponent
+                          <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                            <TextAreaComponent
                               isLabel
-                              label={"Final Surety Comment"}
+                              textAreaLabel={"Final Surety Comment"}
                               size={"small"}
                               name={"final_surety_comment"}
                               value={
                                 finalSuretyDetails?.property_security_value
                                   ?.final_surety_comment
                               }
+                              style={{
+                                height: "125px",
+                              }}
                               onChange={handleChangeFinalSurety}
                             />
                           </Grid>
@@ -11269,10 +11317,10 @@ const ApplicationForm = ({
                             />
                           </Grid>
                         )}
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <InputComponent
+                        <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                          <TextAreaComponent
                             isLabel
-                            label={"Final Surety Comment"}
+                            textAreaLabel={"Final Surety Comment"}
                             size={"small"}
                             name={"final_surety_comment"}
                             value={
@@ -11281,6 +11329,9 @@ const ApplicationForm = ({
                                   "{}",
                               ).final_surety_comment || ""
                             }
+                            style={{
+                              height: "125px",
+                            }}
                             onChange={handleChangeFinalSurety}
                           />
                         </Grid>
@@ -11542,10 +11593,10 @@ const ApplicationForm = ({
                             </Grid>
                           </Grid>
                         ))}
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <InputComponent
+                        <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                          <TextAreaComponent
                             isLabel
-                            label={"Final Surety Comment"}
+                            textAreaLabel={"Final Surety Comment"}
                             size={"small"}
                             name={"final_surety_comment"}
                             value={
@@ -11554,6 +11605,9 @@ const ApplicationForm = ({
                                   "{}",
                               )?.final_surety_comment || ""
                             }
+                            style={{
+                              height: "125px",
+                            }}
                             onChange={handleChangeFinalSurety}
                           />
                         </Grid>
@@ -11683,10 +11737,10 @@ const ApplicationForm = ({
                             </Grid>
                           </Grid>
                         ))}
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <InputComponent
+                        <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                          <TextAreaComponent
                             isLabel
-                            label={"Final Surety Comment"}
+                            textAreaLabel={"Final Surety Comment"}
                             size={"small"}
                             name={"final_surety_comment"}
                             value={
@@ -11695,6 +11749,9 @@ const ApplicationForm = ({
                                   "{}",
                               )?.final_surety_comment || ""
                             }
+                            style={{
+                              height: "125px",
+                            }}
                             onChange={handleChangeFinalSurety}
                           />
                         </Grid>
@@ -11882,10 +11939,10 @@ const ApplicationForm = ({
                           </Grid>
                         </Grid>
                       )}
-                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
+                      <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                        <TextAreaComponent
                           isLabel
-                          label={"Final Surety Comment"}
+                          textAreaLabel={"Final Surety Comment"}
                           size={"small"}
                           name={"final_surety_comment"}
                           value={
@@ -11894,6 +11951,9 @@ const ApplicationForm = ({
                                 "{}",
                             )?.final_surety_comment || ""
                           }
+                          style={{
+                            height: "125px",
+                          }}
                           onChange={handleChangeFinalSurety}
                         />
                       </Grid>
@@ -12206,10 +12266,10 @@ const ApplicationForm = ({
                               onChange={handleChangeFinalSurety}
                             />
                           </Grid>
-                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                            <InputComponent
+                          <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                            <TextAreaComponent
                               isLabel
-                              label={"Final Surety Comment"}
+                              textAreaLabel={"Final Surety Comment"}
                               size={"small"}
                               name={"final_surety_comment"}
                               value={
@@ -12218,6 +12278,9 @@ const ApplicationForm = ({
                                     "{}",
                                 )?.final_surety_comment || ""
                               }
+                              style={{
+                                height: "125px",
+                              }}
                               onChange={handleChangeFinalSurety}
                             />
                           </Grid>
@@ -12333,10 +12396,10 @@ const ApplicationForm = ({
                               </Grid>
                             </Grid>
                           ))}
-                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                            <InputComponent
+                          <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                            <TextAreaComponent
                               isLabel
-                              label={"Final Surety Comment"}
+                              textAreaLabel={"Final Surety Comment"}
                               size={"small"}
                               name={"final_surety_comment"}
                               value={
@@ -12345,6 +12408,9 @@ const ApplicationForm = ({
                                     "{}",
                                 )?.final_surety_comment || ""
                               }
+                              style={{
+                                height: "125px",
+                              }}
                               onChange={handleChangeFinalSurety}
                             />
                           </Grid>
@@ -12622,10 +12688,10 @@ const ApplicationForm = ({
                               number
                             />
                           </Grid>
-                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                            <InputComponent
+                          <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                            <TextAreaComponent
                               isLabel
-                              label={"Final Surety Comment"}
+                              textAreaLabel={"Final Surety Comment"}
                               size={"small"}
                               name={"final_surety_comment"}
                               value={
@@ -12634,6 +12700,9 @@ const ApplicationForm = ({
                                     "{}",
                                 )?.final_surety_comment || ""
                               }
+                              style={{
+                                height: "125px",
+                              }}
                               onChange={handleChangeFinalSurety}
                             />
                           </Grid>
@@ -12743,10 +12812,10 @@ const ApplicationForm = ({
                               </Grid>
                             </Grid>
                           ))}
-                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                            <InputComponent
+                          <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                            <TextAreaComponent
                               isLabel
-                              label={"Final Surety Comment"}
+                              textAreaLabel={"Final Surety Comment"}
                               size={"small"}
                               name={"final_surety_comment"}
                               value={
@@ -12754,6 +12823,9 @@ const ApplicationForm = ({
                                   finalSuretyDetails?.lic_policy_value || "{}",
                                 )?.final_surety_comment || ""
                               }
+                              style={{
+                                height: "125px",
+                              }}
                               onChange={handleChangeFinalSurety}
                             />
                           </Grid>
@@ -12761,10 +12833,10 @@ const ApplicationForm = ({
                       )}
                       {finalSuretyDetails?.other_surety_type ===
                         "own_signature" && (
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <InputComponent
+                        <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                          <TextAreaComponent
                             isLabel
-                            label={"Final Surety Comment"}
+                            textAreaLabel={"Final Surety Comment"}
                             size={"small"}
                             name={"final_surety_comment"}
                             value={
@@ -12772,6 +12844,9 @@ const ApplicationForm = ({
                                 finalSuretyDetails?.own_signature_value || "{}",
                               )?.final_surety_comment || ""
                             }
+                            style={{
+                              height: "125px",
+                            }}
                             onChange={handleChangeFinalSurety}
                           />
                         </Grid>
@@ -12825,18 +12900,33 @@ const ApplicationForm = ({
                       }}
                     />
                   </Grid>
-                  {[
-                    "Assistant Manager-Payment",
-                    "Associates-Payment",
-                    "General Manager-Payment",
-                  ].includes(role) && (
-                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <Box
+                    sx={{
+                      width: "100%",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      padding: "1rem",
+                    }}
+                  >
+                    {[
+                      "Assistant Manager-Payment",
+                      "Associates-Payment",
+                      "General Manager-Payment",
+                    ].includes(role) && (
                       <SubmitButton
                         onClick={handleUploadMultipleDoc}
                         text={"Submit"}
                       />
-                    </Grid>
-                  )}
+                    )}
+                    <SubmitButton
+                      onClick={() => {
+                        handlePreview(selectedImage);
+                        setPreviewTrigger((prev) => prev + 1);
+                      }}
+                      text={"Preview"}
+                    />
+                  </Box>
                 </Grid>
               )}
               {!modelApplication && (
@@ -15969,7 +16059,7 @@ const ApplicationForm = ({
                             isLabel
                             textAreaLabel={"Surety Comments"}
                             name={"surety_comment"}
-                            value={editApplication?.surety_comment}
+                            value={editApplication?.surety_comment || ""}
                             onChange={handleSuretyChange}
                             error={errorValidation.surety_comment}
                             errorTextColor={"#f3de05"}

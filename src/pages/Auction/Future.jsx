@@ -502,7 +502,6 @@ const Future = () => {
   };
 
   const AuctionsHallHeading = [
-    // { id: 1, head: "participant_id", change: (e) => "S.No" },
     {
       id: 1,
       head: "participant_id",
