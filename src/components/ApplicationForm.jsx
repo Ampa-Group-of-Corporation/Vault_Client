@@ -342,6 +342,7 @@ const ApplicationForm = ({
       registration_doc: "",
     },
   );
+  
   const [finalsuretyDoc, setFinalSuretyDoc] = useState({
     final_surety_type: "",
     document_upload: "",
@@ -2017,6 +2018,11 @@ const ApplicationForm = ({
       );
       if (response?.payload?.data?.status === 200) {
         setShowForm(false);
+        dispatch(
+          fetchDynamicResource({
+            resourceType: "getAllApplications",
+          }),
+        );
       }
     } catch (e) {
       console.log(e, "error in delete final surety");
@@ -2037,7 +2043,6 @@ const ApplicationForm = ({
     "sip_guarantee_value.final_surety_comment",
     "gold_guarantee_value.final_surety_comment",
   ];
-
 
   const handleFinalSurety = (e) => {
     const { name, value } = e.target;
@@ -5989,8 +5994,8 @@ const ApplicationForm = ({
                     />
                   </>
                 )}
-                 {selected === "special_member_list" &&
-                  pathname === "/auction/completed" && (
+              {selected === "special_member_list" &&
+                pathname === "/auction/completed" && (
                   <>
                     <TableComponent
                       heading={groupedData?.special_member_heading?.[0]}
@@ -17087,6 +17092,7 @@ const ApplicationForm = ({
                       <Grid container spacing={2} px={3} py={2}>
                         <Grid item xl={6} lg={6} md={6} sm={6} xs={6} mt={2}>
                           {role === "General Manager-Payment" &&
+                          Object.keys(finalSuretyDetails ?? {}).length > 0 &&
                           finalSuretyDetails?.final_surety_approved !== true ? (
                             <SubmitButton
                               onClick={handleDltfinalsurety}
