@@ -14,6 +14,7 @@ import {
 } from "../redux/resourceSlice";
 import Cookies from "universal-cookie";
 import Loader from "./loader/Loader";
+import { background_color } from "../utills/style";
 
 const ChangePassword = () => {
   const [empList, setEmpList] = useState({
@@ -122,29 +123,13 @@ const ChangePassword = () => {
       <ToastContainer />
       <Card
         sx={{
-          borderRadius: 3,
-          width: "95%",
-          height: "80vh",
-          background: "#04195EFA",
-          boxShadow: "none",
-          marginTop: "3rem",
-          marginLeft: "1rem",
-          "@media (max-width: 768px)": {
-            overflowY: "auto",
-          },
-          "@media (min-width: 1366px)": {
-            minHeight: "600px",
-          },
-          "@media (min-width: 1920px)": {
-            marginLeft: "10rem",
-            width: "80%",
-          },
-          "@media (min-width: 2560px)": {
-            minHeight: "900px",
-          },
+          background: background_color,
+          padding: "12px",
+          backdropFilter: "blur(10px)",
+          marginTop:"2.5rem"
         }}
       >
-        <Grid container spacing={2} p={3} mt={5}>
+        <Grid container spacing={2} p={3} >
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <InputComponent
               label={"Old Password"}

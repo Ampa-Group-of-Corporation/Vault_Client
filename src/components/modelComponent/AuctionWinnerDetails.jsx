@@ -77,6 +77,7 @@ function AuctionWinnerDetails({
               isLabel
               label={"Name"}
               size={"small"}
+              disabled
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -85,63 +86,71 @@ function AuctionWinnerDetails({
               isLabel
               label={"Lot No"}
               size={"small"}
+              disabled
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <InputComponent
-              value={selectedData?.chit_amount}
+              value={Number(selectedData?.chit_amount)}
               isLabel
               label={"Chit Amount"}
               size={"small"}
+              disabled
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <InputComponent
-              value={selectedData?.bid_amount}
+              value={Number(selectedData?.bid_amount)}
               isLabel
               label={"Bid Amount"}
               size={"small"}
+              disabled
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <InputComponent
-              value={selectedData?.prize_amount}
+              value={Number(selectedData?.prize_amount)}
               isLabel
               label={"Prize Amount"}
               size={"small"}
+              disabled
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <InputComponent
-              value={selectedData?.company_commission}
+              value={Number(selectedData?.company_commission)}
               isLabel
               label={"Commission"}
               size={"small"}
+              disabled
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <InputComponent
-              value={selectedData?.total_dividend}
+              value={Number(selectedData?.total_dividend)}
               isLabel
               label={"Dividend"}
               size={"small"}
+              disabled
             />
           </Grid>
 
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <InputComponent
-              value={selectedData?.total_dividend}
+              value={Number(selectedData?.total_dividend)}
               isLabel
               label={"Net Dividend"}
               size={"small"}
+              disabled
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <InputComponent
-              value={selectedData?.dividend_per_person}
+              value={Number(selectedData?.dividend_per_person)}
               isLabel
               label={"Dividend Per Person"}
               size={"small"}
+              disabled
             />
           </Grid>
           {!isLastAuction && (
@@ -151,6 +160,7 @@ function AuctionWinnerDetails({
                 isLabel
                 label={"Next Installment"}
                 size={"small"}
+                disabled
               />
             </Grid>
           )}
@@ -160,6 +170,20 @@ function AuctionWinnerDetails({
               isLabel
               label={"Status"}
               size={"small"}
+              disabled
+            />
+          </Grid>
+          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+            <InputComponent
+              isLabel
+              label={"Dividend Round Off"}
+              size={"small"}
+              value={
+                selectedData.auction_details.dividend_round_off
+                  ? selectedData.auction_details.dividend_round_off
+                  : "0"
+              }
+              disabled
             />
           </Grid>
           <Grid item xl={10} lg={10} md={10} sm={10} xs={10}>

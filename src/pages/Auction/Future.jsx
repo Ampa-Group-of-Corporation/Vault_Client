@@ -505,20 +505,15 @@ const Future = () => {
     {
       id: 1,
       head: "participant_id",
-      transform: (e, i) => {
-        return i + 1;
-      },
-      change: () => {
-        return "S.No";
-      },
-      transform: (value, index) => {
-        const serialNo = (currentPage - 1) * currentRowPage + index + 1;
-        return (
-          <div onClick={(event) => event.stopPropagation()}>
-            <span>{serialNo}</span>
-          </div>
-        );
-      },
+      // change: () => "S.No",
+      // transform: (row, index) => {
+      //   const serialNo = (currentPage - 1) * currentRowPage + index + 1;
+      //   return (
+      //     <div onClick={(event) => event.stopPropagation()}>
+      //       <span>{serialNo}</span>
+      //     </div>
+      //   );
+      // },
     },
     { id: 5, head: "applicant_id" },
     { id: 3, head: "chit_id" },
@@ -528,22 +523,22 @@ const Future = () => {
     {
       id: 7,
       head: "bid_amount",
-      transform: (e, index) => {
+      transform: (row, rowIndex) => {
+        const realIndex = getAllParticipants.findIndex(
+          (p) => p.participant_id === row?.participant_id,
+        );
         return (
           <InputComponent
+            key={row?.participant_id}
             disabled={role === "Senior Manager-Auction"}
             noStyle
             number
             size="small"
             name="bid_amount"
-            value={getAllParticipants[index]?.bid_amount || ""}
-            style={{
-              border: `2px solid ${style[index]}`,
-            }}
-            onChange={(e) => {
-              handleBidAmountChange(e, index);
-            }}
-            error={!!condition[index]}
+            value={getAllParticipants[realIndex]?.bid_amount ?? ""}
+            style={{ border: `2px solid ${style[realIndex]}` }}
+            onChange={(e) => handleBidAmountChange(e, realIndex)}
+            error={!!condition[realIndex]}
           />
         );
       },
@@ -551,16 +546,20 @@ const Future = () => {
     {
       id: 8,
       head: "prize_amount",
-      transform: (e, index) => {
+      transform: (row, rowIndex) => {
+        const realIndex = getAllParticipants.findIndex(
+          (p) => p.participant_id === row?.participant_id,
+        );
         return (
           <InputComponent
-            disabled={getAllParticipants[index]?.is_by_lot}
+            key={row?.participant_id}
+            disabled={getAllParticipants[realIndex]?.is_by_lot}
             noStyle
-            size={"small"}
-            name={"prize_amount"}
-            onChange={(e) => handleBidAmountChange(e, index)}
-            value={getAllParticipants[index]?.prize_amount || ""}
-            error={!!condition[index]}
+            size="small"
+            name="prize_amount"
+            value={getAllParticipants[realIndex]?.prize_amount ?? ""}
+            onChange={(e) => handleBidAmountChange(e, realIndex)}
+            error={!!condition[realIndex]}
           />
         );
       },
@@ -941,6 +940,11 @@ const Future = () => {
       Number(activeWinner?.bid_amount) - deductedCommission,
     );
     const lot_no = selectedAuction?.lot_no || activeWinner?.lot_no || "";
+    const dividendPerPerson = Math.round(
+      totalDividend / Number(todayAuctionBidAmount?.groupDetails?.member),
+    );
+    const roundOffDividend =
+      Number(todayAuctionBidAmount?.groupDetails?.member) * dividendPerPerson;
     const payload = {
       participant_details: updatedParticipants,
       ...activeWinner,
@@ -951,14 +955,13 @@ const Future = () => {
       chit_amount: Number(activeWinner?.amount),
       company_commission: deductedCommission,
       total_dividend: totalDividend,
-      dividend_per_person: Math.round(
-        totalDividend / todayAuctionBidAmount?.groupDetails?.member,
-      ),
+      dividend_per_person: dividendPerPerson,
       updated_by: role,
       ins_due,
       net_dividend: totalDividend,
       min_bid_amount: bidAmounts.min_bid_amount,
       max_bid_amount: bidAmounts.max_bid_amount,
+      dividend_round_off: Math.abs(roundOffDividend - totalDividend),
     };
     try {
       const response = await instance.post("createAuctionWinner", payload);

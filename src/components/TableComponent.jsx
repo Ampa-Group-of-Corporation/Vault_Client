@@ -609,9 +609,11 @@ const TableComponent = ({
                       row.installment_dues?.[0]?.ins_final_approval === false ||
                       !row.installment_dues?.length ||
                       getCheckboxProps?.(row)?.disabled;
+                    const participantKey = row?.participant_id;
+                    const rowKey = row?.participant_id || row?._id || rowIndex;
                     return (
                       <TableRow
-                        key={rowIndex}
+                        key={rowKey}
                         sx={{
                           "&:last-child td, &:last-child th": {
                             borderBottom: "0.5px solid rgb(255 255 255 / 50%)",
@@ -630,7 +632,7 @@ const TableComponent = ({
                       >
                         {heading?.map((e, cellIndex) => (
                           <TableCell
-                            key={cellIndex}
+                            key={e?.transform && participantKey ? `${rowKey}-${e.head}` : cellIndex}
                             size="small"
                             align="left"
                             onClick={onClick}
@@ -726,6 +728,8 @@ const TableComponent = ({
                                   {row?.status ?? null}{" "}
                                 </Typography>
                               </div>
+                            ) : e?.transform && participantKey ? (
+                              e.transform(row, rowIndex)
                             ) : e?.transform ? (
                               e?.transform(row[e.head], rowIndex)
                             ) : (

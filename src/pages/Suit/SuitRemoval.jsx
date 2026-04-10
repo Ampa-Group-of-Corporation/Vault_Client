@@ -284,6 +284,8 @@ const SuitRemoval = () => {
     return winners;
   });
 
+ const exitingHeading = local.removalCreation.filter((_, i) => i !== 3);
+ 
   return (
     <div className="scroll-to-top" ref={gridRef}>
       {loadingRedux && <Loader />}
@@ -335,7 +337,7 @@ const SuitRemoval = () => {
           </Grid>
         </Grid>
         <TableComponent
-          heading={local.removalCreation}
+          heading={exitingHeading}
           rows={filterBySearch}
           selectedData={handleApprovalOpen}
           openModal

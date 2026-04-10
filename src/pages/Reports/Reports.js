@@ -52,7 +52,7 @@ const Reports = () => {
             Reports
           </h2>
           <Grid container spacing={2}>
-            <Grid item xl={2} lg={4} md={4} sm={12} xs={12}>
+            <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
               <DropDown
                 isLabel
                 label="Teams"
@@ -62,7 +62,7 @@ const Reports = () => {
                 onChange={handleModuleChange}
               />
             </Grid>
-            <Grid item xl={2} lg={4} md={4} sm={12} xs={12}>
+            <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
               <DropDown
                 isLabel
                 label="Categories"
@@ -72,7 +72,7 @@ const Reports = () => {
                 onChange={handleModuleChange}
               />
             </Grid>
-            <Grid item xl={2} lg={4} md={4} sm={12} xs={12}>
+            <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
               <DropDown
                 isLabel
                 label="Reports"

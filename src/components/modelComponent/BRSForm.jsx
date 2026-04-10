@@ -32,6 +32,8 @@ function BRSForm({
       item.chit_id === selectedData?.chit_id &&
       item.lot_no === selectedData?.lot_no,
   )?.branch;
+
+  console.log(selectedData, "selectedData-=-=-");
   return (
     <>
       <Box
@@ -324,7 +326,7 @@ function BRSForm({
                           }
                         />
                       </Grid>
-                      {["Cheque", "NEFT", "Client Transfer"].includes(
+                      {["Cheque"].includes(
                         values.mode_of_payment ||
                           selectedData?.payment_type?.payment_mode ||
                           selectedData?.payment_mode,

@@ -101,6 +101,7 @@ const hrRoute = [
     ],
   },
 ];
+
 const paymentRoute = [
   {
     id: 65,
