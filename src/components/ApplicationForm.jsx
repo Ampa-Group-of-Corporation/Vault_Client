@@ -209,7 +209,6 @@ const ApplicationForm = ({
   const [openDocs, setOpenDocs] = useState("");
   const [selectedImage, setSelectedImage] = useState(null);
   const [previewTrigger, setPreviewTrigger] = useState(0);
-  const getGroups = useSelector((state) => getResourceCode(state, "getGroups"));
   const [chequeStatus, setChequeStatus] = useState({
     status: "Realized",
   });
@@ -242,6 +241,10 @@ const ApplicationForm = ({
   const getAllChits = useSelector((state) =>
     getResourceCode(state, "getAllChits"),
   );
+  const getspecialAuctionList = useSelector((state) =>
+    getResourceCode(state, "getspecialAuctionList"),
+  );
+  const getGroups = useSelector((state) => getResourceCode(state, "getGroups"));
 
   const [isAddTaxDetailsOpen, setIsAddTaxDetailsOpen] = useState(false);
   const { id } = useParams();
@@ -2592,22 +2595,6 @@ const ApplicationForm = ({
       name: desc?.emp_role,
     }));
 
-  const handleIntimationSubmit = () => {
-    if (!getGroups || getGroups?.length === 0) {
-      setError("No groups data available");
-      return;
-    }
-
-    const selectedGroup = getGroups?.find(
-      (g) => g.chit_id === selectedData?.chit_id,
-    );
-    if (!selectedGroup) {
-      setError("Group not found");
-      return;
-    }
-    downloadIntimationPDF(selectedGroup);
-  };
-
   const handleSaveCollection = async () => {
     // if (role !== "Cashier-Collection") return;
 
@@ -2917,7 +2904,7 @@ const ApplicationForm = ({
             });
           }
           if (name === "employee_name") {
-            const selectedEmployee = employeeList?.find(
+            const selectedEmployee = employeeList?.data.find(
               (e) => e.full_name === value,
             );
             setRefCode(value);
@@ -2978,6 +2965,13 @@ const ApplicationForm = ({
           };
         });
       }
+      if (name === "emp_role") {
+        setNewHrData((prev) => ({
+          ...prev,
+          emp_role: value,
+          reporting_manager: "",
+        }));
+      }
 
       if (name === "chit_id") {
         setLotList([]);
@@ -3017,7 +3011,6 @@ const ApplicationForm = ({
       );
     }
   }, [dispatch, getRemoval?.data?.length > 0]);
-
   useEffect(() => {
     if (
       newApplicationForm.substitute_application === "yes" &&
@@ -4141,7 +4134,7 @@ const ApplicationForm = ({
 
         const empId = createdEmployee.emp_id;
         const password = createdEmployee.password;
-
+        // if (/^[a-zA-Z0-9]{8}$/.test(newHrData.password)) {
         await Swal.fire({
           title: "Employee Created Successfully",
           html: `
@@ -4191,6 +4184,7 @@ const ApplicationForm = ({
           epf_number: "",
           pan_number: "",
         });
+        // }
       }
     } catch (e) {
       console.log(e);
@@ -4358,6 +4352,22 @@ const ApplicationForm = ({
     //   }
     // }
 
+    if (
+      hrPaths.includes(pathname) &&
+      selected === "roles&rights" &&
+      (!newHrData?.password || newHrData?.password.length < 8)
+    ) {
+      newErrors.password = "Password must be at least 8 characters long";
+    }
+
+    if (hrPaths.includes(pathname) && selected === "roles&rights") {
+      if (!newHrData?.pan_number) {
+        newErrors.pan_number = "PAN number is required";
+      } else if (!/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(newHrData.pan_number)) {
+        newErrors.pan_number = "Invalid PAN format (Example: ABCDE1234F)";
+      }
+    }
+
     fieldsToValidate.forEach((field) => {
       const value = dataToValidate[field];
       if (!value || value.toString().trim() === "") {
@@ -4377,7 +4387,7 @@ const ApplicationForm = ({
     return true;
   };
 
-  const getIntroducer = employeeList?.map((e, index) => ({
+  const getIntroducer = employeeList?.data?.map((e, index) => ({
     id: index + 1,
     name: e.full_name,
   }));
@@ -5154,7 +5164,6 @@ const ApplicationForm = ({
       });
       return;
     }
-
     try {
       const payload = {
         ...filterPayload(),
@@ -5314,6 +5323,32 @@ const ApplicationForm = ({
     }
   };
 
+  useEffect(() => {
+    if (!getGroups) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getGroups",
+        }),
+      );
+    }
+  }, [dispatch, getGroups]);
+
+  const handleIntimationSubmit = () => {
+    if (!getGroups || getGroups.length === 0) {
+      setError("No groups data available");
+      return;
+    }
+
+    const selectedGroup = getGroups.find(
+      (g) => g.chit_id === selectedData?.chit_id,
+    );
+    if (!selectedGroup) {
+      setError("Group not found");
+      return;
+    }
+    downloadIntimationPDF(selectedGroup);
+  };
+
   const lastInsPaidDate =
     editApplication?.partial_payment?.at(-1)?.ins_paid_date ?? null;
 
@@ -5345,6 +5380,11 @@ const ApplicationForm = ({
       handleSubmit();
     } else if (configrationText === "auction_future_update") {
       updateAuctionDetails();
+    } else if (
+      configrationText === "special_member_permissions" &&
+      selected === "auction_details"
+    ) {
+      onSpecialPermissionSubmit();
     } else if (
       configrationText === "application_update" &&
       selected === "relieving_details"
@@ -5392,10 +5432,10 @@ const ApplicationForm = ({
     ) {
       // handleCaseProceedingDetailsSubmit();
     } else if (
-      configrationText === "suit_recovery_updated" &&
-      selected === "case_document_details"
+      configrationText === "auction_details_created" &&
+      selected === "auction_intimation_details"
     ) {
-      handleCaseProceedingDetailsSubmit();
+      handleIntimationSubmit();
     } else if (
       configrationText === "suit_recovery_updated" &&
       selected !== "guarantor_details"
@@ -15125,7 +15165,6 @@ const ApplicationForm = ({
                           onChange={handleInputChange}
                           error={ErrorMessage.emp_role}
                         />
-                        {/* current , tempotry,bussiness */}
                       </Grid>
                       {pathname == "/hr" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -15185,7 +15224,7 @@ const ApplicationForm = ({
                             isLabel
                             isSearch
                             label={"Reporting Manager"}
-                            data={getIntroducer}
+                            data={filteredReportingManagers}
                             name={"reporting_manager"}
                             value={newHrData?.reporting_manager}
                             onChange={handleInputChange}
@@ -16637,7 +16676,7 @@ const ApplicationForm = ({
                             isLabel
                             isSearch
                             label={"Reporting Manager"}
-                            data={getIntroducer}
+                            data={filteredReportingManagers}
                             name={"reporting_manager"}
                             value={editApplication.reporting_manager}
                             onChange={handleApplicationEdit}
