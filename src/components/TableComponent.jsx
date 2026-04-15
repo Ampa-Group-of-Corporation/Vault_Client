@@ -106,11 +106,11 @@ const TableComponent = ({
       if (timer) clearTimeout(timer);
     };
   }, [loading]);
+  // ✅ Correct
   React.useEffect(() => {
-    if (result) {
-      setSelected(result);
-    }
-  }, [result.length > 0]);
+    setSelected(Array.isArray(arr) ? arr : []);
+  }, [JSON.stringify(arr)]);
+
   const handleSearchChange = (field, value) => {
     setFilters((prev) => ({
       ...prev,
@@ -271,6 +271,7 @@ const TableComponent = ({
 
   const handleRowsPerPageChange = (event) => {
     const newRowsPerPage = parseInt(event.target.value, 10);
+    setSelected([]);
     setRowsPerPage(newRowsPerPage);
     if (
       typeof getTotalRowPage == "function" &&
@@ -681,6 +682,36 @@ const TableComponent = ({
                                     disabled={isDisabledAuction}
                                     disableRipple
                                   />
+                                )} 
+                                {checkBox && (
+                                  <>
+                                    <CheckBoxComponent
+                                      sx={{ color: "#fff" }}
+                                      checked={
+                                        getCheckboxProps?.(row)?.checked !==
+                                        undefined
+                                          ? getCheckboxProps(row).checked
+                                          : arr.includes(row[checkString]) ||
+                                            selected.includes(row[checkString])
+                                      }
+                                      onChange={() => {
+                                        const props = getCheckboxProps?.(row);
+                                        if (props?.disabled) return;
+                                        if (!arr.includes(row[checkString])) {
+                                          handleSelectRow(
+                                            row,
+                                            row[checkString],
+                                          );
+                                        }
+                                      }}
+                                      onClick={(e) => e.stopPropagation()}
+                                      disabled={
+                                        getCheckboxProps?.(row)?.disabled ||
+                                        allFinalApprovals
+                                      }
+                                      index={rowIndex}
+                                    />
+                                  </>
                                 )}
                               </div>
                             ) : Helpers.transform(e.head) === "status" ? (
@@ -872,7 +903,6 @@ const TableComponent = ({
           <Pagination
             currentPage={currentPage}
             totalPages={totalPages}
-            // onPageChange={onPageChange}
             onPageChange={handlePageChange}
           />
         </Box>

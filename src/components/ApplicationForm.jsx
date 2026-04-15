@@ -268,6 +268,17 @@ const ApplicationForm = ({
   const [finalSuretyDetails, setFinalSuretyDetails] = useState({});
   const [showWinnerDetails, setShowWinnerDetails] = useState([]);
   const [isFinalSuretyAvailable, setIsFinalSuretyAvailable] = useState(false);
+  const [filteredData, setFilteredData] = useState({
+    chit_id: "",
+    applicant_id: "",
+    full_name: "",
+    auction_no: "",
+    ins_no: "",
+    lot_no: "",
+    auction_message: "",
+    auction_attachments: [],
+  });
+
   const { duration, bankDetails = {}, rocDetails = {} } = selectedData || {};
   const isDynamicGroupPath = pathname.startsWith("/development/groups/");
 
@@ -542,16 +553,6 @@ const ApplicationForm = ({
     "Application Documents Others",
   ];
   const [selectedDocuments, setSelectedDocuments] = useState(initialDocuments);
-  const [filteredData, setFilteredData] = useState({
-    chit_id: selectedData?.[0]?.chit_id,
-    applicant_id: "",
-    full_name: "",
-    auction_no: selectedData?.[0]?.auction_no,
-    lot_no: "",
-    auction_message: "",
-    auction_attachments: "",
-  });
-
   const initialFormData = {
     chitId: "",
     lotNo: "",
@@ -4351,6 +4352,22 @@ const ApplicationForm = ({
     //     newErrors.pan_number = "Invalid PAN format (Example: ABCDE1234F)";
     //   }
     // }
+
+    if (
+      hrPaths.includes(pathname) &&
+      selected === "roles&rights" &&
+      (!newHrData?.password || newHrData?.password.length < 8)
+    ) {
+      newErrors.password = "Password must be at least 8 characters long";
+    }
+
+    if (hrPaths.includes(pathname) && selected === "roles&rights") {
+      if (!newHrData?.pan_number) {
+        newErrors.pan_number = "PAN number is required";
+      } else if (!/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(newHrData.pan_number)) {
+        newErrors.pan_number = "Invalid PAN format (Example: ABCDE1234F)";
+      }
+    }
 
     if (
       hrPaths.includes(pathname) &&

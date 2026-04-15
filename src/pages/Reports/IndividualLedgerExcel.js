@@ -1,9 +1,6 @@
 import ExcelJS from "exceljs";
 import { saveAs } from "file-saver";
-
-// ✅ Lion logo URL (Cloudinary)
-const logoImage =
-  "https://res.cloudinary.com/dga5mslky/image/upload/v1774688992/logo_vp24bq.png";
+import logoImage from "../../components/assets/Images/xlsLogo.png";
 
 async function getLogoBase64(src) {
   try {
@@ -32,10 +29,8 @@ export async function generateIndividualLedgerExcel(json, formData) {
     const roc = main?.roc || {};
     const payment = main?.payment || {};
     const auctionList = Array.isArray(main?.auction) ? main.auction : [];
-
-    const auctionInfo =
-      auctionList.find((a) => a.lot_no == application?.lot_no) || {};
-
+    const auction =
+      auctionList?.filter((item) => item.lot_no == application?.lot_no) || {};
     const transactions = Array.isArray(json?.Entry_section)
       ? json.Entry_section
       : [];

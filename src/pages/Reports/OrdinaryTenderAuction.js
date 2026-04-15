@@ -1,3 +1,5 @@
+// generateOrdinaryTenderAuction.js
+
 import moment from "moment";
 
 const formatDate = (value) => {
@@ -337,7 +339,7 @@ export const generateOrdinaryTenderAuction = (data, formData) => {
 
   <!-- SI.Nos -->
   <p class="si-line">
-    <b>SI.Nos :______ are invalidated, as ___________________________________________________________________.</b>
+    <b>SI.Nos :______</b> are invalidated, as ___________________________________________________________________.
   </p>
 
   <!-- Dividend Assessment Memo -->
@@ -417,8 +419,7 @@ export const generateOrdinaryTenderAuction = (data, formData) => {
 
         <!-- Dividend for each Subscriber -->
         <div class="div-row" style="margin-top:10px;align-items:flex-start;">
-          <span style="font-weight:bold;flex:0 0 130px;font-size:11px;">Dividend for each
-Subscriber</span>
+          <span style="font-weight:bold;flex:0 0 130px;font-size:11px;">Dividend for each<br/>Subscriber</span>
           <span style="flex:0 0 30px;font-size:11px;padding-top:14px;">Rs.</span>
           <span style="flex:0 0 75px;text-align:right;font-size:11px;padding-top:14px;">${formatAmount(winner.dividend_per_person)}</span>
         </div>

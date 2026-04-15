@@ -389,6 +389,7 @@ class ReportAPI {
       return { success: false, error: error.message };
     }
   }
+
   static async generateArrearsMembersExcel(data, formData) {
     const workbook = new ExcelJS.Workbook();
     const sheet = workbook.addWorksheet("Arrears Members");
@@ -2194,7 +2195,6 @@ class ReportAPI {
 
       const apiUrl = `${baseUrl}/regularAuctionReport?${params.toString()}`;
       const response = await fetch(apiUrl);
-
       if (!response.ok && response.status !== 304) {
         return { success: false, error: `Server error: ${response.status}` };
       }

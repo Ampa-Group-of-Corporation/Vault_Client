@@ -231,6 +231,13 @@ const ReportForm = ({ modules }) => {
       name: `${item.full_name}`,
     }));
 
+  const getLotNo = applications
+    ?.filter((item) => item.chit_id === formData.chit_id)
+    .map((item) => ({
+      id: item.lot_no,
+      name: `${item.lot_no}`,
+    }));
+
   const nameList = useMemo(() => {
     if (
       !employeeList ||
@@ -602,6 +609,32 @@ const ReportForm = ({ modules }) => {
               onChange={handleInputChange}
             />
           </Grid>,
+        );
+      }
+      if (reportValue === "Canvasser Report") {
+        fields.push(
+          <>
+            <Grid item xs={12} key={"financial_year"}>
+              <DropDown
+                isLabel
+                label={"Financial Year"}
+                name={"financial_year"}
+                value={formData.financial_year || ""}
+                data={local.dropdown}
+                onChange={handleInputChange}
+              />
+            </Grid>
+            <Grid item xs={12} key={"order_by_topper"}>
+              <DropDown
+                isLabel
+                label={"Order By Topper"}
+                name={"order_by_topper"}
+                value={formData.order_by_topper || ""}
+                data={OrderData}
+                onChange={handleInputChange}
+              />
+            </Grid>
+          </>,
         );
       }
       // if (reportValue === "Canvasser Report") {
