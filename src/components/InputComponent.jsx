@@ -297,6 +297,7 @@ const InputComponent = ({
             fontWeight: 600,
             fontFamily: "Garet",
             lineHeight: 1,
+            marginLeft: 0.5,
           },
           "& .css-1gejjct-MuiFormControl-root-MuiTextField-root": {
             height: "auto",

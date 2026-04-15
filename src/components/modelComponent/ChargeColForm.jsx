@@ -18,12 +18,26 @@ const ChargeColForm = ({
   errors,
   bankDetails,
 }) => {
- 
   const chargeAmt = JSON.parse(selectedData?.charge_values || "{}");
-  const advocateFees =
-    chargeAmt?.arbitration_fee +
-    chargeAmt?.advocate_fee +
-    chargeAmt?.paper_publication_fee?.total_amt;
+  const isIncidental =
+    selectedData?.charge_type === "Incidental Charges"
+      ? selectedData?.incidental_charge_value
+      : selectedData?.property_advocate_charge_value;
+
+  const normalTotal = Number(chargeAmt.total_amt ?? 0);
+
+  const suitTotal =
+    Number(chargeAmt?.arbitration_fee ?? 0) +
+    Number(chargeAmt?.advocate_fee ?? 0) +
+    Number(chargeAmt?.paper_publication_fee?.total_amt ?? 0);
+
+  const transformReceipt = (e) => {
+    if (Array.isArray(e)) {
+      return e.length > 0 ? e[e.length - 1] : "";
+    }
+    return e || "";
+  };
+
   return (
     <>
       <Box
@@ -75,7 +89,15 @@ const ChargeColForm = ({
               isLabel
               label={"Charge Paid Date"}
               name={"charge_paid_date"}
-              value={selectedData?.charge_paid_date || values.charge_paid_date}
+              value={
+                values?.charge_paid_date || isIncidental
+                  ? isIncidental?.charge_paid_date
+                  : ["Suit Charge", "Notice Charge"].includes(
+                        selectedData?.charge_type,
+                      )
+                    ? selectedData?.charge_paid_date
+                    : null
+              }
               onChange={onChange}
             />
             {errors.charge_paid_date && (
@@ -110,7 +132,11 @@ const ChargeColForm = ({
               label={"Charge Type"}
               size={"small"}
               name={"charge_type"}
-              value={selectedData?.charge_type}
+              value={
+                isIncidental
+                  ? isIncidental?.charge_type
+                  : selectedData?.charge_type
+              }
               disabled
             />
           </Grid>
@@ -118,16 +144,27 @@ const ChargeColForm = ({
             <DropDown
               label="Mode Of Type"
               isLabel
-              data={local.modeOfPayment.slice(0, -1)}
+              data={local?.modeOfPayment.slice(0, -1)}
               name="mode_of_payment"
-              value={selectedData?.mode_of_payment || values?.mode_of_payment}
+              value={
+                values?.mode_of_payment ||
+                (isIncidental
+                  ? isIncidental?.mode_of_payment
+                  : ["Suit Charge", "Notice Charge"].includes(
+                        selectedData?.charge_type,
+                      )
+                    ? selectedData?.mode_of_payment
+                    : "")
+              }
               onChange={onChange}
               error={errors.mode_of_payment}
               validationMessage={"Mode Of Payment is Required *"}
             />
           </Grid>
           {["Cheque", "NEFT", "Client Transfer"].includes(
-            selectedData?.mode_of_payment || values?.mode_of_payment,
+            values?.mode_of_payment ||
+              isIncidental?.mode_of_payment ||
+              selectedData?.mode_of_payment,
           ) && (
             <>
               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -138,8 +175,10 @@ const ChargeColForm = ({
                   name={"payment_type.deposit_bank"}
                   onChange={onChange}
                   value={
+                    values?.payment_type?.deposit_bank ||
+                    isIncidental?.payment_type?.deposit_bank ||
                     selectedData?.payment_type?.deposit_bank ||
-                    values.payment_type.deposit_bank
+                    ""
                   }
                   error={errors?.["payment_type.deposit_bank"]}
                   validationMessage={
@@ -148,7 +187,11 @@ const ChargeColForm = ({
                   }
                 />
               </Grid>
-              {values?.mode_of_payment === "Cheque" && (
+              {["Cheque"].includes(
+                values?.mode_of_payment ||
+                  isIncidental?.mode_of_payment ||
+                  selectedData?.mode_of_payment,
+              ) && (
                 <>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
@@ -156,8 +199,10 @@ const ChargeColForm = ({
                       label="Source Bank"
                       name="payment_type.source_bank"
                       value={
+                        values?.payment_type?.source_bank ||
+                        isIncidental?.payment_type?.source_bank ||
                         selectedData?.payment_type?.source_bank ||
-                        values.payment_type.source_bank
+                        ""
                       }
                       size="small"
                       onChange={onChange}
@@ -175,8 +220,10 @@ const ChargeColForm = ({
                   label="Cheque/Trans No"
                   name="payment_type.cheque-trans_no"
                   value={
+                    values?.payment_type?.["cheque-trans_no"] ||
+                    isIncidental?.payment_type?.["cheque-trans_no"] ||
                     selectedData?.payment_type?.["cheque-trans_no"] ||
-                    values?.payment_type?.["cheque-trans_no"]
+                    ""
                   }
                   size="small"
                   onChange={onChange}
@@ -191,8 +238,10 @@ const ChargeColForm = ({
                   label="Cheque/Trans Date"
                   name="payment_type.cheque-trans_date"
                   value={
+                    values?.payment_type?.["cheque-trans_date"] ||
+                    isIncidental?.payment_type?.["cheque-trans_date"] ||
                     selectedData?.payment_type?.["cheque-trans_date"] ||
-                    values?.payment_type?.["cheque-trans_date"]
+                    ""
                   }
                   onChange={onChange}
                 />
@@ -221,9 +270,11 @@ const ChargeColForm = ({
               size={"small"}
               name={"charge_amount"}
               value={
-                selectedData?.charge_type !== "Suit Charge"
-                  ? chargeAmt?.total_amt
-                  : advocateFees
+                isIncidental
+                  ? Number(isIncidental?.total_amt ?? 0)
+                  : selectedData?.charge_type === "Suit Charge"
+                    ? suitTotal
+                    : normalTotal
               }
               disabled
             />
@@ -234,7 +285,11 @@ const ChargeColForm = ({
               label={"Receipt Number"}
               size={"small"}
               name={"receipt_no"}
-              value={values?.receipt_no || selectedData?.receipt_no}
+              value={
+                values?.receipt_no ||
+                isIncidental?.receipt_no ||
+                transformReceipt(selectedData?.receipt_no)
+              }
               onChange={onChange}
               errorMessage={errors.receipt_no && "Receipt Number is Required*"}
             />
@@ -245,7 +300,11 @@ const ChargeColForm = ({
               label={"Cashier Comment"}
               size={"small"}
               name={"cashier_comment"}
-              value={selectedData?.cashier_comment || values?.cashier_comment}
+              value={
+                values?.cashier_comment ||
+                isIncidental?.comments ||
+                selectedData?.cashier_comment 
+              }
               onChange={onChange}
               errorMessage={
                 errors.cashier_comment && "Cashier Comment is Required *"
@@ -258,7 +317,11 @@ const ChargeColForm = ({
               label={"Cashier Executive"}
               size={"small"}
               name={"cashier_executive"}
-              value={selectedData?.cashier_executive || role}
+              value={
+                isIncidental?.cashier_executive ||
+                selectedData?.cashier_executive ||
+                role
+              }
             />
           </Grid>
         </Grid>

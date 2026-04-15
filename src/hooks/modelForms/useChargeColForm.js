@@ -12,7 +12,7 @@ export function useChargeColForm({ onClose, selectedData, role, onPrint }) {
   const initialChargeColDetails = {
     charge_paid_date: "",
     amount_type: "",
-    charge_type: "",
+    // charge_type: "",
     mode_of_payment: "",
     receipt_no: "",
     chit_id: "",
@@ -34,6 +34,7 @@ export function useChargeColForm({ onClose, selectedData, role, onPrint }) {
   const [errorValidation, setErrorValidation] = useState({});
   const dispatch = useDispatch();
   const { pathname } = useLocation();
+  console.log("selectedData...", selectedData);
 
   const handleChargeColChange = (e) => {
     const { name, value } = e.target;
@@ -72,19 +73,36 @@ export function useChargeColForm({ onClose, selectedData, role, onPrint }) {
     chargeAmt?.advocate_fee +
     chargeAmt?.paper_publication_fee?.total_amt;
 
+  const incidental = selectedData?.incidental_charge_value;
+  const advocate = selectedData?.property_advocate_charge_value;
+
+  const source = incidental?.basic_amt != null ? incidental : advocate;
+
+  const normalTotal =
+    Number(source?.basic_amt ?? 0) + Number(source?.gst_amt ?? 0);
+
+  const suitTotal =
+    Number(chargeAmt?.arbitration_fee ?? 0) +
+    Number(chargeAmt?.advocate_fee ?? 0) +
+    Number(chargeAmt?.paper_publication_fee?.total_amt ?? 0);
+
   const handleChargeCollection = async () => {
     const payload = {
       chit_id: selectedData?.chit_id,
       lot_no: selectedData?.lot_no,
-      amount_type: selectedData?.amount_type,
-      charge_type: selectedData?.charge_type,
+      amount_type: selectedData?.amount_type?.toLowerCase?.() ?? "",
+      // charge_type: selectedData?.charge_type,
+      charge_type:
+        selectedData?.incidental_charge_value?.charge_type ||
+        selectedData?.property_advocate_charge_value?.charge_type ||
+        selectedData?.charge_type ||
+        "",
       full_name: selectedData?.full_name,
       receipt_no: collectionValues?.receipt_no,
       charge_amount:
-        selectedData?.charge_type === "Notice Charge" ||
-        selectedData?.charge_type === "Incidental Charges"
-          ? chargeAmt.total_amt
-          : advocateFees,
+        selectedData?.charge_type === "Suit Charge"
+          ? suitTotal || 0
+          : normalTotal || 0,
       mode_of_payment: collectionValues?.mode_of_payment,
       charge_paid_date: collectionValues?.charge_paid_date,
       ...(["NEFT", "Client Transfer", "Cheque"].includes(
@@ -102,7 +120,28 @@ export function useChargeColForm({ onClose, selectedData, role, onPrint }) {
         },
       }),
       cashier_executive: role,
-      cashier_comment: collectionValues.cashier_comment,
+      // cashier_comment: collectionValues.cashier_comment,
+      cashier_comment:
+        collectionValues.cashier_comment ||
+        selectedData?.incidental_charge_value?.comments ||
+        selectedData?.property_advocate_charge_value?.comments ||
+        "",
+      ...(selectedData?.incidental_charge_value && {
+        incidental_charge_value: {
+          comments:
+            collectionValues.cashier_comment ||
+            selectedData?.incidental_charge_value?.comments ||
+            "",
+        },
+      }),
+      ...(selectedData?.property_advocate_charge_value && {
+        property_advocate_charge_value: {
+          comments:
+            collectionValues.cashier_comment ||
+            selectedData?.property_advocate_charge_value?.comments ||
+            "",
+        },
+      }),
     };
 
     const commonFields = {
@@ -134,6 +173,7 @@ export function useChargeColForm({ onClose, selectedData, role, onPrint }) {
       Helpers.validateAllFields(fieldsToValidate);
     if (!isValid) {
       setErrorValidation(errorValidation);
+      console.log(errorValidation, "error validations....");
       return;
     }
     try {
@@ -197,12 +237,28 @@ export function useChargeColForm({ onClose, selectedData, role, onPrint }) {
     setErrorValidation({});
   };
 
+  const transformReceipt = (e) => {
+    if (Array.isArray(e)) {
+      return e.length > 0 ? e[e.length - 1] : "";
+    }
+    return e || "";
+  };
+
+  const isIncidental =
+    selectedData?.charge_type === "Incidental Charges"
+      ? selectedData?.incidental_charge_value
+      : selectedData?.property_advocate_charge_value;
+
   const isEmpty = (val) =>
     !val ||
     (typeof val === "string" && val.trim() === "") ||
     (Array.isArray(val) && val.length === 0);
 
-  const hasReceipt = !isEmpty(selectedData?.receipt_no);
+  const hasReceipt = !isEmpty(
+    isIncidental
+      ? isIncidental?.receipt_no
+      : transformReceipt(selectedData?.receipt_no),
+  );
 
   // ================= HANDLE SUBMIT =================
   let handleSubmit;

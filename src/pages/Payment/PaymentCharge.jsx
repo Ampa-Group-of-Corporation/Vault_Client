@@ -155,32 +155,67 @@ export default function PaymentCharge() {
   ];
 
   const applicationHeading = [
-    ...latestListHead,
+    // ...latestListHead,
     { id: 1, head: "chit_id" },
     { id: 2, head: "receipt_no" },
     { id: 3, head: "lot_no" },
     { id: 4, head: "full_name" },
-    {
-      id: 5,
-      head: "charge_values",
-      transform: (e) => {
-        const JsonToParse = JSON.parse(e);
-        return JsonToParse?.total_amt;
-      },
-    },
+    // {
+    //   id: 5,
+    //   head: "charge_values",
+    //   transform: (e) => {
+    //     const JsonToParse = JSON.parse(e);
+    //     return JsonToParse?.total_amt;
+    //   },
+    // },
     { id: 6, head: "charge_type" },
     { id: 7, head: "payment_charge_status", change: () => "Status" },
     {
       id: 8,
-      head: "createdAt",
-      transform: (e) => {
-        return moment(e).format("DD-MM-YYYY");
-      },
+      head: "charge_created_date", 
+      transform: (e) => (e ? moment(e).format("DD-MM-YYYY") : "-"),
     },
+
+    // {
+    //   id: 9,
+    //   head: "property_advocate_charge_value",
+    //   transform: (e) => {
+    //     return e ? (e ? moment(e).format("DD-MM-YYYY") : "-") : "-";
+    //   },
+    // },
   ];
 
+  console.log("paymentCharges..", paymentCharges);
+
   const paymentChargeList =
-    paymentCharges?.data?.filter((item) => item.charge_type) || [];
+    paymentCharges?.data?.flatMap((item) => {
+      const rows = [];
+
+      // ✅ Incidental Charge
+      if (item?.incidental_charge_value) {
+        rows.push({
+          ...item,
+          charge_type: item.incidental_charge_value.charge_type,
+          payment_charge_status: "Incidental Charges Created",
+          type: "incidental",
+          charge_created_date: item.incidental_charge_value.charge_created_date,
+        });
+      }
+
+      // ✅ Property Advocate Charge
+      if (item?.property_advocate_charge_value) {
+        rows.push({
+          ...item,
+          charge_type: item.property_advocate_charge_value.charge_type,
+          payment_charge_status: "Property Advocate Charges Created",
+          type: "advocate",
+          charge_created_date:
+            item.property_advocate_charge_value.charge_created_date,
+        });
+      }
+
+      return rows;
+    }) || [];
   const applicationChitMatch = paymentChargeList?.filter((e) => {
     const chitIdMatch = filterState?.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())

@@ -413,17 +413,17 @@ export default function Dues() {
   ];
   const app_charges_head = [
     ...commonCharges,
-    {
-      id: 7,
-      head: "charge_values",
-      transform: (e) => {
-        const totalAmount = JSON.parse(e);
-        return totalAmount?.total_amt;
-      },
-      change: () => {
-        return "Total Amount";
-      },
-    },
+    // {
+    //   id: 7,
+    //   head: "charge_values",
+    //   transform: (e) => {
+    //     const totalAmount = JSON.parse(e);
+    //     return totalAmount?.total_amt;
+    //   },
+    //   change: () => {
+    //     return "Total Amount";
+    //   },
+    // },
     {
       id: 8,
       head: "payment_charge_status",
@@ -515,17 +515,61 @@ export default function Dues() {
   const filteredCheques = getAllCheques?.data?.brs?.filter(
     (item) => item.cheque_status === "Bounced",
   );
-  const createPayments = paymentCharges?.data?.filter(
-    (item) =>
-      item.payment_charge_status === "Property Advocate Charges Created" ||
-      item.payment_charge_status === "Incidental Charges Created",
-  );
+
+  const createPayments = paymentCharges?.data?.flatMap((item) => {
+    const rows = [];
+
+    if (item?.incidental_charge_value) {
+      const incidental = item.incidental_charge_value;
+
+      if (incidental?.is_payment_charge_paid !== true) {
+        rows.push({
+          ...item,
+          charge_type: incidental?.charge_type,
+          incidental_charge_value: incidental,
+          property_advocate_charge_value: null,
+          payment_charge_status: "Incidental Charges Created",
+        });
+      }
+    }
+
+    if (item?.property_advocate_charge_value) {
+      const advocate = item.property_advocate_charge_value;
+
+      if (advocate?.is_payment_charge_paid !== true) {
+        rows.push({
+          ...item,
+          charge_type: advocate?.charge_type,
+          property_advocate_charge_value: advocate,
+          incidental_charge_value: null,
+          payment_charge_status: "Property Advocate Charges Created",
+        });
+      }
+    }
+
+    return rows;
+  });
+
   const createIndividualCharges = individualCharge?.data?.filter(
     (item) =>
       item.indiv_charge_status === "Notice Charge Created" ||
       item.indiv_charge_status === "Suit Charge Created",
   );
+  const incidentalData = createPayments
+    ?.filter((item) => item?.incidental_charge_value)
+    ?.map((item) => ({
+      ...item,
+      charge_data: item.incidental_charge_value,
+      charge_type: "Incidental Charges",
+    }));
 
+  const advocateData = createPayments
+    ?.filter((item) => item?.property_advocate_charge_value)
+    ?.map((item) => ({
+      ...item,
+      charge_data: item.property_advocate_charge_value,
+      charge_type: "Property Advocate Charges",
+    }));
   const filteredData = (() => {
     switch (selected) {
       case 0:
@@ -541,10 +585,14 @@ export default function Dues() {
       case 3:
         return filterBySearch(createPayments); // Payment Charges
       case 4:
-        return filterBySearch(filteredCheques); // BRS
+        return filterBySearch(incidentalData); // ✅ NEW
       case 5:
-        return filterBySearch(createIndividualCharges); // individualCharges
+        return filterBySearch(advocateData); // ✅ NEW
       case 6:
+        return filterBySearch(filteredCheques); // BRS
+      case 7:
+        return filterBySearch(createIndividualCharges); // individualCharges
+      case 8:
         return getAllCombineCheque?.data;
       default:
         return [];

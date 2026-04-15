@@ -80,7 +80,7 @@ const EmployeeProfile = () => {
     }
 
     return result;
-  }, []);
+  }, []);  
 
   const handleDownload = async () => {
     if (fileUrls.length === 0) {

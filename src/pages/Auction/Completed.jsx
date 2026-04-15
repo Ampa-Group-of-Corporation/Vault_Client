@@ -259,6 +259,20 @@ const Completed = () => {
       ),
       name: "auction_basic_details",
     },
+     {
+      icon: (
+        <TooltipHover
+          title={"Auction Intimation Details"}
+          icon={
+            <MdAttachEmail
+              size={hoverIndex === 0 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
+        />
+      ),
+      name: "auction_intimation_details",
+    },
     ...(selectedAuctionWinner?.auction_no !== 1
       ? [
           {
@@ -493,6 +507,7 @@ const Completed = () => {
                 Back
               </Button>
               <ApplicationForm
+                configrationText={"auction_details_created"}
                 data={auction_details_arr}
                 configrationText={"auction_details_created"}
                 hoverIndex={hoverIndex}

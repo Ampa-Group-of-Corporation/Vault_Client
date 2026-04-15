@@ -20,7 +20,6 @@ import local from "../../utills/LocalDatabase";
 import TouchButton from "../../components/Buttons/TouchButton";
 import TabComponent from "../../components/Tabs/TabComponent";
 import TooltipHover from "../../utills/Tooltip";
-import moment from "moment";
 import Helpers from "../../utills/Helpers";
 import { generateReceiptPDF } from "../../utills/templates/individualChargeReceipt";
 import { collectionReceiptPDF } from "../../utills/templates/collectionAmountReceipt";
@@ -1259,7 +1258,24 @@ export default function Paid() {
 
   const commonCharges = [
     ...latestChargeHead,
-    { id: 0, head: "receipt_no" },
+    // { id: 0, head: "receipt_no.." },
+    {
+      id: 9,
+      head: "incidental_charge_value",
+      transform: (e) => {
+        return e ? e.receipt_no : "-";
+      },
+      change: () => "Incidental Receipt No",
+    },
+
+    {
+      id: 11,
+      head: "property_advocate_charge_value",
+      transform: (e) => {
+        return e ? e.receipt_no : "-";
+      },
+      change: () => "Property Advocate Receipt No",
+    },
     { id: 1, head: "chit_id" },
     { id: 2, head: "lot_no" },
     { id: 3, head: "applicant_id" },
@@ -1268,17 +1284,17 @@ export default function Paid() {
   ];
   const app_charges_head = [
     ...commonCharges,
-    {
-      id: 6,
-      head: "charge_values",
-      transform: (e) => {
-        const totalAmount = JSON.parse(e);
-        return totalAmount?.total_amt;
-      },
-      change: () => {
-        return "Total Amount";
-      },
-    },
+    // {
+    //   id: 6,
+    //   head: "charge_values",
+    //   transform: (e) => {
+    //     const totalAmount = JSON.parse(e);
+    //     return totalAmount?.total_amt;
+    //   },
+    //   change: () => {
+    //     return "Total Amount";
+    //   },
+    // },
     {
       id: 7,
       head: "payment_charge_status",
@@ -1286,16 +1302,62 @@ export default function Paid() {
   ];
 
   const app_indivual_charges_head = [
-    ...commonCharges,
+    {
+      id: 0,
+      head: "receipt_no",
+      transform: (e) => {
+        if (Array.isArray(e)) {
+          return e.length > 0 ? e[e.length - 1] : "-";
+        }
+        return e || "-";
+      },
+    },
+    { id: 1, head: "chit_id" },
+    { id: 2, head: "lot_no" },
+    { id: 3, head: "applicant_id" },
+    { id: 4, head: "amount_type" },
+    { id: 5, head: "charge_type" },
     { id: 6, head: "indiv_charge_status", change: () => "Charge Status" },
   ];
 
   const basePaidinstallments = getPaid?.collections || [];
-  const collectedPaymentCharges = paymentCharges?.data?.filter(
-    (item) =>
-      item.payment_charge_status === "Payment Charges Collected" ||
-      item.payment_charge_status === "Payment Charges Approved",
-  );
+
+  const collectedPaymentCharges = paymentCharges?.data?.flatMap((item) => {
+    const rows = [];
+
+    // ✅ Incidental
+    if (item?.incidental_charge_value) {
+      const incidental = item.incidental_charge_value;
+
+      if (incidental?.is_payment_charge_paid === true) {
+        rows.push({
+          ...item,
+          charge_type: incidental?.charge_type,
+          incidental_charge_value: incidental,
+          property_advocate_charge_value: null,
+          payment_charge_status: "Incidental Charges Collected",
+        });
+      }
+    }
+
+    // ✅ Property Advocate
+    if (item?.property_advocate_charge_value) {
+      const advocate = item.property_advocate_charge_value;
+
+      if (advocate?.is_payment_charge_paid === true) {
+        rows.push({
+          ...item,
+          charge_type: advocate?.charge_type,
+          property_advocate_charge_value: advocate,
+          incidental_charge_value: null,
+          payment_charge_status: "Property Advocate Charges Collected",
+        });
+      }
+    }
+
+    return rows;
+  });
+
   const collectedIndividualCharges = individualCharge?.data?.filter(
     (item) =>
       item.indiv_charge_status === "Individual Charges Collected" ||
@@ -1589,8 +1651,9 @@ export default function Paid() {
   // };
   const handleDownloadLedger = async () => {
     setIsGenerating(true);
+    console.log("click....");
     try {
-      const result = await ledgerReceiptPDF(sampleChitData);
+      const result = await collectionReceiptPDF(sampleChitData);
       if (result.success) {
         Helpers.notifySuccess(`PDF generated successfully: ${result.filename}`);
       } else {
@@ -1630,8 +1693,11 @@ export default function Paid() {
 
   const handleCollectReceipt = async (receiptData, options = {}) => {
     setIsGenerating(true);
+    console.log("click=-=-=-=");
     try {
       const result = await collectionReceiptPDF(receiptData, options);
+      console.log("result..", receiptData);
+
       if (result.success) {
         Helpers.notifySuccess(`PDF generated successfully: ${result.filename}`);
       } else {

@@ -20,7 +20,7 @@ export const imageToBase64 = (imagePath) => {
   });
 };
 
-const generateHTMLContent = (chitData, page1BgBase64, formData = {}) => {
+const generateHTMLContent = (chitData) => {
   return `
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
@@ -369,6 +369,40 @@ const generateHTMLContent = (chitData, page1BgBase64, formData = {}) => {
             const data = safeParse(p[keyMap[finalType]]);
             if (!data) return null;
 
+            if (finalType === "continuous_property") {
+                const data = safeParse(p.continuous_property_value);
+                if (!data) return null;
+
+                const charges = Array.isArray(data.charges_datas)
+                  ? data.charges_datas
+                  : [];
+
+                const chargesStr = charges
+                  .map((c, i) => {
+                    const parts = [
+                      c.chit_id,
+                      c.full_name,
+                      c.termination_date ? formatDate(c.termination_date) : null,
+                      c.future_dues != null ? "Due: " + c.future_dues : null,
+                      c.document_type ? formatLabel(c.document_type) : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" - ");
+
+                    return (i + 1) + ". " + parts;
+                  })
+                  .join("<br>"); // ✅ multiple lines
+
+                return [
+                  chargesStr,
+                  data.final_surety_comment
+                    ? capFirst(data.final_surety_comment)
+                    : null,
+                ]
+                  .filter(v => v && v !== "--")
+                  .join(" , ");
+              }
+
              if (finalType === "chit_undertaking") {
 
                 let resultArr = [];
@@ -568,8 +602,8 @@ const generateHTMLContent = (chitData, page1BgBase64, formData = {}) => {
         page.style.backgroundImage = "url(https://res.cloudinary.com/djceg0ozc/image/upload/v1726732215/rwcvoqn9o77rjqyo8mfl.png)";
 
         const html = \`
-    <img src="https://res.cloudinary.com/dga5mslky/image/upload/v1774688992/logo_vp24bq.png"
-    style="position:absolute; top:35px; left:565px; width:108px; height:75px; object-fit:contain; z-index:10; background:white;" />  
+        <img src="https://res.cloudinary.com/dga5mslky/image/upload/v1774688992/logo_vp24bq.png" 
+    style="position:absolute; top:35px; left:565px; width:108px; height:75px; object-fit:contain; z-index:10; background:white;" />
     <p style="position:absolute;top:90px;left:760px;white-space:nowrap" class="ft10">13 - A1, Cutchery Road, MAYILADUTURAI - 609 001, Tamil Nadu</p>
     <p style="position:absolute;top:50px;left:752px;white-space:nowrap" class="ft11">THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED</p>
     <p style="position:absolute;top:125px;left:302px;white-space:nowrap" class="ft11">LEDGER TO BE MAINTAINED UNDER SECTION 23 OF THE CHIT FUNDS ACT 1982 (ACT 40/82) AND RULES 25 OF THE TAMILNADU CHIT FUNDS RULES 1984/PUDUCHERY CHIT FUNDS RULES 1986</p>
@@ -628,7 +662,8 @@ const generateHTMLContent = (chitData, page1BgBase64, formData = {}) => {
     <p style="position:absolute;top:493px;left:30px;white-space:nowrap" class="ft11">NAME OF THE BANK IN WHICH MONEY IS DEPOSITED</p>
     <p style="position:absolute;top:472px;left:865px;white-space:nowrap" class="ft11">MODE OF</p>
     <p style="position:absolute;top:493px;left:862px;white-space:nowrap" class="ft11">SECURITY</p>
-    <p style="position:absolute;top:484px;left:1540px;white-space:nowrap" class="ft11">STATUS&nbsp;&nbsp;&nbsp;&nbsp; <span style="font-size: 15px; line-height: 17px; font-weight:400; color:#000;">\${applicationInfo.app_status || '-'}</span></p>    <p style="position:absolute;top:475px;left:965px;white-space:nowrap" class="ft12">\${formatLabel(paymentInfo?.final_surety_type || applicationInfo?.surety_type) || '--'}</p>
+    <p style="position:absolute;top:484px;left:1540px;white-space:nowrap" class="ft11">STATUS&nbsp;&nbsp;&nbsp;&nbsp; <span style="font-size: 15px; line-height: 17px; font-weight:400; color:#000;">\${applicationInfo.app_status || '-'}</span></p>
+    <p style="position:absolute;top:475px;left:965px;white-space:nowrap" class="ft12">\${formatLabel(paymentInfo?.final_surety_type || applicationInfo?.surety_type) || '--'}</p>
     <p style="position:absolute;top:546px;left:50px;white-space:nowrap" class="ft11">DATE</p>
     <p style="position:absolute;top:600px;left:45px;white-space:nowrap" class="ft11">-</p>
     <p style="position:absolute;top:522px;left:159px;white-space:nowrap" class="ft11">FOR WHAT PURPOSE</p>
@@ -847,8 +882,8 @@ const generateHTMLContent = (chitData, page1BgBase64, formData = {}) => {
 
 export const ledgerReceiptPDF = async (chitData, formData = {}) => {
   try {
-    const loadScript = (src) => {
-      return new Promise((resolve, reject) => {
+    const loadScript = (src) =>
+      new Promise((resolve, reject) => {
         if (document.querySelector(`script[src="${src.trim()}"]`)) {
           resolve();
           return;
@@ -859,28 +894,26 @@ export const ledgerReceiptPDF = async (chitData, formData = {}) => {
         script.onerror = reject;
         document.head.appendChild(script);
       });
-    };
 
     await loadScript(
-      "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
+      "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"
     );
     await loadScript(
-      "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"
     );
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    await new Promise((r) => setTimeout(r, 200));
 
-    if (!window.html2canvas || !window.jspdf)
+    if (!window.html2canvas || !window.PDFLib)
       throw new Error("Required libraries failed to load");
+
+    const { PDFDocument, rgb, StandardFonts } = window.PDFLib;
 
     const page1Bg =
       "https://res.cloudinary.com/djceg0ozc/image/upload/v1726732215/rwcvoqn9o77rjqyo8mfl.png";
 
     const iframe = document.createElement("iframe");
-    iframe.style.position = "absolute";
-    iframe.style.left = "-9999px";
-    iframe.style.top = "-9999px";
-    iframe.style.width = "1836px";
-    iframe.style.height = "892px";
+    iframe.style.cssText =
+      "position:absolute;left:-9999px;top:-9999px;width:1836px;height:892px;border:none;";
     document.body.appendChild(iframe);
 
     const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
@@ -890,36 +923,108 @@ export const ledgerReceiptPDF = async (chitData, formData = {}) => {
     iframeDoc.write(htmlContent);
     iframeDoc.close();
 
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await new Promise((resolve) => setTimeout(resolve, 1200));
 
     const pages = iframeDoc.querySelectorAll(".chit-page");
     if (pages.length === 0) throw new Error("No pages generated");
 
-    const { jsPDF } = window.jspdf;
-    const pdf = new jsPDF({
-      orientation: "landscape",
-      unit: "px",
-      format: [1836, 892],
-    });
+    const pdfDoc   = await PDFDocument.create();
+    const font     = await pdfDoc.embedFont(StandardFonts.Helvetica);
+    const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+
+    const PAGE_W = 1836;
+    const PAGE_H = 892;
 
     for (let i = 0; i < pages.length; i++) {
+      const page = pdfDoc.addPage([PAGE_W, PAGE_H]);
+
       const canvas = await window.html2canvas(pages[i], {
         scale: 1.8,
         useCORS: true,
         backgroundColor: "#ffffff",
-        width: 1836,
-        height: 892,
+        width: PAGE_W,
+        height: PAGE_H,
         logging: false,
       });
-      const imgData = canvas.toDataURL("image/jpeg", 0.82);
-      if (i > 0) pdf.addPage([1836, 892], "landscape");
-      pdf.addImage(imgData, "JPEG", 0, 0, 1836, 892, undefined, "FAST");
+
+      const pngDataUrl = canvas.toDataURL("image/png");
+      const base64     = pngDataUrl.split(",")[1];
+      const imgBytes   = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+      const pngImage   = await pdfDoc.embedPng(imgBytes);
+
+      page.drawImage(pngImage, { x: 0, y: 0, width: PAGE_W, height: PAGE_H });
+
+      const elements = pages[i].querySelectorAll(
+        "p[style*='position:absolute'], div[style*='position:absolute']"
+      );
+
+      const seen = new WeakSet();
+
+      elements.forEach((el) => {
+        if (seen.has(el)) return;
+        seen.add(el);
+
+        const rawText = (el.textContent || "").replace(/\s+/g, " ").trim();
+        if (!rawText) return;
+
+        const style     = el.getAttribute("style") || "";
+        const topMatch  = style.match(/top:\s*([\d.]+)px/);
+        const leftMatch = style.match(/left:\s*([\d.]+)px/);
+        if (!topMatch || !leftMatch) return;
+
+        const x    = parseFloat(leftMatch[1]);
+        const cssY = parseFloat(topMatch[1]);
+        if (x < 0 || cssY < 0 || x > PAGE_W || cssY > PAGE_H) return;
+
+        const inlineFontSize = style.match(/font-size:\s*([\d.]+)px/);
+        let fontSize = inlineFontSize ? parseFloat(inlineFontSize[1]) : 16;
+        const cls    = el.className || "";
+        if (/\bft11\b|\bft21\b/.test(cls)) fontSize = 14;
+
+        const isBold =
+          /font-weight:\s*bold/.test(style) ||
+          /\bft11\b|\bft21\b|\bft30\b/.test(cls);
+
+        const pdfY = PAGE_H - cssY - fontSize;
+        if (pdfY < 0 || pdfY > PAGE_H) return;
+
+        const maxChars = Math.floor((PAGE_W - x) / (fontSize * 0.5));
+        const text = rawText.length > maxChars
+          ? rawText.substring(0, maxChars)
+          : rawText;
+
+        try {
+          page.drawText(text, {
+            x,
+            y: pdfY,
+            size: fontSize,
+            font: isBold ? fontBold : font,
+            opacity: 0.001,
+            color: rgb(1, 1, 1),
+          });
+        } catch (_) {}
+      });
     }
 
     document.body.removeChild(iframe);
 
-    const filename = `Individual${chitData?.groupNo || "Ledger"}_${new Date().toLocaleDateString("en-IN").replace(/\//g, "-")}.pdf`;
-    pdf.save(filename);
+    const chitId   = chitData?.Main_section?.group?.chit_id || chitData?.groupNo || "Ledger";
+    const lotNo    = chitData?.Main_section?.application?.lot_no || "";
+    const today    = new Date().toLocaleDateString("en-IN").replace(/\//g, "-");
+    const filename = `IndividualLedger_${chitId}_${lotNo}_${today}.pdf`;
+
+    const pdfBytes = await pdfDoc.save();
+    const blob     = new Blob([pdfBytes], { type: "application/pdf" });
+    const url      = URL.createObjectURL(blob);
+
+    const a    = document.createElement("a");
+    a.href     = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
 
     return { success: true, filename, pages: pages.length };
   } catch (error) {
@@ -927,7 +1032,6 @@ export const ledgerReceiptPDF = async (chitData, formData = {}) => {
     return { success: false, error: error.message };
   }
 };
-
 export const generatePreviewPages = async (chitData, formData = {}) => {
   try {
     const page1Bg =

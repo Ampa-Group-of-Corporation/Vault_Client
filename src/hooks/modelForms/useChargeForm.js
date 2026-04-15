@@ -21,7 +21,23 @@ export function useChargeForm({ applications, onClose, selectedData }) {
     amount: "",
     arbitration_fee: "",
     advocate_fee: "",
-    charge_created_date:""
+    // charge_created_date: "",
+    incidental_charge_value: {
+      basic_amt: "",
+      gst_amt: "",
+      total_amt: "",
+      is_igst: false,
+      charge_created_date: "",
+      charge_type: "",
+    },
+    property_advocate_charge_value: {
+      basic_amt: "",
+      gst_amt: "",
+      total_amt: "",
+      is_igst: false,
+      charge_created_date: "",
+      charge_type: "",
+    },
   };
 
   const [paymentValue, setpaymentValue] = useState(initialPaymentDetails);
@@ -61,17 +77,17 @@ export function useChargeForm({ applications, onClose, selectedData }) {
           application.chit_id?.toLowerCase() ===
             selectedChitId?.toLowerCase() &&
           application.app_first_approval === true &&
-          application.app_final_approval === true
+          application.app_final_approval === true,
       );
 
       const applicantOptions = filteredApplications?.map(
         (application, index) => ({
           id: index,
           name: `${application.full_name} (${application.lot_no})`,
-        })
+        }),
       );
       const winnerNamesSet = new Set(
-        selectedData?.[1]?.map((winner) => winner.full_name) || []
+        selectedData?.[1]?.map((winner) => winner.full_name) || [],
       );
       const winningApplicants = applicantOptions?.filter((applicant) => {
         const applicantName = removeName(applicant.name);
@@ -104,7 +120,7 @@ export function useChargeForm({ applications, onClose, selectedData }) {
       app.lot_no?.toString().toLowerCase() ===
         removeId(paymentValue.lot_no)?.toString().toLowerCase() &&
       app.app_first_approval === true &&
-      app.app_final_approval === true
+      app.app_final_approval === true,
   );
 
   const applicantId = selectedApplication?.applicant_id;
@@ -117,7 +133,7 @@ export function useChargeForm({ applications, onClose, selectedData }) {
     const basicCharges = [
       "Notice Charge",
       "Incidental Charges",
-      "P/V Advocate Charge",
+      "Property Advocate Charges",
     ];
     const isBasicCharge = basicCharges.includes(paymentValue.charge_type);
     const payload = {
@@ -126,11 +142,38 @@ export function useChargeForm({ applications, onClose, selectedData }) {
       full_name: removeName(paymentValue?.lot_no),
       amount_type: "Charges",
       comments: paymentValue.comments,
-      charge_created_date:moment(paymentValue?.charge_created_date).format("YYYY-MM-DD"),
+      ...(paymentValue.charge_type === "Incidental Charges"
+        ? {
+            // incidental_charge_value: {
+            //   charge_created_date: moment(
+            //     paymentValue?.charge_created_date,
+            //   ).format("DD-MM-YYYY"),
+            // },
+            charge_created_date: moment(
+              paymentValue?.charge_created_date,
+            ).format("DD-MM-YYYY"),
+          }
+        : paymentValue.charge_type === "Property Advocate Charges"
+          ? {
+              // property_advocate_charge_value: {
+              //   charge_created_date: moment(
+              //     paymentValue?.charge_created_date,
+              //   ).format("DD-MM-YYYY"),
+              // },
+              charge_created_date: moment(
+                paymentValue?.charge_created_date,
+              ).format("DD-MM-YYYY"),
+            }
+          : {
+              charge_created_date: moment(
+                paymentValue?.charge_created_date,
+              ).format("DD-MM-YYYY"),
+            }),
       charge_type:
-        paymentValue.charge_type === "P/V Advocate Charge"
-          ? "Property Advocate Charges"
-          : paymentValue.charge_type,
+        paymentValue.incidental_charge_value.charge_type ||
+        paymentValue.property_advocate_charge_value.charge_type ||
+        paymentValue.charge_type,
+
       charge_values: isBasicCharge
         ? {
             basic_amt: Number(paymentValue.basic_amt),
@@ -163,7 +206,29 @@ export function useChargeForm({ applications, onClose, selectedData }) {
       lot_no: paymentValue.lot_no,
       charge_type: paymentValue.charge_type,
       comments: paymentValue.comments,
-      charge_created_date:paymentValue?.charge_created_date
+      // charge_created_date:paymentValue?.charge_created_date
+      ...(paymentValue.charge_type === "Incidental Charges"
+        ? {
+            incidental_charge_value: {
+              charge_created_date: moment(
+                paymentValue?.charge_created_date,
+              ).format("DD-MM-YYYY"),
+            },
+          }
+        : paymentValue.charge_type === "Property Advocate Charges"
+          ? {
+              property_advocate_charge_value: {
+                charge_created_date: moment(
+                  paymentValue?.charge_created_date,
+                ).format("DD-MM-YYYY"),
+                
+              },
+            }
+          : {
+              charge_created_date: moment(
+                paymentValue?.charge_created_date,
+              ).format("DD-MM-YYYY"),
+            }),
     };
 
     const chargeFields = isBasicCharge
@@ -192,14 +257,14 @@ export function useChargeForm({ applications, onClose, selectedData }) {
           resourceType: resourceType,
           params: { applicant_id: applicantId },
           data: payload,
-        })
+        }),
       );
       if (response.payload?.data?.status === 201) {
         await dispatch(
-          fetchDynamicResource({ resourceType: "getAllApplications" })
+          fetchDynamicResource({ resourceType: "getAllApplications" }),
         );
         await dispatch(
-          fetchDynamicResource({ resourceType: getChargesResource })
+          fetchDynamicResource({ resourceType: getChargesResource }),
         );
         resetForm();
         onClose();

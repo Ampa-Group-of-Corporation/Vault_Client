@@ -1,4 +1,4 @@
-import * as React from "react";
+import React from "react";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
@@ -27,8 +27,6 @@ import dayjs from "dayjs";
 import CheckBoxComponent from "./CheckBoxComponent";
 import EmptyComponent from "./EmptyComponent";
 import TouchButton from "./Buttons/TouchButton";
-import { useEffect } from "react";
-import { useState } from "react";
 import moment from "moment";
 
 const TableComponent = ({
@@ -180,7 +178,7 @@ const TableComponent = ({
       externalPageChange(newPage);
     }
   };
-  useEffect(() => {
+  React.useEffect(() => {
     setCurrentPage(initialCurrentPage);
   }, [initialCurrentPage]);
 

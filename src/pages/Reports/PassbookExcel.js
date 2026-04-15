@@ -175,7 +175,6 @@ export async function generatePassbookExcel(apiData) {
     (sum, r) => sum + Number(r.Dividend || 0),
     0,
   );
-
   const totalSubscription = rows.reduce(
     (sum, r) => sum + Number(r.Subscription_paid || 0),
     0,
@@ -206,7 +205,6 @@ export async function generatePassbookExcel(apiData) {
   totalRow.eachCell((cell, col) => {
     cell.font = { bold: true };
     cell.border = borderStyle();
-
     if (col === 4) {
       cell.alignment = { horizontal: "right" };
     } else {

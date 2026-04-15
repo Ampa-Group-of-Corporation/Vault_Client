@@ -1,3 +1,6 @@
+import logoImage from "../../components/assets/Images/xlsLogo.png";
+
+
 export function generateApplicationTemplate(data, formData) {
   // const MfcLogo = "../../assets/Images/logo-mfc.png";
   const formatDate = (dateStr) => {
@@ -46,8 +49,20 @@ export function generateApplicationTemplate(data, formData) {
 
       /* HEADER */
       .header-container {
+        display: flex; 
+        justify-content: center;
+        align-items: center;
+        margin-bottom: 10px;
+        gap: 10px;
+      }    
         text-align: center;
         margin-bottom: 10px;
+      }
+      
+       .logo {
+        width: 80px;
+        height: 70px;
+        object-fit: contain;
       }
 
       .header-container img {
@@ -64,6 +79,7 @@ export function generateApplicationTemplate(data, formData) {
       .header-container p {
         font-size: 13px;
         margin: 2px 0;
+        text-align: center;
       }
 
       .rule {
@@ -76,17 +92,6 @@ export function generateApplicationTemplate(data, formData) {
 
       h2.section {
         text-align: center;
-      }
-
-      /* META INFO */
-      .meta-info {
-        font-size: 14px;
-        margin: 12px 0;
-      }
-
-      .meta-info strong {
-        display: inline-block;
-        width: 90px;
       }
 
       /* TABLE WRAPPER FOR RESPONSIVE */
@@ -138,10 +143,6 @@ export function generateApplicationTemplate(data, formData) {
           font-size: 11px;
         }
 
-        .meta-info {
-          font-size: 12px;
-        }
-
         table {
           font-size: 11px;
         }
@@ -158,9 +159,12 @@ export function generateApplicationTemplate(data, formData) {
   </head>
 
     <body>
-     <div class="header-container">
+    <div class="header-container">
+      <img src="${logoImage}" class="logo" />
+    <div>
       <h2>THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED</h2>
       <p>13 - A1, Cutchery Road, MAYILADUTURAI - 609 001, Tamil Nadu</p>
+    </div>
     </div>
 
     <div class="rule">

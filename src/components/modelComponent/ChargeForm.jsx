@@ -19,7 +19,7 @@ const ChargeForm = ({
 }) => {
   const PaymentTypes = [
     { id: 1, name: "Incidental Charges" },
-    { id: 2, name: "P/V Advocate Charge" },
+    { id: 2, name: "Property Advocate Charges" },
   ];
   const ChargesTypes = [
     { id: 1, name: "Notice Charge" },
@@ -29,6 +29,104 @@ const ChargeForm = ({
   const chargeValues = selectedData?.[2]?.charge_values
     ? JSON.parse(selectedData[2]?.charge_values)
     : null;
+  const selectedChargeType =
+    values.charge_type || selectedData?.[2]?.charge_type;
+
+  const getBasicAmt = () => {
+    const type = values.charge_type || selectedData?.[2]?.charge_type;
+    if (values.basic_amt !== undefined && values.basic_amt !== "") {
+      return Number(values.basic_amt);
+    }
+
+    switch (type) {
+      case "Incidental Charges":
+        return Number(
+          selectedData?.[2]?.incidental_charge_value?.basic_amt ?? 0,
+        );
+
+      case "Property Advocate Charges":
+        return Number(
+          selectedData?.[2]?.property_advocate_charge_value?.basic_amt ?? 0,
+        );
+
+      case "Suit Charge":
+        return Number(chargeValues?.paper_publication_fee?.basic_amt ?? 0);
+
+      case "Notice Charge":
+        return Number(chargeValues?.basic_amt ?? 0);
+
+      default:
+        return Number(chargeValues?.basic_amt ?? 0);
+    }
+  };
+
+  const getGstAmt = () => {
+    if (values.gst_amt !== undefined && values.gst_amt !== "") {
+      return values.gst_amt;
+    }
+    switch (selectedChargeType) {
+      case "Incidental Charges":
+        return selectedData?.[2]?.incidental_charge_value?.gst_amt;
+
+      case "Property Advocate Charges":
+        return selectedData?.[2]?.property_advocate_charge_value?.gst_amt;
+
+      case "Suit Charge":
+        return chargeValues?.paper_publication_fee?.gst_amt;
+
+      case "Notice Charge":
+        return chargeValues?.gst_amt ?? "";
+
+      default:
+        return "";
+    }
+  };
+
+  const getTotalAmt = () => {
+    const type = values.charge_type || selectedData?.[2]?.charge_type;
+    const toNumber = (val) => Number(val) || 0;
+
+    if (values.total_amt !== undefined && values.total_amt !== "") {
+      return toNumber(values.total_amt);
+    }
+
+    if (type === "Incidental Charges") {
+      return (
+        toNumber(selectedData?.[2]?.incidental_charge_value?.total_amt) ||
+        toNumber(getBasicAmt()) + toNumber(getGstAmt())
+      );
+    }
+
+    if (type === "Property Advocate Charges") {
+      return (
+        toNumber(
+          selectedData?.[2]?.property_advocate_charge_value?.total_amt,
+        ) || toNumber(getBasicAmt()) + toNumber(getGstAmt())
+      );
+    }
+
+    if (type === "Suit Charge") {
+      return (
+        toNumber(chargeValues?.paper_publication_fee?.total_amt) ||
+        toNumber(getBasicAmt()) + toNumber(getGstAmt())
+      );
+    }
+
+    if (type === "Notice Charge") {
+      return (
+        toNumber(chargeValues?.total_amt) ||
+        toNumber(getBasicAmt()) + toNumber(getGstAmt())
+      );
+    }
+
+    return toNumber(getBasicAmt()) + toNumber(getGstAmt());
+  };
+
+  const isIncidental =
+    selectedData?.[2]?.charge_type === "Incidental Charges"
+      ? selectedData?.[2]?.incidental_charge_value
+      : selectedData?.[2]?.property_advocate_charge_value;
+
   return (
     <>
       <Box
@@ -92,7 +190,12 @@ const ChargeForm = ({
                 pathname === "/individual/charge" ? ChargesTypes : PaymentTypes
               }
               name={"charge_type"}
-              value={values.charge_type || selectedData?.[2]?.charge_type || ""}
+              value={
+                values.charge_type ||
+                selectedData?.[2]?.charge_type ||
+                isIncidental?.charge_type ||
+                ""
+              }
               onChange={onChange}
               error={errors.charge_type}
               validationMessage={
@@ -104,7 +207,12 @@ const ChargeForm = ({
             <DateComponent
               label={"Created Date"}
               name={"charge_created_date"}
-              value={values.charge_created_date || selectedData?.[2]?.createdAt}
+              value={
+                values.charge_created_date ||
+                selectedData?.[2]?.charge_created_date ||
+                isIncidental?.charge_created_date ||
+                ""
+              }
               onChange={onChange}
             />
             {errors.charge_created_date && (
@@ -198,13 +306,7 @@ const ChargeForm = ({
                 isLabel
                 size={"small"}
                 name={"basic_amt"}
-                value={
-                  values.basic_amt ||
-                  (selectedData?.[2]?.charge_type === "Suit Charge"
-                    ? chargeValues?.paper_publication_fee?.basic_amt
-                    : chargeValues?.basic_amt) ||
-                  ""
-                }
+                value={getBasicAmt()}
                 onChange={onChange}
                 number
                 errorMessage={
@@ -216,13 +318,7 @@ const ChargeForm = ({
                 isLabel
                 size={"small"}
                 name={"gst_amt"}
-                value={
-                  values.gst_amt ||
-                  (selectedData?.[2]?.charge_type === "Suit Charge"
-                    ? chargeValues?.paper_publication_fee?.gst_amt
-                    : chargeValues?.gst_amt) ||
-                  ""
-                }
+                value={getGstAmt()}
                 onChange={onChange}
                 number
                 errorMessage={errors.gst_amt ? "GST Amount is Required *" : ""}
@@ -232,20 +328,7 @@ const ChargeForm = ({
                 isLabel
                 size={"small"}
                 name={"total_amt"}
-                value={
-                  Number(
-                    values.basic_amt ||
-                      (selectedData?.[2]?.charge_type === "Suit Charge"
-                        ? chargeValues?.paper_publication_fee?.basic_amt
-                        : chargeValues?.basic_amt),
-                  ) +
-                  Number(
-                    values.gst_amt ||
-                      (selectedData?.[2]?.charge_type === "Suit Charge"
-                        ? chargeValues?.paper_publication_fee?.gst_amt
-                        : chargeValues?.gst_amt),
-                  )
-                }
+                value={getTotalAmt()}
                 disabled
               />
             </div>
@@ -266,6 +349,7 @@ const ChargeForm = ({
                   }}
                 >
                   {values.is_igst ||
+                  isIncidental?.igst_amt ||
                   (selectedData?.[2]?.charge_type === "Suit Charge"
                     ? chargeValues?.paper_publication_fee?.igst_amt
                     : chargeValues?.igst_amt)
@@ -285,6 +369,7 @@ const ChargeForm = ({
                   name="is_igst"
                   checked={
                     values.is_igst ||
+                    isIncidental?.igst_amt ||
                     (selectedData?.[2]?.charge_type === "Suit Charge"
                       ? chargeValues?.paper_publication_fee?.igst_amt
                       : chargeValues?.igst_amt || false)
@@ -308,7 +393,11 @@ const ChargeForm = ({
               textAreaLabel={"Comment"}
               name={"comments"}
               value={
-                values.comments || selectedData?.[2]?.cashier_comment || ""
+                isIncidental?.comments ??
+                selectedData?.[2]?.comments ??
+                chargeValues?.comments ??
+                values.comments ??
+                ""
               }
               onChange={onChange}
               error={errors.comments ? "Comment is Required *" : ""}
