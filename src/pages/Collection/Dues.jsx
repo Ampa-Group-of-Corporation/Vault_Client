@@ -48,7 +48,8 @@ export default function Dues() {
     return saved !== null ? Number(saved) : 0;
   });
   const [selectBulk, setSelectedBulk] = useState(false);
-  const [isWinnered, setIsWinner] = useState();
+  const [isWinnered, setIsWinner] = useState("");
+  const [isDivident, setIsDivident] = useState(false);
   const loading = useSelector((state) => state.resource.loading);
   const [hoverIndex, setHoverIndex] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
@@ -232,8 +233,25 @@ export default function Dues() {
       (app) => app.applicant_id === rowData?.applicant_id,
     )?.is_auction_winner;
     setIsWinner(isWinner);
+    const filteredSubsuite = application.filter(
+      (item) =>
+        item.chit_id === rowData.chit_id &&
+        item.applicant_id === rowData.applicant_id &&
+        item.substitute_application,
+    );
+    const dues = filteredSubsuite?.[0]?.installment_dues || [];
+
+    const selectedDue =
+      dues
+        .filter((d) => Number(d.ins_no) !== 0)
+        .sort((a, b) => Number(a.ins_no) - Number(b.ins_no))[0] || dues[0];
+
+    const isMatched = Number(selectedDue?.ins_no) === Number(rowData?.ins_no);
+
+    setIsDivident(isMatched);
     setSelectedBulk(false);
   };
+
   useEffect(() => {
     if (!application) {
       dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
@@ -850,6 +868,7 @@ export default function Dues() {
                   setShowForm={setDueShowForm}
                   onPrint={handleCollectReceipt}
                   rocNo={rocNumber}
+                  divident={isDivident}
                 />
               </Box>
             )}

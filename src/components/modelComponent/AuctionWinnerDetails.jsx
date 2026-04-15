@@ -179,8 +179,8 @@ function AuctionWinnerDetails({
               label={"Dividend Round Off"}
               size={"small"}
               value={
-                selectedData.auction_details.dividend_round_off
-                  ? selectedData.auction_details.dividend_round_off
+                selectedData?.auction_details?.dividend_round_off
+                  ? selectedData?.auction_details?.dividend_round_off
                   : "0"
               }
               disabled

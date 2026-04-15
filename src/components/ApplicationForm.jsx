@@ -157,6 +157,7 @@ const ApplicationForm = ({
   isTransfer,
   onSpecialPermissionSubmit,
   isSpecialMember,
+  divident,
 }) => {
   const [selected, setSelected] = useState(data[0].name);
   const [sliderValue, setSliderValue] = useState([5, 100]);
@@ -342,7 +343,7 @@ const ApplicationForm = ({
       registration_doc: "",
     },
   );
-  
+
   const [finalsuretyDoc, setFinalSuretyDoc] = useState({
     final_surety_type: "",
     document_upload: "",
@@ -453,6 +454,7 @@ const ApplicationForm = ({
     charge_type: "",
     mode_of_payment: "",
     excess_amount: bulkExcessAmount,
+    dividend_amount: false,
     chit_id: "",
     lot_no: "",
     receipt_no: "",
@@ -498,6 +500,7 @@ const ApplicationForm = ({
     final_amount: "",
     final_divident: "",
     final_total: "",
+    property_holder: "",
     address: "",
     other_surety_type: "",
     property_value: "",
@@ -1034,7 +1037,7 @@ const ApplicationForm = ({
         case "continuous_property":
           return {
             chit_id: "",
-            full_name: "",
+            lot_no: "",
             termination_date: "",
             future_dues: null,
             document_type: "",
@@ -1587,15 +1590,21 @@ const ApplicationForm = ({
       }
       if (name === "no_of_charges" && suretyType === "continuous_property") {
         const current = JSON.parse(prev.continuous_property_value || "{}");
-        const num = Number(value - 1);
+         if (value > 11) {
+          toast.info(MaximumCount);
+          return prev;
+        }
+        let num = Number(value - 1);
+        if (isNaN(num)) return prev;
+        num = Math.max(0, Math.min(num, 10));
         if (num > 10) {
           toast.info(MaximumCount);
           return prev;
         }
-        setNumberOfSurety(value);
+        setNumberOfSurety(num);
         updated.continuous_property_value = JSON.stringify({
           ...current,
-          no_of_charges: Number(num),
+          no_of_charges: Number(value),
         });
       }
       if (name === "no_of_split_guarantee") {
@@ -2061,7 +2070,7 @@ const ApplicationForm = ({
     if (name === "final_surety_type") {
       setFinalSelectedSurity(Helpers.transform(value));
       setNumberOfSurety(0);
-
+      setSelectedFinalProperties(null);
       setFinalPaymentSurety((prev) => ({
         ...DEFAULTSURETY,
         final_surety_type: value,
@@ -2182,6 +2191,43 @@ const ApplicationForm = ({
   );
 
   const handleFinalSuretySave = async () => {
+    const getCleanedChargesData = (data) =>
+      data.map(({ document_type, ...item }) => {
+        if (document_type === "mere_deposit") {
+          return {
+            chit_id: item.chit_id,
+            lot_no: item.lot_no,
+            termination_date: item.termination_date,
+            future_dues: item.future_dues,
+            document_type,
+            document_date: item.document_date,
+          };
+        }
+
+        if (
+          document_type === "registered_security_bond" ||
+          document_type === "registered_memorandum"
+        ) {
+          return {
+            chit_id: item.chit_id,
+            lot_no: item.lot_no,
+            termination_date: item.termination_date,
+            future_dues: item.future_dues,
+            document_type,
+            register_no: item.register_no,
+            register_date: item.register_date,
+          };
+        }
+
+        // fallback — no document_type selected yet
+        return {
+          chit_id: item.chit_id,
+          lot_no: item.lot_no,
+          termination_date: item.termination_date,
+          future_dues: item.future_dues,
+          document_type,
+        };
+      });
     const postData = {
       final_surety_type: Helpers.transform(
         finalPaymentSurety.final_surety_type,
@@ -2279,8 +2325,9 @@ const ApplicationForm = ({
         "continuous_property" && {
         continuous_property_value: {
           no_of_charges: Number(finalPaymentSurety?.no_of_charges),
+          property_holder: finalPaymentSurety?.property_holder,
           ...(Number(finalPaymentSurety?.no_of_charges) > 0 && {
-            charges_datas: SuretysetData,
+            charges_datas: getCleanedChargesData(SuretysetData),
           }),
           final_surety_comment: finalPaymentSurety.final_surety_comment,
         },
@@ -2352,9 +2399,12 @@ const ApplicationForm = ({
       created_by: cookies.get("emp_role"),
     };
 
+    console.log(postData, "postData=-=-=-");
+
     const { isValid, errorValidation } = Helpers.validateAllFields(postData);
     if (!isValid) {
       setErrorValidation(errorValidation);
+      console.log(errorValidation, "error validarion...");
       return;
     }
 
@@ -2607,6 +2657,7 @@ const ApplicationForm = ({
       toast.error(`Installment ${missingUnpaid} is not paid`);
       return;
     }
+
     const formatPaidDate = (selectedDate) => {
       const now = moment();
       return moment(selectedDate)
@@ -2624,6 +2675,9 @@ const ApplicationForm = ({
       ins_paid_date: formatPaidDate(collectionDetails.ins_paid_date),
       amount_type: collectionDetails.amount_type,
       mode_of_payment: collectionDetails.mode_of_payment,
+      ...(divident && {
+        dividend_amount: Number(collectionDetails?.dividend_amount),
+      }),
       ...(collectionDetails.amount_type === "charges" && {
         charge_type: collectionDetails.charge_type,
       }),
@@ -2646,7 +2700,9 @@ const ApplicationForm = ({
         lot_no: removeId(collectionDetails.lot_no),
       }),
       excess_amount: finalExcess,
-      amount_paid: finalAmountPaid,
+      amount_paid: divident
+        ? finalAmountPaid - collectionDetails.dividend_amount
+        : finalAmountPaid,
       cashier_executive: cashierExecutive,
       cashier_comment: collectionDetails.cashier_comment,
     };
@@ -7646,6 +7702,16 @@ const ApplicationForm = ({
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
                       isLabel
+                      label={"Dividend Amount"}
+                      value={
+                        editApplication?.installments?.[0]?.ins_dividend || "0"
+                      }
+                      size={"small"}
+                    />
+                  </Grid>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <InputComponent
+                      isLabel
                       label={"Amount Paid"}
                       value={editApplication?.total_ins_due || "0"}
                       size={"small"}
@@ -8109,7 +8175,7 @@ const ApplicationForm = ({
                         isLabel
                         label="Excess Amount"
                         name="excess_amount"
-                        value={collectionDetails.excess_amount}
+                        value={Number(collectionDetails.excess_amount) || "0"}
                         size="small"
                         onChange={handleCollectionChange}
                       />
@@ -8125,12 +8191,29 @@ const ApplicationForm = ({
                       onChange={handleCollectionChange}
                     />
                   </Grid>
+                  {divident && (
+                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                      <InputComponent
+                        isLabel
+                        label="Divident Amount"
+                        name="dividend_amount"
+                        value={Number(collectionDetails.dividend_amount)}
+                        size="small"
+                        onChange={handleCollectionChange}
+                      />
+                    </Grid>
+                  )}
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
                       isLabel
                       label="Amount"
                       name="amount_paid"
-                      value={collectionDetails?.amount_paid}
+                      value={
+                        divident
+                          ? collectionDetails?.amount_paid -
+                            collectionDetails.dividend_amount
+                          : collectionDetails?.amount_paid
+                      }
                       size="small"
                       onChange={handleCollectionChange}
                     />
@@ -10004,6 +10087,21 @@ const ApplicationForm = ({
                           number
                         />
                       </Grid>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <InputComponent
+                          isLabel
+                          label="Property Holder"
+                          size="small"
+                          name="property_holder"
+                          value={finalPaymentSurety?.property_holder}
+                          onChange={handleFinalSurety}
+                          errorMessage={
+                            errorValidation[
+                              `continuous_property_value.property_holder`
+                            ]
+                          }
+                        />
+                      </Grid>
                       <Grid container pl={2} pt={2} spacing={2}>
                         {SuretysetData.map((guaranty, index) => (
                           <Grid
@@ -10017,6 +10115,22 @@ const ApplicationForm = ({
                               margin: " 12px 0px 0px 16px",
                             }}
                           >
+                            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                              <span
+                                style={{
+                                  fontFamily: "Garet",
+                                  fontSize: "16px",
+                                  fontWeight: 600,
+                                  color: "#b1d0e0",
+                                  position: "relative",
+                                  top: "-10px",
+                                  left: "-10px",
+                                }}
+                              >
+                                {" "}
+                                {index + 1} .
+                              </span>
+                            </Grid>
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                               {/* <DropDown
                                 isLabel
@@ -10084,19 +10198,19 @@ const ApplicationForm = ({
                                 isLabel
                                 label="Lot No"
                                 size="small"
-                                name="full_name"
-                                value={guaranty?.full_name}
+                                name="lot_no"
+                                value={guaranty?.lot_no}
                                 onChange={(e) =>
                                   handleSuretysetChange(
                                     index,
-                                    "full_name",
+                                    "lot_no",
                                     e.target.value,
                                   )
                                 }
                                 errorMessage={
                                   errorValidation[
-                                    `continuous_property_value.charges_datas.${index}.full_name`
-                                  ] && "Lot No is required*"
+                                    `continuous_property_value.charges_datas.${index}.lot_no`
+                                  ]
                                 }
                               />
                             </Grid>
@@ -10200,10 +10314,10 @@ const ApplicationForm = ({
                               >
                                 <Checkbox
                                   name="document_type"
-                                  value="security_bond_reg"
+                                  value="registered_security_bond"
                                   checked={
                                     guaranty?.document_type ===
-                                    "security_bond_reg"
+                                    "registered_security_bond"
                                   }
                                   onChange={(e) =>
                                     handleSuretysetChange(
@@ -10233,9 +10347,9 @@ const ApplicationForm = ({
                               >
                                 <Checkbox
                                   name="document_type"
-                                  value="m.deposit"
+                                  value="mere_deposit"
                                   checked={
-                                    guaranty?.document_type === "m.deposit"
+                                    guaranty?.document_type === "mere_deposit"
                                   }
                                   onChange={(e) =>
                                     handleSuretysetChange(
@@ -10253,7 +10367,7 @@ const ApplicationForm = ({
                                     fontWeight: 400,
                                   }}
                                 >
-                                  M.Deposit
+                                  Mere Deposit
                                 </p>
                               </Grid>
                               <Grid
@@ -10265,9 +10379,10 @@ const ApplicationForm = ({
                               >
                                 <Checkbox
                                   name="document_type"
-                                  value="memorandum_reg"
+                                  value="registered_memorandum"
                                   checked={
-                                    guaranty?.document_type === "memorandum_reg"
+                                    guaranty?.document_type ===
+                                    "registered_memorandum"
                                   }
                                   onChange={(e) =>
                                     handleSuretysetChange(
@@ -10305,6 +10420,86 @@ const ApplicationForm = ({
                               >
                                 Document Type is Required *
                               </span>
+                            )}
+                            {guaranty?.document_type === "mere_deposit" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <DateComponent
+                                  label="Document Date"
+                                  name="document_date"
+                                  value={guaranty.document_date}
+                                  onChange={(e) =>
+                                    handleSuretysetChange(
+                                      index,
+                                      "document_date",
+                                      e.target.value,
+                                    )
+                                  }
+                                />
+                                {errorValidation[
+                                  `continuous_property_value.charges_datas.${index}.document_date`
+                                ] && (
+                                  <span>
+                                    {
+                                      errorValidation[
+                                        `continuous_property_value.charges_datas.${index}.document_date`
+                                      ]
+                                    }
+                                  </span>
+                                )}
+                              </Grid>
+                            )}
+                            {(guaranty?.document_type ===
+                              "registered_security_bond" ||
+                              guaranty?.document_type ===
+                                "registered_memorandum") && (
+                              <>
+                                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                  <InputComponent
+                                    isLabel
+                                    label="Register No"
+                                    size="small"
+                                    name="register_no"
+                                    value={guaranty.register_no}
+                                    onChange={(e) =>
+                                      handleSuretysetChange(
+                                        index,
+                                        "register_no",
+                                        e.target.value,
+                                      )
+                                    }
+                                    errorMessage={
+                                      errorValidation[
+                                        `continuous_property_value.charges_datas.${index}.register_no`
+                                      ]
+                                    }
+                                  />
+                                </Grid>
+                                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                  <DateComponent
+                                    label="Register Date"
+                                    name="register_date"
+                                    value={guaranty.register_date}
+                                    onChange={(e) =>
+                                      handleSuretysetChange(
+                                        index,
+                                        "register_date",
+                                        e.target.value,
+                                      )
+                                    }
+                                  />
+                                  {errorValidation[
+                                    `continuous_property_value.charges_datas.${index}.register_date`
+                                  ] && (
+                                    <span>
+                                      {
+                                        errorValidation[
+                                          `continuous_property_value.charges_datas.${index}.register_date`
+                                        ]
+                                      }
+                                    </span>
+                                  )}
+                                </Grid>
+                              </>
                             )}
                           </Grid>
                         ))}
@@ -12844,12 +13039,12 @@ const ApplicationForm = ({
                                 isLabel
                                 label="Lot No"
                                 size="small"
-                                name="full_name"
-                                value={guaranty?.full_name}
+                                name="lot_no"
+                                value={guaranty?.lot_no}
                                 onChange={(e) =>
                                   handleSuretyupdateChange(
                                     index,
-                                    "full_name",
+                                    "lot_no",
                                     e.target.value,
                                   )
                                 }
@@ -12935,10 +13130,10 @@ const ApplicationForm = ({
                               >
                                 <Checkbox
                                   name="document_type"
-                                  value="security_bond_reg"
+                                  value="registered_security_bond"
                                   checked={
                                     guaranty?.document_type ===
-                                    "security_bond_reg"
+                                    "registered_security_bond"
                                   }
                                   onChange={(e) =>
                                     handleSuretyupdateChange(
@@ -12968,9 +13163,9 @@ const ApplicationForm = ({
                               >
                                 <Checkbox
                                   name="document_type"
-                                  value="m.deposit"
+                                  value="mere_deposit"
                                   checked={
-                                    guaranty?.document_type === "m.deposit"
+                                    guaranty?.document_type === "mere_deposit"
                                   }
                                   onChange={(e) =>
                                     handleSuretyupdateChange(
@@ -12988,7 +13183,7 @@ const ApplicationForm = ({
                                     fontWeight: 400,
                                   }}
                                 >
-                                  M.Deposit
+                                  Mere Deposit
                                 </p>
                               </Grid>
                               <Grid
@@ -13000,9 +13195,10 @@ const ApplicationForm = ({
                               >
                                 <Checkbox
                                   name="document_type"
-                                  value="memorandum_reg"
+                                  value="registered_memorandum"
                                   checked={
-                                    guaranty?.document_type === "memorandum_reg"
+                                    guaranty?.document_type ===
+                                    "registered_memorandum"
                                   }
                                   onChange={(e) =>
                                     handleSuretyupdateChange(
@@ -13024,6 +13220,86 @@ const ApplicationForm = ({
                                 </p>
                               </Grid>
                             </Grid>
+                            {guaranty?.document_type === "mere_deposit" && (
+                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                <DateComponent
+                                  label="Document Date"
+                                  name="document_date"
+                                  value={guaranty.document_date}
+                                  onChange={(e) =>
+                                    handleSuretyupdateChange(
+                                      index,
+                                      "document_date",
+                                      e.target.value,
+                                    )
+                                  }
+                                />
+                                {errorValidation[
+                                  `continuous_property_value.charges_datas.${index}.document_date`
+                                ] && (
+                                  <span>
+                                    {
+                                      errorValidation[
+                                        `continuous_property_value.charges_datas.${index}.document_date`
+                                      ]
+                                    }
+                                  </span>
+                                )}
+                              </Grid>
+                            )}
+                            {(guaranty?.document_type ===
+                              "registered_security_bond" ||
+                              guaranty?.document_type ===
+                                "registered_memorandum") && (
+                              <>
+                                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                  <InputComponent
+                                    isLabel
+                                    label="Register No"
+                                    size="small"
+                                    name="register_no"
+                                    value={guaranty.register_no}
+                                    onChange={(e) =>
+                                      handleSuretyupdateChange(
+                                        index,
+                                        "register_no",
+                                        e.target.value,
+                                      )
+                                    }
+                                    errorMessage={
+                                      errorValidation[
+                                        `continuous_property_value.charges_datas.${index}.register_no`
+                                      ]
+                                    }
+                                  />
+                                </Grid>
+                                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                                  <DateComponent
+                                    label="Register Date"
+                                    name="register_date"
+                                    value={guaranty.register_date}
+                                    onChange={(e) =>
+                                      handleSuretyupdateChange(
+                                        index,
+                                        "register_date",
+                                        e.target.value,
+                                      )
+                                    }
+                                  />
+                                  {errorValidation[
+                                    `continuous_property_value.charges_datas.${index}.register_date`
+                                  ] && (
+                                    <span>
+                                      {
+                                        errorValidation[
+                                          `continuous_property_value.charges_datas.${index}.register_date`
+                                        ]
+                                      }
+                                    </span>
+                                  )}
+                                </Grid>
+                              </>
+                            )}
                           </Grid>
                         ))}
                         <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -17551,6 +17827,7 @@ const ApplicationForm = ({
               selected !== "winner_details" &&
               selected !== "participants_details" &&
               selected !== "special_member_permissions" &&
+              selected !== "special_member_list" &&
               selected !== "auction_rejected_tender" && (
                 <NavigationButton
                   currentIndex={currentIndex}
@@ -17592,6 +17869,7 @@ const ApplicationForm = ({
               selected !== "participants_details" &&
               selected !== "auction_rejected_tender" &&
               selected !== "special_member_permissions" &&
+              selected !== "special_member_list" &&
               selected !== "payment_paid_detail" &&
               selected !== "payment_paid_track" &&
               selected !== "records" && (
