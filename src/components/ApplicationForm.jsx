@@ -1594,7 +1594,7 @@ const ApplicationForm = ({
       }
       if (name === "no_of_charges" && suretyType === "continuous_property") {
         const current = JSON.parse(prev.continuous_property_value || "{}");
-         if (value > 11) {
+        if (value > 11) {
           toast.info(MaximumCount);
           return prev;
         }
@@ -2923,6 +2923,16 @@ const ApplicationForm = ({
                 lot_no: removeId(value),
               }));
             } else {
+              const duration =
+                Number(
+                  getAllChits?.find(
+                    (item) => item.name === newApplicationForm.chit_id,
+                  )?.duration,
+                ) - 1;
+
+              if (value > duration) {
+                toast.info(`Maximum allowed is ${duration}`);
+              }
               setNewApplicationForm((prev) => ({
                 ...prev,
                 lot_no: value,
@@ -3159,6 +3169,30 @@ const ApplicationForm = ({
   }, [dispatch, getAllChits]);
 
   const cachedData = useMemo(() => getAllChits, []);
+
+  const approvedApps = getAllApplications?.filter(
+    (item) => item.app_status === "Final Level Approved",
+  );
+  const chitCountMap = approvedApps?.reduce((acc, item) => {
+    if (!acc[item.chit_id]) {
+      acc[item.chit_id] = [];
+    }
+    acc[item.chit_id].push(item);
+    return acc;
+  }, {});
+
+  const uncompletedGroups = (getAllChits || [])
+    .filter((chit) => {
+      console.log(chit.name);
+      const count = chitCountMap?.[chit.name]?.length || 0;
+      const duration = Number(chit.duration) - 1;
+
+      return count !== duration;
+    })
+    .map((chit, index) => ({
+      id: index + 1,
+      name: chit.name,
+    }));
 
   const pledgedChitIds =
     finalSuretyDetails?.property_security_value?.property_charges?.map(
@@ -14172,7 +14206,7 @@ const ApplicationForm = ({
                               <DropDown
                                 isLabel
                                 label={"Chit ID"}
-                                data={getAllChits}
+                                data={uncompletedGroups}
                                 // data={chitList}
                                 name={"chit_id"}
                                 value={newApplicationForm.chit_id}
