@@ -21,7 +21,7 @@ export function useDividendForm({ onClose, selectedData }) {
   const handleDividentChange = (e) => {
     const { name, value } = e.target;
 
-    setDividendQuery((prev) => ({
+    setDividentQuery((prev) => ({
       ...prev,
       [name]: value,
     }));

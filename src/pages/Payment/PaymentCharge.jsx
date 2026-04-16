@@ -169,17 +169,7 @@ export default function PaymentCharge() {
       //   return moment(e).format("DD-MM-YYYY");
       // },
     },
-
-    // {
-    //   id: 9,
-    //   head: "property_advocate_charge_value",
-    //   transform: (e) => {
-    //     return e ? (e ? moment(e).format("DD-MM-YYYY") : "-") : "-";
-    //   },
-    // },
   ];
-
-  console.log("paymentCharges..", paymentCharges);
 
   const paymentChargeList =
     paymentCharges?.data?.flatMap((item) => {

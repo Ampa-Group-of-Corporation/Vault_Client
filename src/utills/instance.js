@@ -17,10 +17,10 @@ import { getApiBaseUrl } from "./apiConfig";
 
 const instance = axios.create({
   baseURL: getApiBaseUrl(),
-  headers: {
-    "Content-Type": "application/json",
-    "ngrok-skip-browser-warning": "true",
-  },
+  // headers: {
+  //   "Content-Type": "application/json",
+  //   "ngrok-skip-browser-warning": "true",
+  // },
 });
 
 instance.interceptors.request.use(

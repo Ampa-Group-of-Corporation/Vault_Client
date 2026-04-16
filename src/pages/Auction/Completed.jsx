@@ -509,7 +509,6 @@ const Completed = () => {
               <ApplicationForm
                 configrationText={"auction_details_created"}
                 data={auction_details_arr}
-                configrationText={"auction_details_created"}
                 hoverIndex={hoverIndex}
                 setHoverIndex={setHoverIndex}
                 selectedData={selectedAuctionWinner}
