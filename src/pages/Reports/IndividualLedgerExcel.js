@@ -562,7 +562,7 @@ export async function generateIndividualLedgerExcel(json, formData) {
     const auctionDate = fmtDate(auctionInfo.auction_date);
     const noOfAuction = fmt(auctionInfo.auction_no);
     const auctionInfo =
-      auctionList.find((a) => a.lot_no == application?.lot_no) || {};a
+      auctionList.find((a) => a.lot_no == application?.lot_no) || {};
     const prizeAmount = fmtAmt(auctionInfo.prize_amount);
     const voucherNo = isPaymentCompleted ? fmt(payment.trans_id || "-") : "-";
     const paymentDate = isPaymentCompleted
