@@ -13,6 +13,7 @@ export function useBRSForm({
   role,
   onPrint,
   applications,
+  rocNum,
 }) {
   const initialChequeDetails = {
     chequeStatus: selectedData?.cheque_status || "",
@@ -232,7 +233,12 @@ export function useBRSForm({
         : chequeStatus === "bounced" && canAct
           ? handleClearCheque
           : chequeStatus !== "realized"
-            ? () => onPrint(selectedData, { type: "brs charge" })
+            ? () =>
+                onPrint(selectedData, {
+                  type: "brs charge",
+                  roc_no: rocNum.roc_no,
+                  branch: rocNum.branch,
+                })
             : null;
 
   let actionLabel =

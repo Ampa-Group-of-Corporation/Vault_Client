@@ -103,6 +103,13 @@ const reConsiderHeadings = [
   { id: 10, head: "reconsider_reason" },
 ];
 
+const suretyStatus = [
+  { id: 1, name: "Settlement Not Initaited" },
+  { id: 2, name: "Settlement Initiated" },
+  { id: 3, name: "Settlement Approved" },
+  { id: 4, name: "Settlement Completed" },
+];
+
 const Application = () => {
   const [selectedChit, setSelectedChit] = useState("");
   const STORAGE_KEY = "tab-selected-value";
@@ -180,6 +187,7 @@ const Application = () => {
   const [filterState, setFilterState] = useState({
     filteredall: "",
     searchFilter: "",
+    dropdownFilter: "",
   });
   const [removalState, setRemovalState] = useState({
     filteredall: "",
@@ -353,6 +361,14 @@ const Application = () => {
     }
   };
 
+  const handleStatusfilter = (e) => {
+    const status = e.target.value;
+    setFilterState((prevState) => ({
+      ...prevState,
+      dropdownFilter: status,
+    }));
+  };
+
   const handleCurrentPage = (currentPage) => {
     setCurrentPage(currentPage);
   };
@@ -504,7 +520,13 @@ const Application = () => {
           .includes(removalState.searchFilter.toLowerCase())
       : true;
 
-    return chitIdMatch && filteredName;
+    const status = e?.settlement_status ?? "Settlement Not Initaited";
+
+    const fileredStatus = filterState?.dropdownFilter
+      ? status.toLowerCase() === filterState.dropdownFilter.toLowerCase()
+      : true;
+
+    return chitIdMatch && filteredName && fileredStatus;
   });
 
   const rejectedApp = applications?.filter((item) => item.reject_app === true);
@@ -925,7 +947,6 @@ const Application = () => {
 
   const arrayDetails = isTransfer ? arr1 : [...arr1, ...arr2];
 
-
   return (
     <div className="scroll-to-top" ref={gridRef}>
       <Card
@@ -1228,6 +1249,16 @@ const Application = () => {
                         placeholder="Search User"
                         value={removalState.searchFilter}
                         onChange={handleSearch}
+                      />
+                    </Grid>
+                    <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                      <DropDown
+                        isLabel
+                        label="Payment Status"
+                        isSearch
+                        data={suretyStatus}
+                        value={filterState.dropdownFilter}
+                        onChange={handleStatusfilter}
                       />
                     </Grid>
                     <Box

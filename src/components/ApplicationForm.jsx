@@ -454,7 +454,7 @@ const ApplicationForm = ({
     charge_type: "",
     mode_of_payment: "",
     excess_amount: bulkExcessAmount,
-    dividend_amount: false,
+    dividend_amount: "",
     chit_id: "",
     lot_no: "",
     receipt_no: "",
@@ -2669,6 +2669,11 @@ const ApplicationForm = ({
         .format("YYYY-MM-DDTHH:mm:ssZ");
     };
 
+    if (divident && collectionDetails?.dividend_amount) {
+      toast.info("Dividend amount is required");
+      return;
+    }
+
     const payload = {
       ins_no: collectionDetails.ins_no,
       receipt_no: collectionDetails.receipt_no,
@@ -2701,7 +2706,7 @@ const ApplicationForm = ({
       }),
       excess_amount: finalExcess,
       amount_paid: divident
-        ? finalAmountPaid - collectionDetails.dividend_amount
+        ? finalAmountPaid - Number(collectionDetails.dividend_amount)
         : finalAmountPaid,
       cashier_executive: cashierExecutive,
       cashier_comment: collectionDetails.cashier_comment,
@@ -3199,6 +3204,16 @@ const ApplicationForm = ({
       id: index + 1,
       name: chit.name,
     }));
+
+  const completedGroups = (getAllChits || [])
+    ?.filter((chit) => {
+      console.log(chit.name);
+      const count = chitCountMap?.[chit.name]?.length || 0;
+      const duration = Number(chit.duration) - 1;
+
+      return count === duration;
+    })
+    ?.map((chit) => chit.name);
 
   const pledgedChitIds =
     finalSuretyDetails?.property_security_value?.property_charges?.map(
@@ -3889,6 +3904,10 @@ const ApplicationForm = ({
         confirmButtonText: "Ok",
       });
       return;
+    }
+
+    if (completedGroups.includes(editApplication?.chit_id)) {
+      toast.info("All applications in this chit are completed");
     }
 
     if (editApplication?.app_first_approval === false) {
@@ -7799,7 +7818,8 @@ const ApplicationForm = ({
                         onClick={() =>
                           onPrint(editApplication, {
                             type: "installment",
-                            roc_no: rocNo,
+                            roc_no: rocNo.roc_no,
+                            branch: rocNo.branch,
                           })
                         }
                       />
@@ -8229,11 +8249,12 @@ const ApplicationForm = ({
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                       <InputComponent
                         isLabel
-                        label="Divident Amount"
+                        label="Dividend Amount"
                         name="dividend_amount"
-                        value={Number(collectionDetails.dividend_amount)}
+                        value={collectionDetails.dividend_amount}
                         size="small"
                         onChange={handleCollectionChange}
+                        number
                       />
                     </Grid>
                   )}
@@ -8352,7 +8373,8 @@ const ApplicationForm = ({
                             onClick={() =>
                               onPrint(editApplication, {
                                 type: "partcial_installment",
-                                roc_no: rocNo,
+                                roc_no: rocNo.roc_no,
+                                branch: rocNo.branch,
                               })
                             }
                           />

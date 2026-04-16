@@ -61,6 +61,7 @@ const ModalComponent = ({
   onSubmit,
   rejectSubmit,
   onPrint,
+  rocNum,
   setShowForm,
   action,
   label,
@@ -130,12 +131,14 @@ const ModalComponent = ({
     role,
     onPrint,
     applications,
+    rocNum
   });
   const chargeColForm = useChargeColForm({
     onClose,
     selectedData,
     role,
     onPrint,
+    rocNum
   });
   const branchForm = useBranchForm({
     onClose,

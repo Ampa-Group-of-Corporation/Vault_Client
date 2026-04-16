@@ -7,7 +7,13 @@ import { useState } from "react";
 import Helpers from "../../utills/Helpers";
 import { useLocation } from "react-router-dom";
 
-export function useChargeColForm({ onClose, selectedData, role, onPrint }) {
+export function useChargeColForm({
+  onClose,
+  selectedData,
+  role,
+  onPrint,
+  rocNum,
+}) {
   const chargeAmt = JSON.parse(selectedData?.charge_values || "{}");
   const initialChargeColDetails = {
     charge_paid_date: "",
@@ -72,6 +78,19 @@ export function useChargeColForm({ onClose, selectedData, role, onPrint }) {
     chargeAmt?.advocate_fee +
     chargeAmt?.paper_publication_fee?.total_amt;
 
+  const incidental = selectedData?.incidental_charge_value;
+  const advocate = selectedData?.property_advocate_charge_value;
+
+  const source = incidental?.basic_amt != null ? incidental : advocate;
+
+  const normalTotal =
+    Number(source?.basic_amt ?? 0) + Number(source?.gst_amt ?? 0);
+
+  const suitTotal =
+    Number(chargeAmt?.arbitration_fee ?? 0) +
+    Number(chargeAmt?.advocate_fee ?? 0) +
+    Number(chargeAmt?.paper_publication_fee?.total_amt ?? 0);
+
   const handleChargeCollection = async () => {
     const payload = {
       chit_id: selectedData?.chit_id,
@@ -81,10 +100,14 @@ export function useChargeColForm({ onClose, selectedData, role, onPrint }) {
       full_name: selectedData?.full_name,
       receipt_no: collectionValues?.receipt_no,
       charge_amount:
-        selectedData?.charge_type === "Notice Charge" ||
-        selectedData?.charge_type === "Incidental Charges"
-          ? chargeAmt.total_amt
-          : advocateFees,
+        selectedData?.charge_type === "Suit Charge"
+          ? suitTotal || 0
+          : normalTotal || 0,
+      // charge_amount:
+      //   selectedData?.charge_type === "Notice Charge" ||
+      //   selectedData?.charge_type === "Incidental Charges"
+      //     ? chargeAmt.total_amt
+      //     : advocateFees,
       mode_of_payment: collectionValues?.mode_of_payment,
       charge_paid_date: collectionValues?.charge_paid_date,
       ...(["NEFT", "Client Transfer", "Cheque"].includes(
@@ -197,12 +220,35 @@ export function useChargeColForm({ onClose, selectedData, role, onPrint }) {
     setErrorValidation({});
   };
 
+  // const isEmpty = (val) =>
+  //   !val ||
+  //   (typeof val === "string" && val.trim() === "") ||
+  //   (Array.isArray(val) && val.length === 0);
+
+  // const hasReceipt = !isEmpty(selectedData?.receipt_no);
+
+  const transformReceipt = (e) => {
+    if (Array.isArray(e)) {
+      return e.length > 0 ? e[e.length - 1] : "";
+    }
+    return e || "";
+  };
+
+  const isIncidental =
+    selectedData?.charge_type === "Incidental Charges"
+      ? selectedData?.incidental_charge_value
+      : selectedData?.property_advocate_charge_value;
+
   const isEmpty = (val) =>
     !val ||
     (typeof val === "string" && val.trim() === "") ||
     (Array.isArray(val) && val.length === 0);
 
-  const hasReceipt = !isEmpty(selectedData?.receipt_no);
+  const hasReceipt = !isEmpty(
+    isIncidental
+      ? isIncidental?.receipt_no
+      : transformReceipt(selectedData?.receipt_no),
+  );
 
   // ================= HANDLE SUBMIT =================
   let handleSubmit;
@@ -218,12 +264,13 @@ export function useChargeColForm({ onClose, selectedData, role, onPrint }) {
   ) {
     handleSubmit = onApproveChargeCol;
   } else if (
-    hasReceipt &&
-    (role === "Cashier-Collection" || role === "Senior Manager-Individual")
+    hasReceipt
   ) {
     handleSubmit = () =>
       onPrint(selectedData, {
         type: "payment charge",
+        roc_no: rocNum.roc_no,
+        branch: rocNum.branch,
       });
   } else {
     handleSubmit = null;

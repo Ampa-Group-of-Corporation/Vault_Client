@@ -63,7 +63,10 @@ export default function Dues() {
   );
 
   const getGroup = useSelector((state) => getResourceCode(state, "getGroups"));
-  const [rocNumber, getRocNumber] = useState(null);
+   const [rocNumber, getRocNumber] = useState({
+    roc_no: "",
+    branch: "",
+  });
   const getAllChits = useSelector(
     (state) => state.resource.globalStore.getAllChits,
   );
@@ -225,10 +228,16 @@ export default function Dues() {
     if (rowData?.applicant_id) {
       getInstaments(rowData.applicant_id);
     }
-    getRocNumber(
-      getGroup?.find((item) => item.chit_id === rowData?.chit_id)?.rocDetails[0]
-        ?.pso_no,
-    );
+     getRocNumber((prev) => ({
+      ...prev,
+      roc_no: getGroup?.find((item) => item.chit_id === rowData?.chit_id)
+        ?.rocDetails[0]?.pso_no,
+      branch: application?.find(
+        (item) =>
+          item.chit_id === rowData?.chit_id &&
+          item.applicant_id === rowData.applicant_id,
+      )?.branch,
+    }));
     const isWinner = application?.find(
       (app) => app.applicant_id === rowData?.applicant_id,
     )?.is_auction_winner;
@@ -413,17 +422,17 @@ export default function Dues() {
   ];
   const app_charges_head = [
     ...commonCharges,
-    {
-      id: 7,
-      head: "charge_values",
-      transform: (e) => {
-        const totalAmount = JSON.parse(e);
-        return totalAmount?.total_amt;
-      },
-      change: () => {
-        return "Total Amount";
-      },
-    },
+    // {
+    //   id: 7,
+    //   head: "charge_values",
+    //   transform: (e) => {
+    //     const totalAmount = JSON.parse(e);
+    //     return totalAmount?.total_amt;
+    //   },
+    //   change: () => {
+    //     return "Total Amount";
+    //   },
+    // },
     {
       id: 8,
       head: "payment_charge_status",
@@ -439,7 +448,6 @@ export default function Dues() {
       id: 6,
       head: "cheque-trans_no",
       transform: (e) => {
-        console.log(e, "cheque tarsntion num");
         return e;
       },
       change: () => "Cheque Number",
@@ -515,16 +523,65 @@ export default function Dues() {
   const filteredCheques = getAllCheques?.data?.brs?.filter(
     (item) => item.cheque_status === "Bounced",
   );
-  const createPayments = paymentCharges?.data?.filter(
-    (item) =>
-      item.payment_charge_status === "Property Advocate Charges Created" ||
-      item.payment_charge_status === "Incidental Charges Created",
-  );
+  // const createPayments = paymentCharges?.data?.filter(
+  //   (item) =>
+  //     item.payment_charge_status === "Property Advocate Charges Created" ||
+  //     item.payment_charge_status === "Incidental Charges Created",
+  // );
+  const createPayments = paymentCharges?.data?.flatMap((item) => {
+    const rows = [];
+
+    if (item?.incidental_charge_value) {
+      const incidental = item.incidental_charge_value;
+
+      if (incidental?.is_payment_charge_paid !== true) {
+        rows.push({
+          ...item,
+          charge_type: incidental?.charge_type,
+          incidental_charge_value: incidental,
+          property_advocate_charge_value: null,
+          payment_charge_status: "Incidental Charges Created",
+        });
+      }
+    }
+
+    if (item?.property_advocate_charge_value) {
+      const advocate = item.property_advocate_charge_value;
+
+      if (advocate?.is_payment_charge_paid !== true) {
+        rows.push({
+          ...item,
+          charge_type: advocate?.charge_type,
+          property_advocate_charge_value: advocate,
+          incidental_charge_value: null,
+          payment_charge_status: "Property Advocate Charges Created",
+        });
+      }
+    }
+
+    return rows;
+  });
   const createIndividualCharges = individualCharge?.data?.filter(
     (item) =>
       item.indiv_charge_status === "Notice Charge Created" ||
       item.indiv_charge_status === "Suit Charge Created",
   );
+
+   const incidentalData = createPayments
+    ?.filter((item) => item?.incidental_charge_value)
+    ?.map((item) => ({
+      ...item,
+      charge_data: item.incidental_charge_value,
+      charge_type: "Incidental Charges",
+    }));
+ 
+  const advocateData = createPayments
+    ?.filter((item) => item?.property_advocate_charge_value)
+    ?.map((item) => ({
+      ...item,
+      charge_data: item.property_advocate_charge_value,
+      charge_type: "Property Advocate Charges",
+    }));
 
   const filteredData = (() => {
     switch (selected) {
@@ -539,17 +596,18 @@ export default function Dues() {
           basePaidinstallments.filter((item) => item.ins_no !== 0),
         ); // Subscription
       case 3:
-        return filterBySearch(createPayments); // Payment Charges
+        return filterBySearch([...incidentalData,...advocateData]);
       case 4:
-        return filterBySearch(filteredCheques); // BRS
+        return filterBySearch(filteredCheques)
       case 5:
-        return filterBySearch(createIndividualCharges); // individualCharges
+        return filterBySearch(createIndividualCharges);
       case 6:
         return getAllCombineCheque?.data;
       default:
         return [];
     }
   })();
+  
   const filteredIds = filteredData?.map((item) => item.id) || [];
 
   const updateChitIds = (selectedIds) => {
@@ -881,6 +939,7 @@ export default function Dues() {
         selectedData={selectedRowData}
         onClose={closeModal}
         onPrint={handleCollectReceipt}
+        rocNum={rocNumber}
         selectedProp={
           modalType === "paymentCharge"
             ? "paymentChargeCreation"
