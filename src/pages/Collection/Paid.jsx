@@ -1261,8 +1261,9 @@ export default function Paid() {
 
   const commonCharges = [
     ...latestChargeHead,
+    // { id: 0, head: "receipt_no.." },
     {
-      id: 0,
+      id: 9,
       head: "incidental_charge_value",
       transform: (e) => {
         return e ? e.receipt_no : "-";
@@ -1271,18 +1272,18 @@ export default function Paid() {
     },
 
     {
-      id: 1,
+      id: 11,
       head: "property_advocate_charge_value",
       transform: (e) => {
         return e ? e.receipt_no : "-";
       },
       change: () => "Property Advocate Receipt No",
     },
-    { id: 2, head: "chit_id" },
-    { id: 3, head: "lot_no" },
-    { id: 4, head: "applicant_id" },
-    { id: 5, head: "amount_type" },
-    { id: 6, head: "charge_type" },
+    { id: 1, head: "chit_id" },
+    { id: 2, head: "lot_no" },
+    { id: 3, head: "applicant_id" },
+    { id: 4, head: "amount_type" },
+    { id: 5, head: "charge_type" },
   ];
   const app_charges_head = [
     ...commonCharges,
@@ -1333,10 +1334,11 @@ export default function Paid() {
       if (incidental?.is_payment_charge_paid === true) {
         rows.push({
           ...item,
+          receipt_no: item.receipt_no || "-",
           charge_type: incidental?.charge_type,
           incidental_charge_value: incidental,
           property_advocate_charge_value: null,
-          payment_charge_status: "Incidental Charges Collected",
+          payment_charge_status: item?.incidental_charge_value?.payment_charge_status,
         });
       }
     }
@@ -1348,10 +1350,11 @@ export default function Paid() {
       if (advocate?.is_payment_charge_paid === true) {
         rows.push({
           ...item,
+          receipt_no: item.receipt_no || "-",
           charge_type: advocate?.charge_type,
           property_advocate_charge_value: advocate,
           incidental_charge_value: null,
-          payment_charge_status: "Property Advocate Charges Collected",
+          payment_charge_status: item?.property_advocate_charge_value?.payment_charge_status,
         });
       }
     }
@@ -1446,7 +1449,7 @@ export default function Paid() {
       default:
         return [];
     }
-  })();
+  })();  
 
   const app_brs_head = [
     ...latestChargeHead,

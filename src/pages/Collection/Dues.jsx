@@ -86,7 +86,7 @@ export default function Dues() {
 
   const getAllCheques = useSelector((state) =>
     getResourceCode(state, "getAllChequePayments"),
-  );
+  );  
 
   const getBrancheList = useSelector((state) =>
     getResourceCode(state, "getAllBranches"),
@@ -413,7 +413,7 @@ export default function Dues() {
     },
   ];
   const commonCharges = [
-    ...latestListHead,
+    // ...latestListHead,
     { id: 2, head: "chit_id" },
     { id: 3, head: "lot_no" },
     { id: 4, head: "applicant_id" },
@@ -568,7 +568,6 @@ export default function Dues() {
       charge_data: item.incidental_charge_value,
       charge_type: "Incidental Charges",
     }));
-
   const advocateData = createPayments
     ?.filter((item) => item?.property_advocate_charge_value)
     ?.map((item) => ({

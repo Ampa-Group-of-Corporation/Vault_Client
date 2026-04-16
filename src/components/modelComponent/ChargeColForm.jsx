@@ -625,13 +625,12 @@ const ChargeColForm = ({
               name={"cashier_comment"}
               value={
                 values?.cashier_comment ||
-                selectedData?.cashier_comment ||
-                isIncidental?.comments
+                selectedData?.cashier_comment
               }
               onChange={onChange}
-              // errorMessage={
-              //   errors.cashier_comment && "Cashier Comment is Required *"
-              // }
+              errorMessage={
+                errors.cashier_comment && "Cashier Comment is Required *"
+              }
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>

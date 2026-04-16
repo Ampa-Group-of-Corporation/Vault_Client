@@ -360,6 +360,7 @@ import TextAreaComponent from "../TextAreaComponent";
 import TouchButton from "../Buttons/TouchButton";
 import { useLocation } from "react-router-dom";
 import DateComponent from "../DateComponent";
+import moment from "moment";
 
 const ChargeForm = ({
   values,
@@ -564,9 +565,12 @@ const ChargeForm = ({
               name={"charge_created_date"}
               value={
                 values.charge_created_date ||
-                selectedData?.[2]?.charge_created_date ||
-                isIncidental?.charge_created_date ||
+                moment(selectedData?.[2]?.charge_created_date).format("DD-MM-YYYY") ||
+                moment(isIncidental?.charge_created_date).format("DD-MM-YYYY") ||
                 ""
+              }
+              disabled={
+                selectedData?.[2]?.charge_type || isIncidental?.charge_type
               }
               onChange={onChange}
             />

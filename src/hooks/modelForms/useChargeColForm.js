@@ -104,7 +104,7 @@ export function useChargeColForm({
         selectedData?.charge_type ||
         "",
       full_name: selectedData?.full_name,
-      receipt_no: collectionValues?.receipt_no,
+      receipt_no: collectionValues?.receipt_no ,
       charge_amount:
         selectedData?.charge_type === "Suit Charge"
           ? suitTotal || 0
@@ -154,6 +154,7 @@ export function useChargeColForm({
       charge_paid_date: collectionValues.charge_paid_date,
       mode_of_payment: collectionValues.mode_of_payment,
       cashier_comment: collectionValues.cashier_comment,
+      receipt_no: collectionValues.receipt_no,
     };
     const chargeFields = ["NEFT", "Client Transfer", "Cheque"].includes(
       collectionValues?.mode_of_payment,
@@ -178,6 +179,8 @@ export function useChargeColForm({
     const { isValid, errorValidation } =
       Helpers.validateAllFields(fieldsToValidate);
     if (!isValid) {
+          console.log(errorValidation, "error validations...")
+
       setErrorValidation(errorValidation);
       console.log(errorValidation, "error validations....");
       return;

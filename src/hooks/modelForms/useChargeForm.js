@@ -286,7 +286,15 @@ export function useChargeForm({ applications, onClose, selectedData }) {
     return str.split("(")[0].trim();
   }
 
+  const isIncidental =
+    selectedData?.[2]?.charge_type === "Incidental Charges"
+      ? selectedData?.[2]?.incidental_charge_value
+      : selectedData?.[2]?.property_advocate_charge_value;
+
   const handlePaymentChanges = (e) => {
+    if (selectedData?.[2]?.charge_type || isIncidental?.charge_type) {
+      return;
+    }
     const { name, value } = e.target;
 
     setErrorValidation((prevErrors) => {
@@ -371,22 +379,12 @@ export function useChargeForm({ applications, onClose, selectedData }) {
       comments: paymentValue.comments,
       ...(paymentValue.charge_type === "Incidental Charges"
         ? {
-            // incidental_charge_value: {
-            //   charge_created_date: moment(
-            //     paymentValue?.charge_created_date,
-            //   ).format("DD-MM-YYYY"),
-            // },
             charge_created_date: moment(
               paymentValue?.charge_created_date,
             ).format("DD-MM-YYYY"),
           }
         : paymentValue.charge_type === "Property Advocate Charges"
           ? {
-              // property_advocate_charge_value: {
-              //   charge_created_date: moment(
-              //     paymentValue?.charge_created_date,
-              //   ).format("DD-MM-YYYY"),
-              // },
               charge_created_date: moment(
                 paymentValue?.charge_created_date,
               ).format("DD-MM-YYYY"),
