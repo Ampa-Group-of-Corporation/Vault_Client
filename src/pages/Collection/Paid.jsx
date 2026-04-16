@@ -1075,7 +1075,10 @@ export default function Paid() {
   );
 
   const getGroup = useSelector((state) => getResourceCode(state, "getGroups"));
-  const [rocNumber, getRocNumber] = useState(null);
+  const [rocNumber, getRocNumber] = useState({
+    roc_no: "",
+    branch: "",
+  });
 
   const paymentCharges = useSelector((state) =>
     getResourceCode(state, "getAllPaymentCharges"),
@@ -1258,9 +1261,8 @@ export default function Paid() {
 
   const commonCharges = [
     ...latestChargeHead,
-    // { id: 0, head: "receipt_no.." },
     {
-      id: 9,
+      id: 0,
       head: "incidental_charge_value",
       transform: (e) => {
         return e ? e.receipt_no : "-";
@@ -1269,18 +1271,18 @@ export default function Paid() {
     },
 
     {
-      id: 11,
+      id: 1,
       head: "property_advocate_charge_value",
       transform: (e) => {
         return e ? e.receipt_no : "-";
       },
       change: () => "Property Advocate Receipt No",
     },
-    { id: 1, head: "chit_id" },
-    { id: 2, head: "lot_no" },
-    { id: 3, head: "applicant_id" },
-    { id: 4, head: "amount_type" },
-    { id: 5, head: "charge_type" },
+    { id: 2, head: "chit_id" },
+    { id: 3, head: "lot_no" },
+    { id: 4, head: "applicant_id" },
+    { id: 5, head: "amount_type" },
+    { id: 6, head: "charge_type" },
   ];
   const app_charges_head = [
     ...commonCharges,
@@ -1321,7 +1323,6 @@ export default function Paid() {
   ];
 
   const basePaidinstallments = getPaid?.collections || [];
-
   const collectedPaymentCharges = paymentCharges?.data?.flatMap((item) => {
     const rows = [];
 
@@ -1357,7 +1358,6 @@ export default function Paid() {
 
     return rows;
   });
-
   const collectedIndividualCharges = individualCharge?.data?.filter(
     (item) =>
       item.indiv_charge_status === "Individual Charges Collected" ||
@@ -1529,21 +1529,47 @@ export default function Paid() {
     setSelectedRowData(rowData);
     setModalType("paymentCharge");
     setModalOpen(true);
+    getRocNumber((prev) => ({
+      ...prev,
+      roc_no: getGroup?.find((item) => item.chit_id === rowData?.chit_id)
+        ?.rocDetails[0]?.pso_no,
+      branch: application?.find(
+        (item) =>
+          item.chit_id === rowData?.chit_id &&
+          item.applicant_id === rowData.applicant_id,
+      )?.branch,
+    }));
   };
 
   const openBRSCharge = (rowData) => {
     setSelectedRowData(rowData);
     setModalType("BRSCharge");
     setModalOpen(true);
+    getRocNumber((prev) => ({
+      ...prev,
+      roc_no: getGroup?.find((item) => item.chit_id === rowData?.chit_id)
+        ?.rocDetails[0]?.pso_no,
+      branch: application?.find(
+        (item) =>
+          item.chit_id === rowData?.chit_id &&
+          item.applicant_id === rowData.applicant_id,
+      )?.branch,
+    }));
   };
 
   const openApplicationModel = (rowData) => {
     setSelectedRowData(rowData);
     setPaidShowForm(true);
-    getRocNumber(
-      getGroup?.find((item) => item.chit_id === rowData?.chit_id)?.rocDetails[0]
-        ?.pso_no,
-    );
+    getRocNumber((prev) => ({
+      ...prev,
+      roc_no: getGroup?.find((item) => item.chit_id === rowData?.chit_id)
+        ?.rocDetails[0]?.pso_no,
+      branch: application?.find(
+        (item) =>
+          item.chit_id === rowData?.chit_id &&
+          item.applicant_id === rowData.applicant_id,
+      )?.branch,
+    }));
   };
   const closeModal = () => {
     setModalOpen(false);
@@ -1863,6 +1889,7 @@ export default function Paid() {
         key={modalOpen ? "open" : "closed"}
         selectedData={selectedRowData}
         onClose={closeModal}
+        rocNum={rocNumber}
         selectedProp={
           modalType === "payment_track"
             ? "paymentTrack"

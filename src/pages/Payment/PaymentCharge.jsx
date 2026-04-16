@@ -160,20 +160,14 @@ export default function PaymentCharge() {
     { id: 2, head: "receipt_no" },
     { id: 3, head: "lot_no" },
     { id: 4, head: "full_name" },
-    // {
-    //   id: 5,
-    //   head: "charge_values",
-    //   transform: (e) => {
-    //     const JsonToParse = JSON.parse(e);
-    //     return JsonToParse?.total_amt;
-    //   },
-    // },
     { id: 6, head: "charge_type" },
     { id: 7, head: "payment_charge_status", change: () => "Status" },
     {
       id: 8,
-      head: "charge_created_date", 
-      transform: (e) => (e ? moment(e).format("DD-MM-YYYY") : "-"),
+      head: "charge_created_date",
+      // transform: (e) => {
+      //   return moment(e).format("DD-MM-YYYY");
+      // },
     },
 
     // {
@@ -193,10 +187,11 @@ export default function PaymentCharge() {
 
       // ✅ Incidental Charge
       if (item?.incidental_charge_value) {
+        console.log(item.payment_charge_status, "chrages status....");
         rows.push({
           ...item,
           charge_type: item.incidental_charge_value.charge_type,
-          payment_charge_status: "Incidental Charges Created",
+          payment_charge_status: item.incidental_charge_value.payment_charge_status,
           type: "incidental",
           charge_created_date: item.incidental_charge_value.charge_created_date,
         });
@@ -207,7 +202,7 @@ export default function PaymentCharge() {
         rows.push({
           ...item,
           charge_type: item.property_advocate_charge_value.charge_type,
-          payment_charge_status: "Property Advocate Charges Created",
+          payment_charge_status: item.property_advocate_charge_value.payment_charge_status,
           type: "advocate",
           charge_created_date:
             item.property_advocate_charge_value.charge_created_date,

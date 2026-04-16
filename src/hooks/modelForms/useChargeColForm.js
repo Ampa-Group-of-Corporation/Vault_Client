@@ -7,7 +7,13 @@ import { useState } from "react";
 import Helpers from "../../utills/Helpers";
 import { useLocation } from "react-router-dom";
 
-export function useChargeColForm({ onClose, selectedData, role, onPrint }) {
+export function useChargeColForm({
+  onClose,
+  selectedData,
+  role,
+  onPrint,
+  rocNum,
+}) {
   const chargeAmt = JSON.parse(selectedData?.charge_values || "{}");
   const initialChargeColDetails = {
     charge_paid_date: "",
@@ -274,12 +280,13 @@ export function useChargeColForm({ onClose, selectedData, role, onPrint }) {
   ) {
     handleSubmit = onApproveChargeCol;
   } else if (
-    hasReceipt &&
-    (role === "Cashier-Collection" || role === "Senior Manager-Individual")
+    hasReceipt
   ) {
     handleSubmit = () =>
       onPrint(selectedData, {
         type: "payment charge",
+        roc_no: rocNum.roc_no,
+        branch: rocNum.branch,
       });
   } else {
     handleSubmit = null;

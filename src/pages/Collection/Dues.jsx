@@ -63,7 +63,10 @@ export default function Dues() {
   );
 
   const getGroup = useSelector((state) => getResourceCode(state, "getGroups"));
-  const [rocNumber, getRocNumber] = useState(null);
+   const [rocNumber, getRocNumber] = useState({
+    roc_no: "",
+    branch: "",
+  });
   const getAllChits = useSelector(
     (state) => state.resource.globalStore.getAllChits,
   );
@@ -225,10 +228,16 @@ export default function Dues() {
     if (rowData?.applicant_id) {
       getInstaments(rowData.applicant_id);
     }
-    getRocNumber(
-      getGroup?.find((item) => item.chit_id === rowData?.chit_id)?.rocDetails[0]
-        ?.pso_no,
-    );
+     getRocNumber((prev) => ({
+      ...prev,
+      roc_no: getGroup?.find((item) => item.chit_id === rowData?.chit_id)
+        ?.rocDetails[0]?.pso_no,
+      branch: application?.find(
+        (item) =>
+          item.chit_id === rowData?.chit_id &&
+          item.applicant_id === rowData.applicant_id,
+      )?.branch,
+    }));
     const isWinner = application?.find(
       (app) => app.applicant_id === rowData?.applicant_id,
     )?.is_auction_winner;
@@ -439,7 +448,6 @@ export default function Dues() {
       id: 6,
       head: "cheque-trans_no",
       transform: (e) => {
-        console.log(e, "cheque tarsntion num");
         return e;
       },
       change: () => "Cheque Number",
@@ -515,7 +523,6 @@ export default function Dues() {
   const filteredCheques = getAllCheques?.data?.brs?.filter(
     (item) => item.cheque_status === "Bounced",
   );
-
   const createPayments = paymentCharges?.data?.flatMap((item) => {
     const rows = [];
 
@@ -549,7 +556,6 @@ export default function Dues() {
 
     return rows;
   });
-
   const createIndividualCharges = individualCharge?.data?.filter(
     (item) =>
       item.indiv_charge_status === "Notice Charge Created" ||
@@ -583,21 +589,18 @@ export default function Dues() {
           basePaidinstallments.filter((item) => item.ins_no !== 0),
         ); // Subscription
       case 3:
-        return filterBySearch(createPayments); // Payment Charges
+        return filterBySearch([...incidentalData,...advocateData]);
       case 4:
-        return filterBySearch(incidentalData); // ✅ NEW
-      case 5:
-        return filterBySearch(advocateData); // ✅ NEW
-      case 6:
         return filterBySearch(filteredCheques); // BRS
-      case 7:
+      case 5:
         return filterBySearch(createIndividualCharges); // individualCharges
-      case 8:
+      case 6:
         return getAllCombineCheque?.data;
       default:
         return [];
     }
   })();
+  
   const filteredIds = filteredData?.map((item) => item.id) || [];
 
   const updateChitIds = (selectedIds) => {
@@ -929,6 +932,7 @@ export default function Dues() {
         selectedData={selectedRowData}
         onClose={closeModal}
         onPrint={handleCollectReceipt}
+        rocNum={rocNumber}
         selectedProp={
           modalType === "paymentCharge"
             ? "paymentChargeCreation"
