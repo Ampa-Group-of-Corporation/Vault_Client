@@ -70,6 +70,7 @@ const salutation = [
   { id: 1, name: "mr" },
   { id: 2, name: "mrs" },
   { id: 3, name: "miss" },
+  { id: 4, name: "m/s" },
 ];
 const gender = [
   { id: 1, name: "male" },
@@ -104,9 +105,13 @@ const nominee_relationship = [
   { id: 14, name: "Grand_Father" },
   { id: 15, name: "Grand_Mother" },
   { id: 16, name: "Grand_Son" },
-  { id: 13, name: "Grand_Daughter" },
-  { id: 14, name: "Niece" },
-  { id: 15, name: "Nephew" },
+  { id: 17, name: "Grand_Daughter" },
+  { id: 18, name: "Niece" },
+  { id: 19, name: "Nephew" },
+  { id: 20, name: "Friend" },
+  { id: 21, name: "Partner" },
+  { id: 22, name: "Proprietor" },
+  { id: 23, name: "Proprietrix" },
 ];
 const suretyDataType = [
   { id: 1, name: "Surety To" },
@@ -197,6 +202,7 @@ const employeeRights = [
 const source_income = [
   { id: 1, name: "current_employment" },
   { id: 2, name: "current_business" },
+  { id: 3, name: "others" },
 ];
 
 const nearestPolice = [{ id: 1, name: "Mayiladuturai" }];
@@ -221,6 +227,7 @@ const commonApplicationLabels = [
   { id: 6, name: "Voter ID", key: "voter_id" },
   { id: 7, name: "Smart Card", key: "smart_card" },
   { id: 8, name: "Signature Img*", key: "signature" },
+  { id: 9, name: "Other Application Documents", key: "other_doc" },
 ];
 
 const paymentMode = [
