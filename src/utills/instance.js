@@ -13,7 +13,7 @@ instance.interceptors.request.use(
     if (empId) {
       config.headers["Employee-ID"] = empId;
     }
-
+    config.headers["Content-Type"] = "application/json";
     return config;
   },
   (error) => {

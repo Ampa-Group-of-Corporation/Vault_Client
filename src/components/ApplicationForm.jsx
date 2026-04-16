@@ -166,6 +166,7 @@ const ApplicationForm = ({
   const [itemsToShow, setItemsToShow] = useState(10);
   const [isFetching, setIsFetching] = useState(false);
   const [selectedState, setSelectedState] = useState(null);
+  const [winner, setWinner] = useState(false)
   const [selectedSurity, setSelectedSurity] = useState(null);
   const [finalSelectedSurity, setFinalSelectedSurity] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -6203,6 +6204,8 @@ const ApplicationForm = ({
                       heading={groupedData?.winner_heading}
                       rows={groupedData?.winner}
                       loading={loadingRedux}
+                      selectedData={() => setWinner(true)}
+                      openModal
                     />
                   </>
                 )}
@@ -17726,6 +17729,17 @@ const ApplicationForm = ({
                   height={"80vh"}
                   setShowPreview={setShowPreview}
                   previewPages={previewPages}
+                />
+              )}
+               {winner && (
+                <ModalComponent
+                  selectedProp="auction_winner_details"
+                  title={"Auction Winner Details"}
+                  open={winner}
+                  onClose={() => setWinner(false)}
+                  width={"600px"}
+                  selectedData={groupedData?.winner?.[0] || groupedData?.winner}
+                  dropDownData={getGroups}
                 />
               )}
               {modalConfig.open && (

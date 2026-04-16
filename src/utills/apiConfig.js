@@ -7,7 +7,7 @@ export function getApiBaseUrl() {
   if (savedUrl) {
     return savedUrl;
   }
-  return "http://192.168.88.10:8090";
+  return "http://192.168.88.5:8090";
 }
 
 /**

@@ -25,13 +25,13 @@ function AuctionWinnerDetails({
 
   const getDuration = groupDetail?.find(
     (item) => item.chit_id === selectedData.chit_id,
-  ).duration;
+  )?.duration;
 
   const isLastAuction = Number(getDuration) == Number(selectedData?.auction_no);
 
   const monthlyDue = groupDetail?.find(
     (item) => item.chit_id === selectedData.chit_id,
-  ).monthly_due;
+  )?.monthly_due;
 
   let submitText = null;
 
