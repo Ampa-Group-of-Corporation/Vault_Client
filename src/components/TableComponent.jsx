@@ -683,7 +683,7 @@ const TableComponent = ({
                                     disableRipple
                                   />
                                 )} 
-                                {checkBox && (
+                                {/* {checkBox && (
                                   <>
                                     <CheckBoxComponent
                                       sx={{ color: "#fff" }}
@@ -712,7 +712,7 @@ const TableComponent = ({
                                       index={rowIndex}
                                     />
                                   </>
-                                )}
+                                )} */}
                               </div>
                             ) : Helpers.transform(e.head) === "status" ? (
                               <div

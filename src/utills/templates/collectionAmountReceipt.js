@@ -133,7 +133,7 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
 
     "{{amount_in_words}}": amountInWords,
 
-    "{{remarks}}": chargeAmt?.comments || sampleData?.cashier_comment || "-",
+    "{{remarks}}": sampleData?.cashier_comment || "-",
 
     "{{cheque_trans_date}}":
       (type === "partcial_installment"
@@ -388,7 +388,7 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
     // }.pdf`;
     // pdf.save(filename);
 
-    const filename = `Collection_${sampleData?.receipt_no ?? "Receipt"}.pdf`;
+    const filename = `Collection_Receipt.pdf`;
     pdf.save(filename);
 
     return { success: true, filename };

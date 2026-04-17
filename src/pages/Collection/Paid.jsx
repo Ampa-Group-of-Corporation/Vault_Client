@@ -1324,7 +1324,7 @@ export default function Paid() {
   ];
 
   const basePaidinstallments = getPaid?.collections || [];
-  const collectedPaymentCharges = paymentCharges?.data?.flatMap((item) => {
+  const collectedPaymentCharges = (paymentCharges?.data ?? [])?.flatMap((item) => {
     const rows = [];
 
     // ✅ Incidental

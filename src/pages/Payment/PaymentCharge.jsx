@@ -166,17 +166,31 @@ export default function PaymentCharge() {
     { id: 4, head: "full_name" },
     { id: 5, head: "charge_type" },
     { id: 6, head: "payment_charge_status", change: () => "Status" },
+    // {
+    //   id: 7,
+    //   head: "charge_created_date",
+    // },
     {
       id: 7,
       head: "charge_created_date",
       // transform: (e) => {
-      //   return moment(e).format("DD-MM-YYYY");
+      //   if (!e) return "-";
+
+      //   if (moment(e, moment.ISO_8601, true).isValid()) {
+      //     return moment(e).format("DD-MM-YYYY");
+      //   }
+
+      //   if (moment(e, "DD-MM-YYYY", true).isValid()) {
+      //     return e;
+      //   }
+        
+      //   return "-";
       // },
     },
   ];
 
   const paymentChargeList =
-    paymentCharges?.data?.flatMap((item) => {
+    (paymentCharges?.data ?? [])?.flatMap((item) => {
       const rows = [];
 
       // ✅ Incidental Charge
@@ -191,8 +205,9 @@ export default function PaymentCharge() {
           payment_charge_status:
             item.incidental_charge_value.payment_charge_status,
           type: "incidental",
-          charge_created_date: item.incidental_charge_value.charge_created_date,
-        });        
+          charge_created_date:
+            item.incidental_charge_value.charge_created_date ?? null,
+        });
       }
 
       // ✅ Property Advocate Charge
@@ -208,8 +223,10 @@ export default function PaymentCharge() {
             item.property_advocate_charge_value.payment_charge_status,
           type: "advocate",
           charge_created_date:
-            item.property_advocate_charge_value.charge_created_date,
+            item.property_advocate_charge_value.charge_created_date ?? null,
         });
+        console.log("charge_created_date..",item.property_advocate_charge_value.charge_created_date);
+        
       }
 
       return rows;

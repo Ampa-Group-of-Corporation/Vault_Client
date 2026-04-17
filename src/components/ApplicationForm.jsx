@@ -2658,7 +2658,7 @@ const ApplicationForm = ({
         .format("YYYY-MM-DDTHH:mm:ssZ");
     };
 
-    if (divident && collectionDetails?.dividend_amount) {
+    if (divident && !collectionDetails?.dividend_amount) {
       toast.info("Dividend amount is required");
       return;
     }
