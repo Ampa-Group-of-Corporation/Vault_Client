@@ -33,7 +33,10 @@ function BRSForm({
       item.lot_no === selectedData?.lot_no,
   )?.branch;
 
-  console.log(selectedData, "selectedData-=-=-");
+ 
+  const receipts = selectedData?.receipt_no;
+  const getLastReceipt = receipts?.at(-1);
+
   return (
     <>
       <Box
@@ -52,9 +55,9 @@ function BRSForm({
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <InputComponent
               isLabel
-              label={"Recipt No"}
+              label={"Receipt No"}
               size={"small"}
-              value={selectedData?.receipt_no}
+              value={getLastReceipt}
               disabled
             />
           </Grid>

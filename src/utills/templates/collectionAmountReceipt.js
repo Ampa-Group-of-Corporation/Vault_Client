@@ -383,6 +383,11 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
     const pdf = new jsPDF("p", "mm", "a4");
     pdf.addImage(imgData, "JPEG", 0, 0, imgWidth, imgHeight);
 
+    // const filename = `Collection_${
+    //   chargeAmt?.receipt_no || sampleData?.receipt_no ?? "Receipt"
+    // }.pdf`;
+    // pdf.save(filename);
+
     const filename = `Collection_${sampleData?.receipt_no ?? "Receipt"}.pdf`;
     pdf.save(filename);
 

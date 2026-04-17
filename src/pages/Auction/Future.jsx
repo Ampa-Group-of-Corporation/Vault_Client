@@ -168,6 +168,7 @@ const Future = () => {
       toast.warning("This tab is currently disabled");
       return;
     }
+
     setSelectedTab(tabId);
   };
   const getTabStyles = () => {
@@ -333,6 +334,7 @@ const Future = () => {
           max_bid_amount:
             response?.payload.data?.groupDetails?.max_bid_amount || 0,
         });
+        getSpecialAuctionList();
       }
     } catch (error) {
       toast.error("something went to wrong!");
@@ -627,6 +629,7 @@ const Future = () => {
       if (Array.isArray(response?.payload?.data)) {
         setAuctionInstallmentSummary(response?.payload?.data);
         setFilterMonth(auction_no || data.auction_no);
+        getAllParticipantDetails(data);
         setLoading(false);
       }
     } catch (error) {
@@ -868,7 +871,6 @@ const Future = () => {
       : true;
     return auctionFiltered;
   });
-
   const data = filteredData?.filter(
     (e) =>
       e.chit_id === selectedAuction?.chit_id &&
@@ -1184,6 +1186,8 @@ const Future = () => {
     });
     setBidAmounts(initailBids);
     setAuctionInstallmentSummary([]);
+    setSelectedRowData([]);
+    setDisSelect(true);
   };
 
   const getAllParticipantDetails = async (data = {}) => {
@@ -1687,6 +1691,7 @@ const Future = () => {
         is_by_lot: selectedTab === 2 ? true : false,
       };
     });
+
     setLoading(true);
     try {
       const response = await instance.post(`moveAuctionParticipantIntoHall`, {
@@ -1745,6 +1750,7 @@ const Future = () => {
     setDisSelect(disableInitialData);
   };
 
+
   return (
     <div className="scroll-to-top" ref={gridRef}>
       {(loadingRedux || loading) && <Loader />}
@@ -1780,6 +1786,7 @@ const Future = () => {
                   data={auctionTab}
                   setSelected={handleTabChange}
                   selected={selectedTab}
+                  // disabledTabs={disabledTabs}
                 />
               </Box>
               {winnerDetails?.length > 0 && (
@@ -1822,12 +1829,14 @@ const Future = () => {
                       disable={disableBtn.rejection}
                       error
                     />
+                    {/* {specialAuctionRequests.length > 0 && ( */}
                     <TouchButton
                       success
                       text={"Add to hall"}
                       onClick={() => addMemberToHall("main")}
                       disable={disableBtn.addTohallMain}
                     />
+                    {/* )} */}
                   </Box>
                 )}
               </Box>
@@ -1987,6 +1996,7 @@ const Future = () => {
                 onClick={() => {
                   getAllParticipantDetails();
                   getSelectedAuctionValidation();
+                  getSpecialAuctionList();
                   setAuctionHall(true);
                   getAuctionIsWinner();
                   getSpecialAuctionList();
@@ -2293,22 +2303,10 @@ const Future = () => {
             onClick={(e) => e.stopPropagation()}
             style={{
               width: "190vh",
-              // background: background_color,
               padding: "20px",
               borderRadius: "10px",
             }}
           >
-            {/* <Spinner
-              userList={getAllParticipants}
-              onClick={createAuctionWinner}
-              onSubmit={setSpinnerWinner}
-              closeModale={setOpenSpinnerModal}
-              spinStyle={{
-                "@media (max-width:600px)": {
-                  overflowY: "scroll",
-                },
-              }}
-            /> */}
             <SpinWheel
               userList={spinnerList}
               closeModale={setOpenSpinnerModal}

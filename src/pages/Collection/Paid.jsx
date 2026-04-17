@@ -20,7 +20,6 @@ import local from "../../utills/LocalDatabase";
 import TouchButton from "../../components/Buttons/TouchButton";
 import TabComponent from "../../components/Tabs/TabComponent";
 import TooltipHover from "../../utills/Tooltip";
-import moment from "moment";
 import Helpers from "../../utills/Helpers";
 import { generateReceiptPDF } from "../../utills/templates/individualChargeReceipt";
 import { collectionReceiptPDF } from "../../utills/templates/collectionAmountReceipt";
@@ -1324,11 +1323,6 @@ export default function Paid() {
   ];
 
   const basePaidinstallments = getPaid?.collections || [];
-  // const collectedPaymentCharges = paymentCharges?.data?.filter(
-  //   (item) =>
-  //     item.payment_charge_status === "Payment Charges Collected" ||
-  //     item.payment_charge_status === "Payment Charges Approved",
-  // );
   const collectedPaymentCharges = paymentCharges?.data?.flatMap((item) => {
     const rows = [];
 
@@ -1339,10 +1333,11 @@ export default function Paid() {
       if (incidental?.is_payment_charge_paid === true) {
         rows.push({
           ...item,
+          receipt_no: item.receipt_no || "-",
           charge_type: incidental?.charge_type,
           incidental_charge_value: incidental,
           property_advocate_charge_value: null,
-          payment_charge_status: "Incidental Charges Collected",
+          payment_charge_status: item?.incidental_charge_value?.payment_charge_status,
         });
       }
     }
@@ -1354,10 +1349,11 @@ export default function Paid() {
       if (advocate?.is_payment_charge_paid === true) {
         rows.push({
           ...item,
+          receipt_no: item.receipt_no || "-",
           charge_type: advocate?.charge_type,
           property_advocate_charge_value: advocate,
           incidental_charge_value: null,
-          payment_charge_status: "Property Advocate Charges Collected",
+          payment_charge_status: item?.property_advocate_charge_value?.payment_charge_status,
         });
       }
     }
@@ -1452,7 +1448,7 @@ export default function Paid() {
       default:
         return [];
     }
-  })();
+  })();  
 
   const app_brs_head = [
     ...latestChargeHead,
@@ -1683,8 +1679,9 @@ export default function Paid() {
   // };
   const handleDownloadLedger = async () => {
     setIsGenerating(true);
+    console.log("click....");
     try {
-      const result = await ledgerReceiptPDF(sampleChitData);
+      const result = await collectionReceiptPDF(sampleChitData);
       if (result.success) {
         Helpers.notifySuccess(`PDF generated successfully: ${result.filename}`);
       } else {
@@ -1724,8 +1721,11 @@ export default function Paid() {
 
   const handleCollectReceipt = async (receiptData, options = {}) => {
     setIsGenerating(true);
+    console.log("click=-=-=-=");
     try {
       const result = await collectionReceiptPDF(receiptData, options);
+      console.log("result..", receiptData);
+
       if (result.success) {
         Helpers.notifySuccess(`PDF generated successfully: ${result.filename}`);
       } else {

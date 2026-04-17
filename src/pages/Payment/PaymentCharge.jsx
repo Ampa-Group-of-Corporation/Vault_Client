@@ -155,19 +155,20 @@ export default function PaymentCharge() {
   ];
 
   const applicationHeading = [
-    ...latestListHead,
+    // ...latestListHead,
     { id: 1, head: "chit_id" },
-    { id: 2, head: "receipt_no" },
+    {
+      id: 2,
+      head: "receipt_no",
+      transform: (e) => e || "-",
+    },
     { id: 3, head: "lot_no" },
     { id: 4, head: "full_name" },
-    { id: 6, head: "charge_type" },
-    { id: 7, head: "payment_charge_status", change: () => "Status" },
+    { id: 5, head: "charge_type" },
+    { id: 6, head: "payment_charge_status", change: () => "Status" },
     {
-      id: 8,
+      id: 7,
       head: "charge_created_date",
-      transform: (e) => {
-        return moment(e).format("DD-MM-YYYY");
-      },
     },
   ];
 
@@ -185,26 +186,36 @@ export default function PaymentCharge() {
   //   return chitIdMatch && filterdName;
   // });
 
-  const paymentChargeList =
-    paymentCharges?.data?.flatMap((item) => {
+  const paymentChargeList = (paymentCharges?.data ?? [])?.flatMap((item) => {
       const rows = [];
 
       // ✅ Incidental Charge
       if (item?.incidental_charge_value) {
-        console.log(item.payment_charge_status, "chrages status....");
         rows.push({
           ...item,
+          receipt_no:
+            item?.incidental_charge_value?.receipt_no ||
+            item?.receipt_no ||
+            "-",
           charge_type: item.incidental_charge_value.charge_type,
-          payment_charge_status: item.incidental_charge_value.payment_charge_status,
+          payment_charge_status:
+            item.incidental_charge_value.payment_charge_status,
           type: "incidental",
           charge_created_date: item.incidental_charge_value.charge_created_date,
-        });
+        });        
       }
+
+      // ✅ Property Advocate Charge
       if (item?.property_advocate_charge_value) {
         rows.push({
           ...item,
+          receipt_no:
+            item?.property_advocate_charge_value?.receipt_no ||
+            item?.receipt_no ||
+            "-",
           charge_type: item.property_advocate_charge_value.charge_type,
-          payment_charge_status: item.property_advocate_charge_value.payment_charge_status,
+          payment_charge_status:
+            item.property_advocate_charge_value.payment_charge_status,
           type: "advocate",
           charge_created_date:
             item.property_advocate_charge_value.charge_created_date,

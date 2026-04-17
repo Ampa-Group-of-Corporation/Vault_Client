@@ -166,7 +166,7 @@ const ApplicationForm = ({
   const [itemsToShow, setItemsToShow] = useState(10);
   const [isFetching, setIsFetching] = useState(false);
   const [selectedState, setSelectedState] = useState(null);
-  const [winner, setWinner] = useState(false)
+  const [winner, setWinner] = useState(false);
   const [selectedSurity, setSelectedSurity] = useState(null);
   const [finalSelectedSurity, setFinalSelectedSurity] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -210,7 +210,6 @@ const ApplicationForm = ({
   const [openDocs, setOpenDocs] = useState("");
   const [selectedImage, setSelectedImage] = useState(null);
   const [previewTrigger, setPreviewTrigger] = useState(0);
-  const getGroups = useSelector((state) => getResourceCode(state, "getGroups"));
   const [chequeStatus, setChequeStatus] = useState({
     status: "Realized",
   });
@@ -243,6 +242,10 @@ const ApplicationForm = ({
   const getAllChits = useSelector((state) =>
     getResourceCode(state, "getAllChits"),
   );
+  const getspecialAuctionList = useSelector((state) =>
+    getResourceCode(state, "getspecialAuctionList"),
+  );
+  const getGroups = useSelector((state) => getResourceCode(state, "getGroups"));
 
   const [isAddTaxDetailsOpen, setIsAddTaxDetailsOpen] = useState(false);
   const { id } = useParams();
@@ -266,6 +269,17 @@ const ApplicationForm = ({
   const [finalSuretyDetails, setFinalSuretyDetails] = useState({});
   const [showWinnerDetails, setShowWinnerDetails] = useState([]);
   const [isFinalSuretyAvailable, setIsFinalSuretyAvailable] = useState(false);
+  const [filteredData, setFilteredData] = useState({
+    chit_id: "",
+    applicant_id: "",
+    full_name: "",
+    auction_no: "",
+    ins_no: "",
+    lot_no: "",
+    auction_message: "",
+    auction_attachments: [],
+  });
+
   const { duration, bankDetails = {}, rocDetails = {} } = selectedData || {};
   const isDynamicGroupPath = pathname.startsWith("/development/groups/");
 
@@ -540,16 +554,6 @@ const ApplicationForm = ({
     "Application Documents Others",
   ];
   const [selectedDocuments, setSelectedDocuments] = useState(initialDocuments);
-  const [filteredData, setFilteredData] = useState({
-    chit_id: selectedData?.[0]?.chit_id,
-    applicant_id: "",
-    full_name: "",
-    auction_no: selectedData?.[0]?.auction_no,
-    lot_no: "",
-    auction_message: "",
-    auction_attachments: "",
-  });
-
   const initialFormData = {
     chitId: "",
     lotNo: "",
@@ -2593,22 +2597,6 @@ const ApplicationForm = ({
       name: desc?.emp_role,
     }));
 
-  const handleIntimationSubmit = () => {
-    if (!getGroups || getGroups?.length === 0) {
-      setError("No groups data available");
-      return;
-    }
-
-    const selectedGroup = getGroups?.find(
-      (g) => g.chit_id === selectedData?.chit_id,
-    );
-    if (!selectedGroup) {
-      setError("Group not found");
-      return;
-    }
-    downloadIntimationPDF(selectedGroup);
-  };
-
   const handleSaveCollection = async () => {
     // if (role !== "Cashier-Collection") return;
 
@@ -2670,7 +2658,7 @@ const ApplicationForm = ({
         .format("YYYY-MM-DDTHH:mm:ssZ");
     };
 
-    if (divident && collectionDetails?.dividend_amount) {
+    if (divident && !collectionDetails?.dividend_amount) {
       toast.info("Dividend amount is required");
       return;
     }
@@ -2994,6 +2982,13 @@ const ApplicationForm = ({
           };
         });
       }
+      if (name === "emp_role") {
+        setNewHrData((prev) => ({
+          ...prev,
+          emp_role: value,
+          reporting_manager: "",
+        }));
+      }
 
       if (name === "chit_id") {
         setLotList([]);
@@ -3033,7 +3028,6 @@ const ApplicationForm = ({
       );
     }
   }, [dispatch, getRemoval?.data?.length > 0]);
-
   useEffect(() => {
     if (
       newApplicationForm.substitute_application === "yes" &&
@@ -4195,7 +4189,7 @@ const ApplicationForm = ({
 
         const empId = createdEmployee.emp_id;
         const password = createdEmployee.password;
-
+        // if (/^[a-zA-Z0-9]{8}$/.test(newHrData.password)) {
         await Swal.fire({
           title: "Employee Created Successfully",
           html: `
@@ -4245,6 +4239,7 @@ const ApplicationForm = ({
           epf_number: "",
           pan_number: "",
         });
+        // }
       }
     } catch (e) {
       console.log(e);
@@ -4411,6 +4406,38 @@ const ApplicationForm = ({
     //     newErrors.pan_number = "Invalid PAN format (Example: ABCDE1234F)";
     //   }
     // }
+
+    if (
+      hrPaths.includes(pathname) &&
+      selected === "roles&rights" &&
+      (!newHrData?.password || newHrData?.password.length < 8)
+    ) {
+      newErrors.password = "Password must be at least 8 characters long";
+    }
+
+    if (hrPaths.includes(pathname) && selected === "roles&rights") {
+      if (!newHrData?.pan_number) {
+        newErrors.pan_number = "PAN number is required";
+      } else if (!/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(newHrData.pan_number)) {
+        newErrors.pan_number = "Invalid PAN format (Example: ABCDE1234F)";
+      }
+    }
+
+    if (
+      hrPaths.includes(pathname) &&
+      selected === "roles&rights" &&
+      (!newHrData?.password || newHrData?.password.length < 8)
+    ) {
+      newErrors.password = "Password must be at least 8 characters long";
+    }
+
+    if (hrPaths.includes(pathname) && selected === "roles&rights") {
+      if (!newHrData?.pan_number) {
+        newErrors.pan_number = "PAN number is required";
+      } else if (!/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(newHrData.pan_number)) {
+        newErrors.pan_number = "Invalid PAN format (Example: ABCDE1234F)";
+      }
+    }
 
     fieldsToValidate.forEach((field) => {
       const value = dataToValidate[field];
@@ -5208,7 +5235,6 @@ const ApplicationForm = ({
       });
       return;
     }
-
     try {
       const payload = {
         ...filterPayload(),
@@ -5368,6 +5394,32 @@ const ApplicationForm = ({
     }
   };
 
+  useEffect(() => {
+    if (!getGroups) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getGroups",
+        }),
+      );
+    }
+  }, [dispatch, getGroups]);
+
+  const handleIntimationSubmit = () => {
+    if (!getGroups || getGroups.length === 0) {
+      setError("No groups data available");
+      return;
+    }
+
+    const selectedGroup = getGroups.find(
+      (g) => g.chit_id === selectedData?.chit_id,
+    );
+    if (!selectedGroup) {
+      setError("Group not found");
+      return;
+    }
+    downloadIntimationPDF(selectedGroup);
+  };
+
   const lastInsPaidDate =
     editApplication?.partial_payment?.at(-1)?.ins_paid_date ?? null;
 
@@ -5399,6 +5451,11 @@ const ApplicationForm = ({
       handleSubmit();
     } else if (configrationText === "auction_future_update") {
       updateAuctionDetails();
+    } else if (
+      configrationText === "special_member_permissions" &&
+      selected === "auction_details"
+    ) {
+      onSpecialPermissionSubmit();
     } else if (
       configrationText === "application_update" &&
       selected === "relieving_details"
@@ -5446,10 +5503,10 @@ const ApplicationForm = ({
     ) {
       // handleCaseProceedingDetailsSubmit();
     } else if (
-      configrationText === "suit_recovery_updated" &&
-      selected === "case_document_details"
+      configrationText === "auction_details_created" &&
+      selected === "auction_intimation_details"
     ) {
-      handleCaseProceedingDetailsSubmit();
+      handleIntimationSubmit();
     } else if (
       configrationText === "suit_recovery_updated" &&
       selected !== "guarantor_details"
@@ -9105,6 +9162,29 @@ const ApplicationForm = ({
                                   margin: " 12px 0px 0px 16px",
                                 }}
                               >
+                                <Grid
+                                  item
+                                  xl={12}
+                                  lg={12}
+                                  md={12}
+                                  sm={12}
+                                  xs={12}
+                                >
+                                  <span
+                                    style={{
+                                      fontFamily: "Garet",
+                                      fontSize: "16px",
+                                      fontWeight: 600,
+                                      color: "#b1d0e0",
+                                      position: "relative",
+                                      top: "-10px",
+                                      left: "-10px",
+                                    }}
+                                  >
+                                    {" "}
+                                    {index + 1} .
+                                  </span>
+                                </Grid>
                                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                   {/* <DropDown
                                     isLabel
@@ -9305,6 +9385,29 @@ const ApplicationForm = ({
                                   margin: " 12px 0px 0px 16px",
                                 }}
                               >
+                                <Grid
+                                  item
+                                  xl={12}
+                                  lg={12}
+                                  md={12}
+                                  sm={12}
+                                  xs={12}
+                                >
+                                  <span
+                                    style={{
+                                      fontFamily: "Garet",
+                                      fontSize: "16px",
+                                      fontWeight: 600,
+                                      color: "#b1d0e0",
+                                      position: "relative",
+                                      top: "-10px",
+                                      left: "-10px",
+                                    }}
+                                  >
+                                    {" "}
+                                    {index + 1} .
+                                  </span>
+                                </Grid>
                                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                   <InputComponent
                                     isLabel
@@ -9760,6 +9863,22 @@ const ApplicationForm = ({
                               margin: " 12px 0px 0px 16px",
                             }}
                           >
+                            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                              <span
+                                style={{
+                                  fontFamily: "Garet",
+                                  fontSize: "16px",
+                                  fontWeight: 600,
+                                  color: "#b1d0e0",
+                                  position: "relative",
+                                  top: "-10px",
+                                  left: "-10px",
+                                }}
+                              >
+                                {" "}
+                                {index + 1} .
+                              </span>
+                            </Grid>
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                               {/* <DropDown
                                 isLabel
@@ -9955,6 +10074,22 @@ const ApplicationForm = ({
                             }}
                           >
                             {" "}
+                            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                              <span
+                                style={{
+                                  fontFamily: "Garet",
+                                  fontSize: "16px",
+                                  fontWeight: 600,
+                                  color: "#b1d0e0",
+                                  position: "relative",
+                                  top: "-10px",
+                                  left: "-10px",
+                                }}
+                              >
+                                {" "}
+                                {index + 1} .
+                              </span>
+                            </Grid>
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                               {/* <DropDown
                                 isLabel
@@ -10309,7 +10444,17 @@ const ApplicationForm = ({
                               {errorValidation[
                                 `continuous_property_value.charges_datas.${index}.termination_date`
                               ] && (
-                                <span>
+                                <span
+                                  style={{
+                                    color: "#f3de05",
+                                    margin: 0,
+                                    letterSpacing: 1.5,
+                                    fontSize: 10,
+                                    fontWeight: 600,
+                                    fontFamily: "Garet",
+                                    lineHeight: 1,
+                                  }}
+                                >
                                   {
                                     errorValidation[
                                       `continuous_property_value.charges_datas.${index}.termination_date`
@@ -10497,7 +10642,17 @@ const ApplicationForm = ({
                                 {errorValidation[
                                   `continuous_property_value.charges_datas.${index}.document_date`
                                 ] && (
-                                  <span>
+                                  <span
+                                    style={{
+                                      color: "#f3de05",
+                                      margin: 0,
+                                      letterSpacing: 1.5,
+                                      fontSize: 10,
+                                      fontWeight: 600,
+                                      fontFamily: "Garet",
+                                      lineHeight: 1,
+                                    }}
+                                  >
                                     {
                                       errorValidation[
                                         `continuous_property_value.charges_datas.${index}.document_date`
@@ -10549,7 +10704,17 @@ const ApplicationForm = ({
                                   {errorValidation[
                                     `continuous_property_value.charges_datas.${index}.register_date`
                                   ] && (
-                                    <span>
+                                    <span
+                                      style={{
+                                        color: "#f3de05",
+                                        margin: 0,
+                                        letterSpacing: 1.5,
+                                        fontSize: 10,
+                                        fontWeight: 600,
+                                        fontFamily: "Garet",
+                                        lineHeight: 1,
+                                      }}
+                                    >
                                       {
                                         errorValidation[
                                           `continuous_property_value.charges_datas.${index}.register_date`
@@ -10965,6 +11130,29 @@ const ApplicationForm = ({
                                 margin: " 12px 0px 0px 16px",
                               }}
                             >
+                              <Grid
+                                item
+                                xl={12}
+                                lg={12}
+                                md={12}
+                                sm={12}
+                                xs={12}
+                              >
+                                <span
+                                  style={{
+                                    fontFamily: "Garet",
+                                    fontSize: "16px",
+                                    fontWeight: 600,
+                                    color: "#b1d0e0",
+                                    position: "relative",
+                                    top: "-10px",
+                                    left: "-10px",
+                                  }}
+                                >
+                                  {" "}
+                                  {index + 1} .
+                                </span>
+                              </Grid>
                               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                 <InputComponent
                                   isLabel
@@ -11151,6 +11339,29 @@ const ApplicationForm = ({
                                 margin: " 12px 0px 0px 16px",
                               }}
                             >
+                              <Grid
+                                item
+                                xl={12}
+                                lg={12}
+                                md={12}
+                                sm={12}
+                                xs={12}
+                              >
+                                <span
+                                  style={{
+                                    fontFamily: "Garet",
+                                    fontSize: "16px",
+                                    fontWeight: 600,
+                                    color: "#b1d0e0",
+                                    position: "relative",
+                                    top: "-10px",
+                                    left: "-10px",
+                                  }}
+                                >
+                                  {" "}
+                                  {index + 1} .
+                                </span>
+                              </Grid>
                               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                 <InputComponent
                                   isLabel
@@ -11363,6 +11574,29 @@ const ApplicationForm = ({
                                 margin: " 12px 0px 0px 16px",
                               }}
                             >
+                              <Grid
+                                item
+                                xl={12}
+                                lg={12}
+                                md={12}
+                                sm={12}
+                                xs={12}
+                              >
+                                <span
+                                  style={{
+                                    fontFamily: "Garet",
+                                    fontSize: "16px",
+                                    fontWeight: 600,
+                                    color: "#b1d0e0",
+                                    position: "relative",
+                                    top: "-10px",
+                                    left: "-10px",
+                                  }}
+                                >
+                                  {" "}
+                                  {index + 1} .
+                                </span>
+                              </Grid>
                               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                 <InputComponent
                                   isLabel
@@ -11777,6 +12011,29 @@ const ApplicationForm = ({
                                   margin: "12px 0px 0px 16px",
                                 }}
                               >
+                                <Grid
+                                  item
+                                  xl={12}
+                                  lg={12}
+                                  md={12}
+                                  sm={12}
+                                  xs={12}
+                                >
+                                  <span
+                                    style={{
+                                      fontFamily: "Garet",
+                                      fontSize: "16px",
+                                      fontWeight: 600,
+                                      color: "#b1d0e0",
+                                      position: "relative",
+                                      top: "-10px",
+                                      left: "-10px",
+                                    }}
+                                  >
+                                    {" "}
+                                    {index + 1} .
+                                  </span>
+                                </Grid>
                                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                   {/* <DropDown
                                     isLabel
@@ -11965,6 +12222,29 @@ const ApplicationForm = ({
                                     margin: " 12px 0px 0px 16px",
                                   }}
                                 >
+                                  <Grid
+                                    item
+                                    xl={12}
+                                    lg={12}
+                                    md={12}
+                                    sm={12}
+                                    xs={12}
+                                  >
+                                    <span
+                                      style={{
+                                        fontFamily: "Garet",
+                                        fontSize: "16px",
+                                        fontWeight: 600,
+                                        color: "#b1d0e0",
+                                        position: "relative",
+                                        top: "-10px",
+                                        left: "-10px",
+                                      }}
+                                    >
+                                      {" "}
+                                      {index + 1} .
+                                    </span>
+                                  </Grid>
                                   <Grid
                                     item
                                     xl={6}
@@ -12436,6 +12716,22 @@ const ApplicationForm = ({
                               margin: " 12px 0px 0px 16px",
                             }}
                           >
+                            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                              <span
+                                style={{
+                                  fontFamily: "Garet",
+                                  fontSize: "16px",
+                                  fontWeight: 600,
+                                  color: "#b1d0e0",
+                                  position: "relative",
+                                  top: "-10px",
+                                  left: "-10px",
+                                }}
+                              >
+                                {" "}
+                                {index + 1} .
+                              </span>
+                            </Grid>
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                               {/* <DropDown
                                 isLabel
@@ -12617,6 +12913,22 @@ const ApplicationForm = ({
                             }}
                           >
                             {" "}
+                            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                              <span
+                                style={{
+                                  fontFamily: "Garet",
+                                  fontSize: "16px",
+                                  fontWeight: 600,
+                                  color: "#b1d0e0",
+                                  position: "relative",
+                                  top: "-10px",
+                                  left: "-10px",
+                                }}
+                              >
+                                {" "}
+                                {index + 1} .
+                              </span>
+                            </Grid>
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                               {/* <DropDown
                                 isLabel
@@ -13043,6 +13355,22 @@ const ApplicationForm = ({
                               margin: " 12px 0px 0px 16px",
                             }}
                           >
+                            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                              <span
+                                style={{
+                                  fontFamily: "Garet",
+                                  fontSize: "16px",
+                                  fontWeight: 600,
+                                  color: "#b1d0e0",
+                                  position: "relative",
+                                  top: "-10px",
+                                  left: "-10px",
+                                }}
+                              >
+                                {" "}
+                                {index + 1} .
+                              </span>
+                            </Grid>
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                               {/* <DropDown
                                 isLabel
@@ -13570,6 +13898,29 @@ const ApplicationForm = ({
                                 margin: " 12px 0px 0px 16px",
                               }}
                             >
+                              <Grid
+                                item
+                                xl={12}
+                                lg={12}
+                                md={12}
+                                sm={12}
+                                xs={12}
+                              >
+                                <span
+                                  style={{
+                                    fontFamily: "Garet",
+                                    fontSize: "16px",
+                                    fontWeight: 600,
+                                    color: "#b1d0e0",
+                                    position: "relative",
+                                    top: "-10px",
+                                    left: "-10px",
+                                  }}
+                                >
+                                  {" "}
+                                  {index + 1} .
+                                </span>
+                              </Grid>
                               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                 <InputComponent
                                   isLabel
@@ -13743,6 +14094,29 @@ const ApplicationForm = ({
                                 margin: " 12px 0px 0px 16px",
                               }}
                             >
+                              <Grid
+                                item
+                                xl={12}
+                                lg={12}
+                                md={12}
+                                sm={12}
+                                xs={12}
+                              >
+                                <span
+                                  style={{
+                                    fontFamily: "Garet",
+                                    fontSize: "16px",
+                                    fontWeight: 600,
+                                    color: "#b1d0e0",
+                                    position: "relative",
+                                    top: "-10px",
+                                    left: "-10px",
+                                  }}
+                                >
+                                  {" "}
+                                  {index + 1} .
+                                </span>
+                              </Grid>
                               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                 <InputComponent
                                   isLabel
@@ -13943,6 +14317,29 @@ const ApplicationForm = ({
                                 margin: " 12px 0px 0px 16px",
                               }}
                             >
+                              <Grid
+                                item
+                                xl={12}
+                                lg={12}
+                                md={12}
+                                sm={12}
+                                xs={12}
+                              >
+                                <span
+                                  style={{
+                                    fontFamily: "Garet",
+                                    fontSize: "16px",
+                                    fontWeight: 600,
+                                    color: "#b1d0e0",
+                                    position: "relative",
+                                    top: "-10px",
+                                    left: "-10px",
+                                  }}
+                                >
+                                  {" "}
+                                  {index + 1} .
+                                </span>
+                              </Grid>
                               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                                 <InputComponent
                                   isLabel
@@ -15184,7 +15581,6 @@ const ApplicationForm = ({
                           onChange={handleInputChange}
                           error={ErrorMessage.emp_role}
                         />
-                        {/* current , tempotry,bussiness */}
                       </Grid>
                       {pathname == "/hr" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -17731,7 +18127,7 @@ const ApplicationForm = ({
                   previewPages={previewPages}
                 />
               )}
-               {winner && (
+              {winner && (
                 <ModalComponent
                   selectedProp="auction_winner_details"
                   title={"Auction Winner Details"}

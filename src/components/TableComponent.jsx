@@ -1,4 +1,4 @@
-import * as React from "react";
+import React from "react";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
@@ -27,8 +27,6 @@ import dayjs from "dayjs";
 import CheckBoxComponent from "./CheckBoxComponent";
 import EmptyComponent from "./EmptyComponent";
 import TouchButton from "./Buttons/TouchButton";
-import { useEffect } from "react";
-import { useState } from "react";
 import moment from "moment";
 
 const TableComponent = ({
@@ -108,11 +106,18 @@ const TableComponent = ({
       if (timer) clearTimeout(timer);
     };
   }, [loading]);
+
+  
+  // React.useEffect(() => {
+  //   setSelected(Array.isArray(arr) ? arr : []);
+  // }, [JSON.stringify(arr)]);
+
   React.useEffect(() => {
     if (result) {
       setSelected(result);
     }
   }, [result.length > 0]);
+
   const handleSearchChange = (field, value) => {
     setFilters((prev) => ({
       ...prev,
@@ -180,7 +185,7 @@ const TableComponent = ({
       externalPageChange(newPage);
     }
   };
-  useEffect(() => {
+  React.useEffect(() => {
     setCurrentPage(initialCurrentPage);
   }, [initialCurrentPage]);
 
@@ -273,6 +278,8 @@ const TableComponent = ({
 
   const handleRowsPerPageChange = (event) => {
     const newRowsPerPage = parseInt(event.target.value, 10);
+    // coming from kalai_dev
+    // setSelected([]);
     setRowsPerPage(newRowsPerPage);
     if (
       typeof getTotalRowPage == "function" &&
@@ -874,7 +881,6 @@ const TableComponent = ({
           <Pagination
             currentPage={currentPage}
             totalPages={totalPages}
-            // onPageChange={onPageChange}
             onPageChange={handlePageChange}
           />
         </Box>

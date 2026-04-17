@@ -493,8 +493,8 @@ const Completed = () => {
                 Back
               </Button>
               <ApplicationForm
-                data={auction_details_arr}
                 configrationText={"auction_details_created"}
+                data={auction_details_arr}
                 hoverIndex={hoverIndex}
                 setHoverIndex={setHoverIndex}
                 selectedData={selectedAuctionWinner}

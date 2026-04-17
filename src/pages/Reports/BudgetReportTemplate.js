@@ -1,6 +1,6 @@
-export const generateBudgetReport = (data, formData) => {
-  // const logo = "../../assets/Images/logo-mfc.png";
+import logoImage from "../../components/assets/Images/xlsLogo.png";
 
+export const generateBudgetReport = (data, formData) => {
   const formatDate = (dateStr) => {
     if (!dateStr) return "-";
     const date = new Date(dateStr);
@@ -9,6 +9,7 @@ export const generateBudgetReport = (data, formData) => {
       date.getMonth() + 1
     ).padStart(2, "0")}-${date.getFullYear()}`;
   };
+
   return `
 <!DOCTYPE html>
 <html lang="en">
@@ -18,109 +19,92 @@ export const generateBudgetReport = (data, formData) => {
     <title>Budget Report</title>
 
     <style>
-      body {
-        font-family: Arial, sans-serif;
-        color: #000;
-        background-color: #fff;
-        margin: 0px 60px;
-      }
+        body {
+          font-family: Arial, sans-serif;
+          color: #000;
+          background-color: #fff;
+          margin: 0px 60px;
+        }
 
-      h2, h3, h4 {
-        text-align: center;
-        margin: 4px 0;
-      }
+        h2, h3, h4 {
+          text-align: center;
+          margin: 4px 0;
+        }
 
-      .header-info {
-        text-align: center;
-        font-size: 12px;
-        margin-bottom: 5px;
-      }
+        .header-info {
+          text-align: center;
+          font-size: 12px;
+          margin-bottom: 5px;
+        }
+        .header-row {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 6px;
+          padding: 10px 0;
+          flex-wrap: wrap; 
+        }
+        .logo {
+          width: 110px;
+          height: auto;
+        }
+        /* Title container */
+        .title-wrap {
+          flex: 1 1 auto;
+          text-align: center;
+        }
 
-      img.logo {
-        display: block;
-        margin: 0 auto;
-        width: 80px;
-      }
+        .title-wrap h2 {
+          margin: 0;
+          font-size: 22px;
+          font-weight: 700;
+        }
 
-.header-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  padding: 10px 0;
-  flex-wrap: wrap; 
-}
+        .title-wrap p {
+          margin: 4px 0 0;
+          font-size: 14px;
+          color: #222;
+        }
 
-.logo-left {
-  width: 120px;
-  height: auto;
-  flex: 0 0 auto;
-}
+        /* Subtitle under the header */
+        .sub-title {
+          text-align: center;
+          font-weight: bold;
+          font-size: 13px;
+          margin-top: 5px;
+        }
 
-/* Title container */
-.title-wrap {
-  flex: 1 1 auto;
-  text-align: center;
-}
+        /* MOBILE RESPONSIVE */
+        @media (max-width: 768px) {
 
-.title-wrap h2 {
-  margin: 0;
-  font-size: 22px;
-  font-weight: 700;
-}
+          .title-wrap h2 {
+            font-size: 18px;
+          }
 
-.title-wrap p {
-  margin: 4px 0 0;
-  font-size: 14px;
-  color: #222;
-}
+          .title-wrap p {
+            font-size: 13px;
+          }
 
-/* Subtitle under the header */
-.sub-title {
-  text-align: center;
-  font-weight: bold;
-  font-size: 13px;
-  margin-top: 5px;
-}
+          .sub-title {
+            font-size: 11px;
+            padding: 0 10px;
+          }
+        }
 
-/* MOBILE RESPONSIVE */
-@media (max-width: 768px) {
-  .logo-left {
-    width: 90px;
-  }
+        @media (max-width: 480px) {
+          .title-wrap h2 {
+            font-size: 16px;
+            line-height: 20px;
+          }
 
-  .title-wrap h2 {
-    font-size: 18px;
-  }
+          .title-wrap p {
+            font-size: 12px;
+          }
 
-  .title-wrap p {
-    font-size: 13px;
-  }
-
-  .sub-title {
-    font-size: 11px;
-    padding: 0 10px;
-  }
-}
-
-@media (max-width: 480px) {
-  .logo-left {
-    width: 70px;
-  }
-
-  .title-wrap h2 {
-    font-size: 16px;
-    line-height: 20px;
-  }
-
-  .title-wrap p {
-    font-size: 12px;
-  }
-
-  .sub-title {
-    font-size: 10px;
-  }
-}
+          .sub-title {
+            font-size: 10px;
+          }
+        }
 
 
       table {
@@ -159,20 +143,20 @@ export const generateBudgetReport = (data, formData) => {
 
     <!-- Header Layout -->
     <div class="header-row">
+    <img src="${logoImage}" class="logo" />
       <div class="title-wrap">
         <h2>THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED</h2>
         <p>13 - A1, Cutchery Road, MAYILADUTURAI - 609 001, Tamil Nadu</p>
-      </div>
-    </div>
-
-    <p style="text-align: center; font-weight: bold; font-size: 12px">
+    <p style="text-align: center; font-weight: bold; font-size: 12px; margin-top: 10px;">
       LEDGER TO BE MAINTAINED UNDER SECTION 23 OF THE CHIT FUNDS ACT 1982 (ACT 40/82) 
       AND RULES 25 OF THE TAMILNADU CHIT FUNDS RULES
     </p>
+      </div>
+    </div>
 
-    <p><strong>Branch:</strong> ${formData.branch}</p>
-    <p><strong>From Date:</strong>${formatDate(formData.from_date)}</p>
-    <p><strong>To Date:</strong> ${formatDate(formData.to_date)}</p>
+    <p style="margin-bottom: -10px"><strong>Branch:</strong> ${formData.branch}</p>
+    <p style="margin-bottom: -10px"><strong>From Date:</strong>${formatDate(formData.from_date)}</p>
+    <p style="margin-bottom: -10px"><strong>To Date:</strong> ${formatDate(formData.to_date)}</p>
 
     <h4>BUDGET REPORT</h4>
 

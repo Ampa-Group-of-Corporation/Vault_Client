@@ -52,9 +52,7 @@ export async function generatePassbookTemplate(apiData, formData) {
     if (!text) return "-";
 
     if (text.includes("Prize Amount Paid MC Debt Transferred To Future Dues")) {
-      return `Prize Amount Paid
-MC Debt Transferred
-To Future Dues`;
+      return `Prize Amount Paid<br>MC Debt Transferred<br>To Future Dues`;
     }
 
     return text;
@@ -119,7 +117,6 @@ tfoot td { background:#d1e7dd; font-weight:bold; }
       <p>Ph. 04364 - 223132, 223360</p>
     </div>
     </div>
-
 
     <div class="section-title">PassBook</div>
 

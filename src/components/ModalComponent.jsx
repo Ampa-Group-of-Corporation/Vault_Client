@@ -103,6 +103,9 @@ const ModalComponent = ({
   const dividendForm = useDividendForm({
     onClose,
     selectedData,
+    applications,
+    onSubmit,
+    dropDownData
   });
   const chargeForm = useChargeForm({
     onClose,

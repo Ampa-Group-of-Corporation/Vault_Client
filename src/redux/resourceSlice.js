@@ -5,7 +5,7 @@ import { errorService } from "../services/errorService";
 
 function buildQueryParams(params, order = []) {
   const filteredParams = Object.entries(params).filter(
-    ([_, value]) => value !== null && value !== undefined
+    ([_, value]) => value !== null && value !== undefined,
   );
 
   const sortedParams = filteredParams.sort(([keyA], [keyB]) => {
@@ -22,7 +22,7 @@ function buildQueryParams(params, order = []) {
   return sortedParams
     .map(
       ([key, value]) =>
-        `${encodeURIComponent(key)}=${encodeURIComponent(value)}`
+        `${encodeURIComponent(key)}=${encodeURIComponent(value)}`,
     )
     .join("&");
 }
@@ -76,7 +76,7 @@ export const fetchDynamicResource = createAsyncThunk(
     } catch (error) {
       return rejectWithValue(error.message);
     }
-  }
+  },
 );
 
 export const createDynamicResource = createAsyncThunk(
@@ -95,7 +95,9 @@ export const createDynamicResource = createAsyncThunk(
         order,
         errorMessage
       });
-      Helpers.notifySuccess(response?.data?.message || response?.data);
+      Helpers.notifySuccess(
+        response?.data?.message || response?.data,
+      );
       return { resourceType, data: response };
     } catch (error) {
       console.log(error);
@@ -104,14 +106,14 @@ export const createDynamicResource = createAsyncThunk(
       );
       return rejectWithValue(error.message);
     }
-  }
+  },
 );
 
 export const updateDynamicResource = createAsyncThunk(
   "resource/updateDynamic",
   async (
     { resourceType, data, params, headers, successMessage, order },
-    { rejectWithValue }
+    { rejectWithValue },
   ) => {
     try {
       const response = await modifyResource({
@@ -123,25 +125,27 @@ export const updateDynamicResource = createAsyncThunk(
         order,
       });
       Helpers.notifySuccess(
-        successMessage || response?.data?.message || "Resource updated successfully"
+        successMessage ||
+          response?.data?.message ||
+          "Resource updated successfully",
       );
       return { resourceType, data: response };
     } catch (error) {
       Helpers.notifyError(
         error?.response?.data?.message ||
           error.message ||
-          "Failed to update resource"
+          "Failed to update resource",
       );
       return rejectWithValue(error.message);
     }
-  }
+  },
 );
 
 export const deleteDynamicResource = createAsyncThunk(
   "resource/deleteDynamic",
   async (
     { resourceType, params, headers, successMessage, order },
-    { rejectWithValue }
+    { rejectWithValue },
   ) => {
     try {
       const response = await modifyResource({
@@ -157,7 +161,7 @@ export const deleteDynamicResource = createAsyncThunk(
       Helpers.notifyError(error.message || "Failed to delete resource");
       return rejectWithValue(error.message);
     }
-  }
+  },
 );
 
 const initialState = {
@@ -235,7 +239,7 @@ const ResourceSlice = createSlice({
           state.resources[resourceType] = [];
         }
         const index = state.resources[resourceType].findIndex(
-          (item) => item.id === data.id
+          (item) => item.id === data.id,
         );
         if (index !== -1) {
           state.resources[resourceType][index] = data;
@@ -261,7 +265,7 @@ const ResourceSlice = createSlice({
         state.loading = false;
         if (state.resources[resourceType]) {
           state.resources[resourceType] = state.resources[resourceType].filter(
-            (item) => item.id !== data.id
+            (item) => item.id !== data.id,
           );
         }
         state.globalStore[resourceType] = state.resources[resourceType];

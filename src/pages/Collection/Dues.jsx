@@ -86,7 +86,7 @@ export default function Dues() {
 
   const getAllCheques = useSelector((state) =>
     getResourceCode(state, "getAllChequePayments"),
-  );
+  );  
 
   const getBrancheList = useSelector((state) =>
     getResourceCode(state, "getAllBranches"),
@@ -413,7 +413,7 @@ export default function Dues() {
     },
   ];
   const commonCharges = [
-    ...latestListHead,
+    // ...latestListHead,
     { id: 2, head: "chit_id" },
     { id: 3, head: "lot_no" },
     { id: 4, head: "applicant_id" },
@@ -523,12 +523,7 @@ export default function Dues() {
   const filteredCheques = getAllCheques?.data?.brs?.filter(
     (item) => item.cheque_status === "Bounced",
   );
-  // const createPayments = paymentCharges?.data?.filter(
-  //   (item) =>
-  //     item.payment_charge_status === "Property Advocate Charges Created" ||
-  //     item.payment_charge_status === "Incidental Charges Created",
-  // );
-  const createPayments = paymentCharges?.data?.flatMap((item) => {
+  const createPayments = (paymentCharges?.data ?? [])?.flatMap((item) => {
     const rows = [];
 
     if (item?.incidental_charge_value) {
@@ -566,15 +561,15 @@ export default function Dues() {
       item.indiv_charge_status === "Notice Charge Created" ||
       item.indiv_charge_status === "Suit Charge Created",
   );
-
-   const incidentalData = createPayments
+  
+  const incidentalData = createPayments
     ?.filter((item) => item?.incidental_charge_value)
     ?.map((item) => ({
       ...item,
       charge_data: item.incidental_charge_value,
       charge_type: "Incidental Charges",
     }));
- 
+
   const advocateData = createPayments
     ?.filter((item) => item?.property_advocate_charge_value)
     ?.map((item) => ({
