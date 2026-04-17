@@ -6,7 +6,9 @@ import TextAreaComponent from "../TextAreaComponent";
 import FileUpload from "../FileUpload";
 import { useRef, useState } from "react";
 import { FilePreview } from "../FilePreviewService";
+import DateComponent from "../DateComponent";
 import LocalDatabase from "../../utills/LocalDatabase";
+import ModalComponent from "../ModalComponent";
 
 const SuitRemovalForm = ({
   values,
@@ -20,16 +22,26 @@ const SuitRemovalForm = ({
   removalData,
   errors,
   onFileChange,
+  onFinalApprove,
+  bankDetails,
+  update,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [isPay, setIsPay] = useState(false);
   const containerRef = useRef();
 
   const handlePreview = () => {
     setIsOpen(true);
   };
-
+  const handleOpenPay = () => {
+    setIsPay(true);
+  };
   const handleOnSubmit = () => {
-    onSubmit();
+    if (role === "Senior Manager-Development") {
+      onFinalApprove(values?.removal_date);
+    } else {
+      onSubmit();
+    }
     if (containerRef.current) {
       containerRef.current.scrollTo({
         top: containerRef.current.scrollHeight,
@@ -57,6 +69,12 @@ const SuitRemovalForm = ({
     return null;
   };
   const buttonText = getButtonText();
+  function removeId(str) {
+    return str.match(/\(([^)]+)\)/)?.[1];
+  }
+  const filteredRemovalData = removalData?.filter(
+    (item) => removeId(item.name) !== "MFC-00",
+  );
   return (
     <>
       <Box
@@ -73,6 +91,34 @@ const SuitRemovalForm = ({
         }}
       >
         <Grid container spacing={2}>
+          {selectedData?.removal_final_approval && (
+            <Grid
+              sx={{
+                display: "flex",
+                justifyContent: "flex-end",
+              }}
+              item
+              xl={12}
+              lg={12}
+              md={12}
+              sm={12}
+              xs={12}
+            >
+              <TouchButton
+                text={
+                  !selectedData?.settlement_status
+                    ? "Pay"
+                    : selectedData?.settlement_status === "Settlement Initiated"
+                      ? "Initiate Payment"
+                      : selectedData?.settlement_status ===
+                          "Settlement Approved"
+                        ? "Approve Payment"
+                        : "Complete Payment"
+                }
+                onClick={handleOpenPay}
+              />
+            </Grid>
+          )}
           <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
             <DropDown
               isSearch
@@ -91,7 +137,7 @@ const SuitRemovalForm = ({
               isSearch
               isLabel
               label={"Member Name"}
-              data={removalData}
+              data={filteredRemovalData}
               name={"full_name"}
               value={values.full_name || selectedData?.full_name}
               onChange={onChange}
@@ -171,7 +217,7 @@ const SuitRemovalForm = ({
                   isLabel
                   name={"latest_paid_insNo"}
                   value={
-                    values.latest_paid_insNo || selectedData?.latest_paid_insNo
+                    values.latest_paid_insNo || selectedData?.latest_paid_insNo || "-"
                   }
                   disabled
                 />
@@ -330,6 +376,17 @@ const SuitRemovalForm = ({
               }
             />
           </Grid>
+          {selectedData?.removal_first_approval && (
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <DateComponent
+                label={"Removal Date"}
+                size={"small"}
+                name={"removal_date"}
+                value={selectedData?.removal_date ?? values?.removal_date}
+                onChange={onChange}
+              />
+            </Grid>
+          )}
         </Grid>
       </Box>
       {Boolean(buttonText) && (
@@ -362,6 +419,21 @@ const SuitRemovalForm = ({
           </Box>
         </Grid>
       )}
+      <Box>
+        <ModalComponent
+          title={"Payment Form"}
+          open={isPay}
+          key={isPay ? "open" : "closed"}
+          onClose={() => setIsPay(false)}
+          selectedProp="PaymentEntryCreation"
+          selectedData={selectedData}
+          width={"650px"}
+          bankingList={bankDetails}
+          setShowForm={onCancel}
+          update={update}
+          role={role}
+        />
+      </Box>
     </>
   );
 };

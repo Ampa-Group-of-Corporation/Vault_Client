@@ -16,6 +16,7 @@ import {
   Box,
   Grid,
   useTheme,
+  Checkbox,
 } from "@mui/material";
 import Loader from "./loader/Loader";
 import DropDown from "./DropDown";
@@ -130,9 +131,6 @@ const TableComponent = ({
       date: { ...prev.date, [key]: value },
     }));
   };
-  const allFinalApprovals = checkBoxDisabled?.map((row) =>
-    row.installment_dues?.map((due) => due.ins_final_approval)
-  );
 
   const filteredRows =
     rows?.filter((row) => {
@@ -227,8 +225,8 @@ const TableComponent = ({
         sortConfig.key.toLowerCase() === "updatedat"
           ? "updatedAt"
           : sortConfig.key.toLowerCase() === "createdat"
-          ? "createdAt"
-          : sortConfig.key;
+            ? "createdAt"
+            : sortConfig.key;
 
       const valA = a[key];
       const valB = b[key];
@@ -256,6 +254,7 @@ const TableComponent = ({
       const bVal = valB ?? "";
       const isNumeric = !isNaN(aVal) && !isNaN(bVal);
       if (isNumeric) {
+        // return;
         return sortConfig.direction === "asc"
           ? Number(aVal) - Number(bVal)
           : Number(bVal) - Number(aVal);
@@ -269,7 +268,7 @@ const TableComponent = ({
 
   const paginatedRows = sortedFilteredRows.slice(
     (currentPage - 1) * rowsPerPage,
-    currentPage * rowsPerPage
+    currentPage * rowsPerPage,
   );
 
   const handleRowsPerPageChange = (event) => {
@@ -313,7 +312,7 @@ const TableComponent = ({
           return _id !== rowSNo;
         });
         setSelectedRowData((prevRowData) =>
-          prevRowData?.filter((row) => row[checkString] !== rowSNo)
+          prevRowData?.filter((row) => row[checkString] !== rowSNo),
         );
         return updatedSelected;
       } else {
@@ -322,6 +321,10 @@ const TableComponent = ({
       }
     });
   };
+
+  const allFinalApprovals = checkBoxDisabled?.map((row) => {
+    return row.installment_dues?.map((due) => due.ins_final_approval);
+  });
 
   return (
     <div style={{ width: "100%" }} className="table-pagenation">
@@ -499,11 +502,6 @@ const TableComponent = ({
                             >
                               {checkBox && (
                                 <CheckBoxComponent
-                                  // sx={{
-                                  //   color: "#fff",
-                                  //   position: "relative",
-                                  //   left: "1rem",
-                                  // }}
                                   style={{
                                     color:
                                       theme.palette.mode === "#f0f8ff"
@@ -607,9 +605,15 @@ const TableComponent = ({
                 {paginatedRows?.length > 0 ? (
                   paginatedRows?.map((row, rowIndex) => {
                     const isDisabled = row?.customer_type === "Management";
+                    const isDisabledAuction =
+                      row.installment_dues?.[0]?.ins_final_approval === false ||
+                      !row.installment_dues?.length ||
+                      getCheckboxProps?.(row)?.disabled;
+                    const participantKey = row?.participant_id;
+                    const rowKey = row?.participant_id || row?._id || rowIndex;
                     return (
                       <TableRow
-                        key={rowIndex}
+                        key={rowKey}
                         sx={{
                           "&:last-child td, &:last-child th": {
                             borderBottom: "0.5px solid rgb(255 255 255 / 50%)",
@@ -628,7 +632,7 @@ const TableComponent = ({
                       >
                         {heading?.map((e, cellIndex) => (
                           <TableCell
-                            key={cellIndex}
+                            key={e?.transform && participantKey ? `${rowKey}-${e.head}` : cellIndex}
                             size="small"
                             align="left"
                             onClick={onClick}
@@ -656,30 +660,30 @@ const TableComponent = ({
                                 }}
                               >
                                 {checkBox && (
-                                  <CheckBoxComponent
-                                    sx={{ color: "#fff" }}
-                                    // checked={
-                                    //   selected.includes(row[checkString])
-                                    //   // ||
-                                    //   // result.includes(row[checkString])
-                                    // }
+                                  <Checkbox
+                                    sx={{
+                                      color: "#fff",
+                                      "&.Mui-checked": {
+                                        color: "#fff",
+                                      },
+                                    }}
                                     checked={
-                                      getCheckboxProps
+                                      getCheckboxProps?.(row)?.checked !==
+                                      undefined
                                         ? getCheckboxProps(row).checked
-                                        : selected.includes(row[checkString])
+                                        : arr.includes(row[checkString]) ||
+                                          selected.includes(row[checkString])
                                     }
-                                    onChange={() =>
-                                      handleSelectRow(row, row[checkString])
-                                    }
+                                    onChange={() => {
+                                      if (!arr.includes(row[checkString])) {
+                                        handleSelectRow(row, row[checkString]);
+                                      }
+                                    }}
                                     onClick={(e) => e.stopPropagation()}
-                                    disabled={allFinalApprovals}
-                                    index={rowIndex}
+                                    disabled={isDisabledAuction}
+                                    disableRipple
                                   />
                                 )}
-                                <Typography sx={{ padding: "0.5rem" }}>
-                                  {row?.[Helpers.transform(e.head)] ||
-                                    rowIndex + 1}
-                                </Typography>
                               </div>
                             ) : Helpers.transform(e.head) === "status" ? (
                               <div
@@ -706,10 +710,10 @@ const TableComponent = ({
                                       row?.status === "Approved"
                                         ? "green"
                                         : row?.status === "Rejected"
-                                        ? "#cc0000"
-                                        : row?.status === "Pending"
-                                        ? "rgb(228, 187, 109)"
-                                        : null, // default color for undefined status
+                                          ? "#cc0000"
+                                          : row?.status === "Pending"
+                                            ? "rgb(228, 187, 109)"
+                                            : null, // default color for undefined status
                                   }}
                                 />
                                 <Typography
@@ -724,6 +728,8 @@ const TableComponent = ({
                                   {row?.status ?? null}{" "}
                                 </Typography>
                               </div>
+                            ) : e?.transform && participantKey ? (
+                              e.transform(row, rowIndex)
                             ) : e?.transform ? (
                               e?.transform(row[e.head], rowIndex)
                             ) : (

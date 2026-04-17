@@ -58,7 +58,7 @@ const installmentDues = [
     head: "ins_due_date",
     change: () => "Paid Date",
     transform: (e) => {
-      return moment(e).utc().format("DD-MM-YYYY");
+      return moment(e).format("DD-MM-YYYY");
     },
   },
   { id: 4, head: "ins_due" },
@@ -113,6 +113,7 @@ const nominee_relationship = [
   { id: 22, name: "Proprietor" },
   { id: 23, name: "Proprietrix" },
 ];
+
 const suretyDataType = [
   { id: 1, name: "Surety To" },
   { id: 2, name: "Surety From" },
@@ -196,7 +197,9 @@ const personalSurety = [
 const employeeRights = [
   { id: 1, name: "first_approval" },
   { id: 2, name: "final_approval" },
-  { id: 3, name: "no_rights" },
+  { id: 3, name: "read_and_write" },
+  { id: 4, name: "no_rights" },
+  { id: 5, name: "all" },
 ];
 
 const source_income = [
@@ -239,6 +242,7 @@ const paymentMode = [
 const chargeTypes = [
   { id: 1, name: "Application Fees" },
   { id: 2, name: "Transfer Fees" },
+  { id: 3, name: "Application-Transfer charges" },
   { id: 3, name: "Bank Charges" },
   { id: 4, name: "Document Charges" },
   { id: 5, name: "Notice Charges" },
@@ -274,7 +278,7 @@ const heading = [
     head: "tax_announcement_date",
     change: () => "Tax Announcement",
     transform: (e) => {
-      return moment(e).utc().format("DD-MM-YYYY");
+      return moment(e).format("DD-MM-YYYY");
     },
   },
   { id: 2, head: "group_fee_amt" },
@@ -336,9 +340,6 @@ const development = [
   "General Manager-Development",
   "Assistant Manager-Development",
   "Associates-Development",
-  "general_manager",
-  "senior_manager",
-  "manager",
 ];
 
 const individual = ["Senior Manager-Individual", "General Manager-Individual"];
@@ -403,13 +404,12 @@ const empheadings = [
   { id: 3, head: "email" },
   { id: 5, head: "mobile_no" },
   { id: 6, head: "department" },
-  { id: 7, head: "designation" },
   { id: 8, head: "emp_role" },
   {
     id: 9,
     head: "date_of_joining",
     transform: (e) => {
-      return moment(e).utc().format("DD-MM-YYYY");
+      return moment(e).format("DD-MM-YYYY");
     },
   },
 ];
@@ -565,12 +565,9 @@ const removalCreation = [
   { id: 4, head: "full_name" },
   {
     id: 5,
-    head: "createdAt",
-    change: (e) => {
-      return (e.createdAt = "Removal Date");
-    },
+    head: "removal_date",
     transform: (e) => {
-      return moment(e).utc().format("DD-MM-YYYY");
+      return moment(e).format("DD-MM-YYYY");
     },
   },
   { id: 6, head: "duration" },
@@ -1013,14 +1010,15 @@ const allState = [
   { id: 18, name: "Nagaland" },
   { id: 19, name: "Odisha" },
   { id: 20, name: "Punjab" },
-  { id: 21, name: "Rajasthan" },
-  { id: 22, name: "Sikkim" },
-  { id: 23, name: "Tamil Nadu" },
-  { id: 24, name: "Telangana" },
-  { id: 25, name: "Tripura" },
-  { id: 26, name: "Uttar Pradesh" },
-  { id: 27, name: "Uttarakhand" },
-  { id: 28, name: "West Bengal" },
+  { id: 21, name: "Puducherry" },
+  { id: 22, name: "Rajasthan" },
+  { id: 23, name: "Sikkim" },
+  { id: 24, name: "Tamil Nadu" },
+  { id: 25, name: "Telangana" },
+  { id: 26, name: "Tripura" },
+  { id: 27, name: "Uttar Pradesh" },
+  { id: 28, name: "Uttarakhand" },
+  { id: 29, name: "West Bengal" },
 ];
 
 const checkStatus = [

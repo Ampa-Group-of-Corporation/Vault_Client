@@ -5,20 +5,29 @@ import {
   updateDynamicResource,
 } from "../../redux/resourceSlice";
 import Helpers from "../../utills/Helpers";
+import { toast } from "react-toastify";
 
-export function useBRSForm({ onClose, selectedData, role, onPrint }) {
+export function useBRSForm({
+  onClose,
+  selectedData,
+  role,
+  onPrint,
+  applications,
+  rocNum,
+}) {
   const initialChequeDetails = {
-    chequeStatus: selectedData?.payment_type?.cheque_status || "",
+    chequeStatus: selectedData?.cheque_status || "",
     brsCharge: "",
     bouncedReason: "",
     otherReason: "",
     chequeReturnDate: "",
-    ...(selectedData?.payment_type?.cheque_status === "Bounced" && {
+    ...(selectedData?.cheque_status === "Bounced" && {
       collected_date: "",
     }),
     mode_of_payment: "",
     deposit_bank: "",
     source_bank: "",
+    linked_receipt_no: "",
     "cheque-trans_no": "",
     "cheque-trans_date": "",
   };
@@ -43,7 +52,20 @@ export function useBRSForm({ onClose, selectedData, role, onPrint }) {
     }));
   };
 
+  const applicantId = applications?.find(
+    (item) =>
+      item.chit_id === selectedData?.chit_id &&
+      item.lot_no === selectedData?.lot_no,
+  )?.applicant_id;
+
+  const receipts = selectedData?.receipt_no;
+  const getLastReceipt = receipts?.at(-1);
+
   const handleUpdateCheques = async () => {
+    if (chequeValues?.chequeStatus.toLowerCase() === "realized") {
+      toast.info(`Kindly change the Cheque Status to "Bounced"`);
+      return;
+    }
     const payload = {
       cheque_status: chequeValues?.chequeStatus,
       brs_charge: Number(chequeValues?.brsCharge) || 0,
@@ -74,22 +96,23 @@ export function useBRSForm({ onClose, selectedData, role, onPrint }) {
       setErrorValidation(errorValidation);
       return;
     }
+
     try {
       const response = await dispatch(
         updateDynamicResource({
           resourceType: "updateBrsCharge",
           params: {
-            applicant_id: selectedData?.applicant_id,
-            receipt_no: selectedData?.receipt_no,
+            applicant_id: applicantId,
+            receipt_no: getLastReceipt,
           },
           data: payload,
-        })
+        }),
       );
       if (response?.payload.data.status === 200) {
         await dispatch(
           fetchDynamicResource({
             resourceType: "getAllChequePayments",
-          })
+          }),
         );
         onClose();
       }
@@ -97,6 +120,7 @@ export function useBRSForm({ onClose, selectedData, role, onPrint }) {
       console.log(e, "Something went Wrong");
     }
   };
+
   const handleClearCheque = async () => {
     const { isValid, errorValidation } = Helpers.validateAllFields({
       collected_date: chequeValues?.collected_date,
@@ -117,6 +141,7 @@ export function useBRSForm({ onClose, selectedData, role, onPrint }) {
     const payload = {
       collected_date: chequeValues?.collected_date,
       mode_of_payment: chequeValues?.mode_of_payment,
+      linked_receipt_no: chequeValues.linked_receipt_no,
       ...(chequeValues?.mode_of_payment !== "Cash" && {
         payment_type: {
           payment_details: {
@@ -135,16 +160,18 @@ export function useBRSForm({ onClose, selectedData, role, onPrint }) {
         updateDynamicResource({
           resourceType: "collectBrsCharge",
           params: {
-            applicant_id: selectedData?.applicant_id,
+            applicant_id: applicantId,
             receipt_no: selectedData?.receipt_no,
           },
           data: payload,
-        })
+        }),
       );
       if (response?.payload.data.status === 200) {
-        await fetchDynamicResource({
-          resourceType: "getAllChequePayments",
-        });
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getAllChequePayments",
+          }),
+        );
         onClose();
       }
     } catch (e) {
@@ -152,10 +179,7 @@ export function useBRSForm({ onClose, selectedData, role, onPrint }) {
     }
   };
   const approveCheque = async () => {
-    if (
-      !selectedData?.applicant_id &&
-      !selectedData?.payment_type?.linked_receipt_no
-    ) {
+    if (!applicantId && !selectedData?.linked_receipt_no) {
       Helpers.notifyError("Missing applicant ID or linked receipt number");
       return;
     }
@@ -167,17 +191,18 @@ export function useBRSForm({ onClose, selectedData, role, onPrint }) {
         updateDynamicResource({
           resourceType: "approveBrsCharge",
           params: {
-            linked_receipt_no:
-              selectedData?.payment_type?.linked_receipt_no,
-            applicant_id: selectedData?.applicant_id,
+            linked_receipt_no: selectedData?.linked_receipt_no,
+            applicant_id: applicantId,
           },
           data: payload,
-        })
+        }),
       );
       if (response?.payload.data.status === 200) {
-        await fetchDynamicResource({
-          resourceType: "getAllChequePayments",
-        });
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getAllChequePayments",
+          }),
+        );
         onClose();
       }
     } catch (e) {
@@ -191,7 +216,9 @@ export function useBRSForm({ onClose, selectedData, role, onPrint }) {
     onClose();
   };
   const chequeStatus = (
-    selectedData?.payment_type?.cheque_status || ""
+    selectedData?.cheque_status ||
+    selectedData?.payment_type?.cheque_status ||
+    ""
   ).toLowerCase();
   const isIndividual = role === "Senior Manager-Individual";
   const isBM = role === "Branch Manager-Collection";
@@ -201,29 +228,31 @@ export function useBRSForm({ onClose, selectedData, role, onPrint }) {
   let handleSubmit =
     chequeStatus === "realized" && canAct
       ? handleUpdateCheques
-      : isIndividual &&
-        selectedData?.payment_type?.is_brs_collected
-      ? approveCheque
-      : chequeStatus === "bounced" && canAct
-      ? handleClearCheque
-      : chequeStatus !== "realized"
-      ? () => onPrint(selectedData, { type: "brs charge" })
-      : null;
+      : isIndividual && selectedData?.is_brs_collected
+        ? approveCheque
+        : chequeStatus === "bounced" && canAct
+          ? handleClearCheque
+          : chequeStatus !== "realized"
+            ? () =>
+                onPrint(selectedData, {
+                  type: "brs charge",
+                  roc_no: rocNum.roc_no,
+                  branch: rocNum.branch,
+                })
+            : null;
 
   let actionLabel =
     chequeStatus === "realized" && canAct
       ? "Update"
-      : chequeStatus === "bounced" &&
-        canAct &&
-        !selectedData?.payment_type?.is_brs_collected
-      ? "Collect"
-      : isIndividual &&
-        selectedData?.payment_type?.is_brs_collected &&
-        !selectedData?.payment_type?.brs_charge_approval
-      ? "Approve"
-      : chequeStatus !== "realized"
-      ? "Print"
-      : null;
+      : chequeStatus === "bounced" && canAct && !selectedData?.is_brs_collected
+        ? "Collect"
+        : isIndividual &&
+            selectedData?.is_brs_collected &&
+            !selectedData?.brs_charge_approval
+          ? "Approve"
+          : chequeStatus !== "realized"
+            ? "Print"
+            : null;
 
   return {
     chequeValues,

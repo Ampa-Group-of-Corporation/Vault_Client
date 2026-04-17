@@ -25,7 +25,15 @@ function BRSForm({
   selectedBranch,
   errors,
   print,
+  bankDetails,
 }) {
+  const branchName = selectedBranch?.find(
+    (item) =>
+      item.chit_id === selectedData?.chit_id &&
+      item.lot_no === selectedData?.lot_no,
+  )?.branch;
+
+  console.log(selectedData, "selectedData-=-=-");
   return (
     <>
       <Box
@@ -55,7 +63,7 @@ function BRSForm({
               isLabel
               label={"Branch"}
               size={"small"}
-              value={selectedBranch}
+              value={branchName}
               disabled
             />
           </Grid>
@@ -86,12 +94,26 @@ function BRSForm({
               disabled
             />
           </Grid>
+          {!selectedData?.charge_type && (
+            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+              <InputComponent
+                isLabel
+                label={"Ins No"}
+                size={"small"}
+                value={String(selectedData?.ins_no) || "-"}
+                disabled
+              />
+            </Grid>
+          )}
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <InputComponent
               isLabel
               label={"Amount"}
               size={"small"}
-              value={selectedData?.charge_amount || selectedData?.ins_due}
+              value={
+                selectedData?.ins_due ||
+                selectedData?.amount_paid
+              }
               disabled
             />
           </Grid>
@@ -100,7 +122,10 @@ function BRSForm({
               isLabel
               label={"Cheque Number"}
               size={"small"}
-              value={selectedData?.payment_type?.["cheque-trans_no"]}
+              value={
+                selectedData?.["cheque-trans_no"] ||
+                selectedData?.payment_type?.["cheque-trans_no"]
+              }
               disabled
             />
           </Grid>
@@ -109,7 +134,10 @@ function BRSForm({
               isLabel
               label={"Deposit Bank"}
               size={"small"}
-              value={selectedData?.payment_type?.deposit_bank}
+              value={
+                selectedData?.deposit_bank ||
+                selectedData?.payment_type?.deposit_bank
+              }
               disabled
             />
           </Grid>
@@ -154,7 +182,9 @@ function BRSForm({
                   size={"small"}
                   name={"brsCharge"}
                   value={
-                    values?.brsCharge || selectedData?.payment_type?.brs_charge
+                    values?.brsCharge ||
+                    selectedData?.payment_type?.brs_charge ||
+                    selectedData?.brs_charge
                   }
                   onChange={onChange}
                   number
@@ -170,7 +200,8 @@ function BRSForm({
                   data={bouncedReasonList}
                   value={
                     values?.bouncedReason ||
-                    selectedData?.payment_type?.bounced_reason
+                    selectedData?.payment_type?.bounced_reason ||
+                    selectedData?.bounced_reason
                   }
                   onChange={onChange}
                   error={errors.bouncedReason}
@@ -188,7 +219,8 @@ function BRSForm({
                     name={"otherReason"}
                     value={
                       values?.otherReason ||
-                      selectedData?.payment_type?.other_reason
+                      selectedData?.payment_type?.other_reason ||
+                      selectedData?.other_reason
                     }
                     onChange={onChange}
                     letter
@@ -205,7 +237,8 @@ function BRSForm({
                   name={"chequeReturnDate"}
                   value={
                     values?.chequeReturnDate ||
-                    selectedData?.payment_type?.cheque_return_date
+                    selectedData?.payment_type?.cheque_return_date ||
+                    selectedData?.cheque_return_date
                   }
                   onChange={onChange}
                 />
@@ -225,9 +258,29 @@ function BRSForm({
                   </span>
                 )}
               </Grid>
-              {(selectedData?.payment_type?.cheque_status === "Bounced" ||
-                selectedData?.payment_type?.cheque_status === "Cleared") && (
+              {["Bounced", "Cleared"].includes(
+                selectedData?.payment_type?.cheque_status ||
+                  selectedData?.cheque_status,
+              ) && (
                 <>
+                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                    <InputComponent
+                      isLabel
+                      label={"Receipt Number"}
+                      size={"small"}
+                      name={"linked_receipt_no"}
+                      value={
+                        values?.linked_receipt_no ||
+                        selectedData?.payment_type?.linked_receipt_no ||
+                        selectedData?.linked_receipt_no
+                      }
+                      onChange={onChange}
+                      errorMessage={
+                        errors.linked_receipt_no &&
+                        "Linked Receipt Number is Required*"
+                      }
+                    />
+                  </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <DropDown
                       label="Mode Of Type"
@@ -236,7 +289,8 @@ function BRSForm({
                       name="mode_of_payment"
                       value={
                         values.mode_of_payment ||
-                        selectedData?.payment_type?.payment_mode
+                        selectedData?.payment_type?.payment_mode ||
+                        selectedData?.payment_mode
                       }
                       onChange={onChange}
                       validationMessage={
@@ -248,7 +302,8 @@ function BRSForm({
                   </Grid>
                   {["Cheque", "NEFT", "Client Transfer"].includes(
                     values.mode_of_payment ||
-                      selectedData?.payment_type?.payment_mode,
+                      selectedData?.payment_type?.payment_mode ||
+                      selectedData?.payment_mode,
                   ) && (
                     <>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -256,12 +311,13 @@ function BRSForm({
                           label="Deposit Bank"
                           isLabel
                           isSearch
-                          data={LocalDatabase.depositBank}
+                          data={bankDetails}
                           name={"deposit_bank"}
                           value={
                             values.deposit_bank ||
                             selectedData?.payment_type?.payment_details
-                              ?.deposit_bank
+                              ?.deposit_bank ||
+                            selectedData?.payment_details?.deposit_bank
                           }
                           onChange={onChange}
                           error={errors.deposit_bank}
@@ -270,7 +326,11 @@ function BRSForm({
                           }
                         />
                       </Grid>
-                      {values.mode_of_payment === "Cheque" && (
+                      {["Cheque"].includes(
+                        values.mode_of_payment ||
+                          selectedData?.payment_type?.payment_mode ||
+                          selectedData?.payment_mode,
+                      ) && (
                         <>
                           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                             <InputComponent
@@ -280,7 +340,8 @@ function BRSForm({
                               value={
                                 values.source_bank ||
                                 selectedData?.payment_type?.payment_details
-                                  ?.source_bank
+                                  ?.source_bank ||
+                                selectedData?.payment_details?.source_bank
                               }
                               size="small"
                               onChange={onChange}
@@ -301,7 +362,8 @@ function BRSForm({
                             values["cheque-trans_no"] ||
                             selectedData?.payment_type?.payment_details?.[
                               "cheque_trans_no"
-                            ]
+                            ] ||
+                            selectedData?.payment_details?.["cheque-trans_no"]
                           }
                           size="small"
                           onChange={onChange}
@@ -319,7 +381,8 @@ function BRSForm({
                             values["cheque-trans_date"] ||
                             selectedData?.payment_type?.payment_details?.[
                               "cheque_trans_date"
-                            ]
+                            ] ||
+                            selectedData?.payment_details?.["cheque-trans_date"]
                           }
                           onChange={onChange}
                         />{" "}
@@ -348,7 +411,8 @@ function BRSForm({
                       name={"collected_date"}
                       value={
                         values?.collected_date ||
-                        selectedData?.payment_type?.collected_date
+                        selectedData?.payment_type?.collected_date ||
+                        selectedData?.collected_date
                       }
                       onChange={onChange}
                     />

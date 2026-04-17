@@ -23,7 +23,7 @@ const AttributeForm = ({
   onUpdateAttribute,
   label,
 }) => {
-  console.log(update,"u[daye");
+  const filteredEmptys = dropDownData?.filter((item) => item.name !== "NULL" || !item.name)
   return (
     <Box
       sx={{
@@ -115,7 +115,7 @@ const AttributeForm = ({
                 isLabel
                 isSearch
                 label={`${label}`}
-                data={dropDownData}
+                data={filteredEmptys}
                 value={onUpdateInputField}
                 onChange={onSelectBranch}
               />
@@ -138,7 +138,7 @@ const AttributeForm = ({
               isLabel
               isSearch
               label={`${label}`}
-              data={dropDownData}
+              data={filteredEmptys}
               value={onUpdateInputField}
               onChange={onSelectBranch}
             />

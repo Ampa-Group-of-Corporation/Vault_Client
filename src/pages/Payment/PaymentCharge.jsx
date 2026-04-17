@@ -37,18 +37,18 @@ export default function PaymentCharge() {
   const gridRef = useRef();
 
   const paymentCharges = useSelector((state) =>
-    getResourceCode(state, "getAllPaymentCharges")
+    getResourceCode(state, "getAllPaymentCharges"),
   );
   const getAllChits = useSelector((state) =>
-    getResourceCode(state, "getAllChits")
+    getResourceCode(state, "getAllChits"),
   );
 
   const application = useSelector((state) =>
-    getResourceCode(state, "getAllApplications")
+    getResourceCode(state, "getAllApplications"),
   );
 
   const winnerList = useSelector((state) =>
-    getResourceCode(state, "allAuctionWinnerDetails")
+    getResourceCode(state, "allAuctionWinnerDetails"),
   );
 
   const dispatch = useDispatch();
@@ -120,7 +120,7 @@ export default function PaymentCharge() {
   useEffect(() => {
     if (!winnerList) {
       dispatch(
-        fetchDynamicResource({ resourceType: "allAuctionWinnerDetails" })
+        fetchDynamicResource({ resourceType: "allAuctionWinnerDetails" }),
       );
     }
   }, [dispatch, winnerList]);
@@ -134,7 +134,7 @@ export default function PaymentCharge() {
   const winnerChitsList = useMemo(() => {
     if (!getAllChits || !winnerList) return [];
     return getAllChits?.filter((chit) =>
-      winnerList?.some((winner) => winner.chit_id === chit.name)
+      winnerList?.some((winner) => winner.chit_id === chit.name),
     );
   }, [getAllChits, winnerList]);
 
@@ -160,19 +160,59 @@ export default function PaymentCharge() {
     { id: 2, head: "receipt_no" },
     { id: 3, head: "lot_no" },
     { id: 4, head: "full_name" },
-    {
-      id: 5,
-      head: "charge_values",
-      transform: (e) => {
-        const JsonToParse = JSON.parse(e);
-        return JsonToParse?.total_amt;
-      },
-    },
     { id: 6, head: "charge_type" },
     { id: 7, head: "payment_charge_status", change: () => "Status" },
+    {
+      id: 8,
+      head: "charge_created_date",
+      transform: (e) => {
+        return moment(e).format("DD-MM-YYYY");
+      },
+    },
   ];
 
-  const paymentChargeList = paymentCharges?.data;
+  // const paymentChargeList =
+  //   paymentCharges?.data?.filter((item) => item.charge_type) || [];
+  // const applicationChitMatch = paymentChargeList?.filter((e) => {
+  //   const chitIdMatch = filterState?.filteredall
+  //     ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
+  //     : true;
+
+  //   const filterdName = filterState?.searchFilter
+  //     ? e.full_name?.toLowerCase().includes(filterState.searchFilter)
+  //     : true;
+
+  //   return chitIdMatch && filterdName;
+  // });
+
+  const paymentChargeList =
+    paymentCharges?.data?.flatMap((item) => {
+      const rows = [];
+
+      // ✅ Incidental Charge
+      if (item?.incidental_charge_value) {
+        console.log(item.payment_charge_status, "chrages status....");
+        rows.push({
+          ...item,
+          charge_type: item.incidental_charge_value.charge_type,
+          payment_charge_status: item.incidental_charge_value.payment_charge_status,
+          type: "incidental",
+          charge_created_date: item.incidental_charge_value.charge_created_date,
+        });
+      }
+      if (item?.property_advocate_charge_value) {
+        rows.push({
+          ...item,
+          charge_type: item.property_advocate_charge_value.charge_type,
+          payment_charge_status: item.property_advocate_charge_value.payment_charge_status,
+          type: "advocate",
+          charge_created_date:
+            item.property_advocate_charge_value.charge_created_date,
+        });
+      }
+
+      return rows;
+    }) || [];
   const applicationChitMatch = paymentChargeList?.filter((e) => {
     const chitIdMatch = filterState?.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())

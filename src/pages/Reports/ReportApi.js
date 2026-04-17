@@ -13,13 +13,18 @@ import { generateAuctionPerformance } from "./AuctionPerformance.js";
 import generateSubscriberAddressList from "./SubscribersAddressList.js";
 // import { dummyIndividualLedgerResponse } from "./dummyIndividualLedgerData.js";
 import { ledgerReceiptPDF } from "../../utills/templates/ledgerReceipt.js";
+import { generateOrdinaryTenderAuction } from "./OrdinaryTenderAuction.js";
+import html2pdf from "html2pdf.js";
+import { generateIndividualLedgerExcel } from "./IndividualLedgerExcel.js";
+import { generateOrdinaryTenderAuctionExcel } from "./OrdinaryTenderAuctionExcel.js";
+import { generatePassbookExcel } from "./PassbookExcel.js";
 
 class ReportAPI {
   static async generateReport(
     subModule,
     reportValue,
     formData,
-    exportType = "PDF"
+    exportType = "PDF",
   ) {
     try {
       if (subModule === "Development") {
@@ -29,7 +34,7 @@ class ReportAPI {
         if (reportValue === "Individual Canvasser List") {
           return await this.generateIndividualCanvasserReport(
             formData,
-            exportType
+            exportType,
           );
         }
         if (reportValue === "Arrear Member List") {
@@ -47,13 +52,13 @@ class ReportAPI {
         if (reportValue === "Subscribers Address List") {
           return await this.generateSubscribersAddressListReport(
             formData,
-            exportType
+            exportType,
           );
         }
         if (reportValue === "Future Closed Group Summery") {
           return await this.generatedFutureClosedGroupReport(
             formData,
-            exportType
+            exportType,
           );
         }
       }
@@ -65,7 +70,7 @@ class ReportAPI {
         if (reportValue === "Individual ledger") {
           return await this.generateIndividualLedgerReport(
             formData,
-            exportType
+            exportType,
           );
         }
       }
@@ -73,7 +78,13 @@ class ReportAPI {
         if (reportValue === "Auction Performance Report") {
           return await this.generateAuctionPerformanceReport(
             formData,
-            exportType
+            exportType,
+          );
+        }
+        if (reportValue === "Ordinary Tender Auction") {
+          return await this.generateOrdinaryTenderAuctionReport(
+            formData,
+            exportType,
           );
         }
       }
@@ -104,7 +115,7 @@ class ReportAPI {
         this.getFilenameFromResponse(response) ||
         `${reportValue.replace(
           /\s+/g,
-          "_"
+          "_",
         )}_${Date.now()}.${exportType.toLowerCase()}`;
 
       this.downloadFile(blob, filename);
@@ -244,7 +255,7 @@ class ReportAPI {
       if (exportType === "PDF") {
         const htmlContent = generateArrearsMembersTemplate(
           jsonData.data,
-          formData
+          formData,
         );
 
         const printWindow = window.open("", "_blank");
@@ -320,7 +331,7 @@ class ReportAPI {
     try {
       if (!formData.from_date || !formData.to_date) {
         throw new Error(
-          "From Date and To Date are required for Canvasser Report"
+          "From Date and To Date are required for Canvasser Report",
         );
       }
 
@@ -592,7 +603,7 @@ class ReportAPI {
         const date = fmt(formData.date).replace(/\//g, "-");
         const branch = (formData.branch || "Mayiladuturai_Head_Office").replace(
           /\s+/g,
-          "_"
+          "_",
         );
         const filename = `Future_Closed_Group_Report_${branch}_${date}.pdf`;
 
@@ -620,7 +631,7 @@ class ReportAPI {
         // Add title tag for PDF filename suggestion
         const htmlWithTitle = html.replace(
           "<head>",
-          `<head><title>${filename}</title>`
+          `<head><title>${filename}</title>`,
         );
 
         iframeDoc.open();
@@ -668,8 +679,8 @@ class ReportAPI {
       const data = Array.isArray(jsonData)
         ? jsonData
         : Array.isArray(jsonData.data)
-        ? jsonData.data
-        : [];
+          ? jsonData.data
+          : [];
       const groups = data.filter((it) => it && it.active_status === "Closed");
 
       if (!groups.length) {
@@ -708,7 +719,7 @@ class ReportAPI {
       return { success: true, filename };
     } catch (err) {
       throw new Error(
-        "Failed to generate Future Closed Group Excel: " + err.message
+        "Failed to generate Future Closed Group Excel: " + err.message,
       );
     }
   }
@@ -751,7 +762,7 @@ class ReportAPI {
 
         // Remove any existing print iframe
         const existingIframe = document.getElementById(
-          "print-iframe-individual"
+          "print-iframe-individual",
         );
         if (existingIframe) {
           existingIframe.remove();
@@ -775,7 +786,7 @@ class ReportAPI {
         // Add title tag for PDF filename suggestion
         const htmlWithTitle = html.replace(
           "<head>",
-          `<head><title>${filename}</title>`
+          `<head><title>${filename}</title>`,
         );
 
         iframeDoc.open();
@@ -856,7 +867,7 @@ class ReportAPI {
       const fmt = (d) => (d ? new Date(d).toISOString().split("T")[0] : "");
 
       const filename = `Individual_Canvasser_Report_${fmt(
-        formData.from_date
+        formData.from_date,
       )}_to_${fmt(formData.to_date)}.xlsx`;
 
       XLSX.writeFile(workbook, filename);
@@ -955,7 +966,7 @@ class ReportAPI {
       const fmt = (d) => (d ? new Date(d).toISOString().split("T")[0] : "");
 
       const filename = `Retention_List_${fmt(formData.from_date)}_to_${fmt(
-        formData.to_date
+        formData.to_date,
       )}.xlsx`;
       XLSX.writeFile(workbook, filename);
 
@@ -1004,7 +1015,7 @@ class ReportAPI {
       if (exportType === "XLS") {
         return await this.generateSubscriberAddressListExcel(
           json.data,
-          formData
+          formData,
         );
       }
     } catch (error) {
@@ -1052,7 +1063,7 @@ class ReportAPI {
       XLSX.utils.book_append_sheet(
         workbook,
         worksheet,
-        "Subscriber Address List"
+        "Subscriber Address List",
       );
 
       const filename = `Subscriber_Address_List_${formData.chit_id}.xlsx`;
@@ -1065,79 +1076,14 @@ class ReportAPI {
     }
   }
 
-  // static async generatePassbookReport(formData, exportType) {
-  //   try {
-  //     const baseUrl = getApiBaseUrl();
-
-  //     const params = new URLSearchParams({
-  //       applicant_id: formData.applicant_id,
-  //       chit_id: formData.chit_id,
-  //       export_type: exportType === "PDF" ? "pdf" : "excel",
-  //     });
-
-  //     const url = `${baseUrl}/chitStatementReport?${params.toString()}`;
-
-  //     const response = await fetch(url);
-  //     const json = await response.json();
-
-  //     if (!json?.data) {
-  //       alert("No data found");
-  //       return;
-  //     }
-
-  //     if (exportType === "PDF") {
-  //       const html = generatePassbookTemplate(json.data, formData);
-
-  //       const popup = window.open("", "_blank");
-  //       popup.document.write(html);
-  //       popup.document.close();
-
-  //       popup.onload = () => {
-  //         popup.focus();
-  //         setTimeout(() => popup.print(), 300);
-  //       };
-  //       return { success: true };
-  //     }
-
-  //     if (exportType === "XLS") {
-  //       return await this.generatePassbookExcel(json.data, formData);
-  //     }
-  //   } catch (error) {
-  //     console.error("Passbook Report Error:", error);
-  //   }
-  // }
-
-  // Remove the useSelector hook from the static method
-  // Instead, pass the applications data as a parameter
-
-  // Remove the useSelector hook from the static method
-  // Instead, pass the applications data as a parameter
-
-  static async generatePassbookReport(
-    formData,
-    exportType,
-    applications = null
-  ) {
+  static async generatePassbookReport(formData, exportType) {
+    const lot_no = formData.lot_no.split(" - ")[0] || "";
     try {
       const baseUrl = getApiBaseUrl();
 
-      if (!formData.applicant_id || !formData.chit_id) {
-        return {
-          success: false,
-          error: "Applicant ID and Chit ID are required",
-        };
-      }
-
-      let applicantId = formData.applicant_id;
-
-      if (applications && formData.applicant_id.includes(" - ")) {
-        applicantId = formData.applicant_id.split(" - ")[0].trim();
-      }
-
       const params = new URLSearchParams({
-        applicant_id: applicantId,
+        lot_no: lot_no,
         chit_id: formData.chit_id,
-        export_type: exportType === "PDF" ? "pdf" : "excel",
       });
 
       const url = `${baseUrl}/chitStatementReport?${params.toString()}`;
@@ -1162,7 +1108,7 @@ class ReportAPI {
       }
 
       if (exportType === "PDF") {
-        const html = generatePassbookTemplate(json.data, formData);
+        const html = await generatePassbookTemplate(json?.data, formData);
 
         if (!html) {
           return {
@@ -1198,35 +1144,20 @@ class ReportAPI {
           };
         }
       }
-
       if (exportType === "XLS") {
-        const result = await this.generatePassbookExcel(json.data, formData);
-
-        if (!result) {
-          return {
-            success: false,
-            error: "Failed to generate Excel file",
-          };
-        }
-
-        return result;
+        const xlsResult = await generatePassbookExcel(json.data, formData);
+        return { success: true, ...xlsResult };
       }
 
       return {
         success: false,
-        error: `Unsupported export type: ${exportType}`,
+        error: "Unsupported export type",
       };
     } catch (error) {
       console.error("Passbook Report Error:", error);
-
-      return {
-        success: false,
-        error:
-          error.message ||
-          "An unexpected error occurred while generating the report",
-      };
     }
   }
+
   static async generatePassbookExcel(data, formData) {
     const fmtDate = (d) => {
       if (!d) return "-";
@@ -1274,121 +1205,284 @@ class ReportAPI {
     }
   }
 
-  // static async generateIndividualLedgerReport(formData, exportType) {
-  //   try {
-  //     // ✅ USE DUMMY DATA
-  //     const json = dummyIndividualLedgerResponse;
-
-  //     if (!json?.data || json.data.length === 0) {
-  //       return {
-  //         success: false,
-  //         error: "No data found",
-  //       };
-  //     }
-
-  //     // ✅ Extract single ledger object
-  //     const ledgerData = json.data[0];
-
-  //     // ========== PDF EXPORT ==========
-  //     if (exportType === "PDF") {
-  //       const result = await ledgerReceiptPDF(ledgerData);
-
-  //       if (result.success) {
-  //         return {
-  //           success: true,
-  //           message: "PDF downloaded successfully",
-  //         };
-  //       } else {
-  //         return {
-  //           success: false,
-  //           error: result.error || "Failed to generate PDF",
-  //         };
-  //       }
-  //     }
-
-  //     // ========== EXCEL EXPORT ==========
-  //     if (exportType === "XLS") {
-  //       return await this.generateIndividualLedgerExcel(
-  //         ledgerData.transactions || [],
-  //         formData
-  //       );
-  //     }
-
-  //     return {
-  //       success: false,
-  //       error: "Unsupported export type",
-  //     };
-  //   } catch (error) {
-  //     console.error("Individual Ledger Report error:", error);
-  //     return {
-  //       success: false,
-  //       error: error.message || "Failed to generate report",
-  //     };
-  //   }
-  // }
-
-  static async generateIndividualLedgerExcel(transactions, formData) {
+  static async generateIndividualLedgerReport(
+    formData,
+    exportType,
+    applications = null,
+  ) {
+    const full_name = formData.lot_no.match(/\((.*?)\)/)?.[1] || "";
+    const lot_no = formData.lot_no.split(" - ")[0];
     try {
-      const fmtDate = (d) => {
-        if (!d) return "-";
-        try {
-          const dt = new Date(d);
-          if (isNaN(dt)) return d;
-          return dt.toLocaleDateString("en-GB");
-        } catch {
-          return d;
-        }
+      const baseUrl = getApiBaseUrl();
+
+      const params = new URLSearchParams();
+
+      params.append("chit_id", formData.chit_id);
+      params.append("lot_no", lot_no);
+      params.append("full_name", full_name);
+
+      const url = `${baseUrl}/individualLedger?${params.toString()}`;
+
+      const response = await fetch(url);
+      console.log(response, "response");
+      if (!response.ok) {
+        return {
+          success: false,
+          error: `Server error: ${response.status} ${response.statusText}`,
+        };
+      }
+
+      const json = await response.json();
+      if (!json || json.length === 0) {
+        return {
+          success: false,
+          error: "No data found for the selected criteria",
+        };
+      }
+
+      // let getSubData = json.Entry_section?.filter(
+      //   (data) =>
+      //     data.amount_type == "SUB" &&
+      //     data.ins_no !== 0 &&
+      //     data.ins_paid == "paid",
+      // ).sort((a, b) => a.ins_no - b.ins_no);
+      // let getDivData = json.Entry_section?.filter(
+      //   (data) => data.amount_type == "DIV",
+      // );
+      // let getPrizeData = json.Entry_section?.filter(
+      //   (data) => data.amount_type == "PRIZE AMOUNT PAID (MC to FD)",
+      // );
+
+      // let formatData = [];
+      // getSubData?.forEach((insData) => {
+      //   let checkDivIns = getDivData?.filter(
+      //     (data) => data.auction_no == insData.ins_no,
+      //   );
+      //   let checkPrizeData = getPrizeData?.filter(
+      //     (data) => data.auction_no == insData.ins_no,
+      //   );
+      //   formatData.push(insData);
+      //   if (checkDivIns?.length !== 0) {
+      //     formatData.push(checkDivIns[0]);
+      //   }
+      //   if (checkPrizeData?.length !== 0) {
+      //     formatData.push(checkPrizeData[0]);
+      //   }
+      // });
+      // json.Entry_section = formatData.map((txn) => ({
+      //   ...txn,
+      //   amount_type: (txn.amount_type || "")
+      //     .replace(
+      //       /PRIZE AMOUNT PAID \(MC to FD\)/gi,
+      //       "PRIZE AMOUNT<br>PAID<br>(MC to FD)",
+      //     )
+      //     .replace(/PRIZE AMOUNT PAID/gi, "PRIZE AMOUNT<br>PAID"),
+      // }));
+
+      const latestPaid =
+        json?.Main_section?.transfer?.latest_paid_insNo ||
+        json?.Main_section?.removal?.latest_paid_insNo;
+
+      const isSubsuiteMember = json?.Main_section?.application?.removal_by
+        ? json?.Main_section?.application?.removal_by.trim() !== ""
+        : false;
+
+      let updatedEntrySection =
+        latestPaid != null
+          ? json?.Entry_section?.filter(
+              (item) => Number(item.ins_no) <= Number(latestPaid),
+            )
+          : json?.Entry_section;
+
+      const transformByReceipt = (data) => {
+        const receiptMap = {};
+        const others = [];
+
+        data.forEach((item) => {
+          const receipt = Array.isArray(item.receipt_no)
+            ? item.receipt_no[0]
+            : item.receipt_no;
+
+          // ❌ skip invalid or unpaid
+          if (!receipt || receipt === "-" || item.ins_paid !== "paid") {
+            others.push(item);
+            return;
+          }
+
+          if (!receiptMap[receipt]) {
+            receiptMap[receipt] = {
+              items: [],
+            };
+          }
+
+          receiptMap[receipt].items.push(item);
+        });
+
+        const result = [];
+
+        Object.values(receiptMap).forEach((group) => {
+          const items = group.items;
+
+          // sort by ins_no
+          const sorted = items
+            .filter((i) => i.ins_no !== null)
+            .sort((a, b) => a.ins_no - b.ins_no);
+
+          if (sorted.length === 0) return;
+
+          const first = sorted[0];
+          const last = sorted[sorted.length - 1];
+
+          if (isSubsuiteMember) {
+            // ✅ same receipt_no group-ல max ins_no row-ஓட date எடுக்கிறோம்
+            const maxInsNoRow = sorted.reduce(
+              (max, item) =>
+                Number(item.ins_no) > Number(max.ins_no) ? item : max,
+              sorted[0],
+            );
+
+            result.push({
+              ...last,
+              ins_no:
+                sorted.length > 1
+                  ? `${first.ins_no}-${last.ins_no}` // ✅ 1-9 format
+                  : `${last.ins_no}`,
+              date: maxInsNoRow.date, // ✅ max ins_no row-ஓட date
+              ins_due: last.total || last.ins_due, // ✅ last row total
+              total: last.total || last.ins_due,
+            });
+          } else {
+            // ✅ normal case — existing logic
+            result.push({
+              ...last,
+              ins_no:
+                sorted.length > 1
+                  ? `${first.ins_no}-${last.ins_no}` // ✅ 1-9 format
+                  : `${last.ins_no}`,
+              ins_due: last.total || last.ins_due, // ✅ last row total
+              total: last.total || last.ins_due,
+            });
+          }
+        });
+
+        return [...result, ...others];
       };
 
-      const wsData = [
-        [
-          "Date",
-          "Installment No",
-          "Account",
-          "Amount Paid",
-          "Subscription",
-          "Dividend Due",
-          "Amount Received",
-          "Total",
-          "Receipt No",
-          "Date of Realisation",
-          "Day Book No",
-          "Remarks",
-        ],
-        ...transactions.map((txn) => [
-          fmtDate(txn.date),
-          txn.installmentNo || txn.no || "-",
-          txn.account || "-",
-          txn.amountPaid || txn.interest || "0",
-          txn.subscriptionAmount || txn.subscription || "0",
-          txn.dividendDue || txn.dividend || "0",
-          txn.amountReceivedBack || txn.received || "0",
-          txn.total || "0",
-          txn.receiptNo || txn.voucher || "-",
-          fmtDate(txn.dateOfRealisation || txn.date),
-          txn.dayBookNo || txn.balance || "-",
-          txn.remarks || "-",
-        ]),
-      ];
+      updatedEntrySection = isSubsuiteMember
+        ? transformByReceipt(updatedEntrySection)
+        : updatedEntrySection;
 
-      const sheet = XLSX.utils.aoa_to_sheet(wsData);
-      const book = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(book, sheet, "Individual Ledger");
-
-      XLSX.writeFile(
-        book,
-        `Individual_Ledger_${formData.chit_id}_${formData.applicant_id}.xlsx`
+      let getSubData = updatedEntrySection
+        ?.filter(
+          (data) =>
+            data.amount_type == "SUB" &&
+            data.ins_no !== 0 &&
+            data.ins_paid == "paid",
+        )
+        .sort((a, b) => a.ins_no - b.ins_no);
+      let getDivData = json.Entry_section?.filter(
+        (data) => data.amount_type == "DIV" && data.auction_no !== 0,
+      );
+      let getPrizeData = json.Entry_section?.filter(
+        (data) => data.amount_type == "PRIZE AMOUNT PAID (MC to FD)",
       );
 
-      return { success: true };
-    } catch (error) {
-      console.error("Excel generation error:", error);
+      let formatData = [];
+      getSubData?.forEach((insData) => {
+        let checkDivIns = getDivData?.filter(
+          (data) => data.auction_no == insData.ins_no,
+        );
+        let checkPrizeData = getPrizeData?.filter(
+          (data) => data.auction_no == insData.ins_no,
+        );
+        formatData.push(insData);
+        if (checkDivIns?.length !== 0) {
+          formatData.push(checkDivIns[0]);
+        }
+        if (checkPrizeData?.length !== 0) {
+          formatData.push(checkPrizeData[0]);
+        }
+      });
+      // json.Entry_section = formatData.map((txn) => ({
+      //   ...txn,
+      //   amount_type: (txn.amount_type || "")
+      //     .replace(
+      //       /PRIZE AMOUNT PAID \(MC to FD\)/gi,
+      //       "PRIZE AMOUNT <br/> PAID <br/> (MC to FD)",
+      //     )
+      //     .replace(/PRIZE AMOUNT PAID/gi, "PRIZE AMOUNT <br/> PAID"),
+      // }));
+
+      const sortedData = [...formatData].sort(
+        (a, b) => new Date(a.date) - new Date(b.date),
+      );
+
+      json.Entry_section = (sortedData || []).map((txn) => ({
+        ...txn,
+        amount_type: (txn.amount_type || "")
+          .replace(
+            /PRIZE AMOUNT PAID \(MC to FD\)/gi,
+            "PRIZE AMOUNT <br/> PAID <br/> (MC to FD)",
+          )
+          .replace(/PRIZE AMOUNT PAID/gi, "PRIZE AMOUNT <br/> PAID"),
+      }));
+
+      // ================= PDF EXPORT =================
+      if (exportType === "PDF") {
+        const result = await ledgerReceiptPDF(json, formData);
+
+        const htmlContent =
+          typeof result === "string" ? result : result?.html || "";
+
+        if (!htmlContent) {
+          console.error("PDF function returned:", result);
+          return {
+            success: true,
+            error: "Invalid PDF template",
+          };
+        }
+
+        const container = document.createElement("div");
+        container.style.position = "fixed";
+        container.style.left = "-9999px";
+        container.innerHTML = htmlContent;
+
+        document.body.appendChild(container);
+
+        const opt = {
+          margin: 5,
+          filename: `individualLedger_${formData.chit_id}_${formData.lot_no}.pdf`,
+          image: { type: "jpeg", quality: 1 },
+          html2canvas: { scale: 2 },
+          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+        };
+
+        await html2pdf().set(opt).from(container).save();
+
+        document.body.removeChild(container);
+
+        return {
+          success: true,
+          message: "PDF downloaded successfully",
+        };
+      }
+      // ================= EXCEL EXPORT =================
+      if (exportType === "XLS") {
+        return await generateIndividualLedgerExcel(json, formData);
+      }
       return {
         success: false,
-        error: error.message,
+        error: "Unsupported export type",
+      };
+    } catch (error) {
+      console.error("Individual Ledger Report error:", error);
+      return {
+        success: false,
+        error: error.message || "Failed to generate report",
       };
     }
   }
+
   static async generateAuctionPerformanceReport(formData, exportType) {
     try {
       const baseUrl = getApiBaseUrl();
@@ -1440,8 +1534,8 @@ class ReportAPI {
       const rows = Array.isArray(data)
         ? data
         : Array.isArray(data.data)
-        ? data.data
-        : [];
+          ? data.data
+          : [];
 
       const wsData = [
         [
@@ -1462,7 +1556,7 @@ class ReportAPI {
 
       const totalDividend = rows.reduce(
         (sum, r) => sum + Number(r.dividend_per_person || 0),
-        0
+        0,
       );
 
       wsData.push(["", "", "", "Total", totalDividend]);
@@ -1473,13 +1567,74 @@ class ReportAPI {
 
       XLSX.writeFile(
         book,
-        `AuctionPerformance_${formData.chit_id || "report"}.xlsx`
+        `AuctionPerformance_${formData.chit_id || "report"}.xlsx`,
       );
 
       return { success: true };
     } catch (err) {
       console.error("Excel Error:", err);
       return { success: false };
+    }
+  }
+
+  static async generateOrdinaryTenderAuctionReport(formData, exportType) {
+    try {
+      const baseUrl = getApiBaseUrl();
+
+      const params = new URLSearchParams({
+        chit_id: formData.chit_id,
+        auction_no: formData.auction_no,
+        export_type: exportType === "PDF" ? "pdf" : "excel",
+      });
+
+      const apiUrl = `${baseUrl}/regularAuctionReport?${params.toString()}`;
+      const response = await fetch(apiUrl);
+
+      if (!response.ok && response.status !== 304) {
+        return { success: false, error: `Server error: ${response.status}` };
+      }
+      const json = await response.json();
+
+      if (exportType === "PDF") {
+        const html = generateOrdinaryTenderAuction(json, formData);
+
+        return new Promise((resolve) => {
+          const iframe = document.createElement("iframe");
+          iframe.style.position = "fixed";
+          iframe.style.right = "0";
+          iframe.style.bottom = "0";
+          iframe.style.width = "0";
+          iframe.style.height = "0";
+          iframe.style.border = "none";
+
+          document.body.appendChild(iframe);
+
+          iframe.onload = () => {
+            try {
+              iframe.contentWindow.focus();
+              iframe.contentWindow.print();
+              setTimeout(() => {
+                document.body.removeChild(iframe);
+              }, 1000);
+
+              resolve({ success: true, type: "print" });
+            } catch (err) {
+              console.error("Print error:", err);
+              document.body.removeChild(iframe);
+              resolve({ success: false, error: err.message });
+            }
+          };
+
+          iframe.srcdoc = html;
+        });
+      }
+
+      if (exportType === "XLS") {
+        return await generateOrdinaryTenderAuctionExcel(json, formData);
+      }
+    } catch (error) {
+      console.error("Ordinary Tender Auction Report error:", error);
+      return { success: false, error: error.message };
     }
   }
 

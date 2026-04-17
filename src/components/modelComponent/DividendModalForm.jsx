@@ -6,6 +6,8 @@ import TextAreaComponent from "../TextAreaComponent";
 import DateComponent from "../DateComponent";
 import moment, { min } from "moment";
 import FileUpload from "../FileUpload";
+import { FilePreview } from "../FilePreviewService";
+import { useState } from "react";
 
 const DividendModalForm = ({
   values,
@@ -14,35 +16,29 @@ const DividendModalForm = ({
   role,
   onChange,
   onSubmit,
-  dropDownData,
   onCancel,
-  removalData,
   errors,
   onFileChange,
 }) => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  const handlePreview = () => {
+    setIsOpen(true);
+  };
+
+  const closeModal = () => {
+    setIsOpen(false);
+  };
   const getButtonText = () => {
     const isDevRole = [
-      "Associates-Development",
-      "Assistant Manager-Development",
-      "General Manager-Development",
-      "Senior Manager-Development",
       "General Manager-Individual",
       "Senior Manager-Individual",
     ].includes(role);
-    if (isDevRole && !selectedData?.chit_id) return "Submit";
-    if (
-      role === "General Manager-Development" &&
-      selectedData?.removal_status === "Removal Application Created"
-    )
-      return "First Approve";
-    if (
-      role === "Senior Manager-Development" &&
-      selectedData?.removal_status === "First Level Approved"
-    )
-      return "Final Approve";
+    if (isDevRole && !selectedData?.dividend_granted_back) return "Submit";
     return null;
   };
   const buttonText = getButtonText();
+
   return (
     <>
       <Box
@@ -59,29 +55,23 @@ const DividendModalForm = ({
       >
         <Grid container spacing={2}>
           <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-            <DropDown
-              isSearch
+            <InputComponent
+              label={"Chit ID"}
               isLabel
-              label={"Chit Id"}
-              data={dropDownData}
               name={"chit_id"}
+              size={"small"}
               value={values?.chit_id || selectedData?.chit_id}
-              onChange={onChange}
-              error={errors?.chit_id}
-              validationMessage={"Chit ID is Required *"}
+              disabled
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-            <DropDown
-              isSearch
+            <InputComponent
+              label={"Applicant ID"}
               isLabel
-              label={"Member Name"}
-              data={removalData}
-              name={"full_name"}
-              value={values?.full_name || selectedData?.full_name}
-              onChange={onChange}
-              error={errors?.full_name}
-              validationMessage={"Full Name is Required *"}
+              name={"applicant_id"}
+              size={"small"}
+              value={selectedData?.applicant_id}
+              disabled
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
@@ -89,20 +79,8 @@ const DividendModalForm = ({
               size={"small"}
               label={"Ins No"}
               isLabel
-              name={"latest_paid_insNo"}
-              value={
-                values?.latest_paid_insNo || selectedData?.latest_paid_insNo
-              }
-              disabled
-            />
-          </Grid>
-          <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-            <InputComponent
-              size={"small"}
-              label={"Lot No"}
-              isLabel
-              name={"lot_no"}
-              value={values?.lot_no || selectedData?.lot_no}
+              name={"ins_no"}
+              value={values?.ins_no || selectedData?.ins_no}
               disabled
             />
           </Grid>
@@ -112,32 +90,97 @@ const DividendModalForm = ({
               isLabel
               size={"small"}
               name={"amount"}
-              value={selectedData?.amount ?? values?.amount}
-              number
+              value={values?.ins_dividend || selectedData?.ins_dividend}
               disabled
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
             <DateComponent
               label="Granting Date"
-              name="date"
+              name="dividend_grant_date"
               value={
-                values?.date ||
-                (selectedData?.date ? moment(selectedData?.date) : null)
+                values?.dividend_grant_date ||
+                (selectedData?.dividend_granted_back_date
+                  ? moment(selectedData?.dividend_granted_back_date)
+                  : null)
               }
               onChange={onChange}
             />
+            {errors.dividend_grant_date && (
+              <span
+                style={{
+                  color: "#f3de05",
+                  margin: 0,
+                  letterSpacing: 1.5,
+                  fontSize: 10,
+                  fontWeight: 600,
+                  fontFamily: "Garet",
+                  lineHeight: 1,
+                }}
+              >
+                Divident Grant Date is Required *
+              </span>
+            )}
           </Grid>
-          <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-            <FileUpload
-              labels={["Upload File"]}
-              data={values?.documant_file}
-              onFileChange={onFileChange}
-            //   formType={"documant_file"}
-              errorText={errors?.documant_file}
-            />
-          </Grid>
+          {!selectedData?.dividend_doc && (
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <FileUpload
+                labels={["Divident Document"]}
+                data={selectedData?.dividend_doc || values?.dividend_doc}
+                onFileChange={onFileChange}
+                errorText={errors?.dividend_doc}
+                formType={"dividend_doc"}
+              />
+            </Grid>
+          )}
         </Grid>
+        {selectedData?.dividend_doc && (
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "flex-end",
+              gap: "1rem",
+            }}
+          >
+            <Grid item xl={9} lg={9} md={9} sm={9} xs={9}>
+              <FilePreview fileUrl={selectedData?.dividend_doc} />
+            </Grid>
+            <TouchButton
+              text="View"
+              onClick={handlePreview}
+              sx={{ width: { xs: "100%", sm: "auto" } }}
+            />
+          </Box>
+        )}
+        {isOpen && (
+          <div
+            style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              width: "100%",
+              height: "100%",
+              background: "rgba(0,0,0,0.5)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              zIndex: 1000,
+            }}
+            onClick={closeModal}
+          >
+            <div
+              style={{
+                background: "#fff",
+                padding: "10px",
+                borderRadius: "2px",
+                position: "relative",
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <FilePreview fileUrl={selectedData?.dividend_doc} />
+            </div>
+          </div>
+        )}
       </Box>
       {Boolean(buttonText) && (
         <Grid item xl={12}>

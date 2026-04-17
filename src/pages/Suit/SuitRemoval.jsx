@@ -27,19 +27,22 @@ const SuitRemoval = () => {
   const [currentRowPage, setCurrentRowPage] = useState(5);
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const gridRef = React.useRef();
-
   const getAllChits = useSelector(
-    (state) => state.resource.globalStore.getAllChits
+    (state) => state.resource.globalStore.getAllChits,
   );
 
   const getGroups = useSelector((state) => getResourceCode(state, "getGroups"));
 
   const winnerList = useSelector((state) =>
-    getResourceCode(state, "allAuctionWinnerDetails")
+    getResourceCode(state, "allAuctionWinnerDetails"),
+  );
+
+  const BankDetails = useSelector((state) =>
+    getResourceCode(state, "getAllBranches"),
   );
 
   const applications = useSelector(
-    (state) => state.resource.globalStore.getAllApplications
+    (state) => state.resource.globalStore.getAllApplications,
   );
   const [filterState, setFilterState] = useState({
     filteredall: "",
@@ -49,6 +52,7 @@ const SuitRemoval = () => {
   const dispatch = useDispatch();
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
+  const branch = cookies.get("branch");
 
   const handleAll = (e) => {
     const chitId = e.target.value;
@@ -82,10 +86,16 @@ const SuitRemoval = () => {
   useEffect(() => {
     if (!winnerList) {
       dispatch(
-        fetchDynamicResource({ resourceType: "allAuctionWinnerDetails" })
+        fetchDynamicResource({ resourceType: "allAuctionWinnerDetails" }),
       );
     }
   }, [dispatch, winnerList]);
+
+  useEffect(() => {
+    if (!BankDetails) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllBranches" }));
+    }
+  }, [dispatch, BankDetails]);
 
   useEffect(() => {
     if (!getAllChits) {
@@ -98,11 +108,10 @@ const SuitRemoval = () => {
       dispatch(
         fetchDynamicResource({
           resourceType: "getGroups",
-        })
+        }),
       );
     }
   }, [dispatch, getGroups]);
-
 
   const startedGroups = useMemo(() => {
     return (getGroups || [])
@@ -113,6 +122,22 @@ const SuitRemoval = () => {
       }));
   }, [getGroups]);
 
+  const allBankDetails =
+    branch?.toLowerCase() === "mayiladuturai"
+      ? [
+          ...new Map(
+            BankDetails?.branches
+              ?.flatMap((b) => b.bank_details || [])
+              .map((item) => [item.bank_account, item]), // unique key
+          ).values(),
+        ]
+      : BankDetails?.branches?.find((b) => b.branch === branch)?.bank_details ||
+        [];
+
+  const bankList = allBankDetails?.map((item, i) => ({
+    id: `${i + 1}`,
+    name: item.bank_account,
+  }));
 
   const handleCurrentPage = (currentPage) => {
     setCurrentPage(currentPage);
@@ -136,13 +161,13 @@ const SuitRemoval = () => {
       dispatch(
         fetchDynamicResource({
           resourceType: "getAllApplications",
-        })
+        }),
       );
     }
   }, [dispatch, applications]);
 
   const getRemoval = useSelector((state) =>
-    getResourceCode(state, "getAllRemovedApplication")
+    getResourceCode(state, "getAllRemovedApplication"),
   ) || { data: [] };
 
   useEffect(() => {
@@ -150,14 +175,13 @@ const SuitRemoval = () => {
       dispatch(
         fetchDynamicResource({
           resourceType: "getAllRemovedApplication",
-        })
+        }),
       );
     }
-  }, [dispatch, getRemoval.data.length > 0]);
-
+  }, [dispatch, getRemoval?.data?.length > 0]);
 
   const RemovalApp = getRemoval?.data?.filter(
-    (app) => app?.removal_status !== "Final Approval Approved"
+    (app) => !app?.removal_final_approval 
   );
 
   const filterBySearch = RemovalApp?.filter((e) => {
@@ -179,6 +203,15 @@ const SuitRemoval = () => {
   };
 
   const handleFirstRemoval = async () => {
+    if (role !== "General Manager-Development") {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to create an application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -189,12 +222,12 @@ const SuitRemoval = () => {
           data: {
             removal_first_approval: true,
           },
-        })
+        }),
       );
       if (response?.payload?.data?.status === 200) {
         setSelectedRemoval(false);
         await dispatch(
-          fetchDynamicResource({ resourceType: "getAllRemovedApplication" })
+          fetchDynamicResource({ resourceType: "getAllRemovedApplication" }),
         );
       }
     } catch (e) {
@@ -202,7 +235,16 @@ const SuitRemoval = () => {
     }
   };
 
-  const handleFinalRemoval = async () => {
+  const handleFinalRemoval = async (data = "") => {
+    if (role !== "Senior Manager-Development") {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to create an application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -213,13 +255,14 @@ const SuitRemoval = () => {
           data: {
             removal_final_approval: true,
             updated_by: role,
+            removal_date: data,
           },
-        })
+        }),
       );
       if (response?.payload?.data?.status === 200) {
         setSelectedRemoval(false);
         await dispatch(
-          fetchDynamicResource({ resourceType: "getAllRemovedApplication" })
+          fetchDynamicResource({ resourceType: "getAllRemovedApplication" }),
         );
       }
     } catch (e) {
@@ -241,6 +284,8 @@ const SuitRemoval = () => {
     return winners;
   });
 
+ const exitingHeading = local.removalCreation.filter((_, i) => i !== 3);
+ 
   return (
     <div className="scroll-to-top" ref={gridRef}>
       {loadingRedux && <Loader />}
@@ -279,7 +324,7 @@ const SuitRemoval = () => {
               onChange={handleSearch}
             />
           </Grid>
-          <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3.3}>
+          <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={2.5}>
             <div style={{ display: "flex", gap: 20 }}>
               <TouchButton text={"Add"} onClick={handleRemovalOpen} success />
               <TouchButton
@@ -292,7 +337,7 @@ const SuitRemoval = () => {
           </Grid>
         </Grid>
         <TableComponent
-          heading={local.removalCreation}
+          heading={exitingHeading}
           rows={filterBySearch}
           selectedData={handleApprovalOpen}
           openModal
@@ -320,27 +365,17 @@ const SuitRemoval = () => {
       />
       <Box>
         <ModalComponent
-          title={
-            role === "General Manager-Development"
-              ? "Removal First Approval"
-              : role === "Senior Manager-Development"
-                ? "Removal Final Approval"
-                : null
-          }
+          title={"Removal Approval Form"}
           open={selectedRemoval}
           onClose={() => setSelectedRemoval(false)}
-          onSubmit={
-            role === "General Manager-Development"
-              ? handleFirstRemoval
-              : role === "Senior Manager-Development"
-                ? handleFinalRemoval
-                : null
-          }
+          onSubmit={handleFirstRemoval}
+          onFinalApprove={handleFinalRemoval}
           selectedProp="suitRemovalCreation"
           selectedData={selectedRemoval}
           width={"650px"}
           update={getRemoval}
           winnerList={finalizedWinners}
+          bankingList={bankList}
         />
       </Box>
     </div>

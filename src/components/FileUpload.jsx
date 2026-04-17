@@ -152,10 +152,12 @@ const FileUpload = ({
     "Others Document": "others_document",
     "Surety Attachment": "surety_attachment",
     "Document Upload": "document_upload",
-    "GST Document": "gst_doc",
+    "GST Document*": "gst_doc",
     "Upload File": "documant_file",
     "Removal Document": "removal_doc",
-    "Other Application Documents":"other_doc"
+    "Other Application Documents":"other_doc",
+    "Auction Attachments": "auction_attachments",
+    "Divident Document": "dividend_doc",
   };
   return (
     <Grid container spacing={3} justifyContent="center">
@@ -175,6 +177,7 @@ const FileUpload = ({
         const allowMultiple = [
           // "Surety Attachment",
           "Document Upload",
+          "Application Documents Others",
           // "Aadhar Card*",
         ].includes(label);
         return (
@@ -202,9 +205,9 @@ const FileUpload = ({
             {errorMessage && (
               <Box
                 sx={{
-                  fontSize: "12px",
+                  fontSize: "10px",
                   marginTop: "4px",
-                  fontWeight: "500",
+                  fontWeight: "600",
                   color: errorTextColor ? errorTextColor : "#f3de05",
                   fontFamily: "Garet",
                 }}

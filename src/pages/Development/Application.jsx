@@ -35,6 +35,7 @@ import Cookies from "universal-cookie";
 import local from "../../utills/LocalDatabase";
 import TooltipHover from "../../utills/Tooltip";
 import moment from "moment";
+import { useLocation } from "react-router-dom";
 
 const rejectedHeadings = [
   {
@@ -102,6 +103,13 @@ const reConsiderHeadings = [
   { id: 10, head: "reconsider_reason" },
 ];
 
+const suretyStatus = [
+  { id: 1, name: "Settlement Not Initaited" },
+  { id: 2, name: "Settlement Initiated" },
+  { id: 3, name: "Settlement Approved" },
+  { id: 4, name: "Settlement Completed" },
+];
+
 const Application = () => {
   const [selectedChit, setSelectedChit] = useState("");
   const STORAGE_KEY = "tab-selected-value";
@@ -116,6 +124,7 @@ const Application = () => {
   const [selectedRowData, setSelectedRowData] = useState(false);
   const Cookie = new Cookies();
   const role = Cookie.get("emp_role");
+  const branch = Cookie.get("branch");
   const employeeList = useSelector(
     (state) => getResourceCode(state, "getAllEmployees"),
     // state.resource.globalStore.getAllEmployees
@@ -164,6 +173,7 @@ const Application = () => {
   const getTransferedApplications = useSelector((state) =>
     getResourceCode(state, "getAllTransferedApplications"),
   );
+
   const [currentPage, setCurrentPage] = useState(1);
   const [currentRowPage, setCurrentRowPage] = useState(5);
   const [rowsPerPage, setRowsPerPage] = useState(5);
@@ -177,6 +187,7 @@ const Application = () => {
   const [filterState, setFilterState] = useState({
     filteredall: "",
     searchFilter: "",
+    dropdownFilter: "",
   });
   const [removalState, setRemovalState] = useState({
     filteredall: "",
@@ -350,6 +361,14 @@ const Application = () => {
     }
   };
 
+  const handleStatusfilter = (e) => {
+    const status = e.target.value;
+    setFilterState((prevState) => ({
+      ...prevState,
+      dropdownFilter: status,
+    }));
+  };
+
   const handleCurrentPage = (currentPage) => {
     setCurrentPage(currentPage);
   };
@@ -474,8 +493,19 @@ const Application = () => {
   }, [dispatch]);
 
   const RemovalApp = getAllRemovedApplication?.data?.filter(
-    (app) => app?.removal_status === "Final Approval Approved",
+    (app) => app?.removal_final_approval,
   );
+
+  const removalHeadings = [
+    ...local.removalCreation,
+    {
+      id: 16,
+      head: "settlement_status",
+      transform: (e) => {
+        return !e ? "Settlement Not Initiated" : e;
+      },
+    },
+  ];
 
   const removalFilter = RemovalApp?.filter((e) => {
     const chitIdMatch = removalState.filteredall
@@ -490,7 +520,13 @@ const Application = () => {
           .includes(removalState.searchFilter.toLowerCase())
       : true;
 
-    return chitIdMatch && filteredName;
+    const status = e?.settlement_status ?? "Settlement Not Initaited";
+
+    const fileredStatus = filterState?.dropdownFilter
+      ? status.toLowerCase() === filterState.dropdownFilter.toLowerCase()
+      : true;
+
+    return chitIdMatch && filteredName && fileredStatus;
   });
 
   const rejectedApp = applications?.filter((item) => item.reject_app === true);
@@ -700,6 +736,24 @@ const Application = () => {
       ),
       name: "document_details",
     },
+    ...(isTransfer
+      ? [
+          {
+            icon: (
+              <TooltipHover
+                title={"Proposed Surety"}
+                icon={
+                  <GiWallet
+                    size={hoverIndex === 2 ? 25 : 20}
+                    color="rgb(228, 187, 109)"
+                  />
+                }
+              />
+            ),
+            name: "proposed_surety",
+          },
+        ]
+      : []),
   ];
 
   const arr2 = [
@@ -918,6 +972,7 @@ const Application = () => {
                 onClick={() => {
                   setSelectedRowData(false);
                   setShowForm(false);
+                  setIsTransfer(false);
                 }}
               >
                 Back
@@ -1196,6 +1251,16 @@ const Application = () => {
                         onChange={handleSearch}
                       />
                     </Grid>
+                    <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                      <DropDown
+                        isLabel
+                        label="Payment Status"
+                        isSearch
+                        data={suretyStatus}
+                        value={filterState.dropdownFilter}
+                        onChange={handleStatusfilter}
+                      />
+                    </Grid>
                     <Box
                       sx={{
                         display: "flex",
@@ -1208,7 +1273,7 @@ const Application = () => {
                     </Box>
                   </Grid>
                   <TableComponent
-                    heading={local.removalCreation}
+                    heading={removalHeadings}
                     rows={removalFilter}
                     sort={"desc"}
                     selectedData={handleApprovalOpen}

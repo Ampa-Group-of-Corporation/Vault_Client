@@ -73,7 +73,7 @@ const bankList = [
 const interestList = [
   { id: 1, name: "Monthly" },
   { id: 2, name: "Not Enough Money" },
-  { id: 3, name: "Quartyearly" },
+  { id: 3, name: "Quarterly" },
   { id: 4, name: "Halfyearly" },
   { id: 5, name: "Yearly" },
 ];
@@ -87,11 +87,19 @@ const approvedStatus = [
 const checkqueList = [
   {
     id: 1,
-    name: "Mayiladuthurai - KVB, A/c No: 1232115000004112",
+    name: "Mayiladuthurai - KVB Ltd, A/c No: 1232115000004112",
   },
   {
     id: 2,
-    name: "Chennai T.Nagar - KVB, A/c No: 1232115000016669",
+    name: "T.Nagar, Chennai - KVB Ltd, A/c No: 1232115000016669",
+  },
+  {
+    id: 3,
+    name: "Mayiladuthurai - CUB Ltd, A/c No: 005109000047818",
+  },
+  {
+    id: 4,
+    name: "New colony, Chrompet - KVB Ltd, A/c No: 1873115000000848",
   },
 ];
 

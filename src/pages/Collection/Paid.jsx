@@ -1076,7 +1076,10 @@ export default function Paid() {
   );
 
   const getGroup = useSelector((state) => getResourceCode(state, "getGroups"));
-  const [rocNumber, getRocNumber] = useState(null);
+  const [rocNumber, getRocNumber] = useState({
+    roc_no: "",
+    branch: "",
+  });
 
   const paymentCharges = useSelector((state) =>
     getResourceCode(state, "getAllPaymentCharges"),
@@ -1187,7 +1190,14 @@ export default function Paid() {
 
   const commonHead = [
     ...latestListHead,
-    { id: 1, head: "receipt_no", change: () => "Receipt No" },
+    {
+      id: 1,
+      head: "receipt_no",
+      change: () => "Receipt No",
+      transform: (e) => {
+        return e?.at(-1);
+      },
+    },
     { id: 2, head: "branch" },
     { id: 3, head: "chit_id" },
     { id: 4, head: "lot_no" },
@@ -1206,6 +1216,14 @@ export default function Paid() {
     { id: 7, head: "mode_of_payment" },
     {
       id: 8,
+      head: "installments",
+      transform: (e) => {
+        return Helpers.transformString(e[0]?.ins_status);
+      },
+      change: () => "Installment Status",
+    },
+    {
+      id: 9,
       head: "installments",
       transform: (e) => {
         return Helpers.transformString(e[0]?.ins_approval_status);
@@ -1228,60 +1246,58 @@ export default function Paid() {
       id: 9,
       head: "installments",
       transform: (e) => {
+        return Helpers.transformString(e[0]?.ins_status);
+      },
+      change: () => "Installment Status",
+    },
+    {
+      id: 10,
+      head: "installments",
+      transform: (e) => {
         return Helpers.transformString(e[0]?.ins_approval_status);
       },
       change: () => "Approval Status",
     },
   ];
 
-  const app_brs_head = [
-    ...latestChargeHead,
-    { id: 2, head: "receipt_no" },
-    { id: 3, head: "chit_id" },
-    { id: 4, head: "lot_no" },
-    { id: 5, head: "full_name", change: () => "Member Name" },
-    { id: 6, head: "mode_of_payment", change: () => "Payment Mode" },
-    {
-      id: 7,
-      head: "payment_type",
-      transform: (e) => e?.["cheque-trans_no"],
-      change: () => "Cheque Number",
-    },
-    {
-      id: 9,
-      head: "payment_type",
-      transform: (e) => e?.deposit_bank || "",
-      change: () => "Deposit Bank",
-    },
-    {
-      id: 10,
-      head: "payment_type",
-      transform: (e) => e?.cheque_status || "",
-      change: () => "Cheque Status",
-    },
-  ];
-
   const commonCharges = [
     ...latestChargeHead,
-    { id: 1, head: "chit_id" },
-    { id: 2, head: "lot_no" },
-    { id: 3, head: "applicant_id" },
-    { id: 4, head: "amount_type" },
-    { id: 5, head: "charge_type" },
+    {
+      id: 0,
+      head: "incidental_charge_value",
+      transform: (e) => {
+        return e ? e.receipt_no : "-";
+      },
+      change: () => "Incidental Receipt No",
+    },
+
+    {
+      id: 1,
+      head: "property_advocate_charge_value",
+      transform: (e) => {
+        return e ? e.receipt_no : "-";
+      },
+      change: () => "Property Advocate Receipt No",
+    },
+    { id: 2, head: "chit_id" },
+    { id: 3, head: "lot_no" },
+    { id: 4, head: "applicant_id" },
+    { id: 5, head: "amount_type" },
+    { id: 6, head: "charge_type" },
   ];
   const app_charges_head = [
     ...commonCharges,
-    {
-      id: 6,
-      head: "charge_values",
-      transform: (e) => {
-        const totalAmount = JSON.parse(e);
-        return totalAmount?.total_amt;
-      },
-      change: () => {
-        return "Total Amount";
-      },
-    },
+    // {
+    //   id: 6,
+    //   head: "charge_values",
+    //   transform: (e) => {
+    //     const totalAmount = JSON.parse(e);
+    //     return totalAmount?.total_amt;
+    //   },
+    //   change: () => {
+    //     return "Total Amount";
+    //   },
+    // },
     {
       id: 7,
       head: "payment_charge_status",
@@ -1289,27 +1305,95 @@ export default function Paid() {
   ];
 
   const app_indivual_charges_head = [
-    ...commonCharges,
+    {
+      id: 0,
+      head: "receipt_no",
+      transform: (e) => {
+        if (Array.isArray(e)) {
+          return e.length > 0 ? e[e.length - 1] : "-";
+        }
+        return e || "-";
+      },
+    },
+    { id: 1, head: "chit_id" },
+    { id: 2, head: "lot_no" },
+    { id: 3, head: "applicant_id" },
+    { id: 4, head: "amount_type" },
+    { id: 5, head: "charge_type" },
     { id: 6, head: "indiv_charge_status", change: () => "Charge Status" },
   ];
 
   const basePaidinstallments = getPaid?.collections || [];
-  const collectedPaymentCharges = paymentCharges?.data?.filter(
-    (item) =>
-      item.payment_charge_status === "Payment Charges Collected" ||
-      item.payment_charge_status === "Payment Charges Approved",
-  );
+  // const collectedPaymentCharges = paymentCharges?.data?.filter(
+  //   (item) =>
+  //     item.payment_charge_status === "Payment Charges Collected" ||
+  //     item.payment_charge_status === "Payment Charges Approved",
+  // );
+  const collectedPaymentCharges = paymentCharges?.data?.flatMap((item) => {
+    const rows = [];
+
+    // ✅ Incidental
+    if (item?.incidental_charge_value) {
+      const incidental = item.incidental_charge_value;
+
+      if (incidental?.is_payment_charge_paid === true) {
+        rows.push({
+          ...item,
+          charge_type: incidental?.charge_type,
+          incidental_charge_value: incidental,
+          property_advocate_charge_value: null,
+          payment_charge_status: "Incidental Charges Collected",
+        });
+      }
+    }
+
+    // ✅ Property Advocate
+    if (item?.property_advocate_charge_value) {
+      const advocate = item.property_advocate_charge_value;
+
+      if (advocate?.is_payment_charge_paid === true) {
+        rows.push({
+          ...item,
+          charge_type: advocate?.charge_type,
+          property_advocate_charge_value: advocate,
+          incidental_charge_value: null,
+          payment_charge_status: "Property Advocate Charges Collected",
+        });
+      }
+    }
+
+    return rows;
+  });
   const collectedIndividualCharges = individualCharge?.data?.filter(
     (item) =>
       item.indiv_charge_status === "Individual Charges Collected" ||
       item.indiv_charge_status === "Individual Charges Approved",
   );
+  const brsArray = getAllCheques?.data?.brs || [];
+
+  const modifiedList = brsArray.map((item) => ({
+    ...item,
+    mode_of_payment: "Cheque",
+    payment_type: {
+      "cheque-trans_date": item?.["cheque-trans_date"] || "",
+      "cheque-trans_no": item?.["cheque-trans_no"] || "",
+      "cheque-return_date": item?.cheque_return_date || "",
+      deposit_bank: item?.deposit_bank || "",
+      cheque_status: item?.cheque_status || "",
+    },
+  }));
+
   const {
     individuals = [],
     installments = [],
     payments = [],
   } = getAllCheques?.data || {};
-  const allChequesList = [...individuals, ...installments, ...payments];
+  const allChequesList = [
+    ...individuals,
+    ...installments,
+    ...payments,
+    ...modifiedList,
+  ];
 
   const appTransfer = basePaidinstallments?.filter(
     (item) =>
@@ -1358,7 +1442,9 @@ export default function Paid() {
       case 4:
         return filterBySearch(
           allChequesList?.filter(
-            (item) => item?.payment_type?.cheque_status !== "Bounced",
+            (item) =>
+              item?.payment_type?.cheque_status !== "Bounced" &&
+              item?.cheque_status !== "Bounced",
           ),
         ); // BRS
       case 5:
@@ -1367,6 +1453,42 @@ export default function Paid() {
         return [];
     }
   })();
+
+  const app_brs_head = [
+    ...latestChargeHead,
+    {
+      id: 2,
+      head: "receipt_no",
+      transform: (e) => {
+        if (Array.isArray(e)) {
+          return e.length > 0 ? e[e.length - 1] : "";
+        }
+        return e || "";
+      },
+    },
+    { id: 3, head: "chit_id" },
+    { id: 4, head: "lot_no" },
+    { id: 5, head: "full_name", change: () => "Member Name" },
+    { id: 6, head: "mode_of_payment", change: () => "Payment Mode" },
+    {
+      id: 7,
+      head: "payment_type",
+      transform: (e) => e?.["cheque-trans_no"],
+      change: () => "Cheque Number",
+    },
+    {
+      id: 9,
+      head: "payment_type",
+      transform: (e) => e?.deposit_bank || "",
+      change: () => "Deposit Bank",
+    },
+    {
+      id: 10,
+      head: "payment_type",
+      transform: (e) => e?.cheque_status || "",
+      change: () => "Cheque Status",
+    },
+  ];
 
   const handleReset = () => {
     setFilterState({
@@ -1413,21 +1535,47 @@ export default function Paid() {
     setSelectedRowData(rowData);
     setModalType("paymentCharge");
     setModalOpen(true);
+    getRocNumber((prev) => ({
+      ...prev,
+      roc_no: getGroup?.find((item) => item.chit_id === rowData?.chit_id)
+        ?.rocDetails[0]?.pso_no,
+      branch: application?.find(
+        (item) =>
+          item.chit_id === rowData?.chit_id &&
+          item.applicant_id === rowData.applicant_id,
+      )?.branch,
+    }));
   };
 
   const openBRSCharge = (rowData) => {
     setSelectedRowData(rowData);
     setModalType("BRSCharge");
     setModalOpen(true);
+    getRocNumber((prev) => ({
+      ...prev,
+      roc_no: getGroup?.find((item) => item.chit_id === rowData?.chit_id)
+        ?.rocDetails[0]?.pso_no,
+      branch: application?.find(
+        (item) =>
+          item.chit_id === rowData?.chit_id &&
+          item.applicant_id === rowData.applicant_id,
+      )?.branch,
+    }));
   };
 
   const openApplicationModel = (rowData) => {
     setSelectedRowData(rowData);
     setPaidShowForm(true);
-    getRocNumber(
-      getGroup?.find((item) => item.chit_id === rowData?.chit_id)?.rocDetails[0]
-        ?.pso_no,
-    );
+    getRocNumber((prev) => ({
+      ...prev,
+      roc_no: getGroup?.find((item) => item.chit_id === rowData?.chit_id)
+        ?.rocDetails[0]?.pso_no,
+      branch: application?.find(
+        (item) =>
+          item.chit_id === rowData?.chit_id &&
+          item.applicant_id === rowData.applicant_id,
+      )?.branch,
+    }));
   };
   const closeModal = () => {
     setModalOpen(false);
@@ -1723,11 +1871,11 @@ export default function Paid() {
                   back={backwardModal}
                   updateData={updateData}
                   setShowForm={setPaidShowForm}
-                  onPrint={handleDownloadLedger}
+                  onPrint={handleCollectReceipt}
                   rocNo={rocNumber}
                   // onPrint={handleFutureCloseSummary}
                   // onPrint={handleDownloadLedger}
-                  onPreview={handlePreview}
+                  // onPreview={handlePreview}
                   setShowPreview={setShowPreview}
                   setPreviewPages={setPreviewPages}
                   previewPages={previewPages}
@@ -1743,6 +1891,7 @@ export default function Paid() {
         key={modalOpen ? "open" : "closed"}
         selectedData={selectedRowData}
         onClose={closeModal}
+        rocNum={rocNumber}
         selectedProp={
           modalType === "payment_track"
             ? "paymentTrack"

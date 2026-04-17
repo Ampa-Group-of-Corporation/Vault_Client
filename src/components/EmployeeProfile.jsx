@@ -338,7 +338,7 @@ const EmployeeProfile = () => {
                       {
                         label: "Joining Date",
                         value: empList?.date_of_joining
-                          ? moment(empList.date_of_joining).utc().format("DD-MM-YYYY")
+                          ? moment(empList.date_of_joining).format("DD-MM-YYYY")
                           : "-",
                         example: ":",
                       },

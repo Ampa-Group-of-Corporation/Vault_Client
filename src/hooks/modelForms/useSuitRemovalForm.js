@@ -34,6 +34,7 @@ export function useSuitRemovalForm({
     gst_penalty: "",
     penalty_charges: "",
     final_amount_to_pay: "",
+    removal_date: "",
   };
   const [removalQuery, setRemovalQuery] = useState(initialSuitRemovalDetails);
   const [removalData, setRemovalData] = useState([]);
@@ -135,23 +136,26 @@ export function useSuitRemovalForm({
         );
 
         const duration =
-          filteredApplication?.installment_dues?.length === 0
-            ? 0
-            : filteredApplication?.installment_dues?.length - 1;
-        
-        const latestPaidIns = filteredApplication?.installment_dues
-          ?.filter((item) => {
-            if (item?.ins_paid === "paid") {
-              const isTransferred = dropDownData[1]?.data?.data?.some(
-                (transferItem) =>
-                  transferItem.latest_paid_insNo === item.ins_no,
-              );
-              return !isTransferred;
-            }
-            return false;
-          })
-          ?.sort((a, b) => b.ins_no - a.ins_no)
-          ?.shift();
+          (filteredApplication?.installment_dues?.length || 0) -
+          (filteredApplication?.certain_app_fee === "yes" ? 1 : 0);
+
+        const latestPaidIns =
+          filteredApplication?.installment_dues
+            ?.filter((item) => {
+              if (item?.ins_paid === "paid") {
+                const isTransferred = dropDownData[1]?.data?.data?.some(
+                  (transferItem) =>
+                    transferItem.latest_paid_insNo === item.ins_no,
+                );
+                return !isTransferred;
+              }
+              return false;
+            })
+            ?.sort((a, b) => b.ins_no - a.ins_no)
+            ?.shift() || 0;
+
+        const installment_num =
+          latestPaidIns == 0 ? latestPaidIns : latestPaidIns.ins_no;
 
           console.log(filteredApplication?.installment_dues, "installment dues...");
 
@@ -166,14 +170,14 @@ export function useSuitRemovalForm({
         // 3. Penalty Charges = Penalty Amount + GST Penalty
         const penaltyCharges = penaltyAmount + gstPenalty;
 
-        // 3.1 Remove Charges = Subscribtion Fees Only
-        const isSubscribtionFees = filteredApplication?.installment_dues?.find(
-          (item) => item.ins_no === 0,
-        )?.ins_due || 0;
+        const isSubscribtionFees =
+          filteredApplication?.installment_dues?.find(
+            (item) => item.ins_no === 0,
+          )?.ins_due || 0;
 
         // 4. Settlement Amount = Received Amount - Penalty Charges
         const settlementAmount =
-          receivedAmount - penaltyCharges - Number(isSubscribtionFees);
+          receivedAmount - penaltyCharges - isSubscribtionFees;
 
         setRemovalQuery((prev) => ({
           ...prev,
@@ -184,7 +188,7 @@ export function useSuitRemovalForm({
           remaining_amount: remainingAmount,
           duration: duration,
           applicant_id: filteredApplication.applicant_id,
-          latest_paid_insNo: latestPaidIns?.ins_no,
+          latest_paid_insNo: installment_num,
           penalty_amount: penaltyAmount,
           gst_penalty: gstPenalty,
           penalty_charges: penaltyCharges,
@@ -215,15 +219,16 @@ export function useSuitRemovalForm({
       }
     }
   };
-
   const handleRemovalSubmit = async () => {
-    const { isValid, errorValidation } =
-      Helpers.validateAllFields(removalQuery);
+    const { removal_date, ...resetData } = removalQuery;
+    const { isValid, errorValidation } = Helpers.validateAllFields(resetData);
     if (!isValid) {
       setErrorValidation(errorValidation);
+      console.log(errorValidation, "errovlidation");
       return;
     }
-    const finalData = Helpers.createFormData(removalQuery);
+
+    const finalData = Helpers.createFormData(resetData);
     try {
       const response = await dispatch(
         createDynamicResource({

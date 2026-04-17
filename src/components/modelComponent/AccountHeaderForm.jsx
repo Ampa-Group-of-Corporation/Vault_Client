@@ -99,124 +99,127 @@ function AccountHeaderForm({
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <DropDown
               isLabel
-              label={"Is Bank *"}
+              label={"Is Bank"}
               name="is_bank"
               data={LocalDatabase.dropdown}
-              value={Helpers.transformString(
-                values?.is_bank || selectedData?.is_bank,
-              )}
+              value={Helpers.toCapitalize(values?.is_bank) || (selectedData?.is_bank ? "Yes" : "No")  }
               onChange={onChange}
               validationMessage={errors.is_bank}
               error={errors.is_bank}
             />
           </Grid>
-          <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-            <p
-              style={{
-                color: "#b1d0e0",
-                fontFamily: "Garet",
-                fontWeight: 600,
-                fontSize: "14px",
-              }}
-            >
-              Report Type :
-            </p>
-            <Grid
-              container
-              sx={{
-                paddingTop: "16px",
-                display: "flex",
-                alignItems: "flex-start",
-                gap: "0.5rem",
-                // flexDirection: "column",
-              }}
-            >
-              <Grid
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "4px",
-                  fontFamily: "Garet",
-                }}
-              >
-                <Checkbox
-                  name="report_type"
-                  value="balance_sheet"
-                  checked={
-                    values.report_type === "balance_sheet" ||
-                    selectedData?.report_type === "balance_sheet"
-                  }
-                  onChange={onChange}
-                  sx={{ color: "white" }}
-                />
+
+          {selectedData?.acc_entry !== "AUTOMATIC" && (
+            <>
+              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                 <p
                   style={{
-                    fontSize: "1rem",
                     color: "#b1d0e0",
-                    fontWeight: 400,
+                    fontFamily: "Garet",
+                    fontWeight: 600,
+                    fontSize: "14px",
                   }}
                 >
-                  Trail Balance & Balance Sheet
+                  Report Type :
                 </p>
+                <Grid
+                  container
+                  sx={{
+                    paddingTop: "16px",
+                    display: "flex",
+                    alignItems: "flex-start",
+                    gap: "0.5rem",
+                    // flexDirection: "column",
+                  }}
+                >
+                  <Grid
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "4px",
+                      fontFamily: "Garet",
+                    }}
+                  >
+                    <Checkbox
+                      name="report_type"
+                      value="balance_sheet"
+                      checked={
+                        values.report_type === "balance_sheet" ||
+                        selectedData?.report_type === "balance_sheet"
+                      }
+                      onChange={onChange}
+                      sx={{ color: "white" }}
+                    />
+                    <p
+                      style={{
+                        fontSize: "1rem",
+                        color: "#b1d0e0",
+                        fontWeight: 400,
+                      }}
+                    >
+                      Trail Balance & Balance Sheet
+                    </p>
+                  </Grid>
+                  <Grid
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                    }}
+                  >
+                    <Checkbox
+                      name="report_type"
+                      value="profit_lose"
+                      checked={
+                        values.report_type === "profit_lose" ||
+                        selectedData?.report_type === "profit_lose"
+                      }
+                      onChange={onChange}
+                      sx={{ color: "white" }}
+                    />
+                    <p
+                      style={{
+                        fontSize: "1rem",
+                        color: "#b1d0e0",
+                        fontWeight: 400,
+                        fontFamily: "Garet",
+                      }}
+                    >
+                      Trail Balance & Profit/Loss
+                    </p>
+                  </Grid>
+                  {errors && errors.report_type && (
+                    <p
+                      style={{
+                        color: "yellow",
+                        fontFamily: "Garet",
+                        fontSize: "12px",
+                        fontWeight: 500,
+                        marginLeft: "-24px",
+                      }}
+                    >
+                      Report type is missing
+                    </p>
+                  )}
+                </Grid>
               </Grid>
-              <Grid
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                }}
-              >
-                <Checkbox
-                  name="report_type"
-                  value="profit_lose"
-                  checked={
-                    values.report_type === "profit_lose" ||
-                    selectedData?.report_type === "profit_lose"
-                  }
+              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                <DropDown
+                  isLabel
+                  isSearch
+                  label={"Sub Ledger *"}
+                  name="subledger"
+                  data={formLabel}
+                  value={values.subledger || selectedData?.subledger}
+                  // value={selectedDocuments}
                   onChange={onChange}
-                  sx={{ color: "white" }}
+                  validationMessage={errors.subledger}
+                  error={errors.subledger}
+                  // multiple
+                  // showCheckbox
                 />
-                <p
-                  style={{
-                    fontSize: "1rem",
-                    color: "#b1d0e0",
-                    fontWeight: 400,
-                    fontFamily: "Garet",
-                  }}
-                >
-                  Trail Balance & Profit/Loss
-                </p>
               </Grid>
-              {errors && errors.report_type && (
-                <p
-                  style={{
-                    color: "yellow",
-                    fontFamily: "Garet",
-                    fontSize: "12px",
-                    fontWeight: 500,
-                    marginLeft: "-24px",
-                  }}
-                >
-                  Report type is missing
-                </p>
-              )}
-            </Grid>
-          </Grid>
-          <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-            <DropDown
-              isLabel
-              isSearch
-              label={"Sub Ledger *"}
-              name="subledger"
-              data={formLabel}
-              value={values.subledger || selectedData?.subledger}
-              // value={selectedDocuments}
-              onChange={onChange}
-              validationMessage={errors.subledger}
-              error={errors.subledger}
-              // multiple
-              // showCheckbox
-            />
-          </Grid>
+            </>
+          )}
         </Grid>
       </Box>
       <Grid item xl={12}>

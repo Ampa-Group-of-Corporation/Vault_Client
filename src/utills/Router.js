@@ -47,6 +47,8 @@ import BranchBank from "../pages/Banking/BranchBank";
 import PaymentCharge from "../pages/Payment/PaymentCharge";
 import IndividualDividend from "../pages/Individual/Dividend";
 import InstallmentDividend from "../pages/Individual/InstallmentDividend";
+import RemovalPayments from "../pages/Individual/RemovalPayment";
+import ForemanProfit from "../pages/Accounts/ForemanProfit";
 
 const buildPrivateRoute = (path, element, allowedRoles) => ({
   path,
@@ -64,6 +66,7 @@ const Router = () => {
         // { path: "groupSeries", element: <GroupSeries /> },
         { path: "/", element: <Home /> },
         { path: "/changePassword", element: <ChangePassword /> },
+        { path: "/hr/employeeprofile", element:  <EmployeeProfile /> },
         { path: "/ceo/analytics", element: <Analytics /> },
         { path: "/ceo/pendings", element: <PendingList /> },
         { path: "/ceo/canvasserperform", element: <CanvasserPerform /> },
@@ -76,37 +79,40 @@ const Router = () => {
         { path: "/account/transaction", element: <TransactionEntries /> },
         { path: "/account/transaction/savings", element: <JournalEntries /> },
         { path: "/account/headers", element: <Headers /> },
+        { path: "/account/foremanprofit", element: <ForemanProfit /> },
         { path: "/account/headers/op_balance", element: <OpeningBal /> },
         { path: "/reports", element: <Reports /> },
         { path: "/installmentDividend", element: <InstallmentDividend /> },
         buildPrivateRoute("development/application", <Application />, [
           ...local.development,
+          ...local.adminResource,
           ...local.individual,
           ...local.collection,
           ...local.auction,
-          ...local.adminResource,
           ...local.payment,
         ]),
         buildPrivateRoute("development/groups", <Groups />, [
           ...local.development,
+          ...local.adminResource,
           ...local.individual,
           ...local.collection,
           ...local.auction,
-          ...local.adminResource,
+          ...local.payment,
         ]),
         buildPrivateRoute("development/groups/:id", <GetSingleChit />, [
           ...local.development,
+          ...local.adminResource,
           ...local.individual,
           ...local.collection,
           ...local.auction,
-          ...local.adminResource,
+          ...local.payment,
         ]),
         buildPrivateRoute("development/proposed", <Proposed />, [
           ...local.development,
+          ...local.adminResource,
           ...local.individual,
           ...local.collection,
           ...local.auction,
-          ...local.adminResource,
         ]),
         buildPrivateRoute("development/SpinWheel", <SpinWheel />, [
           ...local.development,
@@ -128,6 +134,7 @@ const Router = () => {
           ...local.suitRecovery,
           ...local.individual,
           ...local.adminResource,
+          ...local.auction,
         ]),
         buildPrivateRoute("development/branch", <Branch />, [
           ...local.humanResource,
@@ -211,6 +218,16 @@ const Router = () => {
           ...local.suitRecovery,
           ...local.individual,
           ...local.adminResource,
+          ...local.payment,
+        ]),
+        buildPrivateRoute("suit/removal/payment", <RemovalPayments />, [
+          ...local.auction,
+          ...local.collection,
+          ...local.development,
+          ...local.suitRecovery,
+          ...local.individual,
+          ...local.adminResource,
+          ...local.payment,
         ]),
         buildPrivateRoute("/banking/banking", <Banking />, [
           ...local.development,
@@ -242,14 +259,6 @@ const Router = () => {
         ]),
         buildPrivateRoute("/hr/branch", <Branch />, [
           ...local.humanResource,
-          ...local.adminResource,
-        ]),
-        buildPrivateRoute("/hr/employeeprofile", <EmployeeProfile />, [
-          ...local.humanResource,
-          ...local.development,
-          ...local.individual[1],
-          ...local.collection,
-          ...local.auction,
           ...local.adminResource,
         ]),
         { path: "/user", element: <UserList /> },

@@ -41,7 +41,9 @@ import { useGroupedChequeForm } from "../hooks/modelForms/useGroupedChequeForm.j
 import BranchDetailView from "./modelComponent/BranchDetailView.jsx";
 import DividendModalForm from "./modelComponent/DividendModalForm.jsx";
 import { useDividendForm } from "../hooks/modelForms/useDividendForm.js";
-import UserForm from "./modelComponent/UserForm.jsx";
+import TextAreaComponent from "./TextAreaComponent.jsx";
+import UserListForm from "./modelComponent/UserListForm.jsx";
+import ForemanProfitForm from "./modelComponent/ForemanProfitForm.js";
 
 const ModalComponent = ({
   open,
@@ -59,12 +61,20 @@ const ModalComponent = ({
   onSubmit,
   rejectSubmit,
   onPrint,
+  rocNum,
   setShowForm,
   action,
   label,
   previewPages,
   setShowPreview,
   winnerList,
+  bankingList,
+  onFinalApprove,
+  isInput,
+  onChange,
+  state,
+  name,
+  error,
 }) => {
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
@@ -92,7 +102,6 @@ const ModalComponent = ({
   });
   const dividendForm = useDividendForm({
     onClose,
-    role,
     selectedData,
   });
   const chargeForm = useChargeForm({
@@ -107,6 +116,8 @@ const ModalComponent = ({
     selectedData,
     setShowForm,
     role,
+    update,
+    employee,
   });
   const mdApprovalForm = useMDApprovalForm({
     onClose,
@@ -114,12 +125,20 @@ const ModalComponent = ({
     setShowForm,
     label,
   });
-  const brsForm = useBRSForm({ onClose, selectedData, role, onPrint });
+  const brsForm = useBRSForm({
+    onClose,
+    selectedData,
+    role,
+    onPrint,
+    applications,
+    rocNum
+  });
   const chargeColForm = useChargeColForm({
     onClose,
     selectedData,
     role,
     onPrint,
+    rocNum
   });
   const branchForm = useBranchForm({
     onClose,
@@ -150,40 +169,6 @@ const ModalComponent = ({
     dropDownData,
     onClose,
   });
-  const [chitId, setChitId] = useState("");
-  const [chitDetails, setChitDetails] = useState(null);
-  const [currentPage, setCurrentPage] = useState(0);
-
-  useEffect(() => {
-    setChitId("");
-    setChitDetails(null);
-  }, [selectedData]);
-  const handleSelectChit = (e) => {
-    const selectedChitId = e.target.value;
-    setChitId(selectedChitId);
-    const selectedChit = selectedData?.chits_list.find(
-      (chit) => chit.chit_id === selectedChitId,
-    );
-    setChitDetails(selectedChit);
-  };
-  const chitList = selectedData?.chits_list?.map((chit) => chit?.chit_id);
-  const convertChitIdsToMainType = (chitsList) => {
-    return (
-      chitsList?.map((chit, index) => ({
-        id: index + 1,
-        name: chit,
-      })) || []
-    );
-  };
-  const mainTypes = convertChitIdsToMainType(chitList);
-
-  const handleNextPage = () => {
-    setCurrentPage(currentPage + 1);
-  };
-
-  const handlePrevPage = () => {
-    setCurrentPage(currentPage - 1);
-  };
 
   // const getCancelText = (selectedProp, role) => {
   //   const suitRemoveProps = selectedData ? Object.keys(selectedData).length : 0;
@@ -218,10 +203,6 @@ const ModalComponent = ({
     "https://res.cloudinary.com/djceg0ozc/image/upload/v1726732326/gbhpfnaew18drqqnno4j.png",
     "https://res.cloudinary.com/djceg0ozc/image/upload/v1726732326/gbhpfnaew18drqqnno4j.png",
   ];
-
-  const selectedBranch = applications?.find(
-    (item) => item.applicant_id === selectedData?.applicant_id,
-  )?.branch;
 
   let content = null;
 
@@ -265,18 +246,28 @@ const ModalComponent = ({
         dropDownData={dropDownData}
         onChange={suitRemovalForm.handleRemovalChange}
         onSubmit={suitRemovalForm.handleFormSubmission}
+        onFinalApprove={onFinalApprove}
         onCancel={suitRemovalForm.handleRemovalFormCancel}
         removalData={suitRemovalForm.removalData}
         errors={suitRemovalForm.errorValidation}
         onFileChange={suitRemovalForm.handleFileChange}
+        bankDetails={bankingList}
+        setShowForm={setShowForm}
+        update={update}
       />
     );
   } else if (selectedProp === "DividendCreation") {
     content = (
       <DividendModalForm
         values={dividendForm.dividendQuery}
+        onFileChange={dividendForm.handleFileChange}
+        onChange={dividendForm.handleDividentChange}
+        onSubmit={dividendForm.handleGrandDivident}
+        onCancel={dividendForm.handleResetDivident}
+        errors={dividendForm.errorValidation}
         role={role}
         customHeight={customHeight}
+        selectedData={selectedData}
       />
     );
   } else if (selectedProp === "auction_winner_details") {
@@ -288,6 +279,20 @@ const ModalComponent = ({
         onCancel={onClose}
         onReject={rejectSubmit}
         role={role}
+        groupDetail={dropDownData}
+      />
+    );
+  } else if (selectedProp === "ForemanCreation") {
+    content = (
+      <ForemanProfitForm
+        selectedData={selectedData}
+        customHeight={customHeight}
+        onSubmit={onSubmit}
+        onCancel={onClose}
+        role={role}
+        onChange={onChange}
+        state={state}
+        name={name}
       />
     );
   } else if (selectedProp === "banking_details") {
@@ -317,6 +322,7 @@ const ModalComponent = ({
         selectedData={selectedData}
         errors={paymentForm.errorValidation}
         role={role}
+        bankDetails={bankingList}
       />
     );
   } else if (selectedProp === "BRSChargeCreation") {
@@ -327,12 +333,13 @@ const ModalComponent = ({
         onSubmit={brsForm.handleSubmit}
         onCancel={brsForm.handleCancel}
         label={brsForm.actionLabel}
-        selectedBranch={selectedBranch}
         customHeight={customHeight}
         selectedData={selectedData}
+        selectedBranch={applications}
         dropDownData={dropDownData}
         errors={brsForm.errorValidation}
         print={onPrint}
+        bankDetails={bankingList}
       />
     );
   } else if (selectedProp === "GroupedChitCreation") {
@@ -363,10 +370,11 @@ const ModalComponent = ({
         role={employee}
         print={onPrint}
         errors={chargeColForm.errorValidation}
+        bankDetails={bankingList}
       />
     );
   } else if (selectedProp === "userCreation") {
-    content = <UserForm selectedData={selectedData} onClose={onClose} />;
+    content = <UserListForm selectedData={selectedData} onClose={onClose} />;
   } else if (selectedProp === "ceo_consent_form") {
     content = (
       <MDApprovalForm
@@ -418,6 +426,9 @@ const ModalComponent = ({
         onSubmitForm={branchForm.onSubmitForm}
         updateBankField={branchForm.updateBankField}
         onSelectBranch={branchForm.selectBranch}
+        setEditedIndex={branchForm.setEditedIndex}
+        editedIndex={branchForm.editedIndex}
+        addNewbank={branchForm.addNewbank}
       />
     );
   } else if (selectedProp === "AttributeCurdOperation") {
@@ -477,34 +488,49 @@ const ModalComponent = ({
     selectedProp === "confirmation_modal"
   ) {
     content = (
-      <Grid item xl={12}>
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            flexWrap: "wrap",
-            padding: "0.3rem 0px",
-            marginTop: "2rem",
-          }}
-        >
-          <TouchButton
-            text={"Cancel"}
-            error
-            onClick={onClose}
-            size="small"
-            touchStyle={{ padding: "6px 16px" }}
+      <>
+        {isInput && (
+          <TextAreaComponent
+            name={name}
+            size={"small"}
+            value={state}
+            onChange={onChange}
+            style={{
+              height: "100px",
+              maxHeight: "250px",
+            }}
+            error={error}
           />
-          <TouchButton
-            success
-            variant="contained"
-            text={getActionText(selectedProp)}
-            onClick={getActionHandler(selectedProp)}
-            size="small"
-            touchStyle={{ padding: "6px 16px" }}
-          />
-        </Box>
-      </Grid>
+        )}
+        <Grid item xl={12}>
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              flexWrap: "wrap",
+              padding: "0.3rem 0px",
+              marginTop: "2rem",
+            }}
+          >
+            <TouchButton
+              text={"Cancel"}
+              error
+              onClick={onClose}
+              size="small"
+              touchStyle={{ padding: "6px 16px" }}
+            />
+            <TouchButton
+              success
+              variant="contained"
+              text={getActionText(selectedProp)}
+              onClick={getActionHandler(selectedProp)}
+              size="small"
+              touchStyle={{ padding: "6px 16px" }}
+            />
+          </Box>
+        </Grid>
+      </>
     );
   } else if (selectedProp === "preview_ledger_docs") {
     content = (
@@ -693,6 +719,9 @@ const ModalComponent = ({
           alignItems: "center",
           justifyContent: "center",
           "& .css-i9fmh8-MuiBackdrop-root-MuiModal-backdrop": {
+            backgroundColor: "rgba(0, 10, 73, 0.70)",
+          },
+          "& .css-919eu4": {
             backgroundColor: "rgba(0, 10, 73, 0.70)",
           },
         }}

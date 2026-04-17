@@ -24,6 +24,12 @@ import TooltipHover from "../../utills/Tooltip";
 import moment from "moment";
 import Helpers from "../../utills/Helpers";
 
+const suretyStatus = [
+  { id: 1, name: "Payment Surety Approved" },
+  { id: 2, name: "Payment Surety Created" },
+  { id: 3, name: "Surety Not Initiated" },
+];
+
 export default function Surety() {
   const [showForm, setShowForm] = useState(false);
   const [selectedRowData, setSelectedRowData] = useState(null);
@@ -36,19 +42,19 @@ export default function Surety() {
   const gridRef = useRef();
 
   const getAllChits = useSelector((state) =>
-    getResourceCode(state, "getAllChits")
+    getResourceCode(state, "getAllChits"),
   );
 
   const getAllUnpaid = useSelector((state) =>
-    getResourceCode(state, "getAllUnpaidDues")
+    getResourceCode(state, "getAllUnpaidDues"),
   );
 
   const application = useSelector((state) =>
-    getResourceCode(state, "getAllApplications")
+    getResourceCode(state, "getAllApplications"),
   );
 
   const winnerList = useSelector((state) =>
-    getResourceCode(state, "allAuctionWinnerDetails")
+    getResourceCode(state, "allAuctionWinnerDetails"),
   );
 
   const getGroup = useSelector((state) => getResourceCode(state, "getGroups"));
@@ -57,6 +63,7 @@ export default function Surety() {
   const [filterState, setFilterState] = useState({
     filteredall: "",
     searchFilter: "",
+    dropdownFilter: "",
   });
 
   const handleAll = (e) => {
@@ -72,6 +79,14 @@ export default function Surety() {
     setFilterState((prevState) => ({
       ...prevState,
       searchFilter: searchValue.toLowerCase(),
+    }));
+  };
+
+  const handleStatusfilter = (e) => {
+    const status = e.target.value;
+    setFilterState((prevState) => ({
+      ...prevState,
+      dropdownFilter: status,
     }));
   };
 
@@ -109,7 +124,7 @@ export default function Surety() {
           params: {
             applicant_id: applicant_id,
           },
-        })
+        }),
       );
       setIntallment(response.payload.data.installments);
     } catch (e) {
@@ -137,7 +152,7 @@ export default function Surety() {
   useEffect(() => {
     if (!winnerList) {
       dispatch(
-        fetchDynamicResource({ resourceType: "allAuctionWinnerDetails" })
+        fetchDynamicResource({ resourceType: "allAuctionWinnerDetails" }),
       );
     }
   }, [dispatch, winnerList]);
@@ -179,7 +194,7 @@ export default function Surety() {
       transform: (e) => {
         let auctionNum;
         auctionNum = winnerList?.find(
-          (winner) => winner.applicant_id === e
+          (winner) => winner.applicant_id === e,
         )?.auction_no;
         return auctionNum;
       },
@@ -191,9 +206,9 @@ export default function Surety() {
       transform: (e) => {
         let auctionDate;
         auctionDate = winnerList?.find(
-          (winner) => winner.applicant_id === e
+          (winner) => winner.applicant_id === e,
         )?.auction_date;
-        return moment(auctionDate).utc().format("DD-MM-YYYY");
+        return moment(auctionDate).format("DD-MM-YYYY");
       },
       change: () => "Auction Date",
     },
@@ -206,7 +221,7 @@ export default function Surety() {
       transform: (e) => {
         let auctionPrice;
         auctionPrice = winnerList?.find(
-          (winner) => winner.applicant_id === e
+          (winner) => winner.applicant_id === e,
         )?.prize_amount;
         return auctionPrice;
       },
@@ -218,7 +233,7 @@ export default function Surety() {
       transform: (e) => {
         let auctionStatus;
         auctionStatus = winnerList?.find(
-          (winner) => winner.applicant_id === e
+          (winner) => winner.applicant_id === e,
         )?.winner_status;
         return Helpers.transformString(auctionStatus);
       },
@@ -248,7 +263,7 @@ export default function Surety() {
           winner.applicant_id === e.applicant_id &&
           winner.winner_status === "Auction Final Approved"
         );
-      })
+      }),
   );
 
   const applicationChitMatch = filteredWinner?.filter((e) => {
@@ -260,7 +275,15 @@ export default function Surety() {
       ? e.branch?.toLowerCase().includes(filterState.searchFilter)
       : true;
 
-    return chitIdMatch && filterdName;
+    const status = Helpers.transformString(
+      e?.surety_details?.final_surety_status || "surety_not_initiated",
+    )?.toLowerCase();
+
+    const fileredStatus = filterState?.dropdownFilter
+      ? status === filterState.dropdownFilter.toLowerCase()
+      : true;
+
+    return chitIdMatch && filterdName && fileredStatus;
   });
 
   const handleReset = () => {
@@ -400,6 +423,16 @@ export default function Surety() {
                       placeholder="Search Branches"
                       value={filterState.searchFilter}
                       onChange={handleSearch}
+                    />
+                  </Grid>
+                  <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                    <DropDown
+                      isLabel
+                      label="Surety Status"
+                      isSearch
+                      data={suretyStatus}
+                      value={filterState.dropdownFilter}
+                      onChange={handleStatusfilter}
                     />
                   </Grid>
                   <Box

@@ -1,20 +1,13 @@
-// Import your local background image
-import page1Background from "../../components/assets/letest.png";
-
-// Helper function to convert local image to base64
 export const imageToBase64 = (imagePath) => {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.crossOrigin = "Anonymous";
-
     img.onload = () => {
       const canvas = document.createElement("canvas");
       canvas.width = img.width;
       canvas.height = img.height;
-
       const ctx = canvas.getContext("2d");
       ctx.drawImage(img, 0, 0);
-
       try {
         const base64 = canvas.toDataURL("image/png");
         resolve(base64);
@@ -22,17 +15,12 @@ export const imageToBase64 = (imagePath) => {
         reject(error);
       }
     };
-
-    img.onerror = () => {
-      reject(new Error(`Failed to load image: ${imagePath}`));
-    };
-
+    img.onerror = () => reject(new Error(`Failed to load image: ${imagePath}`));
     img.src = imagePath;
   });
 };
 
-// Generate HTML content
-const generateHTMLContent = (chitData, page1BgBase64) => {
+const generateHTMLContent = (chitData, page1BgBase64, formData = {}) => {
   return `
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
@@ -40,84 +28,551 @@ const generateHTMLContent = (chitData, page1BgBase64) => {
     <title>Chit Fund Statement</title>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
     <style type="text/css">
-      body {
-        margin: 0;
-        padding: 0;
-        background-color: white;
-        font-family: Helvetica, Arial, sans-serif;
-      }
-      .chit-page {
-        width: 1836px;
-        height: 892px;
-        position: relative;
-        margin: 0;
-        background-repeat: no-repeat;
-        background-size: 1836px 892px;
-        page-break-after: always;
-      }
-      p {
-        margin: 0;
-        padding: 0;
-      }
-      .ft10 {
-        font-size: 13px;
-        font-family: Helvetica;
-        color: #000000;
-      }
-      .ft11 {
-        font-size: 13px;
-        font-family: Helvetica;
-        color: #000000;
-        font-weight: bold;
-      }
-      .ft12 {
-        font-size: 13px;
-        line-height: 17px;
-        font-family: Helvetica;
-        color: #000000;
-      }
-      .ft20 {
-        font-size: 13px;
-        font-family: Helvetica;
-        color: #000000;
-      }
-      .ft21 {
-        font-size: 13px;
-        font-family: Helvetica;
-        color: #000000;
-        font-weight: bold;
-      }
-      .ft30 {
-        font-size: 13px;
-        font-family: Helvetica;
-        color: #000000;
-      }
-      .ft31 {
-        font-size: 13px;
-        font-family: Helvetica;
-        color: #000000;
-        font-weight: bold;
-      }
+      body { margin: 0; padding: 0; background-color: white; font-family: Helvetica, Arial, sans-serif; }
+      .chit-page { width: 1836px; height: 892px; position: relative; margin: 0; background-repeat: no-repeat; background-size: 1836px 892px; page-break-after: always; }
+      p { margin: 0; padding: 0; }
+      .ft10 { font-size: 16px; font-family: Helvetica; color: #000000; }
+      .ft9 { font-size: 14px; font-family: Helvetica; color: #000000; }
+      .ft11 { font-size: 14px; font-family: Helvetica; color: #000000; font-weight: bold; }
+      .ft12 { font-size: 16px; line-height: 17px; font-family: Helvetica; color: #000000; }
+      .ft20 { font-size: 16px; font-family: Helvetica; color: #000000; }
+      .ft21 { font-size: 14px; font-family: Helvetica; color: #000000; font-weight: bold; }
+      .ft22 { font-size: 16px; font-family: Helvetica; color: #000000; }
+      .ft30 { font-size: 16px; font-family: Helvetica; color: #000000; font-weight: bold;}
+      .ft31 { font-size: 16px; font-family: Helvetica; color: #000000; }
     </style>
   </head>
   <body>
     <div id="chit-document"></div>
     <script>
-      const allTransactions = ${JSON.stringify(chitData?.transactions || [])};
+      const validTransactions = ${JSON.stringify(chitData?.Entry_section || [])};
+      const singleTransactions = validTransactions[0] || {};
+      const allTransactions = validTransactions.slice(1);
       const chitInfo = ${JSON.stringify(chitData || {})};
+      const groupInfo = ${JSON.stringify(chitData.Main_section.group || {})};
+      const applicationInfo = ${JSON.stringify(chitData.Main_section.application || {})};
+      const auctionList = ${JSON.stringify(chitData?.Main_section?.auction || [])};
+      const paymentInfo = ${JSON.stringify(chitData.Main_section.payment || {})};
+      const rocDetailsInfo = ${JSON.stringify(chitData.Main_section.roc || {})};
       
-      // Base64 images passed from parent
-   
-     
-      
+      const auctionInfo = auctionList.find(a => a.lot_no == applicationInfo.lot_no) || {};
+      // ── Helpers ───────────────────────────────────────────────────
+      const formatLabel = (str) => {
+        if (!str || str === "-" || str === "--") return "--";
+        return str.split("_")
+          .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+          .join(" ");
+      };
+
+      const capFirst = (str) => {
+        if (!str || str === "-" || str === "--") return "--";
+        return str.charAt(0).toUpperCase() + str.slice(1);
+      };
+
+      const safeParse = (val) => {
+        try { return val ? JSON.parse(val) : null; }
+        catch { return null; }
+      };
+
+      // ── formatDate ────────────────────────────────────────────────
+      const formatDate = (dateStr) => {
+        if (!dateStr || typeof dateStr !== "string") return "-";
+        const [datePart = ""] = dateStr.trim().split(/[ T]/);
+        const [year, month, day] = datePart.split("-");
+        if (!year || !month || !day) return "-";
+        return day.padStart(2, "0") + "-" + month.padStart(2, "0") + "-" + year;
+      };
+
+      // ── Surety Display ────────────────────────────────────────────
+      const getSuretyDisplay = () => {
+        const a         = applicationInfo;
+        const p         = paymentInfo;
+        const appType   = a.surety_type;
+        const finalType = p.final_surety_type;
+
+        // ── Proposed Surety (applicationInfo) ─────────────────────
+        const getAppDisplay = () => {
+          if (appType === "property_security") {
+            return [
+              formatLabel(a.property_type),
+              formatLabel(capFirst(a.property_value)),
+              capFirst(a.surety_comment),
+            ].filter(v => v && v !== "--").join(" , ");
+          }
+          if (appType === "undertaking") return [
+          a.undertaking_months ,
+          capFirst(a.surety_comment),
+          ].filter(v => v && v !== "--").join(" , ");
+          if (appType === "personal_surety") {
+          let arr = [];
+          if (a.personal_surety_type === "employee_surety") {
+            arr.push(
+              formatLabel(a.employee_type),
+              a.annual_salary,
+              a.no_of_guarantee,
+            );
+          } else if (a.personal_surety_type === "business_surety") {
+            arr.push(
+              a.annual_salary,
+              a.no_of_guarantee,
+            );
+          }
+          arr.push(
+            formatLabel(a.personal_surety_type),
+            capFirst(a.surety_address),
+            capFirst(a.surety_comment)
+          );
+          return arr.filter(v => v && v !== "--").join(" , ");
+          }
+          if (appType === "others") return
+          [
+          formatLabel(a.other_surety_type),
+          capFirst(a.surety_comment),
+          ].filter(v => v && v !== "--").join(" , ");
+          if (["chit_undertaking","full_settlement","continuous_property","final_settlement"].includes(appType)) {
+            return [
+              a.surety_chit_id,
+              a.surety_lot_no,
+              a.surety_future_due,
+              capFirst(a.surety_address),
+              capFirst(a.surety_comment),
+            ].filter(v => v && v !== "--").join(" , ");
+          }
+          return "--";
+        };
+
+        // ── Final Surety (paymentInfo) ─────────────────────────────
+        const getFinalDisplay = () => {
+          if (!finalType) return null;
+          if (finalType === "property_security") {
+            const data = safeParse(p.property_security_value);
+            if (!data) return null;
+            const propValueType = data?.property_value?.type          || null;
+            const propData      = data?.property_value?.property_data || {};
+            const charges       = Array.isArray(data?.property_charges) ? data.property_charges : [];
+
+            const docHolder = propData.document_holder
+              ? capFirst(propData.document_holder) : null;
+            const regNo   = propData.registration_no || null;
+            const regDate = propData.registration_date
+              ? formatDate(propData.registration_date) : null;
+
+            const chargesStr = charges.length > 0
+              ? charges.map(c => {
+                  const parts = [];
+                  if (c.pledged_chit_id) parts.push(c.pledged_chit_id);
+                  if (c.pledged_name)    parts.push(c.pledged_name);
+                  if (c.pledged_future_due != null) parts.push("Due: " + c.pledged_future_due);
+                  return parts.join(" - ");
+                }).filter(Boolean).join(",")
+              : null;
+
+            return [
+              formatLabel(data.property_type),
+              formatLabel(propValueType),
+              docHolder,
+              regNo,
+              regDate ? regDate : null, 
+              chargesStr,
+              data.final_surety_comment ? capFirst(data.final_surety_comment) : null,
+            ].filter(v => v && v !== "--" && v !== "-").join(" , ");
+          }
+
+            if (finalType === "undertaking") {
+              const data = safeParse(p.undertaking_values);
+              return [
+                data?.months,
+                data?.final_surety_comment
+                  ? capFirst(data.final_surety_comment)
+                  : null,
+              ]
+                .filter(v => v && v !== "--")
+                .join(" , ") || "--";
+            }
+
+          if (finalType === "personal_surety") {
+            const data = safeParse(p.personal_surety_value);
+            if (!data) return null;
+
+            const noOfGuarantee = Number(data.no_of_guarantee) || 0;
+            const guarantees    = Array.isArray(data.guarantee_values) ? data.guarantee_values : [];
+
+            const displayCount = Math.min(noOfGuarantee, 5);
+            const displayList  = guarantees.slice(0, displayCount);
+            const guaranteeStr = displayList
+            .map((g, i) => {
+              const parts = [
+                g.name ? capFirst(g.name) : null,
+                g.address ? capFirst(g.address) : null,
+              ]
+                .filter(Boolean)
+                .join(" , ");
+
+              return (i + 1) + ". " + parts;
+            })
+            .map((text, i) => {
+              if (i === 3) return "<br>" + text;
+              return text;
+            })
+            .join(" , ");
+
+            const employeeType = data.employee_type
+            ? data.employee_type.split("_")[0] // take first part
+            : "";
+            const suretyType = p.personal_surety_type
+            ? p.personal_surety_type.split("_")[0] // take first part
+            : "";
+    
+            return [
+              capFirst(suretyType) + " (" + capFirst(employeeType) + ")",
+              guaranteeStr || null,
+              data.final_surety_comment ? capFirst(data.final_surety_comment) : null,
+            ].filter(v => v && v !== "-" && v !== "--").join(" , ");
+          }
+          if (finalType === "others") {
+            const type = p.other_surety_type;
+
+            // 🔹 GOLD GUARANTEE
+              if (type === "gold_guarantee") {
+                const data = safeParse(p.gold_guarantee_value);
+                if (!data) return null;
+
+                // 🔸 Item details (optional)
+                const items = Array.isArray(data.item_details)
+                  ? data.item_details
+                  : [];
+
+                const itemStr = items.length > 0
+                  ? items
+                      .map(function (it, i) {
+                        return (
+                          (i + 1) +
+                          ". " +
+                          [it.item_name, it.item_weight ? "Wt: " + it.item_weight : null]
+                            .filter(Boolean)
+                            .join(" - ")
+                        );
+                      })
+                      .join("<br>")
+                  : null;
+
+                return [
+                  formatLabel(type), // Gold Guarantee
+                  data.total_weight ? "Weight: " + data.total_weight : null,
+                  data.no_of_item != null ? "Items: " + data.no_of_item : null,
+                  data.valuation_amt != null ? "Value: " + data.valuation_amt : null,
+                  data.locker_location,
+                  itemStr, // ✅ multiple items line by line
+                  data.final_surety_comment
+                    ? capFirst(data.final_surety_comment)
+                    : null,
+                ]
+                  .filter(Boolean)
+                  .join(" , ");
+              }
+
+            // 🔹 SIP GUARANTEE
+            if (type === "sip_guarantee") {
+              const data = safeParse(p.sip_guarantee_value);
+              if (!data) return null;
+
+              return [
+                formatLabel(type), // SIP Guarantee
+                data.bank_name,
+                data.issued_date ? formatDate(data.issued_date) : null,
+                data.valid_date ? formatDate(data.valid_date) : null,
+                data.prize_amount != null ? "Prize: " + data.prize_amount : null,
+                data.no_of_split_guarantee != null
+                  ? "Split: " + data.no_of_split_guarantee
+                  : null,
+                data.final_surety_comment
+                  ? capFirst(data.final_surety_comment)
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(" , ");
+            }
+
+            if (type === "lic_policy") {
+              const data = safeParse(p.lic_policy_value);
+              if (!data) return null;
+
+              const policies = Array.isArray(data.policy_details)
+                ? data.policy_details
+                : [];
+
+              const policyStr = policies
+                .map(function (pol, i) {
+                  const parts = [
+                    pol.policy_holder_name,
+                    pol.policy_no ? "Policy No: " + pol.policy_no : null,
+                    pol.policy_registration_no
+                      ? "Reg No: " + pol.policy_registration_no
+                      : null,
+                    pol.registration_date
+                      ? formatDate(pol.registration_date)
+                      : null,
+                    pol.surrender_value
+                      ? "Value: " + pol.surrender_value
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" - ");
+
+                  return (i + 1) + ". " + parts;
+                })
+                .join("<br>");
+
+              return [
+                formatLabel(type),
+                policyStr,
+                data.final_surety_comment
+                  ? capFirst(data.final_surety_comment)
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(" , ");
+            }
+            if (type === "bank_guarantee") {
+              const data = safeParse(p.bank_guarantee_value);
+              if (!data) return null;
+
+              return [
+                formatLabel(type),
+                data.bank_name,
+                data.bank_guarantee_no,
+                data.bank_guarantee_amt != null
+                  ? "Amt: " + data.bank_guarantee_amt
+                  : null,
+                data.issue_date ? formatDate(data.issue_date) : null,
+                data.valid_date ? formatDate(data.valid_date) : null,
+                data.final_surety_comment
+                  ? capFirst(data.final_surety_comment)
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(" , ");
+            }
+
+            // 🔹 fallback (other types future use)
+            return formatLabel(type);
+          }
+
+          if (["chit_undertaking","full_settlement","continuous_property","final_settlement"].includes(finalType)) {
+            const keyMap = {
+              chit_undertaking   : "chit_undertaking_value",
+              full_settlement    : "full_settlement_value",
+              continuous_property: "continuous_property_value",
+              final_settlement   : "final_settlement_value",
+            };
+            
+            const data = safeParse(p[keyMap[finalType]]);
+            if (!data) return null;
+
+             if (finalType === "chit_undertaking") {
+
+                let resultArr = [];
+
+                // 🔹 NON PRIZED CHIT
+                if (data.non_prized_chit) {
+                  const npc = data.non_prized_chit;
+
+                  const npcStr = [
+                    npc.chit_id,
+                    npc.full_name,
+                    npc.termination_date ? formatDate(npc.termination_date) : null,
+                    npc.chit_credit?.credit_values?.Total
+                      ? "Total: " + npc.chit_credit.credit_values.Total
+                      : null
+                  ]
+                    .filter(Boolean)
+                    .join(" - ");
+
+                  resultArr.push(npcStr);
+                }
+
+                // 🔹 PRIZED CHIT (charges_value)
+                if (
+                  data.prized_chit &&
+                  Array.isArray(data.prized_chit.charges_value)
+                ) {
+                  const chargesStr = data.prized_chit.charges_value
+                    .map(function (c, i) {
+                      const parts = [
+                        c.chit_id,
+                        c.full_name,
+                        c.termination_date ? formatDate(c.termination_date) : null,
+                        c.future_dues != null ? "Due: " + c.future_dues : null,
+                      ]
+                        .filter(Boolean)
+                        .join(" - ");
+
+                      return (i + 1) + ". " + parts;
+                    })
+                    .join("<br>");
+
+                  resultArr.push(chargesStr);
+                }
+
+                return [
+                  resultArr.join("<br>"), // ✅ line by line
+                  data.final_surety_comment
+                    ? capFirst(data.final_surety_comment)
+                    : null,
+                ]
+                  .filter(Boolean)
+                  .join(" , ");
+              }
+            if (finalType === "final_settlement") {
+              const data = safeParse(p.final_settlement_value);
+              if (!data) return null;
+
+              const mainStr = [
+                data.chit_id,
+                data.lot_no,
+                data.full_name,
+                data.termination_date ? formatDate(data.termination_date) : null,
+                data.remaining_duration != null
+                  ? "Remaining: " + data.remaining_duration
+                  : null,
+                data.future_dues != null ? "Due: " + data.future_dues : null,
+              ]
+                .filter(Boolean)
+                .join(" - ");
+
+              // 🔹 OTHER SETTLEMENT (optional)
+              let otherStr = null;
+
+              if (data.other_settlement) {
+                otherStr = [
+                  data.other_chit_id,
+                  data.other_full_name,
+                  data.other_settlement_amt != null
+                    ? "Settle: " + data.other_settlement_amt
+                    : null,
+                ]
+                  .filter(Boolean)
+                  .join(" - ");
+              }
+
+              return [
+                mainStr,
+                otherStr ? "<br>" + otherStr : null, // ✅ next line
+                data.final_surety_comment
+                  ? capFirst(data.final_surety_comment)
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(" , ");
+            }
+
+           if (Array.isArray(data.diminution_values) && data.diminution_values.length > 0) {
+            const dimStr = data.diminution_values
+              .map(function (d, i) {
+                const parts = [
+                  d.chit_id,
+                  d.full_name,
+                  d.future_dues != null ? "Due: " + d.future_dues : null,
+                  d.settlement_amt ? "Settle: " + d.settlement_amt : null,
+                ]
+                  .filter(Boolean)
+                  .join(" , ");
+
+                return (i + 1) + ". " + parts;
+              })
+              .join("<br>");
+
+            return [
+              dimStr,
+              data.final_surety_comment
+                ? capFirst(data.final_surety_comment)
+                : null,
+            ]
+              .filter(v => v && v !== "--")
+              .join(" , ");
+          }
+
+          // ✅ ELSE normal data
+          return [
+            data.surety_chit_id || data.chit_id,
+            data.surety_lot_no || data.lot_no,
+            data.surety_future_due || data.future_dues,
+            capFirst(data.final_surety_comment),
+          ]
+            .filter(v => v && v !== "--")
+            .join(" , ");
+          }
+           
+          return null;
+        };
+
+        const hasValidPayment =
+          p &&
+          typeof p === "object" &&
+          Object.keys(p).length > 0 &&
+          p.final_surety_type;
+
+        if (hasValidPayment) {
+          const finalDisplay = getFinalDisplay();
+          return finalDisplay || "--";
+        }
+
+        return getAppDisplay() || "--";
+      };
+
+      const truncateText = (text, limit = 120) => {
+          if (!text) return "";
+          return text.length > limit ? text.substring(0, limit) + "..." : text;
+      };
+
+      const suretyDisplay = getSuretyDisplay();
+
+      const formateCommence     = formatDate(groupInfo.commencement_date);
+      const formateTerminate    = formatDate(groupInfo.termination_date);
+      const formateAuction      = formatDate(auctionInfo.auction_date);
+      const formatePayment      = formatDate(paymentInfo.cheque_issued_date);
+      const formateSingle       = formatDate(singleTransactions.date);
+      const formatePso          = formatDate(rocDetailsInfo.pso_date);
+      const formateRegistration = formatDate(rocDetailsInfo.registration_date);
+
+      const isPaymentCompleted = paymentInfo.payment_final_approval === true &&
+                                 !!paymentInfo.cheque_issued_date;
+
+      const voucherDisplay     = isPaymentCompleted ? (paymentInfo.trans_id || '-') : '-';
+      const paymentDateDisplay = isPaymentCompleted ? formatePayment : '-';
+
+      let grandDueTotal      = 0;
+      let grandDividendTotal = 0;
+
+      const singleDue      = Number(singleTransactions.ins_due)     || 0;
+      const singleDividend = Number(singleTransactions.ins_dividend) || 0;
+      grandDueTotal      = singleDue;
+      grandDividendTotal = singleDividend;
+
+      const visibleAll = validTransactions.filter(t =>
+        t.date !== null && t.date !== undefined && t.date !== ""
+      );
+
+      const visibleFiltered = visibleAll.filter(t => {
+        const isPrize = typeof t.amount_type === "string" &&
+                        t.amount_type.toUpperCase().includes("PRIZE");
+        if (isPrize && !isPaymentCompleted) return false;
+        return true;
+      });
+      const lastVisible    = visibleFiltered[visibleFiltered.length - 1];
+      const closingBalance = Number(lastVisible?.total) || 0;
+
       function createPage1() {
         const page = document.createElement("div");
         page.className = "chit-page";
         page.style.backgroundImage = "url(https://res.cloudinary.com/djceg0ozc/image/upload/v1726732215/rwcvoqn9o77rjqyo8mfl.png)";
-        
+
         const html = \`
+    <img src="https://res.cloudinary.com/dga5mslky/image/upload/v1774688992/logo_vp24bq.png"
+    style="position:absolute; top:35px; left:565px; width:108px; height:75px; object-fit:contain; z-index:10; background:white;" />  
     <p style="position:absolute;top:90px;left:760px;white-space:nowrap" class="ft10">13 - A1, Cutchery Road, MAYILADUTURAI - 609 001, Tamil Nadu</p>
     <p style="position:absolute;top:50px;left:752px;white-space:nowrap" class="ft11">THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED</p>
+    <p style="position:absolute;top:125px;left:302px;white-space:nowrap" class="ft11">LEDGER TO BE MAINTAINED UNDER SECTION 23 OF THE CHIT FUNDS ACT 1982 (ACT 40/82) AND RULES 25 OF THE TAMILNADU CHIT FUNDS RULES 1984/PUDUCHERY CHIT FUNDS RULES 1986</p>
     <p style="position:absolute;top:159px;left:82px;white-space:nowrap" class="ft11">BRANCH</p>
     <p style="position:absolute;top:185px;left:82px;white-space:nowrap" class="ft11">DATE OF</p>
     <p style="position:absolute;top:206px;left:49px;white-space:nowrap" class="ft11">COMMENCEMENT</p>
@@ -130,53 +585,52 @@ const generateHTMLContent = (chitData, page1BgBase64) => {
     <p style="position:absolute;top:206px;left:858px;white-space:nowrap" class="ft11">( MONTHS )</p>
     <p style="position:absolute;top:185px;left:975px;white-space:nowrap" class="ft11">DATE OF</p>
     <p style="position:absolute;top:206px;left:974px;white-space:nowrap" class="ft11">AUCTION</p>
-    <p style="position:absolute;top:234px;left:1002px;white-space:nowrap" class="ft11">\${chitInfo.date_auction || '-'}</p>
+    <p style="position:absolute;top:234px;left:970px;white-space:nowrap" class="ft10">\${formateAuction}</p>
     <p style="position:absolute;top:185px;left:1092px;white-space:nowrap" class="ft11">NO OF</p>
     <p style="position:absolute;top:206px;left:1082px;white-space:nowrap" class="ft11">AUCTION</p>
-    <p style="position:absolute;top:234px;left:1110px;white-space:nowrap" class="ft11">\${chitInfo.no_auction || '-'}</p>
+    <p style="position:absolute;top:234px;left:1110px;white-space:nowrap" class="ft10">\${auctionInfo.auction_no || '-'}/\${groupInfo.duration || '-'}</p>
     <p style="position:absolute;top:197px;left:1205px;white-space:nowrap" class="ft11">PRIZE AMOUNT RS.</p>
-    <p style="position:absolute;top:234px;left:1250px;white-space:nowrap" class="ft10">\${chitInfo.prizeAmount || '50000'}</p>
+    <p style="position:absolute;top:234px;left:1250px;white-space:nowrap" class="ft10">\${auctionInfo.prize_amount || '-'}</p>
     <p style="position:absolute;top:197px;left:1440px;white-space:nowrap" class="ft11">VOUCHER NO.</p>
-    <p style="position:absolute;top:234px;left:1480px;white-space:nowrap" class="ft10">\${chitInfo.voucher_no || '-'}</p>
+    <p style="position:absolute;top:234px;left:1430px;white-space:nowrap" class="ft10">\${voucherDisplay}</p>
     <p style="position:absolute;top:197px;left:1632px;white-space:nowrap" class="ft11">DATE OF PAYMENT</p>
-    <p style="position:absolute;top:234px;left:1672px;white-space:nowrap" class="ft10">\${chitInfo.date_payment || '-'}</p>
-    <p style="position:absolute;top:159px;left:215px;white-space:nowrap" class="ft10">\${chitInfo.branch || 'Puducherry'}</p>
-    <p style="position:absolute;top:309px;left:1268px;white-space:nowrap" class="ft10">\${chitInfo.subscriberNo || '33'}</p>
-    <p style="position:absolute;top:234px;left:237px;white-space:nowrap" class="ft10">\${chitInfo.terminationDate || '18.02.2028'}</p>
-    <p style="position:absolute;top:234px;left:392px;white-space:nowrap" class="ft10">\${chitInfo.subscription || '100000'}</p>
-    <p style="position:absolute;top:234px;left:604px;white-space:nowrap" class="ft10">\${chitInfo.groupNo || 'MC50L/2023/0001'}</p>
-    <p style="position:absolute;top:234px;left:892px;white-space:nowrap" class="ft10">\${chitInfo.duration || '50'}</p>
+    <p style="position:absolute;top:234px;left:1672px;white-space:nowrap" class="ft10">\${paymentDateDisplay}</p>
+    <p style="position:absolute;top:159px;left:215px;white-space:nowrap" class="ft10">\${applicationInfo.branch || '--'}</p>
+    <p style="position:absolute;top:309px;left:1244px;white-space:nowrap" class="ft10">\${applicationInfo.lot_no || '-'}</p>
+    <p style="position:absolute;top:234px;left:237px;white-space:nowrap" class="ft10">\${formateTerminate}</p>
+    <p style="position:absolute;top:234px;left:392px;white-space:nowrap" class="ft10">\${groupInfo.monthly_due || '-'}</p>
+    <p style="position:absolute;top:234px;left:604px;white-space:nowrap" class="ft10">\${groupInfo.chit_id || '-'}</p>
+    <p style="position:absolute;top:234px;left:892px;white-space:nowrap" class="ft10">\${groupInfo.duration || '-'}</p>
     <p style="position:absolute;top:260px;left:113px;white-space:nowrap" class="ft11">OFFICE WHERE THE CHIT AGREEMENT</p>
     <p style="position:absolute;top:281px;left:150px;white-space:nowrap" class="ft11">OF THE CHIT IS REGISTERED</p>
     <p style="position:absolute;top:260px;left:494px;white-space:nowrap" class="ft11">REGISTRATION NO. OF THE CHIT AGREEMENT</p>
-    <p style="position:absolute;top:309px;left:500px;white-space:nowrap" class="ft11">AGGREMENT NO</p>
+    <p style="position:absolute;top:309px;left:508px;white-space:nowrap" class="ft11">AGREEMENT NO</p>
     <p style="position:absolute;top:309px;left:703px;white-space:nowrap" class="ft11">PSO NO</p>
     <p style="position:absolute;top:263px;left:966px;white-space:nowrap" class="ft11">SECTION - I</p>
     <p style="position:absolute;top:285px;left:908px;white-space:nowrap" class="ft11">RECEIPTS AND PAYMENTS</p>
     <p style="position:absolute;top:307px;left:899px;white-space:nowrap" class="ft11">IN RESPECT OF SUBSCRIBER</p>
-    <p style="position:absolute;top:309px;left:30px;white-space:nowrap" class="ft10">\${chitInfo.registrationOffice || 'Deputy Registrar of Chits, Mayiladuturai'}</p>
-    <p style="position:absolute;top:347px;left:503px;white-space:nowrap" class="ft10">\${chitInfo.registrationNo || '88/2023 - 18.12.2023'}</p>
-    <p style="position:absolute;top:347px;left:682px;white-space:nowrap" class="ft10">\${chitInfo.psoNo || '88/2025 - 23.11.2025'}</p>
-    <p style="position:absolute;top:234px;left:77px;white-space:nowrap" class="ft10">\${chitInfo.commencementDate || '18.12.2023'}</p>
-    <p style="position:absolute;top:272px;left:1199px;white-space:nowrap" class="ft11">NO. OF SUBSCRIBER</p>
+    <p style="position:absolute;top:309px;left:100px;white-space:nowrap" class="ft10">\${rocDetailsInfo.registration_office_name || '---'}</p>
+    <p style="position:absolute;top:347px;left:490px;white-space:nowrap" class="ft10">\${rocDetailsInfo.registration_no || '-'} - \${formateRegistration || '-'}</p>
+    <p style="position:absolute;top:347px;left:682px;white-space:nowrap" class="ft10">\${rocDetailsInfo.pso_no || '-'} - \${formatePso || '-'}</p>
+    <p style="position:absolute;top:234px;left:77px;white-space:nowrap" class="ft10">\${formateCommence}</p>
+    <p style="position:absolute;top:272px;left:1240px;white-space:nowrap" class="ft11">LOT NO</p>
     <p style="position:absolute;top:272px;left:1405px;white-space:nowrap" class="ft11">NO. OF TICKETS TAKEN</p>
     <p style="position:absolute;top:272px;left:1637px;white-space:nowrap" class="ft11">CHIT AMOUNT RS.</p>
-    <p style="position:absolute;top:309px;left:1488px;white-space:nowrap" class="ft10">\${chitInfo.ticketsTaken || '1'}</p>
-    <p style="position:absolute;top:309px;left:1675px;white-space:nowrap" class="ft10">\${chitInfo.chitAmount || '5000000'}</p>
+    <p style="position:absolute;top:309px;left:1465px;white-space:nowrap" class="ft10">\${applicationInfo.lot_no || '-'}</p>
+    <p style="position:absolute;top:309px;left:1675px;white-space:nowrap" class="ft10">\${groupInfo.amount || '-'}</p>
     <p style="position:absolute;top:384px;left:86px;white-space:nowrap" class="ft11">NAME OF THE SUBSCRIBER</p>
-    <p style="position:absolute;top:421px;left:70px;white-space:nowrap" class="ft10">\${chitInfo.subscriberName || 'Mr.Thiyagu'}</p>
+    <p style="position:absolute;top:421px;left:130px;white-space:nowrap" class="ft10">\${applicationInfo.salutation.charAt(0).toUpperCase() + applicationInfo.salutation.slice(1).toLowerCase()}. \${applicationInfo.full_name}</p>
     <p style="position:absolute;top:384px;left:1185px;white-space:nowrap" class="ft11">NAME OF THE SURETY AND ADDRESS</p>
     <p style="position:absolute;top:384px;left:370px;white-space:nowrap" class="ft11">SUBSCRIBER ADRESS</p>
-    <p style="position:absolute;top:421px;left:350px;white-space:nowrap" class="ft10">\${chitInfo.subscriberAddress || '13,Thirumurugan Street,Puducherry,Puducherry,Puducherry,605011'}</p>
-    <p style="position:absolute;top:429px;left:865px;white-space:nowrap" class="ft10">-</p>
+    <p style="position:absolute;top:410px;left:358px;white-space:nowrap" class="ft10">\${applicationInfo.address || ''}, <br /> \${applicationInfo.city || ''}, \${applicationInfo.state || ''}, \${applicationInfo.pincode || ''}</p>
+    <p style="position:absolute;top:405px;left:850px;white-space:nowrap;width:950px;display: -webkit-box;-webkit-line-clamp: 3;-webkit-box-orient: vertical;white-space:normal;word-break:break-word;" class="ft9">\${truncateText(suretyDisplay, 440)}</p>
     <p style="position:absolute;top:472px;left:30px;white-space:nowrap" class="ft11">SECTION - II DEPOSIT AND WITHDRAWAL ACCOUNT OF THE FOREMAN</p>
     <p style="position:absolute;top:493px;left:30px;white-space:nowrap" class="ft11">NAME OF THE BANK IN WHICH MONEY IS DEPOSITED</p>
     <p style="position:absolute;top:472px;left:865px;white-space:nowrap" class="ft11">MODE OF</p>
     <p style="position:absolute;top:493px;left:862px;white-space:nowrap" class="ft11">SECURITY</p>
-    <p style="position:absolute;top:484px;left:1540px;white-space:nowrap" class="ft11">STATUS : OPERATIVE</p>
-    <p style="position:absolute;top:475px;left:965px;white-space:nowrap" class="ft12">Property Security<br/>House Property - Terraced</p>
+    <p style="position:absolute;top:484px;left:1540px;white-space:nowrap" class="ft11">STATUS&nbsp;&nbsp;&nbsp;&nbsp; <span style="font-size: 15px; line-height: 17px; font-weight:400; color:#000;">\${applicationInfo.app_status || '-'}</span></p>    <p style="position:absolute;top:475px;left:965px;white-space:nowrap" class="ft12">\${formatLabel(paymentInfo?.final_surety_type || applicationInfo?.surety_type) || '--'}</p>
     <p style="position:absolute;top:546px;left:50px;white-space:nowrap" class="ft11">DATE</p>
-    <p style="position:absolute;top:600px;left:45px;white-space:nowrap" class="ft11">22-09-2025</p>
+    <p style="position:absolute;top:600px;left:45px;white-space:nowrap" class="ft11">-</p>
     <p style="position:absolute;top:522px;left:159px;white-space:nowrap" class="ft11">FOR WHAT PURPOSE</p>
     <p style="position:absolute;top:544px;left:132px;white-space:nowrap" class="ft11">DEPOSITED OR WITHDRAWN</p>
     <p style="position:absolute;top:534px;left:384px;white-space:nowrap" class="ft11">AMOUNT</p>
@@ -191,44 +645,44 @@ const generateHTMLContent = (chitData, page1BgBase64) => {
     <p style="position:absolute;top:544px;left:1620px;white-space:nowrap" class="ft11">OF THE</p>
     <p style="position:absolute;top:566px;left:1609px;white-space:nowrap" class="ft11">FOREMAN</p>
     <p style="position:absolute;top:702px;left:58px;white-space:nowrap" class="ft21">DATE</p>
-    <p style="position:absolute;top:790px;left:40px;white-space:nowrap" class="ft11">22-09-2025</p>
+    <p style="position:absolute;top:790px;left:40px;white-space:nowrap" class="ft10">\${formateSingle}</p>
     <p style="position:absolute;top:665px;left:131px;white-space:nowrap" class="ft21">NUMBER</p>
     <p style="position:absolute;top:686px;left:153px;white-space:nowrap" class="ft21">OF</p>
     <p style="position:absolute;top:707px;left:132px;white-space:nowrap" class="ft21">INSTALL</p>
     <p style="position:absolute;top:728px;left:142px;white-space:nowrap" class="ft21">MENT</p>
-    <p style="position:absolute;top:790px;left:145px;white-space:nowrap" class="ft21">0</p>
+    <p style="position:absolute;top:790px;left:145px;white-space:nowrap" class="ft22">\${(singleTransactions.amount_type || "").toUpperCase() === "SUB" ? singleTransactions.ins_no : singleTransactions.auction_no ?? "-"}</p>
     <p style="position:absolute;top:670px;left:224px;white-space:nowrap" class="ft21">ON WHAT A/C</p>
     <p style="position:absolute;top:691px;left:212px;white-space:nowrap" class="ft21">RECEIVED / PAID</p>
     <p style="position:absolute;top:712px;left:207px;white-space:nowrap" class="ft21">BY THE FOREMAN</p>
-    <p style="position:absolute;top:790px;left:207px;white-space:nowrap" class="ft21">SUB</p>
+    <p style="position:absolute;top:790px;left:240px;white-space:nowrap" class="ft22">\${singleTransactions.amount_type || "-"}</p>
     <p style="position:absolute;top:665px;left:372px;white-space:nowrap" class="ft21">AMOUNT OF</p>
     <p style="position:absolute;top:686px;left:360px;white-space:nowrap" class="ft21">SUBSCRIPTION</p>
     <p style="position:absolute;top:707px;left:378px;white-space:nowrap" class="ft21">FOR EACH</p>
     <p style="position:absolute;top:728px;left:364px;white-space:nowrap" class="ft21">INSTALLMENT</p>
-     <p style="position:absolute;top:790px;left:364px;white-space:nowrap" class="ft21">0</p>
+    <p style="position:absolute;top:790px;left:385px;white-space:nowrap" class="ft22">\${singleTransactions.ins_due || "0"}</p>
     <p style="position:absolute;top:665px;left:491px;white-space:nowrap" class="ft21">DIVIDEND DUE TO THE</p>
     <p style="position:absolute;top:686px;left:507px;white-space:nowrap" class="ft21">SUBSCRIBER FOR</p>
     <p style="position:absolute;top:707px;left:498px;white-space:nowrap" class="ft21">EACH INSTALLMENT</p>
-    <p style="position:absolute;top:790px;left:498px;white-space:nowrap" class="ft21">0</p>
+    <p style="position:absolute;top:790px;left:498px;white-space:nowrap" class="ft22">\${singleTransactions.ins_dividend || "0"}</p>
     <p style="position:absolute;top:686px;left:675px;white-space:nowrap" class="ft21">JOURNAL VOUCHER /</p>
     <p style="position:absolute;top:707px;left:707px;white-space:nowrap" class="ft21">RECEIPT NO.</p>
-    <p style="position:absolute;top:790px;left:707px;white-space:nowrap" class="ft21">3742800</p>
+    <p style="position:absolute;top:790px;left:680px;white-space:nowrap" class="ft22">\${singleTransactions.receipt_no || "-"}</p>
     <p style="position:absolute;top:686px;left:867px;white-space:nowrap" class="ft21">DATE OF</p>
     <p style="position:absolute;top:707px;left:849px;white-space:nowrap" class="ft21">REALISATION</p>
     <p style="position:absolute;top:665px;left:997px;white-space:nowrap" class="ft21">AMOUNT PAID BY</p>
     <p style="position:absolute;top:686px;left:1012px;white-space:nowrap" class="ft21">SUBSCRIBER</p>
     <p style="position:absolute;top:710px;left:982px;white-space:nowrap" class="ft21">SHARE</p>
     <p style="position:absolute;top:732px;left:975px;white-space:nowrap" class="ft21">AMOUNT</p>
-    <p style="position:absolute;top:790px;left:970px;white-space:nowrap" class="ft21">0</p>
+    <p style="position:absolute;top:790px;left:970px;white-space:nowrap" class="ft22">\${singleTransactions.ins_due || "-"}</p>
     <p style="position:absolute;top:725px;left:1079px;white-space:nowrap" class="ft21">INTEREST</p>
-    <p style="position:absolute;top:790px;left:1075px;white-space:nowrap" class="ft21">0</p>
+    <p style="position:absolute;top:790px;left:1090px;white-space:nowrap" class="ft22">0</p>
     <p style="position:absolute;top:665px;left:1191px;white-space:nowrap" class="ft21">AMOUNT</p>
     <p style="position:absolute;top:686px;left:1186px;white-space:nowrap" class="ft21">RECEIVED</p>
     <p style="position:absolute;top:710px;left:1190px;white-space:nowrap" class="ft21">BACK BY</p>
     <p style="position:absolute;top:725px;left:1174px;white-space:nowrap" class="ft21">SUBSCRIBER</p>
-    <p style="position:absolute;top:790px;left:1180px;white-space:nowrap" class="ft21">0</p>
+    <p style="position:absolute;top:790px;left:1180px;white-space:nowrap" class="ft22">\${singleTransactions.prize_amount || "0"}</p>
     <p style="position:absolute;top:705px;left:1306px;white-space:nowrap" class="ft21">TOTAL</p>
-    <p style="position:absolute;top:790px;left:1300px;white-space:nowrap" class="ft21">0</p>
+    <p style="position:absolute;top:790px;left:1300px;white-space:nowrap" class="ft22">\${singleTransactions.total ?? '0'}</p>
     <p style="position:absolute;top:665px;left:1385px;white-space:nowrap" class="ft21">THE GENERAL</p>
     <p style="position:absolute;top:686px;left:1396px;white-space:nowrap" class="ft21">NUMBER IN</p>
     <p style="position:absolute;top:707px;left:1398px;white-space:nowrap" class="ft21">DAY BOOK</p>
@@ -236,17 +690,16 @@ const generateHTMLContent = (chitData, page1BgBase64) => {
     <p style="position:absolute;top:725px;left:1498px;white-space:nowrap" class="ft21">SUBSCRIBER</p>
     <p style="position:absolute;top:725px;left:1609px;white-space:nowrap" class="ft21">FOREMAN</p>
     <p style="position:absolute;top:705px;left:1711px;white-space:nowrap" class="ft21">REMARKS</p>
-    
-  \`;
+    <p style="position:absolute;top:628px;left:831px;white-space:nowrap" class="ft21">SECTION - I ( CONTINUED ) </p>
+        \`;
         page.innerHTML = html;
         return page;
       }
-      
-      function createDataPage(transactions, pageIndex, lastPageIndex) {
+
+      function createDataPage(transactions, pageIndex, lastPageIndex, closingBalance) {
         const page = document.createElement("div");
         page.className = "chit-page";
-       page.style.backgroundImage =
-           "url(https://res.cloudinary.com/djceg0ozc/image/upload/v1726732326/gbhpfnaew18drqqnno4j.png)";
+        page.style.backgroundImage = "url(https://res.cloudinary.com/djceg0ozc/image/upload/v1726732326/gbhpfnaew18drqqnno4j.png)";
 
         const headers = \`
     <p style="position:absolute;top:87px;left:982px;white-space:nowrap" class="ft21">SHARE</p>
@@ -285,50 +738,70 @@ const generateHTMLContent = (chitData, page1BgBase64) => {
     <p style="position:absolute;top:50px;left:224px;white-space:nowrap" class="ft21">ON WHAT A/C</p>
     <p style="position:absolute;top:72px;left:212px;white-space:nowrap" class="ft21">RECEIVED / PAID</p>
     <p style="position:absolute;top:94px;left:207px;white-space:nowrap" class="ft21">BY THE FOREMAN</p>
-  \`;
+        \`;
         page.innerHTML = headers;
 
-        const START_TOP = 161;
+        const START_TOP   = 161;
         const ROW_SPACING = 72;
-        transactions.forEach((txn, i) => {
-          const top = START_TOP + i * ROW_SPACING;
-          const accountLeft = (txn.account && txn.account.length > 6) ? "244px" : "259px";
-          const ftClass = "ft20";
+        let visibleIndex  = 0;
+
+        transactions.forEach((txn) => {
+          const isPrize = typeof txn.amount_type === "string" &&
+                          txn.amount_type.toUpperCase().includes("PRIZE");
+          if (isPrize && !isPaymentCompleted) return;
+
+          const top      = START_TOP + visibleIndex * ROW_SPACING;
+          const ftClass  = "ft20";
+          const due      = Number(txn.ins_due)     || 0;
+          const dividend = Number(txn.ins_dividend) || 0;
+
+          grandDueTotal      += due;
+          grandDividendTotal += dividend;
+
+          const txnTotal = txn.total ?? '0';
+          const receiptDisplay = Array.isArray(txn.receipt_no)
+            ? txn.receipt_no.join(", ")
+            : (txn.receipt_no || '-');
+
           page.innerHTML += \`
-      <p style="position:absolute;top:\${top}px;left:32px;white-space:nowrap" class="\${ftClass}">\${txn.date || ''}</p>
-      <p style="position:absolute;top:\${top}px;left:145px;white-space:nowrap" class="\${ftClass}">\${txn.no || ''}</p>
-      <p style="position:absolute;top:\${top}px;left:\${accountLeft};white-space:nowrap" class="\${ftClass}">\${txn.account || ''}</p>
-      <p style="position:absolute;top:\${top}px;left:425px;white-space:nowrap" class="\${ftClass}">\${txn.subscription || ''}</p>
-      <p style="position:absolute;top:\${top}px;left:610px;white-space:nowrap" class="\${ftClass}">\${txn.dividend || ''}</p>
-      <p style="position:absolute;top:\${top}px;left:1005px;white-space:nowrap" class="\${ftClass}">\${txn.interest || ''}</p>
-      <p style="position:absolute;top:\${top}px;left:1143px;white-space:nowrap" class="\${ftClass}">\${txn.received || ''}</p>
-      <p style="position:absolute;top:\${top}px;left:1254px;white-space:nowrap" class="\${ftClass}">\${txn.total || ''}</p>
-      <p style="position:absolute;top:\${top}px;left:1317px;white-space:nowrap" class="\${ftClass}">\${txn.balance || ''}</p>
-      <p style="position:absolute;top:\${top}px;left:703px;white-space:nowrap" class="\${ftClass}">\${txn.voucher || ''}</p>
-    \`;
+      <p style="position:absolute;top:\${top}px;left:42px;white-space:nowrap"   class="\${ftClass}">\${formatDate(txn.date)}</p>
+      <p style="position:absolute;top:\${top}px;left:145px;white-space:nowrap"  class="\${ftClass}">\${(txn.amount_type || "").toUpperCase() === "SUB" ? txn.ins_no : txn.auction_no ?? "-"}</p>
+      <div style="position:absolute;top:\${top}px;left:221px;white-space:normal;line-height:18px;margin-top:-15px" class="\${ftClass}">\${txn.amount_type || "-"}</div>      <p style="position:absolute;top:\${top}px;left:390px;white-space:nowrap"  class="\${ftClass}">\${txn.ins_due || '0'}</p>
+      <p style="position:absolute;top:\${top}px;left:540px;white-space:nowrap"  class="\${ftClass}">\${txn.ins_dividend || '0'}</p>
+      <p style="position:absolute;top:\${top}px;left:680px;white-space:nowrap"  class="\${ftClass}">\${receiptDisplay}</p>
+      <p style="position:absolute;top:\${top}px;left:980px;white-space:nowrap" class="\${ftClass}">\${txn.ins_due || '0'}</p>
+      <p style="position:absolute;top:\${top}px;left:1200px;white-space:nowrap" class="\${ftClass}">\${txn.prize_amount || '0'}</p>
+      <p style="position:absolute;top:\${top}px;left:1100px;white-space:nowrap" class="\${ftClass}">0</p>
+      <p style="position:absolute;top:\${top}px;left:1317px;white-space:nowrap" class="\${ftClass}">\${txnTotal}</p>
+          \`;
+          visibleIndex++;
         });
 
         if (pageIndex === lastPageIndex) {
           let footerTop;
-          if (transactions.length === 0) {
+          if (visibleIndex === 0) {
             footerTop = 200;
           } else {
-            const lastRowTop = START_TOP + (transactions.length - 1) * ROW_SPACING;
-            footerTop = lastRowTop + 70;
+            const lastRowTop = START_TOP + (visibleIndex - 1) * ROW_SPACING;
+            footerTop = lastRowTop + 90;
           }
-
-          const footer = chitInfo.footer || {};
           page.innerHTML += \`
-      <p style="position:absolute;top:\${footerTop}px;left:1085px;white-space:nowrap" class="ft31"><b>CLOSING BALANCE</b></p>
-      <p style="position:absolute;top:\${footerTop}px;left:1316px;white-space:nowrap" class="ft30">\${footer.closingBalance || '925000'}</p>
-      <p style="position:absolute;top:\${footerTop}px;left:1000px;white-space:nowrap" class="ft30">\${footer.totalInterest || '725000'}</p>
-      <p style="position:absolute;top:\${footerTop}px;left:600px;white-space:nowrap" class="ft30">\${footer.totalDividend || '200000'}</p>
-      <p style="position:absolute;top:\${footerTop}px;left:417px;white-space:nowrap" class="ft30">\${footer.totalSubscription || '725000'}</p>
-      <p style="position:absolute;top:\${footerTop + 45}px;left:35px;white-space:nowrap" class="ft31"><b>EXCESS AMOUNT</b></p>
-      <p style="position:absolute;top:\${footerTop + 45}px;left:327px;white-space:nowrap" class="ft30">\${footer.excessAmount || '0'}</p>
-    \`;
+  <p style="position:absolute;top:\${footerTop - 18}px;left:360px;white-space:nowrap;letter-spacing:1px;" class="ft30">- - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</p>
+  <p style="position:absolute;top:\${footerTop - 18}px;left:960px;white-space:nowrap;letter-spacing:1px;" class="ft30">- - - - - - - - - - - - -</p>
+  <p style="position:absolute;top:\${footerTop - 18}px;left:1270px;white-space:nowrap;letter-spacing:1px;" class="ft30">- - - - - - - - - - - - -</p>
+  <p style="position:absolute;top:\${footerTop}px;left:417px;white-space:nowrap" class="ft31"><b>\${grandDueTotal}</b></p>
+  <p style="position:absolute;top:\${footerTop}px;left:540px;white-space:nowrap" class="ft31"><b>\${grandDividendTotal}</b></p>
+  <p style="position:absolute;top:\${footerTop}px;left:1000px;white-space:nowrap" class="ft31"><b>\${grandDueTotal}</b></p>
+  <p style="position:absolute;top:\${footerTop}px;left:1085px;white-space:nowrap" class="ft31"><b>CLOSING BALANCE</b></p>
+  <p style="position:absolute;top:\${footerTop}px;left:1316px;white-space:nowrap" class="ft30">\${closingBalance}</p>
+  <p style="position:absolute;top:\${footerTop + 18}px;left:360px;white-space:nowrap;letter-spacing:1px;" class="ft30">- - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</p>
+  <p style="position:absolute;top:\${footerTop + 18}px;left:960px;white-space:nowrap;letter-spacing:1px;" class="ft30">- - - - - - - - - - - - -</p>
+  <p style="position:absolute;top:\${footerTop + 18}px;left:1270px;white-space:nowrap;letter-spacing:1px;" class="ft30">- - - - - - - - - - - - -</p>
+  <p style="position:absolute;top:\${footerTop + 45}px;left:35px;white-space:nowrap" class="ft31"><b>EXCESS AMOUNT</b></p>
+  <p style="position:absolute;top:\${footerTop + 45}px;left:327px;white-space:nowrap" class="ft30">0</p>
+  <p style="position:absolute;top:\${footerTop + 63}px;left:200px;white-space:nowrap;letter-spacing:1px;" class="ft30">- - - - - - - - - - - - - - - - - - - -</p>
+          \`;
         }
-
         return page;
       }
 
@@ -338,13 +811,12 @@ const generateHTMLContent = (chitData, page1BgBase64) => {
         container.appendChild(createPage1());
 
         if (allTransactions.length === 0) {
-          container.appendChild(createDataPage([], 0, 0));
+          container.appendChild(createDataPage([], 0, 0, closingBalance));
           return;
         }
 
         const ROWS_PER_PAGE = 10;
         let chunks = [];
-
         for (let i = 0; i < allTransactions.length; i += ROWS_PER_PAGE) {
           chunks.push(allTransactions.slice(i, i + ROWS_PER_PAGE));
         }
@@ -362,17 +834,18 @@ const generateHTMLContent = (chitData, page1BgBase64) => {
 
         const lastPageIndex = chunks.length - 1;
         chunks.forEach((chunk, i) => {
-          container.appendChild(createDataPage(chunk, i, lastPageIndex));
+          container.appendChild(createDataPage(chunk, i, lastPageIndex, closingBalance));
         });
       }
+
       renderDocument();
     </script>
   </body>
 </html>
-    `;
+  `;
 };
 
-export const ledgerReceiptPDF = async (chitData) => {
+export const ledgerReceiptPDF = async (chitData, formData = {}) => {
   try {
     const loadScript = (src) => {
       return new Promise((resolve, reject) => {
@@ -389,23 +862,18 @@ export const ledgerReceiptPDF = async (chitData) => {
     };
 
     await loadScript(
-      "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"
+      "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
     );
     await loadScript(
-      "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"
+      "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
     );
     await new Promise((resolve) => setTimeout(resolve, 200));
 
-    if (!window.html2canvas || !window.jspdf) {
+    if (!window.html2canvas || !window.jspdf)
       throw new Error("Required libraries failed to load");
-    }
 
-    // Option 1: Use Cloudinary (recommended for faster loading)
     const page1Bg =
       "https://res.cloudinary.com/djceg0ozc/image/upload/v1726732215/rwcvoqn9o77rjqyo8mfl.png";
-
-    // Option 2: Use local image (uncomment if needed)
-    // const page1Bg = await imageToBase64(page1Background);
 
     const iframe = document.createElement("iframe");
     iframe.style.position = "absolute";
@@ -416,9 +884,7 @@ export const ledgerReceiptPDF = async (chitData) => {
     document.body.appendChild(iframe);
 
     const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
-
-    // Build HTML with base64 backgrounds
-    const htmlContent = generateHTMLContent(chitData, page1Bg);
+    const htmlContent = generateHTMLContent(chitData, page1Bg, formData);
 
     iframeDoc.open();
     iframeDoc.write(htmlContent);
@@ -427,10 +893,7 @@ export const ledgerReceiptPDF = async (chitData) => {
     await new Promise((resolve) => setTimeout(resolve, 1000));
 
     const pages = iframeDoc.querySelectorAll(".chit-page");
-
-    if (pages.length === 0) {
-      throw new Error("No pages generated");
-    }
+    if (pages.length === 0) throw new Error("No pages generated");
 
     const { jsPDF } = window.jspdf;
     const pdf = new jsPDF({
@@ -440,32 +903,22 @@ export const ledgerReceiptPDF = async (chitData) => {
     });
 
     for (let i = 0; i < pages.length; i++) {
-      const page = pages[i];
-
-      const canvas = await window.html2canvas(page, {
+      const canvas = await window.html2canvas(pages[i], {
         scale: 1.8,
         useCORS: true,
-        // allowTaint: true,
         backgroundColor: "#ffffff",
         width: 1836,
         height: 892,
         logging: false,
       });
-
       const imgData = canvas.toDataURL("image/jpeg", 0.82);
-
-      if (i > 0) {
-        pdf.addPage([1836, 892], "landscape");
-      }
-
+      if (i > 0) pdf.addPage([1836, 892], "landscape");
       pdf.addImage(imgData, "JPEG", 0, 0, 1836, 892, undefined, "FAST");
     }
 
     document.body.removeChild(iframe);
 
-    const filename = `ChitStatement_${
-      chitData?.groupNo || "Statement"
-    }_${new Date().toLocaleDateString("en-IN").replace(/\//g, "-")}.pdf`;
+    const filename = `Individual${chitData?.groupNo || "Ledger"}_${new Date().toLocaleDateString("en-IN").replace(/\//g, "-")}.pdf`;
     pdf.save(filename);
 
     return { success: true, filename, pages: pages.length };
@@ -475,12 +928,10 @@ export const ledgerReceiptPDF = async (chitData) => {
   }
 };
 
-export const generatePreviewPages = async (chitData) => {
+export const generatePreviewPages = async (chitData, formData = {}) => {
   try {
-    // Convert image to base64 (or use Cloudinary)
     const page1Bg =
-      "https://res.cloudinary.com/djceg0ozc/image/upload/cors/v1726732215/rwcvoqn9o77rjqyo8mfl.png"; // If using local:
-    // const page1Bg = await imageToBase64(page1Background);
+      "https://res.cloudinary.com/djceg0ozc/image/upload/cors/v1726732215/rwcvoqn9o77rjqyo8mfl.png";
 
     const iframe = document.createElement("iframe");
     iframe.style.position = "absolute";
@@ -490,7 +941,7 @@ export const generatePreviewPages = async (chitData) => {
     document.body.appendChild(iframe);
 
     const iframeDoc = iframe.contentDocument;
-    const htmlContent = generateHTMLContent(chitData, page1Bg);
+    const htmlContent = generateHTMLContent(chitData, page1Bg, formData);
 
     iframeDoc.open();
     iframeDoc.write(htmlContent);

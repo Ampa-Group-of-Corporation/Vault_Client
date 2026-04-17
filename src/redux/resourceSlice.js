@@ -82,7 +82,7 @@ export const fetchDynamicResource = createAsyncThunk(
 export const createDynamicResource = createAsyncThunk(
   "resource/createDynamic",
   async (
-    { resourceType, data, params, headers, order },
+    { resourceType, data, params, headers, order, errorMessage },
     { rejectWithValue }
   ) => {
     try {
@@ -93,13 +93,14 @@ export const createDynamicResource = createAsyncThunk(
         params,
         headers,
         order,
+        errorMessage
       });
       Helpers.notifySuccess(response?.data?.message || response?.data);
       return { resourceType, data: response };
     } catch (error) {
       console.log(error);
       Helpers.notifyError(
-        error.response?.data?.message || error.response?.data || error.message
+       errorMessage || error.response?.data?.message || error.response?.data || error.message
       );
       return rejectWithValue(error.message);
     }

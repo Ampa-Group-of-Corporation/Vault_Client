@@ -17,6 +17,7 @@ export function useGroupForm({ onClose, role, selectedData }) {
     duration_type: "",
     member: "",
     is_employee_chit: false,
+    admin_decision_date: "",
   };
   const [seriesCreation, setSeriesCreation] = useState(initialGroupDetails);
   const [errorValidation, setErrorValidation] = useState({});
@@ -45,15 +46,15 @@ export function useGroupForm({ onClose, role, selectedData }) {
       }
     }
 
-    if (name === "amount") {
-      setConvertAmount(newValue);
-      setSeriesCreation((prev) => ({
-        ...prev,
-        amount: newValue,
-        monthly_due: "",
-      }));
-      return;
-    }
+    // if (name === "amount") {
+    //   setConvertAmount(newValue);
+    //   setSeriesCreation((prev) => ({
+    //     ...prev,
+    //     amount: newValue,
+    //     monthly_due: "",
+    //   }));
+    //   return;
+    // }
 
     if (name === "monthly_due") {
       const amount = Number(seriesCreation.amount || convertAmount || 0);
@@ -63,46 +64,46 @@ export function useGroupForm({ onClose, role, selectedData }) {
       }
     }
 
-    if (name === "chit_id") {
-      if (/\s/.test(newValue) || /[^a-zA-Z0-9.]/.test(newValue)) return;
+    // if (name === "chit_id") {
+    //   if (/\s/.test(newValue) || /[^a-zA-Z0-9.]/.test(newValue)) return;
 
-      if (newValue === "") {
-        setSeriesCreation((prev) => ({
-          ...prev,
-          chit_id: "",
-          monthly_due: "",
-        }));
-        setConvertAmount(0);
-        return;
-      }
+    //   if (newValue === "") {
+    //     setSeriesCreation((prev) => ({
+    //       ...prev,
+    //       chit_id: "",
+    //       monthly_due: "",
+    //     }));
+    //     setConvertAmount(0);
+    //     return;
+    //   }
 
-      const alphabets = newValue.match(/[a-zA-Z]/g) || [];
-      if (alphabets.length > 1) return;
+    //   const alphabets = newValue.match(/[a-zA-Z]/g) || [];
+    //   if (alphabets.length > 1) return;
 
-      if (
-        alphabets.length === 1 &&
-        !["K", "L", "C", "B", "M"].includes(alphabets[0].toUpperCase())
-      ) {
-        return;
-      }
+    //   if (
+    //     alphabets.length === 1 &&
+    //     !["K", "L", "C", "B", "M"].includes(alphabets[0].toUpperCase())
+    //   ) {
+    //     return;
+    //   }
 
-      setSeriesCreation((prev) => ({
-        ...prev,
-        chit_id: newValue,
-        monthly_due: "",
-      }));
+    //   setSeriesCreation((prev) => ({
+    //     ...prev,
+    //     chit_id: newValue,
+    //     monthly_due: "",
+    //   }));
 
-      if (
-        alphabets.length === 1 &&
-        /^[0-9]*\.?[0-9]*[a-zA-Z]$/.test(newValue)
-      ) {
-        const convertedValue = Helpers.convertToNumericValue(newValue);
-        setConvertAmount(Number(convertedValue).toFixed());
-      } else if (alphabets.length === 0) {
-        setConvertAmount(0);
-      }
-      return;
-    }
+    //   if (
+    //     alphabets.length === 1 &&
+    //     /^[0-9]*\.?[0-9]*[a-zA-Z]$/.test(newValue)
+    //   ) {
+    //     const convertedValue = Helpers.convertToNumericValue(newValue);
+    //     setConvertAmount(Number(convertedValue).toFixed());
+    //   } else if (alphabets.length === 0) {
+    //     setConvertAmount(0);
+    //   }
+    //   return;
+    // }
 
     setSeriesCreation((prev) => ({ ...prev, [name]: newValue }));
   };
@@ -124,9 +125,13 @@ export function useGroupForm({ onClose, role, selectedData }) {
     }
 
     const updatedData = {
-      ...seriesCreation,
       chit_id: `MC${seriesCreation.chit_id}`.toUpperCase(),
-      amount: convertAmount,
+      amount: seriesCreation?.amount,
+      monthly_due: seriesCreation?.monthly_due,
+      branch: seriesCreation?.branch,
+      is_employee_chit: seriesCreation?.is_employee_chit,
+      member: seriesCreation?.member,
+      duration_type: seriesCreation?.duration_type,
       created_by: role,
       is_group_fee: true,
       is_transferfee: true,
@@ -142,14 +147,18 @@ export function useGroupForm({ onClose, role, selectedData }) {
       setErrorValidation(combinedErrors);
       return;
     }
+    const payload = {
+      ...updatedData,
+      amount: Number(seriesCreation?.amount),
+      monthly_due: Number(seriesCreation?.monthly_due),
+    };
     try {
       const response = await dispatch(
         createDynamicResource({
           resourceType: "createGroup",
-          data: updatedData,
-        })
+          data: payload,
+        }),
       );
-
       if (response?.payload.data.status === 200) {
         setSeriesCreation({
           chit_id: "",
@@ -166,7 +175,7 @@ export function useGroupForm({ onClose, role, selectedData }) {
       } else {
         console.error(
           "Error submitting form:",
-          response?.message || "Unknown error"
+          response?.message || "Unknown error",
         );
       }
     } catch (error) {
@@ -174,6 +183,17 @@ export function useGroupForm({ onClose, role, selectedData }) {
     }
   };
   const handleAdminDecision = async (isApproved) => {
+    const payload = {
+      is_admin_decision: isApproved,
+      admin_decision_date: seriesCreation?.admin_decision_date,
+    };
+
+    const { isValid, errorValidation } = Helpers.validateAllFields(payload);
+    const combinedErrors = { ...errorValidation };
+    if (!isValid) {
+      setErrorValidation(combinedErrors);
+      return;
+    }
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -181,10 +201,8 @@ export function useGroupForm({ onClose, role, selectedData }) {
           params: {
             group_id: selectedData?.group_id,
           },
-          data: {
-            is_admin_decision: isApproved, 
-          },
-        })
+          data: payload,
+        }),
       ).unwrap();
       if (response?.data?.status === 200) {
         await dispatch(fetchDynamicResource({ resourceType: "getGroups" }));
@@ -192,13 +210,13 @@ export function useGroupForm({ onClose, role, selectedData }) {
       } else {
         console.error(
           `Failed to ${isApproved ? "approve" : "reject"} admin:`,
-          response?.message || "Unknown error"
+          response?.message || "Unknown error",
         );
       }
     } catch (error) {
       console.error(
         `Error while ${isApproved ? "approving" : "rejecting"} admin:`,
-        error
+        error,
       );
     }
   };

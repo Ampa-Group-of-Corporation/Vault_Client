@@ -69,6 +69,7 @@ export default function Paid() {
     }
   }, [dispatch, getPaymentCharge]);
 
+
   useEffect(() => {
     if (!winnerList) {
       dispatch(
@@ -185,7 +186,7 @@ export default function Paid() {
         )?.prize_amount;
         return priceAmt ? Helpers.priceFormate(priceAmt) : "";
       },
-      change: () => "Price Amount",
+      change: () => "Prize Amount",
     },
     {
       id: 10,
@@ -265,6 +266,7 @@ export default function Paid() {
           e.payment_status === "Payment Completed")
     ) || [];
 
+
   const applicationChitMatch = filteredTransaction.filter((e) => {
     const chitIdMatch = filterState.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
@@ -288,6 +290,7 @@ export default function Paid() {
       dropdownFilter: "",
     });
   };
+
   useEffect(() => {
     if (!getPaid)
       dispatch(

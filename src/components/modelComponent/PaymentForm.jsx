@@ -13,11 +13,9 @@ const modeOfPaymented = [
   { id: 5, name: "Prize Money Adjustment" },
 ];
 
-const defaultChequeBank = [
-  { id: 3, name: "SBI" },
-  { id: 5, name: "CUB" },
-  { id: 3, name: "IOB" },
-  { id: 5, name: "KVB" },
+const paymentStatus = [
+  { id: 3, name: "Settlement Approved" },
+  { id: 4, name: "Settlement Completed" },
 ];
 
 const PaymentForm = ({
@@ -30,6 +28,7 @@ const PaymentForm = ({
   selectedData,
   errors,
   role,
+  bankDetails,
 }) => {
   return (
     <>
@@ -47,12 +46,24 @@ const PaymentForm = ({
       >
         <Grid container spacing={2}>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+            <InputComponent
+              isLabel
+              label={"Transaction Number"}
+              size={"small"}
+              name="trans_id"
+              value={values?.trans_id || selectedData?.trans_id}
+              onChange={onChange}
+              errorMessage={errors.trans_id && "Transaction No is Required *"}
+            />
+          </Grid>
+          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <DateComponent
               isLabel
               label={"Transaction Date"}
               name={"trans_date"}
               value={values?.trans_date || selectedData?.trans_date}
               onChange={onChange}
+              disabled={["Cashier-Collection","Branch Manager-Collection"].includes(role)}
             />
             {errors.trans_date && (
               <span
@@ -73,7 +84,7 @@ const PaymentForm = ({
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <DropDown
               isLabel
-              label={"Mode Of Paymented"}
+              label={"Mode Of Payment"}
               data={modeOfPaymented}
               name="mode_of_pay"
               value={values?.mode_of_pay || selectedData?.mode_of_pay}
@@ -83,21 +94,23 @@ const PaymentForm = ({
             />
           </Grid>
           {["Cheque", "NEFT"].includes(
-            values?.mode_of_pay || selectedData?.mode_of_pay
+            values?.mode_of_pay || selectedData?.mode_of_pay,
           ) && (
             <>
               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                 <DropDown
                   isLabel
                   label={"Cheque/Trans Bank Name"}
-                  data={defaultChequeBank}
+                  data={bankDetails}
+                  size={"small"}
                   name="cheque_bank_name"
                   value={
                     values?.cheque_bank_name || selectedData?.cheque_bank_name
                   }
                   onChange={onChange}
-                  error={errors.cheque_bank_name}
-                  validationMessage={"Cheque Bank Name is Required *"}
+                  error={
+                    errors.cheque_bank_name && "Cheque Bank Name is Required *"
+                  }
                 />
               </Grid>
               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -106,7 +119,7 @@ const PaymentForm = ({
                   label={"Cheque/Trans No"}
                   size={"small"}
                   name="cheque_no"
-                  value={Number(values?.cheque_no || selectedData?.cheque_no)}
+                  value={values?.cheque_no || selectedData?.cheque_no}
                   onChange={onChange}
                   errorMessage={errors.cheque_no && "Cheque No is Required *"}
                   number
@@ -119,6 +132,7 @@ const PaymentForm = ({
                   name={"cheque_date"}
                   value={values?.cheque_date || selectedData?.cheque_date}
                   onChange={onChange}
+                  disabled={["Cashier-Collection","Branch Manager-Collection"].includes(role)}
                 />
                 {errors.cheque_date && (
                   <span
@@ -147,7 +161,8 @@ const PaymentForm = ({
               value={Helpers.priceFormate(
                 (selectedData?.prize_amount ?? 0) -
                   ((selectedData?.company_commission * 18) / 100 ?? 0) ||
-                  selectedData?.paying_amount
+                  selectedData?.paying_amount ||
+                  selectedData?.final_amount_to_pay,
               )}
               onChange={onChange}
               disabled
@@ -155,10 +170,10 @@ const PaymentForm = ({
           </Grid>
           {selectedData?.trans_id &&
             [
-              "Cashier-Collection",
-              "Branch Manager-Collection",
-              "General Manager-Payment",
-              "Senior Manager-Payment",
+              ...local.development,
+              ...local.payment,
+              ...local.bankings,
+              ...local.collection,
             ].includes(role) && (
               <>
                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -200,9 +215,60 @@ const PaymentForm = ({
                 </Grid>
               </>
             )}
+          {["Settlement Approved", "Settlement Completed"].includes(
+            selectedData?.settlement_status,
+          ) &&
+            [
+              ...local.development,
+              ...local.payment,
+              ...local.bankings,
+              ...local.collection,
+            ].includes(role) && (
+              <>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <DropDown
+                    isLabel
+                    label="Settlement Status"
+                    data={paymentStatus}
+                    name={"settlement_status"}
+                    value={
+                      values?.settlement_status ||
+                      selectedData?.settlement_status
+                    }
+                    onChange={onChange}
+                  />
+                </Grid>
+                <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                  <DateComponent
+                    isLabel
+                    label={"Withdrawan Date"}
+                    name={"withdrawan_date"}
+                    value={
+                      values?.withdrawan_date || selectedData?.withdrawan_date
+                    }
+                    onChange={onChange}
+                  />
+                  {errors?.withdrawan_date && (
+                    <span
+                      style={{
+                        color: "#f3de05",
+                        margin: 0,
+                        letterSpacing: 1.5,
+                        fontSize: 12,
+                        fontWeight: 600,
+                        fontFamily: "Garet",
+                        lineHeight: 1,
+                      }}
+                    >
+                      Withdrawan Date is Required *
+                    </span>
+                  )}
+                </Grid>
+              </>
+            )}
         </Grid>
       </Box>
-      {Boolean(Label) && (
+      {Boolean(Label) ? (
         <Grid item xl={12}>
           <Box
             sx={{
@@ -231,6 +297,16 @@ const PaymentForm = ({
             />
           </Box>
         </Grid>
+      ) : (
+        <Box mt={2}>
+          <TouchButton
+            text={"Cancel"}
+            error
+            onClick={onCancel}
+            size="small"
+            touchStyle={{ padding: "6px 16px" }}
+          />
+        </Box>
       )}
     </>
   );

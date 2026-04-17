@@ -28,8 +28,8 @@ const IndividualDividend = () => {
   const getDividendById = useSelector((state) =>
     getResourceCode(state, "getDividendById"),
   );
-  const getGroups = useSelector((state) => getResourceCode(state, "getGroups"));
   const [dividentData, setDividentData] = useState([]);
+  const getGroups = useSelector((state) => getResourceCode(state, "getGroups"));
   const gridRef = React.useRef();
   const navigate = useNavigate();
 

@@ -17,8 +17,11 @@ const BranchBank = () => {
   const [modalType, setModalType] = useState("");
   const [selectedBranch, setSelectedBranch] = useState(false);
   const loading = useSelector((state) => state.resource?.loading);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [currentRowPage, setCurrentRowPage] = useState(5);
+  const [rowsPerPage, setRowsPerPage] = useState(5);
   const getAllBranch = useSelector((state) =>
-    getResourceCode(state, "getAllBranches")
+    getResourceCode(state, "getAllBranches"),
   );
 
   const dispatch = useDispatch();
@@ -27,6 +30,23 @@ const BranchBank = () => {
 
   const handleSearch = (e) => {
     setIsSearch(e.target.value);
+  };
+
+  const handleCurrentPage = (currentPage) => {
+    setCurrentPage(currentPage);
+  };
+  const handleCurrentRowPage = (currentPage) => {
+    setCurrentRowPage(currentPage);
+  };
+  const handlePageChange = (newPage) => {
+    setCurrentPage(newPage);
+    handleCurrentPage(newPage);
+  };
+
+  const handleRowsPerPageChange = (newRowsPerPage) => {
+    setRowsPerPage(newRowsPerPage);
+    setCurrentPage(1);
+    handleCurrentRowPage(newRowsPerPage);
   };
 
   const formatDate = (date) => {
@@ -39,7 +59,19 @@ const BranchBank = () => {
   };
 
   const branchList = [
-    { id: 1, head: "id", change: () => "S No" },
+    {
+      id: 1,
+      head: "id",
+      change: () => "S.No",
+      transform: (value, index) => {
+        const serialNo = (currentPage - 1) * currentRowPage + index + 1;
+        return (
+          <div onClick={(event) => event.stopPropagation()}>
+            <span>{serialNo}</span>
+          </div>
+        );
+      },
+    },
     { id: 3, head: "branch" },
     { id: 4, head: "created_by" },
     { id: 5, head: "updated_by" },
@@ -65,8 +97,7 @@ const BranchBank = () => {
         id: branch?.id,
         branch: branch.branch || "",
         branch_id: branch.branch_id,
-        bank_name: branch?.bank_name || "",
-        bank_account_no: branch?.bank_account_no || "",
+        bank_details: branch?.bank_details || [],
         created_by: (
           <span
             style={{
@@ -105,7 +136,7 @@ const BranchBank = () => {
       dispatch(
         fetchDynamicResource({
           resourceType: "getAllBranches",
-        })
+        }),
       );
     }
   }, [dispatch, getAllBranch]);
@@ -147,6 +178,10 @@ const BranchBank = () => {
             rows={filtredBranch}
             loading={loading}
             selectedData={handleBranchOpen}
+            getTotalPage={handleCurrentPage}
+            getTotalRowPage={handleCurrentRowPage}
+            onPageChange={handlePageChange}
+            onRowsPerPageChange={handleRowsPerPageChange}
           />
           <ModalComponent
             title={"Branch Details View"}

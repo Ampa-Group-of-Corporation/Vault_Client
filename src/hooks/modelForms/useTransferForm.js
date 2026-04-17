@@ -26,6 +26,7 @@ export function useTransferForm({
     duration: "",
     latest_paid_insNo: "",
     transfer_reason: "",
+    transfered_date: "",
   };
   const [transferQuery, setTransferQuery] = useState(initialtransferDetails);
   const [applicantData, setApplicantData] = useState(null);
@@ -164,12 +165,10 @@ export function useTransferForm({
         const latestPaidIns = filteredApplication?.installment_dues?.find(
           (item) => item.ins_no === 1,
         )?.ins_due;
-        
 
         const duration =
-          filteredApplication?.installment_dues?.length > 0
-            ? filteredApplication?.installment_dues?.length - 1
-            : 0;
+          (filteredApplication?.installment_dues?.length || 0) -
+          (filteredApplication?.certain_app_fee === "yes" ? 1 : 0);
 
         setTransferQuery((prev) => ({
           ...prev,
@@ -211,8 +210,9 @@ export function useTransferForm({
   };
 
   const transferSubmit = async () => {
-    const { isValid, errorValidation } =
-      Helpers.validateAllFields(transferQuery);
+    const { transfered_date, ...restData } = transferQuery;
+
+    const { isValid, errorValidation } = Helpers.validateAllFields(restData);
     if (!isValid) {
       setErrorValidation(errorValidation);
       return;
@@ -221,7 +221,7 @@ export function useTransferForm({
       const response = await dispatch(
         createDynamicResource({
           resourceType: "createTransfer",
-          data: transferQuery,
+          data: restData,
         }),
       );
       if (response?.payload?.data?.status === 200) {
@@ -244,7 +244,10 @@ export function useTransferForm({
       ...(role === "General Manager-Development"
         ? { transfer_first_approval: true }
         : role === "Senior Manager-Development"
-          ? { transfer_final_approval: true }
+          ? {
+              transfer_final_approval: true,
+              transfered_date: transferQuery?.transfered_date,
+            }
           : null),
     };
     try {
@@ -266,6 +269,11 @@ export function useTransferForm({
         await dispatch(
           fetchDynamicResource({
             resourceType: "getAllTransferedApplications",
+          }),
+        );
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getAllApplications",
           }),
         );
         onClose();

@@ -44,26 +44,30 @@ export default function Dues() {
   const [initiated, setInitiated] = useState(true);
   const gridRef = React.useRef();
   const getAllChits = useSelector(
-    (state) => state.resource.globalStore.getAllChits
+    (state) => state.resource.globalStore.getAllChits,
   );
   const getAllUnpaid = useSelector(
-    (state) => state.resource.globalStore.getAllUnpaidDues
+    (state) => state.resource.globalStore.getAllUnpaidDues,
   );
   const application = useSelector(
-    (state) => state.resource.globalStore.getAllApplications
+    (state) => state.resource.globalStore.getAllApplications,
   );
 
   const winnerList = useSelector((state) =>
-    getResourceCode(state, "allAuctionWinnerDetails")
+    getResourceCode(state, "allAuctionWinnerDetails"),
   );
 
   const getPaymentCharge = useSelector((state) =>
-    getResourceCode(state, "getAllPaymentCharges")
+    getResourceCode(state, "getAllPaymentCharges"),
+  );
+  const BankDetails = useSelector((state) =>
+    getResourceCode(state, "getAllBranches"),
   );
 
   const dispatch = useDispatch();
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
+  const branch = cookies.get("branch");
   const [filterState, setFilterState] = useState({
     filteredall: "",
     searchFilter: "",
@@ -147,7 +151,7 @@ export default function Dues() {
   useEffect(() => {
     if (!winnerList) {
       dispatch(
-        fetchDynamicResource({ resourceType: "allAuctionWinnerDetails" })
+        fetchDynamicResource({ resourceType: "allAuctionWinnerDetails" }),
       );
     }
   }, [dispatch, winnerList]);
@@ -157,14 +161,20 @@ export default function Dues() {
       dispatch(
         fetchDynamicResource({
           resourceType: "getAllPaymentCharges",
-        })
+        }),
       );
     }
   }, [dispatch, getPaymentCharge]);
 
+  useEffect(() => {
+    if (!BankDetails) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllBranches" }));
+    }
+  }, [dispatch, BankDetails]);
+
   const isWinner = application?.filter((e) => {
     const status = getPaymentCharge?.data?.find(
-      (i) => i.applicant_id === e.applicant_id
+      (i) => i.applicant_id === e.applicant_id,
     )?.payment_status;
     return (
       e?.is_auction_winner &&
@@ -200,7 +210,7 @@ export default function Dues() {
       transform: (e) => {
         let auctionNum;
         auctionNum = isWinner?.find(
-          (winner) => winner.applicant_id === e
+          (winner) => winner.applicant_id === e,
         )?.branch;
         return auctionNum;
       },
@@ -212,7 +222,7 @@ export default function Dues() {
       transform: (e) => {
         let auctionDate;
         auctionDate = winnerList?.find(
-          (winner) => winner.applicant_id === e
+          (winner) => winner.applicant_id === e,
         )?.auction_date;
         return auctionDate
           ? moment(auctionDate).add(30, "days").format("DD-MM-YYYY")
@@ -228,7 +238,7 @@ export default function Dues() {
       transform: (e) => {
         let auctionNum;
         auctionNum = winnerList?.find(
-          (winner) => winner.applicant_id === e
+          (winner) => winner.applicant_id === e,
         )?.auction_no;
         return auctionNum;
       },
@@ -240,11 +250,11 @@ export default function Dues() {
       transform: (e) => {
         let priceAmt;
         priceAmt = winnerList?.find(
-          (winner) => winner.applicant_id === e
+          (winner) => winner.applicant_id === e,
         )?.prize_amount;
         return Helpers.priceFormate(priceAmt);
       },
-      change: () => "Price Amount",
+      change: () => "Prize Amount",
     },
     {
       id: 8,
@@ -252,7 +262,7 @@ export default function Dues() {
       transform: (e) => {
         let GST;
         GST = winnerList?.find(
-          (winner) => winner.applicant_id === e
+          (winner) => winner.applicant_id === e,
         )?.company_commission;
         if (!GST) {
           return 0;
@@ -272,7 +282,7 @@ export default function Dues() {
         if (matchedGroup) {
           return Helpers.priceFormate(
             matchedGroup.prize_amount -
-              Math.round((matchedGroup.company_commission * 18) / 100)
+              Math.round((matchedGroup.company_commission * 18) / 100),
           );
         }
       },
@@ -297,7 +307,7 @@ export default function Dues() {
       transform: (e) => {
         let auctionNum;
         auctionNum = getPaymentCharge?.data?.find(
-          (winner) => winner.applicant_id === e
+          (winner) => winner.applicant_id === e,
         );
         return auctionNum?.payment_status || "Payment Not Initiated";
       },
@@ -317,11 +327,11 @@ export default function Dues() {
       return;
     }
     const winnerDetails = winnerList?.filter(
-      (item) => item?.applicant_id === rowData?.applicant_id
+      (item) => item?.applicant_id === rowData?.applicant_id,
     );
 
     const paymentCharge = getPaymentCharge?.data?.filter(
-      (item) => rowData?.applicant_id === item.applicant_id
+      (item) => rowData?.applicant_id === item.applicant_id,
     );
     setInitiated(paymentCharge?.[0]?.payment_status);
     setWinnerDetails(winnerDetails);
@@ -344,7 +354,7 @@ export default function Dues() {
 
     const fileredStatus = filterState?.dropdownFilter
       ? Helpers.transformString(
-          e.surety_details?.final_surety_status
+          e.surety_details?.final_surety_status,
         )?.toLowerCase() === filterState?.dropdownFilter?.toLowerCase()
       : true;
     return chitIdMatch && filterdName && fileredStatus;
@@ -386,6 +396,23 @@ export default function Dues() {
       name: "payment_track",
     },
   ];
+
+  const allBankDetails =
+    branch?.toLowerCase() === "mayiladuturai"
+      ? [
+          ...new Map(
+            BankDetails?.branches
+              ?.flatMap((b) => b.bank_details || [])
+              .map((item) => [item.bank_account, item]), // unique key
+          ).values(),
+        ]
+      : BankDetails?.branches?.find((b) => b.branch === branch)?.bank_details ||
+        [];
+        
+  const bankList = allBankDetails?.map((item, i) => ({
+    id: `${i + 1}`,
+    name: item.bank_account,
+  }));
 
   return (
     <div className="scroll-to-top" ref={gridRef}>
@@ -494,6 +521,7 @@ export default function Dues() {
                   // getInstallment={installment}
                   setShowForm={setShowForm}
                   initiated={initiated}
+                  bankingList={bankList}
                 />
               </Box>
             )}

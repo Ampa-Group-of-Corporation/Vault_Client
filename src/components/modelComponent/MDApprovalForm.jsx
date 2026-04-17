@@ -7,8 +7,7 @@ import { background_color } from "../../utills/style";
 import Helpers from "../../utills/Helpers";
 import { useLocation } from "react-router-dom";
 import { useState } from "react";
-import MultiStepForm from "./MultiStepForm";
-import { useSelector } from "react-redux";
+import MultiStepForm from "../MultiStepForm";
 
 export default function MDApprovalForm({
   values,
@@ -28,12 +27,11 @@ export default function MDApprovalForm({
     ? selectedData?.[0]
     : selectedData;
 
-  const loading = useSelector((state) => state.resource.loading)
+  const [loading, setLoading] = useState(false);
   const pathname = useLocation();
   const [userDetails, setUserDetails] = useState({});
   const [isOpen, setIsOpen] = useState(false);
 
-  console.log(selectedData,"selectedData");
   const handleOpenApplicant = (value) => {
     setIsOpen(true);
     let getApplicant;
