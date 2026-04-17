@@ -34,7 +34,6 @@ export function useSuitRemovalForm({
     gst_penalty: "",
     penalty_charges: "",
     final_amount_to_pay: "",
-    removal_date: "",
   };
   const [removalQuery, setRemovalQuery] = useState(initialSuitRemovalDetails);
   const [removalData, setRemovalData] = useState([]);
@@ -157,8 +156,6 @@ export function useSuitRemovalForm({
         const installment_num =
           latestPaidIns == 0 ? latestPaidIns : latestPaidIns.ins_no;
 
-          console.log(filteredApplication?.installment_dues, "installment dues...");
-
         // ========== PENALTY CALCULATIONS ==========
 
         // 1. Penalty Amount = 1% of Chit Amount
@@ -220,15 +217,14 @@ export function useSuitRemovalForm({
     }
   };
   const handleRemovalSubmit = async () => {
-    const { removal_date, ...resetData } = removalQuery;
-    const { isValid, errorValidation } = Helpers.validateAllFields(resetData);
+    const { isValid, errorValidation } = Helpers.validateAllFields(removalQuery);
     if (!isValid) {
       setErrorValidation(errorValidation);
       console.log(errorValidation, "errovlidation");
       return;
     }
 
-    const finalData = Helpers.createFormData(resetData);
+    const finalData = Helpers.createFormData(removalQuery);
     try {
       const response = await dispatch(
         createDynamicResource({

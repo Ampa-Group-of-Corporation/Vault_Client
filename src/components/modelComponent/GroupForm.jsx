@@ -4,6 +4,7 @@ import InputComponent from "../InputComponent";
 import local from "../../utills/LocalDatabase";
 import TouchButton from "../Buttons/TouchButton";
 import DateComponent from "../DateComponent";
+import { useRef } from "react";
 
 const GroupForm = ({
   values,
@@ -17,9 +18,20 @@ const GroupForm = ({
   onCancel,
   errors,
 }) => {
+  const containerRef = useRef();
+  const handleSubmit = () => {
+    onSubmit();
+    if (containerRef.current) {
+      containerRef.current.scrollTo({
+        top: containerRef.current.scrollHeight,
+        behavior: "smooth",
+      });
+    }
+  };
   return (
     <>
       <Box
+        ref={containerRef}
         sx={{
           height: customHeight,
           overflow: "hidden",
@@ -64,11 +76,10 @@ const GroupForm = ({
             <InputComponent
               isLabel
               label={"Amount"}
-              value={selectedData?.amount || values?.amount || ""}
+              value={selectedData?.amount || amount || ""}
               size={"small"}
               name={"amount"}
-              onChange={onChange}
-              errorMessage={errors.amount ? "Amount is required *" : ""}
+              disabled
             />
           </Grid>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
@@ -110,37 +121,6 @@ const GroupForm = ({
               errorMessage={errors.member ? "Member is required *" : ""}
             />
           </Grid>
-          {role === "Admin" && (
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-              <DateComponent
-                label={"Admin Decision Date"}
-                isLabel
-                size={"small"}
-                onChange={onChange}
-                name={"admin_decision_date"}
-                value={
-                  selectedData?.admin_decision_date ||
-                  values?.admin_decision_date ||
-                  ""
-                }
-                error={Boolean(errors.admin_decision_date)}
-              />
-              {errors.admin_decision_date && (
-                <span
-                  style={{
-                    color: "#f3de05",
-                    fontSize: "10px",
-                    lineHeight: 1,
-                    letterSpacing: 1.5,
-                    fontFamily: "Garet",
-                    fontWeight: 600,
-                  }}
-                >
-                  Admin Decisition Date is Required *
-                </span>
-              )}
-            </Grid>
-          )}
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
             <div
               style={{
@@ -212,7 +192,9 @@ const GroupForm = ({
             success
             variant="contained"
             text={role !== "Admin" ? "Submit" : "Approve"}
-            onClick={role !== "Admin" ? onSubmit : () => onAdminDecision(true)}
+            onClick={
+              role !== "Admin" ? handleSubmit : () => onAdminDecision(true)
+            }
             size="small"
             touchStyle={{ padding: "6px 16px" }}
           />

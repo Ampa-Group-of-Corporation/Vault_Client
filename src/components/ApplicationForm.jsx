@@ -166,7 +166,7 @@ const ApplicationForm = ({
   const [itemsToShow, setItemsToShow] = useState(10);
   const [isFetching, setIsFetching] = useState(false);
   const [selectedState, setSelectedState] = useState(null);
-  const [winner, setWinner] = useState(false)
+  const [winner, setWinner] = useState(false);
   const [selectedSurity, setSelectedSurity] = useState(null);
   const [finalSelectedSurity, setFinalSelectedSurity] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -299,23 +299,6 @@ const ApplicationForm = ({
       }
     }
   }, [selectedData]);
-
-  // const updated_tax = selectedData?.updated_tax || "[]";
-  // let recentTaxDetails = [];
-
-  // try {
-  //   recentTaxDetails = JSON.parse(updated_tax);
-  // } catch (error) {
-  //   console.error("Error parsing updated_tax:", error);
-  // }
-
-  // const latestUpdate = recentTaxDetails?.length
-  //   ? recentTaxDetails.reduce((latest, current) => {
-  //       return new Date(latest?.updateAt) > new Date(current?.updateAt)
-  //         ? latest
-  //         : current;
-  //     })
-  //   : null;
 
   const latestUpdate = recentTaxDetails?.length
     ? recentTaxDetails
@@ -539,7 +522,7 @@ const ApplicationForm = ({
     "Aadhar Card*",
     "Bank Passbook*",
     "Signature Img*",
-    "Application Documents Others",
+    "Other Application Documents",
   ];
   const [selectedDocuments, setSelectedDocuments] = useState(initialDocuments);
   const [filteredData, setFilteredData] = useState({
@@ -674,145 +657,6 @@ const ApplicationForm = ({
 
   const selected_field =
     selected === "final_payment_surety" || selected === "guarantor_details";
-
-  // useEffect(() => {
-  //   const fetchData = async () => {
-  //     try {
-  //       if (!applicant_id || !selected_field) return;
-
-  //       const response = await dispatch(
-  //         fetchDynamicResource({
-  //           resourceType: `getFinalSurety/${applicant_id}`,
-  //         }),
-  //       );
-  //       const data = response?.payload?.data;
-  //       const finalType = data?.final_surety_type;
-  //       const otherType = data?.other_surety_type;
-  //       const isAvailable = !!finalType;
-
-  //       const safeParse = (val) => {
-  //         if (!val) return {};
-  //         if (typeof val === "object") return val;
-  //         try {
-  //           return JSON.parse(val);
-  //         } catch {
-  //           return {};
-  //         }
-  //       };
-
-  //       if (isAvailable) {
-  //         setFinalSuretyDetails(data);
-  //         let selectedRows = [];
-  //         if (finalType === "property_security") {
-  //           selectedRows =
-  //             data?.property_security_value?.property_charges || [];
-  //         }
-
-  //         if (finalType === "chit_undertaking") {
-  //           selectedRows =
-  //             safeParse(data?.chit_undertaking_value)?.prized_chit
-  //               ?.charges_value || [];
-  //         }
-
-  //         if (finalType === "full_settlement") {
-  //           selectedRows =
-  //             safeParse(data?.full_settlement_value)?.diminution_values || [];
-  //         }
-
-  //         if (finalType === "continuous_property") {
-  //           selectedRows =
-  //             safeParse(data?.continuous_property_value)?.charges_datas || [];
-  //         }
-
-  //         if (finalType === "personal_surety") {
-  //           selectedRows =
-  //             safeParse(data?.personal_surety_value)?.guarantee_values || [];
-  //         }
-
-  //         if (finalType === "others" && otherType === "gold_guarantee") {
-  //           selectedRows =
-  //             safeParse(data?.gold_guarantee_value)?.item_details || [];
-  //         }
-
-  //         if (finalType === "others" && otherType === "sip_guarantee") {
-  //           selectedRows =
-  //             safeParse(data?.sip_guarantee_value)?.split_guarantee_details ||
-  //             [];
-  //         }
-
-  //         if (finalType === "others" && otherType === "lic_policy") {
-  //           selectedRows =
-  //             safeParse(data?.lic_policy_value)?.policy_details || [];
-  //         }
-
-  //         if (
-  //           selectedRows.length &&
-  //           JSON.stringify(selectedRows) !== JSON.stringify(finalSuretySetdata)
-  //         ) {
-  //           setfinalSuretySetdata(selectedRows);
-  //         }
-
-  //           if (finalType === "personal_surety") {
-  //           const parsedValue = safeParse(data?.personal_surety_value);
-  //           setNumberOfSurety(parsedValue.no_of_guarantee);
-  //           setNumberOfGuaranty(parsedValue.no_of_guarantee);
-  //         }
-  //          if (finalType === "property_security") {
-  //           const securityCharges = data?.property_security_value;
-  //           setNumberOfSurety(Number(securityCharges.no_of_charges) - 1);
-  //         }
-  //         if (finalType === "chit_undertaking") {
-  //           const parsedValue = safeParse(
-  //             data?.chit_undertaking_value,
-  //           )?.prized_chit;
-  //           setNumberOfSurety(Number(parsedValue.no_of_charges) - 1);
-  //         }
-  //          if (finalType === "full_settlement") {
-  //           const parsedValue = safeParse(data?.full_settlement_value);
-  //           setNumberOfSurety(Number(parsedValue.no_of_diminution));
-  //         }
-  //         if (finalType === "continuous_property") {
-  //           const parsedValue = safeParse(data?.continuous_property_value);
-  //           setNumberOfSurety(Number(parsedValue.no_of_charges) - 1);
-  //         }
-  //          if (finalType === "others" && otherType === "lic_policy") {
-  //           const parsedValue = safeParse(data?.lic_policy_value);
-  //           setNumberOfSurety(Number(parsedValue.no_of_policy));
-  //         }
-  //          if (finalType === "others" && otherType === "sip_guarantee") {
-  //           const parsedValue = safeParse(data?.sip_guarantee_value);
-  //           setNumberOfSurety(Number(parsedValue.no_of_split_guarantee));
-  //         }
-  //          if (finalType === "others" && otherType === "gold_guarantee") {
-  //           const parsedValue = safeParse(data?.gold_guarantee_value);
-  //           setNumberOfSurety(Number(parsedValue.no_of_item));
-  //         }
-  //       }
-
-  //       setSelectedImage(data?.document_upload);
-  //       setIsFinalSuretyAvailable(isAvailable);
-
-  //       if (isAvailable && previewTrigger === 0) {
-  //         const winnerResponse = await dispatch(
-  //           fetchDynamicResource({
-  //             resourceType: "allAuctionWinnerDetails",
-  //           }),
-  //         );
-
-  //         const filtered =
-  //           winnerResponse?.payload?.data?.filter(
-  //             (item) => item.applicant_id === applicant_id,
-  //           ) || [];
-
-  //         setShowWinnerDetails(filtered);
-  //       }
-  //     } catch (e) {
-  //       console.log(e);
-  //     }
-  //   };
-
-  //   fetchData();
-  // }, [applicant_id, selected_field, previewTrigger]);
 
   useEffect(() => {
     const safeParse = (val) => {
@@ -4321,7 +4165,11 @@ const ApplicationForm = ({
         ? [
             // "other_income",
             "chit_id",
-            // "lot_no",
+            ...([true, "yes"].includes(
+              newApplicationForm.substitute_application,
+            )
+              ? ["lot_no"]
+              : []),
             ...(newApplicationForm.salutation !== "m/s" &&
             editApplication?.salutation !== "m/s"
               ? ["father_name", "aadhar_no"]
@@ -14246,27 +14094,7 @@ const ApplicationForm = ({
                             </Grid>
                           </>
                         )}
-                      {pathname !== "/hr" &&
-                        pathname !== "/hr/employeelist" && (
-                          <>
-                            {["no", false].includes(
-                              newApplicationForm.substitute_application,
-                            ) && (
-                              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                                <InputComponent
-                                  isLabel
-                                  label={"Lot No"}
-                                  size={"small"}
-                                  name={"lot_no"}
-                                  value={newApplicationForm.lot_no}
-                                  onChange={handleInputChange}
-                                  errorMessage={ErrorMessage.lot_no}
-                                  number
-                                />
-                              </Grid>
-                            )}
-                          </>
-                        )}
+
                       {lot && pathname !== "/hr" && (
                         <>
                           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -15633,7 +15461,7 @@ const ApplicationForm = ({
                           </Grid>
                         </>
                       )}
-                     {pathname === "/development/application" &&
+                      {pathname === "/development/application" &&
                         !isTransfer?.[0] && (
                           <>
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -15750,7 +15578,9 @@ const ApplicationForm = ({
                       </Grid>
                       {pathname !== "/hr" &&
                         pathname !== "/hr/employeelist" && (
-                          <> <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <>
+                            {" "}
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                               <DropDown
                                 isLabel
                                 label={"Application Fees"}
@@ -15893,23 +15723,23 @@ const ApplicationForm = ({
                         </>
                       )}
                       {editApplication?.salutation !== "m/s" && (
-                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                            <InputComponent
-                              label={"Aadhar Card"}
-                              isLabel
-                              size={"small"}
-                              name={"aadhar_no"}
-                              value={Helpers.formatAadhar(
-                                editApplication?.aadhar_no || "",
-                              )}
-                              onChange={handleApplicationEdit}
-                              adhar
-                              errorText={"Aadhar Card is not valid. Please"}
-                              maxLength={12}
-                              errorMessage={ErrorMessage.aadhar_no}
-                            />
-                          </Grid>
-                        )}
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <InputComponent
+                            label={"Aadhar Card"}
+                            isLabel
+                            size={"small"}
+                            name={"aadhar_no"}
+                            value={Helpers.formatAadhar(
+                              editApplication?.aadhar_no || "",
+                            )}
+                            onChange={handleApplicationEdit}
+                            adhar
+                            errorText={"Aadhar Card is not valid. Please"}
+                            maxLength={12}
+                            errorMessage={ErrorMessage.aadhar_no}
+                          />
+                        </Grid>
+                      )}
                       {pathname !== "/hr/employeelist" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <DropDown
@@ -17702,7 +17532,7 @@ const ApplicationForm = ({
                   previewPages={previewPages}
                 />
               )}
-               {winner && (
+              {winner && (
                 <ModalComponent
                   selectedProp="auction_winner_details"
                   title={"Auction Winner Details"}

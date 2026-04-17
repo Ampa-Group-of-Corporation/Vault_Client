@@ -376,17 +376,6 @@ const SuitRemovalForm = ({
               }
             />
           </Grid>
-          {selectedData?.removal_first_approval && (
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-              <DateComponent
-                label={"Removal Date"}
-                size={"small"}
-                name={"removal_date"}
-                value={selectedData?.removal_date ?? values?.removal_date}
-                onChange={onChange}
-              />
-            </Grid>
-          )}
         </Grid>
       </Box>
       {Boolean(buttonText) && (

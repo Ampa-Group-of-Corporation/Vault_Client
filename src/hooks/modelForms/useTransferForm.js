@@ -26,7 +26,6 @@ export function useTransferForm({
     duration: "",
     latest_paid_insNo: "",
     transfer_reason: "",
-    transfered_date: "",
   };
   const [transferQuery, setTransferQuery] = useState(initialtransferDetails);
   const [applicantData, setApplicantData] = useState(null);
@@ -210,9 +209,7 @@ export function useTransferForm({
   };
 
   const transferSubmit = async () => {
-    const { transfered_date, ...restData } = transferQuery;
-
-    const { isValid, errorValidation } = Helpers.validateAllFields(restData);
+    const { isValid, errorValidation } = Helpers.validateAllFields(transferQuery);
     if (!isValid) {
       setErrorValidation(errorValidation);
       return;
@@ -221,7 +218,7 @@ export function useTransferForm({
       const response = await dispatch(
         createDynamicResource({
           resourceType: "createTransfer",
-          data: restData,
+          data: transferQuery,
         }),
       );
       if (response?.payload?.data?.status === 200) {
@@ -245,8 +242,7 @@ export function useTransferForm({
         ? { transfer_first_approval: true }
         : role === "Senior Manager-Development"
           ? {
-              transfer_final_approval: true,
-              transfered_date: transferQuery?.transfered_date,
+              transfer_final_approval: true
             }
           : null),
     };
