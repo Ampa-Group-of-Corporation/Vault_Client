@@ -76,7 +76,6 @@ const InstallmentDividend = () => {
       if (filteredStatus === "Revoked Dividend") {
         statusMatch = row.dividend_revoked === true;
       }
-
       if (filteredStatus === "Granted Dividend") {
         statusMatch = row.dividend_granted_back === true;
       }
@@ -84,7 +83,6 @@ const InstallmentDividend = () => {
 
     return chitMatch && statusMatch;
   });
-
   useEffect(() => {
     if (!getAllDividends) {
       dispatch(

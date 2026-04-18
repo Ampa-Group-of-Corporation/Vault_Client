@@ -198,7 +198,7 @@ const roleToRouteMap = {
   },
   hrRoute: {
     roles: local.humanResource,
-    routes: [...hrRoute, ...bankingRoute],
+    routes: [...hrRoute, ...bankingRoute, ...adminRoute],
   },
   adminRoute: {
     roles: local.adminResource,

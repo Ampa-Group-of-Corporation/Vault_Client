@@ -63,7 +63,7 @@ export default function Dues() {
   );
 
   const getGroup = useSelector((state) => getResourceCode(state, "getGroups"));
-   const [rocNumber, getRocNumber] = useState({
+  const [rocNumber, getRocNumber] = useState({
     roc_no: "",
     branch: "",
   });
@@ -73,8 +73,12 @@ export default function Dues() {
   const getAllUnpaid = useSelector(
     (state) => state.resource.globalStore.getAllUnpaidDues,
   );
-  const application = useSelector(
-    (state) => state.resource.globalStore.getAllApplications,
+  // const application = useSelector(
+  //   (state) => state.resource.globalStore.getAllApplications,
+  // );
+
+  const application = useSelector((state) =>
+    getResourceCode(state, "getAllApplications"),
   );
 
   const paymentCharges = useSelector((state) =>
@@ -228,10 +232,10 @@ export default function Dues() {
     if (rowData?.applicant_id) {
       getInstaments(rowData.applicant_id);
     }
-     getRocNumber((prev) => ({
+    getRocNumber((prev) => ({
       ...prev,
       roc_no: getGroup?.find((item) => item.chit_id === rowData?.chit_id)
-        ?.rocDetails[0]?.pso_no,
+        ?.rocDetails?.[0]?.registration_no,
       branch: application?.find(
         (item) =>
           item.chit_id === rowData?.chit_id &&
@@ -413,7 +417,7 @@ export default function Dues() {
     },
   ];
   const commonCharges = [
-    ...latestListHead,
+    // ...latestListHead,
     { id: 2, head: "chit_id" },
     { id: 3, head: "lot_no" },
     { id: 4, head: "applicant_id" },
@@ -523,12 +527,7 @@ export default function Dues() {
   const filteredCheques = getAllCheques?.data?.brs?.filter(
     (item) => item.cheque_status === "Bounced",
   );
-  // const createPayments = paymentCharges?.data?.filter(
-  //   (item) =>
-  //     item.payment_charge_status === "Property Advocate Charges Created" ||
-  //     item.payment_charge_status === "Incidental Charges Created",
-  // );
-  const createPayments = paymentCharges?.data?.flatMap((item) => {
+  const createPayments = (paymentCharges?.data ?? [])?.flatMap((item) => {
     const rows = [];
 
     if (item?.incidental_charge_value) {
@@ -540,7 +539,8 @@ export default function Dues() {
           charge_type: incidental?.charge_type,
           incidental_charge_value: incidental,
           property_advocate_charge_value: null,
-          payment_charge_status: "Incidental Charges Created",
+          payment_charge_status:
+            item?.incidental_charge_value?.payment_charge_status,
         });
       }
     }
@@ -554,7 +554,8 @@ export default function Dues() {
           charge_type: advocate?.charge_type,
           property_advocate_charge_value: advocate,
           incidental_charge_value: null,
-          payment_charge_status: "Property Advocate Charges Created",
+          payment_charge_status:
+            item?.property_advocate_charge_value?.payment_charge_status,
         });
       }
     }
@@ -566,20 +567,18 @@ export default function Dues() {
       item.indiv_charge_status === "Notice Charge Created" ||
       item.indiv_charge_status === "Suit Charge Created",
   );
-
-   const incidentalData = createPayments
+  
+  const incidentalData = createPayments
     ?.filter((item) => item?.incidental_charge_value)
     ?.map((item) => ({
       ...item,
-      charge_data: item.incidental_charge_value,
       charge_type: "Incidental Charges",
     }));
- 
+
   const advocateData = createPayments
     ?.filter((item) => item?.property_advocate_charge_value)
     ?.map((item) => ({
       ...item,
-      charge_data: item.property_advocate_charge_value,
       charge_type: "Property Advocate Charges",
     }));
 
@@ -596,7 +595,7 @@ export default function Dues() {
           basePaidinstallments.filter((item) => item.ins_no !== 0),
         ); // Subscription
       case 3:
-        return filterBySearch([...incidentalData,...advocateData]);
+        return filterBySearch([...incidentalData, ...advocateData]);
       case 4:
         return filterBySearch(filteredCheques)
       case 5:
@@ -607,7 +606,7 @@ export default function Dues() {
         return [];
     }
   })();
-  
+
   const filteredIds = filteredData?.map((item) => item.id) || [];
 
   const updateChitIds = (selectedIds) => {

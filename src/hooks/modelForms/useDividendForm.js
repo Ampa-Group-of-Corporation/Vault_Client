@@ -16,10 +16,15 @@ export function useDividendForm({ onClose, selectedData }) {
   };
   const [dividendQuery, setDividentQuery] = useState(initialDividentDetails);
   const [errorValidation, setErrorValidation] = useState({});
-  const dispatch = useDispatch();
+  const dispatch = useDispatch();  
 
   const handleDividentChange = (e) => {
     const { name, value } = e.target;
+
+    setDividentQuery((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
 
     setErrorValidation((prevErrors) => {
       const updatedErrors = { ...prevErrors };
@@ -54,7 +59,7 @@ export function useDividendForm({ onClose, selectedData }) {
         });
       }
     }
-  };
+  };  
 
   const handleResetDivident = () => {
     setDividentQuery(initialDividentDetails);

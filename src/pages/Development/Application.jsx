@@ -512,8 +512,7 @@ const Application = () => {
       ? e.chit_id
           ?.toLowerCase()
           .includes(removalState.filteredall.toLowerCase())
-      : true;
-
+      : true;    
     const filteredName = removalState.searchFilter
       ? e.full_name
           ?.toLowerCase()

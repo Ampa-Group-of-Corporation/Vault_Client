@@ -19,6 +19,7 @@ const DividendModalForm = ({
   onCancel,
   errors,
   onFileChange,
+  applications,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
 

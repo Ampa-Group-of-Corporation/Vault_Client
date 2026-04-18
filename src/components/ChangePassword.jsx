@@ -69,6 +69,10 @@ const ChangePassword = () => {
       const newEmailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (value && !newEmailRegex.test(value)) return;
     }
+    if (name === "newPassword" || name === "retypePassword") {
+      const passwordRegex = /^[A-Za-z0-9@#$]*$/; 
+      if (!passwordRegex.test(value) || value.length > 8) return;
+    }
 
     if (name === "newPassword" || name === "retypePassword") {
       const passwordRegex = /^[A-Za-z0-9@#$]*$/;
@@ -153,6 +157,7 @@ const ChangePassword = () => {
               size="small"
               type="text"
               name="newPassword"
+              maxLength={8}
               labelStyle={{
                 margin: 5,
                 color: "#b1d0e0",
@@ -161,7 +166,6 @@ const ChangePassword = () => {
               }}
               value={empList.newPassword}
               onChange={handleInputChange}
-              maxLength={8}
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -171,6 +175,7 @@ const ChangePassword = () => {
               size="small"
               type="text"
               name="retypePassword"
+              maxLength={8}
               labelStyle={{
                 margin: 5,
                 color: "#b1d0e0",
@@ -179,7 +184,6 @@ const ChangePassword = () => {
               }}
               value={empList.retypePassword}
               onChange={handleInputChange}
-              maxLength={8}
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>

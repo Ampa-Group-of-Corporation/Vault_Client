@@ -76,9 +76,9 @@ const IndividualPaid = () => {
     { id: 8, head: "indiv_charge_status", change: () => "Charge Status" },
      {
       id: 3,
-      head: "createdAt",
+      head: "charge_created_date",
       transform: (e) => {
-        return moment(e).format("DD-MM-YYYY");
+        return e ? moment(e).format("DD-MM-YYYY") : "-";
       },
     },
   ];

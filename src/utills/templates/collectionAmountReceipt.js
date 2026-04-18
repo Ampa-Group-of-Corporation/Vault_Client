@@ -133,7 +133,7 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
 
     "{{amount_in_words}}": amountInWords,
 
-    "{{remarks}}": chargeAmt?.comments || sampleData?.cashier_comment || "-",
+    "{{remarks}}": sampleData?.cashier_comment || "-",
 
     "{{cheque_trans_date}}":
       (type === "partcial_installment"
@@ -383,7 +383,12 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
     const pdf = new jsPDF("p", "mm", "a4");
     pdf.addImage(imgData, "JPEG", 0, 0, imgWidth, imgHeight);
 
-    const filename = `Collection_${sampleData?.receipt_no ?? "Receipt"}.pdf`;
+    // const filename = `Collection_${
+    //   chargeAmt?.receipt_no || sampleData?.receipt_no ?? "Receipt"
+    // }.pdf`;
+    // pdf.save(filename);
+
+    const filename = `Collection_Receipt.pdf`;
     pdf.save(filename);
 
     return { success: true, filename };

@@ -18,9 +18,9 @@ export function useChargeColForm({
   const initialChargeColDetails = {
     charge_paid_date: "",
     amount_type: "",
-    charge_type: "",
+    // charge_type: "",
     mode_of_payment: "",
-    receipt_no: "",
+    // receipt_no: "",
     chit_id: "",
     lot_no: "",
     full_name: "",
@@ -95,19 +95,19 @@ export function useChargeColForm({
     const payload = {
       chit_id: selectedData?.chit_id,
       lot_no: selectedData?.lot_no,
-      amount_type: selectedData?.amount_type,
-      charge_type: selectedData?.charge_type,
+      amount_type: selectedData?.amount_type?.toLowerCase?.() ?? "",
+      // charge_type: selectedData?.charge_type,
+      charge_type:
+        selectedData?.incidental_charge_value?.charge_type ||
+        selectedData?.property_advocate_charge_value?.charge_type ||
+        selectedData?.charge_type ||
+        "",
       full_name: selectedData?.full_name,
-      receipt_no: collectionValues?.receipt_no,
+      // receipt_no: collectionValues?.receipt_no ,
       charge_amount:
         selectedData?.charge_type === "Suit Charge"
           ? suitTotal || 0
           : normalTotal || 0,
-      // charge_amount:
-      //   selectedData?.charge_type === "Notice Charge" ||
-      //   selectedData?.charge_type === "Incidental Charges"
-      //     ? chargeAmt.total_amt
-      //     : advocateFees,
       mode_of_payment: collectionValues?.mode_of_payment,
       charge_paid_date: collectionValues?.charge_paid_date,
       ...(["NEFT", "Client Transfer", "Cheque"].includes(
@@ -132,6 +132,7 @@ export function useChargeColForm({
       charge_paid_date: collectionValues.charge_paid_date,
       mode_of_payment: collectionValues.mode_of_payment,
       cashier_comment: collectionValues.cashier_comment,
+      // receipt_no: collectionValues.receipt_no,
     };
     const chargeFields = ["NEFT", "Client Transfer", "Cheque"].includes(
       collectionValues?.mode_of_payment,
@@ -219,13 +220,6 @@ export function useChargeColForm({
     setCollectionValues(initialChargeColDetails);
     setErrorValidation({});
   };
-
-  // const isEmpty = (val) =>
-  //   !val ||
-  //   (typeof val === "string" && val.trim() === "") ||
-  //   (Array.isArray(val) && val.length === 0);
-
-  // const hasReceipt = !isEmpty(selectedData?.receipt_no);
 
   const transformReceipt = (e) => {
     if (Array.isArray(e)) {

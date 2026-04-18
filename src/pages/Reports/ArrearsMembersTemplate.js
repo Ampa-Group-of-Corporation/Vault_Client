@@ -1,3 +1,5 @@
+import logoImage from "../../components/assets/Images/xlsLogo.png";
+
 export const generateArrearsMembersTemplate = (data, formData) => {
   const formatDate = (dateStr) => {
     if (!dateStr) return "-";
@@ -15,7 +17,7 @@ export const generateArrearsMembersTemplate = (data, formData) => {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Arrears Members List</title>
 
-    <style>
+    <style> 
       body {
         font-family: Arial, sans-serif;
         background: #f2f4f7;   /* contrast for shadow */
@@ -58,6 +60,35 @@ export const generateArrearsMembersTemplate = (data, formData) => {
       }
 
       .header-container p {
+        font-size: 13px;
+        margin: 2px 0;
+      }
+
+      .header-flex {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 10px;
+      }
+
+      .logo {
+        width: 60px;
+        height: 60px;
+        object-fit: contain;
+      }
+
+      .header-text {
+        flex: 1;
+        text-align: center;
+      }
+
+      .header-text h2 {
+        margin: 5px 0;
+        font-size: 20px;
+        font-weight: bold;
+      }
+
+      .header-text p {
         font-size: 13px;
         margin: 2px 0;
       }
@@ -119,10 +150,13 @@ export const generateArrearsMembersTemplate = (data, formData) => {
   <body>
     <div class="page-wrapper">
       <div class="page-box">
-
-        <div class="header-container">
-          <h2>THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED</h2>
-          <p>13 - A1, Cutchery Road, MAYILADUTURAI - 609 001, Tamil Nadu</p>
+          
+        <div class="header-flex">
+          <img src="${logoImage}" class="logo" />
+          <div class="header-text">
+            <h2>THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED</h2>
+            <p>13 - A1, Cutchery Road, MAYILADUTURAI - 609 001, Tamil Nadu</p>
+          </div>
         </div>
 
         <div class="rule">

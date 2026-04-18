@@ -38,7 +38,6 @@ export async function generateOrdinaryTenderAuctionExcel(data, formData) {
 
     // ── Helpers ───────────────────────────────────────────────────
     const fmt = (v) => (v == null ? "" : String(v));
-
     const fmtAmount = (v) => {
       const num = parseFloat(v);
       return isNaN(num) ? "" : num.toLocaleString("en-IN");
