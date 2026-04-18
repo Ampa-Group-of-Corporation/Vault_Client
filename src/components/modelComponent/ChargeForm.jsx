@@ -180,9 +180,9 @@ const ChargeForm = ({
               data={lotList}
               name={"lot_no"}
               value={
-                values.lot_no ||
-                `${selectedData[2].full_name} (${selectedData[2].lot_no})` ||
-                ""
+                selectedData?.[2]?.full_name && selectedData?.[2]?.lot_no
+                  ? `${selectedData?.[2]?.full_name} (${selectedData?.[2]?.lot_no})`
+                  : values.lot_no || ""
               }
               onChange={onChange}
               error={errors.lot_no}
