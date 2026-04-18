@@ -125,28 +125,7 @@ export function useChargeColForm({
         },
       }),
       cashier_executive: role,
-      // cashier_comment: collectionValues.cashier_comment,
-      cashier_comment:
-        collectionValues.cashier_comment ||
-        selectedData?.incidental_charge_value?.comments ||
-        selectedData?.property_advocate_charge_value?.comments ||
-        "",
-      ...(selectedData?.incidental_charge_value && {
-        incidental_charge_value: {
-          comments:
-            collectionValues.cashier_comment ||
-            selectedData?.incidental_charge_value?.comments ||
-            "",
-        },
-      }),
-      ...(selectedData?.property_advocate_charge_value && {
-        property_advocate_charge_value: {
-          comments:
-            collectionValues.cashier_comment ||
-            selectedData?.property_advocate_charge_value?.comments ||
-            "",
-        },
-      }),
+      cashier_comment: collectionValues.cashier_comment,
     };
 
     const commonFields = {

@@ -128,6 +128,22 @@ const ChargeForm = ({
       ? selectedData?.[2]?.incidental_charge_value
       : selectedData?.[2]?.property_advocate_charge_value;
 
+  const parseToDate = (date) => {
+    if (!date) return null;
+
+    // DD-MM-YYYY → Date
+    if (moment(date, "DD-MM-YYYY", true).isValid()) {
+      return moment(date, "DD-MM-YYYY").toDate();
+    }
+
+    // ISO / normal date
+    if (moment(date).isValid()) {
+      return moment(date).toDate();
+    }
+
+    return null;
+  };
+
   return (
     <>
       <Box
@@ -210,8 +226,8 @@ const ChargeForm = ({
               name={"charge_created_date"}
               value={
                 values.charge_created_date ||
-                moment(selectedData?.[2]?.charge_created_date).format("DD-MM-YYYY") ||
-                moment(isIncidental?.charge_created_date).format("DD-MM-YYYY") ||
+                parseToDate(selectedData?.[2]?.charge_created_date) ||
+                parseToDate(isIncidental?.charge_created_date) ||
                 ""
               }
               disabled={
@@ -444,4 +460,3 @@ const ChargeForm = ({
 };
 
 export default ChargeForm;
- 
