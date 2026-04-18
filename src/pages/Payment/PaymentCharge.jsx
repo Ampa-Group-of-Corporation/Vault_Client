@@ -208,10 +208,6 @@ export default function PaymentCharge() {
           charge_created_date:
             item.property_advocate_charge_value.charge_created_date ?? null,
         });
-        console.log(
-          "charge_created_date..",
-          item.property_advocate_charge_value.charge_created_date,
-        );
       }
 
       return rows;

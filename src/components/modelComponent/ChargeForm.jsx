@@ -181,7 +181,7 @@ const ChargeForm = ({
               name={"lot_no"}
               value={
                 values.lot_no ||
-                selectedData?.[2]?.full_name + selectedData?.[2]?.lot_no ||
+                `${selectedData[2].full_name} (${selectedData[2].lot_no})` ||
                 ""
               }
               onChange={onChange}

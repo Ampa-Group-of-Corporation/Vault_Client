@@ -1534,7 +1534,7 @@ export default function Paid() {
     getRocNumber((prev) => ({
       ...prev,
       roc_no: getGroup?.find((item) => item.chit_id === rowData?.chit_id)
-        ?.rocDetails[0]?.pso_no,
+        ?.rocDetails?.[0]?.registration_no,
       branch: application?.find(
         (item) =>
           item.chit_id === rowData?.chit_id &&
@@ -1550,7 +1550,7 @@ export default function Paid() {
     getRocNumber((prev) => ({
       ...prev,
       roc_no: getGroup?.find((item) => item.chit_id === rowData?.chit_id)
-        ?.rocDetails[0]?.pso_no,
+        ?.rocDetails?.[0]?.registration_no,
       branch: application?.find(
         (item) =>
           item.chit_id === rowData?.chit_id &&
@@ -1565,7 +1565,7 @@ export default function Paid() {
     getRocNumber((prev) => ({
       ...prev,
       roc_no: getGroup?.find((item) => item.chit_id === rowData?.chit_id)
-        ?.rocDetails[0]?.pso_no,
+        ?.rocDetails?.[0]?.registration_no,
       branch: application?.find(
         (item) =>
           item.chit_id === rowData?.chit_id &&

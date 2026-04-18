@@ -164,7 +164,7 @@ export function useChargeForm({ applications, onClose, selectedData }) {
           : {
               charge_created_date: moment(
                 paymentValue?.charge_created_date,
-              ).format("DD-MM-YYYY"),
+              ).format("YYYY-MM-DD"),
             }),
       charge_type:
         paymentValue.incidental_charge_value.charge_type ||
@@ -223,7 +223,7 @@ export function useChargeForm({ applications, onClose, selectedData }) {
           : {
               charge_created_date: moment(
                 paymentValue?.charge_created_date,
-              ).format("DD-MM-YYYY"),
+              ).format("YYYY-MM-DD"),
             }),
     };
 

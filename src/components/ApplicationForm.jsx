@@ -8532,6 +8532,7 @@ const ApplicationForm = ({
                           ?.guarantee_values?.monthly_income || "0"
                       }
                       size={"small"}
+                      number
                     />
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -10227,6 +10228,7 @@ const ApplicationForm = ({
                                 size="small"
                                 name={"settlement_amt"}
                                 value={guaranty.settlement_amt}
+                                number
                                 onChange={(e) => {
                                   handleSuretysetChange(
                                     index,
@@ -13039,6 +13041,7 @@ const ApplicationForm = ({
                                     e.target.value,
                                   );
                                 }}
+                                number
                               />
                             </Grid>
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -13299,6 +13302,7 @@ const ApplicationForm = ({
                               }
                               onChange={handleChangeFinalSurety}
                               size={"small"}
+                              number
                             />
                           </Grid>
                         </Grid>
