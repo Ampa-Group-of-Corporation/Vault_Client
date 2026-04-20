@@ -4035,7 +4035,6 @@ const ApplicationForm = ({
           params: {
             applicant_id: editApplication?.applicant_id,
             receipt_no: editApplication?.receipt_no,
-            receipt_no: editApplication?.receipt_no,
           },
           data: postData,
         }),
@@ -13142,7 +13141,7 @@ const ApplicationForm = ({
                             JSON.parse(
                               finalSuretyDetails?.final_settlement_value ||
                                 "{}",
-                            )?.future_dues || ""
+                            )?.future_dues || "0"
                           }
                           onChange={handleChangeFinalSurety}
                           number
@@ -13156,7 +13155,7 @@ const ApplicationForm = ({
                             JSON.parse(
                               finalSuretyDetails?.final_settlement_value ||
                                 "{}",
-                            )?.termination_date || ""
+                            )?.termination_date || "-"
                           }
                           onChange={handleChangeFinalSurety}
                         />
@@ -13171,7 +13170,7 @@ const ApplicationForm = ({
                             JSON.parse(
                               finalSuretyDetails?.final_settlement_value ||
                                 "{}",
-                            )?.remaining_duration || ""
+                            )?.remaining_duration || "0"
                           }
                           onChange={handleChangeFinalSurety}
                           number
