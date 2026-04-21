@@ -35,17 +35,17 @@ export default function Paid() {
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const gridRef = React.useRef();
   const getAllChits = useSelector((state) =>
-    getResourceCode(state, "getAllChits")
+    getResourceCode(state, "getAllChits"),
   );
   const getPaid = useSelector(
-    (state) => state.resource.globalStore.getAllPaidInstallments
+    (state) => state.resource.globalStore.getAllPaidInstallments,
   );
   const getPaymentCharge = useSelector((state) =>
-    getResourceCode(state, "getAllPaymentCharges")
+    getResourceCode(state, "getAllPaymentCharges"),
   );
 
   const winnerList = useSelector((state) =>
-    getResourceCode(state, "allAuctionWinnerDetails")
+    getResourceCode(state, "allAuctionWinnerDetails"),
   );
 
   // const getPaid = useSelector((state) => getResourceCode(state,"getAllPaidInstallments"));
@@ -64,16 +64,15 @@ export default function Paid() {
       dispatch(
         fetchDynamicResource({
           resourceType: "getAllPaymentCharges",
-        })
+        }),
       );
     }
   }, [dispatch, getPaymentCharge]);
 
-
   useEffect(() => {
     if (!winnerList) {
       dispatch(
-        fetchDynamicResource({ resourceType: "allAuctionWinnerDetails" })
+        fetchDynamicResource({ resourceType: "allAuctionWinnerDetails" }),
       );
     }
   }, [dispatch, winnerList]);
@@ -94,122 +93,64 @@ export default function Paid() {
     },
   ];
 
+  const winnerMap = Object.fromEntries(
+    (winnerList || []).map((w) => [String(w.applicant_id), w]),
+  );
+
+  const filteredTransaction = (getPaymentCharge?.data || []).filter(
+    (e) =>
+      e?.trans_id &&
+      (e.payment_status === "Final Level Approved" ||
+        e.payment_status === "Payment Completed"),
+  );
+
+  const combinedTransactionData = filteredTransaction.map((txn) => {
+    const applicantId = String(txn.applicant_id);
+
+    const winner = winnerMap[applicantId];
+
+    const auctionDate = winner?.auction_date;
+
+    const gst = winner?.company_commission
+      ? Math.round((winner.company_commission * 18) / 100)
+      : 0;
+
+    return {
+      ...txn,
+
+      branch: winner?.application_details?.branch || "",
+
+      due_date: auctionDate
+        ? moment(auctionDate).add(30, "days").format("DD-MM-YYYY")
+        : "",
+
+      trans_date: txn?.trans_date
+        ? moment(txn.trans_date).format("DD-MM-YYYY")
+        : "",
+
+      chit_id: winner?.chit_id || "",
+      lot_no: winner?.lot_no || "",
+      full_name: winner?.full_name || "",
+      auction_no: winner?.auction_no || "",
+
+      prize_amount: winner?.prize_amount || "",
+      gst: gst,
+    };
+  });
+
   const paymentPaidHeading = [
     ...latestListHead,
     { id: 1, head: "trans_id", change: () => "Transaction ID" },
-    {
-      id: 2,
-      head: "applicant_id",
-      transform: (e) => {
-        let auctionNum;
-        auctionNum = winnerList?.find((winner) => winner.applicant_id === e)
-          ?.application_details?.branch;
-        return auctionNum;
-      },
-      change: () => "Branch",
-    },
-    {
-      id: 3,
-      head: "applicant_id",
-      transform: (e) => {
-        let auctionDate;
-        auctionDate = winnerList?.find(
-          (winner) => winner.applicant_id === e
-        )?.auction_date;
-        return auctionDate
-          ? moment(auctionDate).add(30, "days").format("DD-MM-YYYY")
-          : "";
-      },
-      change: () => "Due Date",
-    },
-    {
-      id: 4,
-      head: "trans_date",
-      change: () => "Transaction Date",
-      transform: (e) => {
-        return moment(e).format("DD-MM-YYYY");
-      },
-    },
-    {
-      id: 5,
-      head: "applicant_id",
-      transform: (e) => {
-        let chitId;
-        chitId = winnerList?.find(
-          (winner) => winner.applicant_id === e
-        )?.chit_id;
-        return chitId;
-      },
-      change: () => "Chit ID",
-    },
-    {
-      id: 6,
-      head: "applicant_id",
-      transform: (e) => {
-        let lotNo;
-        lotNo = winnerList?.find((winner) => winner.applicant_id === e)?.lot_no;
-        return lotNo;
-      },
-      change: () => "Lot Number",
-    },
-    {
-      id: 7,
-      head: "applicant_id",
-      transform: (e) => {
-        let fullName;
-        fullName = winnerList?.find(
-          (winner) => winner.applicant_id === e
-        )?.full_name;
-        return fullName;
-      },
-      change: () => "Member Name",
-    },
-    {
-      id: 8,
-      head: "applicant_id",
-      transform: (e) => {
-        let auctionNum;
-        auctionNum = winnerList?.find(
-          (winner) => winner.applicant_id === e
-        )?.auction_no;
-        return auctionNum;
-      },
-      change: () => "Auction Number",
-    },
-    {
-      id: 9,
-      head: "applicant_id",
-      transform: (e) => {
-        let priceAmt;
-        priceAmt = winnerList?.find(
-          (winner) => winner.applicant_id === e
-        )?.prize_amount;
-        return priceAmt ? Helpers.priceFormate(priceAmt) : "";
-      },
-      change: () => "Prize Amount",
-    },
-    {
-      id: 10,
-      head: "applicant_id",
-      transform: (e) => {
-        let GST;
-        GST = winnerList?.find(
-          (winner) => winner.applicant_id === e
-        )?.company_commission;
-        if (!GST) {
-          return 0;
-        }
-        return Helpers.priceFormate(Math.round((GST * 18) / 100));
-      },
-      change: () => "GST(-)",
-    },
-    {
-      id: 11,
-      head: "paying_amount",
-      transform: (e) => {
-        return Helpers.priceFormate(e);
-      },
-    },
+    { id: 2, head: "branch" },
+    { id: 3, head: "due_date" },
+    { id: 4, head: "trans_date", change: () => "Transaction Date" },
+    { id: 5, head: "chit_id" },
+    { id: 6, head: "lot_no", change: () => "Lot Number" },
+    { id: 7, head: "full_name", change: () => "Member Name" },
+    { id: 8, head: "auction_no", change: () => "Auction Number" },
+    { id: 9, head: "prize_amount" },
+    { id: 10, head: "gst", change: () => "GST(-)" },
+    { id: 11, head: "paying_amount" },
     { id: 12, head: "payment_status" },
   ];
 
@@ -258,16 +199,7 @@ export default function Paid() {
     handleCurrentRowPage(newRowsPerPage);
   };
 
-  const filteredTransaction =
-    getPaymentCharge?.data?.filter(
-      (e) =>
-        Boolean(e.trans_id) &&
-        (e.payment_status === "Final Level Approved" ||
-          e.payment_status === "Payment Completed")
-    ) || [];
-
-
-  const applicationChitMatch = filteredTransaction.filter((e) => {
+  const applicationChitMatch = combinedTransactionData.filter((e) => {
     const chitIdMatch = filterState.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
       : true;
@@ -283,6 +215,7 @@ export default function Paid() {
 
     return chitIdMatch && filterdName && fileredStatus;
   });
+
   const handleReset = () => {
     setFilterState({
       filteredall: "",
@@ -294,7 +227,7 @@ export default function Paid() {
   useEffect(() => {
     if (!getPaid)
       dispatch(
-        fetchDynamicResource({ resourceType: "getAllPaidInstallments" })
+        fetchDynamicResource({ resourceType: "getAllPaidInstallments" }),
       );
   }, [dispatch, getPaid]);
 
@@ -305,7 +238,7 @@ export default function Paid() {
         setDevApplication(response?.data);
         if (selectedRowData) {
           const updatedSelected = response?.data?.installments?.find(
-            (row) => row.id === selectedRowData.id
+            (row) => row.id === selectedRowData.id,
           );
           setSelectedRowData(updatedSelected || {});
         }
@@ -314,9 +247,6 @@ export default function Paid() {
       console.error(err);
     }
   };
-  // useEffect(()=>{
-  //   updateData()
-  // },[])
 
   const openTransferModal = () => {
     setModalType("payment_track");
@@ -325,10 +255,10 @@ export default function Paid() {
 
   const openApplicationModel = (rowData) => {
     const winnerDetails = winnerList?.filter(
-      (item) => item?.applicant_id === rowData?.applicant_id
+      (item) => item?.applicant_id === rowData?.applicant_id,
     );
     const paymentCharge = getPaymentCharge?.data?.filter(
-      (item) => rowData?.applicant_id === item.applicant_id
+      (item) => rowData?.applicant_id === item.applicant_id,
     );
     setIsWinner(winnerDetails);
     setSelectedRowData(paymentCharge);

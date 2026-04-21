@@ -186,74 +186,49 @@ export default function Surety() {
   ];
 
   const applicationHeading = [
-    ...latestListHead,
-    { id: 1, head: "branch" },
-    {
-      id: 2,
-      head: "applicant_id",
-      transform: (e) => {
-        let auctionNum;
-        auctionNum = winnerList?.find(
-          (winner) => winner.applicant_id === e,
-        )?.auction_no;
-        return auctionNum;
-      },
-      change: () => "Auction Number",
+  ...latestListHead,
+  { id: 1, head: "branch" },
+
+  {
+    id: 2,
+    head: "auction_no",
+    change: () => "Auction Number",
+  },
+  {
+    id: 3,
+    head: "auction_date",
+    transform: (e) =>
+      e ? moment(e).format("DD-MM-YYYY") : "-",
+    change: () => "Auction Date",
+  },
+
+  { id: 4, head: "chit_id" },
+  { id: 5, head: "lot_no" },
+
+  { id: 6, head: "full_name", change: () => "Member Name" },
+
+  {
+    id: 7,
+    head: "prize_amount",
+    change: () => "Prize Amount",
+  },
+  {
+    id: 8,
+    head: "winner_status",
+    transform: (e) => Helpers.transformString(e),
+    change: () => "Auction Status",
+  },
+
+  {
+    id: 9,
+    head: "surety_details",
+    transform: (e) => {
+      let status = e?.final_surety_status || "Surety Not Initiated";
+      return Helpers.transformString(status);
     },
-    {
-      id: 3,
-      head: "applicant_id",
-      transform: (e) => {
-        let auctionDate;
-        auctionDate = winnerList?.find(
-          (winner) => winner.applicant_id === e,
-        )?.auction_date;
-        return moment(auctionDate).format("DD-MM-YYYY");
-      },
-      change: () => "Auction Date",
-    },
-    { id: 4, head: "chit_id" },
-    { id: 2, head: "lot_no" },
-    { id: 6, head: "full_name", change: () => "Member Name" },
-    {
-      id: 7,
-      head: "applicant_id",
-      transform: (e) => {
-        let auctionPrice;
-        auctionPrice = winnerList?.find(
-          (winner) => winner.applicant_id === e,
-        )?.prize_amount;
-        return auctionPrice;
-      },
-      change: () => "Prize Amount",
-    },
-    {
-      id: 8,
-      head: "applicant_id",
-      transform: (e) => {
-        let auctionStatus;
-        auctionStatus = winnerList?.find(
-          (winner) => winner.applicant_id === e,
-        )?.winner_status;
-        return Helpers.transformString(auctionStatus);
-      },
-      change: () => "Auction Status",
-    },
-    {
-      id: 9,
-      head: "surety_details",
-      transform: (e) => {
-        let auctionStatus;
-        if (e && e.final_surety_status) {
-          auctionStatus = e.final_surety_status;
-        } else {
-          auctionStatus = "Surety Not Initiated";
-        }
-        return Helpers.transformString(auctionStatus);
-      },
-      change: () => "Surety Status",
-    },
-  ];
+    change: () => "Surety Status",
+  },
+];
 
   const filteredWinner = application?.filter(
     (e) =>
@@ -266,7 +241,23 @@ export default function Surety() {
       }),
   );
 
-  const applicationChitMatch = filteredWinner?.filter((e) => {
+  const winnerMap = Object.fromEntries(
+  (winnerList || []).map((item) => [item.applicant_id, item])
+);
+
+const updatedTableData = (filteredWinner || []).map((row) => {
+  const winner = winnerMap[row.applicant_id];
+
+  return {
+    ...row,
+    auction_no: winner?.auction_no || "",
+    auction_date: winner?.auction_date || "",
+    prize_amount: winner?.prize_amount || "",
+    winner_status: winner?.winner_status || "",
+  };
+});
+
+  const applicationChitMatch = updatedTableData?.filter((e) => {
     const chitIdMatch = filterState?.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
       : true;

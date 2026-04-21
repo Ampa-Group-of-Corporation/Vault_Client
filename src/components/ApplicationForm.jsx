@@ -2946,12 +2946,9 @@ const ApplicationForm = ({
                     resourceType: "getAllRemovedApplication",
                   }),
                 );
-              } else {
+              }else {
                 setGetLotList([]);
               }
-              // else {
-              //   setGetLotList([]);
-              // }
 
               return updatedState;
             });
@@ -3074,6 +3071,7 @@ const ApplicationForm = ({
       );
     }
   }, [dispatch, getRemoval?.data?.length > 0]);
+
   useEffect(() => {
     if (
       newApplicationForm.substitute_application === "yes" &&
@@ -3100,6 +3098,7 @@ const ApplicationForm = ({
     getRemoval?.data,
     newApplicationForm.chit_id,
     newApplicationForm.substitute_application,
+    getLotList
   ]);
 
   const isDisabled = ["unmarried", "divorced"].includes(selectedStatus);

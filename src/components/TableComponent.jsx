@@ -107,7 +107,6 @@ const TableComponent = ({
     };
   }, [loading]);
 
-  
   // React.useEffect(() => {
   //   setSelected(Array.isArray(arr) ? arr : []);
   // }, [JSON.stringify(arr)]);
@@ -173,6 +172,8 @@ const TableComponent = ({
 
   const totalPages = Math.ceil(filteredRows?.length / rowsPerPage);
 
+  console.log(rows, "rows..............");
+
   const handlePageChange = (newPage) => {
     if (
       typeof getTotalRowPage == "function" &&
@@ -231,7 +232,9 @@ const TableComponent = ({
           ? "updatedAt"
           : sortConfig.key.toLowerCase() === "createdat"
             ? "createdAt"
-            : sortConfig.key;
+            : sortConfig.key.toLowerCase() === "due_date"
+              ? "due_date"
+              : sortConfig.key;
 
       const valA = a[key];
       const valB = b[key];
@@ -254,6 +257,18 @@ const TableComponent = ({
         } else {
           return dateA.isAfter(dateB) ? -1 : dateA.isBefore(dateB) ? 1 : 0;
         }
+      }
+      if (key === "due_date") {
+        const dateA = valA ? moment(valA, "DD-MM-YYYY") : null;
+        const dateB = valB ? moment(valB, "DD-MM-YYYY") : null;
+
+        if (!dateA && !dateB) return 0;
+        if (!dateA) return sortConfig.direction === "asc" ? -1 : 1;
+        if (!dateB) return sortConfig.direction === "asc" ? 1 : -1;
+
+        const diff = dateA.valueOf() - dateB.valueOf();
+
+        return sortConfig.direction === "asc" ? diff : -diff;
       }
       const aVal = valA ?? "";
       const bVal = valB ?? "";
@@ -613,8 +628,9 @@ const TableComponent = ({
                   paginatedRows?.map((row, rowIndex) => {
                     const isDisabled = row?.customer_type === "Management";
                     const isDisabledAuction =
-                      row.installment_dues?.[0]?.ins_final_approval === false ||
-                      !row.installment_dues?.length ||
+                      row?.installment_dues?.[0]?.ins_final_approval ===
+                        false ||
+                      !row?.installment_dues?.length ||
                       getCheckboxProps?.(row)?.disabled;
                     const participantKey = row?.participant_id;
                     const rowKey = row?.participant_id || row?._id || rowIndex;
@@ -639,7 +655,11 @@ const TableComponent = ({
                       >
                         {heading?.map((e, cellIndex) => (
                           <TableCell
-                            key={e?.transform && participantKey ? `${rowKey}-${e.head}` : cellIndex}
+                            key={
+                              e?.transform && participantKey
+                                ? `${rowKey}-${e.head}`
+                                : cellIndex
+                            }
                             size="small"
                             align="left"
                             onClick={onClick}

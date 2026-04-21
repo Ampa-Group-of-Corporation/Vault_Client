@@ -255,7 +255,6 @@ const SuitRemoval = () => {
           data: {
             removal_final_approval: true,
             updated_by: role,
-            removal_date: data,
           },
         }),
       );
@@ -263,6 +262,9 @@ const SuitRemoval = () => {
         setSelectedRemoval(false);
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllRemovedApplication" }),
+        );
+        await dispatch(
+          fetchDynamicResource({ resourceType: "getAllApplications" }),
         );
       }
     } catch (e) {
