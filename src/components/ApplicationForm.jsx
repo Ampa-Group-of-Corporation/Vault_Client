@@ -3189,7 +3189,6 @@ const ApplicationForm = ({
 
   const uncompletedGroups = (getAllChits || [])
     .filter((chit) => {
-      console.log(chit.name);
       const count = chitCountMap?.[chit.name]?.length || 0;
       const duration = Number(chit.duration) - 1;
 
@@ -3202,7 +3201,6 @@ const ApplicationForm = ({
 
   const completedGroups = (getAllChits || [])
     ?.filter((chit) => {
-      console.log(chit.name);
       const count = chitCountMap?.[chit.name]?.length || 0;
       const duration = Number(chit.duration) - 1;
 
@@ -6480,7 +6478,7 @@ const ApplicationForm = ({
                             cursor={"pointer"}
                           />
                         </div>
-                      ) : (
+                      ) : editApplication?.updated_tax ? (
                         <GoPlusCircle
                           onClick={handleAddTaxDetailsOpen}
                           style={{ float: "right" }}
@@ -6488,7 +6486,7 @@ const ApplicationForm = ({
                           color="#ffff"
                           cursor={"pointer"}
                         />
-                      )}
+                      ): null }
                     </Grid>
                   </Grid>
                   <Grid container spacing={2} p={3}>
@@ -6497,8 +6495,8 @@ const ApplicationForm = ({
                         label={"Tax Announcement Date"}
                         name={"tax_announcement_date"}
                         value={taxData?.tax_announcement_date}
-                        maxDate={today}
-                        minDate={prev}
+                        // maxDate={today}
+                        // minDate={prev}
                         onChange={handleEditTax}
                       />
                     </Grid>
