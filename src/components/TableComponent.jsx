@@ -107,7 +107,6 @@ const TableComponent = ({
     };
   }, [loading]);
 
-  
   // React.useEffect(() => {
   //   setSelected(Array.isArray(arr) ? arr : []);
   // }, [JSON.stringify(arr)]);
@@ -639,7 +638,11 @@ const TableComponent = ({
                       >
                         {heading?.map((e, cellIndex) => (
                           <TableCell
-                            key={e?.transform && participantKey ? `${rowKey}-${e.head}` : cellIndex}
+                            key={
+                              e?.transform && participantKey
+                                ? `${rowKey}-${e.head}`
+                                : cellIndex
+                            }
                             size="small"
                             align="left"
                             onClick={onClick}

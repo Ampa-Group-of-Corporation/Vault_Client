@@ -433,8 +433,8 @@ const ApplicationForm = ({
     spouse_name: "",
     occupation: "",
     source_income: "",
-    monthly_income: "",
-    other_income: "",
+    monthly_income: 0,
+    other_income: 0,
     nominee_name: "",
     nominee_relation: "",
     nominee_contact: "",
@@ -2619,10 +2619,10 @@ const ApplicationForm = ({
       (item) => item.ins_no < minSelected && item.ins_paid !== "paid",
     );
 
-    if (previousUnpaid) {
-      toast.error(`Installment ${previousUnpaid.ins_no} must be paid first`);
-      return;
-    }
+    // if (previousUnpaid) {
+    //   toast.error(`Installment ${previousUnpaid.ins_no} must be paid first`);
+    //   return;
+    // }
 
     let missingUnpaid = null;
 
@@ -2642,10 +2642,10 @@ const ApplicationForm = ({
       if (missingUnpaid) break;
     }
 
-    if (missingUnpaid) {
-      toast.error(`Installment ${missingUnpaid} is not paid`);
-      return;
-    }
+    // if (missingUnpaid) {
+    //   toast.error(`Installment ${missingUnpaid} is not paid`);
+    //   return;
+    // }
 
     const formatPaidDate = (selectedDate) => {
       const now = moment();
@@ -4631,8 +4631,8 @@ const ApplicationForm = ({
       spouse_name: "",
       occupation: "",
       source_income: "",
-      monthly_income: "",
-      other_income: "",
+      monthly_income: 0,
+      other_income: 0,
       nominee_name: "",
       nominee_relation: "",
       nominee_contact: "",
@@ -4808,6 +4808,22 @@ const ApplicationForm = ({
   const handleCommencement = (date) => {
     if (role === "Admin") return;
     const { value } = date?.target;
+
+   if (!value) {
+    setErrorValidation((prev) => ({
+      ...prev,
+      commencement_date: "Commencement date is required",
+    }));
+    return;
+  }
+
+  setErrorValidation((prevErrors) => {
+    const updatedErrors = { ...prevErrors };
+    delete updatedErrors["commencement_date"];
+    return updatedErrors;
+  });
+
+
     getSecondAuctionDate(value);
     const formatDateToKolkata = (value) => {
       if (!value) return "";
@@ -5225,18 +5241,25 @@ const ApplicationForm = ({
   const updateGroupDetails = async () => {
     if (role === "admin") return;
 
-    const validationErrors = validateGroupFields();
-    if (validationErrors.length > 0) {
-      toast.error(validationErrors.join(", "), {
-        position: "top-center",
-      });
-      return;
-    }
-    try {
-      const payload = {
+    // const validationErrors = validateGroupFields();
+    // if (validationErrors.length > 0) {
+    //   toast.error(validationErrors.join(", "), {
+    //     position: "top-center",
+    //   });
+    //   return;
+    // }
+     const payload = {
         ...filterPayload(),
         updated_by: role,
       };
+
+   const { isValid, errorValidation } = Helpers.validateAllFields(payload);
+    if (!isValid) {
+      setErrorValidation(errorValidation);
+      console.log(errorValidation, "error validation");
+      return;
+    }
+    try {
       const response = await dispatch(
         createDynamicResource({
           resourceType: "updateGroup",
@@ -5332,6 +5355,18 @@ const ApplicationForm = ({
   const handleRocChange = (event) => {
     if (role === "Admin") return;
     const { name, value } = event.target;
+
+    setErrorValidation((prevErrors) => {
+      const updatedErrors = { ...prevErrors };
+      Object.keys(updatedErrors).forEach((key) => {
+        const lastKey = key.split(".").pop();
+        if (lastKey === name) {
+          delete updatedErrors[key];
+        }
+      });
+      return updatedErrors;
+    });
+
     setRocData((prevData) => ({
       ...prevData,
       [name]: value,
@@ -5340,13 +5375,13 @@ const ApplicationForm = ({
 
   const handleRocSubmit = async () => {
     if (role === "Admin") return;
-    const postData = {
-      ...rocData,
-      pso_date: moment(rocData.pso_date).format(),
-      registration_date: moment(rocData.registration_date).format(),
-    };
-
-    const formData = Helpers.createFormData(postData);
+  
+    const formData = Helpers.createFormData(rocData);
+    const { isValid, errorValidation } = Helpers.validateAllFields(rocData);
+    if (!isValid) {
+      setErrorValidation(errorValidation);
+      return;
+    }
 
     if (rocDetails.length > 0) {
       try {
@@ -6178,7 +6213,7 @@ const ApplicationForm = ({
                         label="Chit Id"
                         name="chit_id"
                         size={"small"}
-                        value={filteredData.chit_id}
+                        value={selectedData[0]?.chit_id || filteredData.chit_id}
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -6188,7 +6223,7 @@ const ApplicationForm = ({
                         data={installmentsData}
                         name="full_name"
                         value={
-                          selectedData?.full_name ||
+                          selectedData[0]?.full_name ||
                           filteredData.full_name ||
                           ""
                         }
@@ -6370,6 +6405,21 @@ const ApplicationForm = ({
                       onChange={handleCommencement}
                       isEdit
                     />
+                     {errorValidation?.termination_date && (
+                        <span
+                          style={{
+                            color: "#f3de05",
+                            margin: 0,
+                            letterSpacing: 1.5,
+                            fontSize: 10,
+                            fontWeight: 600,
+                            fontFamily: "Garet",
+                            lineHeight: 1,
+                          }}
+                        >
+                          Commencement Date is Required *
+                        </span>
+                      )}
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <DateComponent
@@ -6681,6 +6731,7 @@ const ApplicationForm = ({
                         name={"registration_office_name"}
                         value={rocData?.registration_office_name}
                         onChange={handleRocChange}
+                        error={errorValidation.registration_office_name}
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -6692,6 +6743,7 @@ const ApplicationForm = ({
                         name={"nearest_police_station"}
                         value={rocData?.nearest_police_station}
                         onChange={handleRocChange}
+                        error={errorValidation.nearest_police_station}
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -6703,6 +6755,7 @@ const ApplicationForm = ({
                         name={"pso_no"}
                         value={rocData?.pso_no}
                         onChange={handleRocChange}
+                        errorMessage={errorValidation.pso_no}
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -6712,6 +6765,21 @@ const ApplicationForm = ({
                         value={rocData?.pso_date}
                         onChange={handleRocChange}
                       />
+                      {errorValidation?.pso_date && (
+                      <span
+                        style={{
+                          color: "#f3de05",
+                          margin: 0,
+                          letterSpacing: 1.5,
+                          fontSize: 10,
+                          fontWeight: 600,
+                          fontFamily: "Garet",
+                          lineHeight: 1,
+                        }}
+                      >
+                        PSO Date is Required *
+                      </span>
+                    )}
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                       <InputComponent
@@ -6722,6 +6790,7 @@ const ApplicationForm = ({
                         name={"registration_no"}
                         value={rocData?.registration_no}
                         onChange={handleRocChange}
+                        errorMessage={errorValidation.registration_no}
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -6731,6 +6800,21 @@ const ApplicationForm = ({
                         value={rocData?.registration_date}
                         onChange={handleRocChange}
                       />
+                      {errorValidation?.registration_date && (
+                      <span
+                        style={{
+                          color: "#f3de05",
+                          margin: 0,
+                          letterSpacing: 1.5,
+                          fontSize: 10,
+                          fontWeight: 600,
+                          fontFamily: "Garet",
+                          lineHeight: 1,
+                        }}
+                      >
+                        Registration Date is Required *
+                      </span>
+                    )}
                     </Grid>
                     <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                       <Box
@@ -6746,6 +6830,7 @@ const ApplicationForm = ({
                           data={rocData}
                           onFileChange={handleFileChange}
                           formType={"roc_file"}
+                          errorText={errorValidation?.pso_doc}
                         />
                         {editApplication?.rocDetails?.length > 0 && (
                           <TouchButton
@@ -6770,6 +6855,7 @@ const ApplicationForm = ({
                           data={rocData}
                           onFileChange={handleFileChange}
                           formType={"roc_file"}
+                          errorText={errorValidation?.registration_doc}
                         />
                         {editApplication?.rocDetails?.length > 0 && (
                           <TouchButton

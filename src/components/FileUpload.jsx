@@ -210,6 +210,7 @@ const FileUpload = ({
                   fontWeight: "600",
                   color: errorTextColor ? errorTextColor : "#f3de05",
                   fontFamily: "Garet",
+                  letterSpacing:"1.5px"
                 }}
               >
                 {errorMessage}

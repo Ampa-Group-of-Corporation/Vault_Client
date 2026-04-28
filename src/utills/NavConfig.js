@@ -35,6 +35,7 @@ const collectionRoute = [
     submenu: [
       { id: 47, route: "/collection/dues", text: "Dues" },
       { id: 48, route: "/collection/paid", text: "Paid" },
+      { id: 49, route: "/collection/installment", text: "Installment" },
     ],
   },
 ];
@@ -85,6 +86,7 @@ const auctionRoute = [
     submenu: [
       { id: 59, route: "/auction/future", text: "Future" },
       { id: 60, route: "/auction/completed", text: "Completed" },
+      { id: 60, route: "/auction/installment", text: "Installment" },
     ],
   },
 ];
@@ -113,6 +115,7 @@ const paymentRoute = [
       { id: 67, route: "/payment/paid", text: "Paid" },
       { id: 68, route: "/payment/surety", text: "Surety" },
       { id: 68, route: "/payment/paymentcharge", text: "Payment Charge" },
+      { id: 68, route: "/payment/installment", text: "Installment" },
     ],
   },
 ];
