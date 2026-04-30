@@ -7,6 +7,19 @@ import {
 import Helpers from "../../utills/Helpers";
 import { toast } from "react-toastify";
 
+const getBrsType = (data) => {
+  if (data?.type === "incidental" || data?.type === "advocate") {
+    return "PAYMENT";
+  }
+  if (data?.ins_no !== undefined && data?.ins_no !== null) {
+    return "INSTALLMENT";
+  }
+  if (data?.individual_charge_value) {
+    return "INDIVIDUAL";
+  }
+  return "BRS";
+};
+
 export function useBRSForm({
   onClose,
   selectedData,
@@ -30,6 +43,8 @@ export function useBRSForm({
     linked_receipt_no: "",
     "cheque-trans_no": "",
     "cheque-trans_date": "",
+    charge_type: "",
+    brsType: getBrsType(selectedData),
   };
   const [chequeValues, setChequeValues] = useState(initialChequeDetails);
   const [errorValidation, setErrorValidation] = useState({});
@@ -58,6 +73,15 @@ export function useBRSForm({
       item.lot_no === selectedData?.lot_no,
   )?.applicant_id;
 
+  const chargeType =
+    chequeValues?.brsType == "INSTALLMENT"
+      ? selectedData?.charge_type
+      : chequeValues?.brsType == "PAYMENT"
+        ? selectedData?.charge_type
+        : chequeValues?.brsType == "INDIVIDUAL"
+          ? selectedData?.individual_charge_value
+          : null;
+
   const receipts = selectedData?.receipt_no;
   const getLastReceipt = receipts?.at(-1);
 
@@ -74,6 +98,8 @@ export function useBRSForm({
         other_reason: chequeValues?.otherReason,
       }),
       cheque_return_date: chequeValues?.chequeReturnDate,
+      brsType: chequeValues?.brsType,
+      charge_type: chargeType,
     };
     const commonFields = {
       brsCharge: chequeValues?.brsCharge,
@@ -96,7 +122,6 @@ export function useBRSForm({
       setErrorValidation(errorValidation);
       return;
     }
-
     try {
       const response = await dispatch(
         updateDynamicResource({

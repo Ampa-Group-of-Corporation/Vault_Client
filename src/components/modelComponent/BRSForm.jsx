@@ -115,7 +115,8 @@ function BRSForm({
               size={"small"}
               value={
                 selectedData?.ins_due ||
-                selectedData?.amount_paid
+                selectedData?.amount_paid ||
+                selectedData?.total_amt
               }
               disabled
             />

@@ -4809,20 +4809,19 @@ const ApplicationForm = ({
     if (role === "Admin") return;
     const { value } = date?.target;
 
-   if (!value) {
-    setErrorValidation((prev) => ({
-      ...prev,
-      commencement_date: "Commencement date is required",
-    }));
-    return;
-  }
+    if (!value) {
+      setErrorValidation((prev) => ({
+        ...prev,
+        commencement_date: "Commencement date is required",
+      }));
+      return;
+    }
 
-  setErrorValidation((prevErrors) => {
-    const updatedErrors = { ...prevErrors };
-    delete updatedErrors["commencement_date"];
-    return updatedErrors;
-  });
-
+    setErrorValidation((prevErrors) => {
+      const updatedErrors = { ...prevErrors };
+      delete updatedErrors["commencement_date"];
+      return updatedErrors;
+    });
 
     getSecondAuctionDate(value);
     const formatDateToKolkata = (value) => {
@@ -5199,11 +5198,11 @@ const ApplicationForm = ({
     const updatedPayload = {
       ...filteredEditGroupCreation,
       is_transferfee: editGroupCreation.is_transferfee,
-      commencement_date: moment(editGroupCreation.commencement_date).format(),
-      first_auction_date: moment(editGroupCreation.commencement_date).format(),
+      commencement_date: editGroupCreation.commencement_date,
+      first_auction_date: editGroupCreation.commencement_date,
       next_auction_date: nextAuctionDate
-        ? moment(nextAuctionDate).format()
-        : moment(editGroupCreation.next_auction_date).format(), // must channge when auction api
+        ? nextAuctionDate
+        : editGroupCreation.next_auction_date, // must channge when auction api
       bid_range: `${sliderValue[0]}-${sliderValue[1]}`,
       auction_data: allAuctions,
       ...filteredTaxData,
@@ -5240,23 +5239,30 @@ const ApplicationForm = ({
 
   const updateGroupDetails = async () => {
     if (role === "admin") return;
-
-    // const validationErrors = validateGroupFields();
-    // if (validationErrors.length > 0) {
-    //   toast.error(validationErrors.join(", "), {
-    //     position: "top-center",
-    //   });
-    //   return;
-    // }
-     const payload = {
-        ...filterPayload(),
-        updated_by: role,
-      };
-
-   const { isValid, errorValidation } = Helpers.validateAllFields(payload);
+    const payload = {
+      ...filterPayload(),
+      updated_by: role,
+    };
+    const {
+      commencement_date,
+      tax_announcement_date,
+      group_fee_amt,
+      group_gst_amt,
+      transfer_fee_amt,
+      transfer_gst_amt,
+      ...rest
+    } = filterPayload();
+    const { isValid, errorValidation } = Helpers.validateAllFields({
+      commencement_date,
+      tax_announcement_date,
+      group_fee_amt,
+      group_gst_amt,
+      transfer_fee_amt,
+      transfer_gst_amt,
+    });
     if (!isValid) {
       setErrorValidation(errorValidation);
-      console.log(errorValidation, "error validation");
+      toast.error("Please fill all required fields.");
       return;
     }
     try {
@@ -5313,6 +5319,15 @@ const ApplicationForm = ({
   const handleEditTax = (e) => {
     if (role === "Admin") return;
     const { name, value } = e.target;
+
+    setErrorValidation((prevErrors) => {
+      const updatedErrors = { ...prevErrors };
+      if (value && value.toString().trim() !== "") {
+        delete updatedErrors[name];
+      }
+      return updatedErrors;
+    });
+
     setTaxData((prevTax) => ({
       ...prevTax,
       [name]: value,
@@ -5330,11 +5345,10 @@ const ApplicationForm = ({
 
   const addTaxDetails = async () => {
     if (role === "Admin") return;
-    const validationErrors = validateGroupFields();
-    if (validationErrors.length > 0) {
-      toast.error(validationErrors.join(", "), {
-        position: "top-center",
-      });
+    const { isValid, errorValidation } = Helpers.validateAllFields(taxData);
+    if (!isValid) {
+      setErrorValidation(errorValidation);
+      toast.error("Please fill all required fields.");
       return;
     }
     try {
@@ -5345,7 +5359,12 @@ const ApplicationForm = ({
       if (response.status === 200) {
         toast.success("Tax details created successfully!");
         handleCloseTaxDetails();
-        // updateGroupDetails();
+        closeModal(false);
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getGroups",
+          }),
+        );
       }
     } catch (error) {
       console.error("Error saving changes:", error);
@@ -5375,7 +5394,7 @@ const ApplicationForm = ({
 
   const handleRocSubmit = async () => {
     if (role === "Admin") return;
-  
+
     const formData = Helpers.createFormData(rocData);
     const { isValid, errorValidation } = Helpers.validateAllFields(rocData);
     if (!isValid) {
@@ -6405,29 +6424,43 @@ const ApplicationForm = ({
                       onChange={handleCommencement}
                       isEdit
                     />
-                     {errorValidation?.termination_date && (
-                        <span
-                          style={{
-                            color: "#f3de05",
-                            margin: 0,
-                            letterSpacing: 1.5,
-                            fontSize: 10,
-                            fontWeight: 600,
-                            fontFamily: "Garet",
-                            lineHeight: 1,
-                          }}
-                        >
-                          Commencement Date is Required *
-                        </span>
-                      )}
+                    {errorValidation?.commencement_date && (
+                      <span
+                        style={{
+                          color: "#f3de05",
+                          margin: 0,
+                          letterSpacing: 1.5,
+                          fontSize: 10,
+                          fontWeight: 600,
+                          fontFamily: "Garet",
+                          lineHeight: 1,
+                        }}
+                      >
+                        Commencement Date is Required *
+                      </span>
+                    )}
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <DateComponent
                       label={"Termination Date"}
                       name="termination_date"
                       value={editGroupCreation?.termination_date}
-                      disabled
                     />
+                    {errorValidation?.commencement_date && (
+                      <span
+                        style={{
+                          color: "#f3de05",
+                          margin: 0,
+                          letterSpacing: 1.5,
+                          fontSize: 10,
+                          fontWeight: 600,
+                          fontFamily: "Garet",
+                          lineHeight: 1,
+                        }}
+                      >
+                        Termination Date is Required *
+                      </span>
+                    )}
                   </Grid>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
@@ -6486,6 +6519,21 @@ const ApplicationForm = ({
                           : editGroupCreation?.next_auction_date
                       }
                     />
+                    {errorValidation?.commencement_date && (
+                      <span
+                        style={{
+                          color: "#f3de05",
+                          margin: 0,
+                          letterSpacing: 1.5,
+                          fontSize: 10,
+                          fontWeight: 600,
+                          fontFamily: "Garet",
+                          lineHeight: 1,
+                        }}
+                      >
+                        Next Auction Date is Required *
+                      </span>
+                    )}
                   </Grid>
                   <>
                     <RangeSlider
@@ -6536,7 +6584,7 @@ const ApplicationForm = ({
                           color="#ffff"
                           cursor={"pointer"}
                         />
-                      ): null }
+                      ) : null}
                     </Grid>
                   </Grid>
                   <Grid container spacing={2} p={3}>
@@ -6549,6 +6597,21 @@ const ApplicationForm = ({
                         // minDate={prev}
                         onChange={handleEditTax}
                       />
+                      {errorValidation?.tax_announcement_date && (
+                        <span
+                          style={{
+                            color: "#f3de05",
+                            margin: 0,
+                            letterSpacing: 1.5,
+                            fontSize: 10,
+                            fontWeight: 600,
+                            fontFamily: "Garet",
+                            lineHeight: 1,
+                          }}
+                        >
+                          Tax Announcement Date is Required *
+                        </span>
+                      )}
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                       <InputComponent
@@ -6559,12 +6622,8 @@ const ApplicationForm = ({
                         disabled={!editGroupCreation.is_group_fee}
                         value={taxData?.group_fee_amt}
                         number
-                        onChange={(e) =>
-                          setTaxData({
-                            ...taxData,
-                            group_fee_amt: e.target.value,
-                          })
-                        }
+                        onChange={handleEditTax}
+                        errorMessage={errorValidation.group_fee_amt}
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -6576,12 +6635,8 @@ const ApplicationForm = ({
                         disabled={!editGroupCreation.is_transferfee}
                         value={taxData?.transfer_fee_amt}
                         number
-                        onChange={(e) =>
-                          setTaxData({
-                            ...taxData,
-                            transfer_fee_amt: e.target.value,
-                          })
-                        }
+                        onChange={handleEditTax}
+                        errorMessage={errorValidation.transfer_fee_amt}
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -6593,12 +6648,8 @@ const ApplicationForm = ({
                         disabled={!editGroupCreation.is_group_fee}
                         value={taxData?.group_gst_amt}
                         number
-                        onChange={(e) =>
-                          setTaxData({
-                            ...taxData,
-                            group_gst_amt: e.target.value,
-                          })
-                        }
+                        onChange={handleEditTax}
+                        errorMessage={errorValidation.group_gst_amt}
                       />
                       <p
                         style={{
@@ -6607,6 +6658,7 @@ const ApplicationForm = ({
                           fontFamily: "garet",
                           fontWeight: "600",
                           padding: 1,
+                          marginTop: 10,
                         }}
                       >
                         [ Include SGST + CGST Amount ]
@@ -6621,12 +6673,8 @@ const ApplicationForm = ({
                         disabled={!editGroupCreation.is_transferfee}
                         value={taxData?.transfer_gst_amt}
                         number
-                        onChange={(e) =>
-                          setTaxData({
-                            ...taxData,
-                            transfer_gst_amt: e.target.value,
-                          })
-                        }
+                        onChange={handleEditTax}
+                        errorMessage={errorValidation.transfer_gst_amt}
                       />
                       <p
                         style={{
@@ -6635,6 +6683,7 @@ const ApplicationForm = ({
                           fontFamily: "garet",
                           fontWeight: "600",
                           padding: 1,
+                          marginTop: 10,
                         }}
                       >
                         [ Include SGST + CGST Amount ]
@@ -6766,20 +6815,20 @@ const ApplicationForm = ({
                         onChange={handleRocChange}
                       />
                       {errorValidation?.pso_date && (
-                      <span
-                        style={{
-                          color: "#f3de05",
-                          margin: 0,
-                          letterSpacing: 1.5,
-                          fontSize: 10,
-                          fontWeight: 600,
-                          fontFamily: "Garet",
-                          lineHeight: 1,
-                        }}
-                      >
-                        PSO Date is Required *
-                      </span>
-                    )}
+                        <span
+                          style={{
+                            color: "#f3de05",
+                            margin: 0,
+                            letterSpacing: 1.5,
+                            fontSize: 10,
+                            fontWeight: 600,
+                            fontFamily: "Garet",
+                            lineHeight: 1,
+                          }}
+                        >
+                          PSO Date is Required *
+                        </span>
+                      )}
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                       <InputComponent
@@ -6801,20 +6850,20 @@ const ApplicationForm = ({
                         onChange={handleRocChange}
                       />
                       {errorValidation?.registration_date && (
-                      <span
-                        style={{
-                          color: "#f3de05",
-                          margin: 0,
-                          letterSpacing: 1.5,
-                          fontSize: 10,
-                          fontWeight: 600,
-                          fontFamily: "Garet",
-                          lineHeight: 1,
-                        }}
-                      >
-                        Registration Date is Required *
-                      </span>
-                    )}
+                        <span
+                          style={{
+                            color: "#f3de05",
+                            margin: 0,
+                            letterSpacing: 1.5,
+                            fontSize: 10,
+                            fontWeight: 600,
+                            fontFamily: "Garet",
+                            lineHeight: 1,
+                          }}
+                        >
+                          Registration Date is Required *
+                        </span>
+                      )}
                     </Grid>
                     <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                       <Box
