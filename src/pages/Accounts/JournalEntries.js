@@ -14,6 +14,48 @@ import TouchButton from "../../components/Buttons/TouchButton";
 import { IoIosArrowBack } from "react-icons/io";
 import { useNavigate } from "react-router-dom";
 
+const columns = [
+  {
+    field: "account",
+    label: "Account Particulars",
+    type: "autocomplete",
+    placeholder: "Search account…",
+    width: "220px",
+    // options: [...] ← optional; if omitted, uses accountOptions prop
+  },
+  {
+    field: "credit",
+    label: "Credit Amount",
+    type: "number",
+    placeholder: "0",
+    showTotal: true, // ← shows sum in the Totals row
+  },
+  {
+    field: "debit",
+    label: "Debit Amount",
+    type: "number",
+    placeholder: "0",
+    showTotal: true,
+  },
+  {
+    field: "description",
+    label: "Entry Description",
+    type: "text",
+    placeholder: "Enter description…",
+  },
+  // ── Example: dropdown column ─────────────────────────────────────────────
+  {
+    field: "entry_type",
+    label: "Entry Type",
+    type: "dropdown",
+    placeholder: "Select type",
+    options: [
+      { value: "dr", label: "Debit" },
+      { value: "cr", label: "Credit" },
+    ],
+  },
+];
+
 const accountOptions = [
   "Fixed Deposit",
   "ABC bank",
@@ -29,91 +71,36 @@ const accountOptions = [
   "Current Account",
 ];
 
+const createEmptyRow = () => ({
+  id: 1,
+  accountParticular: "",
+  creditAmount: "",
+  debitAmount: "",
+  entryDescription: "",
+});
+
 export default function JournalEntries() {
-  const [rows, setRows] = useState([
-    {
-      id: 1,
-      accountParticular: "",
-      creditAmount: "",
-      debitAmount: "",
-      entryDescription: "",
-    },
-  ]);
+  const [rows, setRows] = useState([createEmptyRow()]);
+  const [isEditing, setIsEditing] = useState(true);
   const [data, setData] = useState({
     journal_date: "",
     journal_branch: "",
     journal_no: "",
   });
-  const [isEditing, setIsEditing] = useState(true);
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const getAllBranch = useSelector((state) =>
-    getResourceCode(state, "getAllBranches")
+    getResourceCode(state, "getAllBranches"),
   );
   useEffect(() => {
     if (!getAllBranch) {
       dispatch(
         fetchDynamicResource({
           resourceType: "getAllBranches",
-        })
+        }),
       );
     }
   }, [dispatch, getAllBranch]);
-
-  const columns = [
-    {
-      field: "accountParticular",
-      label: "Account Particulars",
-      type: "autocomplete",
-      placeholder: "Type to search...",
-      width: "auto",
-      options: accountOptions,
-      showTotal: false,
-    },
-    {
-      field: "creditAmount",
-      label: "Credit Amount",
-      type: "number",
-      placeholder: "0",
-      showTotal: true, // Show total in footer
-    },
-    {
-      field: "debitAmount",
-      label: "Debit Amount",
-      type: "number",
-      placeholder: "0",
-      showTotal: true,
-    },
-    {
-      field: "entryDescription",
-      label: "Entry Description",
-      type: "text",
-      placeholder: "Enter the description",
-      showTotal: false,
-    },
-    // ADD MORE COLUMNS HERE:
-    // {
-    //   field: 'transactionDate',
-    //   label: 'Transaction Date',
-    //   type: 'text',
-    //   placeholder: 'DD/MM/YYYY',
-    //   showTotal: false
-    // },
-    // {
-    //   field: 'referenceNumber',
-    //   label: 'Reference Number',
-    //   type: 'text',
-    //   placeholder: 'REF-XXX',
-    //   showTotal: false
-    // },
-    // {
-    //   field: 'taxAmount',
-    //   label: 'Tax Amount',
-    //   type: 'number',
-    //   placeholder: '0.00',
-    //   showTotal: true
-    // }
-  ];
 
   const handleGoBack = () => {
     navigate(-1); // go to previous page
@@ -129,52 +116,20 @@ export default function JournalEntries() {
   };
 
   const handleInputChange = (id, field, value) => {
-    const updatedRows = rows.map((row) =>
-      row.id === id ? { ...row, [field]: value } : row
+    setRows((prev) =>
+      prev.map((row) => (row.id === id ? { ...row, [field]: value } : row)),
     );
-    setRows(updatedRows);
-
-    const currentRow = updatedRows.find((r) => r.id === id);
-    const isLastRow = id === rows[rows.length - 1].id;
-    const hasValue =
-      currentRow.accountParticular ||
-      currentRow.creditAmount ||
-      currentRow.debitAmount ||
-      currentRow.entryDescription;
-
-    if (isLastRow && hasValue) {
-      const lastId =
-        updatedRows.length > 0 ? updatedRows[updatedRows.length - 1].id : null;
-      console.log(updatedRows, "updatedRows");
-      setRows([
-        ...updatedRows,
-        {
-          id: lastId + 1,
-          accountParticular: "",
-          creditAmount: "",
-          debitAmount: "",
-          entryDescription: "",
-        },
-      ]);
-    }
   };
 
   const deleteRow = (id) => {
-    if (rows.length > 1) {
-      setRows(rows.filter((row) => row.id !== id));
-    }
+    setRows((prev) => prev.filter((row) => row.id !== id));
+  };
+
+  const addRow = () => {
+    setRows((prev) => [...prev, createEmptyRow()]);
   };
 
   const handleSave = () => {
-    const validRows = rows.filter(
-      (row) =>
-        row.accountParticular ||
-        row.creditAmount ||
-        row.debitAmount ||
-        row.entryDescription
-    );
-    console.log("Saved Data:", validRows, data);
-    alert("Data saved successfully!");
     setIsEditing(false);
   };
 
@@ -183,17 +138,9 @@ export default function JournalEntries() {
   };
 
   const handleCancel = () => {
-    setRows([
-      {
-        id: 1,
-        accountParticular: "",
-        creditAmount: "",
-        debitAmount: "",
-        entryDescription: "",
-      },
-    ]);
-    setIsEditing(true);
+    setIsEditing(false);
   };
+
   const branchList = getAllBranch?.branches?.map((item, index) => ({
     id: index,
     name: item.branch,
@@ -269,11 +216,12 @@ export default function JournalEntries() {
         <AccountingTable
           rows={rows}
           setRows={setRows}
-          columns={columns}
+          columns={columns} // ← your dynamic columns
           isEditing={isEditing}
           accountOptions={accountOptions}
           handleInputChange={handleInputChange}
           deleteRow={deleteRow}
+          addRow={addRow} // ← enables "+ Add Row" button
           handleSave={handleSave}
           handleEdit={handleEdit}
           handleCancel={handleCancel}
@@ -282,3 +230,4 @@ export default function JournalEntries() {
     </Card>
   );
 }
+;

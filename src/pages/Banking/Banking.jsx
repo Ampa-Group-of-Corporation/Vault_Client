@@ -68,6 +68,7 @@ const duesHeading = [
 const bankList = [
   { id: 1, name: "CUB Bank" },
   { id: 2, name: "The Karur Vysya Bank" },
+  { id: 3, name: "Axis Bank" },
 ];
 
 const interestList = [
@@ -100,6 +101,10 @@ const checkqueList = [
   {
     id: 4,
     name: "New colony, Chrompet - KVB Ltd, A/c No: 1873115000000848",
+  },
+  {
+    id: 5,
+    name: "Aminjikarai, Chennai - AXIS BANK Ltd, A/c No: 922020016497765",
   },
 ];
 

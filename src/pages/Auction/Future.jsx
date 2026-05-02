@@ -2311,6 +2311,7 @@ const Future = () => {
               userList={spinnerList}
               closeModale={setOpenSpinnerModal}
               onClick={createAuctionWinner}
+              onClose={() => setOpenSpinnerModal(false)}
               selectedData={[
                 selectedAuction,
                 ...filteredData.filter(

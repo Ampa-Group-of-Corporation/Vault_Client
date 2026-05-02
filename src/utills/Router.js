@@ -49,6 +49,10 @@ import IndividualDividend from "../pages/Individual/Dividend";
 import InstallmentDividend from "../pages/Individual/InstallmentDividend";
 import RemovalPayments from "../pages/Individual/RemovalPayment";
 import ForemanProfit from "../pages/Accounts/ForemanProfit";
+import CollectionInstallment from "../pages/Collection/Migrate";
+import PaymentInstallment from "../pages/Payment/Migrate";
+import AuctionInstallment from "../pages/Auction/Migrate";
+import MigrateBRS from "../pages/Collection/MigrateBrs";
 
 const buildPrivateRoute = (path, element, allowedRoles) => ({
   path,
@@ -159,6 +163,24 @@ const Router = () => {
           ...local.payment,
           ...local.adminResource,
         ]),
+         buildPrivateRoute("/collection/migrate", <CollectionInstallment />, [
+          ...local.individual,
+          ...local.collection,
+          ...local.development,
+          ...local.auction,
+          ...local.individual,
+          ...local.payment,
+          ...local.adminResource,
+        ]),
+          buildPrivateRoute("/collection/migratebrs", <MigrateBRS />, [
+          ...local.individual,
+          ...local.collection,
+          ...local.development,
+          ...local.auction,
+          ...local.individual,
+          ...local.payment,
+          ...local.adminResource,
+        ]),
         buildPrivateRoute("/payment/dues", <PaymentDues />, [
           ...local.payment,
           ...local.development,
@@ -192,13 +214,27 @@ const Router = () => {
           ...local.bankings,
           ...local.adminResource,
         ]),
-        buildPrivateRoute("auction/future", <Future />, [
+         buildPrivateRoute("/payment/migrate", <PaymentInstallment />, [
+          ...local.payment,
+          ...local.development,
+          ...local.auction,
+          ...local.individual,
+          ...local.bankings,
+          ...local.adminResource,
+        ]),
+        buildPrivateRoute("/auction/future", <Future />, [
           ...local.auction,
           ...local.collection,
           ...local.development,
           ...local.adminResource,
         ]),
-        buildPrivateRoute("auction/completed", <Completed />, [
+        buildPrivateRoute("/auction/completed", <Completed />, [
+          ...local.auction,
+          ...local.collection,
+          ...local.development,
+          ...local.adminResource,
+        ]),
+         buildPrivateRoute("/auction/migrate", <AuctionInstallment />, [
           ...local.auction,
           ...local.collection,
           ...local.development,

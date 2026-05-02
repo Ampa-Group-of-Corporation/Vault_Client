@@ -1323,43 +1323,63 @@ export default function Paid() {
   ];
 
   const basePaidinstallments = getPaid?.collections || [];
-  const collectedPaymentCharges = (paymentCharges?.data ?? [])?.flatMap((item) => {
-    const rows = [];
 
-    // ✅ Incidental
-    if (item?.incidental_charge_value) {
-      const incidental = item.incidental_charge_value;
+  // create map for fast lookup
+  const appMap = new Map(
+    application?.map((a) => [a.applicant_id, Number(a.last_ins)]),
+  );
 
-      if (incidental?.is_payment_charge_paid === true) {
-        rows.push({
-          ...item,
-          receipt_no: item.receipt_no || "-",
-          charge_type: incidental?.charge_type,
-          incidental_charge_value: incidental,
-          property_advocate_charge_value: null,
-          payment_charge_status: item?.incidental_charge_value?.payment_charge_status,
-        });
-      }
-    }
+  const result = basePaidinstallments.filter((item) => {
+    const lastIns = appMap?.get(item.applicant_id);
 
-    // ✅ Property Advocate
-    if (item?.property_advocate_charge_value) {
-      const advocate = item.property_advocate_charge_value;
+    if (!lastIns && lastIns !== 0) return false;
 
-      if (advocate?.is_payment_charge_paid === true) {
-        rows.push({
-          ...item,
-          receipt_no: item.receipt_no || "-",
-          charge_type: advocate?.charge_type,
-          property_advocate_charge_value: advocate,
-          incidental_charge_value: null,
-          payment_charge_status: item?.property_advocate_charge_value?.payment_charge_status,
-        });
-      }
-    }
+    const min = Number(item.installment_range?.min);
 
-    return rows;
+    return min > lastIns;
   });
+
+  const collectedPaymentCharges = (paymentCharges?.data ?? [])?.flatMap(
+    (item) => {
+      const rows = [];
+
+      // ✅ Incidental
+      if (item?.incidental_charge_value) {
+        const incidental = item.incidental_charge_value;
+
+        if (incidental?.is_payment_charge_paid === true) {
+          rows.push({
+            ...item,
+            receipt_no: item.receipt_no || "-",
+            charge_type: incidental?.charge_type,
+            incidental_charge_value: incidental,
+            property_advocate_charge_value: null,
+            payment_charge_status:
+              item?.incidental_charge_value?.payment_charge_status,
+          });
+        }
+      }
+
+      // ✅ Property Advocate
+      if (item?.property_advocate_charge_value) {
+        const advocate = item.property_advocate_charge_value;
+
+        if (advocate?.is_payment_charge_paid === true) {
+          rows.push({
+            ...item,
+            receipt_no: item.receipt_no || "-",
+            charge_type: advocate?.charge_type,
+            property_advocate_charge_value: advocate,
+            incidental_charge_value: null,
+            payment_charge_status:
+              item?.property_advocate_charge_value?.payment_charge_status,
+          });
+        }
+      }
+
+      return rows;
+    },
+  );
   const collectedIndividualCharges = individualCharge?.data?.filter(
     (item) =>
       item.indiv_charge_status === "Individual Charges Collected" ||
@@ -1379,23 +1399,103 @@ export default function Paid() {
     },
   }));
 
-  const {
-    individuals = [],
-    installments = [],
-    payments = [],
-  } = getAllCheques?.data || {};
+  const paymentArray = getAllCheques?.data?.payments || [];
+
+  // const normalizedPayments = paymentArray?.flatMap((item) => {
+  //   const rows = [];
+
+  //   // remove only nested charge objects
+  //   const baseItem = { ...item };
+  //   delete baseItem.incidental_charge_value;
+  //   delete baseItem.property_advocate_charge_value;
+
+  //   // ✅ Incidental
+  //   if (item?.incidental_charge_value) {
+  //     const inc = item.incidental_charge_value;
+
+  //     rows.push({
+  //       ...baseItem,
+  //       type: "incidental",
+
+  //       receipt_no: inc?.receipt_no || "-",
+  //       mode_of_payment: inc?.mode_of_payment || "",
+  //       charge_type: inc?.charge_type,
+  //       total_amt: inc?.total_amt,
+  //       payment_type: inc?.payment_type || {},
+  //     });
+  //   }
+
+  //   // ✅ Advocate
+  //   if (item?.property_advocate_charge_value) {
+  //     const adv = item.property_advocate_charge_value;
+
+  //     rows.push({
+  //       ...baseItem,
+  //       type: "advocate",
+  //       receipt_no: adv?.receipt_no || "-",
+  //       mode_of_payment: adv?.mode_of_payment || "",
+  //       charge_type: adv?.charge_type,
+  //       total_amt: adv?.total_amt,
+  //       payment_type: adv?.payment_type || {},
+  //     });
+  //   }
+
+  //   return rows;
+  // });
+
+  const normalizedPayments = paymentArray?.flatMap((item) => {
+    const rows = [];
+
+    const baseItem = { ...item };
+    delete baseItem.incidental_charge_value;
+    delete baseItem.property_advocate_charge_value;
+
+    // ✅ Incidental
+    const inc = item?.incidental_charge_value;
+
+    if (inc && inc?.payment_type && Object.keys(inc.payment_type).length > 0) {
+      rows.push({
+        ...baseItem,
+        type: "incidental",
+        receipt_no: inc?.receipt_no || "-",
+        mode_of_payment: inc?.mode_of_payment || "",
+        charge_type: inc?.charge_type,
+        total_amt: inc?.total_amt,
+        payment_type: inc.payment_type,
+      });
+    }
+
+    // ✅ Advocate
+    const adv = item?.property_advocate_charge_value;
+
+    if (adv && adv?.payment_type && Object.keys(adv.payment_type).length > 0) {
+      rows.push({
+        ...baseItem,
+        type: "advocate",
+        receipt_no: adv?.receipt_no || "-",
+        mode_of_payment: adv?.mode_of_payment || "",
+        charge_type: adv?.charge_type,
+        total_amt: adv?.total_amt,
+        payment_type: adv.payment_type,
+      });
+    }
+
+    return rows;
+  });
+
+  const { individuals = [], installments = [] } = getAllCheques?.data || {};
   const allChequesList = [
     ...individuals,
     ...installments,
-    ...payments,
+    ...normalizedPayments,
     ...modifiedList,
   ];
 
-  const appTransfer = basePaidinstallments?.filter(
+  const appTransfer = result?.filter(
     (item) =>
       item?.installment_range?.min === 0 && item?.installment_range?.max === 0,
   );
-  const subScribtion = basePaidinstallments?.filter(
+  const subScribtion = result?.filter(
     (item) =>
       item?.installment_range?.min !== 0 && item?.installment_range?.max !== 0,
   );
@@ -1428,7 +1528,7 @@ export default function Paid() {
   const filteredData = (() => {
     switch (selected) {
       case 0:
-        return filterBySearch(basePaidinstallments); // All
+        return filterBySearch(result); // All
       case 1:
         return filterBySearch(appTransfer); //Application Transfer
       case 2:
@@ -1448,7 +1548,7 @@ export default function Paid() {
       default:
         return [];
     }
-  })();  
+  })();
 
   const app_brs_head = [
     ...latestChargeHead,

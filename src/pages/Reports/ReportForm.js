@@ -182,6 +182,7 @@ const ReportForm = ({ modules }) => {
     : Array.isArray(getTransferedApplications?.data)
       ? getTransferedApplications.data
       : [];
+      
   const removedLotNos = removedList.filter(
     (item) => item.chit_id === formData.chit_id,
   );
@@ -210,32 +211,13 @@ const ReportForm = ({ modules }) => {
     })),
   ];
 
-  const getIndividualLot = allLotNos
-    .filter(
+ const getLotNo = allLotNos
+    ?.filter(
       (item) => item.chit_id === formData.chit_id && item.lot_no !== "MFC-00",
     )
     .map((item) => ({
       id: item.lot_no,
-      name: `${item.lot_no}`,
-    }));
-
-  const getFullName = allLotNos
-    .filter(
-      (item) =>
-        item.chit_id === formData.chit_id &&
-        item.lot_no !== "MFC-00" &&
-        formData.lot_no === item.lot_no,
-    )
-    .map((item) => ({
-      id: item.full_name,
-      name: `${item.full_name}`,
-    }));
-
-  const getLotNo = applications
-    ?.filter((item) => item.chit_id === formData.chit_id)
-    .map((item) => ({
-      id: item.lot_no,
-      name: `${item.lot_no}`,
+      name: `${item.lot_no} - (${item.full_name})`,
     }));
 
   const nameList = useMemo(() => {
@@ -817,23 +799,12 @@ const ReportForm = ({ modules }) => {
               isSearch
               isLabel
               label={"Lot No"}
-              data={getIndividualLot}
+              data={getLotNo}
               name={"lot_no"}
               value={formData.lot_no || ""}
               onChange={handleInputChange}
             />
-          </Grid>,
-          <Grid item xs={12} key="full_name">
-            <DropDown
-              isLabel
-              isSearch
-              label={"Full Name"}
-              data={getFullName}
-              name={"full_name"}
-              value={formData.full_name || ""}
-              onChange={handleInputChange}
-            />
-          </Grid>,
+          </Grid>
         );
       }
       if (reportValue === "Individual ledger") {
@@ -843,23 +814,12 @@ const ReportForm = ({ modules }) => {
               isSearch
               isLabel
               label={"Lot No"}
-              data={getIndividualLot}
+              data={getLotNo}
               name={"lot_no"}
               value={formData.lot_no || ""}
               onChange={handleInputChange}
             />
-          </Grid>,
-          <Grid item xs={12} key="full_name">
-            <DropDown
-              isLabel
-              isSearch
-              label={"Full Name"}
-              data={getFullName}
-              name={"full_name"}
-              value={formData.full_name || ""}
-              onChange={handleInputChange}
-            />
-          </Grid>,
+          </Grid>
         );
       }
     }

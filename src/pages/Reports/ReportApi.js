@@ -1682,12 +1682,16 @@ class ReportAPI {
     }
   }
   static async generatePassbookReport(formData, exportType) {
+
+    const full_name = formData.lot_no.match(/\((.*?)\)/)?.[1] || "";
+    const lot_no = formData.lot_no.split(" - ")[0];
+    
     try {
       const baseUrl = getApiBaseUrl();
-
       const params = new URLSearchParams({
-        lot_no: formData.lot_no,
+        lot_no: lot_no,
         chit_id: formData.chit_id,
+        full_name:full_name
       });
 
       const url = `${baseUrl}/chitStatementReport?${params.toString()}`;
@@ -1766,14 +1770,16 @@ class ReportAPI {
     exportType,
     applications = null,
   ) {
+    const full_name = formData.lot_no.match(/\((.*?)\)/)?.[1] || "";
+    const lot_no = formData.lot_no.split(" - ")[0];
     try {
       const baseUrl = getApiBaseUrl();
 
       const params = new URLSearchParams();
 
       params.append("chit_id", formData.chit_id);
-      params.append("lot_no", formData.lot_no);
-      params.append("full_name", formData.full_name);
+      params.append("lot_no", lot_no);
+      params.append("full_name", full_name);
 
       const url = `${baseUrl}/individualLedger?${params.toString()}`;
 
@@ -1816,7 +1822,6 @@ class ReportAPI {
             ? item.receipt_no[0]
             : item.receipt_no;
 
-          // ❌ skip invalid or unpaid
           if (!receipt || receipt === "-" || item.ins_paid !== "paid") {
             others.push(item);
             return;
@@ -1860,7 +1865,7 @@ class ReportAPI {
                 sorted.length > 1
                   ? `${first.ins_no}-${last.ins_no}` // ✅ 1-9 format
                   : `${last.ins_no}`,
-              date: maxInsNoRow.date, // ✅ max ins_no row-ஓட date
+              date: maxInsNoRow.date, // ✅ 
               ins_due: last.total || last.ins_due, // ✅ last row total
               total: last.total || last.ins_due,
             });
@@ -1916,15 +1921,16 @@ class ReportAPI {
           formatData.push(checkPrizeData[0]);
         }
       });
-      // json.Entry_section = formatData.map((txn) => ({
-      //   ...txn,
-      //   amount_type: (txn.amount_type || "")
-      //     .replace(
-      //       /PRIZE AMOUNT PAID \(MC to FD\)/gi,
-      //       "PRIZE AMOUNT <br/> PAID <br/> (MC to FD)",
-      //     )
-      //     .replace(/PRIZE AMOUNT PAID/gi, "PRIZE AMOUNT <br/> PAID"),
-      // }));
+      
+      json.Entry_section = formatData.map((txn) => ({
+        ...txn,
+        amount_type: (txn.amount_type || "")
+          .replace(
+            /PRIZE AMOUNT PAID \(MC to FD\)/gi,
+            "PRIZE AMOUNT <br/> PAID <br/> (MC to FD)",
+          )
+          .replace(/PRIZE AMOUNT PAID/gi, "PRIZE AMOUNT <br/> PAID"),
+      }));
 
       const sortedData = [...formatData].sort(
         (a, b) => new Date(a.date) - new Date(b.date),

@@ -7,8 +7,7 @@ export function getApiBaseUrl() {
   if (savedUrl) {
     return savedUrl;
   }
-  return "http://192.168.88.4:8090";
-  // return "https://testvault.mayavaramchits.co.in/api/"
+  return "http://192.168.88.9:8090";
 }
 
 /**
