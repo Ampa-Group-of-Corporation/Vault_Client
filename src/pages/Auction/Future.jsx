@@ -964,6 +964,12 @@ const Future = () => {
       min_bid_amount: bidAmounts.min_bid_amount,
       max_bid_amount: bidAmounts.max_bid_amount,
       dividend_round_off: Math.abs(roundOffDividend - totalDividend),
+      rounding_status:
+        roundOffDividend - totalDividend < 0
+          ? "downwards"
+          : roundOffDividend - totalDividend > 0
+            ? "upwards"
+            : "normal",
     };
     try {
       const response = await instance.post("createAuctionWinner", payload);
@@ -1749,7 +1755,6 @@ const Future = () => {
     setTodayParticipantPayload(false);
     setDisSelect(disableInitialData);
   };
-
 
   return (
     <div className="scroll-to-top" ref={gridRef}>

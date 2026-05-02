@@ -491,7 +491,7 @@ export default function Dues() {
 
   // console.log(basePaidinstallments, "basePaidinstallments=-=-");
 
-  const result = application
+  const resulted = application
     ?.map((app) => {
       const nextInstallment = basePaidinstallments
         ?.filter(
@@ -597,14 +597,14 @@ export default function Dues() {
   const filteredData = (() => {
     switch (selected) {
       case 0:
-        return filterBySearch(result); // All
+        return filterBySearch(basePaidinstallments); // All
       case 1:
         return filterBySearch(
-          result.filter((item) => item.ins_no === 0),
+          basePaidinstallments?.filter((item) => item.ins_no === 0),
         ); //Application Transfer
       case 2:
         return filterBySearch(
-          result.filter((item) => item.ins_no !== 0),
+          basePaidinstallments?.filter((item) => item.ins_no !== 0),
         ); // Subscription
       case 3:
         return filterBySearch([...incidentalData, ...advocateData]);
@@ -622,7 +622,7 @@ export default function Dues() {
   const filteredIds = filteredData?.map((item) => item.id) || [];
 
   const updateChitIds = (selectedIds) => {
-    const selectedFilteredData = result?.filter((item) =>
+    const selectedFilteredData = basePaidinstallments?.filter((item) =>
       selectedIds.includes(item.id),
     );
     const applicantIds = selectedFilteredData?.map((item) => item.applicant_id);

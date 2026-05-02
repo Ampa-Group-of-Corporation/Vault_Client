@@ -5252,14 +5252,20 @@ const ApplicationForm = ({
       transfer_gst_amt,
       ...rest
     } = filterPayload();
-    const { isValid, errorValidation } = Helpers.validateAllFields({
+    const validationPayload = {
       commencement_date,
       tax_announcement_date,
-      group_fee_amt,
-      group_gst_amt,
-      transfer_fee_amt,
-      transfer_gst_amt,
-    });
+      ...(editGroupCreation?.is_transferfee && {
+        transfer_fee_amt,
+        transfer_gst_amt,
+      }),
+      ...(editGroupCreation?.is_group_fee && {
+        group_fee_amt,
+        group_gst_amt,
+      }),
+    };
+    const { isValid, errorValidation } =
+      Helpers.validateAllFields(validationPayload);
     if (!isValid) {
       setErrorValidation(errorValidation);
       toast.error("Please fill all required fields.");

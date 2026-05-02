@@ -1329,7 +1329,7 @@ export default function Paid() {
     application?.map((a) => [a.applicant_id, Number(a.last_ins)]),
   );
 
-  const result = basePaidinstallments.filter((item) => {
+  const result = basePaidinstallments?.filter((item) => {
     const lastIns = appMap?.get(item.applicant_id);
 
     if (!lastIns && lastIns !== 0) return false;
@@ -1491,11 +1491,11 @@ export default function Paid() {
     ...modifiedList,
   ];
 
-  const appTransfer = result?.filter(
+  const appTransfer = basePaidinstallments?.filter(
     (item) =>
       item?.installment_range?.min === 0 && item?.installment_range?.max === 0,
   );
-  const subScribtion = result?.filter(
+  const subScribtion = basePaidinstallments?.filter(
     (item) =>
       item?.installment_range?.min !== 0 && item?.installment_range?.max !== 0,
   );
@@ -1528,7 +1528,7 @@ export default function Paid() {
   const filteredData = (() => {
     switch (selected) {
       case 0:
-        return filterBySearch(result); // All
+        return filterBySearch(basePaidinstallments); // All
       case 1:
         return filterBySearch(appTransfer); //Application Transfer
       case 2:
