@@ -5,10 +5,12 @@ import { Box, Card, Grid } from "@mui/material";
 import TouchButton from "../../components/Buttons/TouchButton";
 import { background_color } from "../../utills/style";
 import {
+  createDynamicResource,
   fetchDynamicResource,
   getResourceCode,
 } from "../../redux/resourceSlice";
 import AccountingTable from "../../components/AccountingTable";
+import { toast } from "react-toastify";
 
 const chitColumns = [
   {
@@ -52,11 +54,14 @@ const chitColumns = [
     type: "dropdown",
     placeholder: "Select status",
     options: [
-      { value: "pending", label: "Pending" },
-      { value: "paid", label: "Paid" },
-      { value: "overdue", label: "Overdue" },
-      { value: "waived", label: "Waived" },
+      { value: "On Time", label: "On Time" },
+      { value: "Late Payment", label: "Late Payment" },
     ],
+    // options: [
+    //   { id: 1, name: "On Time" },
+    //   { id: 2, name: "Late Payment" },
+    // ],
+    // width: "100px",
   },
 ];
 
@@ -93,9 +98,15 @@ export default function CollectionInstallment() {
           app?.app_final_approval === true,
       );
 
-      const mapped = filtered.map((item) => ({
+      const sortApplication = [...filtered].sort((a, b) => {
+        const numA = Number(a.lot_no.split("-")[1]);
+        const numB = Number(b.lot_no.split("-")[1]);
+        return numA - numB;
+      });
+
+      const mapped = sortApplication.map((item) => ({
         ...item,
-        id: item._id ?? item.applicant_id,
+        id: item.applicant_id,
         opening_balance: item.opening_balance ?? "",
         lastIns_no: item.lastIns_no ?? "",
         ins_divi: item.ins_divi ?? "",
@@ -115,23 +126,62 @@ export default function CollectionInstallment() {
     );
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     const payload = rows.map((item) => ({
       applicant_id: item.applicant_id,
-      chit_id: item.chit_id,
-      opening_balance: item.opening_balance,
-      lastIns_no: item.lastIns_no,
-      ins_divi: item.ins_divi,
+      opening_balance: Number(item.opening_balance),
+      last_ins_no: Number(item.lastIns_no),
+      ins_dividend: Number(item.ins_divi),
       ins_status: item.ins_status,
     }));
-    console.log("Final Payload:", payload);
-    setIsEditing(true);
-    setChitId("");
-    setRows([]);
+    const requiredFields = [
+      "applicant_id",
+      "opening_balance",
+      "last_ins_no",
+      "ins_dividend",
+      "ins_status",
+    ];
+
+    const filtered = payload.filter((obj) =>
+      requiredFields.every(
+        (field) =>
+          obj[field] !== "" && obj[field] !== null && obj[field] !== undefined,
+      ),
+    );
+    if (!Array.isArray(filtered) || filtered.length === 0) {
+      toast.info("At least one row must have all fields filled");
+      return;
+    }
+    try {
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "migrateCollection",
+          data: filtered,
+          params: {
+            chit_id: chitId,
+          },
+        }),
+      );
+      if (response.payload.data.status === 200) {
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getAllApplications",
+          }),
+        );
+        setIsEditing(true);
+        setChitId("");
+        setRows([]);
+      }
+    } catch (e) {
+      console.log(e, "somthing went wrong");
+    }
   };
 
   const handleEdit = () => setIsEditing(true);
-  const handleCancel = () => setIsEditing(false);
+  const handleCancel = () => {
+    setRows([]);
+    setIsEditing(true);
+  };
 
   const handleReset = () => {
     setChitId("");

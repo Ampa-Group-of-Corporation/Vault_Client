@@ -17,6 +17,8 @@ import {
   CircularProgress,
 } from "@mui/material";
 import TouchButton from "./Buttons/TouchButton";
+import DateComponent from "./DateComponent";
+import DropDown from "./DropDown";
 
 const commonSx = {
   "& .MuiInputBase-input": { color: "#fff" },
@@ -31,6 +33,7 @@ const AccountingTable = ({
   rows = [],
   setRows,
   isEditing = true,
+  isTotal = true,
   accountOptions = [],
   handleInputChange,
   deleteRow,
@@ -131,16 +134,47 @@ const AccountingTable = ({
           </Select>
         );
       }
-
+      // case "dropdown":
+      //   return (
+      //     <DropDown
+      //       name={col.field}
+      //       value={row[col.field] || ""}
+      //       data={col.options || []}
+      //       onChange={(e) =>
+      //         handleInputChange(row.id, col.field, e.target.value)
+      //       }
+      //       disabled={isDisabled}
+      //       isSearch
+      //       showCheckbox={col.showCheckbox}
+      //       multiple={col.multiple}
+      //       {...col.props}
+      //       style={{
+      //         marginLeft: "8px",
+      //       }}
+      //     />
+      //   );
+    
+        case "date":
+        return (
+          <DateComponent
+            value={row[col.field] || ""}
+            onChange={(e) =>
+              handleInputChange(
+                row.id,
+                col.field,
+                e?.target?.value ?? e, // handle both cases safely
+              )
+            }
+            disabled={isDisabled}
+            {...col.props}
+          />
+        );
       case "number":
         const formatNumberValue = (value) => {
           if (value === null || value === undefined || value === "") return "0";
-
           const num = Number(value);
-
           return Number.isFinite(num) ? String(num) : value;
         };
-
         return (
           <TextField
             type="number"
@@ -416,37 +450,39 @@ const AccountingTable = ({
                     );
                   })
                 )}
-                <TableRow>
-                  <TableCell sx={TOTAL_SX} />
-                  {columns.map((col, idx) => (
-                    <TableCell key={col.field} sx={TOTAL_SX}>
-                      {idx === 0 ? (
-                        <Typography
-                          sx={{
-                            fontSize: 14,
-                            fontFamily: "Garet",
-                            color: "#e5e5e5",
-                            fontWeight: 600,
-                          }}
-                        >
-                          Total
-                        </Typography>
-                      ) : col.showTotal && totals[col.field] !== undefined ? (
-                        <Typography
-                          sx={{
-                            fontSize: 14,
-                            fontFamily: "Garet",
-                            color: "#e5e5e5",
-                            fontWeight: 600,
-                            paddingInline:"8px"
-                          }}
-                        >
-                          {totals[col.field].toLocaleString()}
-                        </Typography>
-                      ) : null}
-                    </TableCell>
-                  ))}
-                </TableRow>
+                {isTotal && (
+                  <TableRow>
+                    <TableCell sx={TOTAL_SX} />
+                    {columns.map((col, idx) => (
+                      <TableCell key={col.field} sx={TOTAL_SX}>
+                        {idx === 0 ? (
+                          <Typography
+                            sx={{
+                              fontSize: 14,
+                              fontFamily: "Garet",
+                              color: "#e5e5e5",
+                              fontWeight: 600,
+                            }}
+                          >
+                            Total
+                          </Typography>
+                        ) : col.showTotal && totals[col.field] !== undefined ? (
+                          <Typography
+                            sx={{
+                              fontSize: 14,
+                              fontFamily: "Garet",
+                              color: "#e5e5e5",
+                              fontWeight: 600,
+                              paddingInline: "8px",
+                            }}
+                          >
+                            {totals[col.field].toLocaleString()}
+                          </Typography>
+                        ) : null}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                )}
               </TableBody>
             </Table>
           </TableContainer>

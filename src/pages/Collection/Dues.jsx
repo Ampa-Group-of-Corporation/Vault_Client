@@ -489,6 +489,22 @@ export default function Dues() {
 
   const basePaidinstallments = getAllUnpaid?.installments || [];
 
+  // console.log(basePaidinstallments, "basePaidinstallments=-=-");
+
+  const result = application
+    ?.map((app) => {
+      const nextInstallment = basePaidinstallments
+        ?.filter(
+          (item) =>
+            item.applicant_id === app.applicant_id &&
+            Number(item.ins_no) > Number(app.last_ins),
+        )
+        ?.sort((a, b) => Number(a.ins_no) - Number(b.ins_no))[0]; 
+
+      return nextInstallment || null;
+    })
+    ?.filter(Boolean); 
+
   const filterBySearch = (data) =>
     data?.filter((e) => {
       const chitMatch = filterState.filteredall
@@ -563,7 +579,7 @@ export default function Dues() {
       item.indiv_charge_status === "Notice Charge Created" ||
       item.indiv_charge_status === "Suit Charge Created",
   );
-  
+
   const incidentalData = createPayments
     ?.filter((item) => item?.incidental_charge_value)
     ?.map((item) => ({
@@ -581,19 +597,19 @@ export default function Dues() {
   const filteredData = (() => {
     switch (selected) {
       case 0:
-        return filterBySearch(basePaidinstallments); // All
+        return filterBySearch(result); // All
       case 1:
         return filterBySearch(
-          basePaidinstallments.filter((item) => item.ins_no === 0),
+          result.filter((item) => item.ins_no === 0),
         ); //Application Transfer
       case 2:
         return filterBySearch(
-          basePaidinstallments.filter((item) => item.ins_no !== 0),
+          result.filter((item) => item.ins_no !== 0),
         ); // Subscription
       case 3:
         return filterBySearch([...incidentalData, ...advocateData]);
       case 4:
-        return filterBySearch(filteredCheques)
+        return filterBySearch(filteredCheques);
       case 5:
         return filterBySearch(createIndividualCharges);
       case 6:
@@ -606,7 +622,7 @@ export default function Dues() {
   const filteredIds = filteredData?.map((item) => item.id) || [];
 
   const updateChitIds = (selectedIds) => {
-    const selectedFilteredData = basePaidinstallments?.filter((item) =>
+    const selectedFilteredData = result?.filter((item) =>
       selectedIds.includes(item.id),
     );
     const applicantIds = selectedFilteredData?.map((item) => item.applicant_id);

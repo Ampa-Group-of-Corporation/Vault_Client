@@ -33,9 +33,16 @@ function BRSForm({
       item.lot_no === selectedData?.lot_no,
   )?.branch;
 
- 
   const receipts = selectedData?.receipt_no;
   const getLastReceipt = receipts?.at(-1);
+
+  const isPaymentRecipt = ["Incidental Charges", "Property Advocate Charges"].includes(
+    selectedData?.charge_type,
+  )
+    ? receipts
+    : getLastReceipt;
+
+  console.log(selectedData, "selected data....");
 
   return (
     <>
@@ -57,7 +64,7 @@ function BRSForm({
               isLabel
               label={"Receipt No"}
               size={"small"}
-              value={getLastReceipt}
+              value={isPaymentRecipt}
               disabled
             />
           </Grid>

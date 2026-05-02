@@ -85,6 +85,12 @@ export function useBRSForm({
   const receipts = selectedData?.receipt_no;
   const getLastReceipt = receipts?.at(-1);
 
+ const isPaymentRecipt = ["Incidental Charges", "Property Advocate Charges"].includes(
+    selectedData?.charge_type,
+  )
+    ? receipts
+    : getLastReceipt;
+
   const handleUpdateCheques = async () => {
     if (chequeValues?.chequeStatus.toLowerCase() === "realized") {
       toast.info(`Kindly change the Cheque Status to "Bounced"`);
@@ -128,7 +134,7 @@ export function useBRSForm({
           resourceType: "updateBrsCharge",
           params: {
             applicant_id: applicantId,
-            receipt_no: getLastReceipt,
+            receipt_no: isPaymentRecipt,
           },
           data: payload,
         }),

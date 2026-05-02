@@ -49,9 +49,10 @@ import IndividualDividend from "../pages/Individual/Dividend";
 import InstallmentDividend from "../pages/Individual/InstallmentDividend";
 import RemovalPayments from "../pages/Individual/RemovalPayment";
 import ForemanProfit from "../pages/Accounts/ForemanProfit";
-import CollectionInstallment from "../pages/Collection/Installment";
-import PaymentInstallment from "../pages/Payment/Installment";
-import AuctionInstallment from "../pages/Auction/Installment";
+import CollectionInstallment from "../pages/Collection/Migrate";
+import PaymentInstallment from "../pages/Payment/Migrate";
+import AuctionInstallment from "../pages/Auction/Migrate";
+import MigrateBRS from "../pages/Collection/MigrateBrs";
 
 const buildPrivateRoute = (path, element, allowedRoles) => ({
   path,
@@ -173,7 +174,16 @@ const Router = () => {
           ...local.payment,
           ...local.adminResource,
         ]),
-         buildPrivateRoute("/collection/installment", <CollectionInstallment />, [
+         buildPrivateRoute("/collection/migrate", <CollectionInstallment />, [
+          ...local.individual,
+          ...local.collection,
+          ...local.development,
+          ...local.auction,
+          ...local.individual,
+          ...local.payment,
+          ...local.adminResource,
+        ]),
+          buildPrivateRoute("/collection/migratebrs", <MigrateBRS />, [
           ...local.individual,
           ...local.collection,
           ...local.development,
@@ -215,7 +225,7 @@ const Router = () => {
           ...local.bankings,
           ...local.adminResource,
         ]),
-         buildPrivateRoute("/payment/installment", <PaymentInstallment />, [
+         buildPrivateRoute("/payment/migrate", <PaymentInstallment />, [
           ...local.payment,
           ...local.development,
           ...local.auction,
@@ -235,7 +245,7 @@ const Router = () => {
           ...local.development,
           ...local.adminResource,
         ]),
-         buildPrivateRoute("/auction/installment", <AuctionInstallment />, [
+         buildPrivateRoute("/auction/migrate", <AuctionInstallment />, [
           ...local.auction,
           ...local.collection,
           ...local.development,
