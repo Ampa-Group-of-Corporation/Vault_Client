@@ -73,7 +73,6 @@ const bankList = [
 
 const interestList = [
   { id: 1, name: "Monthly" },
-  { id: 2, name: "Not Enough Money" },
   { id: 3, name: "Quarterly" },
   { id: 4, name: "Halfyearly" },
   { id: 5, name: "Yearly" },

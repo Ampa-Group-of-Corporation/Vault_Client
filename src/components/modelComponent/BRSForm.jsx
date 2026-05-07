@@ -42,8 +42,6 @@ function BRSForm({
     ? receipts
     : getLastReceipt;
 
-  console.log(selectedData, "selected data....");
-
   return (
     <>
       <Box

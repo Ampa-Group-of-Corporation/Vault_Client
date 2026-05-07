@@ -212,6 +212,7 @@ export default function PaymentCharge() {
 
       return rows;
     }) || [];
+
   const applicationChitMatch = paymentChargeList?.filter((e) => {
     const chitIdMatch = filterState?.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())

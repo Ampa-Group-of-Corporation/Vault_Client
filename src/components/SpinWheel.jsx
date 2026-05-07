@@ -39,7 +39,7 @@ const css = `
 }
 
 .sw-app-name {
-  font-family: 'Montserrat', Montserrat;
+  font-family:'Garet', Garet;
   font-size: clamp(22px, 5vw, 30px);
   letter-spacing: 5px;
   color: #fff;
@@ -125,7 +125,7 @@ const css = `
 }
 
 .sw-label {
-  font-family: 'Montserrat', Montserrat;
+  font-family:'Garet', Garet;
   font-size: 13px;
   letter-spacing: 3px;
   text-transform: uppercase;
@@ -193,7 +193,7 @@ const css = `
   animation: slideUp .4s cubic-bezier(.22,1,.36,1);
   overflow: hidden;
   background: #2c3d74;
-  width: 105%;
+  width: 100%;
   min-height: 338px;
 }
 
@@ -443,7 +443,7 @@ const css = `
 /* ════════════════════════════════
    TABLET  (≤ 768px)
 ════════════════════════════════ */
-@media (max-width: 768px) {
+@media (max-width: 900px) {
   .sw-root {
     padding: 1rem 0.75rem;
     justify-content: flex-start;
@@ -675,7 +675,6 @@ window.logoImage.src = spinImg;
 window.logoImage.crossOrigin = "anonymous";
 
 function renderWheel(canvas, employees, angle, highlightIdx) {
-  console.log("Rendering wheel with angle:", angle);
   const ctx = canvas.getContext("2d");
   const S = canvas.width;
   const cx = S / 2,
@@ -850,10 +849,20 @@ export default function SpinWheel({ userList, onClick, onClose }) {
       setCapturing(false);
     }
   };
+  const lastSpinTimeRef = useRef(0);
 
   const spin = () => {
     if (spinning) return;
+
+    const now = Date.now();
+
+    // ✅ 1 second gap
+    if (now - lastSpinTimeRef.current < 100000) return;
+
+    lastSpinTimeRef.current = now;
+
     setSpinning(true);
+
     setWinnerIdx(-1);
     setScreenshotUrl(null);
     setPreviewOpen(false);
@@ -875,14 +884,14 @@ export default function SpinWheel({ userList, onClick, onClose }) {
     if (delta < 0.3) delta += TAU; // minimum rotation ensure
 
     // ✅ Extra full clockwise turns
-    const extraTurns = 6 + Math.floor(Math.random() * 3); // less spin
-    const totalDelta = 4 * TAU + delta; // always large positive
+    const extraTurns = 6 + Math.floor(Math.random() * 2); // less spin
+    const totalDelta = extraTurns * TAU + delta; // always large positive
 
     // ✅ Normalize start angle
     angleRef.current = curNorm;
     const a0 = curNorm;
 
-    const duration = 7500 + Math.random() * 2000; // slower
+    const duration = 9000 + Math.random() * 3000; // slower
 
     const t0 = performance.now();
     // const ease = (t) => 1 - Math.pow(1 - t, 4);
@@ -929,6 +938,7 @@ export default function SpinWheel({ userList, onClick, onClose }) {
 
     rafRef.current = requestAnimationFrame(tick);
   };
+
   const initials = (name) =>
     name
       .split(" ")
@@ -980,14 +990,13 @@ export default function SpinWheel({ userList, onClick, onClose }) {
                   fontSize: 12,
                   padding: 8,
                 }}
-                disabled={spinning || userList.length === 0}
+                disabled={!!screenshotUrl}
               />
             </div>
           </div>
 
           <div className="sw-panel">
             <div className="sw-label">Winner Details</div>
-
             {!spinning && !winner && (
               <div className="sw-placeholder">
                 <div className="sw-placeholder-ring">

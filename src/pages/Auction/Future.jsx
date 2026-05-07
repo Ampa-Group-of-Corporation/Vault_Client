@@ -907,8 +907,123 @@ const Future = () => {
     }
   };
 
-  const createAuctionWinner = async (data) => {
-    const activeWinner = data;
+  // const createAuctionWinner = async (data) => {
+  //   const activeWinner = data;
+
+  //   if (!activeWinner) {
+  //     toast.error("No winner selected.");
+  //     return;
+  //   }
+
+  //   const calCompanyCommission = Math.round(
+  //     Number((activeWinner?.amount * 5) / 100),
+  //   );
+
+  //   const installmentRes = auctionInstallmentSummary?.filter(
+  //     (r) => r?.applicant_id === activeWinner.applicant_id,
+  //   );
+  //   if (installmentRes?.[0]?.installment_dues?.length === 0) {
+  //     toast.error("Installment is not paid");
+  //     return;
+  //   }
+  //   const ins_due = installmentRes?.[0]?.installment_dues?.[0]?.ins_due;
+  //   const updatedParticipants = getAllParticipants.map((participant) => ({
+  //     ...participant,
+  //     min_bid_amount: bidAmounts.min_bid_amount,
+  //     max_bid_amount: bidAmounts.max_bid_amount,
+  //     is_winner: participant?.applicant_id === activeWinner.applicant_id,
+  //   }));
+  //   const groupChitIds = auctionInstallmentSummary?.map((item) => item.chit_id);
+  //   const isEmployeeEligible = groups?.find((r) =>
+  //     groupChitIds.includes(r.chit_id),
+  //   )?.is_employee_chit;
+  //   const deductedCommission = isEmployeeEligible ? 0 : calCompanyCommission;
+  //   const totalDividend = Math.round(
+  //     Number(activeWinner?.bid_amount) - deductedCommission,
+  //   );
+  //   const lot_no = selectedAuction?.lot_no || activeWinner?.lot_no || "";
+  //   const dividendPerPerson = Math.round(
+  //     totalDividend / Number(todayAuctionBidAmount?.groupDetails?.member),
+  //   );
+  //   const roundOffDividend =
+  //     Number(todayAuctionBidAmount?.groupDetails?.member) * dividendPerPerson;
+  //   const payload = {
+  //     participant_details: updatedParticipants,
+  //     ...activeWinner,
+  //     winner_status: "winner_created",
+  //     lot_no,
+  //     auction_status: "Auction waiting for Approval",
+  //     created_by: role,
+  //     chit_amount: Number(activeWinner?.amount),
+  //     company_commission: deductedCommission,
+  //     total_dividend: totalDividend,
+  //     dividend_per_person: dividendPerPerson,
+  //     updated_by: role,
+  //     ins_due,
+  //     net_dividend: totalDividend,
+  //     min_bid_amount: bidAmounts.min_bid_amount,
+  //     max_bid_amount: bidAmounts.max_bid_amount,
+  //     dividend_round_off: Math.abs(roundOffDividend - totalDividend),
+  //   };
+  //   try {
+  //     const response = await instance.post("createAuctionWinner", payload);
+  //     const responseData = await response.config.data;
+  //     const AuctionWinner = JSON.parse(responseData)?.participant_details;
+  //     if (response.status === 200) {
+  //       setBidAmounts(initailBids);
+  //       getAllAuctions();
+  //       setTimeout(() => {
+  //         getAllAuctions();
+  //       }, 500);
+  //       AuctionWinner.forEach((e) => {
+  //         if (e.is_winner) {
+  //           toast.success(`${e?.full_name} winner details updated!`);
+  //         }
+  //       });
+  //       const winnerDetails = await getAuctionWinnersDetail();
+  //       const winner_id = winnerDetails?.find(
+  //         (r) => r.applicant_id === activeWinner?.applicant_id,
+  //       )?.winner_id;
+
+  //       const canvas = await html2canvas(document.body);
+  //       const blob = await new Promise((resolve) =>
+  //         canvas.toBlob(resolve, "image/png"),
+  //       );
+  //       const file = new File([blob], "screenshot.png", { type: "image/png" });
+  //       const formData = new FormData();
+  //       formData.append("winner_ss_url", file);
+  //       const response1 = await instance.post(
+  //         `uploadWinnerSS?winner_id=${winner_id}`,
+  //         formData,
+  //         {
+  //           headers: {
+  //             "Content-Type": "multipart/form-data",
+  //           },
+  //         },
+  //       );
+  //       if (response1.status === 200) {
+  //         await triggerFlash();
+  //         toast.success("Screenshot uploaded successfully");
+  //         setTimeout(() => {
+  //           setOpenSpinnerModal(false);
+  //         }, 500);
+  //       }
+  //       setConfirmationModal(false);
+  //       setDisabelBtn((prev) => ({
+  //         ...prev,
+  //         submit: true,
+  //       }));
+  //     }
+  //   } catch (error) {
+  //     toast.error("Something went wrong!");
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+
+  const createAuctionWinner = async (data, props) => {
+    const { winner_ss_url, ...rest } = data;
+    const activeWinner = props === "SPINNER_BASED" ? rest?.winner : data;
 
     if (!activeWinner) {
       toast.error("No winner selected.");
@@ -920,23 +1035,27 @@ const Future = () => {
     );
 
     const installmentRes = auctionInstallmentSummary?.filter(
-      (r) => r?.applicant_id === activeWinner.applicant_id,
+      (r) => r?.applicant_id === activeWinner?.applicant_id,
     );
+
     if (installmentRes?.[0]?.installment_dues?.length === 0) {
       toast.error("Installment is not paid");
       return;
     }
+
     const ins_due = installmentRes?.[0]?.installment_dues?.[0]?.ins_due;
     const updatedParticipants = getAllParticipants.map((participant) => ({
       ...participant,
       min_bid_amount: bidAmounts.min_bid_amount,
       max_bid_amount: bidAmounts.max_bid_amount,
-      is_winner: participant?.applicant_id === activeWinner.applicant_id,
+      is_winner: participant?.applicant_id === activeWinner?.applicant_id,
     }));
+
     const groupChitIds = auctionInstallmentSummary?.map((item) => item.chit_id);
     const isEmployeeEligible = groups?.find((r) =>
       groupChitIds.includes(r.chit_id),
     )?.is_employee_chit;
+
     const deductedCommission = isEmployeeEligible ? 0 : calCompanyCommission;
     const totalDividend = Math.round(
       Number(activeWinner?.bid_amount) - deductedCommission,
@@ -947,6 +1066,7 @@ const Future = () => {
     );
     const roundOffDividend =
       Number(todayAuctionBidAmount?.groupDetails?.member) * dividendPerPerson;
+
     const payload = {
       participant_details: updatedParticipants,
       ...activeWinner,
@@ -964,57 +1084,106 @@ const Future = () => {
       min_bid_amount: bidAmounts.min_bid_amount,
       max_bid_amount: bidAmounts.max_bid_amount,
       dividend_round_off: Math.abs(roundOffDividend - totalDividend),
+      rounding_status:
+        roundOffDividend - totalDividend < 0
+          ? "downwards"
+          : roundOffDividend - totalDividend > 0
+            ? "upwards"
+            : "normal",
     };
     try {
       const response = await instance.post("createAuctionWinner", payload);
       const responseData = await response.config.data;
       const AuctionWinner = JSON.parse(responseData)?.participant_details;
+
       if (response.status === 200) {
         setBidAmounts(initailBids);
         getAllAuctions();
         setTimeout(() => {
           getAllAuctions();
         }, 500);
+
         AuctionWinner.forEach((e) => {
           if (e.is_winner) {
             toast.success(`${e?.full_name} winner details updated!`);
           }
         });
+
         const winnerDetails = await getAuctionWinnersDetail();
         const winner_id = winnerDetails?.find(
           (r) => r.applicant_id === activeWinner?.applicant_id,
         )?.winner_id;
 
-        const canvas = await html2canvas(document.body);
-        const blob = await new Promise((resolve) =>
-          canvas.toBlob(resolve, "image/png"),
-        );
-        const file = new File([blob], "screenshot.png", { type: "image/png" });
-        const formData = new FormData();
-        formData.append("winner_ss_url", file);
-        const response1 = await instance.post(
-          `uploadWinnerSS?winner_id=${winner_id}`,
-          formData,
-          {
-            headers: {
-              "Content-Type": "multipart/form-data",
-            },
-          },
-        );
-        if (response1.status === 200) {
-          await triggerFlash();
-          toast.success("Screenshot uploaded successfully");
-          setTimeout(() => {
-            setOpenSpinnerModal(false);
-          }, 500);
+        // ── Screenshot upload ──
+        if (props === "SPINNER_BASED") {
+          console.log(winner_ss_url, "winner_ss_url");
+
+          if (winner_ss_url) {
+            const byteString = atob(winner_ss_url.split(",")[1]);
+            const mimeType = winner_ss_url
+              .split(",")[0]
+              .split(":")[1]
+              .split(";")[0];
+            const byteArray = new Uint8Array(byteString.length);
+            for (let i = 0; i < byteString.length; i++) {
+              byteArray[i] = byteString.charCodeAt(i);
+            }
+            const blob = new Blob([byteArray], { type: mimeType });
+            const file = new File([blob], "screenshot.png", {
+              type: "image/png",
+            });
+
+            const formData = new FormData();
+            formData.append("winner_ss_url", file);
+
+            console.log([...formData.entries()], "formData entries");
+
+            const response1 = await instance.post(
+              `uploadWinnerSS?winner_id=${winner_id}`,
+              formData,
+              { headers: { "Content-Type": "multipart/form-data" } },
+            );
+
+            if (response1.status === 200) {
+              toast.success("Screenshot uploaded successfully");
+              await triggerFlash();
+              setTimeout(() => {
+                setOpenSpinnerModal(false);
+              }, 500);
+            }
+          }
+        } else {
+          const canvas = await html2canvas(document.body);
+          const blob = await new Promise((resolve) =>
+            canvas.toBlob(resolve, "image/png"),
+          );
+          const file = new File([blob], "screenshot.png", {
+            type: "image/png",
+          });
+
+          const formData = new FormData();
+          formData.append("winner_ss_url", file);
+
+          const response1 = await instance.post(
+            `uploadWinnerSS?winner_id=${winner_id}`,
+            formData,
+            { headers: { "Content-Type": "multipart/form-data" } },
+          );
+
+          if (response1.status === 200) {
+            toast.success("Screenshot uploaded successfully");
+            await triggerFlash();
+            setTimeout(() => {
+              setOpenSpinnerModal(false);
+            }, 500);
+          }
         }
+
         setConfirmationModal(false);
-        setDisabelBtn((prev) => ({
-          ...prev,
-          submit: true,
-        }));
+        setDisabelBtn((prev) => ({ ...prev, submit: true }));
       }
     } catch (error) {
+      console.error("Error...", error);
       toast.error("Something went wrong!");
     } finally {
       setLoading(false);
@@ -1749,7 +1918,6 @@ const Future = () => {
     setTodayParticipantPayload(false);
     setDisSelect(disableInitialData);
   };
-
 
   return (
     <div className="scroll-to-top" ref={gridRef}>
