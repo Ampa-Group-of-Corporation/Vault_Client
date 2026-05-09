@@ -129,6 +129,7 @@ const Application = () => {
     (state) => getResourceCode(state, "getAllEmployees"),
     // state.resource.globalStore.getAllEmployees
   );
+
   const applications = useSelector((state) =>
     getResourceCode(state, "getAllApplications"),
   );
@@ -184,6 +185,8 @@ const Application = () => {
   const [selectedIds, setSelectedIds] = useState([]);
   const [chitIds, setChitIds] = useState();
   const [selectedRemoval, setSelectedRemoval] = useState(false);
+  // const [applications, setApplications] = useState([]);
+  const [totalPages, setTotalPages] = useState(1);
   const [filterState, setFilterState] = useState({
     filteredall: "",
     searchFilter: "",
@@ -402,7 +405,7 @@ const Application = () => {
     if (selected === 0) {
       setFilterState((prevState) => ({
         ...prevState,
-        searchFilter: searchValue.toLowerCase(),
+        searchFilter: searchValue.toUpperCase(),
       }));
     } else if (selected === 3) {
       setRemovalState((prevState) => ({
@@ -458,6 +461,66 @@ const Application = () => {
     }
   };
 
+  // const fetchData = async (page, limit) => {
+  //   try {
+  //     const chitNo = filterState.filteredall;
+  //     const lotNo = filterState.searchFilter;
+
+  //     let query = new URLSearchParams();
+  //     query.append("page", page);
+  //     query.append("limit", limit);
+
+  //     if (chitNo) query.append("chit_id", chitNo);
+  //     if (lotNo) query.append("lot_no", lotNo);
+
+  //     const response = await dispatch(
+  //       fetchDynamicResource({
+  //         resourceType: `getAllApplications?${query.toString()}`,
+  //       }),
+  //     );
+  //     setApplications(response.payload.data.applicationsWithCalculations);
+  //     setTotalPages(response.payload.data.totalPages);
+  //   } catch (error) {
+  //     console.error("Error fetching data:", error);
+  //   }
+  // };
+
+  const isManuallyCalling = useRef(false);
+  const rowsPerPageRef = useRef(rowsPerPage);
+
+  // const handleRowsPerPage = async (event) => {
+  //   const newLimit = Number(event.target.value);
+  //   isManuallyCalling.current = true;
+  //   rowsPerPageRef.current = newLimit;
+  //   await fetchData(1, newLimit);
+  //   setRowsPerPage(newLimit);
+  //   setCurrentPage(1);
+  // };
+
+  // const onPageChange = async (newPage) => {
+  //   isManuallyCalling.current = true;
+  //   await fetchData(newPage, rowsPerPageRef.current);
+  //   setCurrentPage(newPage);
+  // };
+
+  // useEffect(() => {
+  //   if (selected !== 0) return;
+
+  //   const lotNo = filterState.searchFilter?.toUpperCase();
+  //   if (lotNo && lotNo.length < 6) return;
+
+  //   if (isManuallyCalling.current) {
+  //     isManuallyCalling.current = false;
+  //     return;
+  //   }
+
+  //   const delayDebounce = setTimeout(() => {
+  //     fetchData(currentPage, rowsPerPageRef.current);
+  //   }, 500);
+
+  //   return () => clearTimeout(delayDebounce);
+  // }, [filterState.filteredall, filterState.searchFilter, selected]);
+
   const fillteredApp = applications?.filter(
     (app) =>
       app?.app_status !== "Application Transfered" &&
@@ -472,7 +535,7 @@ const Application = () => {
       : true;
 
     const filterdName = filterState.searchFilter
-      ? e.full_name?.toLowerCase().includes(filterState.searchFilter)
+      ? e.lot_no?.toUpperCase().includes(filterState.searchFilter)
       : true;
 
     return chitIdMatch && filterdName;
@@ -512,7 +575,7 @@ const Application = () => {
       ? e.chit_id
           ?.toLowerCase()
           .includes(removalState.filteredall.toLowerCase())
-      : true;    
+      : true;
     const filteredName = removalState.searchFilter
       ? e.full_name
           ?.toLowerCase()
@@ -1019,8 +1082,8 @@ const Application = () => {
                       <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
                         <SearchComponent
                           isLabel
-                          labelSearch={"Member Name"}
-                          placeholder="Search User"
+                          labelSearch={"Lot No"}
+                          placeholder="Search Lot Number"
                           value={filterState.searchFilter}
                           onChange={handleSearch}
                         />
@@ -1057,6 +1120,16 @@ const Application = () => {
                       onRowsPerPageChange={handleRowsPerPageChange}
                       initialCurrentPage={currentPage}
                       initialRowsPerPage={rowsPerPage}
+                      // getTotalPage={handleCurrentPage}
+                      // getTotalRowPage={handleCurrentRowPage}
+                      // handlePaginationPageChange={onPageChange}
+                      // onRowsPerPageChange={handleRowsPerPageChange}
+                      // activePage={currentPage}
+                      // limit={rowsPerPage}
+                      // pageCount={totalPages}
+                      // handlePaginationRowsPerPageChange={handleRowsPerPage}
+                      // updateCurrentPage={setCurrentPage}
+                      // isPagination={true}
                     />
                   </Box>
                 </>
