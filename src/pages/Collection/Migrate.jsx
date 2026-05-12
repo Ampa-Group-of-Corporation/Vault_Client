@@ -28,25 +28,26 @@ const chitColumns = [
     width: "250px",
   },
   {
-    field: "opening_balance",
-    label: "Opening Balance",
-    type: "number",
-    placeholder: "0",
-    showTotal: true,
-  },
-  {
     field: "lastIns_no",
     label: "Last Ins No",
     type: "text",
     placeholder: "Enter ins no",
     width: "125px",
+    required: true,
+  },
+  {
+    field: "opening_balance",
+    label: "Closing Balance",
+    type: "number",
+    showTotal: true,
+    required: true,
   },
   {
     field: "ins_divi",
     label: "Ins Divident",
     type: "number",
-    placeholder: "0",
     showTotal: true,
+    required: true,
   },
   {
     field: "ins_status",
@@ -54,14 +55,10 @@ const chitColumns = [
     type: "dropdown",
     placeholder: "Select status",
     options: [
-      { value: "On Time", label: "On Time" },
-      { value: "Late Payment", label: "Late Payment" },
+      { id: 1, name: "On Time" },
+      { id: 2, name: "Late Payment" },
     ],
-    // options: [
-    //   { id: 1, name: "On Time" },
-    //   { id: 2, name: "Late Payment" },
-    // ],
-    // width: "100px",
+    required: true,
   },
 ];
 
@@ -69,7 +66,7 @@ export default function CollectionInstallment() {
   const [chitId, setChitId] = useState("");
   const [rows, setRows] = useState([]);
   const [isEditing, setIsEditing] = useState(true);
-
+  const [showValidation, setShowValidation] = useState(false);
   const loadingRedux = useSelector((state) => state.resource.loading);
   const dispatch = useDispatch();
   const getAllChits = useSelector((state) =>
@@ -80,6 +77,7 @@ export default function CollectionInstallment() {
     const selectedId = e.target.value;
     setChitId(selectedId);
     setRows([]);
+    setShowValidation(false);
 
     if (!selectedId) return;
 
@@ -107,9 +105,9 @@ export default function CollectionInstallment() {
       const mapped = sortApplication.map((item) => ({
         ...item,
         id: item.applicant_id,
-        opening_balance: item.opening_balance ?? "",
-        lastIns_no: item.lastIns_no ?? "",
-        ins_divi: item.ins_divi ?? "",
+        opening_balance: Number(item.opening_balance) || "",
+        lastIns_no: Number(item.lastIns_no) || "",
+        ins_divi: Number(item.ins_divi) || "",
         ins_status: item.ins_status ?? "",
       }));
 
@@ -134,29 +132,11 @@ export default function CollectionInstallment() {
       ins_dividend: Number(item.ins_divi),
       ins_status: item.ins_status,
     }));
-    const requiredFields = [
-      "applicant_id",
-      "opening_balance",
-      "last_ins_no",
-      "ins_dividend",
-      "ins_status",
-    ];
-
-    const filtered = payload.filter((obj) =>
-      requiredFields.every(
-        (field) =>
-          obj[field] !== "" && obj[field] !== null && obj[field] !== undefined,
-      ),
-    );
-    if (!Array.isArray(filtered) || filtered.length === 0) {
-      toast.info("At least one row must have all fields filled");
-      return;
-    }
     try {
       const response = await dispatch(
         createDynamicResource({
           resourceType: "migrateCollection",
-          data: filtered,
+          data: payload,
           params: {
             chit_id: chitId,
           },
@@ -178,15 +158,11 @@ export default function CollectionInstallment() {
   };
 
   const handleEdit = () => setIsEditing(true);
-  const handleCancel = () => {
-    setRows([]);
-    setIsEditing(true);
-  };
-
   const handleReset = () => {
     setChitId("");
     setRows([]);
     setIsEditing(true);
+    setShowValidation(false);
   };
 
   return (
@@ -215,12 +191,6 @@ export default function CollectionInstallment() {
               onChange={handleSelectChit}
             />
           </Grid>
-
-          <Box
-            sx={{ display: "flex", alignItems: "center", gap: "2rem", mt: 5 }}
-          >
-            <TouchButton error text="Reset" onClick={handleReset} />
-          </Box>
         </Grid>
         <AccountingTable
           rows={rows}
@@ -231,7 +201,9 @@ export default function CollectionInstallment() {
           handleInputChange={handleInputChange}
           handleSave={handleSave}
           handleEdit={handleEdit}
-          handleCancel={handleCancel}
+          handleCancel={handleReset}
+          showValidation={showValidation}
+          setShowValidation={setShowValidation}
         />
       </Box>
     </Card>

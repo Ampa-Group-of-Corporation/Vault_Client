@@ -172,8 +172,6 @@ const TableComponent = ({
 
   const totalPages = Math.ceil(filteredRows?.length / rowsPerPage);
 
-  console.log(rows, "rows..............");
-
   const handlePageChange = (newPage) => {
     if (
       typeof getTotalRowPage == "function" &&
@@ -491,7 +489,7 @@ const TableComponent = ({
                           fontWeight: 600,
                           borderBottom: "none",
                           background: bg_color,
-                          cursor: "pointer",
+                          cursor: item.noSort ? "default" : "pointer",
                           fontFamily: "Garet",
                           fontSize: 12,
                           borderRight:
@@ -538,36 +536,37 @@ const TableComponent = ({
                                   // disabled={false}
                                 />
                               )}
-                              S.No
-                              {sortConfig.key ===
-                              Helpers.transform(item.head) ? (
-                                sortConfig.direction === "asc" ? (
-                                  <SyncAltIcon
-                                    style={{
-                                      marginLeft: "5px",
-                                      transform: "rotate(90deg)",
-                                      fontSize: "18px",
-                                    }}
-                                  />
+                              {!item.noSort && "S.No"}
+                              {!item.noSort &&
+                                (sortConfig.key ===
+                                Helpers.transform(item.head) ? (
+                                  sortConfig.direction === "asc" ? (
+                                    <SyncAltIcon
+                                      style={{
+                                        marginLeft: "5px",
+                                        transform: "rotate(90deg)",
+                                        fontSize: "18px",
+                                      }}
+                                    />
+                                  ) : (
+                                    <SyncAltIcon
+                                      style={{
+                                        marginLeft: "5px",
+                                        transform: "rotate(90deg)",
+                                        fontSize: "18px",
+                                      }}
+                                    />
+                                  )
                                 ) : (
                                   <SyncAltIcon
                                     style={{
+                                      opacity: 0.5,
                                       marginLeft: "5px",
                                       transform: "rotate(90deg)",
-                                      fontSize: "18px",
+                                      fontSize: "16px",
                                     }}
                                   />
-                                )
-                              ) : (
-                                <SyncAltIcon
-                                  style={{
-                                    opacity: 0.5,
-                                    marginLeft: "5px",
-                                    transform: "rotate(90deg)",
-                                    fontSize: "16px",
-                                  }}
-                                />
-                              )}
+                                ))}
                             </div>
                           </div>
                         ) : (
@@ -578,16 +577,19 @@ const TableComponent = ({
                               gap: "4px",
                               minWidth: "120px",
                             }}
-                            onClick={() =>
-                              handleSort(Helpers.transform(item.head))
-                            }
+                            onClick={() => {
+                              if (!item.noSort) {
+                                handleSort(Helpers.transform(item.head));
+                              }
+                            }}
                           >
                             {item?.change
                               ? item?.change(item?.change)
                               : Helpers.transformString(item?.head)}
                             <>
-                              {sortConfig.key ===
-                              Helpers.transform(item.head) ? (
+                              {!item.noSort &&
+                              (sortConfig.key ===
+                                Helpers.transform(item.head) ? (
                                 sortConfig.direction === "asc" ? (
                                   <SyncAltIcon
                                     style={{
@@ -614,7 +616,7 @@ const TableComponent = ({
                                     fontSize: "16px",
                                   }}
                                 />
-                              )}
+                              ))}
                             </>
                           </div>
                         )}

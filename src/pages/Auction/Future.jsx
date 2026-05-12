@@ -27,7 +27,6 @@ import {
   updateDynamicResource,
 } from "../../redux/resourceSlice";
 import { useNavigate } from "react-router-dom";
-import Spinner from "../../components/Spinner";
 import TooltipHover from "../../utills/Tooltip";
 import html2canvas from "html2canvas";
 import { useFlash } from "../../middleware/FlashContext";
@@ -122,6 +121,7 @@ const Future = () => {
   const [todayParticipantPayload, setTodayParticipantPayload] = useState(false);
   const [rejectedParticipants, setRejectedParticipants] = useState([]);
   const [winnerDetails, setWinnerdetails] = useState([]);
+  const [openDividendModal, setOpenDividendModal] = useState(false);
   const [state, setState] = useState(false);
   const [openWinner, setOpenWinner] = useState(false);
   const [removeConfirmation, setRemoveConfirmation] = useState(false);
@@ -281,6 +281,66 @@ const Future = () => {
     { id: 6, head: "bid_amount" },
     { id: 2, head: "applicant_id" },
   ];
+
+  useEffect(() => {
+    if (
+      winnerDetails?.[0]?.winner_status === "Auction Final Approved" &&
+      role === "Senior Manager-Auction"
+    ) {
+      setOpenDividendModal(true);
+    }
+  }, [winnerDetails]);
+
+  const handleProvideDividend = async () => {
+    const { winner_status, winner_id } = winnerDetails?.[0] || {};
+
+    const payload = {
+      applicant_id: winnerDetails?.[0]?.applicant_id,
+      full_name: winnerDetails?.[0]?.full_name,
+      chit_id: winnerDetails?.[0]?.chit_id,
+      lot_no: winnerDetails?.[0]?.lot_no,
+      role: role,
+      auction_id: selectedAuction?.auction_id,
+      auction_no: selectedAuction?.auction_no,
+      auction_status:
+        winnerStatus !== "auction_rejected" &&
+        role === "Senior Manager-Auction" &&
+        "Completed",
+      is_completed:
+        winnerStatus !== "auction_rejected" && role === "Senior Manager-Auction"
+          ? true
+          : false,
+      is_auction_final_approved:
+        winnerStatus !== "auction_rejected" && role === "Senior Manager-Auction"
+          ? true
+          : false,
+    };
+
+    console.log("payload***", payload);
+
+    try {
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "provideDivident",
+          params: {
+            winner_status,
+            winner_id,
+          },
+          data: payload,
+        }),
+      );
+
+      if (response?.payload?.data?.status === 200) {
+        setOpenDividendModal(false);
+        // toast.success("Dividend Provided Successfully");
+        navigate("/auction/completed");
+      }
+    } catch (e) {
+      console.log(e, "error in final surety approve");
+    } finally {
+      setOpenDividendModal(false);
+    }
+  };
 
   const getSelectedTodayAuctionDetails = async (data) => {
     const { chit_id, auction_no } = data;
@@ -712,7 +772,8 @@ const Future = () => {
     {
       id: 1,
       head: "_id",
-      change: (e) => "S.No",
+      change: (e) => " ",
+      noSort: true,
     },
     { id: 5, head: "lot_no" },
     { id: 4, head: "full_name" },
@@ -1711,14 +1772,16 @@ const Future = () => {
         payload,
       );
       if (response.status === 200) {
-        setOpenWinner(false);
+        // setOpenWinner(false);
         getAuctionWinnersDetail();
         getAllAuctions();
         if (
           role === "Senior Manager-Auction" &&
           winnerStatus !== "auction_rejected"
         ) {
-          navigate("/auction/completed");
+          // navigate("/auction/completed");
+          setOpenWinner(false);
+          setOpenDividendModal(true);
         }
         if (winnerStatus === "auction_rejected") {
           setWinnerStatus("");
@@ -2355,6 +2418,18 @@ const Future = () => {
         onSubmit={auctionsAuthorityDecision}
         dropDownData={groups}
       />
+      {winnerDetails[0]?.winner_status === "Auction Final Approved" && (
+        <ModalComponent
+          open={openDividendModal}
+          width={300}
+          padding={"27px"}
+          title={"Provide Dividend"}
+          onClose={() => setOpenDividendModal(false)}
+          onSubmit={handleProvideDividend}
+          selectedProp="auction_dividend_provided"
+          closeOnOutsideClick={false}
+        />
+      )}
       <ModalComponent
         open={bidConfirmationModal}
         width={350}

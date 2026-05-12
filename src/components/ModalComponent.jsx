@@ -44,6 +44,7 @@ import { useDividendForm } from "../hooks/modelForms/useDividendForm.js";
 import TextAreaComponent from "./TextAreaComponent.jsx";
 import UserListForm from "./modelComponent/UserListForm.jsx";
 import ForemanProfitForm from "./modelComponent/ForemanProfitForm.js";
+import DividendProvided from "./modelComponent/DividendProvided.jsx";
 
 const ModalComponent = ({
   open,
@@ -105,7 +106,7 @@ const ModalComponent = ({
     selectedData,
     applications,
     onSubmit,
-    dropDownData
+    dropDownData,
   });
   const chargeForm = useChargeForm({
     onClose,
@@ -134,14 +135,14 @@ const ModalComponent = ({
     role,
     onPrint,
     applications,
-    rocNum
+    rocNum,
   });
   const chargeColForm = useChargeColForm({
     onClose,
     selectedData,
     role,
     onPrint,
-    rocNum
+    rocNum,
   });
   const branchForm = useBranchForm({
     onClose,
@@ -276,6 +277,18 @@ const ModalComponent = ({
   } else if (selectedProp === "auction_winner_details") {
     content = (
       <AuctionWinnerDetails
+        selectedData={selectedData}
+        customHeight={customHeight}
+        onSubmit={onSubmit}
+        onCancel={onClose}
+        onReject={rejectSubmit}
+        role={role}
+        groupDetail={dropDownData}
+      />
+    );
+  } else if (selectedProp === "auction_dividend_provided") {
+    content = (
+      <DividendProvided
         selectedData={selectedData}
         customHeight={customHeight}
         onSubmit={onSubmit}

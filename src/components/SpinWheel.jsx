@@ -235,8 +235,8 @@ const css = `
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 16px;
+  font-family: 'Cambria', Cambria;
+  font-size: 23px;
   color: #fff;
   background: #1a1a2e;
   flex-shrink: 0;
@@ -279,6 +279,7 @@ const css = `
   text-transform: uppercase;
   color: #fff;
   text-decoration: underline;
+  text-underline-offset: 2px;
   margin: 0px 0px 1px;
 }
 
@@ -868,6 +869,7 @@ export default function SpinWheel({ userList, onClick, onClose }) {
     setPreviewOpen(false);
 
     const n = userList.length;
+
     const arc = (Math.PI * 2) / n;
     const dest = Math.floor(Math.random() * n);
     const TAU = Math.PI * 2;
@@ -1100,9 +1102,22 @@ export default function SpinWheel({ userList, onClick, onClose }) {
                 </div>
 
                 <div className="sw-card-footer">
-                  <button className="sw-submit-btn" onClick={handleClick}>
+                  {/* <button className="sw-submit-btn" onClick={handleClick}>
                     Confirm
-                  </button>
+                  </button> */}
+                  <SubmitButton
+                    text={"Confirm"}
+                    onClick={handleClick}
+                    buttonStyle={{
+                      background: bg_color,
+                      fontFamily: font3,
+                      letterSpacing: 2.5,
+                      fontSize: 12,
+                      padding: 8,
+                      textTransform: "uppercase",
+                      boxShadow: "0 3px 3px rgba(0,0,0,0.3)",
+                    }}
+                  />
                 </div>
               </div>
             )}

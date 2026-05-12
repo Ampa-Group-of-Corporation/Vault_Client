@@ -70,7 +70,7 @@ const ChangePassword = () => {
       if (value && !newEmailRegex.test(value)) return;
     }
     if (name === "newPassword" || name === "retypePassword") {
-      const passwordRegex = /^[A-Za-z0-9@#$]*$/; 
+      const passwordRegex = /^[A-Za-z0-9@#$]*$/;
       if (!passwordRegex.test(value) || value.length > 8) return;
     }
 
@@ -90,7 +90,22 @@ const ChangePassword = () => {
       empList;
 
     if (newPassword !== retypePassword) {
-      toast.error("Passwords do not match");
+      toast.error("Passwords do not match", {
+        position: "top-center",
+        style: {
+          fontSize: "16px",
+        },
+      });
+      return;
+    }
+
+    if (!newPassword || !retypePassword) {
+      toast.error("Please fill both password fields", {
+        position: "top-center",
+        style: {
+          fontSize: "16px",
+        },
+      });
       return;
     }
 
@@ -115,6 +130,11 @@ const ChangePassword = () => {
             params: { emp_id: empId },
           }),
         );
+        setEmpList((prev) => ({
+          ...prev,
+          newPassword: "",
+          retypePassword: "",
+        }));
       }
     } catch (error) {
       console.error("Error:", error);
@@ -130,10 +150,10 @@ const ChangePassword = () => {
           background: background_color,
           padding: "12px",
           backdropFilter: "blur(10px)",
-          marginTop:"2.5rem"
+          marginTop: "2.5rem",
         }}
       >
-        <Grid container spacing={2} p={3} >
+        <Grid container spacing={2} p={3}>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <InputComponent
               label={"Old Password"}

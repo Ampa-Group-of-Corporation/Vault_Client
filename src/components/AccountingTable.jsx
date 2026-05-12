@@ -19,6 +19,10 @@ import {
 import TouchButton from "./Buttons/TouchButton";
 import DateComponent from "./DateComponent";
 import DropDown from "./DropDown";
+import FileUpload from "./FileUpload";
+import InputComponent from "./InputComponent";
+import { toast } from "react-toastify";
+import Helpers from "../utills/Helpers";
 
 const commonSx = {
   "& .MuiInputBase-input": { color: "#fff" },
@@ -43,7 +47,44 @@ const AccountingTable = ({
   addRow,
   columns = [],
   loading = false,
+  showValidation,
+  setShowValidation,
 }) => {
+  const isFieldInvalid = (row, col) => {
+    if (!showValidation) return false;
+    if (!col.required) return false;
+    const value = row[col.field];
+    if (col.type === "document") {
+      return !value || (Array.isArray(value) && value.length === 0);
+    }
+    return value === undefined || value === null || value === "";
+  };
+
+  const validateRows = () => {
+    return rows.every((row) => {
+      return columns.every((col) => {
+        // skip non-required fields
+        if (!col.required) return true;
+        const value = row[col.field];
+        if (col.type === "document") {
+          return value && (!Array.isArray(value) || value.length > 0);
+        }
+        return value !== undefined && value !== null && value !== "";
+      });
+    });
+  };
+
+  const isRowInvalid = (row) => {
+    return columns.some((col) => {
+      if (!col.required) return false;
+      const value = row[col.field];
+      if (col.type === "document") {
+        return !value || (Array.isArray(value) && value.length === 0);
+      }
+      return value === undefined || value === null || value === "";
+    });
+  };
+
   const totals = React.useMemo(() => {
     const t = {};
     columns.forEach((col) => {
@@ -90,71 +131,44 @@ const AccountingTable = ({
           />
         );
       }
-
-      case "dropdown": {
-        const opts = col.options ?? [];
+      case "dropdown":
         return (
-          <Select
-            value={row[col.field] ?? ""}
+          <DropDown
+            name={col.field}
+            value={Helpers.transformString(row[col.field]) || ""}
+            data={col.options || []}
             onChange={(e) =>
               handleInputChange(row.id, col.field, e.target.value)
             }
             disabled={isDisabled}
-            displayEmpty
-            size="small"
-            fullWidth
-            sx={{
-              color: "#fff",
-              "& .MuiOutlinedInput-notchedOutline": { border: "none" },
-              "& .MuiSvgIcon-root": { color: "#fff" },
-              "&.Mui-disabled": { WebkitTextFillColor: "#fff" },
+            isSearch
+            showCheckbox={col.showCheckbox}
+            multiple={col.multiple}
+            {...col.props}
+            style={{
+              marginLeft: "8px",
+              width: "auto",
             }}
-            renderValue={(val) => {
-              if (!val)
-                return (
-                  <span style={{ color: "rgba(255,255,255,0.4)" }}>
-                    {col.placeholder ?? "Select…"}
-                  </span>
-                );
-              const found = opts.find((o) =>
-                typeof o === "object" ? o.value === val : o === val,
-              );
-              return typeof found === "object" ? found.label : (found ?? val);
-            }}
-          >
-            {opts.map((opt, i) => {
-              const val = typeof opt === "object" ? opt.value : opt;
-              const label = typeof opt === "object" ? opt.label : opt;
-              return (
-                <MenuItem key={i} value={val}>
-                  {label}
-                </MenuItem>
-              );
-            })}
-          </Select>
+            borderError={isFieldInvalid(row, col)}
+          />
         );
-      }
-      // case "dropdown":
-      //   return (
-      //     <DropDown
-      //       name={col.field}
-      //       value={row[col.field] || ""}
-      //       data={col.options || []}
-      //       onChange={(e) =>
-      //         handleInputChange(row.id, col.field, e.target.value)
-      //       }
-      //       disabled={isDisabled}
-      //       isSearch
-      //       showCheckbox={col.showCheckbox}
-      //       multiple={col.multiple}
-      //       {...col.props}
-      //       style={{
-      //         marginLeft: "8px",
-      //       }}
-      //     />
-      //   );
-    
-        case "date":
+      case "document":
+        return (
+          <FileUpload
+            labels={[col.label]}
+            formType={col.formType || "table"}
+            data={{
+              [col.dataKey || "document_upload"]: row[col.field] || [],
+            }}
+            onFileChange={(formType, key, files) => {
+              handleInputChange(row.id, col.field, files);
+            }}
+            disabled={isDisabled}
+            disabledLabel={true}
+            borderError={isFieldInvalid(row, col)}
+          />
+        );
+      case "date":
         return (
           <DateComponent
             value={row[col.field] || ""}
@@ -166,54 +180,37 @@ const AccountingTable = ({
               )
             }
             disabled={isDisabled}
+            borderError={isFieldInvalid(row, col)}
             {...col.props}
           />
         );
       case "number":
-        const formatNumberValue = (value) => {
-          if (value === null || value === undefined || value === "") return "0";
-          const num = Number(value);
-          return Number.isFinite(num) ? String(num) : value;
-        };
         return (
-          <TextField
-            type="number"
-            value={formatNumberValue(row[col.field])}
-            onFocus={(e) => {
-              if (e.target.value === "0") {
-                e.target.select(); // typing will replace 0
-              }
-            }}
+          <InputComponent
+            value={row[col.field]}
             onChange={(e) => {
               let value = e.target.value;
-
-              value = value.replace(/^0+(?=\d)/, "");
-
               handleInputChange(row.id, col.field, value);
             }}
-            onBlur={(e) => {
-              if (e.target.value === "") {
-                handleInputChange(row.id, col.field, "0");
-              }
-            }}
+            number
             disabled={isDisabled}
-            placeholder={col.placeholder ?? "0"}
-            size="small"
+            size={"small"}
             fullWidth
-            inputProps={{
-              min: 0,
-              step: 1,
-            }}
-            sx={{
-              ...commonSx,
-              "& input::-webkit-outer-spin-button, & input::-webkit-inner-spin-button":
-                {
-                  WebkitAppearance: "none",
-                  margin: 0,
+            error={isFieldInvalid(row, col)}
+            style={{
+              // borderRadius: "4px",
+              top: "-14px",
+              ...(isFieldInvalid(row, col) && {
+                "& fieldset": {
+                  border: "2px solid red !important",
                 },
-              "& input[type=number]": {
-                MozAppearance: "textfield",
-              },
+                "&:hover fieldset": {
+                  border: "2px solid red !important",
+                },
+                "&.Mui-focused fieldset": {
+                  border: "2px solid red !important",
+                },
+              }),
             }}
           />
         );
@@ -221,17 +218,30 @@ const AccountingTable = ({
       case "text":
       default:
         return (
-          <TextField
-            type="text"
+          <InputComponent
             value={row[col.field] ?? ""}
             onChange={(e) =>
               handleInputChange(row.id, col.field, e.target.value)
             }
             disabled={isDisabled}
-            placeholder={col.placeholder ?? ""}
-            size="small"
+            size={"small"}
             fullWidth
-            sx={commonSx}
+            error={isFieldInvalid(row, col)}
+            style={{
+              ...commonSx,
+              top: "-14px",
+              ...(isFieldInvalid(row, col) && {
+                "& fieldset": {
+                  border: "2px solid red !important",
+                },
+                "&:hover fieldset": {
+                  border: "2px solid red !important",
+                },
+                "&.Mui-focused fieldset": {
+                  border: "2px solid red !important",
+                },
+              }),
+            }}
           />
         );
     }
@@ -252,7 +262,10 @@ const AccountingTable = ({
     whiteSpace: "nowrap",
   };
   const BODY_SX = {
-    border: BORDER,
+    borderLeft: "1px solid rgba(255,255,255,0.18)",
+    borderRight: "1px solid rgba(255,255,255,0.18)",
+    borderTop: "none",
+    borderBottom: "none",
     padding: "6px 10px",
     width: 64,
     textAlign: "center",
@@ -307,7 +320,6 @@ const AccountingTable = ({
                   ))}
                 </TableRow>
               </TableHead>
-
               <TableBody>
                 {loading ? (
                   <TableRow>
@@ -424,10 +436,15 @@ const AccountingTable = ({
                             key={col.field}
                             sx={{
                               ...BODY_SX,
+                              // ...(isFieldInvalid(row, col) && {
+                              //   borderLeft: "none",
+                              //   borderRight: "none",
+                              //   borderTop: "none",
+                              //   borderBottom: "2px solid red",
+                              // }),
                               fontSize: "14px",
                               fontFamily: "Garet",
                               fontWeight: 600,
-
                               "& .MuiInputBase-root": {
                                 fontSize: "14px",
                                 fontFamily: "Garet",
@@ -508,7 +525,6 @@ const AccountingTable = ({
                 />
               )}
             </Box>
-
             <Box sx={{ display: "flex", gap: 2 }}>
               <TouchButton
                 text="Cancel"
@@ -519,7 +535,15 @@ const AccountingTable = ({
               {isEditing ? (
                 <TouchButton
                   text="Save"
-                  onClick={handleSave}
+                  onClick={() => {
+                    setShowValidation(true);
+                    const isValid = validateRows();
+                    if (!isValid) {
+                      toast.info("All row must have all fields filled");
+                      return;
+                    }
+                    handleSave();
+                  }}
                   success
                   touchStyle={{ width: "75px" }}
                 />

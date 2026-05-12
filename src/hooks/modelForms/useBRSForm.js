@@ -29,7 +29,10 @@ export function useBRSForm({
   rocNum,
 }) {
   const initialChequeDetails = {
-    chequeStatus: selectedData?.cheque_status || "",
+    chequeStatus:
+      selectedData?.cheque_status ||
+      selectedData?.payment_type?.cheque_status ||
+      "",
     brsCharge: "",
     bouncedReason: "",
     otherReason: "",
@@ -85,19 +88,20 @@ export function useBRSForm({
   const receipts = selectedData?.receipt_no;
   const getLastReceipt = receipts?.at(-1);
 
- const isPaymentRecipt = ["Incidental Charges", "Property Advocate Charges"].includes(
-    selectedData?.charge_type,
-  )
+  const isPaymentRecipt = [
+    "Incidental Charges",
+    "Property Advocate Charges",
+  ].includes(selectedData?.charge_type)
     ? receipts
     : getLastReceipt;
 
   const handleUpdateCheques = async () => {
-    if (chequeValues?.chequeStatus.toLowerCase() === "realized") {
+    if (chequeValues.chequeStatus.toLowerCase() === "realized") {
       toast.info(`Kindly change the Cheque Status to "Bounced"`);
       return;
     }
     const payload = {
-      cheque_status: chequeValues?.chequeStatus,
+      cheque_status: chequeValues.chequeStatus,
       brs_charge: Number(chequeValues?.brsCharge) || 0,
       bounced_reason: chequeValues?.bouncedReason,
       ...(chequeValues?.bouncedReason === "Others" && {

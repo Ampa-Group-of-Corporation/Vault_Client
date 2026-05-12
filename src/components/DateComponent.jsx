@@ -23,6 +23,7 @@ const DateComponent = ({
   onRangeChange,
   startDateLabel = "Start Date",
   endDateLabel = "End Date",
+  borderError,
 }) => {
   const parsedValue = value ? dayjs(value) : null;
   const parsedStartDate = startDate ? dayjs(startDate) : null;
@@ -61,13 +62,15 @@ const DateComponent = ({
       paddingTop: "2px",
     },
     ".MuiOutlinedInput-notchedOutline": {
-      border: "none",
+      border: borderError ? "2px solid red !important" : "none",
     },
+
     "&:hover .MuiOutlinedInput-notchedOutline": {
-      border: "none",
+      border: borderError ? "2px solid red !important" : "none",
     },
-    "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-      border: "none",
+
+    "& .Mui-focused .MuiOutlinedInput-notchedOutline": {
+      border: borderError ? "2px solid red !important" : "none",
     },
   };
 
@@ -117,7 +120,7 @@ const DateComponent = ({
       onChange({
         target: {
           name,
-          value: date.toISOString(), 
+          value: date.toISOString(),
         },
       });
     }

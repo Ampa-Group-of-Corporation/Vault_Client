@@ -17,6 +17,7 @@ export default function MigrateBRS() {
   const [rows, setRows] = useState([]);
   const [isEditing, setIsEditing] = useState(true);
   const loadingRedux = useSelector((state) => state.resource.loading);
+  const [showValidation, setShowValidation] = useState(false);
   const dispatch = useDispatch();
   const getAllChits = useSelector((state) =>
     getResourceCode(state, "getAllChits"),
@@ -71,6 +72,7 @@ export default function MigrateBRS() {
       type: "text",
       placeholder: "Enter receipt no",
       width: "150px",
+      required: true,
     },
     {
       field: "charge_type",
@@ -78,16 +80,17 @@ export default function MigrateBRS() {
       type: "dropdown",
       placeholder: "Select Type",
       options: [
-        { value: "Application Fees", label: "Application Fees" },
-        { value: "Transfer Fees", label: "Transfer Fees" },
-        { value: "Notice Charge", label: "Notice Charge" },
-        { value: "Incidental Charges", label: "Incidental Charges" },
-        { value: "Suit Charge", label: "Suit Charge" },
+        { id: 1, name: "Application Fees" },
+        { id: 2, name: "Transfer Fees" },
+        { id: 3, name: "Notice Charge" },
+        { id: 4, name: "Incidental Charges" },
+        { id: 5, name: "Suit Charge" },
         {
-          value: "Property Advocate Charges",
-          label: "Property Advocate Charges",
+          id: 6,
+          name: "Property Advocate Charges",
         },
       ],
+      required: true,
     },
     {
       field: "amount_type",
@@ -95,13 +98,10 @@ export default function MigrateBRS() {
       type: "dropdown",
       placeholder: "Select Type",
       options: [
-        { value: "charges", label: "Charges" },
-        { value: "monthly_subscription", label: "Monthly Subscription" },
+        { id: 1, name: "charges" },
+        { id: 2, name: "monthly_subscription" },
       ],
-      // options: [
-      //   { id: 1, name: "charges" },
-      //   { id: 2, name: "monthly_subscription" },
-      // ],
+      required: true,
     },
     {
       field: "ins_no",
@@ -109,6 +109,7 @@ export default function MigrateBRS() {
       placeholder: "Enter ins no",
       type: "text",
       width: "140px",
+      required: true,
     },
     {
       field: "deposit_bank",
@@ -116,6 +117,7 @@ export default function MigrateBRS() {
       type: "dropdown",
       placeholder: "Select Type",
       options: bankList,
+      required: true,
     },
     {
       field: "source_bank",
@@ -123,6 +125,7 @@ export default function MigrateBRS() {
       placeholder: "Enter source bank",
       type: "text",
       width: "155px",
+      required: true,
     },
     {
       field: "cheque-trans_no",
@@ -130,11 +133,13 @@ export default function MigrateBRS() {
       placeholder: "Enter cheque-trans no",
       type: "text",
       width: "220px",
+      required: true,
     },
     {
       field: "cheque-trans_date",
       label: "Cheque Transaction Date",
       type: "date",
+      required: true,
     },
     {
       field: "brs_charge",
@@ -142,6 +147,7 @@ export default function MigrateBRS() {
       placeholder: "Enter brs charge",
       type: "text",
       width: "150px",
+      required: true,
     },
     {
       field: "bounced_reason",
@@ -149,19 +155,30 @@ export default function MigrateBRS() {
       type: "dropdown",
       placeholder: "Select Type",
       options: [
-        { value: "Signature Different", label: "Signature Different" },
-        { value: "Fund Insufficient", label: "Fund Insufficient" },
         {
-          value: "Kindly Contact Drawer/Bank",
-          label: "Kindly Contact Drawer/Bank",
+          id: 1,
+          name: "Signature Different",
         },
-        { value: "Others", label: "Others" },
+        {
+          id: 2,
+          name: "Fund Insufficient",
+        },
+        {
+          id: 3,
+          name: "Kindly Contact Drawer/Bank",
+        },
+        {
+          id: 4,
+          name: "Others",
+        },
       ],
+      required: true,
     },
     {
       field: "cheque_return_date",
       label: "Cheque Return Date",
       type: "date",
+      required: true,
     },
   ];
 
@@ -169,6 +186,7 @@ export default function MigrateBRS() {
     const selectedId = e.target.value;
     setChitId(selectedId);
     setRows([]);
+    setShowValidation(false);
 
     if (!selectedId) return;
 
@@ -235,50 +253,20 @@ export default function MigrateBRS() {
       charge_type: item.charge_type || "",
       amount_type: item.amount_type || "",
       ins_no: item.ins_no ? Number(item.ins_no) : "",
-
       deposit_bank: item.deposit_bank || "",
       source_bank: item.source_bank || "",
-
       "cheque-trans_no": Number(item["cheque-trans_no"]) || "",
       "cheque-trans_date": item["cheque-trans_date"] || "",
-
       brs_charge: item.brs_charge ? Number(item.brs_charge) : "",
       bounced_reason: item.bounced_reason || "",
       cheque_return_date: item.cheque_return_date || "",
     }));
 
-    const requiredFields = [
-      "lot_no",
-      "full_name",
-      "receipt_no",
-      "charge_type",
-      "amount_type",
-      "ins_no",
-      "deposit_bank",
-      "source_bank",
-      "cheque-trans_no",
-      "cheque-trans_date",
-      "brs_charge",
-      "bounced_reason",
-      "cheque_return_date",
-    ];
-
-    const isValidValue = (val) =>
-      val !== "" && val !== null && val !== undefined;
-
-    const filtered = payload.filter((obj) =>
-      requiredFields.every((field) => isValidValue(obj[field])),
-    );
-    console.log(payload, "filtered=-=-");
-    if (!Array.isArray(filtered) || filtered.length === 0) {
-      toast.info("At least one row must have all fields filled");
-      return;
-    }
     try {
       const response = await dispatch(
         createDynamicResource({
           resourceType: "migrateBRSCharge",
-          data: filtered,
+          data: payload,
           params: {
             chit_id: chitId,
           },
@@ -305,6 +293,7 @@ export default function MigrateBRS() {
     setChitId("");
     setRows([]);
     setIsEditing(true);
+    setShowValidation(false);
   };
 
   return (
@@ -333,12 +322,6 @@ export default function MigrateBRS() {
               onChange={handleSelectChit}
             />
           </Grid>
-
-          <Box
-            sx={{ display: "flex", alignItems: "center", gap: "2rem", mt: 5 }}
-          >
-            <TouchButton error text="Reset" onClick={handleReset} />
-          </Box>
         </Grid>
         <AccountingTable
           rows={rows}
@@ -351,6 +334,8 @@ export default function MigrateBRS() {
           handleEdit={handleEdit}
           handleCancel={handleReset}
           isTotal={false}
+          showValidation={showValidation}
+          setShowValidation={setShowValidation}
         />
       </Box>
     </Card>
