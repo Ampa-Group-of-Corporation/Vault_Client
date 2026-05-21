@@ -24,8 +24,8 @@ const SuitRemoval = () => {
   const [modelCreation, setModelCreation] = useState(false);
   const [selectedRemoval, setSelectedRemoval] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const [currentRowPage, setCurrentRowPage] = useState(5);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [currentRowPage, setCurrentRowPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const gridRef = React.useRef();
   const getAllChits = useSelector(
     (state) => state.resource.globalStore.getAllChits,

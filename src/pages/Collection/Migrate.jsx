@@ -28,9 +28,9 @@ const chitColumns = [
     width: "250px",
   },
   {
-    field: "lastIns_no",
+    field: "last_ins_no",
     label: "Last Ins No",
-    type: "text",
+    type: "number",
     placeholder: "Enter ins no",
     width: "125px",
     required: true,
@@ -43,8 +43,15 @@ const chitColumns = [
     required: true,
   },
   {
-    field: "ins_divi",
-    label: "Ins Divident",
+    field: "ins_dividend",
+    label: "Ins Dividend",
+    type: "number",
+    showTotal: true,
+    required: true,
+  },
+  {
+    field: "excess_amount",
+    label: "Excess Amount",
     type: "number",
     showTotal: true,
     required: true,
@@ -67,7 +74,7 @@ export default function CollectionInstallment() {
   const [rows, setRows] = useState([]);
   const [isEditing, setIsEditing] = useState(true);
   const [showValidation, setShowValidation] = useState(false);
-  const loadingRedux = useSelector((state) => state.resource.loading);
+  const [loading, setLoading] = useState(false);
   const dispatch = useDispatch();
   const getAllChits = useSelector((state) =>
     getResourceCode(state, "getAllChits"),
@@ -75,11 +82,14 @@ export default function CollectionInstallment() {
 
   const handleSelectChit = async (e) => {
     const selectedId = e.target.value;
+
     setChitId(selectedId);
     setRows([]);
     setShowValidation(false);
 
     if (!selectedId) return;
+
+    setLoading(true);
 
     try {
       const response = await dispatch(
@@ -88,33 +98,45 @@ export default function CollectionInstallment() {
         }),
       );
 
-      const applications = response?.payload?.data?.applications ?? [];
+      const applications = response?.payload?.data?.applications || [];
 
-      const filtered = applications.filter(
+      const foremanApplications =
+        response?.payload?.data?.foremanApplications || [];
+
+      const combinedApplications = [...applications, ...foremanApplications];
+
+      const filtered = combinedApplications.filter(
         (app) =>
-          app?.app_status !== "Application Transfered" &&
-          app?.app_final_approval === true,
+          app?.app_status === "Final Level Approved",
       );
 
-      const sortApplication = [...filtered].sort((a, b) => {
-        const numA = Number(a.lot_no.split("-")[1]);
-        const numB = Number(b.lot_no.split("-")[1]);
+      const sortedApplications = [...filtered].sort((a, b) => {
+        const numA = Number(a?.lot_no?.split("-")[1] || 0);
+        const numB = Number(b?.lot_no?.split("-")[1] || 0);
+
         return numA - numB;
       });
 
-      const mapped = sortApplication.map((item) => ({
+      const mapped = sortedApplications.map((item) => ({
         ...item,
         id: item.applicant_id,
-        opening_balance: Number(item.opening_balance) || "",
-        lastIns_no: Number(item.lastIns_no) || "",
-        ins_divi: Number(item.ins_divi) || "",
-        ins_status: item.ins_status ?? "",
+        full_name:
+          item.full_name === "The Foreman and Managing Director"
+            ? "The Foreman and MD"
+            : item.full_name || "",
+        opening_balance: "" ,
+        last_ins_no: item.last_ins_no || "",
+        ins_dividend: item.ins_dividend || "",
+        ins_status: item.ins_status || "",
+        excess_amount: item.excess_amount || "",
       }));
 
       setRows(mapped);
       setIsEditing(true);
-    } catch (e) {
-      console.log(e);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -128,9 +150,10 @@ export default function CollectionInstallment() {
     const payload = rows.map((item) => ({
       applicant_id: item.applicant_id,
       opening_balance: Number(item.opening_balance),
-      last_ins_no: Number(item.lastIns_no),
-      ins_dividend: Number(item.ins_divi),
+      last_ins_no: Number(item.last_ins_no),
+      ins_dividend: Number(item.ins_dividend),
       ins_status: item.ins_status,
+      excess_amount: Number(item.excess_amount),
     }));
     try {
       const response = await dispatch(
@@ -197,7 +220,7 @@ export default function CollectionInstallment() {
           setRows={setRows}
           columns={chitColumns}
           isEditing={isEditing}
-          loading={loadingRedux}
+          loading={loading}
           handleInputChange={handleInputChange}
           handleSave={handleSave}
           handleEdit={handleEdit}

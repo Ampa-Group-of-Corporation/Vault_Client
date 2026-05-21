@@ -76,6 +76,7 @@ const ModalComponent = ({
   state,
   name,
   error,
+  closeOnOutsideClick = true,
 }) => {
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
@@ -729,7 +730,13 @@ const ModalComponent = ({
     <>
       <Modal
         open={open}
-        onClose={onClose}
+        // onClose={onClose}
+        onClose={(event, reason) => {
+          if (!closeOnOutsideClick && reason === "backdropClick") {
+            return;
+          }
+          onClose?.();
+        }}
         sx={{
           display: "flex",
           alignItems: "center",

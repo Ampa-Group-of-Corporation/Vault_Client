@@ -43,7 +43,6 @@ export function useBRSForm({
     mode_of_payment: "",
     deposit_bank: "",
     source_bank: "",
-    linked_receipt_no: "",
     "cheque-trans_no": "",
     "cheque-trans_date": "",
     charge_type: "",
@@ -176,7 +175,6 @@ export function useBRSForm({
     const payload = {
       collected_date: chequeValues?.collected_date,
       mode_of_payment: chequeValues?.mode_of_payment,
-      linked_receipt_no: chequeValues.linked_receipt_no,
       ...(chequeValues?.mode_of_payment !== "Cash" && {
         payment_type: {
           payment_details: {
@@ -295,6 +293,6 @@ export function useBRSForm({
     handleChangeCheque,
     handleSubmit,
     handleCancel,
-    errorValidation,
+    errorValidation,    
   };
 }

@@ -220,37 +220,6 @@ const ChargeForm = ({
               }
             />
           </Grid>
-          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-            <DateComponent
-              label={"Created Date"}
-              name={"charge_created_date"}
-              value={
-                values.charge_created_date ||
-                parseToDate(selectedData?.[2]?.charge_created_date) ||
-                parseToDate(isIncidental?.charge_created_date) ||
-                ""
-              }
-              disabled={
-                selectedData?.[2]?.charge_type || isIncidental?.charge_type
-              }
-              onChange={onChange}
-            />
-            {errors.charge_created_date && (
-              <span
-                style={{
-                  color: "#f3de05",
-                  margin: 0,
-                  letterSpacing: 1.5,
-                  fontSize: 10,
-                  fontWeight: 600,
-                  fontFamily: "Garet",
-                  lineHeight: 1,
-                }}
-              >
-                Created Date is Required *
-              </span>
-            )}
-          </Grid>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
             {(values.charge_type === "Suit Charge" ||
               selectedData[2]?.charge_type === "Suit Charge") && (

@@ -244,6 +244,9 @@ const DropDown = ({
             "& .Mui-disabled": {
               WebkitTextFillColor: "#fff !important",
             },
+            "& .MuiSvgIcon-root": {
+              color: "white",
+            },
           }}
         >
           {isSearch && (

@@ -164,7 +164,7 @@ const FileUpload = ({
     "Removal Document": "removal_doc",
     "Other Application Documents": "other_doc",
     "Auction Attachments": "auction_attachments",
-    "Divident Document": "dividend_doc",
+    "Dividend Document": "dividend_doc",
     "Winner Document": "winner_ss_url",
   };
   return (

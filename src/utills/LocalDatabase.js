@@ -62,8 +62,20 @@ const installmentDues = [
     },
   },
   { id: 4, head: "ins_due" },
-  { id: 6, head: "ins_status", change: () => "Status" },
-  { id: 7, head: "ins_approval_status", change: () => "Approved Details" },
+  {
+    id: 6,
+    head: "ins_status",
+    change: () => "Status",
+    transform: (e) => (e ? e : "-"),
+  },
+  {
+    id: 7,
+    head: "ins_approval_status",
+    change: () => "Approved Details",
+    transform: (e) => {
+      return e ? Helpers.transformString(e) : "-";
+    },
+  },
 ];
 
 const salutation = [
@@ -112,6 +124,7 @@ const nominee_relationship = [
   { id: 21, name: "Partner" },
   { id: 22, name: "Proprietor" },
   { id: 23, name: "Proprietrix" },
+  { id: 24, name: "Cousin" },
 ];
 
 const suretyDataType = [
@@ -305,28 +318,6 @@ const propertyTypes = [
   "vacant_site",
   "flat_apartment",
   "commercial_property",
-];
-
-const EmployeeAttribute = [
-  { id: 1, head: "id" },
-  { id: 2, head: "attribute" },
-  { id: 3, head: "value" },
-  { id: 4, head: "created_by" },
-  { id: 4, head: "updated_by" },
-  {
-    id: 6,
-    head: "createdAt",
-    transform: (e) => {
-      return moment(e).format("DD-MM-YYYY");
-    },
-  },
-  {
-    id: 7,
-    head: "updatedAt",
-    transform: (e) => {
-      return moment(e).format("DD-MM-YYYY");
-    },
-  },
 ];
 
 const designationList = [
@@ -1519,7 +1510,6 @@ export default {
   depositBank,
   heading,
   propertyTypes,
-  EmployeeAttribute,
   designationList,
   development,
   individual,

@@ -53,8 +53,8 @@ export default function Dues() {
   const loading = useSelector((state) => state.resource.loading);
   const [hoverIndex, setHoverIndex] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const [currentRowPage, setCurrentRowPage] = useState(5);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [currentRowPage, setCurrentRowPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const [isGenerating, setIsGenerating] = useState(false);
   const gridRef = useRef(null);
   const cookies = new Cookies();
@@ -70,9 +70,12 @@ export default function Dues() {
   const getAllChits = useSelector(
     (state) => state.resource.globalStore.getAllChits,
   );
-  const getAllUnpaid = useSelector(
-    (state) => state.resource.globalStore.getAllUnpaidDues,
-  );
+  const [getUnPaids, setGetUnpaids] = useState([]);
+  const [totalPages, setTotalPages] = useState(1);
+
+  // const getAllUnpaid = useSelector(
+  //   (state) => state.resource.globalStore.getAllUnpaidDues,
+  // );
   // const application = useSelector(
   //   (state) => state.resource.globalStore.getAllApplications,
   // );
@@ -111,6 +114,8 @@ export default function Dues() {
     branchFilter: "",
   });
 
+  const removeName = (str) => str?.split("(")[0]?.trim();
+
   const handleAll = (e) => {
     const chitId = e.target.value;
     setFilterState((prevState) => ({
@@ -130,7 +135,7 @@ export default function Dues() {
     const searchValue = e.target.value;
     setFilterState((prevState) => ({
       ...prevState,
-      searchFilter: searchValue.toLowerCase(),
+      searchFilter: removeName(searchValue.toUpperCase()),
     }));
   };
 
@@ -171,7 +176,7 @@ export default function Dues() {
 
   useEffect(() => {
     setCurrentPage(1);
-    setRowsPerPage(5);
+    setRowsPerPage(10);
   }, [selected]);
 
   const getInstaments = async (applicant_id) => {
@@ -272,12 +277,6 @@ export default function Dues() {
   }, [dispatch, application]);
 
   useEffect(() => {
-    if (!getAllUnpaid) {
-      dispatch(fetchDynamicResource({ resourceType: "getAllUnpaidDues" }));
-    }
-  }, [dispatch, getAllUnpaid]);
-
-  useEffect(() => {
     if (!getAllCombineCheque) {
       dispatch(fetchDynamicResource({ resourceType: "getAllCombinecheque" }));
     }
@@ -358,7 +357,7 @@ export default function Dues() {
         </div>
       );
     },
-    noSort:true
+    noSort: true,
   };
 
   const latestListHead = [
@@ -492,38 +491,98 @@ export default function Dues() {
     },
   ];
 
-  const basePaidinstallments = getAllUnpaid?.installments || [];
+  const fetchData = async (page, limit, selected) => {
+    try {
+      const chitNo = filterState.filteredall;
+      const lotNo = filterState.searchFilter;
+      const branch = filterState.branchFilter;
 
-  // console.log(basePaidinstallments, "basePaidinstallments=-=-");
+      const query = new URLSearchParams();
+      query.append("page", page);
+      query.append("limit", limit);
+      if (chitNo) query.append("chit_id", chitNo);
+      if (lotNo) query.append("lot_no", lotNo);
+      if (branch) query.append("branch", branch);
+      if (selected === 1) query.append("feeType", "applicantFees");
+      if (selected === 2) query.append("feeType", "subscriptionFees");
 
-  // const result = application
-  //   ?.map((app) => {
-  //     const nextInstallment = basePaidinstallments
-  //       ?.filter(
-  //         (item) =>
-  //           item.applicant_id === app.applicant_id &&
-  //           Number(item.ins_no) > Number(app.last_ins),
-  //       )
-  //       ?.sort((a, b) => Number(a.ins_no) - Number(b.ins_no))[0];
-
-  //     return nextInstallment || null;
-  //   })
-  //   ?.filter(Boolean);
-
-  const result = application?.flatMap((app) => {
-    if (!app.last_ins) {
-      return basePaidinstallments?.filter(
-        (item) => item.applicant_id === app.applicant_id,
+      const response = await dispatch(
+        fetchDynamicResource({
+          resourceType: `getAllUnpaidDues?${query.toString()}`,
+        }),
       );
+
+      const data = response?.payload?.data;
+      const installments = data?.installments ?? [];
+      const filtered = installments.filter((item) => {
+        const app = application?.find(
+          (a) => a.applicant_id === item.applicant_id,
+        );
+        if (!app) return false;
+        if (app.last_ins === null || app.last_ins === undefined) return true;
+        return Number(item.ins_no) > Number(app.last_ins);
+      });
+      setGetUnpaids(filtered);
+      setTotalPages(data?.pagination?.totalPages ?? 0);
+    } catch (error) {
+      console.error("Error fetching data:", error);
     }
-    return basePaidinstallments
-      ?.filter(
-        (item) =>
-          item.applicant_id === app.applicant_id &&
-          Number(item.ins_no) > Number(app.last_ins),
-      )
-      ?.sort((a, b) => Number(a.ins_no) - Number(b.ins_no));
-  });
+  };
+
+  const handleRowsPerPage = (event) => {
+    const newLimit = Number(event.target.value);
+    setRowsPerPage(newLimit);
+    setCurrentPage(1);
+  };
+
+  const onPageChange = (newPage) => {
+    setCurrentPage(newPage);
+  };
+
+  const prevFetchKey = useRef(null);
+
+  useEffect(() => {
+    if (![0, 1, 2].includes(selected)) return;
+    const lotNo = filterState.searchFilter?.toUpperCase();
+    if (lotNo && lotNo.length < 6) return;
+
+    const fetchKey = JSON.stringify({
+      page: currentPage,
+      limit: rowsPerPage,
+      chitNo: filterState.filteredall,
+      lotNo: filterState.searchFilter,
+      branch: filterState.branchFilter,
+      tab: selected, // ✅ add selected to key
+    });
+
+    if (fetchKey === prevFetchKey.current) return;
+    prevFetchKey.current = fetchKey;
+    fetchData(currentPage, rowsPerPage, selected);
+  }, [
+    currentPage,
+    rowsPerPage,
+    filterState.filteredall,
+    filterState.searchFilter,
+    filterState.branchFilter,
+    selected,
+  ]);
+
+  const basePaidinstallments = getUnPaids || [];
+
+  // const result = application?.flatMap((app) => {
+  //   if (!app.last_ins) {
+  //     return basePaidinstallments?.filter(
+  //       (item) => item.applicant_id === app.applicant_id,
+  //     );
+  //   }
+  //   return basePaidinstallments
+  //     ?.filter(
+  //       (item) =>
+  //         item.applicant_id === app.applicant_id &&
+  //         Number(item.ins_no) > Number(app.last_ins),
+  //     )
+  //     // ?.sort((a, b) => Number(a.ins_no) - Number(b.ins_no));
+  // });
 
   const filterBySearch = (data) =>
     data?.filter((e) => {
@@ -542,7 +601,6 @@ export default function Dues() {
             ?.toLowerCase()
             .includes(filterState.searchFilter.toLowerCase())
         : true;
-
       return chitMatch && nameMatch && branchMatch;
     });
 
@@ -617,11 +675,11 @@ export default function Dues() {
   const filteredData = (() => {
     switch (selected) {
       case 0:
-        return filterBySearch(result); // All
+        return filterBySearch(basePaidinstallments); // All
       case 1:
-        return filterBySearch(result?.filter((item) => item.ins_no === 0)); //Application Transfer
+        return filterBySearch(basePaidinstallments?.filter((item) => item.ins_no === 0)); //Application Transfer
       case 2:
-        return filterBySearch(result?.filter((item) => item.ins_no !== 0)); // Subscription
+        return filterBySearch(basePaidinstallments?.filter((item) => item.ins_no !== 0)); // Subscription
       case 3:
         return filterBySearch([...incidentalData, ...advocateData]);
       case 4:
@@ -629,7 +687,7 @@ export default function Dues() {
       case 5:
         return filterBySearch(createIndividualCharges);
       case 6:
-        return getAllCombineCheque?.data;
+        return filterBySearch(getAllCombineCheque?.data);
       default:
         return [];
     }
@@ -638,7 +696,7 @@ export default function Dues() {
   const filteredIds = filteredData?.map((item) => item.id) || [];
 
   const updateChitIds = (selectedIds) => {
-    const selectedFilteredData = result?.filter((item) =>
+    const selectedFilteredData = basePaidinstallments?.filter((item) =>
       selectedIds.includes(item.id),
     );
     const applicantIds = selectedFilteredData?.map((item) => item.applicant_id);
@@ -763,6 +821,24 @@ export default function Dues() {
       name: "records",
     },
   ];
+
+  const lotList = application
+    ?.filter((item) => {
+      return (
+        item.chit_id === filterState.filteredall &&
+        ![
+          "Application Removed",
+          "Application Transfered",
+          "Application Rejected",
+          "Application Reconsider",
+        ].includes(item.app_status)
+      );
+    })
+    ?.map((item, index) => ({
+      id: index + 1,
+      name: `${item.lot_no} (${item.full_name})`,
+    }));
+
   const handleCollectReceipt = async (receiptData, options = {}) => {
     setIsGenerating(true);
     try {
@@ -808,35 +884,43 @@ export default function Dues() {
                     gap: "1rem",
                   }}
                 >
-                  <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                    <DropDown
-                      isLabel
-                      label="Chit Id"
-                      isSearch
-                      data={getAllChits}
-                      value={filterState.filteredall}
-                      onChange={handleAll}
-                    />
-                  </Grid>
-                  <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                    <DropDown
-                      isLabel
-                      label="Branch"
-                      isSearch
-                      data={branchList}
-                      value={filterState.branchFilter}
-                      onChange={handleBranch}
-                    />
-                  </Grid>
-                  <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                    <SearchComponent
-                      isLabel
-                      labelSearch={"Lot No"}
-                      placeholder="Search Lot No"
-                      value={filterState.searchFilter}
-                      onChange={handleSearch}
-                    />
-                  </Grid>
+                  {selected !== 6 && (
+                    <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                      <DropDown
+                        isLabel
+                        label="Chit Id"
+                        isSearch
+                        data={getAllChits}
+                        value={filterState.filteredall}
+                        onChange={handleAll}
+                      />
+                    </Grid>
+                  )}
+                  {[0, 1, 2, 6].includes(selected) && (
+                    <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                      <DropDown
+                        isLabel
+                        label="Branch"
+                        isSearch
+                        data={branchList}
+                        value={filterState.branchFilter}
+                        onChange={handleBranch}
+                      />
+                    </Grid>
+                  )}
+                  {selected !== 6 && (
+                    <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                      <DropDown
+                        isLabel
+                        isSearch
+                        label={"Member Name"}
+                        data={lotList}
+                        placeholder="Search Lot No"
+                        value={filterState.searchFilter.toUpperCase()}
+                        onChange={handleSearch}
+                      />
+                    </Grid>
+                  )}
                   <Box
                     sx={{
                       display: "flex",
@@ -900,13 +984,6 @@ export default function Dues() {
                   openModal={true}
                   sort={"desc"}
                   loading={loading}
-                  getTotalPage={handleCurrentPage}
-                  getTotalRowPage={handleCurrentRowPage}
-                  onPageChange={handlePageChange}
-                  onRowsPerPageChange={handleRowsPerPageChange}
-                  initialCurrentPage={currentPage}
-                  initialRowsPerPage={rowsPerPage}
-                  // getTotalPage={setPageion}
                   selectedData={
                     [0, 1, 2].includes(selected)
                       ? openApplicationModel
@@ -916,6 +993,17 @@ export default function Dues() {
                           ? openBRSCharge
                           : openGroupChits
                   }
+                  {...([0, 1, 2].includes(selected) && {
+                    isPagination: true,
+                    activePage: currentPage,
+                    limit: rowsPerPage,
+                    pageCount: totalPages,
+                    handlePaginationPageChange: onPageChange,
+                    handlePaginationRowsPerPageChange: handleRowsPerPage,
+                  })}
+                  {...(![0, 1, 2].includes(selected) && {
+                    isPagination: false,
+                  })}
                 />
               </Box>
             )}
@@ -954,6 +1042,9 @@ export default function Dues() {
                   onPrint={handleCollectReceipt}
                   rocNo={rocNumber}
                   divident={isDivident}
+                  onSaveSuccess={() =>
+                    fetchData(currentPage, rowsPerPage, selected)
+                  }
                 />
               </Box>
             )}

@@ -23,6 +23,7 @@ import {
   getResourceCode,
   updateDynamicResource,
   deleteDynamicResource,
+  getGlobalStoreData,
 } from "../redux/resourceSlice";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -158,6 +159,7 @@ const ApplicationForm = ({
   onSpecialPermissionSubmit,
   isSpecialMember,
   divident,
+  onSaveSuccess,
 }) => {
   const [selected, setSelected] = useState(data[0].name);
   const [sliderValue, setSliderValue] = useState([5, 100]);
@@ -204,6 +206,7 @@ const ApplicationForm = ({
   const [nextAuctionDate, setNextAuctionDate] = useState("");
   const [selectedSeries, setSelectedSeries] = useState(null);
   const [suretyApplicantOption, setSuretyApplicantOptions] = useState({});
+  const [filteredChitUndertake, setFilteredChitUndertake] = useState([]);
   const [filteredApps, setFilteredApps] = useState({});
   const [isOpen, setIsOpen] = useState(false);
   const [isOpened, setIsOpened] = useState(false);
@@ -242,11 +245,13 @@ const ApplicationForm = ({
   const getAllChits = useSelector((state) =>
     getResourceCode(state, "getAllChits"),
   );
-  const getspecialAuctionList = useSelector((state) =>
-    getResourceCode(state, "getspecialAuctionList"),
-  );
+  //   const getAllChits = useSelector((state) =>
+  //   getGlobalStoreData(state, "getAllChits"),
+  // );
+  //  const getGroups = useSelector((state) =>
+  //   getGlobalStoreData(state, "getGroups"),
+  // );
   const getGroups = useSelector((state) => getResourceCode(state, "getGroups"));
-
   const [isAddTaxDetailsOpen, setIsAddTaxDetailsOpen] = useState(false);
   const { id } = useParams();
   const dispatch = useDispatch();
@@ -532,11 +537,8 @@ const ApplicationForm = ({
   const [finalPaymentSurety, setFinalPaymentSurety] = useState(DEFAULTSURETY);
 
   const initialDocuments = [
-    "Personal Photo*",
     "Aadhar Card*",
-    "Bank Passbook*",
     "Signature Img*",
-    "Other Application Documents",
   ];
   const [selectedDocuments, setSelectedDocuments] = useState(initialDocuments);
   const initialFormData = {
@@ -1299,6 +1301,33 @@ const ApplicationForm = ({
 
   const MaximumCount = "Maximum 10 documents are allowed.";
 
+  const handleChitApplications = (selectedValue) => {
+    const selectedChitId = selectedValue?.toLowerCase();
+
+    const filteredApplications = getAllApplications?.filter((application) => {
+      return application.chit_id?.toLowerCase() === selectedChitId;
+    });
+
+    const applicantOptions = filteredApplications
+      ?.filter(
+        (app) =>
+          !app.lot_no?.startsWith("MFC-00") &&
+          !(
+            String(app.chit_id).toLowerCase() ===
+              String(editApplication?.chit_id).toLowerCase() &&
+            String(app.lot_no) === String(editApplication?.lot_no)
+          ),
+      )
+      ?.map((application, i) => ({
+        id: i,
+        name: `${application.lot_no} (${application.full_name})`,
+      }));
+
+    setFilteredChitUndertake(applicantOptions);
+
+    return applicantOptions;
+  };
+
   const handleChangeFinalSurety = (e) => {
     const { name, type, value, checked } = e.target;
     const finalValue = type === "checkbox" ? checked : value;
@@ -1416,14 +1445,86 @@ const ApplicationForm = ({
         updated.personal_surety_value = JSON.stringify({});
         updated.personal_surety_type = value;
       }
+      // if (name === "chit_id" && suretyType === "chit_undertaking") {
+      //   const current = JSON.parse(prev.chit_undertaking_value || "{}");
+      //    const selectedChitId = value?.toLowerCase();
 
-      if (name === "termination_date") {
+      // const filteredApplications = getAllApplications?.filter((application) => {
+      //   const appChitId = application.chit_id?.toLowerCase();
+      //   return (
+      //     appChitId === selectedChitId
+      //   );
+      // });
+
+      // const applicantOptions = filteredApplications
+      //   ?.filter(
+      //     (app) =>
+      //       !app.lot_no?.startsWith("MFC-00") &&
+      //       !(
+      //         String(app.chit_id).toLowerCase() ===
+      //           String(editApplication?.chit_id).toLowerCase() &&
+      //         String(app.lot_no) === String(editApplication?.lot_no)
+      //       ),
+      //   )
+      //   ?.map((application, i) => ({
+      //     id: i,
+      //     name: `${application.lot_no} (${application.full_name})`,
+      //   }));
+
+      //    const selectedGroup = getGroups?.find(
+      //       (item) => item?.chit_id?.toLowerCase() === value?.toLowerCase(),
+      //     );
+
+      //     const formattedTerminationDate =
+      //       selectedGroup?.termination_date &&
+      //       moment(selectedGroup.termination_date).isValid()
+      //         ? moment(selectedGroup.termination_date).format("DD-MM-YYYY")
+      //         : "-";
+
+      //   updated.chit_undertaking_value = JSON.stringify({
+      //     ...current,
+      //     non_prized_chit: {
+      //       ...(current.non_prized_chit || {}),
+      //       chit_id: value,
+      //       termination_date:formattedTerminationDate,
+      //       full_name:""
+      //     },
+      //   });
+      // }
+      if (name === "chit_id" && suretyType === "chit_undertaking") {
+        const current = JSON.parse(prev.chit_undertaking_value || "{}");
+
+        const selectedChitId = value?.toLowerCase();
+
+        handleChitApplications(value);
+
+        const selectedGroup = getGroups?.find(
+          (item) => item?.chit_id?.toLowerCase() === selectedChitId,
+        );
+
+        const formattedTerminationDate =
+          selectedGroup?.termination_date &&
+          moment(selectedGroup.termination_date).isValid()
+            ? moment(selectedGroup.termination_date).format("DD-MM-YYYY")
+            : "-";
+
+        updated.chit_undertaking_value = JSON.stringify({
+          ...current,
+          non_prized_chit: {
+            ...(current.non_prized_chit || {}),
+            chit_id: value,
+            termination_date: formattedTerminationDate,
+            full_name: "",
+          },
+        });
+      }
+      if (name === "full_name" && suretyType === "chit_undertaking") {
         const current = JSON.parse(prev.chit_undertaking_value || "{}");
         updated.chit_undertaking_value = JSON.stringify({
           ...current,
           non_prized_chit: {
             ...(current.non_prized_chit || {}),
-            termination_date: value,
+            full_name: value,
           },
         });
       }
@@ -1495,6 +1596,14 @@ const ApplicationForm = ({
         });
       }
 
+      if (name === "property_holder" && suretyType === "continuous_property") {
+        const current = JSON.parse(prev.continuous_property_value || "{}");
+        updated.continuous_property_value = JSON.stringify({
+          ...current,
+          property_holder: value,
+        });
+      }
+
       if (name === "no_of_guarantee") {
         const current = JSON.parse(prev.personal_surety_value || "{}");
         if (value > 10) {
@@ -1507,111 +1616,7 @@ const ApplicationForm = ({
           no_of_guarantee: Number(value),
         });
       }
-      // if (
-      //   [
-      //     "chit_id",
-      //     "lot_no",
-      //     "full_name",
-      //     "future_dues",
-      //     "termination_date",
-      //     "remaining_duration",
-      //     "other_chit_id",
-      //     "other_full_name",
-      //     "other_settlement_amt",
-      //   ].includes(name) &&
-      //   suretyType === "final_settlement"
-      // ) {
-      //   const current = JSON.parse(prev.final_settlement_value || "{}");
 
-      //   const updatedFinalSettlement = {
-      //     ...current,
-      //     [name]: value,
-      //   };
-      //   updated.final_settlement_value = JSON.stringify(updatedFinalSettlement);
-      // }
-      // if (
-      //   [
-      //     "chit_id",
-      //     "lot_no",
-      //     "full_name",
-      //     "future_dues",
-      //     "termination_date",
-      //     "remaining_duration",
-      //     "other_chit_id",
-      //     "other_full_name",
-      //     "other_settlement_amt",
-      //   ].includes(name) &&
-      //   suretyType === "final_settlement"
-      // ) {
-      //   // Parse current final_settlement_value
-      //   const current = JSON.parse(prev.final_settlement_value || "{}");
-      //   let updatedFinalSettlement = { ...current };
-
-      //   if (name === "chit_id"){
-      //      updatedFinalSettlement = {
-      //         ...current,
-      //         chit_id:value,
-      //         lot_no: "",
-      //         full_name: "", // assuming removeId extracts name from the displayed value
-      //         future_dues: "0",
-      //         termination_date: "-",
-      //         remaining_duration: "0",
-      //       };
-      //   }
-
-      //   // Special handling for lot_no: fetch dynamic data from getAllApplications and getGroups
-      //   if (name === "lot_no") {
-      //     const lotNo = String(removeName(value)); // adjust if removeName is needed
-
-      //     const selectedItem = getAllApplications?.find(
-      //       (item) => String(item.lot_no) === lotNo,
-      //     );
-
-      //     if (selectedItem) {
-      //       const futureDues = selectedItem?.future_dues || 0;
-      //       const filteredChitId = selectedItem?.chit_id;
-      //       const remainingDuration = selectedItem?.remaining_duration;
-
-      //       const groupItem = getGroups?.find(
-      //         (item) =>
-      //           String(item.chit_id).toLowerCase() ===
-      //           String(filteredChitId).toLowerCase(),
-      //       );
-
-      //       const formattedTerminationDate =
-      //         groupItem?.termination_date &&
-      //         moment(groupItem.termination_date).isValid()
-      //           ? moment(groupItem.termination_date).format("DD-MM-YYYY")
-      //           : "-";
-
-      //       updatedFinalSettlement = {
-      //         ...current,
-      //         lot_no: value,
-      //         full_name: removeId(value), // assuming removeId extracts name from the displayed value
-      //         future_dues: futureDues,
-      //         termination_date: formattedTerminationDate,
-      //         remaining_duration: remainingDuration,
-      //       };
-      //     } else {
-      //       updatedFinalSettlement = {
-      //         ...current,
-      //         lot_no: value,
-      //         full_name: removeId(value),
-      //         future_dues: "0",
-      //         termination_date: "-",
-      //         remaining_duration: "0",
-      //       };
-      //     }
-      //   }
-      //   else {
-      //     updatedFinalSettlement = {
-      //       ...current,
-      //       [name]: value,
-      //     };
-      //   }
-
-      //   updated.final_settlement_value = JSON.stringify(updatedFinalSettlement);
-      // }
       if (
         [
           "chit_id",
@@ -1626,24 +1631,32 @@ const ApplicationForm = ({
         ].includes(name) &&
         suretyType === "final_settlement"
       ) {
-        // Parse current final_settlement_value
         const current = JSON.parse(prev.final_settlement_value || "{}");
+
         let updatedFinalSettlement = { ...current };
 
-        // Special handling for chit_id: clear related fields when chit_id changes
+        // chit_id change
         if (name === "chit_id") {
+          const selectedGroup = getGroups?.find(
+            (item) => item?.chit_id?.toLowerCase() === value?.toLowerCase(),
+          );
+
+          const formattedTerminationDate =
+            selectedGroup?.termination_date &&
+            moment(selectedGroup.termination_date).isValid()
+              ? moment(selectedGroup.termination_date).format("DD-MM-YYYY")
+              : "-";
+
           updatedFinalSettlement = {
             ...current,
             chit_id: value,
             lot_no: "",
             full_name: "-",
             future_dues: "0",
-            termination_date: "-",
+            termination_date: formattedTerminationDate,
             remaining_duration: "0",
           };
-        }
-        // Special handling for lot_no: fetch dynamic data from getAllApplications and getGroups
-        else if (name === "lot_no") {
+        } else if (name === "lot_no") {
           const lotNo = String(removeName(value));
 
           const selectedItem = getAllApplications?.find(
@@ -1651,43 +1664,29 @@ const ApplicationForm = ({
           );
 
           if (selectedItem) {
-            const futureDues = selectedItem?.future_dues ?? "0";
-            const filteredChitId = selectedItem?.chit_id;
-            const remainingDuration = selectedItem?.remaining_duration ?? "0";
-
-            const groupItem = getGroups?.find(
-              (item) =>
-                String(item.chit_id).toLowerCase() ===
-                String(filteredChitId).toLowerCase(),
-            );
-
-            const formattedTerminationDate =
-              groupItem?.termination_date &&
-              moment(groupItem.termination_date).isValid()
-                ? moment(groupItem.termination_date).format("DD-MM-YYYY")
-                : "-";
-
             updatedFinalSettlement = {
               ...current,
               lot_no: value,
               full_name: removeId(value),
-              future_dues: futureDues,
-              termination_date: formattedTerminationDate,
-              remaining_duration: remainingDuration,
+              // future_dues: selectedItem?.future_dues ?? "0",
+              remaining_duration: selectedItem?.remaining_duration ?? "0",
             };
           } else {
             updatedFinalSettlement = {
               ...current,
               lot_no: value,
-              full_name: removeId(value),
+              full_name: "",
               future_dues: "0",
-              termination_date: "-",
               remaining_duration: "0",
             };
           }
-        }
-        // Generic update for all other fields
-        else {
+        } else if (name === "other_chit_id") {
+          updatedFinalSettlement = {
+            ...current,
+            other_chit_id: value,
+            other_full_name: "",
+          };
+        } else {
           updatedFinalSettlement = {
             ...current,
             [name]: value,
@@ -1877,6 +1876,18 @@ const ApplicationForm = ({
       return updated;
     });
   };
+
+  const chitunderTaking = JSON.parse(
+    finalSuretyDetails.chit_undertaking_value || "{}",
+  );
+
+  useEffect(() => {
+    const chitId = chitunderTaking?.non_prized_chit?.chit_id;
+
+    if (chitId) {
+      handleChitApplications(chitId);
+    }
+  }, [finalSuretyDetails, getAllApplications]);
 
   const personalSurety = JSON.parse(
     finalSuretyDetails?.personal_surety_value || "{}",
@@ -2130,15 +2141,38 @@ const ApplicationForm = ({
     if (name === "personal_surety_type") setFinalPersonalSurety(value);
 
     if (name === "other_chit_id" || name === "chit_id") {
+      const filteredChitId = value;
+
+      const getTerminationDate = getGroups?.find(
+        (item) =>
+          item?.chit_id?.toLowerCase() === filteredChitId?.toLowerCase(),
+      );
+
+      const formattedTerminationDate =
+        getTerminationDate?.termination_date &&
+        moment(getTerminationDate.termination_date).isValid()
+          ? moment(getTerminationDate.termination_date).format("DD-MM-YYYY")
+          : "-";
+
       setFinalPaymentSurety((prev) => ({
         ...prev,
-        ...(name === "other_chit_id" && { other_full_name: "" }),
-        ...(name === "chit_id" && { lot_no: "", full_name: "" }),
         [name]: value,
+
+        ...(name === "other_chit_id" && {
+          other_full_name: "",
+        }),
+
+        ...(name === "chit_id" && {
+          lot_no: "",
+          full_name: "",
+          future_dues: "",
+          // remaining_duration: "",
+          termination_date: formattedTerminationDate,
+        }),
       }));
+
       return;
     }
-
     if (name === "lot_no") {
       const selectedItem = getAllApplications?.find(
         (item) => item.lot_no === removeName(value),
@@ -2161,8 +2195,7 @@ const ApplicationForm = ({
       setFinalPaymentSurety((prev) => ({
         ...prev,
         full_name: removeId(value),
-        future_dues: futureDues,
-        termination_date: formattedTerminationDate,
+        // future_dues: futureDues,
         remaining_duration: remainingDuration,
         [name]: value,
       }));
@@ -2279,6 +2312,7 @@ const ApplicationForm = ({
           document_type,
         };
       });
+
     const postData = {
       final_surety_type: Helpers.transform(
         finalPaymentSurety.final_surety_type,
@@ -2450,15 +2484,11 @@ const ApplicationForm = ({
       created_by: cookies.get("emp_role"),
     };
 
-    console.log(postData, "postData=-=-=-");
-
     const { isValid, errorValidation } = Helpers.validateAllFields(postData);
     if (!isValid) {
       setErrorValidation(errorValidation);
-      console.log(errorValidation, "error validarion...");
       return;
     }
-
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -2481,7 +2511,6 @@ const ApplicationForm = ({
       console.log(e);
     }
   };
-
   const handleFinalSuretyApprove = async () => {
     try {
       const response = await dispatch(
@@ -2760,16 +2789,7 @@ const ApplicationForm = ({
       ).unwrap();
       if (response?.data?.status === 200) {
         setShowForm(false);
-        await dispatch(
-          fetchDynamicResource({
-            resourceType: "getAllUnpaidDues",
-          }),
-        );
-        await dispatch(
-          fetchDynamicResource({
-            resourceType: "getAllPaidInstallments",
-          }),
-        );
+        await onSaveSuccess?.();
         await dispatch(
           fetchDynamicResource({
             resourceType: "getAllChequePayments",
@@ -3045,6 +3065,12 @@ const ApplicationForm = ({
     }
   };
 
+  const incomeLabel =
+    (newApplicationForm?.source_income || editApplication?.source_income) ===
+    "current_business"
+      ? "Annual Income"
+      : "Monthly Income";
+
   const handleCheckboxChange = (name) => (e, checked) => {
     if (editApplication && !isTransfer?.[0]) {
       setEditApplication((prev) => ({
@@ -3149,6 +3175,7 @@ const ApplicationForm = ({
       setEditApplication((prev) => ({
         ...prev,
         surety_lot_no: "",
+        surety_future_due: "",
       }));
     }
 
@@ -3160,6 +3187,20 @@ const ApplicationForm = ({
     ) {
       return;
     }
+
+    // if (name === "surety_lot_no") {
+    //   const futureDues = getAllApplications?.find(
+    //     (item) =>
+    //       item.chit_id.toLowerCase() ===
+    //         editApplication?.surety_chit_id.toLowerCase() &&
+    //       item.lot_no.toLowerCase() === removeName(value).toLowerCase(),
+    //   )?.future_dues;
+
+    //   setEditApplication((prev) => ({
+    //     ...prev,
+    //     surety_future_due: futureDues,
+    //   }));
+    // }
 
     setEditApplication((prev) => ({
       ...prev,
@@ -3290,6 +3331,11 @@ const ApplicationForm = ({
     return str.match(/\(([^)]+)\)/)?.[1];
   }
 
+  const otherChits = getAllChits?.filter(
+    (item) =>
+      item?.name?.toLowerCase() !== editApplication?.chit_id?.toLowerCase(),
+  );
+
   const handleSuretysetChange = (index, field, value) => {
     const sections = [
       "property_charges",
@@ -3362,27 +3408,64 @@ const ApplicationForm = ({
           name: `${application.lot_no} (${application.full_name})`,
         }));
 
+      // setSuretysetData((prev) =>
+      //   prev.map((policy, i) =>
+      //     i === index
+      //       ? {
+      //           ...policy,
+      //           [field]: value,
+      //           ...(field === "pledged_chit_id"
+      //             ? {
+      //                 pledged_name: "",
+      //                 pledged_future_due: "",
+      //                 termination_date: "",
+      //               }
+      //             : {
+      //                 full_name: "",
+      //                 future_dues: "",
+      //                 termination_date: "",
+      //                 lot_no: "",
+      //               }),
+      //         }
+      //       : policy,
+      //   ),
+      // );
+
       setSuretysetData((prev) =>
-        prev.map((policy, i) =>
-          i === index
-            ? {
-                ...policy,
-                [field]: value,
-                ...(field === "pledged_chit_id"
-                  ? {
-                      pledged_name: "",
-                      pledged_future_due: "",
-                      termination_date: "",
-                    }
-                  : {
-                      full_name: "",
-                      future_dues: "",
-                      termination_date: "",
-                      lot_no: "",
-                    }),
-              }
-            : policy,
-        ),
+        prev.map((policy, i) => {
+          if (i !== index) return policy;
+
+          const filteredChitId = value;
+
+          const getTerminationDate = getGroups?.find(
+            (item) =>
+              item?.chit_id?.toLowerCase() === filteredChitId?.toLowerCase(),
+          );
+
+          const formattedTerminationDate =
+            getTerminationDate?.termination_date &&
+            moment(getTerminationDate.termination_date).isValid()
+              ? moment(getTerminationDate.termination_date).format("DD-MM-YYYY")
+              : "-";
+
+          return {
+            ...policy,
+            [field]: value,
+
+            ...(field === "pledged_chit_id"
+              ? {
+                  pledged_name: "",
+                  pledged_future_due: "",
+                  pledged_termination_date: formattedTerminationDate,
+                }
+              : {
+                  full_name: "",
+                  future_dues: "",
+                  termination_date: formattedTerminationDate,
+                  // lot_no: "",
+                }),
+          };
+        }),
       );
 
       setSuretyApplicantOptions((prev) => ({
@@ -3398,67 +3481,67 @@ const ApplicationForm = ({
       return;
     }
 
-    setSuretysetData((prev) =>
-      prev.map((policy, i) => {
-        if (i !== index) return policy;
-
-        const lotNo = removeName(value);
-        const filteredList = filteredApps?.[index] || [];
-
-        const selectedItem = filteredList?.find(
-          (item) => item.lot_no === lotNo,
-        );
-
-        const futureDues = selectedItem?.future_dues || 0;
-        const filteredChitId = selectedItem?.chit_id;
-
-        const getTerminationDate = getGroups?.filter(
-          (item) =>
-            item?.chit_id?.toLowerCase() === filteredChitId?.toLowerCase(),
-        );
-        const data = Array.isArray(getTerminationDate)
-          ? getTerminationDate[0]
-          : getTerminationDate;
-
-        const formattedTerminationDate =
-          data?.termination_date && moment(data.termination_date).isValid()
-            ? moment(data.termination_date).format("DD-MM-YYYY")
-            : "-";
-
-        switch (field) {
-          case "pledged_name":
-            return {
-              ...policy,
-              pledged_name: value,
-              pledged_future_due: futureDues,
-              termination_date: formattedTerminationDate,
-            };
-
-          case "full_name":
-            return {
-              ...policy,
-              full_name: value,
-              future_dues: futureDues,
-              termination_date: formattedTerminationDate,
-            };
-
-          case "lot_no":
-            return {
-              ...policy,
-              lot_no: value,
-              future_dues: futureDues,
-              termination_date: formattedTerminationDate,
-            };
-
-          default:
-            return { ...policy, [field]: value };
-        }
-      }),
-    );
-
     // setSuretysetData((prev) =>
-    //   prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)),
+    //   prev.map((policy, i) => {
+    //     if (i !== index) return policy;
+
+    //     const lotNo = removeName(value);
+    //     const filteredList = filteredApps?.[index] || [];
+
+    //     const selectedItem = filteredList?.find(
+    //       (item) => item.lot_no === lotNo,
+    //     );
+
+    //     const futureDues = selectedItem?.future_dues || 0;
+    //     const filteredChitId = selectedItem?.chit_id;
+
+    //     const getTerminationDate = getGroups?.filter(
+    //       (item) =>
+    //         item?.chit_id?.toLowerCase() === filteredChitId?.toLowerCase(),
+    //     );
+    //     const data = Array.isArray(getTerminationDate)
+    //       ? getTerminationDate[0]
+    //       : getTerminationDate;
+
+    //     const formattedTerminationDate =
+    //       data?.termination_date && moment(data.termination_date).isValid()
+    //         ? moment(data.termination_date).format("DD-MM-YYYY")
+    //         : "-";
+
+    //     switch (field) {
+    //       case "pledged_name":
+    //         return {
+    //           ...policy,
+    //           pledged_name: value,
+    //           pledged_future_due: futureDues,
+    //           // termination_date: formattedTerminationDate,
+    //         };
+
+    //       case "full_name":
+    //         return {
+    //           ...policy,
+    //           full_name: value,
+    //           future_dues: futureDues,
+    //           // termination_date: formattedTerminationDate,
+    //         };
+
+    //       case "lot_no":
+    //         return {
+    //           ...policy,
+    //           lot_no: value,
+    //           future_dues: futureDues,
+    //           // termination_date: formattedTerminationDate,
+    //         };
+
+    //       default:
+    //         return { ...policy, [field]: value };
+    //     }
+    //   }),
     // );
+
+    setSuretysetData((prev) =>
+      prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)),
+    );
   };
 
   const handleSuretyupdateChange = (index, field, value) => {
@@ -3468,19 +3551,20 @@ const ApplicationForm = ({
     const selectedItem = filteredList.find((item) => item.lot_no === lotNo);
 
     const futureDues = selectedItem?.future_dues || 0;
-    const filteredChitId = selectedItem?.chit_id;
+    // console.log(index, field, value, "index, field, value",filteredList?.[0]);
+    // const filteredChitId = filteredList?.[0]?.chit_id;
 
-    const getTerminationDate = getGroups?.filter(
-      (item) => item?.chit_id?.toLowerCase() === filteredChitId?.toLowerCase(),
-    );
-    const data = Array.isArray(getTerminationDate)
-      ? getTerminationDate[0]
-      : getTerminationDate;
+    // const getTerminationDate = getGroups?.filter(
+    //   (item) => item?.chit_id?.toLowerCase() === filteredChitId?.toLowerCase(),
+    // );
+    // const data = Array.isArray(getTerminationDate)
+    //   ? getTerminationDate[0]
+    //   : getTerminationDate;
 
-    const formattedTerminationDate =
-      data?.termination_date && moment(data.termination_date).isValid()
-        ? moment(data.termination_date).format("DD-MM-YYYY")
-        : "-";
+    // const formattedTerminationDate =
+    //   data?.termination_date && moment(data.termination_date).isValid()
+    //     ? moment(data.termination_date).format("DD-MM-YYYY")
+    //     : "-";
 
     setFuturedDues(futureDues || 0);
 
@@ -3541,6 +3625,20 @@ const ApplicationForm = ({
           }));
 
           if (field === "pledged_chit_id") {
+            const filteredChitId = value;
+
+            const getTerminationDate = getGroups?.find(
+              (item) =>
+                item?.chit_id?.toLowerCase() === filteredChitId?.toLowerCase(),
+            );
+
+            const formattedTerminationDate =
+              getTerminationDate?.termination_date &&
+              moment(getTerminationDate.termination_date).isValid()
+                ? moment(getTerminationDate.termination_date).format(
+                    "DD-MM-YYYY",
+                  )
+                : "-";
             return {
               ...item,
               pledged_chit_id: value,
@@ -3551,6 +3649,20 @@ const ApplicationForm = ({
           }
 
           if (field === "chit_id") {
+            const filteredChitId = value;
+
+            const getTerminationDate = getGroups?.find(
+              (item) =>
+                item?.chit_id?.toLowerCase() === filteredChitId?.toLowerCase(),
+            );
+
+            const formattedTerminationDate =
+              getTerminationDate?.termination_date &&
+              moment(getTerminationDate.termination_date).isValid()
+                ? moment(getTerminationDate.termination_date).format(
+                    "DD-MM-YYYY",
+                  )
+                : "-";
             return {
               ...item,
               chit_id: value,
@@ -3562,23 +3674,23 @@ const ApplicationForm = ({
           }
         }
 
-        if (field === "pledged_name") {
-          return {
-            ...item,
-            pledged_name: value,
-            pledged_future_due: futureDues || 0,
-            termination_date: formattedTerminationDate,
-          };
-        }
+        // if (field === "pledged_name") {
+        //   return {
+        //     ...item,
+        //     pledged_name: value,
+        //     pledged_future_due: futureDues || 0,
+        //     termination_date: formattedTerminationDate,
+        //   };
+        // }
 
-        if (["lot_no", "full_name"].includes(field)) {
-          return {
-            ...item,
-            [field]: value,
-            future_dues: futureDues || 0,
-            termination_date: formattedTerminationDate,
-          };
-        }
+        // if (["lot_no", "full_name"].includes(field)) {
+        //   return {
+        //     ...item,
+        //     [field]: value,
+        //     future_dues: futureDues || 0,
+        //     termination_date: formattedTerminationDate,
+        //   };
+        // }
 
         return { ...item, [field]: value };
       });
@@ -3656,23 +3768,47 @@ const ApplicationForm = ({
         if (i !== index) return item;
 
         if (field === "pledged_chit_id") {
+          const filteredChitId = value;
+
+          const getTerminationDate = getGroups?.find(
+            (item) =>
+              item?.chit_id?.toLowerCase() === filteredChitId?.toLowerCase(),
+          );
+
+          const formattedTerminationDate =
+            getTerminationDate?.termination_date &&
+            moment(getTerminationDate.termination_date).isValid()
+              ? moment(getTerminationDate.termination_date).format("DD-MM-YYYY")
+              : "-";
           return {
             ...item,
             pledged_chit_id: value,
             pledged_name: "",
             pledged_future_due: "",
-            termination_date: "-",
+            termination_date: formattedTerminationDate,
           };
         }
 
         if (field === "chit_id") {
+          const filteredChitId = value;
+
+          const getTerminationDate = getGroups?.find(
+            (item) =>
+              item?.chit_id?.toLowerCase() === filteredChitId?.toLowerCase(),
+          );
+
+          const formattedTerminationDate =
+            getTerminationDate?.termination_date &&
+            moment(getTerminationDate.termination_date).isValid()
+              ? moment(getTerminationDate.termination_date).format("DD-MM-YYYY")
+              : "-";
           return {
             ...item,
             chit_id: value,
             lot_no: "",
             full_name: "",
             future_dues: "",
-            termination_date: "-",
+            termination_date: formattedTerminationDate,
           };
         }
 
@@ -3680,8 +3816,6 @@ const ApplicationForm = ({
           return {
             ...item,
             pledged_name: value,
-            pledged_future_due: futureDues || 0,
-            termination_date: formattedTerminationDate,
           };
         }
 
@@ -3689,8 +3823,6 @@ const ApplicationForm = ({
           return {
             ...item,
             [field]: value,
-            future_dues: futureDues || 0,
-            termination_date: formattedTerminationDate,
           };
         }
 
@@ -4049,9 +4181,7 @@ const ApplicationForm = ({
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllApplications" }),
         );
-        await dispatch(
-          fetchDynamicResource({ resourceType: "getAllPaidInstallments" }),
-        );
+        await onSaveSuccess?.();
       }
     } catch (e) {
       Helpers.notifyError(e);
@@ -4088,9 +4218,7 @@ const ApplicationForm = ({
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllApplications" }),
         );
-        await dispatch(
-          fetchDynamicResource({ resourceType: "getAllPaidInstallments" }),
-        );
+        await onSaveSuccess?.();
       }
     } catch (e) {
       Helpers.notifyError(e);
@@ -4143,9 +4271,7 @@ const ApplicationForm = ({
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllApplications" }),
         );
-        await dispatch(
-          fetchDynamicResource({ resourceType: "getAllPaidInstallments" }),
-        );
+        await onSaveSuccess?.();
       }
     } catch (e) {
       Helpers.notifyError(e);
@@ -4164,6 +4290,7 @@ const ApplicationForm = ({
     const updatedRejectedData = {
       reject_app: true,
       reject_reason: inputValue,
+      updated_by: role,
     };
     setTriggerRejectedtAlert(false);
     try {
@@ -4486,6 +4613,35 @@ const ApplicationForm = ({
       }
     }
 
+    if (
+      selected === "group_basic_details" &&
+      !editGroupCreation?.commencement_date
+    ) {
+      newErrors.commencement_date = "Commencement Date is required";
+    }
+
+    if (selected === "tax_details") {
+      if (!taxData?.tax_announcement_date) {
+        newErrors.tax_announcement_date = "Tax Announcement Date is required";
+      }
+
+      if (editGroupCreation?.is_group_fee && !taxData?.group_fee_amt) {
+        newErrors.group_fee_amt = "Group Fee is required";
+      }
+
+      if (editGroupCreation?.is_transferfee && !taxData?.transfer_fee_amt) {
+        newErrors.transfer_fee_amt = "Transfer Fee is required";
+      }
+
+      if (editGroupCreation?.is_group_fee && !taxData?.group_gst_amt) {
+        newErrors.group_gst_amt = "GST for Group Fee is required";
+      }
+
+      if (editGroupCreation?.is_transferfee && !taxData?.transfer_gst_amt) {
+        newErrors.transfer_gst_amt = "GST for Transfer is required";
+      }
+    }
+
     fieldsToValidate.forEach((field) => {
       const value = dataToValidate[field];
       if (!value || value.toString().trim() === "") {
@@ -4738,15 +4894,12 @@ const ApplicationForm = ({
 
     if (!isValidation) {
       showValidationErrors(errors);
-      console.log(errors, "errors=-=-=-");
       return;
     }
 
     const requiredDocs = [
       { name: "Aadhar", value: newApplicationForm.aadhar_card },
       { name: "Signature", value: newApplicationForm.signature },
-      { name: "Profile Picture", value: newApplicationForm.personal_photo },
-      { name: "Bank Passbook", value: newApplicationForm.bank_passbook },
       ...(newApplicationForm.is_gst === "yes"
         ? [{ name: "GST Certificate", value: newApplicationForm.gst_doc }]
         : []),
@@ -4877,6 +5030,12 @@ const ApplicationForm = ({
       const updatedErrors = { ...prevErrors };
       delete updatedErrors["commencement_date"];
       return updatedErrors;
+    });
+
+    setErrorMessage((prevErrors) => {
+      const newErrors = { ...prevErrors };
+      delete newErrors["commencement_date"];
+      return newErrors;
     });
 
     getSecondAuctionDate(value);
@@ -5111,8 +5270,6 @@ const ApplicationForm = ({
     const requiredDocs = [
       { name: "Aadhar", value: editApplication.aadhar_card },
       { name: "Signature", value: editApplication.signature },
-      { name: "Profile Picture", value: editApplication.personal_photo },
-      { name: "Bank Passbook", value: editApplication.bank_passbook },
       ...(["yes", true].includes(editApplication?.is_gst)
         ? [{ name: "GST Certificate", value: editApplication.gst_doc }]
         : []),
@@ -5274,27 +5431,6 @@ const ApplicationForm = ({
     }
   }, [editGroupCreation]);
 
-  const validateGroupFields = () => {
-    const errors = [];
-
-    if (!taxData?.tax_announcement_date)
-      errors.push("Tax Announcement Date is required");
-
-    if (editGroupCreation.is_group_fee && !taxData?.group_fee_amt)
-      errors.push("Group Fee is required");
-
-    if (editGroupCreation.is_transferfee && !taxData?.transfer_fee_amt)
-      errors.push("Transfer Fee is required");
-
-    if (editGroupCreation.is_group_fee && !taxData?.group_gst_amt)
-      errors.push("Group GST is required");
-
-    if (editGroupCreation.is_transferfee && !taxData?.transfer_gst_amt)
-      errors.push("Transfer GST is required");
-
-    return errors;
-  };
-
   const updateGroupDetails = async () => {
     if (role === "admin") return;
     const payload = {
@@ -5385,6 +5521,14 @@ const ApplicationForm = ({
     const { name, value } = e.target;
 
     setErrorValidation((prevErrors) => {
+      const updatedErrors = { ...prevErrors };
+      if (value && value.toString().trim() !== "") {
+        delete updatedErrors[name];
+      }
+      return updatedErrors;
+    });
+
+    setErrorMessage((prevErrors) => {
       const updatedErrors = { ...prevErrors };
       if (value && value.toString().trim() !== "") {
         delete updatedErrors[name];
@@ -6480,7 +6624,8 @@ const ApplicationForm = ({
                       value={editGroupCreation?.commencement_date}
                       onChange={handleCommencement}
                     />
-                    {errorValidation?.commencement_date && (
+                    {(errorValidation?.commencement_date ||
+                      ErrorMessage?.commencement_date) && (
                       <span
                         style={{
                           color: "#f3de05",
@@ -6502,7 +6647,8 @@ const ApplicationForm = ({
                       name="termination_date"
                       value={editGroupCreation?.termination_date}
                     />
-                    {errorValidation?.commencement_date && (
+                    {(errorValidation?.commencement_date ||
+                      ErrorMessage?.commencement_date) && (
                       <span
                         style={{
                           color: "#f3de05",
@@ -6575,7 +6721,8 @@ const ApplicationForm = ({
                           : editGroupCreation?.next_auction_date
                       }
                     />
-                    {errorValidation?.commencement_date && (
+                    {(errorValidation?.commencement_date ||
+                      ErrorMessage?.commencement_date) && (
                       <span
                         style={{
                           color: "#f3de05",
@@ -6653,7 +6800,8 @@ const ApplicationForm = ({
                         // minDate={prev}
                         onChange={handleEditTax}
                       />
-                      {errorValidation?.tax_announcement_date && (
+                      {(errorValidation?.tax_announcement_date ||
+                        ErrorMessage?.tax_announcement_date) && (
                         <span
                           style={{
                             color: "#f3de05",
@@ -6679,7 +6827,10 @@ const ApplicationForm = ({
                         value={taxData?.group_fee_amt}
                         number
                         onChange={handleEditTax}
-                        errorMessage={errorValidation.group_fee_amt}
+                        errorMessage={
+                          errorValidation.group_fee_amt ||
+                          ErrorMessage?.group_fee_amt
+                        }
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -6692,7 +6843,10 @@ const ApplicationForm = ({
                         value={taxData?.transfer_fee_amt}
                         number
                         onChange={handleEditTax}
-                        errorMessage={errorValidation.transfer_fee_amt}
+                        errorMessage={
+                          errorValidation.transfer_fee_amt ||
+                          ErrorMessage?.transfer_fee_amt
+                        }
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -6705,7 +6859,10 @@ const ApplicationForm = ({
                         value={taxData?.group_gst_amt}
                         number
                         onChange={handleEditTax}
-                        errorMessage={errorValidation.group_gst_amt}
+                        errorMessage={
+                          errorValidation.group_gst_amt ||
+                          ErrorMessage?.group_gst_amt
+                        }
                       />
                       <p
                         style={{
@@ -6730,7 +6887,10 @@ const ApplicationForm = ({
                         value={taxData?.transfer_gst_amt}
                         number
                         onChange={handleEditTax}
-                        errorMessage={errorValidation.transfer_gst_amt}
+                        errorMessage={
+                          errorValidation.transfer_gst_amt ||
+                          ErrorMessage?.transfer_gst_amt
+                        }
                       />
                       <p
                         style={{
@@ -7848,6 +8008,7 @@ const ApplicationForm = ({
                     heading={paymentTrackHeading}
                     rows={[editApplication[0]]}
                     loading={loadingRedux}
+                    selectedPagination={true}
                   />
                 </Grid>
               )}
@@ -8065,6 +8226,7 @@ const ApplicationForm = ({
                         // onClick={() => onPrint(local.passbookData)}
                         onClick={() =>
                           onPrint(editApplication, {
+                            amount_type: editApplication?.amount_type,
                             type: "installment",
                             roc_no: rocNo.roc_no,
                             branch: rocNo.branch,
@@ -8112,31 +8274,9 @@ const ApplicationForm = ({
                   }}
                 >
                   <Box>
-                    {/* <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        padding: "0.5rem",
-                      }}
-                    >
-                      <TouchButton
-                        text={"Track"}
-                        sx={{ float: "right" }}
-                        onClick={openTransferModal}
-                        touchStyle={{
-                          background: success,
-                          "& .css-6h10dy-MuiButtonBase-root-MuiButton-root:hover":
-                            {
-                              background: "#32a852",
-                            },
-                        }}
-                      />
-                    </div> */}
                     <TableComponent
-                      heading={local.paidHeadings}
-                      rows={local.paidDetails}
-                      selectedPagination
+                      heading={local.installmentDues}
+                      rows={getInstallment}
                       loading={loadingRedux}
                     />
                   </Box>
@@ -8383,16 +8523,15 @@ const ApplicationForm = ({
                             />
                           </Grid>
                           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                            <DropDown
+                            <InputComponent
                               label="Cheque Status"
                               isLabel
-                              data={local.checkStatus}
-                              name="payment_type.cheque_status"
+                              size={"small"}
                               value={
                                 collectionDetails.payment_type?.cheque_status ||
                                 ""
                               }
-                              onChange={handleCollectionChange}
+                              disabled
                             />
                           </Grid>
                         </>
@@ -8575,18 +8714,6 @@ const ApplicationForm = ({
                       >
                         Installment Due Track
                       </h1>
-                      {/* <TouchButton
-                        text={"Payment Processing Fees"}
-                        sx={{ float: "right" }}
-                        onClick={openTransferModal}
-                        touchStyle={{
-                          background: success,
-                          "& .css-6h10dy-MuiButtonBase-root-MuiButton-root:hover":
-                            {
-                              background: "#32a852",
-                            },
-                        }}
-                      /> */}
                     </div>
                     <TableComponent
                       heading={local.installmentDues}
@@ -8808,6 +8935,7 @@ const ApplicationForm = ({
                     heading={paymentTrackHeading}
                     rows={[editApplication?.[0]] || []}
                     loading={loadingRedux}
+                    selectedPagination
                   />
                 </Grid>
               )}
@@ -9380,7 +9508,7 @@ const ApplicationForm = ({
                                     isSearch
                                     label={"Pledged Chit ID"}
                                     size={"small"}
-                                    data={getAllChits}
+                                    data={otherChits}
                                     name={"pledged_chit_id"}
                                     value={guaranty?.pledged_chit_id}
                                     onChange={(e) => {
@@ -9425,10 +9553,9 @@ const ApplicationForm = ({
                                     label={"Future Dues"}
                                     size={"small"}
                                     name={"pledged_future_due"}
-                                    value={
-                                      SuretysetData[index]
-                                        ?.pledged_future_due || 0
-                                    }
+                                    value={Number(
+                                      SuretysetData[index]?.pledged_future_due,
+                                    )}
                                     onChange={(e) =>
                                       handleSuretysetChange(
                                         index,
@@ -9437,7 +9564,11 @@ const ApplicationForm = ({
                                       )
                                     }
                                     number
-                                    disabled
+                                    errorMessage={
+                                      errorValidation[
+                                        `property_security_value.property_charges.${index}.pledged_future_due`
+                                      ]
+                                    }
                                   />
                                 </Grid>
                               </Grid>
@@ -9846,7 +9977,7 @@ const ApplicationForm = ({
                           </h1>
                         </Grid>
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <InputComponent
+                          {/* <InputComponent
                             isLabel
                             label={"Chit Id"}
                             name={"chit_id"}
@@ -9858,10 +9989,27 @@ const ApplicationForm = ({
                                 "chit_undertaking_value.non_prized_chit.chit_id"
                               ]
                             }
+                          /> */}
+                          <DropDown
+                            isLabel
+                            label={"Chit Id"}
+                            data={otherChits}
+                            name={"chit_id"}
+                            value={finalPaymentSurety?.chit_id}
+                            onChange={handleFinalSurety}
+                            isSearch
+                            onScroll={handleScroll}
+                            loading={loading}
+                            itemsToShow={itemsToShow}
+                            error={
+                              errorValidation[
+                                "chit_undertaking_value.non_prized_chit.chit_id"
+                              ]
+                            }
                           />
                         </Grid>
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <InputComponent
+                          {/* <InputComponent
                             isLabel
                             label={"Full Name"}
                             name={"full_name"}
@@ -9873,32 +10021,36 @@ const ApplicationForm = ({
                                 "chit_undertaking_value.non_prized_chit.full_name"
                               ]
                             }
+                          /> */}
+                          <DropDown
+                            isLabel
+                            label={"Full Name"}
+                            data={applicantOptions}
+                            name={"full_name"}
+                            value={finalPaymentSurety?.full_name}
+                            onChange={handleFinalSurety}
+                            isSearch
+                            error={
+                              errorValidation[
+                                "chit_undertaking_value.non_prized_chit.full_name"
+                              ]
+                            }
                           />
                         </Grid>
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <DateComponent
                             label={"Termination Date"}
                             name={"termination_date"}
-                            value={finalPaymentSurety?.termination_date}
-                            onChange={handleFinalSurety}
+                            value={
+                              finalPaymentSurety?.termination_date
+                                ? moment(
+                                    finalPaymentSurety.termination_date,
+                                    "DD-MM-YYYY",
+                                  ).format("YYYY-MM-DD")
+                                : ""
+                            }
+                            disabled
                           />
-                          {errorValidation[
-                            `chit_undertaking_value.non_prized_chit.termination_date`
-                          ] && (
-                            <span
-                              style={{
-                                color: "#f3de05",
-                                margin: 0,
-                                letterSpacing: 1.5,
-                                fontSize: 10,
-                                fontWeight: 600,
-                                fontFamily: "Garet",
-                                lineHeight: 1,
-                              }}
-                            >
-                              Termination Date is Required *
-                            </span>
-                          )}
                         </Grid>
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <InputComponent
@@ -10014,7 +10166,7 @@ const ApplicationForm = ({
                               <DropDown
                                 isLabel
                                 label={"Chit Id"}
-                                data={getAllChits}
+                                data={otherChits}
                                 value={guaranty?.chit_id}
                                 onChange={(e) => {
                                   handleSuretysetChange(
@@ -10056,18 +10208,17 @@ const ApplicationForm = ({
                               />
                             </Grid>
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <InputComponent
-                                isLabel
+                              <DateComponent
                                 label={"Termination Date"}
-                                size={"small"}
-                                value={SuretysetData[index]?.termination_date}
-                                onChange={(e) => {
-                                  handleSuretysetChange(
-                                    index,
-                                    "termination_date",
-                                    e.target.value,
-                                  );
-                                }}
+                                name={"termination_date"}
+                                value={
+                                  SuretysetData[index]?.termination_date
+                                    ? moment(
+                                        SuretysetData[index]?.termination_date,
+                                        "DD-MM-YYYY",
+                                      ).format("YYYY-MM-DD")
+                                    : ""
+                                }
                                 disabled
                               />
                             </Grid>
@@ -10076,7 +10227,9 @@ const ApplicationForm = ({
                                 isLabel
                                 label={"Future Dues"}
                                 size={"small"}
-                                value={SuretysetData[index]?.future_dues || 0}
+                                value={Number(
+                                  SuretysetData[index]?.future_dues,
+                                )}
                                 onChange={(e) =>
                                   handleSuretysetChange(
                                     index,
@@ -10084,7 +10237,7 @@ const ApplicationForm = ({
                                     e.target.value,
                                   )
                                 }
-                                disabled
+                                // disabled
                               />
                             </Grid>
                           </Grid>
@@ -10188,25 +10341,18 @@ const ApplicationForm = ({
                               />
                             </Grid>
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <InputComponent
-                                isLabel
+                              <DateComponent
                                 label={"Termination Date"}
                                 name={"termination_date"}
-                                size={"small"}
-                                value={SuretysetData[index]?.termination_date}
-                                onChange={(e) => {
-                                  handleSuretysetChange(
-                                    index,
-                                    "termination_date",
-                                    e.target.value,
-                                  );
-                                }}
+                                value={
+                                  SuretysetData[index]?.termination_date
+                                    ? moment(
+                                        SuretysetData[index]?.termination_date,
+                                        "DD-MM-YYYY",
+                                      ).format("YYYY-MM-DD")
+                                    : ""
+                                }
                                 disabled
-                                // errorMessage={
-                                //   errorValidation[
-                                //     `full_settlement_value.diminution_values.${index}.termination_date`
-                                //   ]
-                                // }
                               />
                             </Grid>
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -10236,7 +10382,9 @@ const ApplicationForm = ({
                                 isLabel
                                 label={"Future Dues"}
                                 size={"small"}
-                                value={SuretysetData[index]?.future_dues || 0}
+                                value={Number(
+                                  SuretysetData[index]?.future_dues,
+                                )}
                                 onChange={(e) =>
                                   handleSuretysetChange(
                                     index,
@@ -10244,7 +10392,6 @@ const ApplicationForm = ({
                                     e.target.value,
                                   )
                                 }
-                                disabled
                               />
                             </Grid>
                           </Grid>
@@ -10315,7 +10462,7 @@ const ApplicationForm = ({
                                 isSearch
                                 label={"Chit ID"}
                                 size={"small"}
-                                data={getAllChits}
+                                data={otherChits}
                                 name={"chit_id"}
                                 value={guaranty?.chit_id}
                                 onChange={(e) => {
@@ -10355,25 +10502,18 @@ const ApplicationForm = ({
                               />
                             </Grid>
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <InputComponent
-                                isLabel
+                              <DateComponent
                                 label={"Termination Date"}
                                 name={"termination_date"}
-                                value={SuretysetData[index]?.termination_date}
-                                size={"small"}
-                                onChange={(e) => {
-                                  handleSuretysetChange(
-                                    index,
-                                    "termination_date",
-                                    e.target.value,
-                                  );
-                                }}
+                                value={
+                                  SuretysetData[index]?.termination_date
+                                    ? moment(
+                                        SuretysetData[index]?.termination_date,
+                                        "DD-MM-YYYY",
+                                      ).format("YYYY-MM-DD")
+                                    : ""
+                                }
                                 disabled
-                                // errorMessage={
-                                //   errorValidation[
-                                //     `continuous_property_value.charges_datas.${index}.termination_date`
-                                //   ]
-                                // }
                               />
                             </Grid>
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -10382,7 +10522,9 @@ const ApplicationForm = ({
                                 label={"Future Dues"}
                                 size={"small"}
                                 name={"future_dues"}
-                                value={SuretysetData[index]?.future_dues || 0}
+                                value={Number(
+                                  SuretysetData[index]?.future_dues,
+                                )}
                                 onChange={(e) =>
                                   handleSuretysetChange(
                                     index,
@@ -10391,7 +10533,11 @@ const ApplicationForm = ({
                                   )
                                 }
                                 number
-                                disabled
+                                error={
+                                  errorValidation[
+                                    `continuous_property_value.charges_datas.${index}.future_dues`
+                                  ]
+                                }
                               />
                             </Grid>
                             <Grid
@@ -10633,7 +10779,7 @@ const ApplicationForm = ({
                           name={"chit_id"}
                           value={finalPaymentSurety?.chit_id}
                           size={"small"}
-                          data={getAllChits}
+                          data={otherChits}
                           onChange={handleFinalSurety}
                           error={
                             errorValidation[`final_settlement_value.chit_id`]
@@ -10676,17 +10822,25 @@ const ApplicationForm = ({
                           name={"future_dues"}
                           value={Number(finalPaymentSurety?.future_dues)}
                           onChange={handleFinalSurety}
-                          disabled
+                          errorMessage={
+                            errorValidation[
+                              `final_settlement_value.future_dues`
+                            ]
+                          }
                         />
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
+                        <DateComponent
                           label={"Termination Date"}
-                          size={"small"}
                           name={"termination_date"}
-                          value={finalPaymentSurety?.termination_date}
-                          onChange={handleFinalSurety}
+                          value={
+                            finalPaymentSurety?.termination_date
+                              ? moment(
+                                  finalPaymentSurety?.termination_date,
+                                  "DD-MM-YYYY",
+                                ).format("YYYY-MM-DD")
+                              : ""
+                          }
                           disabled
                         />
                       </Grid>
@@ -10755,7 +10909,7 @@ const ApplicationForm = ({
                               name={"other_chit_id"}
                               value={finalPaymentSurety?.other_chit_id}
                               size={"small"}
-                              data={getAllChits}
+                              data={otherChits}
                               onChange={handleFinalSurety}
                               error={
                                 errorValidation[
@@ -11897,7 +12051,7 @@ const ApplicationForm = ({
                                     isSearch
                                     label="Pledged Chit ID"
                                     size="small"
-                                    data={getAllChits}
+                                    data={otherChits}
                                     name="pledged_chit_id"
                                     value={guaranty?.pledged_chit_id}
                                     onChange={(e) =>
@@ -11932,10 +12086,10 @@ const ApplicationForm = ({
                                     label="Future Dues"
                                     size="small"
                                     name="pledged_future_due"
-                                    value={
+                                    value={Number(
                                       finalSuretySetdata?.[index]
-                                        ?.pledged_future_due || 0
-                                    }
+                                        ?.pledged_future_due,
+                                    )}
                                     onChange={(e) =>
                                       handleSuretyupdateChange(
                                         index,
@@ -11943,7 +12097,6 @@ const ApplicationForm = ({
                                         e.target.value,
                                       )
                                     }
-                                    disabled
                                   />
                                 </Grid>
                               </Grid>
@@ -12386,7 +12539,7 @@ const ApplicationForm = ({
                           </h1>
                         </Grid>
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <InputComponent
+                          {/* <InputComponent
                             isLabel
                             label={"Chit Id"}
                             name={"chit_id"}
@@ -12398,10 +12551,28 @@ const ApplicationForm = ({
                             }
                             size={"small"}
                             disabled
+                          /> */}
+                          <DropDown
+                            isLabel
+                            label={"Chit Id"}
+                            data={otherChits}
+                            name={"chit_id"}
+                            value={
+                              JSON.parse(
+                                finalSuretyDetails?.chit_undertaking_value ||
+                                  "{}",
+                              )?.non_prized_chit?.chit_id || ""
+                            }
+                            onChange={handleChangeFinalSurety}
+                            isSearch
+                            onScroll={handleScroll}
+                            loading={loading}
+                            itemsToShow={itemsToShow}
                           />
                         </Grid>
+
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <InputComponent
+                          {/* <InputComponent
                             isLabel
                             label={"Full Name"}
                             name={"full_name"}
@@ -12413,6 +12584,20 @@ const ApplicationForm = ({
                             }
                             size={"small"}
                             disabled
+                          /> */}
+                          <DropDown
+                            isLabel
+                            isSearch
+                            label={"Full Name"}
+                            data={filteredChitUndertake}
+                            name={"full_name"}
+                            value={
+                              JSON.parse(
+                                finalSuretyDetails?.chit_undertaking_value ||
+                                  "{}",
+                              )?.non_prized_chit?.full_name || ""
+                            }
+                            onChange={handleChangeFinalSurety}
                           />
                         </Grid>
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -12423,9 +12608,17 @@ const ApplicationForm = ({
                               JSON.parse(
                                 finalSuretyDetails?.chit_undertaking_value ||
                                   "{}",
-                              ).non_prized_chit?.termination_date || ""
+                              ).non_prized_chit?.termination_date
+                                ? moment(
+                                    JSON.parse(
+                                      finalSuretyDetails?.chit_undertaking_value ||
+                                        "{}",
+                                    ).non_prized_chit?.termination_date,
+                                    "DD-MM-YYYY",
+                                  ).format("YYYY-MM-DD")
+                                : ""
                             }
-                            onChange={handleChangeFinalSurety}
+                            disabled
                           />
                         </Grid>
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -12551,7 +12744,7 @@ const ApplicationForm = ({
                                 isLabel
                                 isSearch
                                 label={"Chit Id"}
-                                data={getAllChits}
+                                data={otherChits}
                                 value={guaranty?.chit_id}
                                 onChange={(e) => {
                                   handleSuretyupdateChange(
@@ -12582,20 +12775,17 @@ const ApplicationForm = ({
                               />
                             </Grid>
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <InputComponent
-                                isLabel
+                              <DateComponent
                                 label={"Termination Date"}
-                                size={"small"}
                                 name={"termination_date"}
                                 value={
                                   finalSuretySetdata[index]?.termination_date
-                                }
-                                onChange={(e) =>
-                                  handleSuretyupdateChange(
-                                    index,
-                                    "termination_date",
-                                    e.target.value,
-                                  )
+                                    ? moment(
+                                        finalSuretySetdata[index]
+                                          ?.termination_date,
+                                        "DD-MM-YYYY",
+                                      ).format("YYYY-MM-DD")
+                                    : ""
                                 }
                                 disabled
                               />
@@ -12605,9 +12795,9 @@ const ApplicationForm = ({
                                 isLabel
                                 label={"Future Dues"}
                                 size={"small"}
-                                value={
-                                  finalSuretySetdata[index]?.future_dues || 0
-                                }
+                                value={Number(
+                                  finalSuretySetdata[index]?.future_dues,
+                                )}
                                 onChange={(e) =>
                                   handleSuretyupdateChange(
                                     index,
@@ -12615,7 +12805,7 @@ const ApplicationForm = ({
                                     e.target.value,
                                   )
                                 }
-                                disabled
+                                // disabled
                               />
                             </Grid>
                           </Grid>
@@ -12727,20 +12917,17 @@ const ApplicationForm = ({
                               />
                             </Grid>
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <InputComponent
-                                isLabel
+                              <DateComponent
                                 label={"Termination Date"}
-                                size={"small"}
                                 name={"termination_date"}
                                 value={
                                   finalSuretySetdata[index]?.termination_date
-                                }
-                                onChange={(e) =>
-                                  handleSuretyupdateChange(
-                                    index,
-                                    "termination_date",
-                                    e.target.value,
-                                  )
+                                    ? moment(
+                                        finalSuretySetdata[index]
+                                          ?.termination_date,
+                                        "DD-MM-YYYY",
+                                      ).format("YYYY-MM-DD")
+                                    : ""
                                 }
                                 disabled
                               />
@@ -12767,9 +12954,9 @@ const ApplicationForm = ({
                                 isLabel
                                 label={"Future Dues"}
                                 size={"small"}
-                                value={
-                                  finalSuretySetdata[index]?.future_dues || 0
-                                }
+                                value={Number(
+                                  finalSuretySetdata[index]?.future_dues,
+                                )}
                                 onChange={(e) =>
                                   handleSuretyupdateChange(
                                     index,
@@ -12777,7 +12964,6 @@ const ApplicationForm = ({
                                     e.target.value,
                                   )
                                 }
-                                disabled
                               />
                             </Grid>
                           </Grid>
@@ -12832,7 +13018,7 @@ const ApplicationForm = ({
                             )?.chit_id || ""
                           }
                           size={"small"}
-                          data={getAllChits}
+                          data={otherChits}
                           onChange={handleChangeFinalSurety}
                         />
                       </Grid>
@@ -12881,22 +13067,26 @@ const ApplicationForm = ({
                             )?.future_dues || "0"
                           }
                           onChange={handleChangeFinalSurety}
-                          disabled
                         />
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                        <InputComponent
-                          isLabel
+                        <DateComponent
                           label={"Termination Date"}
-                          name="termination_date"
+                          name={"termination_date"}
                           value={
                             JSON.parse(
                               finalSuretyDetails?.final_settlement_value ||
                                 "{}",
-                            )?.termination_date || "-"
+                            )?.termination_date
+                              ? moment(
+                                  JSON.parse(
+                                    finalSuretyDetails?.final_settlement_value ||
+                                      "{}",
+                                  )?.termination_date,
+                                  "DD-MM-YYYY",
+                                ).format("YYYY-MM-DD")
+                              : ""
                           }
-                          onChange={handleChangeFinalSurety}
-                          size={"small"}
                           disabled
                         />
                       </Grid>
@@ -13059,6 +13249,21 @@ const ApplicationForm = ({
                           number
                         />
                       </Grid>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <InputComponent
+                          isLabel
+                          label="Property Holder"
+                          size="small"
+                          name="property_holder"
+                          value={
+                            JSON.parse(
+                              finalSuretyDetails?.continuous_property_value ||
+                                "{}",
+                            )?.property_holder || ""
+                          }
+                          onChange={handleChangeFinalSurety}
+                        />
+                      </Grid>
                       <Grid container pl={2} pt={2} spacing={2}>
                         {finalSuretySetdata.map((guaranty, index) => (
                           <Grid
@@ -13127,21 +13332,18 @@ const ApplicationForm = ({
                               />
                             </Grid>
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              <InputComponent
-                                isLabel
+                              <DateComponent
                                 label={"Termination Date"}
                                 name={"termination_date"}
                                 value={
                                   finalSuretySetdata[index]?.termination_date
+                                    ? moment(
+                                        finalSuretySetdata[index]
+                                          ?.termination_date,
+                                        "DD-MM-YYYY",
+                                      ).format("YYYY-MM-DD")
+                                    : ""
                                 }
-                                size={"small"}
-                                onChange={(e) => {
-                                  handleSuretyupdateChange(
-                                    index,
-                                    "termination_date",
-                                    e.target.value,
-                                  );
-                                }}
                                 disabled
                               />
                             </Grid>
@@ -13151,7 +13353,9 @@ const ApplicationForm = ({
                                 label={"Future Dues"}
                                 size={"small"}
                                 name={"future_dues"}
-                                value={SuretysetData[index]?.future_dues || 0}
+                                value={Number(
+                                  finalSuretySetdata[index]?.future_dues,
+                                )}
                                 onChange={(e) => {
                                   handleSuretyupdateChange(
                                     index,
@@ -13159,7 +13363,6 @@ const ApplicationForm = ({
                                     e.target.value,
                                   );
                                 }}
-                                disabled
                               />
                             </Grid>
                             <Grid
@@ -14782,7 +14985,7 @@ const ApplicationForm = ({
                       {pathname !== "/hr" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <InputComponent
-                            label={"Monthly Income"}
+                            label={incomeLabel}
                             isLabel
                             size={"small"}
                             value={newApplicationForm.monthly_income}
@@ -16133,7 +16336,7 @@ const ApplicationForm = ({
                       {pathname !== "/hr/employeelist" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <InputComponent
-                            label={"Monthly Income"}
+                            label={incomeLabel}
                             isLabel
                             size={"small"}
                             value={Helpers.priceFormate(
@@ -16459,20 +16662,6 @@ const ApplicationForm = ({
                                   ? "yes"
                                   : "no",
                               )}
-                              disabled
-                            />
-                          </Grid>
-                          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                            <InputComponent
-                              isLabel
-                              label={"FirstIns Paid"}
-                              size={"small"}
-                              name={"is_first_ins_paid"}
-                              value={
-                                editApplication?.is_first_ins_paid
-                                  ? "Yes"
-                                  : "No"
-                              }
                               disabled
                             />
                           </Grid>
@@ -17205,7 +17394,7 @@ const ApplicationForm = ({
                             }}
                           >
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              {/* <DropDown
+                              <DropDown
                                 isLabel
                                 label={"Chit Id"}
                                 data={getAllChits}
@@ -17219,8 +17408,8 @@ const ApplicationForm = ({
                                 onScroll={handleScroll}
                                 loading={loading}
                                 itemsToShow={itemsToShow}
-                              /> */}
-                              <InputComponent
+                              />
+                              {/* <InputComponent
                                 isLabel
                                 label={"Chit Id"}
                                 size={"small"}
@@ -17228,10 +17417,10 @@ const ApplicationForm = ({
                                 value={editApplication?.surety_chit_id}
                                 onChange={handleSuretyChange}
                                 errorMessage={errorValidation.surety_chit_id}
-                              />
+                              /> */}
                             </Grid>
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                              {/* <DropDown
+                              <DropDown
                                 isLabel
                                 label={"Lot No"}
                                 data={applicantOptions}
@@ -17242,8 +17431,8 @@ const ApplicationForm = ({
                                 errorTextColor={"#f3de05"}
                                 onChange={handleSuretyChange}
                                 isSearch
-                              /> */}
-                              <InputComponent
+                              />
+                              {/* <InputComponent
                                 isLabel
                                 label={"Lot No"}
                                 size={"small"}
@@ -17251,7 +17440,7 @@ const ApplicationForm = ({
                                 value={editApplication?.surety_lot_no}
                                 onChange={handleSuretyChange}
                                 errorMessage={errorValidation.surety_lot_no}
-                              />
+                              /> */}
                             </Grid>
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                               <InputComponent
@@ -17267,7 +17456,7 @@ const ApplicationForm = ({
                                 }
                                 errorTextColor={"#f3de05"}
                                 onChange={handleSuretyChange}
-                                number
+                                // disabled
                               />
                             </Grid>
                           </Grid>

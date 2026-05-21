@@ -175,8 +175,8 @@ const Application = () => {
   );
 
   const [currentPage, setCurrentPage] = useState(1);
-  const [currentRowPage, setCurrentRowPage] = useState(5);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [currentRowPage, setCurrentRowPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const loadingRedux = useSelector((state) => state.resource.loading);
   const dispatch = useDispatch();
   const [selectedDate, setSelectedDate] = useState("");
@@ -337,7 +337,6 @@ const Application = () => {
 
   const handleAll = (e) => {
     const chitId = e.target.value;
-
     if (selected === 0) {
       setFilterState((prevState) => ({
         ...prevState,
@@ -353,13 +352,19 @@ const Application = () => {
         ...prevState,
         filteredall: chitId,
       }));
-    } else if (selected === 6) {
+    } else if (selected === 5) {
       setSuretyState((prevState) => ({
         ...prevState,
         filteredall: chitId,
       }));
     }
   };
+
+  function removeId(str) {
+    return str.match(/\(([^)]+)\)/)?.[1];
+  }
+
+  const removeName = (str) => str?.split("(")[0]?.trim();
 
   const handleStatusfilter = (e) => {
     const status = e.target.value;
@@ -393,7 +398,7 @@ const Application = () => {
   }, [rowsPerPage, currentPage]);
 
   useEffect(() => {
-    setRowsPerPage(5);
+    setRowsPerPage(10);
     setCurrentPage(1);
   }, [selected]);
 
@@ -402,26 +407,69 @@ const Application = () => {
     if (selected === 0) {
       setFilterState((prevState) => ({
         ...prevState,
-        searchFilter: searchValue.toLowerCase(),
+        searchFilter: removeName(searchValue.toUpperCase()),
       }));
     } else if (selected === 3) {
       setRemovalState((prevState) => ({
         ...prevState,
-        searchFilter: searchValue.toLowerCase(),
+        searchFilter: removeId(searchValue.toLowerCase()),
       }));
     } else if (selected === 4) {
       setRejectState((prevState) => ({
         ...prevState,
-        searchFilter: searchValue.toLowerCase(),
+        searchFilter: removeId(searchValue.toLowerCase()),
       }));
     } else if (selected === 5) {
       setSuretyState((prevState) => ({
         ...prevState,
-        searchFilter: searchValue.toLowerCase(),
+        searchFilter: removeId(searchValue.toLowerCase()),
       }));
     }
   };
 
+  const selectedChitId =
+    selected === 0
+      ? filterState.filteredall
+      : selected === 3
+        ? removalState.filteredall
+        : selected === 4
+          ? rejectState.filteredall
+          : selected === 5
+            ? suretyState.filteredall
+            : "";
+
+  const lotList = applications
+    ?.filter((item) => {
+      if (item.chit_id !== selectedChitId) return false;
+
+      if (selected === 0) {
+        return ![
+          "Application Removed",
+          "Application Transfered",
+          "Application Rejected",
+          "Application Reconsider",
+        ].includes(item.app_status);
+      }
+
+      if (selected === 3) {
+        return ["Application Removed"].includes(item.app_status);
+      }
+
+      if (selected === 4) {
+        return ["Application Rejected"].includes(item.app_status);
+      }
+
+      if (selected === 5) {
+        return ["Application Reconsider"].includes(item.app_status);
+      }
+
+      return true;
+    })
+    ?.map((item, index) => ({
+      id: index + 1,
+      name: `${item.lot_no} (${item.full_name})`,
+    }));
+    
   const handleTransferApproved = async (id) => {
     const PostData = {
       updated_by: role,
@@ -472,7 +520,7 @@ const Application = () => {
       : true;
 
     const filterdName = filterState.searchFilter
-      ? e.full_name?.toLowerCase().includes(filterState.searchFilter)
+      ? e.lot_no?.toUpperCase().includes(filterState.searchFilter)
       : true;
 
     return chitIdMatch && filterdName;
@@ -512,7 +560,7 @@ const Application = () => {
       ? e.chit_id
           ?.toLowerCase()
           .includes(removalState.filteredall.toLowerCase())
-      : true;    
+      : true;
     const filteredName = removalState.searchFilter
       ? e.full_name
           ?.toLowerCase()
@@ -1017,10 +1065,12 @@ const Application = () => {
                         />
                       </Grid>
                       <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                        <SearchComponent
+                        <DropDown
                           isLabel
-                          labelSearch={"Member Name"}
-                          placeholder="Search User"
+                          isSearch
+                          label={"Member Name"}
+                          data={lotList}
+                          placeholder="Search Lot No"
                           value={filterState.searchFilter}
                           onChange={handleSearch}
                         />
@@ -1242,10 +1292,18 @@ const Application = () => {
                       />
                     </Grid>
                     <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                      <SearchComponent
+                      {/* <SearchComponent
                         isLabel
                         labelSearch={"Member Name"}
                         placeholder="Search User"
+                        value={removalState.searchFilter}
+                        onChange={handleSearch}
+                      /> */}
+                      <DropDown
+                        isLabel
+                        label={"Member Name"}
+                        data={lotList}
+                        placeholder="Search Lot No"
                         value={removalState.searchFilter}
                         onChange={handleSearch}
                       />
@@ -1326,11 +1384,19 @@ const Application = () => {
                       />
                     </Grid>
                     <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                      <SearchComponent
+                      {/* <SearchComponent
                         isLabel
                         labelSearch={"Member Name"}
                         placeholder="Search User"
                         value={rejectState.searchFilter}
+                        onChange={handleSearch}
+                      /> */}
+                      <DropDown
+                        isLabel
+                        label={"Member Name"}
+                        data={lotList}
+                        placeholder="Search Lot No"
+                        value={removalState.searchFilter}
                         onChange={handleSearch}
                       />
                     </Grid>
@@ -1380,12 +1446,24 @@ const Application = () => {
                         gap: "1rem",
                       }}
                     >
+                       <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                      <DropDown
+                        isLabel
+                        label="Chit Id"
+                        isSearch
+                        data={chitIds}
+                        name={"chit_id"}
+                        value={suretyState.filteredall}
+                        onChange={handleAll}
+                      />
+                    </Grid>
                       <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                        <SearchComponent
+                        <DropDown
                           isLabel
-                          labelSearch={"Member Name"}
-                          placeholder="Search User"
-                          value={suretyState.searchFilter}
+                          label={"Member Name"}
+                          data={lotList}
+                          placeholder="Search Lot No"
+                          value={removalState.searchFilter}
                           onChange={handleSearch}
                         />
                       </Grid>

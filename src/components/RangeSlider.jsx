@@ -171,32 +171,37 @@ export default function RangeSlider({
                   padding: 0.9,
                   marginTop: "10px",
                   marginLeft: "4px",
-                  color: "#fff",
+                  fontFamily: "Garet",
+                  "& .MuiInputBase-input": {
+                    color: "#fff",
+                  },
                   "& fieldset": {
                     border: "none",
                   },
                 },
-                "& .css-1n4twyu-MuiInputBase-input-MuiOutlinedInput-input": {
+                "& .MuiInputBase-input::placeholder": {
                   fontFamily: "Garet",
+                  fontSize: "14px",
                 },
                 "& .MuiInputLabel-root": {
                   color: "#fff",
                 },
-                ".css-1jy569b-MuiFormLabel-root-MuiInputLabel-root": {
-                  position: "absolute",
-                  left: "-10px",
-                  top: "10px",
-                  fontSize: "14px",
-                  fontWeight: "500",
+
+                "& .MuiInputLabel-root.Mui-focused": {
+                  color: "#fff",
+                },
+                "& .css-1n4twyu-MuiInputBase-input-MuiOutlinedInput-input": {
                   fontFamily: "Garet",
                 },
-                "& .css-1ald77x": {
+
+                "& .css-1jy569b-MuiFormLabel-root-MuiInputLabel-root": {
                   position: "absolute",
                   left: "-10px",
                   top: "10px",
                   fontSize: "14px",
                   fontWeight: "500",
                   fontFamily: "Garet",
+                  color: "#FFF",
                 },
                 "& .css-1ald77x": {
                   position: "absolute",

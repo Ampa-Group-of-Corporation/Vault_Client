@@ -49,40 +49,82 @@ const AccountingTable = ({
   loading = false,
   showValidation,
   setShowValidation,
+  validationType = "all",
+  btnShow,
 }) => {
-  const isFieldInvalid = (row, col) => {
-    if (!showValidation) return false;
-    if (!col.required) return false;
-    const value = row[col.field];
-    if (col.type === "document") {
-      return !value || (Array.isArray(value) && value.length === 0);
-    }
-    return value === undefined || value === null || value === "";
-  };
 
-  const validateRows = () => {
-    return rows.every((row) => {
-      return columns.every((col) => {
-        // skip non-required fields
-        if (!col.required) return true;
-        const value = row[col.field];
-        if (col.type === "document") {
-          return value && (!Array.isArray(value) || value.length > 0);
-        }
-        return value !== undefined && value !== null && value !== "";
-      });
-    });
-  };
-
-  const isRowInvalid = (row) => {
+  const isRowFilled = (row) => {
     return columns.some((col) => {
       if (!col.required) return false;
       const value = row[col.field];
       if (col.type === "document") {
-        return !value || (Array.isArray(value) && value.length === 0);
+        return value && (!Array.isArray(value) || value.length > 0);
       }
-      return value === undefined || value === null || value === "";
+      return value !== undefined && value !== null && value !== "";
     });
+  };
+
+  const isRowComplete = (row) => {
+    return columns.every((col) => {
+      if (!col.required) return true;
+      const value = row[col.field];
+      if (col.type === "document") {
+        return value && (!Array.isArray(value) || value.length > 0);
+      }
+      return value !== undefined && value !== null && value !== "";
+    });
+  };
+
+  const validateRows = () => {
+    if (validationType === "single") {
+      const startedRows = rows.filter((row) => isRowFilled(row));
+      if (startedRows.length === 0) {
+        return {
+          valid: false,
+          message: "Please fill all required fields in at least one row.",
+        };
+      }
+      const incompleteRow = startedRows.find((row) => !isRowComplete(row));
+
+      if (incompleteRow) {
+        return {
+          valid: false,
+          message: "Select row must have all required fields filled.",
+        };
+      }
+
+      return {
+        valid: true,
+      };
+    }
+    const invalidRow = rows.find((row) => !isRowComplete(row));
+
+    if (invalidRow) {
+      return {
+        valid: false,
+        message: "Please fill all required fields in all rows.",
+      };
+    }
+    return {
+      valid: true,
+    };
+  };
+
+  const isFieldInvalid = (row, col) => {
+    if (!showValidation) return false;
+    if (!col.required) return false;
+
+    const value = row[col.field];
+
+    if (validationType === "single") {
+      const filled = isRowFilled(row);
+      if (!filled) return false;
+    }
+
+    if (col.type === "document") {
+      return !value || (Array.isArray(value) && value.length === 0);
+    }
+    return value === undefined || value === null || value === "";
   };
 
   const totals = React.useMemo(() => {
@@ -537,9 +579,9 @@ const AccountingTable = ({
                   text="Save"
                   onClick={() => {
                     setShowValidation(true);
-                    const isValid = validateRows();
-                    if (!isValid) {
-                      toast.info("All row must have all fields filled");
+                    const validation = validateRows();
+                    if (!validation.valid) {
+                      toast.info(validation.message);
                       return;
                     }
                     handleSave();

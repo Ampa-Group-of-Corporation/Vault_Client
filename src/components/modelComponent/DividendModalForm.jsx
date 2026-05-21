@@ -119,14 +119,14 @@ const DividendModalForm = ({
                   lineHeight: 1,
                 }}
               >
-                Divident Grant Date is Required *
+                Dividend Grant Date is Required *
               </span>
             )}
           </Grid>
           {!selectedData?.dividend_doc && (
             <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
               <FileUpload
-                labels={["Divident Document"]}
+                labels={["Dividend Document"]}
                 data={selectedData?.dividend_doc || values?.dividend_doc}
                 onFileChange={onFileChange}
                 errorText={errors?.dividend_doc}

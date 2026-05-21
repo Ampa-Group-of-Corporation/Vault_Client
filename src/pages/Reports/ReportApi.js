@@ -1682,16 +1682,15 @@ class ReportAPI {
     }
   }
   static async generatePassbookReport(formData, exportType) {
-
     const full_name = formData.lot_no.match(/\((.*?)\)/)?.[1] || "";
     const lot_no = formData.lot_no.split(" - ")[0];
-    
+
     try {
       const baseUrl = getApiBaseUrl();
       const params = new URLSearchParams({
         lot_no: lot_no,
         chit_id: formData.chit_id,
-        full_name:full_name
+        full_name: full_name,
       });
 
       const url = `${baseUrl}/chitStatementReport?${params.toString()}`;
@@ -1699,12 +1698,14 @@ class ReportAPI {
       const response = await fetch(url);
 
       if (!response.ok) {
+        const errorData = await response.json();
         return {
           success: false,
-          error: `Server error: ${response.status} ${response.statusText}`,
+          error:
+            errorData?.message ||
+            `Server error: ${response.status} ${response.statusText}`,
         };
       }
-
       const json = await response.json();
 
       // Check if data exists
@@ -1785,9 +1786,12 @@ class ReportAPI {
 
       const response = await fetch(url);
       if (!response.ok) {
+        const errorData = await response.json();
         return {
           success: false,
-          error: `Server error: ${response.status} ${response.statusText}`,
+          error:
+            errorData?.message ||
+            `Server error: ${response.status} ${response.statusText}`,
         };
       }
 
@@ -1865,7 +1869,7 @@ class ReportAPI {
                 sorted.length > 1
                   ? `${first.ins_no}-${last.ins_no}` // ✅ 1-9 format
                   : `${last.ins_no}`,
-              date: maxInsNoRow.date, // ✅ 
+              date: maxInsNoRow.date, // ✅
               ins_due: last.total || last.ins_due, // ✅ last row total
               total: last.total || last.ins_due,
             });
@@ -1921,7 +1925,7 @@ class ReportAPI {
           formatData.push(checkPrizeData[0]);
         }
       });
-      
+
       json.Entry_section = formatData.map((txn) => ({
         ...txn,
         amount_type: (txn.amount_type || "")
@@ -2336,8 +2340,8 @@ class ReportAPI {
         iframe.style.position = "absolute";
         iframe.style.left = "-9999px";
         iframe.style.top = "-9999px";
-        iframe.style.width = "794px"; 
-        iframe.style.height = "1123px"; 
+        iframe.style.width = "794px";
+        iframe.style.height = "1123px";
         document.body.appendChild(iframe);
 
         const iframeDoc =

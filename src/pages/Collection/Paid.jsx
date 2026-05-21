@@ -1054,10 +1054,11 @@ export default function Paid() {
   const loading = useSelector((state) => state.resource.loading);
   const [hoverIndex, setHoverIndex] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const [currentRowPage, setCurrentRowPage] = useState(5);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [currentRowPage, setCurrentRowPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const [showPreview, setShowPreview] = useState(false);
   const [previewPages, setPreviewPages] = useState([]);
+  const [installment, setIntallment] = useState([]);
   const gridRef = useRef(null);
   const getAllChits = useSelector((state) =>
     getResourceCode(state, "getAllChits"),
@@ -1067,9 +1068,13 @@ export default function Paid() {
     const saved = localStorage.getItem(STORAGE_KEY);
     return saved !== null ? Number(saved) : 0;
   });
-  const getPaid = useSelector((state) =>
-    getResourceCode(state, "getAllPaidInstallments"),
-  );
+  // const getPaid = useSelector((state) =>
+  //   getResourceCode(state, "getAllPaidInstallments"),
+  // );
+
+  const [getallPaids, setGetallUnpaids] = useState([]);
+  const [totalPages, setTotalPages] = useState(1);
+
   const application = useSelector(
     (state) => state.resource.globalStore.getAllApplications,
   );
@@ -1100,6 +1105,9 @@ export default function Paid() {
     dropdownFilter: "",
   });
   const [isGenerating, setIsGenerating] = useState(false);
+
+  const removeName = (str) => str?.split("(")[0]?.trim();
+
   const handleAll = (e) => {
     const chitId = e.target.value;
     setFilterState((prevState) => ({
@@ -1111,7 +1119,7 @@ export default function Paid() {
     const searchValue = e.target.value;
     setFilterState((prevState) => ({
       ...prevState,
-      searchFilter: searchValue.toLowerCase(),
+      searchFilter: removeName(searchValue.toUpperCase()),
     }));
   };
 
@@ -1154,6 +1162,27 @@ export default function Paid() {
       dispatch(fetchDynamicResource({ resourceType: "getGroups" }));
     }
   }, [dispatch, getGroup]);
+
+  const getInstaments = async (applicant_id) => {
+    if (!applicant_id) return;
+    try {
+      const response = await dispatch(
+        fetchDynamicResource({
+          resourceType: "getInstallmentsById",
+          params: {
+            applicant_id: applicant_id,
+          },
+        }),
+      );
+      setIntallment(response?.payload?.data);
+    } catch (e) {
+      console.error("Error fetching installments:", e);
+    }
+  };
+
+  useEffect(() => {
+    getInstaments();
+  }, []);
 
   const latestListHead = [
     {
@@ -1322,20 +1351,87 @@ export default function Paid() {
     { id: 6, head: "indiv_charge_status", change: () => "Charge Status" },
   ];
 
-  const basePaidinstallments = getPaid?.collections || [];
+  const fetchData = async (page, limit, selected) => {
+    try {
+      const chitNo = filterState.filteredall;
+      const lotNo = filterState.searchFilter;
+      const status = filterState.dropdownFilter;
 
-  // create map for fast lookup
-  const appMap = new Map(
-    application?.map((a) => [a.applicant_id, Number(a.last_ins)]),
-  );
+      const query = new URLSearchParams();
+
+      query.append("page", page);
+      query.append("limit", limit);
+      if (chitNo) query.append("chit_id", chitNo);
+      if (lotNo) query.append("lot_no", lotNo);
+      if (status) query.append("status", status);
+      if (selected === 1) query.append("feeType", "applicantFees");
+      if (selected === 2) query.append("feeType", "subscriptionFees");
+
+      const response = await dispatch(
+        fetchDynamicResource({
+          resourceType: `getAllPaidInstallments?${query.toString()}`,
+        }),
+      );
+      const data = response?.payload?.data;
+      const installments = data?.collections ?? [];
+
+      setGetallUnpaids(installments);
+      setTotalPages(data?.pagination?.totalPages ?? 0);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  };
+
+  const handleRowsPerPage = (event) => {
+    const newLimit = Number(event.target.value);
+    setRowsPerPage(newLimit);
+    setCurrentPage(1);
+  };
+
+  const onPageChange = (newPage) => {
+    setCurrentPage(newPage);
+  };
+
+  const prevFetchKey = useRef(null);
+
+  useEffect(() => {
+    if (![0, 1, 2].includes(selected)) return;
+    const lotNo = filterState.searchFilter?.toUpperCase();
+    if (lotNo && lotNo.length < 6) return;
+
+    const fetchKey = JSON.stringify({
+      page: currentPage,
+      limit: rowsPerPage,
+      chitNo: filterState.filteredall,
+      lotNo: filterState.searchFilter,
+      status: filterState.dropdownFilter,
+      tab: selected, // ✅ add selected to key
+    });
+
+    if (fetchKey === prevFetchKey.current) return;
+    prevFetchKey.current = fetchKey;
+    fetchData(currentPage, rowsPerPage, selected);
+  }, [
+    currentPage,
+    rowsPerPage,
+    filterState.filteredall,
+    filterState.searchFilter,
+    filterState.dropdownFilter,
+    selected,
+  ]);
+
+  const basePaidinstallments = getallPaids || [];
+
+  const appMap = new Map(application?.map((a) => [a.applicant_id, a.last_ins]));
 
   const result = basePaidinstallments.filter((item) => {
     const lastIns = appMap?.get(item.applicant_id);
-
-    if (!lastIns && lastIns !== 0) return false;
+    // If null/undefined → allow all installments
+    if (lastIns === null || lastIns === undefined) {
+      return true;
+    }
 
     const min = Number(item.installment_range?.min);
-
     return min > lastIns;
   });
 
@@ -1343,7 +1439,7 @@ export default function Paid() {
     (item) => {
       const rows = [];
 
-      // ✅ Incidental
+      // Incidental
       if (item?.incidental_charge_value) {
         const incidental = item.incidental_charge_value;
 
@@ -1360,7 +1456,7 @@ export default function Paid() {
         }
       }
 
-      // ✅ Property Advocate
+      // Property Advocate
       if (item?.property_advocate_charge_value) {
         const advocate = item.property_advocate_charge_value;
 
@@ -1401,48 +1497,6 @@ export default function Paid() {
 
   const paymentArray = getAllCheques?.data?.payments || [];
 
-  // const normalizedPayments = paymentArray?.flatMap((item) => {
-  //   const rows = [];
-
-  //   // remove only nested charge objects
-  //   const baseItem = { ...item };
-  //   delete baseItem.incidental_charge_value;
-  //   delete baseItem.property_advocate_charge_value;
-
-  //   // ✅ Incidental
-  //   if (item?.incidental_charge_value) {
-  //     const inc = item.incidental_charge_value;
-
-  //     rows.push({
-  //       ...baseItem,
-  //       type: "incidental",
-
-  //       receipt_no: inc?.receipt_no || "-",
-  //       mode_of_payment: inc?.mode_of_payment || "",
-  //       charge_type: inc?.charge_type,
-  //       total_amt: inc?.total_amt,
-  //       payment_type: inc?.payment_type || {},
-  //     });
-  //   }
-
-  //   // ✅ Advocate
-  //   if (item?.property_advocate_charge_value) {
-  //     const adv = item.property_advocate_charge_value;
-
-  //     rows.push({
-  //       ...baseItem,
-  //       type: "advocate",
-  //       receipt_no: adv?.receipt_no || "-",
-  //       mode_of_payment: adv?.mode_of_payment || "",
-  //       charge_type: adv?.charge_type,
-  //       total_amt: adv?.total_amt,
-  //       payment_type: adv?.payment_type || {},
-  //     });
-  //   }
-
-  //   return rows;
-  // });
-
   const normalizedPayments = paymentArray?.flatMap((item) => {
     const rows = [];
 
@@ -1450,7 +1504,7 @@ export default function Paid() {
     delete baseItem.incidental_charge_value;
     delete baseItem.property_advocate_charge_value;
 
-    // ✅ Incidental
+    // Incidental
     const inc = item?.incidental_charge_value;
 
     if (inc && inc?.payment_type && Object.keys(inc.payment_type).length > 0) {
@@ -1465,7 +1519,7 @@ export default function Paid() {
       });
     }
 
-    // ✅ Advocate
+    // Advocate
     const adv = item?.property_advocate_charge_value;
 
     if (adv && adv?.payment_type && Object.keys(adv.payment_type).length > 0) {
@@ -1491,13 +1545,19 @@ export default function Paid() {
     ...modifiedList,
   ];
 
+  const filteredZeroDues = result?.filter(
+    (item) => item?.installments[0].ins_due != 0,
+  );
+
   const appTransfer = result?.filter(
     (item) =>
-      item?.installment_range?.min === 0 && item?.installment_range?.max === 0,
+      item?.installment_range?.min == 0 &&
+      item?.installment_range?.max == 0 &&
+      item?.installments[0].ins_due != 0,
   );
   const subScribtion = result?.filter(
     (item) =>
-      item?.installment_range?.min !== 0 && item?.installment_range?.max !== 0,
+      item?.installment_range?.min != 0 && item?.installment_range?.max != 0,
   );
   const isSubscription = (item) => item.amount_type === "monthly_subscription";
 
@@ -1512,10 +1572,8 @@ export default function Paid() {
             .includes(filterState.filteredall.toLowerCase())
         : true;
 
-      const nameMatch = filterState.searchFilter
-        ? e.full_name
-            ?.toLowerCase()
-            .includes(filterState.searchFilter.toLowerCase())
+      const filterdName = filterState.searchFilter
+        ? e.lot_no?.toUpperCase().includes(filterState.searchFilter)
         : true;
 
       const dropDownData = filterState.dropdownFilter
@@ -1523,12 +1581,12 @@ export default function Paid() {
           filterState.dropdownFilter.toLowerCase()
         : true;
 
-      return chitMatch && nameMatch && dropDownData;
+      return chitMatch && filterdName && dropDownData;
     });
   const filteredData = (() => {
     switch (selected) {
       case 0:
-        return filterBySearch(result); // All
+        return filterBySearch(filteredZeroDues); // All
       case 1:
         return filterBySearch(appTransfer); //Application Transfer
       case 2:
@@ -1598,13 +1656,6 @@ export default function Paid() {
     handleReset();
   }, [selected]);
 
-  useEffect(() => {
-    if (!getPaid)
-      dispatch(
-        fetchDynamicResource({ resourceType: "getAllPaidInstallments" }),
-      );
-  }, [dispatch, getPaid]);
-
   const updateData = async () => {
     try {
       const response = await instance.get("getAllPaidInstallments");
@@ -1621,11 +1672,6 @@ export default function Paid() {
       console.error(err);
     }
   };
-
-  // const openTransferModal = () => {
-  //   setModalType("payment_track");
-  //   setModalOpen(true);
-  // };
 
   const openPaymentCharge = (rowData) => {
     setSelectedRowData(rowData);
@@ -1660,6 +1706,9 @@ export default function Paid() {
   };
 
   const openApplicationModel = (rowData) => {
+    if (rowData?.applicant_id) {
+      getInstaments(rowData.applicant_id);
+    }
     setSelectedRowData(rowData);
     setPaidShowForm(true);
     getRocNumber((prev) => ({
@@ -1673,6 +1722,7 @@ export default function Paid() {
       )?.branch,
     }));
   };
+
   const closeModal = () => {
     setModalOpen(false);
     setModalType("");
@@ -1710,7 +1760,7 @@ export default function Paid() {
 
   useEffect(() => {
     setCurrentPage(1);
-    setRowsPerPage(5);
+    setRowsPerPage(10);
   }, [selected]);
 
   const arr = [
@@ -1821,11 +1871,8 @@ export default function Paid() {
 
   const handleCollectReceipt = async (receiptData, options = {}) => {
     setIsGenerating(true);
-    console.log("click=-=-=-=");
     try {
       const result = await collectionReceiptPDF(receiptData, options);
-      console.log("result..", receiptData);
-
       if (result.success) {
         Helpers.notifySuccess(`PDF generated successfully: ${result.filename}`);
       } else {
@@ -1838,6 +1885,23 @@ export default function Paid() {
       setModalOpen(false);
     }
   };
+
+  const lotList = application
+    ?.filter((item) => {
+      return (
+        item.chit_id === filterState.filteredall &&
+        ![
+          "Application Removed",
+          "Application Transfered",
+          "Application Rejected",
+          "Application Reconsider",
+        ].includes(item.app_status)
+      );
+    })
+    ?.map((item, index) => ({
+      id: index + 1,
+      name: `${item.lot_no} (${item.full_name})`,
+    }));
 
   return (
     <div className="scroll-to-top" ref={gridRef}>
@@ -1879,11 +1943,13 @@ export default function Paid() {
                     />
                   </Grid>
                   <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                    <SearchComponent
+                    <DropDown
                       isLabel
-                      labelSearch={"User Name"}
-                      placeholder="Search Username"
-                      value={filterState.searchFilter}
+                      isSearch
+                      label={"Member Name"}
+                      data={lotList}
+                      placeholder="Search Lot No"
+                      value={filterState.searchFilter.toUpperCase()}
                       onChange={handleSearch}
                     />
                   </Grid>
@@ -1936,10 +2002,21 @@ export default function Paid() {
                         ? openPaymentCharge
                         : openBRSCharge
                   }
-                  onPageChange={handlePageChange}
-                  onRowsPerPageChange={handleRowsPerPageChange}
-                  initialCurrentPage={currentPage}
-                  initialRowsPerPage={rowsPerPage}
+                  // onPageChange={handlePageChange}
+                  // onRowsPerPageChange={handleRowsPerPageChange}
+                  // initialCurrentPage={currentPage}
+                  // initialRowsPerPage={rowsPerPage}
+                  {...([0, 1, 2].includes(selected) && {
+                    isPagination: true,
+                    activePage: currentPage,
+                    limit: rowsPerPage,
+                    pageCount: totalPages,
+                    handlePaginationPageChange: onPageChange,
+                    handlePaginationRowsPerPageChange: handleRowsPerPage,
+                  })}
+                  {...(![0, 1, 2].includes(selected) && {
+                    isPagination: false,
+                  })}
                 />
               </Box>
             )}
@@ -1972,6 +2049,7 @@ export default function Paid() {
                   updateData={updateData}
                   setShowForm={setPaidShowForm}
                   onPrint={handleCollectReceipt}
+                  getInstallment={installment?.installments}
                   rocNo={rocNumber}
                   // onPrint={handleFutureCloseSummary}
                   // onPrint={handleDownloadLedger}
@@ -1980,6 +2058,9 @@ export default function Paid() {
                   setPreviewPages={setPreviewPages}
                   previewPages={previewPages}
                   showPreview={showPreview}
+                  onSaveSuccess={() =>
+                    fetchData(currentPage, rowsPerPage, selected)
+                  }
                 />
               </Box>
             )}

@@ -2,7 +2,7 @@ import moment from "moment";
 import Helpers from "../Helpers";
 
 export const collectionReceiptPDF = async (sampleData, option = {}) => {
-  const { type, roc_no, branch } = option;
+  const { type, roc_no, branch, amount_type = "charges" } = option;
 
   const safeNum = (val) => {
     const n = Number(val);
@@ -52,13 +52,21 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
   const amount = safeNum(
     type === "installment"
       ? sampleData?.total_ins_due
-      : type === "brs charge"
+      : type === "partcial_installment"
+        ? sampleData?.ins_actual_due
+        : 0,
+  );
+
+  const getcharges = safeNum(
+    amount_type === "charges"
+      ? type === "brs charge"
         ? sampleData?.payment_type?.brs_charge
-        : type === "payment charge"
-          ? charges
-          : type === "partcial_installment"
-            ? sampleData?.ins_actual_due
-            : 0,
+        : type === "installment"
+          ? sampleData?.total_ins_due
+          : type === "payment charge"
+            ? charges
+            : 0
+      : 0,
   );
 
   const subAmount =
@@ -73,7 +81,25 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
 
   const netAmount = safeNum(amount - subAmount);
 
-  const safeWordAmount = Math.round(netAmount) > 0 ? Math.round(netAmount) : 0;
+  const safeWordAmount =
+    type === "partcial_installment"
+      ? Math.round(netAmount) > 0
+        ? Math.round(netAmount)
+        : 0
+      : type === "installment"
+        ? amount_type === "monthly_subscription"
+          ? Math.round(amount) > 0
+            ? Math.round(amount)
+            : 0
+          : amount_type === "charges"
+            ? Math.round(getcharges) > 0
+              ? Math.round(getcharges)
+              : 0
+            : 0
+        : Math.round(getcharges) > 0
+          ? Math.round(getcharges)
+          : 0;
+
   const amountInWords =
     safeWordAmount > 0 ? Helpers.numberToWords(safeWordAmount) : "Zero";
 
@@ -91,16 +117,12 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
       chargeAmt?.cashier_executive ||
       sampleData?.cashier_executive ||
       "-",
-
     "{{full_name}}": sampleData?.full_name || sampleData?.subscriberName || "-",
-
     "{{roc_no}}": roc_no || sampleData?.registrationNo || "-",
-
-    "{{charge_amount}}": amount,
-
+    "{{amount}}": amount,
+    "{{charge_amount}}": getcharges || "0",
     "{{charge_type}}":
       sampleData?.amount_type || sampleData?.charge_type || "-",
-
     "{{receipt_no}}":
       lastPayment?.receipt_no ||
       chargeAmt?.receipt_no ||
@@ -274,7 +296,7 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
               </div>
               <div style="margin-bottom: 15px; display: flex">
                 <span style="font-weight: bold; font-size: 14px; min-width: 180px">Total Due</span>
-                <span style="flex: 1; font-size: 14px">{{charge_amount}}</span>
+                <span style="flex: 1; font-size: 14px">{{amount}}</span>
               </div>
               <div style="margin-bottom: 15px; display: flex">
                 <span style="font-weight: bold; font-size: 14px; min-width: 180px">Sub. Amount Paid</span>
@@ -286,7 +308,7 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
               </div>
               <div style="margin-bottom: 15px; display: flex">
                 <span style="font-weight: bold; font-size: 14px; min-width: 180px">Other Payments</span>
-                <span style="flex: 1; font-size: 14px">0</span>
+                <span style="flex: 1; font-size: 14px">{{charge_amount}}</span>
               </div>
               <div style="margin-bottom: 15px; display: flex">
                 <span style="font-weight: bold; font-size: 14px; min-width: 180px">Remarks</span>
@@ -397,4 +419,3 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
     return { success: false, error: error.message };
   }
 };
- 

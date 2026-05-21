@@ -24,8 +24,8 @@ const Completed = () => {
   const [chits, setChits] = useState([]);
   const [selectedAuctionWinner, setSelectedAuctionWinner] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const [currentRowPage, setCurrentRowPage] = useState(5);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [currentRowPage, setCurrentRowPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const [winnerDetails, setWinnerdetails] = useState([]);
   const [specialMember, setSpecialMember] = useState([]);
   const [getAllParticipants, setGetAllParticipants] = useState([]);
@@ -151,7 +151,7 @@ const Completed = () => {
     setLoading(true);
     try {
       const response = await instance.get(
-        `getspecialAuctionList?chit_id=${selectedAuctionDetails?.chit_id}&auction_no=${selectedAuctionDetails?.auction_no}`,
+        `specialAuctionRequestList?chit_id=${selectedAuctionDetails?.chit_id}&auction_no=${selectedAuctionDetails?.auction_no}`,
       );
       if (response?.data?.data && response?.data?.data?.length > 0) {
         setSpecialMember(response?.data?.data);
@@ -241,8 +241,6 @@ const Completed = () => {
     setCurrentPage(1);
     handleCurrentRowPage(newRowsPerPage);
   };
-
-  console.log(selectedAuctionWinner, "selectedAuctionWinner");
 
   const auction_details_arr = [
     {

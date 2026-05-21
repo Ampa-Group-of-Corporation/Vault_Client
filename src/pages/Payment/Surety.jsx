@@ -37,16 +37,12 @@ export default function Surety() {
   const loading = useSelector((state) => state.resource.loading);
   const [hoverIndex, setHoverIndex] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const [currentRowPage, setCurrentRowPage] = useState(5);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [currentRowPage, setCurrentRowPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const gridRef = useRef();
 
   const getAllChits = useSelector((state) =>
     getResourceCode(state, "getAllChits"),
-  );
-
-  const getAllUnpaid = useSelector((state) =>
-    getResourceCode(state, "getAllUnpaidDues"),
   );
 
   const application = useSelector((state) =>
@@ -142,12 +138,6 @@ export default function Surety() {
       dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
     }
   }, [dispatch, application]);
-
-  useEffect(() => {
-    if (!getAllUnpaid) {
-      dispatch(fetchDynamicResource({ resourceType: "getAllUnpaidDues" }));
-    }
-  }, [dispatch, getAllUnpaid]);
 
   useEffect(() => {
     if (!winnerList) {

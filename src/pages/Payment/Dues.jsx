@@ -39,16 +39,14 @@ export default function Dues() {
   const loading = useSelector((state) => state.resource.loading);
   const [hoverIndex, setHoverIndex] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const [currentRowPage, setCurrentRowPage] = useState(5);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [currentRowPage, setCurrentRowPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const [initiated, setInitiated] = useState(true);
   const gridRef = React.useRef();
   const getAllChits = useSelector(
     (state) => state.resource.globalStore.getAllChits,
   );
-  const getAllUnpaid = useSelector(
-    (state) => state.resource.globalStore.getAllUnpaidDues,
-  );
+
   const application = useSelector(
     (state) => state.resource.globalStore.getAllApplications,
   );
@@ -125,12 +123,6 @@ export default function Dues() {
       dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
     }
   }, [dispatch, application]);
-
-  useEffect(() => {
-    if (!getAllUnpaid) {
-      dispatch(fetchDynamicResource({ resourceType: "getAllUnpaidDues" }));
-    }
-  }, [dispatch, getAllUnpaid]);
 
   useEffect(() => {
     if (!winnerList) {

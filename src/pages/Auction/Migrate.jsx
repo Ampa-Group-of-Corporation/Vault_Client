@@ -19,7 +19,7 @@ export default function MigrateBRS() {
   const [rows, setRows] = useState([]);
   const [isEditing, setIsEditing] = useState(true);
   const [showValidation, setShowValidation] = useState(false);
-  const loadingRedux = useSelector((state) => state.resource.loading);
+  const [loading, setLoading] = useState(false);
   const dispatch = useDispatch();
   const getAllChits = useSelector((state) =>
     getResourceCode(state, "getAllChits"),
@@ -85,7 +85,7 @@ export default function MigrateBRS() {
     },
     {
       field: "dividend_per_person",
-      label: "Divident Per Person",
+      label: "Dividend Per Person",
       type: "number",
       required: true,
     },
@@ -108,7 +108,7 @@ export default function MigrateBRS() {
     setShowValidation(false);
 
     if (!selectedId) return;
-
+    setLoading(true);
     try {
       const response = await dispatch(
         fetchDynamicResource({
@@ -117,11 +117,12 @@ export default function MigrateBRS() {
       );
 
       const applications = response?.payload?.data?.applications ?? [];
+      const foremanApplication =
+        response?.payload?.data?.foremanApplications ?? [];
 
-      const filtered = applications.filter(
-        (app) =>
-          app?.app_status !== "Application Transfered" &&
-          app?.app_final_approval === true,
+      const combainedApplication = [...applications, ...foremanApplication];
+      const filtered = combainedApplication.filter(
+        (app) => app?.app_status === "Final Level Approved",
       );
 
       const sortApplication = [...filtered].sort((a, b) => {
@@ -136,7 +137,10 @@ export default function MigrateBRS() {
         applicant_id: item.applicant_id || "",
         branch: item.branch || "",
         lot_no: item.lot_no || "",
-        full_name: item.full_name || "",
+        full_name:
+          item.full_name === "The Foreman and Managing Director"
+            ? "The Foreman and MD"
+            : item.full_name || "",
         bid_amount: Number(item.bid_amount) || "",
         prize_amount: Number(item.prize_amount) || "",
         dividend_per_person: Number(item.dividend_per_person) || "",
@@ -147,6 +151,8 @@ export default function MigrateBRS() {
       setIsEditing(true);
     } catch (e) {
       console.log(e);
+    } finally {
+      setLoading(false); // ✅ always stop loading
     }
   };
 
@@ -157,16 +163,30 @@ export default function MigrateBRS() {
   };
 
   const handleSave = async () => {
-    const payload = rows.map((item) => ({
-      applicant_id: item.applicant_id || "",
-      branch: item.branch || "",
-      lot_no: item.lot_no || "",
-      full_name: item.full_name || "",
-      bid_amount: Number(item.bid_amount) || "",
-      prize_amount: Number(item.prize_amount) || "",
-      dividend_per_person: Number(item.dividend_per_person) || "",
-      winner_ss_url: item.winner_ss_url || "",
-    }));
+    const payload = rows
+      .filter((item) => {
+        return (
+          item.applicant_id &&
+          item.branch &&
+          item.lot_no &&
+          item.full_name &&
+          item.bid_amount &&
+          item.prize_amount &&
+          item.dividend_per_person &&
+          item.winner_ss_url &&
+          (!Array.isArray(item.winner_ss_url) || item.winner_ss_url.length > 0)
+        );
+      })
+      .map((item) => ({
+        applicant_id: item.applicant_id || "",
+        branch: item.branch || "",
+        lot_no: item.lot_no || "",
+        full_name: item.full_name || "",
+        bid_amount: Number(item.bid_amount) || "",
+        prize_amount: Number(item.prize_amount) || "",
+        dividend_per_person: Number(item.dividend_per_person) || "",
+        winner_ss_url: item.winner_ss_url || "",
+      }));
     const updatedPayload = {
       ...payload,
       created_by: role,
@@ -243,7 +263,7 @@ export default function MigrateBRS() {
           setRows={setRows}
           columns={chitColumns}
           isEditing={isEditing}
-          loading={loadingRedux}
+          loading={loading}
           handleInputChange={handleInputChange}
           handleSave={handleSave}
           handleEdit={handleEdit}
@@ -251,6 +271,7 @@ export default function MigrateBRS() {
           isTotal={false}
           showValidation={showValidation}
           setShowValidation={setShowValidation}
+          validationType={"single"}
         />
       </Box>
     </Card>

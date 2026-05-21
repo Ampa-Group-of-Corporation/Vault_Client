@@ -132,6 +132,7 @@ const Router = () => {
           ...local.individual,
           ...local.suitRecovery,
           ...local.adminResource,
+          ...local.payment,
         ]),
         buildPrivateRoute("individual/dividend", <IndividualDividend />, [
           ...local.collection,
@@ -140,6 +141,7 @@ const Router = () => {
           ...local.individual,
           ...local.adminResource,
           ...local.auction,
+          ...local.payment,
         ]),
         buildPrivateRoute("development/branch", <Branch />, [
           ...local.humanResource,
@@ -227,18 +229,21 @@ const Router = () => {
           ...local.collection,
           ...local.development,
           ...local.adminResource,
+          ...local.payment,
         ]),
         buildPrivateRoute("/auction/completed", <Completed />, [
           ...local.auction,
           ...local.collection,
           ...local.development,
           ...local.adminResource,
+          ...local.payment,
         ]),
          buildPrivateRoute("/auction/migrate", <AuctionInstallment />, [
           ...local.auction,
           ...local.collection,
           ...local.development,
           ...local.adminResource,
+          ...local.payment,
         ]),
         buildPrivateRoute("suit/recovery", <SuitRecovery />, [
           ...local.auction,
@@ -247,6 +252,7 @@ const Router = () => {
           ...local.suitRecovery,
           ...local.individual,
           ...local.adminResource,
+          ...local.payment,
         ]),
         buildPrivateRoute("suit/removal", <SuitRemoval />, [
           ...local.auction,

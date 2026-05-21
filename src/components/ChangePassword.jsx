@@ -89,24 +89,20 @@ const ChangePassword = () => {
     const { newPassword, retypePassword, email, mobile_no, oldPassword } =
       empList;
 
-    if (newPassword !== retypePassword) {
-      toast.error("Passwords do not match", {
-        position: "top-center",
-        style: {
-          fontSize: "16px",
-        },
-      });
-      return;
-    }
-
     if (!newPassword || !retypePassword) {
       toast.error("Please fill both password fields", {
         position: "top-center",
-        style: {
-          fontSize: "16px",
-        },
+        style: { fontSize: "16px" },
       });
-      return;
+      return false;
+    }
+
+    if (newPassword !== retypePassword) {
+      toast.error("Passwords do not match", {
+        position: "top-center",
+        style: { fontSize: "16px" },
+      });
+      return false;
     }
 
     const payload = {
@@ -114,6 +110,7 @@ const ChangePassword = () => {
       email,
       mobile_no,
     };
+
     try {
       const response = await dispatch(
         updateDynamicResource({
@@ -123,7 +120,8 @@ const ChangePassword = () => {
           headers: { "Content-Type": "multipart/form-data" },
         }),
       );
-      if (response.data.status === 200) {
+
+      if (response?.payload?.data?.status === 200) {
         await dispatch(
           fetchDynamicResource({
             resourceType: "getSelectedEmployee",
@@ -135,9 +133,13 @@ const ChangePassword = () => {
           newPassword: "",
           retypePassword: "",
         }));
+        return true;
       }
+
+      return false;
     } catch (error) {
       console.error("Error:", error);
+      return false;
     }
   };
 
@@ -257,7 +259,12 @@ const ChangePassword = () => {
               <SubmitButton
                 text="Update"
                 buttonStyle={{ marginTop: 10 }}
-                onClick={handleUpdatePassword}
+                onClick={async () => {
+                  const success = await handleUpdatePassword();
+                  if (success) {
+                    navigate("/#");
+                  }
+                }}a
               />
             </Box>
           </Grid>

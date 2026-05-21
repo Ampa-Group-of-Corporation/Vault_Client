@@ -224,6 +224,7 @@ const roleToRouteMap = {
       ...developmentRoute,
       ...suitRecoveryRoute,
       ...collectionRoute,
+      ...auctionRoute
     ],
   },
   accountsRoute: { roles: local.accounts, routes: [] },

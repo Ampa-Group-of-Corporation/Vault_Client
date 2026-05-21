@@ -102,7 +102,6 @@ const GroupForm = ({
               label={"Duration Type"}
               data={local.duration}
               name={"duration_type"}
-              disabled
               onChange={onChange}
               value={selectedData?.duration_type || values?.duration_type || ""}
               error={errors.duration_type}

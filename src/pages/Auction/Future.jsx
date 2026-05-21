@@ -128,8 +128,8 @@ const Future = () => {
   const [disSelect, setDisSelect] = useState(false);
   const { isFlashing, triggerFlash } = useFlash();
   const [currentPage, setCurrentPage] = useState(1);
-  const [currentRowPage, setCurrentRowPage] = useState(5);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [currentRowPage, setCurrentRowPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const [disabledTabs, setDisabledTabs] = useState([]);
   const [specialAuctionRequests, setSpecialAuctionRequests] = useState([]);
   const [errorMessage, setErrorMessage] = useState("");
@@ -161,6 +161,7 @@ const Future = () => {
     setCurrentPage(1);
     handleCurrentRowPage(newRowsPerPage);
   };
+
   const handleTabChange = (tabId) => {
     const currentChit = selectedAuctionPayload?.chit_id;
     const disabledForCurrentChit = disabledTabs?.[currentChit]?.includes(tabId);
@@ -727,12 +728,14 @@ const Future = () => {
   }, [dispatch, groups]);
 
   const getSpecialAuctionList = async () => {
+    const { chit_id, auction_no } = selectedAuctionPayload;
+    if (!chit_id && !auction_no) {
+      return;
+    }
     try {
-      const { chit_id, auction_no } = selectedAuctionPayload;
-
       const response = await dispatch(
         fetchDynamicResource({
-          resourceType: "getspecialAuctionList",
+          resourceType: "specialAuctionRequestList",
           params: {
             chit_id: chit_id,
             auction_no: auction_no,
@@ -772,7 +775,7 @@ const Future = () => {
     {
       id: 1,
       head: "_id",
-      change: (e) => " ",
+      change: (e) => "",
       noSort: true,
     },
     { id: 5, head: "lot_no" },
@@ -827,8 +830,9 @@ const Future = () => {
       id: 1,
       head: "_id",
       change: () => {
-        return "S.No";
+        return "";
       },
+      noSort: true,
       // transform: (value, index) => {
       //   const serialNo = (currentPage - 1) * currentRowPage + index + 1;
       //   return (
@@ -967,120 +971,6 @@ const Future = () => {
       setLoading(false);
     }
   };
-
-  // const createAuctionWinner = async (data) => {
-  //   const activeWinner = data;
-
-  //   if (!activeWinner) {
-  //     toast.error("No winner selected.");
-  //     return;
-  //   }
-
-  //   const calCompanyCommission = Math.round(
-  //     Number((activeWinner?.amount * 5) / 100),
-  //   );
-
-  //   const installmentRes = auctionInstallmentSummary?.filter(
-  //     (r) => r?.applicant_id === activeWinner.applicant_id,
-  //   );
-  //   if (installmentRes?.[0]?.installment_dues?.length === 0) {
-  //     toast.error("Installment is not paid");
-  //     return;
-  //   }
-  //   const ins_due = installmentRes?.[0]?.installment_dues?.[0]?.ins_due;
-  //   const updatedParticipants = getAllParticipants.map((participant) => ({
-  //     ...participant,
-  //     min_bid_amount: bidAmounts.min_bid_amount,
-  //     max_bid_amount: bidAmounts.max_bid_amount,
-  //     is_winner: participant?.applicant_id === activeWinner.applicant_id,
-  //   }));
-  //   const groupChitIds = auctionInstallmentSummary?.map((item) => item.chit_id);
-  //   const isEmployeeEligible = groups?.find((r) =>
-  //     groupChitIds.includes(r.chit_id),
-  //   )?.is_employee_chit;
-  //   const deductedCommission = isEmployeeEligible ? 0 : calCompanyCommission;
-  //   const totalDividend = Math.round(
-  //     Number(activeWinner?.bid_amount) - deductedCommission,
-  //   );
-  //   const lot_no = selectedAuction?.lot_no || activeWinner?.lot_no || "";
-  //   const dividendPerPerson = Math.round(
-  //     totalDividend / Number(todayAuctionBidAmount?.groupDetails?.member),
-  //   );
-  //   const roundOffDividend =
-  //     Number(todayAuctionBidAmount?.groupDetails?.member) * dividendPerPerson;
-  //   const payload = {
-  //     participant_details: updatedParticipants,
-  //     ...activeWinner,
-  //     winner_status: "winner_created",
-  //     lot_no,
-  //     auction_status: "Auction waiting for Approval",
-  //     created_by: role,
-  //     chit_amount: Number(activeWinner?.amount),
-  //     company_commission: deductedCommission,
-  //     total_dividend: totalDividend,
-  //     dividend_per_person: dividendPerPerson,
-  //     updated_by: role,
-  //     ins_due,
-  //     net_dividend: totalDividend,
-  //     min_bid_amount: bidAmounts.min_bid_amount,
-  //     max_bid_amount: bidAmounts.max_bid_amount,
-  //     dividend_round_off: Math.abs(roundOffDividend - totalDividend),
-  //   };
-  //   try {
-  //     const response = await instance.post("createAuctionWinner", payload);
-  //     const responseData = await response.config.data;
-  //     const AuctionWinner = JSON.parse(responseData)?.participant_details;
-  //     if (response.status === 200) {
-  //       setBidAmounts(initailBids);
-  //       getAllAuctions();
-  //       setTimeout(() => {
-  //         getAllAuctions();
-  //       }, 500);
-  //       AuctionWinner.forEach((e) => {
-  //         if (e.is_winner) {
-  //           toast.success(`${e?.full_name} winner details updated!`);
-  //         }
-  //       });
-  //       const winnerDetails = await getAuctionWinnersDetail();
-  //       const winner_id = winnerDetails?.find(
-  //         (r) => r.applicant_id === activeWinner?.applicant_id,
-  //       )?.winner_id;
-
-  //       const canvas = await html2canvas(document.body);
-  //       const blob = await new Promise((resolve) =>
-  //         canvas.toBlob(resolve, "image/png"),
-  //       );
-  //       const file = new File([blob], "screenshot.png", { type: "image/png" });
-  //       const formData = new FormData();
-  //       formData.append("winner_ss_url", file);
-  //       const response1 = await instance.post(
-  //         `uploadWinnerSS?winner_id=${winner_id}`,
-  //         formData,
-  //         {
-  //           headers: {
-  //             "Content-Type": "multipart/form-data",
-  //           },
-  //         },
-  //       );
-  //       if (response1.status === 200) {
-  //         await triggerFlash();
-  //         toast.success("Screenshot uploaded successfully");
-  //         setTimeout(() => {
-  //           setOpenSpinnerModal(false);
-  //         }, 500);
-  //       }
-  //       setConfirmationModal(false);
-  //       setDisabelBtn((prev) => ({
-  //         ...prev,
-  //         submit: true,
-  //       }));
-  //     }
-  //   } catch (error) {
-  //     toast.error("Something went wrong!");
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
 
   const createAuctionWinner = async (data, props) => {
     const { winner_ss_url, ...rest } = data;
@@ -1775,12 +1665,12 @@ const Future = () => {
         // setOpenWinner(false);
         getAuctionWinnersDetail();
         getAllAuctions();
+        setOpenWinner(false);
         if (
           role === "Senior Manager-Auction" &&
           winnerStatus !== "auction_rejected"
         ) {
           // navigate("/auction/completed");
-          setOpenWinner(false);
           setOpenDividendModal(true);
         }
         if (winnerStatus === "auction_rejected") {

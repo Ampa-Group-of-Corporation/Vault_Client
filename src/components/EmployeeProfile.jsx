@@ -6,7 +6,7 @@ import Cookies from "universal-cookie";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchDynamicResource } from "../redux/resourceSlice";
 import Loader from "./loader/Loader";
-import DefaultProfileImage from "../components/assets/profileIcon.jpg"
+import DefaultProfileImage from "../components/assets/profileIcon.jpg";
 import FallbackAvatar from "./FallBackAvatar";
 
 const EmployeeProfile = () => {
@@ -51,7 +51,7 @@ const EmployeeProfile = () => {
         const response = await dispatch(
           fetchDynamicResource({
             resourceType: `getSelectedEmployee?emp_id=${empId}`,
-          })
+          }),
         );
 
         setEmpList(response.payload.data);
@@ -80,7 +80,7 @@ const EmployeeProfile = () => {
     }
 
     return result;
-  }, []);  
+  }, []);
 
   const handleDownload = async () => {
     if (fileUrls.length === 0) {
@@ -199,11 +199,10 @@ const EmployeeProfile = () => {
                   },
                 }}
               >
-               
-                <FallbackAvatar 
-                 src={empList?.personal_photo}
-                 size={"100%"}
-                 DefaultProfileImage={DefaultProfileImage}
+                <FallbackAvatar
+                  src={empList?.personal_photo}
+                  size={"100%"}
+                  DefaultProfileImage={DefaultProfileImage}
                 />
               </Box>
             </Grid>
@@ -255,7 +254,7 @@ const EmployeeProfile = () => {
                           .split("_")
                           .map(
                             (word) =>
-                              word.charAt(0).toUpperCase() + word.slice(1)
+                              word.charAt(0).toUpperCase() + word.slice(1),
                           )
                           .join(" ")
                       : ""}
@@ -390,13 +389,13 @@ const EmployeeProfile = () => {
                       },
                       {
                         label: "Share point",
-                        value: empList?.ref_amt || "-",
+                        value: empList?.ref_amt || "0",
                         example: ":",
                         responsive: true,
                       },
                       {
                         label: "Application Count",
-                        value: empList?.id || "-",
+                        value: empList?.applicant_count || "0",
                         example: ":",
                         responsive: true,
                       },
@@ -442,7 +441,8 @@ const EmployeeProfile = () => {
                                 .split("_")
                                 .map(
                                   (word) =>
-                                    word.charAt(0).toUpperCase() + word.slice(1)
+                                    word.charAt(0).toUpperCase() +
+                                    word.slice(1),
                                 )
                                 .join(" ")
                             : row.value}
@@ -488,7 +488,7 @@ const EmployeeProfile = () => {
                       textAlign: "center",
                     }}
                   >
-                    {empList?.ref_amt}
+                    {empList?.ref_amt || "0"}
                   </h2>
                   <hr
                     style={{
@@ -523,7 +523,7 @@ const EmployeeProfile = () => {
                       textAlign: "center",
                     }}
                   >
-                    {empList?.id}
+                    {empList?.applicant_count || "0"}
                   </h2>
                 </div>
               </Grid>
