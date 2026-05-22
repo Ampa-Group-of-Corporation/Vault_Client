@@ -173,6 +173,7 @@ export default function MigrateBRS() {
           item.bid_amount &&
           item.prize_amount &&
           item.dividend_per_person &&
+          item.auction_no &&
           item.winner_ss_url &&
           (!Array.isArray(item.winner_ss_url) || item.winner_ss_url.length > 0)
         );
@@ -182,6 +183,7 @@ export default function MigrateBRS() {
         branch: item.branch || "",
         lot_no: item.lot_no || "",
         full_name: item.full_name || "",
+        auction_no: item.auction_no || "",
         bid_amount: Number(item.bid_amount) || "",
         prize_amount: Number(item.prize_amount) || "",
         dividend_per_person: Number(item.dividend_per_person) || "",

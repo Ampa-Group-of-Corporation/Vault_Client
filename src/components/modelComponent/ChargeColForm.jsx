@@ -279,21 +279,6 @@ const ChargeColForm = ({
               disabled
             />
           </Grid>
-          {/* <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-            <InputComponent
-              isLabel
-              label={"Receipt Number"}
-              size={"small"}
-              name={"receipt_no"}
-              value={
-                values?.receipt_no ||
-                isIncidental?.receipt_no ||
-                transformReceipt(selectedData?.receipt_no)
-              }
-              onChange={onChange}
-              errorMessage={errors.receipt_no && "Receipt Number is Required*"}
-            />
-          </Grid> */}
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <InputComponent
               isLabel

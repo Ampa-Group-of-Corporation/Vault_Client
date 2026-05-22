@@ -37,9 +37,7 @@ export default function Paid() {
   const getAllChits = useSelector((state) =>
     getResourceCode(state, "getAllChits"),
   );
-  const getPaid = useSelector(
-    (state) => state.resource.globalStore.getAllPaidInstallments,
-  );
+
   const getPaymentCharge = useSelector((state) =>
     getResourceCode(state, "getAllPaymentCharges"),
   );
@@ -47,9 +45,6 @@ export default function Paid() {
   const winnerList = useSelector((state) =>
     getResourceCode(state, "allAuctionWinnerDetails"),
   );
-
-  // const getPaid = useSelector((state) => getResourceCode(state,"getAllPaidInstallments"));
-  const [devApplication, setDevApplication] = useState(getPaid);
 
   const dispatch = useDispatch();
 
@@ -224,30 +219,6 @@ export default function Paid() {
     });
   };
 
-  useEffect(() => {
-    if (!getPaid)
-      dispatch(
-        fetchDynamicResource({ resourceType: "getAllPaidInstallments" }),
-      );
-  }, [dispatch, getPaid]);
-
-  const updateData = async () => {
-    try {
-      const response = await instance.get("getAllPaidInstallments");
-      if (response?.data) {
-        setDevApplication(response?.data);
-        if (selectedRowData) {
-          const updatedSelected = response?.data?.installments?.find(
-            (row) => row.id === selectedRowData.id,
-          );
-          setSelectedRowData(updatedSelected || {});
-        }
-      }
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
   const openTransferModal = () => {
     setModalType("payment_track");
     setModalOpen(true);
@@ -408,7 +379,6 @@ export default function Paid() {
                   openTransferModal={openTransferModal}
                   back={backwardModal}
                   isWinner={isWinner}
-                  updateData={updateData}
                   setShowForm={setShowForm}
                 />
               </Box>

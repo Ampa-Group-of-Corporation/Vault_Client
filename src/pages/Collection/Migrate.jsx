@@ -106,8 +106,7 @@ export default function CollectionInstallment() {
       const combinedApplications = [...applications, ...foremanApplications];
 
       const filtered = combinedApplications.filter(
-        (app) =>
-          app?.app_status === "Final Level Approved",
+        (app) => app?.app_status === "Final Level Approved",
       );
 
       const sortedApplications = [...filtered].sort((a, b) => {
@@ -124,7 +123,7 @@ export default function CollectionInstallment() {
           item.full_name === "The Foreman and Managing Director"
             ? "The Foreman and MD"
             : item.full_name || "",
-        opening_balance: "" ,
+        opening_balance: "",
         last_ins_no: item.last_ins_no || "",
         ins_dividend: item.ins_dividend || "",
         ins_status: item.ins_status || "",
@@ -147,14 +146,25 @@ export default function CollectionInstallment() {
   };
 
   const handleSave = async () => {
-    const payload = rows.map((item) => ({
-      applicant_id: item.applicant_id,
-      opening_balance: Number(item.opening_balance),
-      last_ins_no: Number(item.last_ins_no),
-      ins_dividend: Number(item.ins_dividend),
-      ins_status: item.ins_status,
-      excess_amount: Number(item.excess_amount),
-    }));
+    const payload = rows
+      ?.filter((item) => {
+        return (
+          item.applicant_id &&
+          item.opening_balance &&
+          item.last_ins_no &&
+          item.ins_dividend &&
+          item.ins_status &&
+          item.excess_amount
+        );
+      })
+      ?.map((item) => ({
+        applicant_id: item.applicant_id,
+        opening_balance: Number(item.opening_balance),
+        last_ins_no: Number(item.last_ins_no),
+        ins_dividend: Number(item.ins_dividend),
+        ins_status: item.ins_status,
+        excess_amount: Number(item.excess_amount),
+      }));
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -227,6 +237,7 @@ export default function CollectionInstallment() {
           handleCancel={handleReset}
           showValidation={showValidation}
           setShowValidation={setShowValidation}
+          validationType="single"
         />
       </Box>
     </Card>

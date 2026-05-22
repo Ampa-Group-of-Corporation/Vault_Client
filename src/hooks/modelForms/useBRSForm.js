@@ -253,39 +253,48 @@ export function useBRSForm({
     selectedData?.payment_type?.cheque_status ||
     ""
   ).toLowerCase();
+
   const isIndividual = role === "Senior Manager-Individual";
   const isBM = role === "Branch Manager-Collection";
   const isCashier = role === "Cashier-Collection";
   const canAct = isBM || isCashier;
 
-  let handleSubmit =
-    chequeStatus === "realized" && canAct
-      ? handleUpdateCheques
-      : isIndividual && selectedData?.is_brs_collected
-        ? approveCheque
-        : chequeStatus === "bounced" && canAct
-          ? handleClearCheque
-          : chequeStatus !== "realized"
-            ? () =>
-                onPrint(selectedData, {
-                  type: "brs charge",
-                  roc_no: rocNum.roc_no,
-                  branch: rocNum.branch,
-                })
-            : null;
+  let handleSubmit = null;
 
-  let actionLabel =
-    chequeStatus === "realized" && canAct
-      ? "Update"
-      : chequeStatus === "bounced" && canAct && !selectedData?.is_brs_collected
-        ? "Collect"
-        : isIndividual &&
-            selectedData?.is_brs_collected &&
-            !selectedData?.brs_charge_approval
-          ? "Approve"
-          : chequeStatus !== "realized"
-            ? "Print"
-            : null;
+  if (chequeStatus === "realized" && canAct) {
+    handleSubmit = handleUpdateCheques;
+  } else if (isIndividual && selectedData?.is_brs_collected) {
+    handleSubmit = approveCheque;
+  } else if (chequeStatus === "bounced" && canAct) {
+    handleSubmit = handleClearCheque;
+  } else if (chequeStatus !== "realized") {
+    handleSubmit = () =>
+      onPrint(selectedData, {
+        type: "brs charge",
+        roc_no: rocNum.roc_no,
+        branch: rocNum.branch,
+      });
+  }
+
+  let actionLabel = null;
+
+  if (chequeStatus === "realized" && canAct) {
+    actionLabel = "Update";
+  } else if (
+    chequeStatus === "bounced" &&
+    !selectedData?.is_brs_collected &&
+    canAct
+  ) {
+    actionLabel = "Collect";
+  } else if (chequeStatus === "cleared") {
+    actionLabel = "Print";
+  } else if (
+    isIndividual &&
+    selectedData?.is_brs_collected &&
+    !selectedData?.brs_charge_approval
+  ) {
+    actionLabel = "Approve";
+  }
 
   return {
     chequeValues,
@@ -293,6 +302,6 @@ export function useBRSForm({
     handleChangeCheque,
     handleSubmit,
     handleCancel,
-    errorValidation,    
+    errorValidation,
   };
 }

@@ -52,7 +52,13 @@ const rejectedHeadings = [
   { id: 4, head: "applicant_id" },
   { id: 5, head: "full_name" },
   { id: 6, head: "created_by" },
-  { id: 7, head: "updated_by" },
+  {
+    id: 7,
+    head: "updated_by",
+    transform: (e) => {
+      return e ? e : "-";
+    },
+  },
   {
     id: 8,
     head: "updatedAt",
@@ -469,7 +475,7 @@ const Application = () => {
       id: index + 1,
       name: `${item.lot_no} (${item.full_name})`,
     }));
-    
+
   const handleTransferApproved = async (id) => {
     const PostData = {
       updated_by: role,
@@ -1446,17 +1452,17 @@ const Application = () => {
                         gap: "1rem",
                       }}
                     >
-                       <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                      <DropDown
-                        isLabel
-                        label="Chit Id"
-                        isSearch
-                        data={chitIds}
-                        name={"chit_id"}
-                        value={suretyState.filteredall}
-                        onChange={handleAll}
-                      />
-                    </Grid>
+                      <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                        <DropDown
+                          isLabel
+                          label="Chit Id"
+                          isSearch
+                          data={chitIds}
+                          name={"chit_id"}
+                          value={suretyState.filteredall}
+                          onChange={handleAll}
+                        />
+                      </Grid>
                       <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
                         <DropDown
                           isLabel

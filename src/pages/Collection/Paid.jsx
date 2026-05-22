@@ -1068,9 +1068,6 @@ export default function Paid() {
     const saved = localStorage.getItem(STORAGE_KEY);
     return saved !== null ? Number(saved) : 0;
   });
-  // const getPaid = useSelector((state) =>
-  //   getResourceCode(state, "getAllPaidInstallments"),
-  // );
 
   const [getallPaids, setGetallUnpaids] = useState([]);
   const [totalPages, setTotalPages] = useState(1);
@@ -1095,8 +1092,7 @@ export default function Paid() {
   const getAllCheques = useSelector((state) =>
     getResourceCode(state, "getAllChequePayments"),
   );
-  // const [devApplication, setDevApplication] = useState(getPaid);
-
+  
   const dispatch = useDispatch();
 
   const [filterState, setFilterState] = useState({
@@ -1656,23 +1652,6 @@ export default function Paid() {
     handleReset();
   }, [selected]);
 
-  const updateData = async () => {
-    try {
-      const response = await instance.get("getAllPaidInstallments");
-      if (response?.data) {
-        // setDevApplication(response?.data);
-        if (selectedRowData) {
-          const updatedSelected = response?.data?.installments?.find(
-            (row) => row.id === selectedRowData.id,
-          );
-          setSelectedRowData(updatedSelected || {});
-        }
-      }
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
   const openPaymentCharge = (rowData) => {
     setSelectedRowData(rowData);
     setModalType("paymentCharge");
@@ -2046,7 +2025,6 @@ export default function Paid() {
                   modalForm
                   // openTransferModal={openTransferModal}
                   back={backwardModal}
-                  updateData={updateData}
                   setShowForm={setPaidShowForm}
                   onPrint={handleCollectReceipt}
                   getInstallment={installment?.installments}

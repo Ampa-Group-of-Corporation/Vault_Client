@@ -138,7 +138,6 @@ const ApplicationForm = ({
   back,
   getAllAttribute,
   groupedData,
-  updateData,
   employeeList,
   setShowForm,
   getInstallment,
@@ -4092,6 +4091,7 @@ const ApplicationForm = ({
     }
     const payload = {
       app_final_approval: true,
+      updated_by: role,
     };
     try {
       const response = await dispatch(
@@ -4124,11 +4124,6 @@ const ApplicationForm = ({
             },
           }),
         );
-        if (preAppResponse?.payload?.data?.installments?.length > 0) {
-          await dispatch(
-            fetchDynamicResource({ resourceType: "getAllUnpaidDues" }),
-          );
-        }
         await dispatch(
           fetchDynamicResource({ resourceType: "getAllApplications" }),
         );
@@ -5325,7 +5320,6 @@ const ApplicationForm = ({
             fetchDynamicResource({ resourceType: "getAllEmployees" }),
           );
         }
-        updateData();
       }
     } catch (e) {
       console.log(e.message);
@@ -8057,7 +8051,6 @@ const ApplicationForm = ({
                       size={"small"}
                     />
                   </Grid>
-
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
                       label="Mode Of Type"
@@ -8068,7 +8061,6 @@ const ApplicationForm = ({
                       disabled
                     />
                   </Grid>
-
                   {["Cheque", "NEFT", "Client Transfer"].includes(
                     editApplication?.mode_of_payment,
                   ) && (
@@ -8137,7 +8129,6 @@ const ApplicationForm = ({
                       </Grid>
                     </>
                   )}
-
                   {editApplication?.mode_of_payment ===
                     "Prize Money Adjustment" && (
                     <>

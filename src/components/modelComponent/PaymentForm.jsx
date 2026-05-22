@@ -49,18 +49,18 @@ const PaymentForm = ({
         }}
       >
         <Grid container spacing={2}>
-          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-            <InputComponent
-              isLabel
-              label={"Transaction Number"}
-              size={"small"}
-              name="trans_id"
-              value={values?.trans_id || selectedData?.trans_id}
-              onChange={onChange}
-              errorMessage={errors.trans_id && "Transaction No is Required *"}
-              disabled={!isAllEdit}
-            />
-          </Grid>
+          {selectedData?.trans_id && (
+            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+              <InputComponent
+                isLabel
+                label={"Transaction ID"}
+                size={"small"}
+                name="trans_id"
+                value={selectedData?.trans_id}
+                disabled
+              />
+            </Grid>
+          )}
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <DateComponent
               isLabel

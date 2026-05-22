@@ -27,30 +27,22 @@ const chitColumns = [
     width: "230px",
   },
   {
-    field: "applicant_id",
-    label: "Applicant ID",
-    type: "text",
-    disabled: true,
+    field: "payment_amount",
+    label: "Payment Amount",
+    type: "number",
     width: "150px",
-  },
-  {
-    field: "charge_type",
-    label: "Charge Type",
-    type: "dropdown",
-    placeholder: "Select type",
-    options: [
-      { id: 1, name: "Property Advocate Charges" },
-      { id: 2, name: "Incidental Charges" },
-      { id: 3, name: "Both" },
-    ],
     required: true,
   },
   {
-    field: "charge_amount",
-    label: "Charge Amount",
-    type: "number",
-    placeholder: "0",
-    showTotal: true,
+    field: "cheque_issued_date",
+    label: "Cheque Issued Date",
+    type: "date",
+    required: true,
+  },
+  {
+    field: "withdrawan_date",
+    label: "Withdrawan Date",
+    type: "date",
     required: true,
   },
 ];
@@ -127,19 +119,19 @@ export default function PaymentInstallment() {
     const payload = rows
       .filter((item) => {
         return (
-          item.applicant_id &&
+          item.payment_amount &&
           item.lot_no &&
           item.full_name &&
-          item.charge_type &&
-          item.charge_amount
+          item.cheque_issued_date &&
+          item.withdrawan_date
         );
       })
       .map((item) => ({
         lot_no: item.lot_no,
         full_name: item.full_name || "",
-        applicant_id: item.applicant_id || "",
-        charge_type: item.charge_type || "",
-        charge_amount: Number(item.charge_amount) || "",
+        payment_amount: Number(item.payment_amount) || "",
+        cheque_issued_date: item.cheque_issued_date || "",
+        withdrawan_date: item.withdrawan_date || "",
       }));
     try {
       const response = await dispatch(

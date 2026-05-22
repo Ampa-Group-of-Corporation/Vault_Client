@@ -18,7 +18,6 @@ export function usePaymentForm({
   employee,
 }) {
   const initialPaymentDetails = {
-    trans_id: selectedData?.trans_id || "",
     trans_date: selectedData?.trans_date || "",
     mode_of_pay: selectedData?.mode_of_pay || "",
     cheque_bank_name: selectedData?.cheque_bank_name || "",
@@ -57,7 +56,6 @@ export function usePaymentForm({
 
   const handleSubmitPayment = async () => {
     const payload = {
-      trans_id: paymentValue?.trans_id,
       trans_date: paymentValue?.trans_date,
       mode_of_pay: paymentValue?.mode_of_pay,
       ...(["Cheque", "NEFT"].includes(paymentValue?.mode_of_pay) && {

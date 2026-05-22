@@ -271,7 +271,7 @@ export default function Dues() {
     setShowForm(true);
   };
 
-  const applicationChitMatch = combinedData ?.filter((e) => {
+  const applicationChitMatch = combinedData?.filter((e) => {
     const chitIdMatch = filterState?.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
       : true;

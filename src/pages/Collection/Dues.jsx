@@ -13,6 +13,7 @@ import DropDown from "../../components/DropDown";
 import { useDispatch, useSelector } from "react-redux";
 import {
   fetchDynamicResource,
+  getGlobalStoreData,
   getResourceCode,
 } from "../../redux/resourceSlice";
 import { IoIosArrowBack } from "react-icons/io";
@@ -73,9 +74,6 @@ export default function Dues() {
   const [getUnPaids, setGetUnpaids] = useState([]);
   const [totalPages, setTotalPages] = useState(1);
 
-  // const getAllUnpaid = useSelector(
-  //   (state) => state.resource.globalStore.getAllUnpaidDues,
-  // );
   // const application = useSelector(
   //   (state) => state.resource.globalStore.getAllApplications,
   // );
@@ -514,15 +512,7 @@ export default function Dues() {
 
       const data = response?.payload?.data;
       const installments = data?.installments ?? [];
-      const filtered = installments.filter((item) => {
-        const app = application?.find(
-          (a) => a.applicant_id === item.applicant_id,
-        );
-        if (!app) return false;
-        if (app.last_ins === null || app.last_ins === undefined) return true;
-        return Number(item.ins_no) > Number(app.last_ins);
-      });
-      setGetUnpaids(filtered);
+      setGetUnpaids(installments);
       setTotalPages(data?.pagination?.totalPages ?? 0);
     } catch (error) {
       console.error("Error fetching data:", error);
@@ -569,20 +559,18 @@ export default function Dues() {
 
   const basePaidinstallments = getUnPaids || [];
 
-  // const result = application?.flatMap((app) => {
-  //   if (!app.last_ins) {
-  //     return basePaidinstallments?.filter(
-  //       (item) => item.applicant_id === app.applicant_id,
-  //     );
-  //   }
-  //   return basePaidinstallments
-  //     ?.filter(
-  //       (item) =>
-  //         item.applicant_id === app.applicant_id &&
-  //         Number(item.ins_no) > Number(app.last_ins),
-  //     )
-  //     // ?.sort((a, b) => Number(a.ins_no) - Number(b.ins_no));
-  // });
+  const result = application?.flatMap((app) => {
+    if (app.last_ins === null || app.last_ins === undefined) {
+      return basePaidinstallments?.filter(
+        (item) => item.applicant_id === app.applicant_id,
+      );
+    }
+    return basePaidinstallments?.filter(
+      (item) =>
+        item.applicant_id === app.applicant_id &&
+        Number(item.ins_no) > Number(app.last_ins),
+    );
+  });
 
   const filterBySearch = (data) =>
     data?.filter((e) => {

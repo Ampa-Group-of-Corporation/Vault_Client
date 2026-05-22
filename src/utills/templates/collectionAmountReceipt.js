@@ -50,11 +50,13 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
         : [min, max];
 
   const amount = safeNum(
-    type === "installment"
-      ? sampleData?.total_ins_due
-      : type === "partcial_installment"
-        ? sampleData?.ins_actual_due
-        : 0,
+    amount_type === "monthly_subscription"
+      ? type === "installment"
+        ? sampleData?.total_ins_due
+        : type === "partcial_installment"
+          ? sampleData?.ins_actual_due
+          : 0
+      : 0,
   );
 
   const getcharges = safeNum(

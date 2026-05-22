@@ -185,7 +185,7 @@ const FileUpload = ({
         const allowMultiple = [
           // "Surety Attachment",
           "Document Upload",
-          "Application Documents Others",
+          "Other Application Documents",
           // "Aadhar Card*",
         ].includes(label);
         return (

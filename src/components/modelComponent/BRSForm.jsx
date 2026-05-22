@@ -5,7 +5,6 @@ import InputComponent from "../InputComponent";
 import DateComponent from "../DateComponent";
 import TouchButton from "../Buttons/TouchButton";
 import LocalDatabase from "../../utills/LocalDatabase";
-import { useLocation } from "react-router-dom";
 
 const bouncedReasonList = [
   { id: 1, name: "Signature Different" },
@@ -28,7 +27,6 @@ function BRSForm({
   print,
   bankDetails,
 }) {
-  const { pathname } = useLocation();
   const branchName = selectedBranch?.find(
     (item) =>
       item.chit_id === selectedData?.chit_id &&
@@ -471,18 +469,16 @@ function BRSForm({
                 gap: "0.5rem",
               }}
             >
-              {print &&
-                (label === "Collect" || label === "Approve") &&
-                pathname === "/collection/paid" && (
-                  <TouchButton
-                    success
-                    variant="contained"
-                    text="Print"
-                    onClick={() => print(selectedData, { type: "brs charge" })}
-                    size="small"
-                    touchStyle={{ padding: "6px 16px" }}
-                  />
-                )}
+              {(print && label === "Approve") && (
+                <TouchButton
+                  success
+                  variant="contained"
+                  text="Print"
+                  onClick={() => print(selectedData, { type: "brs charge" })}
+                  size="small"
+                  touchStyle={{ padding: "6px 16px" }}
+                />
+              )}
               <TouchButton
                 success
                 variant="contained"
