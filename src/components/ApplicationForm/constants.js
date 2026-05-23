@@ -1,0 +1,175 @@
+import moment from "moment";
+
+export const dataHeading = [
+  { id: 1, head: "applicant_id" },
+  { id: 2, head: "employee_name" },
+  { id: 3, head: "branch" },
+  { id: 4, head: "chit_id" },
+  { id: 5, head: "lot_no" },
+  { id: 6, head: "consent_letter" },
+];
+
+export const empStatus = [
+  { id: 1, name: "Probation" },
+  { id: 2, name: "Confirmed" },
+  { id: 3, name: "Relieved" },
+  { id: 4, name: "Terminated" },
+  { id: 5, name: "Absconded" },
+];
+
+export const customerType = [
+  { id: 1, name: "old" },
+  { id: 2, name: "new" },
+];
+
+export const paymentTrackHeading = [
+  { id: 1, head: "mode_of_pay" },
+  { id: 2, head: "paying_amount" },
+  { id: 3, head: "cheque_no" },
+  { id: 4, head: "cheque_bank_name" },
+  {
+    id: 5,
+    head: "cheque_issued_date",
+    transform: (value) => (value ? moment(value).format("DD-MM-YYYY") : "-"),
+    change: () => "Cheque Handed Date",
+  },
+  {
+    id: 6,
+    head: "cheque_issued_by",
+    transform: (value) => value || "-",
+    change: () => "Cheque Handed By",
+  },
+  {
+    id: 7,
+    head: "is_cheque_handed",
+    transform: (value) => (value ? "Yes" : "No"),
+    change: () => "Cheque Hand Over",
+  },
+];
+
+export const propertySecurityTypes = [
+  "house_property",
+  "vacant_site",
+  "flat_apartment",
+  "commercial_property",
+];
+
+export const suitStatus = [
+  { id: 1, name: "opened" },
+  { id: 2, name: "closed" },
+  { id: 3, name: "in_progress" },
+];
+
+export const initialDocuments = [
+  "Personal Photo*",
+  "Aadhar Card*",
+  "Bank Passbook*",
+  "Signature Img*",
+  "Application Documents Others",
+];
+
+export const defaultApplicantQuery = {
+  full_name: "",
+  branch: "",
+  dob: "",
+  father_name: "",
+  spouse_name: "",
+  gender: "",
+  marital_status: "",
+  salutation: "",
+  city: "",
+  address: "",
+  state: "",
+  country: "India",
+  pincode: "",
+  mobile_no: "",
+  aadhar_no: "",
+};
+
+export const initialSuitCaseFormData = {
+  chitId: "",
+  lotNo: "",
+  applicantId: "",
+  memberName: "",
+  paymentMade: "",
+  remaining_duration: "",
+  future_dues: "",
+  interest: "",
+  total_interest: "",
+  interest_day: "",
+  diminution_days: "",
+  net_due: "",
+  court: "",
+  lawyer_name: "",
+  filing_date: "",
+  suit_status: "",
+  notes: "",
+  recovery_date: "",
+  amount_through_advocate: "",
+  recovery_type: "",
+  canvasser_name: "",
+  recovery_mode: "",
+  cheque_no: "",
+  cheque_date: "",
+  deposit_bank: "",
+  source_bank: "",
+};
+
+export const createDefaultSurety = (createdBy = "") => ({
+  final_surety_type: "",
+  months: "",
+  property_type: "",
+  type: "",
+  document_holder: "",
+  registration_no: "",
+  registration_date: "",
+  document_date: "",
+  document_no: "",
+  no_of_charges: "",
+  no_of_diminution: "",
+  personal_surety_type: "",
+  employee_type: "",
+  no_of_guarantee: "",
+  is_salary_slip: "no",
+  is_income_tax_paper: "no",
+  chit_id: "",
+  lot_no: "",
+  future_dues: "",
+  full_name: "",
+  termination_date: "",
+  other_settlement: false,
+  other_chit_id: "",
+  other_full_name: "",
+  other_settlement_amt: "",
+  remaining_duration: "",
+  final_amount: "",
+  final_divident: "",
+  final_total: "",
+  property_holder: "",
+  address: "",
+  other_surety_type: "",
+  property_value: "",
+  bank_name: "",
+  bank_guarantee_no: "",
+  bank_guarantee_amt: "",
+  issue_date: "",
+  issued_date: "",
+  valid_date: "",
+  no_of_policy: "",
+  prize_amount: "",
+  guarantee_amount: "",
+  guarantee_no: "",
+  no_of_split_guarantee: "",
+  amt_paid_to_sub: "",
+  sep_deposit_amt: "",
+  sep_deposit_no: "",
+  sep_maturity_amt: "",
+  sep_deposit_maturity_date: "",
+  interest_rate: "",
+  total_weight: "",
+  valuation_amt: "",
+  locker_location: "",
+  no_of_item: "",
+  final_surety_comment: "",
+  created_by: createdBy,
+});

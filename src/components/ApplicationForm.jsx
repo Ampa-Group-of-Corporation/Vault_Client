@@ -61,66 +61,19 @@ import axios from "axios";
 import { reset } from "canvas-confetti";
 import { FilePreview } from "./FilePreviewService";
 import { downloadIntimationPDF } from "../pages/Reports/IntimationReport";
-
-const dataHeading = [
-  { id: 1, head: "applicant_id" },
-  { id: 2, head: "employee_name" },
-  { id: 3, head: "branch" },
-  { id: 4, head: "chit_id" },
-  { id: 5, head: "lot_no" },
-  { id: 6, head: "consent_letter" },
-];
-
-const empStatus = [
-  { id: 1, name: "Probation" },
-  { id: 2, name: "Confirmed" },
-  { id: 3, name: "Relieved" },
-  { id: 4, name: "Terminated" },
-  { id: 5, name: "Absconded" },
-];
-
-const customerType = [
-  { id: 1, name: "old" },
-  { id: 2, name: "new" },
-];
-
-const paymentTrackHeading = [
-  { id: 1, head: "mode_of_pay" },
-  { id: 2, head: "paying_amount" },
-  { id: 3, head: "cheque_no" },
-  { id: 4, head: "cheque_bank_name" },
-  {
-    id: 5,
-    head: "cheque_issued_date",
-    transform: (e) => {
-      return e ? moment(e).format("DD-MM-YYYY") : "-";
-    },
-    change: (e) => "Cheque Handed Date",
-  },
-  {
-    id: 6,
-    head: "cheque_issued_by",
-    transform: (e) => {
-      return e ? e : "-";
-    },
-    change: (e) => "Cheque Handed By",
-  },
-  {
-    id: 7,
-    head: "is_cheque_handed",
-    transform: (e) => {
-      return e ? "Yes" : "No";
-    },
-    change: () => "Cheque Hand Over",
-  },
-];
-
-const PropertySecurity = [
-  "house_property",
-  "vacant_site",
-  "flat_apartment",
-  "commercial_property",
-];
+import {
+  createDefaultSurety,
+  customerType,
+  dataHeading,
+  defaultApplicantQuery,
+  empStatus,
+  initialDocuments,
+  initialSuitCaseFormData,
+  paymentTrackHeading,
+  propertySecurityTypes,
+  suitStatus,
+} from "./ApplicationForm/constants";
+import { getLatestTaxUpdate, getTaxDetails } from "./ApplicationForm/utils";
 
 const ApplicationForm = ({
   data,
@@ -213,11 +166,6 @@ const ApplicationForm = ({
   const [chequeStatus, setChequeStatus] = useState({
     status: "Realized",
   });
-  const suitStatus = [
-    { id: 1, name: "opened" },
-    { id: 2, name: "closed" },
-    { id: 3, name: "in_progress" },
-  ];
   const [modalConfig, setModalConfig] = useState({
     open: false,
     type: "",
@@ -283,14 +231,10 @@ const ApplicationForm = ({
   const { duration, bankDetails = {}, rocDetails = {} } = selectedData || {};
   const isDynamicGroupPath = pathname.startsWith("/development/groups/");
 
-  const recentTaxDetails = (() => {
-    try {
-      return JSON.parse(selectedData?.updated_tax || "[]");
-    } catch {
-      console.error("Error parsing updated_tax");
-      return [];
-    }
-  })();
+  const recentTaxDetails = useMemo(
+    () => getTaxDetails(selectedData?.updated_tax),
+    [selectedData?.updated_tax],
+  );
 
   useEffect(() => {
     if (typeof selectedData == "object") {
@@ -331,20 +275,10 @@ const ApplicationForm = ({
   //     })
   //   : null;
 
-  const latestUpdate = recentTaxDetails?.length
-    ? recentTaxDetails
-        .filter(
-          (item) =>
-            item?.tax_announcement_date &&
-            !isNaN(new Date(item.tax_announcement_date)),
-        )
-        .reduce((latest, current) => {
-          return new Date(latest.tax_announcement_date) >
-            new Date(current.tax_announcement_date)
-            ? latest
-            : current;
-        })
-    : null;
+  const latestUpdate = useMemo(
+    () => getLatestTaxUpdate(recentTaxDetails),
+    [recentTaxDetails],
+  );
 
   const [rocData, setRocData] = useState(
     rocDetails[0] || {
@@ -377,31 +311,14 @@ const ApplicationForm = ({
     selectedChargedValue: false,
   });
 
-  const cookies = new Cookies();
+  const cookies = useMemo(() => new Cookies(), []);
   const role = cookies.get("emp_role");
   const rights = cookies.get("emp_rights");
   const cashierExecutive = cookies.get("emp_name");
   const gridRef = useRef(null);
   const navigate = useNavigate();
-  const defaultQuery = {
-    full_name: "",
-    branch: "",
-    dob: "",
-    father_name: "",
-    spouse_name: "",
-    gender: "",
-    marital_status: "",
-    salutation: "",
-    city: "",
-    address: "",
-    state: "",
-    country: "India",
-    pincode: "",
-    mobile_no: "",
-    aadhar_no: "",
-  };
   const [newHrData, setNewHrData] = useState({
-    ...defaultQuery,
+    ...defaultApplicantQuery,
     ref_amt: "",
     ot_applicable: "",
     emp_rights: "",
@@ -420,7 +337,7 @@ const ApplicationForm = ({
     alter_mobile_no: "",
   });
   const [newApplicationForm, setNewApplicationForm] = useState({
-    ...defaultQuery,
+    ...defaultApplicantQuery,
     smart_card_no: "",
     replacement_for_transfer: false,
     substitute_application: false,
@@ -485,104 +402,15 @@ const ApplicationForm = ({
     cashier_executive: "",
   });
 
-  const DEFAULTSURETY = {
-    final_surety_type: "",
-    months: "",
-    property_type: "",
-    type: "",
-    document_holder: "",
-    registration_no: "",
-    registration_date: "",
-    document_date: "",
-    document_no: "",
-    no_of_charges: "",
-    no_of_diminution: "",
-    personal_surety_type: "",
-    employee_type: "",
-    no_of_guarantee: "",
-    is_salary_slip: "no",
-    is_income_tax_paper: "no",
-    chit_id: "",
-    lot_no: "",
-    future_dues: "",
-    full_name: "",
-    termination_date: "",
-    other_settlement: false,
-    other_chit_id: "",
-    other_full_name: "",
-    other_settlement_amt: "",
-    remaining_duration: "",
-    final_amount: "",
-    final_divident: "",
-    final_total: "",
-    property_holder: "",
-    address: "",
-    other_surety_type: "",
-    property_value: "",
-    bank_name: "",
-    bank_guarantee_no: "",
-    bank_guarantee_amt: "",
-    issue_date: "",
-    issued_date: "",
-    valid_date: "",
-    no_of_policy: "",
-    prize_amount: "",
-    guarantee_amount: "",
-    guarantee_no: "",
-    no_of_split_guarantee: "",
-    amt_paid_to_sub: "",
-    sep_deposit_amt: "",
-    sep_deposit_no: "",
-    sep_maturity_amt: "",
-    sep_deposit_maturity_date: "",
-    interest_rate: "",
-    total_weight: "",
-    valuation_amt: "",
-    locker_location: "",
-    no_of_item: "",
-    final_surety_comment: "",
-    created_by: cookies.get("employee_role"),
-  };
+  const defaultSurety = useMemo(
+    () => createDefaultSurety(cookies.get("employee_role")),
+    [cookies],
+  );
 
-  const [finalPaymentSurety, setFinalPaymentSurety] = useState(DEFAULTSURETY);
+  const [finalPaymentSurety, setFinalPaymentSurety] = useState(defaultSurety);
 
-  const initialDocuments = [
-    "Personal Photo*",
-    "Aadhar Card*",
-    "Bank Passbook*",
-    "Signature Img*",
-    "Application Documents Others",
-  ];
   const [selectedDocuments, setSelectedDocuments] = useState(initialDocuments);
-  const initialFormData = {
-    chitId: "",
-    lotNo: "",
-    applicantId: "",
-    memberName: "",
-    paymentMade: "",
-    remaining_duration: "",
-    future_dues: "",
-    interest: "",
-    total_interest: "",
-    interest_day: "",
-    diminution_days: "",
-    net_due: "",
-    court: "",
-    lawyer_name: "",
-    filing_date: "",
-    suit_status: "",
-    notes: "",
-    recovery_date: "",
-    amount_through_advocate: "",
-    recovery_type: "",
-    canvasser_name: "",
-    recovery_mode: "",
-    cheque_no: "",
-    cheque_date: "",
-    deposit_bank: "",
-    source_bank: "",
-  };
-  const [caseValue, setCaseValue] = useState(initialFormData);
+  const [caseValue, setCaseValue] = useState(initialSuitCaseFormData);
   const [fullName, setFullName] = useState([]);
 
   const [applicantId, setApplicantId] = useState([]);
@@ -2077,7 +1905,7 @@ const ApplicationForm = ({
       setNumberOfSurety(0);
       setSelectedFinalProperties(null);
       setFinalPaymentSurety((prev) => ({
-        ...DEFAULTSURETY,
+        ...defaultSurety,
         final_surety_type: value,
         created_by: prev.created_by,
       }));
@@ -4223,7 +4051,7 @@ const ApplicationForm = ({
         setShowForm(false);
 
         setNewHrData({
-          ...defaultQuery,
+          ...defaultApplicantQuery,
           ot_applicable: "",
           emp_rights: "",
           is_active: true,
@@ -4619,7 +4447,7 @@ const ApplicationForm = ({
     setSelectedDocuments(initialDocuments);
     setSelectedState(null);
     setNewApplicationForm({
-      ...defaultQuery,
+      ...defaultApplicantQuery,
       smart_card_no: "",
       replacement_for_transfer: false,
       substitute_application: false,
@@ -17397,8 +17225,8 @@ const ApplicationForm = ({
                             />
                           </Grid>
                         )}
-                        {(PropertySecurity.includes(selectedPersonalProperty) ||
-                          PropertySecurity.includes(
+                        {(propertySecurityTypes.includes(selectedPersonalProperty) ||
+                          propertySecurityTypes.includes(
                             editApplication?.property_type,
                           )) &&
                           (editApplication?.surety_type ===
@@ -18517,4 +18345,4 @@ const ApplicationForm = ({
   );
 };
 
-export default ApplicationForm;
+export default React.memo(ApplicationForm);

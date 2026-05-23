@@ -1009,6 +1009,32 @@ const Application = () => {
 
   const arrayDetails = isTransfer ? arr1 : [...arr1, ...arr2];
 
+  const applicationFormBaseProps = {
+    modalForm: true,
+    hoverIndex,
+    setHoverIndex,
+    employeeList,
+    getGroup,
+    setShowForm,
+  };
+
+  const renderApplicationForm = ({
+    data,
+    configrationText,
+    selectedData,
+    modelApplication = false,
+    isTransfer: transferDetails,
+  }) => (
+    <ApplicationForm
+      {...applicationFormBaseProps}
+      data={data}
+      configrationText={configrationText}
+      selectedData={selectedData}
+      modelApplication={modelApplication}
+      isTransfer={transferDetails}
+    />
+  );
+
   return (
     <div className="scroll-to-top" ref={gridRef}>
       <Card
@@ -1135,30 +1161,23 @@ const Application = () => {
                 </>
               )}
               {showForm && (
-                <ApplicationForm
-                  data={arrayDetails}
-                  configrationText={"application_update"}
-                  modalForm
-                  hoverIndex={hoverIndex}
-                  setHoverIndex={setHoverIndex}
-                  selectedData={selectedRowData}
-                  modelApplication
-                  setShowForm={setShowForm}
-                  isTransfer={transferProp}
-                  getGroup={getGroup}
-                  employeeList={employeeList}
-                />
+                <>
+                  {renderApplicationForm({
+                    data: arrayDetails,
+                    configrationText: "application_update",
+                    selectedData: selectedRowData,
+                    modelApplication: true,
+                    isTransfer: transferProp,
+                  })}
+                </>
               )}
               {selected === 1 && (
-                <ApplicationForm
-                  configrationText={"application_created"}
-                  data={arr1}
-                  hoverIndex={hoverIndex}
-                  setHoverIndex={setHoverIndex}
-                  modalForm
-                  employeeList={employeeList}
-                  getGroup={getGroup}
-                />
+                <>
+                  {renderApplicationForm({
+                    data: arr1,
+                    configrationText: "application_created",
+                  })}
+                </>
               )}
               {selected === 2 && !showForm && (
                 <Box>
