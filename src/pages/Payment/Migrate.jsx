@@ -27,8 +27,15 @@ const chitColumns = [
     width: "230px",
   },
   {
-    field: "payment_amount",
-    label: "Payment Amount",
+    field: "applicant_id",
+    label: "Applicant ID",
+    type: "text",
+    disabled: true,
+    width: "150px",
+  },
+  {
+    field: "paying_amount",
+    label: "Paying Amount",
     type: "number",
     width: "150px",
     required: true,
@@ -74,12 +81,7 @@ export default function PaymentInstallment() {
       );
 
       const applications = response?.payload?.data?.applications ?? [];
-
-      const foremanApplications =
-        response?.payload?.data?.foremanApplications || [];
-
-      const combinedApplications = [...applications, ...foremanApplications];
-      const filtered = combinedApplications.filter(
+      const filtered = applications.filter(
         (app) => app?.app_status === "Final Level Approved",
       );
       const sortedApplications = [...filtered].sort((a, b) => {
@@ -93,13 +95,11 @@ export default function PaymentInstallment() {
         ...item,
         id: item.applicant_id,
         lot_no: item.lot_no,
-        full_name:
-          item.full_name === "The Foreman and Managing Director"
-            ? "The Foreman and MD"
-            : item.full_name || "",
+        full_name: item.full_name || "",
         applicant_id: item.applicant_id || "",
-        charge_type: item.charge_type || "",
-        charge_amount: item.charge_amount || "",
+        cheque_issued_date: item.cheque_issued_date || "",
+        withdrawan_date: item.withdrawan_date || "",
+        paying_amount:item.paying_amount || ""
       }));
 
       setRows(mapped);
@@ -119,24 +119,26 @@ export default function PaymentInstallment() {
     const payload = rows
       .filter((item) => {
         return (
-          item.payment_amount &&
+          item.paying_amount &&
           item.lot_no &&
           item.full_name &&
           item.cheque_issued_date &&
-          item.withdrawan_date
+          item.withdrawan_date &&
+          item.applicant_id
         );
       })
       .map((item) => ({
         lot_no: item.lot_no,
         full_name: item.full_name || "",
-        payment_amount: Number(item.payment_amount) || "",
+        applicant_id: item.applicant_id || "",
+        paying_amount: Number(item.paying_amount) || "",
         cheque_issued_date: item.cheque_issued_date || "",
         withdrawan_date: item.withdrawan_date || "",
       }));
     try {
       const response = await dispatch(
         createDynamicResource({
-          resourceType: "migratePaymentCharge",
+          resourceType: "migratePayment",
           data: payload,
           params: {
             chit_id: chitId,

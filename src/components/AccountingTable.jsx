@@ -324,7 +324,7 @@ const AccountingTable = ({
 
   return (
     <Box sx={{ p: 1 }}>
-      <Box sx={{ maxWidth: "1400px", margin: "0 auto" }}>
+      <Box>
         <Paper
           elevation={8}
           sx={{ overflow: "hidden", boxShadow: "none", borderRadius: "10px" }}
