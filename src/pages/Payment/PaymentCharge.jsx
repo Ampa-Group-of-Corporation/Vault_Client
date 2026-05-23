@@ -32,23 +32,23 @@ export default function PaymentCharge() {
   const [hoverIndex, setHoverIndex] = useState(null);
   const [modelCreation, setModelCreation] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const [currentRowPage, setCurrentRowPage] = useState(5);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [currentRowPage, setCurrentRowPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const gridRef = useRef();
 
   const paymentCharges = useSelector((state) =>
-    getResourceCode(state, "getAllPaymentCharges")
+    getResourceCode(state, "getAllPaymentCharges"),
   );
   const getAllChits = useSelector((state) =>
-    getResourceCode(state, "getAllChits")
+    getResourceCode(state, "getAllChits"),
   );
 
   const application = useSelector((state) =>
-    getResourceCode(state, "getAllApplications")
+    getResourceCode(state, "getAllApplications"),
   );
 
   const winnerList = useSelector((state) =>
-    getResourceCode(state, "allAuctionWinnerDetails")
+    getResourceCode(state, "allAuctionWinnerDetails"),
   );
 
   const dispatch = useDispatch();
@@ -120,7 +120,7 @@ export default function PaymentCharge() {
   useEffect(() => {
     if (!winnerList) {
       dispatch(
-        fetchDynamicResource({ resourceType: "allAuctionWinnerDetails" })
+        fetchDynamicResource({ resourceType: "allAuctionWinnerDetails" }),
       );
     }
   }, [dispatch, winnerList]);
@@ -134,7 +134,7 @@ export default function PaymentCharge() {
   const winnerChitsList = useMemo(() => {
     if (!getAllChits || !winnerList) return [];
     return getAllChits?.filter((chit) =>
-      winnerList?.some((winner) => winner.chit_id === chit.name)
+      winnerList?.some((winner) => winner.chit_id === chit.name),
     );
   }, [getAllChits, winnerList]);
 
@@ -155,24 +155,64 @@ export default function PaymentCharge() {
   ];
 
   const applicationHeading = [
-    ...latestListHead,
+    // ...latestListHead,
     { id: 1, head: "chit_id" },
-    { id: 2, head: "receipt_no" },
+    {
+      id: 2,
+      head: "receipt_no",
+      transform: (e) => e || "-",
+    },
     { id: 3, head: "lot_no" },
     { id: 4, head: "full_name" },
+    { id: 5, head: "charge_type" },
+    { id: 6, head: "payment_charge_status", change: () => "Status" },
     {
-      id: 5,
-      head: "charge_values",
-      transform: (e) => {
-        const JsonToParse = JSON.parse(e);
-        return JsonToParse?.total_amt;
-      },
+      id: 7,
+      head: "charge_created_date",
     },
-    { id: 6, head: "charge_type" },
-    { id: 7, head: "payment_charge_status", change: () => "Status" },
   ];
 
-  const paymentChargeList = paymentCharges?.data;
+  const paymentChargeList =
+    (paymentCharges?.data ?? [])?.flatMap((item) => {
+      const rows = [];
+
+      // ✅ Incidental Charge
+      if (item?.incidental_charge_value) {
+        rows.push({
+          ...item,
+          receipt_no:
+            item?.incidental_charge_value?.receipt_no ||
+            item?.receipt_no ||
+            "-",
+          charge_type: item.incidental_charge_value.charge_type,
+          payment_charge_status:
+            item.incidental_charge_value.payment_charge_status,
+          type: "incidental",
+          charge_created_date:
+            item.incidental_charge_value.charge_created_date ?? null,
+        });
+      }
+
+      // ✅ Property Advocate Charge
+      if (item?.property_advocate_charge_value) {
+        rows.push({
+          ...item,
+          receipt_no:
+            item?.property_advocate_charge_value?.receipt_no ||
+            item?.receipt_no ||
+            "-",
+          charge_type: item.property_advocate_charge_value.charge_type,
+          payment_charge_status:
+            item.property_advocate_charge_value.payment_charge_status,
+          type: "advocate",
+          charge_created_date:
+            item.property_advocate_charge_value.charge_created_date ?? null,
+        });
+      }
+
+      return rows;
+    }) || [];
+
   const applicationChitMatch = paymentChargeList?.filter((e) => {
     const chitIdMatch = filterState?.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())

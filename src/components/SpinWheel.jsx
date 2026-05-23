@@ -1,93 +1,932 @@
-import React, { useState, useRef, useEffect } from "react";
-import "./SpinWheel.css";
-import spinImg from "../components/assets/Images/spin-img1.jpg";
-import { Box, Card, Grid } from "@mui/material";
-import { background_color, bg_color, font3, success } from "../utills/style";
-import InputComponent from "./InputComponent";
-import { RiCloseLargeFill } from "react-icons/ri";
+import React, { useState, useRef, useEffect, useCallback } from "react";
+import spinImg from "../components/assets/Images/logo.png";
 import SubmitButton from "./Buttons/SubmitButton";
+import { bg_color, font3 } from "../utills/style";
 import confetti from "canvas-confetti";
 import { useFlash } from "../middleware/FlashContext";
+import { toast } from "react-toastify";
 
-const SpinWheel = ({ userList, onSubmit, spinStyle, onClick, closeModale }) => {
-  const [isSpinning, setIsSpinning] = useState(false);
-  const [winner, setWinner] = useState(null);
-  const [data, setData] = useState([]);
-  const [isOpen, setIsOpen] = useState(true);
-  const { isFlashing, triggerFlash } = useFlash();
-  const [winnerIndex, setWinnerIndex] = useState(null);
+const css = `
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&display=swap');
 
-  const boxRef = useRef(null);
-  const currentRotation = useRef(0);
-  const textRef = useRef(null);
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+.sw-root {
+  background: rgb(68 64 120 / 39%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  width: 100%;
+  height: auto;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.5rem 1rem;
+}
+
+/* ── Header ── */
+.sw-header {
+  width: 100%;
+  max-width: 980px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #fff;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sw-app-name {
+  font-family:'Garet', Garet;
+  font-size: clamp(22px, 5vw, 30px);
+  letter-spacing: 5px;
+  color: #fff;
+  line-height: 1;
+}
+
+/* ── Layout ── */
+.sw-layout {
+  width: 100%;
+  max-width: 980px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2rem;
+  align-items: center;
+}
+
+/* ── Wheel Side ── */
+.sw-wheel-side {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sw-wheel-wrap {
+  position: relative;
+  width: min(380px, 80vw);
+  height: min(380px, 80vw);
+  flex-shrink: 0;
+}
+
+.sw-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 10px solid #7d726c;
+  box-shadow: 0 0 0 3px #555, 0 8px 40px rgba(0,0,0,0.7);
+}
+
+.sw-logo-center {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 15;
+  width: 54px; height: 54px;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.sw-logo-center img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+/* ── Controls (arrow + spin button) ── */
+.sw-controls {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.sw-arrow {
+  width: 0; height: 0;
+  border-top: 12px solid transparent;
+  border-bottom: 12px solid transparent;
+  border-right: 20px solid #fff;
+  flex-shrink: 0;
+}
+
+/* ── Right Panel ── */
+.sw-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.sw-label {
+  font-family:'Garet', Garet;
+  font-size: 13px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+/* ── Placeholder ── */
+.sw-placeholder {
+  border: 1px dashed #fff;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.sw-placeholder-ring {
+  width: 50px; height: 50px;
+  border: 1.5px dashed #fff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sw-placeholder-text {
+  font-family: 'Cambria', Cambria;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #fff;
+  text-transform: uppercase;
+  line-height: 2;
+}
+
+/* ── Spinning ── */
+.sw-spinning {
+  border: 1px solid #fff;
+  padding: 2rem 1.5rem;
+  text-align: center;
+}
+
+.sw-spin-label {
+  font-family: 'Montserrat', Montserrat;
+  font-size: 22px;
+  letter-spacing: 6px;
+  color: #fff;
+  animation: blink .7s ease-in-out infinite alternate;
+}
+
+.sw-spin-dots {
+  font-family: 'Montserrat', Montserrat;
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: #fff;
+  margin-top: 8px;
+  text-transform: uppercase;
+}
+
+@keyframes blink { from { opacity: .25; } to { opacity: 1; } }
+
+/* ── Winner Card ── */
+.sw-winner-card {
+  border: 1px solid #fff;
+  animation: slideUp .4s cubic-bezier(.22,1,.36,1);
+  overflow: hidden;
+  background: #2c3d74;
+  width: 100%;
+  min-height: 338px;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.sw-card-bar {
+  background: #fff;
+  color: #000;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sw-card-bar-title {
+  font-family: 'Cambria', Cambria;
+  font-size: 13px;
+  letter-spacing: 3px;
+}
+
+.sw-card-body { padding: 1rem; }
+
+.sw-name-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #aea4a4;
+}
+
+.sw-avatar {
+  width: 48px; height: 48px;
+  border: 1.5px solid #7d726c;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Cambria', Cambria;
+  font-size: 23px;
+  color: #fff;
+  background: #1a1a2e;
+  flex-shrink: 0;
+  letter-spacing: 1px;
+}
+
+.sw-winner-name {
+  font-family: 'Cambria', Cambria;
+  font-size: clamp(18px, 3vw, 25px);
+  letter-spacing: 3px;
+  color: #fff;  
+  line-height: 1.05;
+  word-break: break-word;
+  text-transform: uppercase;
+}
+
+.sw-winner-lot {
+  font-family: 'Cambria', Cambria;
+  font-size: 11px;
+  color: #ffffff;
+  margin-top: 4px;
+  letter-spacing: 2px;
+  font-weight: 600;
+  text-transform: uppercase;
+  margin-left: 3px;
+}
+
+.sw-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 16px;
+}
+
+.sw-field { display: flex; flex-direction: column; gap: 3px; }
+
+.sw-field-key {
+  font-family: 'Cambria', Cambria;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  margin: 0px 0px 1px;
+}
+
+.sw-field-val {
+  font-size: 12px;
+  font-weight: 500;
+  color: #fff;
+  word-break: break-word;
+}
+
+.sw-field-val.mono {
+  font-family: 'Cambria', Cambria;
+  font-size: 12px;
+  color: #fff;
+}
+
+.sw-ss-link {
+  font-family: 'Cambria', Cambria;
+  font-size: 10px;
+  color: #90caf9;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  letter-spacing: 0.5px;
+}
+.sw-ss-link:hover { color: #bbdefb; }
+
+.sw-screenshot-loading {
+  font-family: 'Cambria', Cambria;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: rgba(255,255,255,0.5);
+  text-transform: uppercase;
+  animation: blink .7s ease-in-out infinite alternate;
+}
+
+.sw-card-footer {
+  padding: 14px 16px;
+  border-top: 1px solid #aea4a4;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  width: 100%;
+  margin-top: 10px;
+}
+
+.sw-submit-btn {
+  font-family: 'Cambria', Cambria;
+  font-size: 11px;
+  letter-spacing: 2.5px;
+  padding: 10px 16px;
+  border: none;
+  background: #fff;
+  color: #000;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: opacity .15s, transform .12s;
+  white-space: nowrap;
+}
+.sw-submit-btn:hover { opacity: 0.85; }
+.sw-submit-btn:active { transform: scale(0.96); }
+
+/* ── Preview Modal ── */
+.sw-preview-overlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  background: rgba(0,0,0,0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 99999;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: fadeIn .2s ease;
+  padding: 1rem;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.sw-preview-box {
+  position: relative;
+  width: 100%;
+  max-width: 90vw;
+  max-height: 90vh;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+  display: flex;
+  flex-direction: column;
+}
+
+.sw-preview-box img {
+  display: block;
+  width: 100%;
+  max-height: 75vh;
+  object-fit: contain;
+  flex: 1;
+}
+
+.sw-preview-close {
+  position: absolute;
+  top: 8px; right: 8px;
+  width: 30px; height: 30px;
+  background: rgba(0,0,0,0.75);
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 50%;
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .15s;
+  z-index: 10;
+}
+.sw-preview-close:hover { background: rgba(220,0,0,0.7); }
+
+.sw-preview-footer {
+  background: rgba(10,10,30,0.95);
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sw-preview-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: rgba(255,255,255,0.5);
+  text-transform: uppercase;
+}
+
+.sw-preview-download {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  background: none;
+  border: 1px solid rgba(255,255,255,0.3);
+  color: #fff;
+  padding: 5px 12px;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: background .15s;
+  text-decoration: none;
+  display: inline-block;
+}
+.sw-preview-download:hover { background: rgba(255,255,255,0.12); }
+
+/* ════════════════════════════════
+   TABLET  (≤ 768px)
+════════════════════════════════ */
+@media (max-width: 900px) {
+  .sw-root {
+    padding: 1rem 0.75rem;
+    justify-content: flex-start;
+    height: 80vh;
+    overflow-y: auto;
+
+    /* hide scroll */
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .sw-root::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sw-layout {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    justify-items: center;
+  }
+
+  .sw-wheel-side {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .sw-wheel-wrap {
+    width: min(320px, 78vw);
+    height: min(320px, 78vw);
+  }
+
+  .sw-controls {
+    flex-direction: row;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .sw-panel {
+    width: 100%;
+    max-width: 480px;
+  }
+
+  .sw-winner-card {
+    width: 100%;
+  }
+
+  .sw-fields {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 12px;
+  }
+}
+
+
+/* ════════════════════════════════
+   MOBILE  (≤ 480px)
+════════════════════════════════ */
+@media (max-width: 480px) {
+
+.sw-wheel-side {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sw-root {
+    padding: 0.875rem 0.625rem;
+  }
+
+  .sw-header {
+    margin-bottom: 1rem;
+    padding-bottom: 0.625rem;
+  }
+
+  .sw-app-name {
+    font-size: 22px;
+    letter-spacing: 3px;
+  }
+
+  /* 🔥 Stable wheel size */
+  .sw-wheel-wrap {
+    width: clamp(260px, 76vw, 280px);
+    height: clamp(260px, 76vw, 280px);
+  }
+
+  /* 🔥 logo consistent */
+  .sw-logo-center {
+    width: 44px;
+    height: 44px;
+  }
+
+  .sw-canvas {
+    border-width: 8px;
+  }
+
+  .sw-controls {
+    gap: 10px;
+  }
+
+  .sw-arrow {
+    border-top-width: 10px;
+    border-bottom-width: 10px;
+    border-right-width: 16px;
+  }
+
+  .sw-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+  }
+
+  .sw-placeholder {
+    padding: 1.5rem 1rem;
+  }
+
+  .sw-placeholder-text {
+    font-size: 8px;
+  }
+
+  .sw-spinning {
+    padding: 1.5rem 1rem;
+  }
+
+  .sw-spin-label {
+    font-size: 18px;
+    letter-spacing: 4px;
+  }
+
+  .sw-card-bar-title {
+    font-size: 11px;
+    letter-spacing: 2px;
+  }
+
+  .sw-card-body {
+    padding: 0.875rem;
+  }
+
+  .sw-avatar {
+    width: 40px;
+    height: 40px;
+    font-size: 14px;
+  }
+
+  .sw-winner-name {
+    font-size: 16px;
+    letter-spacing: 1px;
+  }
+
+  .sw-winner-lot {
+    font-size: 8px;
+  }
+
+  /* 🔥 keep 2 column always */
+  .sw-fields {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 10px;
+  }
+
+  .sw-field-key {
+    font-size: 13px;
+    letter-spacing: 1.5px;
+  }
+
+  .sw-field-val {
+    font-size: 11px;
+  }
+
+  .sw-field-val.mono {
+    font-size: 10px;
+  }
+
+  .sw-card-footer {
+    padding: 10px 12px;
+  }
+
+  .sw-submit-btn {
+    font-size: 10px;
+    padding: 8px 14px;
+    letter-spacing: 2px;
+  }
+
+  .sw-preview-overlay {
+    padding: 0.5rem;
+  }
+
+  .sw-preview-footer {
+    padding: 8px 10px;
+  }
+
+  .sw-preview-title {
+    font-size: 8px;
+  }
+
+  .sw-preview-download {
+    font-size: 8px;
+    padding: 4px 10px;
+  }
+}
+
+@media (max-width: 360px) {
+
+  .sw-root {
+    padding: 10px 8px 16px; 
+  }
+
+  .sw-wheel-side {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sw-wheel-wrap {
+    width: 240px;   /* slightly smaller */
+    height: 240px;
+  }
+
+  .sw-controls {
+    flex-direction: row;
+    gap: 6px;
+  }
+}
+
+
+`;
+
+window.logoImage = new Image();
+window.logoImage.src = spinImg;
+window.logoImage.crossOrigin = "anonymous";
+
+function renderWheel(canvas, employees, angle, highlightIdx) {
+  const ctx = canvas.getContext("2d");
+  const S = canvas.width;
+  const cx = S / 2,
+    cy = S / 2,
+    r = S / 2 - 8;
+  ctx.clearRect(0, 0, S, S);
+  const n = employees.length;
+  if (!n) return;
+  const arc = (Math.PI * 2) / n;
+
+  // ✅ Normalize angle — always positive, within 0 to 2π range
+  const TAU = Math.PI * 2;
+  const normalizedAngle = ((angle % TAU) + TAU) % TAU;
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(normalizedAngle); // ✅ normalized → no large number issue
+  ctx.translate(-cx, -cy);
+
+  for (let i = 0; i < n; i++) {
+    const a0 = i * arc;
+    const a1 = a0 + arc;
+    const isWin = i === highlightIdx;
+
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, a0, a1);
+    ctx.closePath();
+    ctx.fillStyle = isWin ? "#7d726c" : "#2c3d74";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.15)";
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(a0 + arc / 2);
+    const lotNo = employees[i].lot_no;
+    const lotFontSize =
+      n > 60 ? 9 : n > 40 ? 11 : n > 20 ? 13 : n > 10 ? 25 : 25;
+    ctx.font = `600 ${lotFontSize}px 'Cambria', Cambria`;
+    ctx.fillStyle = isWin ? "#ffe" : "rgba(255,255,255,0.85)";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    ctx.shadowColor = "rgba(0,0,0,0.9)";
+    ctx.shadowBlur = 2;
+    ctx.fillText(lotNo, r * 0.85, 0);
+    ctx.restore();
+  }
+
+  for (let i = 0; i < n; i++) {
+    const a = i * arc;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a));
+    ctx.strokeStyle = "rgba(255,255,255,0.2)";
+    ctx.lineWidth = 0.5;
+    ctx.stroke();
+  }
+
+  ctx.restore();
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, S * 0.1, 0, Math.PI * 2);
+  ctx.fillStyle = "#1a1a2e";
+  ctx.fill();
+
+  if (window.logoImage && window.logoImage.complete) {
+    const width = 135;
+    const height = 100;
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, width / 2, height / 2, 0, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.drawImage(
+      window.logoImage,
+      cx - width / 2,
+      cy - height / 2,
+      width,
+      height,
+    );
+    ctx.restore();
+  }
+}
+
+function loadHtml2Canvas() {
+  return new Promise((resolve, reject) => {
+    if (window.html2canvas) {
+      resolve(window.html2canvas);
+      return;
+    }
+    const script = document.createElement("script");
+    script.src =
+      "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
+    script.onload = () => resolve(window.html2canvas);
+    script.onerror = reject;
+    document.head.appendChild(script);
+  });
+}
+// ── Main Component ────────────────────────────────────────────────────────────
+export default function SpinWheel({ userList, onClick, onClose }) {
+  const [spinning, setSpinning] = useState(false);
+  const [winnerIdx, setWinnerIdx] = useState(-1);
+  const [screenshotUrl, setScreenshotUrl] = useState(null);
+  const [capturing, setCapturing] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
+
+  const rootRef = useRef(null);
+  const canvasRef = useRef(null);
+  const angleRef = useRef(0);
+  const rafRef = useRef(null);
+
+  const { triggerFlash } = useFlash();
+
+  const winner = winnerIdx >= 0 ? userList[winnerIdx] : null;
+
+  const redraw = useCallback(() => {
+    if (canvasRef.current)
+      renderWheel(canvasRef.current, userList, angleRef.current, winnerIdx);
+  }, [winnerIdx, userList]);
 
   useEffect(() => {
-    const selected =
-      Array.isArray(userList) && userList.length > 0
-        ? userList
-            .filter((member) => member?.full_name && member?.lot_no)
-            .map((member) => ({
-              fullName: member?.full_name,
-              lotNo: member?.lot_no,
-            }))
-        : [];
-    setData(selected);
-  }, [userList]);
+    window.logoImage.onload = () => {
+      redraw();
+    };
+  }, []);
 
-  const handleSpinRotate = () => {
-    if (isSpinning || data.length === 0) return;
-    setIsSpinning(true);
-    setWinner(null);
-    setWinnerIndex(null);
+  useEffect(() => {
+    redraw();
+  }, [redraw]);
+  useEffect(
+    () => () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    },
+    [],
+  );
 
-    const numberOfSegments = data.length;
-    const sliceAngle = 360 / numberOfSegments;
-    const rounds = 8;
-    const chosenIndex = Math.floor(Math.random() * numberOfSegments);
-    setWinnerIndex(chosenIndex);
+  // ESC → close preview
+  useEffect(() => {
+    const handleKey = (e) => {
+      if (e.key === "Escape") setPreviewOpen(false);
+    };
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, []);
 
-    const winnerAngle = chosenIndex * sliceAngle + sliceAngle / 2;
-
-    const pointerAngle = 90;
-    const currentAngle = currentRotation.current % 360;
-    let additionalRotation =
-      (360 + pointerAngle - ((currentAngle + winnerAngle) % 360)) % 360;
-
-    const totalRotation =
-      currentRotation.current + rounds * 360 + additionalRotation;
-
-    if (boxRef.current) {
-      boxRef.current.style.transition = "transform 5s ease-out";
-      boxRef.current.style.transform = `rotate(${totalRotation}deg)`;
+  // Screenshot
+  const takeScreenshot = async () => {
+    if (!rootRef.current) return;
+    try {
+      setCapturing(true);
+      const html2canvas = await loadHtml2Canvas();
+      await new Promise((r) => setTimeout(r, 600));
+      const canvas = await html2canvas(rootRef.current, {
+        scale: 1.5,
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: "#1a1a2e",
+        logging: false,
+        width: rootRef.current.offsetWidth,
+        height: rootRef.current.offsetHeight,
+        windowWidth: document.documentElement.scrollWidth,
+        windowHeight: document.documentElement.scrollHeight,
+        scrollX: 0,
+        scrollY: 0,
+      });
+      setScreenshotUrl(canvas.toDataURL("image/png"));
+    } catch (err) {
+      console.error("Screenshot failed:", err);
+      setScreenshotUrl(null);
+    } finally {
+      setCapturing(false);
     }
+  };
+  const lastSpinTimeRef = useRef(0);
 
-    if (textRef.current) {
-      textRef.current.style.transition = "transform 5s ease-out";
-      textRef.current.style.transform = `rotate(${totalRotation}deg)`;
-    }
+  const spin = () => {
+    if (spinning) return;
 
-    currentRotation.current = totalRotation;
+    const now = Date.now();
 
-    setTimeout(() => {
-      const winnerData = data[chosenIndex];
-      if (!winnerData) return;
+    // ✅ 1 second gap
+    if (now - lastSpinTimeRef.current < 100000) return;
 
-      const fullWinnerData = userList?.find(
-        (member) => member?.full_name === winnerData.fullName
-      );
-      if (!fullWinnerData) return alert("Winner not found!");
+    lastSpinTimeRef.current = now;
 
-      const winnerInfo = {
-        fullName: fullWinnerData.full_name,
-        lotNo: fullWinnerData.lot_no,
-        chitId: fullWinnerData.chit_id,
-        auctionNumber: fullWinnerData.auction_no,
-        bidAmount: fullWinnerData.bid_amount,
-        prizeAmount: fullWinnerData.prize_amount,
-        winner_ss_url: "Screenshot.png",
-      };
+    setSpinning(true);
 
-      setWinner(winnerInfo);
+    setWinnerIdx(-1);
+    setScreenshotUrl(null);
+    setPreviewOpen(false);
+
+    const n = userList.length;
+
+    const arc = (Math.PI * 2) / n;
+    const dest = Math.floor(Math.random() * n);
+    const TAU = Math.PI * 2;
+
+    // ✅ Normalize current angle
+    const curNorm = ((angleRef.current % TAU) + TAU) % TAU;
+
+    // ✅ Winner segment center position
+    const targetAngle = (TAU - (dest * arc + arc / 2)) % TAU;
+
+    // ✅ Always clockwise — delta always positive
+    let delta = targetAngle - curNorm;
+    if (delta < 0) delta += TAU;
+    if (delta < 0.3) delta += TAU; // minimum rotation ensure
+
+    // ✅ Extra full clockwise turns
+    const extraTurns = 6 + Math.floor(Math.random() * 2); // less spin
+    const totalDelta = extraTurns * TAU + delta; // always large positive
+
+    // ✅ Normalize start angle
+    angleRef.current = curNorm;
+    const a0 = curNorm;
+
+    const duration = 9000 + Math.random() * 3000; // slower
+
+    const t0 = performance.now();
+    // const ease = (t) => 1 - Math.pow(1 - t, 4);
+    // const ease = (t) =>
+    // t < 0.5
+    //   ? 2 * t * t              // slow start
+    //   : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    const ease = (t) =>
+      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+    // ✅ Track previous angle — block any decrease
+    let prevAngle = a0;
+
+    const tick = (now) => {
+      const p = Math.min((now - t0) / duration, 1);
+      const calculated = a0 + totalDelta * ease(p);
+
+      // ✅ Hard block — never go backwards
+      angleRef.current = Math.max(calculated, prevAngle);
+      prevAngle = angleRef.current;
+
+      renderWheel(canvasRef.current, userList, angleRef.current, -1);
+
+      if (p < 1) {
+        rafRef.current = requestAnimationFrame(tick);
+        return;
+      }
+
+      // ✅ Final — normalize to small number
+      angleRef.current = (((a0 + totalDelta) % TAU) + TAU) % TAU;
+      renderWheel(canvasRef.current, userList, angleRef.current, dest);
+      setWinnerIdx(dest);
+      setSpinning(false);
 
       confetti({
         particleCount: 200,
@@ -95,438 +934,226 @@ const SpinWheel = ({ userList, onSubmit, spinStyle, onClick, closeModale }) => {
         origin: { x: 0.5, y: 0.5 },
         zIndex: 9999,
       });
-
       triggerFlash?.();
-      onSubmit?.(fullWinnerData);
+      setTimeout(() => takeScreenshot(), 800);
+    };
 
-      setIsSpinning(false);
-    }, 5000);
+    rafRef.current = requestAnimationFrame(tick);
   };
 
-  const handleClose = () => {
-    setIsOpen(false);
-    closeModale(false);
-  };
+  const initials = (name) =>
+    name
+      .split(" ")
+      .map((w) => w[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase();
 
-  const createSegmentPath = (index, total) => {
-    const angle = 360 / total;
-    const startAngle = index * angle;
-    const endAngle = startAngle + angle;
-
-    const centerX = 200;
-    const centerY = 200;
-    const radius = 196;
-
-    const startAngleRad = ((startAngle - 90) * Math.PI) / 180;
-    const endAngleRad = ((endAngle - 90) * Math.PI) / 180;
-
-    const x1 = centerX + radius * Math.cos(startAngleRad);
-    const y1 = centerY + radius * Math.sin(startAngleRad);
-    const x2 = centerX + radius * Math.cos(endAngleRad);
-    const y2 = centerY + radius * Math.sin(endAngleRad);
-
-    const largeArcFlag = angle > 180 ? 1 : 0;
-
-    return `M ${centerX} ${centerY} L ${x1} ${y1} A ${radius} ${radius} 0 ${largeArcFlag} 1 ${x2} ${y2} Z`;
+  const handleClick = () => {
+    if (!winner) {
+      toast.error("Please Select the Member Name!");
+      return;
+    }
+    onClick({ winner, winner_ss_url: screenshotUrl }, "SPINNER_BASED");
   };
 
   return (
-    <div>
-      {isOpen && (
-        <Card
-          sx={{
-            background: background_color,
-            backdropFilter: "blur(10px)",
-            width: "100%",
-            maxHeight: "90vh",
-            padding: 1.1,
-            margin: "1px auto",
-            overflowY: "auto",
-            overflowX: "hidden",
-            scrollbarWidth: "thin",
-            scrollbarColor: "rgba(255,255,255,0.3) transparent",
-            "&::-webkit-scrollbar": {
-              width: "8px",
-            },
-            "&::-webkit-scrollbar-track": {
-              background: "transparent",
-            },
-            "&::-webkit-scrollbar-thumb": {
-              background: "rgba(255,255,255,0.3)",
-              borderRadius: "10px",
-              "&:hover": {
-                background: "rgba(255,255,255,0.5)",
-              },
-            },
-          }}
-          style={{ ...spinStyle }}
-        >
-          <Grid container spacing={2}>
-            <div className="close-icon-wrapper">
-              <RiCloseLargeFill
-                size={20}
-                color="red"
-                onClick={handleClose}
-                style={{
-                  boxShadow: "0px 1px 1px #000000",
-                  borderRadius: "10%",
-                }}
+    <>
+      <style>{css}</style>
+
+      <div className="sw-root" ref={rootRef}>
+        <div className="sw-header">
+          <span className="sw-app-name">SPIN WHEEL</span>
+          <button className="sw-preview-close" onClick={() => onClose(false)}>
+            ✕
+          </button>
+        </div>
+
+        <div className="sw-layout">
+          <div className="sw-wheel-side">
+            <div className="sw-wheel-wrap">
+              <canvas
+                ref={canvasRef}
+                className="sw-canvas"
+                width={640}
+                height={640}
               />
             </div>
-            <Grid item xl={6} lg={6} md={12} sm={12} xs={12}>
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <Box
-                  sx={{
-                    display: "flex",
-                    flexDirection: { xs: "column", md: "row" },
-                    alignItems: "center",
-                    gap: { xs: 2, md: "0.5rem" },
-                    width: "100%",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Box
-                    sx={{
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: 2,
-                      alignItems: "center",
-                    }}
-                  >
-                    <h2
-                      style={{
-                        color: "#ffff",
-                        fontFamily: font3,
-                        textAlign: "center",
-                        margin: 0,
-                        padding: "15px 0 10px",
-                      }}
-                      sx={{
-                        fontSize: { xs: "14px", sm: "16px", md: "18px" },
-                      }}
-                    >
-                      Spin Wheel For Winner
-                    </h2>
-                    <Box
-                      sx={{
-                        width: {
-                          xs: "280px",
-                          sm: "350px",
-                          md: "400px",
-                          lg: "415px",
-                        },
-                        height: {
-                          xs: "280px",
-                          sm: "350px",
-                          md: "400px",
-                          lg: "415px",
-                        },
-                        background: "#7d726c",
-                        borderRadius: "50%",
-                        display: "flex",
-                        justifyContent: "center",
-                        alignItems: "center",
-                        overflow: "hidden",
-                        position: "relative",
-                        transition: "transform 0.5s ease-in-out",
-                        transform: "rotate(0deg)",
-                        margin: { xs: "0 auto", md: "0" },
-                      }}
-                    >
-                      {data?.length > 0 ? (
-                        <div
-                          className={`wheel-container ${
-                            isSpinning ? "animate" : ""
-                          }`}
-                          style={{ width: "100%", height: "100%" }}
-                        >
-                          <svg
-                            width="100%"
-                            height="100%"
-                            viewBox="0 0 400 400"
-                            preserveAspectRatio="xMidYMid meet"
-                            style={{
-                              position: "absolute",
-                              transition: "transform 5s ease-out",
-                            }}
-                            ref={boxRef}
-                          >
-                            {data.map((item, index) => {
-                              const isCurrentWinner =
-                                winner &&
-                                winner.fullName === item.fullName &&
-                                winner.lotNo === item.lotNo;
 
-                              const segmentColor = isCurrentWinner
-                                ? "#7d726c"
-                                : index % 2 === 0
-                                ? "#2c3d74"
-                                : "#2c3d74";
-
-                              return (
-                                <g key={index}>
-                                  <path
-                                    d={createSegmentPath(index, data.length)}
-                                    fill={segmentColor}
-                                    stroke="rgba(255,255,255,0.1)"
-                                    strokeWidth="1"
-                                  />
-                                </g>
-                              );
-                            })}
-                          </svg>
-
-                          <div
-                            style={{
-                              position: "absolute",
-                              width: "100%",
-                              height: "100%",
-                              transition: "transform 5s ease-out",
-                            }}
-                            ref={(el) => {
-                              if (el && boxRef.current) {
-                                el.style.transform =
-                                  boxRef.current.style.transform;
-                              }
-                            }}
-                          >
-                            {data.map((item, index) => {
-                              const containerSize =
-                                window.innerWidth <= 375
-                                  ? 280
-                                  : window.innerWidth <= 425
-                                  ? 320
-                                  : window.innerWidth <= 768
-                                  ? 380
-                                  : window.innerWidth <= 1024
-                                  ? 400
-                                  : 415;
-                              const center = containerSize / 2; // center of circle
-                              const anglePerSegment = 360 / data.length;
-                              const segmentCenterAngle =
-                                index * anglePerSegment + anglePerSegment / 2;
-                              const textRadius = containerSize * 0.3;
-                              const textAngleRad =
-                                ((segmentCenterAngle - 90) * Math.PI) / 180;
-                              const textX =
-                                center + textRadius * Math.cos(textAngleRad);
-                              const textY =
-                                center + textRadius * Math.sin(textAngleRad);
-                              const isWinner =
-                                winner &&
-                                winner.fullName === item.fullName &&
-                                winner.lotNo === item.lotNo;
-
-                              const fontSize =
-                                window.innerWidth <= 375
-                                  ? "8px"
-                                  : window.innerWidth <= 425
-                                  ? "9px"
-                                  : window.innerWidth <= 768
-                                  ? "10px"
-                                  : window.innerWidth <= 1024
-                                  ? "11px"
-                                  : "12px";
-                              return (
-                                <div
-                                  key={`text-${index}`}
-                                  style={{
-                                    position: "absolute",
-                                    left: textX,
-                                    top: textY,
-                                    width: "100px",
-                                    height: "40px",
-                                    display: "flex",
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                    color: isWinner ? "#fff" : "#fff",
-                                    fontWeight: isWinner ? "bolder" : "bold",
-                                    textAlign: "center",
-                                    textShadow: "3px 3px 10px rgba(0,0,0,0.8)",
-                                    pointerEvents: "none",
-                                    transform: `translate(-50%, -50%) rotate(${
-                                      segmentCenterAngle - 90
-                                    }deg)`,
-                                    whiteSpace: "pre-line",
-                                    lineHeight: "1.2",
-                                    fontSize: fontSize,
-                                  }}
-                                >
-                                  {`${item.fullName}\n${item.lotNo}`}
-                                </div>
-                              );
-                            })}
-                          </div>
-
-                          <div className="center-logo">
-                            <img
-                              src={spinImg}
-                              alt="M"
-                              style={{ maxWidth: "100%" }}
-                            />
-                          </div>
-
-                          <div className="arrow-pointer"></div>
-                        </div>
-                      ) : (
-                        <p
-                          style={{
-                            color: "#fff",
-                            fontSize: "14px",
-                            textAlign: "center",
-                            padding: "0 20px",
-                          }}
-                        >
-                          Add members to the list to spin!
-                        </p>
-                      )}
-                    </Box>
-                  </Box>
-                  <Box
-                    sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      marginTop: { xs: 2, md: "3.5rem" },
-                    }}
-                  >
-                    <SubmitButton
-                      text={isSpinning ? "SPINNING..." : "S P I N"}
-                      onClick={handleSpinRotate}
-                      buttonStyle={{
-                        background: bg_color,
-                        fontFamily: font3,
-                        letterSpacing: 1,
-                        fontSize: 12,
-                        padding: 8,
-                      }}
-                      disabled={isSpinning || data.length === 0}
-                    />
-                  </Box>
-                </Box>
-              </div>
-            </Grid>
-            <Grid item xl={5.5} lg={5.5} md={12} sm={12} xs={12}>
-              <Box
-                sx={{
-                  padding: 3,
+            <div className="sw-controls">
+              <div className="sw-arrow" />
+              <SubmitButton
+                text={spinning ? "SPINNING..." : "S P I N"}
+                onClick={spin}
+                buttonStyle={{
                   background: bg_color,
-                  height: "116vh",
-                  marginTop: 4,
-                  marginLeft: { xl: 3, lg: 3, md: 0, sm: 0, xs: 0 },
+                  fontFamily: font3,
+                  letterSpacing: 1,
+                  fontSize: 12,
+                  padding: 8,
                 }}
-              >
-                <h2
-                  style={{
-                    color: "#ffff",
-                    fontSize: 16,
-                    fontFamily: font3,
-                    textAlign: "center",
-                    padding: 2,
-                  }}
-                >
-                  Winner Announcement
-                </h2>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12} m={1} mt={2}>
-                  <InputComponent
-                    isLabel
-                    label={"Member Name:"}
-                    size={"small"}
-                    name={"memberName"}
-                    value={winner?.fullName || ""}
-                    readOnly
-                  />
-                </Grid>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12} m={1} mt={2}>
-                  <InputComponent
-                    isLabel
-                    label={"Lot No:"}
-                    size={"small"}
-                    name={"lotNo"}
-                    value={winner?.lotNo || ""}
-                    readOnly
-                  />
-                </Grid>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12} m={1} mt={2}>
-                  <InputComponent
-                    isLabel
-                    label={"Chit Id:"}
-                    size={"small"}
-                    name={"chitId"}
-                    value={winner?.chitId || ""}
-                    readOnly
-                  />
-                </Grid>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12} m={1} mt={2}>
-                  <InputComponent
-                    isLabel
-                    label={"Auction Number:"}
-                    size={"small"}
-                    name={"auctionNumber"}
-                    value={winner?.auctionNumber || ""}
-                    readOnly
-                  />
-                </Grid>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12} m={1} mt={2}>
-                  <InputComponent
-                    isLabel
-                    label={"Bid Amount:"}
-                    size={"small"}
-                    name={"bidAmount"}
-                    value={winner?.bidAmount || ""}
-                    readOnly
-                  />
-                </Grid>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12} m={1} mt={2}>
-                  <InputComponent
-                    isLabel
-                    label={"Prize Amount:"}
-                    size={"small"}
-                    name={"prizeAmount"}
-                    value={winner?.prizeAmount || ""}
-                    readOnly
-                  />
-                </Grid>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12} m={1} mt={2}>
-                  <InputComponent
-                    isLabel
-                    label={"Winner SS Url:"}
-                    size={"small"}
-                    name={"winner_ss_url"}
-                    value={winner?.winner_ss_url || ""}
-                    // onChange={(e) =>
-                    //   setWinner((prev) => ({
-                    //     ...prev,
-                    //     winner_ss_url: e.target.value,
-                    //   }))
-                    // }
-                    readOnly
-                  />
-                </Grid>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12} m={1} mt={2}>
-                  <div style={{ padding: 5 }}>
-                    {winner && (
-                      <SubmitButton
-                        text={"Submit"}
-                        onClick={onClick}
-                        buttonStyle={{ background: success }}
-                        disabled={isSpinning}
-                      />
-                    )}
-                  </div>
-                </Grid>
-              </Box>
-            </Grid>
-          </Grid>
-        </Card>
-      )}
-    </div>
-  );
-};
+                disabled={!!screenshotUrl}
+              />
+            </div>
+          </div>
 
-export default SpinWheel;
+          <div className="sw-panel">
+            <div className="sw-label">Winner Details</div>
+            {!spinning && !winner && (
+              <div className="sw-placeholder">
+                <div className="sw-placeholder-ring">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="#fff"
+                      strokeWidth="1.5"
+                    />
+                    <path
+                      d="M12 6v6l4 2"
+                      stroke="#fff"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </div>
+                <div className="sw-placeholder-text">
+                  Press SPIN to begin winner will appear here
+                </div>
+              </div>
+            )}
+
+            {spinning && (
+              <div className="sw-spinning">
+                <div className="sw-spin-label">SPINNING</div>
+                <div className="sw-spin-dots">picking your winner…</div>
+              </div>
+            )}
+
+            {!spinning && winner && (
+              <div className="sw-winner-card">
+                <div className="sw-card-bar">
+                  <span className="sw-card-bar-title">
+                    🏆 &nbsp;WINNER SELECTED
+                  </span>
+                </div>
+
+                <div className="sw-card-body">
+                  <div className="sw-name-row">
+                    <div className="sw-avatar">
+                      {initials(winner.full_name)}
+                    </div>
+                    <div>
+                      <div className="sw-winner-name">{winner.full_name}</div>
+                      <div className="sw-winner-lot">
+                        Lot No: {winner.lot_no}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="sw-fields">
+                    <div className="sw-field">
+                      <span className="sw-field-key">Chit ID</span>
+                      <span className="sw-field-val mono">
+                        {winner.chit_id}
+                      </span>
+                    </div>
+                    <div className="sw-field">
+                      <span className="sw-field-key">Auction No</span>
+                      <span className="sw-field-val">{winner.auction_no}</span>
+                    </div>
+                    <div className="sw-field">
+                      <span className="sw-field-key">Bid Amount</span>
+                      <span className="sw-field-val">
+                        ₹ {Number(winner.bid_amount).toLocaleString()}
+                      </span>
+                    </div>
+                    <div className="sw-field">
+                      <span className="sw-field-key">Prize Amount</span>
+                      <span className="sw-field-val">
+                        ₹ {Number(winner.prize_amount).toLocaleString()}
+                      </span>
+                    </div>
+                    <div className="sw-field">
+                      <span className="sw-field-key">Lot No</span>
+                      <span className="sw-field-val mono">{winner.lot_no}</span>
+                    </div>
+                    <div className="sw-field">
+                      <span className="sw-field-key">Winner SS Url</span>
+                      <span className="sw-field-val mono">
+                        {capturing ? (
+                          <span className="sw-screenshot-loading">
+                            Capturing...
+                          </span>
+                        ) : screenshotUrl ? (
+                          <button
+                            className="sw-ss-link"
+                            onClick={() => setPreviewOpen(true)}
+                          >
+                            View Screenshot ↗
+                          </button>
+                        ) : (
+                          "-"
+                        )}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="sw-card-footer">
+                  {/* <button className="sw-submit-btn" onClick={handleClick}>
+                    Confirm
+                  </button> */}
+                  <SubmitButton
+                    text={"Confirm"}
+                    onClick={handleClick}
+                    buttonStyle={{
+                      background: bg_color,
+                      fontFamily: font3,
+                      letterSpacing: 2.5,
+                      fontSize: 12,
+                      padding: 8,
+                      textTransform: "uppercase",
+                      boxShadow: "0 3px 3px rgba(0,0,0,0.3)",
+                    }}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {previewOpen && screenshotUrl && (
+        <div
+          className="sw-preview-overlay"
+          onClick={() => setPreviewOpen(false)}
+        >
+          <div className="sw-preview-box" onClick={(e) => e.stopPropagation()}>
+            <button
+              className="sw-preview-close"
+              onClick={() => setPreviewOpen(false)}
+            >
+              ✕
+            </button>
+            <img src={screenshotUrl} alt="Winner Screenshot" />
+            <div className="sw-preview-footer">
+              <span className="sw-preview-title">
+                {winner?.full_name} — {winner?.lot_no}
+              </span>
+              <a
+                href={screenshotUrl}
+                download={`Winner_${winner?.lot_no}_${winner?.full_name}.png`}
+                className="sw-preview-download"
+                onClick={(e) => e.stopPropagation()}
+              >
+                Download ↓
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

@@ -19,7 +19,7 @@ export function useAccountHeadForm({
     acc_entry: "",
     subledger: "",
     report_type: "",
-    is_bank: "no",
+    is_bank: "",
   };
   const [accountingValues, setAccountingValues] = useState(
     initialAccountingDetails,

@@ -2,7 +2,12 @@ import React, { useState } from "react";
 import { Box, Grid } from "@mui/material";
 import { text_color } from "../utills/style";
 
-const UploadField = ({ fileNames, onFilesChange, multiple = false }) => {
+const UploadField = ({
+  fileNames,
+  onFilesChange,
+  multiple = false,
+  borderError,
+}) => {
   const [selectedFileNames, setSelectedFileNames] = useState(fileNames || []);
 
   const handleFilesChange = (event) => {
@@ -28,6 +33,8 @@ const UploadField = ({ fileNames, onFilesChange, multiple = false }) => {
       <Box
         className={selectedFileNames.length > 0 ? "active" : ""}
         sx={{
+          border: borderError ? "1.5px solid red" : null,
+          transition: "all 0.2s ease-in-out",
           display: "block",
           borderRadius: "4px",
           color: "#ffffff",
@@ -39,8 +46,7 @@ const UploadField = ({ fileNames, onFilesChange, multiple = false }) => {
           overflow: "hidden",
           position: "relative",
           "&:hover": {
-            borderColor: "#ffffff",
-            transition: "all 0.2s ease-in-out",
+            borderColor: borderError ? "red" : "#ffffff",
           },
           "&:hover .file-select-button": {
             background: "#56789bff",
@@ -48,11 +54,10 @@ const UploadField = ({ fileNames, onFilesChange, multiple = false }) => {
             transition: "all 0.2s ease-in-out",
           },
           "&.active": {
-            borderColor: "#3fa46a",
-            transition: "all 0.2s ease-in-out",
+            borderColor: borderError ? "red" : "#3fa46a",
           },
           "&.active .file-select-button": {
-            background: "#3fa46a",
+            background: borderError ? "red" : "#3fa46a",
             color: "#ffffff",
             transition: "all 0.2s ease-in-out",
           },
@@ -136,6 +141,8 @@ const FileUpload = ({
   errorText,
   formType,
   errorTextColor,
+  disabledLabel = false,
+  borderError,
 }) => {
   const labelKeyMap = {
     "Personal Photo*": "personal_photo",
@@ -146,16 +153,19 @@ const FileUpload = ({
     "Voter ID": "voter_id",
     "Smart Card": "smart_card",
     "Signature Img*": "signature",
-    "Passport": "passport",
+    Passport: "passport",
     "Registration Document": "registration_doc",
     "PSO Document": "pso_doc",
     "Others Document": "others_document",
     "Surety Attachment": "surety_attachment",
     "Document Upload": "document_upload",
-    "GST Document": "gst_doc",
+    "GST Document*": "gst_doc",
     "Upload File": "documant_file",
     "Removal Document": "removal_doc",
+    "Other Application Documents": "other_doc",
     "Auction Attachments": "auction_attachments",
+    "Dividend Document": "dividend_doc",
+    "Winner Document": "winner_ss_url",
   };
   return (
     <Grid container spacing={3} justifyContent="center">
@@ -175,20 +185,23 @@ const FileUpload = ({
         const allowMultiple = [
           // "Surety Attachment",
           "Document Upload",
+          "Other Application Documents",
           // "Aadhar Card*",
         ].includes(label);
         return (
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12} key={index}>
-            <label
-              style={{
-                margin: 5,
-                color: text_color,
-                fontSize: 14,
-                fontWeight: 600,
-              }}
-            >
-              {label}
-            </label>
+            {!disabledLabel && (
+              <label
+                style={{
+                  margin: 5,
+                  color: text_color,
+                  fontSize: 14,
+                  fontWeight: 600,
+                }}
+              >
+                {label}
+              </label>
+            )}
             <UploadField
               fileNames={fileNames}
               onFilesChange={(files) => {
@@ -198,15 +211,17 @@ const FileUpload = ({
                 }
               }}
               multiple={allowMultiple}
+              borderError={borderError}
             />
             {errorMessage && (
               <Box
                 sx={{
-                  fontSize: "12px",
+                  fontSize: "10px",
                   marginTop: "4px",
-                  fontWeight: "500",
+                  fontWeight: "600",
                   color: errorTextColor ? errorTextColor : "#f3de05",
                   fontFamily: "Garet",
+                  letterSpacing: "1.5px",
                 }}
               >
                 {errorMessage}

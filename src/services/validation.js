@@ -29,6 +29,6 @@ export const validateAndSanitizeInput = (inputs) => {
   return {
     isValid: errors.length === 0,
     errors,
-    sanitized
+    sanitized,
   };
 };

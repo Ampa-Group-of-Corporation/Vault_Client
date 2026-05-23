@@ -41,6 +41,10 @@ import { useGroupedChequeForm } from "../hooks/modelForms/useGroupedChequeForm.j
 import BranchDetailView from "./modelComponent/BranchDetailView.jsx";
 import DividendModalForm from "./modelComponent/DividendModalForm.jsx";
 import { useDividendForm } from "../hooks/modelForms/useDividendForm.js";
+import TextAreaComponent from "./TextAreaComponent.jsx";
+import UserListForm from "./modelComponent/UserListForm.jsx";
+import ForemanProfitForm from "./modelComponent/ForemanProfitForm.js";
+import DividendProvided from "./modelComponent/DividendProvided.jsx";
 
 const ModalComponent = ({
   open,
@@ -58,12 +62,21 @@ const ModalComponent = ({
   onSubmit,
   rejectSubmit,
   onPrint,
+  rocNum,
   setShowForm,
   action,
   label,
   previewPages,
   setShowPreview,
   winnerList,
+  bankingList,
+  onFinalApprove,
+  isInput,
+  onChange,
+  state,
+  name,
+  error,
+  closeOnOutsideClick = true,
 }) => {
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
@@ -91,11 +104,10 @@ const ModalComponent = ({
   });
   const dividendForm = useDividendForm({
     onClose,
-    role,
     selectedData,
     applications,
     onSubmit,
-    dropDownData
+    dropDownData,
   });
   const chargeForm = useChargeForm({
     onClose,
@@ -109,6 +121,8 @@ const ModalComponent = ({
     selectedData,
     setShowForm,
     role,
+    update,
+    employee,
   });
   const mdApprovalForm = useMDApprovalForm({
     onClose,
@@ -116,12 +130,20 @@ const ModalComponent = ({
     setShowForm,
     label,
   });
-  const brsForm = useBRSForm({ onClose, selectedData, role, onPrint });
+  const brsForm = useBRSForm({
+    onClose,
+    selectedData,
+    role,
+    onPrint,
+    applications,
+    rocNum,
+  });
   const chargeColForm = useChargeColForm({
     onClose,
     selectedData,
     role,
     onPrint,
+    rocNum,
   });
   const branchForm = useBranchForm({
     onClose,
@@ -145,47 +167,13 @@ const ModalComponent = ({
     setShowForm,
     selectedData,
     onClose,
-    dropDownData
+    dropDownData,
   });
   const groupedCheque = useGroupedChequeForm({
     employee,
     dropDownData,
     onClose,
   });
-  const [chitId, setChitId] = useState("");
-  const [chitDetails, setChitDetails] = useState(null);
-  const [currentPage, setCurrentPage] = useState(0);
-
-  useEffect(() => {
-    setChitId("");
-    setChitDetails(null);
-  }, [selectedData]);
-  const handleSelectChit = (e) => {
-    const selectedChitId = e.target.value;
-    setChitId(selectedChitId);
-    const selectedChit = selectedData?.chits_list.find(
-      (chit) => chit.chit_id === selectedChitId
-    );
-    setChitDetails(selectedChit);
-  };
-  const chitList = selectedData?.chits_list?.map((chit) => chit?.chit_id);
-  const convertChitIdsToMainType = (chitsList) => {
-    return (
-      chitsList?.map((chit, index) => ({
-        id: index + 1,
-        name: chit,
-      })) || []
-    );
-  };
-  const mainTypes = convertChitIdsToMainType(chitList);
-
-  const handleNextPage = () => {
-    setCurrentPage(currentPage + 1);
-  };
-
-  const handlePrevPage = () => {
-    setCurrentPage(currentPage - 1);
-  };
 
   // const getCancelText = (selectedProp, role) => {
   //   const suitRemoveProps = selectedData ? Object.keys(selectedData).length : 0;
@@ -220,10 +208,6 @@ const ModalComponent = ({
     "https://res.cloudinary.com/djceg0ozc/image/upload/v1726732326/gbhpfnaew18drqqnno4j.png",
     "https://res.cloudinary.com/djceg0ozc/image/upload/v1726732326/gbhpfnaew18drqqnno4j.png",
   ];
-
-  const selectedBranch = applications?.find(
-    (item) => item.applicant_id === selectedData?.applicant_id
-  )?.branch;
 
   let content = null;
 
@@ -267,24 +251,28 @@ const ModalComponent = ({
         dropDownData={dropDownData}
         onChange={suitRemovalForm.handleRemovalChange}
         onSubmit={suitRemovalForm.handleFormSubmission}
+        onFinalApprove={onFinalApprove}
         onCancel={suitRemovalForm.handleRemovalFormCancel}
         removalData={suitRemovalForm.removalData}
         errors={suitRemovalForm.errorValidation}
         onFileChange={suitRemovalForm.handleFileChange}
+        bankDetails={bankingList}
+        setShowForm={setShowForm}
+        update={update}
       />
     );
   } else if (selectedProp === "DividendCreation") {
     content = (
       <DividendModalForm
         values={dividendForm.dividendQuery}
-        selectedData={selectedData}
-        applications={applications}
-        dropDownData={dropDownData}
+        onFileChange={dividendForm.handleFileChange}
+        onChange={dividendForm.handleDividentChange}
+        onSubmit={dividendForm.handleGrandDivident}
+        onCancel={dividendForm.handleResetDivident}
+        errors={dividendForm.errorValidation}
         role={role}
         customHeight={customHeight}
-        onChange={dividendForm.handleDividendChange}
-        onSubmit={dividendForm.handleDividendSubmission}
-        onCancel={dividendForm.handleDividendFormCancel}
+        selectedData={selectedData}
       />
     );
   } else if (selectedProp === "auction_winner_details") {
@@ -296,6 +284,32 @@ const ModalComponent = ({
         onCancel={onClose}
         onReject={rejectSubmit}
         role={role}
+        groupDetail={dropDownData}
+      />
+    );
+  } else if (selectedProp === "auction_dividend_provided") {
+    content = (
+      <DividendProvided
+        selectedData={selectedData}
+        customHeight={customHeight}
+        onSubmit={onSubmit}
+        onCancel={onClose}
+        onReject={rejectSubmit}
+        role={role}
+        groupDetail={dropDownData}
+      />
+    );
+  } else if (selectedProp === "ForemanCreation") {
+    content = (
+      <ForemanProfitForm
+        selectedData={selectedData}
+        customHeight={customHeight}
+        onSubmit={onSubmit}
+        onCancel={onClose}
+        role={role}
+        onChange={onChange}
+        state={state}
+        name={name}
       />
     );
   } else if (selectedProp === "banking_details") {
@@ -325,6 +339,7 @@ const ModalComponent = ({
         selectedData={selectedData}
         errors={paymentForm.errorValidation}
         role={role}
+        bankDetails={bankingList}
       />
     );
   } else if (selectedProp === "BRSChargeCreation") {
@@ -335,12 +350,13 @@ const ModalComponent = ({
         onSubmit={brsForm.handleSubmit}
         onCancel={brsForm.handleCancel}
         label={brsForm.actionLabel}
-        selectedBranch={selectedBranch}
         customHeight={customHeight}
         selectedData={selectedData}
+        selectedBranch={applications}
         dropDownData={dropDownData}
         errors={brsForm.errorValidation}
         print={onPrint}
+        bankDetails={bankingList}
       />
     );
   } else if (selectedProp === "GroupedChitCreation") {
@@ -371,167 +387,11 @@ const ModalComponent = ({
         role={employee}
         print={onPrint}
         errors={chargeColForm.errorValidation}
+        bankDetails={bankingList}
       />
     );
   } else if (selectedProp === "userCreation") {
-    content = (
-      <Grid
-        container
-        spacing={2}
-        sx={{
-          height: "80vh",
-          overflowY: "scroll",
-          scrollbarWidth: "none",
-          msOverflowStyle: "none",
-          "&::-webkit-scrollbar": {
-            width: "0",
-          },
-        }}
-      >
-        {currentPage === 0 && (
-          <Grid
-            container
-            padding={2}
-            gap={1}
-            sx={{
-              height: "65vh",
-              overflowY: "scroll",
-              scrollbarWidth: "none",
-              msOverflowStyle: "none",
-              "&::-webkit-scrollbar": {
-                width: "0",
-              },
-            }}
-          >
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-              <InputComponent
-                value={selectedData.branch}
-                isLabel
-                label="Branch"
-                sx={{ colors: "white" }}
-                size="small"
-              />
-            </Grid>
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-              <InputComponent
-                value={selectedData.user_name}
-                isLabel
-                label="User Name"
-                sx={{ colors: "white" }}
-                size="small"
-              />
-            </Grid>
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-              <InputComponent
-                value={selectedData.no_of_chits}
-                isLabel
-                label="No of Chits"
-                sx={{ colors: "white" }}
-                size="small"
-              />
-            </Grid>
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-              <div
-                style={{
-                  position: "absolute",
-                  bottom: "24px",
-                  right: "24px",
-                }}
-              >
-                <TouchButton text={"Next"} onClick={handleNextPage} />
-              </div>
-            </Grid>
-          </Grid>
-        )}
-        {currentPage === 1 && (
-          <Grid
-            container
-            padding={2}
-            gap={2}
-            sx={{
-              height: "65vh",
-              overflowY: "scroll",
-              scrollbarWidth: "none",
-              msOverflowStyle: "none",
-              "&::-webkit-scrollbar": {
-                width: "0",
-              },
-            }}
-          >
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-              <DropDown
-                isSearch
-                isLabel
-                label="Chit No"
-                value={chitId}
-                onChange={handleSelectChit}
-                data={mainTypes}
-              />
-            </Grid>
-            {chitDetails && (
-              <>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                  <InputComponent
-                    value={chitDetails.chit_status}
-                    isLabel
-                    label="Chit Status"
-                    sx={{ colors: "white" }}
-                    size="small"
-                  />
-                </Grid>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                  <InputComponent
-                    value={chitDetails.chit_value}
-                    isLabel
-                    label="Chit Value"
-                    sx={{ colors: "white" }}
-                    size="small"
-                  />
-                </Grid>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                  <InputComponent
-                    value={chitDetails.amount_pending}
-                    isLabel
-                    label="Amount Pending"
-                    sx={{ colors: "white" }}
-                    size="small"
-                  />
-                </Grid>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                  <InputComponent
-                    value={chitDetails.total_duration}
-                    isLabel
-                    label="Total Duration"
-                    sx={{ colors: "white" }}
-                    size="small"
-                  />
-                </Grid>
-                <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-                  <InputComponent
-                    value={chitDetails.remaining_duration}
-                    isLabel
-                    label="Remaining Duration"
-                    sx={{ colors: "white" }}
-                    size="small"
-                  />
-                </Grid>
-              </>
-            )}
-            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-              <div
-                style={{
-                  position: "absolute",
-                  bottom: "24px",
-                  right: "24px",
-                }}
-              >
-                <TouchButton text={"Previous"} onClick={handlePrevPage} />
-              </div>
-            </Grid>
-          </Grid>
-        )}
-      </Grid>
-    );
+    content = <UserListForm selectedData={selectedData} onClose={onClose} />;
   } else if (selectedProp === "ceo_consent_form") {
     content = (
       <MDApprovalForm
@@ -583,6 +443,9 @@ const ModalComponent = ({
         onSubmitForm={branchForm.onSubmitForm}
         updateBankField={branchForm.updateBankField}
         onSelectBranch={branchForm.selectBranch}
+        setEditedIndex={branchForm.setEditedIndex}
+        editedIndex={branchForm.editedIndex}
+        addNewbank={branchForm.addNewbank}
       />
     );
   } else if (selectedProp === "AttributeCurdOperation") {
@@ -598,8 +461,8 @@ const ModalComponent = ({
           label === "Departments"
             ? attributeForm.addDepartments
             : label === "Designations"
-            ? attributeForm.addDesignation
-            : attributeForm.addRoles
+              ? attributeForm.addDesignation
+              : attributeForm.addRoles
         }
         onSelectBranch={attributeForm.selectAttribute}
         onUpdate={attributeForm.handleAttributeUpdate}
@@ -642,34 +505,49 @@ const ModalComponent = ({
     selectedProp === "confirmation_modal"
   ) {
     content = (
-      <Grid item xl={12}>
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            flexWrap: "wrap",
-            padding: "0.3rem 0px",
-            marginTop: "2rem",
-          }}
-        >
-          <TouchButton
-            text={"Cancel"}
-            error
-            onClick={onClose}
-            size="small"
-            touchStyle={{ padding: "6px 16px" }}
+      <>
+        {isInput && (
+          <TextAreaComponent
+            name={name}
+            size={"small"}
+            value={state}
+            onChange={onChange}
+            style={{
+              height: "100px",
+              maxHeight: "250px",
+            }}
+            error={error}
           />
-          <TouchButton
-            success
-            variant="contained"
-            text={getActionText(selectedProp)}
-            onClick={getActionHandler(selectedProp)}
-            size="small"
-            touchStyle={{ padding: "6px 16px" }}
-          />
-        </Box>
-      </Grid>
+        )}
+        <Grid item xl={12}>
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              flexWrap: "wrap",
+              padding: "0.3rem 0px",
+              marginTop: "2rem",
+            }}
+          >
+            <TouchButton
+              text={"Cancel"}
+              error
+              onClick={onClose}
+              size="small"
+              touchStyle={{ padding: "6px 16px" }}
+            />
+            <TouchButton
+              success
+              variant="contained"
+              text={getActionText(selectedProp)}
+              onClick={getActionHandler(selectedProp)}
+              size="small"
+              touchStyle={{ padding: "6px 16px" }}
+            />
+          </Box>
+        </Grid>
+      </>
     );
   } else if (selectedProp === "preview_ledger_docs") {
     content = (
@@ -710,7 +588,7 @@ const ModalComponent = ({
             <button
               onClick={() =>
                 setCurrentPageIndex((prev) =>
-                  Math.min(prev + 1, previewPages.length - 1)
+                  Math.min(prev + 1, previewPages.length - 1),
                 )
               }
               disabled={currentPageIndex === previewPages.length - 1}
@@ -852,12 +730,21 @@ const ModalComponent = ({
     <>
       <Modal
         open={open}
-        onClose={onClose}
+        // onClose={onClose}
+        onClose={(event, reason) => {
+          if (!closeOnOutsideClick && reason === "backdropClick") {
+            return;
+          }
+          onClose?.();
+        }}
         sx={{
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
           "& .css-i9fmh8-MuiBackdrop-root-MuiModal-backdrop": {
+            backgroundColor: "rgba(0, 10, 73, 0.70)",
+          },
+          "& .css-919eu4": {
             backgroundColor: "rgba(0, 10, 73, 0.70)",
           },
         }}

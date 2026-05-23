@@ -39,31 +39,33 @@ export default function Dues() {
   const loading = useSelector((state) => state.resource.loading);
   const [hoverIndex, setHoverIndex] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const [currentRowPage, setCurrentRowPage] = useState(5);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [currentRowPage, setCurrentRowPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const [initiated, setInitiated] = useState(true);
   const gridRef = React.useRef();
   const getAllChits = useSelector(
-    (state) => state.resource.globalStore.getAllChits
+    (state) => state.resource.globalStore.getAllChits,
   );
-  const getAllUnpaid = useSelector(
-    (state) => state.resource.globalStore.getAllUnpaidDues
-  );
+
   const application = useSelector(
-    (state) => state.resource.globalStore.getAllApplications
+    (state) => state.resource.globalStore.getAllApplications,
   );
 
   const winnerList = useSelector((state) =>
-    getResourceCode(state, "allAuctionWinnerDetails")
+    getResourceCode(state, "allAuctionWinnerDetails"),
   );
 
   const getPaymentCharge = useSelector((state) =>
-    getResourceCode(state, "getAllPaymentCharges")
+    getResourceCode(state, "getAllPaymentCharges"),
+  );
+  const BankDetails = useSelector((state) =>
+    getResourceCode(state, "getAllBranches"),
   );
 
   const dispatch = useDispatch();
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
+  const branch = cookies.get("branch");
   const [filterState, setFilterState] = useState({
     filteredall: "",
     searchFilter: "",
@@ -115,22 +117,6 @@ export default function Dues() {
     setCurrentPage(1);
     handleCurrentRowPage(newRowsPerPage);
   };
-  // const getInstaments = async (applicant_id) => {
-  //   if (!applicant_id) return;
-  //   try {
-  //     const response = await dispatch(
-  //       fetchDynamicResource({
-  //         resourceType: "getInstallmentsById",
-  //         params: {
-  //           applicant_id: applicant_id,
-  //         },
-  //       })
-  //     );
-  //     setIntallment(response.payload.data.installments);
-  //   } catch (e) {
-  //     console.error("Error fetching installments:", e);
-  //   }
-  // };
 
   useEffect(() => {
     if (!application) {
@@ -139,15 +125,9 @@ export default function Dues() {
   }, [dispatch, application]);
 
   useEffect(() => {
-    if (!getAllUnpaid) {
-      dispatch(fetchDynamicResource({ resourceType: "getAllUnpaidDues" }));
-    }
-  }, [dispatch, getAllUnpaid]);
-
-  useEffect(() => {
     if (!winnerList) {
       dispatch(
-        fetchDynamicResource({ resourceType: "allAuctionWinnerDetails" })
+        fetchDynamicResource({ resourceType: "allAuctionWinnerDetails" }),
       );
     }
   }, [dispatch, winnerList]);
@@ -157,23 +137,16 @@ export default function Dues() {
       dispatch(
         fetchDynamicResource({
           resourceType: "getAllPaymentCharges",
-        })
+        }),
       );
     }
   }, [dispatch, getPaymentCharge]);
 
-  const isWinner = application?.filter((e) => {
-    const status = getPaymentCharge?.data?.find(
-      (i) => i.applicant_id === e.applicant_id
-    )?.payment_status;
-    return (
-      e?.is_auction_winner &&
-      e?.surety_details &&
-      e?.surety_details?.final_surety_status &&
-      status !== "Payment Completed" &&
-      status !== "Final Level Approved"
-    );
-  });
+  useEffect(() => {
+    if (!BankDetails) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllBranches" }));
+    }
+  }, [dispatch, BankDetails]);
 
   const latestListHead = [
     {
@@ -191,116 +164,81 @@ export default function Dues() {
     },
   ];
 
+  const paymentMap = Object.fromEntries(
+    (getPaymentCharge?.data || []).map((p) => [String(p.applicant_id), p]),
+  );
+
+  const winnerListMap = Object.fromEntries(
+    (winnerList || []).map((w) => [String(w.applicant_id), w]),
+  );
+
+  const isWinner = (application || []).filter((e) => {
+    const status = paymentMap[String(e.applicant_id)]?.payment_status;
+
+    return (
+      e?.is_auction_winner &&
+      e?.surety_details?.final_surety_status &&
+      status !== "Payment Completed" &&
+      status !== "Final Level Approved"
+    );
+  });
+
+  const combinedData = isWinner.map((app) => {
+    const applicantId = String(app.applicant_id);
+
+    const winnerData = winnerListMap[applicantId];
+    const payment = paymentMap[applicantId];
+
+    const paymentStatus = payment?.payment_status;
+    const auctionDate = winnerData?.auction_date;
+
+    const gst = winnerData?.company_commission
+      ? Math.round((winnerData.company_commission * 18) / 100)
+      : 0;
+
+    const totalPay = (winnerData?.prize_amount || 0) - gst;
+
+    return {
+      ...app,
+      branch: app?.branch || "",
+      auction_no: winnerData?.auction_no || "",
+      due_date: auctionDate
+        ? moment(auctionDate).add(30, "days").format("DD-MM-YYYY")
+        : "",
+      prize_amount: winnerData?.prize_amount || 0,
+      gst:gst,
+      total_amount_to_pay: totalPay,
+      surety_status: Helpers.transformString(
+        app?.surety_details?.final_surety_status ||
+          "Payment Surety Not Initiated",
+      ),
+      payment_status: paymentStatus || "Payment Not Initiated",
+    };
+  });
+
   const duesHeading = [
     ...latestListHead,
     { id: 1, head: "chit_id" },
-    {
-      id: 2,
-      head: "applicant_id",
-      transform: (e) => {
-        let auctionNum;
-        auctionNum = isWinner?.find(
-          (winner) => winner.applicant_id === e
-        )?.branch;
-        return auctionNum;
-      },
-      change: () => "Branch",
-    },
-    {
-      id: 3,
-      head: "applicant_id",
-      transform: (e) => {
-        let auctionDate;
-        auctionDate = winnerList?.find(
-          (winner) => winner.applicant_id === e
-        )?.auction_date;
-        return auctionDate
-          ? moment(auctionDate).add(30, "days").format("DD-MM-YYYY")
-          : "";
-      },
-      change: () => "Due Date",
-    },
+    { id: 2, head: "branch", change: () => "Branch" },
+    { id: 3, head: "due_date", change: () => "Due Date" },
     { id: 4, head: "lot_no" },
     { id: 5, head: "full_name", change: () => "Member Name" },
-    {
-      id: 6,
-      head: "applicant_id",
-      transform: (e) => {
-        let auctionNum;
-        auctionNum = winnerList?.find(
-          (winner) => winner.applicant_id === e
-        )?.auction_no;
-        return auctionNum;
-      },
-      change: () => "Auction Number",
-    },
-    {
-      id: 7,
-      head: "applicant_id",
-      transform: (e) => {
-        let priceAmt;
-        priceAmt = winnerList?.find(
-          (winner) => winner.applicant_id === e
-        )?.prize_amount;
-        return Helpers.priceFormate(priceAmt);
-      },
-      change: () => "Price Amount",
-    },
-    {
-      id: 8,
-      head: "applicant_id",
-      transform: (e) => {
-        let GST;
-        GST = winnerList?.find(
-          (winner) => winner.applicant_id === e
-        )?.company_commission;
-        if (!GST) {
-          return 0;
-        }
-        return Helpers.priceFormate(Math.round((GST * 18) / 100));
-      },
-      change: () => "GST(-)",
-    },
+    { id: 6, head: "auction_no", change: () => "Auction Number" },
+    { id: 7, head: "prize_amount", change: () => "Prize Amount" },
+    { id: 8, head: "gst", change: () => "GST(-)" },
     {
       id: 9,
-      head: "applicant_id",
+      head: "total_amount_to_pay",
       change: () => "T.Amount to Pay",
-      transform: (rowData) => {
-        const matchedGroup = winnerList?.find((item) => {
-          return item?.applicant_id === rowData;
-        });
-        if (matchedGroup) {
-          return Helpers.priceFormate(
-            matchedGroup.prize_amount -
-              Math.round((matchedGroup.company_commission * 18) / 100)
-          );
-        }
-      },
     },
     {
-      id: 9,
-      head: "applicant_id",
-      transform: (e) => {
-        let auctionNum;
-        auctionNum = isWinner?.find((winner) => winner.applicant_id === e)
-          ?.surety_details?.final_surety_status;
-        if (!auctionNum) {
-          return "Payment Surety Not Initiated";
-        }
-        return Helpers.transformString(auctionNum);
-      },
+      id: 10,
+      head: "surety_status",
       change: () => "Surety Status",
     },
     {
-      id: 9,
-      head: "applicant_id",
-      transform: (e) => {
-        let auctionNum;
-        auctionNum = getPaymentCharge?.data?.find(
-          (winner) => winner.applicant_id === e
-        );
-        return auctionNum?.payment_status || "Payment Not Initiated";
-      },
+      id: 11,
+      head: "payment_status",
       change: () => "Payment Status",
     },
   ];
@@ -317,11 +255,11 @@ export default function Dues() {
       return;
     }
     const winnerDetails = winnerList?.filter(
-      (item) => item?.applicant_id === rowData?.applicant_id
+      (item) => item?.applicant_id === rowData?.applicant_id,
     );
 
     const paymentCharge = getPaymentCharge?.data?.filter(
-      (item) => rowData?.applicant_id === item.applicant_id
+      (item) => rowData?.applicant_id === item.applicant_id,
     );
     setInitiated(paymentCharge?.[0]?.payment_status);
     setWinnerDetails(winnerDetails);
@@ -332,8 +270,8 @@ export default function Dues() {
     }
     setShowForm(true);
   };
-  console.log(initiated, "!paymentCharge[0]?.payment_status=-=");
-  const applicationChitMatch = isWinner?.filter((e) => {
+
+  const applicationChitMatch = combinedData?.filter((e) => {
     const chitIdMatch = filterState?.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
       : true;
@@ -344,7 +282,7 @@ export default function Dues() {
 
     const fileredStatus = filterState?.dropdownFilter
       ? Helpers.transformString(
-          e.surety_details?.final_surety_status
+          e.surety_details?.final_surety_status,
         )?.toLowerCase() === filterState?.dropdownFilter?.toLowerCase()
       : true;
     return chitIdMatch && filterdName && fileredStatus;
@@ -386,6 +324,23 @@ export default function Dues() {
       name: "payment_track",
     },
   ];
+
+  const allBankDetails =
+    branch?.toLowerCase() === "mayiladuturai"
+      ? [
+          ...new Map(
+            BankDetails?.branches
+              ?.flatMap((b) => b.bank_details || [])
+              .map((item) => [item.bank_account, item]), // unique key
+          ).values(),
+        ]
+      : BankDetails?.branches?.find((b) => b.branch === branch)?.bank_details ||
+        [];
+
+  const bankList = allBankDetails?.map((item, i) => ({
+    id: `${i + 1}`,
+    name: item.bank_account,
+  }));
 
   return (
     <div className="scroll-to-top" ref={gridRef}>
@@ -494,6 +449,7 @@ export default function Dues() {
                   // getInstallment={installment}
                   setShowForm={setShowForm}
                   initiated={initiated}
+                  bankingList={bankList}
                 />
               </Box>
             )}

@@ -3,72 +3,25 @@ import Helpers from "../../utills/Helpers";
 import {
   createDynamicResource,
   fetchDynamicResource,
-  getResourceCode,
 } from "../../redux/resourceSlice";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 
-export function useDividendForm({
-  onClose,
-  role,
-  applications,
-  selectedData,
-  onSubmit,
-}) {
+export function useDividendForm({ onClose, selectedData }) {
   const initialDividentDetails = {
-    chit_id: "",
-    full_name: "",
-    ins_no: "",
-    lot_no: "",
-    amount: "",
-    granting_date: "",
-    dividend_file: "",
+    chit_id: selectedData?.chit_id || "",
+    amount: selectedData?.ins_dividend || "",
+    ins_no: selectedData?.ins_no || "",
+    dividend_grant_date: "",
+    dividend_doc: "",
   };
-  const [dividendQuery, setDividendQuery] = useState(initialDividentDetails);
+  const [dividendQuery, setDividentQuery] = useState(initialDividentDetails);
   const [errorValidation, setErrorValidation] = useState({});
-  const dispatch = useDispatch();
+  const dispatch = useDispatch();  
 
-  console.log("applications..",applications);
-  
-
-  const handleFileChange = (formType, key, file) => {
-    const updateState = (setStateFunction) => {
-      setStateFunction((prevData) => ({
-        ...prevData,
-        [key]: file || null,
-      }));
-    };
-
-    if (formType === "removal_doc") {
-      updateState(setDividendQuery);
-
-      if (file) {
-        setErrorValidation((prevErrors) => {
-          const updatedErrors = { ...prevErrors };
-          delete updatedErrors[key];
-          return updatedErrors;
-        });
-      }
-    }
-  };
-
-  useEffect(() => {
-    if (selectedData) {
-      setDividendQuery((prev) => ({
-        ...prev,
-        chit_id: selectedData?.chit_id || "",
-        full_name: selectedData?.full_name || "",
-        lot_no: selectedData?.lot_no || "",
-        ins_no: selectedData?.ins_no || "",
-        amount: selectedData?.ins_dividend || "",
-        granting_date: selectedData?.granting_date || "",
-      }));
-    }
-  }, [selectedData]);
-
-  const handleDividendChange = (e) => {
+  const handleDividentChange = (e) => {
     const { name, value } = e.target;
 
-    setDividendQuery((prev) => ({
+    setDividentQuery((prev) => ({
       ...prev,
       [name]: value,
     }));
@@ -81,57 +34,81 @@ export function useDividendForm({
       return updatedErrors;
     });
 
-    if (name === "chit_id") {
-      const selectedApplication = applications?.find(
-        (application) =>
-          application.chit_id?.toLowerCase() === value?.toLowerCase(),
-      );
-      console.log("selectedApplication..",selectedApplication);
-      
+    setDividentQuery((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
 
-      if (selectedApplication) {
-        setDividendQuery((prev) => ({
-          ...prev,
-          chit_id: selectedApplication.chit_id,
-          full_name: selectedApplication.full_name,
-          lot_no: selectedApplication.lot_no,
-          ins_no: selectedApplication.ins_no,
-          amount: selectedApplication.ins_dividend,
-        }));
+  const handleFileChange = (formType, key, file) => {
+    const updateState = (setStateFunction) => {
+      setStateFunction((prevData) => ({
+        ...prevData,
+        [key]: file || null,
+      }));
+    };
+
+    if (formType === "dividend_doc") {
+      updateState(setDividentQuery);
+
+      if (file) {
+        setErrorValidation((prevErrors) => {
+          const updatedErrors = { ...prevErrors };
+          delete updatedErrors[key];
+          return updatedErrors;
+        });
       }
     }
   };  
 
-  const handleDividendSubmission = async () => {};
-
-  const handleFormSubmission = () => {
-    const isDevRole = [
-      "emp_id",
-      "Associates-Development",
-      "Assistant Manager-Development",
-      "General Manager-Development",
-      "Senior Manager-Development",
-    ].includes(role);
-
-    if (isDevRole && !selectedData?.chit_id) {
-      return handleDividendSubmission();
-    } else {
-      return onSubmit();
-    }
-  };
-
-  const handleDividendFormCancel = () => {
-    setDividendQuery(initialDividentDetails);
+  const handleResetDivident = () => {
+    setDividentQuery(initialDividentDetails);
     onClose();
     setErrorValidation({});
   };
+
+  const handleGrandDivident = async () => {
+    const { isValid, errorValidation } =
+      Helpers.validateAllFields(dividendQuery);
+    if (!isValid) {
+      setErrorValidation(errorValidation);
+      return;
+    }
+    const finalData = Helpers.createFormData(dividendQuery);
+    try {
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "grantDividend",
+          params: {
+            applicant_id: selectedData?.applicant_id,
+            chit_id: selectedData?.chit_id,
+            ins_no: selectedData?.ins_no,
+          },
+          data: finalData,
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }),
+      );
+      if (response.payload.data.status === 200) {
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getAllDividends",
+          }),
+        );
+        handleResetDivident();
+      }
+    } catch (e) {
+      console.log(e);
+    }
+  };
+
   return {
     dividendQuery,
-    handleDividendChange,
-    handleDividendSubmission,
-    handleFormSubmission,
-    handleDividendFormCancel,
-    handleFileChange,
     errorValidation,
+    handleResetDivident,
+    handleFileChange,
+    handleDividentChange,
+    handleGrandDivident,
   };
 }

@@ -8,6 +8,11 @@ import moment from "moment";
 import TouchButton from "../../components/Buttons/TouchButton";
 import { useNavigate } from "react-router-dom";
 import Helpers from "../../utills/Helpers";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  fetchDynamicResource,
+  getResourceCode,
+} from "../../redux/resourceSlice";
 
 const dummyAccountTypes = [
   { id: 1, name: "savings" },
@@ -20,95 +25,23 @@ const dummyAccountTypes = [
 ];
 
 const entriesHeading = [
-  { id: 1, head: "id" },
-  { id: 2, head: "entry_date" },
-  { id: 3, head: "account_type" },
-  { id: 4, head: "amount" },
-  { id: 5, head: "entry_status" },
-  { id: 6, head: "entry_description" },
-];
-
-const dummyEntries = [
-  {
-    id: 1,
-    entry_date: "2025-11-01",
-    account_type: "Savings",
-    amount: 2500,
-    entry_status: "Completed",
-    entry_description: "Monthly savings deposit",
-  },
-  {
-    id: 2,
-    entry_date: "2025-11-02",
-    account_type: "Current",
-    amount: 12500,
-    entry_status: "Pending",
-    entry_description: "Business transaction awaiting approval",
-  },
-  {
-    id: 3,
-    entry_date: "2025-11-03",
-    account_type: "Fixed Deposit",
-    amount: 50000,
-    entry_status: "Completed",
-    entry_description: "FD maturity reinvestment",
-  },
-  {
-    id: 4,
-    entry_date: "2025-11-04",
-    account_type: "Recurring Deposit",
-    amount: 3000,
-    entry_status: "Completed",
-    entry_description: "Monthly recurring installment",
-  },
-  {
-    id: 5,
-    entry_date: "2025-11-05",
-    account_type: "NRI Account",
-    amount: 8700,
-    entry_status: "Failed",
-    entry_description: "International transfer declined",
-  },
+  { id: 1, head: "journal_id" },
+  { id: 2, head: "branch" },
+  { id: 3, head: "chit_id" },
+  { id: 4, head: "lot_no" },
+  { id: 5, head: "full_name" },
   {
     id: 6,
-    entry_date: "2025-11-06",
-    account_type: "Joint Account",
-    amount: 12000,
-    entry_status: "Completed",
-    entry_description: "Joint household expense contribution",
+    head: "entry_date",
+    transform: (e) => {
+      return moment(e).format("DD-MM-YYYY");
+    },
   },
-  {
-    id: 7,
-    entry_date: "2025-11-07",
-    account_type: "Demat Account",
-    amount: 45000,
-    entry_status: "Completed",
-    entry_description: "Stock purchase settlement",
-  },
-  {
-    id: 8,
-    entry_date: "2025-11-08",
-    account_type: "Savings",
-    amount: 2000,
-    entry_status: "Pending",
-    entry_description: "Auto-debit under process",
-  },
-  {
-    id: 9,
-    entry_date: "2025-11-09",
-    account_type: "Fixed Deposit",
-    amount: 75000,
-    entry_status: "Completed",
-    entry_description: "New fixed deposit created",
-  },
-  {
-    id: 10,
-    entry_date: "2025-11-10",
-    account_type: "Current",
-    amount: 9800,
-    entry_status: "Completed",
-    entry_description: "Vendor payment",
-  },
+  { id: 7, head: "entry_type" },
+  { id: 9, head: "credit" },
+  { id: 10, head: "debit" },
+  { id: 8, head: "ins_status" },
+  // { id: 11, head: "remarks" },
 ];
 
 export default function TransactionEntries() {
@@ -120,11 +53,28 @@ export default function TransactionEntries() {
   const [filterState, setFilterState] = useState({
     accountFilter: "",
   });
-  const navigate = useNavigate();
   const [currentPage, setCurrentPage] = useState(1);
   const [currentRowPage, setCurrentRowPage] = useState(5);
   const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [selectedRowData, setSelectedRowData] = useState({});
+  const getAllTransactions = useSelector((state) =>
+    getResourceCode(state, "getTransitionAccounts"),
+  );
+  const [transactionModel, setTransactionModel] = useState(false);
+  const loading = useSelector((state) => state.resource.loading);
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
   const gridRef = useRef();
+
+  useEffect(() => {
+    if (!getAllTransactions) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getTransitionAccounts",
+        }),
+      );
+    }
+  }, [dispatch, getAllTransactions]);
 
   useEffect(() => {
     if (gridRef?.current) {
@@ -167,33 +117,32 @@ export default function TransactionEntries() {
     navigate(`/account/transaction/${e.target.value}`);
   };
 
-  const filteredEntries = useMemo(() => {
-    let filtered = [...dummyEntries];
+  const openApplicationModel = (e) => {
+    setSelectedRowData(e);
+    setTransactionModel(true);
+  };
 
-    // Filter by account type
+  const filteredEntries = useMemo(() => {
+    const journal = getAllTransactions?.journal ?? [];
+    let filtered = [...journal];
+
     if (filterState.accountFilter && filterState.accountFilter !== "") {
       filtered = filtered.filter(
         (entry) =>
-          Helpers.transform(entry.account_type) === filterState.accountFilter
+          Helpers.transform(entry.account_type) === filterState.accountFilter,
       );
     }
 
-    // Filter by date range
     if (dateRange.startDate || dateRange.endDate) {
       filtered = filtered.filter((entry) => {
         const entryDate = moment(entry.entry_date);
 
-        // If only start date is selected
         if (dateRange.startDate && !dateRange.endDate) {
           return entryDate.isSameOrAfter(moment(dateRange.startDate), "day");
         }
-
-        // If only end date is selected
         if (!dateRange.startDate && dateRange.endDate) {
           return entryDate.isSameOrBefore(moment(dateRange.endDate), "day");
         }
-
-        // If both dates are selected
         if (dateRange.startDate && dateRange.endDate) {
           return (
             entryDate.isSameOrAfter(moment(dateRange.startDate), "day") &&
@@ -206,9 +155,13 @@ export default function TransactionEntries() {
     }
 
     return filtered;
-  }, [filterState.accountFilter, dateRange.startDate, dateRange.endDate]);
+  }, [
+    getAllTransactions?.journal,
+    filterState.accountFilter,
+    dateRange.startDate,
+    dateRange.endDate,
+  ]);
 
-  // Reset filters function
   const handleResetFilters = () => {
     setFilterState({ accountFilter: "" });
     setDateRange({ startDate: null, endDate: null });
@@ -226,7 +179,7 @@ export default function TransactionEntries() {
         <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
           <Box>
             <Grid container spacing={2} p={1}>
-              <Grid mt={0.5} item xl={3} lg={3} md={3} sm={3} xs={12}>
+              {/* <Grid mt={0.5} item xl={3} lg={3} md={3} sm={3} xs={12}>
                 <DropDown
                   isLabel
                   isSearch
@@ -235,7 +188,7 @@ export default function TransactionEntries() {
                   value={Helpers.transformString(filterState.accountFilter)}
                   onChange={handleAccountTypeChange}
                 />
-              </Grid>
+              </Grid> */}
               <Grid item xl={6} lg={6} md={6} sm={6} xs={12}>
                 <DateComponent
                   isRangeFilter={true}
@@ -270,9 +223,6 @@ export default function TransactionEntries() {
                   </Box>
                 </Box>
               </Grid>
-              {/* <Grid item mt={2.8} xl={3} lg={3} md={3} sm={3} xs={12}>
-                
-              </Grid> */}
             </Grid>
             <TableComponent
               heading={entriesHeading}
@@ -284,8 +234,8 @@ export default function TransactionEntries() {
               onRowsPerPageChange={handleRowsPerPageChange}
               initialCurrentPage={currentPage}
               initialRowsPerPage={rowsPerPage}
-              // loading={loading}
-              // selectedData={openApplicationModel}
+              loading={loading}
+              selectedData={openApplicationModel}
             />
           </Box>
         </Grid>

@@ -15,10 +15,10 @@ import { IoIosArrowBack } from "react-icons/io";
 
 const InstallmentDividend = () => {
   const [filteredChitIds, setFilteredChitIds] = useState("");
-  const [filteredStatus, setFilteredStatus] = useState("");
-  const [selectedDividend, setSelectedDividend] = useState(false);
+  const [filteredStatus, setFilteredStatus] = useState("Revoked Dividend");
   const loadingRedux = useSelector((state) => state.resource.loading);
   const [modelCreation, setModelCreation] = useState(false);
+  const [selectedRowData, setSelectedRowData] = useState(null);
   const gridRef = React.useRef();
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -28,23 +28,10 @@ const InstallmentDividend = () => {
   const getAllDividends = useSelector((state) =>
     getResourceCode(state, "getAllDividends"),
   );
-  const applications = useSelector(
-    (state) => state.resource.globalStore.getAllApplications,
-  );
-
-  useEffect(() => {
-    if (!applications) {
-      dispatch(
-        fetchDynamicResource({
-          resourceType: "getAllApplications",
-        }),
-      );
-    }
-  }, [dispatch, applications]);
 
   const status = [
-    { id: "Revoked Dividend", name: "Revoked Dividend" },
-    { id: "Granted Dividend", name: "Granted Dividend" },
+    { id: 1, name: "Revoked Dividend" },
+    { id: 2, name: "Granted Dividend" },
   ];
   const heading = [
     {
@@ -58,20 +45,26 @@ const InstallmentDividend = () => {
       head: "ins_dividend",
       change: () => "Dividend",
     },
-    { id: 5, head: "active_status", change: () => "Dividend Status" },
+    { id: 5, head: "active_status" },
   ];
 
   const rowsWithStatus = (getAllDividends?.data || []).map((row) => {
     let active_status = "-";
-    if (row.dividend_revoked === true) {
+
+    if (row.dividend_revoked) {
       active_status = "Revoked Dividend";
-    } else if (row.dividend_granted_back === true) {
+    } else if (row.dividend_granted_back) {
       active_status = "Granted Dividend";
     }
-    return { ...row, active_status };
+
+    return {
+      ...row,
+      active_status,
+    };
   });
 
   const filteredRows = rowsWithStatus.filter((row) => {
+    console.log(filteredStatus, "filteredStatus");
     let chitMatch = true;
     let statusMatch = true;
 
@@ -100,21 +93,25 @@ const InstallmentDividend = () => {
     }
   }, [dispatch, getAllDividends]);
 
-  const handleModalOpen = (data) => {
-    setSelectedDividend(data);
-    console.log("data..", data);
+  const handleModalOpen = (e) => {
     setModelCreation(true);
+    setSelectedRowData(e);
   };
+
   const handleonCloseModal = () => {
     setModelCreation(false);
   };
+
   const handleBack = () => {
     navigate(-1);
   };
+
   const handleReset = () => {
-    setFilteredStatus("");
+    setFilteredStatus("Revoked Dividend");
     setFilteredChitIds("");
   };
+
+  console.log(selectedRowData, "selectedRowData");
 
   return (
     <div className="scroll-to-top" ref={gridRef}>
@@ -153,9 +150,7 @@ const InstallmentDividend = () => {
                 label={"Dividend Status"}
                 data={status}
                 value={filteredStatus}
-                onChange={(e) => {
-                  setFilteredStatus(e.target.value);
-                }}
+                onChange={(e) => setFilteredStatus(e.target.value)}
               />
             </Grid>
             <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
@@ -170,7 +165,7 @@ const InstallmentDividend = () => {
               sort={"desc"}
               rows={filteredRows}
               loading={loadingRedux}
-              selectedData={handleModalOpen}
+              selectedData={(e) => handleModalOpen(e)}
               openModal
             />
           </Box>
@@ -179,9 +174,8 @@ const InstallmentDividend = () => {
             key={modelCreation ? "open" : "closed"}
             open={modelCreation}
             onClose={handleonCloseModal}
+            selectedData={selectedRowData}
             selectedProp="DividendCreation"
-            selectedData={selectedDividend}
-            applications={applications}
             width={"600px"}
             height={"370px"}
           />

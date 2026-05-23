@@ -337,7 +337,7 @@ const Login = () => {
           test_id={"emp_password"}
           errorText={state.error}
           onKeyPress={handleKeyPress}
-          minLength={6}
+          // minLength={6}
         />
         <button
           className={!loading ? "login_btn" : "login_btn_loading"}

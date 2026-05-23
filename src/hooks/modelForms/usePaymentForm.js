@@ -6,22 +6,36 @@ import {
   updateDynamicResource,
 } from "../../redux/resourceSlice";
 import Helpers from "../../utills/Helpers";
+import { useLocation } from "react-router-dom";
+import { toast } from "react-toastify";
 
-export function usePaymentForm({ onClose, selectedData, setShowForm, role }) {
+export function usePaymentForm({
+  onClose,
+  selectedData,
+  setShowForm,
+  role,
+  update,
+  employee,
+}) {
   const initialPaymentDetails = {
     trans_date: selectedData?.trans_date || "",
     mode_of_pay: selectedData?.mode_of_pay || "",
     cheque_bank_name: selectedData?.cheque_bank_name || "",
     cheque_no: selectedData?.cheque_no || "",
     cheque_date: selectedData?.cheque_date || "",
-    paying_amount: selectedData?.paying_amount || "",
+    paying_amount:
+      selectedData?.paying_amount || selectedData?.final_amount_to_pay || "",
     cheque_issued_date: selectedData?.cheque_issued_date || "",
     is_cheque_handed:
       selectedData?.is_cheque_handed === true ? "yes" : "no" || "no",
+    settlement_status: selectedData?.settlement_status || "",
+    withdrawan_date: selectedData?.withdrawan_date || "",
+    cheque_issued_by: employee || "",
   };
   const [paymentValue, setPaymentValue] = useState(initialPaymentDetails);
   const [errorValidation, setErrorValidation] = useState({});
   const dispatch = useDispatch();
+  const { pathname } = useLocation();
 
   const handlePaymentChanges = (e) => {
     const { name, value } = e.target;
@@ -37,6 +51,9 @@ export function usePaymentForm({ onClose, selectedData, setShowForm, role }) {
       return updatedErrors;
     });
   };
+
+  const isRemoval = pathname === "/suit/removal/payment";
+
   const handleSubmitPayment = async () => {
     const payload = {
       trans_date: paymentValue?.trans_date,
@@ -48,37 +65,49 @@ export function usePaymentForm({ onClose, selectedData, setShowForm, role }) {
       }),
       paying_amount:
         (selectedData?.prize_amount ?? 0) -
-        ((selectedData?.company_commission * 18) / 100 ?? 0),
+          ((selectedData?.company_commission * 18) / 100 ?? 0) ||
+        selectedData?.final_amount_to_pay,
     };
     const { isValid, errorValidation } = Helpers.validateAllFields(payload);
     if (!isValid) {
       setErrorValidation(errorValidation);
       return;
     }
+
+    const createApiName = isRemoval
+      ? "createRemovalSettlement"
+      : "createPayment";
+
+    const getApiName = isRemoval
+      ? "getAllRemovedApplication"
+      : "getAllPaymentCharges";
     try {
       const response = await dispatch(
         createDynamicResource({
-          resourceType: "createPayment",
+          resourceType: createApiName,
           params: {
             applicant_id: selectedData?.applicant_id,
+            chit_id: selectedData?.chit_id,
+            lot_no: selectedData?.lot_no,
           },
           data: payload,
-        })
+        }),
       );
       if (response.payload.data.status === 200) {
         await dispatch(
           fetchDynamicResource({
             resourceType: "getAllApplications",
-          })
+          }),
         );
         await dispatch(
           fetchDynamicResource({
-            resourceType: "getAllPaymentCharges",
-          })
+            resourceType: getApiName,
+          }),
         );
         onClose();
         setPaymentValue(initialPaymentDetails);
         setShowForm(false);
+        update();
       }
     } catch (e) {
       console.error("Error creating payment:", e);
@@ -86,21 +115,18 @@ export function usePaymentForm({ onClose, selectedData, setShowForm, role }) {
   };
 
   const handleUpdatePayment = async () => {
-    const prevPaymentValues = {
-      ...(selectedData?.mode_of_pay === "Prize Money Adjustment" && {
-        paying_amount: paymentValue?.paying_amount,
-        trans_date: paymentValue?.trans_date,
-        mode_of_pay: paymentValue?.mode_of_pay,
-      }),
-      ...(selectedData?.mode_of_pay !== "Prize Money Adjustment" && {
-        ...paymentValue,
-      }),
-    };
+
+    const { withdrawan_date, settlement_status, cheque_issued_by, ...restData } = paymentValue;
+
     const payload = {
-      ...prevPaymentValues,
+      ...restData,
       cheque_issued_date: paymentValue?.cheque_issued_date,
       is_cheque_handed: paymentValue?.is_cheque_handed === "yes" ? true : false,
+      ...(selectedData?.cheque_issued_by == null && {
+        cheque_issued_by: paymentValue?.cheque_issued_by,
+      }),
     };
+
     if (paymentValue?.is_cheque_handed === "no") {
       Helpers.notifyInfo("Please set Cheque Handover to Yes.");
       return;
@@ -110,83 +136,157 @@ export function usePaymentForm({ onClose, selectedData, setShowForm, role }) {
       setErrorValidation(errorValidation);
       return;
     }
+
+    const updateApiName = isRemoval
+      ? "updateRemovalSettlement"
+      : "updatePayment";
+
+    const getApiName = isRemoval
+      ? "getAllRemovedApplication"
+      : "getAllPaymentCharges";
+
     try {
       const response = await dispatch(
         updateDynamicResource({
-          resourceType: "updatePayment",
+          resourceType: updateApiName,
           params: {
             applicant_id: selectedData?.applicant_id,
             trans_id: selectedData.trans_id,
           },
           data: payload,
-        })
+        }),
       );
       if (response?.payload.data.status === 200) {
         await dispatch(
           fetchDynamicResource({
-            resourceType: "getAllPaymentCharges",
-          })
+            resourceType: getApiName,
+          }),
         );
         onClose();
         setShowForm(false);
+        update();
       }
     } catch (e) {
       console.error("Error updating payment:", e);
     }
   };
 
+  const needsFinalApproval = isRemoval
+    ? !selectedData?.settlement_approval
+    : !selectedData?.payment_final_approval;
+
   const approvePayment = async () => {
-    if (role === "General Manager-Payment" && !selectedData?.is_cheque_handed) {
-      Helpers.notifyInfo(
-        "Cheque handover is not completed by Collection Team"
-      );
+    if (
+      ["Assistant Manager-Payment", "Associates-Payment"].includes(role) &&
+      !selectedData?.is_cheque_handed
+    ) {
+      Helpers.notifyInfo("Cheque handover is not completed by Collection Team");
       return;
     }
     if (
-      role === "Senior Manager-Payment" &&
-      !selectedData?.payment_first_approval
+      role === "General Manager-Payment" &&
+      !selectedData?.payment_first_approval &&
+      !isRemoval
     ) {
       Helpers.notifyInfo(
-        "First approval has not been initiated. Please contact the concerned department."
+        "First approval has not been initiated. Please contact the concerned member.",
       );
       return;
     }
     try {
-      const resourceType =
-        role === "Senior Manager-Payment"
-          ? "finalApprovePayment"
-          : "firstApprovePayment";
+      let approveAPI;
+      let approvePayload;
 
-      const data =
-        role === "Senior Manager-Payment"
-          ? { payment_final_approval: true }
-          : { payment_first_approval: true };
+      if (isRemoval && role === "General Manager-Payment") {
+        approveAPI = "approveSettlement";
+        approvePayload = { settlement_approval: true };
+      } else if (role === "General Manager-Payment") {
+        approveAPI = "finalApprovePayment";
+        approvePayload = { payment_final_approval: true };
+      } else {
+        approveAPI = "firstApprovePayment";
+        approvePayload = { payment_first_approval: true };
+      }
 
       const response = await dispatch(
         updateDynamicResource({
-          resourceType,
+          resourceType: approveAPI,
           params: {
             applicant_id: selectedData?.applicant_id,
-            trans_id: selectedData.trans_id,
+            trans_id: selectedData?.trans_id,
           },
-          data: data,
-        })
+          data: approvePayload,
+        }),
       );
 
       if (response?.payload?.data?.status === 200) {
-        await dispatch(
-          fetchDynamicResource({ resourceType: "getAllPaymentCharges" })
-        );
+        if (isRemoval) {
+          await dispatch(
+            fetchDynamicResource({
+              resourceType: "getAllRemovedApplication",
+            }),
+          );
+        } else {
+          await dispatch(
+            fetchDynamicResource({
+              resourceType: "getAllPaymentCharges",
+            }),
+          );
+        }
         onClose();
         setShowForm(false);
       }
     } catch (e) {
-      console.error(
-        `${
-          role === "Senior Manager-Payment" ? "final" : "first"
-        } approval for payment failed:`,
-        e
+      let approvalType;
+      if (isRemoval && role === "General Manager-Payment") {
+        approvalType = "settlement";
+      } else if (role === "General Manager-Payment") {
+        approvalType = "final";
+      } else {
+        approvalType = "first";
+      }
+      console.error(`${approvalType} approval failed:`, e);
+    }
+  };
+
+  const handleCompletePayment = async () => {
+    if (paymentValue?.settlement_status !== "Settlement Completed") {
+      Helpers.notifyError(
+        "Cannot update payment. Please set Settlement Status → Settlement Completed.",
       );
+      return;
+    }
+    const payload = {
+      withdrawan_date: paymentValue?.withdrawan_date,
+      settlement_status: paymentValue?.settlement_status,
+    };
+    const { isValid, errorValidation } = Helpers.validateAllFields(payload);
+    if (!isValid) {
+      setErrorValidation(errorValidation);
+      return;
+    }
+    try {
+      const response = await dispatch(
+        updateDynamicResource({
+          resourceType: "completeSettlement",
+          params: {
+            applicant_id: selectedData?.applicant_id,
+            trans_id: selectedData?.trans_id,
+          },
+          data: payload,
+        }),
+      );
+      if (response?.payload.data.status === 200) {
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getAllRemovedApplication",
+          }),
+        );
+        setShowForm(false);
+        onClose();
+      }
+    } catch (e) {
+      console.log(e, "something went wrong");
     }
   };
 
@@ -196,6 +296,7 @@ export function usePaymentForm({ onClose, selectedData, setShowForm, role }) {
     setPaymentValue(initialPaymentDetails);
     setErrorValidation({});
   };
+  const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
   let handleSubmit;
   if (
@@ -204,40 +305,81 @@ export function usePaymentForm({ onClose, selectedData, setShowForm, role }) {
   ) {
     handleSubmit = handleUpdatePayment;
   } else if (
-    role === "General Manager-Payment" ||
-    role === "Senior Manager-Payment"
+    selectedData?.trans_id &&
+    selectedData?.is_cheque_handed &&
+    ["Assistant Manager-Payment", "Associates-Payment"].includes(role)
+  ) {
+    handleSubmit = async () => {
+      await handleUpdatePayment();
+      if (!isRemoval) {
+        await delay(500);
+        await approvePayment();
+      }
+    };
+  } else if (
+    selectedData?.trans_id &&
+    selectedData?.is_cheque_handed &&
+    ["General Manager-Payment"].includes(role)
   ) {
     handleSubmit = approvePayment;
   } else if (
-    role === "Assistant Manager-Payment" ||
-    role === "Associates-Payment"
+    !selectedData?.trans_id &&
+    [
+      "Assistant Manager-Payment",
+      "Associates-Payment",
+      "Assistant Manager-Development",
+      "Associates-Payment",
+    ].includes(role)
   ) {
     handleSubmit = handleSubmitPayment;
+  } else if (
+    selectedData?.trans_id &&
+    selectedData?.is_cheque_handed &&
+    ["Senior Manager-Payment", "Senior Manager-Banking"].includes(role)
+  ) {
+    handleSubmit = handleCompletePayment;
   }
   let actionLabel;
+  const isNotDev = pathname !== "/development/application";
   if (
     selectedData?.trans_id &&
     !selectedData?.is_cheque_handed &&
-    (role === "Cashier-Collection" || role === "Branch Manager-Collection")
+    needsFinalApproval &&
+    isNotDev &&
+    ["Cashier-Collection", "Branch Manager-Collection"].includes(role)
   ) {
     actionLabel = "Update";
   } else if (
     selectedData?.trans_id &&
-    role === "General Manager-Payment" &&
+    selectedData?.is_cheque_handed &&
+    needsFinalApproval &&
+    isNotDev &&
+    ["Assistant Manager-Payment", "Associates-Payment"].includes(role) &&
     !selectedData?.payment_first_approval
   ) {
-    actionLabel = "First Approval";
+    actionLabel = isRemoval ? "Update" : "First Approval";
   } else if (
     selectedData?.trans_id &&
-    role === "Senior Manager-Payment" &&
-    !selectedData?.payment_final_approval
+    selectedData?.is_cheque_handed &&
+    role === "General Manager-Payment" &&
+    isNotDev &&
+    needsFinalApproval
   ) {
-    actionLabel = "Final Approval";
+    actionLabel = isRemoval ? "Settlement Approval" : "Final Approval";
   } else if (
-    (!selectedData?.trans_id && role === "Assistant Manager-Payment") ||
-    role === "Associates-Payment"
+    !selectedData?.trans_id &&
+    ["Assistant Manager-Payment", "Associates-Payment"].includes(role) &&
+    isNotDev
   ) {
     actionLabel = "Save";
+  } else if (
+    selectedData?.trans_id &&
+    selectedData?.is_cheque_handed &&
+    role === "Senior Manager-Payment" &&
+    selectedData?.settlement_status === "Settlement Approved" &&
+    isRemoval
+  ) {
+    actionLabel = "Settlement Complete";
   } else {
     actionLabel = null;
   }

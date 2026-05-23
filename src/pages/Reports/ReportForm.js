@@ -61,6 +61,7 @@ const ReportForm = ({ modules }) => {
     export_type: "PDF",
     applicant_id: "",
     lot_no: "",
+    full_name: "",
     auction_no: "",
     date: "",
     financial_year: "",
@@ -78,6 +79,7 @@ const ReportForm = ({ modules }) => {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [filteredChitIds, setFilteredChitIds] = useState("");
+  const [key, setKey] = useState(0);
   const dispatch = useDispatch();
 
   const getAllBranch = useSelector(
@@ -92,6 +94,35 @@ const ReportForm = ({ modules }) => {
   const employeeList = useSelector(
     (state) => state.resource.globalStore.getAllEmployees,
   );
+
+  const getTransferedApplications = useSelector((state) =>
+    getResourceCode(state, "getAllTransferedApplications"),
+  );
+
+  const getAllRemovedApplication =
+    useSelector((state) =>
+      getResourceCode(state, "getAllRemovedApplication"),
+    ) || [];
+
+  useEffect(() => {
+    if (getAllRemovedApplication) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllRemovedApplication",
+        }),
+      );
+    }
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (!getTransferedApplications) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllTransferedApplications",
+        }),
+      );
+    }
+  }, [dispatch]);
 
   useEffect(() => {
     if (!getAllBranch) {
@@ -115,23 +146,78 @@ const ReportForm = ({ modules }) => {
     }
   }, [dispatch, employeeList]);
 
+  useEffect(() => {
+    if (getAllRemovedApplication) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllRemovedApplication",
+        }),
+      );
+    }
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (!getTransferedApplications) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllTransferedApplications",
+        }),
+      );
+    }
+  }, [dispatch]);
+
   const branchList = getAllBranch?.branches?.map((item) => ({
     id: `${item.id}`,
     name: `${item.branch}`,
   }));
 
-  const getMemberNamesMap = applications
-    ?.filter((item) => item.chit_id === formData.chit_id)
-    .map((item) => ({
-      id: item.applicant_id,
-      name: `${item.applicant_id} - (${item.full_name})`,
-    }));
+  const removedList = Array.isArray(getAllRemovedApplication)
+    ? getAllRemovedApplication
+    : Array.isArray(getAllRemovedApplication?.data)
+      ? getAllRemovedApplication.data
+      : [];
 
-  const getLotNo = applications
-    ?.filter((item) => item.chit_id === formData.chit_id)
+  const transferredList = Array.isArray(getTransferedApplications)
+    ? getTransferedApplications
+    : Array.isArray(getTransferedApplications?.data)
+      ? getTransferedApplications.data
+      : [];
+      
+  const removedLotNos = removedList.filter(
+    (item) => item.chit_id === formData.chit_id,
+  );
+
+  const transferredLotNos = transferredList.filter(
+    (item) => item.chit_id === formData.chit_id,
+  );
+
+  const allLotNos = [
+    ...(applications || []).map((item) => ({
+      lot_no: item.lot_no,
+      full_name: item.full_name,
+      chit_id: item.chit_id,
+    })),
+
+    ...removedLotNos.map((lot) => ({
+      lot_no: lot.lot_no,
+      full_name: lot.full_name,
+      chit_id: formData.chit_id,
+    })),
+
+    ...transferredLotNos.map((lot) => ({
+      lot_no: lot.lot_no,
+      full_name: lot.full_name,
+      chit_id: formData.chit_id,
+    })),
+  ];
+
+ const getLotNo = allLotNos
+    ?.filter(
+      (item) => item.chit_id === formData.chit_id && item.lot_no !== "MFC-00",
+    )
     .map((item) => ({
       id: item.lot_no,
-      name: `${item.lot_no}`,
+      name: `${item.lot_no} - (${item.full_name})`,
     }));
 
   const nameList = useMemo(() => {
@@ -161,11 +247,9 @@ const ReportForm = ({ modules }) => {
     const { name, value } = e.target;
     setFormData((prev) => {
       let updated = { ...prev, [name]: value };
-
       if (name === "chit_id") {
         updated.applicant_id = "";
       }
-
       return updated;
     });
     if (name === "chit_id") {
@@ -188,58 +272,6 @@ const ReportForm = ({ modules }) => {
     setError("");
     setSuccess("");
   };
-
-  // const handleExport = async () => {
-  //   setError("");
-  //   setSuccess("");
-  //   setLoading(true);
-
-  //   try {
-  //     const validation = ReportAPI.validateFormData(
-  //       subModules,
-  //       reportValue,
-  //       formData
-  //     );
-  //     if (!validation.isValid) {
-  //       setError(validation.errors.join(", "));
-  //       setLoading(false);
-  //       return;
-  //     }
-
-  //     const result = await ReportAPI.generateReport(
-  //       subModules,
-  //       reportValue,
-  //       formData,
-  //       formData.export_type || "PDF"
-  //     );
-
-  //     if (result.success) {
-  //       if (result.type === "file") {
-  //         if (
-  //           subModules === "Development" &&
-  //           reportValue === "Canvasser Report" &&
-  //           formData.export_type === "PDF"
-  //         ) {
-  //           setSuccess("PDF generated and downloaded successfully!");
-  //         } else {
-  //           ReportAPI.downloadFile(result.data.blob, result.data.filename);
-  //           setSuccess("Report generated and downloaded successfully!");
-  //         }
-  //       } else {
-  //         setSuccess("Report generated successfully!");
-  //       }
-  //     } else {
-  //       setError(result.error || "Failed to generate report");
-  //     }
-  //   } catch (error) {
-  //     setError("An unexpected error occurred while generating the report.");
-  //     console.error("Export error:", error);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
-  // Update the handleExport function in ReportForm.js
 
   const handleExport = async () => {
     setLoading(true);
@@ -283,7 +315,6 @@ const ReportForm = ({ modules }) => {
             result.data.filename || "Report.pdf",
           );
         }
-
         toast.success("Report generated and downloaded successfully!", {
           position: "top-center",
         });
@@ -312,6 +343,7 @@ const ReportForm = ({ modules }) => {
       fields.push(
         <Grid item xs={12} key={"branch"}>
           <DropDown
+            isSearch
             isLabel
             label={"Branch"}
             name={"branch"}
@@ -517,6 +549,7 @@ const ReportForm = ({ modules }) => {
           <Grid item xs={12} key="branch">
             <DropDown
               isLabel
+              isSearch
               label={"Branch"}
               name={"branch"}
               value={formData.branch || ""}
@@ -534,6 +567,7 @@ const ReportForm = ({ modules }) => {
           <Grid item xs={12} key={"full_name"}>
             <DropDown
               isLabel
+              isSearch
               label="Canvasser Name"
               name="ref_code"
               value={formData.ref_code || ""}
@@ -585,6 +619,32 @@ const ReportForm = ({ modules }) => {
           </>,
         );
       }
+      // if (reportValue === "Canvasser Report") {
+      //   fields.push(
+      //     <>
+      //       <Grid item xs={12} key={"financial_year"}>
+      //         <DropDown
+      //           isLabel
+      //           label={"Financial Year"}
+      //           name={"financial_year"}
+      //           value={formData.financial_year || ""}
+      //           data={local.dropdown}
+      //           onChange={handleInputChange}
+      //         />
+      //       </Grid>
+      //       <Grid item xs={12} key={"order_by_topper"}>
+      //         <DropDown
+      //           isLabel
+      //           label={"Order By Topper"}
+      //           name={"order_by_topper"}
+      //           value={formData.order_by_topper || ""}
+      //           data={OrderData}
+      //           onChange={handleInputChange}
+      //         />
+      //       </Grid>
+      //     </>,
+      //   );
+      // }
     }
 
     if (subModules === "Group") {
@@ -608,6 +668,7 @@ const ReportForm = ({ modules }) => {
             <Grid item xs={12} key={"duration_type"}>
               <DropDown
                 isLabel
+                isSearch
                 label={"Duration Type"}
                 name={"duration_type"}
                 value={formData.duration_type || ""}
@@ -618,6 +679,7 @@ const ReportForm = ({ modules }) => {
             <Grid item xs={12} key={"group_status"}>
               <DropDown
                 isLabel
+                isSearch
                 label={"Group Status"}
                 name={"group_status"}
                 value={formData.group_status || ""}
@@ -634,6 +696,7 @@ const ReportForm = ({ modules }) => {
             <Grid item xs={12} key={"group_status"}>
               <DropDown
                 isLabel
+                isSearch
                 label={"Group Status"}
                 name={"group_status"}
                 value={formData.group_status || ""}
@@ -644,6 +707,7 @@ const ReportForm = ({ modules }) => {
             <Grid item xs={12} key={"ticket_status"}>
               <DropDown
                 isLabel
+                isSearch
                 label={"Ticket Status"}
                 name={"ticket_status"}
                 value={formData.ticket_status || ""}
@@ -654,6 +718,7 @@ const ReportForm = ({ modules }) => {
             <Grid item xs={12} key={"branch"}>
               <DropDown
                 isLabel
+                isSearch
                 label={"Branch"}
                 name={"branch"}
                 value={formData.branch || ""}
@@ -702,6 +767,7 @@ const ReportForm = ({ modules }) => {
           <Grid item xs={12} key={"branch"}>
             <DropDown
               isLabel
+              isSearch
               label={"Branch"}
               name={"branch"}
               value={formData.branch || ""}
@@ -712,7 +778,6 @@ const ReportForm = ({ modules }) => {
         );
       }
     }
-
     if (subModules === "Ledger") {
       fields.push(
         <Grid item xs={12} key={"chit_id"}>
@@ -726,33 +791,38 @@ const ReportForm = ({ modules }) => {
             onChange={handleInputChange}
           />
         </Grid>,
-        <Grid item xs={12} key="applicant_id">
-          <DropDown
-            isLabel
-            label={"Lot No"}
-            data={getLotNo}
-            name={"lot_no"}
-            value={formData.lot_no || ""}
-            onChange={handleInputChange}
-          />
-        </Grid>,
       );
-      if (reportValue === "Ticketwise vital summary report") {
+      if (reportValue === "Passbook report") {
         fields.push(
-          <Grid item xs={12} key={"branch"}>
+          <Grid item xs={12} key="lot_no">
             <DropDown
+              isSearch
               isLabel
-              label={"Branch"}
-              name={"branch"}
-              value={formData.branch || ""}
-              data={branchList}
+              label={"Lot No"}
+              data={getLotNo}
+              name={"lot_no"}
+              value={formData.lot_no || ""}
               onChange={handleInputChange}
             />
-          </Grid>,
+          </Grid>
+        );
+      }
+      if (reportValue === "Individual ledger") {
+        fields.push(
+          <Grid item xs={12} key="lot_no">
+            <DropDown
+              isSearch
+              isLabel
+              label={"Lot No"}
+              data={getLotNo}
+              name={"lot_no"}
+              value={formData.lot_no || ""}
+              onChange={handleInputChange}
+            />
+          </Grid>
         );
       }
     }
-
     if (subModules === "Payments") {
       if (
         ["Pending Prize Amount Details", "Payment Dashboard"].includes(
@@ -763,6 +833,7 @@ const ReportForm = ({ modules }) => {
           <Grid item xs={12} key={"branch"}>
             <DropDown
               isLabel
+              isSearch
               label={"Branch"}
               name={"branch"}
               value={formData.branch || ""}
@@ -836,6 +907,7 @@ const ReportForm = ({ modules }) => {
           <Grid item xs={12} key={"branch"}>
             <DropDown
               isLabel
+              isSearch
               label={"Branch"}
               name={"branch"}
               value={formData.branch || ""}
@@ -852,6 +924,7 @@ const ReportForm = ({ modules }) => {
         <Grid item xs={12} key={"branch"}>
           <DropDown
             isLabel
+            isSearch
             label={"Branch"}
             name={"branch"}
             value={formData.branch || ""}
@@ -985,7 +1058,6 @@ const ReportForm = ({ modules }) => {
           onChange={handleInputChange}
         />
       </Grid>,
-
       // <Grid item xs={12} key="receipt_nos">
       //   <InputComponent
       //     label="Receipt Nos To Change"
@@ -997,25 +1069,26 @@ const ReportForm = ({ modules }) => {
       //   />
       // </Grid>,
     );
-    if (REPORTS_DATA.canvasserFields.includes(reportValue)) {
-      fields.push(
-        <Grid item xs={12} key="canvasser_comment">
-          <InputComponent
-            label="Canvasser Comment"
-            isLabel
-            name="canvasser_comment"
-            size="small"
-            value={formData.canvasser_comment || ""}
-            onChange={handleInputChange}
-          />
-        </Grid>,
-      );
-    }
+    // if (REPORTS_DATA.canvasserFields.includes(reportValue)) {
+    //   fields.push(
+    //     <Grid item xs={12} key="canvasser_comment">
+    //       <InputComponent
+    //         label="Canvasser Comment"
+    //         isLabel
+    //         name="canvasser_comment"
+    //         size="small"
+    //         value={formData.canvasser_comment || ""}
+    //         onChange={handleInputChange}
+    //       />
+    //     </Grid>,
+    //   );
+    // }
     return fields;
   };
 
   return (
     <div
+      key={key}
       style={{
         width: "600px",
         backgroundColor: "#31396c",

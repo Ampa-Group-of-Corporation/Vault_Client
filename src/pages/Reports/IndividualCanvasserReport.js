@@ -1,13 +1,25 @@
-export const generateIndividualCanvasserReport = (
+import logoImage from "../../components/assets/Images/xlsLogo.png";
+
+const getBase64FromUrl = (url) =>
+  new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "Anonymous";
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = img.width;
+      canvas.height = img.height;
+      canvas.getContext("2d").drawImage(img, 0, 0);
+      resolve(canvas.toDataURL("image/png"));
+    };
+    img.onerror = () => resolve("");
+    img.src = url;
+  });
+export const generateIndividualCanvasserReport = async (
   dataObj = {},
-  formData = {}
+  formData = {},
 ) => {
+  const logoBase64 = await getBase64FromUrl(logoImage);
   const data = Array.isArray(dataObj.data) ? dataObj.data : [];
-
-  // const logoUrl =
-  //   formData.logoUrl ||
-  //   "sandbox:/mnt/data/1bcd033a-50af-43d5-8d15-0a03cd2bb984.png";
-
   const fmtDate = (d) => {
     if (!d) return "-";
     try {
@@ -46,12 +58,9 @@ export const generateIndividualCanvasserReport = (
   // -----------------------------
   const totalArrears = data.reduce(
     (sum, it) => sum + (Number(it.arrears) || 0),
-    0
+    0,
   );
 
-  // -----------------------------
-  // RETURN HTML TEMPLATE
-  // -----------------------------
   return `<!doctype html>
 <html>
 <head>
@@ -60,9 +69,13 @@ export const generateIndividualCanvasserReport = (
 <title>Individual Canvasser Report</title>
 
 <style>
-  body { font-family: Arial, Helvetica, sans-serif; margin: 10px 20px; color:#000; background: #fff; }
+  body { font-family: Arial, Helvetica, sans-serif; margin: 10px 20px; color:#000; background: #fff; width:100%; }
   .header-row { display:flex; align-items:center; justify-content:center; gap:16px; flex-wrap:wrap; margin-bottom:6px; }
-  .logo-left { width:120px; max-width:25%; }
+  .logo {
+        width: 60px;5
+        height: 60px;
+        object-fit: contain;
+   }
   .title-wrap { text-align:center; flex:1; min-width:200px; }
   .title-wrap h2 { margin:0; font-size:18px; }
   .title-wrap p { margin:4px 0 0; font-size:13px; color:#222; }
@@ -74,11 +87,6 @@ export const generateIndividualCanvasserReport = (
   tfoot td { background:#eef6ee; font-weight:700; }
   .section-title { background:#eceff1; padding:8px; text-align:center; font-weight:bold; margin-top:12px; }
 
-  @media (max-width: 700px) {
-    .logo-left { width:70px; }
-    .title-wrap h2 { font-size:16px; }
-    th, td { padding:6px; font-size:11px; }
-  }
 </style>
 
 </head>
@@ -86,6 +94,7 @@ export const generateIndividualCanvasserReport = (
 <body>
 
   <div class="header-row">
+  <img src="${logoBase64}" class="logo" />
     <div class="title-wrap">
       <h2>THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED</h2>
       <p>13 - A1, Cutchery Road, MAYILADUTURAI - 609 001, Tamil Nadu</p>
@@ -114,7 +123,7 @@ export const generateIndividualCanvasserReport = (
         <th>S.No</th>
         <th>Chit ID</th>
         <th>Lot No</th>
-        <th>Priced</th>
+        <th>Prized</th>
         <th>Surety Type</th>
         <th>Status</th>
         <th>Arrear</th>

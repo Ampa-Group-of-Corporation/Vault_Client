@@ -1,4 +1,9 @@
-import { IconButton, InputAdornment, TextField } from "@mui/material";
+import {
+  createTheme,
+  IconButton,
+  InputAdornment,
+  TextField,
+} from "@mui/material";
 import React, { useState, useRef } from "react";
 import { IoIosEye } from "react-icons/io";
 import { FaEyeSlash } from "react-icons/fa";
@@ -42,6 +47,9 @@ const InputComponent = ({
   test_id,
   errorTextColor,
   errorMessage,
+  numericspl,
+  range,
+  isSplLetter,
 }) => {
   const [isvisible, setIsVisible] = useState(false);
   const [localError, setLocalError] = useState(null);
@@ -129,6 +137,10 @@ const InputComponent = ({
       value = value?.charAt(0).toUpperCase() + value.slice(1);
     }
 
+    if (numericspl) {
+      value = value.replace(/[^0-9\/\\-]/g, "");
+    }
+
     if (number) {
       value = value.replace(/[^0-9]/g, "");
 
@@ -145,6 +157,14 @@ const InputComponent = ({
       }
     }
 
+    if (Array.isArray(range) && range.length === 2) {
+      const [min, max] = range;
+      const length = value?.length || 0;
+
+      if (length < min || length > max) {
+        validationError = `Value must be between ${min} and ${max} characters`;
+      }
+    }
     if (percent) {
       value = value.replace(/[^0-9.]/g, "");
       value = value.replace(/(\..*)\./g, "$1");
@@ -154,12 +174,16 @@ const InputComponent = ({
       value = value?.replace(/[^a-zA-Z\s\.\,\-\']/g, "");
     }
 
+    if (isSplLetter) {
+      value = value?.replace(/[^a-zA-Z\s&]/g, "");
+    }
+
     if (pan) {
       const panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
       const beforeCursor = value.slice(0, selectionStart);
       const validCharsBeforeCursor = beforeCursor.replace(
         /[^A-Za-z0-9]/g,
-        ""
+        "",
       ).length;
 
       value = value
@@ -190,10 +214,10 @@ const InputComponent = ({
 
     if (password) {
       if (!passwordValidation.test(value)) {
-        if (value.length === 5) {
-          validationError = "Password must be exactly 6 characters long";
-        } else if (value.length < 5 && value.length > 0) {
-          validationError = "Password must be at least 6 characters long";
+        if (value.length === 7) {
+          validationError = "Password must be exactly 8 characters long";
+        } else if (value.length < 8 && value.length > 0) {
+          validationError = "Password must be at least 8 characters long";
         }
       }
     }
@@ -218,6 +242,7 @@ const InputComponent = ({
         inputProps={{
           "data-testid": test_id,
           ref: inputRef,
+          autoComplete: "off",
         }}
         value={value === 0 ? "0" : value || ""}
         size={size}

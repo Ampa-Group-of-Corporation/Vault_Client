@@ -1,8 +1,12 @@
 import { useState } from "react";
 import dayjs from "dayjs";
 import Helpers from "../../utills/Helpers";
-import { createDynamicResource, fetchDynamicResource } from "../../redux/resourceSlice";
+import {
+  createDynamicResource,
+  fetchDynamicResource,
+} from "../../redux/resourceSlice";
 import { useDispatch } from "react-redux";
+import { toast } from "react-toastify";
 
 export function useBankForm({ onClose, dropDownData, role }) {
   const initialBankData = {
@@ -24,7 +28,7 @@ export function useBankForm({ onClose, dropDownData, role }) {
   const [errorValidation, setErrorValidation] = useState({});
   const [maturityDate, setMaturityDate] = useState(null);
   const dispatch = useDispatch();
-  
+
   const handleBankchange = (e) => {
     const { name, value } = e.target;
     if (name === "deposit_bank_name") {
@@ -45,12 +49,12 @@ export function useBankForm({ onClose, dropDownData, role }) {
     if (name === "chit_id") {
       if (value) {
         const bankDetails = dropDownData[5]?.find(
-          (item) => item.chit_id === value
+          (item) => item.chit_id === value,
         )?.bankDetails;
 
         if (bankDetails && bankDetails.length > 0) {
           return Helpers.notifyInfo(
-            "This chit already has associated bank details."
+            "This chit already has associated bank details.",
           );
         }
       }
@@ -74,6 +78,10 @@ export function useBankForm({ onClose, dropDownData, role }) {
   const handleBankDetailSave = async () => {
     const { isValid, errorValidation } = Helpers.validateAllFields(bankDetails);
 
+    if (bankDetails.ac_no.length < 8 || bankDetails.ac_no.length > 18) {
+      toast.error("Account number must be between 8 and 18 digits");
+      return;
+    }
     if (!isValid) {
       setErrorValidation(errorValidation);
       return;
@@ -87,18 +95,18 @@ export function useBankForm({ onClose, dropDownData, role }) {
         createDynamicResource({
           resourceType: "createBankDetails",
           data: postData,
-        })
+        }),
       );
       if (response.payload.data.status === 201) {
         await dispatch(
           fetchDynamicResource({
             resourceType: "getAllBankDetails",
-          })
+          }),
         );
         await dispatch(
           fetchDynamicResource({
             resourceType: "getGroups",
-          })
+          }),
         );
         setBankDetails(initialBankData);
         onClose();

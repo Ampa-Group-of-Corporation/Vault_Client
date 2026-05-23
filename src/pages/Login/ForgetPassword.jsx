@@ -1,22 +1,14 @@
 import React, { useEffect, useState } from "react";
 import "./login.css";
-import ForgetPasswordImg from "../../components/assets/vault_image.png";
 import InputComponent from "../../components/InputComponent";
 import OtpConfirmation from "../../components/OtpConfirmation";
 import { useNavigate } from "react-router-dom";
 import Bg from "../../components/assets/Images/01.jpg";
 import LoginImg1 from "../../components/assets/vault_image.png";
-import instance from "../../utills/instance";
-import {
-  notifyError,
-  notifySuccess,
-} from "../../components/NotificationService/Notification";
-import { signInWithEmailAndPassword } from "firebase/auth";
 import { useDispatch, useSelector } from "react-redux";
 import Loader from "../../components/loader/Loader";
 import { createDynamicResource } from "../../redux/resourceSlice";
 import { toast } from "react-toastify";
-// import { auth } from "../../utills/firebase_config";
 
 const ForgetPassword = () => {
   const [employeeId, setEmployeeId] = useState("");
@@ -33,8 +25,6 @@ const ForgetPassword = () => {
   const [newPwd, setNewPwd] = useState({ newPwd: "", confirm_password: "" });
   const [pwdError, setPwdError] = useState("");
   const [confirmError, setConfirmError] = useState("");
-  console.log("pwdError..", pwdError);
-  console.log("confirmError..", confirmError);
 
   const handlechange = async (e) => {
     const { name, value } = e.target;
@@ -70,25 +60,6 @@ const ForgetPassword = () => {
       [name]: value,
     }));
   };
-
-  // const auth_creditials = async () => {
-  //   const postData = {
-  //     emp_id: `EMP_MFC_${state.emp_id}`,
-  //   };
-  //   try {
-  //     const response = await dispatch(
-  //       createDynamicResource({
-  //         resourceType: "auth_creditials",
-  //         data: postData,
-  //       })
-  //     );
-  //     console.log(response.payload.data.data, "response from the redux");
-  //     return { data: response.payload.data.data, status: response.payload.data.data };
-  //   } catch (error) {
-  //     // console.log("error while login........", error);
-  //     toast.error("Invalid Employee Id")
-  //   }
-  // };
 
   const auth_creditials = async () => {
     const postData = {

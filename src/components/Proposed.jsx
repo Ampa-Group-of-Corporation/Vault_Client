@@ -33,7 +33,7 @@ const Proposed = () => {
 
   const dispatch = useDispatch();
   const getProposedGroup = useSelector((state) =>
-    getResourceCode(state, "getAllProposedGroups")
+    getResourceCode(state, "getAllProposedGroups"),
   );
   const [proposedCreation, setProposedCreation] = useState([]);
   const allIds = Array.isArray(proposedCreation)
@@ -52,7 +52,7 @@ const Proposed = () => {
     setSelectedIds((prevSelectedIds) =>
       prevSelectedIds.includes(id)
         ? prevSelectedIds.filter((selectedId) => selectedId !== id)
-        : [...prevSelectedIds, id]
+        : [...prevSelectedIds, id],
     );
   };
 
@@ -106,12 +106,13 @@ const Proposed = () => {
           </div>
         );
       },
+      noSort: true,
     },
     {
       id: 2,
       head: "proposed_date",
       transform: (e) => {
-        return moment(e).utc().format("DD-MM-YYYY");
+        return moment(e).format("DD-MM-YYYY");
       },
     },
     {
@@ -162,7 +163,7 @@ const Proposed = () => {
   const handleUpdate = async () => {
     try {
       const updatedData = await dispatch(
-        fetchDynamicResource({ resourceType: "getAllProposedGroups" })
+        fetchDynamicResource({ resourceType: "getAllProposedGroups" }),
       ).unwrap();
 
       if (Array.isArray(updatedData?.data)) {
@@ -177,24 +178,26 @@ const Proposed = () => {
     ? proposedCreation.filter((entry) =>
         selectedOgYear
           ? dayjs(entry.proposed_date).year() === selectedOgYear
-          : true
+          : true,
       )
     : [];
 
   const handleDeleteRows = async () => {
     try {
       setProposedCreation((prev) =>
-        prev.filter((item) => !selectedIds.includes(item.id))
+        prev.filter((item) => !selectedIds.includes(item.id)),
       );
       await Promise.all(
         selectedIds.map((id) =>
           dispatch(
-            deleteDynamicResource({ resourceType: `deleteProposedGroup/${id}` })
-          ).unwrap()
-        )
+            deleteDynamicResource({
+              resourceType: `deleteProposedGroup/${id}`,
+            }),
+          ).unwrap(),
+        ),
       );
       await dispatch(
-        fetchDynamicResource({ resourceType: "getAllProposedGroups" })
+        fetchDynamicResource({ resourceType: "getAllProposedGroups" }),
       );
       setSelectedIds([]);
       setProposedAlert(false);
@@ -221,7 +224,7 @@ const Proposed = () => {
   };
 
   return (
-     <div className="scroll-to-top" ref={gridRef}>
+    <div className="scroll-to-top" ref={gridRef}>
       <Card sx={{ background: background_color }}>
         <Box>
           <>

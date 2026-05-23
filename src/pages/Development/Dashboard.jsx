@@ -28,7 +28,7 @@ const Dashboard = () => {
   const [modelCreation, setModelCreation] = useState(false);
   const [adminModal, setAdminModal] = useState(false);
   const getallChits = useSelector((state) =>
-    getResourceCode(state, "getAllChits")
+    getResourceCode(state, "getAllChits"),
   );
   const [filteredChitIds, setFilteredChitIds] = useState("");
   const [selectedDate, setSelectedDate] = useState(null);
@@ -41,8 +41,8 @@ const Dashboard = () => {
   const getGroups = useSelector((state) => getResourceCode(state, "getGroups"));
   const gridRef = React.useRef();
   const [currentPage, setCurrentPage] = useState(1);
-  const [currentRowPage, setCurrentRowPage] = useState(5);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [currentRowPage, setCurrentRowPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
 
@@ -125,8 +125,8 @@ const Dashboard = () => {
                     e === "APPROVED"
                       ? "#58e458"
                       : e === "REJECTED"
-                      ? "#dd2a2a"
-                      : "yellow",
+                        ? "#dd2a2a"
+                        : "yellow",
                 }}
               >
                 {e}
@@ -187,7 +187,7 @@ const Dashboard = () => {
       dispatch(
         fetchDynamicResource({
           resourceType: "getGroups",
-        })
+        }),
       );
     }
   }, [dispatch, getGroups]);
@@ -227,9 +227,9 @@ const Dashboard = () => {
   }
 
   const filterData = getGroups?.filter((e) => {
-    const formattedAdminDate = moment(e?.admin_decision_date)
-      .utc()
-      .format("DD-MM-YYYY");
+    const formattedAdminDate = moment(e?.admin_decision_date).format(
+      "DD-MM-YYYY",
+    );
     const dateMatch =
       day && month && year
         ? formattedAdminDate === `${day}-${month}-${year}`
@@ -415,6 +415,7 @@ const Dashboard = () => {
           {(role === "Admin" || role === "admin") && (
             <ModalComponent
               title={"Admin Approval Status"}
+              key={adminOpen ? "open" : "closed"}
               open={adminOpen}
               onClose={() => setAdminOpen(false)}
               selectedProp="seriesCretion"
@@ -435,6 +436,9 @@ const Dashboard = () => {
           "& .css-i9fmh8-MuiBackdrop-root-MuiModal-backdrop": {
             background: "rgba(0, 10, 73, 0.70)",
             outline: "none",
+          },
+          "& .css-919eu4": {
+            backgroundColor: "rgba(0, 10, 73, 0.70)",
           },
         }}
       >

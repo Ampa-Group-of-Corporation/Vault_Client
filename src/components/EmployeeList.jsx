@@ -370,7 +370,6 @@ const EmployeeList = () => {
                 loading={loading}
                 selectedData={handleEmployeeTypeChange}
                 openModal
-                checkBox
                 getTotalPage={handleCurrentPage}
                 getTotalRowPage={handleCurrentRowPage}
                 onPageChange={handlePageChange}

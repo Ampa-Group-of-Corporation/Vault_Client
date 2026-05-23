@@ -6,6 +6,7 @@ import {
   getResourceCode,
 } from "../../redux/resourceSlice";
 import { useDispatch, useSelector } from "react-redux";
+import LocalDatabase from "../../utills/LocalDatabase";
 
 export function useSuitRemovalForm({
   onClose,
@@ -119,7 +120,6 @@ export function useSuitRemovalForm({
 
       if (filteredApplication) {
         const chitAmount = Helpers.convertValue(filteredApplication.chit_id);
-
         const receivedAmount = filteredApplication?.installment_dues?.reduce(
           (sum, item) =>
             item.ins_paid === "paid" ? sum + (Number(item.ins_due) || 0) : sum,
@@ -135,23 +135,26 @@ export function useSuitRemovalForm({
         );
 
         const duration =
-          filteredApplication?.installment_dues?.length === 0
-            ? 0
-            : filteredApplication?.installment_dues?.length - 1;
+          (filteredApplication?.installment_dues?.length || 0) -
+          (filteredApplication?.certain_app_fee === "yes" ? 1 : 0);
 
-        const latestPaidIns = filteredApplication?.installment_dues
-          ?.filter((item) => {
-            if (item?.ins_paid === "paid") {
-              const isTransferred = dropDownData[1]?.data?.data?.some(
-                (transferItem) =>
-                  transferItem.latest_paid_insNo === item.ins_no,
-              );
-              return !isTransferred;
-            }
-            return false;
-          })
-          ?.sort((a, b) => b.ins_no - a.ins_no)
-          ?.shift();
+        const latestPaidIns =
+          filteredApplication?.installment_dues
+            ?.filter((item) => {
+              if (item?.ins_paid === "paid") {
+                const isTransferred = dropDownData[1]?.data?.data?.some(
+                  (transferItem) =>
+                    transferItem.latest_paid_insNo === item.ins_no,
+                );
+                return !isTransferred;
+              }
+              return false;
+            })
+            ?.sort((a, b) => b.ins_no - a.ins_no)
+            ?.shift() || 0;
+
+        const installment_num =
+          latestPaidIns == 0 ? latestPaidIns : latestPaidIns.ins_no;
 
         // ========== PENALTY CALCULATIONS ==========
 
@@ -164,8 +167,14 @@ export function useSuitRemovalForm({
         // 3. Penalty Charges = Penalty Amount + GST Penalty
         const penaltyCharges = penaltyAmount + gstPenalty;
 
+        const isSubscribtionFees =
+          filteredApplication?.installment_dues?.find(
+            (item) => item.ins_no === 0,
+          )?.ins_due || 0;
+
         // 4. Settlement Amount = Received Amount - Penalty Charges
-        const settlementAmount = receivedAmount - penaltyCharges;
+        const settlementAmount =
+          receivedAmount - penaltyCharges - isSubscribtionFees;
 
         setRemovalQuery((prev) => ({
           ...prev,
@@ -176,7 +185,7 @@ export function useSuitRemovalForm({
           remaining_amount: remainingAmount,
           duration: duration,
           applicant_id: filteredApplication.applicant_id,
-          latest_paid_insNo: latestPaidIns?.ins_no,
+          latest_paid_insNo: installment_num,
           penalty_amount: penaltyAmount,
           gst_penalty: gstPenalty,
           penalty_charges: penaltyCharges,
@@ -207,14 +216,14 @@ export function useSuitRemovalForm({
       }
     }
   };
-
   const handleRemovalSubmit = async () => {
-    const { isValid, errorValidation } =
-      Helpers.validateAllFields(removalQuery);
+    const { isValid, errorValidation } = Helpers.validateAllFields(removalQuery);
     if (!isValid) {
       setErrorValidation(errorValidation);
+      console.log(errorValidation, "errovlidation");
       return;
     }
+
     const finalData = Helpers.createFormData(removalQuery);
     try {
       const response = await dispatch(
@@ -239,17 +248,7 @@ export function useSuitRemovalForm({
   };
 
   const handleFormSubmission = () => {
-    const isDevRole = [
-      "emp_id",
-      "Associates-Suit & Recovery",
-      "Assistant Manager-Suit & Recovery",
-      "Senior Manager-Individual",
-      "General Manager-Individual",
-      "Senior Manager-Development",
-      "General Manager-Development",
-    ].includes(role);
-
-    if (isDevRole && !selectedData?.chit_id) {
+    if (LocalDatabase.development.includes(role) && !selectedData?.chit_id) {
       return handleRemovalSubmit();
     } else {
       return onSubmit();

@@ -27,17 +27,17 @@ const IndividualPaid = () => {
   });
   const [selectedRowData, setSelectedRowData] = useState(null);
   const application = useSelector((state) =>
-    getResourceCode(state, "getAllApplications")
+    getResourceCode(state, "getAllApplications"),
   );
   const dispatch = useDispatch();
   const getAllChits = useSelector((state) =>
-    getResourceCode(state, "getAllChits")
+    getResourceCode(state, "getAllChits"),
   );
   const getAllIndividualCharges = useSelector((state) =>
-    getResourceCode(state, "getAllIndividualCharges")
+    getResourceCode(state, "getAllIndividualCharges"),
   );
   const winnerList = useSelector((state) =>
-    getResourceCode(state, "allAuctionWinnerDetails")
+    getResourceCode(state, "allAuctionWinnerDetails"),
   );
 
   const [PaidShowForm, setPaidShowForm] = useState(false);
@@ -46,8 +46,8 @@ const IndividualPaid = () => {
   const [modalType, setModalType] = useState("");
   const [modelCreation, setModelCreation] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const [currentRowPage, setCurrentRowPage] = useState(5);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [currentRowPage, setCurrentRowPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
 
   const paidHeading = [
     {
@@ -70,18 +70,17 @@ const IndividualPaid = () => {
       // },
     },
     { id: 2, head: "lot_no" },
-    {
-      id: 3,
-      head: "charge_paid_date",
-      change: () => "Charged Date",
-      transform: (e) => {
-        return moment(e).format("DD-MM-YYYY");
-      },
-    },
     { id: 5, head: "chit_id" },
     { id: 6, head: "applicant_id", change: () => "Member ID" },
     { id: 7, head: "charge_type" },
     { id: 8, head: "indiv_charge_status", change: () => "Charge Status" },
+     {
+      id: 3,
+      head: "charge_created_date",
+      transform: (e) => {
+        return e ? moment(e).format("DD-MM-YYYY") : "-";
+      },
+    },
   ];
 
   const handleCurrentPage = (currentPage) => {
@@ -115,7 +114,7 @@ const IndividualPaid = () => {
       dispatch(
         fetchDynamicResource({
           resourceType: "getAllIndividualCharges",
-        })
+        }),
       );
     }
   }, [dispatch, getAllIndividualCharges]);
@@ -135,7 +134,7 @@ const IndividualPaid = () => {
   useEffect(() => {
     if (!winnerList) {
       dispatch(
-        fetchDynamicResource({ resourceType: "allAuctionWinnerDetails" })
+        fetchDynamicResource({ resourceType: "allAuctionWinnerDetails" }),
       );
     }
   }, [dispatch, winnerList]);
@@ -154,7 +153,7 @@ const IndividualPaid = () => {
   const winnerChitsList = useMemo(() => {
     if (!getAllChits || !winnerList) return [];
     return getAllChits?.filter((chit) =>
-      winnerList?.some((winner) => winner.chit_id === chit.name)
+      winnerList?.some((winner) => winner.chit_id === chit.name),
     );
   }, [getAllChits, winnerList]);
 

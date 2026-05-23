@@ -16,6 +16,7 @@ import TouchButton from "./Buttons/TouchButton";
 import local from "../utills/LocalDatabase";
 import instance from "../utills/instance";
 import Loader from "./loader/Loader";
+import moment from "moment";
 
 const Attributes = () => {
   const [modelCreation, setModelCreation] = useState(false);
@@ -33,7 +34,7 @@ const Attributes = () => {
   const [action, setAction] = useState(null);
   const [getAttributeList, setGetAttributeList] = useState([]);
   const getAllAttributes = useSelector((state) =>
-    getResourceCode(state, "getAllEmployeeAttributes")
+    getResourceCode(state, "getAllEmployeeAttributes"),
   );
   const [currentPage, setCurrentPage] = useState(1);
   const [currentRowPage, setCurrentRowPage] = useState(5);
@@ -49,7 +50,7 @@ const Attributes = () => {
       dispatch(
         fetchDynamicResource({
           resourceType: "getAllEmployeeAttributes",
-        })
+        }),
       );
     }
   }, [dispatch, getAllAttributes]);
@@ -163,11 +164,14 @@ const Attributes = () => {
             textAlign: "center",
           }}
         >
-          {item?.updated_by || "-"}
+          {item?.updated_by === "NULL" || !item?.updated_by
+            ? "-"
+            : item?.updated_by}
         </span>
       ),
       createdAt: item?.createdAt ? formatDate(item.createdAt) : "-",
-    }))
+      updatedAt: item?.createdAt ? formatDate(item.updatedAt) : "-",
+    })),
   );
 
   const handleAttributeChange = (e) => {
@@ -179,7 +183,44 @@ const Attributes = () => {
     setSelectedAttribute(value);
   };
 
-  const filteredRows = transformedRows
+  const filteredAttribute = transformedRows?.filter(
+    (item) => item.value !== "NULL",
+  );
+
+  const EmployeeAttribute = [
+    {
+      id: 1,
+      head: "id",
+      transform: (value, index) => {
+        const serialNo = (currentPage - 1) * currentRowPage + index + 1;
+        return (
+          <div onClick={(event) => event.stopPropagation()}>
+            <span>{serialNo}</span>
+          </div>
+        );
+      },
+    },
+    { id: 2, head: "attribute" },
+    { id: 3, head: "value" },
+    { id: 4, head: "created_by" },
+    { id: 4, head: "updated_by" },
+    {
+      id: 6,
+      head: "createdAt",
+      transform: (e) => {
+        return moment(e).format("DD-MM-YYYY");
+      },
+    },
+    {
+      id: 7,
+      head: "updatedAt",
+      transform: (e) => {
+        return moment(e).format("DD-MM-YYYY");
+      },
+    },
+  ];
+
+  const filteredRows = filteredAttribute
     .filter((row) => {
       if (selectedValue.selectAttribute === "Departments") {
         return row.attribute === "Department";
@@ -328,19 +369,27 @@ const Attributes = () => {
                 onChange={handleAttributeChange}
               />
             </Grid>
-            <Grid item xl={2} lg={3} md={3} sm={12} xs={12}>
-              <TouchButton
-                text={"Reset"}
-                error
-                onClick={handleReset}
-                touchStyle={{}}
-              />
+            <Grid
+              item
+              xl={3}
+              lg={3}
+              md={3}
+              sm={12}
+              xs={12}
+              sx={{
+                mt: 0,
+                "@media (min-width:1536px)": {
+                  mt: 3.25,
+                },
+              }}
+            >
+              <TouchButton text={"Reset"} error onClick={handleReset} />
             </Grid>
           </Grid>
         </Box>
         <Box p={1}>
           <TableComponent
-            heading={local.EmployeeAttribute}
+            heading={EmployeeAttribute}
             rows={filteredRows}
             loading={loading}
             selectedData

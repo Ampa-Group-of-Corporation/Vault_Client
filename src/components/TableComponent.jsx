@@ -1,4 +1,4 @@
-import * as React from "react";
+import React from "react";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
@@ -16,18 +16,16 @@ import {
   Box,
   Grid,
   useTheme,
+  Checkbox,
 } from "@mui/material";
 import Loader from "./loader/Loader";
 import DropDown from "./DropDown";
 import SearchComponent from "./SearchComponent";
 import DateComponent from "./DateComponent";
-import SubmitButton from "./Buttons/SubmitButton";
 import dayjs from "dayjs";
 import CheckBoxComponent from "./CheckBoxComponent";
 import EmptyComponent from "./EmptyComponent";
 import TouchButton from "./Buttons/TouchButton";
-import { useEffect } from "react";
-import { useState } from "react";
 import moment from "moment";
 
 const TableComponent = ({
@@ -51,124 +49,167 @@ const TableComponent = ({
   initialRowsPerPage = 5,
   onPageChange: externalPageChange,
   onRowsPerPageChange: externalRowsPerPageChange,
+  isPagination = false, // toggle between the two modes
+  activePage, // current page (controlled by parent)
+  limit, // rows per page (controlled by parent)
+  pageCount, // total pages  (controlled by parent)
+  updateCurrentPage, // (page: number) => void
+  handlePaginationPageChange,
+  handlePaginationRowsPerPageChange,
   getCheckboxProps = null,
   sort,
-  // currentPage,
-  // limit,
-  // totalPages,
-  // onPageChange,
-  // onLimitChange
 }) => {
-  const [currentPage, setCurrentPage] = React.useState(1);
-  const [rowsPerPage, setRowsPerPage] = React.useState(5);
+  const [currentPage, setCurrentPage] = React.useState(initialCurrentPage);
+  const [rowsPerPage, setRowsPerPage] = React.useState(initialRowsPerPage);
+
   const [sortConfig, setSortConfig] = React.useState({
     key: "",
-    direction: sort ? sort : "asc",
+    direction: sort ?? "asc",
   });
-  const arr = Array.isArray(checkedArray) ? checkedArray : [];
-  const result = arr?.map((e) => e[checkString]);
-
   const [selected, setSelected] = React.useState([]);
   const [showEmptyState, setShowEmptyState] = React.useState(false);
   const [filters, setFilters] = React.useState({
-    search: "",
+    search: {},
     dropdown: {},
     date: {},
   });
+
   const theme = useTheme();
-  React.useEffect(() => {
-    setCurrentPage(initialCurrentPage);
-  }, [initialCurrentPage]);
+  const arr = Array.isArray(checkedArray) ? checkedArray : [];
+  const result = arr.map((e) => e[checkString]);
 
   React.useEffect(() => {
-    setRowsPerPage(initialRowsPerPage);
-  }, [initialRowsPerPage]);
+    if (!isPagination) setCurrentPage(initialCurrentPage);
+  }, [initialCurrentPage, isPagination]);
+
+  React.useEffect(() => {
+    if (!isPagination) setRowsPerPage(initialRowsPerPage);
+  }, [initialRowsPerPage, isPagination]);
 
   React.useEffect(() => {
     if (heading?.length && !sortConfig.key) {
-      setSortConfig((prev) => ({
-        ...prev,
-        key: heading[0].head,
-      }));
+      setSortConfig((prev) => ({ ...prev, key: heading[0].head }));
     }
   }, [heading, sortConfig.key]);
 
   React.useEffect(() => {
     let timer;
     if (!loading) {
-      timer = setTimeout(() => {
-        setShowEmptyState(true);
-      }, 3000);
+      timer = setTimeout(() => setShowEmptyState(true), 1500);
     } else {
       setShowEmptyState(false);
     }
-
-    return () => {
-      if (timer) clearTimeout(timer);
-    };
+    return () => clearTimeout(timer);
   }, [loading]);
-  // ✅ Correct
-  React.useEffect(() => {
-    setSelected(Array.isArray(arr) ? arr : []);
-  }, [JSON.stringify(arr)]);
 
-  const handleSearchChange = (field, value) => {
+  React.useEffect(() => {
+    if (result.length > 0) setSelected(result);
+  }, [result.length]);
+
+  const handleSearchChange = (field, value) =>
     setFilters((prev) => ({
       ...prev,
       search: { ...prev.search, [field]: value },
     }));
-  };
-  const handleDropdownChange = (field, value) => {
+
+  const handleDropdownChange = (field, value) =>
     setFilters((prev) => ({
       ...prev,
       dropdown: { ...prev.dropdown, [field]: value },
     }));
-  };
-  const handleDateChange = (key, value) => {
-    setFilters((prev) => ({
-      ...prev,
-      date: { ...prev.date, [key]: value },
+
+  const handleDateChange = (key, value) =>
+    setFilters((prev) => ({ ...prev, date: { ...prev.date, [key]: value } }));
+
+  const handleReset = () => setFilters({ search: {}, dropdown: {}, date: {} });
+
+  const filteredRows = (rows ?? []).filter((row) => {
+    const searchOk =
+      filterOptions?.searchFields?.every(({ key }) => {
+        if (!filters.search[key]) return true;
+        return row[key]
+          ?.toLowerCase()
+          .includes(filters.search[key].toLowerCase());
+      }) ?? true;
+    const dropdownOk =
+      filterOptions?.dropdownFields?.every(({ key }) => {
+        if (!filters.dropdown[key] || filters.dropdown[key] === "All")
+          return true;
+        return row[key] === filters.dropdown[key];
+      }) ?? true;
+    const dateOk =
+      filterOptions?.datePickerFields?.every(({ key }) => {
+        if (!filters.date[key]) return true;
+        return dayjs(row[key]).format("YYYY") === filters.date[key];
+      }) ?? true;
+    return searchOk && dropdownOk && dateOk;
+  });
+
+  const handleSort = (key) => {
+    setSortConfig((prev) => ({
+      key,
+      direction: prev.key === key && prev.direction === "asc" ? "desc" : "asc",
     }));
   };
-  const allFinalApprovals = checkBoxDisabled?.map((row) =>
-    row.installment_dues?.map((due) => due.ins_final_approval),
-  );
 
-  const filteredRows =
-    rows?.filter((row) => {
-      const searchFilters =
-        filterOptions?.searchFields?.every(({ key }) => {
-          if (!filters?.search?.[key]) return true;
-          return row[key]
-            ?.toLowerCase()
-            .includes(filters.search[key].toLowerCase());
-        }) ?? true;
-      const dropdownFilters =
-        filterOptions?.dropdownFields?.every(({ key }) => {
-          if (!filters?.dropdown?.[key] || filters.dropdown[key] === "All")
-            return true;
-          return row[key] === filters.dropdown[key];
-        }) ?? true;
-      const dateFilters =
-        filterOptions?.datePickerFields?.every(({ key, type }) => {
-          if (!filters?.date?.[key]) return true;
-          const filterYear = filters.date[key];
-          const rowYear = dayjs(row[key]).format("YYYY");
-          return rowYear === filterYear;
-        }) ?? true;
+  const sortedFilteredRows = React.useMemo(() => {
+    if (!sortConfig.key) return filteredRows;
 
-      return searchFilters && dropdownFilters && dateFilters;
-    }) || [];
+    const parseChitId = (value) => {
+      if (!value) return 0;
+      const match = String(value).match(/([0-9.]+)\s*([klc])?/i);
+      if (!match) return 0;
+      let [, num, suffix] = match;
+      let n = parseFloat(num);
+      if (isNaN(n)) return 0;
+      if (suffix?.toLowerCase() === "k") n *= 1_000;
+      if (suffix?.toLowerCase() === "l") n *= 100_000;
+      if (suffix?.toLowerCase() === "c") n *= 10_000_000;
+      return n;
+    };
 
-  const handleReset = () => {
-    setFilters({
-      search: "",
-      dropdown: {},
-      date: {},
+    return [...filteredRows].sort((a, b) => {
+      const key =
+        sortConfig.key.toLowerCase() === "updatedat"
+          ? "updatedAt"
+          : sortConfig.key.toLowerCase() === "createdat"
+            ? "createdAt"
+            : sortConfig.key;
+
+      const valA = a[key];
+      const valB = b[key];
+      const dir = sortConfig.direction === "asc" ? 1 : -1;
+
+      if (key === "chit_id") {
+        return (parseChitId(valA) - parseChitId(valB)) * dir;
+      }
+      if (key === "updatedAt") {
+        const dA = valA ? moment(valA) : null;
+        const dB = valB ? moment(valB) : null;
+        if (!dA && !dB) return 0;
+        if (!dA) return -1 * dir;
+        if (!dB) return 1 * dir;
+        return (dA.isBefore(dB) ? -1 : dA.isAfter(dB) ? 1 : 0) * dir;
+      }
+
+      const aVal = valA ?? "";
+      const bVal = valB ?? "";
+      if (!isNaN(aVal) && !isNaN(bVal)) {
+        return (Number(aVal) - Number(bVal)) * dir;
+      }
+      return String(aVal).localeCompare(String(bVal)) * dir;
     });
-  };
+  }, [filteredRows, sortConfig]);
 
-  const totalPages = Math.ceil(filteredRows?.length / rowsPerPage);
+  const internalTotalPages = Math.ceil(sortedFilteredRows.length / rowsPerPage);
+
+  const paginatedRows = isPagination
+    ? sortedFilteredRows // server already paginated
+    : sortedFilteredRows.slice(
+        // client-side slice
+        (currentPage - 1) * rowsPerPage,
+        currentPage * rowsPerPage,
+      );
 
   const handlePageChange = (newPage) => {
     if (
@@ -182,116 +223,26 @@ const TableComponent = ({
       externalPageChange(newPage);
     }
   };
-  useEffect(() => {
-    setCurrentPage(initialCurrentPage);
-  }, [initialCurrentPage]);
 
-  const handleSort = (key) => {
-    let direction = "asc";
-    if (sortConfig.key === key && sortConfig.direction === "asc") {
-      direction = "desc";
-    } else if (sortConfig.key === key && sortConfig.direction === "desc") {
-      direction = "asc";
-    }
-    setSortConfig({ key, direction });
-  };
-
-  const sortedFilteredRows = React.useMemo(() => {
-    if (!sortConfig.key) return filteredRows;
-
-    const parseChitId = (value) => {
-      if (!value) return 0;
-      const match = String(value).match(/([0-9.]+)\s*([klc])?/i);
-      if (!match) return 0;
-      let [, numberPart, suffix] = match;
-      let num = parseFloat(numberPart);
-      if (isNaN(num)) return 0;
-      switch (suffix?.toLowerCase()) {
-        case "k":
-          num *= 1_000;
-          break;
-        case "l":
-          num *= 100_000;
-          break;
-        case "c":
-          num *= 10_000_000;
-          break;
-        default:
-          break;
-      }
-      return num;
-    };
-
-    return [...filteredRows].sort((a, b) => {
-      const key =
-        sortConfig.key.toLowerCase() === "updatedat"
-          ? "updatedAt"
-          : sortConfig.key.toLowerCase() === "createdat"
-            ? "createdAt"
-            : sortConfig.key;
-
-      const valA = a[key];
-      const valB = b[key];
-
-      if (key === "chit_id") {
-        const numA = parseChitId(valA);
-        const numB = parseChitId(valB);
-        return sortConfig.direction === "asc" ? numA - numB : numB - numA;
-      }
-      if (key === "updatedAt") {
-        const dateA = valA ? moment(valA) : null;
-        const dateB = valB ? moment(valB) : null;
-
-        if (!dateA && !dateB) return 0;
-        if (!dateA) return sortConfig.direction === "asc" ? -1 : 1;
-        if (!dateB) return sortConfig.direction === "asc" ? 1 : -1;
-
-        if (sortConfig.direction === "asc") {
-          return dateA.isBefore(dateB) ? -1 : dateA.isAfter(dateB) ? 1 : 0;
-        } else {
-          return dateA.isAfter(dateB) ? -1 : dateA.isBefore(dateB) ? 1 : 0;
-        }
-      }
-      const aVal = valA ?? "";
-      const bVal = valB ?? "";
-      const isNumeric = !isNaN(aVal) && !isNaN(bVal);
-      if (isNumeric) {
-        return sortConfig.direction === "asc"
-          ? Number(aVal) - Number(bVal)
-          : Number(bVal) - Number(aVal);
-      }
-
-      return sortConfig.direction === "asc"
-        ? String(aVal).localeCompare(String(bVal))
-        : String(bVal).localeCompare(String(aVal));
-    });
-  }, [filteredRows, sortConfig]);
-
-  const paginatedRows = sortedFilteredRows.slice(
-    (currentPage - 1) * rowsPerPage,
-    currentPage * rowsPerPage,
-  );
-
-  const handleRowsPerPageChange = (event) => {
-    const newRowsPerPage = parseInt(event.target.value, 10);
-    setSelected([]);
-    setRowsPerPage(newRowsPerPage);
-    if (
-      typeof getTotalRowPage == "function" &&
-      typeof getTotalPage == "function"
-    ) {
-      getTotalRowPage(parseInt(event.target.value, 10));
-      getTotalPage(1);
-    }
+  const handleRowsPer = (event) => {
+    const newLimit = Number(event.target.value);
+    getTotalRowPage?.(newLimit);
+    getTotalPage?.(1);
+    setRowsPerPage(newLimit);
     setCurrentPage(1);
-    if (externalRowsPerPageChange) {
-      externalRowsPerPageChange(newRowsPerPage);
-    }
-
-    if (externalPageChange) {
-      externalPageChange(1);
-    }
+    externalRowsPerPageChange?.(newLimit);
+    externalPageChange?.(1);
   };
+
+  const displayPage = isPagination ? activePage : currentPage;
+  const displayTotalPages = isPagination ? pageCount : internalTotalPages;
+  const displayLimit = isPagination ? limit : rowsPerPage;
+  const displayPageChange = isPagination
+    ? handlePaginationPageChange
+    : handlePageChange;
+  const displayRowPerPage = isPagination
+    ? handlePaginationRowsPerPageChange
+    : handleRowsPer;
 
   const getSelectedData = (data) => {
     if (openModal) selectedData(data);
@@ -307,550 +258,408 @@ const TableComponent = ({
       setSelected([]);
     }
   };
+
   const handleSelectRow = (data, rowSNo) => {
     setSelected((prevSelected) => {
-      if (prevSelected?.includes(rowSNo)) {
-        const updatedSelected = prevSelected?.filter((_id) => {
-          return _id !== rowSNo;
-        });
-        setSelectedRowData((prevRowData) =>
-          prevRowData?.filter((row) => row[checkString] !== rowSNo),
+      if (prevSelected.includes(rowSNo)) {
+        setSelectedRowData((prev) =>
+          prev.filter((row) => row[checkString] !== rowSNo),
         );
-        return updatedSelected;
-      } else {
-        setSelectedRowData((prevRowData) => [...prevRowData, data]);
-        return [...prevSelected, rowSNo];
+        return prevSelected.filter((id) => id !== rowSNo);
       }
+      setSelectedRowData((prev) => [...prev, data]);
+      return [...prevSelected, rowSNo];
     });
   };
 
+  const FilterUI = () => (
+    <Grid container spacing={2} sx={{ width: "100%" }} p={1} mt={-2}>
+      {filterOptions?.dropdownFields?.map(({ key, label, options }) => (
+        <Grid item xl={3} lg={3} md={3} sm={12} xs={12} key={key}>
+          <DropDown
+            isSearch
+            isLabel
+            label={label}
+            data={options}
+            value={filters.dropdown[key] || "All"}
+            onChange={(e) => handleDropdownChange(key, e.target.value)}
+          />
+        </Grid>
+      ))}
+      {filterOptions?.searchFields?.map(({ key, placeholder, label }) => (
+        <Grid item xl={3} lg={3} md={3} sm={12} xs={12} key={key}>
+          <SearchComponent
+            labelSearch={label}
+            placeholder={placeholder}
+            value={filters.search[key] || ""}
+            onChange={(e) => handleSearchChange(key, e.target.value)}
+          />
+        </Grid>
+      ))}
+      {filterOptions?.datePickerFields?.map(({ key, label, type }) => (
+        <Grid item xl={3} lg={3} md={3} sm={12} xs={12} key={key}>
+          <DateComponent
+            label={label}
+            picker={type || "year"}
+            value={filters.date[key] || null}
+            onChange={(date) => handleDateChange(key, date.target.value)}
+          />
+        </Grid>
+      ))}
+      {(filterOptions?.dropdownFields?.length ||
+        filterOptions?.searchFields?.length ||
+        filterOptions?.datePickerFields?.length) > 0 && (
+        <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
+          <TouchButton error text="Reset" onClick={handleReset} />
+        </Grid>
+      )}
+    </Grid>
+  );
+
   return (
     <div style={{ width: "100%" }} className="table-pagenation">
-      <Box
-        sx={{
-          borderRadius: "1px",
-        }}
-      >
-        <Grid container spacing={2} sx={{ width: "100%" }} p={1} mt={-2}>
-          {/* Dropdown Fields */}{" "}
-          {filterOptions?.dropdownFields?.length > 0 &&
-            filterOptions.dropdownFields.map(({ key, label, options }) => (
-              <Grid item xl={3} lg={3} md={3} sm={12} xs={12} key={key}>
-                <DropDown
-                  isSearch
-                  isLabel
-                  label={label}
-                  data={options}
-                  value={filters?.[key] || "All"}
-                  onChange={(e) => handleDropdownChange(key, e.target.value)}
-                />
-              </Grid>
-            ))}
-          {filterOptions?.searchFields?.length > 0 &&
-            filterOptions.searchFields.map(({ key, placeholder, label }) => (
-              <Grid item xl={3} lg={3} md={3} sm={12} xs={12} key={key}>
-                <SearchComponent
-                  labelSearch={label}
-                  placeholder={placeholder}
-                  value={filters?.[key] || ""}
-                  onChange={(e) => handleSearchChange(key, e.target.value)}
-                />
-              </Grid>
-            ))}
-          {filterOptions?.datePickerFields?.length > 0 &&
-            filterOptions.datePickerFields.map(({ key, label, type }) => (
-              <Grid item xl={3} lg={3} md={3} sm={12} xs={12} key={key}>
-                <DateComponent
-                  label={label}
-                  picker={type || "year"}
-                  value={filters?.[key] || null}
-                  onChange={(date) => handleDateChange(key, date.target.value)}
-                />
-              </Grid>
-            ))}
-          {(filterOptions?.dropdownFields?.length ||
-            filterOptions?.searchFields?.length ||
-            filterOptions?.datePickerFields?.length) > 0 && (
-            <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
-              <TouchButton error text={"Reset"} onClick={handleReset} />
-            </Grid>
-          )}
-        </Grid>
+      <Box sx={{ borderRadius: "1px" }}>
+        <FilterUI />
       </Box>
+
       <TableContainer
         sx={{
-          "&::-webkit-scrollbar": {
-            width: "4px",
-            zIndex: -1,
-          },
+          "&::-webkit-scrollbar": { width: "4px", zIndex: -1 },
           "&::-webkit-scrollbar-track": {
-            background: "rgba(255, 255, 255, 0.1)",
+            background: "rgba(255,255,255,0.1)",
             backdropFilter: "blur(10px)",
             borderRadius: "10px",
             zIndex: -1,
           },
           "&::-webkit-scrollbar-thumb": {
-            backgroundColor: "rgba(255, 255, 255, 0.1)",
+            backgroundColor: "rgba(255,255,255,0.1)",
             backdropFilter: "blur(10px)",
             borderRadius: "10px",
           },
           "&::-webkit-scrollbar-thumb:hover": {
-            backgroundColor: "rgba(255, 255, 255, 0.2)", // Slightly different for hover effect
+            backgroundColor: "rgba(255,255,255,0.2)",
           },
         }}
       >
-        <Box
-          sx={{
-            borderRadius: "1px",
-          }}
-        >
-          <Grid container spacing={2} sx={{ width: "100%" }} p={1} mt={-2}>
-            {filterOptions?.dropdownFields?.length > 0 &&
-              filterOptions.dropdownFields.map(({ key, label, options }) => (
-                <Grid item xl={3} lg={3} md={3} sm={12} xs={12} key={key}>
-                  <DropDown
-                    isLabel
-                    label={label}
-                    data={options}
-                    value={filters.dropdown[key] || "All"}
-                    onChange={(e) => handleDropdownChange(key, e.target.value)}
-                  />
-                </Grid>
-              ))}
-            {filterOptions?.searchFields?.length > 0 &&
-              filterOptions.searchFields.map(({ key, placeholder, label }) => (
-                <Grid item xl={3} lg={3} md={3} sm={12} xs={12} key={key}>
-                  <SearchComponent
-                    labelSearch={label}
-                    placeholder={placeholder}
-                    value={filters.search[key] || ""}
-                    onChange={(e) => handleSearchChange(key, e.target.value)}
-                  />
-                </Grid>
-              ))}
-            {filterOptions?.datePickerFields?.length > 0 &&
-              filterOptions.datePickerFields.map(({ key, label, type }) => (
-                <Grid item xl={3} lg={3} md={3} sm={12} xs={12} key={key}>
-                  <DateComponent
-                    label={label}
-                    picker="year"
-                    value={filters?.date?.[key] || null}
-                    onChange={(date) =>
-                      handleDateChange(key, date.target.value)
-                    }
-                  />
-                </Grid>
-              ))}
-            {(filterOptions?.dropdownFields?.length ||
-              filterOptions?.searchFields?.length ||
-              filterOptions?.datePickerFields?.length) > 0 && (
-              <Grid item xl={3} lg={3} md={3} sm={12} xs={12} mt={3}>
-                <TouchButton error text={"Reset"} onClick={handleReset} />
-              </Grid>
-            )}
-          </Grid>
-        </Box>
-        <>
-          {loading ? (
-            <Loader />
-          ) : (
-            <Table stickyHeader aria-label="sticky table">
-              <TableHead>
-                <TableRow>
-                  {heading?.map((item, index) => {
-                    return (
-                      <TableCell
-                        size="small"
-                        key={item._id}
-                        sx={{
-                          color: "#e5e5e5",
-                          fontWeight: 600,
-                          borderBottom: "none",
-                          background: bg_color,
-                          cursor: "pointer",
-                          fontFamily: "Garet",
-                          fontSize: 12,
-                          borderRight:
-                            index === item.length - 1
-                              ? "none"
-                              : "0.5px solid rgb(255 255 255 / 50%)",
-                          "&:last-child": {
-                            borderRight: 0,
-                          },
+        {loading ? (
+          <Loader />
+        ) : (
+          <Table stickyHeader aria-label="sticky table">
+            <TableHead>
+              <TableRow>
+                {heading.map((item, index) => (
+                  <TableCell
+                    key={item._id ?? index}
+                    size="small"
+                    align="left"
+                    sx={{
+                      color: "#e5e5e5",
+                      fontWeight: 600,
+                      borderBottom: "none",
+                      background: bg_color,
+                      cursor: item.noSort ? "default" : "pointer",
+                      fontFamily: "Garet",
+                      fontSize: 12,
+                      borderRight:
+                        index === heading.length - 1
+                          ? "none"
+                          : "0.5px solid rgb(255 255 255 / 50%)",
+                      "&:last-child": { borderRight: 0 },
+                    }}
+                  >
+                    {Helpers.transform(item.head) === "id" ? (
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "4px",
                         }}
-                        align="left"
+                        onClick={() => handleSort(Helpers.transform(item.head))}
                       >
-                        {Helpers.transform(item.head) === "id" ? (
-                          <div
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                              gap: "4px",
-                            }}
-                          >
+                        {checkBox && (
+                          <CheckBoxComponent
+                            style={{ color: "#f0f8ff" }}
+                            checked={selected.length === paginatedRows.length}
+                            onChange={handleSelectAll}
+                            onClick={(e) => e.stopPropagation()}
+                          />
+                        )}
+                        {!item.noSort && "S.No"}
+                        {!item.noSort &&
+                          (sortConfig.key === Helpers.transform(item.head) ? (
+                            sortConfig.direction === "asc" ? (
+                              <SyncAltIcon
+                                style={{
+                                  marginLeft: "5px",
+                                  transform: "rotate(90deg)",
+                                  fontSize: "18px",
+                                }}
+                              />
+                            ) : (
+                              <SyncAltIcon
+                                style={{
+                                  marginLeft: "5px",
+                                  transform: "rotate(90deg)",
+                                  fontSize: "18px",
+                                }}
+                              />
+                            )
+                          ) : (
+                            <SyncAltIcon
+                              style={{
+                                opacity: 0.5,
+                                marginLeft: "5px",
+                                transform: "rotate(90deg)",
+                                fontSize: "16px",
+                              }}
+                            />
+                          ))}
+                      </div>
+                    ) : (
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "4px",
+                          minWidth: "120px",
+                        }}
+                        // onClick={() => handleSort(Helpers.transform(item.head))}
+                        onClick={() => {
+                          if (!item.noSort) {
+                            handleSort(Helpers.transform(item.head));
+                          }
+                        }}
+                      >
+                        {item?.change
+                          ? item.change(item.change)
+                          : Helpers.transformString(item.head)}
+                        {!item.noSort &&
+                          (sortConfig.key === Helpers.transform(item.head) ? (
+                            sortConfig.direction === "asc" ? (
+                              <SyncAltIcon
+                                style={{
+                                  marginLeft: "5px",
+                                  transform: "rotate(90deg)",
+                                  fontSize: "18px",
+                                }}
+                              />
+                            ) : (
+                              <SyncAltIcon
+                                style={{
+                                  marginLeft: "5px",
+                                  transform: "rotate(90deg)",
+                                  fontSize: "18px",
+                                }}
+                              />
+                            )
+                          ) : (
+                            <SyncAltIcon
+                              style={{
+                                opacity: 0.5,
+                                marginLeft: "5px",
+                                transform: "rotate(90deg)",
+                                fontSize: "16px",
+                              }}
+                            />
+                          ))}
+                      </div>
+                    )}
+                  </TableCell>
+                ))}
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {paginatedRows.length > 0 ? (
+                paginatedRows.map((row, rowIndex) => {
+                  const isDisabled = row?.customer_type === "Management";
+                  const isDisabledAuction =
+                    row.installment_dues?.[0]?.ins_final_approval === false ||
+                    !row.installment_dues?.length ||
+                    getCheckboxProps?.(row)?.disabled;
+                  const participantKey = row?.participant_id;
+                  const rowKey = row?.participant_id || row?._id || rowIndex;
+
+                  return (
+                    <TableRow
+                      key={rowKey}
+                      sx={{
+                        "&:last-child td, &:last-child th": {
+                          borderBottom: "0.5px solid rgb(255 255 255 / 50%)",
+                        },
+                        "&:nth-of-type(odd)": {
+                          backgroundColor: "rgba(255,255,255,0.07)",
+                        },
+                        cursor: isDisabled ? "not-allowed" : "pointer",
+                        opacity: isDisabled ? 0.5 : 1,
+                      }}
+                      onClick={() => {
+                        if (!isDisabled) getSelectedData(row);
+                      }}
+                    >
+                      {heading.map((e, cellIndex) => (
+                        <TableCell
+                          key={
+                            e?.transform && participantKey
+                              ? `${rowKey}-${e.head}`
+                              : cellIndex
+                          }
+                          size="small"
+                          align="left"
+                          onClick={onClick}
+                          sx={{
+                            color: "#e5e5e5",
+                            fontWeight: 600,
+                            borderBottom: "none",
+                            verticalAlign: "middle",
+                            padding: "16px",
+                            fontSize: "14px",
+                            fontFamily: "Garet",
+                            cursor: "pointer",
+                            borderRight:
+                              cellIndex === heading.length - 1
+                                ? "none"
+                                : "0.5px solid rgb(255 255 255 / 50%)",
+                          }}
+                        >
+                          {Helpers.transform(e.head) === "_id" ? (
                             <div
-                              onClick={() =>
-                                handleSort(Helpers.transform(item.head))
-                              }
                               style={{
                                 display: "flex",
-                                gap: "4px",
+                                justifyContent: "flex-start",
                                 alignItems: "center",
                               }}
                             >
                               {checkBox && (
-                                <CheckBoxComponent
-                                  // sx={{
-                                  //   color: "#fff",
-                                  //   position: "relative",
-                                  //   left: "1rem",
-                                  // }}
-                                  style={{
-                                    color:
-                                      theme.palette.mode === "#f0f8ff"
-                                        ? "#f0f8ff"
-                                        : "#f0f8ff",
+                                <Checkbox
+                                  sx={{
+                                    color: "#fff",
+                                    "&.Mui-checked": { color: "#fff" },
                                   }}
                                   checked={
-                                    selected.length === paginatedRows.length
+                                    getCheckboxProps?.(row)?.checked !==
+                                    undefined
+                                      ? getCheckboxProps(row).checked
+                                      : arr.includes(row[checkString]) ||
+                                        selected.includes(row[checkString])
                                   }
-                                  onChange={handleSelectAll}
-                                  onClick={(e) => e.stopPropagation()}
-                                  // disabled={false}
-                                />
-                              )}
-                              S.No
-                              {sortConfig.key ===
-                              Helpers.transform(item.head) ? (
-                                sortConfig.direction === "asc" ? (
-                                  <SyncAltIcon
-                                    style={{
-                                      marginLeft: "5px",
-                                      transform: "rotate(90deg)",
-                                      fontSize: "18px",
-                                    }}
-                                  />
-                                ) : (
-                                  <SyncAltIcon
-                                    style={{
-                                      marginLeft: "5px",
-                                      transform: "rotate(90deg)",
-                                      fontSize: "18px",
-                                    }}
-                                  />
-                                )
-                              ) : (
-                                <SyncAltIcon
-                                  style={{
-                                    opacity: 0.5,
-                                    marginLeft: "5px",
-                                    transform: "rotate(90deg)",
-                                    fontSize: "16px",
+                                  onChange={() => {
+                                    if (!arr.includes(row[checkString])) {
+                                      handleSelectRow(row, row[checkString]);
+                                    }
                                   }}
+                                  onClick={(e) => e.stopPropagation()}
+                                  disabled={isDisabledAuction}
+                                  disableRipple
                                 />
                               )}
                             </div>
-                          </div>
-                        ) : (
-                          <div
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                              gap: "4px",
-                              minWidth: "120px",
-                            }}
-                            onClick={() =>
-                              handleSort(Helpers.transform(item.head))
-                            }
-                          >
-                            {item?.change
-                              ? item?.change(item?.change)
-                              : Helpers.transformString(item?.head)}
-                            <>
-                              {sortConfig.key ===
-                              Helpers.transform(item.head) ? (
-                                sortConfig.direction === "asc" ? (
-                                  <SyncAltIcon
-                                    style={{
-                                      marginLeft: "5px",
-                                      transform: "rotate(90deg)",
-                                      fontSize: "18px",
-                                    }}
-                                  />
-                                ) : (
-                                  <SyncAltIcon
-                                    style={{
-                                      marginLeft: "5px",
-                                      transform: "rotate(90deg)",
-                                      fontSize: "18px",
-                                    }}
-                                  />
-                                )
-                              ) : (
-                                <SyncAltIcon
-                                  style={{
-                                    opacity: 0.5,
-                                    marginLeft: "5px",
-                                    transform: "rotate(90deg)",
-                                    fontSize: "16px",
-                                  }}
-                                />
-                              )}
-                            </>
-                          </div>
-                        )}
-                      </TableCell>
-                    );
-                  })}
+                          ) : Helpers.transform(e.head) === "status" ? (
+                            <div
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: "10px",
+                                position: "relative",
+                                zIndex: 5,
+                              }}
+                            >
+                              <span
+                                style={{
+                                  height: "8px",
+                                  width: "8px",
+                                  borderRadius: "50%",
+                                  display: "inline-block",
+                                  marginRight: "12px",
+                                  backgroundColor:
+                                    row?.status === "Approved"
+                                      ? "green"
+                                      : row?.status === "Rejected"
+                                        ? "#cc0000"
+                                        : row?.status === "Pending"
+                                          ? "rgb(228,187,109)"
+                                          : undefined,
+                                }}
+                              />
+                              <Typography
+                                variant="body2"
+                                sx={{
+                                  fontSize: "14px",
+                                  fontFamily: "Garet",
+                                  fontWeight: 600,
+                                }}
+                              >
+                                {row?.status ?? null}
+                              </Typography>
+                            </div>
+                          ) : e?.transform && participantKey ? (
+                            e.transform(row, rowIndex)
+                          ) : e?.transform ? (
+                            e.transform(row[e.head], rowIndex)
+                          ) : (
+                            row?.[Helpers.transform(e.head)]
+                          )}
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  );
+                })
+              ) : showEmptyState ? (
+                <TableRow>
+                  <TableCell
+                    colSpan={heading.length}
+                    style={{
+                      textAlign: "center",
+                      padding: "16px",
+                      color: "#e5e5e5",
+                      fontFamily: "Garet",
+                    }}
+                  >
+                    <EmptyComponent />
+                  </TableCell>
                 </TableRow>
-              </TableHead>
-              <TableBody>
-                {paginatedRows?.length > 0 ? (
-                  paginatedRows?.map((row, rowIndex) => {
-                    const isDisabled = row?.customer_type === "Management";
-                    const isFinalApproved = row.installment_dues?.some(
-                      (due) => due.ins_final_approval === true,
-                    );                    
-                    return (
-                      <TableRow
-                        key={row[checkString]}
-                        sx={{
-                          "&:last-child td, &:last-child th": {
-                            borderBottom: "0.5px solid rgb(255 255 255 / 50%)",
-                          },
-                          "&:nth-of-type(odd)": {
-                            backgroundColor: "rgba(255,255,255,0.07)",
-                          },
-                          cursor: isDisabled ? "not-allowed" : "pointer",
-                          opacity: isDisabled ? 0.5 : 1,
-                        }}
-                        onClick={() => {
-                          if (!isDisabled) {
-                            getSelectedData(row);
-                          }
-                        }}
-                      >
-                        {heading?.map((e, cellIndex) => (
-                          <TableCell
-                            key={cellIndex}
-                            size="small"
-                            align="left"
-                            onClick={onClick}
-                            sx={{
-                              color: "#e5e5e5",
-                              fontWeight: 600,
-                              borderBottom: "none",
-                              verticalAlign: "middle",
-                              padding: "16px",
-                              fontSize: "14px",
-                              fontFamily: "Garet",
-                              cursor: "pointer",
-                              borderRight:
-                                cellIndex === heading.length - 1
-                                  ? "none"
-                                  : "0.5px solid rgb(255 255 255 / 50%)",
-                            }}
-                          >
-                            {Helpers.transform(e.head) === "_id" ? (
-                              <div
-                                style={{
-                                  display: "flex",
-                                  justifyContent: "flex-start",
-                                  alignItems: "center",
-                                }}
-                              >
-                                {/* {checkBox && (
-                                  <CheckBoxComponent
-                                    sx={{ color: "#fff" }}
-                                    // checked={
-                                    //   selected.includes(row[checkString])
-                                    //   // ||
-                                    //   // result.includes(row[checkString])
-                                    // }
-                                    checked={
-                                      getCheckboxProps
-                                        ? getCheckboxProps(row).checked
-                                        : selected.includes(row[checkString])
-                                    }
-                                    onChange={() =>
-                                      handleSelectRow(row, row[checkString])
-                                    }
-                                    onClick={(e) => e.stopPropagation()}
-                                    disabled={allFinalApprovals}
-                                    index={rowIndex}
-                                  />
-                                )} */}
-                                {checkBox && (
-                                  <>
-                                    <CheckBoxComponent
-                                      sx={{ color: "#fff" }}
-                                      checked={
-                                        getCheckboxProps?.(row)?.checked !==
-                                        undefined
-                                          ? getCheckboxProps(row).checked
-                                          : arr.includes(row[checkString]) ||
-                                            selected.includes(row[checkString])
-                                      }
-                                      onChange={() => {
-                                        const props = getCheckboxProps?.(row);
-                                        if (props?.disabled) return;
-                                        if (!arr.includes(row[checkString])) {
-                                          handleSelectRow(
-                                            row,
-                                            row[checkString],
-                                          );
-                                        }
-                                      }}
-                                      onClick={(e) => e.stopPropagation()}
-                                      disabled={
-                                        getCheckboxProps?.(row)?.disabled ||
-                                        allFinalApprovals
-                                      }
-                                      index={rowIndex}
-                                    />
-                                  </>
-                                )}
-
-                                <Typography sx={{ padding: "0.5rem" }}>
-                                  {row?.[Helpers.transform(e.head)] ||
-                                    rowIndex + 1}
-                                </Typography>
-                              </div>
-                            ) : Helpers.transform(e.head) === "status" ? (
-                              <div
-                                style={{
-                                  display: "flex",
-                                  alignItems: "center",
-                                  textAlign: "center",
-                                  gap: "10px",
-                                  position: "relative",
-                                  zIndex: 5,
-                                }}
-                              >
-                                <span
-                                  style={{
-                                    height: "8px",
-                                    width: "8px",
-                                    borderRadius: "50%",
-                                    display: "inline-block",
-                                    marginRight: "12px",
-                                    verticalAlign: "middle",
-                                    position: "relative",
-                                    zIndex: 5,
-                                    backgroundColor:
-                                      row?.status === "Approved"
-                                        ? "green"
-                                        : row?.status === "Rejected"
-                                          ? "#cc0000"
-                                          : row?.status === "Pending"
-                                            ? "rgb(228, 187, 109)"
-                                            : null, // default color for undefined status
-                                  }}
-                                />
-                                <Typography
-                                  variant="body2"
-                                  sx={{
-                                    verticalAlign: "middle",
-                                    fontSize: "14px",
-                                    fontFamily: "Garet",
-                                    fontWeight: 600,
-                                  }}
-                                >
-                                  {row?.status ?? null}{" "}
-                                </Typography>
-                              </div>
-                            ) : e?.transform ? (
-                              e?.transform(row[e.head], rowIndex)
-                            ) : (
-                              row?.[Helpers.transform(e.head)]
-                            )}
-                          </TableCell>
-                        ))}
-                      </TableRow>
-                    );
-                  })
-                ) : showEmptyState ? (
-                  <TableRow
-                    sx={{
-                      "&:last-child td, &:last-child th": {
-                        borderBottom: "0.5px solid rgb(255 255 255 / 50%)",
-                      },
-                      "&:nth-of-type(odd)": {
-                        backgroundColor: "rgba(255,255,255,0.07)",
-                      },
-                      cursor: "pointer",
+              ) : (
+                <TableRow>
+                  <TableCell
+                    colSpan={heading.length}
+                    style={{
+                      textAlign: "center",
+                      padding: "16px",
+                      color: "#e5e5e5",
+                      fontFamily: "Garet",
+                      minHeight: "200px",
                     }}
                   >
-                    <TableCell
-                      colSpan={heading?.length}
+                    <div
                       style={{
-                        textAlign: "center",
-                        padding: "16px",
-                        color: "#e5e5e5",
-                        fontWeight: 600,
-                        borderBottom: "none",
-                        verticalAlign: "middle",
-                        fontSize: "14px",
-                        fontFamily: "Garet",
+                        display: "flex",
+                        justifyContent: "center",
+                        alignItems: "center",
+                        minHeight: "150px",
+                        opacity: 0.7,
+                        flexDirection: "column",
+                        gap: "10px",
                       }}
                     >
-                      <EmptyComponent />
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  <TableRow
-                    sx={{
-                      "&:last-child td, &:last-child th": {
-                        borderBottom: "0.5px solid rgb(255 255 255 / 50%)",
-                      },
-                      "&:nth-of-type(odd)": {
-                        backgroundColor: "rgba(255,255,255,0.07)",
-                      },
-                    }}
-                  >
-                    <TableCell
-                      colSpan={heading?.length}
-                      style={{
-                        textAlign: "center",
-                        padding: "16px",
-                        color: "#e5e5e5",
-                        fontSize: "14px",
-                        fontFamily: "Garet",
-                        minHeight: "200px",
-                        verticalAlign: "middle",
-                      }}
-                    >
+                      <div>Fetching data...</div>
                       <div
                         style={{
-                          display: "flex",
-                          justifyContent: "center",
-                          alignItems: "center",
-                          minHeight: "150px",
-                          opacity: 0.7,
-                          flexDirection: "column",
-                          gap: "10px",
+                          width: "20px",
+                          height: "20px",
+                          border: "2px solid #e5e5e5",
+                          borderTop: "2px solid transparent",
+                          borderRadius: "50%",
+                          animation: "spin 1s linear infinite",
                         }}
-                      >
-                        <div>Fetching data...</div>
-                        <div
-                          style={{
-                            width: "20px",
-                            height: "20px",
-                            border: "2px solid #e5e5e5",
-                            borderTop: "2px solid transparent",
-                            borderRadius: "50%",
-                            animation: "spin 1s linear infinite",
-                          }}
-                        ></div>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          )}
-        </>
+                      />
+                    </div>
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        )}
       </TableContainer>
+
       {!selectedPagination && (
         <Box
           sx={{
@@ -863,7 +672,6 @@ const TableComponent = ({
             fontWeight: 400,
             color: "whitesmoke",
             gap: "0.5rem",
-            width: "auto",
             [theme.breakpoints.down(650)]: {
               flexDirection: "column",
               marginTop: "1rem",
@@ -874,20 +682,28 @@ const TableComponent = ({
           <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
             <Typography variant="body2">Rows per page:</Typography>
             <Select
-              // value={limit} onChange={(e) => onLimitChange(Number(e.target.value))}
-              onChange={handleRowsPerPageChange}
-              value={rowsPerPage}
+              value={displayLimit}
+              onChange={displayRowPerPage}
               variant="outlined"
               size="small"
               sx={{
-                "& .css-jedpe8-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input":
-                  {
-                    padding: "3.5px 9px",
-                    border: "1px solid whitesmoke",
-                    color: "whitesmoke",
-                  },
-                "& .css-hfutr2-MuiSvgIcon-root-MuiSelect-icon": {
-                  color: "whitesmoke",
+                border: "1px solid #ffffff",
+                borderRadius: "4px",
+                "& .MuiSvgIcon-root": {
+                  color: "#ffffff",
+                },
+                "& .MuiOutlinedInput-notchedOutline": {
+                  border: "none",
+                },
+                "&:hover .MuiOutlinedInput-notchedOutline": {
+                  border: "none",
+                },
+                "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+                  border: "none",
+                },
+                "& .MuiSelect-select": {
+                  padding: "3.5px 9px",
+                  color: "#ffffff",
                 },
               }}
             >
@@ -897,13 +713,13 @@ const TableComponent = ({
               <MenuItem value={500}>500</MenuItem>
             </Select>
             <Typography variant="body2">
-              {currentPage} of {totalPages}
+              {displayPage} of {displayTotalPages}
             </Typography>
           </div>
           <Pagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            onPageChange={handlePageChange}
+            currentPage={displayPage}
+            totalPages={displayTotalPages}
+            onPageChange={displayPageChange}
           />
         </Box>
       )}

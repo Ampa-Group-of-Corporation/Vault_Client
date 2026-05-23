@@ -5,6 +5,7 @@ import {
 } from "../../redux/resourceSlice";
 import { useState } from "react";
 import Helpers from "../../utills/Helpers";
+import moment from "moment";
 
 export function useChargeForm({ applications, onClose, selectedData }) {
   const initialPaymentDetails = {
@@ -20,6 +21,20 @@ export function useChargeForm({ applications, onClose, selectedData }) {
     amount: "",
     arbitration_fee: "",
     advocate_fee: "",
+    incidental_charge_value: {
+      basic_amt: "",
+      gst_amt: "",
+      total_amt: "",
+      is_igst: false,
+      charge_type: "",
+    },
+    property_advocate_charge_value: {
+      basic_amt: "",
+      gst_amt: "",
+      total_amt: "",
+      is_igst: false,
+      charge_type: "",
+    },
   };
 
   const [paymentValue, setpaymentValue] = useState(initialPaymentDetails);
@@ -41,7 +56,15 @@ export function useChargeForm({ applications, onClose, selectedData }) {
     return str.split("(")[0].trim();
   }
 
+  const isIncidental =
+    selectedData?.[2]?.charge_type === "Incidental Charges"
+      ? selectedData?.[2]?.incidental_charge_value
+      : selectedData?.[2]?.property_advocate_charge_value;
+
   const handlePaymentChanges = (e) => {
+    if (selectedData?.[2]?.charge_type || isIncidental?.charge_type) {
+      return;
+    }
     const { name, value } = e.target;
 
     setErrorValidation((prevErrors) => {
@@ -59,17 +82,17 @@ export function useChargeForm({ applications, onClose, selectedData }) {
           application.chit_id?.toLowerCase() ===
             selectedChitId?.toLowerCase() &&
           application.app_first_approval === true &&
-          application.app_final_approval === true
+          application.app_final_approval === true,
       );
 
       const applicantOptions = filteredApplications?.map(
         (application, index) => ({
           id: index,
           name: `${application.full_name} (${application.lot_no})`,
-        })
+        }),
       );
       const winnerNamesSet = new Set(
-        selectedData?.[1]?.map((winner) => winner.full_name) || []
+        selectedData?.[1]?.map((winner) => winner.full_name) || [],
       );
       const winningApplicants = applicantOptions?.filter((applicant) => {
         const applicantName = removeName(applicant.name);
@@ -102,7 +125,7 @@ export function useChargeForm({ applications, onClose, selectedData }) {
       app.lot_no?.toString().toLowerCase() ===
         removeId(paymentValue.lot_no)?.toString().toLowerCase() &&
       app.app_first_approval === true &&
-      app.app_final_approval === true
+      app.app_final_approval === true,
   );
 
   const applicantId = selectedApplication?.applicant_id;
@@ -115,7 +138,7 @@ export function useChargeForm({ applications, onClose, selectedData }) {
     const basicCharges = [
       "Notice Charge",
       "Incidental Charges",
-      "P/V Advocate Charge",
+      "Property Advocate Charges",
     ];
     const isBasicCharge = basicCharges.includes(paymentValue.charge_type);
     const payload = {
@@ -125,9 +148,10 @@ export function useChargeForm({ applications, onClose, selectedData }) {
       amount_type: "Charges",
       comments: paymentValue.comments,
       charge_type:
-        paymentValue.charge_type === "P/V Advocate Charge"
-          ? "Property Advocate Charges"
-          : paymentValue.charge_type,
+        paymentValue.incidental_charge_value.charge_type ||
+        paymentValue.property_advocate_charge_value.charge_type ||
+        paymentValue.charge_type,
+
       charge_values: isBasicCharge
         ? {
             basic_amt: Number(paymentValue.basic_amt),
@@ -188,14 +212,14 @@ export function useChargeForm({ applications, onClose, selectedData }) {
           resourceType: resourceType,
           params: { applicant_id: applicantId },
           data: payload,
-        })
+        }),
       );
       if (response.payload?.data?.status === 201) {
         await dispatch(
-          fetchDynamicResource({ resourceType: "getAllApplications" })
+          fetchDynamicResource({ resourceType: "getAllApplications" }),
         );
         await dispatch(
-          fetchDynamicResource({ resourceType: getChargesResource })
+          fetchDynamicResource({ resourceType: getChargesResource }),
         );
         resetForm();
         onClose();

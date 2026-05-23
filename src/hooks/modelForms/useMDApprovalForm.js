@@ -15,12 +15,13 @@ export function useMDApprovalForm({
 }) {
   const initialMDApprovalDetails = {
     senior_consent_letter: "",
-    admin_consent_letter: "",
+    md_consent: "",
+    md_consent_reply: "",
     payment_consent: "",
     open: false,
   };
   const [approvalValues, setApprovalValues] = useState(
-    initialMDApprovalDetails
+    initialMDApprovalDetails,
   );
   const [errorValidation, setErrorValidation] = useState({});
   const dispatch = useDispatch();
@@ -31,7 +32,6 @@ export function useMDApprovalForm({
 
   const handleFormChange = (e) => {
     const { name, value } = e.target;
-
     setErrorValidation((prevErrors) => {
       const updatedErrors = { ...prevErrors };
       if (value && value.toString().trim() !== "") {
@@ -54,11 +54,12 @@ export function useMDApprovalForm({
   };
 
   const handleForwardToCeo = async () => {
+    console.log("click....");
     const payload = {
       ...(label === "Payment"
         ? { payment_consent: approvalValues?.payment_consent }
         : {
-            consent_letter: approvalValues?.senior_consent_letter,
+            consent_letter: approvalValues?.consent_letter,
             applicant_id: filterdSelectedData?.applicant_id,
           }),
     };
@@ -77,7 +78,7 @@ export function useMDApprovalForm({
             applicant_id: filterdSelectedData?.applicant_id,
           },
           data: payload,
-        })
+        }),
       );
       if (response.payload?.data?.status === 200) {
         onClose();
@@ -101,16 +102,20 @@ export function useMDApprovalForm({
     }
   };
   const handleCeoApproval = async (value) => {
+    const consentField =
+      selectedData?.[1] === "Payment" ? "md_consent_reply" : "md_consent";
+
     const payload = {
-      [selectedData?.[1] === "Payment" ? "md_consent_reply" : "md_consent"]:
-        approvalValues.admin_consent_letter,
+      [consentField]: approvalValues?.[consentField],
       is_consent_approved: value,
     };
+
     const { isValid, errorValidation } = Helpers.validateAllFields(payload);
     if (!isValid) {
       setErrorValidation(errorValidation);
       return;
     }
+
     try {
       const response = await dispatch(
         updateDynamicResource({
@@ -127,7 +132,7 @@ export function useMDApprovalForm({
           } successfully for ${
             selectedData?.[1] === "Payment" ? "Payment" : "Application"
           }.`,
-        })
+        }),
       );
       if (response.payload?.data?.status === 200) {
         await dispatch(
@@ -136,7 +141,7 @@ export function useMDApprovalForm({
               selectedData?.[1] === "Payment"
                 ? "getAllPaymentConsent"
                 : "getAllApplicationConsent",
-          })
+          }),
         );
         onClose();
         setShowForm();

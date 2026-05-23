@@ -1,7 +1,7 @@
 import React, { useRef } from "react";
 import "./style.css";
 
-const SubmitButton = ({ text, onClick, buttonStyle,className  }) => {
+const SubmitButton = ({ text, onClick, buttonStyle,className ,disabled }) => {
   const buttonRef = useRef(null);
 
   const animateButton = (e) => {
@@ -34,6 +34,7 @@ const SubmitButton = ({ text, onClick, buttonStyle,className  }) => {
         className={className || "bubbly-button"}
         onClick={handleClick}
         style={{ ...buttonStyle }}
+        disabled={disabled}
       >
         {text}
       </button>

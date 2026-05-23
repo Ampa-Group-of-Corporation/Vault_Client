@@ -38,16 +38,12 @@ export const generateOrdinaryTenderAuction = (data, formData) => {
   const previousAuction = data?.previousWinner || {};
   const chitId = formData?.chit_id || "-";
   const auctionNo = formData?.auction_no || "-";
-  const bidRange = group.bid_range || "0-30";
-  const minPercentage = Number(bidRange.split("-")[0]);
-  const calculatedValue = Number(group.amount * minPercentage) / 100;
-  const previousAuctionDate = moment(data?.current_auction?.auction_date)
-    .subtract(30, "days")
-    .format("DD-MM-YYYY");
-  const getFormanLot = `MFC-${Number(group.duration)}`;
+
   const auctionDate = formatDate(winner.auction_date);
   const nextAuctionDate = formatDate(nextAuction.auction_date);
-  const prevAuctionDate = formatDate(previousAuction.auction_date);
+  const prevAuctionDate = previousAuction?.first_auction_date
+    ? formatDate(previousAuction.first_auction_date)
+    : "-";
 
   // ✅ Sort - winner first, then by bid_amount descending
   const sorted = [...participants].sort((a, b) => {
@@ -459,73 +455,94 @@ export const generateOrdinaryTenderAuction = (data, formData) => {
   <!-- ══════════ PAGE 2 ══════════ -->
   <div class="page-break">
 
-  ${
-    auctionNo == 2
-      ? `
+${
+  auctionNo == 2
+    ? `
     <p class="p2-text">
       The prize amount of
-      <b>Rs.${formatAmount(group.amount - calculatedValue)}/-</b>
-      in the auction No.<b>1</b>
-      held on <b>${previousAuctionDate}</b>
+      <b>
+        ${
+          previousAuction.prize_amount
+            ? "Rs." + formatAmount(previousAuction.prize_amount) + "/-"
+            : '<span class="blank-s"></span>'
+        }
+      </b>
+
+      in the auction No.<b>
+        ${previousAuction.auction_no || '<span class="blank-s"></span>'}
+      </b>
+
+      held on <b>
+        ${
+          previousAuction.first_auction_date
+            ? formatDate(previousAuction.first_auction_date)
+            : '<span class="blank-s"></span>'
+        }
+      </b>
+
       was paid to the subscriber Sri
-      <b>The Foreman and Managing Director</b>
-      Chit No.<b>${getFormanLot}</b>
-      of <b>Mayiladuturai</b>
+      <b>
+        ${previousAuction.full_name || '<span class="blank-l"></span>'}
+      </b>
+
+      Chit No.<b>
+        ${previousAuction.lot_no || '<span class="blank-s"></span>'}
+      </b>
+
+      of <b>
+        ${
+          previousAuction.branch
+            ? previousAuction.branch.split(" ")[0]
+            : '<span class="blank-s"></span>'
+        }
+      </b>
+
       on <b>_____________</b>
     </p>
   `
-      : `<p class="p2-text">
-    The prize amount of
-    <b>
-      Rs.${
-        previousAuction.prize_amount
-          ? formatAmount(previousAuction.prize_amount) + "/-"
-          : '<span class="blank-s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>'
-      }
-    </b>
+    : `
+    <p class="p2-text">
+      The prize amount of
+      <b>
+        ${
+          previousAuction.prize_amount
+            ? "Rs." + formatAmount(previousAuction.prize_amount) + "/-"
+            : '<span class="blank-s"></span>'
+        }
+      </b>
 
-    in the auction No.<b>
-      ${
-        previousAuction.auction_no ||
-        '<span class="blank-s">&nbsp;&nbsp;&nbsp;&nbsp;</span>'
-      }
-    </b>
+      in the auction No.<b>
+        ${previousAuction.auction_no || '<span class="blank-s"></span>'}
+      </b>
 
-    held on <b>
-      ${
-        prevAuctionDate !== "-"
-          ? prevAuctionDate
-          : '<span class="blank-s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>'
-      }
-    </b>
+      held on <b>
+       ${
+         previousAuction.auction_date
+           ? formatDate(previousAuction.auction_date)
+           : '<span class="blank-s"></span>'
+       }
+      </b>
 
-    was paid to the subscriber Sri
-    <b>
-      ${
-        previousAuction.full_name ||
-        '<span class="blank-l">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>'
-      }
-    </b>
+      was paid to the subscriber Sri
+      <b>
+        ${previousAuction.full_name || '<span class="blank-l"></span>'}
+      </b>
 
-    Chit No.<b>
-      ${
-        previousAuction.lot_no ||
-        '<span class="blank-s">&nbsp;&nbsp;&nbsp;&nbsp;</span>'
-      }
-    </b>
+      Chit No.<b>
+        ${previousAuction.lot_no || '<span class="blank-s"></span>'}
+      </b>
 
-    of <b>
-      ${
-        previousAuction.branch ||
-        '<span class="blank-s">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>'
-      }
-    </b>
+      of <b>
+        ${previousAuction.branch || '<span class="blank-s"></span>'}
+      </b>
 
-    on <b>_____________</b>
-  </p>`
-  }
+      on <b>_____________</b>
+    </p>
+  `
+}
 
 </div>
+
 
 </body>
 </html>

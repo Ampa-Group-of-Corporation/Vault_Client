@@ -24,6 +24,12 @@ import TooltipHover from "../../utills/Tooltip";
 import moment from "moment";
 import Helpers from "../../utills/Helpers";
 
+const suretyStatus = [
+  { id: 1, name: "Payment Surety Approved" },
+  { id: 2, name: "Payment Surety Created" },
+  { id: 3, name: "Surety Not Initiated" },
+];
+
 export default function Surety() {
   const [showForm, setShowForm] = useState(false);
   const [selectedRowData, setSelectedRowData] = useState(null);
@@ -31,24 +37,20 @@ export default function Surety() {
   const loading = useSelector((state) => state.resource.loading);
   const [hoverIndex, setHoverIndex] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const [currentRowPage, setCurrentRowPage] = useState(5);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [currentRowPage, setCurrentRowPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const gridRef = useRef();
 
   const getAllChits = useSelector((state) =>
-    getResourceCode(state, "getAllChits")
-  );
-
-  const getAllUnpaid = useSelector((state) =>
-    getResourceCode(state, "getAllUnpaidDues")
+    getResourceCode(state, "getAllChits"),
   );
 
   const application = useSelector((state) =>
-    getResourceCode(state, "getAllApplications")
+    getResourceCode(state, "getAllApplications"),
   );
 
   const winnerList = useSelector((state) =>
-    getResourceCode(state, "allAuctionWinnerDetails")
+    getResourceCode(state, "allAuctionWinnerDetails"),
   );
 
   const getGroup = useSelector((state) => getResourceCode(state, "getGroups"));
@@ -57,6 +59,7 @@ export default function Surety() {
   const [filterState, setFilterState] = useState({
     filteredall: "",
     searchFilter: "",
+    dropdownFilter: "",
   });
 
   const handleAll = (e) => {
@@ -72,6 +75,14 @@ export default function Surety() {
     setFilterState((prevState) => ({
       ...prevState,
       searchFilter: searchValue.toLowerCase(),
+    }));
+  };
+
+  const handleStatusfilter = (e) => {
+    const status = e.target.value;
+    setFilterState((prevState) => ({
+      ...prevState,
+      dropdownFilter: status,
     }));
   };
 
@@ -109,7 +120,7 @@ export default function Surety() {
           params: {
             applicant_id: applicant_id,
           },
-        })
+        }),
       );
       setIntallment(response.payload.data.installments);
     } catch (e) {
@@ -129,15 +140,9 @@ export default function Surety() {
   }, [dispatch, application]);
 
   useEffect(() => {
-    if (!getAllUnpaid) {
-      dispatch(fetchDynamicResource({ resourceType: "getAllUnpaidDues" }));
-    }
-  }, [dispatch, getAllUnpaid]);
-
-  useEffect(() => {
     if (!winnerList) {
       dispatch(
-        fetchDynamicResource({ resourceType: "allAuctionWinnerDetails" })
+        fetchDynamicResource({ resourceType: "allAuctionWinnerDetails" }),
       );
     }
   }, [dispatch, winnerList]);
@@ -171,74 +176,49 @@ export default function Surety() {
   ];
 
   const applicationHeading = [
-    ...latestListHead,
-    { id: 1, head: "branch" },
-    {
-      id: 2,
-      head: "applicant_id",
-      transform: (e) => {
-        let auctionNum;
-        auctionNum = winnerList?.find(
-          (winner) => winner.applicant_id === e
-        )?.auction_no;
-        return auctionNum;
-      },
-      change: () => "Auction Number",
+  ...latestListHead,
+  { id: 1, head: "branch" },
+
+  {
+    id: 2,
+    head: "auction_no",
+    change: () => "Auction Number",
+  },
+  {
+    id: 3,
+    head: "auction_date",
+    transform: (e) =>
+      e ? moment(e).format("DD-MM-YYYY") : "-",
+    change: () => "Auction Date",
+  },
+
+  { id: 4, head: "chit_id" },
+  { id: 5, head: "lot_no" },
+
+  { id: 6, head: "full_name", change: () => "Member Name" },
+
+  {
+    id: 7,
+    head: "prize_amount",
+    change: () => "Prize Amount",
+  },
+  {
+    id: 8,
+    head: "winner_status",
+    transform: (e) => Helpers.transformString(e),
+    change: () => "Auction Status",
+  },
+
+  {
+    id: 9,
+    head: "surety_details",
+    transform: (e) => {
+      let status = e?.final_surety_status || "Surety Not Initiated";
+      return Helpers.transformString(status);
     },
-    {
-      id: 3,
-      head: "applicant_id",
-      transform: (e) => {
-        let auctionDate;
-        auctionDate = winnerList?.find(
-          (winner) => winner.applicant_id === e
-        )?.auction_date;
-        return moment(auctionDate).utc().format("DD-MM-YYYY");
-      },
-      change: () => "Auction Date",
-    },
-    { id: 4, head: "chit_id" },
-    { id: 2, head: "lot_no" },
-    { id: 6, head: "full_name", change: () => "Member Name" },
-    {
-      id: 7,
-      head: "applicant_id",
-      transform: (e) => {
-        let auctionPrice;
-        auctionPrice = winnerList?.find(
-          (winner) => winner.applicant_id === e
-        )?.prize_amount;
-        return auctionPrice;
-      },
-      change: () => "Prize Amount",
-    },
-    {
-      id: 8,
-      head: "applicant_id",
-      transform: (e) => {
-        let auctionStatus;
-        auctionStatus = winnerList?.find(
-          (winner) => winner.applicant_id === e
-        )?.winner_status;
-        return Helpers.transformString(auctionStatus);
-      },
-      change: () => "Auction Status",
-    },
-    {
-      id: 9,
-      head: "surety_details",
-      transform: (e) => {
-        let auctionStatus;
-        if (e && e.final_surety_status) {
-          auctionStatus = e.final_surety_status;
-        } else {
-          auctionStatus = "Surety Not Initiated";
-        }
-        return Helpers.transformString(auctionStatus);
-      },
-      change: () => "Surety Status",
-    },
-  ];
+    change: () => "Surety Status",
+  },
+];
 
   const filteredWinner = application?.filter(
     (e) =>
@@ -248,10 +228,26 @@ export default function Surety() {
           winner.applicant_id === e.applicant_id &&
           winner.winner_status === "Auction Final Approved"
         );
-      })
+      }),
   );
 
-  const applicationChitMatch = filteredWinner?.filter((e) => {
+  const winnerMap = Object.fromEntries(
+  (winnerList || []).map((item) => [item.applicant_id, item])
+);
+
+const updatedTableData = (filteredWinner || []).map((row) => {
+  const winner = winnerMap[row.applicant_id];
+
+  return {
+    ...row,
+    auction_no: winner?.auction_no || "",
+    auction_date: winner?.auction_date || "",
+    prize_amount: winner?.prize_amount || "",
+    winner_status: winner?.winner_status || "",
+  };
+});
+
+  const applicationChitMatch = updatedTableData?.filter((e) => {
     const chitIdMatch = filterState?.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
       : true;
@@ -260,7 +256,15 @@ export default function Surety() {
       ? e.branch?.toLowerCase().includes(filterState.searchFilter)
       : true;
 
-    return chitIdMatch && filterdName;
+    const status = Helpers.transformString(
+      e?.surety_details?.final_surety_status || "surety_not_initiated",
+    )?.toLowerCase();
+
+    const fileredStatus = filterState?.dropdownFilter
+      ? status === filterState.dropdownFilter.toLowerCase()
+      : true;
+
+    return chitIdMatch && filterdName && fileredStatus;
   });
 
   const handleReset = () => {
@@ -400,6 +404,16 @@ export default function Surety() {
                       placeholder="Search Branches"
                       value={filterState.searchFilter}
                       onChange={handleSearch}
+                    />
+                  </Grid>
+                  <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                    <DropDown
+                      isLabel
+                      label="Surety Status"
+                      isSearch
+                      data={suretyStatus}
+                      value={filterState.dropdownFilter}
+                      onChange={handleStatusfilter}
                     />
                   </Grid>
                   <Box

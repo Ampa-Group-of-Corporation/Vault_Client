@@ -20,7 +20,6 @@ import local from "../../utills/LocalDatabase";
 import TouchButton from "../../components/Buttons/TouchButton";
 import TabComponent from "../../components/Tabs/TabComponent";
 import TooltipHover from "../../utills/Tooltip";
-import moment from "moment";
 import Helpers from "../../utills/Helpers";
 import { generateReceiptPDF } from "../../utills/templates/individualChargeReceipt";
 import { collectionReceiptPDF } from "../../utills/templates/collectionAmountReceipt";
@@ -1055,10 +1054,11 @@ export default function Paid() {
   const loading = useSelector((state) => state.resource.loading);
   const [hoverIndex, setHoverIndex] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const [currentRowPage, setCurrentRowPage] = useState(5);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [currentRowPage, setCurrentRowPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const [showPreview, setShowPreview] = useState(false);
   const [previewPages, setPreviewPages] = useState([]);
+  const [installment, setIntallment] = useState([]);
   const gridRef = useRef(null);
   const getAllChits = useSelector((state) =>
     getResourceCode(state, "getAllChits"),
@@ -1068,15 +1068,19 @@ export default function Paid() {
     const saved = localStorage.getItem(STORAGE_KEY);
     return saved !== null ? Number(saved) : 0;
   });
-  const getPaid = useSelector((state) =>
-    getResourceCode(state, "getAllPaidInstallments"),
-  );
+
+  const [getallPaids, setGetallUnpaids] = useState([]);
+  const [totalPages, setTotalPages] = useState(1);
+
   const application = useSelector(
     (state) => state.resource.globalStore.getAllApplications,
   );
 
   const getGroup = useSelector((state) => getResourceCode(state, "getGroups"));
-  const [rocNumber, getRocNumber] = useState(null);
+  const [rocNumber, getRocNumber] = useState({
+    roc_no: "",
+    branch: "",
+  });
 
   const paymentCharges = useSelector((state) =>
     getResourceCode(state, "getAllPaymentCharges"),
@@ -1088,8 +1092,7 @@ export default function Paid() {
   const getAllCheques = useSelector((state) =>
     getResourceCode(state, "getAllChequePayments"),
   );
-  // const [devApplication, setDevApplication] = useState(getPaid);
-
+  
   const dispatch = useDispatch();
 
   const [filterState, setFilterState] = useState({
@@ -1098,6 +1101,9 @@ export default function Paid() {
     dropdownFilter: "",
   });
   const [isGenerating, setIsGenerating] = useState(false);
+
+  const removeName = (str) => str?.split("(")[0]?.trim();
+
   const handleAll = (e) => {
     const chitId = e.target.value;
     setFilterState((prevState) => ({
@@ -1109,7 +1115,7 @@ export default function Paid() {
     const searchValue = e.target.value;
     setFilterState((prevState) => ({
       ...prevState,
-      searchFilter: searchValue.toLowerCase(),
+      searchFilter: removeName(searchValue.toUpperCase()),
     }));
   };
 
@@ -1153,6 +1159,27 @@ export default function Paid() {
     }
   }, [dispatch, getGroup]);
 
+  const getInstaments = async (applicant_id) => {
+    if (!applicant_id) return;
+    try {
+      const response = await dispatch(
+        fetchDynamicResource({
+          resourceType: "getInstallmentsById",
+          params: {
+            applicant_id: applicant_id,
+          },
+        }),
+      );
+      setIntallment(response?.payload?.data);
+    } catch (e) {
+      console.error("Error fetching installments:", e);
+    }
+  };
+
+  useEffect(() => {
+    getInstaments();
+  }, []);
+
   const latestListHead = [
     {
       id: 1,
@@ -1187,7 +1214,14 @@ export default function Paid() {
 
   const commonHead = [
     ...latestListHead,
-    { id: 1, head: "receipt_no", change: () => "Receipt No" },
+    {
+      id: 1,
+      head: "receipt_no",
+      change: () => "Receipt No",
+      transform: (e) => {
+        return e?.at(-1);
+      },
+    },
     { id: 2, head: "branch" },
     { id: 3, head: "chit_id" },
     { id: 4, head: "lot_no" },
@@ -1206,6 +1240,14 @@ export default function Paid() {
     { id: 7, head: "mode_of_payment" },
     {
       id: 8,
+      head: "installments",
+      transform: (e) => {
+        return Helpers.transformString(e[0]?.ins_status);
+      },
+      change: () => "Installment Status",
+    },
+    {
+      id: 9,
       head: "installments",
       transform: (e) => {
         return Helpers.transformString(e[0]?.ins_approval_status);
@@ -1228,15 +1270,352 @@ export default function Paid() {
       id: 9,
       head: "installments",
       transform: (e) => {
+        return Helpers.transformString(e[0]?.ins_status);
+      },
+      change: () => "Installment Status",
+    },
+    {
+      id: 10,
+      head: "installments",
+      transform: (e) => {
         return Helpers.transformString(e[0]?.ins_approval_status);
       },
       change: () => "Approval Status",
     },
   ];
 
+  const commonCharges = [
+    ...latestChargeHead,
+    {
+      id: 0,
+      head: "incidental_charge_value",
+      transform: (e) => {
+        return e ? e.receipt_no : "-";
+      },
+      change: () => "Incidental Receipt No",
+    },
+
+    {
+      id: 1,
+      head: "property_advocate_charge_value",
+      transform: (e) => {
+        return e ? e.receipt_no : "-";
+      },
+      change: () => "Property Advocate Receipt No",
+    },
+    { id: 2, head: "chit_id" },
+    { id: 3, head: "lot_no" },
+    { id: 4, head: "applicant_id" },
+    { id: 5, head: "amount_type" },
+    { id: 6, head: "charge_type" },
+  ];
+  const app_charges_head = [
+    ...commonCharges,
+    // {
+    //   id: 6,
+    //   head: "charge_values",
+    //   transform: (e) => {
+    //     const totalAmount = JSON.parse(e);
+    //     return totalAmount?.total_amt;
+    //   },
+    //   change: () => {
+    //     return "Total Amount";
+    //   },
+    // },
+    {
+      id: 7,
+      head: "payment_charge_status",
+    },
+  ];
+
+  const app_indivual_charges_head = [
+    {
+      id: 0,
+      head: "receipt_no",
+      transform: (e) => {
+        if (Array.isArray(e)) {
+          return e.length > 0 ? e[e.length - 1] : "-";
+        }
+        return e || "-";
+      },
+    },
+    { id: 1, head: "chit_id" },
+    { id: 2, head: "lot_no" },
+    { id: 3, head: "applicant_id" },
+    { id: 4, head: "amount_type" },
+    { id: 5, head: "charge_type" },
+    { id: 6, head: "indiv_charge_status", change: () => "Charge Status" },
+  ];
+
+  const fetchData = async (page, limit, selected) => {
+    try {
+      const chitNo = filterState.filteredall;
+      const lotNo = filterState.searchFilter;
+      const status = filterState.dropdownFilter;
+
+      const query = new URLSearchParams();
+
+      query.append("page", page);
+      query.append("limit", limit);
+      if (chitNo) query.append("chit_id", chitNo);
+      if (lotNo) query.append("lot_no", lotNo);
+      if (status) query.append("status", status);
+      if (selected === 1) query.append("feeType", "applicantFees");
+      if (selected === 2) query.append("feeType", "subscriptionFees");
+
+      const response = await dispatch(
+        fetchDynamicResource({
+          resourceType: `getAllPaidInstallments?${query.toString()}`,
+        }),
+      );
+      const data = response?.payload?.data;
+      const installments = data?.collections ?? [];
+
+      setGetallUnpaids(installments);
+      setTotalPages(data?.pagination?.totalPages ?? 0);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  };
+
+  const handleRowsPerPage = (event) => {
+    const newLimit = Number(event.target.value);
+    setRowsPerPage(newLimit);
+    setCurrentPage(1);
+  };
+
+  const onPageChange = (newPage) => {
+    setCurrentPage(newPage);
+  };
+
+  const prevFetchKey = useRef(null);
+
+  useEffect(() => {
+    if (![0, 1, 2].includes(selected)) return;
+    const lotNo = filterState.searchFilter?.toUpperCase();
+    if (lotNo && lotNo.length < 6) return;
+
+    const fetchKey = JSON.stringify({
+      page: currentPage,
+      limit: rowsPerPage,
+      chitNo: filterState.filteredall,
+      lotNo: filterState.searchFilter,
+      status: filterState.dropdownFilter,
+      tab: selected, // ✅ add selected to key
+    });
+
+    if (fetchKey === prevFetchKey.current) return;
+    prevFetchKey.current = fetchKey;
+    fetchData(currentPage, rowsPerPage, selected);
+  }, [
+    currentPage,
+    rowsPerPage,
+    filterState.filteredall,
+    filterState.searchFilter,
+    filterState.dropdownFilter,
+    selected,
+  ]);
+
+  const basePaidinstallments = getallPaids || [];
+
+  const appMap = new Map(application?.map((a) => [a.applicant_id, a.last_ins]));
+
+  const result = basePaidinstallments.filter((item) => {
+    const lastIns = appMap?.get(item.applicant_id);
+    // If null/undefined → allow all installments
+    if (lastIns === null || lastIns === undefined) {
+      return true;
+    }
+
+    const min = Number(item.installment_range?.min);
+    return min > lastIns;
+  });
+
+  const collectedPaymentCharges = (paymentCharges?.data ?? [])?.flatMap(
+    (item) => {
+      const rows = [];
+
+      // Incidental
+      if (item?.incidental_charge_value) {
+        const incidental = item.incidental_charge_value;
+
+        if (incidental?.is_payment_charge_paid === true) {
+          rows.push({
+            ...item,
+            receipt_no: item.receipt_no || "-",
+            charge_type: incidental?.charge_type,
+            incidental_charge_value: incidental,
+            property_advocate_charge_value: null,
+            payment_charge_status:
+              item?.incidental_charge_value?.payment_charge_status,
+          });
+        }
+      }
+
+      // Property Advocate
+      if (item?.property_advocate_charge_value) {
+        const advocate = item.property_advocate_charge_value;
+
+        if (advocate?.is_payment_charge_paid === true) {
+          rows.push({
+            ...item,
+            receipt_no: item.receipt_no || "-",
+            charge_type: advocate?.charge_type,
+            property_advocate_charge_value: advocate,
+            incidental_charge_value: null,
+            payment_charge_status:
+              item?.property_advocate_charge_value?.payment_charge_status,
+          });
+        }
+      }
+
+      return rows;
+    },
+  );
+  const collectedIndividualCharges = individualCharge?.data?.filter(
+    (item) =>
+      item.indiv_charge_status === "Individual Charges Collected" ||
+      item.indiv_charge_status === "Individual Charges Approved",
+  );
+  const brsArray = getAllCheques?.data?.brs || [];
+
+  const modifiedList = brsArray.map((item) => ({
+    ...item,
+    mode_of_payment: "Cheque",
+    payment_type: {
+      "cheque-trans_date": item?.["cheque-trans_date"] || "",
+      "cheque-trans_no": item?.["cheque-trans_no"] || "",
+      "cheque-return_date": item?.cheque_return_date || "",
+      deposit_bank: item?.deposit_bank || "",
+      cheque_status: item?.cheque_status || "",
+    },
+  }));
+
+  const paymentArray = getAllCheques?.data?.payments || [];
+
+  const normalizedPayments = paymentArray?.flatMap((item) => {
+    const rows = [];
+
+    const baseItem = { ...item };
+    delete baseItem.incidental_charge_value;
+    delete baseItem.property_advocate_charge_value;
+
+    // Incidental
+    const inc = item?.incidental_charge_value;
+
+    if (inc && inc?.payment_type && Object.keys(inc.payment_type).length > 0) {
+      rows.push({
+        ...baseItem,
+        type: "incidental",
+        receipt_no: inc?.receipt_no || "-",
+        mode_of_payment: inc?.mode_of_payment || "",
+        charge_type: inc?.charge_type,
+        total_amt: inc?.total_amt,
+        payment_type: inc.payment_type,
+      });
+    }
+
+    // Advocate
+    const adv = item?.property_advocate_charge_value;
+
+    if (adv && adv?.payment_type && Object.keys(adv.payment_type).length > 0) {
+      rows.push({
+        ...baseItem,
+        type: "advocate",
+        receipt_no: adv?.receipt_no || "-",
+        mode_of_payment: adv?.mode_of_payment || "",
+        charge_type: adv?.charge_type,
+        total_amt: adv?.total_amt,
+        payment_type: adv.payment_type,
+      });
+    }
+
+    return rows;
+  });
+
+  const { individuals = [], installments = [] } = getAllCheques?.data || {};
+  const allChequesList = [
+    ...individuals,
+    ...installments,
+    ...normalizedPayments,
+    ...modifiedList,
+  ];
+
+  const filteredZeroDues = result?.filter(
+    (item) => item?.installments[0].ins_due != 0,
+  );
+
+  const appTransfer = result?.filter(
+    (item) =>
+      item?.installment_range?.min == 0 &&
+      item?.installment_range?.max == 0 &&
+      item?.installments[0].ins_due != 0,
+  );
+  const subScribtion = result?.filter(
+    (item) =>
+      item?.installment_range?.min != 0 && item?.installment_range?.max != 0,
+  );
+  const isSubscription = (item) => item.amount_type === "monthly_subscription";
+
+  const isChequeOrNEFT = (item) =>
+    item.mode_of_payment === "Cheque" || item.mode_of_payment === "NEFT";
+
+  const filterBySearch = (data) =>
+    data?.filter((e) => {
+      const chitMatch = filterState.filteredall
+        ? e.chit_id
+            ?.toLowerCase()
+            .includes(filterState.filteredall.toLowerCase())
+        : true;
+
+      const filterdName = filterState.searchFilter
+        ? e.lot_no?.toUpperCase().includes(filterState.searchFilter)
+        : true;
+
+      const dropDownData = filterState.dropdownFilter
+        ? e?.installments[0].ins_approval_status?.toLowerCase() ===
+          filterState.dropdownFilter.toLowerCase()
+        : true;
+
+      return chitMatch && filterdName && dropDownData;
+    });
+  const filteredData = (() => {
+    switch (selected) {
+      case 0:
+        return filterBySearch(filteredZeroDues); // All
+      case 1:
+        return filterBySearch(appTransfer); //Application Transfer
+      case 2:
+        return filterBySearch(subScribtion); // Subscription
+      case 3:
+        return filterBySearch(collectedPaymentCharges); // Payment Charges
+      case 4:
+        return filterBySearch(
+          allChequesList?.filter(
+            (item) =>
+              item?.payment_type?.cheque_status !== "Bounced" &&
+              item?.cheque_status !== "Bounced",
+          ),
+        ); // BRS
+      case 5:
+        return filterBySearch(collectedIndividualCharges); // Individual Charges
+      default:
+        return [];
+    }
+  })();
+
   const app_brs_head = [
     ...latestChargeHead,
-    { id: 2, head: "receipt_no" },
+    {
+      id: 2,
+      head: "receipt_no",
+      transform: (e) => {
+        if (Array.isArray(e)) {
+          return e.length > 0 ? e[e.length - 1] : "";
+        }
+        return e || "";
+      },
+    },
     { id: 3, head: "chit_id" },
     { id: 4, head: "lot_no" },
     { id: 5, head: "full_name", change: () => "Member Name" },
@@ -1261,113 +1640,6 @@ export default function Paid() {
     },
   ];
 
-  const commonCharges = [
-    ...latestChargeHead,
-    { id: 1, head: "chit_id" },
-    { id: 2, head: "lot_no" },
-    { id: 3, head: "applicant_id" },
-    { id: 4, head: "amount_type" },
-    { id: 5, head: "charge_type" },
-  ];
-  const app_charges_head = [
-    ...commonCharges,
-    {
-      id: 6,
-      head: "charge_values",
-      transform: (e) => {
-        const totalAmount = JSON.parse(e);
-        return totalAmount?.total_amt;
-      },
-      change: () => {
-        return "Total Amount";
-      },
-    },
-    {
-      id: 7,
-      head: "payment_charge_status",
-    },
-  ];
-
-  const app_indivual_charges_head = [
-    ...commonCharges,
-    { id: 6, head: "indiv_charge_status", change: () => "Charge Status" },
-  ];
-
-  const basePaidinstallments = getPaid?.collections || [];
-  const collectedPaymentCharges = paymentCharges?.data?.filter(
-    (item) =>
-      item.payment_charge_status === "Payment Charges Collected" ||
-      item.payment_charge_status === "Payment Charges Approved",
-  );
-  const collectedIndividualCharges = individualCharge?.data?.filter(
-    (item) =>
-      item.indiv_charge_status === "Individual Charges Collected" ||
-      item.indiv_charge_status === "Individual Charges Approved",
-  );
-  const {
-    individuals = [],
-    installments = [],
-    payments = [],
-  } = getAllCheques?.data || {};
-  const allChequesList = [...individuals, ...installments, ...payments];
-
-  const appTransfer = basePaidinstallments?.filter(
-    (item) =>
-      item?.installment_range?.min === 0 && item?.installment_range?.max === 0,
-  );
-  const subScribtion = basePaidinstallments?.filter(
-    (item) =>
-      item?.installment_range?.min !== 0 && item?.installment_range?.max !== 0,
-  );
-  const isSubscription = (item) => item.amount_type === "monthly_subscription";
-
-  const isChequeOrNEFT = (item) =>
-    item.mode_of_payment === "Cheque" || item.mode_of_payment === "NEFT";
-
-  const filterBySearch = (data) =>
-    data?.filter((e) => {
-      const chitMatch = filterState.filteredall
-        ? e.chit_id
-            ?.toLowerCase()
-            .includes(filterState.filteredall.toLowerCase())
-        : true;
-
-      const nameMatch = filterState.searchFilter
-        ? e.full_name
-            ?.toLowerCase()
-            .includes(filterState.searchFilter.toLowerCase())
-        : true;
-
-      const dropDownData = filterState.dropdownFilter
-        ? e?.installments[0].ins_approval_status?.toLowerCase() ===
-          filterState.dropdownFilter.toLowerCase()
-        : true;
-
-      return chitMatch && nameMatch && dropDownData;
-    });
-  const filteredData = (() => {
-    switch (selected) {
-      case 0:
-        return filterBySearch(basePaidinstallments); // All
-      case 1:
-        return filterBySearch(appTransfer); //Application Transfer
-      case 2:
-        return filterBySearch(subScribtion); // Subscription
-      case 3:
-        return filterBySearch(collectedPaymentCharges); // Payment Charges
-      case 4:
-        return filterBySearch(
-          allChequesList?.filter(
-            (item) => item?.payment_type?.cheque_status !== "Bounced",
-          ),
-        ); // BRS
-      case 5:
-        return filterBySearch(collectedIndividualCharges); // Individual Charges
-      default:
-        return [];
-    }
-  })();
-
   const handleReset = () => {
     setFilterState({
       filteredall: "",
@@ -1380,55 +1652,56 @@ export default function Paid() {
     handleReset();
   }, [selected]);
 
-  useEffect(() => {
-    if (!getPaid)
-      dispatch(
-        fetchDynamicResource({ resourceType: "getAllPaidInstallments" }),
-      );
-  }, [dispatch, getPaid]);
-
-  const updateData = async () => {
-    try {
-      const response = await instance.get("getAllPaidInstallments");
-      if (response?.data) {
-        // setDevApplication(response?.data);
-        if (selectedRowData) {
-          const updatedSelected = response?.data?.installments?.find(
-            (row) => row.id === selectedRowData.id,
-          );
-          setSelectedRowData(updatedSelected || {});
-        }
-      }
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
-  // const openTransferModal = () => {
-  //   setModalType("payment_track");
-  //   setModalOpen(true);
-  // };
-
   const openPaymentCharge = (rowData) => {
     setSelectedRowData(rowData);
     setModalType("paymentCharge");
     setModalOpen(true);
+    getRocNumber((prev) => ({
+      ...prev,
+      roc_no: getGroup?.find((item) => item.chit_id === rowData?.chit_id)
+        ?.rocDetails?.[0]?.registration_no,
+      branch: application?.find(
+        (item) =>
+          item.chit_id === rowData?.chit_id &&
+          item.applicant_id === rowData.applicant_id,
+      )?.branch,
+    }));
   };
 
   const openBRSCharge = (rowData) => {
     setSelectedRowData(rowData);
     setModalType("BRSCharge");
     setModalOpen(true);
+    getRocNumber((prev) => ({
+      ...prev,
+      roc_no: getGroup?.find((item) => item.chit_id === rowData?.chit_id)
+        ?.rocDetails?.[0]?.registration_no,
+      branch: application?.find(
+        (item) =>
+          item.chit_id === rowData?.chit_id &&
+          item.applicant_id === rowData.applicant_id,
+      )?.branch,
+    }));
   };
 
   const openApplicationModel = (rowData) => {
+    if (rowData?.applicant_id) {
+      getInstaments(rowData.applicant_id);
+    }
     setSelectedRowData(rowData);
     setPaidShowForm(true);
-    getRocNumber(
-      getGroup?.find((item) => item.chit_id === rowData?.chit_id)?.rocDetails[0]
-        ?.pso_no,
-    );
+    getRocNumber((prev) => ({
+      ...prev,
+      roc_no: getGroup?.find((item) => item.chit_id === rowData?.chit_id)
+        ?.rocDetails?.[0]?.registration_no,
+      branch: application?.find(
+        (item) =>
+          item.chit_id === rowData?.chit_id &&
+          item.applicant_id === rowData.applicant_id,
+      )?.branch,
+    }));
   };
+
   const closeModal = () => {
     setModalOpen(false);
     setModalType("");
@@ -1466,7 +1739,7 @@ export default function Paid() {
 
   useEffect(() => {
     setCurrentPage(1);
-    setRowsPerPage(5);
+    setRowsPerPage(10);
   }, [selected]);
 
   const arr = [
@@ -1535,8 +1808,9 @@ export default function Paid() {
   // };
   const handleDownloadLedger = async () => {
     setIsGenerating(true);
+    console.log("click....");
     try {
-      const result = await ledgerReceiptPDF(sampleChitData);
+      const result = await collectionReceiptPDF(sampleChitData);
       if (result.success) {
         Helpers.notifySuccess(`PDF generated successfully: ${result.filename}`);
       } else {
@@ -1591,6 +1865,23 @@ export default function Paid() {
     }
   };
 
+  const lotList = application
+    ?.filter((item) => {
+      return (
+        item.chit_id === filterState.filteredall &&
+        ![
+          "Application Removed",
+          "Application Transfered",
+          "Application Rejected",
+          "Application Reconsider",
+        ].includes(item.app_status)
+      );
+    })
+    ?.map((item, index) => ({
+      id: index + 1,
+      name: `${item.lot_no} (${item.full_name})`,
+    }));
+
   return (
     <div className="scroll-to-top" ref={gridRef}>
       {isGenerating && <Loader />}
@@ -1631,11 +1922,13 @@ export default function Paid() {
                     />
                   </Grid>
                   <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                    <SearchComponent
+                    <DropDown
                       isLabel
-                      labelSearch={"User Name"}
-                      placeholder="Search Username"
-                      value={filterState.searchFilter}
+                      isSearch
+                      label={"Member Name"}
+                      data={lotList}
+                      placeholder="Search Lot No"
+                      value={filterState.searchFilter.toUpperCase()}
                       onChange={handleSearch}
                     />
                   </Grid>
@@ -1688,10 +1981,21 @@ export default function Paid() {
                         ? openPaymentCharge
                         : openBRSCharge
                   }
-                  onPageChange={handlePageChange}
-                  onRowsPerPageChange={handleRowsPerPageChange}
-                  initialCurrentPage={currentPage}
-                  initialRowsPerPage={rowsPerPage}
+                  // onPageChange={handlePageChange}
+                  // onRowsPerPageChange={handleRowsPerPageChange}
+                  // initialCurrentPage={currentPage}
+                  // initialRowsPerPage={rowsPerPage}
+                  {...([0, 1, 2].includes(selected) && {
+                    isPagination: true,
+                    activePage: currentPage,
+                    limit: rowsPerPage,
+                    pageCount: totalPages,
+                    handlePaginationPageChange: onPageChange,
+                    handlePaginationRowsPerPageChange: handleRowsPerPage,
+                  })}
+                  {...(![0, 1, 2].includes(selected) && {
+                    isPagination: false,
+                  })}
                 />
               </Box>
             )}
@@ -1721,17 +2025,20 @@ export default function Paid() {
                   modalForm
                   // openTransferModal={openTransferModal}
                   back={backwardModal}
-                  updateData={updateData}
                   setShowForm={setPaidShowForm}
-                  onPrint={handleDownloadLedger}
+                  onPrint={handleCollectReceipt}
+                  getInstallment={installment?.installments}
                   rocNo={rocNumber}
                   // onPrint={handleFutureCloseSummary}
                   // onPrint={handleDownloadLedger}
-                  onPreview={handlePreview}
+                  // onPreview={handlePreview}
                   setShowPreview={setShowPreview}
                   setPreviewPages={setPreviewPages}
                   previewPages={previewPages}
                   showPreview={showPreview}
+                  onSaveSuccess={() =>
+                    fetchData(currentPage, rowsPerPage, selected)
+                  }
                 />
               </Box>
             )}
@@ -1743,6 +2050,7 @@ export default function Paid() {
         key={modalOpen ? "open" : "closed"}
         selectedData={selectedRowData}
         onClose={closeModal}
+        rocNum={rocNumber}
         selectedProp={
           modalType === "payment_track"
             ? "paymentTrack"

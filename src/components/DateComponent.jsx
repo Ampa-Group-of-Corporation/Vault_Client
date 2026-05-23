@@ -23,7 +23,7 @@ const DateComponent = ({
   onRangeChange,
   startDateLabel = "Start Date",
   endDateLabel = "End Date",
-  isEdit,
+  borderError,
 }) => {
   const parsedValue = value ? dayjs(value) : null;
   const parsedStartDate = startDate ? dayjs(startDate) : null;
@@ -62,13 +62,15 @@ const DateComponent = ({
       paddingTop: "2px",
     },
     ".MuiOutlinedInput-notchedOutline": {
-      border: "none",
+      border: borderError ? "2px solid red !important" : "none",
     },
+
     "&:hover .MuiOutlinedInput-notchedOutline": {
-      border: "none",
+      border: borderError ? "2px solid red !important" : "none",
     },
-    "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-      border: "none",
+
+    "& .Mui-focused .MuiOutlinedInput-notchedOutline": {
+      border: borderError ? "2px solid red !important" : "none",
     },
   };
 
@@ -108,19 +110,21 @@ const DateComponent = ({
       color: "#fff",
     },
   };
-
   const handleChange = (date) => {
-    if (!date || !date.isValid()) {
+    if (!date) {
       onChange({ target: { name, value: null } });
       return;
     }
 
-    const iso = date.toDate().toISOString();
-    onChange({
-      target: { name, value: moment(iso).format() },
-    });
+    if (date.isValid()) {
+      onChange({
+        target: {
+          name,
+          value: date.toISOString(),
+        },
+      });
+    }
   };
-
   const handleStartDateChange = (date) => {
     const formatted =
       date && date.isValid()
@@ -234,8 +238,7 @@ const DateComponent = ({
           onChange={handleChange}
           slotProps={{
             textField: {
-              // inputProps: { readOnly: isEdit ? true : false },
-              inputProps: { readOnly: true },
+              inputProps: { readOnly: false },
             },
             popper: {
               sx: popperStyles,

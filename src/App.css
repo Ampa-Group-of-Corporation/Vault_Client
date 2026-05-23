@@ -20,7 +20,7 @@ body {
 }
 :root {
   /* --font: "Garet", system-ui, sans-serif; */
-  --max-width: 1400px;
+  /* --max-width: 1400px; */
   --i-padding: 0.6rem;
   --o-padding: 1.6rem;
   --radius: 10px;

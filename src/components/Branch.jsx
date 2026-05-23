@@ -19,7 +19,7 @@ const Branch = () => {
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const gridRef = useRef();
   const getAllBranch = useSelector((state) =>
-    getResourceCode(state, "getAllBranches")
+    getResourceCode(state, "getAllBranches"),
   );
 
   const dispatch = useDispatch();
@@ -31,7 +31,7 @@ const Branch = () => {
   };
 
   const formatDate = (date) => {
-    if (!date) return "";
+    if (!date) return "-";
     return new Date(date).toLocaleDateString("en-US", {
       month: "2-digit",
       day: "2-digit",
@@ -48,14 +48,28 @@ const Branch = () => {
       id: 6,
       head: "createdAt",
       transform: (e) => {
-        return moment(e).format("DD-MM-YYYY");
+        const formatDated = (e) => {
+          if (e === null || e === undefined || e === "" || e === "-") {
+            return "-";
+          }
+          const date = moment(e, "MM-DD-YYYY");
+          return date.isValid() ? date.format("DD-MM-YYYY") : "-";
+        };
+        return formatDated(e);
       },
     },
     {
       id: 7,
       head: "updatedAt",
       transform: (e) => {
-        return moment(e).format("DD-MM-YYYY");
+        const formatDated = (e) => {
+          if (e === null || e === undefined || e === "" || e === "-") {
+            return "-";
+          }
+          const date = moment(e, "MM-DD-YYYY");
+          return date.isValid() ? date.format("DD-MM-YYYY") : "-";
+        };
+        return formatDated(e);
       },
     },
   ];
@@ -108,7 +122,7 @@ const Branch = () => {
       dispatch(
         fetchDynamicResource({
           resourceType: "getAllBranches",
-        })
+        }),
       );
     }
   }, [dispatch, getAllBranch]);
@@ -226,7 +240,7 @@ const Branch = () => {
             initialCurrentPage={currentPage}
             initialRowsPerPage={rowsPerPage}
           />
-          <ModalComponent
+          {/* <ModalComponent
             title={"Branch Details View"}
             open={selectedBranch}
             key={selectedBranch ? "open" : "closed"}
@@ -235,17 +249,17 @@ const Branch = () => {
             selectedData={selectedBranch}
             width={"500px"}
             height={selectedBranch ? "450px" : "0px"}
-          />
+          /> */}
         </Box>
         <ModalComponent
           title={
             modalType === "add"
               ? "Add New Branch"
               : modalType === "update"
-              ? "Update Branch"
-              : modalType === "delete"
-              ? "Delete Branch"
-              : ""
+                ? "Update Branch"
+                : modalType === "delete"
+                  ? "Delete Branch"
+                  : ""
           }
           open={modelCreation}
           key={modelCreation ? "open" : "closed"}
@@ -258,10 +272,10 @@ const Branch = () => {
             modalType === "add"
               ? "Add"
               : modalType === "update"
-              ? "Update"
-              : modalType === "delete"
-              ? "Delete"
-              : ""
+                ? "Update"
+                : modalType === "delete"
+                  ? "Delete"
+                  : ""
           }
         />
       </Card>

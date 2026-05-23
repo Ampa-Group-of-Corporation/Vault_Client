@@ -9,6 +9,7 @@ import Cookies from "universal-cookie";
 import local from "../utills/LocalDatabase";
 import { Support } from "@mui/icons-material";
 import AccountBoxIcon from "@mui/icons-material/AccountBox";
+import { GrDocumentCloud } from "react-icons/gr";
 
 const cookies = new Cookies();
 const role = cookies.get("emp_role");
@@ -22,11 +23,10 @@ const developmentRoute = [
       { id: 27, route: "/development/groups", text: "Groups" },
       { id: 28, route: "/development/application", text: "Application" },
       { id: 29, route: "/development/proposed", text: "Proposed" },
-      { id: 30, route: "/development/reports", text: "Reports" },
-      // { id: 31, route: "/development/SpinWheel", text: "Spin-Wheel" },
     ],
   },
 ];
+
 const collectionRoute = [
   {
     id: 46,
@@ -35,6 +35,8 @@ const collectionRoute = [
     submenu: [
       { id: 47, route: "/collection/dues", text: "Dues" },
       { id: 48, route: "/collection/paid", text: "Paid" },
+      { id: 49, route: "/collection/migrate", text: "Migrate Collection" },
+      { id: 50, route: "/collection/migratebrs", text: "Migrate BRS" },
     ],
   },
 ];
@@ -57,6 +59,7 @@ const suitRecoveryRoute = [
     submenu: [
       { id: 50, route: "/suit/recovery", text: "Suit & Recovery" },
       { id: 51, route: "/suit/removal", text: "Removal" },
+      { id: 72, route: "/suit/removal/payment", text: "Removal Payment" },
       { id: 71, route: "/individual/charge", text: "Charge" },
       { id: 72, route: "/individual/dividend", text: "Dividend" },
     ],
@@ -84,6 +87,7 @@ const auctionRoute = [
     submenu: [
       { id: 59, route: "/auction/future", text: "Future" },
       { id: 60, route: "/auction/completed", text: "Completed" },
+      { id: 60, route: "/auction/migrate", text: "Migrate Auction" },
     ],
   },
 ];
@@ -101,6 +105,7 @@ const hrRoute = [
     ],
   },
 ];
+
 const paymentRoute = [
   {
     id: 65,
@@ -111,6 +116,7 @@ const paymentRoute = [
       { id: 67, route: "/payment/paid", text: "Paid" },
       { id: 68, route: "/payment/surety", text: "Surety" },
       { id: 68, route: "/payment/paymentcharge", text: "Payment Charge" },
+      { id: 68, route: "/payment/migrate", text: "Migrate Payment" },
     ],
   },
 ];
@@ -124,8 +130,6 @@ const adminRoute = [
       { id: 8, route: "/development/groups", text: "Groups" },
       { id: 9, route: "/development/application", text: "Application" },
       { id: 10, route: "/development/proposed", text: "Proposed" },
-      { id: 11, route: "/development/reports", text: "Reports" },
-      // { id: 12, route: "/development/branch", text: "Branch" },
     ],
   },
 ];
@@ -150,6 +154,11 @@ const filterRoutesByRole = (role, roleMap) => {
 //   return matchedRoutes;
 // };
 
+const collectionPaymentRoute = paymentRoute.map((menu) => ({
+  ...menu,
+  submenu: menu.submenu.filter((sub) => sub.route === "/payment/dues"),
+}));
+
 const roleToRouteMap = {
   development: {
     roles: local.development,
@@ -167,7 +176,8 @@ const roleToRouteMap = {
     routes: [
       ...developmentRoute,
       ...collectionRoute,
-      ...paymentRoute,
+      ...collectionPaymentRoute,
+      ...suitRecoveryRoute,
       // ...individualRoute
     ],
   },
@@ -192,11 +202,19 @@ const roleToRouteMap = {
   },
   hrRoute: {
     roles: local.humanResource,
-    routes: [...hrRoute, ...bankingRoute],
+    routes: [...hrRoute, ...bankingRoute, ...adminRoute],
   },
   adminRoute: {
     roles: local.adminResource,
-    routes: [...adminRoute, ...hrRoute],
+    routes: [
+      ...developmentRoute,
+      ...collectionRoute,
+      ...suitRecoveryRoute,
+      ...auctionRoute,
+      ...bankingRoute,
+      ...paymentRoute,
+      ...hrRoute,
+    ],
   },
   // individualRoute: { roles: local.individual, routes: [...individualRoute] },
   paymentRoute: {
@@ -204,7 +222,9 @@ const roleToRouteMap = {
     routes: [
       ...paymentRoute,
       ...developmentRoute,
-      // ...individualRoute
+      ...suitRecoveryRoute,
+      ...collectionRoute,
+      ...auctionRoute
     ],
   },
   accountsRoute: { roles: local.accounts, routes: [] },
@@ -230,6 +250,12 @@ export const navItems = [
   },
   {
     id: 3,
+    route: "/reports",
+    name: "Reports",
+    icon: <GrDocumentCloud />,
+  },
+  {
+    id: 4,
     route: "/ceo",
     name: "CEO Dashboard",
     icon: <MdAccountTree />,
@@ -245,14 +271,21 @@ export const navItems = [
     ],
   },
   {
-    id: 4,
+    id: 5,
     route: "/account",
     name: "Accounts",
     icon: <AccountBoxIcon />,
     submenu: [
       { id: 16, route: "/account/headers", text: "Headers" },
       { id: 17, route: "/account/transaction", text: "Transactions" },
+      { id: 18, route: "/account/foremanprofit", text: "Foreman Profit" },
     ],
+  },
+  {
+    id: 5,
+    route: "/reports",
+    name: "Reports",
+    icon: <GrDocumentCloud />,
   },
   // {
   //   id: 5,
@@ -260,10 +293,10 @@ export const navItems = [
   //   name: "Banking",
   //   icon: <AccountBalanceIcon />,
   // },
-  {
-    id: 6,
-    route: "/technical",
-    name: "Technical Support",
-    icon: <Support />,
-  },
+  // {
+  //   id: 6,
+  //   route: "/technical",
+  //   name: "Technical Support",
+  //   icon: <Support />,
+  // },
 ];

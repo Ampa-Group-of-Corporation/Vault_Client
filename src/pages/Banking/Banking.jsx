@@ -15,6 +15,7 @@ import Helpers from "../../utills/Helpers";
 import DropDown from "../../components/DropDown";
 import Cookies from "universal-cookie";
 import LocalDatabase from "../../utills/LocalDatabase";
+
 const duesHeading = [
   {
     id: 1,
@@ -68,12 +69,12 @@ const duesHeading = [
 const bankList = [
   { id: 1, name: "CUB Bank" },
   { id: 2, name: "The Karur Vysya Bank" },
+  { id: 3, name: "Axis Bank" },
 ];
 
 const interestList = [
   { id: 1, name: "Monthly" },
-  { id: 2, name: "Not Enough Money" },
-  { id: 3, name: "Quartyearly" },
+  { id: 3, name: "Quarterly" },
   { id: 4, name: "Halfyearly" },
   { id: 5, name: "Yearly" },
 ];
@@ -87,11 +88,23 @@ const approvedStatus = [
 const checkqueList = [
   {
     id: 1,
-    name: "Mayiladuthurai - KVB, A/c No: 1232115000004112",
+    name: "Mayiladuthurai - KVB Ltd, A/c No: 1232115000004112",
   },
   {
     id: 2,
-    name: "Chennai T.Nagar - KVB, A/c No: 1232115000016669",
+    name: "T.Nagar, Chennai - KVB Ltd, A/c No: 1232115000016669",
+  },
+  {
+    id: 3,
+    name: "Mayiladuthurai - CUB Ltd, A/c No: 005109000047818",
+  },
+  {
+    id: 4,
+    name: "New colony, Chrompet - KVB Ltd, A/c No: 1873115000000848",
+  },
+  {
+    id: 5,
+    name: "Aminjikarai, Chennai - AXIS BANK Ltd, A/c No: 922020016497765",
   },
 ];
 
@@ -100,8 +113,8 @@ export default function Banking() {
   const [selectedRowData, setSelectedRowData] = useState(null);
   const cookies = new Cookies();
   const [currentPage, setCurrentPage] = useState(1);
-  const [currentRowPage, setCurrentRowPage] = useState(5);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [currentRowPage, setCurrentRowPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const loading = useSelector((state) => state.resource.loading);
   const getAllChit = useSelector((state) =>
     getResourceCode(state, "getAllChits"),

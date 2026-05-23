@@ -17,6 +17,7 @@ export function useGroupForm({ onClose, role, selectedData }) {
     duration_type: "",
     member: "",
     is_employee_chit: false,
+    admin_decision_date: "",
   };
   const [seriesCreation, setSeriesCreation] = useState(initialGroupDetails);
   const [errorValidation, setErrorValidation] = useState({});
@@ -57,8 +58,13 @@ export function useGroupForm({ onClose, role, selectedData }) {
 
     if (name === "monthly_due") {
       const amount = Number(seriesCreation.amount || convertAmount || 0);
+      if (!amount || amount <= 0) {
+        toast.info("First fill the amount");
+        return;
+      }
       const monthlyDue = Number(newValue);
       if (newValue && monthlyDue > amount) {
+        toast.warning("Monthly due cannot be greater than amount");
         return;
       }
     }
@@ -124,9 +130,13 @@ export function useGroupForm({ onClose, role, selectedData }) {
     }
 
     const updatedData = {
-      ...seriesCreation,
       chit_id: `MC${seriesCreation.chit_id}`.toUpperCase(),
       amount: convertAmount,
+      monthly_due: seriesCreation?.monthly_due,
+      branch: seriesCreation?.branch,
+      is_employee_chit: seriesCreation?.is_employee_chit,
+      member: seriesCreation?.member,
+      duration_type: seriesCreation?.duration_type,
       created_by: role,
       is_group_fee: true,
       is_transferfee: true,
@@ -142,14 +152,18 @@ export function useGroupForm({ onClose, role, selectedData }) {
       setErrorValidation(combinedErrors);
       return;
     }
+    const payload = {
+      ...updatedData,
+      amount: Number(convertAmount),
+      monthly_due: Number(seriesCreation?.monthly_due),
+    };
     try {
       const response = await dispatch(
         createDynamicResource({
           resourceType: "createGroup",
-          data: updatedData,
-        })
+          data: payload,
+        }),
       );
-
       if (response?.payload.data.status === 200) {
         setSeriesCreation({
           chit_id: "",
@@ -166,7 +180,7 @@ export function useGroupForm({ onClose, role, selectedData }) {
       } else {
         console.error(
           "Error submitting form:",
-          response?.message || "Unknown error"
+          response?.message || "Unknown error",
         );
       }
     } catch (error) {
@@ -174,6 +188,9 @@ export function useGroupForm({ onClose, role, selectedData }) {
     }
   };
   const handleAdminDecision = async (isApproved) => {
+    const payload = {
+      is_admin_decision: isApproved,
+    };
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -181,10 +198,8 @@ export function useGroupForm({ onClose, role, selectedData }) {
           params: {
             group_id: selectedData?.group_id,
           },
-          data: {
-            is_admin_decision: isApproved, 
-          },
-        })
+          data: payload,
+        }),
       ).unwrap();
       if (response?.data?.status === 200) {
         await dispatch(fetchDynamicResource({ resourceType: "getGroups" }));
@@ -192,16 +207,17 @@ export function useGroupForm({ onClose, role, selectedData }) {
       } else {
         console.error(
           `Failed to ${isApproved ? "approve" : "reject"} admin:`,
-          response?.message || "Unknown error"
+          response?.message || "Unknown error",
         );
       }
     } catch (error) {
       console.error(
         `Error while ${isApproved ? "approving" : "rejecting"} admin:`,
-        error
+        error,
       );
     }
   };
+
   const handleClearForm = () => {
     setSeriesCreation(initialGroupDetails);
     setConvertAmount("");

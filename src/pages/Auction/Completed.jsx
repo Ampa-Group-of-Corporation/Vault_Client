@@ -16,17 +16,23 @@ import { IoIosArrowBack } from "react-icons/io";
 import Helpers from "../../utills/Helpers";
 import TouchButton from "../../components/Buttons/TouchButton";
 import TooltipHover from "../../utills/Tooltip";
+import { useSelector } from "react-redux";
+import { getResourceCode } from "../../redux/resourceSlice";
 
 const Completed = () => {
   const [allAuctions, setAllAuctions] = useState([]);
   const [chits, setChits] = useState([]);
   const [selectedAuctionWinner, setSelectedAuctionWinner] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const [currentRowPage, setCurrentRowPage] = useState(5);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [currentRowPage, setCurrentRowPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const [winnerDetails, setWinnerdetails] = useState([]);
+  const [specialMember, setSpecialMember] = useState([]);
   const [getAllParticipants, setGetAllParticipants] = useState([]);
   const [rejectedParticipants, setRejectedParticipants] = useState([]);
+  const getAllGroups = useSelector((state) =>
+    getResourceCode(state, "getGroups"),
+  );
   const gridRef = React.useRef();
 
   const getAllChits = async () => {
@@ -46,7 +52,7 @@ const Completed = () => {
   const getAllAuctions = async () => {
     try {
       const response = await instance.get(
-        `getAllAuctions?is_completed=true&limit=1000`
+        `getAllAuctions?is_completed=true&limit=1000`,
       );
       if (response.status === 200) {
         setAllAuctions(response.data.data);
@@ -69,6 +75,10 @@ const Completed = () => {
     chit_id: "",
     auction_no: "",
   });
+  const [loading, setLoading] = useState(false);
+  const [dropDownValue, setDropDownValue] = useState("");
+  const [hoverIndex, setHoverIndex] = useState(null);
+
   const getSelectedAuctionDetails = async (data) => {
     const { chit_id, auction_no } = data;
     setSelectedAuctionDetails({ chit_id, auction_no });
@@ -81,7 +91,7 @@ const Completed = () => {
         ins_no: data.auction_no,
       });
       const response = await instance.get(
-        `getSelectedAuction?auction_no=${data.auction_no}&chit_id=${data.chit_id}`
+        `getSelectedAuction?auction_no=${data.auction_no}&chit_id=${data.chit_id}`,
       );
       if (response.status === 200) {
         // setSelectedAuction(response.data);
@@ -97,7 +107,7 @@ const Completed = () => {
     const { chit_id, auction_no, ins_no } = selectedAuctionPayload;
     try {
       const response = await instance.get(
-        `fetchRejectedAuctionApplications?chit_id=${chit_id}&ins_no=${ins_no}&auction_no=${auction_no}`
+        `fetchRejectedAuctionApplications?chit_id=${chit_id}&ins_no=${ins_no}&auction_no=${auction_no}`,
       );
       if (response.status === 200) {
         setRejectedParticipants(response.data);
@@ -108,34 +118,50 @@ const Completed = () => {
     }
   };
   const getAllParticipantDetails = async () => {
+    setLoading(true);
     try {
       const response = await instance.get(
-        `getAllParticipants?chit_id=${selectedAuctionWinner?.chit_id}&auction_no=${selectedAuctionWinner?.auction_no}`
+        `getAllParticipants?chit_id=${selectedAuctionWinner?.chit_id}&auction_no=${selectedAuctionWinner?.auction_no}`,
       );
       if (response.status === 200) {
         setGetAllParticipants(response?.data);
         // setselectedBidAmount(response?.data);
+        setLoading(false);
       }
     } catch (error) {
       console.log("error while fetching data--==>", error);
     }
   };
   const getAuctionWinnersDetail = async () => {
+    setLoading(true);
     try {
       const response = await instance.get(
-        `getAuctionWinner?chit_id=${selectedAuctionDetails?.chit_id}&auction_no=${selectedAuctionDetails?.auction_no}`
+        `getAuctionWinner?chit_id=${selectedAuctionDetails?.chit_id}&auction_no=${selectedAuctionDetails?.auction_no}`,
       );
       if (response.status === 200) {
         setWinnerdetails(response.data);
+        setLoading(false);
       }
     } catch (error) {
       console.log("error while fecthing winner detail..");
     }
   };
 
-  const [loading, setLoading] = useState(false);
-  const [dropDownValue, setDropDownValue] = useState("");
-  const [hoverIndex, setHoverIndex] = useState(null);
+  const getSpecialMemberList = async () => {
+    setLoading(true);
+    try {
+      const response = await instance.get(
+        `specialAuctionRequestList?chit_id=${selectedAuctionDetails?.chit_id}&auction_no=${selectedAuctionDetails?.auction_no}`,
+      );
+      if (response?.data?.data && response?.data?.data?.length > 0) {
+        setSpecialMember(response?.data?.data);
+      }
+    } catch (error) {
+      console.log("error while fecthing winner detail..");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const filteredData = allAuctions.filter((e) => {
     const test = dropDownValue
@@ -231,20 +257,6 @@ const Completed = () => {
       ),
       name: "auction_basic_details",
     },
-     {
-      icon: (
-        <TooltipHover
-          title={"Auction Intimation Details"}
-          icon={
-            <MdAttachEmail
-              size={hoverIndex === 0 ? 25 : 20}
-              color="rgb(228, 187, 109)"
-            />
-          }
-        />
-      ),
-      name: "auction_intimation_details",
-    },
     ...(selectedAuctionWinner?.auction_no !== 1
       ? [
           {
@@ -295,7 +307,7 @@ const Completed = () => {
           {
             icon: (
               <TooltipHover
-                title={"Special Member Permissions"}
+                title={"Special Member List"}
                 icon={
                   <MdFamilyRestroom
                     size={hoverIndex === 4 ? 25 : 20}
@@ -304,10 +316,26 @@ const Completed = () => {
                 }
               />
             ),
-            name: "special_member_permissions",
+            name: "special_member_list",
+            transform: () => getSpecialMemberList(),
           },
         ]
-      : []),
+      : [
+          {
+            icon: (
+              <TooltipHover
+                title={"Auction Intimation Details"}
+                icon={
+                  <MdAttachEmail
+                    size={hoverIndex === 0 ? 25 : 20}
+                    color="rgb(228, 187, 109)"
+                  />
+                }
+              />
+            ),
+            name: "auction_intimation_details",
+          },
+        ]),
   ];
 
   const reset = () => {
@@ -316,43 +344,27 @@ const Completed = () => {
   const allAuctionsHeading = [
     {
       id: 1,
-      head: "_id",
-      change: (e) => "S.No",
+      head: "reject_id",
     },
     { id: 2, head: "applicant_id" },
     { id: 3, head: "chit_id" },
-    // { id: 4, head: "auction_no" },
-    { id: 4, head: "full_name" },
-    // { id: 6, head: "bid_amount" },
-
+    { id: 4, head: "lot_no" },
+    { id: 5, head: "full_name" },
     {
-      id: 5,
-      // head: "comment",
-      head: "installment_dues",
-      change: (e) => "status",
-      transform: (e) =>
-        e?.length > 0 ? Helpers.toCapitalize(e[0].ins_paid) : "Pending",
-      // transform: (e) => (e ? Helpers.toCapitalize(e) : "-"),
+      id: 6,
+      head: "reject_reason",
     },
-    // { id: 6, head: "ins_paid",change:(e)=>"status" },
   ];
   const auctionsParticipantHeading = [
     {
       id: 1,
-      head: "_id",
-      change: (e) => "S.No",
+      head: "participant_id",
     },
     { id: 2, head: "lot_no" },
     { id: 3, head: "chit_id" },
     { id: 4, head: "branch" },
     { id: 5, head: "auction_no" },
     { id: 6, head: "full_name" },
-    // {
-    //   id: 6,
-    //   head: "ins_paid",
-    //   change: (e) => "Eligibility",
-    //   transform: (e) => (e ? Helpers.toCapitalize(e) : "-"),
-    // },
     { id: 7, head: "bid_amount" },
   ];
   const winner_heading = [
@@ -364,6 +376,28 @@ const Completed = () => {
     { id: 5, head: "total_dividend" },
     { id: 6, head: "winner_status" },
   ];
+  const specialMemberHeading = [
+    {
+      id: 1,
+      head: "id",
+      transform: (_, i) => {
+        return i + 1;
+      },
+    },
+    { id: 2, head: "chit_id" },
+    { id: 3, head: "lot_no" },
+    {
+      id: 4,
+      head: "ApplicationModal",
+      transform: (e) => {
+        return e ? e.full_name : "-";
+      },
+      change: () => "Full Name",
+    },
+    { id: 6, head: "auction_no" },
+    { id: 5, head: "applicant_id" },
+    { id: 7, head: "auction_message" },
+  ];
 
   const groupedValues = {
     participants: [...getAllParticipants],
@@ -372,6 +406,8 @@ const Completed = () => {
     participants_heading: [...auctionsParticipantHeading],
     winner_heading: [...winner_heading],
     winner: [...winnerDetails],
+    special_member_heading: [specialMemberHeading],
+    special_members: [...specialMember],
   };
 
   return (
