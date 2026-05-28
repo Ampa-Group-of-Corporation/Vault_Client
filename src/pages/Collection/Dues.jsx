@@ -118,6 +118,8 @@ export default function Dues() {
     const chitId = e.target.value;
     setFilterState((prevState) => ({
       ...prevState,
+      searchFilter: "",
+      branchFilter: "",
       filteredall: chitId,
     }));
   };
@@ -340,7 +342,7 @@ export default function Dues() {
       </div>
     ),
     transform: (value, index) => {
-      const serialNo = (currentPage - 1) * currentRowPage + index + 1;
+      const serialNo = (currentPage - 1) * rowsPerPage + index + 1;
       return (
         <div
           onClick={(event) => event.stopPropagation()}
@@ -364,7 +366,7 @@ export default function Dues() {
       head: "updatedAt",
       change: () => "S.No",
       transform: (value, index) => {
-        const serialNo = (currentPage - 1) * currentRowPage + index + 1;
+        const serialNo = (currentPage - 1) * rowsPerPage + index + 1;
         return (
           <div onClick={(event) => event.stopPropagation()}>
             <span>{serialNo}</span>
@@ -373,13 +375,14 @@ export default function Dues() {
       },
     },
   ];
+
   const latestGroupedCheque = [
     {
       id: 1,
       head: "date",
       change: () => "S.No",
       transform: (value, index) => {
-        const serialNo = (currentPage - 1) * currentRowPage + index + 1;
+        const serialNo = (currentPage - 1) * rowsPerPage + index + 1;
         return (
           <div onClick={(event) => event.stopPropagation()}>
             <span>{serialNo}</span>
@@ -665,9 +668,13 @@ export default function Dues() {
       case 0:
         return filterBySearch(basePaidinstallments); // All
       case 1:
-        return filterBySearch(basePaidinstallments?.filter((item) => item.ins_no === 0)); //Application Transfer
+        return filterBySearch(
+          basePaidinstallments?.filter((item) => item.ins_no === 0),
+        ); //Application Transfer
       case 2:
-        return filterBySearch(basePaidinstallments?.filter((item) => item.ins_no !== 0)); // Subscription
+        return filterBySearch(
+          basePaidinstallments?.filter((item) => item.ins_no !== 0),
+        ); // Subscription
       case 3:
         return filterBySearch([...incidentalData, ...advocateData]);
       case 4:
@@ -819,7 +826,9 @@ export default function Dues() {
           "Application Transfered",
           "Application Rejected",
           "Application Reconsider",
-        ].includes(item.app_status)
+          "Application Created",
+        ].includes(item.app_status) &&
+        item.lot_no !== "MFC-00"
       );
     })
     ?.map((item, index) => ({
@@ -884,18 +893,6 @@ export default function Dues() {
                       />
                     </Grid>
                   )}
-                  {[0, 1, 2, 6].includes(selected) && (
-                    <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                      <DropDown
-                        isLabel
-                        label="Branch"
-                        isSearch
-                        data={branchList}
-                        value={filterState.branchFilter}
-                        onChange={handleBranch}
-                      />
-                    </Grid>
-                  )}
                   {selected !== 6 && (
                     <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
                       <DropDown
@@ -906,6 +903,18 @@ export default function Dues() {
                         placeholder="Search Lot No"
                         value={filterState.searchFilter.toUpperCase()}
                         onChange={handleSearch}
+                      />
+                    </Grid>
+                  )}
+                  {[0, 1, 2, 6].includes(selected) && (
+                    <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                      <DropDown
+                        isLabel
+                        label="Branch"
+                        isSearch
+                        data={branchList}
+                        value={filterState.branchFilter}
+                        onChange={handleBranch}
                       />
                     </Grid>
                   )}
@@ -991,6 +1000,12 @@ export default function Dues() {
                   })}
                   {...(![0, 1, 2].includes(selected) && {
                     isPagination: false,
+                    getTotalPage: handleCurrentPage,
+                    getTotalRowPage: handleCurrentRowPage,
+                    onPageChange: handlePageChange,
+                    onRowsPerPageChange: handleRowsPerPageChange,
+                    initialCurrentPage: currentPage,
+                    initialRowsPerPage: rowsPerPage,
                   })}
                 />
               </Box>

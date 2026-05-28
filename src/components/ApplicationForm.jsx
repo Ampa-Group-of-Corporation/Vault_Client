@@ -535,10 +535,7 @@ const ApplicationForm = ({
 
   const [finalPaymentSurety, setFinalPaymentSurety] = useState(DEFAULTSURETY);
 
-  const initialDocuments = [
-    "Aadhar Card*",
-    "Signature Img*",
-  ];
+  const initialDocuments = ["Aadhar Card*", "Signature Img*"];
   const [selectedDocuments, setSelectedDocuments] = useState(initialDocuments);
   const initialFormData = {
     chitId: "",
@@ -2786,6 +2783,19 @@ const ApplicationForm = ({
           data: payload,
         }),
       ).unwrap();
+      if (response?.data?.data?.receipt_no) {
+        onPrint(response?.data?.data, {
+          amount_type:
+            response?.data?.data?.installments?.[0]?.amount_type ||
+            response?.data?.data?.partial_payment?.[0]?.amount_type,
+          type: "upload_installment",
+          collect: true,
+          roc_no: rocNo.roc_no,
+          branch: rocNo.branch,
+          receipt_no: response?.data?.data?.receipt_no,
+          is_partial: Boolean(response?.data?.data?.partial_payment),
+        });
+      }
       if (response?.data?.status === 200) {
         setShowForm(false);
         await onSaveSuccess?.();
@@ -3926,7 +3936,7 @@ const ApplicationForm = ({
       }),
       ...((editApplication.surety_type === "others" ||
         selectedSurity === "others") && {
-        // surety_attachment: editApplication.surety_attachment,
+        surety_attachment: editApplication.surety_attachment,
         other_surety_type: editApplication.other_surety_type,
       }),
     };
@@ -17460,8 +17470,8 @@ const ApplicationForm = ({
                               onFileChange={handleFileChange}
                               data={editApplication}
                               formType={"editDetails"}
-                              // errorText={errorValidation.surety_attachment}
-                              // errorTextColor={"#f3de05"}
+                              errorText={errorValidation.surety_attachment}
+                              errorTextColor={"#f3de05"}
                             />
                           </Grid>
                         )}

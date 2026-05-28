@@ -99,7 +99,7 @@ export default function PaymentInstallment() {
         applicant_id: item.applicant_id || "",
         cheque_issued_date: item.cheque_issued_date || "",
         withdrawan_date: item.withdrawan_date || "",
-        paying_amount:item.paying_amount || ""
+        paying_amount:item.paying_amount
       }));
 
       setRows(mapped);
@@ -131,7 +131,7 @@ export default function PaymentInstallment() {
         lot_no: item.lot_no,
         full_name: item.full_name || "",
         applicant_id: item.applicant_id || "",
-        paying_amount: Number(item.paying_amount) || "",
+        paying_amount: Number(item.paying_amount),
         cheque_issued_date: item.cheque_issued_date || "",
         withdrawan_date: item.withdrawan_date || "",
       }));

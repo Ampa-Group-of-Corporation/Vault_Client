@@ -46,7 +46,7 @@ const TableComponent = ({
   getTotalPage = null,
   getTotalRowPage = null,
   initialCurrentPage = 1,
-  initialRowsPerPage = 5,
+  initialRowsPerPage = 10,
   onPageChange: externalPageChange,
   onRowsPerPageChange: externalRowsPerPageChange,
   isPagination = false, // toggle between the two modes
