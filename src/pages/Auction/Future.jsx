@@ -1,5 +1,5 @@
 import { Box, Button, Card, Grid, Typography } from "@mui/material";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import DropDown from "../../components/DropDown";
 import InputComponent from "../../components/InputComponent";
 import { background_color, font1, font2 } from "../../utills/style";
@@ -55,10 +55,9 @@ const Future = () => {
   const [selectedAuction, setSelectedAuction] = useState(false);
   const [allAuctions, setAllAuctions] = useState([]);
   const [getAllParticipants, setGetAllParticipants] = useState();
-
-  const getAllChits = useSelector(
-    (state) => getResourceCode(state, "getAllChits"),
-    //  state.resource.globalStore.getAllChits
+  const [totalPages, setTotalPages] = useState(1);
+  const getAllChits = useSelector((state) =>
+    getResourceCode(state, "getAllChits"),
   );
   const [selectedRowData, setSelectedRowData] = useState([]);
   const dispatch = useDispatch();
@@ -75,6 +74,7 @@ const Future = () => {
   const [spinnerList, setSpinnerList] = useState([]);
   const [openSpinnerModal, setOpenSpinnerModal] = useState(false);
   const [todayAuctions, setTodayAuctions] = useState([]);
+  const [isTodayAuction, setIsTodayAuction] = useState(false);
   const [loading, setLoading] = useState(false);
   const loadingRedux = useSelector((state) => state.resource.loading);
   const groups = useSelector((state) => getResourceCode(state, "getGroups"));
@@ -316,8 +316,6 @@ const Future = () => {
           ? true
           : false,
     };
-
-    console.log("payload***", payload);
 
     try {
       const response = await dispatch(
@@ -698,27 +696,110 @@ const Future = () => {
     }
   };
 
-  const getAllAuctions = async () => {
+  // const getAllAuctions = async () => {
+  //   try {
+  //     const response = await dispatch(
+  //       fetchDynamicResource({
+  //         resourceType: `getAllAuctions?is_completed=false&limit=1000000`,
+  //       }),
+  //     );
+  //     const auctions = response?.payload?.data?.data || [];
+  //     if (auctions.length > 0) {
+  //       setAllAuctions(auctions);
+  //     }
+  //   } catch (error) {
+  //     toast.error("something went to wrong!");
+  //   }
+  // };
+
+  const getAllAuctions = async (page, limit) => {
     try {
+      const chitNo = dropDownValue;
+      const query = new URLSearchParams();
+      query.append("page", page);
+      query.append("limit", limit);
+      if (chitNo) query.append("chit_id", chitNo);
+
       const response = await dispatch(
         fetchDynamicResource({
-          resourceType: `getAllAuctions?is_completed=false&limit=1000000`,
+          resourceType: `getAllAuctions?is_completed=false&${query.toString()}`,
         }),
       );
-      const auctions = response?.payload?.data?.data || [];
-      if (auctions.length > 0) {
-        setAllAuctions(auctions);
-      }
+      const data = response?.payload?.data?.data;
+      setAllAuctions(data);
+      setTotalPages(response?.payload?.data?.totalPages ?? 0);
     } catch (error) {
-      toast.error("something went to wrong!");
+      console.error("Error fetching data:", error);
     }
   };
+
+  const todayAuctionDetails = async (page, limit) => {
+    const text = "Ready to Start".split(" ").join("_");
+    try {
+      const chitNo = dropDownValue;
+      const query = new URLSearchParams();
+      query.append("page", page);
+      query.append("limit", limit);
+      if (chitNo) query.append("chit_id", chitNo);
+      const response = await dispatch(
+        fetchDynamicResource({
+          resourceType: `getAllAuctions?auction_status=${text}&${query.toString()}`,
+        }),
+      );
+
+      const data = Array.isArray(response?.payload?.data?.data)
+        ? response.payload.data.data
+        : [];
+
+      // setAllAuctions(data);
+      if (data.length === 0) {
+        toast.error("No auctions available for today.");
+        setIsTodayAuction(false);
+        await getAllAuctions(page, limit);
+      } else {
+        setTodayAuctions(data);
+        setIsTodayAuction(true);
+        setTotalPages(response?.payload?.data?.totalPages || 0);
+      }
+    } catch (error) {
+      console.error("Error fetching today auctions:", error);
+    } finally {
+      setIsTodayAuction(false);
+    }
+  };
+
+  const handleRowsPerPage = (event) => {
+    const newLimit = Number(event.target.value);
+    setRowsPerPage(newLimit);
+    setCurrentPage(1);
+  };
+
+  const onPageChange = (newPage) => {
+    setCurrentPage(newPage);
+  };
+
+  const prevFetchKey = useRef(null);
+
+  useEffect(() => {
+    const fetchKey = JSON.stringify({
+      page: currentPage,
+      limit: rowsPerPage,
+      chitNo: dropDownValue,
+    });
+
+    if (fetchKey === prevFetchKey.current) return;
+    prevFetchKey.current = fetchKey;
+    if (isTodayAuction) {
+      todayAuctionDetails(currentPage, rowsPerPage);
+    } else {
+      getAllAuctions(currentPage, rowsPerPage);
+    }
+  }, [currentPage, rowsPerPage, dropDownValue, isTodayAuction]);
 
   useEffect(() => {
     if (!getAllChits) {
       dispatch(fetchDynamicResource({ resourceType: "getAllChits" }));
     }
-    getAllAuctions();
   }, [dispatch, getAllChits]);
 
   useEffect(() => {
@@ -973,6 +1054,7 @@ const Future = () => {
   };
 
   const createAuctionWinner = async (data, props) => {
+    if (role === "Senior Manager-Auction") return;
     const { winner_ss_url, ...rest } = data;
     const activeWinner = props === "SPINNER_BASED" ? rest?.winner : data;
 
@@ -982,7 +1064,7 @@ const Future = () => {
     }
 
     const calCompanyCommission = Math.round(
-      Number((activeWinner?.amount * 5) / 100),
+      Number(activeWinner?.min_bid_amount),
     );
 
     const installmentRes = auctionInstallmentSummary?.filter(
@@ -1049,10 +1131,6 @@ const Future = () => {
 
       if (response.status === 200) {
         setBidAmounts(initailBids);
-        getAllAuctions();
-        setTimeout(() => {
-          getAllAuctions();
-        }, 500);
 
         AuctionWinner.forEach((e) => {
           if (e.is_winner) {
@@ -1167,9 +1245,7 @@ const Future = () => {
       updateDataBit: filteredGetallParticipants,
     };
 
-    const calCompanyCommission = Math.round(
-      Number((winner?.winner_details?.amount * 5) / 100),
-    );
+    const calCompanyCommission = Math.round(Number(minAmt));
 
     const installmentRes = auctionInstallmentSummary?.filter(
       (r) => r?.applicant_id === winner?.winner_details?.applicant_id,
@@ -1216,13 +1292,8 @@ const Future = () => {
           successMessage: "Bid Amount Updated Successfully!",
         }),
       );
-
-      const responseData = response?.payload?.data?.config?.data;
-      const AuctionWinner = JSON.parse(responseData)?.participant_details;
-
       if (response?.payload?.data?.status === 200) {
         const winnerDetails = await getAuctionWinnersDetail();
-        await getAllAuctions();
 
         if (role === "Senior Manager-Auction") {
           toast.success(
@@ -1258,7 +1329,7 @@ const Future = () => {
             formData,
             { headers: { "Content-Type": "multipart/form-data" } },
           );
-
+          console.log(response1, "response1=-=-");
           if (response1.status === 200) {
             await triggerFlash();
             toast.success("Screenshot uploaded successfully");
@@ -1266,6 +1337,8 @@ const Future = () => {
             setTimeout(() => {
               setOpenSpinnerModal(false);
             }, 500);
+            setConfirmationModal(false);
+            setBidAmounts(initailBids);
           }
         }
         setConfirmationModal(false);
@@ -1291,7 +1364,9 @@ const Future = () => {
   const resetAuctionHall = () => {
     setTodayAuctions([]);
     setAuctionHall(false);
-    getAllAuctions();
+    setCurrentPage(1);
+    setRowsPerPage(10);
+    getAllAuctions(1, 10);
     setSelectedAuction(false);
     setFetchAuctionParticipant([]);
     setStyle({});
@@ -1308,6 +1383,7 @@ const Future = () => {
     setAuctionInstallmentSummary([]);
     setSelectedRowData([]);
     setDisSelect(true);
+    setIsTodayAuction(false);
   };
 
   const getAllParticipantDetails = async (data = {}) => {
@@ -1662,9 +1738,7 @@ const Future = () => {
         payload,
       );
       if (response.status === 200) {
-        // setOpenWinner(false);
         getAuctionWinnersDetail();
-        getAllAuctions();
         setOpenWinner(false);
         if (
           role === "Senior Manager-Auction" &&
@@ -1702,27 +1776,29 @@ const Future = () => {
     }
   }, [winnerStatus]);
 
-  const todayAuctionDetails = async () => {
-    const text = "Ready to Start".split(" ").join("_");
-    try {
-      const response = await dispatch(
-        fetchDynamicResource({
-          resourceType: `getAllAuctions?auction_status=${text}&limit=1000000`,
-        }),
-      );
-      const auctions = response?.payload?.data?.data || [];
-      if (auctions.length === 0) {
-        toast.error("No auctions available for today.");
-      } else {
-        setTodayAuctions(auctions);
-      }
-    } catch (error) {
-      console.log(
-        "Error while fetching auction based on query parameters",
-        error,
-      );
-    }
-  };
+  // const todayAuctionDetails = async () => {
+  //   const text = "Ready to Start".split(" ").join("_");
+  //   try {
+  //     const response = await dispatch(
+  //       fetchDynamicResource({
+  //         resourceType: `getAllAuctions?auction_status=${text}&limit=1000000`,
+  //       }),
+  //     );
+  //     const auctions = response?.payload?.data?.data || [];
+  // if (auctions.length === 0) {
+  //   toast.error("No auctions available for today.");
+  //    setIsTodayAuction(false)
+  // } else {
+  //   setTodayAuctions(auctions);
+  //   setIsTodayAuction(true)
+  // }
+  //   } catch (error) {
+  //     console.log(
+  //       "Error while fetching auction based on query parameters",
+  //       error,
+  //     );
+  //   }
+  // };
 
   const handleRejectionLen = () => {
     if (selectedRowData.length === 0) {
@@ -1870,6 +1946,14 @@ const Future = () => {
     setTest(false);
     setTodayParticipantPayload(false);
     setDisSelect(disableInitialData);
+  };
+
+  const handleResetDropdown = () => {
+    setDropDownValue("");
+    setCurrentPage(1);
+    setRowsPerPage(10);
+    getAllAuctions(1, 10);
+    setIsTodayAuction(false);
   };
 
   return (
@@ -2143,12 +2227,11 @@ const Future = () => {
               ]}
               modalForm
               groupedData={groupedValues}
-              updateApi={getAllAuctions}
               onSpecialPermissionSubmit={handleSpecialPermissionSubmit}
               isSpecialMember={specialAuctionRequests}
             />
           </>
-        ) : todayAuctions.length > 0 ? (
+        ) : isTodayAuction ? (
           <>
             <Box>
               <Button
@@ -2263,14 +2346,16 @@ const Future = () => {
                   <TouchButton
                     error
                     text={"Reset"}
-                    onClick={() => setDropDownValue("")}
+                    onClick={dropDownValue ? handleResetDropdown : () => {}}
                   />
                 </div>
                 <div style={{ paddingTop: "27px", paddingLeft: "12px" }}>
                   <TouchButton
                     success
                     variant="contained"
-                    onClick={todayAuctionDetails}
+                    onClick={() => {
+                      todayAuctionDetails(currentPage, rowsPerPage);
+                    }}
                     text={"Today Auctions"}
                   />
                 </div>
@@ -2284,12 +2369,19 @@ const Future = () => {
                 openModal
                 onClick={() => setState(true)}
                 selectedData={getSelectedAuctionDetails}
-                getTotalPage={handleCurrentPage}
-                getTotalRowPage={handleCurrentRowPage}
-                onPageChange={handlePageChange}
-                onRowsPerPageChange={handleRowsPerPageChange}
-                initialCurrentPage={currentPage}
-                initialRowsPerPage={rowsPerPage}
+                // getTotalPage={handleCurrentPage}
+                // getTotalRowPage={handleCurrentRowPage}
+                // onPageChange={handlePageChange}
+                // onRowsPerPageChange={handleRowsPerPageChange}
+                // initialCurrentPage={currentPage}
+                // initialRowsPerPage={rowsPerPage}
+                isPagination={true}
+                activePage={currentPage}
+                limit={rowsPerPage}
+                pageCount={totalPages}
+                handlePaginationPageChange={onPageChange}
+                handlePaginationRowsPerPageChange={handleRowsPerPage}
+                loading={loadingRedux}
               />
             </Box>
           </>
@@ -2443,7 +2535,11 @@ const Future = () => {
             <SpinWheel
               userList={spinnerList}
               closeModale={setOpenSpinnerModal}
-              onClick={createAuctionWinner}
+              onClick={
+                role === "Senior Manager-Auction"
+                  ? handleUpdateWinnnerDetails
+                  : createAuctionWinner
+              }
               onClose={() => setOpenSpinnerModal(false)}
               selectedData={[
                 selectedAuction,
@@ -2494,7 +2590,7 @@ const Future = () => {
         onClose={() => setConfirmationModal(false)}
         selectedProp="confirmation_modal"
         onSubmit={
-          isAuctionWinner && role === "Senior Manager-Auction"
+          role === "Senior Manager-Auction"
             ? handleUpdateWinnnerDetails
             : createWinnerAuction
         }

@@ -3936,7 +3936,7 @@ const ApplicationForm = ({
       }),
       ...((editApplication.surety_type === "others" ||
         selectedSurity === "others") && {
-        surety_attachment: editApplication.surety_attachment,
+        // surety_attachment: editApplication.surety_attachment,
         other_surety_type: editApplication.other_surety_type,
       }),
     };
@@ -5020,7 +5020,12 @@ const ApplicationForm = ({
   };
 
   const handleCommencement = (date) => {
-    if (role === "Admin") return;
+    if (
+      !["General Manager-Development", "Senior Manager-Development"].includes(
+        role,
+      )
+    )
+      return;
     const { value } = date?.target;
 
     if (!value) {
@@ -5936,15 +5941,15 @@ const ApplicationForm = ({
           data: payload,
         }),
       );
-      if (response?.payload?.data?.status === 200) {
-        if (response?.payload?.data?.status === 200) {
-          await updateApi();
-          setTimeout(async () => {
-            await updateApi();
-            goBackToTable();
-          }, 500);
-        }
-      }
+      // if (response?.payload?.data?.status === 200) {
+      //   if (response?.payload?.data?.status === 200) {
+      //     await updateApi();
+      //     setTimeout(async () => {
+      //       await updateApi();
+      //       goBackToTable();
+      //     }, 500);
+      //   }
+      // }
     } catch (error) {
       console.log("error while updating auctiondate :", error.message);
     }
@@ -8831,7 +8836,7 @@ const ApplicationForm = ({
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
                       isLabel
-                      label={"GST"}
+                      label={"GST(-)"}
                       value={Helpers.priceFormate(
                         (Number(isWinner?.[0]?.company_commission) * 18) / 100,
                       )}
@@ -17470,8 +17475,8 @@ const ApplicationForm = ({
                               onFileChange={handleFileChange}
                               data={editApplication}
                               formType={"editDetails"}
-                              errorText={errorValidation.surety_attachment}
-                              errorTextColor={"#f3de05"}
+                              // errorText={errorValidation.surety_attachment}
+                              // errorTextColor={"#f3de05"}
                             />
                           </Grid>
                         )}

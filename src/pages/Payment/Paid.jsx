@@ -114,25 +114,20 @@ export default function Paid() {
       ...txn,
 
       branch: winner?.application_details?.branch || "",
-
       due_date: auctionDate
         ? moment(auctionDate).add(30, "days").format("DD-MM-YYYY")
         : "",
-
       trans_date: txn?.trans_date
         ? moment(txn.trans_date).format("DD-MM-YYYY")
         : "",
-
       chit_id: winner?.chit_id || "",
       lot_no: winner?.lot_no || "",
       full_name: winner?.full_name || "",
       auction_no: winner?.auction_no || "",
-
       prize_amount: winner?.prize_amount || "",
       gst: gst,
     };
   });
-
   const paymentPaidHeading = [
     ...latestListHead,
     { id: 1, head: "trans_id", change: () => "Transaction ID" },

@@ -90,7 +90,7 @@ export function useBRSForm({
   const isPaymentRecipt = [
     "Incidental Charges",
     "Property Advocate Charges",
-  ].includes(selectedData?.charge_type)
+  ].includes(selectedData?.charge_type) || selectedData?.brs_id
     ? receipts
     : getLastReceipt;
 
