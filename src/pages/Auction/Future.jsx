@@ -32,7 +32,6 @@ import html2canvas from "html2canvas";
 import { useFlash } from "../../middleware/FlashContext";
 import Loader from "../../components/loader/Loader";
 import SpinWheel from "../../components/SpinWheel";
-import useValidation from "../../middleware/useValidation";
 import LocalDatabase from "../../utills/LocalDatabase";
 
 const auctionTab = [
@@ -121,9 +120,9 @@ const Future = () => {
   const [todayParticipantPayload, setTodayParticipantPayload] = useState(false);
   const [rejectedParticipants, setRejectedParticipants] = useState([]);
   const [winnerDetails, setWinnerdetails] = useState([]);
-  const [openDividendModal, setOpenDividendModal] = useState(false);
   const [state, setState] = useState(false);
   const [openWinner, setOpenWinner] = useState(false);
+  const [openDividendModal, setOpenDividendModal] = useState(false);
   const [removeConfirmation, setRemoveConfirmation] = useState(false);
   const [disSelect, setDisSelect] = useState(false);
   const { isFlashing, triggerFlash } = useFlash();
@@ -291,55 +290,6 @@ const Future = () => {
       setOpenDividendModal(true);
     }
   }, [winnerDetails]);
-
-  const handleProvideDividend = async () => {
-    const { winner_status, winner_id } = winnerDetails?.[0] || {};
-
-    const payload = {
-      applicant_id: winnerDetails?.[0]?.applicant_id,
-      full_name: winnerDetails?.[0]?.full_name,
-      chit_id: winnerDetails?.[0]?.chit_id,
-      lot_no: winnerDetails?.[0]?.lot_no,
-      role: role,
-      auction_id: selectedAuction?.auction_id,
-      auction_no: selectedAuction?.auction_no,
-      auction_status:
-        winnerStatus !== "auction_rejected" &&
-        role === "Senior Manager-Auction" &&
-        "Completed",
-      is_completed:
-        winnerStatus !== "auction_rejected" && role === "Senior Manager-Auction"
-          ? true
-          : false,
-      is_auction_final_approved:
-        winnerStatus !== "auction_rejected" && role === "Senior Manager-Auction"
-          ? true
-          : false,
-    };
-
-    try {
-      const response = await dispatch(
-        createDynamicResource({
-          resourceType: "provideDivident",
-          params: {
-            winner_status,
-            winner_id,
-          },
-          data: payload,
-        }),
-      );
-
-      if (response?.payload?.data?.status === 200) {
-        setOpenDividendModal(false);
-        // toast.success("Dividend Provided Successfully");
-        navigate("/auction/completed");
-      }
-    } catch (e) {
-      console.log(e, "error in final surety approve");
-    } finally {
-      setOpenDividendModal(false);
-    }
-  };
 
   const getSelectedTodayAuctionDetails = async (data) => {
     const { chit_id, auction_no } = data;
@@ -951,12 +901,14 @@ const Future = () => {
 
   const handleSpecialPermissionSubmit = async (formData) => {
     let errorMessage = "";
+
     const payload = {
       lot_no: formData.lot_no,
-      chit_id: formData.chit_id,
+      chit_id: selectedAuction?.chit_id,
       auction_attachments: formData.auction_attachments,
       auction_message: formData.auction_message,
     };
+
     const fieldLabels = {
       lot_no: "Member Name",
       chit_id: "Chit Id",
@@ -983,7 +935,7 @@ const Future = () => {
           data: fileData,
           params: {
             applicant_id: formData.applicant_id,
-            auction_no: formData.auction_no,
+            auction_no: selectedAuction?.auction_no,
           },
           headers: {
             "Content-Type": "multipart/form-data",
@@ -1077,6 +1029,7 @@ const Future = () => {
     }
 
     const ins_due = installmentRes?.[0]?.installment_dues?.[0]?.ins_due;
+
     const updatedParticipants = getAllParticipants.map((participant) => ({
       ...participant,
       min_bid_amount: bidAmounts.min_bid_amount,
@@ -1124,6 +1077,7 @@ const Future = () => {
             ? "upwards"
             : "normal",
     };
+
     try {
       const response = await instance.post("createAuctionWinner", payload);
       const responseData = await response.config.data;
@@ -1145,8 +1099,6 @@ const Future = () => {
 
         // ── Screenshot upload ──
         if (props === "SPINNER_BASED") {
-          console.log(winner_ss_url, "winner_ss_url");
-
           if (winner_ss_url) {
             const byteString = atob(winner_ss_url.split(",")[1]);
             const mimeType = winner_ss_url
@@ -1164,8 +1116,6 @@ const Future = () => {
 
             const formData = new FormData();
             formData.append("winner_ss_url", file);
-
-            console.log([...formData.entries()], "formData entries");
 
             const response1 = await instance.post(
               `uploadWinnerSS?winner_id=${winner_id}`,
@@ -1218,7 +1168,6 @@ const Future = () => {
       setLoading(false);
     }
   };
-
   const isByLot = getAllParticipants?.some((item) => item.is_by_lot);
 
   const handleUpdateWinnnerDetails = async () => {
@@ -1264,6 +1213,12 @@ const Future = () => {
     const totalDividend = Math.round(
       Number(winner?.winner_details?.bid_amount) - deductedCommission,
     );
+    const dividendPerPerson = Math.round(
+      totalDividend / Number(todayAuctionBidAmount?.groupDetails?.member),
+    );
+    const roundOffDividend =
+      Number(todayAuctionBidAmount?.groupDetails?.member) * dividendPerPerson;
+
     const updateWinnerPayload = {
       amount: Number(winner?.winner_details?.amount),
       bid_amount: winner?.winner_details?.bid_amount,
@@ -1277,6 +1232,13 @@ const Future = () => {
         totalDividend / todayAuctionBidAmount?.groupDetails?.member,
       ),
       ins_due: ins_due,
+      dividend_round_off: Math.abs(roundOffDividend - totalDividend),
+      rounding_status:
+        roundOffDividend - totalDividend < 0
+          ? "downwards"
+          : roundOffDividend - totalDividend > 0
+            ? "upwards"
+            : "normal",
     };
     const isPayload =
       role === "Senior Manager-Auction" ? updateWinnerPayload : payload;
@@ -1350,7 +1312,7 @@ const Future = () => {
   };
 
   const createWinnerAuction = () => {
-    createAuctionWinner(winner?.winner_details);
+    createAuctionWinner(winner?.winner_details, "BID_BASED");
   };
 
   const todayAuctionFilterData = todayAuctions.filter((e) => {
@@ -1744,7 +1706,6 @@ const Future = () => {
           role === "Senior Manager-Auction" &&
           winnerStatus !== "auction_rejected"
         ) {
-          // navigate("/auction/completed");
           setOpenDividendModal(true);
         }
         if (winnerStatus === "auction_rejected") {
@@ -1758,6 +1719,64 @@ const Future = () => {
       toast.error("Something went to wrong!");
     } finally {
       setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (
+      winnerDetails?.[0]?.winner_status === "Auction Final Approved" &&
+      role === "Senior Manager-Auction"
+    ) {
+      setOpenDividendModal(true);
+    }
+  }, [winnerDetails]);
+
+  const handleProvideDividend = async () => {
+    const { winner_status, winner_id } = winnerDetails?.[0] || {};
+
+    const payload = {
+      applicant_id: winnerDetails?.[0]?.applicant_id,
+      full_name: winnerDetails?.[0]?.full_name,
+      chit_id: winnerDetails?.[0]?.chit_id,
+      lot_no: winnerDetails?.[0]?.lot_no,
+      role: role,
+      auction_id: selectedAuction?.auction_id,
+      auction_no: selectedAuction?.auction_no,
+      auction_status:
+        winnerStatus !== "auction_rejected" &&
+        role === "Senior Manager-Auction" &&
+        "Completed",
+      is_completed:
+        winnerStatus !== "auction_rejected" && role === "Senior Manager-Auction"
+          ? true
+          : false,
+      is_auction_final_approved:
+        winnerStatus !== "auction_rejected" && role === "Senior Manager-Auction"
+          ? true
+          : false,
+    };
+
+    try {
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "provideDivident",
+          params: {
+            winner_status,
+            winner_id,
+          },
+          data: payload,
+        }),
+      );
+
+      if (response?.payload?.data?.status === 200) {
+        setOpenDividendModal(false);
+        toast.success("Dividend Provided Successfully");
+        navigate("/auction/completed");
+      }
+    } catch (e) {
+      console.log(e, "error in final surety approve");
+    } finally {
+      setOpenDividendModal(false);
     }
   };
 
@@ -2008,7 +2027,7 @@ const Future = () => {
               )}
             </Box>
             {selectedTab === 0 && (
-              <Box sx={{ paddingTop: "8px" }}>
+              <Box sx={{ paddingTop: "22px" }}>
                 <TableComponent
                   checkBox
                   heading={allAuctionsHeading}
@@ -2346,7 +2365,7 @@ const Future = () => {
                   <TouchButton
                     error
                     text={"Reset"}
-                    onClick={dropDownValue ? handleResetDropdown : () => {}}
+                    onClick={handleResetDropdown}
                   />
                 </div>
                 <div style={{ paddingTop: "27px", paddingLeft: "12px" }}>
@@ -2389,10 +2408,8 @@ const Future = () => {
       </Card>
       <ModalComponent
         open={openWinner}
-        // key={openWinner ? "open" : "closed"}
         width={600}
         title={"Winner Details"}
-        // rejectSubmit={winnerRejected}
         rejectSubmit={handleClose}
         onClose={handleClose}
         selectedProp="auction_winner_details"
@@ -2429,7 +2446,7 @@ const Future = () => {
                     padding: "15px",
                     width: "310px",
                     height: "320px",
-                    overflow: "hidden",
+                    overflow: "auto",
                     maxHeight: `${dynamicHeight}px`,
                   }}
                 >

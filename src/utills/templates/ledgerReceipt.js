@@ -899,7 +899,7 @@ export const ledgerReceiptPDF = async (chitData, formData = {}) => {
       "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
     );
     await loadScript(
-      "https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js",
     );
     await new Promise((r) => setTimeout(r, 200));
 
@@ -928,8 +928,8 @@ export const ledgerReceiptPDF = async (chitData, formData = {}) => {
     const pages = iframeDoc.querySelectorAll(".chit-page");
     if (pages.length === 0) throw new Error("No pages generated");
 
-    const pdfDoc   = await PDFDocument.create();
-    const font     = await pdfDoc.embedFont(StandardFonts.Helvetica);
+    const pdfDoc = await PDFDocument.create();
+    const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
     const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
 
     const PAGE_W = 1836;
@@ -948,14 +948,14 @@ export const ledgerReceiptPDF = async (chitData, formData = {}) => {
       });
 
       const pngDataUrl = canvas.toDataURL("image/png");
-      const base64     = pngDataUrl.split(",")[1];
-      const imgBytes   = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
-      const pngImage   = await pdfDoc.embedPng(imgBytes);
+      const base64 = pngDataUrl.split(",")[1];
+      const imgBytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+      const pngImage = await pdfDoc.embedPng(imgBytes);
 
       page.drawImage(pngImage, { x: 0, y: 0, width: PAGE_W, height: PAGE_H });
 
       const elements = pages[i].querySelectorAll(
-        "p[style*='position:absolute'], div[style*='position:absolute']"
+        "p[style*='position:absolute'], div[style*='position:absolute']",
       );
 
       const seen = new WeakSet();
@@ -967,18 +967,18 @@ export const ledgerReceiptPDF = async (chitData, formData = {}) => {
         const rawText = (el.textContent || "").replace(/\s+/g, " ").trim();
         if (!rawText) return;
 
-        const style     = el.getAttribute("style") || "";
-        const topMatch  = style.match(/top:\s*([\d.]+)px/);
+        const style = el.getAttribute("style") || "";
+        const topMatch = style.match(/top:\s*([\d.]+)px/);
         const leftMatch = style.match(/left:\s*([\d.]+)px/);
         if (!topMatch || !leftMatch) return;
 
-        const x    = parseFloat(leftMatch[1]);
+        const x = parseFloat(leftMatch[1]);
         const cssY = parseFloat(topMatch[1]);
         if (x < 0 || cssY < 0 || x > PAGE_W || cssY > PAGE_H) return;
 
         const inlineFontSize = style.match(/font-size:\s*([\d.]+)px/);
         let fontSize = inlineFontSize ? parseFloat(inlineFontSize[1]) : 16;
-        const cls    = el.className || "";
+        const cls = el.className || "";
         if (/\bft11\b|\bft21\b/.test(cls)) fontSize = 14;
 
         const isBold =
@@ -989,9 +989,8 @@ export const ledgerReceiptPDF = async (chitData, formData = {}) => {
         if (pdfY < 0 || pdfY > PAGE_H) return;
 
         const maxChars = Math.floor((PAGE_W - x) / (fontSize * 0.5));
-        const text = rawText.length > maxChars
-          ? rawText.substring(0, maxChars)
-          : rawText;
+        const text =
+          rawText.length > maxChars ? rawText.substring(0, maxChars) : rawText;
 
         try {
           page.drawText(text, {
@@ -1008,22 +1007,28 @@ export const ledgerReceiptPDF = async (chitData, formData = {}) => {
 
     document.body.removeChild(iframe);
 
-    const chitId   = chitData?.Main_section?.group?.chit_id || chitData?.groupNo || "Ledger";
-    const lotNo    = chitData?.Main_section?.application?.lot_no || "";
-    const today    = new Date().toLocaleDateString("en-IN").replace(/\//g, "-");
+    const chitId =
+      chitData?.Main_section?.group?.chit_id || chitData?.groupNo || "Ledger";
+    const lotNo = chitData?.Main_section?.application?.lot_no || "";
+    const today = new Date().toLocaleDateString("en-IN").replace(/\//g, "-");
     const filename = `IndividualLedger_${chitId}_${lotNo}_${today}.pdf`;
 
     const pdfBytes = await pdfDoc.save();
-    const blob     = new Blob([pdfBytes], { type: "application/pdf" });
-    const url      = URL.createObjectURL(blob);
+    const blob = new Blob([pdfBytes], { type: "application/pdf" });
 
-    const a    = document.createElement("a");
-    a.href     = url;
+    // ✅ returnBlob true ஆனா blob return பண்ணு — download வேண்டாம்
+    if (formData?.returnBlob) {
+      return { success: true, blob, filename };
+    }
+
+    // ✅ Normal export — download பண்ணும்
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
     a.download = filename;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-
     setTimeout(() => URL.revokeObjectURL(url), 3000);
 
     return { success: true, filename, pages: pages.length };

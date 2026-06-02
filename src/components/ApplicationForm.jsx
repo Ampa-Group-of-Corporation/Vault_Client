@@ -145,7 +145,7 @@ const ApplicationForm = ({
   selectBulk,
   isWinner,
   onPrint,
-  // onPreview,
+  onPreview,
   setShowPreview,
   setPreviewPages,
   initiated,
@@ -4079,6 +4079,86 @@ const ApplicationForm = ({
     fetchData();
   }, [editApplication?.applicant_id, selected]);
 
+  // const handleFinalApproval = async () => {
+  //   if (role !== "Senior Manager-Development") {
+  //     Swal.fire({
+  //       title: "Warning",
+  //       text: "You are not authorized to approve an application",
+  //       icon: "warning",
+  //       confirmButtonText: "Ok",
+  //     });
+  //     return;
+  //   }
+
+  //   if (completedGroups.includes(editApplication?.chit_id)) {
+  //     toast.info("All applications in this chit are completed");
+  //   }
+
+  //   if (editApplication?.app_first_approval === false) {
+  //     Swal.fire({
+  //       title: "Warning",
+  //       text: "First approval not approved yet!",
+  //       icon: "warning",
+  //       confirmButtonText: "OK",
+  //     });
+  //     return;
+  //   }
+  //   const payload = {
+  //     app_final_approval: true,
+  //   };
+  //   try {
+  //     const response = await dispatch(
+  //       createDynamicResource({
+  //         resourceType: "finalApplicationApproval",
+  //         params: {
+  //           applicant_id: selectedData?.applicant_id,
+  //         },
+  //         data: payload,
+  //       }),
+  //     );
+  //     if (response?.payload?.data?.status === 200) {
+  //       Swal.fire({
+  //         title: "Success",
+  //         text: "Application Final Approval and Installment updated successfully",
+  //         icon: "success",
+  //         confirmButtonText: "OK",
+  //       });
+  //       setShowForm(false);
+  //       await dispatch(
+  //         fetchDynamicResource({ resourceType: "getAllApplications" }),
+  //       );
+  //       const preAppResponse = await dispatch(
+  //         fetchDynamicResource({
+  //           resourceType: `preApplication`,
+  //           params: {
+  //             applicant_id: selectedData?.applicant_id,
+  //             chit_id: selectedData?.chit_id,
+  //             ...(!selectedData?.substitute_application && {
+  //               replacement_for_transfer:
+  //                 selectedData?.replacement_for_transfer,
+  //             }),
+  //           },
+  //         }),
+  //       );
+  //       if (preAppResponse?.payload?.data?.installments?.length > 0) {
+  //         await dispatch(
+  //           fetchDynamicResource({ resourceType: "getAllUnpaidDues" }),
+  //         );
+  //       }
+  //     }
+  //   } catch (error) {
+  //     console.error("An error occurred:", error);
+  //     Swal.fire({
+  //       title: "Error",
+  //       text:
+  //         error.response?.data?.message ||
+  //         error.message ||
+  //         "Something went wrong. Please try again.",
+  //       icon: "error",
+  //       confirmButtonText: "OK",
+  //     });
+  //   }
+  // };
   const handleFinalApproval = async () => {
     if (role !== "Senior Manager-Development") {
       Swal.fire({
@@ -4104,6 +4184,7 @@ const ApplicationForm = ({
       updated_by: role,
     };
     try {
+      // ✅ ONLY main API awaited
       const response = await dispatch(
         createDynamicResource({
           resourceType: "finalApplicationApproval",
@@ -4113,6 +4194,7 @@ const ApplicationForm = ({
           data: payload,
         }),
       );
+
       if (response?.payload?.data?.status === 200) {
         Swal.fire({
           title: "Success",
@@ -4120,6 +4202,7 @@ const ApplicationForm = ({
           icon: "success",
           confirmButtonText: "OK",
         });
+
         setShowForm(false);
         const preAppResponse = await dispatch(
           fetchDynamicResource({
@@ -4547,6 +4630,7 @@ const ApplicationForm = ({
 
   const validateFields = (section) => {
     const newErrors = {};
+
     const dataToValidate = pathname === "/hr" ? newHrData : isEditApplicant;
     const fieldsToValidate = requiredFields[section] || [];
 
@@ -4585,6 +4669,35 @@ const ApplicationForm = ({
     //     newErrors.pan_number = "Invalid PAN format (Example: ABCDE1234F)";
     //   }
     // }
+
+    if (
+      section === "group_basic_details" &&
+      !editGroupCreation?.commencement_date
+    ) {
+      newErrors.commencement_date = "Commencement Date is required";
+    }
+
+    if (selected === "tax_details") {
+      if (!taxData?.tax_announcement_date) {
+        newErrors.tax_announcement_date = "Tax Announcement Date is required";
+      }
+
+      if (editGroupCreation?.is_group_fee && !taxData?.group_fee_amt) {
+        newErrors.group_fee_amt = "Group Fee is required";
+      }
+
+      if (editGroupCreation?.is_transferfee && !taxData?.transfer_fee_amt) {
+        newErrors.transfer_fee_amt = "Transfer Fee is required";
+      }
+
+      if (editGroupCreation?.is_group_fee && !taxData?.group_gst_amt) {
+        newErrors.group_gst_amt = "GST for Group Fee is required";
+      }
+
+      if (editGroupCreation?.is_transferfee && !taxData?.transfer_gst_amt) {
+        newErrors.transfer_gst_amt = "GST for Transfer is required";
+      }
+    }
 
     if (
       hrPaths.includes(pathname) &&
@@ -4662,6 +4775,38 @@ const ApplicationForm = ({
       setErrorMessage(newErrors);
       return false;
     }
+    setErrorMessage({});
+    return true;
+  };
+
+  const validateTaxDetails = () => {
+    const newErrors = {};
+
+    if (!taxData?.tax_announcement_date) {
+      newErrors.tax_announcement_date = "Tax Announcement Date is required";
+    }
+
+    if (editGroupCreation?.is_group_fee && !taxData?.group_fee_amt) {
+      newErrors.group_fee_amt = "Group Fee is required";
+    }
+
+    if (editGroupCreation?.is_transferfee && !taxData?.transfer_fee_amt) {
+      newErrors.transfer_fee_amt = "Transfer Fee is required";
+    }
+
+    if (editGroupCreation?.is_group_fee && !taxData?.group_gst_amt) {
+      newErrors.group_gst_amt = "GST for Group Fee is required";
+    }
+
+    if (editGroupCreation?.is_transferfee && !taxData?.transfer_gst_amt) {
+      newErrors.transfer_gst_amt = "GST for Transfer is required";
+    }
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrorMessage(newErrors);
+      return false;
+    }
+
     setErrorMessage({});
     return true;
   };
@@ -5017,6 +5162,13 @@ const ApplicationForm = ({
     } catch (e) {
       console.log(e);
     }
+  };
+
+  const clearErrorMessage = (fieldName) => {
+    setErrorMessage((prev) => {
+      const { [fieldName]: removed, ...rest } = prev;
+      return rest;
+    });
   };
 
   const handleCommencement = (date) => {
@@ -5474,6 +5626,7 @@ const ApplicationForm = ({
       toast.error("Please fill all required fields.");
       return;
     }
+
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -5549,6 +5702,7 @@ const ApplicationForm = ({
       ...prevTax,
       [name]: value,
     }));
+
     // setIsAddTaxDetailsOpen(true);
   };
 
@@ -5960,8 +6114,6 @@ const ApplicationForm = ({
   const openPayModal = () => setModalConfig({ open: true, type: "pay" });
   const handleCloseForm = () => setModalConfig({ open: false, type: "" });
 
-  const [selectedFileNames, setSelectedFileNames] = useState([]);
-
   const handleSuitFilesChange = (id, event) => {
     const file = event.target.files[0];
     setInputFields((prev) =>
@@ -5986,10 +6138,10 @@ const ApplicationForm = ({
       recovery_charge: caseValue.recovery_charges,
       remaining_duration: caseValue.remaining_duration,
       future_dues: caseValue.future_dues,
-      interest: caseValue.interest,
-      interest_per_day: caseValue.interest_day,
-      total_interest: caseValue.total_interest,
-      diminustion_days: caseValue.diminution_days,
+      interest: Number(caseValue.interest),
+      interest_per_day: Number(caseValue.interest_day),
+      total_interest: Number(caseValue.total_interest),
+      diminustion_days: Number(caseValue.diminution_days),
       net_due: caseValue.net_due,
       court_name: caseValue.court,
       lawyer_name: caseValue.lawyer_name,
@@ -6631,10 +6783,12 @@ const ApplicationForm = ({
                       label={"Commencement Date"}
                       name={"commencement_date"}
                       value={editGroupCreation?.commencement_date}
-                      onChange={handleCommencement}
+                      onChange={(e) => {
+                        handleCommencement(e);
+                      }}
+                      isEdit
                     />
-                    {(errorValidation?.commencement_date ||
-                      ErrorMessage?.commencement_date) && (
+                    {ErrorMessage?.commencement_date && (
                       <span
                         style={{
                           color: "#f3de05",
@@ -6646,7 +6800,7 @@ const ApplicationForm = ({
                           lineHeight: 1,
                         }}
                       >
-                        Commencement Date is Required *
+                        {ErrorMessage.commencement_date}
                       </span>
                     )}
                   </Grid>
@@ -6807,10 +6961,17 @@ const ApplicationForm = ({
                         value={taxData?.tax_announcement_date}
                         // maxDate={today}
                         // minDate={prev}
-                        onChange={handleEditTax}
+                        onChange={(e) => {
+                          handleEditTax(e);
+                          setErrorMessage((prev) => {
+                            const { tax_announcement_date, ...rest } = prev;
+                            return rest;
+                          });
+                        }}
+                        error={Boolean(ErrorMessage.tax_announcement_date)}
                       />
-                      {(errorValidation?.tax_announcement_date ||
-                        ErrorMessage?.tax_announcement_date) && (
+
+                      {ErrorMessage?.tax_announcement_date && (
                         <span
                           style={{
                             color: "#f3de05",
@@ -6822,7 +6983,7 @@ const ApplicationForm = ({
                             lineHeight: 1,
                           }}
                         >
-                          Tax Announcement Date is Required *
+                          {ErrorMessage.tax_announcement_date}
                         </span>
                       )}
                     </Grid>
@@ -6835,11 +6996,17 @@ const ApplicationForm = ({
                         disabled={!editGroupCreation.is_group_fee}
                         value={taxData?.group_fee_amt}
                         number
-                        onChange={handleEditTax}
-                        errorMessage={
-                          errorValidation.group_fee_amt ||
-                          ErrorMessage?.group_fee_amt
-                        }
+                        onChange={(e) => {
+                          setTaxData({
+                            ...taxData,
+                            group_fee_amt: e.target.value,
+                          });
+                          setErrorMessage((prev) => {
+                            const { group_fee_amt, ...rest } = prev;
+                            return rest;
+                          });
+                        }}
+                        helperText={ErrorMessage.group_fee_amt}
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -6851,11 +7018,17 @@ const ApplicationForm = ({
                         disabled={!editGroupCreation.is_transferfee}
                         value={taxData?.transfer_fee_amt}
                         number
-                        onChange={handleEditTax}
-                        errorMessage={
-                          errorValidation.transfer_fee_amt ||
-                          ErrorMessage?.transfer_fee_amt
-                        }
+                        onChange={(e) => {
+                          setTaxData({
+                            ...taxData,
+                            transfer_fee_amt: e.target.value,
+                          });
+                          setErrorMessage((prev) => {
+                            const { transfer_fee_amt, ...rest } = prev;
+                            return rest;
+                          });
+                        }}
+                        helperText={ErrorMessage.transfer_fee_amt}
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -6867,12 +7040,32 @@ const ApplicationForm = ({
                         disabled={!editGroupCreation.is_group_fee}
                         value={taxData?.group_gst_amt}
                         number
-                        onChange={handleEditTax}
-                        errorMessage={
-                          errorValidation.group_gst_amt ||
-                          ErrorMessage?.group_gst_amt
-                        }
+                        onChange={(e) => {
+                          setTaxData({
+                            ...taxData,
+                            group_gst_amt: e.target.value,
+                          });
+                          setErrorMessage((prev) => {
+                            const { group_gst_amt, ...rest } = prev;
+                            return rest;
+                          });
+                        }}
                       />
+                      {ErrorMessage?.group_gst_amt && (
+                        <p
+                          style={{
+                            color: "#f3de05",
+                            fontSize: 10,
+                            fontFamily: "garet",
+                            fontWeight: "600",
+                            padding: 1,
+                            margin: 0,
+                          }}
+                        >
+                          {ErrorMessage.group_gst_amt}
+                        </p>
+                      )}
+
                       <p
                         style={{
                           color: font_color,
@@ -6895,12 +7088,31 @@ const ApplicationForm = ({
                         disabled={!editGroupCreation.is_transferfee}
                         value={taxData?.transfer_gst_amt}
                         number
-                        onChange={handleEditTax}
-                        errorMessage={
-                          errorValidation.transfer_gst_amt ||
-                          ErrorMessage?.transfer_gst_amt
-                        }
+                        onChange={(e) => {
+                          setTaxData({
+                            ...taxData,
+                            transfer_gst_amt: e.target.value,
+                          });
+                          setErrorMessage((prev) => {
+                            const { transfer_gst_amt, ...rest } = prev;
+                            return rest;
+                          });
+                        }}
                       />
+                      {ErrorMessage?.transfer_gst_amt && (
+                        <p
+                          style={{
+                            color: "#f3de05",
+                            fontSize: 10,
+                            fontFamily: "garet",
+                            fontWeight: "600",
+                            padding: 1,
+                            margin: 0,
+                          }}
+                        >
+                          {ErrorMessage.transfer_gst_amt}
+                        </p>
+                      )}
                       <p
                         style={{
                           color: font_color,
@@ -7108,7 +7320,7 @@ const ApplicationForm = ({
                         />
                         {editApplication?.rocDetails?.length > 0 && (
                           <TouchButton
-                            text="View"
+                            text="Preview"
                             onClick={() => handlePreviewed("pso_docs")}
                             sx={{ width: { xs: "100%", sm: "auto" } }}
                           />
@@ -7133,7 +7345,7 @@ const ApplicationForm = ({
                         />
                         {editApplication?.rocDetails?.length > 0 && (
                           <TouchButton
-                            text="View"
+                            text="Preview"
                             onClick={() => handlePreviewed("roc_docs")}
                             sx={{ width: { xs: "100%", sm: "auto" } }}
                           />
@@ -8190,7 +8402,11 @@ const ApplicationForm = ({
                       isLabel
                       size={"small"}
                       label={"Receipt Number"}
-                      value={editApplication?.receipt_no}
+                      value={
+                        Array.isArray(editApplication?.receipt_no)
+                          ? editApplication.receipt_no.at(-1)
+                          : editApplication?.receipt_no
+                      }
                       disabled
                     />
                   </Grid>
@@ -8239,10 +8455,17 @@ const ApplicationForm = ({
                           })
                         }
                       />
-                      {/* <TouchButton
-                          text={"Preview"}
-                          onClick={() => onPreview(editApplication)}
-                        /> */}
+                      <TouchButton
+                        text={"Preview"}
+                        onClick={() =>
+                          onPreview(editApplication, {
+                            amount_type: editApplication?.amount_type,
+                            type: "installment",
+                            roc_no: rocNo.roc_no,
+                            branch: rocNo.branch,
+                          })
+                        }
+                      />
                       {role === "Branch Manager-Collection" &&
                         editApplication?.installments[0]?.ins_approval ===
                           false && (
@@ -8753,6 +8976,18 @@ const ApplicationForm = ({
                             text={"Print Receipt"}
                             onClick={() =>
                               onPrint(editApplication, {
+                                type: "partcial_installment",
+                                roc_no: rocNo.roc_no,
+                                branch: rocNo.branch,
+                              })
+                            }
+                          />
+                        )}
+                        {editApplication?.partial_payment && (
+                          <TouchButton
+                            text={"Preview"}
+                            onClick={() =>
+                              onPreview(editApplication, {
                                 type: "partcial_installment",
                                 roc_no: rocNo.roc_no,
                                 branch: rocNo.branch,
@@ -15705,7 +15940,7 @@ const ApplicationForm = ({
                                       key={key}
                                     >
                                       <TouchButton
-                                        text="View"
+                                        text="Preview"
                                         onClick={() =>
                                           handlePreview(formData[label.key])
                                         }
@@ -17847,7 +18082,7 @@ const ApplicationForm = ({
                                       key={key}
                                     >
                                       <TouchButton
-                                        text="View"
+                                        text="Preview"
                                         onClick={() =>
                                           handlePreview(
                                             editApplication[label.key],
@@ -17910,46 +18145,72 @@ const ApplicationForm = ({
                     )}
                 </>
               )}
-              {isOpen && (
-                <div
-                  style={{
-                    position: "fixed",
-                    top: 0,
-                    left: 0,
-                    width: "100%",
-                    height: "100%",
-                    background: "rgba(0,0,0,0.5)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    zIndex: 1000,
-                  }}
-                  onClick={closePreviewModel}
-                >
-                  <div
-                    style={{
-                      background: "#fff",
-                      padding: "10px",
-                      borderRadius: "8px",
-                      position: "relative",
-                    }}
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <FilePreview fileUrl={selectedImage} />
-                  </div>
-                </div>
-              )}
-              {showPreview && (
+
+              {/* {showPreview && (
                 <ModalComponent
                   selectedProp="preview_ledger_docs"
                   title={"Chit Fund Statement"}
                   open={showPreview}
                   onClose={() => setShowPreview(false)}
                   width={"80vw"}
-                  height={"80vh"}
+                  height={"80px"}
                   setShowPreview={setShowPreview}
                   previewPages={previewPages}
                 />
+              )} */}
+
+              {showPreview && previewPages.length > 0 && (
+                <Dialog
+                  open={showPreview}
+                  onClose={() => {
+                    previewPages.forEach((url) => URL.revokeObjectURL(url));
+                    setPreviewPages([]);
+                    setShowPreview(false);
+                  }}
+                  fullWidth
+                  PaperProps={{
+                    sx: { overflow: "hidden" },
+                  }}
+                >
+                  <Box
+                    sx={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      padding: "10px 16px",
+                      background: "#1a2e5a",
+                    }}
+                  >
+                    <span
+                      style={{ color: "white", fontWeight: 600, fontSize: 16 }}
+                    >
+                      Receipt Preview
+                    </span>
+                    <Button
+                      variant="outlined"
+                      size="small"
+                      sx={{ color: "white", borderColor: "white" }}
+                      onClick={() => {
+                        previewPages.forEach((url) => URL.revokeObjectURL(url));
+                        setPreviewPages([]);
+                        setShowPreview(false);
+                      }}
+                    >
+                      Close
+                    </Button>
+                  </Box>
+                  <Box sx={{ height: "85vh", overflow: "hidden" }}>
+                    {previewPages[0] && (
+                      <iframe
+                        src={previewPages[0]}
+                        width="100%"
+                        height="100%"
+                        title="PDF Preview"
+                        style={{ border: "none" }}
+                      />
+                    )}
+                  </Box>
+                </Dialog>
               )}
               {winner && (
                 <ModalComponent
@@ -18010,8 +18271,8 @@ const ApplicationForm = ({
                     top: 0,
                     left: 0,
                     width: "100%",
-                    height: "100%",
-                    background: "rgba(0,0,0,0.5)",
+                    height: "120vh",
+                    background: background_color,
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -18021,9 +18282,10 @@ const ApplicationForm = ({
                 >
                   <div
                     style={{
-                      background: "#fff",
-                      padding: "10px",
-                      borderRadius: "2px",
+                      width: "60vw",
+                      height: "120vh",
+                      borderRadius: "8px",
+                      overflow: "hidden",
                       position: "relative",
                     }}
                     onClick={(e) => e.stopPropagation()}
@@ -18035,6 +18297,8 @@ const ApplicationForm = ({
                           : editApplication?.rocDetails[0]
                               ?.registration_doc?.[0]
                       }
+                      title="Preview"
+                      onClose={closeModaled}
                     />
                   </div>
                 </div>
@@ -18184,9 +18448,17 @@ const ApplicationForm = ({
                                     ? "Update"
                                     : "Save"
                         }
-                        onClick={() =>
-                          handleConfiguration(configrationText, currentIndex)
-                        }
+                        // onClick={() =>
+                        //   handleConfiguration(configrationText, currentIndex)
+                        // }
+                        onClick={() => {
+                          if (selected === "tax_details") {
+                            const isValid = validateTaxDetails();
+                            if (!isValid) return;
+                          }
+
+                          handleConfiguration(configrationText, currentIndex);
+                        }}
                         style={{ float: "right", marginBottom: "15px" }}
                       />
                     ))}
@@ -18194,6 +18466,42 @@ const ApplicationForm = ({
               )}
           </Grid>
         </Grid>
+      )}
+      {isOpen && (
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            width: "100%",
+            height: "110vh",
+            background: "rgba(0, 0, 0, 0.6)",
+            backdropFilter: "blur(0px)",
+            WebkitBackdropFilter: "blur(1px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 1000,
+          }}
+          onClick={closePreviewModel}
+        >
+          <div
+            style={{
+              width: "60vw",
+              height: "90vh",
+              borderRadius: "8px",
+              overflow: "hidden",
+              position: "relative",
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <FilePreview
+              fileUrl={selectedImage}
+              title="Preview"
+              onClose={closePreviewModel}
+            />
+          </div>
+        </div>
       )}
     </>
   );

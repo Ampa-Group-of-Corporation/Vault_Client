@@ -145,7 +145,7 @@ export function useChargeForm({ applications, onClose, selectedData }) {
       chit_id: paymentValue.chit_id,
       lot_no: removeId(paymentValue?.lot_no),
       full_name: removeName(paymentValue?.lot_no),
-      amount_type: "Charges",
+      amount_type: "charges",
       comments: paymentValue.comments,
       charge_type:
         paymentValue.incidental_charge_value.charge_type ||

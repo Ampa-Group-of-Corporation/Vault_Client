@@ -13,12 +13,10 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
     is_partial,
   } = option;
 
+
   const uploadSampleData = is_partial
     ? sampleData
     : sampleData?.installments?.[0];
-
-  console.log(roc_no,
-    branch,"sampleData--=-=");
 
   const isPartialPayment = is_partial
     ? uploadSampleData?.partial_payment?.length > 1
@@ -31,7 +29,6 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
     return isNaN(n) ? 0 : n;
   };
 
-  // ── Parse charge values based on charge_type ──
   const parseChargeValues = (val) => {
     if (!val) return {};
     if (typeof val === "object") return val;
@@ -56,9 +53,9 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
 
   const charges =
     sampleData?.charge_type === "Incidental Charges"
-      ? safeNum(chargeAmt?.basic_amt) + safeNum(chargeAmt?.gst_amt) // 3000+200 = 3200
+      ? safeNum(chargeAmt?.basic_amt) + safeNum(chargeAmt?.gst_amt)
       : sampleData?.charge_type === "Property Advocate Charges"
-        ? safeNum(chargeAmt?.total_amt) // 1342
+        ? safeNum(chargeAmt?.total_amt)
         : sampleData?.charge_type === "Suit Charge"
           ? advocateFees
           : safeNum(chargeAmt?.total_amt);
@@ -156,18 +153,32 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
     safeWordAmount > 0 ? Helpers.numberToWords(safeWordAmount) : "Zero";
 
   const lastPayment = sampleData?.partial_payment?.at(-1);
+
   // const formatDate = (dateStr) => {
   //   if (!dateStr) return "-";
-  //   const m = moment(dateStr);
-  //   return m.isValid() ? m.format("DD-MMM-YYYY") : "-";
+  //   const m = moment.utc(dateStr);
+  //   if (!m.isValid()) return "-";
+  //   return m.format("DD-MMM-YYYY").toLowerCase();
   // };
 
   const formatDate = (dateStr) => {
     if (!dateStr) return "-";
-    const m = moment.utc(dateStr);
+
+    const m = moment.utc(dateStr).local();
+
     if (!m.isValid()) return "-";
+
     return m.format("DD-MMM-YYYY").toLowerCase();
   };
+
+  const displayAmount =
+    type === "partcial_installment"
+      ? netAmount
+      : amount_type === "monthly_subscription"
+        ? amount
+        : getcharges;
+
+  console.log(sampleData, "sampleData=-=-=");
 
   const placeholders = {
     "{{reciver_name}}":
@@ -194,11 +205,14 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
     "{{charge_type}}":
       sampleData?.amount_type || sampleData?.charge_type || "-",
     "{{receipt_no}}":
-      lastPayment?.receipt_no ||
-      chargeAmt?.receipt_no ||
-      sampleData?.receipt_no ||
-      "-",
-
+      type === "brs charge" && sampleData?.cheque_status === "Cleared"
+        ? sampleData?.linked_receipt_no
+        : Array.isArray(sampleData?.receipt_no)
+          ? sampleData?.receipt_no?.at(-1)
+          : sampleData?.receipt_no ||
+            lastPayment?.receipt_no ||
+            chargeAmt?.receipt_no ||
+            "-",
     "{{charge_paid_date}}":
       type === "installment"
         ? formatDate(sampleData?.collected_on)
@@ -214,11 +228,12 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
                     chargeAmt?.charge_paid_date || sampleData?.charge_paid_date,
                   ),
     "{{charge_amount_fixed}}": amount.toFixed(2),
-
     "{{mode_of_payment}}":
       (type === "partcial_installment"
         ? lastPayment?.mode_of_payment
-        : chargeAmt?.mode_of_payment || sampleData?.mode_of_payment) ||
+        : type === "brs charge"
+          ? sampleData?.payment_mode
+          : chargeAmt?.mode_of_payment || sampleData?.mode_of_payment) ||
       isPartialPayment?.mode_of_payment ||
       uploadSampleData?.mode_of_payment ||
       "-",
@@ -259,25 +274,31 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
     "{{cheque_trans_date}}":
       (type === "partcial_installment"
         ? formatDate(lastPayment?.payment_type?.["cheque-trans_date"])
-        : formatDate(
-            chargeAmt?.payment_type?.["cheque-trans_date"] ||
-              sampleData?.payment_type?.["cheque-trans_date"] ||
-              isPartialPayment?.payment_type?.["cheque-trans_date"],
-          )) || "-",
+        : type === "brs charge"
+          ? formatDate(sampleData?.payment_details?.["cheque-trans_date"])
+          : formatDate(
+              chargeAmt?.payment_type?.["cheque-trans_date"] ||
+                sampleData?.payment_type?.["cheque-trans_date"] ||
+                isPartialPayment?.payment_type?.["cheque-trans_date"],
+            )) || "-",
 
     "{{cheque_trans_no}}":
       (type === "partcial_installment"
         ? lastPayment?.payment_type?.["cheque-trans_no"]
-        : chargeAmt?.payment_type?.["cheque-trans_no"] ||
-          sampleData?.payment_type?.["cheque-trans_no"]) ||
+        : type === "brs charge"
+          ? sampleData?.payment_details?.["cheque-trans_no"]
+          : chargeAmt?.payment_type?.["cheque-trans_no"] ||
+            sampleData?.payment_type?.["cheque-trans_no"]) ||
       isPartialPayment?.payment_type?.["cheque-trans_no"] ||
       "-",
 
     "{{deposit_bank}}":
       (type === "partcial_installment"
         ? lastPayment?.payment_type?.deposit_bank
-        : chargeAmt?.payment_type?.deposit_bank ||
-          sampleData?.payment_type?.deposit_bank) ||
+        : type === "brs charge"
+          ? sampleData?.payment_details?.deposit_bank
+          : chargeAmt?.payment_type?.deposit_bank ||
+            sampleData?.payment_type?.deposit_bank) ||
       isPartialPayment?.payment_type?.deposit_bank ||
       "-",
 
@@ -398,7 +419,8 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
       align-items: center;
       justify-content: space-between;
       background: #ffffff;
-      margin-top: -35px
+      margin-top: -35px;
+      margin-left: 4rem;
     }
 
     .banner-left { width: 130px; }
@@ -411,19 +433,20 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
       letter-spacing: 4px;
       padding: 6px 8px 10px 15px;
       border-radius: 30px;
+      margin-left: 3px;
     }
 
     .receipt-no-box {
-      text-align: left;
-      width: 130px;
+      margin-right: 5rem;
     }
 
     .receipt-no-box .label {
-      font-size: 11px;
+      font-size: 13px;
       font-weight: 700;
       color: #1a2e5a;
       text-transform: uppercase;
       letter-spacing: 1px;
+      margin-top: 3px;
     }
 
     .receipt-no-box .number {
@@ -574,7 +597,6 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
       flex-shrink: 0;
       margin-top: 4px;
     }
-
     .cheque-note-text {
       color: #1a2e5a;
       font-size: 12px;
@@ -767,7 +789,7 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     <div class="logo-wrap">
       <div class="logo-circle">
         <img
-          src="http://192.168.1.16:4000/uploads/1779788515901-receipt-logo.png"
+          src="https://livetest.mayavaramchits.co.in/uploads/1780314433860-image (4).png"
         />
       </div>
     </div>
@@ -794,7 +816,7 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     <div class="banner-left"></div>
     <div class="receipt-badge">RECEIPT</div>
     <div class="receipt-no-box">
-      <div class="label">Receipt No.</div>
+      <div class="label">Receipt No:</div>
       <div class="number">{{receipt_no}}</div>
     </div>
   </div>
@@ -986,12 +1008,12 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
   <!-- AMOUNT RECEIVED BAR -->
   <div class="amount-bar">
     <div class="amount-label">AMOUNT RECEIVED</div>
-    <div class="amount-value">{{amount_recived}}</div>
+    <div class="amount-value">₹ {{amount_recived}} /-</div>
     <div class="amount-thanks">
       <!-- Laurel wreath SVG around rupee symbol — exact to image -->
       <div class="rupee-wreath">
       <img style="width:50px;height:50px;"
-        src="http://192.168.1.16:4000/uploads/1779796443716-img1.png"
+        src="https://livetest.mayavaramchits.co.in/uploads/1780314433862-image (3).png"
        />
       </div>
       <div>
@@ -1077,7 +1099,6 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
       throw new Error("Required libraries failed to load");
     }
 
-    // ── Create off-screen container ──────────────────────────────────────────
     const container = document.createElement("div");
     container.style.position = "absolute";
     container.style.left = "-9999px";
@@ -1087,8 +1108,7 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     container.innerHTML = getReceiptHTML();
     document.body.appendChild(container);
 
-    // Wait for content to paint
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 500));
 
     const canvas = await window.html2canvas(container, {
       scale: 2,
@@ -1103,7 +1123,6 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
 
     const imgData = canvas.toDataURL("image/jpeg", 0.95);
 
-    // ── Build PDF ────────────────────────────────────────────────────────────
     const imgWidth = 210;
     const imgHeight = (canvas.height * imgWidth) / canvas.width;
     const { jsPDF } = window.jspdf;
@@ -1145,6 +1164,11 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
         response: response.data,
       };
     } else {
+      if (option?.returnBlob) {
+        const blob = pdf.output("blob");
+        return { success: true, blob, filename };
+      }
+
       pdf.save(filename);
       return {
         success: true,

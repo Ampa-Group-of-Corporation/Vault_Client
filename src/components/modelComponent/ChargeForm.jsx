@@ -130,13 +130,9 @@ const ChargeForm = ({
 
   const parseToDate = (date) => {
     if (!date) return null;
-
-    // DD-MM-YYYY → Date
     if (moment(date, "DD-MM-YYYY", true).isValid()) {
       return moment(date, "DD-MM-YYYY").toDate();
     }
-
-    // ISO / normal date
     if (moment(date).isValid()) {
       return moment(date).toDate();
     }

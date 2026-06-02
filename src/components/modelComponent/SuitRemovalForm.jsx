@@ -9,6 +9,7 @@ import { FilePreview } from "../FilePreviewService";
 import DateComponent from "../DateComponent";
 import LocalDatabase from "../../utills/LocalDatabase";
 import ModalComponent from "../ModalComponent";
+import { background_color } from "../../utills/style";
 
 const SuitRemovalForm = ({
   values,
@@ -217,7 +218,9 @@ const SuitRemovalForm = ({
                   isLabel
                   name={"latest_paid_insNo"}
                   value={
-                    values.latest_paid_insNo || selectedData?.latest_paid_insNo || "-"
+                    values.latest_paid_insNo ||
+                    selectedData?.latest_paid_insNo ||
+                    "-"
                   }
                   disabled
                 />
@@ -322,8 +325,8 @@ const SuitRemovalForm = ({
                     top: 0,
                     left: 0,
                     width: "100%",
-                    height: "100%",
-                    background: "rgba(0,0,0,0.5)",
+                    height: "120vh",
+                    background: background_color,
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -333,14 +336,21 @@ const SuitRemovalForm = ({
                 >
                   <div
                     style={{
-                      padding: "10px",
-                      borderRadius: "2px",
+                      width: "60vw",
+                      height: "120vh",
+                      borderRadius: "8px",
+                      overflow: "hidden",
                       position: "relative",
                     }}
                     onClick={(e) => e.stopPropagation()}
                   >
                     {selectedData?.removal_doc?.map((file, index) => (
-                      <FilePreview key={index} fileUrl={file} />
+                      <FilePreview
+                        key={index}
+                        fileUrl={file}
+                        title="Preview"
+                        onClose={closeModal}
+                      />
                     ))}
                   </div>
                 </div>

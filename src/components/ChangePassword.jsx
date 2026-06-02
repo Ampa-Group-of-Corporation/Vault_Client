@@ -152,7 +152,7 @@ const ChangePassword = () => {
           background: background_color,
           padding: "12px",
           backdropFilter: "blur(10px)",
-          marginTop: "2.5rem",
+          marginTop: "1.5rem",
         }}
       >
         <Grid container spacing={2} p={3}>
@@ -245,7 +245,7 @@ const ChangePassword = () => {
               disabled
             />
           </Grid>
-          <Grid item lg={12} md={12} sm={12} xs={12}>
+          <Grid item lg={12} md={12} sm={12} xs={12} mt={6}>
             <Box
               display="flex"
               justifyContent="space-between"
@@ -262,9 +262,9 @@ const ChangePassword = () => {
                 onClick={async () => {
                   const success = await handleUpdatePassword();
                   if (success) {
-                    navigate("/#");
+                    navigate("/#")
                   }
-                }}a
+                }}
               />
             </Box>
           </Grid>

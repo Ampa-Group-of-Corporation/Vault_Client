@@ -1,11 +1,7 @@
-import { Box, Card, Checkbox, Grid, Modal, Typography } from "@mui/material";
-import React, { useEffect, useState } from "react";
-import InputComponent from "./InputComponent";
-import DropDown from "./DropDown";
+import { Box, Card, Grid, Modal, Typography } from "@mui/material";
+import React, { useState } from "react";
 import TouchButton from "./Buttons/TouchButton";
 import Cookies from "universal-cookie";
-import { useDispatch, useSelector } from "react-redux";
-import { getResourceCode } from "../redux/resourceSlice";
 import { background_color } from "../utills/style";
 import AuctionWinnerDetails from "./modelComponent/AuctionWinnerDetails";
 import { useBankForm } from "../hooks/modelForms/useBankForm";
@@ -62,6 +58,7 @@ const ModalComponent = ({
   onSubmit,
   rejectSubmit,
   onPrint,
+  onPreview,  
   rocNum,
   setShowForm,
   action,
@@ -76,6 +73,7 @@ const ModalComponent = ({
   state,
   name,
   error,
+  getAllCheques,
   closeOnOutsideClick = true,
 }) => {
   const cookies = new Cookies();
@@ -135,6 +133,7 @@ const ModalComponent = ({
     selectedData,
     role,
     onPrint,
+    onPreview,
     applications,
     rocNum,
   });
@@ -143,6 +142,7 @@ const ModalComponent = ({
     selectedData,
     role,
     onPrint,
+    onPreview,
     rocNum,
   });
   const branchForm = useBranchForm({
@@ -356,7 +356,10 @@ const ModalComponent = ({
         dropDownData={dropDownData}
         errors={brsForm.errorValidation}
         print={onPrint}
+        preview={onPreview}
         bankDetails={bankingList}
+        getAllCheques={getAllCheques}
+        rocNum={rocNum}
       />
     );
   } else if (selectedProp === "GroupedChitCreation") {
@@ -386,8 +389,10 @@ const ModalComponent = ({
         customHeight={customHeight}
         role={employee}
         print={onPrint}
+        preview={onPreview}
         errors={chargeColForm.errorValidation}
         bankDetails={bankingList}
+        rocNum={rocNum}
       />
     );
   } else if (selectedProp === "userCreation") {

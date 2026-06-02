@@ -15,8 +15,10 @@ const ChargeColForm = ({
   customHeight,
   role,
   print,
+  preview,
   errors,
   bankDetails,
+  rocNum
 }) => {
   const chargeAmt = JSON.parse(selectedData?.charge_values || "{}");
   const isIncidental =
@@ -340,7 +342,7 @@ const ChargeColForm = ({
                 <TouchButton
                   success
                   variant="contained"
-                  text="Print"
+                  text="Print.."
                   onClick={() =>
                     print(selectedData, {
                       type: "payment charge",
@@ -358,6 +360,20 @@ const ChargeColForm = ({
                 size="small"
                 touchStyle={{ padding: "6px 16px" }}
               />
+              <TouchButton
+                  success
+                  variant="contained"
+                  text="preview"
+                  onClick={() =>
+                    preview?.(selectedData, {
+                      type: "payment charge",
+                      roc_no: rocNum.roc_no,
+                      branch: rocNum.branch,
+                    })
+                  }
+                  size="small"
+                  touchStyle={{ padding: "6px 16px" }}
+                />
             </div>
           </Box>
         </Grid>

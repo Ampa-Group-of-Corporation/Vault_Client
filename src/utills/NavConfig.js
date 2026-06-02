@@ -281,12 +281,12 @@ export const navItems = [
       { id: 18, route: "/account/foremanprofit", text: "Foreman Profit" },
     ],
   },
-  {
-    id: 5,
-    route: "/reports",
-    name: "Reports",
-    icon: <GrDocumentCloud />,
-  },
+  // {
+  //   id: 5,
+  //   route: "/reports",
+  //   name: "Reports",
+  //   icon: <GrDocumentCloud />,
+  // },
   // {
   //   id: 5,
   //   route: "/banking",

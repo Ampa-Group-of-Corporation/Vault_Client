@@ -257,9 +257,7 @@ export function useChargeColForm({
     role === "Senior Manager-Individual"
   ) {
     handleSubmit = onApproveChargeCol;
-  } else if (
-    hasReceipt
-  ) {
+  } else if (hasReceipt) {
     handleSubmit = () =>
       onPrint(selectedData, {
         type: "payment charge",
