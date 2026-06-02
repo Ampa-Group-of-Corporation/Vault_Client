@@ -141,7 +141,6 @@ const BranchDetailView = ({
                         <EditIcon
                           size={22}
                           color={"#86899d"}
-                          // onClick={() => handleSetIndex(index)}
                           onClick={() => onSubmitForm(selectedData, index)}
                         />
                       </IconButton>

@@ -5,6 +5,7 @@ import { Box, Card, Grid } from "@mui/material";
 import TouchButton from "../../components/Buttons/TouchButton";
 import { background_color } from "../../utills/style";
 import {
+  createDynamicResource,
   fetchDynamicResource,
   getResourceCode,
 } from "../../redux/resourceSlice";
@@ -23,40 +24,33 @@ const chitColumns = [
     label: "Full Name",
     type: "text",
     disabled: true,
-    width: "250px",
+    width: "230px",
   },
   {
-    field: "opening_balance",
-    label: "Opening Balance",
-    type: "number",
-    placeholder: "0",
-    showTotal: true,
-  },
-  {
-    field: "lastIns_no",
-    label: "Last Ins No",
+    field: "applicant_id",
+    label: "Applicant ID",
     type: "text",
-    placeholder: "Enter ins no",
-    width: "125px",
+    disabled: true,
+    width: "150px",
   },
   {
-    field: "ins_divi",
-    label: "Ins Divident",
+    field: "paying_amount",
+    label: "Paying Amount",
     type: "number",
-    placeholder: "0",
-    showTotal: true,
+    width: "150px",
+    required: true,
   },
   {
-    field: "ins_status",
-    label: "Ins Status",
-    type: "dropdown",
-    placeholder: "Select status",
-    options: [
-      { value: "pending", label: "Pending" },
-      { value: "paid", label: "Paid" },
-      { value: "overdue", label: "Overdue" },
-      { value: "waived", label: "Waived" },
-    ],
+    field: "cheque_issued_date",
+    label: "Cheque Issued Date",
+    type: "date",
+    required: true,
+  },
+  {
+    field: "withdrawan_date",
+    label: "Withdrawan Date",
+    type: "date",
+    required: true,
   },
 ];
 
@@ -64,6 +58,7 @@ export default function PaymentInstallment() {
   const [chitId, setChitId] = useState("");
   const [rows, setRows] = useState([]);
   const [isEditing, setIsEditing] = useState(true);
+  const [showValidation, setShowValidation] = useState(false);
 
   const loadingRedux = useSelector((state) => state.resource.loading);
   const dispatch = useDispatch();
@@ -75,7 +70,7 @@ export default function PaymentInstallment() {
     const selectedId = e.target.value;
     setChitId(selectedId);
     setRows([]);
-
+    setShowValidation(false);
     if (!selectedId) return;
 
     try {
@@ -86,20 +81,25 @@ export default function PaymentInstallment() {
       );
 
       const applications = response?.payload?.data?.applications ?? [];
-
       const filtered = applications.filter(
-        (app) =>
-          app?.app_status !== "Application Transfered" &&
-          app?.app_final_approval === true,
+        (app) => app?.app_status === "Final Level Approved",
       );
+      const sortedApplications = [...filtered].sort((a, b) => {
+        const numA = Number(a?.lot_no?.split("-")[1] || 0);
+        const numB = Number(b?.lot_no?.split("-")[1] || 0);
 
-      const mapped = filtered.map((item) => ({
+        return numA - numB;
+      });
+
+      const mapped = sortedApplications.map((item) => ({
         ...item,
-        id: item._id ?? item.applicant_id,
-        opening_balance: item.opening_balance ?? "",
-        lastIns_no: item.lastIns_no ?? "",
-        ins_divi: item.ins_divi ?? "",
-        ins_status: item.ins_status ?? "",
+        id: item.applicant_id,
+        lot_no: item.lot_no,
+        full_name: item.full_name || "",
+        applicant_id: item.applicant_id || "",
+        cheque_issued_date: item.cheque_issued_date || "",
+        withdrawan_date: item.withdrawan_date || "",
+        paying_amount:item.paying_amount
       }));
 
       setRows(mapped);
@@ -115,28 +115,59 @@ export default function PaymentInstallment() {
     );
   };
 
-  const handleSave = () => {
-    const payload = rows.map((item) => ({
-      applicant_id: item.applicant_id,
-      chit_id: item.chit_id,
-      opening_balance: item.opening_balance,
-      lastIns_no: item.lastIns_no,
-      ins_divi: item.ins_divi,
-      ins_status: item.ins_status,
-    }));
-    console.log("Final Payload:", payload);
-    setIsEditing(true);
-    setChitId("");
-    setRows([]);
+  const handleSave = async () => {
+    const payload = rows
+      .filter((item) => {
+        return (
+          item.paying_amount &&
+          item.lot_no &&
+          item.full_name &&
+          item.cheque_issued_date &&
+          item.withdrawan_date &&
+          item.applicant_id
+        );
+      })
+      .map((item) => ({
+        lot_no: item.lot_no,
+        full_name: item.full_name || "",
+        applicant_id: item.applicant_id || "",
+        paying_amount: Number(item.paying_amount),
+        cheque_issued_date: item.cheque_issued_date || "",
+        withdrawan_date: item.withdrawan_date || "",
+      }));
+    try {
+      const response = await dispatch(
+        createDynamicResource({
+          resourceType: "migratePayment",
+          data: payload,
+          params: {
+            chit_id: chitId,
+          },
+        }),
+      );
+      if (response.payload.data.status === 200) {
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: "getAllApplications",
+          }),
+        );
+        setIsEditing(true);
+        setChitId("");
+        setRows([]);
+        setShowValidation(false);
+      }
+    } catch (e) {
+      console.log(e, "somthing went wrong");
+    }
   };
 
   const handleEdit = () => setIsEditing(true);
-  const handleCancel = () => setIsEditing(false);
 
   const handleReset = () => {
     setChitId("");
     setRows([]);
     setIsEditing(true);
+    setShowValidation(false);
   };
 
   return (
@@ -165,12 +196,6 @@ export default function PaymentInstallment() {
               onChange={handleSelectChit}
             />
           </Grid>
-
-          <Box
-            sx={{ display: "flex", alignItems: "center", gap: "2rem", mt: 5 }}
-          >
-            <TouchButton error text="Reset" onClick={handleReset} />
-          </Box>
         </Grid>
         <AccountingTable
           rows={rows}
@@ -181,7 +206,10 @@ export default function PaymentInstallment() {
           handleInputChange={handleInputChange}
           handleSave={handleSave}
           handleEdit={handleEdit}
-          handleCancel={handleCancel}
+          handleCancel={handleReset}
+          showValidation={showValidation}
+          setShowValidation={setShowValidation}
+          validationType={"single"}
         />
       </Box>
     </Card>

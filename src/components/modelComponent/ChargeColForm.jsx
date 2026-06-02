@@ -15,8 +15,10 @@ const ChargeColForm = ({
   customHeight,
   role,
   print,
+  preview,
   errors,
   bankDetails,
+  rocNum
 }) => {
   const chargeAmt = JSON.parse(selectedData?.charge_values || "{}");
   const isIncidental =
@@ -282,21 +284,6 @@ const ChargeColForm = ({
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <InputComponent
               isLabel
-              label={"Receipt Number"}
-              size={"small"}
-              name={"receipt_no"}
-              value={
-                values?.receipt_no ||
-                isIncidental?.receipt_no ||
-                transformReceipt(selectedData?.receipt_no)
-              }
-              onChange={onChange}
-              errorMessage={errors.receipt_no && "Receipt Number is Required*"}
-            />
-          </Grid>
-          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-            <InputComponent
-              isLabel
               label={"Cashier Comment"}
               size={"small"}
               name={"cashier_comment"}
@@ -355,7 +342,7 @@ const ChargeColForm = ({
                 <TouchButton
                   success
                   variant="contained"
-                  text="Print"
+                  text="Print.."
                   onClick={() =>
                     print(selectedData, {
                       type: "payment charge",
@@ -373,6 +360,20 @@ const ChargeColForm = ({
                 size="small"
                 touchStyle={{ padding: "6px 16px" }}
               />
+              <TouchButton
+                  success
+                  variant="contained"
+                  text="preview"
+                  onClick={() =>
+                    preview?.(selectedData, {
+                      type: "payment charge",
+                      roc_no: rocNum.roc_no,
+                      branch: rocNum.branch,
+                    })
+                  }
+                  size="small"
+                  touchStyle={{ padding: "6px 16px" }}
+                />
             </div>
           </Box>
         </Grid>

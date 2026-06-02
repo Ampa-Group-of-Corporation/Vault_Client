@@ -199,17 +199,6 @@ const TransforForm = ({
               </Grid>
             </Grid>
           </Grid>
-          {selectedData?.transfer_first_approval && (
-            <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-              <DateComponent
-                label={"Transfered Date"}
-                size={"small"}
-                name={"transfered_date"}
-                value={selectedData?.transfered_date ?? values?.transfered_date}
-                onChange={onChange}
-              />
-            </Grid>
-          )}
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
             <TextAreaComponent
               name={"transfer_reason"}

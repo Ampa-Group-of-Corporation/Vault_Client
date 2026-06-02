@@ -28,25 +28,33 @@ const chitColumns = [
     width: "250px",
   },
   {
-    field: "opening_balance",
-    label: "Opening Balance",
-    type: "number",
-    placeholder: "0",
-    showTotal: true,
-  },
-  {
-    field: "lastIns_no",
+    field: "last_ins_no",
     label: "Last Ins No",
-    type: "text",
+    type: "number",
     placeholder: "Enter ins no",
     width: "125px",
+    required: true,
   },
   {
-    field: "ins_divi",
-    label: "Ins Divident",
+    field: "opening_balance",
+    label: "Closing Balance",
     type: "number",
-    placeholder: "0",
     showTotal: true,
+    required: true,
+  },
+  {
+    field: "ins_dividend",
+    label: "Ins Dividend",
+    type: "number",
+    showTotal: true,
+    required: true,
+  },
+  {
+    field: "excess_amount",
+    label: "Excess Amount",
+    type: "number",
+    showTotal: true,
+    required: true,
   },
   {
     field: "ins_status",
@@ -54,14 +62,10 @@ const chitColumns = [
     type: "dropdown",
     placeholder: "Select status",
     options: [
-      { value: "On Time", label: "On Time" },
-      { value: "Late Payment", label: "Late Payment" },
+      { id: 1, name: "On Time" },
+      { id: 2, name: "Late Payment" },
     ],
-    // options: [
-    //   { id: 1, name: "On Time" },
-    //   { id: 2, name: "Late Payment" },
-    // ],
-    // width: "100px",
+    required: true,
   },
 ];
 
@@ -69,8 +73,8 @@ export default function CollectionInstallment() {
   const [chitId, setChitId] = useState("");
   const [rows, setRows] = useState([]);
   const [isEditing, setIsEditing] = useState(true);
-
-  const loadingRedux = useSelector((state) => state.resource.loading);
+  const [showValidation, setShowValidation] = useState(false);
+  const [loading, setLoading] = useState(false);
   const dispatch = useDispatch();
   const getAllChits = useSelector((state) =>
     getResourceCode(state, "getAllChits"),
@@ -78,10 +82,14 @@ export default function CollectionInstallment() {
 
   const handleSelectChit = async (e) => {
     const selectedId = e.target.value;
+
     setChitId(selectedId);
     setRows([]);
+    setShowValidation(false);
 
     if (!selectedId) return;
+
+    setLoading(true);
 
     try {
       const response = await dispatch(
@@ -90,33 +98,44 @@ export default function CollectionInstallment() {
         }),
       );
 
-      const applications = response?.payload?.data?.applications ?? [];
+      const applications = response?.payload?.data?.applications || [];
 
-      const filtered = applications.filter(
-        (app) =>
-          app?.app_status !== "Application Transfered" &&
-          app?.app_final_approval === true,
+      const foremanApplications =
+        response?.payload?.data?.foremanApplications || [];
+
+      const combinedApplications = [...applications, ...foremanApplications];
+
+      const filtered = combinedApplications.filter(
+        (app) => app?.app_status === "Final Level Approved",
       );
 
-      const sortApplication = [...filtered].sort((a, b) => {
-        const numA = Number(a.lot_no.split("-")[1]);
-        const numB = Number(b.lot_no.split("-")[1]);
+      const sortedApplications = [...filtered].sort((a, b) => {
+        const numA = Number(a?.lot_no?.split("-")[1] || 0);
+        const numB = Number(b?.lot_no?.split("-")[1] || 0);
+
         return numA - numB;
       });
 
-      const mapped = sortApplication.map((item) => ({
+      const mapped = sortedApplications.map((item) => ({
         ...item,
         id: item.applicant_id,
-        opening_balance: item.opening_balance ?? "",
-        lastIns_no: item.lastIns_no ?? "",
-        ins_divi: item.ins_divi ?? "",
-        ins_status: item.ins_status ?? "",
+        full_name:
+          item.full_name === "The Foreman and Managing Director"
+            ? "The Foreman and MD"
+            : item.full_name || "",
+        opening_balance: "",
+        last_ins_no: item.last_ins_no || "",
+        ins_dividend: item.ins_dividend || "",
+        ins_status: item.ins_status || "",
+        excess_amount: item.excess_amount || "",
       }));
 
       setRows(mapped);
       setIsEditing(true);
-    } catch (e) {
-      console.log(e);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -127,36 +146,30 @@ export default function CollectionInstallment() {
   };
 
   const handleSave = async () => {
-    const payload = rows.map((item) => ({
-      applicant_id: item.applicant_id,
-      opening_balance: Number(item.opening_balance),
-      last_ins_no: Number(item.lastIns_no),
-      ins_dividend: Number(item.ins_divi),
-      ins_status: item.ins_status,
-    }));
-    const requiredFields = [
-      "applicant_id",
-      "opening_balance",
-      "last_ins_no",
-      "ins_dividend",
-      "ins_status",
-    ];
-
-    const filtered = payload.filter((obj) =>
-      requiredFields.every(
-        (field) =>
-          obj[field] !== "" && obj[field] !== null && obj[field] !== undefined,
-      ),
-    );
-    if (!Array.isArray(filtered) || filtered.length === 0) {
-      toast.info("At least one row must have all fields filled");
-      return;
-    }
+    const payload = rows
+      ?.filter((item) => {
+        return (
+          item.applicant_id &&
+          item.opening_balance &&
+          item.last_ins_no &&
+          item.ins_dividend &&
+          item.ins_status &&
+          item.excess_amount
+        );
+      })
+      ?.map((item) => ({
+        applicant_id: item.applicant_id,
+        opening_balance: Number(item.opening_balance),
+        last_ins_no: Number(item.last_ins_no),
+        ins_dividend: Number(item.ins_dividend),
+        ins_status: item.ins_status,
+        excess_amount: Number(item.excess_amount),
+      }));
     try {
       const response = await dispatch(
         createDynamicResource({
           resourceType: "migrateCollection",
-          data: filtered,
+          data: payload,
           params: {
             chit_id: chitId,
           },
@@ -178,15 +191,11 @@ export default function CollectionInstallment() {
   };
 
   const handleEdit = () => setIsEditing(true);
-  const handleCancel = () => {
-    setRows([]);
-    setIsEditing(true);
-  };
-
   const handleReset = () => {
     setChitId("");
     setRows([]);
     setIsEditing(true);
+    setShowValidation(false);
   };
 
   return (
@@ -215,23 +224,20 @@ export default function CollectionInstallment() {
               onChange={handleSelectChit}
             />
           </Grid>
-
-          <Box
-            sx={{ display: "flex", alignItems: "center", gap: "2rem", mt: 5 }}
-          >
-            <TouchButton error text="Reset" onClick={handleReset} />
-          </Box>
         </Grid>
         <AccountingTable
           rows={rows}
           setRows={setRows}
           columns={chitColumns}
           isEditing={isEditing}
-          loading={loadingRedux}
+          loading={loading}
           handleInputChange={handleInputChange}
           handleSave={handleSave}
           handleEdit={handleEdit}
-          handleCancel={handleCancel}
+          handleCancel={handleReset}
+          showValidation={showValidation}
+          setShowValidation={setShowValidation}
+          validationType="single"
         />
       </Box>
     </Card>

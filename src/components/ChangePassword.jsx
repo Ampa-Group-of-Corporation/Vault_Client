@@ -70,7 +70,7 @@ const ChangePassword = () => {
       if (value && !newEmailRegex.test(value)) return;
     }
     if (name === "newPassword" || name === "retypePassword") {
-      const passwordRegex = /^[A-Za-z0-9@#$]*$/; 
+      const passwordRegex = /^[A-Za-z0-9@#$]*$/;
       if (!passwordRegex.test(value) || value.length > 8) return;
     }
 
@@ -89,9 +89,20 @@ const ChangePassword = () => {
     const { newPassword, retypePassword, email, mobile_no, oldPassword } =
       empList;
 
+    if (!newPassword || !retypePassword) {
+      toast.error("Please fill both password fields", {
+        position: "top-center",
+        style: { fontSize: "16px" },
+      });
+      return false;
+    }
+
     if (newPassword !== retypePassword) {
-      toast.error("Passwords do not match");
-      return;
+      toast.error("Passwords do not match", {
+        position: "top-center",
+        style: { fontSize: "16px" },
+      });
+      return false;
     }
 
     const payload = {
@@ -99,6 +110,7 @@ const ChangePassword = () => {
       email,
       mobile_no,
     };
+
     try {
       const response = await dispatch(
         updateDynamicResource({
@@ -108,16 +120,26 @@ const ChangePassword = () => {
           headers: { "Content-Type": "multipart/form-data" },
         }),
       );
-      if (response.data.status === 200) {
+
+      if (response?.payload?.data?.status === 200) {
         await dispatch(
           fetchDynamicResource({
             resourceType: "getSelectedEmployee",
             params: { emp_id: empId },
           }),
         );
+        setEmpList((prev) => ({
+          ...prev,
+          newPassword: "",
+          retypePassword: "",
+        }));
+        return true;
       }
+
+      return false;
     } catch (error) {
       console.error("Error:", error);
+      return false;
     }
   };
 
@@ -130,10 +152,10 @@ const ChangePassword = () => {
           background: background_color,
           padding: "12px",
           backdropFilter: "blur(10px)",
-          marginTop:"2.5rem"
+          marginTop: "1.5rem",
         }}
       >
-        <Grid container spacing={2} p={3} >
+        <Grid container spacing={2} p={3}>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <InputComponent
               label={"Old Password"}
@@ -223,7 +245,7 @@ const ChangePassword = () => {
               disabled
             />
           </Grid>
-          <Grid item lg={12} md={12} sm={12} xs={12}>
+          <Grid item lg={12} md={12} sm={12} xs={12} mt={6}>
             <Box
               display="flex"
               justifyContent="space-between"
@@ -237,7 +259,12 @@ const ChangePassword = () => {
               <SubmitButton
                 text="Update"
                 buttonStyle={{ marginTop: 10 }}
-                onClick={handleUpdatePassword}
+                onClick={async () => {
+                  const success = await handleUpdatePassword();
+                  if (success) {
+                    navigate("/#")
+                  }
+                }}
               />
             </Box>
           </Grid>

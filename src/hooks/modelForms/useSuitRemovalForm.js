@@ -34,7 +34,6 @@ export function useSuitRemovalForm({
     gst_penalty: "",
     penalty_charges: "",
     final_amount_to_pay: "",
-    removal_date: "",
   };
   const [removalQuery, setRemovalQuery] = useState(initialSuitRemovalDetails);
   const [removalData, setRemovalData] = useState([]);
@@ -121,7 +120,6 @@ export function useSuitRemovalForm({
 
       if (filteredApplication) {
         const chitAmount = Helpers.convertValue(filteredApplication.chit_id);
-
         const receivedAmount = filteredApplication?.installment_dues?.reduce(
           (sum, item) =>
             item.ins_paid === "paid" ? sum + (Number(item.ins_due) || 0) : sum,
@@ -219,15 +217,14 @@ export function useSuitRemovalForm({
     }
   };
   const handleRemovalSubmit = async () => {
-    const { removal_date, ...resetData } = removalQuery;
-    const { isValid, errorValidation } = Helpers.validateAllFields(resetData);
+    const { isValid, errorValidation } = Helpers.validateAllFields(removalQuery);
     if (!isValid) {
       setErrorValidation(errorValidation);
       console.log(errorValidation, "errovlidation");
       return;
     }
 
-    const finalData = Helpers.createFormData(resetData);
+    const finalData = Helpers.createFormData(removalQuery);
     try {
       const response = await dispatch(
         createDynamicResource({

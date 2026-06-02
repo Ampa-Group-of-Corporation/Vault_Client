@@ -46,64 +46,69 @@ export function useGroupForm({ onClose, role, selectedData }) {
       }
     }
 
-    // if (name === "amount") {
-    //   setConvertAmount(newValue);
-    //   setSeriesCreation((prev) => ({
-    //     ...prev,
-    //     amount: newValue,
-    //     monthly_due: "",
-    //   }));
-    //   return;
-    // }
+    if (name === "amount") {
+      setConvertAmount(newValue);
+      setSeriesCreation((prev) => ({
+        ...prev,
+        amount: newValue,
+        monthly_due: "",
+      }));
+      return;
+    }
 
     if (name === "monthly_due") {
       const amount = Number(seriesCreation.amount || convertAmount || 0);
+      if (!amount || amount <= 0) {
+        toast.info("First fill the amount");
+        return;
+      }
       const monthlyDue = Number(newValue);
       if (newValue && monthlyDue > amount) {
+        toast.warning("Monthly due cannot be greater than amount");
         return;
       }
     }
 
-    // if (name === "chit_id") {
-    //   if (/\s/.test(newValue) || /[^a-zA-Z0-9.]/.test(newValue)) return;
+    if (name === "chit_id") {
+      if (/\s/.test(newValue) || /[^a-zA-Z0-9.]/.test(newValue)) return;
 
-    //   if (newValue === "") {
-    //     setSeriesCreation((prev) => ({
-    //       ...prev,
-    //       chit_id: "",
-    //       monthly_due: "",
-    //     }));
-    //     setConvertAmount(0);
-    //     return;
-    //   }
+      if (newValue === "") {
+        setSeriesCreation((prev) => ({
+          ...prev,
+          chit_id: "",
+          monthly_due: "",
+        }));
+        setConvertAmount(0);
+        return;
+      }
 
-    //   const alphabets = newValue.match(/[a-zA-Z]/g) || [];
-    //   if (alphabets.length > 1) return;
+      const alphabets = newValue.match(/[a-zA-Z]/g) || [];
+      if (alphabets.length > 1) return;
 
-    //   if (
-    //     alphabets.length === 1 &&
-    //     !["K", "L", "C", "B", "M"].includes(alphabets[0].toUpperCase())
-    //   ) {
-    //     return;
-    //   }
+      if (
+        alphabets.length === 1 &&
+        !["K", "L", "C", "B", "M"].includes(alphabets[0].toUpperCase())
+      ) {
+        return;
+      }
 
-    //   setSeriesCreation((prev) => ({
-    //     ...prev,
-    //     chit_id: newValue,
-    //     monthly_due: "",
-    //   }));
+      setSeriesCreation((prev) => ({
+        ...prev,
+        chit_id: newValue,
+        monthly_due: "",
+      }));
 
-    //   if (
-    //     alphabets.length === 1 &&
-    //     /^[0-9]*\.?[0-9]*[a-zA-Z]$/.test(newValue)
-    //   ) {
-    //     const convertedValue = Helpers.convertToNumericValue(newValue);
-    //     setConvertAmount(Number(convertedValue).toFixed());
-    //   } else if (alphabets.length === 0) {
-    //     setConvertAmount(0);
-    //   }
-    //   return;
-    // }
+      if (
+        alphabets.length === 1 &&
+        /^[0-9]*\.?[0-9]*[a-zA-Z]$/.test(newValue)
+      ) {
+        const convertedValue = Helpers.convertToNumericValue(newValue);
+        setConvertAmount(Number(convertedValue).toFixed());
+      } else if (alphabets.length === 0) {
+        setConvertAmount(0);
+      }
+      return;
+    }
 
     setSeriesCreation((prev) => ({ ...prev, [name]: newValue }));
   };
@@ -126,7 +131,7 @@ export function useGroupForm({ onClose, role, selectedData }) {
 
     const updatedData = {
       chit_id: `MC${seriesCreation.chit_id}`.toUpperCase(),
-      amount: seriesCreation?.amount,
+      amount: convertAmount,
       monthly_due: seriesCreation?.monthly_due,
       branch: seriesCreation?.branch,
       is_employee_chit: seriesCreation?.is_employee_chit,
@@ -149,7 +154,7 @@ export function useGroupForm({ onClose, role, selectedData }) {
     }
     const payload = {
       ...updatedData,
-      amount: Number(seriesCreation?.amount),
+      amount: Number(convertAmount),
       monthly_due: Number(seriesCreation?.monthly_due),
     };
     try {
@@ -185,15 +190,7 @@ export function useGroupForm({ onClose, role, selectedData }) {
   const handleAdminDecision = async (isApproved) => {
     const payload = {
       is_admin_decision: isApproved,
-      admin_decision_date: seriesCreation?.admin_decision_date,
     };
-
-    const { isValid, errorValidation } = Helpers.validateAllFields(payload);
-    const combinedErrors = { ...errorValidation };
-    if (!isValid) {
-      setErrorValidation(combinedErrors);
-      return;
-    }
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -220,6 +217,7 @@ export function useGroupForm({ onClose, role, selectedData }) {
       );
     }
   };
+
   const handleClearForm = () => {
     setSeriesCreation(initialGroupDetails);
     setConvertAmount("");

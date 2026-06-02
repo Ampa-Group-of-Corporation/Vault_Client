@@ -62,8 +62,20 @@ const installmentDues = [
     },
   },
   { id: 4, head: "ins_due" },
-  { id: 6, head: "ins_status", change: () => "Status" },
-  { id: 7, head: "ins_approval_status", change: () => "Approved Details" },
+  {
+    id: 6,
+    head: "ins_status",
+    change: () => "Status",
+    transform: (e) => (e ? e : "-"),
+  },
+  {
+    id: 7,
+    head: "ins_approval_status",
+    change: () => "Approved Details",
+    transform: (e) => {
+      return e ? Helpers.transformString(e) : "-";
+    },
+  },
 ];
 
 const salutation = [
@@ -105,13 +117,14 @@ const nominee_relationship = [
   { id: 14, name: "Grand_Father" },
   { id: 15, name: "Grand_Mother" },
   { id: 16, name: "Grand_Son" },
-  { id: 13, name: "Grand_Daughter" },
-  { id: 14, name: "Niece" },
-  { id: 15, name: "Nephew" },
-  { id: 16, name: "Friend" },
-  { id: 17, name: "Partner" },
-  { id: 18, name: "Proprietor" },
-  { id: 19, name: "Proprietrix" },
+  { id: 17, name: "Grand_Daughter" },
+  { id: 18, name: "Niece" },
+  { id: 19, name: "Nephew" },
+  { id: 20, name: "Friend" },
+  { id: 21, name: "Partner" },
+  { id: 22, name: "Proprietor" },
+  { id: 23, name: "Proprietrix" },
+  { id: 24, name: "Cousin" },
 ];
 
 const suretyDataType = [
@@ -230,7 +243,7 @@ const commonApplicationLabels = [
   { id: 6, name: "Voter ID", key: "voter_id" },
   { id: 7, name: "Smart Card", key: "smart_card" },
   { id: 8, name: "Signature Img*", key: "signature" },
-  { id: 9, name: "Application Documents Others", key: "other_doc" },
+  { id: 9, name: "Other Application Documents", key: "other_doc" },
 ];
 
 const paymentMode = [
@@ -305,28 +318,6 @@ const propertyTypes = [
   "vacant_site",
   "flat_apartment",
   "commercial_property",
-];
-
-const EmployeeAttribute = [
-  { id: 1, head: "id" },
-  { id: 2, head: "attribute" },
-  { id: 3, head: "value" },
-  { id: 4, head: "created_by" },
-  { id: 4, head: "updated_by" },
-  {
-    id: 6,
-    head: "createdAt",
-    transform: (e) => {
-      return moment(e).format("DD-MM-YYYY");
-    },
-  },
-  {
-    id: 7,
-    head: "updatedAt",
-    transform: (e) => {
-      return moment(e).format("DD-MM-YYYY");
-    },
-  },
 ];
 
 const designationList = [
@@ -404,7 +395,7 @@ const empheadings = [
   { id: 3, head: "email" },
   { id: 5, head: "mobile_no" },
   { id: 6, head: "department" },
-  { id: 8, head: "emp_role" },
+  { id: 7, head: "emp_role" },
   {
     id: 9,
     head: "date_of_joining",
@@ -1519,7 +1510,6 @@ export default {
   depositBank,
   heading,
   propertyTypes,
-  EmployeeAttribute,
   designationList,
   development,
   individual,

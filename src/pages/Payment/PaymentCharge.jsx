@@ -1,14 +1,7 @@
-import { Box, Button, Card, Dialog, Grid } from "@mui/material";
+import { Box, Card, Grid } from "@mui/material";
 import TableComponent from "../../components/TableComponent";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { background_color } from "../../utills/style";
-import Loader from "../../components/loader/Loader";
-import ApplicationForm from "../../components/ApplicationForm";
-import { FaAddressCard, FaUser } from "react-icons/fa";
-import { PiWalletFill } from "react-icons/pi";
-import { GiWallet } from "react-icons/gi";
-import { MdFamilyRestroom } from "react-icons/md";
-import { IoDocuments } from "react-icons/io5";
 import SearchComponent from "../../components/SearchComponent";
 import DropDown from "../../components/DropDown";
 import { useDispatch, useSelector } from "react-redux";
@@ -16,24 +9,17 @@ import {
   fetchDynamicResource,
   getResourceCode,
 } from "../../redux/resourceSlice";
-import { IoIosArrowBack } from "react-icons/io";
-import local from "../../utills/LocalDatabase";
 import TouchButton from "../../components/Buttons/TouchButton";
 import ModalComponent from "../../components/ModalComponent";
-import TooltipHover from "../../utills/Tooltip";
-import moment from "moment";
-import Helpers from "../../utills/Helpers";
 
 export default function PaymentCharge() {
   const [showForm, setShowForm] = useState(false);
   const [selectedRowData, setSelectedRowData] = useState(null);
-  const [installment, setIntallment] = useState([]);
   const loading = useSelector((state) => state.resource.loading);
-  const [hoverIndex, setHoverIndex] = useState(null);
   const [modelCreation, setModelCreation] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const [currentRowPage, setCurrentRowPage] = useState(5);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [currentRowPage, setCurrentRowPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const gridRef = useRef();
 
   const paymentCharges = useSelector((state) =>
@@ -155,7 +141,6 @@ export default function PaymentCharge() {
   ];
 
   const applicationHeading = [
-    // ...latestListHead,
     { id: 1, head: "chit_id" },
     {
       id: 2,
@@ -212,6 +197,7 @@ export default function PaymentCharge() {
 
       return rows;
     }) || [];
+
   const applicationChitMatch = paymentChargeList?.filter((e) => {
     const chitIdMatch = filterState?.filteredall
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())

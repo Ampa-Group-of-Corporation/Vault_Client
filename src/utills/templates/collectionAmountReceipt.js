@@ -1,15 +1,34 @@
 import moment from "moment";
 import Helpers from "../Helpers";
+import instance from "../instance";
 
 export const collectionReceiptPDF = async (sampleData, option = {}) => {
-  const { type, roc_no, branch } = option;
+  const {
+    type,
+    roc_no,
+    branch,
+    receipt_no,
+    amount_type = "charges",
+    collect = false,
+    is_partial,
+  } = option;
+
+
+  const uploadSampleData = is_partial
+    ? sampleData
+    : sampleData?.installments?.[0];
+
+  const isPartialPayment = is_partial
+    ? uploadSampleData?.partial_payment?.length > 1
+      ? uploadSampleData?.partial_payment?.at(-1)
+      : uploadSampleData?.partial_payment?.[0]
+    : uploadSampleData;
 
   const safeNum = (val) => {
     const n = Number(val);
     return isNaN(n) ? 0 : n;
   };
 
-  // ── Parse charge values based on charge_type ──
   const parseChargeValues = (val) => {
     if (!val) return {};
     if (typeof val === "object") return val;
@@ -34,9 +53,9 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
 
   const charges =
     sampleData?.charge_type === "Incidental Charges"
-      ? safeNum(chargeAmt?.basic_amt) + safeNum(chargeAmt?.gst_amt) // 3000+200 = 3200
+      ? safeNum(chargeAmt?.basic_amt) + safeNum(chargeAmt?.gst_amt)
       : sampleData?.charge_type === "Property Advocate Charges"
-        ? safeNum(chargeAmt?.total_amt) // 1342
+        ? safeNum(chargeAmt?.total_amt)
         : sampleData?.charge_type === "Suit Charge"
           ? advocateFees
           : safeNum(chargeAmt?.total_amt);
@@ -45,275 +64,1005 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
   const insNo =
     type === "partcial_installment"
       ? sampleData?.ins_no
-      : min === max
-        ? min
-        : [min, max];
+      : type === "upload_installment"
+        ? uploadSampleData?.ins_no
+        : min === max
+          ? min
+          : [min, max];
 
   const amount = safeNum(
-    type === "installment"
-      ? sampleData?.total_ins_due
-      : type === "brs charge"
-        ? sampleData?.payment_type?.brs_charge
-        : type === "payment charge"
-          ? charges
-          : type === "partcial_installment"
-            ? sampleData?.ins_actual_due
-            : 0,
+    amount_type === "monthly_subscription"
+      ? type === "installment"
+        ? sampleData?.total_ins_due
+        : type === "partcial_installment"
+          ? sampleData?.ins_actual_due
+          : type === "upload_installment"
+            ? uploadSampleData?.ins_actual_due
+            : 0
+      : 0,
+  );
+
+  const getcharges = safeNum(
+    amount_type === "charges"
+      ? type === "brs charge"
+        ? sampleData?.brs_charge
+        : type === "installment"
+          ? sampleData?.total_ins_due
+          : type === "payment charge"
+            ? charges
+            : 0
+      : 0,
   );
 
   const subAmount =
-    type === "partcial_installment"
+    type === "partcial_installment" && sampleData?.partial_payment
       ? safeNum(
-          sampleData?.partial_payment?.reduce(
+          sampleData.partial_payment.reduce(
             (total, item) => total + safeNum(item?.amount_paid),
             0,
           ),
         )
-      : 0;
+      : type === "upload_installment" && is_partial
+        ? safeNum(
+            uploadSampleData.partial_payment.reduce(
+              (total, item) => total + safeNum(item?.amount_paid),
+              0,
+            ),
+          )
+        : 0;
 
   const netAmount = safeNum(amount - subAmount);
 
-  const safeWordAmount = Math.round(netAmount) > 0 ? Math.round(netAmount) : 0;
+  const safeWordAmount = (() => {
+    if (amount_type === "charges" && type === "partcial_installment") {
+      return Math.max(
+        Math.round(
+          Number(sampleData?.ins_actual_due) - Number(sampleData?.ins_due) || 0,
+        ),
+        0,
+      );
+    }
+    if (
+      type === "partcial_installment" ||
+      (type === "upload_installment" && is_partial)
+    ) {
+      return Math.max(
+        Math.round(is_partial ? isPartialPayment?.amount_paid : netAmount || 0),
+        0,
+      );
+    }
+    if (
+      type === "installment" ||
+      (type === "upload_installment" && !is_partial)
+    ) {
+      if (amount_type === "monthly_subscription") {
+        return Math.max(Math.round(amount || 0), 0);
+      }
+
+      if (amount_type === "charges") {
+        return Math.max(Math.round(getcharges || 0), 0);
+      }
+
+      return 0;
+    }
+
+    return Math.max(Math.round(getcharges || 0), 0);
+  })();
+
   const amountInWords =
     safeWordAmount > 0 ? Helpers.numberToWords(safeWordAmount) : "Zero";
 
   const lastPayment = sampleData?.partial_payment?.at(-1);
 
+  // const formatDate = (dateStr) => {
+  //   if (!dateStr) return "-";
+  //   const m = moment.utc(dateStr);
+  //   if (!m.isValid()) return "-";
+  //   return m.format("DD-MMM-YYYY").toLowerCase();
+  // };
+
   const formatDate = (dateStr) => {
     if (!dateStr) return "-";
-    const m = moment(dateStr);
-    return m.isValid() ? m.format("DD-MMM-YYYY") : "-";
+
+    const m = moment.utc(dateStr).local();
+
+    if (!m.isValid()) return "-";
+
+    return m.format("DD-MMM-YYYY").toLowerCase();
   };
+
+  const displayAmount =
+    type === "partcial_installment"
+      ? netAmount
+      : amount_type === "monthly_subscription"
+        ? amount
+        : getcharges;
+
+  console.log(sampleData, "sampleData=-=-=");
 
   const placeholders = {
     "{{reciver_name}}":
       lastPayment?.cashier_executive ||
       chargeAmt?.cashier_executive ||
       sampleData?.cashier_executive ||
+      uploadSampleData?.cashier_executive ||
       "-",
-
-    "{{full_name}}": sampleData?.full_name || sampleData?.subscriberName || "-",
-
+    "{{full_name}}":
+      sampleData?.full_name ||
+      sampleData?.subscriberName ||
+      uploadSampleData?.full_name ||
+      "-",
     "{{roc_no}}": roc_no || sampleData?.registrationNo || "-",
-
-    "{{charge_amount}}": amount,
-
+    "{{amount}}":
+      amount_type === "charges" && type === "partcial_installment"
+        ? sampleData?.ins_due
+        : is_partial
+          ? Number(sampleData?.ins_due) === Number(sampleData?.ins_actual_due)
+            ? 0
+            : Number(sampleData?.ins_due)
+          : 0,
+    "{{charge_amount}}": getcharges || "0",
     "{{charge_type}}":
       sampleData?.amount_type || sampleData?.charge_type || "-",
-
     "{{receipt_no}}":
-      lastPayment?.receipt_no ||
-      chargeAmt?.receipt_no ||
-      sampleData?.receipt_no ||
-      "-",
-
+      type === "brs charge" && sampleData?.cheque_status === "Cleared"
+        ? sampleData?.linked_receipt_no
+        : Array.isArray(sampleData?.receipt_no)
+          ? sampleData?.receipt_no?.at(-1)
+          : sampleData?.receipt_no ||
+            lastPayment?.receipt_no ||
+            chargeAmt?.receipt_no ||
+            "-",
     "{{charge_paid_date}}":
       type === "installment"
         ? formatDate(sampleData?.collected_on)
-        : type === "partcial_installment"
-          ? formatDate(lastPayment?.ins_paid_date)
-          : formatDate(
-              chargeAmt?.charge_paid_date || sampleData?.charge_paid_date,
-            ),
-
+        : type === "upload_installment" && !is_partial
+          ? formatDate(uploadSampleData?.ins_paid_date)
+          : type === "upload_installment" && is_partial
+            ? formatDate(isPartialPayment?.ins_paid_date)
+            : type === "partcial_installment"
+              ? formatDate(lastPayment?.ins_paid_date)
+              : type === "brs charge"
+                ? formatDate(sampleData?.collected_date)
+                : formatDate(
+                    chargeAmt?.charge_paid_date || sampleData?.charge_paid_date,
+                  ),
     "{{charge_amount_fixed}}": amount.toFixed(2),
-
     "{{mode_of_payment}}":
       (type === "partcial_installment"
         ? lastPayment?.mode_of_payment
-        : chargeAmt?.mode_of_payment || sampleData?.mode_of_payment) || "-",
+        : type === "brs charge"
+          ? sampleData?.payment_mode
+          : chargeAmt?.mode_of_payment || sampleData?.mode_of_payment) ||
+      isPartialPayment?.mode_of_payment ||
+      uploadSampleData?.mode_of_payment ||
+      "-",
 
     "{{branch}}": branch || "-",
 
-    "{{ticket_no}}": sampleData?.lot_no || sampleData?.subscriberNo || "-",
+    "{{ticket_no}}":
+      sampleData?.lot_no ||
+      sampleData?.subscriberNo ||
+      uploadSampleData?.lot_no ||
+      "-",
 
-    "{{chit_id}}": sampleData?.chit_id || sampleData?.groupNo || "-",
+    "{{chit_id}}":
+      sampleData?.chit_id ||
+      sampleData?.groupNo ||
+      uploadSampleData?.chit_id ||
+      "-",
 
-    "{{installment_no}}": insNo ?? "-",
+    "{{installment_no}}":
+      amount_type === "charges" && min === 0 && max === 0
+        ? 0
+        : insNo || sampleData?.ins_no || "-",
 
     "{{amount_in_words}}": amountInWords,
 
-    "{{remarks}}": sampleData?.cashier_comment || "-",
+    "{{amount_recived}}":
+      amount_type === "charges" && type === "partcial_installment"
+        ? Number(sampleData?.ins_actual_due) - Number(sampleData?.ins_due)
+        : amount_type === "monthly_subscription"
+          ? is_partial
+            ? isPartialPayment?.amount_paid
+            : netAmount
+          : getcharges,
+
+    "{{remarks}}":
+      sampleData?.cashier_comment || uploadSampleData?.cashier_comment || "-",
 
     "{{cheque_trans_date}}":
       (type === "partcial_installment"
         ? formatDate(lastPayment?.payment_type?.["cheque-trans_date"])
-        : formatDate(
-            chargeAmt?.payment_type?.["cheque-trans_date"] ||
-              sampleData?.payment_type?.["cheque-trans_date"],
-          )) || "-",
+        : type === "brs charge"
+          ? formatDate(sampleData?.payment_details?.["cheque-trans_date"])
+          : formatDate(
+              chargeAmt?.payment_type?.["cheque-trans_date"] ||
+                sampleData?.payment_type?.["cheque-trans_date"] ||
+                isPartialPayment?.payment_type?.["cheque-trans_date"],
+            )) || "-",
 
     "{{cheque_trans_no}}":
       (type === "partcial_installment"
         ? lastPayment?.payment_type?.["cheque-trans_no"]
-        : chargeAmt?.payment_type?.["cheque-trans_no"] ||
-          sampleData?.payment_type?.["cheque-trans_no"]) || "-",
+        : type === "brs charge"
+          ? sampleData?.payment_details?.["cheque-trans_no"]
+          : chargeAmt?.payment_type?.["cheque-trans_no"] ||
+            sampleData?.payment_type?.["cheque-trans_no"]) ||
+      isPartialPayment?.payment_type?.["cheque-trans_no"] ||
+      "-",
 
     "{{deposit_bank}}":
       (type === "partcial_installment"
         ? lastPayment?.payment_type?.deposit_bank
-        : chargeAmt?.payment_type?.deposit_bank ||
-          sampleData?.payment_type?.deposit_bank) || "-",
+        : type === "brs charge"
+          ? sampleData?.payment_details?.deposit_bank
+          : chargeAmt?.payment_type?.deposit_bank ||
+            sampleData?.payment_type?.deposit_bank) ||
+      isPartialPayment?.payment_type?.deposit_bank ||
+      "-",
 
     "{{currents_due}}":
-      safeNum(sampleData?.ins_due) || safeNum(sampleData?.subscription) || 0,
+      amount_type === "monthly_subscription" && is_partial
+        ? uploadSampleData?.ins_actual_due
+        : amount_type === "monthly_subscription" && !is_partial
+          ? safeNum(sampleData?.installments?.[0]?.ins_due) ||
+            safeNum(sampleData?.ins_due || sampleData?.subscription)
+          : amount_type === "charges" && type === "partcial_installment"
+            ? sampleData?.ins_actual_due
+            : 0,
 
-    "{{sub_amount_paid}}": netAmount,
+    "{{sub_amount_paid}}": is_partial
+      ? isPartialPayment?.amount_paid
+      : amount_type === "charges" && type === "partcial_installment"
+        ? Number(sampleData?.ins_actual_due) - Number(sampleData?.ins_due)
+        : netAmount,
   };
 
-  // ── Embedded HTML template ───────────────────────────────────────────────
   const getReceiptHTML = () => {
     let html = `
-      <div style="
-        font-family: Arial, sans-serif;
-        background-color: white;
-        padding: 32px;
-        width: 800px;
-        box-sizing: border-box;
-      ">
-        <!-- Header -->
-        <div style="text-align: center; margin-bottom: 24px">
-          <p style="font-size: 14px; color: #000000; margin: 0; line-height: 32px">
-            <b>THE MAYAVARAM FINANCIAL CHIT CORPORATION LTD</b>
-            
+<!DOCTYPE html>
+<html>
+<head>
+<link
+rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+/>
+  <meta charset="UTF-8" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
 
-            <p>13 - A1, Cutchery Road, MAYILADUTURAI - 609 001</p>
-          </p>
-          
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      width: 1300px;
+      padding: 16px;
+    }
 
-          <p style="color: #000000; font-size: 14px; font-weight: bold">RECEIPT</p>
-        </div>
+    .receipt-wrapper {
+      border: 1.5px solid #c8ccd8;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #ffffff;
+      box-shadow: 0 4px 20px rgba(26,46,90,0.12);
+    }
 
-        <!-- Receipt Title -->
-        <div style="display: flex; justify-content: space-between; align-items: center">
-          <div style="display: flex; flex-direction: column; gap: 8px">
-            <p style="font-size: 14px; font-weight: bold; margin: 0">FORM No. IX/XVI</p>
-            <p style="font-size: 14px; font-weight: bold; margin: 0">TN GST No : 33AAACT2594F1ZH</p>
+    /* ── HEADER ── */
+    .header {
+      padding: 18px 28px 14px 28px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      background: #ffffff;
+    }
+
+    .logo-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .logo-circle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+      position: relative;
+      left: 1rem;
+      top: -0.5rem;
+    }
+
+    .logo-circle img {
+      width: 100px;
+      height: 90px;
+      object-fit: contain;
+      color: #1a2e5a;
+      margin-top: 18px;
+    }
+
+    .header-info {
+      flex: 1;
+      text-align: center;
+      position: relative;
+      right: 4rem;
+    }
+
+    .header-info h1 {
+      font-size: 21px;
+      font-weight: 600;
+      color: #1a2e5a;
+      letter-spacing: 0.2px;
+      line-height: 1.2;
+    }
+
+    .header-info .address {
+      display: flex;
+      justify-content: center;
+      margin-top: 7px;
+      font-size: 12.5px;
+      color: #1a2e5a;
+      margin-top: 5px;
+      font-weight: 500;
+    }
+
+    .header-divider {
+      font-size: 13px;
+      color: #1a2e5a;
+      letter-spacing: 5px;
+      margin-top: 7px;
+    }
+
+    /* ── RECEIPT BANNER ── */
+    .receipt-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffffff;
+      margin-top: -35px;
+      margin-left: 4rem;
+    }
+
+    .banner-left { width: 130px; }
+
+    .receipt-badge {
+      background: #1a2e5a;
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: 4px;
+      padding: 6px 8px 10px 15px;
+      border-radius: 30px;
+      margin-left: 3px;
+    }
+
+    .receipt-no-box {
+      margin-right: 5rem;
+    }
+
+    .receipt-no-box .label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #1a2e5a;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 3px;
+    }
+
+    .receipt-no-box .number {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1a2e5a;
+      margin-left: 2px;
+    }
+
+    /* ── FORM INFO — white bg with border boxes (exact image match) ── */
+    .form-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 10px 28px;
+      background: #ffffff;
+    }
+
+    .form-info-box {
+      border: 1px solid #c8ccd8;
+      border-radius: 6px;
+      background: #edf1f8;
+      padding: 8px 14px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 5px;
+      width: 320px;
+    }
+
+    .form-info-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      white-space: nowrap;
+    }
+
+    .form-info-row .key {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #1a2e5a;
+      min-width: 72px;
+    }
+
+    .form-info-row .val {
+      font-size: 10.5px;
+      color: #1a2e5a;
+      font-weight: 500;
+    }
+
+    /* ── LEGAL TEXT ── */
+    .legal-text {
+      padding: 6px 6px;
+      font-size: 12px;
+      color: #000;
+      line-height: 1.3;
+      text-align: center;
+      background: #fff;
+      letter-spacing: 0.5px;
+    }
+
+    /* ── MAIN DATA SECTION ── */
+    .data-section {
+      display: flex;
+      margin: 16px 24px 0 24px;
+      border: 1.5px solid #d0d4e4;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .data-col {
+      flex: 1;
+      padding: 2px 0;
+    }
+
+    .data-col-divider {
+      width: 1.5px;
+      background: #d0d4e4;
+    }
+
+    .data-row {
+      display: flex;
+      align-items: center;
+      padding: 9px 16px;
+      border-bottom: 1px solid #eef0f8;
+      gap: 10px;
+    }
+
+    .data-row:last-child {
+      border-bottom: none;
+    }
+
+    .data-icon{
+      width:40px;
+      height:40px;
+      border-radius:10px;
+      background:#1a2e5a;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:#fff;
+      font-size:16px;
+    }
+    .data-icon i{
+        color:#fff;
+    }
+
+    .data-key {
+      font-size: 12px;
+      font-weight: 700;
+      color: #1a2e5a;
+      min-width: 150px;
+      flex-shrink: 0;
+    }
+
+    .data-val {
+      font-size: 12px;
+      color: #333;
+      font-weight: 500;
+      flex: 1;
+    }
+
+    /* ── CHEQUE NOTE ── */
+    .cheque-note {
+      text-align: center;
+      padding: 5px 5px;
+    }
+
+    .cheque-note-inner {
+      border: 1px solid #c8ccd8;
+      border-radius: 15px;
+      padding: 2px 12px 2px 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: #444;
+      font-weight: 600;
+    }
+    .cheque-note-icon {
+      background: #ffff;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+    .cheque-note-text {
+      color: #1a2e5a;
+      font-size: 12px;
+      margin-left: -8px;
+    }
+
+    /* ── AMOUNT BAR ── */
+    .amount-bar {
+      display: flex;
+      align-items: stretch;
+      margin: 4px 24px 12px 24px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1.5px solid #d0d4e4;
+      height: 50px;
+    }
+
+    .amount-label {
+      background: #1a2e5a;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      padding: 0 20px;
+      min-width: 175px;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-transform: uppercase;
+    }
+
+    .amount-value {
+      flex: 1;
+      background: #f7f8fc;
+      font-size: 30px;
+      font-weight: 600;
+      color: #1a2e5a;
+      text-align: center;
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .amount-thanks {
+      background: #f7f8fc;
+      border-left: 1.5px solid #d0d4e4;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 175px;
+    }
+
+    /* Laurel wreath ₹ circle — matches image exactly */
+    .rupee-wreath {
+      width: 48px;
+      height: 48px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .rupee-wreath svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 48px;
+      height: 48px;
+    }
+
+    .rupee-inner {
+      font-size: 18px;
+      font-weight: 900;
+      color: #1a2e5a;
+      z-index: 1;
+      position: relative;
+    }
+
+    .thanks-text {
+      font-size: 14px;
+      font-weight: 800;
+      color: #1a2e5a;
+      line-height: 1.3;
+    }
+
+    .thanks-sub {
+      font-size: 11px;
+      color: #1a2e5a;
+      font-weight: 400;
+    }
+
+    /* ── NOTES ── */
+    .notes-section {
+      margin: 0 24px 16px 24px;
+      border: 1.5px solid #d0d4e4;
+      border-radius: 10px;
+      padding: 14px 18px;
+      background: #fafbfd;
+    }
+
+    .notes-system {
+      font-size: 11.5px;
+      color: #000;
+      margin-bottom: 10px;
+      font-style: italic;
+    }
+
+    .notes-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #1a2e5a;
+      margin-bottom: 9px;
+    }
+
+    .note-item {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 8px;
+      align-items: flex-start;
+    }
+
+    .note-item:last-child { margin-bottom: 0; }
+
+    .note-num {
+      background: #1a2e5a;
+      color: #fff;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .note-text {
+      font-size: 11.5px;
+      color: #000;
+      line-height: 1.55;
+    }
+
+    /* ── FOOTER ── */
+    .footer {
+      border-top: 2.5px solid #1a2e5a;
+      padding: 10px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: #fff;
+    }
+
+    .footer-line {
+      flex: 1;
+      height: 1px;
+      background: #1a2e5a;
+      opacity: 0.25;
+    }
+
+    .footer-text {
+      font-size: 12px;
+      font-weight: 800;
+      color: #1a2e5a;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .footer-deco {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      color: #1a2e5a;
+      font-size: 10px;
+      margin-top: -4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="receipt-wrapper">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="logo-wrap">
+      <div class="logo-circle">
+        <img
+          src="https://livetest.mayavaramchits.co.in/uploads/1780314433860-image (4).png"
+        />
+      </div>
+    </div>
+    <div class="header-info">
+      <h1>THE MAYAVARAM FINANCIAL CHIT CORPORATION LTD</h1>
+      <div class="address">13 - A1, Cutchery Road, MAYILADUTURAI - 609 001</div>
+      <div class="header-divider">
+      <svg width="320" height="16" viewBox="0 0 320 16" xmlns="http://www.w3.org/2000/svg">
+        <!-- left line -->
+        <line x1="0" y1="8" x2="145" y2="8" stroke="#1a2e5a" stroke-width="0.8"/>
+        <!-- 3 dots -->
+        <circle cx="152" cy="8" r="2.5" fill="#1a2e5a"/>
+        <circle cx="160" cy="8" r="2.5" fill="#1a2e5a"/>
+        <circle cx="168" cy="8" r="2.5" fill="#1a2e5a"/>
+        <!-- right line -->
+        <line x1="175" y1="8" x2="320" y2="8" stroke="#1a2e5a" stroke-width="0.8"/>
+      </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECEIPT BANNER -->
+  <div class="receipt-banner">
+    <div class="banner-left"></div>
+    <div class="receipt-badge">RECEIPT</div>
+    <div class="receipt-no-box">
+      <div class="label">Receipt No:</div>
+      <div class="number">{{receipt_no}}</div>
+    </div>
+  </div>
+
+  <!-- FORM INFO — white bordered boxes (exact match to image) -->
+  <div class="form-info">
+    <div class="form-info-box">
+      <div class="form-info-row">
+        <span class="key">FORM No.</span>
+        <span class="val">IX/XVI</span>
+      </div>
+      <div class="form-info-row">
+        <span class="key">TN GST No</span>
+        <span class="val">33AAACT2594F1ZH</span>
+      </div>
+    </div>
+    <div style="flex:1;"></div>
+    <div class="form-info-box">
+      <div class="form-info-row">
+        <span class="key">CIN</span>
+        <span class="val">U65991TN1947PLC001646</span>
+      </div>
+      <div class="form-info-row">
+        <span class="key">PDY GST No</span>
+        <span class="val">34AAACT2594F1ZF</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEGAL TEXT -->
+  <div class="legal-text">
+    Receipt Book to be maintained under Sec. 23 of the Central Chit Funds Act 40 of 1982
+    Sec. 15 of the Pondicherry </br> Chit Funds Act 18 of 1966 (See Rule 25 of the Tamil Nadu
+    Chit Funds Rules, 1984 / Rule 25 of the Pondicherry </br> Chit Funds Rules 1986 and Rule 23
+    of the Pondicherry Chit Funds Rules 1967).
+  </div>
+
+  <!-- MAIN DATA SECTION -->
+  <div class="data-section">
+
+    <!-- Left Column -->
+      <div class="data-col">
+        <div class="data-row">
+          <div class="data-icon">
+            <i class="fa-solid fa-file-lines"></i>
           </div>
-          <div style="display: flex; flex-direction: column; gap: 8px">
-            <p style="font-size: 14px; font-weight: bold; margin: 0">CIN : U65991TN1947PLC001646</p>
-            <p style="font-size: 14px; font-weight: bold; margin: 0">PDY GST No : 34AAACT2594F1ZF</p>
-          </div>
+          <span class="data-key">Chit Agreement No</span>
+          <span class="data-val">{{roc_no}}</span>
         </div>
-
-        <!-- Main Content -->
-        <div style="margin-top: 12px; padding-left: 21px">
-          <p style="font-size: 14px; color: #000000; margin: 0; line-height: 28px">
-            Receipt Book to be maintained under Sec. 23 of the Central Chit Funds Act 40 of 1982
-            Sec. 15 of the Pondicherry Chit Funds Act 18 of 1966 (See Rule 25 of the Tamil Nadu
-            Chit Funds Rules, 1984 / Rule 25 of the Pondicherry Chit Funds Rules 1986 and Rule 23
-            of the Pondicherry Chit Funds Rules 1967)
-          </p>
-
-          <div style="display: flex; gap: 40px; margin-block: 24px; margin-left: -21px">
-            <!-- Left Column -->
-            <div style="flex: 1">
-              <div style="margin-bottom: 15px; display: flex">
-                <span style="font-weight: bold; font-size: 14px; min-width: 180px">Chit Agreement No</span>
-                <span style="flex: 1; font-size: 14px">{{roc_no}}</span>
-              </div>
-              <div style="margin-bottom: 15px; display: flex">
-                <span style="font-weight: bold; font-size: 14px; min-width: 180px">Received From</span>
-                <span style="flex: 1; font-size: 14px">{{full_name}}</span>
-              </div>
-              <div style="margin-bottom: 15px; display: flex">
-                <span style="font-weight: bold; font-size: 14px; min-width: 180px">Installment Number</span>
-                <span style="flex: 1; font-size: 14px">{{installment_no}}</span>
-              </div>
-              <div style="margin-bottom: 15px; display: flex">
-                <span style="font-weight: bold; font-size: 14px; min-width: 180px">Chit ID</span>
-                <span style="flex: 1; font-size: 14px">{{chit_id}}</span>
-              </div>
-              <div style="margin-bottom: 15px; display: flex">
-                <span style="font-weight: bold; font-size: 14px; min-width: 180px">Ticket Number</span>
-                <span style="flex: 1; font-size: 14px">{{ticket_no}}</span>
-              </div>
-              <div style="margin-bottom: 15px; display: flex">
-                <span style="font-weight: bold; font-size: 14px; min-width: 180px">Mode of Pay</span>
-                <span style="flex: 1; font-size: 14px">{{mode_of_payment}}</span>
-              </div>
-              <div style="margin-bottom: 15px; display: flex">
-                <span style="font-weight: bold; font-size: 14px; min-width: 180px">Cheque Number</span>
-                <span style="flex: 1; font-size: 14px">{{cheque_trans_no}}</span>
-              </div>
-              <div style="margin-bottom: 15px; display: flex">
-                <span style="font-weight: bold; font-size: 14px; min-width: 180px">Date on Cheque</span>
-                <span style="flex: 1; font-size: 14px">{{cheque_trans_date}}</span>
-              </div>
-              <div style="margin-bottom: 15px; display: flex">
-                <span style="font-weight: bold; font-size: 14px; min-width: 180px">Bank Name</span>
-                <span style="flex: 1; font-size: 14px">{{deposit_bank}}</span>
-              </div>
-              <div style="margin-bottom: 15px; display: flex">
-                <span style="font-weight: bold; font-size: 14px; min-width: 180px">Received By</span>
-                <span style="flex: 1; font-size: 14px">{{reciver_name}}</span>
-              </div>
-              <p style="font-size: 14px">(Cheques are subject to realization)</p>
-            </div>
-
-            <!-- Divider -->
-            <div style="width: 2px; background-color: #000"></div>
-
-            <!-- Right Column -->
-            <div style="flex: 1; font-size: 14px">
-              <div style="margin-bottom: 15px; display: flex">
-                <span style="font-weight: bold; font-size: 14px; min-width: 180px">Receipt Number</span>
-                <span style="flex: 1; font-size: 14px">{{receipt_no}}</span>
-              </div>
-              <div style="margin-bottom: 15px; display: flex">
-                <span style="font-weight: bold; font-size: 14px; min-width: 180px">Branch</span>
-                <span style="flex: 1; font-size: 14px">{{branch}}</span>
-              </div>
-              <div style="margin-bottom: 15px; display: flex">
-                <span style="font-weight: bold; font-size: 14px; min-width: 180px">Transaction Date</span>
-                <span style="flex: 1; font-size: 14px">{{charge_paid_date}}</span>
-              </div>
-              <div style="margin-bottom: 15px; display: flex">
-                <span style="font-weight: bold; font-size: 14px; min-width: 180px">Current Sub. Due</span>
-                <span style="flex: 1; font-size: 14px">{{currents_due}}</span>
-              </div>
-              <div style="margin-bottom: 15px; display: flex">
-                <span style="font-weight: bold; font-size: 14px; min-width: 180px">Total Due</span>
-                <span style="flex: 1; font-size: 14px">{{charge_amount}}</span>
-              </div>
-              <div style="margin-bottom: 15px; display: flex">
-                <span style="font-weight: bold; font-size: 14px; min-width: 180px">Sub. Amount Paid</span>
-                <span style="flex: 1; font-size: 14px">{{sub_amount_paid}}</span>
-              </div>
-              <div style="margin-bottom: 15px; display: flex">
-                <span style="font-weight: bold; font-size: 14px; min-width: 180px">Amount in Words</span>
-                <span style="flex: 1; font-size: 14px">{{amount_in_words}}</span>
-              </div>
-              <div style="margin-bottom: 15px; display: flex">
-                <span style="font-weight: bold; font-size: 14px; min-width: 180px">Other Payments</span>
-                <span style="flex: 1; font-size: 14px">0</span>
-              </div>
-              <div style="margin-bottom: 15px; display: flex">
-                <span style="font-weight: bold; font-size: 14px; min-width: 180px">Remarks</span>
-                <span style="flex: 1; font-size: 14px">{{remarks}}</span>
-              </div>
-            </div>
-          </div>
+        <div class="data-row">
+          <div class="data-icon">
+            <i class="fa-regular fa-user"></i>
+         </div>
+          <span class="data-key">Received From</span>
+          <span class="data-val">{{full_name}}</span>
         </div>
-
-        <!-- Footer -->
-        <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 8px">
-          <p style="font-size: 14px; color: #000000; margin: 0; line-height: 28px">
-            * This is a MFC system generated receipt and hence does not require signature or seal.
-          </p>
-          <p style="font-size: 14px; color: #000000; margin: 0; line-height: 28px">
-            Note : <b>1.</b> This receipt is given without prejudice to the rights and claims of
-            the Corporation. <b>2.</b> If the amount is paid by the subscriber towards respective
-            chit group after the auction date, the Corporation will not be liable to pay the
-            dividend to such defaulted payment. <b>3.</b> No dividend shall be credited to those
-            whose instrument are realised after due date, since the date of realization of
-            instruments is the date of payment, under the provision of Chit Agreement.
-          </p>
+        <div class="data-row">
+        <div class="data-icon">
+          <i class="fa-solid fa-table-cells-large"></i>
+        </div>
+          <span class="data-key">Installment Number</span>
+          <span class="data-val">{{installment_no}}</span>
+        </div>
+        <div class="data-row">
+          <div class="data-icon">
+             <i class="fa-regular fa-building"></i>
+          </div>
+          <span class="data-key">Chit ID</span>
+          <span class="data-val">{{chit_id}}</span>
+        </div>
+        <div class="data-row">
+        <div class="data-icon">
+          <i class="fa-regular fa-image"></i>
+        </div>
+          <span class="data-key">Ticket Number</span>
+          <span class="data-val">{{ticket_no}}</span>
+        </div>
+        <div class="data-row">
+        <div class="data-icon">
+          <i class="fa-solid fa-indian-rupee-sign"></i>
+        </div>
+          <span class="data-key">Mode of Pay</span>
+          <span class="data-val">{{mode_of_payment}}</span>
+        </div>
+        <div class="data-row">
+          <div class="data-icon">
+            <i class="fa-regular fa-calendar"></i>
+          </div>
+          <span class="data-key">Cheque Number</span>
+          <span class="data-val">{{cheque_trans_no}}</span>
+        </div>
+        <div class="data-row">
+          <div class="data-icon">
+            <i class="fa-regular fa-calendar-days"></i>
+          </div>
+          <span class="data-key">Date on Cheque</span>
+          <span class="data-val">{{cheque_trans_date}}</span>
+        </div>
+        <div class="data-row">
+        <div class="data-icon">
+          <i class="fa-regular fa-credit-card"></i>
+        </div>
+          <span class="data-key">Bank Name</span>
+          <span class="data-val">{{deposit_bank}}</span>
+        </div>
+        <div class="data-row">
+          <div class="data-icon">
+            <i class="fa-regular fa-user"></i>
+          </div>
+          <span class="data-key">Received By</span>
+          <span class="data-val">{{reciver_name}}</span>
         </div>
       </div>
+
+      <!-- Divider -->
+      <div class="data-col-divider"></div>
+
+      <!-- Right Column -->
+      <div class="data-col">
+        <div class="data-row">
+        <div class="data-icon">
+          <i class="fa-regular fa-rectangle-list"></i>
+        </div>
+          <span class="data-key">Transaction Date</span>
+          <span class="data-val">{{charge_paid_date}}</span>
+        </div>
+        <div class="data-row">
+          <div class="data-icon">
+            <i class="fa-regular fa-house"></i>
+          </div>
+          <span class="data-key">Branch</span>
+          <span class="data-val">{{branch}}</span>
+        </div>
+        <div class="data-row">
+          <div class="data-icon">
+            <i class="fa-solid fa-indian-rupee-sign"></i>
+          </div>
+          <span class="data-key">Current Sub. Due</span>
+          <span class="data-val">{{currents_due}}</span>
+        </div>
+        <div class="data-row">
+          <div class="data-icon">
+            <i class="fa-solid fa-indian-rupee-sign"></i>
+          </div>
+          <span class="data-key">Total Due</span>
+          <span class="data-val">{{amount}}</span>
+        </div>
+        <div class="data-row">
+        <div class="data-icon">
+          <i class="fa-solid fa-indian-rupee-sign"></i>
+        </div>
+          <span class="data-key">Sub. Amount Paid</span>
+          <span class="data-val">{{sub_amount_paid}}</span>
+        </div>
+        <div class="data-row">
+        <div class="data-icon">
+          <i class="fa-solid fa-a"></i>
+        </div>
+          <span class="data-key">Amount in Words</span>
+          <span class="data-val">{{amount_in_words}}</span>
+        </div>
+        <div class="data-row">
+          <div class="data-icon">
+            <i class="fa-regular fa-credit-card"></i>
+          </div>
+          <span class="data-key">Other Payments</span>
+          <span class="data-val">{{charge_amount}}</span>
+        </div>
+        <div class="data-row">
+          <div class="data-icon">
+            <i class="fa-solid fa-pen"></i>
+          </div>
+          <span class="data-key">Remarks</span>
+          <span class="data-val">{{remarks}}</span>
+        </div>
+      </div>
+
+  </div>
+  <!-- CHEQUE NOTE -->
+   <div class="cheque-note">
+    <div class="cheque-note-inner">
+      <span class="cheque-note-icon">
+        <i class="fa-solid fa-lock" style="color: #1a2e5a;font-size: 15px; margin-bottom: 5px;"></i>
+      </span>
+      <span class="cheque-note-text">(Cheques are subject to realization)</span>
+    </div>
+  </div>
+
+  <!-- AMOUNT RECEIVED BAR -->
+  <div class="amount-bar">
+    <div class="amount-label">AMOUNT RECEIVED</div>
+    <div class="amount-value">₹ {{amount_recived}} /-</div>
+    <div class="amount-thanks">
+      <!-- Laurel wreath SVG around rupee symbol — exact to image -->
+      <div class="rupee-wreath">
+      <img style="width:50px;height:50px;"
+        src="https://livetest.mayavaramchits.co.in/uploads/1780314433862-image (3).png"
+       />
+      </div>
+      <div>
+        <div class="thanks-text">Thank You!</div>
+        <div class="thanks-sub">For your continued trust</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTES SECTION -->
+  <div class="notes-section">
+    <div class="notes-system">
+      * This is a MFC system generated receipt and hence does not require signature or seal.
+    </div>
+    <div class="notes-title">Note :</div>
+    <div class="note-item">
+      <div class="note-num">1</div>
+      <div class="note-text">
+        This receipt is given without prejudice to the rights and claims of the Corporation.
+      </div>
+    </div>
+    <div class="note-item">
+      <div class="note-num">2</div>
+      <div class="note-text">
+        If the amount is paid by the subscriber towards respective chit group after the auction date,
+        the Corporation will not be liable to pay the dividend to such defaulted payment.
+      </div>
+    </div>
+    <div class="note-item">
+      <div class="note-num">3</div>
+      <div class="note-text">
+        No dividend shall be credited to those whose instrument are realised after due date,
+        since the date of realization of instruments is the date of payment, under the provision of Chit Agreement.
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-text">THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED</div>
+    <div class="footer-line"></div>
+  </div>
+
+  </div><!-- end receipt-wrapper -->
+</body>
+</html>
     `;
 
-    // Replace all placeholders with escaped regex
     for (const [key, value] of Object.entries(placeholders)) {
       html = html.replace(
         new RegExp(key.replace(/[{}]/g, "\\$&"), "g"),
@@ -350,25 +1099,23 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
       throw new Error("Required libraries failed to load");
     }
 
-    // ── Create off-screen container ──────────────────────────────────────────
     const container = document.createElement("div");
     container.style.position = "absolute";
     container.style.left = "-9999px";
     container.style.top = "-9999px";
-    container.style.width = "800px";
+    container.style.width = "892px";
     container.style.backgroundColor = "#ffffff";
     container.innerHTML = getReceiptHTML();
     document.body.appendChild(container);
 
-    // Wait for content to paint
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await new Promise((resolve) => setTimeout(resolve, 500));
 
     const canvas = await window.html2canvas(container, {
       scale: 2,
       useCORS: true,
       allowTaint: true,
       backgroundColor: "#ffffff",
-      width: 800,
+      width: 892,
       logging: false,
     });
 
@@ -376,25 +1123,62 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
 
     const imgData = canvas.toDataURL("image/jpeg", 0.95);
 
-    // ── Build PDF ────────────────────────────────────────────────────────────
     const imgWidth = 210;
     const imgHeight = (canvas.height * imgWidth) / canvas.width;
     const { jsPDF } = window.jspdf;
     const pdf = new jsPDF("p", "mm", "a4");
     pdf.addImage(imgData, "JPEG", 0, 0, imgWidth, imgHeight);
 
-    // const filename = `Collection_${
-    //   chargeAmt?.receipt_no || sampleData?.receipt_no ?? "Receipt"
-    // }.pdf`;
+    // const filename = `Collection_Receipt.pdf`;
     // pdf.save(filename);
 
-    const filename = `Collection_Receipt.pdf`;
-    pdf.save(filename);
+    const filename = collect
+      ? `${receipt_no}.pdf`
+      : sampleData?.incidental_charge_value
+        ? `${sampleData?.incidental_charge_value?.receipt_no}.pdf`
+        : sampleData?.property_advocate_charge_value
+          ? `${sampleData?.property_advocate_charge_value?.receipt_no}.pdf`
+          : amount_type === "charges" && sampleData?.indiv_charge_status
+            ? `${sampleData?.receipt_no?.at(-1)}.pdf`
+            : amount_type === "charges" && sampleData?.brs_id
+              ? `${sampleData?.receipt_no}.pdf`
+              : amount_type === "charges" && min == 0 && max == 0
+                ? `${sampleData?.receipt_no?.at(-1)}.pdf`
+                : amount_type === "charges"
+                  ? `${lastPayment?.receipt_no}.pdf`
+                  : `${sampleData?.receipt_no}.pdf`;
 
-    return { success: true, filename };
+    const pdfBlob = pdf.output("blob");
+
+    if (collect) {
+      const formData = new FormData();
+      formData.append("receipt_file", pdfBlob, filename);
+      const response = await instance.post("/uploadReceipt", formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
+      return {
+        success: true,
+        uploaded: true,
+        response: response.data,
+      };
+    } else {
+      if (option?.returnBlob) {
+        const blob = pdf.output("blob");
+        return { success: true, blob, filename };
+      }
+
+      pdf.save(filename);
+      return {
+        success: true,
+        downloaded: true,
+        filename,
+      };
+    }
+    // return { success: true, filename };
   } catch (error) {
     console.error("Error generating PDF:", error);
     return { success: false, error: error.message };
   }
 };
- 

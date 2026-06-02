@@ -155,33 +155,6 @@ export default function GetSingleChit() {
     // },
   ];
 
-  const updateData = async () => {
-    try {
-      const response = await dispatch(
-        fetchDynamicResource({
-          resourceType: `getAllApplicationByChitId`,
-          params: {
-            chit_id: id,
-          },
-        })
-      );
-      if (response?.payload?.data) {
-        if (selectedRowData) {
-          const updatedSelected = response?.payload?.data.find(
-            (row) => row.id === selectedRowData.id
-          );
-          setSelectedRowData(updatedSelected || {});
-          setSelectedChitList([response.payload.data]);
-        }
-      }
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
-  useEffect(() => {
-    updateData();
-  }, []);
   const foremanApplication = selectedChitList[0]?.foremanApplications || [];
 
   const filteredApp =
@@ -354,7 +327,6 @@ export default function GetSingleChit() {
                   setHoverIndex={setHoverIndex}
                   selectedData={selectedRowData}
                   modelApplication
-                  updateData={updateData}
                   setShowForm={setShowForm}
                 />
               )}

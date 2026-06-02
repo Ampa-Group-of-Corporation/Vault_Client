@@ -137,8 +137,9 @@ function GroupedChequeForm({
                     top: 0,
                     left: 0,
                     width: "100%",
-                    height: "100%",
-                    background: "rgba(0,0,0,0.5)",
+                    height: "90vh",
+                    background: "rgba(0, 0, 0, 0.6)",
+                    WebkitBackdropFilter: "blur(1px)",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -148,14 +149,19 @@ function GroupedChequeForm({
                 >
                   <div
                     style={{
-                      background: "#fff",
-                      padding: "10px",
-                      borderRadius: "2px",
+                      width: "60vw",
+                      height: "90vh",
+                      borderRadius: "8px",
+                      overflow: "hidden",
                       position: "relative",
                     }}
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <FilePreview fileUrl={selectedData?.document_file} />
+                    <FilePreview
+                      fileUrl={selectedData?.document_file}
+                      title="Preview"
+                      onClose={closeModal}
+                    />
                   </div>
                 </div>
               )}

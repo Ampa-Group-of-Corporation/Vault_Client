@@ -46,1006 +46,6 @@ const statusList = [
   { id: 4, name: "final_level_approved" },
 ];
 
-const sampleChitData = {
-  // Page 1 Information
-  branch: "Puducherry",
-  commencementDate: "18.12.2023",
-  terminationDate: "18.02.2028",
-  subscription: "100000",
-  groupNo: "MC50L/2023/0001",
-  duration: "50",
-  subscriberNo: "33",
-  ticketsTaken: "1",
-  chitAmount: "5000000",
-  subscriberName: "John Doe",
-  subscriberAddress:
-    "13,Thirumurugan Street,Puducherry,Puducherry,Puducherry,605011",
-  registrationNo: "88/2023 - 18.12.2023",
-  registrationOffice: "Deputy Registrar of Chits, Mayiladuturai",
-
-  // Transaction data
-  transactions: [
-    {
-      date: "18.01.2024",
-      no: "1",
-      account: "SUB",
-      subscription: "100000",
-      dividend: "0",
-      interest: "100000",
-      received: "0",
-      total: "0",
-      balance: "100000",
-      voucher: "3742800",
-    },
-    {
-      date: "18.01.2024",
-      no: "2",
-      account: "SUB",
-      subscription: "100000",
-      dividend: "0",
-      interest: "100000",
-      received: "0",
-      total: "0",
-      balance: "200000",
-      voucher: "3742934",
-    },
-    {
-      date: "18.01.2024",
-      no: "3",
-      account: "DIV",
-      subscription: "0",
-      dividend: "25000",
-      interest: "0",
-      received: "0",
-      total: "0",
-      balance: "175000",
-      voucher: "3742869",
-    },
-    {
-      date: "18.02.2024",
-      no: "4",
-      account: "SUB",
-      subscription: "100000",
-      dividend: "0",
-      interest: "100000",
-      received: "0",
-      total: "0",
-      balance: "275000",
-      voucher: "3743001",
-    },
-    {
-      date: "18.02.2024",
-      no: "5",
-      account: "DIV",
-      subscription: "0",
-      dividend: "25000",
-      interest: "0",
-      received: "0",
-      total: "0",
-      balance: "250000",
-      voucher: "3743050",
-    },
-    {
-      date: "18.01.2024",
-      no: "1",
-      account: "SUB",
-      subscription: "100000",
-      dividend: "0",
-      interest: "100000",
-      received: "0",
-      total: "0",
-      balance: "100000",
-      voucher: "3742800",
-    },
-    {
-      date: "18.01.2024",
-      no: "2",
-      account: "SUB",
-      subscription: "100000",
-      dividend: "0",
-      interest: "100000",
-      received: "0",
-      total: "0",
-      balance: "200000",
-      voucher: "3742934",
-    },
-    {
-      date: "18.01.2024",
-      no: "3",
-      account: "DIV",
-      subscription: "0",
-      dividend: "25000",
-      interest: "0",
-      received: "0",
-      total: "0",
-      balance: "175000",
-      voucher: "3742869",
-    },
-    {
-      date: "18.02.2024",
-      no: "4",
-      account: "SUB",
-      subscription: "100000",
-      dividend: "0",
-      interest: "100000",
-      received: "0",
-      total: "0",
-      balance: "275000",
-      voucher: "3743001",
-    },
-    {
-      date: "18.02.2024",
-      no: "5",
-      account: "DIV",
-      subscription: "0",
-      dividend: "25000",
-      interest: "0",
-      received: "0",
-      total: "0",
-      balance: "250000",
-      voucher: "3743050",
-    },
-  ],
-
-  footer: {
-    closingBalance: "925000",
-    totalSubscription: "725000",
-    totalDividend: "200000",
-    totalInterest: "725000",
-    excessAmount: "0",
-  },
-};
-
-// Sample data for passbook (shorter format)
-export const samplePassbookData = {
-  subscriberInfo: {
-    ticketNo: "MC3L/2023/0004",
-    name: "Mr. Motcha Raju.I",
-    branch: "Puducherry",
-    chitId: "16",
-  },
-
-  transactions: [
-    {
-      date: "12.02.2024",
-      installment: "1",
-      particulars: "SUB",
-      receiptNo: "3755647",
-      subscription: "10000",
-      dividend: "0",
-      received: "0",
-      total: "10000",
-    },
-    {
-      date: "15.03.2024",
-      installment: "2",
-      particulars: "SUB",
-      receiptNo: "3772507",
-      subscription: "10000",
-      dividend: "0",
-      received: "0",
-      total: "20000",
-    },
-    {
-      date: "19.03.2024",
-      installment: "3",
-      particulars: "DIV",
-      receiptNo: "3774546",
-      subscription: "0",
-      dividend: "2500",
-      received: "0",
-      total: "22500",
-    },
-    {
-      date: "20.04.2024",
-      installment: "3",
-      particulars: "SUB",
-      receiptNo: "3787821",
-      subscription: "7500",
-      dividend: "0",
-      received: "0",
-      total: "30000",
-    },
-    {
-      date: "20.04.2024",
-      installment: "4",
-      particulars: "DIV",
-      receiptNo: "3788126",
-      subscription: "0",
-      dividend: "2500",
-      received: "0",
-      total: "32500",
-    },
-    {
-      date: "18.05.2024",
-      installment: "4",
-      particulars: "SUB",
-      receiptNo: "3798866",
-      subscription: "7500",
-      dividend: "0",
-      received: "0",
-      total: "40000",
-    },
-    {
-      date: "20.05.2024",
-      installment: "5",
-      particulars: "DIV",
-      receiptNo: "3799578",
-      subscription: "0",
-      dividend: "2500",
-      received: "0",
-      total: "42500",
-    },
-    {
-      date: "14.06.2024",
-      installment: "5",
-      particulars: "SUB",
-      receiptNo: "3807607",
-      subscription: "7500",
-      dividend: "0",
-      received: "0",
-      total: "50000",
-    },
-    {
-      date: "19.06.2024",
-      installment: "6",
-      particulars: "DIV",
-      receiptNo: "3809468",
-      subscription: "0",
-      dividend: "1867",
-      received: "0",
-      total: "51867",
-    },
-    {
-      date: "03.07.2024",
-      installment: "6",
-      particulars: "Prize Amount Paid - MC Debt Transferred To Future Dues",
-      receiptNo: "3813857",
-      subscription: "0",
-      dividend: "0",
-      received: "229000",
-      total: "248133",
-    },
-    {
-      date: "18.07.2024",
-      installment: "6",
-      particulars: "SUB",
-      receiptNo: "3818922",
-      subscription: "8133",
-      dividend: "0",
-      received: "0",
-      total: "240000",
-    },
-    {
-      date: "19.07.2024",
-      installment: "7",
-      particulars: "DIV",
-      receiptNo: "3819352",
-      subscription: "0",
-      dividend: "867",
-      received: "0",
-      total: "239133",
-    },
-    {
-      date: "19.08.2024",
-      installment: "7",
-      particulars: "SUB",
-      receiptNo: "3827292",
-      subscription: "9133",
-      dividend: "0",
-      received: "0",
-      total: "230000",
-    },
-    {
-      date: "19.08.2024",
-      installment: "8",
-      particulars: "DIV",
-      receiptNo: "3827520",
-      subscription: "0",
-      dividend: "1017",
-      received: "0",
-      total: "228983",
-    },
-    {
-      date: "19.09.2024",
-      installment: "8",
-      particulars: "SUB",
-      receiptNo: "3839324",
-      subscription: "8983",
-      dividend: "0",
-      received: "0",
-      total: "220000",
-    },
-    {
-      date: "19.09.2024",
-      installment: "9",
-      particulars: "DIV",
-      receiptNo: "3839519",
-      subscription: "0",
-      dividend: "700",
-      received: "0",
-      total: "219300",
-    },
-    {
-      date: "10.10.2024",
-      installment: "9,10,11,12,13,14,15",
-      particulars: "SUB",
-      receiptNo: "3848624",
-      subscription: "190000",
-      dividend: "0",
-      received: "0",
-      total: "29300",
-    },
-    {
-      date: "14.10.2024",
-      installment: "",
-      particulars: "SUB",
-      receiptNo: "3848953",
-      subscription: "29300",
-      dividend: "0",
-      received: "0",
-      total: "0",
-    },
-    {
-      date: "19.10.2024",
-      installment: "10",
-      particulars: "DIV",
-      receiptNo: "3853283",
-      subscription: "0",
-      dividend: "333",
-      received: "0",
-      total: "-333",
-    },
-    {
-      date: "19.11.2024",
-      installment: "11",
-      particulars: "DIV",
-      receiptNo: "3866677",
-      subscription: "0",
-      dividend: "167",
-      received: "0",
-      total: "-500",
-    },
-    {
-      date: "19.12.2024",
-      installment: "12",
-      particulars: "DIV",
-      receiptNo: "3880577",
-      subscription: "0",
-      dividend: "167",
-      received: "0",
-      total: "-667",
-    },
-    {
-      date: "20.01.2025",
-      installment: "13",
-      particulars: "DIV",
-      receiptNo: "3893475",
-      subscription: "0",
-      dividend: "167",
-      received: "0",
-      total: "-834",
-    },
-    {
-      date: "19.02.2025",
-      installment: "14",
-      particulars: "DIV",
-      receiptNo: "3908000",
-      subscription: "0",
-      dividend: "500",
-      received: "0",
-      total: "-1334",
-    },
-    {
-      date: "19.03.2025",
-      installment: "15",
-      particulars: "DIV",
-      receiptNo: "3926332",
-      subscription: "0",
-      dividend: "333",
-      received: "0",
-      total: "-1667",
-    },
-    {
-      date: "24.03.2025",
-      installment: "-1",
-      particulars: "Accrued Dividend Refund",
-      receiptNo: "3929243",
-      subscription: "0",
-      dividend: "0",
-      received: "1334",
-      total: "-333",
-    },
-  ],
-
-  footer: {
-    total: "288049",
-    excessAmount: "151667",
-    closingBalance: "-333 | 13618",
-  },
-};
-
-const SummaryreportData = {
-  fromDate: "2024-01-01",
-  toDate: "31-10-2025",
-  branch: "Chennai",
-  months: [
-    {
-      month: "11/2025",
-      groups: [
-        {
-          closingDate: "20/11/2025",
-          groupNo: "MC10L/2021/0002",
-          details: "(20000 x 50)",
-          chitValue: 1000000,
-          members: 49,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC1L/2024/0001",
-          details: "(5000 x 20)",
-          chitValue: 100000,
-          members: 19,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC2L/2024/0002",
-
-          details: "(10000 x 20)",
-          chitValue: 200000,
-          members: 19,
-        },
-        {
-          closingDate: "20/11/2025",
-          groupNo: "MC10L/2021/0002",
-          details: "(20000 x 50)",
-          chitValue: 1000000,
-          members: 49,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC1L/2024/0001",
-          details: "(5000 x 20)",
-          chitValue: 100000,
-          members: 19,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC2L/2024/0002",
-
-          details: "(10000 x 20)",
-          chitValue: 200000,
-          members: 19,
-        },
-        {
-          closingDate: "20/11/2025",
-          groupNo: "MC10L/2021/0002",
-          details: "(20000 x 50)",
-          chitValue: 1000000,
-          members: 49,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC1L/2024/0001",
-          details: "(5000 x 20)",
-          chitValue: 100000,
-          members: 19,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC2L/2024/0002",
-
-          details: "(10000 x 20)",
-          chitValue: 200000,
-          members: 19,
-        },
-        {
-          closingDate: "20/11/2025",
-          groupNo: "MC10L/2021/0002",
-          details: "(20000 x 50)",
-          chitValue: 1000000,
-          members: 49,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC1L/2024/0001",
-          details: "(5000 x 20)",
-          chitValue: 100000,
-          members: 19,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC2L/2024/0002",
-
-          details: "(10000 x 20)",
-          chitValue: 200000,
-          members: 19,
-        },
-        {
-          closingDate: "20/11/2025",
-          groupNo: "MC10L/2021/0002",
-          details: "(20000 x 50)",
-          chitValue: 1000000,
-          members: 49,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC1L/2024/0001",
-          details: "(5000 x 20)",
-          chitValue: 100000,
-          members: 19,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC2L/2024/0002",
-
-          details: "(10000 x 20)",
-          chitValue: 200000,
-          members: 19,
-        },
-        {
-          closingDate: "20/11/2025",
-          groupNo: "MC10L/2021/0002",
-          details: "(20000 x 50)",
-          chitValue: 1000000,
-          members: 49,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC1L/2024/0001",
-          details: "(5000 x 20)",
-          chitValue: 100000,
-          members: 19,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC2L/2024/0002",
-
-          details: "(10000 x 20)",
-          chitValue: 200000,
-          members: 19,
-        },
-        {
-          closingDate: "20/11/2025",
-          groupNo: "MC10L/2021/0002",
-          details: "(20000 x 50)",
-          chitValue: 1000000,
-          members: 49,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC1L/2024/0001",
-          details: "(5000 x 20)",
-          chitValue: 100000,
-          members: 19,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC2L/2024/0002",
-
-          details: "(10000 x 20)",
-          chitValue: 200000,
-          members: 19,
-        },
-        {
-          closingDate: "20/11/2025",
-          groupNo: "MC10L/2021/0002",
-          details: "(20000 x 50)",
-          chitValue: 1000000,
-          members: 49,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC1L/2024/0001",
-          details: "(5000 x 20)",
-          chitValue: 100000,
-          members: 19,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC2L/2024/0002",
-
-          details: "(10000 x 20)",
-          chitValue: 200000,
-          members: 19,
-        },
-        {
-          closingDate: "20/11/2025",
-          groupNo: "MC10L/2021/0002",
-          details: "(20000 x 50)",
-          chitValue: 1000000,
-          members: 49,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC1L/2024/0001",
-          details: "(5000 x 20)",
-          chitValue: 100000,
-          members: 19,
-        },
-        {
-          closingDate: "20/11/2025",
-          groupNo: "MC10L/2021/0002",
-          details: "(20000 x 50)",
-          chitValue: 1000000,
-          members: 49,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC1L/2024/0001",
-          details: "(5000 x 20)",
-          chitValue: 100000,
-          members: 19,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC2L/2024/0002",
-
-          details: "(10000 x 20)",
-          chitValue: 200000,
-          members: 19,
-        },
-        {
-          closingDate: "20/11/2025",
-          groupNo: "MC10L/2021/0002",
-          details: "(20000 x 50)",
-          chitValue: 1000000,
-          members: 49,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC1L/2024/0001",
-          details: "(5000 x 20)",
-          chitValue: 100000,
-          members: 19,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC2L/2024/0002",
-
-          details: "(10000 x 20)",
-          chitValue: 200000,
-          members: 19,
-        },
-        {
-          closingDate: "20/11/2025",
-          groupNo: "MC10L/2021/0002",
-          details: "(20000 x 50)",
-          chitValue: 1000000,
-          members: 49,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC1L/2024/0001",
-          details: "(5000 x 20)",
-          chitValue: 100000,
-          members: 19,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC2L/2024/0002",
-
-          details: "(10000 x 20)",
-          chitValue: 200000,
-          members: 19,
-        },
-        {
-          closingDate: "20/11/2025",
-          groupNo: "MC10L/2021/0002",
-          details: "(20000 x 50)",
-          chitValue: 1000000,
-          members: 49,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC1L/2024/0001",
-          details: "(5000 x 20)",
-          chitValue: 100000,
-          members: 19,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC2L/2024/0002",
-
-          details: "(10000 x 20)",
-          chitValue: 200000,
-          members: 19,
-        },
-        {
-          closingDate: "20/11/2025",
-          groupNo: "MC10L/2021/0002",
-          details: "(20000 x 50)",
-          chitValue: 1000000,
-          members: 49,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC1L/2024/0001",
-          details: "(5000 x 20)",
-          chitValue: 100000,
-          members: 19,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC2L/2024/0002",
-
-          details: "(10000 x 20)",
-          chitValue: 200000,
-          members: 19,
-        },
-        {
-          closingDate: "20/11/2025",
-          groupNo: "MC10L/2021/0002",
-          details: "(20000 x 50)",
-          chitValue: 1000000,
-          members: 49,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC1L/2024/0001",
-          details: "(5000 x 20)",
-          chitValue: 100000,
-          members: 19,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC2L/2024/0002",
-
-          details: "(10000 x 20)",
-          chitValue: 200000,
-          members: 19,
-        },
-        {
-          closingDate: "20/11/2025",
-          groupNo: "MC10L/2021/0002",
-          details: "(20000 x 50)",
-          chitValue: 1000000,
-          members: 49,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC1L/2024/0001",
-          details: "(5000 x 20)",
-          chitValue: 100000,
-          members: 19,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC2L/2024/0002",
-
-          details: "(10000 x 20)",
-          chitValue: 200000,
-          members: 19,
-        },
-        {
-          closingDate: "20/11/2025",
-          groupNo: "MC10L/2021/0002",
-          details: "(20000 x 50)",
-          chitValue: 1000000,
-          members: 49,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC1L/2024/0001",
-          details: "(5000 x 20)",
-          chitValue: 100000,
-          members: 19,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC2L/2024/0002",
-
-          details: "(10000 x 20)",
-          chitValue: 200000,
-          members: 19,
-        },
-        {
-          closingDate: "20/11/2025",
-          groupNo: "MC10L/2021/0002",
-          details: "(20000 x 50)",
-          chitValue: 1000000,
-          members: 49,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC1L/2024/0001",
-          details: "(5000 x 20)",
-          chitValue: 100000,
-          members: 19,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC2L/2024/0002",
-          details: "(10000 x 20)",
-          chitValue: 200000,
-          members: 19,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC1L/2024/0001",
-          details: "(5000 x 20)",
-          chitValue: 100000,
-          members: 19,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC2L/2024/0002",
-          details: "(10000 x 20)",
-          chitValue: 200000,
-          members: 19,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC1L/2024/0001",
-          details: "(5000 x 20)",
-          chitValue: 100000,
-          members: 19,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC2L/2024/0002",
-
-          details: "(10000 x 20)",
-          chitValue: 200000,
-          members: 19,
-        },
-        {
-          closingDate: "20/11/2025",
-          groupNo: "MC10L/2021/0002",
-          details: "(20000 x 50)",
-          chitValue: 1000000,
-          members: 49,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC1L/2024/0001",
-          details: "(5000 x 20)",
-          chitValue: 100000,
-          members: 19,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC2L/2024/0002",
-          details: "(10000 x 20)",
-          chitValue: 200000,
-          members: 19,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC1L/2024/0001",
-          details: "(5000 x 20)",
-          chitValue: 100000,
-          members: 19,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC2L/2024/0002",
-          details: "(10000 x 20)",
-          chitValue: 200000,
-          members: 19,
-        },
-        {
-          closingDate: "20/11/2025",
-          groupNo: "MC10L/2021/0002",
-          details: "(20000 x 50)",
-          chitValue: 1000000,
-          members: 49,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC1L/2024/0001",
-          details: "(5000 x 20)",
-          chitValue: 100000,
-          members: 19,
-        },
-        {
-          closingDate: "25/11/2025",
-          groupNo: "MC2L/2024/0002",
-
-          details: "(10000 x 20)",
-          chitValue: 200000,
-          members: 19,
-        },
-      ],
-      totalMembers: 87,
-      totalChitValue: 1300000,
-    },
-    {
-      month: "12/2025",
-      groups: [
-        {
-          closingDate: "22/12/2025",
-          groupNo: "MC5L/2023/0005",
-          details: "(20000 x 25)",
-          chitValue: 500000,
-          members: 24,
-        },
-        {
-          closingDate: "22/12/2025",
-          groupNo: "MC2L/2023/0007",
-          details: "(10000 x 20)",
-          chitValue: 200000,
-          members: 19,
-        },
-        {
-          closingDate: "22/12/2025",
-          groupNo: "MC5L/2023/0005",
-          details: "(20000 x 25)",
-          chitValue: 500000,
-          members: 24,
-        },
-        {
-          closingDate: "22/12/2025",
-          groupNo: "MC2L/2023/0007",
-          details: "(10000 x 20)",
-          chitValue: 200000,
-          members: 19,
-        },
-        {
-          closingDate: "22/12/2025",
-          groupNo: "MC5L/2023/0005",
-          details: "(20000 x 25)",
-          chitValue: 500000,
-          members: 24,
-        },
-        {
-          closingDate: "22/12/2025",
-          groupNo: "MC2L/2023/0007",
-          details: "(10000 x 20)",
-          chitValue: 200000,
-          members: 19,
-        },
-        {
-          closingDate: "22/12/2025",
-          groupNo: "MC5L/2023/0005",
-          details: "(20000 x 25)",
-          chitValue: 500000,
-          members: 24,
-        },
-        {
-          closingDate: "22/12/2025",
-          groupNo: "MC2L/2023/0007",
-          details: "(10000 x 20)",
-          chitValue: 200000,
-          members: 19,
-        },
-        {
-          closingDate: "22/12/2025",
-          groupNo: "MC5L/2023/0005",
-          details: "(20000 x 25)",
-          chitValue: 500000,
-          members: 24,
-        },
-        {
-          closingDate: "22/12/2025",
-          groupNo: "MC2L/2023/0007",
-          details: "(10000 x 20)",
-          chitValue: 200000,
-          members: 19,
-        },
-        {
-          closingDate: "22/12/2025",
-          groupNo: "MC5L/2023/0005",
-          details: "(20000 x 25)",
-          chitValue: 500000,
-          members: 24,
-        },
-        {
-          closingDate: "22/12/2025",
-          groupNo: "MC2L/2023/0007",
-          details: "(10000 x 20)",
-          chitValue: 200000,
-          members: 19,
-        },
-      ],
-      totalMembers: 43,
-      totalChitValue: 700000,
-    },
-  ],
-  grandTotalMembers: 130,
-  grandTotalChitValue: 2000000,
-};
-
 export default function Paid() {
   const [PaidShowForm, setPaidShowForm] = useState(false);
   const [selectedRowData, setSelectedRowData] = useState(null);
@@ -1054,10 +54,11 @@ export default function Paid() {
   const loading = useSelector((state) => state.resource.loading);
   const [hoverIndex, setHoverIndex] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const [currentRowPage, setCurrentRowPage] = useState(5);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [currentRowPage, setCurrentRowPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const [showPreview, setShowPreview] = useState(false);
   const [previewPages, setPreviewPages] = useState([]);
+  const [installment, setIntallment] = useState([]);
   const gridRef = useRef(null);
   const getAllChits = useSelector((state) =>
     getResourceCode(state, "getAllChits"),
@@ -1067,9 +68,10 @@ export default function Paid() {
     const saved = localStorage.getItem(STORAGE_KEY);
     return saved !== null ? Number(saved) : 0;
   });
-  const getPaid = useSelector((state) =>
-    getResourceCode(state, "getAllPaidInstallments"),
-  );
+
+  const [getallPaids, setGetallUnpaids] = useState([]);
+  const [totalPages, setTotalPages] = useState(1);
+
   const application = useSelector(
     (state) => state.resource.globalStore.getAllApplications,
   );
@@ -1090,7 +92,6 @@ export default function Paid() {
   const getAllCheques = useSelector((state) =>
     getResourceCode(state, "getAllChequePayments"),
   );
-  // const [devApplication, setDevApplication] = useState(getPaid);
 
   const dispatch = useDispatch();
 
@@ -1100,18 +101,23 @@ export default function Paid() {
     dropdownFilter: "",
   });
   const [isGenerating, setIsGenerating] = useState(false);
+
+  const removeName = (str) => str?.split("(")[0]?.trim();
+
   const handleAll = (e) => {
     const chitId = e.target.value;
     setFilterState((prevState) => ({
       ...prevState,
       filteredall: chitId,
+      searchFilter: "",
+      dropdownFilter: "",
     }));
   };
   const handleSearch = (e) => {
     const searchValue = e.target.value;
     setFilterState((prevState) => ({
       ...prevState,
-      searchFilter: searchValue.toLowerCase(),
+      searchFilter: removeName(searchValue.toUpperCase()),
     }));
   };
 
@@ -1155,13 +161,34 @@ export default function Paid() {
     }
   }, [dispatch, getGroup]);
 
+  const getInstaments = async (applicant_id) => {
+    if (!applicant_id) return;
+    try {
+      const response = await dispatch(
+        fetchDynamicResource({
+          resourceType: "getInstallmentsById",
+          params: {
+            applicant_id: applicant_id,
+          },
+        }),
+      );
+      setIntallment(response?.payload?.data);
+    } catch (e) {
+      console.error("Error fetching installments:", e);
+    }
+  };
+
+  useEffect(() => {
+    getInstaments();
+  }, []);
+
   const latestListHead = [
     {
       id: 1,
       head: "collected_on",
       change: () => "S.No",
       transform: (value, index) => {
-        const serialNo = (currentPage - 1) * currentRowPage + index + 1;
+        const serialNo = (currentPage - 1) * rowsPerPage + index + 1;
         return (
           <div onClick={(event) => event.stopPropagation()}>
             <span>{serialNo}</span>
@@ -1177,7 +204,7 @@ export default function Paid() {
       head: "updatedAt",
       change: () => "S.No",
       transform: (value, index) => {
-        const serialNo = (currentPage - 1) * currentRowPage + index + 1;
+        const serialNo = (currentPage - 1) * rowsPerPage + index + 1;
         return (
           <div onClick={(event) => event.stopPropagation()}>
             <span>{serialNo}</span>
@@ -1304,6 +331,7 @@ export default function Paid() {
   ];
 
   const app_indivual_charges_head = [
+    ...latestChargeHead,
     {
       id: 0,
       head: "receipt_no",
@@ -1322,20 +350,87 @@ export default function Paid() {
     { id: 6, head: "indiv_charge_status", change: () => "Charge Status" },
   ];
 
-  const basePaidinstallments = getPaid?.collections || [];
+  const fetchData = async (page, limit, selected) => {
+    try {
+      const chitNo = filterState.filteredall;
+      const lotNo = filterState.searchFilter;
+      const status = filterState.dropdownFilter;
 
-  // create map for fast lookup
-  const appMap = new Map(
-    application?.map((a) => [a.applicant_id, Number(a.last_ins)]),
-  );
+      const query = new URLSearchParams();
+
+      query.append("page", page);
+      query.append("limit", limit);
+      if (chitNo) query.append("chit_id", chitNo);
+      if (lotNo) query.append("lot_no", lotNo);
+      if (status) query.append("status", status);
+      if (selected === 1) query.append("feeType", "applicantFees");
+      if (selected === 2) query.append("feeType", "subscriptionFees");
+
+      const response = await dispatch(
+        fetchDynamicResource({
+          resourceType: `getAllPaidInstallments?${query.toString()}`,
+        }),
+      );
+      const data = response?.payload?.data;
+      const installments = data?.collections ?? [];
+
+      setGetallUnpaids(installments);
+      setTotalPages(data?.pagination?.totalPages ?? 0);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  };
+
+  const handleRowsPerPage = (event) => {
+    const newLimit = Number(event.target.value);
+    setRowsPerPage(newLimit);
+    setCurrentPage(1);
+  };
+
+  const onPageChange = (newPage) => {
+    setCurrentPage(newPage);
+  };
+
+  const prevFetchKey = useRef(null);
+
+  useEffect(() => {
+    if (![0, 1, 2].includes(selected)) return;
+    const lotNo = filterState.searchFilter?.toUpperCase();
+    if (lotNo && lotNo.length < 6) return;
+
+    const fetchKey = JSON.stringify({
+      page: currentPage,
+      limit: rowsPerPage,
+      chitNo: filterState.filteredall,
+      lotNo: filterState.searchFilter,
+      status: filterState.dropdownFilter,
+      tab: selected, // ✅ add selected to key
+    });
+
+    if (fetchKey === prevFetchKey.current) return;
+    prevFetchKey.current = fetchKey;
+    fetchData(currentPage, rowsPerPage, selected);
+  }, [
+    currentPage,
+    rowsPerPage,
+    filterState.filteredall,
+    filterState.searchFilter,
+    filterState.dropdownFilter,
+    selected,
+  ]);
+
+  const basePaidinstallments = getallPaids || [];
+
+  const appMap = new Map(application?.map((a) => [a.applicant_id, a.last_ins]));
 
   const result = basePaidinstallments?.filter((item) => {
     const lastIns = appMap?.get(item.applicant_id);
-
-    if (!lastIns && lastIns !== 0) return false;
+    // If null/undefined → allow all installments
+    if (lastIns === null || lastIns === undefined) {
+      return true;
+    }
 
     const min = Number(item.installment_range?.min);
-
     return min > lastIns;
   });
 
@@ -1343,7 +438,7 @@ export default function Paid() {
     (item) => {
       const rows = [];
 
-      // ✅ Incidental
+      // Incidental
       if (item?.incidental_charge_value) {
         const incidental = item.incidental_charge_value;
 
@@ -1360,7 +455,7 @@ export default function Paid() {
         }
       }
 
-      // ✅ Property Advocate
+      // Property Advocate
       if (item?.property_advocate_charge_value) {
         const advocate = item.property_advocate_charge_value;
 
@@ -1385,6 +480,7 @@ export default function Paid() {
       item.indiv_charge_status === "Individual Charges Collected" ||
       item.indiv_charge_status === "Individual Charges Approved",
   );
+
   const brsArray = getAllCheques?.data?.brs || [];
 
   const modifiedList = brsArray.map((item) => ({
@@ -1401,48 +497,6 @@ export default function Paid() {
 
   const paymentArray = getAllCheques?.data?.payments || [];
 
-  // const normalizedPayments = paymentArray?.flatMap((item) => {
-  //   const rows = [];
-
-  //   // remove only nested charge objects
-  //   const baseItem = { ...item };
-  //   delete baseItem.incidental_charge_value;
-  //   delete baseItem.property_advocate_charge_value;
-
-  //   // ✅ Incidental
-  //   if (item?.incidental_charge_value) {
-  //     const inc = item.incidental_charge_value;
-
-  //     rows.push({
-  //       ...baseItem,
-  //       type: "incidental",
-
-  //       receipt_no: inc?.receipt_no || "-",
-  //       mode_of_payment: inc?.mode_of_payment || "",
-  //       charge_type: inc?.charge_type,
-  //       total_amt: inc?.total_amt,
-  //       payment_type: inc?.payment_type || {},
-  //     });
-  //   }
-
-  //   // ✅ Advocate
-  //   if (item?.property_advocate_charge_value) {
-  //     const adv = item.property_advocate_charge_value;
-
-  //     rows.push({
-  //       ...baseItem,
-  //       type: "advocate",
-  //       receipt_no: adv?.receipt_no || "-",
-  //       mode_of_payment: adv?.mode_of_payment || "",
-  //       charge_type: adv?.charge_type,
-  //       total_amt: adv?.total_amt,
-  //       payment_type: adv?.payment_type || {},
-  //     });
-  //   }
-
-  //   return rows;
-  // });
-
   const normalizedPayments = paymentArray?.flatMap((item) => {
     const rows = [];
 
@@ -1450,7 +504,7 @@ export default function Paid() {
     delete baseItem.incidental_charge_value;
     delete baseItem.property_advocate_charge_value;
 
-    // ✅ Incidental
+    // Incidental
     const inc = item?.incidental_charge_value;
 
     if (inc && inc?.payment_type && Object.keys(inc.payment_type).length > 0) {
@@ -1465,7 +519,7 @@ export default function Paid() {
       });
     }
 
-    // ✅ Advocate
+    // Advocate
     const adv = item?.property_advocate_charge_value;
 
     if (adv && adv?.payment_type && Object.keys(adv.payment_type).length > 0) {
@@ -1489,15 +543,22 @@ export default function Paid() {
     ...installments,
     ...normalizedPayments,
     ...modifiedList,
+    // ...normalizedPayments,
   ];
 
-  const appTransfer = basePaidinstallments?.filter(
+  const filteredZeroDues = result?.filter(
+    (item) => item?.installments[0].ins_due != 0,
+  );
+
+  const appTransfer = result?.filter(
     (item) =>
-      item?.installment_range?.min === 0 && item?.installment_range?.max === 0,
+      item?.installment_range?.min == 0 &&
+      item?.installment_range?.max == 0 &&
+      item?.installments[0].ins_due != 0,
   );
   const subScribtion = basePaidinstallments?.filter(
     (item) =>
-      item?.installment_range?.min !== 0 && item?.installment_range?.max !== 0,
+      item?.installment_range?.min != 0 && item?.installment_range?.max != 0,
   );
   const isSubscription = (item) => item.amount_type === "monthly_subscription";
 
@@ -1512,10 +573,8 @@ export default function Paid() {
             .includes(filterState.filteredall.toLowerCase())
         : true;
 
-      const nameMatch = filterState.searchFilter
-        ? e.full_name
-            ?.toLowerCase()
-            .includes(filterState.searchFilter.toLowerCase())
+      const filterdName = filterState.searchFilter
+        ? e.lot_no?.toUpperCase().includes(filterState.searchFilter)
         : true;
 
       const dropDownData = filterState.dropdownFilter
@@ -1523,12 +582,12 @@ export default function Paid() {
           filterState.dropdownFilter.toLowerCase()
         : true;
 
-      return chitMatch && nameMatch && dropDownData;
+      return chitMatch && filterdName && dropDownData;
     });
   const filteredData = (() => {
     switch (selected) {
       case 0:
-        return filterBySearch(basePaidinstallments); // All
+        return filterBySearch(filteredZeroDues); // All
       case 1:
         return filterBySearch(appTransfer); //Application Transfer
       case 2:
@@ -1537,11 +596,12 @@ export default function Paid() {
         return filterBySearch(collectedPaymentCharges); // Payment Charges
       case 4:
         return filterBySearch(
-          allChequesList?.filter(
-            (item) =>
-              item?.payment_type?.cheque_status !== "Bounced" &&
-              item?.cheque_status !== "Bounced",
-          ),
+          allChequesList?.filter((item) => {
+            const status =
+              item?.payment_type?.cheque_status || item?.cheque_status;
+
+            return status && status !== "Bounced";
+          }),
         ); // BRS
       case 5:
         return filterBySearch(collectedIndividualCharges); // Individual Charges
@@ -1598,35 +658,6 @@ export default function Paid() {
     handleReset();
   }, [selected]);
 
-  useEffect(() => {
-    if (!getPaid)
-      dispatch(
-        fetchDynamicResource({ resourceType: "getAllPaidInstallments" }),
-      );
-  }, [dispatch, getPaid]);
-
-  const updateData = async () => {
-    try {
-      const response = await instance.get("getAllPaidInstallments");
-      if (response?.data) {
-        // setDevApplication(response?.data);
-        if (selectedRowData) {
-          const updatedSelected = response?.data?.installments?.find(
-            (row) => row.id === selectedRowData.id,
-          );
-          setSelectedRowData(updatedSelected || {});
-        }
-      }
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
-  // const openTransferModal = () => {
-  //   setModalType("payment_track");
-  //   setModalOpen(true);
-  // };
-
   const openPaymentCharge = (rowData) => {
     setSelectedRowData(rowData);
     setModalType("paymentCharge");
@@ -1638,7 +669,7 @@ export default function Paid() {
       branch: application?.find(
         (item) =>
           item.chit_id === rowData?.chit_id &&
-          item.applicant_id === rowData.applicant_id,
+          item.lot_no === rowData.lot_no,
       )?.branch,
     }));
   };
@@ -1654,12 +685,15 @@ export default function Paid() {
       branch: application?.find(
         (item) =>
           item.chit_id === rowData?.chit_id &&
-          item.applicant_id === rowData.applicant_id,
+          item.lot_no === rowData.lot_no,
       )?.branch,
     }));
   };
 
   const openApplicationModel = (rowData) => {
+    if (rowData?.applicant_id) {
+      getInstaments(rowData.applicant_id);
+    }
     setSelectedRowData(rowData);
     setPaidShowForm(true);
     getRocNumber((prev) => ({
@@ -1669,10 +703,11 @@ export default function Paid() {
       branch: application?.find(
         (item) =>
           item.chit_id === rowData?.chit_id &&
-          item.applicant_id === rowData.applicant_id,
+          item.lot_no === rowData.lot_no,
       )?.branch,
     }));
   };
+
   const closeModal = () => {
     setModalOpen(false);
     setModalType("");
@@ -1710,7 +745,7 @@ export default function Paid() {
 
   useEffect(() => {
     setCurrentPage(1);
-    setRowsPerPage(5);
+    setRowsPerPage(10);
   }, [selected]);
 
   const arr = [
@@ -1744,21 +779,13 @@ export default function Paid() {
     },
   ];
 
-  // const handleGeneratePDF = async (receiptData) => {
-  //   console.log("click generate pdf");
-  //   setIsGenerating(true);
-  //   try {
-  //     const result = await generateReceiptPDF(receiptData);
-  //     if (result.success) {
-  //       Helpers.notifySuccess(`PDF generated successfully: ${result.filename}`);
-  //     } else {
-  //       Helpers.notifyError(`Error generating PDF: ${result.error}`);
-  //     }
-  //   } catch (error) {
-  //     Helpers.notifyError(`Error: ${error.message}`);
-  //   } finally {
-  //     setIsGenerating(false);
-  //     setModalOpen(false);
+  // const handlePreview = async () => {
+  //   const result = await generatePreviewPages(sampleChitData);
+  //   if (result.success) {
+  //     setPreviewPages(result.pages); // Store in state
+  //     setShowPreview(true);
+  //   } else {
+  //     console.error("Error:", result.error);
   //   }
   // };
   // const handlePassBookReceipt = async (receiptData) => {
@@ -1777,32 +804,45 @@ export default function Paid() {
   //     setModalOpen(false);
   //   }
   // };
-  const handleDownloadLedger = async () => {
+  // const handleDownloadLedger = async () => {
+  //   setIsGenerating(true);
+  //   try {
+  //     const result = await collectionReceiptPDF(sampleChitData);
+  //     if (result.success) {
+  //       Helpers.notifySuccess(`PDF generated successfully: ${result.filename}`);
+  //     } else {
+  //       Helpers.notifyError(`Error generating PDF: ${result.error}`);
+  //     }
+  //   } catch (error) {
+  //     Helpers.notifyError(`Error: ${error.message}`);
+  //   } finally {
+  //     setIsGenerating(false);
+  //     setModalOpen(false);
+  //   }
+  // };
+
+  const handlePreview = async (receiptData, options = {}) => {
     setIsGenerating(true);
-    console.log("click....");
     try {
-      const result = await collectionReceiptPDF(sampleChitData);
-      if (result.success) {
-        Helpers.notifySuccess(`PDF generated successfully: ${result.filename}`);
+      const result = await collectionReceiptPDF(receiptData, {
+        ...options,
+        returnBlob: true,
+      });
+
+      if (result.success && result.blob) {
+        const blobUrl = URL.createObjectURL(result.blob);
+        setPreviewPages([blobUrl]);
+        setShowPreview(true);
       } else {
-        Helpers.notifyError(`Error generating PDF: ${result.error}`);
+        Helpers.notifyError(`Preview error: ${result.error}`);
       }
     } catch (error) {
       Helpers.notifyError(`Error: ${error.message}`);
     } finally {
       setIsGenerating(false);
-      setModalOpen(false);
     }
   };
-  const handlePreview = async () => {
-    const result = await generatePreviewPages(sampleChitData);
-    if (result.success) {
-      setPreviewPages(result.pages); // Store in state
-      setShowPreview(true);
-    } else {
-      console.error("Error:", result.error);
-    }
-  };
+
   // const handleFutureCloseSummary = async () => {
   //   const result = await generateFutureClosedGroupSummaryPDF(
   //     SummaryreportData,
@@ -1821,13 +861,10 @@ export default function Paid() {
 
   const handleCollectReceipt = async (receiptData, options = {}) => {
     setIsGenerating(true);
-    console.log("click=-=-=-=");
     try {
       const result = await collectionReceiptPDF(receiptData, options);
-      console.log("result..", receiptData);
-
       if (result.success) {
-        Helpers.notifySuccess(`PDF generated successfully: ${result.filename}`);
+        Helpers.notifySuccess(`PDF generated successfully`);
       } else {
         Helpers.notifyError(`Error generating PDF: ${result.error}`);
       }
@@ -1838,6 +875,24 @@ export default function Paid() {
       setModalOpen(false);
     }
   };
+
+  const lotList = application
+    ?.filter((item) => {
+      return (
+        item.chit_id === filterState.filteredall &&
+        ![
+          "Application Removed",
+          "Application Transfered",
+          "Application Rejected",
+          "Application Reconsider",
+          "Application Created",
+        ].includes(item.app_status)
+      );
+    })
+    ?.map((item, index) => ({
+      id: index + 1,
+      name: `${item.lot_no} (${item.full_name})`,
+    }));
 
   return (
     <div className="scroll-to-top" ref={gridRef}>
@@ -1879,11 +934,13 @@ export default function Paid() {
                     />
                   </Grid>
                   <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                    <SearchComponent
+                    <DropDown
                       isLabel
-                      labelSearch={"User Name"}
-                      placeholder="Search Username"
-                      value={filterState.searchFilter}
+                      isSearch
+                      label={"Member Name"}
+                      data={lotList}
+                      placeholder="Search Lot No"
+                      value={filterState.searchFilter.toUpperCase()}
                       onChange={handleSearch}
                     />
                   </Grid>
@@ -1936,10 +993,23 @@ export default function Paid() {
                         ? openPaymentCharge
                         : openBRSCharge
                   }
-                  onPageChange={handlePageChange}
-                  onRowsPerPageChange={handleRowsPerPageChange}
-                  initialCurrentPage={currentPage}
-                  initialRowsPerPage={rowsPerPage}
+                  {...([0, 1, 2].includes(selected) && {
+                    isPagination: true,
+                    activePage: currentPage,
+                    limit: rowsPerPage,
+                    pageCount: totalPages,
+                    handlePaginationPageChange: onPageChange,
+                    handlePaginationRowsPerPageChange: handleRowsPerPage,
+                  })}
+                  {...(![0, 1, 2].includes(selected) && {
+                    isPagination: false,
+                    getTotalPage: handleCurrentPage,
+                    getTotalRowPage: handleCurrentRowPage,
+                    onPageChange: handlePageChange,
+                    onRowsPerPageChange: handleRowsPerPageChange,
+                    initialCurrentPage: currentPage,
+                    initialRowsPerPage: rowsPerPage,
+                  })}
                 />
               </Box>
             )}
@@ -1967,19 +1037,19 @@ export default function Paid() {
                   setHoverIndex={setHoverIndex}
                   selectedData={selectedRowData}
                   modalForm
-                  // openTransferModal={openTransferModal}
                   back={backwardModal}
-                  updateData={updateData}
                   setShowForm={setPaidShowForm}
                   onPrint={handleCollectReceipt}
+                  onPreview={handlePreview}
+                  getInstallment={installment?.installments}
                   rocNo={rocNumber}
-                  // onPrint={handleFutureCloseSummary}
-                  // onPrint={handleDownloadLedger}
-                  // onPreview={handlePreview}
                   setShowPreview={setShowPreview}
                   setPreviewPages={setPreviewPages}
                   previewPages={previewPages}
                   showPreview={showPreview}
+                  onSaveSuccess={() =>
+                    fetchData(currentPage, rowsPerPage, selected)
+                  }
                 />
               </Box>
             )}
@@ -2013,8 +1083,60 @@ export default function Paid() {
         width={"600px"}
         applications={application}
         onPrint={handleCollectReceipt}
+        onPreview={handlePreview}
         dropDownData={[local.checkStatus]}
       />
+      {showPreview && previewPages.length > 0 && (
+        <Dialog
+          open={showPreview}
+          onClose={() => {
+            previewPages.forEach((url) => URL.revokeObjectURL(url));
+            setPreviewPages([]);
+            setShowPreview(false);
+          }}
+          fullWidth
+          PaperProps={{
+            sx: { overflow: "hidden" },
+          }}
+        >
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              padding: "10px 16px",
+              background: "#1a2e5a",
+            }}
+          >
+            <span style={{ color: "white", fontWeight: 600, fontSize: 16 }}>
+              Receipt Preview
+            </span>
+            <Button
+              variant="outlined"
+              size="small"
+              sx={{ color: "white", borderColor: "white" }}
+              onClick={() => {
+                previewPages.forEach((url) => URL.revokeObjectURL(url));
+                setPreviewPages([]);
+                setShowPreview(false);
+              }}
+            >
+              Close
+            </Button>
+          </Box>
+          <Box sx={{ height: "85vh", overflow: "hidden" }}>
+            {previewPages[0] && (
+              <iframe
+                src={previewPages[0]}
+                width="100%"
+                height="100%"
+                title="PDF Preview"
+                style={{ border: "none" }}
+              />
+            )}
+          </Box>
+        </Dialog>
+      )}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import InputComponent from "../InputComponent";
 import TouchButton from "../Buttons/TouchButton";
 import { FilePreview } from "../FilePreviewService";
 import Helpers from "../../utills/Helpers";
+import { background_color } from "../../utills/style";
 
 function AuctionWinnerDetails({
   selectedData,
@@ -216,6 +217,7 @@ function AuctionWinnerDetails({
           </Grid>
         </Grid>
       </Box>
+
       {isOpen && (
         <div
           style={{
@@ -223,8 +225,8 @@ function AuctionWinnerDetails({
             top: 0,
             left: 0,
             width: "100%",
-            height: "100%",
-            background: "rgba(0,0,0,0.5)",
+            height: "120vh",
+            background: background_color,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -234,14 +236,19 @@ function AuctionWinnerDetails({
         >
           <div
             style={{
-              background: "#fff",
-              padding: "10px",
+              width: "60vw",
+              height: "120vh",
               borderRadius: "8px",
+              overflow: "hidden",
               position: "relative",
             }}
             onClick={(e) => e.stopPropagation()}
           >
-            <FilePreview fileUrl={selectedData?.winner_ss_url?.[0]} />
+            <FilePreview
+              fileUrl={selectedData?.winner_ss_url?.[0]}
+              title="Preview"
+              onClose={closeModal}
+            />
           </div>
         </div>
       )}

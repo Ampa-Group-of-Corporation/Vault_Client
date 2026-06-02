@@ -52,7 +52,13 @@ const rejectedHeadings = [
   { id: 4, head: "applicant_id" },
   { id: 5, head: "full_name" },
   { id: 6, head: "created_by" },
-  { id: 7, head: "updated_by" },
+  {
+    id: 7,
+    head: "updated_by",
+    transform: (e) => {
+      return e ? e : "-";
+    },
+  },
   {
     id: 8,
     head: "updatedAt",
@@ -176,8 +182,8 @@ const Application = () => {
   );
 
   const [currentPage, setCurrentPage] = useState(1);
-  const [currentRowPage, setCurrentRowPage] = useState(5);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [currentRowPage, setCurrentRowPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const loadingRedux = useSelector((state) => state.resource.loading);
   const dispatch = useDispatch();
   const [selectedDate, setSelectedDate] = useState("");
@@ -340,7 +346,6 @@ const Application = () => {
 
   const handleAll = (e) => {
     const chitId = e.target.value;
-
     if (selected === 0) {
       setFilterState((prevState) => ({
         ...prevState,
@@ -356,13 +361,19 @@ const Application = () => {
         ...prevState,
         filteredall: chitId,
       }));
-    } else if (selected === 6) {
+    } else if (selected === 5) {
       setSuretyState((prevState) => ({
         ...prevState,
         filteredall: chitId,
       }));
     }
   };
+
+  function removeId(str) {
+    return str.match(/\(([^)]+)\)/)?.[1];
+  }
+
+  const removeName = (str) => str?.split("(")[0]?.trim();
 
   const handleStatusfilter = (e) => {
     const status = e.target.value;
@@ -396,7 +407,7 @@ const Application = () => {
   }, [rowsPerPage, currentPage]);
 
   useEffect(() => {
-    setRowsPerPage(5);
+    setRowsPerPage(10);
     setCurrentPage(1);
   }, [selected]);
 
@@ -405,25 +416,68 @@ const Application = () => {
     if (selected === 0) {
       setFilterState((prevState) => ({
         ...prevState,
-        searchFilter: searchValue.toUpperCase(),
+        searchFilter: removeName(searchValue.toUpperCase()),
       }));
     } else if (selected === 3) {
       setRemovalState((prevState) => ({
         ...prevState,
-        searchFilter: searchValue.toLowerCase(),
+        searchFilter: removeId(searchValue.toLowerCase()),
       }));
     } else if (selected === 4) {
       setRejectState((prevState) => ({
         ...prevState,
-        searchFilter: searchValue.toLowerCase(),
+        searchFilter: removeId(searchValue.toLowerCase()),
       }));
     } else if (selected === 5) {
       setSuretyState((prevState) => ({
         ...prevState,
-        searchFilter: searchValue.toLowerCase(),
+        searchFilter: removeId(searchValue.toLowerCase()),
       }));
     }
   };
+
+  const selectedChitId =
+    selected === 0
+      ? filterState.filteredall
+      : selected === 3
+        ? removalState.filteredall
+        : selected === 4
+          ? rejectState.filteredall
+          : selected === 5
+            ? suretyState.filteredall
+            : "";
+
+  const lotList = applications
+    ?.filter((item) => {
+      if (item.chit_id !== selectedChitId) return false;
+
+      if (selected === 0) {
+        return ![
+          "Application Removed",
+          "Application Transfered",
+          "Application Rejected",
+          "Application Reconsider",
+        ].includes(item.app_status);
+      }
+
+      if (selected === 3) {
+        return ["Application Removed"].includes(item.app_status);
+      }
+
+      if (selected === 4) {
+        return ["Application Rejected"].includes(item.app_status);
+      }
+
+      if (selected === 5) {
+        return ["Application Reconsider"].includes(item.app_status);
+      }
+
+      return true;
+    })
+    ?.map((item, index) => ({
+      id: index + 1,
+      name: `${item.lot_no} (${item.full_name})`,
+    }));
 
   const handleTransferApproved = async (id) => {
     const PostData = {
@@ -540,6 +594,24 @@ const Application = () => {
 
     return chitIdMatch && filterdName;
   });
+
+  const singleApplication = async (e) => {
+    try {
+      const response = await dispatch(
+        fetchDynamicResource({
+          resourceType: `/getApplication/${e?.applicant_id}`,
+        }),
+      );
+      const data = response.payload.data;
+      if (data && Object.keys(data).length > 0) {
+        setSelectedRowData(data);
+        setShowForm(true);
+        setIsTransfer(false);
+      }
+    } catch (e) {
+      console.log(e, "Something went wrong!");
+    }
+  };
 
   const handleApprovalOpen = (data) => {
     setSelectedRemoval(data);
@@ -1106,10 +1178,12 @@ const Application = () => {
                         />
                       </Grid>
                       <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                        <SearchComponent
+                        <DropDown
                           isLabel
-                          labelSearch={"Lot No"}
-                          placeholder="Search Lot Number"
+                          isSearch
+                          label={"Member Name"}
+                          data={lotList}
+                          placeholder="Search Lot No"
                           value={filterState.searchFilter}
                           onChange={handleSearch}
                         />
@@ -1136,9 +1210,7 @@ const Application = () => {
                       loading={loadingRedux}
                       openModal
                       selectedData={(e) => {
-                        setSelectedRowData(e);
-                        setShowForm(true);
-                        setIsTransfer(false);
+                        singleApplication(e);
                       }}
                       getTotalPage={handleCurrentPage}
                       getTotalRowPage={handleCurrentRowPage}
@@ -1334,10 +1406,18 @@ const Application = () => {
                       />
                     </Grid>
                     <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                      <SearchComponent
+                      {/* <SearchComponent
                         isLabel
                         labelSearch={"Member Name"}
                         placeholder="Search User"
+                        value={removalState.searchFilter}
+                        onChange={handleSearch}
+                      /> */}
+                      <DropDown
+                        isLabel
+                        label={"Member Name"}
+                        data={lotList}
+                        placeholder="Search Lot No"
                         value={removalState.searchFilter}
                         onChange={handleSearch}
                       />
@@ -1418,11 +1498,19 @@ const Application = () => {
                       />
                     </Grid>
                     <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                      <SearchComponent
+                      {/* <SearchComponent
                         isLabel
                         labelSearch={"Member Name"}
                         placeholder="Search User"
                         value={rejectState.searchFilter}
+                        onChange={handleSearch}
+                      /> */}
+                      <DropDown
+                        isLabel
+                        label={"Member Name"}
+                        data={lotList}
+                        placeholder="Search Lot No"
+                        value={removalState.searchFilter}
                         onChange={handleSearch}
                       />
                     </Grid>
@@ -1473,11 +1561,23 @@ const Application = () => {
                       }}
                     >
                       <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                        <SearchComponent
+                        <DropDown
                           isLabel
-                          labelSearch={"Member Name"}
-                          placeholder="Search User"
-                          value={suretyState.searchFilter}
+                          label="Chit Id"
+                          isSearch
+                          data={chitIds}
+                          name={"chit_id"}
+                          value={suretyState.filteredall}
+                          onChange={handleAll}
+                        />
+                      </Grid>
+                      <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                        <DropDown
+                          isLabel
+                          label={"Member Name"}
+                          data={lotList}
+                          placeholder="Search Lot No"
+                          value={removalState.searchFilter}
                           onChange={handleSearch}
                         />
                       </Grid>

@@ -30,6 +30,10 @@ const PaymentForm = ({
   role,
   bankDetails,
 }) => {
+  const paymentRoles = ["Assistant Manager-Payment", "Associates-Payment"];
+  const collectionRoles = ["Cashier-Collection", "Branch Manager-Collection"];
+  const isAllEdit = paymentRoles.includes(role);
+  const isChequeEdit = [...paymentRoles, ...collectionRoles].includes(role);
   return (
     <>
       <Box
@@ -45,17 +49,18 @@ const PaymentForm = ({
         }}
       >
         <Grid container spacing={2}>
-          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-            <InputComponent
-              isLabel
-              label={"Transaction Number"}
-              size={"small"}
-              name="trans_id"
-              value={values?.trans_id || selectedData?.trans_id}
-              onChange={onChange}
-              errorMessage={errors.trans_id && "Transaction No is Required *"}
-            />
-          </Grid>
+          {selectedData?.trans_id && (
+            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+              <InputComponent
+                isLabel
+                label={"Transaction ID"}
+                size={"small"}
+                name="trans_id"
+                value={selectedData?.trans_id}
+                disabled
+              />
+            </Grid>
+          )}
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <DateComponent
               isLabel
@@ -63,7 +68,7 @@ const PaymentForm = ({
               name={"trans_date"}
               value={values?.trans_date || selectedData?.trans_date}
               onChange={onChange}
-              disabled={["Cashier-Collection","Branch Manager-Collection"].includes(role)}
+              disabled={!isAllEdit}
             />
             {errors.trans_date && (
               <span
@@ -91,6 +96,7 @@ const PaymentForm = ({
               onChange={onChange}
               error={errors.mode_of_pay}
               validationMessage={"Mode Of Pay is Required *"}
+              disabled={!isAllEdit}
             />
           </Grid>
           {["Cheque", "NEFT"].includes(
@@ -111,6 +117,7 @@ const PaymentForm = ({
                   error={
                     errors.cheque_bank_name && "Cheque Bank Name is Required *"
                   }
+                  disabled={!isAllEdit}
                 />
               </Grid>
               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -123,6 +130,7 @@ const PaymentForm = ({
                   onChange={onChange}
                   errorMessage={errors.cheque_no && "Cheque No is Required *"}
                   number
+                  disabled={!isAllEdit}
                 />
               </Grid>
               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -132,7 +140,7 @@ const PaymentForm = ({
                   name={"cheque_date"}
                   value={values?.cheque_date || selectedData?.cheque_date}
                   onChange={onChange}
-                  disabled={["Cashier-Collection","Branch Manager-Collection"].includes(role)}
+                  disabled={!isAllEdit}
                 />
                 {errors.cheque_date && (
                   <span
@@ -184,6 +192,7 @@ const PaymentForm = ({
                     name="is_cheque_handed"
                     value={values?.is_cheque_handed}
                     onChange={onChange}
+                    disabled={!isChequeEdit}
                   />
                 </Grid>
                 <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -196,6 +205,7 @@ const PaymentForm = ({
                       selectedData?.cheque_issued_date
                     }
                     onChange={onChange}
+                    disabled={!isChequeEdit}
                   />
                   {errors.cheque_issued_date && (
                     <span

@@ -124,15 +124,6 @@ const SuitRecovery = () => {
     }
   }, [dispatch, application]);
 
-  useEffect(() => {
-    if (!application) {
-      dispatch(
-        fetchDynamicResource({
-          resourceType: "getAllApplications",
-        }),
-      );
-    }
-  }, [dispatch, application]);
 
   const handleModalOpen = () => {
     setModelCreation(true);

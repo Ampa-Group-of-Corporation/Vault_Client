@@ -26,7 +26,6 @@ export function useChargeForm({ applications, onClose, selectedData }) {
       gst_amt: "",
       total_amt: "",
       is_igst: false,
-      charge_created_date: "",
       charge_type: "",
     },
     property_advocate_charge_value: {
@@ -34,7 +33,6 @@ export function useChargeForm({ applications, onClose, selectedData }) {
       gst_amt: "",
       total_amt: "",
       is_igst: false,
-      charge_created_date: "",
       charge_type: "",
     },
   };
@@ -147,25 +145,8 @@ export function useChargeForm({ applications, onClose, selectedData }) {
       chit_id: paymentValue.chit_id,
       lot_no: removeId(paymentValue?.lot_no),
       full_name: removeName(paymentValue?.lot_no),
-      amount_type: "Charges",
+      amount_type: "charges",
       comments: paymentValue.comments,
-      ...(paymentValue.charge_type === "Incidental Charges"
-        ? {
-            charge_created_date: moment(
-              paymentValue?.charge_created_date,
-            ).format("DD-MM-YYYY"),
-          }
-        : paymentValue.charge_type === "Property Advocate Charges"
-          ? {
-              charge_created_date: moment(
-                paymentValue?.charge_created_date,
-              ).format("DD-MM-YYYY"),
-            }
-          : {
-              charge_created_date: moment(
-                paymentValue?.charge_created_date,
-              ).format("YYYY-MM-DD"),
-            }),
       charge_type:
         paymentValue.incidental_charge_value.charge_type ||
         paymentValue.property_advocate_charge_value.charge_type ||
@@ -203,28 +184,6 @@ export function useChargeForm({ applications, onClose, selectedData }) {
       lot_no: paymentValue.lot_no,
       charge_type: paymentValue.charge_type,
       comments: paymentValue.comments,
-      // charge_created_date:paymentValue?.charge_created_date
-      ...(paymentValue.charge_type === "Incidental Charges"
-        ? {
-            incidental_charge_value: {
-              charge_created_date: moment(
-                paymentValue?.charge_created_date,
-              ).format("DD-MM-YYYY"),
-            },
-          }
-        : paymentValue.charge_type === "Property Advocate Charges"
-          ? {
-              property_advocate_charge_value: {
-                charge_created_date: moment(
-                  paymentValue?.charge_created_date,
-                ).format("DD-MM-YYYY"),
-              },
-            }
-          : {
-              charge_created_date: moment(
-                paymentValue?.charge_created_date,
-              ).format("YYYY-MM-DD"),
-            }),
     };
 
     const chargeFields = isBasicCharge
@@ -285,4 +244,3 @@ export function useChargeForm({ applications, onClose, selectedData }) {
     resetForm,
   };
 }
- 

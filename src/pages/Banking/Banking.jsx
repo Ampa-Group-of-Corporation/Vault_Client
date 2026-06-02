@@ -15,6 +15,7 @@ import Helpers from "../../utills/Helpers";
 import DropDown from "../../components/DropDown";
 import Cookies from "universal-cookie";
 import LocalDatabase from "../../utills/LocalDatabase";
+
 const duesHeading = [
   {
     id: 1,
@@ -73,7 +74,6 @@ const bankList = [
 
 const interestList = [
   { id: 1, name: "Monthly" },
-  { id: 2, name: "Not Enough Money" },
   { id: 3, name: "Quarterly" },
   { id: 4, name: "Halfyearly" },
   { id: 5, name: "Yearly" },
@@ -113,8 +113,8 @@ export default function Banking() {
   const [selectedRowData, setSelectedRowData] = useState(null);
   const cookies = new Cookies();
   const [currentPage, setCurrentPage] = useState(1);
-  const [currentRowPage, setCurrentRowPage] = useState(5);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [currentRowPage, setCurrentRowPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const loading = useSelector((state) => state.resource.loading);
   const getAllChit = useSelector((state) =>
     getResourceCode(state, "getAllChits"),

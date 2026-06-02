@@ -33,6 +33,7 @@ const DropDown = ({
   validationMessage,
   style,
   showCheckbox,
+  borderError,
 }) => {
   const [search, setSearch] = useState("");
 
@@ -131,15 +132,27 @@ const DropDown = ({
         sx={{
           m: 1,
           width: "100%",
+          borderRadius: "4px",
           "& .MuiOutlinedInput-root": {
             "& fieldset": {
-              borderColor: "transparent",
+              border: borderError
+                ? "2px solid red !important"
+                : "1px solid transparent",
+              top: 0,
+            },
+            "& legend": {
+              display: "none",
             },
             "&:hover fieldset": {
-              borderColor: "transparent",
+              border: borderError
+                ? "2px solid red !important"
+                : "1px solid transparent",
             },
+
             "&.Mui-focused fieldset": {
-              borderColor: "transparent",
+              border: borderError
+                ? "2px solid red !important"
+                : "1px solid transparent",
             },
           },
           margin: "0px",
@@ -167,6 +180,7 @@ const DropDown = ({
           multiple={multiple}
           onMouseDown={handleMouseDown}
           MenuProps={MenuProps}
+          disabled={disabled}
           defaultValue={!value && "Select an option"}
           renderValue={(selected) =>
             multiple ? (
@@ -185,6 +199,23 @@ const DropDown = ({
               selected || "Select an option"
             )
           }
+          // sx={{
+          //   display: "block",
+          //   background: "rgba(255,255,255,0.07)",
+          //   borderRadius: "3px",
+          //   padding: "0 10px",
+          //   marginTop: "6px",
+          //   fontSize: "14px",
+          //   fontWeight: "600",
+          //   fontFamily: "garet",
+          //   color: "#ffff",
+          //   "& .MuiSelect-select": {
+          //     width: "auto !important",
+          //     minWidth: "0 !important",
+          //     display: "flex",
+          //     alignItems: "center",
+          //   },
+          // }}
           sx={{
             display: "block",
             background: "rgba(255,255,255,0.07)",
@@ -195,6 +226,27 @@ const DropDown = ({
             fontWeight: "600",
             fontFamily: "garet",
             color: "#ffff",
+            "& .MuiSelect-select": {
+              width: "auto !important",
+              minWidth: "0 !important",
+              display: "flex",
+              alignItems: "center",
+            },
+            "&.Mui-disabled": {
+              color: "#fff !important",
+              WebkitTextFillColor: "#fff !important",
+              opacity: 1,
+              background: "rgba(255,255,255,0.07)",
+            },
+            "& .MuiSelect-icon.Mui-disabled": {
+              color: "#b1d0e0 !important",
+            },
+            "& .Mui-disabled": {
+              WebkitTextFillColor: "#fff !important",
+            },
+            "& .MuiSvgIcon-root": {
+              color: "white",
+            },
           }}
         >
           {isSearch && (
@@ -217,7 +269,7 @@ const DropDown = ({
                     "&.Mui-focused fieldset": {
                       borderColor: "transparent",
                     },
-                    "&..css-md26zr-MuiInputBase-root-MuiOutlinedInput-root": {
+                    "&.css-md26zr-MuiInputBase-root-MuiOutlinedInput-root": {
                       height: 0,
                       padding: "14px 14px",
                     },

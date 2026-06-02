@@ -3,7 +3,6 @@ import InputComponent from "../InputComponent";
 import TextAreaComponent from "../TextAreaComponent";
 import TouchButton from "../Buttons/TouchButton";
 import DateComponent from "../DateComponent";
-import ModalComponent from "../ModalComponent";
 import { background_color } from "../../utills/style";
 import Helpers from "../../utills/Helpers";
 import { useLocation } from "react-router-dom";

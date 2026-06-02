@@ -1,35 +1,40 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import {
   fetchDynamicResource,
+  getResourceCode,
   updateDynamicResource,
 } from "../../redux/resourceSlice";
 import Helpers from "../../utills/Helpers";
 import { toast } from "react-toastify";
-
-const getBrsType = (data) => {
-  if (data?.type === "incidental" || data?.type === "advocate") {
-    return "PAYMENT";
-  }
-  if (data?.ins_no !== undefined && data?.ins_no !== null) {
-    return "INSTALLMENT";
-  }
-  if (data?.individual_charge_value) {
-    return "INDIVIDUAL";
-  }
-  return "BRS";
-};
 
 export function useBRSForm({
   onClose,
   selectedData,
   role,
   onPrint,
+  onPreview,
   applications,
   rocNum,
 }) {
+  const getBrsType = (data) => {
+    if (["advocate", "incidental"].includes(data?.type)) {
+      return "PAYMENT";
+    }
+    if (data?.ins_no !== undefined && data?.ins_no !== null) {
+      return "INSTALLMENT";
+    }
+    if (["Suit Charge", "Notice Charge"].includes(data?.charge_type)) {
+      return "INDIVIDUAL";
+    }
+    return "BRS";
+  };
+
   const initialChequeDetails = {
-    chequeStatus: selectedData?.cheque_status || "",
+    chequeStatus:
+      selectedData?.cheque_status ||
+      selectedData?.payment_type?.cheque_status ||
+      "",
     brsCharge: "",
     bouncedReason: "",
     otherReason: "",
@@ -38,9 +43,9 @@ export function useBRSForm({
       collected_date: "",
     }),
     mode_of_payment: "",
+    charge_type: "",
     deposit_bank: "",
     source_bank: "",
-    linked_receipt_no: "",
     "cheque-trans_no": "",
     "cheque-trans_date": "",
     charge_type: "",
@@ -85,19 +90,20 @@ export function useBRSForm({
   const receipts = selectedData?.receipt_no;
   const getLastReceipt = receipts?.at(-1);
 
- const isPaymentRecipt = ["Incidental Charges", "Property Advocate Charges"].includes(
-    selectedData?.charge_type,
-  )
-    ? receipts
-    : getLastReceipt;
+  const isPaymentRecipt =
+    ["Incidental Charges", "Property Advocate Charges"].includes(
+      selectedData?.charge_type,
+    ) || selectedData?.brs_id
+      ? receipts
+      : getLastReceipt;
 
   const handleUpdateCheques = async () => {
-    if (chequeValues?.chequeStatus.toLowerCase() === "realized") {
+    if (chequeValues.chequeStatus.toLowerCase() === "realized") {
       toast.info(`Kindly change the Cheque Status to "Bounced"`);
       return;
     }
     const payload = {
-      cheque_status: chequeValues?.chequeStatus,
+      cheque_status: chequeValues.chequeStatus,
       brs_charge: Number(chequeValues?.brsCharge) || 0,
       bounced_reason: chequeValues?.bouncedReason,
       ...(chequeValues?.bouncedReason === "Others" && {
@@ -172,7 +178,6 @@ export function useBRSForm({
     const payload = {
       collected_date: chequeValues?.collected_date,
       mode_of_payment: chequeValues?.mode_of_payment,
-      linked_receipt_no: chequeValues.linked_receipt_no,
       ...(chequeValues?.mode_of_payment !== "Cash" && {
         payment_type: {
           payment_details: {
@@ -251,39 +256,57 @@ export function useBRSForm({
     selectedData?.payment_type?.cheque_status ||
     ""
   ).toLowerCase();
+
   const isIndividual = role === "Senior Manager-Individual";
   const isBM = role === "Branch Manager-Collection";
   const isCashier = role === "Cashier-Collection";
   const canAct = isBM || isCashier;
 
-  let handleSubmit =
-    chequeStatus === "realized" && canAct
-      ? handleUpdateCheques
-      : isIndividual && selectedData?.is_brs_collected
-        ? approveCheque
-        : chequeStatus === "bounced" && canAct
-          ? handleClearCheque
-          : chequeStatus !== "realized"
-            ? () =>
-                onPrint(selectedData, {
-                  type: "brs charge",
-                  roc_no: rocNum.roc_no,
-                  branch: rocNum.branch,
-                })
-            : null;
+  let handleSubmit = null;
 
-  let actionLabel =
-    chequeStatus === "realized" && canAct
-      ? "Update"
-      : chequeStatus === "bounced" && canAct && !selectedData?.is_brs_collected
-        ? "Collect"
-        : isIndividual &&
-            selectedData?.is_brs_collected &&
-            !selectedData?.brs_charge_approval
-          ? "Approve"
-          : chequeStatus !== "realized"
-            ? "Print"
-            : null;
+  if (chequeStatus === "realized" && canAct) {
+    handleSubmit = handleUpdateCheques;
+  } else if (isIndividual && selectedData?.is_brs_collected) {
+    handleSubmit = approveCheque;
+  } else if (chequeStatus === "bounced" && canAct) {
+    handleSubmit = handleClearCheque;
+  } else if (chequeStatus !== "realized") {
+    handleSubmit = () =>
+      onPrint(selectedData, {
+        type: "brs charge",
+        roc_no: rocNum.roc_no,
+        branch: rocNum.branch,
+      });
+  } else if (chequeStatus !== "realized") {
+    handleSubmit = () =>
+      onPreview(selectedData, {
+        type: "brs charge",
+        roc_no: rocNum.roc_no,
+        branch: rocNum.branch,
+      });
+  }
+
+  let actionLabel = null;
+
+  if (chequeStatus === "realized" && canAct) {
+    actionLabel = "Update";
+  } else if (
+    chequeStatus === "bounced" &&
+    !selectedData?.is_brs_collected &&
+    canAct
+  ) {
+    actionLabel = "Collect";
+  } else if (chequeStatus === "cleared") {
+    actionLabel = "Print";
+  } else if (chequeStatus === "cleared") {
+    actionLabel = "Preview";
+  } else if (
+    isIndividual &&
+    selectedData?.is_brs_collected &&
+    !selectedData?.brs_charge_approval
+  ) {
+    actionLabel = "Approve";
+  }
 
   return {
     chequeValues,

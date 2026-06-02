@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import TableComponent from "../../components/TableComponent";
 import { Box, Button, Card, Grid } from "@mui/material";
 import DropDown from "../../components/DropDown";
@@ -16,56 +16,28 @@ import { IoIosArrowBack } from "react-icons/io";
 import Helpers from "../../utills/Helpers";
 import TouchButton from "../../components/Buttons/TouchButton";
 import TooltipHover from "../../utills/Tooltip";
-import { useSelector } from "react-redux";
-import { getResourceCode } from "../../redux/resourceSlice";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  fetchDynamicResource,
+  getResourceCode,
+} from "../../redux/resourceSlice";
 
 const Completed = () => {
   const [allAuctions, setAllAuctions] = useState([]);
-  const [chits, setChits] = useState([]);
+  const [totalPages, setTotalPages] = useState(1);
   const [selectedAuctionWinner, setSelectedAuctionWinner] = useState(false);
+  const loadingRedux = useSelector((state) => state.resource.loading);
   const [currentPage, setCurrentPage] = useState(1);
-  const [currentRowPage, setCurrentRowPage] = useState(5);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const [winnerDetails, setWinnerdetails] = useState([]);
   const [specialMember, setSpecialMember] = useState([]);
   const [getAllParticipants, setGetAllParticipants] = useState([]);
   const [rejectedParticipants, setRejectedParticipants] = useState([]);
-  const getAllGroups = useSelector((state) =>
-    getResourceCode(state, "getGroups"),
+  const getAllChits = useSelector((state) =>
+    getResourceCode(state, "getAllChits"),
   );
+  const dispatch = useDispatch();
   const gridRef = React.useRef();
-
-  const getAllChits = async () => {
-    setLoading(true);
-    try {
-      const response = await instance.get("getAllChits");
-      if (response.status === 200) {
-        setChits(response.data);
-      }
-    } catch (e) {
-      console.log("eeeee", e);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const getAllAuctions = async () => {
-    try {
-      const response = await instance.get(
-        `getAllAuctions?is_completed=true&limit=1000`,
-      );
-      if (response.status === 200) {
-        setAllAuctions(response.data.data);
-      }
-    } catch (error) {
-      toast.error("something went to wrong!");
-    }
-  };
-  useEffect(() => {
-    getAllChits();
-    getAllAuctions();
-  }, []);
-
   const [selectedAuctionPayload, setSelectedAuctionPayload] = useState({
     auction_no: "",
     ins_no: "",
@@ -75,14 +47,18 @@ const Completed = () => {
     chit_id: "",
     auction_no: "",
   });
-  const [loading, setLoading] = useState(false);
   const [dropDownValue, setDropDownValue] = useState("");
   const [hoverIndex, setHoverIndex] = useState(null);
+
+  useEffect(() => {
+    if (!getAllChits) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllChits" }));
+    }
+  }, [dispatch, getAllChits]);
 
   const getSelectedAuctionDetails = async (data) => {
     const { chit_id, auction_no } = data;
     setSelectedAuctionDetails({ chit_id, auction_no });
-    setLoading(true);
     try {
       setSelectedAuctionPayload({
         ...selectedAuctionPayload,
@@ -94,76 +70,133 @@ const Completed = () => {
         `getSelectedAuction?auction_no=${data.auction_no}&chit_id=${data.chit_id}`,
       );
       if (response.status === 200) {
-        // setSelectedAuction(response.data);
         setSelectedAuctionWinner(response.data);
-        setLoading(false);
       }
     } catch (error) {
       toast.error("something went to wrong!");
     }
   };
   const getrejectedParticipants = async () => {
-    setLoading(true);
     const { chit_id, auction_no, ins_no } = selectedAuctionPayload;
     try {
-      const response = await instance.get(
-        `fetchRejectedAuctionApplications?chit_id=${chit_id}&ins_no=${ins_no}&auction_no=${auction_no}`,
+      const response = await dispatch(
+        fetchDynamicResource({
+          resourceType: `fetchRejectedAuctionApplications?chit_id=${chit_id}&ins_no=${ins_no}&auction_no=${auction_no}`,
+        }),
       );
-      if (response.status === 200) {
-        setRejectedParticipants(response.data);
-        setLoading(false);
-      }
+      const data =
+        Array.isArray(response?.payload?.data) &&
+        response.payload.data.length > 0
+          ? response.payload.data
+          : [];
+      setRejectedParticipants(data);
     } catch (error) {
       console.log("error:", error);
     }
   };
   const getAllParticipantDetails = async () => {
-    setLoading(true);
     try {
-      const response = await instance.get(
-        `getAllParticipants?chit_id=${selectedAuctionWinner?.chit_id}&auction_no=${selectedAuctionWinner?.auction_no}`,
+      const response = await dispatch(
+        fetchDynamicResource({
+          resourceType: `getAllParticipants?chit_id=${selectedAuctionWinner?.chit_id}&auction_no=${selectedAuctionWinner?.auction_no}`,
+        }),
       );
-      if (response.status === 200) {
-        setGetAllParticipants(response?.data);
-        // setselectedBidAmount(response?.data);
-        setLoading(false);
-      }
+      const data =
+        Array.isArray(response?.payload?.data) &&
+        response.payload.data.length > 0
+          ? response.payload.data
+          : [];
+      setGetAllParticipants(data);
     } catch (error) {
       console.log("error while fetching data--==>", error);
     }
   };
   const getAuctionWinnersDetail = async () => {
-    setLoading(true);
     try {
-      const response = await instance.get(
-        `getAuctionWinner?chit_id=${selectedAuctionDetails?.chit_id}&auction_no=${selectedAuctionDetails?.auction_no}`,
+      const response = await dispatch(
+        fetchDynamicResource({
+          resourceType: `getAuctionWinner?chit_id=${selectedAuctionDetails?.chit_id}&auction_no=${selectedAuctionDetails?.auction_no}`,
+        }),
       );
-      if (response.status === 200) {
-        setWinnerdetails(response.data);
-        setLoading(false);
-      }
+      const data =
+        Array.isArray(response?.payload?.data) &&
+        response.payload.data.length > 0
+          ? response.payload.data
+          : [];
+      setWinnerdetails(data);
     } catch (error) {
       console.log("error while fecthing winner detail..");
     }
   };
 
   const getSpecialMemberList = async () => {
-    setLoading(true);
     try {
-      const response = await instance.get(
-        `getspecialAuctionList?chit_id=${selectedAuctionDetails?.chit_id}&auction_no=${selectedAuctionDetails?.auction_no}`,
+      const response = await dispatch(
+        fetchDynamicResource({
+          resourceType: `specialAuctionRequestList?chit_id=${selectedAuctionDetails?.chit_id}&auction_no=${selectedAuctionDetails?.auction_no}`,
+        }),
       );
-      if (response?.data?.data && response?.data?.data?.length > 0) {
-        setSpecialMember(response?.data?.data);
-      }
+      const data =
+        Array.isArray(response?.payload?.data?.data) &&
+        response.payload.data.data.length > 0
+          ? response.payload.data.data
+          : [];
+      setSpecialMember(data);
     } catch (error) {
       console.log("error while fecthing winner detail..");
-    } finally {
-      setLoading(false);
     }
   };
 
-  const filteredData = allAuctions.filter((e) => {
+  const fetchData = async (page, limit) => {
+    try {
+      const chitNo = dropDownValue;
+      const query = new URLSearchParams();
+      query.append("page", page);
+      query.append("limit", limit);
+      if (chitNo) query.append("chit_id", chitNo);
+
+      const response = await dispatch(
+        fetchDynamicResource({
+          resourceType: `getAllAuctions?is_completed=true&${query.toString()}`,
+        }),
+      );
+      const data =
+        Array.isArray(response?.payload?.data?.data) &&
+        response.payload.data.data.length > 0
+          ? response.payload.data.data
+          : [];
+      setAllAuctions(data);
+      setTotalPages(response?.payload?.data?.totalPages ?? 0);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  };
+
+  const handleRowsPerPage = (event) => {
+    const newLimit = Number(event.target.value);
+    setRowsPerPage(newLimit);
+    setCurrentPage(1);
+  };
+
+  const onPageChange = (newPage) => {
+    setCurrentPage(newPage);
+  };
+
+  const prevFetchKey = useRef(null);
+
+  useEffect(() => {
+    const fetchKey = JSON.stringify({
+      page: currentPage,
+      limit: rowsPerPage,
+      chitNo: dropDownValue,
+    });
+
+    if (fetchKey === prevFetchKey.current) return;
+    prevFetchKey.current = fetchKey;
+    fetchData(currentPage, rowsPerPage);
+  }, [currentPage, rowsPerPage, dropDownValue]);
+
+  const filteredData = allAuctions?.filter((e) => {
     const test = dropDownValue
       ? e.chit_id?.toLowerCase().includes(dropDownValue?.toLowerCase())
       : true;
@@ -179,7 +212,7 @@ const Completed = () => {
       head: "updatedAt",
       change: () => "S.No",
       transform: (value, index) => {
-        const serialNo = (currentPage - 1) * currentRowPage + index + 1;
+        const serialNo = (currentPage - 1) * rowsPerPage + index + 1;
         return (
           <div onClick={(event) => event.stopPropagation()}>
             <span>{serialNo}</span>
@@ -224,25 +257,6 @@ const Completed = () => {
       gridRef.current.scrollTo({ top: 0, behavior: "smooth" });
     }
   }, [rowsPerPage, currentPage]);
-
-  const handleCurrentPage = (currentPage) => {
-    setCurrentPage(currentPage);
-  };
-  const handleCurrentRowPage = (currentPage) => {
-    setCurrentRowPage(currentPage);
-  };
-  const handlePageChange = (newPage) => {
-    setCurrentPage(newPage);
-    handleCurrentPage(newPage);
-  };
-
-  const handleRowsPerPageChange = (newRowsPerPage) => {
-    setRowsPerPage(newRowsPerPage);
-    setCurrentPage(1);
-    handleCurrentRowPage(newRowsPerPage);
-  };
-
-  console.log(selectedAuctionWinner, "selectedAuctionWinner");
 
   const auction_details_arr = [
     {
@@ -423,15 +437,13 @@ const Completed = () => {
                   <DropDown
                     isLabel
                     label={"Chit Id"}
-                    data={chits}
+                    data={getAllChits}
                     isSearch
                     value={dropDownValue}
                     testid="dropdown-component"
                     onChange={(e) => {
-                      setLoading(true);
                       if (e.target.value) {
                         setTimeout(() => {
-                          setLoading(false);
                           setDropDownValue(e.target.value);
                         }, 300);
                       }
@@ -467,12 +479,13 @@ const Completed = () => {
                   rows={filteredData}
                   openModal
                   selectedData={getSelectedAuctionDetails}
-                  getTotalPage={handleCurrentPage}
-                  getTotalRowPage={handleCurrentRowPage}
-                  onPageChange={handlePageChange}
-                  onRowsPerPageChange={handleRowsPerPageChange}
-                  initialCurrentPage={currentPage}
-                  initialRowsPerPage={rowsPerPage}
+                  isPagination={true}
+                  activePage={currentPage}
+                  limit={rowsPerPage}
+                  pageCount={totalPages}
+                  handlePaginationPageChange={onPageChange}
+                  handlePaginationRowsPerPageChange={handleRowsPerPage}
+                  loading={loadingRedux}
                 />
               </Box>
             </>
@@ -504,7 +517,7 @@ const Completed = () => {
             </>
           )}
         </>
-        {loading && <Loader />}
+        {loadingRedux && <Loader />}
       </Card>
     </div>
   );

@@ -24,57 +24,92 @@ import { generateAuctionSpinnerSameBidExcel } from "./AuctionSameBidExcel.js";
 import { generatePassbookExcel } from "./PassbookExcel.js";
 
 class ReportAPI {
+  // ✅ Helper function — HTML string → PDF Blob
+  // ✅ HTML → HTML Blob (PDF convert வேண்டாம், directly iframe-ல render பண்ணு)
+  // ✅ Preview-க்கு HTML string return பண்ணு
+  static htmlToPreviewBlob(htmlContent) {
+    return htmlContent;
+  }
   static async generateReport(
     subModule,
     reportValue,
     formData,
     exportType = "PDF",
+    returnBlob = false,
   ) {
     try {
       if (subModule === "Development") {
         if (reportValue === "Canvasser Report") {
-          return await this.generateCanvasserReport(formData, exportType);
+          return await this.generateCanvasserReport(
+            formData,
+            exportType,
+            returnBlob,
+          );
         }
         if (reportValue === "Individual Canvasser List") {
           return await this.generateIndividualCanvasserReport(
             formData,
             exportType,
+            returnBlob,
           );
         }
         if (reportValue === "Arrear Member List") {
-          return await this.generateArrearsMembersReport(formData, exportType);
+          return await this.generateArrearsMembersReport(
+            formData,
+            exportType,
+            returnBlob,
+          );
         }
         if (reportValue === "Budget Report") {
-          return await this.generateBudgetReport(formData, exportType);
+          return await this.generateBudgetReport(
+            formData,
+            exportType,
+            returnBlob,
+          );
         }
         if (reportValue === "Application List") {
-          return await this.generateApplicationListReport(formData, exportType);
+          return await this.generateApplicationListReport(
+            formData,
+            exportType,
+            returnBlob,
+          );
         }
         if (reportValue === "Retention List") {
-          return await this.generateRetentionListReport(formData, exportType);
+          return await this.generateRetentionListReport(
+            formData,
+            exportType,
+            returnBlob,
+          );
         }
         if (reportValue === "Subscribers Address List") {
           return await this.generateSubscribersAddressListReport(
             formData,
             exportType,
+            returnBlob,
           );
         }
         if (reportValue === "Future Closed Group Summery") {
           return await this.generatedFutureClosedGroupReport(
             formData,
             exportType,
+            returnBlob,
           );
         }
       }
 
       if (subModule === "Ledger") {
         if (reportValue === "Passbook report") {
-          return await this.generatePassbookReport(formData, exportType);
+          return await this.generatePassbookReport(
+            formData,
+            exportType,
+            returnBlob,
+          );
         }
         if (reportValue === "Individual ledger") {
           return await this.generateIndividualLedgerReport(
             formData,
             exportType,
+            returnBlob,
           );
         }
       }
@@ -83,24 +118,28 @@ class ReportAPI {
           return await this.generateAuctionPerformanceReport(
             formData,
             exportType,
+            returnBlob,
           );
         }
         if (reportValue === "Ordinary Tender Auction") {
           return await this.generateOrdinaryTenderAuctionReport(
             formData,
             exportType,
+            returnBlob,
           );
         }
         if (reportValue === "Spinner(Same-Bid)") {
           return await this.generateAuctionSpinnerSameBidReport(
             formData,
             exportType,
+            returnBlob,
           );
         }
         if (reportValue === "Spinner(By-Lot)") {
           return await this.generateAuctionSpinnerByLotReport(
             formData,
             exportType,
+            returnBlob,
           );
         }
       }
@@ -150,8 +189,15 @@ class ReportAPI {
     }
   }
 
-  static async generateApplicationListReport(formData, exportType) {
+  static async generateApplicationListReport(
+    formData,
+    exportType,
+    returnBlob = false,
+  ) {
     try {
+      if (!formData?.chit_id || formData?.chit_id.trim() === "") {
+        throw new Error("Chit Id is required");
+      }
       const baseUrl = getApiBaseUrl();
 
       const params = new URLSearchParams({
@@ -176,6 +222,13 @@ class ReportAPI {
       // ---------- PDF ----------
       if (exportType === "PDF") {
         const html = await generateApplicationTemplate(json.data, formData);
+
+        if (returnBlob) {
+          return {
+            success: true,
+            data: { html: html, type: "html" }, // ✅ html string
+          };
+        }
 
         const printWindow = window.open("", "_blank");
         printWindow.document.open();
@@ -338,10 +391,20 @@ class ReportAPI {
 
     return { success: true };
   }
-  static async generateArrearsMembersReport(formData, exportType) {
+  static async generateArrearsMembersReport(
+    formData,
+    exportType,
+    returnBlob = false,
+  ) {
     try {
-      if (!formData.branch || !formData.from_date || !formData.to_date) {
-        throw new Error("Branch, From Date and To Date are required");
+      if (!formData.branch) {
+        throw new Error("Branch is required");
+      } else if (!formData.chit_id) {
+        throw new Error("Chit Id is required");
+      } else if (!formData.from_date) {
+        throw new Error("From Date is required");
+      } else if (!formData.to_date) {
+        throw new Error("To Date is required");
       }
 
       const baseUrl = getApiBaseUrl();
@@ -368,6 +431,13 @@ class ReportAPI {
           formData,
         );
 
+        if (returnBlob) {
+          return {
+            success: true,
+            data: { html: htmlContent, type: "html" },
+          };
+        }
+
         const printWindow = window.open("", "_blank");
         printWindow.document.open();
         printWindow.document.write(htmlContent);
@@ -389,7 +459,6 @@ class ReportAPI {
       return { success: false, error: error.message };
     }
   }
-
   static async generateArrearsMembersExcel(data, formData) {
     const workbook = new ExcelJS.Workbook();
     const sheet = workbook.addWorksheet("Arrears Members");
@@ -508,7 +577,11 @@ class ReportAPI {
 
     return { success: true };
   }
-  static async generateCanvasserReport(formData, exportType) {
+  static async generateCanvasserReport(
+    formData,
+    exportType,
+    returnBlob = false,
+  ) {
     try {
       if (!formData.from_date || !formData.to_date) {
         throw new Error(
@@ -543,6 +616,12 @@ class ReportAPI {
       if (exportType === "PDF") {
         const htmlContent = generateCanvasserTemplate(jsonData.data, formData);
 
+        if (returnBlob) {
+          return {
+            success: true,
+            data: { html: htmlContent, type: "html" },
+          };
+        }
         // Remove any existing print iframe
         const existingIframe = document.getElementById("print-iframe");
         if (existingIframe) {
@@ -829,7 +908,16 @@ class ReportAPI {
       throw new Error("Failed to generate Excel file: " + error.message);
     }
   }
-  static async generateBudgetReport(formData, exportType) {
+  static async generateBudgetReport(formData, exportType, returnBlob = false) {
+    if (!formData.branch) {
+      throw new Error("Branch is required");
+    } else if (!formData.chit_id) {
+      throw new Error("Chit Id is required");
+    } else if (!formData.from_date) {
+      throw new Error("From Date is required");
+    } else if (!formData.to_date) {
+      throw new Error("To Date is required");
+    }
     try {
       const baseUrl = getApiBaseUrl();
       const formatDate = (date) => {
@@ -858,6 +946,14 @@ class ReportAPI {
       // ---------- PDF ----------
       if (exportType === "PDF") {
         const html = generateBudgetReport(json.data, formData);
+
+        if (returnBlob) {
+          return {
+            success: true,
+            data: { html: html, type: "html" },
+          };
+        }
+
         const printWindow = window.open("", "_blank");
         printWindow.document.open();
         printWindow.document.write(html);
@@ -1235,8 +1331,18 @@ class ReportAPI {
       throw new Error("Failed to generate Budget Excel: " + error.message);
     }
   }
-  static async generatedFutureClosedGroupReport(formData, exportType) {
+  static async generatedFutureClosedGroupReport(
+    formData,
+    exportType,
+    returnBlob = false,
+  ) {
     try {
+      if (!formData.date) {
+        throw new Error("Date is required");
+      } else if (!formData.branch) {
+        throw new Error("Branch is required");
+      }
+
       const baseUrl = getApiBaseUrl();
       const fmt = (d) => (d ? new Date(d).toISOString().split("T")[0] : "");
 
@@ -1260,6 +1366,13 @@ class ReportAPI {
 
       if (exportType === "PDF") {
         const html = generateFutureClosedGroupReport(json, formData);
+
+        if (returnBlob) {
+          return {
+            success: true,
+            data: { html: html, type: "html" },
+          };
+        }
 
         // Generate filename
         const date = fmt(formData.date).replace(/\//g, "-");
@@ -1385,10 +1498,21 @@ class ReportAPI {
       );
     }
   }
-  static async generateIndividualCanvasserReport(formData, exportType) {
+  static async generateIndividualCanvasserReport(
+    formData,
+    exportType,
+    returnBlob = false,
+  ) {
     const baseUrl = getApiBaseUrl();
 
     try {
+      if (!formData.ref_code) {
+        throw new Error("Canvasser Name is required");
+      } else if (!formData.from_date) {
+        throw new Error("From Date is required");
+      } else if (!formData.to_date) {
+        throw new Error("To Date is required");
+      }
       const fmt = (d) => (d ? new Date(d).toISOString().split("T")[0] : "");
 
       const params = new URLSearchParams({
@@ -1414,6 +1538,13 @@ class ReportAPI {
 
       if (exportType === "PDF") {
         const html = generateIndividualCanvasserReport(json, formData);
+
+        if (returnBlob) {
+          return {
+            success: true,
+            data: { html: html, type: "html" },
+          };
+        }
 
         // Generate filename
         const fromDate = fmt(formData.from_date).replace(/\//g, "-");
@@ -1540,8 +1671,19 @@ class ReportAPI {
       return { success: false, error: error.message };
     }
   }
-  static async generateRetentionListReport(formData, exportType) {
+  static async generateRetentionListReport(
+    formData,
+    exportType,
+    returnBlob = false,
+  ) {
     try {
+      if (!formData.branch) {
+        throw new Error("Branch is required");
+      } else if (!formData.from_date) {
+        throw new Error("From Date is required");
+      } else if (!formData.to_date) {
+        throw new Error("To Date is required");
+      }
       const baseUrl = getApiBaseUrl();
 
       const params = new URLSearchParams({
@@ -1562,6 +1704,14 @@ class ReportAPI {
 
       if (exportType === "PDF") {
         const html = generateRetentionListReport(json, formData);
+
+        if (returnBlob) {
+          return {
+            success: true,
+            data: { html: html, type: "html" },
+          };
+        }
+
         const printWindow = window.open("", "_blank");
 
         printWindow.document.open();
@@ -1582,8 +1732,15 @@ class ReportAPI {
       console.error("Retention report error:", error);
     }
   }
-  static async generateSubscribersAddressListReport(formData, exportType) {
+  static async generateSubscribersAddressListReport(
+    formData,
+    exportType,
+    returnBlob = false,
+  ) {
     try {
+      if (!formData.chit_id) {
+        throw new Error("Chit Id is required");
+      }
       const baseUrl = getApiBaseUrl();
 
       const params = new URLSearchParams({
@@ -1603,6 +1760,13 @@ class ReportAPI {
       // ✅ PDF
       if (exportType === "PDF") {
         const html = generateSubscriberAddressList(json.data, formData);
+
+        if (returnBlob) {
+          return {
+            success: true,
+            data: { html: html, type: "html" },
+          };
+        }
 
         const printWindow = window.open("", "_blank");
         printWindow.document.open();
@@ -1681,17 +1845,20 @@ class ReportAPI {
       return { success: false, error: error.message };
     }
   }
-  static async generatePassbookReport(formData, exportType) {
-
+  static async generatePassbookReport(
+    formData,
+    exportType,
+    returnBlob = false,
+  ) {
     const full_name = formData.lot_no.match(/\((.*?)\)/)?.[1] || "";
     const lot_no = formData.lot_no.split(" - ")[0];
-    
+
     try {
       const baseUrl = getApiBaseUrl();
       const params = new URLSearchParams({
         lot_no: lot_no,
         chit_id: formData.chit_id,
-        full_name:full_name
+        full_name: full_name,
       });
 
       const url = `${baseUrl}/chitStatementReport?${params.toString()}`;
@@ -1699,12 +1866,14 @@ class ReportAPI {
       const response = await fetch(url);
 
       if (!response.ok) {
+        const errorData = await response.json();
         return {
           success: false,
-          error: `Server error: ${response.status} ${response.statusText}`,
+          error:
+            errorData?.message ||
+            `Server error: ${response.status} ${response.statusText}`,
         };
       }
-
       const json = await response.json();
 
       // Check if data exists
@@ -1717,6 +1886,13 @@ class ReportAPI {
 
       if (exportType === "PDF") {
         const html = await generatePassbookTemplate(json?.data, formData);
+
+        if (returnBlob) {
+          return {
+            success: true,
+            data: { html: html, type: "html" },
+          };
+        }
 
         if (!html) {
           return {
@@ -1768,7 +1944,7 @@ class ReportAPI {
   static async generateIndividualLedgerReport(
     formData,
     exportType,
-    applications = null,
+    returnBlob = false,
   ) {
     const full_name = formData.lot_no.match(/\((.*?)\)/)?.[1] || "";
     const lot_no = formData.lot_no.split(" - ")[0];
@@ -1785,9 +1961,12 @@ class ReportAPI {
 
       const response = await fetch(url);
       if (!response.ok) {
+        const errorData = await response.json();
         return {
           success: false,
-          error: `Server error: ${response.status} ${response.statusText}`,
+          error:
+            errorData?.message ||
+            `Server error: ${response.status} ${response.statusText}`,
         };
       }
 
@@ -1852,7 +2031,6 @@ class ReportAPI {
           const last = sorted[sorted.length - 1];
 
           if (isSubsuiteMember) {
-            // ✅ same receipt_no group-ல max ins_no row-ஓட date எடுக்கிறோம்
             const maxInsNoRow = sorted.reduce(
               (max, item) =>
                 Number(item.ins_no) > Number(max.ins_no) ? item : max,
@@ -1865,7 +2043,7 @@ class ReportAPI {
                 sorted.length > 1
                   ? `${first.ins_no}-${last.ins_no}` // ✅ 1-9 format
                   : `${last.ins_no}`,
-              date: maxInsNoRow.date, // ✅ 
+              date: maxInsNoRow.date, // ✅
               ins_due: last.total || last.ins_due, // ✅ last row total
               total: last.total || last.ins_due,
             });
@@ -1921,7 +2099,7 @@ class ReportAPI {
           formatData.push(checkPrizeData[0]);
         }
       });
-      
+
       json.Entry_section = formatData.map((txn) => ({
         ...txn,
         amount_type: (txn.amount_type || "")
@@ -1948,42 +2126,33 @@ class ReportAPI {
 
       // ================= PDF EXPORT =================
       if (exportType === "PDF") {
-        const result = await ledgerReceiptPDF(json, formData);
+        let pdfBlob = null;
 
-        const htmlContent =
-          typeof result === "string" ? result : result?.html || "";
+        try {
+          const result = await ledgerReceiptPDF(json, {
+            ...formData,
+            returnBlob: returnBlob,
+          });
 
-        if (!htmlContent) {
-          console.error("PDF function returned:", result);
-          return {
-            success: true,
-            error: "Invalid PDF template",
-          };
+          if (!result.success) {
+            return {
+              success: false,
+              error: result.error || "PDF generation failed",
+            };
+          }
+
+          if (returnBlob && result.blob) {
+            return {
+              success: true,
+              data: { blob: result.blob, type: "pdf" },
+            };
+          }
+
+          return { success: true, message: "PDF downloaded successfully" };
+        } catch (err) {
+          console.error("ledgerReceiptPDF error:", err);
+          return { success: false, error: `Template error: ${err.message}` };
         }
-
-        const container = document.createElement("div");
-        container.style.position = "fixed";
-        container.style.left = "-9999px";
-        container.innerHTML = htmlContent;
-
-        document.body.appendChild(container);
-
-        const opt = {
-          margin: 5,
-          filename: `individualLedger_${formData.chit_id}_${formData.lot_no}.pdf`,
-          image: { type: "jpeg", quality: 1.3 },
-          html2canvas: { scale: 2 },
-          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-        };
-
-        await html2pdf().set(opt).from(container).save();
-
-        document.body.removeChild(container);
-
-        return {
-          success: true,
-          message: "PDF downloaded successfully",
-        };
       }
       if (exportType === "XLS") {
         return await generateIndividualLedgerExcel(json, formData);
@@ -2001,9 +2170,19 @@ class ReportAPI {
       };
     }
   }
-
-  static async generateAuctionPerformanceReport(formData, exportType) {
+  static async generateAuctionPerformanceReport(
+    formData,
+    exportType,
+    returnBlob = false,
+  ) {
     try {
+      if (!formData?.chit_id || formData?.chit_id.trim() === "") {
+        throw new Error("Chit Id is required");
+      } else if (!formData?.from_date) {
+        throw new Error("From Date is required");
+      } else if (!formData?.to_date) {
+        throw new Error("To Date is required");
+      }
       const baseUrl = getApiBaseUrl();
 
       const params = new URLSearchParams({
@@ -2017,24 +2196,91 @@ class ReportAPI {
       const response = await fetch(apiUrl);
       const json = await response.json();
 
-      if (!json?.data) {
-        alert("No data found");
+      if (exportType === "PDF") {
+  const html = generateAuctionPerformance(json.data, formData);
+
+  // ── Load libraries ─────────────────────────────────────────
+  const loadScript = (src) => {
+    return new Promise((resolve, reject) => {
+      if (document.querySelector(`script[src="${src.trim()}"]`)) {
+        resolve();
         return;
       }
+      const script = document.createElement("script");
+      script.src = src.trim();
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.appendChild(script);
+    });
+  };
 
-      if (exportType === "PDF") {
-        const html = generateAuctionPerformance(json.data, formData);
+  await loadScript(
+    "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
+  );
+  await loadScript(
+    "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+  );
+  await new Promise((resolve) => setTimeout(resolve, 200));
 
-        const popup = window.open("", "_blank");
-        popup.document.write(html);
-        popup.document.close();
+  if (!window.html2canvas || !window.jspdf)
+    throw new Error("Required libraries failed to load");
 
-        popup.onload = () => {
-          popup.focus();
-          setTimeout(() => popup.print(), 300);
-        };
-        return { success: true };
-      }
+  const iframe = document.createElement("iframe");
+  iframe.style.position = "absolute";
+  iframe.style.left = "-9999px";
+  iframe.style.top = "-9999px";
+  iframe.style.width = "794px";
+  iframe.style.height = "1123px";
+  document.body.appendChild(iframe);
+
+  const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+  iframeDoc.open();
+  iframeDoc.write(html);
+  iframeDoc.close();
+
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF({
+    orientation: "portrait",
+    unit: "px",
+    format: [794, 1123],
+  });
+
+  const canvas = await window.html2canvas(iframeDoc.body, {
+    scale: 1.8,
+    useCORS: true,
+    backgroundColor: "#ffffff",
+    width: 794,
+    height: 1123,
+    logging: false,
+  });
+
+  const imgData = canvas.toDataURL("image/jpeg", 0.82);
+  pdf.addImage(imgData, "JPEG", 0, 0, 794, 1123, undefined, "FAST");
+
+  document.body.removeChild(iframe);
+
+  const filename = `AuctionPerformance_${formData?.chit_id || ""}_${new Date()
+    .toLocaleDateString("en-IN")
+    .replace(/\//g, "-")}.pdf`;
+
+  // ✅ Preview — blob return, download வேண்டாம்
+  if (returnBlob) {
+    const blob = pdf.output("blob");
+    return { success: true, data: { blob, type: "pdf" } };
+  }
+
+  // ✅ Export — popup print
+  const popup = window.open("", "_blank");
+  popup.document.write(html);
+  popup.document.close();
+  popup.onload = () => {
+    popup.focus();
+    setTimeout(() => popup.print(), 300);
+  };
+  return { success: true };
+}
 
       if (exportType === "XLS") {
         return await this.generateAuctionPerformanceExcel(json.data, formData);
@@ -2095,7 +2341,16 @@ class ReportAPI {
       return { success: false };
     }
   }
-  static async generateAuctionSpinnerSameBidReport(formData, exportType) {
+  static async generateAuctionSpinnerSameBidReport(
+    formData,
+    exportType,
+    returnBlob = false,
+  ) {
+    if (!formData.chit_id) {
+      throw new Error("Chit Id is required");
+    } else if (!formData.auction_no) {
+      throw new Error("Auction No is required");
+    }
     try {
       const baseUrl = getApiBaseUrl();
 
@@ -2110,7 +2365,9 @@ class ReportAPI {
 
       if (exportType === "PDF") {
         const html = generateAuctionSpinnerSameBid(json, formData);
-
+        if (returnBlob) {
+          return { success: true, data: { html: html, type: "html" } };
+        }
         // ── Load libraries ─────────────────────────────────────────
         const loadScript = (src) => {
           return new Promise((resolve, reject) => {
@@ -2190,8 +2447,22 @@ class ReportAPI {
       console.error("Auction Performance Report error:", error);
     }
   }
-  static async generateOrdinaryTenderAuctionReport(formData, exportType) {
+  static async generateOrdinaryTenderAuctionReport(
+    formData,
+    exportType,
+    returnBlob = false,
+  ) {
+    if (!formData.chit_id) {
+      throw new Error("Chit Id is required");
+    } else if (!formData.auction_no) {
+      throw new Error("Auction No is required");
+    }
     try {
+      if (!formData.chit_id) {
+        throw new Error("Chit Id is required");
+      } else if (!formData.auction_no) {
+        throw new Error("Auction Number is required");
+      }
       const baseUrl = getApiBaseUrl();
 
       const params = new URLSearchParams({
@@ -2234,13 +2505,12 @@ class ReportAPI {
         if (!window.html2canvas || !window.jspdf)
           throw new Error("Required libraries failed to load");
 
-        // ── Render HTML in hidden iframe ───────────────────────────
         const iframe = document.createElement("iframe");
         iframe.style.position = "absolute";
         iframe.style.left = "-9999px";
         iframe.style.top = "-9999px";
-        iframe.style.width = "794px"; // A4 width in px (210mm)
-        iframe.style.height = "1123px"; // A4 height in px (297mm)
+        iframe.style.width = "794px";
+        iframe.style.height = "1123px";
         document.body.appendChild(iframe);
 
         const iframeDoc =
@@ -2251,7 +2521,6 @@ class ReportAPI {
 
         await new Promise((resolve) => setTimeout(resolve, 1000));
 
-        // ── Generate PDF ───────────────────────────────────────────
         const { jsPDF } = window.jspdf;
         const pdf = new jsPDF({
           orientation: "portrait",
@@ -2276,8 +2545,15 @@ class ReportAPI {
         const filename = `OrdinaryTender_${formData?.chit_id || ""}_${formData?.auction_no || ""}_${new Date()
           .toLocaleDateString("en-IN")
           .replace(/\//g, "-")}.pdf`;
-        pdf.save(filename);
 
+        // ✅ Preview — blob return பண்ணு, download வேண்டாம்
+        if (returnBlob) {
+          const blob = pdf.output("blob");
+          return { success: true, data: { blob, type: "pdf" } };
+        }
+
+        // ✅ Export — download பண்ணும்
+        pdf.save(filename);
         return { success: true };
       }
 
@@ -2289,7 +2565,16 @@ class ReportAPI {
       return { success: false, error: error.message };
     }
   }
-  static async generateAuctionSpinnerByLotReport(formData, exportType) {
+  static async generateAuctionSpinnerByLotReport(
+    formData,
+    exportType,
+    returnBlob = false,
+  ) {
+    if (!formData.chit_id) {
+      throw new Error("Chit Id is required");
+    } else if (!formData.auction_no) {
+      throw new Error("Auction No is required");
+    }
     try {
       const baseUrl = getApiBaseUrl();
 
@@ -2304,6 +2589,10 @@ class ReportAPI {
 
       if (exportType === "PDF") {
         const html = generateAuctionSpinnerByLot(json, formData);
+
+        if (returnBlob) {
+          return { success: true, data: { html: html, type: "html" } };
+        }
 
         // ── Load libraries ─────────────────────────────────────────
         const loadScript = (src) => {
@@ -2336,8 +2625,8 @@ class ReportAPI {
         iframe.style.position = "absolute";
         iframe.style.left = "-9999px";
         iframe.style.top = "-9999px";
-        iframe.style.width = "794px"; 
-        iframe.style.height = "1123px"; 
+        iframe.style.width = "794px";
+        iframe.style.height = "1123px";
         document.body.appendChild(iframe);
 
         const iframeDoc =
@@ -2488,9 +2777,24 @@ class ReportAPI {
         }
         break;
       case "Auction":
-        if (!formData.chit_id)
-          errors.push("Chit ID is required for auction reports");
-        break;
+        if (reportValue === "Auction Performance Report") {
+          if (!formData.chit_id || formData.chit_id.trim() === "") {
+            errors.push("Chit ID is required");
+          }
+          if (!formData.from_date) {
+            errors.push("From Date is required");
+          }
+          if (!formData.to_date) {
+            errors.push("To Date is required");
+          }
+          if (formData.from_date && formData.to_date) {
+            const fromDate = new Date(formData.from_date);
+            const toDate = new Date(formData.to_date);
+            if (fromDate > toDate) {
+              errors.push("From Date must be before To Date");
+            }
+          }
+        }
     }
 
     return {

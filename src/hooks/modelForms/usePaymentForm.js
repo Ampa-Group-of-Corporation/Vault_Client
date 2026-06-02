@@ -8,7 +8,6 @@ import {
 import Helpers from "../../utills/Helpers";
 import { useLocation } from "react-router-dom";
 import { toast } from "react-toastify";
-import LocalDatabase from "../../utills/LocalDatabase";
 
 export function usePaymentForm({
   onClose,
@@ -19,7 +18,6 @@ export function usePaymentForm({
   employee,
 }) {
   const initialPaymentDetails = {
-    trans_id: selectedData?.trans_id || "",
     trans_date: selectedData?.trans_date || "",
     mode_of_pay: selectedData?.mode_of_pay || "",
     cheque_bank_name: selectedData?.cheque_bank_name || "",
@@ -41,13 +39,6 @@ export function usePaymentForm({
 
   const handlePaymentChanges = (e) => {
     const { name, value } = e.target;
-
-    if (LocalDatabase.collection.includes(role)) {
-      if (name !== "cheque_issued_date" && name !== "is_cheque_handed") {
-        toast.error("You are not allowed to change this field");
-        return;
-      }
-    }
     setPaymentValue((prev) => ({
       ...prev,
       [name]: value,
@@ -65,7 +56,6 @@ export function usePaymentForm({
 
   const handleSubmitPayment = async () => {
     const payload = {
-      trans_id: paymentValue?.trans_id,
       trans_date: paymentValue?.trans_date,
       mode_of_pay: paymentValue?.mode_of_pay,
       ...(["Cheque", "NEFT"].includes(paymentValue?.mode_of_pay) && {
