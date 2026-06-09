@@ -656,7 +656,7 @@ const generateHTMLContent = (chitData) => {
     <p style="position:absolute;top:421px;left:130px;white-space:nowrap" class="ft10">\${applicationInfo.salutation.charAt(0).toUpperCase() + applicationInfo.salutation.slice(1).toLowerCase()}. \${applicationInfo.full_name}</p>
     <p style="position:absolute;top:384px;left:1185px;white-space:nowrap" class="ft11">NAME OF THE SURETY AND ADDRESS</p>
     <p style="position:absolute;top:384px;left:370px;white-space:nowrap" class="ft11">SUBSCRIBER ADRESS</p>
-    <p style="position:absolute;top:410px;left:358px;white-space:nowrap" class="ft10">\${applicationInfo.address || ''}, <br /> \${applicationInfo.city || ''}, \${applicationInfo.state || ''}, \${applicationInfo.pincode || ''}</p>
+    <p style="position:absolute;top:410px;left:358px;white-space:nowrap; width:450px;display: -webkit-box;-webkit-line-clamp: 3;-webkit-box-orient: vertical;white-space:normal;word-break:break-word;" class="ft10">\${applicationInfo.address || ''}, <br /> \${applicationInfo.city || ''}, \${applicationInfo.state || ''}, \${applicationInfo.pincode || ''}</p>
     <p style="position:absolute;top:405px;left:850px;white-space:nowrap;width:950px;display: -webkit-box;-webkit-line-clamp: 3;-webkit-box-orient: vertical;white-space:normal;word-break:break-word;" class="ft9">\${truncateText(suretyDisplay, 440)}</p>
     <p style="position:absolute;top:472px;left:30px;white-space:nowrap" class="ft11">SECTION - II DEPOSIT AND WITHDRAWAL ACCOUNT OF THE FOREMAN</p>
     <p style="position:absolute;top:493px;left:30px;white-space:nowrap" class="ft11">NAME OF THE BANK IN WHICH MONEY IS DEPOSITED</p>
@@ -1016,12 +1016,10 @@ export const ledgerReceiptPDF = async (chitData, formData = {}) => {
     const pdfBytes = await pdfDoc.save();
     const blob = new Blob([pdfBytes], { type: "application/pdf" });
 
-    // ✅ returnBlob true ஆனா blob return பண்ணு — download வேண்டாம்
     if (formData?.returnBlob) {
       return { success: true, blob, filename };
     }
 
-    // ✅ Normal export — download பண்ணும்
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;

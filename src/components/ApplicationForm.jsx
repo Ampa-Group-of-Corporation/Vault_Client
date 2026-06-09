@@ -1,9 +1,11 @@
 import {
+  Backdrop,
   Box,
   Button,
   Card,
   Checkbox,
   Dialog,
+  DialogContent,
   Grid,
   InputAdornment,
   Typography,
@@ -78,11 +80,6 @@ const empStatus = [
   { id: 3, name: "Relieved" },
   { id: 4, name: "Terminated" },
   { id: 5, name: "Absconded" },
-];
-
-const customerType = [
-  { id: 1, name: "old" },
-  { id: 2, name: "new" },
 ];
 
 const paymentTrackHeading = [
@@ -367,7 +364,7 @@ const ApplicationForm = ({
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
   const rights = cookies.get("emp_rights");
-  const cashierExecutive = cookies.get("emp_name");
+  const employeeName = cookies.get("emp_name");
   const gridRef = useRef(null);
   const navigate = useNavigate();
   const defaultQuery = {
@@ -411,14 +408,12 @@ const ApplicationForm = ({
     smart_card_no: "",
     replacement_for_transfer: false,
     substitute_application: false,
-    customer_type: "",
     removal_by: "",
     is_igst: false,
     chit_id: "",
     lot_no: "",
     email: "",
     spouse_name: "",
-    customer_type: "",
     certain_app_fee: "no",
     occupation: "",
     source_income: "",
@@ -457,7 +452,7 @@ const ApplicationForm = ({
     amount_type: Number(ins_number) === 0 ? "charges" : "monthly_subscription",
     charge_type: "",
     mode_of_payment: "",
-    excess_amount: bulkExcessAmount,
+    excess_amount: "",
     dividend_amount: "",
     chit_id: "",
     lot_no: "",
@@ -472,6 +467,7 @@ const ApplicationForm = ({
     },
     cashier_comment: "",
     cashier_executive: "",
+    is_use_excess: "",
   });
 
   const DEFAULTSURETY = {
@@ -1893,7 +1889,7 @@ const ApplicationForm = ({
   const handleUpdateFinalSurety = async () => {
     const payload = {
       ...finalSuretyDetails,
-      updated_by: cookies.get("employee_role"),
+      updated_by: role,
     };
     try {
       const response = await dispatch(
@@ -2563,16 +2559,16 @@ const ApplicationForm = ({
     }
   }, [selectBulk, editApplication]);
 
-  useEffect(() => {
-    setCollectionDetails((prev) => {
-      const newExcess = excessAmount > 0 ? excessAmount : prev?.excess_amount;
-      if (prev.excess_amount === newExcess) return prev;
-      return {
-        ...prev,
-        excess_amount: newExcess,
-      };
-    });
-  }, [excessAmount]);
+  // useEffect(() => {
+  //   setCollectionDetails((prev) => {
+  //     const newExcess = excessAmount > 0 ? excessAmount : prev?.excess_amount;
+  //     if (prev.excess_amount === newExcess) return prev;
+  //     return {
+  //       ...prev,
+  //       excess_amount: newExcess,
+  //     };
+  //   });
+  // }, [excessAmount]);
 
   const handleCollectionChange = ({ target: { name, value } }) => {
     try {
@@ -2673,13 +2669,16 @@ const ApplicationForm = ({
 
     const insDue = Number(editApplication?.ins_due) || 0;
     const amountPaid = Number(collectionDetails?.amount_paid) || 0;
-    const excess = Number(collectionDetails?.excess_amount) || 0;
+    const excess = Number(excessAmount) || 0;
 
     const pending = Math.max(insDue - amountPaid, 0);
     const useFromExcess = Math.min(pending, excess);
 
     const finalAmountPaid = amountPaid + useFromExcess;
-    const finalExcess = excess - useFromExcess;
+    const reduceAmount = excess - useFromExcess;
+    const finalExcess = collectionDetails?.is_use_excess
+      ? Number(collectionDetails?.excess_amount)
+      : reduceAmount - excess;
 
     const selectedInsNums = selectBulk
       ? editApplication.map((i) => i.ins_no).sort((a, b) => a - b)
@@ -2752,8 +2751,9 @@ const ApplicationForm = ({
         payment_type: {
           deposit_bank: collectionDetails.payment_type.deposit_bank,
           "cheque-trans_no": collectionDetails.payment_type["cheque-trans_no"],
-          "cheque-trans_date":
+          "cheque-trans_date": formatPaidDate(
             collectionDetails.payment_type["cheque-trans_date"],
+          ),
           ...(collectionDetails.mode_of_payment === "Cheque" && {
             source_bank: collectionDetails.payment_type.source_bank,
           }),
@@ -2768,7 +2768,7 @@ const ApplicationForm = ({
       amount_paid: divident
         ? finalAmountPaid - Number(collectionDetails.dividend_amount)
         : finalAmountPaid,
-      cashier_executive: cashierExecutive,
+      cashier_executive: employeeName,
       cashier_comment: collectionDetails.cashier_comment,
     };
     try {
@@ -2783,17 +2783,65 @@ const ApplicationForm = ({
           data: payload,
         }),
       ).unwrap();
+      // if (response?.data?.data?.receipt_no) {
+      //   onPrint(response?.data?.data, {
+      //     amount_type:
+      //       response?.data?.data?.installments?.[0]?.amount_type ||
+      //       response?.data?.data?.partial_payment?.[0]?.amount_type,
+      //     type: "upload_installment",
+      //     collect: true,
+      //     roc_no: rocNo.roc_no,
+      //     branch: rocNo.branch,
+      //     receipt_no: response?.data?.data?.receipt_no,
+      //     is_partial: Boolean(response?.data?.data?.partial_payment),
+      //   });
+      // }
       if (response?.data?.data?.receipt_no) {
-        onPrint(response?.data?.data, {
+        const data = response.data.data;
+
+        const range = data?.installment_range?.match(/\d+/g) || [];
+        const start = Number(range[0]);
+        const end = Number(range[1]);
+
+        const selectedInstallments =
+          data?.installments?.filter(
+            (item) => item.ins_no >= start && item.ins_no <= end,
+          ) || [];
+
+        const is_bulk = start !== end;
+
+        const bulk_ins_no = is_bulk
+          ? selectedInstallments?.map((item) => item.ins_no).join(",")
+          : start;
+
+        const bulk_amount_paid = data?.installments?.reduce(
+          (sum, item) => sum + Number(item.ins_due || 0),
+          0,
+        );
+
+        const lastInstallment = selectedInstallments?.at(-1);
+        const bulk_receipt_no = lastInstallment?.receipt_no || data?.receipt_no;
+        const bulk_cashier_comment = lastInstallment?.cashier_comment || "";
+
+        onPrint(data, {
           amount_type:
-            response?.data?.data?.installments?.[0]?.amount_type ||
-            response?.data?.data?.partial_payment?.[0]?.amount_type,
+            data?.installments?.[0]?.amount_type ||
+            data?.partial_payment?.[0]?.amount_type,
+
           type: "upload_installment",
           collect: true,
           roc_no: rocNo.roc_no,
           branch: rocNo.branch,
-          receipt_no: response?.data?.data?.receipt_no,
-          is_partial: Boolean(response?.data?.data?.partial_payment),
+
+          receipt_no: data?.receipt_no,
+          is_partial: Boolean(data?.partial_payment),
+
+          // Your custom fields
+          bulk_ins_no,
+          bulk_amount_paid,
+          bulk_receipt_no,
+          bulk_cashier_comment,
+          is_bulk,
         });
       }
       if (response?.data?.status === 200) {
@@ -3088,6 +3136,13 @@ const ApplicationForm = ({
       }));
     }
     setNewApplicationForm((prev) => ({
+      ...prev,
+      [name]: checked,
+    }));
+  };
+
+  const handleExcessCheckboxChange = (name) => (e, checked) => {
+    setCollectionDetails((prev) => ({
       ...prev,
       [name]: checked,
     }));
@@ -4586,7 +4641,6 @@ const ApplicationForm = ({
             "occupation",
             "source_income",
             // "monthly_income",
-            "customer_type",
             "certain_app_fee",
             ...(isAbled &&
             newApplicationForm.salutation !== "m/s" &&
@@ -5172,12 +5226,6 @@ const ApplicationForm = ({
   };
 
   const handleCommencement = (date) => {
-    if (
-      !["General Manager-Development", "Senior Manager-Development"].includes(
-        role,
-      )
-    )
-      return;
     const { value } = date?.target;
 
     if (!value) {
@@ -5280,7 +5328,7 @@ const ApplicationForm = ({
       parsedValue = parseInt(value, 10);
     }
 
-    if (name === "branch") {
+    if (name === "branch" && isTransfer?.[0]) {
       setTransferChits(
         isTransfer?.[2]?.filter((chit) => chit.branch === value),
       );
@@ -6777,7 +6825,6 @@ const ApplicationForm = ({
                       </Grid>
                     </Grid>
                   </Grid>
-
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <DateComponent
                       label={"Commencement Date"}
@@ -6786,7 +6833,6 @@ const ApplicationForm = ({
                       onChange={(e) => {
                         handleCommencement(e);
                       }}
-                      isEdit
                     />
                     {ErrorMessage?.commencement_date && (
                       <span
@@ -8840,16 +8886,80 @@ const ApplicationForm = ({
                   {/* Excess Amount */}
                   {((selectBulk && editApplication?.[0]?.ins_no) ||
                     (!selectBulk && editApplication?.ins_no !== 0)) && (
-                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                      <InputComponent
-                        isLabel
-                        label="Excess Amount"
-                        name="excess_amount"
-                        value={Number(collectionDetails.excess_amount) || "0"}
-                        size="small"
-                        onChange={handleCollectionChange}
-                      />
-                    </Grid>
+                    <>
+                      {excessAmount > 0 && (
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <InputComponent
+                            isLabel
+                            label="PreviousExcess Amount"
+                            value={excessAmount}
+                            size="small"
+                          />
+                        </Grid>
+                      )}
+                      <Grid
+                        item
+                        xl={6}
+                        lg={6}
+                        md={6}
+                        sm={12}
+                        xs={12}
+                        mt={4}
+                        // ml={0.5}
+                      >
+                        <div
+                          style={{
+                            marginTop: 8,
+                            display: "flex",
+                            alignItems: "center",
+                            // marginLeft: 50,
+                            marginTop: -8,
+                          }}
+                        >
+                          <Checkbox
+                            name="is_use_excess"
+                            checked={collectionDetails.is_use_excess}
+                            sx={{
+                              color: "#fff",
+                              "&.Mui-checked": {
+                                color: "#fff",
+                              },
+                              "&:hover": {
+                                backgroundColor: "transparent",
+                              },
+                              "& .MuiTouchRipple-root": {
+                                display: "none",
+                              },
+                            }}
+                            disableRipple
+                            onChange={handleExcessCheckboxChange(
+                              "is_use_excess",
+                            )}
+                          />
+                          <p
+                            style={{
+                              fontSize: "15px",
+                              color: "#b1d0e0",
+                              fontWeight: "600",
+                              fontFamily: "garet",
+                            }}
+                          >
+                            Use Excess Amount
+                          </p>
+                        </div>
+                      </Grid>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <InputComponent
+                          isLabel
+                          label="Excess Amount"
+                          name="excess_amount"
+                          value={Number(collectionDetails.excess_amount) || "0"}
+                          size="small"
+                          onChange={handleCollectionChange}
+                          disabled={!collectionDetails.is_use_excess}
+                        />
+                      </Grid>
+                    </>
                   )}
                   {/* <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
@@ -8896,7 +9006,7 @@ const ApplicationForm = ({
                       isLabel
                       label="Cashier Name"
                       name="cashier_executive"
-                      value={cashierExecutive || ""}
+                      value={employeeName || ""}
                       size="small"
                       onChange={handleCollectionChange}
                       disabled
@@ -8991,6 +9101,7 @@ const ApplicationForm = ({
                                 type: "partcial_installment",
                                 roc_no: rocNo.roc_no,
                                 branch: rocNo.branch,
+                                multiple: true,
                               })
                             }
                           />
@@ -9387,7 +9498,7 @@ const ApplicationForm = ({
                       isLabel
                       label="Cashier Name"
                       name="cashier_executive"
-                      value={cashierExecutive}
+                      value={employeeName}
                       size="small"
                       onChange={handleCollectionChange}
                       disabled
@@ -15129,21 +15240,6 @@ const ApplicationForm = ({
                           />
                         </Grid>
                       )}
-                      {pathname !== "/hr" && (
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <DropDown
-                            isLabel
-                            label={"Customer Type"}
-                            name="customer_type"
-                            data={customerType}
-                            value={Helpers.transformString(
-                              newApplicationForm.customer_type,
-                            )}
-                            onChange={handleInputChange}
-                            error={ErrorMessage.customer_type}
-                          />
-                        </Grid>
-                      )}
                       {pathname === "/hr" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <InputComponent
@@ -16008,13 +16104,28 @@ const ApplicationForm = ({
                               error={ErrorMessage.branch}
                             />
                           ) : (
-                            <InputComponent
+                            // <InputComponent
+                            //   isLabel
+                            //   label={"Branch"}
+                            //   size={"small"}
+                            //   name="branch"
+                            //   value={editApplication?.branch}
+                            //   disabled
+                            // />
+                            <DropDown
                               isLabel
                               label={"Branch"}
-                              size={"small"}
+                              isSearch
                               name="branch"
+                              data={branchLists}
                               value={editApplication?.branch}
-                              disabled
+                              onChange={handleApplicationEdit}
+                              size={"small"}
+                              error={ErrorMessage.branch}
+                              disabled={
+                                editApplication?.app_status ===
+                                "Final Level Approved"
+                              }
                             />
                           )}
                         </Grid>
@@ -16390,21 +16501,6 @@ const ApplicationForm = ({
                             errorText={"Aadhar Card is not valid. Please"}
                             maxLength={12}
                             errorMessage={ErrorMessage.aadhar_no}
-                          />
-                        </Grid>
-                      )}
-                      {pathname !== "/hr/employeelist" && (
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <DropDown
-                            isLabel
-                            label={"Customer Type"}
-                            name="customer_type"
-                            data={customerType}
-                            value={Helpers.transformString(
-                              editApplication.customer_type,
-                            )}
-                            onChange={handleApplicationEdit}
-                            error={ErrorMessage.customer_type}
                           />
                         </Grid>
                       )}
@@ -17837,7 +17933,7 @@ const ApplicationForm = ({
                                 </Box>
                               ) : role === "General Manager-Development" &&
                                 selectedData?.surety_type !== null &&
-                                selectedData?.app_first_approval == false ? (
+                                selectedData?.app_final_approval == false ? (
                                 <div
                                   style={{
                                     display: "flex",
@@ -17852,15 +17948,18 @@ const ApplicationForm = ({
                                   >
                                     <SubmitButton text={"Update"} />
                                   </Box>
-                                  <Box
-                                    sx={{ float: "right" }}
-                                    onClick={handleFirstApproval}
-                                  >
-                                    <SubmitButton
-                                      text={"First Approve"}
-                                      buttonStyle={{ background: success }}
-                                    />
-                                  </Box>
+                                  {selectedData?.app_first_approval ===
+                                    false && (
+                                    <Box
+                                      sx={{ float: "right" }}
+                                      onClick={handleFirstApproval}
+                                    >
+                                      <SubmitButton
+                                        text={"First Approve"}
+                                        buttonStyle={{ background: success }}
+                                      />
+                                    </Box>
+                                  )}
                                 </div>
                               ) : role === "General Manager-Development" &&
                                 selectedData?.surety_type == null ? (
@@ -18262,46 +18361,37 @@ const ApplicationForm = ({
                           : editApplication
                   }
                   label={modalConfig.type === "md" ? "Payment" : "Application"}
+                  dropDownData={[getAllChits, getAllApplications]}
                 />
               )}
               {isOpened && (
-                <div
-                  style={{
-                    position: "fixed",
-                    top: 0,
-                    left: 0,
-                    width: "100%",
-                    height: "120vh",
-                    background: background_color,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    zIndex: 1000,
-                  }}
-                  onClick={closeModaled}
-                >
-                  <div
-                    style={{
-                      width: "60vw",
-                      height: "120vh",
-                      borderRadius: "8px",
+                <Dialog
+                  open={isOpened}
+                  onClose={closeModaled}
+                  maxWidth="xl"
+                  fullWidth
+                  PaperProps={{
+                    sx: {
+                      height: "95vh",
+                      width: "70vw",
+                      maxHeight: "95vh",
                       overflow: "hidden",
-                      position: "relative",
-                    }}
-                    onClick={(e) => e.stopPropagation()}
-                  >
+                    },
+                  }}
+                >
+                  <DialogContent sx={{ p: 0, height: "100%" }}>
                     <FilePreview
                       fileUrl={
                         openDocs === "pso_docs"
-                          ? editApplication?.rocDetails[0]?.pso_doc?.[0]
-                          : editApplication?.rocDetails[0]
+                          ? editApplication?.rocDetails?.[0]?.pso_doc?.[0]
+                          : editApplication?.rocDetails?.[0]
                               ?.registration_doc?.[0]
                       }
                       title="Preview"
                       onClose={closeModaled}
                     />
-                  </div>
-                </div>
+                  </DialogContent>
+                </Dialog>
               )}
               {triggerReconsidertAlert && (
                 <SweetAlert
@@ -18468,40 +18558,28 @@ const ApplicationForm = ({
         </Grid>
       )}
       {isOpen && (
-        <div
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            width: "100%",
-            height: "110vh",
-            background: "rgba(0, 0, 0, 0.6)",
-            backdropFilter: "blur(0px)",
-            WebkitBackdropFilter: "blur(1px)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 1000,
-          }}
-          onClick={closePreviewModel}
-        >
-          <div
-            style={{
-              width: "60vw",
-              height: "90vh",
-              borderRadius: "8px",
+        <Dialog
+          open={isOpen}
+          onClose={closePreviewModel}
+          maxWidth="xl"
+          fullWidth
+          PaperProps={{
+            sx: {
+              height: "95vh",
+              width: "70vw",
+              maxHeight: "95vh",
               overflow: "hidden",
-              position: "relative",
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
+            },
+          }}
+        >
+          <DialogContent sx={{ p: 0, height: "100%" }}>
             <FilePreview
               fileUrl={selectedImage}
               title="Preview"
               onClose={closePreviewModel}
             />
-          </div>
-        </div>
+          </DialogContent>
+        </Dialog>
       )}
     </>
   );

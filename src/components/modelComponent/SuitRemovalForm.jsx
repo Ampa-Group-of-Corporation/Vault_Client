@@ -1,4 +1,4 @@
-import { Box, Grid } from "@mui/material";
+import { Box, Grid, Dialog, DialogContent } from "@mui/material";
 import DropDown from "../DropDown";
 import InputComponent from "../InputComponent";
 import TouchButton from "../Buttons/TouchButton";
@@ -310,7 +310,6 @@ const SuitRemovalForm = ({
                       maxWidth: "30rem",
                     }}
                   />
-
                   <TouchButton
                     text="Preview"
                     onClick={handlePreview}
@@ -319,31 +318,21 @@ const SuitRemovalForm = ({
                 </Box>
               </Grid>
               {isOpen && (
-                <div
-                  style={{
-                    position: "fixed",
-                    top: 0,
-                    left: 0,
-                    width: "100%",
-                    height: "120vh",
-                    background: background_color,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    zIndex: 1000,
-                  }}
-                  onClick={closeModal}
-                >
-                  <div
-                    style={{
-                      width: "60vw",
-                      height: "120vh",
-                      borderRadius: "8px",
+                <Dialog
+                  open={isOpen}
+                  onClose={closeModal}
+                  maxWidth="xl"
+                  fullWidth
+                  PaperProps={{
+                    sx: {
+                      height: "95vh",
+                      width: "70vw",
+                      maxHeight: "95vh",
                       overflow: "hidden",
-                      position: "relative",
-                    }}
-                    onClick={(e) => e.stopPropagation()}
-                  >
+                    },
+                  }}
+                >
+                  <DialogContent sx={{ p: 0, height: "100%" }}>
                     {selectedData?.removal_doc?.map((file, index) => (
                       <FilePreview
                         key={index}
@@ -352,8 +341,8 @@ const SuitRemovalForm = ({
                         onClose={closeModal}
                       />
                     ))}
-                  </div>
-                </div>
+                  </DialogContent>
+                </Dialog>
               )}
             </>
           )}

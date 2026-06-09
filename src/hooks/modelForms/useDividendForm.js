@@ -9,14 +9,14 @@ import { useDispatch } from "react-redux";
 export function useDividendForm({ onClose, selectedData }) {
   const initialDividentDetails = {
     chit_id: selectedData?.chit_id || "",
-    amount: selectedData?.ins_dividend || "",
+    amount: selectedData?.ins_dividend || 0,
     ins_no: selectedData?.ins_no || "",
     dividend_grant_date: "",
     dividend_doc: "",
   };
   const [dividendQuery, setDividentQuery] = useState(initialDividentDetails);
   const [errorValidation, setErrorValidation] = useState({});
-  const dispatch = useDispatch();  
+  const dispatch = useDispatch();
 
   const handleDividentChange = (e) => {
     const { name, value } = e.target;
@@ -59,7 +59,7 @@ export function useDividendForm({ onClose, selectedData }) {
         });
       }
     }
-  };  
+  };
 
   const handleResetDivident = () => {
     setDividentQuery(initialDividentDetails);
@@ -68,10 +68,11 @@ export function useDividendForm({ onClose, selectedData }) {
   };
 
   const handleGrandDivident = async () => {
-    const { isValid, errorValidation } =
-      Helpers.validateAllFields(dividendQuery);
+    const { amount, ...restQuerys } = dividendQuery;
+    const { isValid, errorValidation } = Helpers.validateAllFields(restQuerys);
     if (!isValid) {
       setErrorValidation(errorValidation);
+      console.log(errorValidation, "error validation");
       return;
     }
     const finalData = Helpers.createFormData(dividendQuery);

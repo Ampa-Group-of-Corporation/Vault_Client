@@ -39,7 +39,7 @@ export default function GetSingleChit() {
     searchFilter: "",
   });
   const getAllBranch = useSelector(
-    (state) => state.resource.globalStore.getAllBranches
+    (state) => state.resource.globalStore.getAllBranches,
   );
   const loadingRedux = useSelector((state) => state.resource.loading);
 
@@ -59,14 +59,13 @@ export default function GetSingleChit() {
       const response = await dispatch(
         fetchDynamicResource({
           resourceType: `getAllApplicationByChitId?chit_id=${id}`,
-        })
+        }),
       );
-      setSelectedChitList([response.payload.data]);
+      setSelectedChitList(response.payload.data || []);
     } catch (e) {
       console.log(e);
     }
   };
-
   useEffect(() => {
     if (id) {
       getSingleChitApplication();
@@ -155,14 +154,13 @@ export default function GetSingleChit() {
     // },
   ];
 
-  const foremanApplication = selectedChitList[0]?.foremanApplications || [];
+  const foremanApplication = selectedChitList?.foremanApplications || [];
+  const applications = selectedChitList?.applications || [];
 
-  const filteredApp =
-    selectedChitList[0]?.applications?.filter(
-      (app) =>
-        app?.app_status !== "Application Transfered" &&
-        app?.app_final_approval === true
-    ) || [];
+  const filteredApp = applications.filter(
+    (app) => app?.app_status === "Final Level Approved",
+  );
+
   const applicationChitMatch = [...foremanApplication, ...filteredApp]?.filter(
     (e) => {
       const filterdName = filterState.searchFilter
@@ -175,7 +173,7 @@ export default function GetSingleChit() {
         : true;
 
       return filterdName && branchMatch;
-    }
+    },
   );
 
   const handleAll = (e) => {

@@ -11,8 +11,13 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
     amount_type = "charges",
     collect = false,
     is_partial,
+    bulk_ins_no,
+    bulk_amount_paid,
+    bulk_receipt_no,
+    bulk_cashier_comment,
+    is_bulk,
+    // multiple
   } = option;
-
 
   const uploadSampleData = is_partial
     ? sampleData
@@ -62,23 +67,27 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
 
   const { min, max } = sampleData?.installment_range || {};
   const insNo =
-    type === "partcial_installment"
-      ? sampleData?.ins_no
-      : type === "upload_installment"
-        ? uploadSampleData?.ins_no
-        : min === max
-          ? min
-          : [min, max];
+    type === "upload_installment" && !is_bulk
+      ? uploadSampleData?.ins_no
+      : type === "upload_installment" && is_bulk
+        ? bulk_ins_no
+        : type === "partcial_installment"
+          ? sampleData?.ins_no
+          : min === max
+            ? min
+            : [min, max];
 
   const amount = safeNum(
     amount_type === "monthly_subscription"
       ? type === "installment"
-        ? sampleData?.total_ins_due
+        ? sampleData?.total_ins_due + sampleData?.excess_amount
         : type === "partcial_installment"
           ? sampleData?.ins_actual_due
-          : type === "upload_installment"
-            ? uploadSampleData?.ins_actual_due
-            : 0
+          : type === "upload_installment" && !is_bulk
+            ? uploadSampleData?.ins_actual_due + uploadSampleData?.excess_amount
+            : type === "upload_installment" && is_bulk
+              ? bulk_amount_paid
+              : 0
       : 0,
   );
 
@@ -90,7 +99,9 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
           ? sampleData?.total_ins_due
           : type === "payment charge"
             ? charges
-            : 0
+            : type === "upload_installment" && amount_type === "charges"
+              ? uploadSampleData?.ins_due
+              : 0
       : 0,
   );
 
@@ -112,7 +123,6 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
         : 0;
 
   const netAmount = safeNum(amount - subAmount);
-
   const safeWordAmount = (() => {
     if (amount_type === "charges" && type === "partcial_installment") {
       return Math.max(
@@ -154,13 +164,6 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
 
   const lastPayment = sampleData?.partial_payment?.at(-1);
 
-  // const formatDate = (dateStr) => {
-  //   if (!dateStr) return "-";
-  //   const m = moment.utc(dateStr);
-  //   if (!m.isValid()) return "-";
-  //   return m.format("DD-MMM-YYYY").toLowerCase();
-  // };
-
   const formatDate = (dateStr) => {
     if (!dateStr) return "-";
 
@@ -178,7 +181,13 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
         ? amount
         : getcharges;
 
-  console.log(sampleData, "sampleData=-=-=");
+  // const isSubamount = is_partial
+  //     ? isPartialPayment?.amount_paid
+  //     : amount_type === "charges" && type === "partcial_installment"
+  //       ? Number(sampleData?.ins_actual_due) - Number(sampleData?.ins_due)
+  //       : type === "upload_installment" && is_bulk
+  //         ? bulk_amount_paid
+  //         : netAmount;
 
   const placeholders = {
     "{{reciver_name}}":
@@ -207,12 +216,14 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
     "{{receipt_no}}":
       type === "brs charge" && sampleData?.cheque_status === "Cleared"
         ? sampleData?.linked_receipt_no
-        : Array.isArray(sampleData?.receipt_no)
-          ? sampleData?.receipt_no?.at(-1)
-          : sampleData?.receipt_no ||
-            lastPayment?.receipt_no ||
-            chargeAmt?.receipt_no ||
-            "-",
+        : type === "upload_installment" && is_bulk
+          ? bulk_receipt_no
+          : Array.isArray(sampleData?.receipt_no)
+            ? sampleData?.receipt_no?.at(-1)
+            : sampleData?.receipt_no ||
+              lastPayment?.receipt_no ||
+              chargeAmt?.receipt_no ||
+              "-",
     "{{charge_paid_date}}":
       type === "installment"
         ? formatDate(sampleData?.collected_on)
@@ -253,7 +264,8 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
       "-",
 
     "{{installment_no}}":
-      amount_type === "charges" && min === 0 && max === 0
+      amount_type === "charges" &&
+      (type === "upload_installment" || (min === 0 && max === 0))
         ? 0
         : insNo || sampleData?.ins_no || "-",
 
@@ -262,14 +274,20 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
     "{{amount_recived}}":
       amount_type === "charges" && type === "partcial_installment"
         ? Number(sampleData?.ins_actual_due) - Number(sampleData?.ins_due)
-        : amount_type === "monthly_subscription"
-          ? is_partial
-            ? isPartialPayment?.amount_paid
-            : netAmount
-          : getcharges,
+        : type === "upload_installment" && is_bulk
+          ? bulk_amount_paid
+          : amount_type === "monthly_subscription"
+            ? is_partial
+              ? isPartialPayment?.amount_paid
+              : netAmount
+            : getcharges,
 
     "{{remarks}}":
-      sampleData?.cashier_comment || uploadSampleData?.cashier_comment || "-",
+      type === "upload_installment" && is_bulk
+        ? bulk_cashier_comment
+        : sampleData?.cashier_comment ||
+          uploadSampleData?.cashier_comment ||
+          "-",
 
     "{{cheque_trans_date}}":
       (type === "partcial_installment"
@@ -312,11 +330,8 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
             ? sampleData?.ins_actual_due
             : 0,
 
-    "{{sub_amount_paid}}": is_partial
-      ? isPartialPayment?.amount_paid
-      : amount_type === "charges" && type === "partcial_installment"
-        ? Number(sampleData?.ins_actual_due) - Number(sampleData?.ins_due)
-        : netAmount,
+    "{{sub_amount_paid}}":  netAmount
+    //  isSubamount + (sampleData?.excess_amount || 0) 
   };
 
   const getReceiptHTML = () => {
@@ -1144,9 +1159,11 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
               ? `${sampleData?.receipt_no}.pdf`
               : amount_type === "charges" && min == 0 && max == 0
                 ? `${sampleData?.receipt_no?.at(-1)}.pdf`
-                : amount_type === "charges"
-                  ? `${lastPayment?.receipt_no}.pdf`
-                  : `${sampleData?.receipt_no}.pdf`;
+                : is_bulk
+                  ? bulk_receipt_no
+                  : amount_type === "charges"
+                    ? `${lastPayment?.receipt_no}.pdf`
+                    : `${sampleData?.receipt_no}.pdf`;
 
     const pdfBlob = pdf.output("blob");
 

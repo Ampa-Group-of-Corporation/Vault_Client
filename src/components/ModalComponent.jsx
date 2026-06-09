@@ -121,6 +121,7 @@ const ModalComponent = ({
     role,
     update,
     employee,
+    dropDownData
   });
   const mdApprovalForm = useMDApprovalForm({
     onClose,
@@ -340,6 +341,7 @@ const ModalComponent = ({
         errors={paymentForm.errorValidation}
         role={role}
         bankDetails={bankingList}
+        dropDownData={[dropDownData, paymentForm.getLotList]}
       />
     );
   } else if (selectedProp === "BRSChargeCreation") {

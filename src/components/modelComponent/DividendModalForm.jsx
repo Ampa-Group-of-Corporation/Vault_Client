@@ -1,4 +1,4 @@
-import { Box, Grid } from "@mui/material";
+import { Box, Grid, Dialog, DialogContent } from "@mui/material";
 import DropDown from "../DropDown";
 import InputComponent from "../InputComponent";
 import TouchButton from "../Buttons/TouchButton";
@@ -136,51 +136,57 @@ const DividendModalForm = ({
           )}
         </Grid>
         {selectedData?.dividend_doc && (
-          <Box
-            sx={{
-              display: "flex",
-              alignItems: "flex-end",
-              gap: "1rem",
-            }}
-          >
-            <Grid item xl={9} lg={9} md={9} sm={9} xs={9}>
-              <FilePreview fileUrl={selectedData?.dividend_doc} />
-            </Grid>
-            <TouchButton
-              text="View"
-              onClick={handlePreview}
-              sx={{ width: { xs: "100%", sm: "auto" } }}
-            />
-          </Box>
+          <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+            <Box
+              sx={{
+                display: "flex",
+                flexDirection: { xs: "column", sm: "row" },
+                alignItems: { xs: "stretch", sm: "flex-end" },
+                gap: 2,
+              }}
+            >
+              <InputComponent
+                isLabel
+                label="Divident Document"
+                value={selectedData?.dividend_doc || ""}
+                size="small"
+                disabled
+                style={{
+                  flexGrow: 1,
+                  width: { xs: "100%", sm: "30rem" },
+                  maxWidth: "30rem",
+                }}
+              />
+              <TouchButton
+                text="Preview"
+                onClick={handlePreview}
+                sx={{ width: { xs: "100%", sm: "auto" } }}
+              />
+            </Box>
+          </Grid>
         )}
         {isOpen && (
-          <div
-            style={{
-              position: "fixed",
-              top: 0,
-              left: 0,
-              width: "100%",
-              height: "100%",
-              background: "rgba(0,0,0,0.5)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              zIndex: 1000,
+          <Dialog
+            open={isOpen}
+            onClose={closeModal}
+            maxWidth="xl"
+            fullWidth
+            PaperProps={{
+              sx: {
+                height: "95vh",
+                width: "70vw",
+                maxHeight: "95vh",
+                overflow: "hidden",
+              },
             }}
-            onClick={closeModal}
           >
-            <div
-              style={{
-                background: "#fff",
-                padding: "10px",
-                borderRadius: "2px",
-                position: "relative",
-              }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <FilePreview fileUrl={selectedData?.dividend_doc} />
-            </div>
-          </div>
+            <DialogContent sx={{ p: 0, height: "100%" }}>
+              <FilePreview
+                fileUrl={selectedData?.dividend_doc}
+                onClose={closeModal}
+              />
+            </DialogContent>
+          </Dialog>
         )}
       </Box>
       {Boolean(buttonText) && (

@@ -1,4 +1,4 @@
-import { Box, Grid } from "@mui/material";
+import { Box, Grid, Dialog, DialogContent } from "@mui/material";
 import React, { useState } from "react";
 import InputComponent from "../InputComponent";
 import TouchButton from "../Buttons/TouchButton";
@@ -207,7 +207,7 @@ function AuctionWinnerDetails({
           </Grid>
           <Grid item xl={2} lg={2} md={2} sm={2} xs={2}>
             <TouchButton
-              text="View"
+              text="Preview"
               onClick={handlePreview}
               style={{
                 marginTop: "1.5rem",
@@ -217,40 +217,29 @@ function AuctionWinnerDetails({
           </Grid>
         </Grid>
       </Box>
-
       {isOpen && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            width: "100%",
-            height: "120vh",
-            background: background_color,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 1000,
-          }}
-          onClick={closeModal}
-        >
-          <div
-            style={{
-              width: "60vw",
-              height: "120vh",
-              borderRadius: "8px",
+        <Dialog
+          open={isOpen}
+          onClose={closeModal}
+          maxWidth="xl"
+          fullWidth
+          PaperProps={{
+            sx: {
+              height: "95vh",
+              width: "70vw",
+              maxHeight: "95vh",
               overflow: "hidden",
-              position: "relative",
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
+            },
+          }}
+        >
+          <DialogContent sx={{ p: 0, height: "100%" }}>
             <FilePreview
               fileUrl={selectedData?.winner_ss_url?.[0]}
               title="Preview"
               onClose={closeModal}
             />
-          </div>
-        </div>
+          </DialogContent>
+        </Dialog>
       )}
       {Boolean(submitText) && (
         <Grid item xl={12}>

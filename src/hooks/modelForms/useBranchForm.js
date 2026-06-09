@@ -242,7 +242,7 @@ export function useBranchForm({ onClose, role, dropDownData, selectedData }) {
       }
       const payload = {
         bank_name: bankData.bank_name.trim(),
-        bank_account_no: Number(bankData.bank_account_no.replace(/\D/g, "")),
+        bank_account_no: bankData.bank_account_no?.replace(/\s+/g, "")?.trim(),
         updated_by: role,
         bank_id: index,
       };

@@ -222,13 +222,34 @@ export default function Dues() {
           ...new Map(
             BankDetails?.branches
               ?.flatMap((b) => b.bank_details || [])
-              .map((item) => [item.bank_account, item]), // unique key
+              .map((item) => [item.bank_account, item]),
           ).values(),
         ]
       : BankDetails?.branches?.find((b) => b.branch === branch)?.bank_details ||
         [];
 
-  const bankList = allBankDetails?.map((item, i) => ({
+  const addDefaultDetails = [
+    ...new Map(
+      BankDetails?.branches
+        ?.flatMap((b) => b.bank_details || [])
+        .map((item) => [item.bank_account, item]),
+    ).values(),
+  ];
+
+  const defaultAccount = addDefaultDetails?.filter(
+    (item) => item.account_type === "DEFAULT",
+  );
+
+  const defaultAccountNumbers = new Set(
+    defaultAccount.map((item) => item.bank_account),
+  );
+  const filteredBankDetails = allBankDetails.filter(
+    (item) => !defaultAccountNumbers.has(item.bank_account),
+  );
+
+  const defaultMerge = [...defaultAccount, ...filteredBankDetails];
+
+  const bankList = defaultMerge.map((item, i) => ({
     id: `${i + 1}`,
     name: item.bank_account,
   }));
@@ -861,7 +882,6 @@ export default function Dues() {
         ...options,
         returnBlob: true,
       });
-
       if (result.success && result.blob) {
         const blobUrl = URL.createObjectURL(result.blob);
         setPreviewPages([blobUrl]);
