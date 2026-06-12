@@ -62,6 +62,7 @@ const installmentDues = [
     },
   },
   { id: 4, head: "ins_due" },
+  { id: 5, head: "opening_balance" },
   {
     id: 6,
     head: "ins_status",

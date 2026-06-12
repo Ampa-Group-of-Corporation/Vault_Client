@@ -2783,19 +2783,7 @@ const ApplicationForm = ({
           data: payload,
         }),
       ).unwrap();
-      // if (response?.data?.data?.receipt_no) {
-      //   onPrint(response?.data?.data, {
-      //     amount_type:
-      //       response?.data?.data?.installments?.[0]?.amount_type ||
-      //       response?.data?.data?.partial_payment?.[0]?.amount_type,
-      //     type: "upload_installment",
-      //     collect: true,
-      //     roc_no: rocNo.roc_no,
-      //     branch: rocNo.branch,
-      //     receipt_no: response?.data?.data?.receipt_no,
-      //     is_partial: Boolean(response?.data?.data?.partial_payment),
-      //   });
-      // }
+
       if (response?.data?.data?.receipt_no) {
         const data = response.data.data;
 
@@ -2814,10 +2802,15 @@ const ApplicationForm = ({
           ? selectedInstallments?.map((item) => item.ins_no).join(",")
           : start;
 
-        const bulk_amount_paid = data?.installments?.reduce(
-          (sum, item) => sum + Number(item.ins_due || 0),
-          0,
-        );
+        const bulk_amount_paid = is_bulk
+          ? data?.installments?.reduce(
+              (sum, item) => sum + Number(item.ins_due || 0),
+              0,
+            )
+          : 0;
+
+          const bulk_excess = is_bulk
+          ? data?.installments?.at(-1)?.excess_amount : 0
 
         const lastInstallment = selectedInstallments?.at(-1);
         const bulk_receipt_no = lastInstallment?.receipt_no || data?.receipt_no;
@@ -2839,6 +2832,7 @@ const ApplicationForm = ({
           // Your custom fields
           bulk_ins_no,
           bulk_amount_paid,
+          bulk_excess,
           bulk_receipt_no,
           bulk_cashier_comment,
           is_bulk,
@@ -8944,7 +8938,7 @@ const ApplicationForm = ({
                               fontFamily: "garet",
                             }}
                           >
-                            Use Excess Amount
+                            Add Excess Amount
                           </p>
                         </div>
                       </Grid>
@@ -9087,8 +9081,10 @@ const ApplicationForm = ({
                             onClick={() =>
                               onPrint(editApplication, {
                                 type: "partcial_installment",
+                                amount_type:editApplication?.amount_type,
                                 roc_no: rocNo.roc_no,
                                 branch: rocNo.branch,
+                                multiple: true,
                               })
                             }
                           />
@@ -9098,10 +9094,11 @@ const ApplicationForm = ({
                             text={"Preview"}
                             onClick={() =>
                               onPreview(editApplication, {
+                                amount_type: editApplication?.amount_type,
                                 type: "partcial_installment",
                                 roc_no: rocNo.roc_no,
                                 branch: rocNo.branch,
-                                multiple: true,
+                                // multiple: true,
                               })
                             }
                           />
@@ -11902,7 +11899,7 @@ const ApplicationForm = ({
                           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                             <InputComponent
                               isLabel
-                              label={"Intrest Rate"}
+                              label={"Interest Rate"}
                               name={"interest_rate"}
                               value={Number(finalPaymentSurety?.interest_rate)}
                               onChange={handleFinalSurety}

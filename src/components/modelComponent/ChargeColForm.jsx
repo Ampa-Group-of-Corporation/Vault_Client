@@ -18,7 +18,7 @@ const ChargeColForm = ({
   preview,
   errors,
   bankDetails,
-  rocNum
+  rocNum,
 }) => {
   const chargeAmt = JSON.parse(selectedData?.charge_values || "{}");
   const isIncidental =
@@ -287,10 +287,7 @@ const ChargeColForm = ({
               label={"Cashier Comment"}
               size={"small"}
               name={"cashier_comment"}
-              value={
-                values?.cashier_comment ||
-                selectedData?.cashier_comment
-              }
+              value={values?.cashier_comment || selectedData?.cashier_comment}
               onChange={onChange}
               errorMessage={
                 errors.cashier_comment && "Cashier Comment is Required *"
@@ -360,7 +357,8 @@ const ChargeColForm = ({
                 size="small"
                 touchStyle={{ padding: "6px 16px" }}
               />
-              <TouchButton
+              {label === "Print" && (
+                <TouchButton
                   success
                   variant="contained"
                   text="preview"
@@ -374,6 +372,7 @@ const ChargeColForm = ({
                   size="small"
                   touchStyle={{ padding: "6px 16px" }}
                 />
+              )}
             </div>
           </Box>
         </Grid>

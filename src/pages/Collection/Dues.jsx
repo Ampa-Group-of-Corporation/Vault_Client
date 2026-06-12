@@ -228,28 +228,19 @@ export default function Dues() {
       : BankDetails?.branches?.find((b) => b.branch === branch)?.bank_details ||
         [];
 
-  const addDefaultDetails = [
-    ...new Map(
-      BankDetails?.branches
-        ?.flatMap((b) => b.bank_details || [])
-        .map((item) => [item.bank_account, item]),
-    ).values(),
+  const addDefaultDetails = BankDetails?.branches
+    ?.find((item) => item.branch === "Mayiladuturai")
+    ?.bank_details?.find(
+      (item) => item.account_type?.trim().toUpperCase() === "DEFAULT",
+    );
+
+  const defaultMerge = [addDefaultDetails, ...allBankDetails];
+
+  const uniqueBanks = [
+    ...new Map(defaultMerge?.map((item) => [item.bank_account, item])).values(),
   ];
 
-  const defaultAccount = addDefaultDetails?.filter(
-    (item) => item.account_type === "DEFAULT",
-  );
-
-  const defaultAccountNumbers = new Set(
-    defaultAccount.map((item) => item.bank_account),
-  );
-  const filteredBankDetails = allBankDetails.filter(
-    (item) => !defaultAccountNumbers.has(item.bank_account),
-  );
-
-  const defaultMerge = [...defaultAccount, ...filteredBankDetails];
-
-  const bankList = defaultMerge.map((item, i) => ({
+  const bankList = uniqueBanks?.map((item, i) => ({
     id: `${i + 1}`,
     name: item.bank_account,
   }));
