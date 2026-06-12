@@ -480,6 +480,7 @@ export default function Paid() {
       item.indiv_charge_status === "Individual Charges Collected" ||
       item.indiv_charge_status === "Individual Charges Approved",
   );
+
   const brsArray = getAllCheques?.data?.brs || [];
 
   const modifiedList = brsArray.map((item) => ({
@@ -542,6 +543,7 @@ export default function Paid() {
     ...installments,
     ...normalizedPayments,
     ...modifiedList,
+    // ...normalizedPayments,
   ];
 
   const filteredZeroDues = result?.filter(
@@ -594,11 +596,12 @@ export default function Paid() {
         return filterBySearch(collectedPaymentCharges); // Payment Charges
       case 4:
         return filterBySearch(
-          allChequesList?.filter(
-            (item) =>
-              item?.payment_type?.cheque_status !== "Bounced" &&
-              item?.cheque_status !== "Bounced",
-          ),
+          allChequesList?.filter((item) => {
+            const status =
+              item?.payment_type?.cheque_status || item?.cheque_status;
+
+            return status && status !== "Bounced";
+          }),
         ); // BRS
       case 5:
         return filterBySearch(collectedIndividualCharges); // Individual Charges
@@ -666,7 +669,7 @@ export default function Paid() {
       branch: application?.find(
         (item) =>
           item.chit_id === rowData?.chit_id &&
-          item.applicant_id === rowData.applicant_id,
+          item.lot_no === rowData.lot_no,
       )?.branch,
     }));
   };
@@ -681,7 +684,8 @@ export default function Paid() {
         ?.rocDetails?.[0]?.registration_no,
       branch: application?.find(
         (item) =>
-          item.chit_id === rowData?.chit_id && item.lot_no === rowData.lot_no,
+          item.chit_id === rowData?.chit_id &&
+          item.lot_no === rowData.lot_no,
       )?.branch,
     }));
   };
@@ -699,7 +703,7 @@ export default function Paid() {
       branch: application?.find(
         (item) =>
           item.chit_id === rowData?.chit_id &&
-          item.applicant_id === rowData.applicant_id,
+          item.lot_no === rowData.lot_no,
       )?.branch,
     }));
   };
@@ -784,6 +788,60 @@ export default function Paid() {
   //     console.error("Error:", result.error);
   //   }
   // };
+  // const handlePassBookReceipt = async (receiptData) => {
+  //   setIsGenerating(true);
+  //   try {
+  //     const result = await passbookReceiptPDF(receiptData);
+  //     if (result.success) {
+  //       Helpers.notifySuccess(`PDF generated successfully: ${result.filename}`);
+  //     } else {
+  //       Helpers.notifyError(`Error generating PDF: ${result.error}`);
+  //     }
+  //   } catch (error) {
+  //     Helpers.notifyError(`Error: ${error.message}`);
+  //   } finally {
+  //     setIsGenerating(false);
+  //     setModalOpen(false);
+  //   }
+  // };
+  // const handleDownloadLedger = async () => {
+  //   setIsGenerating(true);
+  //   try {
+  //     const result = await collectionReceiptPDF(sampleChitData);
+  //     if (result.success) {
+  //       Helpers.notifySuccess(`PDF generated successfully: ${result.filename}`);
+  //     } else {
+  //       Helpers.notifyError(`Error generating PDF: ${result.error}`);
+  //     }
+  //   } catch (error) {
+  //     Helpers.notifyError(`Error: ${error.message}`);
+  //   } finally {
+  //     setIsGenerating(false);
+  //     setModalOpen(false);
+  //   }
+  // };
+
+  const handlePreview = async (receiptData, options = {}) => {
+    setIsGenerating(true);
+    try {
+      const result = await collectionReceiptPDF(receiptData, {
+        ...options,
+        returnBlob: true,
+      });
+
+      if (result.success && result.blob) {
+        const blobUrl = URL.createObjectURL(result.blob);
+        setPreviewPages([blobUrl]);
+        setShowPreview(true);
+      } else {
+        Helpers.notifyError(`Preview error: ${result.error}`);
+      }
+    } catch (error) {
+      Helpers.notifyError(`Error: ${error.message}`);
+    } finally {
+      setIsGenerating(false);
+    }
+  };
 
   // const handleFutureCloseSummary = async () => {
   //   const result = await generateFutureClosedGroupSummaryPDF(
@@ -982,9 +1040,9 @@ export default function Paid() {
                   back={backwardModal}
                   setShowForm={setPaidShowForm}
                   onPrint={handleCollectReceipt}
+                  onPreview={handlePreview}
                   getInstallment={installment?.installments}
                   rocNo={rocNumber}
-                  // onPreview={handlePreview}
                   setShowPreview={setShowPreview}
                   setPreviewPages={setPreviewPages}
                   previewPages={previewPages}
@@ -1025,8 +1083,60 @@ export default function Paid() {
         width={"600px"}
         applications={application}
         onPrint={handleCollectReceipt}
+        onPreview={handlePreview}
         dropDownData={[local.checkStatus]}
       />
+      {showPreview && previewPages.length > 0 && (
+        <Dialog
+          open={showPreview}
+          onClose={() => {
+            previewPages.forEach((url) => URL.revokeObjectURL(url));
+            setPreviewPages([]);
+            setShowPreview(false);
+          }}
+          fullWidth
+          PaperProps={{
+            sx: { overflow: "hidden" },
+          }}
+        >
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              padding: "10px 16px",
+              background: "#1a2e5a",
+            }}
+          >
+            <span style={{ color: "white", fontWeight: 600, fontSize: 16 }}>
+              Receipt Preview
+            </span>
+            <Button
+              variant="outlined"
+              size="small"
+              sx={{ color: "white", borderColor: "white" }}
+              onClick={() => {
+                previewPages.forEach((url) => URL.revokeObjectURL(url));
+                setPreviewPages([]);
+                setShowPreview(false);
+              }}
+            >
+              Close
+            </Button>
+          </Box>
+          <Box sx={{ height: "85vh", overflow: "hidden" }}>
+            {previewPages[0] && (
+              <iframe
+                src={previewPages[0]}
+                width="100%"
+                height="100%"
+                title="PDF Preview"
+                style={{ border: "none" }}
+              />
+            )}
+          </Box>
+        </Dialog>
+      )}
     </div>
   );
 }

@@ -16,6 +16,7 @@ export function usePaymentForm({
   role,
   update,
   employee,
+  dropDownData,
 }) {
   const initialPaymentDetails = {
     trans_date: selectedData?.trans_date || "",
@@ -31,9 +32,12 @@ export function usePaymentForm({
     settlement_status: selectedData?.settlement_status || "",
     withdrawan_date: selectedData?.withdrawan_date || "",
     cheque_issued_by: employee || "",
+    // chit_id: selectedData?.chit_id || "",
+    // lot_no: selectedData?.lot_no || "",
   };
   const [paymentValue, setPaymentValue] = useState(initialPaymentDetails);
   const [errorValidation, setErrorValidation] = useState({});
+  const [getLotList, setGetLotList] = useState([]);
   const dispatch = useDispatch();
   const { pathname } = useLocation();
 
@@ -51,6 +55,39 @@ export function usePaymentForm({
       return updatedErrors;
     });
   };
+
+  // const handlePaymentChanges = (e) => {
+  //   const { name, value } = e.target;
+
+  //   let updatedValue = { ...paymentValue, [name]: value };
+
+  //   if (name === "chit_id") {
+  //     const filteredApplications = dropDownData?.[1]?.filter(
+  //       (app) => app.chit_id === value && app.lot_no !== "MFC-00",
+  //     );
+
+  //     setGetLotList(
+  //       filteredApplications?.map((app, index) => ({
+  //         id: index + 1,
+  //         name: `${app.full_name} (${app.lot_no})`,
+  //       })) || [],
+  //     );
+
+  //     updatedValue.lot_no = ""; // reset lot_no safely
+  //   }
+
+  //   setPaymentValue(updatedValue);
+
+  //   setErrorValidation((prevErrors) => {
+  //     const updatedErrors = { ...prevErrors };
+
+  //     if (value && value.toString().trim() !== "") {
+  //       delete updatedErrors[name];
+  //     }
+
+  //     return updatedErrors;
+  //   });
+  // };
 
   const isRemoval = pathname === "/suit/removal/payment";
 
@@ -115,7 +152,7 @@ export function usePaymentForm({
   };
 
   const handleUpdatePayment = async () => {
-
+    
     const { withdrawan_date, settlement_status, cheque_issued_by, ...restData } = paymentValue;
 
     const payload = {
@@ -327,8 +364,6 @@ export function usePaymentForm({
     [
       "Assistant Manager-Payment",
       "Associates-Payment",
-      "Assistant Manager-Development",
-      "Associates-Payment",
     ].includes(role)
   ) {
     handleSubmit = handleSubmitPayment;
@@ -391,5 +426,6 @@ export function usePaymentForm({
     handleSubmit,
     handlePaymentCancel,
     errorValidation,
+    getLotList,
   };
 }

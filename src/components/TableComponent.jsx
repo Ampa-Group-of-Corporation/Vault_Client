@@ -469,12 +469,12 @@ const TableComponent = ({
               </TableRow>
             </TableHead>
             <TableBody>
-              {paginatedRows.length > 0 ? (
-                paginatedRows.map((row, rowIndex) => {
+              {paginatedRows?.length > 0 ? (
+                paginatedRows?.map((row, rowIndex) => {
                   const isDisabled = row?.customer_type === "Management";
                   const isDisabledAuction =
-                    row.installment_dues?.[0]?.ins_final_approval === false ||
-                    !row.installment_dues?.length ||
+                    row?.installment_dues?.[0]?.ins_final_approval === false ||
+                    !row?.installment_dues?.length ||
                     getCheckboxProps?.(row)?.disabled;
                   const participantKey = row?.participant_id;
                   const rowKey = row?.participant_id || row?._id || rowIndex;

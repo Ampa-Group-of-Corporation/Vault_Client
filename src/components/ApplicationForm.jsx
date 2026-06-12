@@ -1,9 +1,11 @@
 import {
+  Backdrop,
   Box,
   Button,
   Card,
   Checkbox,
   Dialog,
+  DialogContent,
   Grid,
   InputAdornment,
   Typography,
@@ -80,11 +82,6 @@ const empStatus = [
   { id: 5, name: "Absconded" },
 ];
 
-const customerType = [
-  { id: 1, name: "old" },
-  { id: 2, name: "new" },
-];
-
 const paymentTrackHeading = [
   { id: 1, head: "mode_of_pay" },
   { id: 2, head: "paying_amount" },
@@ -145,7 +142,7 @@ const ApplicationForm = ({
   selectBulk,
   isWinner,
   onPrint,
-  // onPreview,
+  onPreview,
   setShowPreview,
   setPreviewPages,
   initiated,
@@ -367,7 +364,7 @@ const ApplicationForm = ({
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
   const rights = cookies.get("emp_rights");
-  const cashierExecutive = cookies.get("emp_name");
+  const employeeName = cookies.get("emp_name");
   const gridRef = useRef(null);
   const navigate = useNavigate();
   const defaultQuery = {
@@ -411,14 +408,12 @@ const ApplicationForm = ({
     smart_card_no: "",
     replacement_for_transfer: false,
     substitute_application: false,
-    customer_type: "",
     removal_by: "",
     is_igst: false,
     chit_id: "",
     lot_no: "",
     email: "",
     spouse_name: "",
-    customer_type: "",
     certain_app_fee: "no",
     occupation: "",
     source_income: "",
@@ -457,7 +452,7 @@ const ApplicationForm = ({
     amount_type: Number(ins_number) === 0 ? "charges" : "monthly_subscription",
     charge_type: "",
     mode_of_payment: "",
-    excess_amount: bulkExcessAmount,
+    excess_amount: "",
     dividend_amount: "",
     chit_id: "",
     lot_no: "",
@@ -472,6 +467,7 @@ const ApplicationForm = ({
     },
     cashier_comment: "",
     cashier_executive: "",
+    is_use_excess: "",
   });
 
   const DEFAULTSURETY = {
@@ -1891,9 +1887,18 @@ const ApplicationForm = ({
   const isSalarySlip = personalSurety?.is_salary_slip;
   const isIncomeTax = personalSurety?.is_income_tax_paper;
   const handleUpdateFinalSurety = async () => {
+    if (role !== "General Manager-Payment") {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to rejected the application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     const payload = {
       ...finalSuretyDetails,
-      updated_by: cookies.get("employee_role"),
+      updated_by: role,
     };
     try {
       const response = await dispatch(
@@ -2271,6 +2276,15 @@ const ApplicationForm = ({
   );
 
   const handleFinalSuretySave = async () => {
+    if (role !== "Associates-Payment" && role !== "Assistant Manager-Payment") {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to rejected the application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     const getCleanedChargesData = (data) =>
       data.map(({ document_type, ...item }) => {
         if (document_type === "mere_deposit") {
@@ -2508,6 +2522,15 @@ const ApplicationForm = ({
     }
   };
   const handleFinalSuretyApprove = async () => {
+    if (role !== "General Manager-Payment") {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to rejected the application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -2563,16 +2586,16 @@ const ApplicationForm = ({
     }
   }, [selectBulk, editApplication]);
 
-  useEffect(() => {
-    setCollectionDetails((prev) => {
-      const newExcess = excessAmount > 0 ? excessAmount : prev?.excess_amount;
-      if (prev.excess_amount === newExcess) return prev;
-      return {
-        ...prev,
-        excess_amount: newExcess,
-      };
-    });
-  }, [excessAmount]);
+  // useEffect(() => {
+  //   setCollectionDetails((prev) => {
+  //     const newExcess = excessAmount > 0 ? excessAmount : prev?.excess_amount;
+  //     if (prev.excess_amount === newExcess) return prev;
+  //     return {
+  //       ...prev,
+  //       excess_amount: newExcess,
+  //     };
+  //   });
+  // }, [excessAmount]);
 
   const handleCollectionChange = ({ target: { name, value } }) => {
     try {
@@ -2673,13 +2696,16 @@ const ApplicationForm = ({
 
     const insDue = Number(editApplication?.ins_due) || 0;
     const amountPaid = Number(collectionDetails?.amount_paid) || 0;
-    const excess = Number(collectionDetails?.excess_amount) || 0;
+    const excess = Number(excessAmount) || 0;
 
     const pending = Math.max(insDue - amountPaid, 0);
     const useFromExcess = Math.min(pending, excess);
 
     const finalAmountPaid = amountPaid + useFromExcess;
-    const finalExcess = excess - useFromExcess;
+    const reduceAmount = excess - useFromExcess;
+    const finalExcess = collectionDetails?.is_use_excess
+      ? Number(collectionDetails?.excess_amount)
+      : reduceAmount - excess;
 
     const selectedInsNums = selectBulk
       ? editApplication.map((i) => i.ins_no).sort((a, b) => a - b)
@@ -2752,8 +2778,9 @@ const ApplicationForm = ({
         payment_type: {
           deposit_bank: collectionDetails.payment_type.deposit_bank,
           "cheque-trans_no": collectionDetails.payment_type["cheque-trans_no"],
-          "cheque-trans_date":
+          "cheque-trans_date": formatPaidDate(
             collectionDetails.payment_type["cheque-trans_date"],
+          ),
           ...(collectionDetails.mode_of_payment === "Cheque" && {
             source_bank: collectionDetails.payment_type.source_bank,
           }),
@@ -2768,7 +2795,7 @@ const ApplicationForm = ({
       amount_paid: divident
         ? finalAmountPaid - Number(collectionDetails.dividend_amount)
         : finalAmountPaid,
-      cashier_executive: cashierExecutive,
+      cashier_executive: employeeName,
       cashier_comment: collectionDetails.cashier_comment,
     };
     try {
@@ -2783,17 +2810,59 @@ const ApplicationForm = ({
           data: payload,
         }),
       ).unwrap();
+
       if (response?.data?.data?.receipt_no) {
-        onPrint(response?.data?.data, {
+        const data = response.data.data;
+
+        const range = data?.installment_range?.match(/\d+/g) || [];
+        const start = Number(range[0]);
+        const end = Number(range[1]);
+
+        const selectedInstallments =
+          data?.installments?.filter(
+            (item) => item.ins_no >= start && item.ins_no <= end,
+          ) || [];
+
+        const is_bulk = start !== end;
+
+        const bulk_ins_no = is_bulk
+          ? selectedInstallments?.map((item) => item.ins_no).join(",")
+          : start;
+
+        const bulk_amount_paid = is_bulk
+          ? data?.installments?.reduce(
+              (sum, item) => sum + Number(item.ins_due || 0),
+              0,
+            )
+          : 0;
+
+          const bulk_excess = is_bulk
+          ? data?.installments?.at(-1)?.excess_amount : 0
+
+        const lastInstallment = selectedInstallments?.at(-1);
+        const bulk_receipt_no = lastInstallment?.receipt_no || data?.receipt_no;
+        const bulk_cashier_comment = lastInstallment?.cashier_comment || "";
+
+        onPrint(data, {
           amount_type:
-            response?.data?.data?.installments?.[0]?.amount_type ||
-            response?.data?.data?.partial_payment?.[0]?.amount_type,
+            data?.installments?.[0]?.amount_type ||
+            data?.partial_payment?.[0]?.amount_type,
+
           type: "upload_installment",
           collect: true,
           roc_no: rocNo.roc_no,
           branch: rocNo.branch,
-          receipt_no: response?.data?.data?.receipt_no,
-          is_partial: Boolean(response?.data?.data?.partial_payment),
+
+          receipt_no: data?.receipt_no,
+          is_partial: Boolean(data?.partial_payment),
+
+          // Your custom fields
+          bulk_ins_no,
+          bulk_amount_paid,
+          bulk_excess,
+          bulk_receipt_no,
+          bulk_cashier_comment,
+          is_bulk,
         });
       }
       if (response?.data?.status === 200) {
@@ -3088,6 +3157,13 @@ const ApplicationForm = ({
       }));
     }
     setNewApplicationForm((prev) => ({
+      ...prev,
+      [name]: checked,
+    }));
+  };
+
+  const handleExcessCheckboxChange = (name) => (e, checked) => {
+    setCollectionDetails((prev) => ({
       ...prev,
       [name]: checked,
     }));
@@ -3936,7 +4012,7 @@ const ApplicationForm = ({
       }),
       ...((editApplication.surety_type === "others" ||
         selectedSurity === "others") && {
-        surety_attachment: editApplication.surety_attachment,
+        // surety_attachment: editApplication.surety_attachment,
         other_surety_type: editApplication.other_surety_type,
       }),
     };
@@ -4079,6 +4155,86 @@ const ApplicationForm = ({
     fetchData();
   }, [editApplication?.applicant_id, selected]);
 
+  // const handleFinalApproval = async () => {
+  //   if (role !== "Senior Manager-Development") {
+  //     Swal.fire({
+  //       title: "Warning",
+  //       text: "You are not authorized to approve an application",
+  //       icon: "warning",
+  //       confirmButtonText: "Ok",
+  //     });
+  //     return;
+  //   }
+
+  //   if (completedGroups.includes(editApplication?.chit_id)) {
+  //     toast.info("All applications in this chit are completed");
+  //   }
+
+  //   if (editApplication?.app_first_approval === false) {
+  //     Swal.fire({
+  //       title: "Warning",
+  //       text: "First approval not approved yet!",
+  //       icon: "warning",
+  //       confirmButtonText: "OK",
+  //     });
+  //     return;
+  //   }
+  //   const payload = {
+  //     app_final_approval: true,
+  //   };
+  //   try {
+  //     const response = await dispatch(
+  //       createDynamicResource({
+  //         resourceType: "finalApplicationApproval",
+  //         params: {
+  //           applicant_id: selectedData?.applicant_id,
+  //         },
+  //         data: payload,
+  //       }),
+  //     );
+  //     if (response?.payload?.data?.status === 200) {
+  //       Swal.fire({
+  //         title: "Success",
+  //         text: "Application Final Approval and Installment updated successfully",
+  //         icon: "success",
+  //         confirmButtonText: "OK",
+  //       });
+  //       setShowForm(false);
+  //       await dispatch(
+  //         fetchDynamicResource({ resourceType: "getAllApplications" }),
+  //       );
+  //       const preAppResponse = await dispatch(
+  //         fetchDynamicResource({
+  //           resourceType: `preApplication`,
+  //           params: {
+  //             applicant_id: selectedData?.applicant_id,
+  //             chit_id: selectedData?.chit_id,
+  //             ...(!selectedData?.substitute_application && {
+  //               replacement_for_transfer:
+  //                 selectedData?.replacement_for_transfer,
+  //             }),
+  //           },
+  //         }),
+  //       );
+  //       if (preAppResponse?.payload?.data?.installments?.length > 0) {
+  //         await dispatch(
+  //           fetchDynamicResource({ resourceType: "getAllUnpaidDues" }),
+  //         );
+  //       }
+  //     }
+  //   } catch (error) {
+  //     console.error("An error occurred:", error);
+  //     Swal.fire({
+  //       title: "Error",
+  //       text:
+  //         error.response?.data?.message ||
+  //         error.message ||
+  //         "Something went wrong. Please try again.",
+  //       icon: "error",
+  //       confirmButtonText: "OK",
+  //     });
+  //   }
+  // };
   const handleFinalApproval = async () => {
     if (role !== "Senior Manager-Development") {
       Swal.fire({
@@ -4104,6 +4260,7 @@ const ApplicationForm = ({
       updated_by: role,
     };
     try {
+      // ✅ ONLY main API awaited
       const response = await dispatch(
         createDynamicResource({
           resourceType: "finalApplicationApproval",
@@ -4113,6 +4270,7 @@ const ApplicationForm = ({
           data: payload,
         }),
       );
+
       if (response?.payload?.data?.status === 200) {
         Swal.fire({
           title: "Success",
@@ -4120,6 +4278,7 @@ const ApplicationForm = ({
           icon: "success",
           confirmButtonText: "OK",
         });
+
         setShowForm(false);
         const preAppResponse = await dispatch(
           fetchDynamicResource({
@@ -4155,7 +4314,13 @@ const ApplicationForm = ({
   const insNo = min === max ? min : [min, max];
 
   const handleCollectionApproval = async () => {
-    if (role !== "Branch Manager-Collection") {
+    if (
+      role !== "Branch Manager-Collection" &&
+      role !== "Senior Manager-Individual" &&
+      role !== "General Manager-Individual" &&
+      role !== "Assistant Manager-Individual" &&
+      role !== "Associates-Individual"
+    ) {
       Swal.fire({
         title: "Warning",
         text: "You are not authorized to create an application",
@@ -4320,6 +4485,19 @@ const ApplicationForm = ({
   };
 
   const handleSubmit = async () => {
+    if (
+      role !== "Senior Manager-Human Resource" &&
+      role !== "Admin" &&
+      role !== "General Manager-Human Resource"
+    ) {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to create an employee",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     const { isValidation, sanitizedData, errors } = validateAndSanitizeData(
       newHrData,
       // ["aadhar_no", "email", "pincode", "mobile_no", "pan_number"],
@@ -4503,7 +4681,6 @@ const ApplicationForm = ({
             "occupation",
             "source_income",
             // "monthly_income",
-            "customer_type",
             "certain_app_fee",
             ...(isAbled &&
             newApplicationForm.salutation !== "m/s" &&
@@ -4547,6 +4724,7 @@ const ApplicationForm = ({
 
   const validateFields = (section) => {
     const newErrors = {};
+
     const dataToValidate = pathname === "/hr" ? newHrData : isEditApplicant;
     const fieldsToValidate = requiredFields[section] || [];
 
@@ -4585,6 +4763,35 @@ const ApplicationForm = ({
     //     newErrors.pan_number = "Invalid PAN format (Example: ABCDE1234F)";
     //   }
     // }
+
+    if (
+      section === "group_basic_details" &&
+      !editGroupCreation?.commencement_date
+    ) {
+      newErrors.commencement_date = "Commencement Date is required";
+    }
+
+    if (selected === "tax_details") {
+      if (!taxData?.tax_announcement_date) {
+        newErrors.tax_announcement_date = "Tax Announcement Date is required";
+      }
+
+      if (editGroupCreation?.is_group_fee && !taxData?.group_fee_amt) {
+        newErrors.group_fee_amt = "Group Fee is required";
+      }
+
+      if (editGroupCreation?.is_transferfee && !taxData?.transfer_fee_amt) {
+        newErrors.transfer_fee_amt = "Transfer Fee is required";
+      }
+
+      if (editGroupCreation?.is_group_fee && !taxData?.group_gst_amt) {
+        newErrors.group_gst_amt = "GST for Group Fee is required";
+      }
+
+      if (editGroupCreation?.is_transferfee && !taxData?.transfer_gst_amt) {
+        newErrors.transfer_gst_amt = "GST for Transfer is required";
+      }
+    }
 
     if (
       hrPaths.includes(pathname) &&
@@ -4662,6 +4869,38 @@ const ApplicationForm = ({
       setErrorMessage(newErrors);
       return false;
     }
+    setErrorMessage({});
+    return true;
+  };
+
+  const validateTaxDetails = () => {
+    const newErrors = {};
+
+    if (!taxData?.tax_announcement_date) {
+      newErrors.tax_announcement_date = "Tax Announcement Date is required";
+    }
+
+    if (editGroupCreation?.is_group_fee && !taxData?.group_fee_amt) {
+      newErrors.group_fee_amt = "Group Fee is required";
+    }
+
+    if (editGroupCreation?.is_transferfee && !taxData?.transfer_fee_amt) {
+      newErrors.transfer_fee_amt = "Transfer Fee is required";
+    }
+
+    if (editGroupCreation?.is_group_fee && !taxData?.group_gst_amt) {
+      newErrors.group_gst_amt = "GST for Group Fee is required";
+    }
+
+    if (editGroupCreation?.is_transferfee && !taxData?.transfer_gst_amt) {
+      newErrors.transfer_gst_amt = "GST for Transfer is required";
+    }
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrorMessage(newErrors);
+      return false;
+    }
+
     setErrorMessage({});
     return true;
   };
@@ -5019,8 +5258,14 @@ const ApplicationForm = ({
     }
   };
 
+  const clearErrorMessage = (fieldName) => {
+    setErrorMessage((prev) => {
+      const { [fieldName]: removed, ...rest } = prev;
+      return rest;
+    });
+  };
+
   const handleCommencement = (date) => {
-    if (role === "Admin") return;
     const { value } = date?.target;
 
     if (!value) {
@@ -5123,7 +5368,7 @@ const ApplicationForm = ({
       parsedValue = parseInt(value, 10);
     }
 
-    if (name === "branch") {
+    if (name === "branch" && isTransfer?.[0]) {
       setTransferChits(
         isTransfer?.[2]?.filter((chit) => chit.branch === value),
       );
@@ -5243,8 +5488,9 @@ const ApplicationForm = ({
       role == "Senior Manager-Human Resource" &&
       role == "General Manager-Human Resource" &&
       role !== "General Manager-Development" &&
-      role !== "Associates-Development" &&
       role !== "Senior Manager-Development" &&
+      role !== "Assistant Manager-Development" &&
+      role !== "Associates-Development" &&
       role !== "Admin"
     ) {
       Swal.fire({
@@ -5469,6 +5715,7 @@ const ApplicationForm = ({
       toast.error("Please fill all required fields.");
       return;
     }
+
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -5544,6 +5791,7 @@ const ApplicationForm = ({
       ...prevTax,
       [name]: value,
     }));
+
     // setIsAddTaxDetailsOpen(true);
   };
 
@@ -5764,7 +6012,7 @@ const ApplicationForm = ({
       configrationText === "suit_recovery_updated" &&
       selected === "case_proceeding_details"
     ) {
-      // handleCaseProceedingDetailsSubmit();
+      handleCaseProceedingDetailsSubmit();
     } else if (
       configrationText === "auction_details_created" &&
       selected === "auction_intimation_details"
@@ -5784,6 +6032,14 @@ const ApplicationForm = ({
       console.log("Nothing is there!");
     }
   }
+
+  const isSuitRecoveryRole =
+    role === "Assistant Manager-Suit & Recovery" ||
+    role === "Associates-Suit & Recovery";
+
+  const shouldHideButton =
+    (selected === "lawyer_details" || selected === "case_document_details") &&
+    !isSuitRecoveryRole;
 
   const handleNextAuctiondate = (date) => {
     setEditGroupCreation({
@@ -5936,15 +6192,15 @@ const ApplicationForm = ({
           data: payload,
         }),
       );
-      if (response?.payload?.data?.status === 200) {
-        if (response?.payload?.data?.status === 200) {
-          await updateApi();
-          setTimeout(async () => {
-            await updateApi();
-            goBackToTable();
-          }, 500);
-        }
-      }
+      // if (response?.payload?.data?.status === 200) {
+      //   if (response?.payload?.data?.status === 200) {
+      //     await updateApi();
+      //     setTimeout(async () => {
+      //       await updateApi();
+      //       goBackToTable();
+      //     }, 500);
+      //   }
+      // }
     } catch (error) {
       console.log("error while updating auctiondate :", error.message);
     }
@@ -5954,8 +6210,6 @@ const ApplicationForm = ({
   const openCEOModal = () => setModalConfig({ open: true, type: "ceo" });
   const openPayModal = () => setModalConfig({ open: true, type: "pay" });
   const handleCloseForm = () => setModalConfig({ open: false, type: "" });
-
-  const [selectedFileNames, setSelectedFileNames] = useState([]);
 
   const handleSuitFilesChange = (id, event) => {
     const file = event.target.files[0];
@@ -5975,16 +6229,28 @@ const ApplicationForm = ({
   };
 
   const handleSuitsCaseSubmit = async () => {
+    if (
+      role !== "Assistant Manager-Suit & Recovery" &&
+      role !== "Associates-Suit & Recovery"
+    ) {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to rejected the application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     const payload = {
       chit_id: caseValue.chitId,
       lot_no: caseValue.lotNo,
       recovery_charge: caseValue.recovery_charges,
       remaining_duration: caseValue.remaining_duration,
       future_dues: caseValue.future_dues,
-      interest: caseValue.interest,
-      interest_per_day: caseValue.interest_day,
-      total_interest: caseValue.total_interest,
-      diminustion_days: caseValue.diminution_days,
+      interest: Number(caseValue.interest),
+      interest_per_day: Number(caseValue.interest_day),
+      total_interest: Number(caseValue.total_interest),
+      diminustion_days: Number(caseValue.diminution_days),
       net_due: caseValue.net_due,
       court_name: caseValue.court,
       lawyer_name: caseValue.lawyer_name,
@@ -6501,10 +6767,17 @@ const ApplicationForm = ({
                           marginTop: "10px",
                         }}
                       >
-                        <TouchButton
-                          text="Submit"
-                          onClick={handleSpecialPermissionSubmit}
-                        />
+                        {[
+                          "Senior Manager-Auction",
+                          "General Manager-Auction",
+                          "Associates-Auction",
+                          "Assistant Manager-Auction",
+                        ].includes(role) && (
+                          <TouchButton
+                            text="Submit"
+                            onClick={handleSpecialPermissionSubmit}
+                          />
+                        )}
                       </Grid>
                     </Grid>
                   </Grid>
@@ -6620,16 +6893,17 @@ const ApplicationForm = ({
                       </Grid>
                     </Grid>
                   </Grid>
-
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <DateComponent
                       label={"Commencement Date"}
                       name={"commencement_date"}
                       value={editGroupCreation?.commencement_date}
-                      onChange={handleCommencement}
+                      onChange={(e) => {
+                        handleCommencement(e);
+                      }}
+                      isEdit
                     />
-                    {(errorValidation?.commencement_date ||
-                      ErrorMessage?.commencement_date) && (
+                    {ErrorMessage?.commencement_date && (
                       <span
                         style={{
                           color: "#f3de05",
@@ -6641,7 +6915,7 @@ const ApplicationForm = ({
                           lineHeight: 1,
                         }}
                       >
-                        Commencement Date is Required *
+                        {ErrorMessage.commencement_date}
                       </span>
                     )}
                   </Grid>
@@ -6802,10 +7076,17 @@ const ApplicationForm = ({
                         value={taxData?.tax_announcement_date}
                         // maxDate={today}
                         // minDate={prev}
-                        onChange={handleEditTax}
+                        onChange={(e) => {
+                          handleEditTax(e);
+                          setErrorMessage((prev) => {
+                            const { tax_announcement_date, ...rest } = prev;
+                            return rest;
+                          });
+                        }}
+                        error={Boolean(ErrorMessage.tax_announcement_date)}
                       />
-                      {(errorValidation?.tax_announcement_date ||
-                        ErrorMessage?.tax_announcement_date) && (
+
+                      {ErrorMessage?.tax_announcement_date && (
                         <span
                           style={{
                             color: "#f3de05",
@@ -6817,7 +7098,7 @@ const ApplicationForm = ({
                             lineHeight: 1,
                           }}
                         >
-                          Tax Announcement Date is Required *
+                          {ErrorMessage.tax_announcement_date}
                         </span>
                       )}
                     </Grid>
@@ -6830,11 +7111,17 @@ const ApplicationForm = ({
                         disabled={!editGroupCreation.is_group_fee}
                         value={taxData?.group_fee_amt}
                         number
-                        onChange={handleEditTax}
-                        errorMessage={
-                          errorValidation.group_fee_amt ||
-                          ErrorMessage?.group_fee_amt
-                        }
+                        onChange={(e) => {
+                          setTaxData({
+                            ...taxData,
+                            group_fee_amt: e.target.value,
+                          });
+                          setErrorMessage((prev) => {
+                            const { group_fee_amt, ...rest } = prev;
+                            return rest;
+                          });
+                        }}
+                        helperText={ErrorMessage.group_fee_amt}
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -6846,11 +7133,17 @@ const ApplicationForm = ({
                         disabled={!editGroupCreation.is_transferfee}
                         value={taxData?.transfer_fee_amt}
                         number
-                        onChange={handleEditTax}
-                        errorMessage={
-                          errorValidation.transfer_fee_amt ||
-                          ErrorMessage?.transfer_fee_amt
-                        }
+                        onChange={(e) => {
+                          setTaxData({
+                            ...taxData,
+                            transfer_fee_amt: e.target.value,
+                          });
+                          setErrorMessage((prev) => {
+                            const { transfer_fee_amt, ...rest } = prev;
+                            return rest;
+                          });
+                        }}
+                        helperText={ErrorMessage.transfer_fee_amt}
                       />
                     </Grid>
                     <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -6862,12 +7155,32 @@ const ApplicationForm = ({
                         disabled={!editGroupCreation.is_group_fee}
                         value={taxData?.group_gst_amt}
                         number
-                        onChange={handleEditTax}
-                        errorMessage={
-                          errorValidation.group_gst_amt ||
-                          ErrorMessage?.group_gst_amt
-                        }
+                        onChange={(e) => {
+                          setTaxData({
+                            ...taxData,
+                            group_gst_amt: e.target.value,
+                          });
+                          setErrorMessage((prev) => {
+                            const { group_gst_amt, ...rest } = prev;
+                            return rest;
+                          });
+                        }}
                       />
+                      {ErrorMessage?.group_gst_amt && (
+                        <p
+                          style={{
+                            color: "#f3de05",
+                            fontSize: 10,
+                            fontFamily: "garet",
+                            fontWeight: "600",
+                            padding: 1,
+                            margin: 0,
+                          }}
+                        >
+                          {ErrorMessage.group_gst_amt}
+                        </p>
+                      )}
+
                       <p
                         style={{
                           color: font_color,
@@ -6890,12 +7203,31 @@ const ApplicationForm = ({
                         disabled={!editGroupCreation.is_transferfee}
                         value={taxData?.transfer_gst_amt}
                         number
-                        onChange={handleEditTax}
-                        errorMessage={
-                          errorValidation.transfer_gst_amt ||
-                          ErrorMessage?.transfer_gst_amt
-                        }
+                        onChange={(e) => {
+                          setTaxData({
+                            ...taxData,
+                            transfer_gst_amt: e.target.value,
+                          });
+                          setErrorMessage((prev) => {
+                            const { transfer_gst_amt, ...rest } = prev;
+                            return rest;
+                          });
+                        }}
                       />
+                      {ErrorMessage?.transfer_gst_amt && (
+                        <p
+                          style={{
+                            color: "#f3de05",
+                            fontSize: 10,
+                            fontFamily: "garet",
+                            fontWeight: "600",
+                            padding: 1,
+                            margin: 0,
+                          }}
+                        >
+                          {ErrorMessage.transfer_gst_amt}
+                        </p>
+                      )}
                       <p
                         style={{
                           color: font_color,
@@ -7103,7 +7435,7 @@ const ApplicationForm = ({
                         />
                         {editApplication?.rocDetails?.length > 0 && (
                           <TouchButton
-                            text="View"
+                            text="Preview"
                             onClick={() => handlePreviewed("pso_docs")}
                             sx={{ width: { xs: "100%", sm: "auto" } }}
                           />
@@ -7128,7 +7460,7 @@ const ApplicationForm = ({
                         />
                         {editApplication?.rocDetails?.length > 0 && (
                           <TouchButton
-                            text="View"
+                            text="Preview"
                             onClick={() => handlePreviewed("roc_docs")}
                             sx={{ width: { xs: "100%", sm: "auto" } }}
                           />
@@ -8185,7 +8517,11 @@ const ApplicationForm = ({
                       isLabel
                       size={"small"}
                       label={"Receipt Number"}
-                      value={editApplication?.receipt_no}
+                      value={
+                        Array.isArray(editApplication?.receipt_no)
+                          ? editApplication.receipt_no.at(-1)
+                          : editApplication?.receipt_no
+                      }
                       disabled
                     />
                   </Grid>
@@ -8234,18 +8570,28 @@ const ApplicationForm = ({
                           })
                         }
                       />
+                      <TouchButton
+                        text={"Preview"}
+                        onClick={() =>
+                          onPreview(editApplication, {
+                            amount_type: editApplication?.amount_type,
+                            type: "installment",
+                            roc_no: rocNo.roc_no,
+                            branch: rocNo.branch,
+                          })
+                        }
+                      />
                       {/* <TouchButton
                           text={"Preview"}
                           onClick={() => onPreview(editApplication)}
                         /> */}
-                      {role === "Branch Manager-Collection" &&
-                        editApplication?.installments[0]?.ins_approval ===
-                          false && (
-                          <SubmitButton
-                            text={"Approve"}
-                            onClick={handleCollectionApproval}
-                          />
-                        )}
+                      {editApplication?.installments[0]?.ins_approval ===
+                        false && (
+                        <SubmitButton
+                          text={"Approve"}
+                          onClick={handleCollectionApproval}
+                        />
+                      )}
                       {role === "General Manager-Individual" &&
                         editApplication?.installments[0]?.ins_first_approval ===
                           false && (
@@ -8612,16 +8958,80 @@ const ApplicationForm = ({
                   {/* Excess Amount */}
                   {((selectBulk && editApplication?.[0]?.ins_no) ||
                     (!selectBulk && editApplication?.ins_no !== 0)) && (
-                    <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                      <InputComponent
-                        isLabel
-                        label="Excess Amount"
-                        name="excess_amount"
-                        value={Number(collectionDetails.excess_amount) || "0"}
-                        size="small"
-                        onChange={handleCollectionChange}
-                      />
-                    </Grid>
+                    <>
+                      {excessAmount > 0 && (
+                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                          <InputComponent
+                            isLabel
+                            label="PreviousExcess Amount"
+                            value={excessAmount}
+                            size="small"
+                          />
+                        </Grid>
+                      )}
+                      <Grid
+                        item
+                        xl={6}
+                        lg={6}
+                        md={6}
+                        sm={12}
+                        xs={12}
+                        mt={4}
+                        // ml={0.5}
+                      >
+                        <div
+                          style={{
+                            marginTop: 8,
+                            display: "flex",
+                            alignItems: "center",
+                            // marginLeft: 50,
+                            marginTop: -8,
+                          }}
+                        >
+                          <Checkbox
+                            name="is_use_excess"
+                            checked={collectionDetails.is_use_excess}
+                            sx={{
+                              color: "#fff",
+                              "&.Mui-checked": {
+                                color: "#fff",
+                              },
+                              "&:hover": {
+                                backgroundColor: "transparent",
+                              },
+                              "& .MuiTouchRipple-root": {
+                                display: "none",
+                              },
+                            }}
+                            disableRipple
+                            onChange={handleExcessCheckboxChange(
+                              "is_use_excess",
+                            )}
+                          />
+                          <p
+                            style={{
+                              fontSize: "15px",
+                              color: "#b1d0e0",
+                              fontWeight: "600",
+                              fontFamily: "garet",
+                            }}
+                          >
+                            Add Excess Amount
+                          </p>
+                        </div>
+                      </Grid>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <InputComponent
+                          isLabel
+                          label="Excess Amount"
+                          name="excess_amount"
+                          value={Number(collectionDetails.excess_amount) || "0"}
+                          size="small"
+                          onChange={handleCollectionChange}
+                          disabled={!collectionDetails.is_use_excess}
+                        />
+                      </Grid>
+                    </>
                   )}
                   {/* <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
@@ -8668,7 +9078,7 @@ const ApplicationForm = ({
                       isLabel
                       label="Cashier Name"
                       name="cashier_executive"
-                      value={cashierExecutive || ""}
+                      value={employeeName || ""}
                       size="small"
                       onChange={handleCollectionChange}
                       disabled
@@ -8724,46 +9134,56 @@ const ApplicationForm = ({
                   </Box>
                 </Grid>
               )}
-              {[...local.collection, ...local.individual].includes(role) && (
-                <Box
-                  sx={{
-                    width: "100%",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "flex-end",
-                    padding: "24px",
-                  }}
-                >
-                  <Box>
-                    {selected === "collection_details" && (
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "0.5rem",
-                        }}
-                      >
-                        {editApplication?.partial_payment && (
-                          <TouchButton
-                            text={"Print Receipt"}
-                            onClick={() =>
-                              onPrint(editApplication, {
-                                type: "partcial_installment",
-                                roc_no: rocNo.roc_no,
-                                branch: rocNo.branch,
-                              })
-                            }
-                          />
-                        )}
-                        <SubmitButton
-                          text={"Collect"}
-                          onClick={handleSaveCollection}
+              <Box
+                sx={{
+                  width: "100%",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "flex-end",
+                  padding: "24px",
+                }}
+              >
+                <Box>
+                  {selected === "collection_details" && (
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "0.5rem",
+                      }}
+                    >
+                      {editApplication?.partial_payment && (
+                        <TouchButton
+                          text={"Print Receipt"}
+                          onClick={() =>
+                            onPrint(editApplication, {
+                              type: "partcial_installment",
+                              roc_no: rocNo.roc_no,
+                              branch: rocNo.branch,
+                            })
+                          }
                         />
-                      </div>
-                    )}
-                  </Box>
+                      )}
+                      {editApplication?.partial_payment && (
+                        <TouchButton
+                          text={"Preview"}
+                          onClick={() =>
+                            onPreview(editApplication, {
+                              type: "partcial_installment",
+                              roc_no: rocNo.roc_no,
+                              branch: rocNo.branch,
+                            })
+                          }
+                        />
+                      )}
+                      <SubmitButton
+                        text={"Collect"}
+                        onClick={handleSaveCollection}
+                      />
+                    </div>
+                  )}
                 </Box>
-              )}
+              </Box>
               {selected === "payment_paid_detail" && (
                 <Grid container spacing={2} p={3}>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -8831,7 +9251,7 @@ const ApplicationForm = ({
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
                       isLabel
-                      label={"GST"}
+                      label={"GST(-)"}
                       value={Helpers.priceFormate(
                         (Number(isWinner?.[0]?.company_commission) * 18) / 100,
                       )}
@@ -9147,7 +9567,7 @@ const ApplicationForm = ({
                       isLabel
                       label="Cashier Name"
                       name="cashier_executive"
-                      value={cashierExecutive}
+                      value={employeeName}
                       size="small"
                       onChange={handleCollectionChange}
                       disabled
@@ -11551,7 +11971,7 @@ const ApplicationForm = ({
                           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                             <InputComponent
                               isLabel
-                              label={"Intrest Rate"}
+                              label={"Interest Rate"}
                               name={"interest_rate"}
                               value={Number(finalPaymentSurety?.interest_rate)}
                               onChange={handleFinalSurety}
@@ -14889,21 +15309,6 @@ const ApplicationForm = ({
                           />
                         </Grid>
                       )}
-                      {pathname !== "/hr" && (
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <DropDown
-                            isLabel
-                            label={"Customer Type"}
-                            name="customer_type"
-                            data={customerType}
-                            value={Helpers.transformString(
-                              newApplicationForm.customer_type,
-                            )}
-                            onChange={handleInputChange}
-                            error={ErrorMessage.customer_type}
-                          />
-                        </Grid>
-                      )}
                       {pathname === "/hr" && (
                         <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                           <InputComponent
@@ -15700,7 +16105,7 @@ const ApplicationForm = ({
                                       key={key}
                                     >
                                       <TouchButton
-                                        text="View"
+                                        text="Preview"
                                         onClick={() =>
                                           handlePreview(formData[label.key])
                                         }
@@ -15768,13 +16173,28 @@ const ApplicationForm = ({
                               error={ErrorMessage.branch}
                             />
                           ) : (
-                            <InputComponent
+                            // <InputComponent
+                            //   isLabel
+                            //   label={"Branch"}
+                            //   size={"small"}
+                            //   name="branch"
+                            //   value={editApplication?.branch}
+                            //   disabled
+                            // />
+                            <DropDown
                               isLabel
                               label={"Branch"}
-                              size={"small"}
+                              isSearch
                               name="branch"
+                              data={branchLists}
                               value={editApplication?.branch}
-                              disabled
+                              onChange={handleApplicationEdit}
+                              size={"small"}
+                              error={ErrorMessage.branch}
+                              disabled={
+                                editApplication?.app_status ===
+                                "Final Level Approved"
+                              }
                             />
                           )}
                         </Grid>
@@ -16150,21 +16570,6 @@ const ApplicationForm = ({
                             errorText={"Aadhar Card is not valid. Please"}
                             maxLength={12}
                             errorMessage={ErrorMessage.aadhar_no}
-                          />
-                        </Grid>
-                      )}
-                      {pathname !== "/hr/employeelist" && (
-                        <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                          <DropDown
-                            isLabel
-                            label={"Customer Type"}
-                            name="customer_type"
-                            data={customerType}
-                            value={Helpers.transformString(
-                              editApplication.customer_type,
-                            )}
-                            onChange={handleApplicationEdit}
-                            error={ErrorMessage.customer_type}
                           />
                         </Grid>
                       )}
@@ -17470,8 +17875,8 @@ const ApplicationForm = ({
                               onFileChange={handleFileChange}
                               data={editApplication}
                               formType={"editDetails"}
-                              errorText={errorValidation.surety_attachment}
-                              errorTextColor={"#f3de05"}
+                              // errorText={errorValidation.surety_attachment}
+                              // errorTextColor={"#f3de05"}
                             />
                           </Grid>
                         )}
@@ -17597,7 +18002,7 @@ const ApplicationForm = ({
                                 </Box>
                               ) : role === "General Manager-Development" &&
                                 selectedData?.surety_type !== null &&
-                                selectedData?.app_first_approval == false ? (
+                                selectedData?.app_final_approval == false ? (
                                 <div
                                   style={{
                                     display: "flex",
@@ -17612,15 +18017,18 @@ const ApplicationForm = ({
                                   >
                                     <SubmitButton text={"Update"} />
                                   </Box>
-                                  <Box
-                                    sx={{ float: "right" }}
-                                    onClick={handleFirstApproval}
-                                  >
-                                    <SubmitButton
-                                      text={"First Approve"}
-                                      buttonStyle={{ background: success }}
-                                    />
-                                  </Box>
+                                  {selectedData?.app_first_approval ===
+                                    false && (
+                                    <Box
+                                      sx={{ float: "right" }}
+                                      onClick={handleFirstApproval}
+                                    >
+                                      <SubmitButton
+                                        text={"First Approve"}
+                                        buttonStyle={{ background: success }}
+                                      />
+                                    </Box>
+                                  )}
                                 </div>
                               ) : role === "General Manager-Development" &&
                                 selectedData?.surety_type == null ? (
@@ -17842,7 +18250,7 @@ const ApplicationForm = ({
                                       key={key}
                                     >
                                       <TouchButton
-                                        text="View"
+                                        text="Preview"
                                         onClick={() =>
                                           handlePreview(
                                             editApplication[label.key],
@@ -17905,46 +18313,72 @@ const ApplicationForm = ({
                     )}
                 </>
               )}
-              {isOpen && (
-                <div
-                  style={{
-                    position: "fixed",
-                    top: 0,
-                    left: 0,
-                    width: "100%",
-                    height: "100%",
-                    background: "rgba(0,0,0,0.5)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    zIndex: 1000,
-                  }}
-                  onClick={closePreviewModel}
-                >
-                  <div
-                    style={{
-                      background: "#fff",
-                      padding: "10px",
-                      borderRadius: "8px",
-                      position: "relative",
-                    }}
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <FilePreview fileUrl={selectedImage} />
-                  </div>
-                </div>
-              )}
-              {showPreview && (
+
+              {/* {showPreview && (
                 <ModalComponent
                   selectedProp="preview_ledger_docs"
                   title={"Chit Fund Statement"}
                   open={showPreview}
                   onClose={() => setShowPreview(false)}
                   width={"80vw"}
-                  height={"80vh"}
+                  height={"80px"}
                   setShowPreview={setShowPreview}
                   previewPages={previewPages}
                 />
+              )} */}
+
+              {showPreview && previewPages.length > 0 && (
+                <Dialog
+                  open={showPreview}
+                  onClose={() => {
+                    previewPages.forEach((url) => URL.revokeObjectURL(url));
+                    setPreviewPages([]);
+                    setShowPreview(false);
+                  }}
+                  fullWidth
+                  PaperProps={{
+                    sx: { overflow: "hidden" },
+                  }}
+                >
+                  <Box
+                    sx={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      padding: "10px 16px",
+                      background: "#1a2e5a",
+                    }}
+                  >
+                    <span
+                      style={{ color: "white", fontWeight: 600, fontSize: 16 }}
+                    >
+                      Receipt Preview
+                    </span>
+                    <Button
+                      variant="outlined"
+                      size="small"
+                      sx={{ color: "white", borderColor: "white" }}
+                      onClick={() => {
+                        previewPages.forEach((url) => URL.revokeObjectURL(url));
+                        setPreviewPages([]);
+                        setShowPreview(false);
+                      }}
+                    >
+                      Close
+                    </Button>
+                  </Box>
+                  <Box sx={{ height: "85vh", overflow: "hidden" }}>
+                    {previewPages[0] && (
+                      <iframe
+                        src={previewPages[0]}
+                        width="100%"
+                        height="100%"
+                        title="PDF Preview"
+                        style={{ border: "none" }}
+                      />
+                    )}
+                  </Box>
+                </Dialog>
               )}
               {winner && (
                 <ModalComponent
@@ -17996,43 +18430,37 @@ const ApplicationForm = ({
                           : editApplication
                   }
                   label={modalConfig.type === "md" ? "Payment" : "Application"}
+                  dropDownData={[getAllChits, getAllApplications]}
                 />
               )}
               {isOpened && (
-                <div
-                  style={{
-                    position: "fixed",
-                    top: 0,
-                    left: 0,
-                    width: "100%",
-                    height: "100%",
-                    background: "rgba(0,0,0,0.5)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    zIndex: 1000,
+                <Dialog
+                  open={isOpened}
+                  onClose={closeModaled}
+                  maxWidth="xl"
+                  fullWidth
+                  PaperProps={{
+                    sx: {
+                      height: "95vh",
+                      width: "70vw",
+                      maxHeight: "95vh",
+                      overflow: "hidden",
+                    },
                   }}
-                  onClick={closeModaled}
                 >
-                  <div
-                    style={{
-                      background: "#fff",
-                      padding: "10px",
-                      borderRadius: "2px",
-                      position: "relative",
-                    }}
-                    onClick={(e) => e.stopPropagation()}
-                  >
+                  <DialogContent sx={{ p: 0, height: "100%" }}>
                     <FilePreview
                       fileUrl={
                         openDocs === "pso_docs"
-                          ? editApplication?.rocDetails[0]?.pso_doc?.[0]
-                          : editApplication?.rocDetails[0]
+                          ? editApplication?.rocDetails?.[0]?.pso_doc?.[0]
+                          : editApplication?.rocDetails?.[0]
                               ?.registration_doc?.[0]
                       }
+                      title="Preview"
+                      onClose={closeModaled}
                     />
-                  </div>
-                </div>
+                  </DialogContent>
+                </Dialog>
               )}
               {triggerReconsidertAlert && (
                 <SweetAlert
@@ -18161,7 +18589,8 @@ const ApplicationForm = ({
                 <>
                   {!isAddTaxDetailsOpen &&
                     (role == "Associates-Development" || "Admin") &&
-                    (isTransfer?.[0] ? null : (
+                    !shouldHideButton &&
+                    !isTransfer?.[0] && (
                       <TouchButton
                         text={
                           selected === "relieving_details" ||
@@ -18179,16 +18608,45 @@ const ApplicationForm = ({
                                     ? "Update"
                                     : "Save"
                         }
-                        onClick={() =>
-                          handleConfiguration(configrationText, currentIndex)
-                        }
+                        onClick={() => {
+                          if (selected === "tax_details") {
+                            const isValid = validateTaxDetails();
+                            if (!isValid) return;
+                          }
+
+                          handleConfiguration(configrationText, currentIndex);
+                        }}
                         style={{ float: "right", marginBottom: "15px" }}
                       />
-                    ))}
+                    )}
                 </>
               )}
           </Grid>
         </Grid>
+      )}
+      {isOpen && (
+        <Dialog
+          open={isOpen}
+          onClose={closePreviewModel}
+          maxWidth="xl"
+          fullWidth
+          PaperProps={{
+            sx: {
+              height: "95vh",
+              width: "70vw",
+              maxHeight: "95vh",
+              overflow: "hidden",
+            },
+          }}
+        >
+          <DialogContent sx={{ p: 0, height: "100%" }}>
+            <FilePreview
+              fileUrl={selectedImage}
+              title="Preview"
+              onClose={closePreviewModel}
+            />
+          </DialogContent>
+        </Dialog>
       )}
     </>
   );

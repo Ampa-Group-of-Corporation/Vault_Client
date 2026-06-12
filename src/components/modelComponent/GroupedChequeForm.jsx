@@ -1,4 +1,4 @@
-import { Box, Grid } from "@mui/material";
+import { Box, Grid, Dialog, DialogContent } from "@mui/material";
 import React, { useState } from "react";
 import DropDown from "../DropDown";
 import InputComponent from "../InputComponent";
@@ -124,40 +124,34 @@ function GroupedChequeForm({
                     }}
                   />
                   <TouchButton
-                    text="View"
+                    text="Preview"
                     onClick={handlePreview}
                     sx={{ width: { xs: "100%", sm: "auto" } }}
                   />
                 </Box>
               </Grid>
               {isOpen && (
-                <div
-                  style={{
-                    position: "fixed",
-                    top: 0,
-                    left: 0,
-                    width: "100%",
-                    height: "100%",
-                    background: "rgba(0,0,0,0.5)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    zIndex: 1000,
+                <Dialog
+                  open={isOpen}
+                  onClose={closeModal}
+                  maxWidth="xl"
+                  fullWidth
+                  PaperProps={{
+                    sx: {
+                      height: "95vh",
+                      width: "70vw",
+                      maxHeight: "95vh",
+                      overflow: "hidden",
+                    },
                   }}
-                  onClick={closeModal}
                 >
-                  <div
-                    style={{
-                      background: "#fff",
-                      padding: "10px",
-                      borderRadius: "2px",
-                      position: "relative",
-                    }}
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <FilePreview fileUrl={selectedData?.document_file} />
-                  </div>
-                </div>
+                  <DialogContent sx={{ p: 0, height: "100%" }}>
+                    <FilePreview
+                      fileUrl={selectedData?.document_file}
+                      onClose={closeModal}
+                    />
+                  </DialogContent>
+                </Dialog>
               )}
             </>
           )}

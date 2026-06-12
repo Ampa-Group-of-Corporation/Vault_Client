@@ -42,7 +42,8 @@ const UploadField = ({
           height: "36px",
           lineHeight: "40px",
           textAlign: "left",
-          background: "#31396c",
+          // background: "#31396c",
+          background:'rgba(255,255,255,0.07)',
           overflow: "hidden",
           position: "relative",
           "&:hover": {
@@ -84,7 +85,7 @@ const UploadField = ({
             display: "inline-flex",
             padding: "0 10px",
             color: "#000a49",
-            background: "#31396c",
+            // background: "#31396c",
             whiteSpace: "nowrap",
             overflow: "hidden",
             textOverflow: "ellipsis",

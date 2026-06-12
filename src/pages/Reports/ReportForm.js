@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Grid, Alert } from "@mui/material";
+import { Grid, Alert, Dialog, Box, Button } from "@mui/material";
 import { REPORTS_DATA } from "./ReportsData";
 import ReportAPI from "./ReportApi.js";
 import TouchButton from "../../components/Buttons/TouchButton.jsx";
@@ -76,10 +76,14 @@ const ReportForm = ({ modules }) => {
 
   const [formData, setFormData] = useState(initialFormState);
   const [loading, setLoading] = useState(false);
+  const [previewLoading, setPreviewLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [filteredChitIds, setFilteredChitIds] = useState("");
   const [key, setKey] = useState(0);
+  const [showPreview, setShowPreview] = useState(false);
+  const [previewBlobUrl, setPreviewBlobUrl] = useState(null);
+  const [previewHtml, setPreviewHtml] = useState("");
   const dispatch = useDispatch();
 
   const getAllBranch = useSelector(
@@ -182,7 +186,7 @@ const ReportForm = ({ modules }) => {
     : Array.isArray(getTransferedApplications?.data)
       ? getTransferedApplications.data
       : [];
-      
+
   const removedLotNos = removedList.filter(
     (item) => item.chit_id === formData.chit_id,
   );
@@ -211,7 +215,7 @@ const ReportForm = ({ modules }) => {
     })),
   ];
 
- const getLotNo = allLotNos
+  const getLotNo = allLotNos
     ?.filter(
       (item) => item.chit_id === formData.chit_id && item.lot_no !== "MFC-00",
     )
@@ -219,6 +223,25 @@ const ReportForm = ({ modules }) => {
       id: item.lot_no,
       name: `${item.lot_no} - (${item.full_name})`,
     }));
+
+  const uniqueLotMap = new Map();
+
+  allLotNos.forEach((item) => {
+    const key = `${item.chit_id}-${item.lot_no}`;
+
+    if (!uniqueLotMap.has(key)) {
+      uniqueLotMap.set(key, item);
+    }
+  });
+  const uniqueLotNos = Array.from(uniqueLotMap.values());
+  // const getLotNo = uniqueLotNos
+  //   ?.filter(
+  //     (item) => item.chit_id === formData.chit_id && item.lot_no !== "MFC-00",
+  //   )
+  //   .map((item) => ({
+  //     id: item.lot_no,
+  //     name: `${item.lot_no} - (${item.full_name})`,
+  //   }));
 
   const nameList = useMemo(() => {
     if (
@@ -319,13 +342,10 @@ const ReportForm = ({ modules }) => {
           position: "top-center",
         });
         setLoading(false);
-        setFormData(initialFormState);
+        // setFormData(initialFormState);
         setFilteredChitIds("");
         setError("");
         setSuccess("");
-        // setTimeout(() => {
-        //   window.location.reload();
-        // }, 500);
       } else {
         toast.error(result.error || "Failed to generate report", {
           position: "top-center",
@@ -334,6 +354,60 @@ const ReportForm = ({ modules }) => {
       }
     } catch (error) {
       setLoading(false);
+    }
+  };
+
+  const handlePreview = async () => {
+    setPreviewLoading(true);
+    try {
+      const validation = ReportAPI.validateFormData(
+        subModules,
+        reportValue,
+        formData,
+      );
+      if (!validation.isValid) {
+        toast.error(validation.errors.join(", "), { position: "top-center" });
+        return;
+      }
+
+      const result = await ReportAPI.generateReport(
+        subModules,
+        reportValue,
+        formData,
+        "PDF",
+        true,
+      );
+
+      if (result?.success && result?.data) {
+        if (result.data.type === "pdf" && result.data.blob) {
+          if (previewBlobUrl) URL.revokeObjectURL(previewBlobUrl);
+          const url = URL.createObjectURL(result.data.blob);
+          setPreviewBlobUrl(url);
+          setPreviewHtml("");
+          setShowPreview(true);
+        } else if (result.data.type === "html" && result.data.html) {
+          const htmlBlob = new Blob([result.data.html], { type: "text/html" });
+          const htmlUrl = URL.createObjectURL(htmlBlob);
+
+          if (previewBlobUrl) URL.revokeObjectURL(previewBlobUrl);
+          setPreviewBlobUrl(htmlUrl);
+          setPreviewHtml("");
+          setShowPreview(true);
+        } else {
+          toast.error("Preview failed: unknown data format", {
+            position: "top-center",
+          });
+        }
+      } else {
+        toast.error(result?.error || "Failed to generate preview", {
+          position: "top-center",
+        });
+      }
+    } catch (err) {
+      console.error("Preview error:", err);
+      toast.error(`Preview failed: ${err.message}`, { position: "top-center" });
+    } finally {
+      setPreviewLoading(false);
     }
   };
 
@@ -804,7 +878,7 @@ const ReportForm = ({ modules }) => {
               value={formData.lot_no || ""}
               onChange={handleInputChange}
             />
-          </Grid>
+          </Grid>,
         );
       }
       if (reportValue === "Individual ledger") {
@@ -819,7 +893,7 @@ const ReportForm = ({ modules }) => {
               value={formData.lot_no || ""}
               onChange={handleInputChange}
             />
-          </Grid>
+          </Grid>,
         );
       }
     }
@@ -1137,6 +1211,66 @@ const ReportForm = ({ modules }) => {
           {renderCommonFields()}
         </Grid>
 
+        {showPreview && previewBlobUrl && (
+          <Dialog
+            open={showPreview}
+            onClose={() => {
+              if (previewBlobUrl) URL.revokeObjectURL(previewBlobUrl);
+              setPreviewBlobUrl(null);
+              setPreviewHtml("");
+              setShowPreview(false);
+            }}
+            fullWidth
+            PaperProps={{ sx: { overflow: "hidden", height: "95vh" } }}
+          >
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                padding: "10px 16px",
+                background: "#1a2e5a",
+                flexShrink: 0,
+              }}
+            >
+              <span style={{ color: "white", fontWeight: 600, fontSize: 16 }}>
+                {reportValue} - Preview
+              </span>
+              <Button
+                variant="outlined"
+                size="small"
+                sx={{ color: "white", borderColor: "white" }}
+                onClick={() => {
+                  if (previewBlobUrl) URL.revokeObjectURL(previewBlobUrl);
+                  setPreviewBlobUrl(null);
+                  setPreviewHtml("");
+                  setShowPreview(false);
+                }}
+              >
+                Close
+              </Button>
+            </Box>
+
+            <Box
+              sx={{
+                flex: 1,
+                overflow: "hidden",
+                display: "flex",
+                flexDirection: "column",
+              }}
+            >
+              {/* ✅ எல்லாமே src — PDF toolbar வரும் */}
+              <iframe
+                src={previewBlobUrl}
+                width="100%"
+                height="100%"
+                title="Report Preview"
+                style={{ border: "none", display: "block", flex: 1 }}
+              />
+            </Box>
+          </Dialog>
+        )}
+
         <div
           style={{
             width: "100%",
@@ -1152,12 +1286,20 @@ const ReportForm = ({ modules }) => {
             onClick={handleReset}
             disabled={loading}
           />
-          <TouchButton
-            success
-            text={loading ? "Exporting..." : "Export"}
-            onClick={handleExport}
-            disabled={loading}
-          />
+          <div style={{ display: "flex", justifyContent: "end", gap: 5 }}>
+            <TouchButton
+              success
+              text={loading ? "Exporting..." : "Export"}
+              onClick={handleExport}
+              disabled={loading}
+            />
+            <TouchButton
+              success
+              text={previewLoading ? "Preview..." : "Preview"}
+              onClick={handlePreview}
+              disabled={previewLoading}
+            />
+          </div>
         </div>
       </div>
     </div>

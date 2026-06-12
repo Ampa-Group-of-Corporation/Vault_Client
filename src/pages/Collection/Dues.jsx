@@ -57,6 +57,8 @@ export default function Dues() {
   const [currentRowPage, setCurrentRowPage] = useState(10);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [previewPages, setPreviewPages] = useState([]);
+  const [showPreview, setShowPreview] = useState(false);
   const gridRef = useRef(null);
   const cookies = new Cookies();
   const BankDetails = useSelector((state) =>
@@ -220,13 +222,25 @@ export default function Dues() {
           ...new Map(
             BankDetails?.branches
               ?.flatMap((b) => b.bank_details || [])
-              .map((item) => [item.bank_account, item]), // unique key
+              .map((item) => [item.bank_account, item]),
           ).values(),
         ]
       : BankDetails?.branches?.find((b) => b.branch === branch)?.bank_details ||
         [];
 
-  const bankList = allBankDetails?.map((item, i) => ({
+  const addDefaultDetails = BankDetails?.branches
+    ?.find((item) => item.branch === "Mayiladuturai")
+    ?.bank_details?.find(
+      (item) => item.account_type?.trim().toUpperCase() === "DEFAULT",
+    );
+
+  const defaultMerge = [addDefaultDetails, ...allBankDetails];
+
+  const uniqueBanks = [
+    ...new Map(defaultMerge?.map((item) => [item.bank_account, item])).values(),
+  ];
+
+  const bankList = uniqueBanks?.map((item, i) => ({
     id: `${i + 1}`,
     name: item.bank_account,
   }));
@@ -852,6 +866,27 @@ export default function Dues() {
       setModalOpen(false);
     }
   };
+  const handlePreview = async (receiptData, options = {}) => {
+    setIsGenerating(true);
+    try {
+      const result = await collectionReceiptPDF(receiptData, {
+        ...options,
+        returnBlob: true,
+      });
+      if (result.success && result.blob) {
+        const blobUrl = URL.createObjectURL(result.blob);
+        setPreviewPages([blobUrl]);
+        setShowPreview(true);
+      } else {
+        Helpers.notifyError(`Preview error: ${result.error}`);
+      }
+    } catch (error) {
+      Helpers.notifyError(`Error: ${error.message}`);
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
   return (
     <div className="scroll-to-top" ref={gridRef}>
       {isGenerating && <Loader />}
@@ -1043,6 +1078,7 @@ export default function Dues() {
                   excessAmount={installment?.excess_amount}
                   setShowForm={setDueShowForm}
                   onPrint={handleCollectReceipt}
+                  onPreview={handlePreview}
                   rocNo={rocNumber}
                   divident={isDivident}
                   onSaveSuccess={() =>
@@ -1052,6 +1088,63 @@ export default function Dues() {
               </Box>
             )}
           </Box>
+          {showPreview && previewPages.length > 0 && (
+            <Dialog
+              open={showPreview}
+              onClose={() => {
+                previewPages.forEach((url) => URL.revokeObjectURL(url));
+                setPreviewPages([]);
+                setShowPreview(false);
+              }}
+              fullWidth
+              PaperProps={{
+                sx: { overflow: "hidden" },
+              }}
+            >
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  padding: "10px 16px",
+                  background: "#1a2e5a",
+                }}
+              >
+                <span
+                  style={{
+                    color: "white",
+                    fontWeight: 600,
+                    fontSize: 16,
+                  }}
+                >
+                  Receipt Preview
+                </span>
+                <Button
+                  variant="outlined"
+                  size="small"
+                  sx={{ color: "white", borderColor: "white" }}
+                  onClick={() => {
+                    previewPages.forEach((url) => URL.revokeObjectURL(url));
+                    setPreviewPages([]);
+                    setShowPreview(false);
+                  }}
+                >
+                  Close
+                </Button>
+              </Box>
+              <Box sx={{ height: "85vh", overflow: "hidden" }}>
+                {previewPages[0] && (
+                  <iframe
+                    src={previewPages[0]}
+                    width="100%"
+                    height="100%"
+                    title="PDF Preview"
+                    style={{ border: "none" }}
+                  />
+                )}
+              </Box>
+            </Dialog>
+          )}
         </Grid>
       </Card>
       <ModalComponent

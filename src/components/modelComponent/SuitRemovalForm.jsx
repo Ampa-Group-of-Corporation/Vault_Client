@@ -1,4 +1,4 @@
-import { Box, Grid } from "@mui/material";
+import { Box, Grid, Dialog, DialogContent } from "@mui/material";
 import DropDown from "../DropDown";
 import InputComponent from "../InputComponent";
 import TouchButton from "../Buttons/TouchButton";
@@ -9,6 +9,7 @@ import { FilePreview } from "../FilePreviewService";
 import DateComponent from "../DateComponent";
 import LocalDatabase from "../../utills/LocalDatabase";
 import ModalComponent from "../ModalComponent";
+import { background_color } from "../../utills/style";
 
 const SuitRemovalForm = ({
   values,
@@ -217,7 +218,9 @@ const SuitRemovalForm = ({
                   isLabel
                   name={"latest_paid_insNo"}
                   value={
-                    values.latest_paid_insNo || selectedData?.latest_paid_insNo || "-"
+                    values.latest_paid_insNo ||
+                    selectedData?.latest_paid_insNo ||
+                    "-"
                   }
                   disabled
                 />
@@ -307,7 +310,6 @@ const SuitRemovalForm = ({
                       maxWidth: "30rem",
                     }}
                   />
-
                   <TouchButton
                     text="Preview"
                     onClick={handlePreview}
@@ -316,34 +318,31 @@ const SuitRemovalForm = ({
                 </Box>
               </Grid>
               {isOpen && (
-                <div
-                  style={{
-                    position: "fixed",
-                    top: 0,
-                    left: 0,
-                    width: "100%",
-                    height: "100%",
-                    background: "rgba(0,0,0,0.5)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    zIndex: 1000,
+                <Dialog
+                  open={isOpen}
+                  onClose={closeModal}
+                  maxWidth="xl"
+                  fullWidth
+                  PaperProps={{
+                    sx: {
+                      height: "95vh",
+                      width: "70vw",
+                      maxHeight: "95vh",
+                      overflow: "hidden",
+                    },
                   }}
-                  onClick={closeModal}
                 >
-                  <div
-                    style={{
-                      padding: "10px",
-                      borderRadius: "2px",
-                      position: "relative",
-                    }}
-                    onClick={(e) => e.stopPropagation()}
-                  >
+                  <DialogContent sx={{ p: 0, height: "100%" }}>
                     {selectedData?.removal_doc?.map((file, index) => (
-                      <FilePreview key={index} fileUrl={file} />
+                      <FilePreview
+                        key={index}
+                        fileUrl={file}
+                        title="Preview"
+                        onClose={closeModal}
+                      />
                     ))}
-                  </div>
-                </div>
+                  </DialogContent>
+                </Dialog>
               )}
             </>
           )}

@@ -444,14 +444,12 @@ const css = `
 /* ════════════════════════════════
    TABLET  (≤ 768px)
 ════════════════════════════════ */
-@media (max-width: 900px) {
+@media (max-width: 768px) {
   .sw-root {
     padding: 1rem 0.75rem;
     justify-content: flex-start;
     height: 80vh;
     overflow-y: auto;
-
-    /* hide scroll */
     scrollbar-width: none;
     -ms-overflow-style: none;
   }
@@ -498,13 +496,12 @@ const css = `
   }
 }
 
-
 /* ════════════════════════════════
    MOBILE  (≤ 480px)
 ════════════════════════════════ */
 @media (max-width: 480px) {
 
-.sw-wheel-side {
+ .sw-wheel-side {
     flex-direction: row;
     justify-content: center;
     align-items: center;
@@ -525,13 +522,11 @@ const css = `
     letter-spacing: 3px;
   }
 
-  /* 🔥 Stable wheel size */
   .sw-wheel-wrap {
     width: clamp(260px, 76vw, 280px);
     height: clamp(260px, 76vw, 280px);
   }
 
-  /* 🔥 logo consistent */
   .sw-logo-center {
     width: 44px;
     height: 44px;
@@ -597,7 +592,6 @@ const css = `
     font-size: 8px;
   }
 
-  /* 🔥 keep 2 column always */
   .sw-fields {
     grid-template-columns: 1fr 1fr;
     gap: 8px 10px;
@@ -658,7 +652,7 @@ const css = `
   }
 
   .sw-wheel-wrap {
-    width: 240px;   /* slightly smaller */
+    width: 240px;
     height: 240px;
   }
 
@@ -667,8 +661,6 @@ const css = `
     gap: 6px;
   }
 }
-
-
 `;
 
 window.logoImage = new Image();
@@ -686,13 +678,12 @@ function renderWheel(canvas, employees, angle, highlightIdx) {
   if (!n) return;
   const arc = (Math.PI * 2) / n;
 
-  // ✅ Normalize angle — always positive, within 0 to 2π range
   const TAU = Math.PI * 2;
   const normalizedAngle = ((angle % TAU) + TAU) % TAU;
 
   ctx.save();
   ctx.translate(cx, cy);
-  ctx.rotate(normalizedAngle); // ✅ normalized → no large number issue
+  ctx.rotate(normalizedAngle);
   ctx.translate(-cx, -cy);
 
   for (let i = 0; i < n; i++) {
@@ -775,6 +766,7 @@ function loadHtml2Canvas() {
     document.head.appendChild(script);
   });
 }
+
 // ── Main Component ────────────────────────────────────────────────────────────
 export default function SpinWheel({ userList, onClick, onClose }) {
   const [spinning, setSpinning] = useState(false);
@@ -782,6 +774,7 @@ export default function SpinWheel({ userList, onClick, onClose }) {
   const [screenshotUrl, setScreenshotUrl] = useState(null);
   const [capturing, setCapturing] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [spinCompleted, setSpinCompleted] = useState(false);
 
   const rootRef = useRef(null);
   const canvasRef = useRef(null);
@@ -790,7 +783,9 @@ export default function SpinWheel({ userList, onClick, onClose }) {
 
   const { triggerFlash } = useFlash();
 
-  const winner = winnerIdx >= 0 ? userList[winnerIdx] : null;
+  // ── winner: prefer restored from localStorage if idx matches userList
+  const winner =
+    winnerIdx >= 0 && winnerIdx < userList.length ? userList[winnerIdx] : null;
 
   const redraw = useCallback(() => {
     if (canvasRef.current)
@@ -806,12 +801,47 @@ export default function SpinWheel({ userList, onClick, onClose }) {
   useEffect(() => {
     redraw();
   }, [redraw]);
+
   useEffect(
     () => () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     },
     [],
   );
+
+  // ── Restore persisted spin state on mount ────────────────────────────────
+  useEffect(() => {
+    const alreadySpun = localStorage.getItem("spin_completed");
+    if (alreadySpun !== "true") return;
+
+    const savedIdx = localStorage.getItem("spin_winner_idx");
+    const savedSS = localStorage.getItem("spin_winner_ss");
+
+    setSpinCompleted(true);
+
+    if (savedIdx !== null) {
+      const idx = parseInt(savedIdx, 10);
+      setWinnerIdx(idx);
+
+      // Restore wheel angle so it points at winner segment
+      const n = userList.length;
+      if (n > 0) {
+        const arc = (Math.PI * 2) / n;
+        const TAU = Math.PI * 2;
+        const targetAngle = (TAU - (idx * arc + arc / 2)) % TAU;
+        angleRef.current = targetAngle;
+        // redraw after angle is set
+        if (canvasRef.current) {
+          renderWheel(canvasRef.current, userList, targetAngle, idx);
+        }
+      }
+    }
+
+    if (savedSS) {
+      setScreenshotUrl(savedSS);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userList]);
 
   // ESC → close preview
   useEffect(() => {
@@ -822,7 +852,7 @@ export default function SpinWheel({ userList, onClick, onClose }) {
     return () => window.removeEventListener("keydown", handleKey);
   }, []);
 
-  // Screenshot
+  // ── Screenshot ───────────────────────────────────────────────────────────
   const takeScreenshot = async () => {
     if (!rootRef.current) return;
     try {
@@ -842,7 +872,16 @@ export default function SpinWheel({ userList, onClick, onClose }) {
         scrollX: 0,
         scrollY: 0,
       });
-      setScreenshotUrl(canvas.toDataURL("image/png"));
+      const dataUrl = canvas.toDataURL("image/png");
+      setScreenshotUrl(dataUrl);
+
+      // Persist screenshot
+      try {
+        localStorage.setItem("spin_winner_ss", dataUrl);
+      } catch (e) {
+        // localStorage quota exceeded for large base64 — ignore
+        console.warn("Could not save screenshot to localStorage:", e);
+      }
     } catch (err) {
       console.error("Screenshot failed:", err);
       setScreenshotUrl(null);
@@ -850,68 +889,52 @@ export default function SpinWheel({ userList, onClick, onClose }) {
       setCapturing(false);
     }
   };
+
   const lastSpinTimeRef = useRef(0);
 
+  // ── Spin ─────────────────────────────────────────────────────────────────
   const spin = () => {
-    if (spinning) return;
+    if (spinning || spinCompleted) return;
 
     const now = Date.now();
-
-    // ✅ 1 second gap
     if (now - lastSpinTimeRef.current < 100000) return;
-
     lastSpinTimeRef.current = now;
 
     setSpinning(true);
-
     setWinnerIdx(-1);
     setScreenshotUrl(null);
     setPreviewOpen(false);
 
     const n = userList.length;
-
     const arc = (Math.PI * 2) / n;
     const dest = Math.floor(Math.random() * n);
     const TAU = Math.PI * 2;
 
-    // ✅ Normalize current angle
     const curNorm = ((angleRef.current % TAU) + TAU) % TAU;
-
-    // ✅ Winner segment center position
     const targetAngle = (TAU - (dest * arc + arc / 2)) % TAU;
 
-    // ✅ Always clockwise — delta always positive
     let delta = targetAngle - curNorm;
     if (delta < 0) delta += TAU;
-    if (delta < 0.3) delta += TAU; // minimum rotation ensure
+    if (delta < 0.3) delta += TAU;
 
-    // ✅ Extra full clockwise turns
-    const extraTurns = 6 + Math.floor(Math.random() * 2); // less spin
-    const totalDelta = extraTurns * TAU + delta; // always large positive
+    const extraTurns = 6 + Math.floor(Math.random() * 2);
+    const totalDelta = extraTurns * TAU + delta;
 
-    // ✅ Normalize start angle
     angleRef.current = curNorm;
     const a0 = curNorm;
 
-    const duration = 9000 + Math.random() * 3000; // slower
-
+    const duration = 9000 + Math.random() * 3000;
     const t0 = performance.now();
-    // const ease = (t) => 1 - Math.pow(1 - t, 4);
-    // const ease = (t) =>
-    // t < 0.5
-    //   ? 2 * t * t              // slow start
-    //   : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
     const ease = (t) =>
       t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
-    // ✅ Track previous angle — block any decrease
     let prevAngle = a0;
 
     const tick = (now) => {
       const p = Math.min((now - t0) / duration, 1);
       const calculated = a0 + totalDelta * ease(p);
 
-      // ✅ Hard block — never go backwards
       angleRef.current = Math.max(calculated, prevAngle);
       prevAngle = angleRef.current;
 
@@ -922,11 +945,18 @@ export default function SpinWheel({ userList, onClick, onClose }) {
         return;
       }
 
-      // ✅ Final — normalize to small number
+      // Final — normalize
       angleRef.current = (((a0 + totalDelta) % TAU) + TAU) % TAU;
       renderWheel(canvasRef.current, userList, angleRef.current, dest);
+
       setWinnerIdx(dest);
       setSpinning(false);
+      setSpinCompleted(true);
+
+      // Persist spin result
+      localStorage.setItem("spin_completed", "true");
+      localStorage.setItem("spin_winner_idx", dest);
+      localStorage.setItem("spin_winner_data", JSON.stringify(userList[dest]));
 
       confetti({
         particleCount: 200,
@@ -964,7 +994,11 @@ export default function SpinWheel({ userList, onClick, onClose }) {
       <div className="sw-root" ref={rootRef}>
         <div className="sw-header">
           <span className="sw-app-name">SPIN WHEEL</span>
-          <button className="sw-preview-close" onClick={() => onClose(false)}>
+          <button
+            className="sw-preview-close"
+            onClick={() => onClose(false)}
+            style={{ visibility: capturing ? "hidden" : "visible" }}
+          >
             ✕
           </button>
         </div>
@@ -983,22 +1017,32 @@ export default function SpinWheel({ userList, onClick, onClose }) {
             <div className="sw-controls">
               <div className="sw-arrow" />
               <SubmitButton
-                text={spinning ? "SPINNING..." : "S P I N"}
+                text={
+                  spinning
+                    ? "SPINNING..."
+                    : spinCompleted
+                      ? "COMPLETED"
+                      : "S P I N"
+                }
                 onClick={spin}
                 buttonStyle={{
-                  background: bg_color,
+                  background: spinCompleted ? "#777" : bg_color,
                   fontFamily: font3,
                   letterSpacing: 1,
                   fontSize: 12,
                   padding: 8,
+                  cursor: spinCompleted ? "not-allowed" : "pointer",
+                  opacity: spinCompleted ? 0.6 : 1,
                 }}
-                disabled={!!screenshotUrl}
+                disabled={spinCompleted || spinning}
               />
             </div>
           </div>
 
           <div className="sw-panel">
             <div className="sw-label">Winner Details</div>
+
+            {/* Placeholder — not spinning, no winner yet */}
             {!spinning && !winner && (
               <div className="sw-placeholder">
                 <div className="sw-placeholder-ring">
@@ -1019,11 +1063,12 @@ export default function SpinWheel({ userList, onClick, onClose }) {
                   </svg>
                 </div>
                 <div className="sw-placeholder-text">
-                  Press SPIN to begin winner will appear here
+                  Press SPIN to begin — winner will appear here
                 </div>
               </div>
             )}
 
+            {/* Spinning state */}
             {spinning && (
               <div className="sw-spinning">
                 <div className="sw-spin-label">SPINNING</div>
@@ -1031,6 +1076,7 @@ export default function SpinWheel({ userList, onClick, onClose }) {
               </div>
             )}
 
+            {/* Winner card */}
             {!spinning && winner && (
               <div className="sw-winner-card">
                 <div className="sw-card-bar">
@@ -1102,9 +1148,6 @@ export default function SpinWheel({ userList, onClick, onClose }) {
                 </div>
 
                 <div className="sw-card-footer">
-                  {/* <button className="sw-submit-btn" onClick={handleClick}>
-                    Confirm
-                  </button> */}
                   <SubmitButton
                     text={"Confirm"}
                     onClick={handleClick}
@@ -1125,6 +1168,7 @@ export default function SpinWheel({ userList, onClick, onClose }) {
         </div>
       </div>
 
+      {/* Preview Modal */}
       {previewOpen && screenshotUrl && (
         <div
           className="sw-preview-overlay"

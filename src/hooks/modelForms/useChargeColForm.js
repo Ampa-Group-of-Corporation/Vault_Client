@@ -6,6 +6,7 @@ import {
 import { useState } from "react";
 import Helpers from "../../utills/Helpers";
 import { useLocation } from "react-router-dom";
+import Swal from "sweetalert2";
 
 export function useChargeColForm({
   onClose,
@@ -92,6 +93,18 @@ export function useChargeColForm({
     Number(chargeAmt?.paper_publication_fee?.total_amt ?? 0);
 
   const handleChargeCollection = async () => {
+    if (
+      role !== "Assistant Manager-Payment" &&
+      role !== "General Manager-Payment"
+    ) {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to add charges",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     const payload = {
       chit_id: selectedData?.chit_id,
       lot_no: selectedData?.lot_no,
@@ -187,6 +200,20 @@ export function useChargeColForm({
   };
 
   const onApproveChargeCol = async () => {
+    if (
+      role !== "Assistant Manager-Payment" &&
+      role !== "General Manager-Payment" &&
+      role !== "Senior Manager-Individual" &&
+      role !== "General Manager-Individual" 
+    ) {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to add charges",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     const payload = isIndividual
       ? { indiv_charge_approval: true }
       : { payment_charge_approval: true };
@@ -257,9 +284,7 @@ export function useChargeColForm({
     role === "Senior Manager-Individual"
   ) {
     handleSubmit = onApproveChargeCol;
-  } else if (
-    hasReceipt
-  ) {
+  } else if (hasReceipt) {
     handleSubmit = () =>
       onPrint(selectedData, {
         type: "payment charge",

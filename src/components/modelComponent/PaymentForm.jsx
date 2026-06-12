@@ -29,6 +29,7 @@ const PaymentForm = ({
   errors,
   role,
   bankDetails,
+  dropDownData,
 }) => {
   const paymentRoles = ["Assistant Manager-Payment", "Associates-Payment"];
   const collectionRoles = ["Cashier-Collection", "Branch Manager-Collection"];
@@ -160,6 +161,34 @@ const PaymentForm = ({
               </Grid>
             </>
           )}
+          {/* {(values?.mode_of_pay === "Prize Money Adjustment" ||
+            selectedData?.mode_of_pay === "Prize Money Adjustment") && (
+            <>
+              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                <DropDown
+                  isLabel
+                  isSearch
+                  label="Chit ID"
+                  name="chit_id"
+                  value={values.chit_id || selectedData?.chit_id || ""}
+                  data={dropDownData?.[0]?.[0]}
+                  onChange={onChange}
+                  disabled={!isAllEdit}
+                />
+              </Grid>
+              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                <DropDown
+                  isLabel
+                  label={"Lot No"}
+                  name="lot_no"
+                  data={dropDownData?.[1]}
+                  value={values.lot_no || selectedData?.lot_no || ""}
+                  onChange={onChange}
+                  disabled={!isAllEdit}
+                />
+              </Grid>
+            </>
+          )} */}
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <InputComponent
               isLabel

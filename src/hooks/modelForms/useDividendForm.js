@@ -5,18 +5,22 @@ import {
   fetchDynamicResource,
 } from "../../redux/resourceSlice";
 import { useDispatch } from "react-redux";
+import Cookies from "universal-cookie";
+import Swal from "sweetalert2";
 
 export function useDividendForm({ onClose, selectedData }) {
   const initialDividentDetails = {
     chit_id: selectedData?.chit_id || "",
-    amount: selectedData?.ins_dividend || "",
+    amount: selectedData?.ins_dividend || 0,
     ins_no: selectedData?.ins_no || "",
     dividend_grant_date: "",
     dividend_doc: "",
   };
   const [dividendQuery, setDividentQuery] = useState(initialDividentDetails);
   const [errorValidation, setErrorValidation] = useState({});
-  const dispatch = useDispatch();  
+  const dispatch = useDispatch();
+  const cookies = new Cookies();
+  const role = cookies.get("emp_role");
 
   const handleDividentChange = (e) => {
     const { name, value } = e.target;
@@ -59,7 +63,7 @@ export function useDividendForm({ onClose, selectedData }) {
         });
       }
     }
-  };  
+  };
 
   const handleResetDivident = () => {
     setDividentQuery(initialDividentDetails);
@@ -68,10 +72,25 @@ export function useDividendForm({ onClose, selectedData }) {
   };
 
   const handleGrandDivident = async () => {
-    const { isValid, errorValidation } =
-      Helpers.validateAllFields(dividendQuery);
+    if (
+      role !== "Senior Manager-Individual" &&
+      role !== "General Manager-Individual" &&
+      role !== "Assistant Manager-Individual" &&
+      role !== "Associates-Individual" 
+    ) {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to grant dividend",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
+    const { amount, ...restQuerys } = dividendQuery;
+    const { isValid, errorValidation } = Helpers.validateAllFields(restQuerys);
     if (!isValid) {
       setErrorValidation(errorValidation);
+      console.log(errorValidation, "error validation");
       return;
     }
     const finalData = Helpers.createFormData(dividendQuery);
