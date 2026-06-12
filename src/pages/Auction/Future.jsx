@@ -33,6 +33,7 @@ import { useFlash } from "../../middleware/FlashContext";
 import Loader from "../../components/loader/Loader";
 import SpinWheel from "../../components/SpinWheel";
 import LocalDatabase from "../../utills/LocalDatabase";
+import Swal from "sweetalert2";
 
 const auctionTab = [
   {
@@ -1486,6 +1487,19 @@ const Future = () => {
   };
 
   const getrejectedParticipants = async () => {
+    if (
+      role !== "Associates-Auction" &&
+      role !== "Assistant Manager-Auction" &&
+      role !== "General Manager-Auction"
+    ) {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to rejected the application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     setLoading(true);
     const { chit_id, auction_no, ins_no } = selectedAuctionPayload;
     try {

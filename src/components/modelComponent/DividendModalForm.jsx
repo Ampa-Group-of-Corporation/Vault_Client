@@ -34,6 +34,8 @@ const DividendModalForm = ({
     const isDevRole = [
       "General Manager-Individual",
       "Senior Manager-Individual",
+      "Assistant Manager-Individual",
+      "Associates-Individual",
     ].includes(role);
     if (isDevRole && !selectedData?.dividend_granted_back) return "Submit";
     return null;

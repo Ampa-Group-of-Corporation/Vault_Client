@@ -1887,6 +1887,15 @@ const ApplicationForm = ({
   const isSalarySlip = personalSurety?.is_salary_slip;
   const isIncomeTax = personalSurety?.is_income_tax_paper;
   const handleUpdateFinalSurety = async () => {
+    if (role !== "General Manager-Payment") {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to rejected the application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     const payload = {
       ...finalSuretyDetails,
       updated_by: role,
@@ -2267,6 +2276,15 @@ const ApplicationForm = ({
   );
 
   const handleFinalSuretySave = async () => {
+    if (role !== "Associates-Payment" && role !== "Assistant Manager-Payment") {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to rejected the application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     const getCleanedChargesData = (data) =>
       data.map(({ document_type, ...item }) => {
         if (document_type === "mere_deposit") {
@@ -2504,6 +2522,15 @@ const ApplicationForm = ({
     }
   };
   const handleFinalSuretyApprove = async () => {
+    if (role !== "General Manager-Payment") {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to rejected the application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     try {
       const response = await dispatch(
         createDynamicResource({
@@ -4287,7 +4314,13 @@ const ApplicationForm = ({
   const insNo = min === max ? min : [min, max];
 
   const handleCollectionApproval = async () => {
-    if (role !== "Branch Manager-Collection") {
+    if (
+      role !== "Branch Manager-Collection" &&
+      role !== "Senior Manager-Individual" &&
+      role !== "General Manager-Individual" &&
+      role !== "Assistant Manager-Individual" &&
+      role !== "Associates-Individual"
+    ) {
       Swal.fire({
         title: "Warning",
         text: "You are not authorized to create an application",
@@ -4452,6 +4485,19 @@ const ApplicationForm = ({
   };
 
   const handleSubmit = async () => {
+    if (
+      role !== "Senior Manager-Human Resource" &&
+      role !== "Admin" &&
+      role !== "General Manager-Human Resource"
+    ) {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to create an employee",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     const { isValidation, sanitizedData, errors } = validateAndSanitizeData(
       newHrData,
       // ["aadhar_no", "email", "pincode", "mobile_no", "pan_number"],
@@ -5442,8 +5488,9 @@ const ApplicationForm = ({
       role == "Senior Manager-Human Resource" &&
       role == "General Manager-Human Resource" &&
       role !== "General Manager-Development" &&
-      role !== "Associates-Development" &&
       role !== "Senior Manager-Development" &&
+      role !== "Assistant Manager-Development" &&
+      role !== "Associates-Development" &&
       role !== "Admin"
     ) {
       Swal.fire({
@@ -5965,7 +6012,7 @@ const ApplicationForm = ({
       configrationText === "suit_recovery_updated" &&
       selected === "case_proceeding_details"
     ) {
-      // handleCaseProceedingDetailsSubmit();
+      handleCaseProceedingDetailsSubmit();
     } else if (
       configrationText === "auction_details_created" &&
       selected === "auction_intimation_details"
@@ -5985,6 +6032,14 @@ const ApplicationForm = ({
       console.log("Nothing is there!");
     }
   }
+
+  const isSuitRecoveryRole =
+    role === "Assistant Manager-Suit & Recovery" ||
+    role === "Associates-Suit & Recovery";
+
+  const shouldHideButton =
+    (selected === "lawyer_details" || selected === "case_document_details") &&
+    !isSuitRecoveryRole;
 
   const handleNextAuctiondate = (date) => {
     setEditGroupCreation({
@@ -6174,6 +6229,18 @@ const ApplicationForm = ({
   };
 
   const handleSuitsCaseSubmit = async () => {
+    if (
+      role !== "Assistant Manager-Suit & Recovery" &&
+      role !== "Associates-Suit & Recovery"
+    ) {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to rejected the application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     const payload = {
       chit_id: caseValue.chitId,
       lot_no: caseValue.lotNo,
@@ -6700,10 +6767,17 @@ const ApplicationForm = ({
                           marginTop: "10px",
                         }}
                       >
-                        <TouchButton
-                          text="Submit"
-                          onClick={handleSpecialPermissionSubmit}
-                        />
+                        {[
+                          "Senior Manager-Auction",
+                          "General Manager-Auction",
+                          "Associates-Auction",
+                          "Assistant Manager-Auction",
+                        ].includes(role) && (
+                          <TouchButton
+                            text="Submit"
+                            onClick={handleSpecialPermissionSubmit}
+                          />
+                        )}
                       </Grid>
                     </Grid>
                   </Grid>
@@ -8506,14 +8580,17 @@ const ApplicationForm = ({
                           })
                         }
                       />
-                      {role === "Branch Manager-Collection" &&
-                        editApplication?.installments[0]?.ins_approval ===
-                          false && (
-                          <SubmitButton
-                            text={"Approve"}
-                            onClick={handleCollectionApproval}
-                          />
-                        )}
+                      {/* <TouchButton
+                          text={"Preview"}
+                          onClick={() => onPreview(editApplication)}
+                        /> */}
+                      {editApplication?.installments[0]?.ins_approval ===
+                        false && (
+                        <SubmitButton
+                          text={"Approve"}
+                          onClick={handleCollectionApproval}
+                        />
+                      )}
                       {role === "General Manager-Individual" &&
                         editApplication?.installments[0]?.ins_first_approval ===
                           false && (
@@ -9107,10 +9184,10 @@ const ApplicationForm = ({
                           text={"Collect"}
                           onClick={handleSaveCollection}
                         />
-                      </div>
-                    )}
-                  </Box>
+                    </div>
+                  )}
                 </Box>
+              </Box>
               )}
               {selected === "payment_paid_detail" && (
                 <Grid container spacing={2} p={3}>
@@ -18517,7 +18594,8 @@ const ApplicationForm = ({
                 <>
                   {!isAddTaxDetailsOpen &&
                     (role == "Associates-Development" || "Admin") &&
-                    (isTransfer?.[0] ? null : (
+                    !shouldHideButton &&
+                    !isTransfer?.[0] && (
                       <TouchButton
                         text={
                           selected === "relieving_details" ||
@@ -18535,9 +18613,6 @@ const ApplicationForm = ({
                                     ? "Update"
                                     : "Save"
                         }
-                        // onClick={() =>
-                        //   handleConfiguration(configrationText, currentIndex)
-                        // }
                         onClick={() => {
                           if (selected === "tax_details") {
                             const isValid = validateTaxDetails();
@@ -18548,7 +18623,7 @@ const ApplicationForm = ({
                         }}
                         style={{ float: "right", marginBottom: "15px" }}
                       />
-                    ))}
+                    )}
                 </>
               )}
           </Grid>

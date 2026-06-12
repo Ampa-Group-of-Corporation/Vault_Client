@@ -334,7 +334,12 @@ const development = [
   "Associates-Development",
 ];
 
-const individual = ["Senior Manager-Individual", "General Manager-Individual"];
+const individual = [
+  "Senior Manager-Individual",
+  "General Manager-Individual",
+  "Assistant Manager-Individual",
+  "Associates-Individual",
+];
 const collection = ["Branch Manager-Collection", "Cashier-Collection"];
 
 const auction = [

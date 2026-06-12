@@ -1,6 +1,7 @@
 import moment from "moment";
 import Helpers from "../Helpers";
 import instance from "../instance";
+import { getApiBaseUrl } from "../apiConfig";
 
 export const collectionReceiptPDF = async (sampleData, option = {}) => {
   const {
@@ -34,16 +35,7 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
     const n = Number(val);
     return isNaN(n) ? 0 : n;
   };
-  console.log(
-    (sampleData?.partial_payment || [])?.reduce(
-      (total, item) => total + Number(item?.amount_paid),
-      0,
-    ),
-    amount_type,
-    type,
-    sampleData,
-    "sampleData=-=-",
-  );
+
   // const currentDues =
   //   amount_type === "monthly_subscription" && type === "installment"
   //     ? sampleData?.installments?.[0]?.ins_due
@@ -228,6 +220,13 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
     return m.format("DD-MMM-YYYY").toLowerCase();
   };
 
+  const displayAmount =
+    type === "partcial_installment"
+      ? netAmount
+      : amount_type === "monthly_subscription"
+        ? amount
+        : getcharges;
+
   const placeholders = {
     "{{reciver_name}}":
       lastPayment?.cashier_executive ||
@@ -369,6 +368,10 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
   };
 
   const getReceiptHTML = () => {
+    const baseUrl = getApiBaseUrl();
+    // File top-ல் add பண்ணுங்க — base64 string
+const LOGO_BASE64 = "data:image/png;base64,iVBORw0KGgo..."; 
+const ICON_BASE64 = "data:image/png;base64,iVBORw0KGgo..."; 
     let html = `
 <!DOCTYPE html>
 <html>

@@ -7,6 +7,8 @@ import {
 } from "../../redux/resourceSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
+import Swal from "sweetalert2";
+
 
 export function useBranchForm({ onClose, role, dropDownData, selectedData }) {
   const [inputFields, setInputFields] = useState([{ id: 1, value: "" }]);
@@ -66,6 +68,19 @@ export function useBranchForm({ onClose, role, dropDownData, selectedData }) {
   }, [branchUpdate, dropDownData]);
 
   const updateBranch = async () => {
+    if (
+      role !== "Admin" &&
+      role !== "General Manager-Human Resource" &&
+      role !== "Senior Manager-Human Resource"
+    ) {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to rejected the application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     if (!update) {
       toast.error("Please Select the Update Branch...");
       return;
@@ -98,6 +113,19 @@ export function useBranchForm({ onClose, role, dropDownData, selectedData }) {
   };
 
   const deleteBranch = async () => {
+    if (
+      role !== "Admin" &&
+      role !== "General Manager-Human Resource" &&
+      role !== "Senior Manager-Human Resource"
+    ) {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to rejected the application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     if (!branchId) {
       toast.error("Please select a branch to delete.");
       return;
@@ -124,6 +152,19 @@ export function useBranchForm({ onClose, role, dropDownData, selectedData }) {
   };
 
   const addEntity = async (entityType, resourceType, fetchResourceType) => {
+    if (
+      role !== "Admin" &&
+      role !== "General Manager-Human Resource" &&
+      role !== "Senior Manager-Human Resource"
+    ) {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to rejected the application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     if (inputFields.some((field) => !field?.value.trim())) {
       return toast.error("Please fill in all the values");
     }
@@ -174,6 +215,19 @@ export function useBranchForm({ onClose, role, dropDownData, selectedData }) {
   };
 
   const deleteBankField = async (item) => {
+    if (
+      role !== "Admin" &&
+      role !== "General Manager-Human Resource" &&
+      role !== "Senior Manager-Human Resource"
+    ) {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to rejected the application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     if (bankFields.length === 1) {
       toast.error("At least one bank detail required.");
       return;
@@ -225,6 +279,20 @@ export function useBranchForm({ onClose, role, dropDownData, selectedData }) {
   }, [selectedData]);
 
   const onSubmitForm = async (param, index = null) => {
+    if (
+      role !== "General Manager-Banking" &&
+      role !== "Senior Manager-Banking" &&
+      role !== "General Manager-Human Resource" &&
+      role !== "Senior Manager-Human Resource"
+    ) {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to rejected the application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     try {
       let bankData;
 

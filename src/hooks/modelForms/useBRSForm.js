@@ -113,6 +113,7 @@ export function useBRSForm({
       brsType: chequeValues?.brsType,
       charge_type: chargeType,
     };
+    console.log(payload, "paylaod....");
     const commonFields = {
       brsCharge: chequeValues?.brsCharge,
       bouncedReason: chequeValues?.bouncedReason,

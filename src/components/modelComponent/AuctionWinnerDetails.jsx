@@ -38,20 +38,28 @@ function AuctionWinnerDetails({
 
   if (
     role === "General Manager-Auction" &&
+    role === "General Manager-Human Resource" &&
     selectedData?.winner_status === "winner_created"
   ) {
     submitText = "First Approve";
   } else if (
     role === "Senior Manager-Auction" &&
+    role === "Senior Manager-Human Resource" &&
     selectedData?.winner_status === "Auction First Approved"
   ) {
     submitText = "Final Approve";
   }
 
   let cancelAuction;
-  if (role === "General Manager-Auction") {
+  if (
+    role === "General Manager-Auction" &&
+    role === "General Manager-Human Resource"
+  ) {
     cancelAuction = onCancel;
-  } else if (role === "Senior Manager-Auction") {
+  } else if (
+    role === "Senior Manager-Auction" &&
+    role === "Senior Manager-Human Resource"
+  ) {
     cancelAuction = onCancel;
   } else {
     cancelAuction = null;
@@ -217,6 +225,7 @@ function AuctionWinnerDetails({
           </Grid>
         </Grid>
       </Box>
+
       {isOpen && (
         <Dialog
           open={isOpen}

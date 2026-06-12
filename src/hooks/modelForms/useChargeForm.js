@@ -6,6 +6,8 @@ import {
 import { useState } from "react";
 import Helpers from "../../utills/Helpers";
 import moment from "moment";
+import Swal from "sweetalert2";
+import Cookies from "universal-cookie";
 
 export function useChargeForm({ applications, onClose, selectedData }) {
   const initialPaymentDetails = {
@@ -41,6 +43,8 @@ export function useChargeForm({ applications, onClose, selectedData }) {
   const [lotList, setLotList] = useState([]);
   const [errorValidation, setErrorValidation] = useState({});
   const dispatch = useDispatch();
+  const cookies = new Cookies();
+  const role = cookies.get("emp_role");
 
   const resetForm = () => {
     setpaymentValue(initialPaymentDetails);
@@ -131,6 +135,20 @@ export function useChargeForm({ applications, onClose, selectedData }) {
   const applicantId = selectedApplication?.applicant_id;
 
   const handleChargeSubmit = async () => {
+    if (
+      role !== "Assistant Manager-Payment" &&
+      role !== "General Manager-Payment" &&
+      role !== "Senior Manager-Individual" &&
+      role !== "General Manager-Individual"
+    ) {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to add charges",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     const isIndividualCharge =
       paymentValue.charge_type === "Notice Charge" ||
       paymentValue.charge_type === "Suit Charge";

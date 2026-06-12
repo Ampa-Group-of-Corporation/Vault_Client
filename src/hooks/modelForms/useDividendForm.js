@@ -5,6 +5,8 @@ import {
   fetchDynamicResource,
 } from "../../redux/resourceSlice";
 import { useDispatch } from "react-redux";
+import Cookies from "universal-cookie";
+import Swal from "sweetalert2";
 
 export function useDividendForm({ onClose, selectedData }) {
   const initialDividentDetails = {
@@ -17,6 +19,8 @@ export function useDividendForm({ onClose, selectedData }) {
   const [dividendQuery, setDividentQuery] = useState(initialDividentDetails);
   const [errorValidation, setErrorValidation] = useState({});
   const dispatch = useDispatch();
+  const cookies = new Cookies();
+  const role = cookies.get("emp_role");
 
   const handleDividentChange = (e) => {
     const { name, value } = e.target;
@@ -68,6 +72,20 @@ export function useDividendForm({ onClose, selectedData }) {
   };
 
   const handleGrandDivident = async () => {
+    if (
+      role !== "Senior Manager-Individual" &&
+      role !== "General Manager-Individual" &&
+      role !== "Assistant Manager-Individual" &&
+      role !== "Associates-Individual" 
+    ) {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to grant dividend",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     const { amount, ...restQuerys } = dividendQuery;
     const { isValid, errorValidation } = Helpers.validateAllFields(restQuerys);
     if (!isValid) {
