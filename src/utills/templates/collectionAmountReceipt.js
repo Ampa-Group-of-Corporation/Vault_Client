@@ -4,6 +4,8 @@ import instance from "../instance";
 import { getApiBaseUrl } from "../apiConfig";
 
 export const collectionReceiptPDF = async (sampleData, option = {}) => {
+  console.log("sampleData..",sampleData);
+  
   const {
     type,
     roc_no,
@@ -358,11 +360,16 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
     //  isSubamount + (sampleData?.excess_amount || 0)
   };
 
+  const isChargeTypeView = [
+  "Incidental Charges",
+  "Property Advocate Charges",
+].includes(sampleData?.charge_type);
+
   const getReceiptHTML = () => {
     const baseUrl = getApiBaseUrl();
     // File top-ல் add பண்ணுங்க — base64 string
-const LOGO_BASE64 = "data:image/png;base64,iVBORw0KGgo..."; 
-const ICON_BASE64 = "data:image/png;base64,iVBORw0KGgo..."; 
+    const LOGO_BASE64 = "data:image/png;base64,iVBORw0KGgo...";
+    const ICON_BASE64 = "data:image/png;base64,iVBORw0KGgo...";
     let html = `
 <!DOCTYPE html>
 <html>
@@ -995,40 +1002,56 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
           <span class="data-key">Branch</span>
           <span class="data-val">{{branch}}</span>
         </div>
-        <div class="data-row">
-          <div class="data-icon">
-            <i class="fa-solid fa-indian-rupee-sign"></i>
+           ${
+             isChargeTypeView
+               ? `
+          <div class="data-row">
+            <div class="data-icon">
+              <i class="fa-solid fa-file-invoice-dollar"></i>
+            </div>
+            <span class="data-key">Charges</span>
+            <span class="data-val">${sampleData?.charge_type || "-"}</span>
           </div>
-          <span class="data-key">Current Sub. Due</span>
-          <span class="data-val">{{currents_due}}</span>
-        </div>
-        <div class="data-row">
-          <div class="data-icon">
-            <i class="fa-solid fa-indian-rupee-sign"></i>
+          `
+          : `
+          <div class="data-row">
+            <div class="data-icon">
+              <i class="fa-solid fa-indian-rupee-sign"></i>
+            </div>
+            <span class="data-key">Current Sub. Due</span>
+            <span class="data-val">{{currents_due}}</span>
           </div>
-          <span class="data-key">Total Due</span>
-          <span class="data-val">{{amount}}</span>
-        </div>
-        <div class="data-row">
-        <div class="data-icon">
-          <i class="fa-solid fa-indian-rupee-sign"></i>
-        </div>
-          <span class="data-key">Sub. Amount Paid</span>
-          <span class="data-val">{{sub_amount_paid}}</span>
-        </div>
-        <div class="data-row">
-        <div class="data-icon">
-          <i class="fa-solid fa-a"></i>
-        </div>
-          <span class="data-key">Amount in Words</span>
-          <span class="data-val">{{amount_in_words}}</span>
-        </div>
+
+          <div class="data-row">
+            <div class="data-icon">
+              <i class="fa-solid fa-indian-rupee-sign"></i>
+            </div>
+            <span class="data-key">Total Due</span>
+            <span class="data-val">{{amount}}</span>
+          </div>
+
+          <div class="data-row">
+            <div class="data-icon">
+              <i class="fa-solid fa-indian-rupee-sign"></i>
+            </div>
+            <span class="data-key">Sub. Amount Paid</span>
+            <span class="data-val">{{sub_amount_paid}}</span>
+          </div>
+          `
+           }
         <div class="data-row">
           <div class="data-icon">
             <i class="fa-regular fa-credit-card"></i>
           </div>
           <span class="data-key">Other Payments</span>
           <span class="data-val">{{charge_amount}}</span>
+        </div>
+        <div class="data-row">
+           <div class="data-icon">
+          <i class="fa-solid fa-a"></i>
+           </div>
+          <span class="data-key">Amount in Words</span>
+          <span class="data-val">{{amount_in_words}}</span>
         </div>
         <div class="data-row">
           <div class="data-icon">

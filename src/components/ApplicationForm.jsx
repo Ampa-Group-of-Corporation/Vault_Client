@@ -6382,6 +6382,17 @@ const ApplicationForm = ({
       console.error("Error submitting form:", error);
     }
   };
+  const isDevelopmentRole = [
+    "General Manager-Development",
+    "Senior Manager-Development",
+    "Assistant Manager-Development",
+    "Associates-Development",
+    "Admin",
+    "Senior Manager-Human Resource",
+    "General Manager-Human Resource",
+    "Assistant Manager-Human Resource",
+    "Associates-Human Resource",
+  ].includes(role);
 
   const isEditMode = Object.keys(editApplication ?? {}).length > 0;
   const isGroup =
@@ -8238,7 +8249,7 @@ const ApplicationForm = ({
                     <InputComponent
                       isLabel
                       label={"Payment Type"}
-                      value={"Chit Priced Payable"}
+                      value={"Chit Prized Payable"}
                       size={"small"}
                       disabled
                     />
@@ -18588,7 +18599,7 @@ const ApplicationForm = ({
               selected !== "records" && (
                 <>
                   {!isAddTaxDetailsOpen &&
-                    (role == "Associates-Development" || "Admin") &&
+                    isDevelopmentRole &&
                     !shouldHideButton &&
                     !isTransfer?.[0] && (
                       <TouchButton

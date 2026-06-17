@@ -119,10 +119,9 @@ export const REPORTS_DATA = {
     {
       category: "Payments",
       items: [
-        { id: 1, name: "Dashboard" },
-        { id: 2, name: "Memo" },
-        { id: 3, name: "Payment Dashboard" },
-        { id: 4, name: "Pending Prize Amount Details" },
+        { id: 1, name: "Memo" },
+        { id: 2, name: "Payment Dashboard" },
+        { id: 3, name: "Pending Prize Amount Details" },
       ],
     },
     {
@@ -263,6 +262,11 @@ export const API_CONFIG = {
       "Subscriber Details summary": "/reports/group/subscriber-details",
       "Subscription Statement": "/reports/group/subscription-statement",
       "Substitute and transfer": "/reports/group/substitute-transfer",
+    },
+    Payments: {
+      "Memo": "/reports/payments/memo",
+      "Payment Dashboard": "/reports/payments/dashboard",
+      "Pending Prize Amount Details": "/reports/payments/pending-prize-amount",
     },
     Ledger: {
       "Individual ledger": "/reports/ledger/individual",

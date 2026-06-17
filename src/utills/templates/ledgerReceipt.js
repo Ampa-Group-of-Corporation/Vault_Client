@@ -85,61 +85,9 @@ const generateHTMLContent = (chitData) => {
 
       // ── Surety Display ────────────────────────────────────────────
       const getSuretyDisplay = () => {
-        const a         = applicationInfo;
         const p         = paymentInfo;
-        const appType   = a.surety_type;
         const finalType = p.final_surety_type;
 
-        // ── Proposed Surety (applicationInfo) ─────────────────────
-        const getAppDisplay = () => {
-          if (appType === "property_security") {
-            return [
-              formatLabel(a.property_type),
-              formatLabel(capFirst(a.property_value)),
-              capFirst(a.surety_comment),
-            ].filter(v => v && v !== "--").join(" , ");
-          }
-          if (appType === "undertaking") return [
-          a.undertaking_months ,
-          capFirst(a.surety_comment),
-          ].filter(v => v && v !== "--").join(" , ");
-          if (appType === "personal_surety") {
-          let arr = [];
-          if (a.personal_surety_type === "employee_surety") {
-            arr.push(
-              formatLabel(a.employee_type),
-              a.annual_salary,
-              a.no_of_guarantee,
-            );
-          } else if (a.personal_surety_type === "business_surety") {
-            arr.push(
-              a.annual_salary,
-              a.no_of_guarantee,
-            );
-          }
-          arr.push(
-            formatLabel(a.personal_surety_type),
-            capFirst(a.surety_address),
-            capFirst(a.surety_comment)
-          );
-          return arr.filter(v => v && v !== "--").join(" , ");
-          }
-          if (appType === "others") return
-          [
-          formatLabel(a.other_surety_type),
-          capFirst(a.surety_comment),
-          ].filter(v => v && v !== "--").join(" , ");
-          if (["chit_undertaking","full_settlement","continuous_property","final_settlement"].includes(appType)) {
-            return [
-              a.surety_chit_id,
-              a.surety_lot_no,
-              a.surety_future_due,
-              capFirst(a.surety_address),
-              capFirst(a.surety_comment),
-            ].filter(v => v && v !== "--").join(" , ");
-          }
-          return "--";
-        };
 
         // ── Final Surety (paymentInfo) ─────────────────────────────
         const getFinalDisplay = () => {
@@ -540,18 +488,45 @@ const generateHTMLContent = (chitData) => {
           return null;
         };
 
-        const hasValidPayment =
+       const hasValidPayment =
           p &&
           typeof p === "object" &&
           Object.keys(p).length > 0 &&
           p.final_surety_type;
 
-        if (hasValidPayment) {
-          const finalDisplay = getFinalDisplay();
-          return finalDisplay || "--";
+        if (!hasValidPayment) {
+          return "-";
         }
 
-        return getAppDisplay() || "--";
+        const getFinalComment = () => {
+          const valueKeys = [
+            "property_security_value",
+            "undertaking_values",
+            "personal_surety_value",
+            "gold_guarantee_value",
+            "sip_guarantee_value",
+            "lic_policy_value",
+            "bank_guarantee_value",
+            "chit_undertaking_value",
+            "full_settlement_value",
+            "continuous_property_value",
+            "final_settlement_value",
+          ];
+
+          for (const key of valueKeys) {
+            if (!p[key]) continue;
+
+            const data = safeParse(p[key]);
+
+            if (data?.final_surety_comment) {
+              return capFirst(data.final_surety_comment);
+            }
+          }
+
+          return "-";
+        };
+
+        return getFinalComment();
       };
 
       const truncateText = (text, limit = 120) => {
