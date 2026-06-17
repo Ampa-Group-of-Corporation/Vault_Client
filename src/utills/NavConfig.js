@@ -321,7 +321,6 @@ export const navItems = [
       { id: 15, route: "/ceo/legalissue", text: "Legal Issue" },
     ],
   },
-
   // {
   //   id: 5,
   //   route: "/reports",

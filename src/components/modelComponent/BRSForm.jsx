@@ -45,7 +45,6 @@ function BRSForm({
       ? receipts
       : getLastReceipt;
 
-
   const chequeStatus = (
     selectedData?.cheque_status ||
     selectedData?.payment_type?.cheque_status ||
