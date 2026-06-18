@@ -243,11 +243,11 @@ const roleToRouteMap = {
   adminRoute: {
     roles: local.adminResource,
     routes: [
-      // ...developmentRoute,
+      ...developmentRoute,
       ...collectionRoute,
       ...suitRecoveryRoute,
       ...auctionRoute,
-      // ...bankingRoute,
+      ...bankingRoute,
       ...paymentRoute,
       ...hrRoute,
     ],

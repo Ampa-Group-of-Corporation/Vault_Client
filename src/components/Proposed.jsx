@@ -21,7 +21,6 @@ import Helpers from "../utills/Helpers";
 const Proposed = () => {
   const [modelCreation, setModelCreation] = useState(false);
   const [selectedYear, setSelectedYear] = useState(null);
-  const [selectedOgYear, setSelectedOgYear] = useState(null);
   const loadingRedux = useSelector((state) => state.resource.loading);
   const [selectedRowData, setSelectedRowData] = useState([]);
   const [selectedIds, setSelectedIds] = useState([]);
@@ -151,7 +150,6 @@ const Proposed = () => {
   const handleYearChange = (date) => {
     const { value } = date?.target;
     setSelectedYear(value);
-    setSelectedOgYear(dayjs(value).year());
   };
 
   useEffect(() => {
@@ -175,11 +173,9 @@ const Proposed = () => {
   };
 
   const proposedFilterData = proposedCreation?.length
-    ? proposedCreation.filter((entry) =>
-        selectedOgYear
-          ? dayjs(entry.proposed_date).year() === selectedOgYear
-          : true,
-      )
+    ? proposedCreation.filter((entry) => {
+        return selectedYear ? entry.proposed_date === selectedYear : true;
+      })
     : [];
 
   const handleDeleteRows = async () => {
@@ -220,7 +216,6 @@ const Proposed = () => {
 
   const handleResetDate = () => {
     setSelectedYear(null);
-    setSelectedOgYear(null);
   };
 
   return (
@@ -231,9 +226,7 @@ const Proposed = () => {
             <Grid container spacing={2} p={2}>
               <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
                 <DateComponent
-                  label="Select Year"
-                  views={["year"]}
-                  format="YYYY"
+                  label="Select Date"
                   value={selectedYear}
                   onChange={handleYearChange}
                 />

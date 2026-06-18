@@ -247,6 +247,10 @@ export function useChargeForm({ applications, onClose, selectedData }) {
     }
   };
 
+  const handleRemoveCharge = async (id, type) => {
+    console.log(id, type, "id and type");
+  };
+
   const handleCancel = () => {
     resetForm();
     onClose();
@@ -260,5 +264,6 @@ export function useChargeForm({ applications, onClose, selectedData }) {
     handleCancel,
     errorValidation,
     resetForm,
+    handleRemoveCharge
   };
 }

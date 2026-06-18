@@ -138,6 +138,7 @@ const ApplicationForm = ({
   employeeList,
   setShowForm,
   getInstallment,
+  getSingleApplicant,
   excessAmount,
   selectBulk,
   isWinner,
@@ -414,7 +415,6 @@ const ApplicationForm = ({
     lot_no: "",
     email: "",
     spouse_name: "",
-    certain_app_fee: "no",
     occupation: "",
     source_income: "",
     monthly_income: 0,
@@ -2599,32 +2599,61 @@ const ApplicationForm = ({
 
   const handleCollectionChange = ({ target: { name, value } }) => {
     try {
+      // if (name === "amount_paid") {
+      //   if (value === "") {
+      //     setCollectionDetails((prev) => ({
+      //       ...prev,
+      //       amount_paid: "",
+      //     }));
+      //     return;
+      //   }
+
+      //   const enteredValue = Number(value);
+
+      //   const maximumAmt = selectBulk
+      //     ? Math.abs(
+      //         editApplication?.reduce(
+      //           (acc, item) => acc + Number(item?.ins_due),
+      //           0,
+      //         ),
+      //       )
+      //     : Number(editApplication?.ins_due);
+
+      //   if (enteredValue > maximumAmt) {
+      //     return;
+      //   }
+      //   setCollectionDetails((prev) => ({
+      //     ...prev,
+      //     amount_paid: enteredValue,
+      //   }));
+      //   return;
+      // }
+
       if (name === "amount_paid") {
         if (value === "") {
-          setCollectionDetails((prev) => ({
-            ...prev,
-            amount_paid: "",
-          }));
+          setCollectionDetails((prev) => ({ ...prev, amount_paid: "" }));
           return;
         }
 
         const enteredValue = Number(value);
-        const maxAmount = selectBulk
+
+        // When dividend is true, user edits the net amount, so restore full amount
+        const actualValue = divident
+          ? enteredValue + Number(collectionDetails?.dividend_amount || 0)
+          : enteredValue;
+
+        const maximumAmt = selectBulk
           ? Math.abs(
               editApplication?.reduce(
-                (acc, item) => acc + Number(item?.ins_actual_due),
+                (acc, item) => acc + Number(item?.ins_due),
                 0,
               ),
             )
-          : Number(editApplication?.ins_actual_due);
+          : Number(editApplication?.ins_due);
 
-        if (enteredValue > maxAmount) {
-          return;
-        }
-        setCollectionDetails((prev) => ({
-          ...prev,
-          amount_paid: enteredValue,
-        }));
+        if (actualValue > maximumAmt) return;
+
+        setCollectionDetails((prev) => ({ ...prev, amount_paid: actualValue }));
         return;
       }
 
@@ -2691,16 +2720,46 @@ const ApplicationForm = ({
       name: desc?.emp_role,
     }));
 
+  const { min, max } = editApplication?.installment_range || {};
+  const insNo = min === max ? String(min) : `${min} - ${max}`;
+
+  const currentInsNo = editApplication?.ins_no || insNo;
+  const isSubstitute = getSingleApplicant?.[0]?.substitute_application;
+  const isOverdue =
+    currentInsNo > 1 &&
+    (editApplication?.ins_actual_due < editApplication?.ins_due ||
+      editApplication?.installments?.[0]?.ins_dividend);
+  const getInstallmentDisplay = () => {
+    if (selectBulk) {
+      const insNos = editApplication
+        ?.map((item) => Number(item?.ins_no))
+        .filter((num) => !isNaN(num));
+
+      if (!insNos.length) return "";
+
+      const min = Math.min(...insNos);
+      const max = Math.max(...insNos);
+      return min === max ? String(min) : `${min} - ${max}`;
+    }
+
+    return isSubstitute && isOverdue
+      ? `1 - ${currentInsNo}`
+      : String(currentInsNo);
+  };
+
+  const installmentDisplay = getInstallmentDisplay();
+
   const handleSaveCollection = async () => {
     // if (role !== "Cashier-Collection") return;
 
-    const insDue = Number(editApplication?.ins_due) || 0;
+    const insDue = selectBulk
+      ? editApplication?.reduce((sum, item) => sum + Number(item?.ins_due), 0)
+      : Number(editApplication?.ins_due) || 0;
     const amountPaid = Number(collectionDetails?.amount_paid) || 0;
     const excess = Number(excessAmount) || 0;
 
     const pending = Math.max(insDue - amountPaid, 0);
     const useFromExcess = Math.min(pending, excess);
-
     const finalAmountPaid = amountPaid + useFromExcess;
     const reduceAmount = excess - useFromExcess;
     const finalExcess = collectionDetails?.is_use_excess
@@ -2836,8 +2895,9 @@ const ApplicationForm = ({
             )
           : 0;
 
-          const bulk_excess = is_bulk
-          ? data?.installments?.at(-1)?.excess_amount : 0
+        const bulk_excess = is_bulk
+          ? data?.installments?.at(-1)?.excess_amount
+          : 0;
 
         const lastInstallment = selectedInstallments?.at(-1);
         const bulk_receipt_no = lastInstallment?.receipt_no || data?.receipt_no;
@@ -2852,7 +2912,8 @@ const ApplicationForm = ({
           collect: true,
           roc_no: rocNo.roc_no,
           branch: rocNo.branch,
-
+          isSubstitute: isSubstitute,
+          isSubInsNo: installmentDisplay,
           receipt_no: data?.receipt_no,
           is_partial: Boolean(data?.partial_payment),
 
@@ -4310,8 +4371,6 @@ const ApplicationForm = ({
       });
     }
   };
-  const { min, max } = editApplication?.installment_range || {};
-  const insNo = min === max ? min : [min, max];
 
   const handleCollectionApproval = async () => {
     if (
@@ -5077,7 +5136,6 @@ const ApplicationForm = ({
       is_gst: false,
       is_igst: false,
       substitute_application: false,
-      certain_app_fee: "no",
       is_gst: false,
       chit_id: "",
       email: "",
@@ -8388,7 +8446,11 @@ const ApplicationForm = ({
                     <InputComponent
                       isLabel
                       label={"No Of Ins Paid"}
-                      value={editApplication?.ins_no || insNo || "0"}
+                      value={
+                        isSubstitute
+                          ? installmentDisplay
+                          : editApplication?.ins_no || insNo || "0"
+                      }
                       size={"small"}
                     />
                   </Grid>
@@ -8566,6 +8628,8 @@ const ApplicationForm = ({
                             type: "installment",
                             roc_no: rocNo.roc_no,
                             branch: rocNo.branch,
+                            isSubstitute: isSubstitute,
+                            isSubInsNo: installmentDisplay,
                           })
                         }
                       />
@@ -8577,6 +8641,8 @@ const ApplicationForm = ({
                             type: "installment",
                             roc_no: rocNo.roc_no,
                             branch: rocNo.branch,
+                            isSubstitute: isSubstitute,
+                            isSubInsNo: installmentDisplay,
                           })
                         }
                       />
@@ -8696,13 +8762,7 @@ const ApplicationForm = ({
                     <InputComponent
                       isLabel
                       label={"No Of Ins Dues"}
-                      value={
-                        selectBulk
-                          ? editApplication
-                              ?.map((item) => item?.ins_no)
-                              .join(", ")
-                          : String(editApplication?.ins_no)
-                      }
+                      value={installmentDisplay}
                       size={"small"}
                       disabled
                     />
@@ -8771,23 +8831,24 @@ const ApplicationForm = ({
                       isLabel
                       label="No Of Ins Due"
                       value={
-                        selectBulk
-                          ? Array.isArray(editApplication) &&
-                            editApplication.length > 0
-                            ? editApplication
-                                .map((item) =>
-                                  item.ins_no !== undefined &&
-                                  item.ins_no !== null
-                                    ? item.ins_no
-                                    : "",
-                                )
-                                .join(", ")
-                            : ""
-                          : editApplication &&
-                              editApplication.ins_no !== undefined &&
-                              editApplication.ins_no !== null
-                            ? String(editApplication.ins_no)
-                            : ""
+                        installmentDisplay
+                        // selectBulk
+                        //   ? Array.isArray(editApplication) &&
+                        //     editApplication.length > 0
+                        //     ? editApplication
+                        //         .map((item) =>
+                        //           item.ins_no !== undefined &&
+                        //           item.ins_no !== null
+                        //             ? item.ins_no
+                        //             : "",
+                        //         )
+                        //         .join(", ")
+                        //     : ""
+                        //   : editApplication &&
+                        //       editApplication.ins_no !== undefined &&
+                        //       editApplication.ins_no !== null
+                        //     ? String(editApplication.ins_no)
+                        //     : ""
                       }
                       onChange={handleCollectionChange}
                       size="small"
@@ -9070,7 +9131,6 @@ const ApplicationForm = ({
                       onChange={handleCollectionChange}
                     />
                   </Grid>
-
                   {/* Cashier Name */}
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
@@ -9083,7 +9143,6 @@ const ApplicationForm = ({
                       disabled
                     />
                   </Grid>
-
                   {/* Cashier Comments */}
                   <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                     <TextAreaComponent
@@ -9158,10 +9217,12 @@ const ApplicationForm = ({
                             onClick={() =>
                               onPrint(editApplication, {
                                 type: "partcial_installment",
-                                amount_type:editApplication?.amount_type,
+                                amount_type: editApplication?.amount_type,
                                 roc_no: rocNo.roc_no,
                                 branch: rocNo.branch,
                                 multiple: true,
+                                isSubstitute: isSubstitute,
+                                isSubInsNo: installmentDisplay,
                               })
                             }
                           />
@@ -9175,6 +9236,8 @@ const ApplicationForm = ({
                                 type: "partcial_installment",
                                 roc_no: rocNo.roc_no,
                                 branch: rocNo.branch,
+                                isSubstitute: isSubstitute,
+                                isSubInsNo: installmentDisplay,
                                 // multiple: true,
                               })
                             }
@@ -9184,10 +9247,10 @@ const ApplicationForm = ({
                           text={"Collect"}
                           onClick={handleSaveCollection}
                         />
-                    </div>
-                  )}
+                      </div>
+                    )}
+                  </Box>
                 </Box>
-              </Box>
               )}
               {selected === "payment_paid_detail" && (
                 <Grid container spacing={2} p={3}>

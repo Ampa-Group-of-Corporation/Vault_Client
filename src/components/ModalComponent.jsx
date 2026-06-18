@@ -240,6 +240,7 @@ const ModalComponent = ({
         onCancel={transferForm.handleTransferFormCancel}
         customHeight={customHeight}
         errors={transferForm.errorValidation}
+        onFileChange={transferForm.handleFileChange}
       />
     );
   } else if (selectedProp === "suitRemovalCreation") {
@@ -490,6 +491,7 @@ const ModalComponent = ({
         customHeight={customHeight}
         onChange={chargeForm.handlePaymentChanges}
         onSubmit={chargeForm.handleChargeSubmit}
+        onDelete={chargeForm.handleRemoveCharge}
         onCancel={chargeForm.handleCancel}
         errors={chargeForm.errorValidation}
         selectedData={selectedData}

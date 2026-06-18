@@ -2,6 +2,8 @@ import moment from "moment";
 import Helpers from "../Helpers";
 import instance from "../instance";
 import { getApiBaseUrl } from "../apiConfig";
+import logoImg from "../../components/assets/Images/receipt-logo.png";
+import rupeeImg from "../../components/assets/Images/img1.png";
 
 export const collectionReceiptPDF = async (sampleData, option = {}) => {
   const {
@@ -19,6 +21,8 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
     bulk_cashier_comment,
     is_bulk,
     multiple = false,
+    isSubstitute,
+    isSubInsNo,
   } = option;
 
   const uploadSampleData = is_partial
@@ -36,25 +40,6 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
     return isNaN(n) ? 0 : n;
   };
 
-  // const currentDues =
-  //   amount_type === "monthly_subscription" && type === "installment"
-  //     ? sampleData?.installments?.[0]?.ins_due
-  //     : amount_type === "monthly_subscription" &&
-  //         type === "partcial_installment"
-  //       ? (sampleData?.partial_payment || [])?.reduce(
-  //           (total, item) => total + Number(item?.amount_paid),
-  //           0,
-  //         ) + Number(sampleData?.ins_due)
-  //       : amount_type === "charges" && type === "partcial_installment"
-  //         ? sampleData?.ins_actual_due
-  //         : type === "upload_installment" && !is_partial
-  //           ? uploadSampleData?.ins_due
-  //           : type === "upload_installment" && is_partial
-  //             ? (uploadSampleData?.partial_payment || [])?.reduce(
-  //                 (total, item) => total + safeNum(item?.amount_paid),
-  //                 0,
-  //               ) + safeNum(uploadSampleData?.ins_due)
-  //             : 0;
   const currentDues =
     amount_type === "monthly_subscription" && type === "installment"
       ? Number(sampleData?.installments?.[0]?.ins_due || 0)
@@ -124,16 +109,17 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
           : safeNum(chargeAmt?.total_amt);
 
   const { min, max } = sampleData?.installment_range || {};
-  const insNo =
-    type === "upload_installment" && !is_bulk
+  const insNo = isSubstitute
+    ? isSubInsNo
+    : type === "upload_installment" && !is_bulk
       ? uploadSampleData?.ins_no
       : type === "upload_installment" && is_bulk
         ? bulk_ins_no
         : type === "partcial_installment"
           ? sampleData?.ins_no
           : min === max
-            ? min
-            : [min, max];
+            ? String(min)
+            : `${min} - ${max}`;
 
   const amount = safeNum(
     amount_type === "monthly_subscription"
@@ -219,13 +205,6 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
 
     return m.format("DD-MMM-YYYY").toLowerCase();
   };
-
-  const displayAmount =
-    type === "partcial_installment"
-      ? netAmount
-      : amount_type === "monthly_subscription"
-        ? amount
-        : getcharges;
 
   const placeholders = {
     "{{reciver_name}}":
@@ -368,10 +347,6 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
   };
 
   const getReceiptHTML = () => {
-    const baseUrl = getApiBaseUrl();
-    // File top-ல் add பண்ணுங்க — base64 string
-const LOGO_BASE64 = "data:image/png;base64,iVBORw0KGgo..."; 
-const ICON_BASE64 = "data:image/png;base64,iVBORw0KGgo..."; 
     let html = `
 <!DOCTYPE html>
 <html>
@@ -840,9 +815,7 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
   <div class="header">
     <div class="logo-wrap">
       <div class="logo-circle">
-        <img
-          src="https://livetest.mayavaramchits.co.in/uploads/1780314433860-image (4).png"
-        />
+        <img src="${logoImg}"/>
       </div>
     </div>
     <div class="header-info">
@@ -1064,9 +1037,7 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     <div class="amount-thanks">
       <!-- Laurel wreath SVG around rupee symbol — exact to image -->
       <div class="rupee-wreath">
-      <img style="width:50px;height:50px;"
-        src="https://livetest.mayavaramchits.co.in/uploads/1780314433862-image (3).png"
-       />
+      <img style="width:50px;height:50px;" src="${rupeeImg}"/>
       </div>
       <div>
         <div class="thanks-text">Thank You!</div>

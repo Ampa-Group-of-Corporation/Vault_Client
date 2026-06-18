@@ -237,7 +237,12 @@ export default function Dues() {
   const defaultMerge = [addDefaultDetails, ...allBankDetails];
 
   const uniqueBanks = [
-    ...new Map(defaultMerge?.map((item) => [item.bank_account, item])).values(),
+    ...new Map(
+      (defaultMerge || [])
+        .filter(Boolean)
+        .filter((item) => item?.bank_account)
+        .map((item) => [item.bank_account, item]),
+    ).values(),
   ];
 
   const bankList = uniqueBanks?.map((item, i) => ({
@@ -1073,6 +1078,7 @@ export default function Dues() {
                   selectBulk={selectBulk}
                   // openTransferModal={openTransferModal}
                   getInstallment={installment?.installments}
+                  getSingleApplicant={installment?.application}
                   isWinner={isWinnered ? "Winner" : "Not Winner"}
                   bankingList={bankList}
                   excessAmount={installment?.excess_amount}

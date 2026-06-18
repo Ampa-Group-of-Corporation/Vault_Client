@@ -152,8 +152,12 @@ export function usePaymentForm({
   };
 
   const handleUpdatePayment = async () => {
-    
-    const { withdrawan_date, settlement_status, cheque_issued_by, ...restData } = paymentValue;
+    const {
+      withdrawan_date,
+      settlement_status,
+      cheque_issued_by,
+      ...restData
+    } = paymentValue;
 
     const payload = {
       ...restData,
@@ -361,10 +365,7 @@ export function usePaymentForm({
     handleSubmit = approvePayment;
   } else if (
     !selectedData?.trans_id &&
-    [
-      "Assistant Manager-Payment",
-      "Associates-Payment",
-    ].includes(role)
+    ["Assistant Manager-Payment", "Associates-Payment"].includes(role)
   ) {
     handleSubmit = handleSubmitPayment;
   } else if (

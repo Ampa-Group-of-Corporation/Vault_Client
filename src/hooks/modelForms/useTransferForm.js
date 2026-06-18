@@ -26,6 +26,7 @@ export function useTransferForm({
     duration: "",
     latest_paid_insNo: "",
     transfer_reason: "",
+    transfer_doc: "",
   };
   const [transferQuery, setTransferQuery] = useState(initialtransferDetails);
   const [applicantData, setApplicantData] = useState(null);
@@ -139,7 +140,10 @@ export function useTransferForm({
           return total;
         }, 0);
 
-        const totalCollectedAmount = fullyPaidAmount + partiallyPaidAmount;
+        const totalCollectedAmount = filteredApplication?.last_ins
+          ? Number(filteredApplication?.opening_balance)
+          : fullyPaidAmount + partiallyPaidAmount;
+
         const remainingAmount = Number(chitAmount || 0) - totalCollectedAmount;
 
         const getLatestPaidInstallment = (key) => {
@@ -161,13 +165,23 @@ export function useTransferForm({
         };
 
         const latestPaidInstallment = getLatestPaidInstallment("ins_no");
+        const targetInsNo =
+          filteredApplication?.last_ins &&
+          latestPaidInstallment?.ins_no <= filteredApplication?.last_ins
+            ? filteredApplication?.last_ins
+            : latestPaidInstallment?.ins_no;
+
         const latestPaidIns = filteredApplication?.installment_dues?.find(
           (item) => item.ins_no === 1,
-        )?.ins_due;
+        )?.ins_actual_due;
 
-        const duration =
-          (filteredApplication?.installment_dues?.length || 0) -
-          (filteredApplication?.certain_app_fee === "yes" ? 1 : 0);
+        const duration = filteredApplication?.installment_dues?.length ?? 0;
+
+        const originalDuration =
+          duration > 0
+            ? duration -
+              (filteredApplication?.certain_app_fee === "yes" ? 1 : 0)
+            : 0;
 
         setTransferQuery((prev) => ({
           ...prev,
@@ -175,11 +189,11 @@ export function useTransferForm({
           applicant_id: filteredApplication?.applicant_id,
           lot_no: filteredApplication?.lot_no,
           amount: chitAmount,
-          duration,
+          duration:originalDuration,
           received_amount: totalCollectedAmount,
           remaining_amount: remainingAmount,
           installment_due: latestPaidIns,
-          latest_paid_insNo: latestPaidInstallment?.ins_no,
+          latest_paid_insNo: targetInsNo,
           transfer_reason: prev?.transfer_reason,
           created_by: role,
         }));
@@ -208,17 +222,45 @@ export function useTransferForm({
     }));
   };
 
+  const handleFileChange = (formType, key, file) => {
+    const updateState = (setStateFunction) => {
+      setStateFunction((prevData) => ({
+        ...prevData,
+        [key]: file || null,
+      }));
+    };
+
+    if (formType === "transfer_doc") {
+      updateState(setTransferQuery);
+
+      if (file) {
+        setErrorValidation((prevErrors) => {
+          const updatedErrors = { ...prevErrors };
+          delete updatedErrors[key];
+          return updatedErrors;
+        });
+      }
+    }
+  };
+
   const transferSubmit = async () => {
-    const { isValid, errorValidation } = Helpers.validateAllFields(transferQuery);
+    const { isValid, errorValidation } =
+      Helpers.validateAllFields(transferQuery);
     if (!isValid) {
       setErrorValidation(errorValidation);
       return;
     }
+
+    const finalData = Helpers.createFormData(transferQuery);
+
     try {
       const response = await dispatch(
         createDynamicResource({
           resourceType: "createTransfer",
-          data: transferQuery,
+          data: finalData,
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
         }),
       );
       if (response?.payload?.data?.status === 200) {
@@ -242,7 +284,7 @@ export function useTransferForm({
         ? { transfer_first_approval: true }
         : role === "Senior Manager-Development"
           ? {
-              transfer_final_approval: true
+              transfer_final_approval: true,
             }
           : null),
     };
@@ -322,6 +364,7 @@ export function useTransferForm({
     handleTransferChange,
     handleFormSubmission,
     handleTransferFormCancel,
+    handleFileChange,
     errorValidation,
   };
 }
