@@ -58,7 +58,7 @@ const ModalComponent = ({
   onSubmit,
   rejectSubmit,
   onPrint,
-  onPreview,  
+  onPreview,
   rocNum,
   setShowForm,
   action,
@@ -121,7 +121,7 @@ const ModalComponent = ({
     role,
     update,
     employee,
-    dropDownData
+    dropDownData,
   });
   const mdApprovalForm = useMDApprovalForm({
     onClose,
@@ -275,6 +275,7 @@ const ModalComponent = ({
         role={role}
         customHeight={customHeight}
         selectedData={selectedData}
+        applicantData={dropDownData}
       />
     );
   } else if (selectedProp === "auction_winner_details") {
@@ -343,6 +344,10 @@ const ModalComponent = ({
         role={role}
         bankDetails={bankingList}
         dropDownData={[dropDownData, paymentForm.getLotList]}
+        chequeEntries={paymentForm.chequeEntries}
+        noOfCheques={paymentForm.noOfCheques}
+        handleNoOfChequesChange={paymentForm.handleNoOfChequesChange}
+        handleChequeEntryChange={paymentForm.handleChequeEntryChange}
       />
     );
   } else if (selectedProp === "BRSChargeCreation") {

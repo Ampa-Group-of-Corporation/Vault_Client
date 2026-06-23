@@ -106,9 +106,11 @@ const Future = () => {
   const [auctionInstallmentSummary, setAuctionInstallmentSummary] = useState(
     [],
   );
-
+  const [selectedData, setSelectedData] = useState({});
+  const [isRejectDialogOpen, setIsRejectDialogOpen] = useState(false);
   const [filterMonth, setFilterMonth] = useState(Number);
   const [reason, setReason] = useState("");
+  const [insufficientBid, setInsufficientBid] = useState(0);
   const [spinnerWinner, setSpinnerWinner] = useState({});
   const [rejectConfirmation, setRejectConfirmation] = useState(false);
   const disableInitialData = {
@@ -265,6 +267,17 @@ const Future = () => {
         },
       };
     });
+
+  const openApplicationModel = (e) => {
+    const specialRequestParticipants = auctionInstallmentSummary.filter((row) =>
+      specialAuctionRequests.includes(row.applicant_id),
+    );
+    if (specialRequestParticipants?.[0]?.applicant_id !== e.applicant_id) {
+      return;
+    }
+    setSelectedData(e);
+    setIsRejectDialogOpen(true);
+  };
 
   const auctionsParticipantHeading = [
     {
@@ -1487,19 +1500,6 @@ const Future = () => {
   };
 
   const getrejectedParticipants = async () => {
-    if (
-      role !== "Associates-Auction" &&
-      role !== "Assistant Manager-Auction" &&
-      role !== "General Manager-Auction"
-    ) {
-      Swal.fire({
-        title: "Warning",
-        text: "You are not authorized to rejected the application",
-        icon: "warning",
-        confirmButtonText: "Ok",
-      });
-      return;
-    }
     setLoading(true);
     const { chit_id, auction_no, ins_no } = selectedAuctionPayload;
     try {
@@ -1852,7 +1852,7 @@ const Future = () => {
       auction_no: row.auction_no,
       full_name: row.full_name,
       lot_no: row.lot_no,
-      chit_amount: row.amount,
+      chit_amount: Number(row.amount),
       bid_amount: row.bid_amount || 0,
       comment: "Tender rejected",
       reject_reason: reason,
@@ -1874,6 +1874,44 @@ const Future = () => {
         setRejectConfirmation(false);
         setDisabelBtn((prev) => ({ ...prev, rejection: true }));
         getrejectedParticipants();
+      }
+    } catch (error) {
+      console.log("error while rejected member", error);
+      toast.error("Something went to wrong!");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const rejectSpecialAuctionParticipant = async () => {
+    if (!reason.trim()) {
+      setErrorMessage("Please enter the reason");
+      return;
+    }
+    setLoading(true);
+    const payload = [{
+      applicant_id: selectedData.applicant_id,
+      chit_id: selectedData.chit_id,
+      auction_no: selectedData.auction_no,
+      full_name: selectedData.full_name,
+      lot_no: selectedData.lot_no,
+      chit_amount:Number(selectedData.amount),
+      bid_amount: selectedData.bid_amount || 0,
+      comment: "Tender rejected",
+      reject_reason: reason,
+    }];
+    try {
+      const response = await instance.post(
+        `rejectAuctionParticipant?auction_no=${selectedData?.auction_no}&chit_id=${selectedData?.chit_id}`,
+        {
+          reject_tender: payload,
+        },
+      );
+      if (response.status === 200) {
+        getSelectedAuctionValidation(todayParticipantPayload);
+        toast.success("Special Member Rejected  successfully");
+        setIsRejectDialogOpen(false);
+        getrejectedParticipants()
       }
     } catch (error) {
       console.log("error while rejected member", error);
@@ -2047,6 +2085,7 @@ const Future = () => {
                   heading={allAuctionsHeading}
                   rows={fetchNonRejectedMembers}
                   checkedArray={selectedIds}
+                  selectedData={openApplicationModel}
                   setSelectedRowData={setSelectedRowData}
                   selectedCheckRowData={selectedRowData}
                   checkString={"applicant_id"}
@@ -2058,25 +2097,33 @@ const Future = () => {
                   initialCurrentPage={1}
                   initialRowsPerPage={100}
                   selectedPagination
+                  openModal
                 />
-                {winnerDetails?.length === 0 && (
-                  <Box sx={{ display: "flex", gap: "5px", marginTop: "2rem" }}>
-                    <TouchButton
-                      text={"Reject Member"}
-                      onClick={handleRejectionLen}
-                      disable={disableBtn.rejection}
-                      error
-                    />
-                    {/* {specialAuctionRequests.length > 0 && ( */}
-                    <TouchButton
-                      success
-                      text={"Add to hall"}
-                      onClick={() => addMemberToHall("main")}
-                      disable={disableBtn.addTohallMain}
-                    />
-                    {/* )} */}
-                  </Box>
-                )}
+                {winnerDetails?.length === 0 &&
+                  [
+                    "Associates-Auction",
+                    "Assistant Manager-Auction",
+                    "General Manager-Auction",
+                  ].includes(role) && (
+                    <Box
+                      sx={{ display: "flex", gap: "5px", marginTop: "2rem" }}
+                    >
+                      <TouchButton
+                        text={"Reject Member"}
+                        onClick={handleRejectionLen}
+                        disable={disableBtn.rejection}
+                        error
+                      />
+                      {/* {specialAuctionRequests.length > 0 && ( */}
+                      <TouchButton
+                        success
+                        text={"Add to hall"}
+                        onClick={() => addMemberToHall("main")}
+                        disable={disableBtn.addTohallMain}
+                      />
+                      {/* )} */}
+                    </Box>
+                  )}
               </Box>
             )}
             &nbsp;
@@ -2642,6 +2689,24 @@ const Future = () => {
         name={"reson"}
         setState={setReason}
         onSubmit={rejectAuctionParticipant}
+        error={errorMessage}
+      />
+      <ModalComponent
+        open={isRejectDialogOpen}
+        key={isRejectDialogOpen ? "open" : "closed"}
+        width={450}
+        height={"auto"}
+        padding={"17px"}
+        text={"Are you sure want reject this tender?"}
+        title={"Reject Confirmation"}
+        onClose={() => setIsRejectDialogOpen(false)}
+        selectedProp="confirmation_modal"
+        isInput={true}
+        onChange={handleRejectReason}
+        state={reason}
+        name={"reson"}
+        setState={setReason}
+        onSubmit={rejectSpecialAuctionParticipant}
         error={errorMessage}
       />
       <ModalComponent

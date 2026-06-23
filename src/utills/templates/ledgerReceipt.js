@@ -1437,8 +1437,10 @@ const generateHTMLContent = (chitData) => {
 
       const singleDue      = Number(singleTransactions.ins_due)     || 0;
       const singleDividend = Number(singleTransactions.ins_dividend) || 0;
+      const singlePaid     = Number(singleTransactions.pay_amount)   || 0;
       grandDueTotal      = singleDue;
       grandDividendTotal = singleDividend;
+      grandPaidTotal     = singlePaid;
 
       const visibleAll = validTransactions.filter(t =>
         t.date !== null && t.date !== undefined && t.date !== ""
@@ -1565,7 +1567,7 @@ const generateHTMLContent = (chitData) => {
     <p style="position:absolute;top:686px;left:1012px;white-space:nowrap" class="ft21">SUBSCRIBER</p>
     <p style="position:absolute;top:710px;left:982px;white-space:nowrap" class="ft21">SHARE</p>
     <p style="position:absolute;top:732px;left:975px;white-space:nowrap" class="ft21">AMOUNT</p>
-    <p style="position:absolute;top:790px;left:970px;white-space:nowrap" class="ft22">\${singleTransactions.ins_due || "-"}</p>
+    <p style="position:absolute;top:790px;left:970px;white-space:nowrap" class="ft22">\${singleTransactions.pay_amount || "-"}</p>
     <p style="position:absolute;top:725px;left:1079px;white-space:nowrap" class="ft21">INTEREST</p>
     <p style="position:absolute;top:790px;left:1090px;white-space:nowrap" class="ft22">0</p>
     <p style="position:absolute;top:665px;left:1191px;white-space:nowrap" class="ft21">AMOUNT</p>
@@ -1574,7 +1576,7 @@ const generateHTMLContent = (chitData) => {
     <p style="position:absolute;top:725px;left:1174px;white-space:nowrap" class="ft21">SUBSCRIBER</p>
     <p style="position:absolute;top:790px;left:1180px;white-space:nowrap" class="ft22">\${singleTransactions.prize_amount || "0"}</p>
     <p style="position:absolute;top:705px;left:1306px;white-space:nowrap" class="ft21">TOTAL</p>
-    <p style="position:absolute;top:790px;left:1300px;white-space:nowrap" class="ft22">\${singleTransactions.total ?? '0'}</p>
+    <p style="position:absolute;top:790px;left:1300px;white-space:nowrap" class="ft22">\${singleTransactions.total_amount ?? '0'}</p>
     <p style="position:absolute;top:665px;left:1385px;white-space:nowrap" class="ft21">THE GENERAL</p>
     <p style="position:absolute;top:686px;left:1396px;white-space:nowrap" class="ft21">NUMBER IN</p>
     <p style="position:absolute;top:707px;left:1398px;white-space:nowrap" class="ft21">DAY BOOK</p>
@@ -1644,24 +1646,26 @@ const generateHTMLContent = (chitData) => {
 
           const top      = START_TOP + visibleIndex * ROW_SPACING;
           const ftClass  = "ft20";
-          const due      = Number(txn.ins_due)     || 0;
+          const due      = Number(txn.ins_due) || 0;
+          const paid      = Number(txn.pay_amount) || 0;
           const dividend = Number(txn.ins_dividend) || 0;
 
           grandDueTotal      += due;
+          grandPaidTotal     += paid;
           grandDividendTotal += dividend;
 
-          const txnTotal = txn.total ?? '0';
+          const txnTotal = txn.total_amount ?? '0';
           const receiptDisplay = Array.isArray(txn.receipt_no)
             ? txn.receipt_no.join(", ")
             : (txn.receipt_no || '-');
 
           page.innerHTML += \`
       <p style="position:absolute;top:\${top}px;left:42px;white-space:nowrap"   class="\${ftClass}">\${formatDate(txn.date)}</p>
-      <p style="position:absolute;top:\${top}px;left:145px;white-space:nowrap"  class="\${ftClass}">\${(txn.amount_type || "").toUpperCase() === "SUB" ? txn.ins_no : txn.auction_no ?? "-"}</p>
+      <p style="position:absolute;top:\${top}px;left:145px;white-space:nowrap"  class="\${ftClass}">\${txn.ins_no}</p>
       <div style="position:absolute;top:\${top}px;left:221px;white-space:normal;line-height:18px;margin-top:-15px" class="\${ftClass}">\${txn.amount_type || "-"}</div>      <p style="position:absolute;top:\${top}px;left:390px;white-space:nowrap"  class="\${ftClass}">\${txn.ins_due || '0'}</p>
       <p style="position:absolute;top:\${top}px;left:540px;white-space:nowrap"  class="\${ftClass}">\${txn.ins_dividend || '0'}</p>
       <p style="position:absolute;top:\${top}px;left:680px;white-space:nowrap"  class="\${ftClass}">\${receiptDisplay}</p>
-      <p style="position:absolute;top:\${top}px;left:980px;white-space:nowrap" class="\${ftClass}">\${txn.ins_due || '0'}</p>
+      <p style="position:absolute;top:\${top}px;left:980px;white-space:nowrap" class="\${ftClass}">\${txn.pay_amount || '0'}</p>
       <p style="position:absolute;top:\${top}px;left:1200px;white-space:nowrap" class="\${ftClass}">\${txn.prize_amount || '0'}</p>
       <p style="position:absolute;top:\${top}px;left:1100px;white-space:nowrap" class="\${ftClass}">0</p>
       <p style="position:absolute;top:\${top}px;left:1317px;white-space:nowrap" class="\${ftClass}">\${txnTotal}</p>
@@ -1683,7 +1687,7 @@ const generateHTMLContent = (chitData) => {
   <p style="position:absolute;top:\${footerTop - 18}px;left:1270px;white-space:nowrap;letter-spacing:1px;" class="ft30">- - - - - - - - - - - - -</p>
   <p style="position:absolute;top:\${footerTop}px;left:417px;white-space:nowrap" class="ft31"><b>\${grandDueTotal}</b></p>
   <p style="position:absolute;top:\${footerTop}px;left:540px;white-space:nowrap" class="ft31"><b>\${grandDividendTotal}</b></p>
-  <p style="position:absolute;top:\${footerTop}px;left:1000px;white-space:nowrap" class="ft31"><b>\${grandDueTotal}</b></p>
+  <p style="position:absolute;top:\${footerTop}px;left:1000px;white-space:nowrap" class="ft31"><b>\${grandPaidTotal}</b></p>
   <p style="position:absolute;top:\${footerTop}px;left:1085px;white-space:nowrap" class="ft31"><b>CLOSING BALANCE</b></p>
   <p style="position:absolute;top:\${footerTop}px;left:1316px;white-space:nowrap" class="ft30">\${closingBalance}</p>
   <p style="position:absolute;top:\${footerTop + 18}px;left:360px;white-space:nowrap;letter-spacing:1px;" class="ft30">- - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</p>

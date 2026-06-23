@@ -86,7 +86,7 @@ export function useDividendForm({ onClose, selectedData }) {
       });
       return;
     }
-    const { amount, ...restQuerys } = dividendQuery;
+    const { amount, dividend_doc,  ...restQuerys } = dividendQuery;
     const { isValid, errorValidation } = Helpers.validateAllFields(restQuerys);
     if (!isValid) {
       setErrorValidation(errorValidation);

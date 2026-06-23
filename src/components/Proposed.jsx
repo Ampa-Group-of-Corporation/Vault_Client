@@ -264,8 +264,8 @@ const Proposed = () => {
               </Grid>
               {proposedAlert && (
                 <SweetAlert
-                  title="Proposed Details "
-                  text="Are You Sure"
+                  title="Proposed Group Removal"
+                  text="Are you sure you want to remove this proposed group?"
                   icon="error"
                   showConfirmButton={true}
                   confirmButtonText="Confirm"

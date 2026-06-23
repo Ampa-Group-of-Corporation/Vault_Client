@@ -438,7 +438,8 @@ export default function Dues() {
   ];
   const commonCharges = [
     // ...latestListHead,
-    { id: 2, head: "chit_id" },
+    { id: 1, head: "chit_id" },
+    { id: 2, head: "branch", transform: (e) => e || "-" },
     { id: 3, head: "lot_no" },
     { id: 4, head: "applicant_id" },
     { id: 5, head: "amount_type" },
@@ -673,6 +674,7 @@ export default function Dues() {
     ?.map((item) => ({
       ...item,
       charge_type: "Incidental Charges",
+      branch: item.incidental_charge_value.branch,
     }));
 
   const advocateData = createPayments
@@ -680,6 +682,7 @@ export default function Dues() {
     ?.map((item) => ({
       ...item,
       charge_type: "Property Advocate Charges",
+      branch: item.property_advocate_charge_value.branch,
     }));
 
   const filteredData = (() => {

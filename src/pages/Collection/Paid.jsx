@@ -288,28 +288,13 @@ export default function Paid() {
 
   const commonCharges = [
     ...latestChargeHead,
-    {
-      id: 0,
-      head: "incidental_charge_value",
-      transform: (e) => {
-        return e ? e.receipt_no : "-";
-      },
-      change: () => "Incidental Receipt No",
-    },
-
-    {
-      id: 1,
-      head: "property_advocate_charge_value",
-      transform: (e) => {
-        return e ? e.receipt_no : "-";
-      },
-      change: () => "Property Advocate Receipt No",
-    },
-    { id: 2, head: "chit_id" },
-    { id: 3, head: "lot_no" },
-    { id: 4, head: "applicant_id" },
-    { id: 5, head: "amount_type" },
-    { id: 6, head: "charge_type" },
+    { id: 1, head: "branch", transform: (e) => e || "-" },
+    { id: 2, head: "receipt_no" },
+    { id: 4, head: "chit_id" },
+    { id: 5, head: "lot_no" },
+    { id: 6, head: "applicant_id" },
+    { id: 7, head: "amount_type" },
+    { id: 8, head: "charge_type" },
   ];
   const app_charges_head = [
     ...commonCharges,
@@ -445,10 +430,11 @@ export default function Paid() {
         if (incidental?.is_payment_charge_paid === true) {
           rows.push({
             ...item,
-            receipt_no: item.receipt_no || "-",
+            receipt_no: incidental.receipt_no || "-",
             charge_type: incidental?.charge_type,
             incidental_charge_value: incidental,
             property_advocate_charge_value: null,
+            branch: item?.incidental_charge_value?.branch,
             payment_charge_status:
               item?.incidental_charge_value?.payment_charge_status,
           });
@@ -462,10 +448,11 @@ export default function Paid() {
         if (advocate?.is_payment_charge_paid === true) {
           rows.push({
             ...item,
-            receipt_no: item.receipt_no || "-",
+            receipt_no: advocate.receipt_no || "-",
             charge_type: advocate?.charge_type,
             property_advocate_charge_value: advocate,
             incidental_charge_value: null,
+            branch: item?.property_advocate_charge_value?.branch,
             payment_charge_status:
               item?.property_advocate_charge_value?.payment_charge_status,
           });
