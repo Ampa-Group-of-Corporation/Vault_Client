@@ -19,7 +19,6 @@ const InstallmentDividend = () => {
   const loadingRedux = useSelector((state) => state.resource.loading);
   const [modelCreation, setModelCreation] = useState(false);
   const [selectedRowData, setSelectedRowData] = useState(null);
-  const [applicantDetails, setApplicantDetails] = useState({});
   const gridRef = React.useRef();
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -39,14 +38,16 @@ const InstallmentDividend = () => {
       id: 1,
       head: "ins_no",
     },
-    { id: 2, head: "applicant_id" },
-    { id: 3, head: "chit_id" },
+    { id: 2, head: "full_name" },
+    { id: 3, head: "lot_no" },
+    { id: 4, head: "applicant_id" },
+    { id: 5, head: "chit_id" },
     {
-      id: 4,
+      id: 6,
       head: "ins_dividend",
       change: () => "Dividend",
     },
-    { id: 5, head: "active_status" },
+    { id: 7, head: "active_status" },
   ];
 
   const rowsWithStatus = (getAllDividends?.data || []).map((row) => {
@@ -65,7 +66,6 @@ const InstallmentDividend = () => {
   });
 
   const filteredRows = rowsWithStatus.filter((row) => {
-    console.log(filteredStatus, "filteredStatus");
     let chitMatch = true;
     let statusMatch = true;
 
@@ -93,28 +93,6 @@ const InstallmentDividend = () => {
       );
     }
   }, [dispatch, getAllDividends]);
-
-  const getSingleApplicant = async (applicant_id, chit_id) => {
-    try {
-      const response = await dispatch(
-        fetchDynamicResource({
-          resourceType: `/getOneApplication?applicant_id=${applicant_id}&chit_id=${chit_id}`,
-        }),
-      );
-      const data = Array.isArray(response?.payload?.data)
-        ? response.payload.data
-        : [];
-      if (data) {
-        setApplicantDetails(response.payload.data);
-      }
-    } catch (e) {
-      console.log(e);
-    }
-  };
-
-  useEffect(() => {
-    getSingleApplicant(selectedRowData?.applicant_id, selectedRowData?.chit_id);
-  }, [selectedRowData]);
 
   const handleModalOpen = (e) => {
     setModelCreation(true);
@@ -200,7 +178,6 @@ const InstallmentDividend = () => {
               selectedProp="DividendCreation"
               width={"600px"}
               height={"370px"}
-              dropDownData={applicantDetails}
             />
           </Box>
         </Card>

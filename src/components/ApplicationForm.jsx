@@ -1268,9 +1268,12 @@ const ApplicationForm = ({
           name: `${application.lot_no} (${application.full_name})`,
         }));
 
-      const sortedData = [...applicantOptions]?.sort((a, b) =>
-        a.name.localeCompare(b.name, undefined, { numeric: true }),
-      );
+      const sortedData = applicantOptions?.sort((a, b) => {
+        const numA = Number(a.name.match(/MFC-(\d+)/)?.[1] || 0);
+        const numB = Number(b.name.match(/MFC-(\d+)/)?.[1] || 0);
+
+        return numA - numB;
+      });
 
       // Store per index
       preFiltered[index] = filtered;
@@ -1319,9 +1322,12 @@ const ApplicationForm = ({
         name: `${application.lot_no} (${application.full_name})`,
       }));
 
-    const sortedData = [...applicantOptions]?.sort((a, b) =>
-      a.name.localeCompare(b.name, undefined, { numeric: true }),
-    );
+    const sortedData = applicantOptions?.sort((a, b) => {
+      const numA = Number(a.name.match(/MFC-(\d+)/)?.[1] || 0);
+      const numB = Number(b.name.match(/MFC-(\d+)/)?.[1] || 0);
+
+      return numA - numB;
+    });
 
     setFilteredChitUndertake(sortedData);
 
@@ -3587,9 +3593,12 @@ const ApplicationForm = ({
           name: `${application.lot_no} (${application.full_name})`,
         }));
 
-      const sortedData = [...applicantOptions]?.sort((a, b) =>
-        a.name.localeCompare(b.name, undefined, { numeric: true }),
-      );
+      const sortedData = applicantOptions?.sort((a, b) => {
+        const numA = Number(a.name.match(/MFC-(\d+)/)?.[1] || 0);
+        const numB = Number(b.name.match(/MFC-(\d+)/)?.[1] || 0);
+
+        return numA - numB;
+      });
 
       // setSuretysetData((prev) =>
       //   prev.map((policy, i) =>
@@ -3799,9 +3808,12 @@ const ApplicationForm = ({
               name: `${app.lot_no} (${app.full_name})`,
             }));
 
-          const sortedData = [...applicantOptions]?.sort((a, b) =>
-            a.name.localeCompare(b.name, undefined, { numeric: true }),
-          );
+          const sortedData = applicantOptions?.sort((a, b) => {
+            const numA = Number(a.name.match(/MFC-(\d+)/)?.[1] || 0);
+            const numB = Number(b.name.match(/MFC-(\d+)/)?.[1] || 0);
+
+            return numA - numB;
+          });
 
           // Update per-index filtered data
           setSelectedLot((prev) => ({ ...prev, [index]: value }));
@@ -4036,9 +4048,12 @@ const ApplicationForm = ({
       name: `${application.lot_no} (${application.full_name})`,
     }));
 
-  const sortedData = [...applicantOptions]?.sort((a, b) =>
-    a.name.localeCompare(b.name, undefined, { numeric: true }),
-  );
+  const sortedData = applicantOptions?.sort((a, b) => {
+    const numA = Number(a.name.match(/MFC-(\d+)/)?.[1] || 0);
+    const numB = Number(b.name.match(/MFC-(\d+)/)?.[1] || 0);
+
+    return numA - numB;
+  });
 
   const loadMoreItems = () => {
     if (isFetching || loading || itemsToShow >= cachedData?.length) return;
@@ -8931,7 +8946,7 @@ const ApplicationForm = ({
                       <DropDown
                         label="Charge Type"
                         isLabel
-                        data={local.chargeTypes.slice(0, 3)}
+                        data={local.chargeTypes.slice(0, 2)}
                         name="charge_type"
                         value={collectState.dropdownValue || ""}
                         onChange={handleCollectionChange}
@@ -9246,9 +9261,7 @@ const ApplicationForm = ({
                   </Box>
                 </Grid>
               )}
-              {[...local.collection, ...local.individual].includes(
-                role,
-              ) && (
+              {[...local.collection, ...local.individual].includes(role) && (
                 <Box
                   sx={{
                     width: "100%",
@@ -11476,7 +11489,7 @@ const ApplicationForm = ({
                           name={"remaining_duration"}
                           value={Number(finalPaymentSurety?.remaining_duration)}
                           onChange={handleFinalSurety}
-                          disabled
+                          // disabled
                         />
                       </Grid>
                       <Grid
@@ -13727,7 +13740,7 @@ const ApplicationForm = ({
                             )?.remaining_duration || "0"
                           }
                           onChange={handleChangeFinalSurety}
-                          disabled
+                          // disabled
                         />
                       </Grid>
                       <Grid

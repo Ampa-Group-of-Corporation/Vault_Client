@@ -20,7 +20,6 @@ const DividendModalForm = ({
   errors,
   onFileChange,
   applications,
-  applicantData,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -42,7 +41,6 @@ const DividendModalForm = ({
     return null;
   };
   const buttonText = getButtonText();
-
   return (
     <>
       <Box
@@ -65,16 +63,6 @@ const DividendModalForm = ({
               name={"chit_id"}
               size={"small"}
               value={values?.chit_id || selectedData?.chit_id}
-              disabled
-            />
-          </Grid>
-          <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-            <InputComponent
-              label={"Full Name"}
-              isLabel
-              name={"full_name"}
-              size={"small"}
-              value={`${applicantData?.full_name} - (${applicantData?.lot_no})` ?? "-"}
               disabled
             />
           </Grid>

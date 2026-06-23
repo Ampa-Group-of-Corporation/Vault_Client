@@ -275,7 +275,6 @@ const ModalComponent = ({
         role={role}
         customHeight={customHeight}
         selectedData={selectedData}
-        applicantData={dropDownData}
       />
     );
   } else if (selectedProp === "auction_winner_details") {

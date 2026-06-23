@@ -1453,7 +1453,7 @@ const generateHTMLContent = (chitData) => {
         return true;
       });
       const lastVisible    = visibleFiltered[visibleFiltered.length - 1];
-      const closingBalance = Number(lastVisible?.total) || 0;
+      const closingBalance = Number(lastVisible?.total_amount) || 0;
 
       function createPage1() {
         const page = document.createElement("div");
