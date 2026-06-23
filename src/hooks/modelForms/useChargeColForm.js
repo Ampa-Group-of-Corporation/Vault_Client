@@ -7,6 +7,7 @@ import { useState } from "react";
 import Helpers from "../../utills/Helpers";
 import { useLocation } from "react-router-dom";
 import Swal from "sweetalert2";
+import moment from "moment";
 
 export function useChargeColForm({
   onClose,
@@ -131,7 +132,7 @@ export function useChargeColForm({
           ? suitTotal || 0
           : normalTotal || 0,
       mode_of_payment: collectionValues?.mode_of_payment,
-      charge_paid_date: collectionValues?.charge_paid_date,
+      charge_paid_date: moment(collectionValues?.charge_paid_date).format("DD-MM-YYYY"),
       ...(["NEFT", "Client Transfer", "Cheque"].includes(
         collectionValues?.mode_of_payment,
       ) && {
@@ -139,7 +140,8 @@ export function useChargeColForm({
           deposit_bank: collectionValues.payment_type.deposit_bank,
           "cheque-trans_no": collectionValues.payment_type["cheque-trans_no"],
           "cheque-trans_date":
-            collectionValues.payment_type["cheque-trans_date"],
+            // collectionValues.payment_type["cheque-trans_date"],
+            moment(collectionValues.payment_type["cheque-trans_date"]).format("DD-MM-YYYY"),
           ...(collectionValues.mode_of_payment === "Cheque" && {
             source_bank: collectionValues.payment_type.source_bank,
           }),
