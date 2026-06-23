@@ -70,7 +70,6 @@ export function useSuitRemovalForm({
           application.app_final_approval === true &&
           application.is_auction_winner === false,
       );
-
       const applicantOptions = filteredApplications?.map(
         (application, index) => ({
           id: index,
@@ -120,23 +119,27 @@ export function useSuitRemovalForm({
 
       if (filteredApplication) {
         const chitAmount = Helpers.convertValue(filteredApplication.chit_id);
-        const receivedAmount = filteredApplication?.installment_dues?.reduce(
-          (sum, item) =>
-            item.ins_paid === "paid" ? sum + (Number(item.ins_due) || 0) : sum,
-          0,
-        );
+        const receivedAmount = filteredApplication?.last_ins
+          ? Number(filteredApplication?.opening_balance)
+          : filteredApplication?.installment_dues?.reduce(
+              (sum, item) =>
+                item.ins_paid === "paid"
+                  ? sum + (Number(item.ins_due) || 0)
+                  : sum,
+              0,
+            );
 
-        const remainingAmount = filteredApplication?.installment_dues?.reduce(
-          (sum, item) =>
-            item.ins_paid === "unpaid"
-              ? sum + (Number(item.ins_due) || 0)
-              : sum,
-          0,
-        );
+        const duration = filteredApplication?.installment_dues?.length ?? 0;
 
-        const duration =
-          (filteredApplication?.installment_dues?.length || 0) -
-          (filteredApplication?.certain_app_fee === "yes" ? 1 : 0);
+        const originalDuration =
+          duration > 0
+            ? duration -
+              (filteredApplication?.certain_app_fee === "yes" ? 1 : 0)
+            : 0;
+
+        const singleActualDue = filteredApplication?.installment_dues?.find(
+          (item) => item.ins_no == 1,
+        )?.ins_actual_due;
 
         const latestPaidIns =
           filteredApplication?.installment_dues
@@ -152,10 +155,17 @@ export function useSuitRemovalForm({
             })
             ?.sort((a, b) => b.ins_no - a.ins_no)
             ?.shift() || 0;
-
+            
         const installment_num =
           latestPaidIns == 0 ? latestPaidIns : latestPaidIns.ins_no;
 
+        const remainingInstallments =
+          filteredApplication?.last_ins &&
+          installment_num <= filteredApplication?.last_ins
+            ? originalDuration - filteredApplication.last_ins
+            : originalDuration - installment_num;
+
+        const remainingAmount = remainingInstallments * singleActualDue;
         // ========== PENALTY CALCULATIONS ==========
 
         // 1. Penalty Amount = 1% of Chit Amount
@@ -167,30 +177,28 @@ export function useSuitRemovalForm({
         // 3. Penalty Charges = Penalty Amount + GST Penalty
         const penaltyCharges = penaltyAmount + gstPenalty;
 
-        const isSubscribtionFees =
-          filteredApplication?.installment_dues?.find(
-            (item) => item.ins_no === 0,
-          )?.ins_due || 0;
-
         // 4. Settlement Amount = Received Amount - Penalty Charges
-        const settlementAmount =
-          receivedAmount - penaltyCharges - isSubscribtionFees;
+        const settlementAmount = receivedAmount - penaltyCharges;
 
         setRemovalQuery((prev) => ({
           ...prev,
           full_name: value,
           lot_no: filteredApplication.lot_no,
           amount: chitAmount,
-          received_amount: receivedAmount,
+          received_amount: Number(receivedAmount),
           remaining_amount: remainingAmount,
-          duration: duration,
+          duration: originalDuration,
           applicant_id: filteredApplication.applicant_id,
-          latest_paid_insNo: installment_num,
+          latest_paid_insNo:
+            filteredApplication?.last_ins &&
+            installment_num <= filteredApplication?.last_ins
+              ? filteredApplication?.last_ins
+              : installment_num,
           penalty_amount: penaltyAmount,
           gst_penalty: gstPenalty,
           penalty_charges: penaltyCharges,
           final_amount_to_pay: settlementAmount,
-          remaining_duration: filteredApplication?.remaining_duration,
+          remaining_duration: remainingInstallments,
         }));
       }
     }
@@ -217,13 +225,12 @@ export function useSuitRemovalForm({
     }
   };
   const handleRemovalSubmit = async () => {
-    const { isValid, errorValidation } = Helpers.validateAllFields(removalQuery);
+    const { isValid, errorValidation } =
+      Helpers.validateAllFields(removalQuery);
     if (!isValid) {
       setErrorValidation(errorValidation);
-      console.log(errorValidation, "errovlidation");
       return;
     }
-
     const finalData = Helpers.createFormData(removalQuery);
     try {
       const response = await dispatch(

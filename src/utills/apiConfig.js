@@ -7,7 +7,7 @@ export function getApiBaseUrl() {
   if (savedUrl) {
     return savedUrl;
   }
-  return "http://192.168.1.16:8090";
+  return "http://192.168.1.11:8090";
   // return "https://livetest.mayavaramchits.co.in/api";
 }
 

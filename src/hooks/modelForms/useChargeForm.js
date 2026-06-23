@@ -2,10 +2,13 @@ import { useDispatch } from "react-redux";
 import {
   createDynamicResource,
   fetchDynamicResource,
+  updateDynamicResource,
 } from "../../redux/resourceSlice";
 import { useState } from "react";
 import Helpers from "../../utills/Helpers";
 import moment from "moment";
+import Swal from "sweetalert2";
+import Cookies from "universal-cookie";
 
 export function useChargeForm({ applications, onClose, selectedData }) {
   const initialPaymentDetails = {
@@ -41,6 +44,8 @@ export function useChargeForm({ applications, onClose, selectedData }) {
   const [lotList, setLotList] = useState([]);
   const [errorValidation, setErrorValidation] = useState({});
   const dispatch = useDispatch();
+  const cookies = new Cookies();
+  const role = cookies.get("emp_role");
 
   const resetForm = () => {
     setpaymentValue(initialPaymentDetails);
@@ -131,6 +136,22 @@ export function useChargeForm({ applications, onClose, selectedData }) {
   const applicantId = selectedApplication?.applicant_id;
 
   const handleChargeSubmit = async () => {
+    if (
+      role !== "Assistant Manager-Payment" &&
+      role !== "General Manager-Payment" &&
+      role !== "Cashier-Collection" &&
+      role !== "Branch Manager-Collection" &&
+      role !== "Senior Manager-Individual" &&
+      role !== "General Manager-Individual"
+    ) {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to add charges",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     const isIndividualCharge =
       paymentValue.charge_type === "Notice Charge" ||
       paymentValue.charge_type === "Suit Charge";
@@ -229,6 +250,29 @@ export function useChargeForm({ applications, onClose, selectedData }) {
     }
   };
 
+  const handleRemoveCharge = async (id, type) => {
+    const payload = {
+      applicant_id: id,
+      charge_type: type === "Incidental Charges" ? "IC" : "PV",
+    };
+    try {
+      const response = await dispatch(
+        updateDynamicResource({
+          resourceType: "deletePaymentCharge",
+          data: payload,
+        }),
+      );
+      if (response.payload.data.status === 200) {
+        onClose();
+        await dispatch(
+          fetchDynamicResource({ resourceType: "getAllPaymentCharges" }),
+        );
+      }
+    } catch (e) {
+      console.log(e);
+    }
+  };
+
   const handleCancel = () => {
     resetForm();
     onClose();
@@ -242,5 +286,6 @@ export function useChargeForm({ applications, onClose, selectedData }) {
     handleCancel,
     errorValidation,
     resetForm,
+    handleRemoveCharge,
   };
 }

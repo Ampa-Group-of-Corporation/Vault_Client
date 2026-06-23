@@ -9,8 +9,8 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 
 const bankList = [
-  { id: 1, name: "City Union Bank Ltd" },
-  { id: 2, name: "The Karur Vysya  Bank Ltd" },
+  { id: 1, name: "City Union Bank" },
+  { id: 2, name: "The Karur Vysya Bank" },
   { id: 3, name: "DBS" },
   { id: 4, name: "Axis Bank" },
   { id: 5, name: "State Bank Of India" },
@@ -117,7 +117,6 @@ const BranchDetailView = ({
                       width: "375px",
                       paddingLeft: 1.5,
                     }}
-                    number
                   />
                   {item.data_fill && (
                     <div

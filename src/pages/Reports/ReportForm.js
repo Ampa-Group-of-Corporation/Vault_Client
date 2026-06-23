@@ -76,6 +76,7 @@ const ReportForm = ({ modules }) => {
 
   const [formData, setFormData] = useState(initialFormState);
   const [loading, setLoading] = useState(false);
+  const [previewLoading, setPreviewLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [filteredChitIds, setFilteredChitIds] = useState("");
@@ -341,7 +342,7 @@ const ReportForm = ({ modules }) => {
           position: "top-center",
         });
         setLoading(false);
-        setFormData(initialFormState);
+        // setFormData(initialFormState);
         setFilteredChitIds("");
         setError("");
         setSuccess("");
@@ -357,7 +358,7 @@ const ReportForm = ({ modules }) => {
   };
 
   const handlePreview = async () => {
-    setLoading(true);
+    setPreviewLoading(true);
     try {
       const validation = ReportAPI.validateFormData(
         subModules,
@@ -378,24 +379,19 @@ const ReportForm = ({ modules }) => {
       );
 
       if (result?.success && result?.data) {
-        // ✅ PDF blob — directly iframe src-ல் போடு (toolbar வரும்)
         if (result.data.type === "pdf" && result.data.blob) {
           if (previewBlobUrl) URL.revokeObjectURL(previewBlobUrl);
           const url = URL.createObjectURL(result.data.blob);
           setPreviewBlobUrl(url);
           setPreviewHtml("");
           setShowPreview(true);
-        }
-
-        // ✅ HTML string — PDF blob-ஆக convert பண்ணு (toolbar வரும்)
-        else if (result.data.type === "html" && result.data.html) {
-          // HTML → PDF blob convert
+        } else if (result.data.type === "html" && result.data.html) {
           const htmlBlob = new Blob([result.data.html], { type: "text/html" });
           const htmlUrl = URL.createObjectURL(htmlBlob);
 
           if (previewBlobUrl) URL.revokeObjectURL(previewBlobUrl);
           setPreviewBlobUrl(htmlUrl);
-          setPreviewHtml(""); // ← srcdoc வேண்டாம்
+          setPreviewHtml("");
           setShowPreview(true);
         } else {
           toast.error("Preview failed: unknown data format", {
@@ -411,7 +407,7 @@ const ReportForm = ({ modules }) => {
       console.error("Preview error:", err);
       toast.error(`Preview failed: ${err.message}`, { position: "top-center" });
     } finally {
-      setLoading(false);
+      setPreviewLoading(false);
     }
   };
 
@@ -1299,9 +1295,9 @@ const ReportForm = ({ modules }) => {
             />
             <TouchButton
               success
-              text={loading ? "Preview..." : "Preview"}
+              text={previewLoading ? "Preview..." : "Preview"}
               onClick={handlePreview}
-              disabled={loading}
+              disabled={previewLoading}
             />
           </div>
         </div>

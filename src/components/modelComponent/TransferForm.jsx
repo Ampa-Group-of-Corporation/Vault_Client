@@ -1,11 +1,13 @@
-import { Box, Grid } from "@mui/material";
+import { Box, Grid, Dialog, DialogContent } from "@mui/material";
 import DropDown from "../DropDown";
 import InputComponent from "../InputComponent";
 import TouchButton from "../Buttons/TouchButton";
 import Helpers from "../../utills/Helpers";
 import TextAreaComponent from "../TextAreaComponent";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import DateComponent from "../DateComponent";
+import FileUpload from "../FileUpload";
+import FilePreview from "../FilePreviewService";
 
 const TransforForm = ({
   values,
@@ -18,8 +20,18 @@ const TransforForm = ({
   onCancel,
   applicantData,
   errors,
+  onFileChange,
 }) => {
+  const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef();
+
+  const handlePreview = () => {
+    setIsOpen(true);
+  };
+
+  const closeModal = () => {
+    setIsOpen(false);
+  };
 
   const getButtonText = () => {
     const isDevRole = [
@@ -199,6 +211,76 @@ const TransforForm = ({
               </Grid>
             </Grid>
           </Grid>
+          {selectedData?.transfer_doc && (
+            <>
+              <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    flexDirection: { xs: "column", sm: "row" },
+                    alignItems: { xs: "stretch", sm: "flex-end" },
+                    gap: 2,
+                  }}
+                >
+                  <InputComponent
+                    isLabel
+                    label="Transfer Document"
+                    value={selectedData?.transfer_doc || ""}
+                    size="small"
+                    disabled
+                    style={{
+                      flexGrow: 1,
+                      width: { xs: "100%", sm: "30rem" },
+                      maxWidth: "30rem",
+                    }}
+                  />
+                  <TouchButton
+                    text="Preview"
+                    onClick={handlePreview}
+                    sx={{ width: { xs: "100%", sm: "auto" } }}
+                  />
+                </Box>
+              </Grid>
+              {isOpen && (
+                <Dialog
+                  open={isOpen}
+                  onClose={closeModal}
+                  maxWidth="xl"
+                  fullWidth
+                  PaperProps={{
+                    sx: {
+                      height: "95vh",
+                      width: "70vw",
+                      maxHeight: "95vh",
+                      overflow: "hidden",
+                    },
+                  }}
+                >
+                  <DialogContent sx={{ p: 0, height: "100%" }}>
+                    {selectedData?.transfer_doc?.map((file, index) => (
+                      <FilePreview
+                        key={index}
+                        fileUrl={file}
+                        title="Preview"
+                        onClose={closeModal}
+                      />
+                    ))}
+                  </DialogContent>
+                </Dialog>
+              )}
+            </>
+          )}
+          {!selectedData?.transfer_doc && (
+            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+              <FileUpload
+                labels={["Transfer Document"]}
+                data={values.transfer_doc}
+                onFileChange={onFileChange}
+                formType={"transfer_doc"}
+                errorText={errors.transfer_doc}
+              />
+            </Grid>
+          )}
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
             <TextAreaComponent
               name={"transfer_reason"}

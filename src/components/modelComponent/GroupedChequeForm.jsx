@@ -1,4 +1,4 @@
-import { Box, Grid } from "@mui/material";
+import { Box, Grid, Dialog, DialogContent } from "@mui/material";
 import React, { useState } from "react";
 import DropDown from "../DropDown";
 import InputComponent from "../InputComponent";
@@ -124,46 +124,34 @@ function GroupedChequeForm({
                     }}
                   />
                   <TouchButton
-                    text="View"
+                    text="Preview"
                     onClick={handlePreview}
                     sx={{ width: { xs: "100%", sm: "auto" } }}
                   />
                 </Box>
               </Grid>
               {isOpen && (
-                <div
-                  style={{
-                    position: "fixed",
-                    top: 0,
-                    left: 0,
-                    width: "100%",
-                    height: "90vh",
-                    background: "rgba(0, 0, 0, 0.6)",
-                    WebkitBackdropFilter: "blur(1px)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    zIndex: 1000,
-                  }}
-                  onClick={closeModal}
-                >
-                  <div
-                    style={{
-                      width: "60vw",
-                      height: "90vh",
-                      borderRadius: "8px",
+                <Dialog
+                  open={isOpen}
+                  onClose={closeModal}
+                  maxWidth="xl"
+                  fullWidth
+                  PaperProps={{
+                    sx: {
+                      height: "95vh",
+                      width: "70vw",
+                      maxHeight: "95vh",
                       overflow: "hidden",
-                      position: "relative",
-                    }}
-                    onClick={(e) => e.stopPropagation()}
-                  >
+                    },
+                  }}
+                >
+                  <DialogContent sx={{ p: 0, height: "100%" }}>
                     <FilePreview
                       fileUrl={selectedData?.document_file}
-                      title="Preview"
                       onClose={closeModal}
                     />
-                  </div>
-                </div>
+                  </DialogContent>
+                </Dialog>
               )}
             </>
           )}

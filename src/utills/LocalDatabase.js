@@ -62,6 +62,7 @@ const installmentDues = [
     },
   },
   { id: 4, head: "ins_due" },
+  { id: 5, head: "opening_balance" },
   {
     id: 6,
     head: "ins_status",
@@ -333,7 +334,12 @@ const development = [
   "Associates-Development",
 ];
 
-const individual = ["Senior Manager-Individual", "General Manager-Individual"];
+const individual = [
+  "Senior Manager-Individual",
+  "General Manager-Individual",
+  "Assistant Manager-Individual",
+  "Associates-Individual",
+];
 const collection = ["Branch Manager-Collection", "Cashier-Collection"];
 
 const auction = [

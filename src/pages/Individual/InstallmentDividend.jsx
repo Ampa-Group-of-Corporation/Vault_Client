@@ -19,6 +19,7 @@ const InstallmentDividend = () => {
   const loadingRedux = useSelector((state) => state.resource.loading);
   const [modelCreation, setModelCreation] = useState(false);
   const [selectedRowData, setSelectedRowData] = useState(null);
+  const [applicantDetails, setApplicantDetails] = useState({});
   const gridRef = React.useRef();
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -93,6 +94,28 @@ const InstallmentDividend = () => {
     }
   }, [dispatch, getAllDividends]);
 
+  const getSingleApplicant = async (applicant_id, chit_id) => {
+    try {
+      const response = await dispatch(
+        fetchDynamicResource({
+          resourceType: `/getOneApplication?applicant_id=${applicant_id}&chit_id=${chit_id}`,
+        }),
+      );
+      const data = Array.isArray(response?.payload?.data)
+        ? response.payload.data
+        : [];
+      if (data) {
+        setApplicantDetails(response.payload.data);
+      }
+    } catch (e) {
+      console.log(e);
+    }
+  };
+
+  useEffect(() => {
+    getSingleApplicant(selectedRowData?.applicant_id, selectedRowData?.chit_id);
+  }, [selectedRowData]);
+
   const handleModalOpen = (e) => {
     setModelCreation(true);
     setSelectedRowData(e);
@@ -111,77 +134,78 @@ const InstallmentDividend = () => {
     setFilteredChitIds("");
   };
 
-  console.log(selectedRowData, "selectedRowData");
-
   return (
-    <div className="scroll-to-top" ref={gridRef}>
-      <Card sx={{ background: background_color }}>
-        <Box sx={{ display: "flex", marginTop: 1, marginLeft: 1 }}>
-          <Button
-            variant="outlined"
-            startIcon={<IoIosArrowBack />}
-            sx={{
-              borderColor: "white",
-              color: "white",
-              "&:hover": {
+    <>
+      <div className="scroll-to-top" ref={gridRef}>
+        <Card sx={{ background: background_color }}>
+          <Box sx={{ display: "flex", marginTop: 1, marginLeft: 1 }}>
+            <Button
+              variant="outlined"
+              startIcon={<IoIosArrowBack />}
+              sx={{
                 borderColor: "white",
-              },
-            }}
-            onClick={handleBack}
-          >
-            Back
-          </Button>
-        </Box>
-        <Box>
-          <Grid container spacing={2} p={1} mt={1}>
-            <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-              <DropDown
-                isLabel
-                label={"Chit Id"}
-                isSearch
-                data={getallChits}
-                value={filteredChitIds}
-                onChange={(e) => setFilteredChitIds(e.target.value)}
+                color: "white",
+                "&:hover": {
+                  borderColor: "white",
+                },
+              }}
+              onClick={handleBack}
+            >
+              Back
+            </Button>
+          </Box>
+          <Box>
+            <Grid container spacing={2} p={1} mt={1}>
+              <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                <DropDown
+                  isLabel
+                  label={"Chit Id"}
+                  isSearch
+                  data={getallChits}
+                  value={filteredChitIds}
+                  onChange={(e) => setFilteredChitIds(e.target.value)}
+                />
+              </Grid>
+              <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                <DropDown
+                  isLabel
+                  label={"Dividend Status"}
+                  data={status}
+                  value={filteredStatus}
+                  onChange={(e) => setFilteredStatus(e.target.value)}
+                />
+              </Grid>
+              <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
+                <Box sx={{ display: "flex", marginTop: 3.3 }}>
+                  <TouchButton error text={"Reset"} onClick={handleReset} />
+                </Box>
+              </Grid>
+            </Grid>
+            <Box p={1}>
+              <TableComponent
+                heading={heading}
+                sort={"desc"}
+                rows={filteredRows}
+                loading={loadingRedux}
+                selectedData={(e) => handleModalOpen(e)}
+                openModal
               />
-            </Grid>
-            <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-              <DropDown
-                isLabel
-                label={"Dividend Status"}
-                data={status}
-                value={filteredStatus}
-                onChange={(e) => setFilteredStatus(e.target.value)}
-              />
-            </Grid>
-            <Grid item xl={3} lg={3} md={3} sm={12} xs={12}>
-              <Box sx={{ display: "flex", marginTop: 3.3 }}>
-                <TouchButton error text={"Reset"} onClick={handleReset} />
-              </Box>
-            </Grid>
-          </Grid>
-          <Box p={1}>
-            <TableComponent
-              heading={heading}
-              sort={"desc"}
-              rows={filteredRows}
-              loading={loadingRedux}
-              selectedData={(e) => handleModalOpen(e)}
-              openModal
+            </Box>
+            <ModalComponent
+              title={"Dividend Creation"}
+              key={modelCreation ? "open" : "closed"}
+              open={modelCreation}
+              onClose={handleonCloseModal}
+              selectedData={selectedRowData}
+              selectedProp="DividendCreation"
+              width={"600px"}
+              height={"370px"}
+              dropDownData={applicantDetails}
             />
           </Box>
-          <ModalComponent
-            title={"Dividend Creation"}
-            key={modelCreation ? "open" : "closed"}
-            open={modelCreation}
-            onClose={handleonCloseModal}
-            selectedData={selectedRowData}
-            selectedProp="DividendCreation"
-            width={"600px"}
-            height={"370px"}
-          />
-        </Box>
-      </Card>
-    </div>
+        </Card>
+      </div>
+    </>
   );
 };
 

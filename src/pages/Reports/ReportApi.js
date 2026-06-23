@@ -2041,10 +2041,10 @@ class ReportAPI {
               ...last,
               ins_no:
                 sorted.length > 1
-                  ? `${first.ins_no}-${last.ins_no}` // ✅ 1-9 format
+                  ? `${first.ins_no}-${last.ins_no}`
                   : `${last.ins_no}`,
               date: maxInsNoRow.date, // ✅
-              ins_due: last.total || last.ins_due, // ✅ last row total
+              ins_due: last.total || last.ins_due,
               total: last.total || last.ins_due,
             });
           } else {
@@ -2053,9 +2053,9 @@ class ReportAPI {
               ...last,
               ins_no:
                 sorted.length > 1
-                  ? `${first.ins_no}-${last.ins_no}` // ✅ 1-9 format
+                  ? `${first.ins_no}-${last.ins_no}`
                   : `${last.ins_no}`,
-              ins_due: last.total || last.ins_due, // ✅ last row total
+              ins_due: last.total || last.ins_due,
               total: last.total || last.ins_due,
             });
           }
@@ -2068,39 +2068,47 @@ class ReportAPI {
         ? transformByReceipt(updatedEntrySection)
         : updatedEntrySection;
 
-      let getSubData = updatedEntrySection
-        ?.filter(
-          (data) =>
-            data.amount_type == "SUB" &&
-            data.ins_no !== 0 &&
-            data.ins_paid == "paid",
-        )
-        .sort((a, b) => a.ins_no - b.ins_no);
-      let getDivData = json.Entry_section?.filter(
-        (data) => data.amount_type == "DIV" && data.auction_no !== 0,
-      );
-      let getPrizeData = json.Entry_section?.filter(
-        (data) => data.amount_type == "PRIZE AMOUNT PAID (MC to FD)",
-      );
+      // let getSubData = updatedEntrySection
+      //   ?.filter(
+      //     (data) =>
+      //       data.amount_type == "SUB" &&
+      //       data.ins_no != 0
+      //       //  &&
+      //       // data.ins_paid == "paid",
+      //   )
+      //   .sort((a, b) => a.ins_no - b.ins_no);
+      // let getDivData = json.Entry_section?.filter(
+      //   (data) => data.amount_type == "DIV" && data.ins_no != 0,
+      // );
+      // let getPrizeData = json.Entry_section?.filter(
+      //   (data) => data.amount_type == "PRIZE AMOUNT PAID (MC to FD)",
+      // );
 
-      let formatData = [];
-      getSubData?.forEach((insData) => {
-        let checkDivIns = getDivData?.filter(
-          (data) => data.auction_no == insData.ins_no,
-        );
-        let checkPrizeData = getPrizeData?.filter(
-          (data) => data.auction_no == insData.ins_no,
-        );
-        formatData.push(insData);
-        if (checkDivIns?.length !== 0) {
-          formatData.push(checkDivIns[0]);
-        }
-        if (checkPrizeData?.length !== 0) {
-          formatData.push(checkPrizeData[0]);
-        }
-      });
+      // let getOpeningBal = json.Entry_section?.filter(
+      //   (data) => data.amount_type == "OPENING BALANCE",
+      // );
 
-      json.Entry_section = formatData.map((txn) => ({
+      // let formatData = [];
+      // if (getOpeningBal?.length > 0) {
+      //   formatData.push(getOpeningBal[0]);
+      // }
+      // getSubData?.forEach((insData) => {
+      //   let checkPrizeData = getPrizeData?.filter(
+      //     (data) => data.auction_no == insData.ins_no,
+      //   );
+      //   let checkDivIns = getDivData?.filter(
+      //     (data) => data.auction_no == insData.ins_no,
+      //   );
+      //   formatData.push(insData);
+      //   if (checkPrizeData?.length !== 0) {
+      //     formatData.push(checkPrizeData[0]);
+      //   }
+      //   if (checkDivIns?.length !== 0) {
+      //     formatData.push(checkDivIns[0]);
+      //   }
+      // });
+
+      json.Entry_section = updatedEntrySection.map((txn) => ({
         ...txn,
         amount_type: (txn.amount_type || "")
           .replace(
@@ -2110,19 +2118,34 @@ class ReportAPI {
           .replace(/PRIZE AMOUNT PAID/gi, "PRIZE AMOUNT <br/> PAID"),
       }));
 
-      const sortedData = [...formatData].sort(
-        (a, b) => new Date(a.date) - new Date(b.date),
-      );
-
-      json.Entry_section = (sortedData || []).map((txn) => ({
+      json.Entry_section = updatedEntrySection.map((txn) => ({
         ...txn,
-        amount_type: (txn.amount_type || "")
-          .replace(
-            /PRIZE AMOUNT PAID \(MC to FD\)/gi,
-            "PRIZE AMOUNT<br>PAID<br>(MC to FD)",
-          )
-          .replace(/PRIZE AMOUNT PAID/gi, "PRIZE AMOUNT<br>PAID"),
+        amount_type: (txn.amount_type || "").replace(
+          /OPENING BALANCE/gi,
+          "OPENING <br/> BALANCE",
+        ),
       }));
+
+      // const sortedData = [...formatData].sort(
+      //   (a, b) => new Date(a.ins_no) - new Date(b.ins_no),
+      // );
+
+      // json.Entry_section = (formatData || []).map((txn) => ({
+      //   ...txn,
+      //   amount_type: (txn?.amount_type || "")
+      //     .replace(
+      //       /PRIZE AMOUNT PAID \(MC to FD\)/gi,
+      //       "PRIZE AMOUNT<br>PAID<br>(MC to FD)",
+      //     )
+      //     .replace(/PRIZE AMOUNT PAID/gi, "PRIZE AMOUNT<br>PAID"),
+      // }));
+      // json.Entry_section = (formatData || []).map((txn) => ({
+      //   ...txn,
+      //   amount_type: (txn.amount_type || "").replace(
+      //     /OPENING BALANCE/gi,
+      //     "OPENING <br/> BALANCE",
+      //   ),
+      // }));
 
       // ================= PDF EXPORT =================
       if (exportType === "PDF") {
@@ -2130,7 +2153,7 @@ class ReportAPI {
 
         try {
           const result = await ledgerReceiptPDF(json, {
-            ...formData,
+            ...json.Entry_section,
             returnBlob: returnBlob,
           });
 
@@ -2197,90 +2220,91 @@ class ReportAPI {
       const json = await response.json();
 
       if (exportType === "PDF") {
-  const html = generateAuctionPerformance(json.data, formData);
+        const html = generateAuctionPerformance(json.data, formData);
 
-  // ── Load libraries ─────────────────────────────────────────
-  const loadScript = (src) => {
-    return new Promise((resolve, reject) => {
-      if (document.querySelector(`script[src="${src.trim()}"]`)) {
-        resolve();
-        return;
+        // ── Load libraries ─────────────────────────────────────────
+        const loadScript = (src) => {
+          return new Promise((resolve, reject) => {
+            if (document.querySelector(`script[src="${src.trim()}"]`)) {
+              resolve();
+              return;
+            }
+            const script = document.createElement("script");
+            script.src = src.trim();
+            script.onload = resolve;
+            script.onerror = reject;
+            document.head.appendChild(script);
+          });
+        };
+
+        await loadScript(
+          "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
+        );
+        await loadScript(
+          "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+        );
+        await new Promise((resolve) => setTimeout(resolve, 200));
+
+        if (!window.html2canvas || !window.jspdf)
+          throw new Error("Required libraries failed to load");
+
+        const iframe = document.createElement("iframe");
+        iframe.style.position = "absolute";
+        iframe.style.left = "-9999px";
+        iframe.style.top = "-9999px";
+        iframe.style.width = "794px";
+        iframe.style.height = "1123px";
+        document.body.appendChild(iframe);
+
+        const iframeDoc =
+          iframe.contentDocument || iframe.contentWindow.document;
+        iframeDoc.open();
+        iframeDoc.write(html);
+        iframeDoc.close();
+
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({
+          orientation: "portrait",
+          unit: "px",
+          format: [794, 1123],
+        });
+
+        const canvas = await window.html2canvas(iframeDoc.body, {
+          scale: 1.8,
+          useCORS: true,
+          backgroundColor: "#ffffff",
+          width: 794,
+          height: 1123,
+          logging: false,
+        });
+
+        const imgData = canvas.toDataURL("image/jpeg", 0.82);
+        pdf.addImage(imgData, "JPEG", 0, 0, 794, 1123, undefined, "FAST");
+
+        document.body.removeChild(iframe);
+
+        const filename = `AuctionPerformance_${formData?.chit_id || ""}_${new Date()
+          .toLocaleDateString("en-IN")
+          .replace(/\//g, "-")}.pdf`;
+
+        // ✅ Preview — blob return, download வேண்டாம்
+        if (returnBlob) {
+          const blob = pdf.output("blob");
+          return { success: true, data: { blob, type: "pdf" } };
+        }
+
+        // ✅ Export — popup print
+        const popup = window.open("", "_blank");
+        popup.document.write(html);
+        popup.document.close();
+        popup.onload = () => {
+          popup.focus();
+          setTimeout(() => popup.print(), 300);
+        };
+        return { success: true };
       }
-      const script = document.createElement("script");
-      script.src = src.trim();
-      script.onload = resolve;
-      script.onerror = reject;
-      document.head.appendChild(script);
-    });
-  };
-
-  await loadScript(
-    "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
-  );
-  await loadScript(
-    "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
-  );
-  await new Promise((resolve) => setTimeout(resolve, 200));
-
-  if (!window.html2canvas || !window.jspdf)
-    throw new Error("Required libraries failed to load");
-
-  const iframe = document.createElement("iframe");
-  iframe.style.position = "absolute";
-  iframe.style.left = "-9999px";
-  iframe.style.top = "-9999px";
-  iframe.style.width = "794px";
-  iframe.style.height = "1123px";
-  document.body.appendChild(iframe);
-
-  const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
-  iframeDoc.open();
-  iframeDoc.write(html);
-  iframeDoc.close();
-
-  await new Promise((resolve) => setTimeout(resolve, 1000));
-
-  const { jsPDF } = window.jspdf;
-  const pdf = new jsPDF({
-    orientation: "portrait",
-    unit: "px",
-    format: [794, 1123],
-  });
-
-  const canvas = await window.html2canvas(iframeDoc.body, {
-    scale: 1.8,
-    useCORS: true,
-    backgroundColor: "#ffffff",
-    width: 794,
-    height: 1123,
-    logging: false,
-  });
-
-  const imgData = canvas.toDataURL("image/jpeg", 0.82);
-  pdf.addImage(imgData, "JPEG", 0, 0, 794, 1123, undefined, "FAST");
-
-  document.body.removeChild(iframe);
-
-  const filename = `AuctionPerformance_${formData?.chit_id || ""}_${new Date()
-    .toLocaleDateString("en-IN")
-    .replace(/\//g, "-")}.pdf`;
-
-  // ✅ Preview — blob return, download வேண்டாம்
-  if (returnBlob) {
-    const blob = pdf.output("blob");
-    return { success: true, data: { blob, type: "pdf" } };
-  }
-
-  // ✅ Export — popup print
-  const popup = window.open("", "_blank");
-  popup.document.write(html);
-  popup.document.close();
-  popup.onload = () => {
-    popup.focus();
-    setTimeout(() => popup.print(), 300);
-  };
-  return { success: true };
-}
 
       if (exportType === "XLS") {
         return await this.generateAuctionPerformanceExcel(json.data, formData);
