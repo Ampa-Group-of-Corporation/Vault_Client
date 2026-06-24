@@ -1029,24 +1029,6 @@ const Application = () => {
     return dateMatch && chitIdMatch;
   });
 
-  const singleApplication = async (e) => {
-    try {
-      const response = await dispatch(
-        fetchDynamicResource({
-          resourceType: `/getApplication/${e?.applicant_id}`,
-        }),
-      );
-      const data = response.payload.data;
-      if (data && Object.keys(data).length > 0) {
-        setSelectedRowData(data);
-        setShowForm(true);
-        setIsTransfer(false);
-      }
-    } catch (e) {
-      console.log(e, "Something went wrong!");
-    }
-  };
-
   const handleReset = () => {
     setSelectedQuery({
       transfer_on: "",

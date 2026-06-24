@@ -206,6 +206,7 @@ const personalSurety = [
   { id: 2, name: "business_surety" },
   { id: 3, name: "spouse_surety" },
   { id: 4, name: "pensioner_surety" },
+  { id: 5, name: "others" },
 ];
 
 const employeeRights = [
