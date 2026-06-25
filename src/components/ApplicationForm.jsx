@@ -1271,7 +1271,6 @@ const ApplicationForm = ({
       const sortedData = applicantOptions?.sort((a, b) => {
         const numA = Number(a.name.match(/MFC-(\d+)/)?.[1] || 0);
         const numB = Number(b.name.match(/MFC-(\d+)/)?.[1] || 0);
-
         return numA - numB;
       });
 
@@ -3802,8 +3801,8 @@ const ApplicationForm = ({
 
           // Generate applicant options for dropdown
           const applicantOptions = filtered
-            .filter((app) => !app.lot_no?.startsWith("MFC-00"))
-            .map((app, i) => ({
+            ?.filter((app) => !app.lot_no?.startsWith("MFC-00"))
+            ?.map((app, i) => ({
               id: i,
               name: `${app.lot_no} (${app.full_name})`,
             }));

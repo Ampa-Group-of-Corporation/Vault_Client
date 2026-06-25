@@ -202,27 +202,49 @@ const ReportForm = ({ modules }) => {
       chit_id: item.chit_id,
     })),
 
-    ...removedLotNos.map((lot) => ({
-      lot_no: lot.lot_no,
-      full_name: lot.full_name,
-      chit_id: formData.chit_id,
-    })),
+    // ...removedLotNos.map((lot) => ({
+    //   lot_no: lot.lot_no,
+    //   full_name: lot.full_name,
+    //   chit_id: formData.chit_id,
+    // })),
 
-    ...transferredLotNos.map((lot) => ({
-      lot_no: lot.lot_no,
-      full_name: lot.full_name,
-      chit_id: formData.chit_id,
-    })),
+    // ...transferredLotNos.map((lot) => ({
+    //   lot_no: lot.lot_no,
+    //   full_name: lot.full_name,
+    //   chit_id: formData.chit_id,
+    // })),
   ];
+
+  // const getLotNo = allLotNos
+  //   ?.filter(
+  //     (item) => item.chit_id === formData.chit_id && item.lot_no !== "MFC-00",
+  //   )
+  //   .map((item) => ({
+  //     id: item.lot_no,
+  //     name: `${item.lot_no} - (${item.full_name})`,
+  //   }));
 
   const getLotNo = allLotNos
     ?.filter(
-      (item) => item.chit_id === formData.chit_id && item.lot_no !== "MFC-00",
+      (item) =>
+        item?.chit_id === formData?.chit_id && item?.lot_no !== "MFC-00",
     )
     .map((item) => ({
-      id: item.lot_no,
+      id: item?.lot_no,
       name: `${item.lot_no} - (${item.full_name})`,
     }));
+
+  const sortedData = [
+    {
+      id: "FOREMAN",
+      name: `${`MFC-${getLotNo?.length + 1}`} - (${"The Foreman and Managing Director"})`,
+    },
+    ...(getLotNo || [])?.sort((a, b) => {
+      const numA = Number(a?.name?.match(/MFC-(\d+)/)?.[1] || 0);
+      const numB = Number(b?.name?.match(/MFC-(\d+)/)?.[1] || 0);
+      return numA - numB;
+    }),
+  ];
 
   const uniqueLotMap = new Map();
 
@@ -873,7 +895,7 @@ const ReportForm = ({ modules }) => {
               isSearch
               isLabel
               label={"Lot No"}
-              data={getLotNo}
+              data={sortedData}
               name={"lot_no"}
               value={formData.lot_no || ""}
               onChange={handleInputChange}
@@ -888,7 +910,7 @@ const ReportForm = ({ modules }) => {
               isSearch
               isLabel
               label={"Lot No"}
-              data={getLotNo}
+              data={sortedData}
               name={"lot_no"}
               value={formData.lot_no || ""}
               onChange={handleInputChange}

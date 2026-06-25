@@ -1,9 +1,13 @@
 export function getApiBaseUrl() {
+  // if (process.env.REACT_APP_API_URL) {
+  //   return process.env.REACT_APP_API_URL;
+  // }
   const savedUrl = localStorage.getItem("api_base_url");
   if (savedUrl) {
     return savedUrl;
   }
-  return "http://192.168.1.40:8090";
+  // return "http://192.168.1.40:8090";
+  return "https://mayavaramchits.co.in/api/";
 }
 
 /**

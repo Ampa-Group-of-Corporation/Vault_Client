@@ -525,14 +525,29 @@ export default function Paid() {
   });
 
   const { individuals = [], installments = [] } = getAllCheques?.data || {};
+
+  // const partialInstallment = installments?.flatMap((item) => {
+  //   if (!item?.partial_payment?.length) {
+  //     return [item];
+  //   }
+
+  //   return item.partial_payment.map((payment) => ({
+  //     ...item,
+  //     mode_of_payment: payment?.mode_of_payment,
+  //     payment_type: payment?.payment_type,
+  //     receipt_no: payment?.receipt_no,
+  //   }));
+  // });
+
+  // console.log(partialInstallment, "partcialInstallment");
+
   const allChequesList = [
     ...individuals,
     ...installments,
     ...normalizedPayments,
     ...modifiedList,
-    // ...normalizedPayments,
+    // ...partialInstallment
   ];
-
   const filteredZeroDues = result?.filter(
     (item) => item?.installments[0].ins_due != 0,
   );
@@ -641,9 +656,9 @@ export default function Paid() {
     });
   };
 
-  useEffect(() => {
-    handleReset();
-  }, [selected]);
+  // useEffect(() => {
+  //   handleReset();
+  // }, [selected]);
 
   const openPaymentCharge = (rowData) => {
     setSelectedRowData(rowData);
@@ -655,8 +670,7 @@ export default function Paid() {
         ?.rocDetails?.[0]?.registration_no,
       branch: application?.find(
         (item) =>
-          item.chit_id === rowData?.chit_id &&
-          item.lot_no === rowData.lot_no,
+          item.chit_id === rowData?.chit_id && item.lot_no === rowData.lot_no,
       )?.branch,
     }));
   };
@@ -671,8 +685,7 @@ export default function Paid() {
         ?.rocDetails?.[0]?.registration_no,
       branch: application?.find(
         (item) =>
-          item.chit_id === rowData?.chit_id &&
-          item.lot_no === rowData.lot_no,
+          item.chit_id === rowData?.chit_id && item.lot_no === rowData.lot_no,
       )?.branch,
     }));
   };
@@ -689,8 +702,7 @@ export default function Paid() {
         ?.rocDetails?.[0]?.registration_no,
       branch: application?.find(
         (item) =>
-          item.chit_id === rowData?.chit_id &&
-          item.lot_no === rowData.lot_no,
+          item.chit_id === rowData?.chit_id && item.lot_no === rowData.lot_no,
       )?.branch,
     }));
   };

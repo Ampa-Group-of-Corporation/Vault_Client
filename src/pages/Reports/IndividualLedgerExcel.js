@@ -614,17 +614,19 @@ export async function generateIndividualLedgerExcel(json, formData) {
     const singleTransactions = transactions[0] || {};
     let grandDueTotal = Number(singleTransactions.ins_due) || 0;
     let grandDividendTotal = Number(singleTransactions.ins_dividend) || 0;
+    let grandPaidTotal = singleTransactions.amount_type === "SUB" ? Number(singleTransactions.pay_amount) : 0 ?? 0
 
     filteredTxns.forEach((t) => {
       grandDueTotal += Number(t.ins_due) || 0;
       grandDividendTotal += Number(t.ins_dividend) || 0;
+      grandPaidTotal += t.amount_type === "SUB" ? Number(t.pay_amount) : 0 ?? 0
     });
 
     const lastFilteredTxn = filteredTxns[filteredTxns.length - 1];
-    const closingBal = fmtAmt(lastFilteredTxn?.total || 0);
+    const closingBal = fmtAmt(lastFilteredTxn?.total_amount || 0);
     const totalSub = fmtAmt(grandDueTotal);
     const totalDiv = fmtAmt(grandDividendTotal);
-    const totalShare = fmtAmt(grandDueTotal);
+    const totalPaid = fmtAmt(grandPaidTotal);
 
     const mapTxn = (txn) => {
       const isSub = txn.amount_type === "SUB";
@@ -643,11 +645,6 @@ export async function generateIndividualLedgerExcel(json, formData) {
         .trim();
       const subAmt2 = isSub ? fmtAmt(txn.ins_due) : "";
       const divAmt = isDiv ? fmtAmt(txn.ins_dividend) : "";
-      const shareAmt = isSub
-        ? fmtAmt(txn.ins_due)
-        : isPrize
-          ? fmtAmt(txn.prize_amount)
-          : "";
       const receivedBk = isPrize ? fmtAmt(txn.prize_amount) : "";
       return [
         fmtDate(txn.date),
@@ -657,10 +654,10 @@ export async function generateIndividualLedgerExcel(json, formData) {
         divAmt,
         fmtReceipt(txn.receipt_no),
         fmtDate(txn.date),
-        shareAmt,
+        subAmt2,
         fmtAmt(txn.interest || txn.interest_amount || 0),
         receivedBk,
-        fmtAmt(txn.total),
+        fmtAmt(txn.total_amount),
         "",
         "",
         "",
@@ -970,7 +967,7 @@ export async function generateIndividualLedgerExcel(json, formData) {
       totalDiv,
       "",
       "",
-      totalShare,
+      totalPaid,
       "CLOSING BALANCE",
       "",
       closingBal,

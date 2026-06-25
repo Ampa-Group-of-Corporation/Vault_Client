@@ -145,14 +145,6 @@ export default function Dues() {
     localStorage.setItem(STORAGE_KEY, String(selected));
   }, [selected]);
 
-  useEffect(() => {
-    setFilterState({
-      filteredall: "",
-      searchFilter: "",
-      branchFilter: "",
-    });
-  }, [selected]);
-
   const handleCurrentPage = (currentPage) => {
     setCurrentPage(currentPage);
   };
