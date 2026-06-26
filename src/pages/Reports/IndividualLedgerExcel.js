@@ -223,7 +223,9 @@ export async function generateIndividualLedgerExcel(json, formData) {
             })
             .join(" | ");
           return [
-            formatLabel(`${p?.personal_surety_type} (${formatLabel(data?.employee_type)})`),
+            formatLabel(
+              `${p?.personal_surety_type} (${formatLabel(data?.employee_type)})`,
+            ),
             guaranteeStr || null,
             data.final_surety_comment
               ? capFirst(data.final_surety_comment)
@@ -611,15 +613,15 @@ export async function generateIndividualLedgerExcel(json, formData) {
       return true;
     });
 
-    const singleTransactions = transactions[0] || {};
-    let grandDueTotal = Number(singleTransactions.ins_due) || 0;
-    let grandDividendTotal = Number(singleTransactions.ins_dividend) || 0;
-    let grandPaidTotal = singleTransactions.amount_type === "SUB" ? Number(singleTransactions.pay_amount) : 0 ?? 0
+    let grandDueTotal = 0;
+    let grandDividendTotal = 0;
+    let grandPaidTotal = 0;
 
     filteredTxns.forEach((t) => {
       grandDueTotal += Number(t.ins_due) || 0;
       grandDividendTotal += Number(t.ins_dividend) || 0;
-      grandPaidTotal += t.amount_type === "SUB" ? Number(t.pay_amount) : 0 ?? 0
+      grandPaidTotal +=
+        t.amount_type === "SUB" ? Number(t.pay_amount) : (0 ?? 0);
     });
 
     const lastFilteredTxn = filteredTxns[filteredTxns.length - 1];
@@ -646,6 +648,7 @@ export async function generateIndividualLedgerExcel(json, formData) {
       const subAmt2 = isSub ? fmtAmt(txn.ins_due) : "";
       const divAmt = isDiv ? fmtAmt(txn.ins_dividend) : "";
       const receivedBk = isPrize ? fmtAmt(txn.prize_amount) : "";
+      const shareAmt = isSub ? fmtAmt(txn.pay_amount) : "";
       return [
         fmtDate(txn.date),
         installNo,
@@ -653,8 +656,8 @@ export async function generateIndividualLedgerExcel(json, formData) {
         subAmt2,
         divAmt,
         fmtReceipt(txn.receipt_no),
-        fmtDate(txn.date),
-        subAmt2,
+        "",
+        shareAmt,
         fmtAmt(txn.interest || txn.interest_amount || 0),
         receivedBk,
         fmtAmt(txn.total_amount),

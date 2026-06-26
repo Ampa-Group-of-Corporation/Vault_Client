@@ -112,6 +112,13 @@ class ReportAPI {
             returnBlob,
           );
         }
+        if (reportValue === "Removal Individual ledger") {
+          return await this.generateIndividualLedgerReport(
+            formData,
+            exportType,
+            returnBlob,
+          );
+        }
       }
       if (subModule === "Auction") {
         if (reportValue === "Auction Performance Report") {
@@ -1977,96 +1984,99 @@ class ReportAPI {
           error: "No data found for the selected criteria",
         };
       }
-      const latestPaid =
-        json?.Main_section?.transfer?.latest_paid_insNo ||
-        json?.Main_section?.removal?.latest_paid_insNo;
 
-      const isSubsuiteMember = json?.Main_section?.application?.removal_by
-        ? json?.Main_section?.application?.removal_by.trim() !== ""
-        : false;
+      // const latestPaid =
+      //   json?.Main_section?.transfer?.latest_paid_insNo ||
+      //   json?.Main_section?.removal?.latest_paid_insNo;
 
-      let updatedEntrySection =
-        latestPaid != null
-          ? json?.Entry_section?.filter(
-              (item) => Number(item.ins_no) <= Number(latestPaid),
-            )
-          : json?.Entry_section;
+      // const isSubsuiteMember = json?.Main_section?.application?.removal_by
+      //   ? json?.Main_section?.application?.removal_by.trim() !== ""
+      //   : false;
 
-      const transformByReceipt = (data) => {
-        const receiptMap = {};
-        const others = [];
+      // let updatedEntrySection =
+      //   latestPaid != null
+      //     ? json?.Entry_section?.filter(
+      //         (item) => Number(item.ins_no) <= Number(latestPaid),
+      //       )
+      //     : json?.Entry_section;
 
-        data.forEach((item) => {
-          const receipt = Array.isArray(item.receipt_no)
-            ? item.receipt_no[0]
-            : item.receipt_no;
+      // let updatedEntrySection = json?.Entry_section;
 
-          if (!receipt || receipt === "-" || item.ins_paid !== "paid") {
-            others.push(item);
-            return;
-          }
+      // const transformByReceipt = (data) => {
+      //   const receiptMap = {};
+      //   const others = [];
 
-          if (!receiptMap[receipt]) {
-            receiptMap[receipt] = {
-              items: [],
-            };
-          }
+      //   data.forEach((item) => {
+      //     const receipt = Array.isArray(item.receipt_no)
+      //       ? item.receipt_no[0]
+      //       : item.receipt_no;
 
-          receiptMap[receipt].items.push(item);
-        });
+      //     if (!receipt || receipt === "-" || item.ins_paid !== "paid") {
+      //       others.push(item);
+      //       return;
+      //     }
 
-        const result = [];
+      //     if (!receiptMap[receipt]) {
+      //       receiptMap[receipt] = {
+      //         items: [],
+      //       };
+      //     }
 
-        Object.values(receiptMap).forEach((group) => {
-          const items = group.items;
+      //     receiptMap[receipt].items.push(item);
+      //   });
 
-          // sort by ins_no
-          const sorted = items
-            .filter((i) => i.ins_no !== null)
-            .sort((a, b) => a.ins_no - b.ins_no);
+      //   const result = [];
 
-          if (sorted.length === 0) return;
+      //   Object.values(receiptMap).forEach((group) => {
+      //     const items = group.items;
 
-          const first = sorted[0];
-          const last = sorted[sorted.length - 1];
+      //     // sort by ins_no
+      //     const sorted = items
+      //       .filter((i) => i.ins_no !== null)
+      //       .sort((a, b) => a.ins_no - b.ins_no);
 
-          if (isSubsuiteMember) {
-            const maxInsNoRow = sorted.reduce(
-              (max, item) =>
-                Number(item.ins_no) > Number(max.ins_no) ? item : max,
-              sorted[0],
-            );
+      //     if (sorted.length === 0) return;
 
-            result.push({
-              ...last,
-              ins_no:
-                sorted.length > 1
-                  ? `${first.ins_no}-${last.ins_no}`
-                  : `${last.ins_no}`,
-              date: maxInsNoRow.date, // ✅
-              ins_due: last.total || last.ins_due,
-              total: last.total || last.ins_due,
-            });
-          } else {
-            // ✅ normal case — existing logic
-            result.push({
-              ...last,
-              ins_no:
-                sorted.length > 1
-                  ? `${first.ins_no}-${last.ins_no}`
-                  : `${last.ins_no}`,
-              ins_due: last.total || last.ins_due,
-              total: last.total || last.ins_due,
-            });
-          }
-        });
+      //     const first = sorted[0];
+      //     const last = sorted[sorted.length - 1];
 
-        return [...result, ...others];
-      };
+      //     if (isSubsuiteMember) {
+      //       const maxInsNoRow = sorted.reduce(
+      //         (max, item) =>
+      //           Number(item.ins_no) > Number(max.ins_no) ? item : max,
+      //         sorted[0],
+      //       );
 
-      updatedEntrySection = isSubsuiteMember
-        ? transformByReceipt(updatedEntrySection)
-        : updatedEntrySection;
+      //       result.push({
+      //         ...last,
+      //         ins_no:
+      //           sorted.length > 1
+      //             ? `${first.ins_no}-${last.ins_no}`
+      //             : `${last.ins_no}`,
+      //         date: maxInsNoRow.date, // ✅
+      //         ins_due: last.total || last.ins_due,
+      //         total: last.total || last.ins_due,
+      //       });
+      //     } else {
+      //       // ✅ normal case — existing logic
+      //       result.push({
+      //         ...last,
+      //         ins_no:
+      //           sorted.length > 1
+      //             ? `${first.ins_no}-${last.ins_no}`
+      //             : `${last.ins_no}`,
+      //         ins_due: last.total || last.ins_due,
+      //         total: last.total || last.ins_due,
+      //       });
+      //     }
+      //   });
+
+      //   return [...result, ...others];
+      // };
+
+      // updatedEntrySection = isSubsuiteMember
+      //   ? transformByReceipt(updatedEntrySection)
+      //   : updatedEntrySection;
 
       // let getSubData = updatedEntrySection
       //   ?.filter(
@@ -2108,23 +2118,23 @@ class ReportAPI {
       //   }
       // });
 
-      json.Entry_section = updatedEntrySection.map((txn) => ({
-        ...txn,
-        amount_type: (txn.amount_type || "")
-          .replace(
-            /PRIZE AMOUNT PAID \(MC to FD\)/gi,
-            "PRIZE AMOUNT <br/> PAID <br/> (MC to FD)",
-          )
-          .replace(/PRIZE AMOUNT PAID/gi, "PRIZE AMOUNT <br/> PAID"),
-      }));
+      // json.Entry_section = updatedEntrySection.map((txn) => ({
+      //   ...txn,
+      //   amount_type: (txn.amount_type || "")
+      //     .replace(
+      //       /PRIZE AMOUNT PAID \(MC to FD\)/gi,
+      //       "PRIZE AMOUNT <br/> PAID <br/> (MC to FD)",
+      //     )
+      //     .replace(/PRIZE AMOUNT PAID/gi, "PRIZE AMOUNT <br/> PAID"),
+      // }));
 
-      json.Entry_section = updatedEntrySection.map((txn) => ({
-        ...txn,
-        amount_type: (txn.amount_type || "").replace(
-          /OPENING BALANCE/gi,
-          "OPENING <br/> BALANCE",
-        ),
-      }));
+      // json.Entry_section = updatedEntrySection.map((txn) => ({
+      //   ...txn,
+      //   amount_type: (txn.amount_type || "").replace(
+      //     /OPENING BALANCE/gi,
+      //     "OPENING <br/> BALANCE",
+      //   ),
+      // }));
 
       // const sortedData = [...formatData].sort(
       //   (a, b) => new Date(a.ins_no) - new Date(b.ins_no),

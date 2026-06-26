@@ -54,8 +54,22 @@ const generateHTMLContent = (chitData) => {
       const auctionList = ${JSON.stringify(chitData?.Main_section?.auction || [])};
       const paymentInfo = ${JSON.stringify(chitData.Main_section.payment || {})};
       const rocDetailsInfo = ${JSON.stringify(chitData.Main_section.roc || {})};
-      
+
       const auctionInfo = auctionList.find(a => a.lot_no == applicationInfo.lot_no) || {};
+
+      // ── Shared layout constants ─────────────────────────────────────
+      // Pulled to module scope so both createDataPage() and the
+      // page-1-only footer (appendFooterToPage) can share the same
+      // row spacing / table geometry instead of duplicating magic numbers.
+      const START_TOP   = 161;   // top offset of first data row on a "createDataPage"
+      const ROW_SPACING = 72;    // vertical gap between rows
+      const MAX_ROWS     = 10;
+      const TABLE_BOTTOM = START_TOP + MAX_ROWS * ROW_SPACING;
+
+      // top offset of the single-transaction row values printed on page 1
+      // (see createPage1(): \`top:790px\` for ins_no / ins_due / ins_dividend / etc.)
+      const PAGE1_SINGLE_ROW_TOP = 790;
+
       // ── Helpers ───────────────────────────────────────────────────
       const formatLabel = (str) => {
         if (!str || str === "-" || str === "--") return "--";
@@ -668,7 +682,7 @@ const generateHTMLContent = (chitData) => {
     <p style="position:absolute;top:670px;left:224px;white-space:nowrap" class="ft21">ON WHAT A/C</p>
     <p style="position:absolute;top:691px;left:212px;white-space:nowrap" class="ft21">RECEIVED / PAID</p>
     <p style="position:absolute;top:712px;left:207px;white-space:nowrap" class="ft21">BY THE FOREMAN</p>
-    <p style="position:absolute;top:760px;left:210px;width:110px;white-space:normal;word-break:break-word;line-height:1.4;" class="ft22">\${singleTransactions.amount_type || "-"}</p>
+    <p style="position:absolute;top:770px;left:221px;width:110px;white-space:normal;word-break:break-word;line-height:1.4;" class="ft22">\${singleTransactions.amount_type || "-"}</p>
     <p style="position:absolute;top:665px;left:372px;white-space:nowrap" class="ft21">AMOUNT OF</p>
     <p style="position:absolute;top:686px;left:360px;white-space:nowrap" class="ft21">SUBSCRIPTION</p>
     <p style="position:absolute;top:707px;left:378px;white-space:nowrap" class="ft21">FOR EACH</p>
@@ -708,6 +722,39 @@ const generateHTMLContent = (chitData) => {
         \`;
         page.innerHTML = html;
         return page;
+      }
+
+      function buildFooterHTML(footerTop, closingBalance) {
+        return \`
+  <div style="position:absolute;top:\${footerTop - 48}px;left:0px;width:1836px;height:\${ROW_SPACING + 48}px;background:#ffffff;"></div>
+  <p style="position:absolute;top:\${footerTop - 36}px;left:360px;white-space:nowrap;letter-spacing:1px;" class="ft30">- - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</p>
+  <p style="position:absolute;top:\${footerTop - 36}px;left:960px;white-space:nowrap;letter-spacing:1px;" class="ft30">- - - - - - - - - - - - -</p>
+  <p style="position:absolute;top:\${footerTop - 36}px;left:1270px;white-space:nowrap;letter-spacing:1px;" class="ft30">- - - - - - - - - - - - -</p>
+  <p style="position:absolute;top:\${footerTop - 18}px;left:417px;white-space:nowrap" class="ft31"><b>\${grandDueTotal}</b></p>
+  <p style="position:absolute;top:\${footerTop - 18}px;left:540px;white-space:nowrap" class="ft31"><b>\${grandDividendTotal}</b></p>
+  <p style="position:absolute;top:\${footerTop - 18}px;left:1000px;white-space:nowrap" class="ft31"><b>\${grandPaidTotal}</b></p>
+  <p style="position:absolute;top:\${footerTop - 18}px;left:1085px;white-space:nowrap" class="ft31"><b>CLOSING BALANCE</b></p>
+  <p style="position:absolute;top:\${footerTop - 18}px;left:1316px;white-space:nowrap" class="ft30">\${closingBalance}</p>
+  <p style="position:absolute;top:\${footerTop - 4}px;left:360px;white-space:nowrap;letter-spacing:1px;" class="ft30">- - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</p>
+  <p style="position:absolute;top:\${footerTop - 4}px;left:960px;white-space:nowrap;letter-spacing:1px;" class="ft30">- - - - - - - - - - - - -</p>
+  <p style="position:absolute;top:\${footerTop -4}px;left:1270px;white-space:nowrap;letter-spacing:1px;" class="ft30">- - - - - - - - - - - - -</p>
+  <p style="position:absolute;top:\${footerTop - 27}px;left:35px;white-space:nowrap" class="ft31"><b>EXCESS AMOUNT :</b></p>
+  <p style="position:absolute;top:\${footerTop - 27}px;left:200px;white-space:nowrap" class="ft30">0</p>
+  <p style="position:absolute;top:\${footerTop + 63}px;left:200px;white-space:nowrap;letter-spacing:1px;" class="ft30">- - - - - - - - - - - - - - - - - - - -</p>
+        \`;
+      }
+
+      function appendFooterToPage1(page1, closingBalance) {
+        const footerTop = PAGE1_SINGLE_ROW_TOP + 90; // same +90 offset used in createDataPage's naturalFooterTop calc
+        page1.innerHTML += buildFooterHTML(footerTop, closingBalance);
+
+        const coverTop = footerTop + ROW_SPACING;
+        const coverHeight = 892 - coverTop;
+        if (coverHeight > 0) {
+          page1.innerHTML += \`
+  <div style="position:absolute;top:\${coverTop}px;left:0px;width:1836px;height:\${coverHeight}px;background:#ffffff;"></div>
+          \`;
+        }
       }
 
       function createDataPage(transactions, pageIndex, lastPageIndex, closingBalance) {
@@ -755,10 +802,6 @@ const generateHTMLContent = (chitData) => {
         \`;
         page.innerHTML = headers;
 
-        const START_TOP   = 161;
-        const ROW_SPACING = 72;
-        const MAX_ROWS     = 10;
-        const TABLE_BOTTOM = START_TOP + MAX_ROWS * ROW_SPACING;
         let visibleIndex  = 0;
 
         transactions.forEach((txn) => {
@@ -784,7 +827,7 @@ const generateHTMLContent = (chitData) => {
           page.innerHTML += \`
       <p style="position:absolute;top:\${top}px;left:42px;white-space:nowrap"   class="\${ftClass}">\${formatDate(txn.date)}</p>
       <p style="position:absolute;top:\${top}px;left:145px;white-space:nowrap"  class="\${ftClass}">\${isPrize ? txn.auction_no : txn.ins_no ?? "-"}</p>
-      <div style="position:absolute;top:\${top}px;left:221px;width:110px;white-space:normal;word-break:break-word;line-height:1.3rem;margin-top:-1.5rem" class="\${ftClass}">\${txn.amount_type || "-"}</div>      <p style="position:absolute;top:\${top}px;left:390px;white-space:nowrap"  class="\${ftClass}">\${txn.ins_due || '0'}</p>
+      <div style="position:absolute;top:\${top}px;left:221px;width:150px;white-space:normal;word-break:break-word;line-height:1.3rem;margin-top:-1.5rem" class="\${ftClass}">\${txn.amount_type || "-"}</div>      <p style="position:absolute;top:\${top}px;left:390px;white-space:nowrap"  class="\${ftClass}">\${txn.ins_due || '0'}</p>
       <p style="position:absolute;top:\${top}px;left:540px;white-space:nowrap"  class="\${ftClass}">\${txn.ins_dividend || '0'}</p>
       <p style="position:absolute;top:\${top}px;left:680px;white-space:nowrap"  class="\${ftClass}">\${receiptDisplay}</p>
       <p style="position:absolute;top:\${top}px;left:980px;white-space:nowrap" class="\${ftClass}">\${(txn.amount_type || "").toUpperCase() === "SUB" ? txn.pay_amount : '0'}</p>
@@ -803,23 +846,8 @@ const generateHTMLContent = (chitData) => {
 
           const footerTop = Math.min(naturalFooterTop, TABLE_BOTTOM - 12);
 
-          page.innerHTML += \`
-  <div style="position:absolute;top:\${footerTop - 48}px;left:0px;width:1836px;height:\${ROW_SPACING + 48}px;background:#ffffff;"></div>
-  <p style="position:absolute;top:\${footerTop - 18}px;left:360px;white-space:nowrap;letter-spacing:1px;" class="ft30">- - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</p>
-  <p style="position:absolute;top:\${footerTop - 18}px;left:960px;white-space:nowrap;letter-spacing:1px;" class="ft30">- - - - - - - - - - - - -</p>
-  <p style="position:absolute;top:\${footerTop - 18}px;left:1270px;white-space:nowrap;letter-spacing:1px;" class="ft30">- - - - - - - - - - - - -</p>
-  <p style="position:absolute;top:\${footerTop}px;left:417px;white-space:nowrap" class="ft31"><b>\${grandDueTotal}</b></p>
-  <p style="position:absolute;top:\${footerTop}px;left:540px;white-space:nowrap" class="ft31"><b>\${grandDividendTotal}</b></p>
-  <p style="position:absolute;top:\${footerTop}px;left:1000px;white-space:nowrap" class="ft31"><b>\${grandPaidTotal}</b></p>
-  <p style="position:absolute;top:\${footerTop}px;left:1085px;white-space:nowrap" class="ft31"><b>CLOSING BALANCE</b></p>
-  <p style="position:absolute;top:\${footerTop}px;left:1316px;white-space:nowrap" class="ft30">\${closingBalance}</p>
-  <p style="position:absolute;top:\${footerTop + 18}px;left:360px;white-space:nowrap;letter-spacing:1px;" class="ft30">- - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</p>
-  <p style="position:absolute;top:\${footerTop + 18}px;left:960px;white-space:nowrap;letter-spacing:1px;" class="ft30">- - - - - - - - - - - - -</p>
-  <p style="position:absolute;top:\${footerTop + 18}px;left:1270px;white-space:nowrap;letter-spacing:1px;" class="ft30">- - - - - - - - - - - - -</p>
-  <p style="position:absolute;top:\${footerTop + 45}px;left:35px;white-space:nowrap" class="ft31"><b>EXCESS AMOUNT :</b></p>
-  <p style="position:absolute;top:\${footerTop + 45}px;left:200px;white-space:nowrap" class="ft30">0</p>
-  <p style="position:absolute;top:\${footerTop + 63}px;left:200px;white-space:nowrap;letter-spacing:1px;" class="ft30">- - - - - - - - - - - - - - - - - - - -</p>
-          \`;
+          page.innerHTML += buildFooterHTML(footerTop, closingBalance);
+
           const coverTop = footerTop + ROW_SPACING;
           const coverHeight = 892 - coverTop;
           if (coverHeight > 0) {
@@ -835,10 +863,12 @@ const generateHTMLContent = (chitData) => {
       function renderDocument() {
         const container = document.getElementById("chit-document");
         container.innerHTML = "";
-        container.appendChild(createPage1());
+
+        const page1 = createPage1();
+        container.appendChild(page1);
 
         if (allTransactions.length === 0) {
-          container.appendChild(createDataPage([], 0, 0, closingBalance));
+          appendFooterToPage1(page1, closingBalance);
           return;
         }
 

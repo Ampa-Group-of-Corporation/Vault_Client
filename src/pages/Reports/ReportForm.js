@@ -50,7 +50,6 @@ const reportsWithChitId = [
 
 const ReportForm = ({ modules }) => {
   const { subModules, reportValue } = modules;
-
   const initialFormState = {
     from_date: "",
     to_date: "",
@@ -180,7 +179,7 @@ const ReportForm = ({ modules }) => {
     : Array.isArray(getAllRemovedApplication?.data)
       ? getAllRemovedApplication.data
       : [];
-
+  console.log(getAllRemovedApplication, "getAllRemovedApplication=-=");
   const transferredList = Array.isArray(getTransferedApplications)
     ? getTransferedApplications
     : Array.isArray(getTransferedApplications?.data)
@@ -195,41 +194,12 @@ const ReportForm = ({ modules }) => {
     (item) => item.chit_id === formData.chit_id,
   );
 
-  const allLotNos = [
-    ...(applications || []).map((item) => ({
-      lot_no: item.lot_no,
-      full_name: item.full_name,
-      chit_id: item.chit_id,
-    })),
-
-    // ...removedLotNos.map((lot) => ({
-    //   lot_no: lot.lot_no,
-    //   full_name: lot.full_name,
-    //   chit_id: formData.chit_id,
-    // })),
-
-    // ...transferredLotNos.map((lot) => ({
-    //   lot_no: lot.lot_no,
-    //   full_name: lot.full_name,
-    //   chit_id: formData.chit_id,
-    // })),
-  ];
-
-  // const getLotNo = allLotNos
-  //   ?.filter(
-  //     (item) => item.chit_id === formData.chit_id && item.lot_no !== "MFC-00",
-  //   )
-  //   .map((item) => ({
-  //     id: item.lot_no,
-  //     name: `${item.lot_no} - (${item.full_name})`,
-  //   }));
-
-  const getLotNo = allLotNos
+  const getLotNo = (applications || [])
     ?.filter(
       (item) =>
         item?.chit_id === formData?.chit_id && item?.lot_no !== "MFC-00",
     )
-    .map((item) => ({
+    ?.map((item) => ({
       id: item?.lot_no,
       name: `${item.lot_no} - (${item.full_name})`,
     }));
@@ -246,24 +216,23 @@ const ReportForm = ({ modules }) => {
     }),
   ];
 
-  const uniqueLotMap = new Map();
+  const removalLotNo = removedLotNos
+    ?.filter(
+      (item) =>
+        item?.chit_id === formData?.chit_id && item?.lot_no !== "MFC-00",
+    )
+    ?.map((item) => ({
+      id: item?.lot_no,
+      name: `${item.lot_no} - (${item.full_name})`,
+    }));
 
-  allLotNos.forEach((item) => {
-    const key = `${item.chit_id}-${item.lot_no}`;
-
-    if (!uniqueLotMap.has(key)) {
-      uniqueLotMap.set(key, item);
-    }
-  });
-  const uniqueLotNos = Array.from(uniqueLotMap.values());
-  // const getLotNo = uniqueLotNos
-  //   ?.filter(
-  //     (item) => item.chit_id === formData.chit_id && item.lot_no !== "MFC-00",
-  //   )
-  //   .map((item) => ({
-  //     id: item.lot_no,
-  //     name: `${item.lot_no} - (${item.full_name})`,
-  //   }));
+  const removalSortedData = [
+    ...(removalLotNo || [])?.sort((a, b) => {
+      const numA = Number(a?.name?.match(/MFC-(\d+)/)?.[1] || 0);
+      const numB = Number(b?.name?.match(/MFC-(\d+)/)?.[1] || 0);
+      return numA - numB;
+    }),
+  ];
 
   const nameList = useMemo(() => {
     if (
@@ -896,6 +865,21 @@ const ReportForm = ({ modules }) => {
               isLabel
               label={"Lot No"}
               data={sortedData}
+              name={"lot_no"}
+              value={formData.lot_no || ""}
+              onChange={handleInputChange}
+            />
+          </Grid>,
+        );
+      }
+      if (reportValue === "Removal Individual ledger") {
+        fields.push(
+          <Grid item xs={12} key="lot_no">
+            <DropDown
+              isSearch
+              isLabel
+              label={"Lot No"}
+              data={removalSortedData}
               name={"lot_no"}
               value={formData.lot_no || ""}
               onChange={handleInputChange}
