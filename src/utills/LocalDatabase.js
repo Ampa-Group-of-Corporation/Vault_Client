@@ -1,5 +1,6 @@
 import moment from "moment";
 import Helpers from "./Helpers";
+import TouchButton from "../components/Buttons/TouchButton";
 
 const getAllSuretyMembers = [
   {
@@ -47,35 +48,6 @@ const getAllSuretyMembers = [
   {
     aadhar_no: "1298 7654 8976",
     member_name: "Deepa",
-  },
-];
-
-const installmentDues = [
-  { id: 1, head: "ins_no" },
-  { id: 2, head: "ins_dividend", change: () => "Dividend" },
-  {
-    id: 3,
-    head: "ins_due_date",
-    change: () => "Paid Date",
-    transform: (e) => {
-      return moment(e).format("DD-MM-YYYY");
-    },
-  },
-  { id: 4, head: "ins_due" },
-  { id: 5, head: "opening_balance" },
-  {
-    id: 6,
-    head: "ins_status",
-    change: () => "Status",
-    transform: (e) => (e ? e : "-"),
-  },
-  {
-    id: 7,
-    head: "ins_approval_status",
-    change: () => "Approved Details",
-    transform: (e) => {
-      return e ? Helpers.transformString(e) : "-";
-    },
   },
 ];
 
@@ -1487,7 +1459,6 @@ export default {
   trackDummyData,
   trackStatus,
   getAllSuretyMembers,
-  installmentDues,
   salutation,
   gender,
   marital_status,

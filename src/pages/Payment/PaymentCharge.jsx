@@ -142,18 +142,20 @@ export default function PaymentCharge() {
 
   const applicationHeading = [
     { id: 1, head: "chit_id" },
+    { id: 2, head: "branch", transform: (e) => e || "-" },
     {
-      id: 2,
+      id: 3,
       head: "receipt_no",
       transform: (e) => e || "-",
     },
-    { id: 3, head: "lot_no" },
-    { id: 4, head: "full_name" },
-    { id: 5, head: "charge_type" },
-    { id: 6, head: "payment_charge_status", change: () => "Status" },
+    { id: 4, head: "lot_no" },
+    { id: 5, head: "full_name" },
+    { id: 6, head: "charge_type" },
+    { id: 7, head: "payment_charge_status", change: () => "Status" },
     {
-      id: 7,
+      id: 8,
       head: "charge_created_date",
+      transform: (e) => e || "-",
     },
   ];
 
@@ -173,6 +175,7 @@ export default function PaymentCharge() {
           payment_charge_status:
             item.incidental_charge_value.payment_charge_status,
           type: "incidental",
+          branch: item.incidental_charge_value.branch,
           charge_created_date:
             item.incidental_charge_value.charge_created_date ?? null,
         });
@@ -190,6 +193,7 @@ export default function PaymentCharge() {
           payment_charge_status:
             item.property_advocate_charge_value.payment_charge_status,
           type: "advocate",
+          branch: item.property_advocate_charge_value.branch,
           charge_created_date:
             item.property_advocate_charge_value.charge_created_date ?? null,
         });

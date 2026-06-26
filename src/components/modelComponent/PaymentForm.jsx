@@ -1,10 +1,9 @@
-import { Box, Grid } from "@mui/material";
+import { Box, Grid, Typography, IconButton } from "@mui/material";
 import DateComponent from "../DateComponent";
 import DropDown from "../DropDown";
 import InputComponent from "../InputComponent";
 import TouchButton from "../Buttons/TouchButton";
 import local from "../../utills/LocalDatabase";
-import { Help } from "@mui/icons-material";
 import Helpers from "../../utills/Helpers";
 
 const modeOfPaymented = [
@@ -18,6 +17,16 @@ const paymentStatus = [
   { id: 4, name: "Settlement Completed" },
 ];
 
+const errorStyle = {
+  color: "#f3de05",
+  margin: 0,
+  letterSpacing: 1.5,
+  fontSize: 10,
+  fontWeight: 600,
+  fontFamily: "Garet",
+  lineHeight: 1,
+};
+
 const PaymentForm = ({
   customHeight,
   values,
@@ -28,13 +37,25 @@ const PaymentForm = ({
   selectedData,
   errors,
   role,
-  bankDetails,
   dropDownData,
+  chequeEntries,
+  noOfCheques,
+  handleNoOfChequesChange,
+  handleChequeEntryChange,
 }) => {
-  const paymentRoles = ["Assistant Manager-Payment", "Associates-Payment"];
+  const paymentRoles = [
+    "Assistant Manager-Payment",
+    "Associates-Payment"
+  ];
   const collectionRoles = ["Cashier-Collection", "Branch Manager-Collection"];
   const isAllEdit = paymentRoles.includes(role);
   const isChequeEdit = [...paymentRoles, ...collectionRoles].includes(role);
+  const isChequeMode = ["Cheque", "NEFT"].includes(
+    values?.mode_of_pay || selectedData?.mode_of_pay,
+  );
+
+  const defaultBankName = [{ id: "1", name: "CUBLB-5109000047818" }];
+
   return (
     <>
       <Box
@@ -72,19 +93,7 @@ const PaymentForm = ({
               disabled={!isAllEdit}
             />
             {errors.trans_date && (
-              <span
-                style={{
-                  color: "#f3de05",
-                  margin: 0,
-                  letterSpacing: 1.5,
-                  fontSize: 10,
-                  fontWeight: 600,
-                  fontFamily: "Garet",
-                  lineHeight: 1,
-                }}
-              >
-                Transaction Date is Required *
-              </span>
+              <span style={errorStyle}>Transaction Date is Required *</span>
             )}
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -100,95 +109,133 @@ const PaymentForm = ({
               disabled={!isAllEdit}
             />
           </Grid>
-          {["Cheque", "NEFT"].includes(
-            values?.mode_of_pay || selectedData?.mode_of_pay,
-          ) && (
+
+          {isChequeMode && (
             <>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <DropDown
-                  isLabel
-                  label={"Cheque/Trans Bank Name"}
-                  data={bankDetails}
-                  size={"small"}
-                  name="cheque_bank_name"
-                  value={
-                    values?.cheque_bank_name || selectedData?.cheque_bank_name
-                  }
-                  onChange={onChange}
-                  error={
-                    errors.cheque_bank_name && "Cheque Bank Name is Required *"
-                  }
-                  disabled={!isAllEdit}
-                />
-              </Grid>
               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                 <InputComponent
                   isLabel
-                  label={"Cheque/Trans No"}
+                  label={"No. of Cheques / Transactions"}
                   size={"small"}
-                  name="cheque_no"
-                  value={values?.cheque_no || selectedData?.cheque_no}
-                  onChange={onChange}
-                  errorMessage={errors.cheque_no && "Cheque No is Required *"}
+                  name="no_of_cheques"
+                  value={noOfCheques}
+                  onChange={handleNoOfChequesChange}
                   number
                   disabled={!isAllEdit}
                 />
               </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <DateComponent
-                  isLabel
-                  label={"Cheque/Trans Date"}
-                  name={"cheque_date"}
-                  value={values?.cheque_date || selectedData?.cheque_date}
-                  onChange={onChange}
-                  disabled={!isAllEdit}
-                />
-                {errors.cheque_date && (
-                  <span
-                    style={{
-                      color: "#f3de05",
-                      margin: 0,
-                      letterSpacing: 1.5,
-                      fontSize: 10,
-                      fontWeight: 600,
-                      fontFamily: "Garet",
-                      lineHeight: 1,
+              <Grid item xl={6} lg={6} md={6} sm={12} xs={12} />
+              {chequeEntries?.map((entry, index) => (
+                <Grid item xl={12} lg={12} md={12} sm={12} xs={12} key={index}>
+                  <Box
+                    sx={{
+                      border: "1px solid #e0e0e030",
+                      borderRadius: 2,
+                      p: 2,
+                      mb: 1,
                     }}
                   >
-                    Cheque Date is Required *
-                  </span>
-                )}
-              </Grid>
+                    <Typography
+                      variant="caption"
+                      sx={{
+                        color: "#ffffff80",
+                        mb: 1,
+                        display: "block",
+                        fontFamily: "Garet",
+                        letterSpacing: 1.2,
+                        fontWeight: 600,
+                        fontSize: 12,
+                      }}
+                    >
+                      Cheque Entry: {index + 1}
+                    </Typography>
+                    <Grid container spacing={2}>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <DropDown
+                          isLabel
+                          label={"Cheque/Trans Bank Name"}
+                          data={defaultBankName}
+                          size={"small"}
+                          name="cheque_bank_name"
+                          value={entry.cheque_bank_name}
+                          onChange={(e) =>
+                            handleChequeEntryChange(
+                              index,
+                              "cheque_bank_name",
+                              e.target.value,
+                            )
+                          }
+                          error={
+                            errors[`cheque_bank_name_${index}`] &&
+                            errors[`cheque_bank_name_${index}`]
+                          }
+                          disabled={!isAllEdit}
+                        />
+                      </Grid>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <InputComponent
+                          isLabel
+                          label={"Cheque/Trans No"}
+                          size={"small"}
+                          name="cheque_no"
+                          value={entry.cheque_no}
+                          onChange={(e) =>
+                            handleChequeEntryChange(
+                              index,
+                              "cheque_no",
+                              e.target.value,
+                            )
+                          }
+                          errorMessage={errors[`cheque_no_${index}`]}
+                          disabled={!isAllEdit}
+                        />
+                      </Grid>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <DateComponent
+                          isLabel
+                          label={"Cheque/Trans Date"}
+                          name={"cheque_date"}
+                          value={entry.cheque_date}
+                          onChange={(e) =>
+                            handleChequeEntryChange(
+                              index,
+                              "cheque_date",
+                              e.target.value,
+                            )
+                          }
+                          disabled={!isAllEdit}
+                        />
+                        {errors[`cheque_date_${index}`] && (
+                          <span style={errorStyle}>
+                            {errors[`cheque_date_${index}`]}
+                          </span>
+                        )}
+                      </Grid>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <InputComponent
+                          isLabel
+                          label={"Cheque Amount"}
+                          size={"small"}
+                          name="cheque_amount"
+                          value={entry.cheque_amount}
+                          onChange={(e) =>
+                            handleChequeEntryChange(
+                              index,
+                              "cheque_amount",
+                              e.target.value,
+                            )
+                          }
+                          number
+                          errorMessage={errors[`cheque_amount_${index}`]}
+                          disabled={!isAllEdit}
+                        />
+                      </Grid>
+                    </Grid>
+                  </Box>
+                </Grid>
+              ))}
             </>
           )}
-          {/* {(values?.mode_of_pay === "Prize Money Adjustment" ||
-            selectedData?.mode_of_pay === "Prize Money Adjustment") && (
-            <>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <DropDown
-                  isLabel
-                  isSearch
-                  label="Chit ID"
-                  name="chit_id"
-                  value={values.chit_id || selectedData?.chit_id || ""}
-                  data={dropDownData?.[0]?.[0]}
-                  onChange={onChange}
-                  disabled={!isAllEdit}
-                />
-              </Grid>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <DropDown
-                  isLabel
-                  label={"Lot No"}
-                  name="lot_no"
-                  data={dropDownData?.[1]}
-                  value={values.lot_no || selectedData?.lot_no || ""}
-                  onChange={onChange}
-                  disabled={!isAllEdit}
-                />
-              </Grid>
-            </>
-          )} */}
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <InputComponent
               isLabel
@@ -205,6 +252,7 @@ const PaymentForm = ({
               disabled
             />
           </Grid>
+
           {selectedData?.trans_id &&
             [
               ...local.development,
@@ -237,23 +285,14 @@ const PaymentForm = ({
                     disabled={!isChequeEdit}
                   />
                   {errors.cheque_issued_date && (
-                    <span
-                      style={{
-                        color: "#f3de05",
-                        margin: 0,
-                        letterSpacing: 1.5,
-                        fontSize: 10,
-                        fontWeight: 600,
-                        fontFamily: "Garet",
-                        lineHeight: 1,
-                      }}
-                    >
+                    <span style={errorStyle}>
                       Cheque Issue Date is Required *
                     </span>
                   )}
                 </Grid>
               </>
             )}
+
           {["Settlement Approved", "Settlement Completed"].includes(
             selectedData?.settlement_status,
           ) &&
@@ -288,17 +327,7 @@ const PaymentForm = ({
                     onChange={onChange}
                   />
                   {errors?.withdrawan_date && (
-                    <span
-                      style={{
-                        color: "#f3de05",
-                        margin: 0,
-                        letterSpacing: 1.5,
-                        fontSize: 12,
-                        fontWeight: 600,
-                        fontFamily: "Garet",
-                        lineHeight: 1,
-                      }}
-                    >
+                    <span style={{ ...errorStyle, fontSize: 12 }}>
                       Withdrawan Date is Required *
                     </span>
                   )}

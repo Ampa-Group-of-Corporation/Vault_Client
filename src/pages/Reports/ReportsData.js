@@ -92,8 +92,9 @@ export const REPORTS_DATA = {
       category: "Ledger",
       items: [
         { id: 1, name: "Individual ledger" },
-        { id: 2, name: "Passbook report" },
-        { id: 3, name: "Ticketwise vital summary" },
+        { id: 2, name: "Removal Individual ledger" },
+        { id: 3, name: "Passbook report" },
+        { id: 4, name: "Ticketwise vital summary" },
       ],
     },
     {
@@ -270,6 +271,7 @@ export const API_CONFIG = {
     },
     Ledger: {
       "Individual ledger": "/reports/ledger/individual",
+      "Removal Individual ledger": "/reports/ledger/individual",
       "Passbook report": "/reports/ledger/passbook",
       "Ticketwise vital summary report": "/reports/ledger/ticketwise-vital",
     },

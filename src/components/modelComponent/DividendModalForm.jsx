@@ -41,7 +41,6 @@ const DividendModalForm = ({
     return null;
   };
   const buttonText = getButtonText();
-
   return (
     <>
       <Box

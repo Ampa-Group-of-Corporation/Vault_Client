@@ -76,6 +76,14 @@ const SuitRemovalForm = ({
   const filteredRemovalData = removalData?.filter(
     (item) => removeId(item.name) !== "MFC-00",
   );
+
+  const PaymentTeam = [
+    "Senior Manager-Payment",
+    "General Manager-Payment",
+    "Assistant Manager-Payment",
+    "Associates-Payment",
+  ].includes(role);
+
   return (
     <>
       <Box
@@ -186,7 +194,7 @@ const SuitRemovalForm = ({
               name={"received_amount"}
               value={selectedData?.received_amount ?? values.received_amount}
               number
-              disabled
+              onChange={onChange}
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
@@ -241,52 +249,58 @@ const SuitRemovalForm = ({
               </Grid>
             </Grid>
           </Grid>
-          <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-            <InputComponent
-              size={"small"}
-              label={"Penalty Amount"}
-              isLabel
-              name={"penalty_amount"}
-              value={values.penalty_amount || selectedData?.penalty_amount || 0}
-              disabled
-            />
-          </Grid>
-          <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-            <InputComponent
-              size={"small"}
-              label={"GST Penalty Amount"}
-              isLabel
-              name={"gst_penalty"}
-              value={values.gst_penalty || selectedData?.gst_penalty || 0}
-              disabled
-            />
-          </Grid>
-          <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-            <InputComponent
-              size={"small"}
-              label={"Penalty Charges"}
-              isLabel
-              name={"penalty_charges"}
-              value={
-                values.penalty_charges || selectedData?.penalty_charges || 0
-              }
-              disabled
-            />
-          </Grid>
-          <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
-            <InputComponent
-              size={"small"}
-              label={"Settlement Amount"}
-              isLabel
-              name={"final_amount_to_pay"}
-              value={
-                values.final_amount_to_pay ||
-                selectedData?.final_amount_to_pay ||
-                0
-              }
-              disabled
-            />
-          </Grid>
+          {PaymentTeam && (
+            <>
+              <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                <InputComponent
+                  size={"small"}
+                  label={"Penalty Amount"}
+                  isLabel
+                  name={"penalty_amount"}
+                  value={
+                    values.penalty_amount || selectedData?.penalty_amount || 0
+                  }
+                  disabled
+                />
+              </Grid>
+              <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                <InputComponent
+                  size={"small"}
+                  label={"GST Penalty Amount"}
+                  isLabel
+                  name={"gst_penalty"}
+                  value={values.gst_penalty || selectedData?.gst_penalty || 0}
+                  disabled
+                />
+              </Grid>
+              <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                <InputComponent
+                  size={"small"}
+                  label={"Penalty Charges"}
+                  isLabel
+                  name={"penalty_charges"}
+                  value={
+                    values.penalty_charges || selectedData?.penalty_charges || 0
+                  }
+                  disabled
+                />
+              </Grid>
+              <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                <InputComponent
+                  size={"small"}
+                  label={"Settlement Amount"}
+                  isLabel
+                  name={"final_amount_to_pay"}
+                  value={
+                    values.final_amount_to_pay ||
+                    selectedData?.final_amount_to_pay ||
+                    0
+                  }
+                  disabled
+                />
+              </Grid>
+            </>
+          )}
           {selectedData.is_removed_member && (
             <>
               <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>

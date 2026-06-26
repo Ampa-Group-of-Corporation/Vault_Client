@@ -27,8 +27,8 @@ const IOSSlider = styled(Slider)(({ theme }) => ({
     height: 10,
   },
   "& .MuiSlider-rail": {
-    opacity: 0.5,
-    backgroundColor: "#0A1450",
+    opacity: 0.8,
+    backgroundColor: "#000733",
     // marginLeft:30,
     width: 250,
   },
@@ -84,7 +84,7 @@ export default function RangeSlider({
         <Grid xl={6} lg={6} md={6} sm={6} xs={12}>
           <IOSSlider
             value={value}
-            min={5}
+            min={0}
             max={100}
             onChange={handleSliderChange}
             valueLabelDisplay="auto"
@@ -112,7 +112,7 @@ export default function RangeSlider({
                 marginLeft: "-35px",
               }}
             >
-              5%
+              0%
             </h2>
             <h2
               style={{

@@ -2,10 +2,12 @@ import moment from "moment";
 import Helpers from "../Helpers";
 import instance from "../instance";
 import { getApiBaseUrl } from "../apiConfig";
+import logoImg from "../../components/assets/Images/receipt-logo.png";
+import rupeeImg from "../../components/assets/Images/img1.png";
 
 export const collectionReceiptPDF = async (sampleData, option = {}) => {
-  console.log("sampleData..",sampleData);
-  
+  console.log("sampleData..", sampleData);
+
   const {
     type,
     roc_no,
@@ -21,11 +23,13 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
     bulk_cashier_comment,
     is_bulk,
     multiple = false,
+    isSubstitute,
+    isSubInsNo,
   } = option;
 
   const uploadSampleData = is_partial
     ? sampleData
-    : sampleData?.installments?.[0];
+    : (sampleData?.installments?.[0] ?? sampleData);
 
   const isPartialPayment = is_partial
     ? uploadSampleData?.partial_payment?.length > 1
@@ -37,71 +41,121 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
     const n = Number(val);
     return isNaN(n) ? 0 : n;
   };
-  console.log(
-    (sampleData?.partial_payment || [])?.reduce(
-      (total, item) => total + Number(item?.amount_paid),
-      0,
-    ),
-    amount_type,
-    type,
-    sampleData,
-    "sampleData=-=-",
-  );
+
+  const partialPayments = sampleData?.partial_payment || [];
+
+  const currentPayment =
+    partialPayments.length > 1 ? partialPayments.at(-1) : partialPayments[0];
+
+  const previousPayment =
+    partialPayments.length > 1
+      ? partialPayments[partialPayments.length - 2]
+      : null;
+
+  const currentDues = (() => {
+    if (!currentPayment) {
+      return Number(sampleData?.ins_actual_due || sampleData?.ins_due || 0);
+    }
+
+    // First Partial
+    if (!previousPayment) {
+      return (
+        Number(currentPayment.amount_paid || 0) +
+        Number(currentPayment.balance_due || 0)
+      );
+    }
+
+    // Next Partial
+    return Number(previousPayment.balance_due || 0);
+  })();
+
+  const totalDues = (() => {
+    // Monthly Subscription -> Total Due hide
+    if (amount_type === "monthly_subscription") {
+      return null;
+    }
+
+    if (currentPayment) {
+      return Number(currentPayment.balance_due || 0);
+    }
+
+    return Number(sampleData?.ins_due || 0);
+  })();
+  // const subAmountPaid = currentPayment
+  //   ? Number(currentPayment.amount_paid || 0)
+  //   : 0;
+
   // const currentDues =
   //   amount_type === "monthly_subscription" && type === "installment"
-  //     ? sampleData?.installments?.[0]?.ins_due
-  //     : amount_type === "monthly_subscription" &&
-  //         type === "partcial_installment"
-  //       ? (sampleData?.partial_payment || [])?.reduce(
-  //           (total, item) => total + Number(item?.amount_paid),
+  //     ? Number(sampleData?.installments?.[0]?.ins_due || 0)
+  //     : sampleData?.partial_payment?.at(-1)?.amount_type ===
+  //           "monthly_subscription" && type === "partcial_installment"
+  //       ? (sampleData?.partial_payment || []).reduce(
+  //           (total, item) => total + Number(item?.amount_paid || 0),
   //           0,
   //         ) + Number(sampleData?.ins_due)
   //       : amount_type === "charges" && type === "partcial_installment"
-  //         ? sampleData?.ins_actual_due
+  //         ? Number(sampleData?.ins_actual_due || 0)
   //         : type === "upload_installment" && !is_partial
-  //           ? uploadSampleData?.ins_due
+  //           ? Number(uploadSampleData?.ins_due || 0)
   //           : type === "upload_installment" && is_partial
-  //             ? (uploadSampleData?.partial_payment || [])?.reduce(
-  //                 (total, item) => total + safeNum(item?.amount_paid),
-  //                 0,
-  //               ) + safeNum(uploadSampleData?.ins_due)
+  //             ? (() => {
+  //                 const totalPaid = (
+  //                   uploadSampleData?.partial_payment || []
+  //                 ).reduce(
+  //                   (total, item) => total + safeNum(item?.amount_paid),
+  //                   0,
+  //                 );
+  //                 const insDue = safeNum(uploadSampleData?.ins_due);
+  //                 return totalPaid === insDue ? insDue : totalPaid + insDue;
+  //               })()
   //             : 0;
-  const currentDues =
-    amount_type === "monthly_subscription" && type === "installment"
-      ? Number(sampleData?.installments?.[0]?.ins_due || 0)
-      : sampleData?.partial_payment?.at(-1)?.amount_type ===
-            "monthly_subscription" && type === "partcial_installment"
-        ? (sampleData?.partial_payment || []).reduce(
-            (total, item) => total + Number(item?.amount_paid || 0),
-            0,
-          ) + Number(sampleData?.ins_due)
-        : amount_type === "charges" && type === "partcial_installment"
-          ? Number(sampleData?.ins_actual_due || 0)
-          : type === "upload_installment" && !is_partial
-            ? Number(uploadSampleData?.ins_due || 0)
-            : type === "upload_installment" && is_partial
-              ? (() => {
-                  const totalPaid = (
-                    uploadSampleData?.partial_payment || []
-                  ).reduce(
-                    (total, item) => total + safeNum(item?.amount_paid),
-                    0,
-                  );
-                  const insDue = safeNum(uploadSampleData?.ins_due);
-                  return totalPaid === insDue ? insDue : totalPaid + insDue;
-                })()
-              : 0;
-  const totalDues =
-    amount_type === "charges" && type === "partcial_installment"
-      ? sampleData?.ins_due
-      : sampleData?.partial_payment?.at(-1)?.amount_type ===
-            "monthly_subscription" && type === "partcial_installment"
-        ? Number(sampleData?.ins_due)
-        : is_partial
-          ? Number(sampleData?.ins_due) === Number(sampleData?.ins_actual_due)
-            ? 0
-            : Number(sampleData?.ins_due)
-          : 0;
+
+  const hasPartial =
+    Array.isArray(sampleData?.partial_payment) &&
+    sampleData.partial_payment.length > 0;
+
+  const lastPayment = sampleData?.partial_payment?.at(-1);
+
+  // const currentDues = (() => {
+  //   if (hasPartial && lastPayment) {
+  //     return (
+  //       Number(lastPayment?.amount_paid || 0) +
+  //       Number(lastPayment?.balance_due || 0)
+  //     );
+  //   }
+  //   if (amount_type === "charges") {
+  //     return Number(sampleData?.ins_due || 0);
+  //   }
+  //   if (amount_type === "monthly_subscription") {
+  //     return Number(
+  //       sampleData?.ins_due || sampleData?.installments?.[0]?.ins_due || 0,
+  //     );
+  //   }
+  //   return 0;
+  // })();
+  // const totalDues =
+  //   amount_type === "charges" && type === "partcial_installment"
+  //     ? sampleData?.ins_due
+  //     : sampleData?.partial_payment?.at(-1)?.amount_type ===
+  //           "monthly_subscription" && type === "partcial_installment"
+  //       ? Number(sampleData?.ins_due)
+  //       : is_partial
+  //         ? Number(sampleData?.ins_due) === Number(sampleData?.ins_actual_due)
+  //           ? 0
+  //           : Number(sampleData?.ins_due)
+  //         : 0;
+
+  // const totalDues = (() => {
+  //   if (amount_type === "charges" || amount_type === "monthly_subscription") {
+  //     return null;
+  //   }
+  //   if (hasPartial) {
+  //     return Number(sampleData?.ins_due || 0);
+  //   }
+
+  //   return 0;
+  // })();
 
   const parseChargeValues = (val) => {
     if (!val) return {};
@@ -135,16 +189,21 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
           : safeNum(chargeAmt?.total_amt);
 
   const { min, max } = sampleData?.installment_range || {};
-  const insNo =
-    type === "upload_installment" && !is_bulk
+  const insNo = isSubstitute
+    ? isSubInsNo
+    : type === "upload_installment" && !is_bulk
       ? uploadSampleData?.ins_no
       : type === "upload_installment" && is_bulk
         ? bulk_ins_no
         : type === "partcial_installment"
           ? sampleData?.ins_no
-          : min === max
-            ? min
-            : [min, max];
+          : sampleData?.ins_no != null
+            ? String(sampleData?.ins_no)
+            : min != null && max != null && min === max
+              ? String(min)
+              : min != null && max != null
+                ? `${min} - ${max}`
+                : "-";
 
   const amount = safeNum(
     amount_type === "monthly_subscription"
@@ -190,36 +249,56 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
           ) + sampleData.partial_payment?.at(-1).excess_amount
         : 0;
 
+  console.log("subAmount..", subAmount);
+
   const netAmount = safeNum(Math.abs(amount - subAmount));
 
-  const subAmountPaid =
-    sampleData?.partial_payment?.at(-1)?.amount_type ===
-      "monthly_subscription" && type === "partcial_installment"
-      ? Number(sampleData?.partial_payment?.at(-1)?.amount_paid || 0) +
-        Number(sampleData?.partial_payment?.at(-1)?.excess_amount || 0)
-      : amount_type === "monthly_subscription" &&
-          type === "installment" &&
-          sampleData?.partial_payment
-        ? Number(sampleData?.partial_payment?.at(-1)?.amount_paid || 0) +
-          Number(sampleData?.partial_payment?.at(-1)?.excess_amount || 0)
-        : amount_type === "monthly_subscription" && type === "installment"
-          ? Number(sampleData?.total_ins_due || 0) +
-            Number(sampleData?.excess_amount || 0)
-          : amount_type === "charges"
-            ? Number(getcharges || 0)
-            : type === "upload_installment" && is_partial
-              ? Number(sampleData?.partial_payment?.at(-1)?.amount_paid || 0)
-              : type === "upload_installment" && is_bulk
-                ? Number(bulk_amount_paid || 0) + Number(bulk_excess || 0)
-                : type === "upload_installment"
-                  ? Number(uploadSampleData?.ins_due || 0) +
-                    Number(uploadSampleData?.excess_amount || 0)
-                  : 0;
+  // const subAmountPaid =
+  //   sampleData?.partial_payment?.at(-1)?.amount_type ===
+  //     "monthly_subscription" && type === "partcial_installment"
+  //     ? Number(sampleData?.partial_payment?.at(-1)?.amount_paid || 0) +
+  //       Number(sampleData?.partial_payment?.at(-1)?.excess_amount || 0)
+  //     : amount_type === "monthly_subscription" &&
+  //         type === "installment" &&
+  //         sampleData?.partial_payment
+  //       ? Number(sampleData?.partial_payment?.at(-1)?.amount_paid || 0) +
+  //         Number(sampleData?.partial_payment?.at(-1)?.excess_amount || 0)
+  //       : amount_type === "monthly_subscription" && type === "installment"
+  //         ? Number(sampleData?.total_ins_due || 0) +
+  //           Number(sampleData?.excess_amount || 0)
+  //         : amount_type === "charges"
+  //           ? Number(getcharges || 0)
+  //           : type === "upload_installment" && is_partial
+  //             ? Number(sampleData?.partial_payment?.at(-1)?.amount_paid || 0)
+  //             : type === "upload_installment" && is_bulk
+  //               ? Number(bulk_amount_paid || 0) + Number(bulk_excess || 0)
+  //               : type === "upload_installment"
+  //                 ? Number(uploadSampleData?.ins_due || 0) +
+  //                   Number(uploadSampleData?.excess_amount || 0)
+  //                 : 0;
+
+  const subAmountPaid = (() => {
+    if (hasPartial && lastPayment) {
+      return Number(lastPayment?.amount_paid || 0);
+    }
+    if (amount_type === "charges") {
+      return Number(sampleData?.charge_amount || sampleData?.ins_due || 0);
+    }
+    if (amount_type === "monthly_subscription") {
+      return Number(sampleData?.ins_due || 0);
+    }
+    return 0;
+  })();
+  console.log("subAmountPaid..", subAmountPaid);
 
   const amountInWords =
     subAmountPaid > 0 ? Helpers.numberToWords(subAmountPaid) : "Zero";
 
-  const lastPayment = sampleData?.partial_payment?.at(-1);
+  const isPartialPaymentData = sampleData?.partial_payment?.length > 0;
+
+  const wordAmount = isPartialPaymentData
+    ? (lastPayment?.balance_due ?? subAmountPaid)
+    : subAmountPaid;
 
   const formatDate = (dateStr) => {
     if (!dateStr) return "-";
@@ -230,13 +309,6 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
 
     return m.format("DD-MMM-YYYY").toLowerCase();
   };
-
-  const displayAmount =
-    type === "partcial_installment"
-      ? netAmount
-      : amount_type === "monthly_subscription"
-        ? amount
-        : getcharges;
 
   const placeholders = {
     "{{reciver_name}}":
@@ -251,18 +323,25 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
       uploadSampleData?.full_name ||
       "-",
     "{{roc_no}}": roc_no || sampleData?.registrationNo || "-",
-    "{{amount}}": totalDues,
-    "{{charge_amount}}": getcharges || "0",
+    // "{{amount}}": totalDues,
+    "{{amount}}": isNaN(totalDues) ? 0 : (totalDues ?? 0),
+    // "{{charge_amount}}": getcharges || "0",
+    "{{charge_amount}}":
+      sampleData?.amount_type === "charges"
+        ? Number(sampleData?.ins_due || 0)
+        : getcharges || "0",
     "{{charge_type}}":
       sampleData?.amount_type || sampleData?.charge_type || "-",
     "{{receipt_no}}":
       lastPayment?.receipt_no ||
       chargeAmt?.receipt_no ||
-      sampleData?.receipt_no ||
+      (Array.isArray(sampleData?.receipt_no)
+        ? sampleData?.receipt_no?.at(-1)
+        : sampleData?.receipt_no) ||
       "-",
     "{{charge_paid_date}}":
       type === "installment"
-        ? formatDate(sampleData?.collected_on)
+        ? formatDate(sampleData?.collected_on || sampleData?.ins_due_date)
         : type === "upload_installment" && !is_partial
           ? formatDate(uploadSampleData?.ins_paid_date)
           : type === "upload_installment" && is_partial
@@ -307,7 +386,14 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
 
     "{{amount_in_words}}": amountInWords,
 
-    "{{amount_recived}}": subAmountPaid,
+    // "{{amount_recived}}": subAmountPaid,
+
+    // "{{amount_recived}}":
+    //   type === "partcial_installment" && lastPayment
+    //     ? Number(lastPayment?.amount_paid || 0)
+    //     : subAmountPaid,
+
+    "{{amount_recived}}": isNaN(subAmountPaid) ? 0 : subAmountPaid,
 
     "{{remarks}}":
       type === "upload_installment" && is_bulk
@@ -354,22 +440,59 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
     //         ? sampleData?.ins_actual_due
     //         : 0,
 
-    "{{currents_due}}": currentDues,
+    // "{{currents_due}}": currentDues,
 
-    "{{sub_amount_paid}}": amount_type === "charges" ? 0 : subAmountPaid,
+    "{{currents_due}}": isNaN(currentDues) ? 0 : (currentDues ?? 0),
+
+    // "{{sub_amount_paid}}": amount_type === "charges" ? 0 : subAmountPaid,
+    "{{sub_amount_paid}}":
+      amount_type === "charges"
+        ? Number(sampleData?.ins_due || 0)
+        : subAmountPaid,
     //  isSubamount + (sampleData?.excess_amount || 0)
   };
 
   const isChargeTypeView = [
-  "Incidental Charges",
-  "Property Advocate Charges",
-].includes(sampleData?.charge_type);
+    "Incidental Charges",
+    "Property Advocate Charges",
+  ].includes(sampleData?.charge_type);
+
+  const isChargeType = ["Notice Charge", "Suit Charge"].includes(
+    sampleData?.charge_type,
+  );
+
+  const isAmountType = ["charges"].includes(sampleData?.amount_type);
+
+  const chargeValues =
+    typeof sampleData?.charge_values === "string"
+      ? JSON.parse(sampleData.charge_values)
+      : sampleData?.charge_values || {};
+
+  let chargeData = {};
+
+  const totalAmount = Number(sampleData?.ins_due || 0);
+
+  if (sampleData?.charge_type === "Application Fees") {
+    const basicAmt = totalAmount / 1.18;
+    const gstAmt = totalAmount - basicAmt;
+
+    chargeData = {
+      basic_amt: basicAmt.toFixed(2),
+      cgst_amt: (gstAmt / 2).toFixed(2),
+      sgst_amt: (gstAmt / 2).toFixed(2),
+      igst_amt: "0.00",
+    };
+  } else if (sampleData?.charge_type === "Notice Charge") {
+    chargeData = chargeValues;
+  } else if (sampleData?.charge_type === "Suit Charge") {
+    chargeData = chargeValues?.paper_publication_fee || {};
+  } else if (sampleData?.charge_type === "Incidental Charges") {
+    chargeData = sampleData?.incidental_charge_value || {};
+  } else if (sampleData?.charge_type === "Property Advocate Charges") {
+    chargeData = sampleData?.property_advocate_charge_value || {};
+  }
 
   const getReceiptHTML = () => {
-    const baseUrl = getApiBaseUrl();
-    // File top-ல் add பண்ணுங்க — base64 string
-    const LOGO_BASE64 = "data:image/png;base64,iVBORw0KGgo...";
-    const ICON_BASE64 = "data:image/png;base64,iVBORw0KGgo...";
     let html = `
 <!DOCTYPE html>
 <html>
@@ -840,9 +963,7 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
   <div class="header">
     <div class="logo-wrap">
       <div class="logo-circle">
-        <img
-          src="https://livetest.mayavaramchits.co.in/uploads/1780314433860-image (4).png"
-        />
+        <img src="${logoImg}"/>
       </div>
     </div>
     <div class="header-info">
@@ -909,160 +1030,160 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
   <!-- MAIN DATA SECTION -->
   <div class="data-section">
 
-    <!-- Left Column -->
-      <div class="data-col">
-        <div class="data-row">
-          <div class="data-icon">
-            <i class="fa-solid fa-file-lines"></i>
-          </div>
-          <span class="data-key">Chit Agreement No</span>
-          <span class="data-val">{{roc_no}}</span>
-        </div>
-        <div class="data-row">
-          <div class="data-icon">
-            <i class="fa-regular fa-user"></i>
-         </div>
-          <span class="data-key">Received From</span>
-          <span class="data-val">{{full_name}}</span>
-        </div>
-        <div class="data-row">
+  <!-- Left Column -->
+  <div class="data-col">
+    <div class="data-row">
+      <div class="data-icon"><i class="fa-solid fa-file-lines"></i></div>
+      <span class="data-key">Chit Agreement No</span>
+      <span class="data-val">{{roc_no}}</span>
+    </div>
+    <div class="data-row">
+      <div class="data-icon"><i class="fa-regular fa-user"></i></div>
+      <span class="data-key">Received From</span>
+      <span class="data-val">{{full_name}}</span>
+    </div>
+    
+    ${
+      !(isChargeTypeView || isChargeType)
+        ? `
+      <div class="data-row">
         <div class="data-icon">
           <i class="fa-solid fa-table-cells-large"></i>
         </div>
-          <span class="data-key">Installment Number</span>
-          <span class="data-val">{{installment_no}}</span>
-        </div>
-        <div class="data-row">
-          <div class="data-icon">
-             <i class="fa-regular fa-building"></i>
-          </div>
-          <span class="data-key">Chit ID</span>
-          <span class="data-val">{{chit_id}}</span>
-        </div>
-        <div class="data-row">
-        <div class="data-icon">
-          <i class="fa-regular fa-image"></i>
-        </div>
-          <span class="data-key">Ticket Number</span>
-          <span class="data-val">{{ticket_no}}</span>
-        </div>
-        <div class="data-row">
-        <div class="data-icon">
-          <i class="fa-solid fa-indian-rupee-sign"></i>
-        </div>
-          <span class="data-key">Mode of Pay</span>
-          <span class="data-val">{{mode_of_payment}}</span>
-        </div>
-        <div class="data-row">
-          <div class="data-icon">
-            <i class="fa-regular fa-calendar"></i>
-          </div>
-          <span class="data-key">Cheque Number</span>
-          <span class="data-val">{{cheque_trans_no}}</span>
-        </div>
-        <div class="data-row">
-          <div class="data-icon">
-            <i class="fa-regular fa-calendar-days"></i>
-          </div>
-          <span class="data-key">Date on Cheque</span>
-          <span class="data-val">{{cheque_trans_date}}</span>
-        </div>
-        <div class="data-row">
-        <div class="data-icon">
-          <i class="fa-regular fa-credit-card"></i>
-        </div>
-          <span class="data-key">Bank Name</span>
-          <span class="data-val">{{deposit_bank}}</span>
-        </div>
-        <div class="data-row">
-          <div class="data-icon">
-            <i class="fa-regular fa-user"></i>
-          </div>
-          <span class="data-key">Received By</span>
-          <span class="data-val">{{reciver_name}}</span>
-        </div>
+        <span class="data-key">Installment Number</span>
+        <span class="data-val">{{installment_no}}</span>
       </div>
-
-      <!-- Divider -->
-      <div class="data-col-divider"></div>
-
-      <!-- Right Column -->
-      <div class="data-col">
-        <div class="data-row">
-        <div class="data-icon">
-          <i class="fa-regular fa-rectangle-list"></i>
-        </div>
-          <span class="data-key">Transaction Date</span>
-          <span class="data-val">{{charge_paid_date}}</span>
-        </div>
-        <div class="data-row">
-          <div class="data-icon">
-            <i class="fa-regular fa-house"></i>
-          </div>
-          <span class="data-key">Branch</span>
-          <span class="data-val">{{branch}}</span>
-        </div>
-           ${
-             isChargeTypeView
-               ? `
-          <div class="data-row">
-            <div class="data-icon">
-              <i class="fa-solid fa-file-invoice-dollar"></i>
-            </div>
-            <span class="data-key">Charges</span>
-            <span class="data-val">${sampleData?.charge_type || "-"}</span>
-          </div>
-          `
-          : `
-          <div class="data-row">
-            <div class="data-icon">
-              <i class="fa-solid fa-indian-rupee-sign"></i>
-            </div>
-            <span class="data-key">Current Sub. Due</span>
-            <span class="data-val">{{currents_due}}</span>
-          </div>
-
-          <div class="data-row">
-            <div class="data-icon">
-              <i class="fa-solid fa-indian-rupee-sign"></i>
-            </div>
-            <span class="data-key">Total Due</span>
-            <span class="data-val">{{amount}}</span>
-          </div>
-
-          <div class="data-row">
-            <div class="data-icon">
-              <i class="fa-solid fa-indian-rupee-sign"></i>
-            </div>
-            <span class="data-key">Sub. Amount Paid</span>
-            <span class="data-val">{{sub_amount_paid}}</span>
-          </div>
-          `
-           }
-        <div class="data-row">
-          <div class="data-icon">
-            <i class="fa-regular fa-credit-card"></i>
-          </div>
-          <span class="data-key">Other Payments</span>
-          <span class="data-val">{{charge_amount}}</span>
-        </div>
-        <div class="data-row">
-           <div class="data-icon">
-          <i class="fa-solid fa-a"></i>
-           </div>
-          <span class="data-key">Amount in Words</span>
-          <span class="data-val">{{amount_in_words}}</span>
-        </div>
-        <div class="data-row">
-          <div class="data-icon">
-            <i class="fa-solid fa-pen"></i>
-          </div>
-          <span class="data-key">Remarks</span>
-          <span class="data-val">{{remarks}}</span>
-        </div>
-      </div>
-
+    `
+        : ""
+    }
+    <div class="data-row">
+      <div class="data-icon"><i class="fa-regular fa-building"></i></div>
+      <span class="data-key">Chit ID</span>
+      <span class="data-val">{{chit_id}}</span>
+    </div>
+    <div class="data-row">
+      <div class="data-icon"><i class="fa-regular fa-image"></i></div>
+      <span class="data-key">Ticket Number</span>
+      <span class="data-val">{{ticket_no}}</span>
+    </div>
+    <div class="data-row">
+      <div class="data-icon"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+      <span class="data-key">Mode of Pay</span>
+      <span class="data-val">{{mode_of_payment}}</span>
+    </div>
+    <div class="data-row">
+      <div class="data-icon"><i class="fa-regular fa-calendar"></i></div>
+      <span class="data-key">Cheque Number</span>
+      <span class="data-val">{{cheque_trans_no}}</span>
+    </div>
+    <div class="data-row">
+      <div class="data-icon"><i class="fa-regular fa-calendar-days"></i></div>
+      <span class="data-key">Date on Cheque</span>
+      <span class="data-val">{{cheque_trans_date}}</span>
+    </div>
+    <div class="data-row">
+      <div class="data-icon"><i class="fa-regular fa-credit-card"></i></div>
+      <span class="data-key">Bank Name</span>
+      <span class="data-val">{{deposit_bank}}</span>
+    </div>
+    <div class="data-row">
+      <div class="data-icon"><i class="fa-regular fa-user"></i></div>
+      <span class="data-key">Received By</span>
+      <span class="data-val">{{reciver_name}}</span>
+    </div>
   </div>
+
+  <!-- Divider -->
+  <div class="data-col-divider"></div>
+
+  <!-- Right Column -->
+  <div class="data-col">
+    <div class="data-row">
+      <div class="data-icon"><i class="fa-regular fa-rectangle-list"></i></div>
+      <span class="data-key">Transaction Date</span>
+      <span class="data-val">{{charge_paid_date}}</span>
+    </div>
+    <div class="data-row">
+      <div class="data-icon"><i class="fa-regular fa-house"></i></div>
+      <span class="data-key">Branch</span>
+      <span class="data-val">{{branch}}</span>
+    </div>
+
+    ${
+      isChargeTypeView || isChargeType || isAmountType
+        ? `
+        <div class="data-row">
+          <div class="data-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+          <span class="data-key">Charges</span>
+          <span class="data-val">${sampleData?.charge_type || "-"}</span>
+        </div>
+        <div class="data-row">
+          <div class="data-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+          <span class="data-key">Basic Amount</span>
+          <span class="data-val">
+          ${chargeData?.basic_amt ?? "0"}
+          </span>
+        </div>
+        <div class="data-row">
+          <div class="data-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+          <span class="data-key">CGST Amount</span>
+          <span class="data-val">
+          ${chargeData?.cgst_amt ?? "0"}
+          </span>
+        </div>
+        <div class="data-row">
+          <div class="data-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+          <span class="data-key">SGST Amount</span>
+          <span class="data-val">
+        ${chargeData?.sgst_amt ?? "0"}
+          </span>
+        </div>
+        <div class="data-row">
+          <div class="data-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+          <span class="data-key">IGST Amount</span>
+          <span class="data-val">
+          ${chargeData?.igst_amt ?? "0"}
+          </span>
+        </div>
+      `
+        : `
+        <div class="data-row">
+          <div class="data-icon"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+          <span class="data-key">Current Sub. Due</span>
+          <span class="data-val">{{currents_due}}</span>
+        </div>
+        <div class="data-row">
+          <div class="data-icon"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+          <span class="data-key">Total Due</span>
+          <span class="data-val">{{amount}}</span>
+        </div>
+        <div class="data-row">
+          <div class="data-icon"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+          <span class="data-key">Sub. Amount Paid</span>
+          <span class="data-val">{{sub_amount_paid}}</span>
+        </div>
+      `
+    }
+
+   
+    <div class="data-row">
+      <div class="data-icon"><i class="fa-regular fa-credit-card"></i></div>
+      <span class="data-key">Other Payments</span>
+      <span class="data-val">{{charge_amount}}</span>
+    </div>
+    <div class="data-row">
+      <div class="data-icon"><i class="fa-solid fa-a"></i></div>
+      <span class="data-key">Amount in Words</span>
+      <span class="data-val">{{amount_in_words}}</span>
+    </div>
+    <div class="data-row">
+      <div class="data-icon"><i class="fa-solid fa-pen"></i></div>
+      <span class="data-key">Remarks</span>
+      <span class="data-val">{{remarks}}</span>
+    </div>
+  </div>
+
+</div>
   <!-- CHEQUE NOTE -->
    <div class="cheque-note">
     <div class="cheque-note-inner">
@@ -1080,9 +1201,7 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     <div class="amount-thanks">
       <!-- Laurel wreath SVG around rupee symbol — exact to image -->
       <div class="rupee-wreath">
-      <img style="width:50px;height:50px;"
-        src="https://livetest.mayavaramchits.co.in/uploads/1780314433862-image (3).png"
-       />
+      <img style="width:50px;height:50px;" src="${rupeeImg}"/>
       </div>
       <div>
         <div class="thanks-text">Thank You!</div>

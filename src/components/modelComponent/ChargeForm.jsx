@@ -11,6 +11,7 @@ const ChargeForm = ({
   values,
   onChange,
   onSubmit,
+  onDelete,
   onCancel,
   customHeight,
   lotList,
@@ -139,7 +140,6 @@ const ChargeForm = ({
 
     return null;
   };
-
   return (
     <>
       <Box
@@ -390,25 +390,25 @@ const ChargeForm = ({
           </Grid>
         </Grid>
       </Box>
-      {!selectedData?.[2]?.charge_type && (
-        <Grid item xl={12}>
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              flexWrap: "wrap",
-              padding: "0.3rem 0px",
-              marginTop: "2rem",
-            }}
-          >
-            <TouchButton
-              text={"Cancel"}
-              error
-              onClick={onCancel}
-              size="small"
-              touchStyle={{ padding: "6px 16px" }}
-            />
+      <Grid item xl={12}>
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            padding: "0.3rem 0px",
+            marginTop: "2rem",
+          }}
+        >
+          <TouchButton
+            text={"Cancel"}
+            error
+            onClick={onCancel}
+            size="small"
+            touchStyle={{ padding: "6px 16px" }}
+          />
+          {!selectedData?.[2]?.charge_type ? (
             <TouchButton
               success
               variant="contained"
@@ -417,9 +417,23 @@ const ChargeForm = ({
               size="small"
               touchStyle={{ padding: "6px 16px" }}
             />
-          </Box>
-        </Grid>
-      )}
+          ) : (
+            <TouchButton
+              success
+              variant="contained"
+              text={"Delete"}
+              onClick={() =>
+                onDelete(
+                  selectedData?.[2]?.applicant_id,
+                  selectedData?.[2]?.charge_type,
+                )
+              }
+              size="small"
+              touchStyle={{ padding: "6px 16px" }}
+            />
+          )}
+        </Box>
+      </Grid>
     </>
   );
 };

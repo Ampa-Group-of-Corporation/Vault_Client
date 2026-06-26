@@ -2,6 +2,7 @@ import { useDispatch } from "react-redux";
 import {
   createDynamicResource,
   fetchDynamicResource,
+  updateDynamicResource,
 } from "../../redux/resourceSlice";
 import { useState } from "react";
 import Helpers from "../../utills/Helpers";
@@ -138,6 +139,8 @@ export function useChargeForm({ applications, onClose, selectedData }) {
     if (
       role !== "Assistant Manager-Payment" &&
       role !== "General Manager-Payment" &&
+      role !== "Cashier-Collection" &&
+      role !== "Branch Manager-Collection" &&
       role !== "Senior Manager-Individual" &&
       role !== "General Manager-Individual"
     ) {
@@ -247,6 +250,29 @@ export function useChargeForm({ applications, onClose, selectedData }) {
     }
   };
 
+  const handleRemoveCharge = async (id, type) => {
+    const payload = {
+      applicant_id: id,
+      charge_type: type === "Incidental Charges" ? "IC" : "PV",
+    };
+    try {
+      const response = await dispatch(
+        updateDynamicResource({
+          resourceType: "deletePaymentCharge",
+          data: payload,
+        }),
+      );
+      if (response.payload.data.status === 200) {
+        onClose();
+        await dispatch(
+          fetchDynamicResource({ resourceType: "getAllPaymentCharges" }),
+        );
+      }
+    } catch (e) {
+      console.log(e);
+    }
+  };
+
   const handleCancel = () => {
     resetForm();
     onClose();
@@ -260,5 +286,6 @@ export function useChargeForm({ applications, onClose, selectedData }) {
     handleCancel,
     errorValidation,
     resetForm,
+    handleRemoveCharge,
   };
 }

@@ -281,7 +281,7 @@ const roleToRouteMap = {
   },
   bankingsRoute: {
     roles: local.bankings,
-    routes: [...bankingRoute],
+    routes: [...bankingRoute, ...paymentRoute],
   },
 };
 

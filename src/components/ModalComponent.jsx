@@ -58,7 +58,7 @@ const ModalComponent = ({
   onSubmit,
   rejectSubmit,
   onPrint,
-  onPreview,  
+  onPreview,
   rocNum,
   setShowForm,
   action,
@@ -121,7 +121,7 @@ const ModalComponent = ({
     role,
     update,
     employee,
-    dropDownData
+    dropDownData,
   });
   const mdApprovalForm = useMDApprovalForm({
     onClose,
@@ -240,6 +240,7 @@ const ModalComponent = ({
         onCancel={transferForm.handleTransferFormCancel}
         customHeight={customHeight}
         errors={transferForm.errorValidation}
+        onFileChange={transferForm.handleFileChange}
       />
     );
   } else if (selectedProp === "suitRemovalCreation") {
@@ -342,6 +343,10 @@ const ModalComponent = ({
         role={role}
         bankDetails={bankingList}
         dropDownData={[dropDownData, paymentForm.getLotList]}
+        chequeEntries={paymentForm.chequeEntries}
+        noOfCheques={paymentForm.noOfCheques}
+        handleNoOfChequesChange={paymentForm.handleNoOfChequesChange}
+        handleChequeEntryChange={paymentForm.handleChequeEntryChange}
       />
     );
   } else if (selectedProp === "BRSChargeCreation") {
@@ -490,6 +495,7 @@ const ModalComponent = ({
         customHeight={customHeight}
         onChange={chargeForm.handlePaymentChanges}
         onSubmit={chargeForm.handleChargeSubmit}
+        onDelete={chargeForm.handleRemoveCharge}
         onCancel={chargeForm.handleCancel}
         errors={chargeForm.errorValidation}
         selectedData={selectedData}

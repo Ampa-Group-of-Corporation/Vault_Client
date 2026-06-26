@@ -37,8 +37,8 @@ function AuctionWinnerDetails({
   let submitText = null;
 
   if (
-    role === "General Manager-Auction" &&
-    role === "General Manager-Human Resource" &&
+    (role === "General Manager-Auction" ||
+      role === "General Manager-Human Resource") &&
     selectedData?.winner_status === "winner_created"
   ) {
     submitText = "First Approve";
