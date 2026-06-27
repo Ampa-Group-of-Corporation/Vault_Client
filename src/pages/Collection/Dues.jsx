@@ -1073,7 +1073,7 @@ export default function Dues() {
                   selectBulk={selectBulk}
                   // openTransferModal={openTransferModal}
                   getInstallment={installment?.installments}
-                  getSingleApplicant={installment?.application}
+                  getSingleApplicant={installment?.application?.[0]}
                   isWinner={isWinnered ? "Winner" : "Not Winner"}
                   bankingList={bankList}
                   excessAmount={installment?.excess_amount}

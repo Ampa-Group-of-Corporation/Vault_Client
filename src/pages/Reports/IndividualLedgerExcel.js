@@ -125,9 +125,9 @@ export async function generateIndividualLedgerExcel(
 
     const suretyInfo = getSuretyDisplay();
 
-    const modeOfSec =
-      formatLabel(payment?.final_surety_type || application?.surety_type) ||
-      fmt(application.mode_of_security);
+    const modeOfSec = isPaymentCompleted
+      ? formatLabel(payment?.final_surety_type) || "-"
+      : "-";
 
     const branch = fmt(application.branch);
     const commDate = fmtDate(group.commencement_date);

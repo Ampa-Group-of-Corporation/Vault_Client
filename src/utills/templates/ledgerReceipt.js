@@ -984,6 +984,10 @@ const generateHTMLContent = (chitData) => {
       const getSuretyDisplay = () => {
         const p = paymentInfo;
 
+         if (!p?.cheque_issued_date) {
+            return "-";
+          }
+
        const hasValidPayment =
           p &&
           typeof p === "object" &&
@@ -1132,7 +1136,7 @@ const generateHTMLContent = (chitData) => {
     <p style="position:absolute;top:472px;left:865px;white-space:nowrap" class="ft11">MODE OF</p>
     <p style="position:absolute;top:493px;left:862px;white-space:nowrap" class="ft11">SECURITY</p>
     <p style="position:absolute;top:484px;left:1540px;white-space:nowrap" class="ft11">STATUS&nbsp;&nbsp;&nbsp;&nbsp; <span style="font-size: 15px; line-height: 17px; font-weight:400; color:#000;">\${applicationInfo.app_status || '-'}</span></p>
-    <p style="position:absolute;top:475px;left:965px;white-space:nowrap" class="ft12">\${formatLabel(paymentInfo?.final_surety_type) || '-'}</p>
+    <p style="position:absolute;top:475px;left:965px;white-space:nowrap" class="ft12">\${isPaymentCompleted ? (formatLabel(paymentInfo?.final_surety_type) || "-") : "-"}</p>
     <p style="position:absolute;top:546px;left:50px;white-space:nowrap" class="ft11">DATE</p>
     <p style="position:absolute;top:600px;left:45px;white-space:nowrap" class="ft11">-</p>
     <p style="position:absolute;top:522px;left:159px;white-space:nowrap" class="ft11">FOR WHAT PURPOSE</p>

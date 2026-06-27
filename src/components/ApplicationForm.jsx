@@ -5352,7 +5352,13 @@ const ApplicationForm = ({
     }
   };
 
-  const installmentDuesHeading = (onPreview, onPrint, rocNo, applicantInfo) => [
+  const installmentDuesHeading = (
+    onPreview,
+    onPrint,
+    rocNo,
+    applicantInfo,
+    getSingleApplicant,
+  ) => [
     { id: 1, head: "ins_no" },
     { id: 2, head: "ins_dividend", change: () => "Dividend" },
     {
@@ -5396,7 +5402,23 @@ const ApplicationForm = ({
             onClick={(event) => {
               event.stopPropagation();
               onPreview(
-                { ...applicantInfo, ...row },
+                {
+                  ...applicantInfo,
+                  ...row,
+                  group_fee_amt: getSingleApplicant?.group_fee_amt,
+                  group_gst_amt: getSingleApplicant?.group_gst_amt,
+                  group_cgst_amt: getSingleApplicant?.group_cgst_amt,
+                  group_sgst_amt: getSingleApplicant?.group_sgst_amt,
+                  group_igst_amt: getSingleApplicant?.group_igst_amt,
+
+                  substitute_application:
+                    getSingleApplicant?.substitute_application,
+                  transfer_fee_amt: getSingleApplicant?.transfer_fee_amt,
+                  transfer_gst_amt: getSingleApplicant?.transfer_gst_amt,
+                  transfer_cgst_amt: getSingleApplicant?.transfer_cgst_amt,
+                  transfer_sgst_amt: getSingleApplicant?.transfer_sgst_amt,
+                  transfer_igst_amt: getSingleApplicant?.transfer_igst_amt,
+                },
                 {
                   amount_type: row?.amount_type,
                   type: row?.partial_payment?.length
@@ -5427,7 +5449,23 @@ const ApplicationForm = ({
             onClick={(event) => {
               event.stopPropagation();
               onPrint(
-                { ...applicantInfo, ...row },
+                {
+                  ...applicantInfo,
+                  ...row,
+                  group_fee_amt: getSingleApplicant?.group_fee_amt,
+                  group_gst_amt: getSingleApplicant?.group_gst_amt,
+                  group_cgst_amt: getSingleApplicant?.group_cgst_amt,
+                  group_sgst_amt: getSingleApplicant?.group_sgst_amt,
+                  group_igst_amt: getSingleApplicant?.group_igst_amt,
+
+                  substitute_application:
+                    getSingleApplicant?.substitute_application,
+                  transfer_fee_amt: getSingleApplicant?.transfer_fee_amt,
+                  transfer_gst_amt: getSingleApplicant?.transfer_gst_amt,
+                  transfer_cgst_amt: getSingleApplicant?.transfer_cgst_amt,
+                  transfer_sgst_amt: getSingleApplicant?.transfer_sgst_amt,
+                  transfer_igst_amt: getSingleApplicant?.transfer_igst_amt,
+                },
                 {
                   amount_type: row?.amount_type,
                   type: row?.partial_payment?.length
@@ -5444,49 +5482,47 @@ const ApplicationForm = ({
     },
   ];
 
- const formattedInstallments = (getInstallment || []).flatMap((item) => {
-  if (item?.partial_payment?.length) {
-    let runningDue = Number(item.ins_actual_due || item.ins_due || 0);
+  const formattedInstallments = (getInstallment || []).flatMap((item) => {
+    if (item?.partial_payment?.length) {
+      let runningDue = Number(item.ins_actual_due || item.ins_due || 0);
 
-    return item.partial_payment.map((payment, idx) => {
-      const currentDue = runningDue;
-      const balanceDue = currentDue - Number(payment.amount_paid || 0);
+      return item.partial_payment.map((payment, idx) => {
+        const currentDue = runningDue;
+        const balanceDue = currentDue - Number(payment.amount_paid || 0);
 
-      runningDue = balanceDue;
+        runningDue = balanceDue;
 
-      return {
+        return {
+          ...item,
+          rowId: `${item.id}-${idx}`,
+          ins_no: payment.ins_no,
+
+          // Previous balance
+          ins_due: currentDue,
+
+          // Current payment
+          amount_paid_display: payment.amount_paid ?? "-",
+
+          // Remaining balance
+          balance_due_display: balanceDue,
+
+          ins_status: payment.ins_status,
+          ins_paid_date: payment.ins_paid_date,
+          receipt_no: payment.receipt_no,
+          partial_payment: [payment],
+        };
+      });
+    }
+
+    return [
+      {
         ...item,
-        rowId: `${item.id}-${idx}`,
-        ins_no: payment.ins_no,
-
-        // Previous balance
-        ins_due: currentDue,
-
-        // Current payment
-        amount_paid_display: payment.amount_paid ?? "-",
-
-        // Remaining balance
-        balance_due_display: balanceDue,
-
-        ins_status: payment.ins_status,
-        ins_paid_date: payment.ins_paid_date,
-        receipt_no: payment.receipt_no,
-        partial_payment: [payment],
-      };
-    });
-  }
-
-  return [
-    {
-      ...item,
-      rowId: item.id,
-      amount_paid_display: item.ins_due ?? "-",
-      balance_due_display: 0,
-    },
-  ];
-});
-
-  console.log("FormattedInstallments:", formattedInstallments);
+        rowId: item.id,
+        amount_paid_display: item.ins_due ?? "-",
+        balance_due_display: 0,
+      },
+    ];
+  });
 
   const clearErrorMessage = (fieldName) => {
     setErrorMessage((prev) => {
@@ -8905,6 +8941,7 @@ const ApplicationForm = ({
                         onPrint,
                         rocNo,
                         editApplication,
+                        getSingleApplicant,
                       )}
                       rows={formattedInstallments}
                       loading={loadingRedux}
@@ -9408,6 +9445,7 @@ const ApplicationForm = ({
                         onPrint,
                         rocNo,
                         editApplication,
+                        getSingleApplicant,
                       )}
                       rows={formattedInstallments}
                       loading={loadingRedux}
