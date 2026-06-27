@@ -5395,7 +5395,11 @@ const ApplicationForm = ({
       change: () => "Preview",
       transform: (_, rowIndex) => {
         const row = formattedInstallments[rowIndex];
-
+        const hasPartialPayment =
+          Array.isArray(row?.partial_payment) && row.partial_payment.length > 0;
+        if (row?.ins_paid !== "paid" && !hasPartialPayment) {
+          return null;
+        }
         return (
           <TouchButton
             text="Preview"
@@ -5439,7 +5443,11 @@ const ApplicationForm = ({
       change: () => "Print",
       transform: (_, rowIndex) => {
         const row = formattedInstallments[rowIndex];
-
+        const hasPartialPayment =
+          Array.isArray(row?.partial_payment) && row.partial_payment.length > 0;
+        if (row?.ins_paid !== "paid" && !hasPartialPayment) {
+          return null;
+        }
         return (
           <TouchButton
             text="Print"
