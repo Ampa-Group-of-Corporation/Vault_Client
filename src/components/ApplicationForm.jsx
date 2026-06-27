@@ -1609,6 +1609,14 @@ const ApplicationForm = ({
         });
       }
 
+      if (name === "property_type" && suretyType === "continuous_property") {
+        const current = JSON.parse(prev.continuous_property_value || "{}");
+        updated.continuous_property_value = JSON.stringify({
+          ...current,
+          property_type: value,
+        });
+      }
+
       if (name === "no_of_guarantee") {
         const current = JSON.parse(prev.personal_surety_value || "{}");
         if (value > 10) {
@@ -2442,6 +2450,7 @@ const ApplicationForm = ({
         continuous_property_value: {
           no_of_charges: Number(finalPaymentSurety?.no_of_charges),
           property_holder: finalPaymentSurety?.property_holder,
+          property_type: finalPaymentSurety?.property_type,
           ...(Number(finalPaymentSurety?.no_of_charges) > 0 && {
             charges_datas: getCleanedChargesData(SuretysetData),
           }),
@@ -2777,12 +2786,14 @@ const ApplicationForm = ({
 
       const min = Math.min(...insNos);
       const max = Math.max(...insNos);
+
       return min === max ? String(min) : `${min} - ${max}`;
     }
 
-    return isSubstitute && isOverdue
-      ? `1 - ${currentInsNo}`
-      : String(currentInsNo);
+    if (isSubstitute && isOverdue) {
+      return `1 - ${currentInsNo}`;
+    }
+    return String(editApplication?.ins_no) || String(insNo) || "";
   };
 
   const installmentDisplay = getInstallmentDisplay();
@@ -2815,29 +2826,6 @@ const ApplicationForm = ({
 
     // if (previousUnpaid) {
     //   toast.error(`Installment ${previousUnpaid.ins_no} must be paid first`);
-    //   return;
-    // }
-
-    let missingUnpaid = null;
-
-    for (let i = 0; i < selectedInsNums.length - 1; i++) {
-      const start = selectedInsNums[i];
-      const end = selectedInsNums[i + 1];
-
-      for (let num = start + 1; num < end; num++) {
-        const found = getInstallment?.find((item) => item.ins_no === num);
-
-        if (found && found.ins_paid !== "paid") {
-          missingUnpaid = num;
-          break;
-        }
-      }
-
-      if (missingUnpaid) break;
-    }
-
-    // if (missingUnpaid) {
-    //   toast.error(`Installment ${missingUnpaid} is not paid`);
     //   return;
     // }
 
@@ -5380,6 +5368,7 @@ const ApplicationForm = ({
       return newErrors;
     });
 
+    // getSecondAuctionDate(moment(value).format("DD/MM/YYYY"));
     getSecondAuctionDate(value);
     const formatDateToKolkata = (value) => {
       if (!value) return "";
@@ -11063,6 +11052,23 @@ const ApplicationForm = ({
                           }
                         />
                       </Grid>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <DropDown
+                          isLabel
+                          label={"Property Type"}
+                          data={local.finalSecurityDrop}
+                          name={"property_type"}
+                          value={Helpers.transformString(
+                            finalPaymentSurety?.property_type,
+                          )}
+                          onChange={handleFinalSurety}
+                          error={
+                            errorValidation[
+                              "continuous_property_value.property_type"
+                            ]
+                          }
+                        />
+                      </Grid>
                       <Grid container pl={2} pt={2} spacing={2}>
                         {SuretysetData.map((guaranty, index) => (
                           <Grid
@@ -13897,6 +13903,29 @@ const ApplicationForm = ({
                                 "{}",
                             )?.property_holder || ""
                           }
+                          onChange={handleChangeFinalSurety}
+                        />
+                      </Grid>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <DropDown
+                          isLabel
+                          label="Property Type"
+                          name="property_type"
+                          data={local.finalSecurityDrop}
+                          value={(() => {
+                            try {
+                              const data = JSON.parse(
+                                finalSuretyDetails?.continuous_property_value ||
+                                  "{}",
+                              );
+
+                              return Helpers.transformString(
+                                data?.property_type || "",
+                              );
+                            } catch {
+                              return "";
+                            }
+                          })()}
                           onChange={handleChangeFinalSurety}
                         />
                       </Grid>

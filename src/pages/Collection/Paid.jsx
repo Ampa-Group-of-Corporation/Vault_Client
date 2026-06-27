@@ -893,6 +893,13 @@ export default function Paid() {
       name: `${item.lot_no} (${item.full_name})`,
     }));
 
+  const sortedData = lotList?.sort((a, b) => {
+    const numA = Number(a.name.match(/MFC-(\d+)/)?.[1] || 0);
+    const numB = Number(b.name.match(/MFC-(\d+)/)?.[1] || 0);
+
+    return numA - numB;
+  });
+
   return (
     <div className="scroll-to-top" ref={gridRef}>
       {isGenerating && <Loader />}
@@ -937,7 +944,7 @@ export default function Paid() {
                       isLabel
                       isSearch
                       label={"Member Name"}
-                      data={lotList}
+                      data={sortedData}
                       placeholder="Search Lot No"
                       value={filterState.searchFilter.toUpperCase()}
                       onChange={handleSearch}

@@ -25,6 +25,7 @@ import TabComponent from "../../components/Tabs/TabComponent";
 import Cookies from "universal-cookie";
 import moment from "moment";
 import { collectionReceiptPDF } from "../../utills/templates/collectionAmountReceipt";
+import { toast } from "react-toastify";
 const tableHeading = [
   { id: 1, name: "All" },
   { id: 2, name: "Application/Transfer" },
@@ -244,10 +245,25 @@ export default function Dues() {
 
   const openApplicationModel = (rowData) => {
     setSelectedRowData(rowData);
-    setDueShowForm(true);
     if (rowData?.applicant_id) {
       getInstaments(rowData.applicant_id);
     }
+    const previousUnpaid = installment.installments?.find(
+      (item) => item.ins_no < rowData?.ins_no && item.ins_paid !== "paid",
+    );
+
+    // if (previousUnpaid) {
+    //   Helpers.notifyInfo(
+    //     `${rowData?.full_name}'s previous Installment ${previousUnpaid.ins_no} is pending. Please pay it first.`,
+    //     {
+    //       autoClose: 3000,
+    //       position: "top-right",
+    //     },
+    //   );
+    //   return;
+    // }
+
+    setDueShowForm(true);
     getRocNumber((prev) => ({
       ...prev,
       roc_no: getGroup?.find((item) => item.chit_id === rowData?.chit_id)
@@ -745,9 +761,49 @@ export default function Dues() {
     if (!allSame) {
       Helpers.notifyError("Selected rows must have the same Applicant ID");
       return;
-    } else {
+    }
+
+    const selectedInsNums = getapplicantids
+      .map((i) => i.ins_no)
+      .sort((a, b) => a - b);
+
+    const minSelected = Math.min(...selectedInsNums);
+    const previousUnpaid = getUnPaids?.find(
+      (item) => item.ins_no < minSelected && item.ins_paid !== "paid",
+    );
+
+    if (previousUnpaid) {
+      toast.error(`Installment ${previousUnpaid.ins_no} must be paid first`);
+      return;
+    }
+
+    let missingUnpaid = null;
+
+    for (let i = 0; i < selectedInsNums.length - 1; i++) {
+      const start = selectedInsNums[i];
+      const end = selectedInsNums[i + 1];
+
+      for (let num = start + 1; num < end; num++) {
+        const found = getUnPaids?.find((item) => item.ins_no === num);
+
+        if (found && found.ins_paid !== "paid") {
+          missingUnpaid = num;
+          break;
+        }
+      }
+
+      if (missingUnpaid) break;
+    }
+
+    if (missingUnpaid) {
+      toast.error(`Installment ${missingUnpaid} is not paid`);
+      return;
+    }
+
+    if (allSame) {
       getInstaments(getapplicantids?.[0]?.applicant_id);
     }
+
     setDueShowForm(true);
     setSelectedBulk(true);
   };
@@ -831,7 +887,7 @@ export default function Dues() {
     },
   ];
 
-  const lotList = application
+  const lotList = (application || [])
     ?.filter((item) => {
       return (
         item.chit_id === filterState.filteredall &&
@@ -849,6 +905,13 @@ export default function Dues() {
       id: index + 1,
       name: `${item.lot_no} (${item.full_name})`,
     }));
+
+  const sortedData = lotList?.sort((a, b) => {
+    const numA = Number(a.name.match(/MFC-(\d+)/)?.[1] || 0);
+    const numB = Number(b.name.match(/MFC-(\d+)/)?.[1] || 0);
+
+    return numA - numB;
+  });
 
   const handleCollectReceipt = async (receiptData, options = {}) => {
     setIsGenerating(true);
@@ -934,7 +997,7 @@ export default function Dues() {
                         isLabel
                         isSearch
                         label={"Member Name"}
-                        data={lotList}
+                        data={sortedData}
                         placeholder="Search Lot No"
                         value={filterState.searchFilter.toUpperCase()}
                         onChange={handleSearch}
