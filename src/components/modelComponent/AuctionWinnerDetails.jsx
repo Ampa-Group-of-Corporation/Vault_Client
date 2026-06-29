@@ -43,8 +43,8 @@ function AuctionWinnerDetails({
   ) {
     submitText = "First Approve";
   } else if (
-    (role === "Senior Manager-Auction" ||
-    role === "Senior Manager-Human Resource") &&
+    role === "Senior Manager-Auction" ||
+    role === "Senior Manager-Human Resource" ||
     selectedData?.winner_status === "Auction First Approved"
   ) {
     submitText = "Final Approve";

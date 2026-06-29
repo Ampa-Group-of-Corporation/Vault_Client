@@ -821,6 +821,8 @@ export default function Paid() {
   // };
 
   const handlePreview = async (receiptData, options = {}) => {
+    console.log("receiptData..",receiptData);
+    
     setIsGenerating(true);
     try {
       const result = await collectionReceiptPDF(receiptData, {

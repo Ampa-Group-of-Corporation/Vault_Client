@@ -242,7 +242,8 @@ export function useChargeColForm({
           data: payload,
         }),
       );
-      if (response.payload.data.status === 200) {
+      const status = response?.payload?.data?.status;
+      if (status === 200) {
         onClose();
         const resourceType = isIndividual
           ? "getAllIndividualCharges"

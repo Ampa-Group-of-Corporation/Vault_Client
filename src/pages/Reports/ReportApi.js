@@ -2187,6 +2187,9 @@ class ReportAPI {
           return { success: false, error: `Template error: ${err.message}` };
         }
       }
+      // if (exportType === "XLS") {
+      //   return await generateIndividualLedgerExcel(json, formData);
+      // }
       if (exportType === "XLS") {
         if (returnBlob) {
           const result = await generateIndividualLedgerExcel(

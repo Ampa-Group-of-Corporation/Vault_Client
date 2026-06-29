@@ -376,7 +376,7 @@ const ChargeColForm = ({
                 size="small"
                 touchStyle={{ padding: "6px 16px" }}
               />
-              {label === "Print" && (
+              {(label === "Print" || label === "Approve") && (
                 <TouchButton
                   success
                   variant="contained"

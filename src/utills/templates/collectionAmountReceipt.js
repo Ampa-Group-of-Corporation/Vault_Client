@@ -6,6 +6,7 @@ import logoImg from "../../components/assets/Images/receipt-logo.png";
 import rupeeImg from "../../components/assets/Images/img1.png";
 
 export const collectionReceiptPDF = async (sampleData, option = {}) => {
+  console.log("sampleData..", sampleData);
   const {
     type,
     roc_no,
@@ -43,8 +44,8 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
   const partialPayments = sampleData?.partial_payment || [];
 
   const currentPayment =
-    partialPayments.length > 1 ? partialPayments.at(-1) : partialPayments[0];
-
+  sampleData?.partial_payment?.[sampleData.partial_payment.length - 1];
+  
   const previousPayment =
     partialPayments.length > 1
       ? partialPayments[partialPayments.length - 2]
@@ -52,7 +53,7 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
 
   const currentDues = (() => {
     if (!currentPayment) {
-      return Number(sampleData?.ins_actual_due || sampleData?.ins_due || 0);
+      return Number(sampleData?.ins_due || 0);
     }
 
     // First Partial
@@ -67,18 +68,26 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
     return Number(previousPayment.balance_due || 0);
   })();
 
-  const totalDues = (() => {
-    // Monthly Subscription -> Total Due hide
-    if (amount_type === "monthly_subscription") {
-      return null;
-    }
+ const totalDues = (() => {
+  // Monthly Subscription + Partial Payment
+  if (amount_type === "monthly_subscription" && currentPayment) {
+    return Number(currentPayment.balance_due || 0);
+  }
 
-    if (currentPayment) {
-      return Number(currentPayment.balance_due || 0);
-    }
+  // Monthly Subscription + Fully Paid
+  if (amount_type === "monthly_subscription") {
+    return null;
+  }
 
-    return Number(sampleData?.ins_due || 0);
-  })();
+  // Other Amount Types
+  if (currentPayment) {
+    return Number(currentPayment.balance_due || 0);
+  }
+
+  return Number(sampleData?.ins_due || 0);
+})();
+      console.log("totalDues..",totalDues);
+
   // const subAmountPaid = currentPayment
   //   ? Number(currentPayment.amount_paid || 0)
   //   : 0;
@@ -319,17 +328,37 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
   //                 : 0;
 
   const subAmountPaid = (() => {
-    if (hasPartial && lastPayment) {
-      return Number(lastPayment?.amount_paid || 0);
+  if (hasPartial && lastPayment) {
+    return Number(lastPayment?.amount_paid || 0);
+  }
+
+  if (amount_type === "charges") {
+    switch (sampleData?.charge_type) {
+      case "Notice Charge":
+        return Number(chargeValues?.total_amt || 0);
+
+      case "Suit Charge":
+        return Number(chargeValues?.paper_publication_fee?.total_amt || 0);
+
+      case "Incidental Charges":
+        return Number(sampleData?.incidental_charge_value?.total_amt || 0);
+
+      case "Property Advocate Charges":
+        return Number(
+          sampleData?.property_advocate_charge_value?.total_amt || 0
+        );
+
+      default:
+        return Number(sampleData?.charge_amount || sampleData?.ins_due || 0);
     }
-    if (amount_type === "charges") {
-      return Number(sampleData?.charge_amount || sampleData?.ins_due || 0);
-    }
-    if (amount_type === "monthly_subscription") {
-      return Number(sampleData?.ins_due || 0);
-    }
-    return 0;
-  })();
+  }
+
+  if (amount_type === "monthly_subscription") {
+    return Number(sampleData?.ins_due || 0);
+  }
+
+  return 0;
+})();
 
   // const amountInWords =
   //   subAmountPaid > 0 ? Helpers.numberToWords(subAmountPaid) : "Zero";

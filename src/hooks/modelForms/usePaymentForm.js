@@ -256,7 +256,7 @@ export function usePaymentForm({
   };
 
   const handleUpdatePayment = async () => {
-    const {
+        const {
       withdrawan_date,
       settlement_status,
       cheque_issued_by,
