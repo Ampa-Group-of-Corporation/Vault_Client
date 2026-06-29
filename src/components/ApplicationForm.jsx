@@ -1909,9 +1909,10 @@ const ApplicationForm = ({
   const isIncomeTax = personalSurety?.is_income_tax_paper;
   const handleUpdateFinalSurety = async () => {
     if (
-      role !== "General Manager-Payment" &&
       role !== "Associates-Payment" &&
-      role !== "Assistant Manager-Payment"
+      role !== "Assistant Manager-Payment" &&
+      role !== "General Manager-Payment" &&
+      role !== "Senior Manager-Payment"
     ) {
       Swal.fire({
         title: "Warning",
@@ -2304,11 +2305,12 @@ const ApplicationForm = ({
     if (
       role !== "Associates-Payment" &&
       role !== "Assistant Manager-Payment" &&
-      role !== "General Manager-Payment"
+      role !== "General Manager-Payment" &&
+      role !== "Senior Manager-Payment"
     ) {
       Swal.fire({
         title: "Warning",
-        text: "You are not authorized to rejected the application",
+        text: "You do not have permission to approve the final surety",
         icon: "warning",
         confirmButtonText: "Ok",
       });
@@ -2758,7 +2760,7 @@ const ApplicationForm = ({
   const insNo = min === max ? String(min) : `${min} - ${max}`;
 
   const currentInsNo = editApplication?.ins_no || insNo;
-  const isSubstitute = getSingleApplicant?.[0]?.substitute_application;
+  const isSubstitute = getSingleApplicant?.substitute_application;
   const isPartial =
     editApplication?.partial_payment?.reduce(
       (acc, item) => acc + Number(item.amount_paid),
@@ -5338,6 +5340,186 @@ const ApplicationForm = ({
     }
   };
 
+  const installmentDuesHeading = (
+    onPreview,
+    onPrint,
+    rocNo,
+    applicantInfo,
+    getSingleApplicant,
+  ) => [
+    { id: 1, head: "ins_no" },
+    { id: 2, head: "ins_dividend", change: () => "Dividend" },
+    {
+      id: 3,
+      head: "ins_due_date",
+      change: () => "Paid Date",
+      transform: (e) => {
+        return moment(e).format("DD-MM-YYYY");
+      },
+    },
+    { id: 4, head: "ins_due" },
+    {
+      id: 5,
+      head: "amount_paid_display",
+      change: () => "Amount Paid",
+    },
+    {
+      id: 6,
+      head: "ins_status",
+      change: () => "Status",
+      transform: (e) => (e ? e : "-"),
+    },
+    {
+      id: 7,
+      head: "ins_approval_status",
+      change: () => "Approved Details",
+      transform: (e) => {
+        return e ? Helpers.transformString(e) : "-";
+      },
+    },
+    {
+      id: 8,
+      head: "preview",
+      change: () => "Preview",
+      transform: (_, rowIndex) => {
+        const row = formattedInstallments[rowIndex];
+        const hasPartialPayment =
+          Array.isArray(row?.partial_payment) && row.partial_payment.length > 0;
+        if (row?.ins_paid !== "paid" && !hasPartialPayment) {
+          return null;
+        }
+        return (
+          <TouchButton
+            text="Preview"
+            onClick={(event) => {
+              event.stopPropagation();
+              onPreview(
+                {
+                  ...applicantInfo,
+                  ...row,
+                  group_fee_amt: getSingleApplicant?.group_fee_amt,
+                  group_gst_amt: getSingleApplicant?.group_gst_amt,
+                  group_cgst_amt: getSingleApplicant?.group_cgst_amt,
+                  group_sgst_amt: getSingleApplicant?.group_sgst_amt,
+                  group_igst_amt: getSingleApplicant?.group_igst_amt,
+
+                  substitute_application:
+                    getSingleApplicant?.substitute_application,
+                  transfer_fee_amt: getSingleApplicant?.transfer_fee_amt,
+                  transfer_gst_amt: getSingleApplicant?.transfer_gst_amt,
+                  transfer_cgst_amt: getSingleApplicant?.transfer_cgst_amt,
+                  transfer_sgst_amt: getSingleApplicant?.transfer_sgst_amt,
+                  transfer_igst_amt: getSingleApplicant?.transfer_igst_amt,
+                },
+                {
+                  amount_type: row?.amount_type,
+                  type: row?.partial_payment?.length
+                    ? "partcial_installment"
+                    : "installment",
+                  roc_no: rocNo?.roc_no,
+                  branch: rocNo?.branch,
+                },
+              );
+            }}
+          />
+        );
+      },
+    },
+    {
+      id: 9,
+      head: "print",
+      change: () => "Print",
+      transform: (_, rowIndex) => {
+        const row = formattedInstallments[rowIndex];
+        const hasPartialPayment =
+          Array.isArray(row?.partial_payment) && row.partial_payment.length > 0;
+        if (row?.ins_paid !== "paid" && !hasPartialPayment) {
+          return null;
+        }
+        return (
+          <TouchButton
+            text="Print"
+            touchStyle={{
+              background: "#135ba4e1",
+            }}
+            onClick={(event) => {
+              event.stopPropagation();
+              onPrint(
+                {
+                  ...applicantInfo,
+                  ...row,
+                  group_fee_amt: getSingleApplicant?.group_fee_amt,
+                  group_gst_amt: getSingleApplicant?.group_gst_amt,
+                  group_cgst_amt: getSingleApplicant?.group_cgst_amt,
+                  group_sgst_amt: getSingleApplicant?.group_sgst_amt,
+                  group_igst_amt: getSingleApplicant?.group_igst_amt,
+
+                  substitute_application:
+                    getSingleApplicant?.substitute_application,
+                  transfer_fee_amt: getSingleApplicant?.transfer_fee_amt,
+                  transfer_gst_amt: getSingleApplicant?.transfer_gst_amt,
+                  transfer_cgst_amt: getSingleApplicant?.transfer_cgst_amt,
+                  transfer_sgst_amt: getSingleApplicant?.transfer_sgst_amt,
+                  transfer_igst_amt: getSingleApplicant?.transfer_igst_amt,
+                },
+                {
+                  amount_type: row?.amount_type,
+                  type: row?.partial_payment?.length
+                    ? "partcial_installment"
+                    : "installment",
+                  roc_no: rocNo?.roc_no,
+                  branch: rocNo?.branch,
+                },
+              );
+            }}
+          />
+        );
+      },
+    },
+  ];
+
+  const formattedInstallments = (getInstallment || []).flatMap((item) => {
+    if (item?.partial_payment?.length) {
+      let runningDue = Number(item.ins_actual_due || item.ins_due || 0);
+
+      return item.partial_payment.map((payment, idx) => {
+        const currentDue = runningDue;
+        const balanceDue = currentDue - Number(payment.amount_paid || 0);
+
+        runningDue = balanceDue;
+
+        return {
+          ...item,
+          rowId: `${item.id}-${idx}`,
+          ins_no: payment.ins_no,
+
+          // Previous balance
+          ins_due: currentDue,
+
+          // Current payment
+          amount_paid_display: payment.amount_paid ?? "-",
+
+          // Remaining balance
+          balance_due_display: balanceDue,
+
+          ins_status: payment.ins_status,
+          ins_paid_date: payment.ins_paid_date,
+          receipt_no: payment.receipt_no,
+          partial_payment: [payment],
+        };
+      });
+    }
+
+    return [
+      {
+        ...item,
+        rowId: item.id,
+        amount_paid_display: item.ins_due ?? "-",
+        balance_due_display: 0,
+      },
+    ];
+  });
+
   const clearErrorMessage = (fieldName) => {
     setErrorMessage((prev) => {
       const { [fieldName]: removed, ...rest } = prev;
@@ -6497,6 +6679,17 @@ const ApplicationForm = ({
       console.error("Error submitting form:", error);
     }
   };
+  const isDevelopmentRole = [
+    "General Manager-Development",
+    "Senior Manager-Development",
+    "Assistant Manager-Development",
+    "Associates-Development",
+    "Admin",
+    "Senior Manager-Human Resource",
+    "General Manager-Human Resource",
+    "Assistant Manager-Human Resource",
+    "Associates-Human Resource",
+  ].includes(role);
 
   const isEditMode = Object.keys(editApplication ?? {}).length > 0;
   const isGroup =
@@ -8352,7 +8545,7 @@ const ApplicationForm = ({
                     <InputComponent
                       isLabel
                       label={"Payment Type"}
-                      value={"Chit Priced Payable"}
+                      value={"Chit Prized Payable"}
                       size={"small"}
                       disabled
                     />
@@ -8668,7 +8861,7 @@ const ApplicationForm = ({
                       paddingInlineStart: "16px",
                     }}
                   >
-                    <Box
+                    {/* <Box
                       sx={{
                         display: "flex",
                         alignItems: "center",
@@ -8678,7 +8871,6 @@ const ApplicationForm = ({
                     >
                       <TouchButton
                         text={"Print Receipt"}
-                        // onClick={() => onPrint(local.passbookData)}
                         onClick={() =>
                           onPrint(editApplication, {
                             amount_type: editApplication?.amount_type,
@@ -8703,10 +8895,6 @@ const ApplicationForm = ({
                           })
                         }
                       />
-                      {/* <TouchButton
-                          text={"Preview"}
-                          onClick={() => onPreview(editApplication)}
-                        /> */}
                       {editApplication?.installments[0]?.ins_approval ===
                         false && (
                         <SubmitButton
@@ -8730,7 +8918,7 @@ const ApplicationForm = ({
                             onClick={handlePaidFinalApproval}
                           />
                         )}
-                    </Box>
+                    </Box> */}
                   </Box>
                 </Grid>
               )}
@@ -8744,8 +8932,14 @@ const ApplicationForm = ({
                 >
                   <Box>
                     <TableComponent
-                      heading={local.installmentDues}
-                      rows={getInstallment}
+                      heading={installmentDuesHeading(
+                        onPreview,
+                        onPrint,
+                        rocNo,
+                        editApplication,
+                        getSingleApplicant,
+                      )}
+                      rows={formattedInstallments}
                       loading={loadingRedux}
                     />
                   </Box>
@@ -9242,8 +9436,14 @@ const ApplicationForm = ({
                       </h1>
                     </div>
                     <TableComponent
-                      heading={local.installmentDues}
-                      rows={getInstallment}
+                      heading={installmentDuesHeading(
+                        onPreview,
+                        onPrint,
+                        rocNo,
+                        editApplication,
+                        getSingleApplicant,
+                      )}
+                      rows={formattedInstallments}
                       loading={loadingRedux}
                     />
                   </Box>
@@ -9268,38 +9468,6 @@ const ApplicationForm = ({
                           gap: "0.5rem",
                         }}
                       >
-                        {editApplication?.partial_payment && (
-                          <TouchButton
-                            text={"Print Receipt"}
-                            onClick={() =>
-                              onPrint(editApplication, {
-                                type: "partcial_installment",
-                                amount_type: editApplication?.amount_type,
-                                roc_no: rocNo.roc_no,
-                                branch: rocNo.branch,
-                                multiple: true,
-                                isSubstitute: isSubstitute,
-                                isSubInsNo: installmentDisplay,
-                              })
-                            }
-                          />
-                        )}
-                        {editApplication?.partial_payment && (
-                          <TouchButton
-                            text={"Preview"}
-                            onClick={() =>
-                              onPreview(editApplication, {
-                                amount_type: editApplication?.amount_type,
-                                type: "partcial_installment",
-                                roc_no: rocNo.roc_no,
-                                branch: rocNo.branch,
-                                isSubstitute: isSubstitute,
-                                isSubInsNo: installmentDisplay,
-                                // multiple: true,
-                              })
-                            }
-                          />
-                        )}
                         <SubmitButton
                           text={"Collect"}
                           onClick={handleSaveCollection}
@@ -18831,7 +18999,7 @@ const ApplicationForm = ({
               selected !== "records" && (
                 <>
                   {!isAddTaxDetailsOpen &&
-                    (role == "Associates-Development" || "Admin") &&
+                    isDevelopmentRole &&
                     !shouldHideButton &&
                     !isTransfer?.[0] && (
                       <TouchButton

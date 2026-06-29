@@ -97,7 +97,7 @@ export function useChargeForm({ applications, onClose, selectedData }) {
         }),
       );
       const winnerNamesSet = new Set(
-        selectedData?.[1]?.map((winner) => winner.full_name) || [],
+        selectedData?.[1]?.map((winner) => winner.full_name.trim()) || [],
       );
       const winningApplicants = applicantOptions?.filter((applicant) => {
         const applicantName = removeName(applicant.name);
@@ -122,7 +122,6 @@ export function useChargeForm({ applications, onClose, selectedData }) {
       [name]: value,
     }));
   };
-
   const selectedApplication = applications?.find(
     (app) =>
       app.chit_id?.toString().toLowerCase() ===

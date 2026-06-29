@@ -380,12 +380,12 @@ const ChargeColForm = ({
                 <TouchButton
                   success
                   variant="contained"
-                  text="preview"
+                  text="Preview"
                   onClick={() =>
                     preview?.(selectedData, {
                       type: "payment charge",
-                      roc_no: rocNum.roc_no,
-                      branch: rocNum.branch,
+                      roc_no: rocNum?.roc_no,
+                      branch: rocNum?.branch,
                     })
                   }
                   size="small"

@@ -72,14 +72,14 @@ const generateHTMLContent = (chitData) => {
 
       // ── Helpers ───────────────────────────────────────────────────
       const formatLabel = (str) => {
-        if (!str || str === "-" || str === "--") return "--";
+        if (!str || str === "-" || str === "-") return "-";
         return str.split("_")
           .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
           .join(" ");
       };
 
       const capFirst = (str) => {
-        if (!str || str === "-" || str === "--") return "--";
+        if (!str || str === "-" || str === "-") return "-";
         return str.charAt(0).toUpperCase() + str.slice(1);
       };
 
@@ -98,409 +98,13 @@ const generateHTMLContent = (chitData) => {
       };
 
       // ── Surety Display ────────────────────────────────────────────
+
       const getSuretyDisplay = () => {
-        const p         = paymentInfo;
-        const finalType = p.final_surety_type;
+        const p = paymentInfo;
 
-
-        // ── Final Surety (paymentInfo) ─────────────────────────────
-        const getFinalDisplay = () => {
-          if (!finalType) return null;
-          if (finalType === "property_security") {
-            const data = safeParse(p.property_security_value);
-            if (!data) return null;
-            const propValueType = data?.property_value?.type          || null;
-            const propData      = data?.property_value?.property_data || {};
-            const charges       = Array.isArray(data?.property_charges) ? data.property_charges : [];
-
-            const docHolder = propData.document_holder
-              ? capFirst(propData.document_holder) : null;
-            const regNo   = propData.registration_no || null;
-            const regDate = propData.registration_date
-              ? formatDate(propData.registration_date) : null;
-
-            const chargesStr = charges.length > 0
-              ? charges.map(c => {
-                  const parts = [];
-                  if (c.pledged_chit_id) parts.push(c.pledged_chit_id);
-                  if (c.pledged_name)    parts.push(c.pledged_name);
-                  if (c.pledged_future_due != null) parts.push("Due: " + c.pledged_future_due);
-                  return parts.join(" - ");
-                }).filter(Boolean).join(",")
-              : null;
-
-            return [
-              formatLabel(data.property_type),
-              formatLabel(propValueType),
-              docHolder,
-              regNo,
-              regDate ? regDate : null, 
-              chargesStr,
-              data.final_surety_comment ? capFirst(data.final_surety_comment) : null,
-            ].filter(v => v && v !== "--" && v !== "-").join(" , ");
+         if (!p?.cheque_issued_date) {
+            return "-";
           }
-
-            if (finalType === "undertaking") {
-              const data = safeParse(p.undertaking_values);
-              return [
-                data?.months,
-                data?.final_surety_comment
-                  ? capFirst(data.final_surety_comment)
-                  : null,
-              ]
-                .filter(v => v && v !== "--")
-                .join(" , ") || "--";
-            }
-
-          if (finalType === "personal_surety") {
-            const data = safeParse(p.personal_surety_value);
-            if (!data) return null;
-
-            const noOfGuarantee = Number(data.no_of_guarantee) || 0;
-            const guarantees    = Array.isArray(data.guarantee_values) ? data.guarantee_values : [];
-
-            const displayCount = Math.min(noOfGuarantee, 5);
-            const displayList  = guarantees.slice(0, displayCount);
-            const guaranteeStr = displayList
-            .map((g, i) => {
-              const parts = [
-                g.name ? capFirst(g.name) : null,
-                g.address ? capFirst(g.address) : null,
-              ]
-                .filter(Boolean)
-                .join(" , ");
-
-              return (i + 1) + ". " + parts;
-            })
-            .map((text, i) => {
-              if (i === 3) return "<br>" + text;
-              return text;
-            })
-            .join(" , ");
-
-            const employeeType = data.employee_type
-            ? data.employee_type.split("_")[0] // take first part
-            : "";
-            const suretyType = p.personal_surety_type
-            ? p.personal_surety_type.split("_")[0] // take first part
-            : "";
-    
-            return [
-              capFirst(suretyType) + " (" + capFirst(employeeType) + ")",
-              guaranteeStr || null,
-              data.final_surety_comment ? capFirst(data.final_surety_comment) : null,
-            ].filter(v => v && v !== "-" && v !== "--").join(" , ");
-          }
-          if (finalType === "others") {
-            const type = p.other_surety_type;
-
-            // 🔹 GOLD GUARANTEE
-              if (type === "gold_guarantee") {
-                const data = safeParse(p.gold_guarantee_value);
-                if (!data) return null;
-
-                // 🔸 Item details (optional)
-                const items = Array.isArray(data.item_details)
-                  ? data.item_details
-                  : [];
-
-                const itemStr = items.length > 0
-                  ? items
-                      .map(function (it, i) {
-                        return (
-                          (i + 1) +
-                          ". " +
-                          [it.item_name, it.item_weight ? "Wt: " + it.item_weight : null]
-                            .filter(Boolean)
-                            .join(" - ")
-                        );
-                      })
-                      .join("<br>")
-                  : null;
-
-                return [
-                  formatLabel(type), // Gold Guarantee
-                  data.total_weight ? "Weight: " + data.total_weight : null,
-                  data.no_of_item != null ? "Items: " + data.no_of_item : null,
-                  data.valuation_amt != null ? "Value: " + data.valuation_amt : null,
-                  data.locker_location,
-                  itemStr, // ✅ multiple items line by line
-                  data.final_surety_comment
-                    ? capFirst(data.final_surety_comment)
-                    : null,
-                ]
-                  .filter(Boolean)
-                  .join(" , ");
-              }
-
-            // 🔹 SIP GUARANTEE
-            if (type === "sip_guarantee") {
-              const data = safeParse(p.sip_guarantee_value);
-              if (!data) return null;
-
-              return [
-                formatLabel(type), // SIP Guarantee
-                data.bank_name,
-                data.issued_date ? formatDate(data.issued_date) : null,
-                data.valid_date ? formatDate(data.valid_date) : null,
-                data.prize_amount != null ? "Prize: " + data.prize_amount : null,
-                data.no_of_split_guarantee != null
-                  ? "Split: " + data.no_of_split_guarantee
-                  : null,
-                data.final_surety_comment
-                  ? capFirst(data.final_surety_comment)
-                  : null,
-              ]
-                .filter(Boolean)
-                .join(" , ");
-            }
-
-            if (type === "lic_policy") {
-              const data = safeParse(p.lic_policy_value);
-              if (!data) return null;
-
-              const policies = Array.isArray(data.policy_details)
-                ? data.policy_details
-                : [];
-
-              const policyStr = policies
-                .map(function (pol, i) {
-                  const parts = [
-                    pol.policy_holder_name,
-                    pol.policy_no ? "Policy No: " + pol.policy_no : null,
-                    pol.policy_registration_no
-                      ? "Reg No: " + pol.policy_registration_no
-                      : null,
-                    pol.registration_date
-                      ? formatDate(pol.registration_date)
-                      : null,
-                    pol.surrender_value
-                      ? "Value: " + pol.surrender_value
-                      : null,
-                  ]
-                    .filter(Boolean)
-                    .join(" - ");
-
-                  return (i + 1) + ". " + parts;
-                })
-                .join("<br>");
-
-              return [
-                formatLabel(type),
-                policyStr,
-                data.final_surety_comment
-                  ? capFirst(data.final_surety_comment)
-                  : null,
-              ]
-                .filter(Boolean)
-                .join(" , ");
-            }
-            if (type === "bank_guarantee") {
-              const data = safeParse(p.bank_guarantee_value);
-              if (!data) return null;
-
-              return [
-                formatLabel(type),
-                data.bank_name,
-                data.bank_guarantee_no,
-                data.bank_guarantee_amt != null
-                  ? "Amt: " + data.bank_guarantee_amt
-                  : null,
-                data.issue_date ? formatDate(data.issue_date) : null,
-                data.valid_date ? formatDate(data.valid_date) : null,
-                data.final_surety_comment
-                  ? capFirst(data.final_surety_comment)
-                  : null,
-              ]
-                .filter(Boolean)
-                .join(" , ");
-            }
-
-            // 🔹 fallback (other types future use)
-            return formatLabel(type);
-          }
-
-          if (["chit_undertaking","full_settlement","continuous_property","final_settlement"].includes(finalType)) {
-            const keyMap = {
-              chit_undertaking   : "chit_undertaking_value",
-              full_settlement    : "full_settlement_value",
-              continuous_property: "continuous_property_value",
-              final_settlement   : "final_settlement_value",
-            };
-            
-            const data = safeParse(p[keyMap[finalType]]);
-            if (!data) return null;
-
-            if (finalType === "continuous_property") {
-                const data = safeParse(p.continuous_property_value);
-                if (!data) return null;
-
-                const charges = Array.isArray(data.charges_datas)
-                  ? data.charges_datas
-                  : [];
-
-                const chargesStr = charges
-                  .map((c, i) => {
-                    const parts = [
-                      c.chit_id,
-                      c.full_name,
-                      c.termination_date ? formatDate(c.termination_date) : null,
-                      c.future_dues != null ? "Due: " + c.future_dues : null,
-                      c.document_type ? formatLabel(c.document_type) : null,
-                    ]
-                      .filter(Boolean)
-                      .join(" - ");
-
-                    return (i + 1) + ". " + parts;
-                  })
-                  .join("<br>"); // ✅ multiple lines
-
-                return [
-                  chargesStr,
-                  data.final_surety_comment
-                    ? capFirst(data.final_surety_comment)
-                    : null,
-                ]
-                  .filter(v => v && v !== "--")
-                  .join(" , ");
-              }
-
-             if (finalType === "chit_undertaking") {
-
-                let resultArr = [];
-
-                // 🔹 NON PRIZED CHIT
-                if (data.non_prized_chit) {
-                  const npc = data.non_prized_chit;
-
-                  const npcStr = [
-                    npc.chit_id,
-                    npc.full_name,
-                    npc.termination_date ? formatDate(npc.termination_date) : null,
-                    npc.chit_credit?.credit_values?.Total
-                      ? "Total: " + npc.chit_credit.credit_values.Total
-                      : null
-                  ]
-                    .filter(Boolean)
-                    .join(" - ");
-
-                  resultArr.push(npcStr);
-                }
-
-                // 🔹 PRIZED CHIT (charges_value)
-                if (
-                  data.prized_chit &&
-                  Array.isArray(data.prized_chit.charges_value)
-                ) {
-                  const chargesStr = data.prized_chit.charges_value
-                    .map(function (c, i) {
-                      const parts = [
-                        c.chit_id,
-                        c.full_name,
-                        c.termination_date ? formatDate(c.termination_date) : null,
-                        c.future_dues != null ? "Due: " + c.future_dues : null,
-                      ]
-                        .filter(Boolean)
-                        .join(" - ");
-
-                      return (i + 1) + ". " + parts;
-                    })
-                    .join("<br>");
-
-                  resultArr.push(chargesStr);
-                }
-
-                return [
-                  resultArr.join("<br>"), // ✅ line by line
-                  data.final_surety_comment
-                    ? capFirst(data.final_surety_comment)
-                    : null,
-                ]
-                  .filter(Boolean)
-                  .join(" , ");
-              }
-            if (finalType === "final_settlement") {
-              const data = safeParse(p.final_settlement_value);
-              if (!data) return null;
-
-              const mainStr = [
-                data.chit_id,
-                data.lot_no,
-                data.full_name,
-                data.termination_date ? formatDate(data.termination_date) : null,
-                data.remaining_duration != null
-                  ? "Remaining: " + data.remaining_duration
-                  : null,
-                data.future_dues != null ? "Due: " + data.future_dues : null,
-              ]
-                .filter(Boolean)
-                .join(" - ");
-
-              // 🔹 OTHER SETTLEMENT (optional)
-              let otherStr = null;
-
-              if (data.other_settlement) {
-                otherStr = [
-                  data.other_chit_id,
-                  data.other_full_name,
-                  data.other_settlement_amt != null
-                    ? "Settle: " + data.other_settlement_amt
-                    : null,
-                ]
-                  .filter(Boolean)
-                  .join(" - ");
-              }
-
-              return [
-                mainStr,
-                otherStr ? "<br>" + otherStr : null, // ✅ next line
-                data.final_surety_comment
-                  ? capFirst(data.final_surety_comment)
-                  : null,
-              ]
-                .filter(Boolean)
-                .join(" , ");
-            }
-
-           if (Array.isArray(data.diminution_values) && data.diminution_values.length > 0) {
-            const dimStr = data.diminution_values
-              .map(function (d, i) {
-                const parts = [
-                  d.chit_id,
-                  d.full_name,
-                  d.future_dues != null ? "Due: " + d.future_dues : null,
-                  d.settlement_amt ? "Settle: " + d.settlement_amt : null,
-                ]
-                  .filter(Boolean)
-                  .join(" , ");
-
-                return (i + 1) + ". " + parts;
-              })
-              .join("<br>");
-
-            return [
-              dimStr,
-              data.final_surety_comment
-                ? capFirst(data.final_surety_comment)
-                : null,
-            ]
-              .filter(v => v && v !== "--")
-              .join(" , ");
-          }
-
-          // ✅ ELSE normal data
-          return [
-            data.surety_chit_id || data.chit_id,
-            data.surety_lot_no || data.lot_no,
-            data.surety_future_due || data.future_dues,
-            capFirst(data.final_surety_comment),
-          ]
-            .filter(v => v && v !== "--")
-            .join(" , ");
-          }
-           
-          return null;
-        };
 
        const hasValidPayment =
           p &&
@@ -512,37 +116,32 @@ const generateHTMLContent = (chitData) => {
           return "-";
         }
 
-        const getFinalComment = () => {
-          const valueKeys = [
-            "property_security_value",
-            "undertaking_values",
-            "personal_surety_value",
-            "gold_guarantee_value",
-            "sip_guarantee_value",
-            "lic_policy_value",
-            "bank_guarantee_value",
-            "chit_undertaking_value",
-            "full_settlement_value",
-            "continuous_property_value",
-            "final_settlement_value",
-          ];
+        const valueKeys = [
+          "property_security_value",
+          "undertaking_values",
+          "personal_surety_value",
+          "gold_guarantee_value",
+          "sip_guarantee_value",
+          "lic_policy_value",
+          "bank_guarantee_value",
+          "chit_undertaking_value",
+          "full_settlement_value",
+          "continuous_property_value",
+          "final_settlement_value",
+        ];
 
-          for (const key of valueKeys) {
-            if (!p[key]) continue;
+        for (const key of valueKeys) {
+          if (!p[key]) continue;
 
-            const data = safeParse(p[key]);
+          const data = safeParse(p[key]);
 
-            if (data?.final_surety_comment) {
-              return capFirst(data.final_surety_comment);
-            }
+          if (data?.final_surety_comment) {
+            return capFirst(data.final_surety_comment);
           }
+        }
 
-          return "-";
-        };
-
-        return getFinalComment();
+        return "-";
       };
-
       const truncateText = (text, limit = 120) => {
           if (!text) return "";
           return text.length > limit ? text.substring(0, limit) + "..." : text;
@@ -558,8 +157,7 @@ const generateHTMLContent = (chitData) => {
       const formatePso          = formatDate(rocDetailsInfo.pso_date);
       const formateRegistration = formatDate(rocDetailsInfo.registration_date);
 
-      const isPaymentCompleted = paymentInfo.payment_final_approval === true &&
-                                 !!paymentInfo.cheque_issued_date;
+      const isPaymentCompleted =  !!paymentInfo.trans_id && !!paymentInfo.cheque_issued_date;
 
       const voucherDisplay     = isPaymentCompleted ? (paymentInfo.trans_id || '-') : '-';
       const paymentDateDisplay = isPaymentCompleted ? formatePayment : '-';
@@ -622,7 +220,7 @@ const generateHTMLContent = (chitData) => {
     <p style="position:absolute;top:234px;left:1430px;white-space:nowrap" class="ft10">\${voucherDisplay}</p>
     <p style="position:absolute;top:197px;left:1632px;white-space:nowrap" class="ft11">DATE OF PAYMENT</p>
     <p style="position:absolute;top:234px;left:1672px;white-space:nowrap" class="ft10">\${paymentDateDisplay}</p>
-    <p style="position:absolute;top:159px;left:215px;white-space:nowrap" class="ft10">\${applicationInfo.branch || '--'}</p>
+    <p style="position:absolute;top:159px;left:215px;white-space:nowrap" class="ft10">\${applicationInfo.branch || '-'}</p>
     <p style="position:absolute;top:309px;left:1244px;white-space:nowrap" class="ft10">\${applicationInfo.lot_no || '-'}</p>
     <p style="position:absolute;top:234px;left:237px;white-space:nowrap" class="ft10">\${formateTerminate}</p>
     <p style="position:absolute;top:234px;left:392px;white-space:nowrap" class="ft10">\${groupInfo.monthly_due || '-'}</p>
@@ -636,7 +234,7 @@ const generateHTMLContent = (chitData) => {
     <p style="position:absolute;top:263px;left:966px;white-space:nowrap" class="ft11">SECTION - I</p>
     <p style="position:absolute;top:285px;left:908px;white-space:nowrap" class="ft11">RECEIPTS AND PAYMENTS</p>
     <p style="position:absolute;top:307px;left:899px;white-space:nowrap" class="ft11">IN RESPECT OF SUBSCRIBER</p>
-    <p style="position:absolute;top:309px;left:100px;white-space:nowrap" class="ft10">\${rocDetailsInfo.registration_office_name || '---'}</p>
+    <p style="position:absolute;top:309px;left:100px;white-space:nowrap" class="ft10">\${rocDetailsInfo.registration_office_name || '-'}</p>
     <p style="position:absolute;top:347px;left:490px;white-space:nowrap" class="ft10">\${rocDetailsInfo.registration_no || '-'} - \${formateRegistration || '-'}</p>
     <p style="position:absolute;top:347px;left:682px;white-space:nowrap" class="ft10">\${rocDetailsInfo.pso_no || '-'} - \${formatePso || '-'}</p>
     <p style="position:absolute;top:234px;left:77px;white-space:nowrap" class="ft10">\${formateCommence}</p>
@@ -656,7 +254,7 @@ const generateHTMLContent = (chitData) => {
     <p style="position:absolute;top:472px;left:865px;white-space:nowrap" class="ft11">MODE OF</p>
     <p style="position:absolute;top:493px;left:862px;white-space:nowrap" class="ft11">SECURITY</p>
     <p style="position:absolute;top:484px;left:1540px;white-space:nowrap" class="ft11">STATUS&nbsp;&nbsp;&nbsp;&nbsp; <span style="font-size: 15px; line-height: 17px; font-weight:400; color:#000;">\${applicationInfo.app_status || '-'}</span></p>
-    <p style="position:absolute;top:475px;left:965px;white-space:nowrap" class="ft12">\${formatLabel(paymentInfo?.final_surety_type || applicationInfo?.surety_type) || '--'}</p>
+    <p style="position:absolute;top:475px;left:965px;white-space:nowrap" class="ft12">\${isPaymentCompleted ? (formatLabel(paymentInfo?.final_surety_type) || "-") : "-"}</p>
     <p style="position:absolute;top:546px;left:50px;white-space:nowrap" class="ft11">DATE</p>
     <p style="position:absolute;top:600px;left:45px;white-space:nowrap" class="ft11">-</p>
     <p style="position:absolute;top:522px;left:159px;white-space:nowrap" class="ft11">FOR WHAT PURPOSE</p>
@@ -820,9 +418,9 @@ const generateHTMLContent = (chitData) => {
           grandDividendTotal += dividend;
 
           const txnTotal = txn.total_amount ?? '0';
-          const receiptDisplay = Array.isArray(txn.receipt_no)
-            ? txn.receipt_no.join(", ")
-            : (txn.receipt_no || '-');
+          const receiptDisplay = Array.isArray(txn?.receipt_no)
+            ? txn.receipt_no.at(-1) || "-"
+            : txn?.receipt_no || "-";
 
           page.innerHTML += \`
       <p style="position:absolute;top:\${top}px;left:42px;white-space:nowrap"   class="\${ftClass}">\${formatDate(txn.date)}</p>

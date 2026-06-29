@@ -27,7 +27,7 @@ function BRSForm({
   print,
   preview,
   bankDetails,
-  rocNum,
+  rocNum
 }) {
   const branchName = selectedBranch?.find(
     (item) =>
@@ -513,7 +513,7 @@ function BRSForm({
                 size="small"
                 touchStyle={{ padding: "6px 16px" }}
               />
-              {preview === "cleared" && label === "Approve" && (
+              {chequeStatus === "cleared" && (
                 <TouchButton
                   success
                   variant="contained"

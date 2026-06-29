@@ -18,13 +18,13 @@ export function useBRSForm({
   rocNum,
 }) {
   const getBrsType = (data) => {
-    if (["advocate", "incidental"].includes(data?.type)) {
+    if (data?.incidental_charge_value || data?.property_advocate_charge_value) {
       return "PAYMENT";
     }
     if (data?.ins_no !== undefined && data?.ins_no !== null) {
       return "INSTALLMENT";
     }
-    if (["Suit Charge", "Notice Charge"].includes(data?.charge_type)) {
+    if (data?.individual_charge_value) {
       return "INDIVIDUAL";
     }
     return "BRS";
@@ -278,7 +278,7 @@ export function useBRSForm({
         roc_no: rocNum.roc_no,
         branch: rocNum.branch,
       });
-  } else if (chequeStatus !== "realized") {
+  }else if (chequeStatus !== "realized") {
     handleSubmit = () =>
       onPreview(selectedData, {
         type: "brs charge",

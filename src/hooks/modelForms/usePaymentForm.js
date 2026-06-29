@@ -429,7 +429,6 @@ export function usePaymentForm({
 
   const handlePaymentCancel = () => {
     onClose();
-    setShowForm(false);
     setPaymentValue(initialPaymentDetails);
     setChequeEntries(buildInitialChequeEntries());
     setNoOfCheques(selectedData?.trans_details?.length || 1);

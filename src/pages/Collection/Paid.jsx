@@ -1048,7 +1048,7 @@ export default function Paid() {
                   onPrint={handleCollectReceipt}
                   onPreview={handlePreview}
                   getInstallment={installment?.installments}
-                  getSingleApplicant={installment?.application}
+                  getSingleApplicant={installment?.application?.[0]}
                   rocNo={rocNumber}
                   setShowPreview={setShowPreview}
                   setPreviewPages={setPreviewPages}

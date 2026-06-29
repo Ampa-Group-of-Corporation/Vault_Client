@@ -2188,6 +2188,14 @@ class ReportAPI {
         }
       }
       if (exportType === "XLS") {
+        if (returnBlob) {
+          const result = await generateIndividualLedgerExcel(
+            json,
+            formData,
+            true,
+          ); 
+          return result;
+        }
         return await generateIndividualLedgerExcel(json, formData);
       }
 
