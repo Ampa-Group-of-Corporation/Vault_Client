@@ -26,12 +26,15 @@ import TableComponent from "../../components/TableComponent";
 import local from "../../utills/LocalDatabase";
 import TouchButton from "../../components/Buttons/TouchButton";
 import TooltipHover from "../../utills/Tooltip";
+import Cookies from "universal-cookie";
 
 export default function GetSingleChit() {
   const { id } = useParams();
   const [hoverIndex, setHoverIndex] = useState(null);
   const [showForm, setShowForm] = useState(false);
   const dispatch = useDispatch();
+  const cookies = new Cookies();
+  const branch = cookies.get("branch");
   const [selectedRowData, setSelectedRowData] = useState(false);
   const [selectedChitList, setSelectedChitList] = useState([]);
   const [filterState, setFilterState] = useState({
@@ -42,6 +45,9 @@ export default function GetSingleChit() {
     (state) => state.resource.globalStore.getAllBranches,
   );
   const loadingRedux = useSelector((state) => state.resource.loading);
+  const headOffice = ["mayiladuturai", "head office"].includes(
+    branch?.toLowerCase(),
+  );
 
   useEffect(() => {
     if (!getAllBranch) {
@@ -49,16 +55,19 @@ export default function GetSingleChit() {
     }
   }, [dispatch, getAllBranch]);
 
-  const branch = getAllBranch?.branches?.map((item) => ({
+  const branchList = getAllBranch?.branches?.map((item) => ({
     id: item?.id,
     name: item?.branch,
   }));
 
   const getSingleChitApplication = async () => {
+    const resource = headOffice
+      ? `getAllApplicationByChitId?chit_id=${id}`
+      : `getAllApplicationByChitId?chit_id=${id}&branch=${branch}`;
     try {
       const response = await dispatch(
         fetchDynamicResource({
-          resourceType: `getAllApplicationByChitId?chit_id=${id}`,
+          resourceType: resource,
         }),
       );
       setSelectedChitList(response.payload.data || []);
@@ -66,6 +75,7 @@ export default function GetSingleChit() {
       console.log(e);
     }
   };
+
   useEffect(() => {
     if (id) {
       getSingleChitApplication();
@@ -269,16 +279,18 @@ export default function GetSingleChit() {
                         gap: "1rem",
                       }}
                     >
-                      <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                        <DropDown
-                          isLabel
-                          label="Branch"
-                          isSearch
-                          data={branch}
-                          value={filterState.filteredall}
-                          onChange={handleAll}
-                        />
-                      </Grid>
+                      {headOffice && (
+                        <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                          <DropDown
+                            isLabel
+                            label="Branch"
+                            isSearch
+                            data={branchList}
+                            value={filterState.filteredall}
+                            onChange={handleAll}
+                          />
+                        </Grid>
+                      )}
                       <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
                         <SearchComponent
                           isLabel

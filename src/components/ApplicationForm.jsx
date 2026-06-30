@@ -1609,6 +1609,14 @@ const ApplicationForm = ({
         });
       }
 
+      if (name === "property_type" && suretyType === "continuous_property") {
+        const current = JSON.parse(prev.continuous_property_value || "{}");
+        updated.continuous_property_value = JSON.stringify({
+          ...current,
+          property_type: value,
+        });
+      }
+
       if (name === "no_of_guarantee") {
         const current = JSON.parse(prev.personal_surety_value || "{}");
         if (value > 10) {
@@ -2444,6 +2452,7 @@ const ApplicationForm = ({
         continuous_property_value: {
           no_of_charges: Number(finalPaymentSurety?.no_of_charges),
           property_holder: finalPaymentSurety?.property_holder,
+          property_type: finalPaymentSurety?.property_type,
           ...(Number(finalPaymentSurety?.no_of_charges) > 0 && {
             charges_datas: getCleanedChargesData(SuretysetData),
           }),
@@ -2751,7 +2760,7 @@ const ApplicationForm = ({
   const insNo = min === max ? String(min) : `${min} - ${max}`;
 
   const currentInsNo = editApplication?.ins_no || insNo;
-  const isSubstitute = getSingleApplicant?.[0]?.substitute_application;
+  const isSubstitute = getSingleApplicant?.substitute_application;
   const isPartial =
     editApplication?.partial_payment?.reduce(
       (acc, item) => acc + Number(item.amount_paid),
@@ -2779,12 +2788,14 @@ const ApplicationForm = ({
 
       const min = Math.min(...insNos);
       const max = Math.max(...insNos);
+
       return min === max ? String(min) : `${min} - ${max}`;
     }
 
-    return isSubstitute && isOverdue
-      ? `1 - ${currentInsNo}`
-      : String(currentInsNo);
+    if (isSubstitute && isOverdue) {
+      return `1 - ${currentInsNo}`;
+    }
+    return String(editApplication?.ins_no) || String(insNo) || "";
   };
 
   const installmentDisplay = getInstallmentDisplay();
@@ -2817,29 +2828,6 @@ const ApplicationForm = ({
 
     // if (previousUnpaid) {
     //   toast.error(`Installment ${previousUnpaid.ins_no} must be paid first`);
-    //   return;
-    // }
-
-    let missingUnpaid = null;
-
-    for (let i = 0; i < selectedInsNums.length - 1; i++) {
-      const start = selectedInsNums[i];
-      const end = selectedInsNums[i + 1];
-
-      for (let num = start + 1; num < end; num++) {
-        const found = getInstallment?.find((item) => item.ins_no === num);
-
-        if (found && found.ins_paid !== "paid") {
-          missingUnpaid = num;
-          break;
-        }
-      }
-
-      if (missingUnpaid) break;
-    }
-
-    // if (missingUnpaid) {
-    //   toast.error(`Installment ${missingUnpaid} is not paid`);
     //   return;
     // }
 
@@ -5391,7 +5379,7 @@ const ApplicationForm = ({
     },
     {
       id: 8,
-      head: "ins_no",
+      head: "preview",
       change: () => "Preview",
       transform: (_, rowIndex) => {
         const row = formattedInstallments[rowIndex];
@@ -5439,7 +5427,7 @@ const ApplicationForm = ({
     },
     {
       id: 9,
-      head: "ins_no",
+      head: "print",
       change: () => "Print",
       transform: (_, rowIndex) => {
         const row = formattedInstallments[rowIndex];
@@ -5490,45 +5478,122 @@ const ApplicationForm = ({
     },
   ];
 
-  const formattedInstallments = (getInstallment || []).flatMap((item) => {
-    if (item?.partial_payment?.length) {
-      let runningDue = Number(item.ins_due || 0);
+  // const formattedInstallments = (getInstallment || []).flatMap((item) => {
+  //   if (item?.partial_payment?.length) {
+  //     let runningDue = Number(item.ins_due || 0);
 
-      return item.partial_payment.map((payment, idx) => {
-        const currentDue = runningDue;
-        const balanceDue = currentDue - Number(payment.amount_paid || 0);
+  //     return item.partial_payment.map((payment, idx) => {
+  //       const currentDue = runningDue;
+  //       const balanceDue = currentDue - Number(payment.amount_paid || 0);
 
-        runningDue = balanceDue;
+  //       runningDue = balanceDue;
 
-        return {
-          ...item,
-          rowId: `${item.id}-${idx}`,
-          ins_no: payment.ins_no,
-          ins_dividend: idx === 0 ? item.ins_dividend : 0,
-          ins_due: currentDue,
-          amount_paid_display: payment.amount_paid ?? "-",
-          balance_due_display: balanceDue,
-          ins_status: payment.ins_status,
-          ins_paid_date: payment.ins_paid_date,
-          receipt_no: payment.receipt_no,
-          partial_payment: [payment],
-        };
-      });
-    }
+  //       return {
+  //         ...item,
+  //         rowId: `${item.id}-${idx}`,
+  //         ins_no: payment.ins_no,
+  //         ins_dividend: idx === 0 ? item.ins_dividend : 0,
+  //         ins_due: currentDue,
+  //         amount_paid_display: payment.amount_paid ?? "-",
+  //         balance_due_display: balanceDue,
+  //         ins_status: payment.ins_status,
+  //         ins_paid_date: payment.ins_paid_date,
+  //         receipt_no: payment.receipt_no,
+  //         partial_payment: [payment],
+  //       };
+  //     });
+  //   }
 
-    return [
-      {
+  //   return [
+  //     {
+  //       ...item,
+  //       rowId: item.id,
+
+  //       amount_paid_display:
+  //         item?.ins_paid === "paid" ? Number(item.ins_due || 0) : 0,
+
+  //       balance_due_display:
+  //         item?.ins_paid === "paid" ? 0 : Number(item.ins_due || 0),
+  //     },
+  //   ];
+  // });
+
+  const formattedInstallments = (() => {
+    const grouped = [];
+
+    (getInstallment || []).forEach((item) => {
+      if (item?.partial_payment?.length) {
+        let runningDue = Number(item.ins_due || 0);
+
+        item.partial_payment.forEach((payment, idx) => {
+          grouped.push({
+            ...item,
+            rowId: `${item.id}-${idx}`,
+            ins_no: payment.ins_no,
+            ins_dividend: idx === 0 ? item.ins_dividend : 0,
+            ins_due: payment.balance_due
+              ? payment.balance_due + payment.amount_paid
+              : payment.amount_paid,
+            amount_paid_display:
+              Number(payment.amount_paid || 0) +
+              Number(payment.excess_amount || item.excess_amount || 0),
+            ins_status: payment.ins_status,
+            ins_paid_date: payment.ins_paid_date,
+            receipt_no: payment.receipt_no,
+            partial_payment: [payment],
+          });
+        });
+
+        return;
+      }
+      const existing = grouped.find(
+        (x) =>
+          Number(x.excess_amount || 0) > 0 &&
+          Number(x.excess_amount) === Number(item.excess_amount) &&
+          JSON.stringify(x.receipt_no) === JSON.stringify(item.receipt_no),
+      );
+
+      if (existing) {
+        existing.ins_no = `${existing.ins_no} - ${item.ins_no}`;
+
+        existing.ins_due =
+          Number(existing.ins_due || 0) + Number(item.ins_due || 0);
+
+        existing.amount_paid_display =
+          Number(existing.amount_paid_display || 0) +
+          (item.ins_paid === "paid" ? Number(item.ins_due || 0) : 0) +
+          Number(item.excess_amount || 0);
+
+        existing.balance_due_display =
+          Number(existing.balance_due_display || 0) +
+          (item.ins_paid === "paid" ? 0 : Number(item.ins_due || 0));
+
+        existing.ins_dividend =
+          Number(existing.ins_dividend || 0) + Number(item.ins_dividend || 0);
+
+        // Range Dates
+        existing.ins_due_date =
+          existing.ins_due_date < item.ins_due_date
+            ? existing.ins_due_date
+            : item.ins_due_date;
+
+        return;
+      }
+      grouped.push({
         ...item,
         rowId: item.id,
-
         amount_paid_display:
-          item?.ins_paid === "paid" ? Number(item.ins_due || 0) : 0,
+          item.ins_paid === "paid" ? Number(item.ins_due || 0) : 0,
 
         balance_due_display:
-          item?.ins_paid === "paid" ? 0 : Number(item.ins_due || 0),
-      },
-    ];
-  });
+          item.ins_paid === "paid" ? 0 : Number(item.ins_due || 0),
+      });
+    });
+
+    return grouped;
+  })();
+
+  console.log("formattedInstallments..", formattedInstallments);
 
   const clearErrorMessage = (fieldName) => {
     setErrorMessage((prev) => {
@@ -5560,6 +5625,7 @@ const ApplicationForm = ({
       return newErrors;
     });
 
+    // getSecondAuctionDate(moment(value).format("DD/MM/YYYY"));
     getSecondAuctionDate(value);
     const formatDateToKolkata = (value) => {
       if (!value) return "";
@@ -8951,6 +9017,9 @@ const ApplicationForm = ({
                       )}
                       rows={formattedInstallments}
                       loading={loadingRedux}
+                      initialCurrentPage={1}
+                      initialRowsPerPage={100}
+                      selectedPagination
                     />
                   </Box>
                 </Grid>
@@ -9455,6 +9524,9 @@ const ApplicationForm = ({
                       )}
                       rows={formattedInstallments}
                       loading={loadingRedux}
+                      initialCurrentPage={1}
+                      initialRowsPerPage={100}
+                      selectedPagination
                     />
                   </Box>
                 </Grid>
@@ -11226,6 +11298,23 @@ const ApplicationForm = ({
                           errorMessage={
                             errorValidation[
                               `continuous_property_value.property_holder`
+                            ]
+                          }
+                        />
+                      </Grid>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <DropDown
+                          isLabel
+                          label={"Property Type"}
+                          data={local.finalSecurityDrop}
+                          name={"property_type"}
+                          value={Helpers.transformString(
+                            finalPaymentSurety?.property_type,
+                          )}
+                          onChange={handleFinalSurety}
+                          error={
+                            errorValidation[
+                              "continuous_property_value.property_type"
                             ]
                           }
                         />
@@ -14064,6 +14153,29 @@ const ApplicationForm = ({
                                 "{}",
                             )?.property_holder || ""
                           }
+                          onChange={handleChangeFinalSurety}
+                        />
+                      </Grid>
+                      <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                        <DropDown
+                          isLabel
+                          label="Property Type"
+                          name="property_type"
+                          data={local.finalSecurityDrop}
+                          value={(() => {
+                            try {
+                              const data = JSON.parse(
+                                finalSuretyDetails?.continuous_property_value ||
+                                  "{}",
+                              );
+
+                              return Helpers.transformString(
+                                data?.property_type || "",
+                              );
+                            } catch {
+                              return "";
+                            }
+                          })()}
                           onChange={handleChangeFinalSurety}
                         />
                       </Grid>

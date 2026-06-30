@@ -469,11 +469,12 @@ const transferCreation = [
     },
     change: () => "S.No",
   },
-  { id: 2, head: "lot_no" },
-  { id: 3, head: "chit_id" },
-  { id: 4, head: "full_name" },
+  { id: 2, head: "branch", transform: (e) => e ?? "-" },
+  { id: 3, head: "lot_no" },
+  { id: 4, head: "chit_id" },
+  { id: 5, head: "full_name" },
   {
-    id: 5,
+    id: 6,
     head: "amount",
     change: (e) => {
       return (e.amount = "Total Amount");
@@ -483,29 +484,29 @@ const transferCreation = [
     },
   },
   {
-    id: 6,
+    id: 7,
     head: "received_amount",
     transform: (e) => {
       return Helpers.priceFormate(e);
     },
   },
   {
-    id: 7,
+    id: 8,
     head: "remaining_amount",
     transform: (e) => {
       return Helpers.priceFormate(e);
     },
   },
-  { id: 8, head: "duration" },
+  { id: 9, head: "duration" },
   {
-    id: 9,
+    id: 10,
     head: "latest_paid_insNo",
     transform: (e) => {
       return e;
     },
   },
   {
-    id: 1,
+    id: 11,
     head: "updatedAt",
     transform: (e) => {
       if (!e) return "-";
@@ -513,7 +514,7 @@ const transferCreation = [
     },
   },
   {
-    id: 11,
+    id: 12,
     head: "transfer_status",
     change: (e) => {
       return (e.amount = "Status");

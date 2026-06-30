@@ -7,6 +7,7 @@ import {
 import { useDispatch } from "react-redux";
 import Cookies from "universal-cookie";
 import Swal from "sweetalert2";
+import moment from "moment";
 
 export function useDividendForm({ onClose, selectedData }) {
   const initialDividentDetails = {
@@ -76,7 +77,7 @@ export function useDividendForm({ onClose, selectedData }) {
       role !== "Senior Manager-Individual" &&
       role !== "General Manager-Individual" &&
       role !== "Assistant Manager-Individual" &&
-      role !== "Associates-Individual" 
+      role !== "Associates-Individual"
     ) {
       Swal.fire({
         title: "Warning",
@@ -86,14 +87,20 @@ export function useDividendForm({ onClose, selectedData }) {
       });
       return;
     }
-    const { amount, ...restQuerys } = dividendQuery;
+    const { amount, dividend_doc, ...restQuerys } = dividendQuery;
     const { isValid, errorValidation } = Helpers.validateAllFields(restQuerys);
     if (!isValid) {
       setErrorValidation(errorValidation);
       console.log(errorValidation, "error validation");
       return;
     }
-    const finalData = Helpers.createFormData(dividendQuery);
+    const payload = {
+      ...dividendQuery,
+      dividend_grant_date: moment(dividendQuery.dividend_grant_date).format(
+        "DD-MM-YYYY",
+      ),
+    };
+    const finalData = Helpers.createFormData(payload);
     try {
       const response = await dispatch(
         createDynamicResource({

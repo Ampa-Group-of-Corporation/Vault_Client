@@ -1300,9 +1300,9 @@ const generateHTMLContent = (chitData) => {
           grandDividendTotal += dividend;
 
           const txnTotal = txn.total_amount ?? '0';
-          const receiptDisplay = Array.isArray(txn.receipt_no)
-            ? txn.receipt_no.join(", ")
-            : (txn.receipt_no || '-');
+          const receiptDisplay = Array.isArray(txn?.receipt_no)
+            ? txn.receipt_no.at(-1) || "-"
+            : txn?.receipt_no || "-";
 
           page.innerHTML += \`
       <p style="position:absolute;top:\${top}px;left:42px;white-space:nowrap"   class="\${ftClass}">\${formatDate(txn.date)}</p>
