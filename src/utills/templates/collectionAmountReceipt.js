@@ -44,8 +44,8 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
   const partialPayments = sampleData?.partial_payment || [];
 
   const currentPayment =
-  sampleData?.partial_payment?.[sampleData.partial_payment.length - 1];
-  
+    sampleData?.partial_payment?.[sampleData.partial_payment.length - 1];
+
   const previousPayment =
     partialPayments.length > 1
       ? partialPayments[partialPayments.length - 2]
@@ -68,25 +68,24 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
     return Number(previousPayment.balance_due || 0);
   })();
 
- const totalDues = (() => {
-  // Monthly Subscription + Partial Payment
-  if (amount_type === "monthly_subscription" && currentPayment) {
-    return Number(currentPayment.balance_due || 0);
-  }
+  const totalDues = (() => {
+    // Monthly Subscription + Partial Payment
+    if (amount_type === "monthly_subscription" && currentPayment) {
+      return Number(currentPayment.balance_due || 0);
+    }
 
-  // Monthly Subscription + Fully Paid
-  if (amount_type === "monthly_subscription") {
-    return null;
-  }
+    // Monthly Subscription + Fully Paid
+    if (amount_type === "monthly_subscription") {
+      return null;
+    }
 
-  // Other Amount Types
-  if (currentPayment) {
-    return Number(currentPayment.balance_due || 0);
-  }
+    // Other Amount Types
+    if (currentPayment) {
+      return Number(currentPayment.balance_due || 0);
+    }
 
-  return Number(sampleData?.ins_due || 0);
-})();
-      console.log("totalDues..",totalDues);
+    return Number(sampleData?.ins_due || 0);
+  })();
 
   // const subAmountPaid = currentPayment
   //   ? Number(currentPayment.amount_paid || 0)
@@ -179,11 +178,15 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
     "Property Advocate Charges",
   ].includes(sampleData?.charge_type);
 
+  const applicantFees = ["Transfer Fees", "Application Fees"].includes(
+    sampleData?.charge_type,
+  );
+
   const isChargeType = ["Notice Charge", "Suit Charge"].includes(
     sampleData?.charge_type,
   );
 
-  const isAmountType = ["charges"].includes(sampleData?.amount_type);
+  // const isAmountType = ["charges"].includes(sampleData?.amount_type);
 
   const chargeValues =
     typeof sampleData?.charge_values === "string"
@@ -192,21 +195,36 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
 
   let chargeData = {};
 
-  if (sampleData?.charge_type === "Application Fees") {
+  if (
+    sampleData?.charge_type === "Application Fees" ||
+    !sampleData?.replacement_for_transfer
+  ) {
     chargeData = {
       basic_amt: sampleData?.group_fee_amt ?? "0",
-      cgst_amt: sampleData?.group_cgst_amt ?? "0",
-      sgst_amt: sampleData?.group_sgst_amt ?? "0",
+      cgst_amt:
+        Number(sampleData?.group_gst_amt / 2) ??
+        Number(sampleData?.group_cgst_amt) ??
+        "0",
+      sgst_amt:
+        Number(sampleData?.group_gst_amt / 2) ??
+        Number(sampleData?.group_sgst_amt) ??
+        "0",
       igst_amt: sampleData?.group_igst_amt ?? "0",
     };
   } else if (
     sampleData?.charge_type === "Transfer Fees" &&
-    sampleData?.substitute_application
+    sampleData?.replacement_for_transfer
   ) {
     chargeData = {
       basic_amt: sampleData?.transfer_fee_amt ?? "0",
-      cgst_amt: sampleData?.transfer_cgst_amt ?? "0",
-      sgst_amt: sampleData?.transfer_sgst_amt ?? "0",
+      cgst_amt:
+        Number(sampleData?.group_gst_amt / 2) ??
+        Number(sampleData?.group_cgst_amt) ??
+        "0",
+      sgst_amt:
+        Number(sampleData?.group_gst_amt / 2) ??
+        Number(sampleData?.group_sgst_amt) ??
+        "0",
       igst_amt: sampleData?.transfer_igst_amt ?? "0",
     };
   } else if (sampleData?.charge_type === "Notice Charge") {
@@ -328,44 +346,45 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
   //                 : 0;
 
   const subAmountPaid = (() => {
-  if (hasPartial && lastPayment) {
-    return Number(lastPayment?.amount_paid || 0);
-  }
-
-  if (amount_type === "charges") {
-    switch (sampleData?.charge_type) {
-      case "Notice Charge":
-        return Number(chargeValues?.total_amt || 0);
-
-      case "Suit Charge":
-        return Number(chargeValues?.paper_publication_fee?.total_amt || 0);
-
-      case "Incidental Charges":
-        return Number(sampleData?.incidental_charge_value?.total_amt || 0);
-
-      case "Property Advocate Charges":
-        return Number(
-          sampleData?.property_advocate_charge_value?.total_amt || 0
-        );
-
-      default:
-        return Number(sampleData?.charge_amount || sampleData?.ins_due || 0);
+    if (hasPartial && lastPayment) {
+      return Number(lastPayment?.amount_paid || 0);
     }
-  }
 
-  if (amount_type === "monthly_subscription") {
-    return Number(sampleData?.ins_due || 0);
-  }
+    if (amount_type === "charges") {
+      switch (sampleData?.charge_type) {
+        case "Notice Charge":
+          return Number(chargeValues?.total_amt || 0);
 
-  return 0;
-})();
+        case "Suit Charge":
+          return Number(chargeValues?.paper_publication_fee?.total_amt || 0);
+
+        case "Incidental Charges":
+          return Number(sampleData?.incidental_charge_value?.total_amt || 0);
+
+        case "Property Advocate Charges":
+          return Number(
+            sampleData?.property_advocate_charge_value?.total_amt || 0,
+          );
+
+        default:
+          return Number(sampleData?.charge_amount || sampleData?.ins_due || 0);
+      }
+    }
+
+    if (amount_type === "monthly_subscription") {
+      return Number(sampleData?.ins_due || 0);
+    }
+
+    return 0;
+  })();
 
   // const amountInWords =
   //   subAmountPaid > 0 ? Helpers.numberToWords(subAmountPaid) : "Zero";
 
-  const amountInWords =
-    isChargeTypeView || isChargeType
-      ? Helpers.numberToWords(Number(chargeData?.total_amt || 0))
+  const amountInWords = isChargeTypeView
+    ? Helpers.numberToWords(Number(chargeData?.total_amt || 0))
+    : isChargeType
+      ? Helpers.numberToWords(Number(charges || 0))
       : subAmountPaid > 0
         ? Helpers.numberToWords(subAmountPaid)
         : "Zero";
@@ -417,6 +436,10 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
       // Incidental / Property Advocate / Notice / Suit Charges
       if (isChargeTypeView || isChargeType) {
         return Number(chargeData?.total_amt || 0);
+      }
+
+      if (isChargeType) {
+        return Number(advocateFees || 0);
       }
 
       return getcharges || "0";
@@ -658,13 +681,14 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
       letter-spacing: 4px;
       padding: 6px 8px 10px 15px;
       border-radius: 30px;
-      margin-left: 5px;
+      margin-left: 20px;
     }
 
     .receipt-no-box {
       display: flex;
       align-items: center;
-      margin-right: 0.1rem;
+      position:relative;
+      left: -5rem;
     }
 
     .receipt-no-box .label {
@@ -1160,9 +1184,8 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
       <span class="data-key">Branch</span>
       <span class="data-val">{{branch}}</span>
     </div>
-
     ${
-      isChargeTypeView || isChargeType || isAmountType
+      isChargeTypeView || applicantFees
         ? `
         <div class="data-row">
           <div class="data-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
@@ -1199,7 +1222,13 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
         </div>
          
       `
-        : `
+        : isChargeType
+          ? ` <div class="data-row">
+          <div class="data-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+          <span class="data-key">Charges</span>
+          <span class="data-val">${sampleData?.charge_type || "-"}</span>
+        </div>`
+          : `
         <div class="data-row">
           <div class="data-icon"><i class="fa-solid fa-indian-rupee-sign"></i></div>
           <span class="data-key">Current Sub. Due</span>
@@ -1218,7 +1247,7 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
       `
     }
     ${
-      isChargeTypeView || isChargeType
+      isChargeTypeView
         ? `
     <div class="data-row">
       <div class="data-icon">
@@ -1228,7 +1257,15 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
       <span class="data-val">${chargeData?.total_amt ?? "0"}</span>
     </div>
     `
-        : `
+        : isChargeType
+          ? `<div class="data-row">
+      <div class="data-icon">
+        <i class="fa-regular fa-credit-card"></i>
+      </div>
+      <span class="data-key">Other Payments</span>
+      <span class="data-val">${charges ?? "0"}</span>
+    </div>`
+          : `
     <div class="data-row">
       <div class="data-icon">
         <i class="fa-regular fa-credit-card"></i>

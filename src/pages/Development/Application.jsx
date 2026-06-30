@@ -36,6 +36,7 @@ import local from "../../utills/LocalDatabase";
 import TooltipHover from "../../utills/Tooltip";
 import moment from "moment";
 import { useLocation } from "react-router-dom";
+import InputComponent from "../../components/InputComponent";
 
 const rejectedHeadings = [
   {
@@ -131,12 +132,20 @@ const Application = () => {
   const Cookie = new Cookies();
   const role = Cookie.get("emp_role");
   const branch = Cookie.get("branch");
+  const headOffice = ["mayiladuturai", "head office"].includes(
+    branch?.toLowerCase(),
+  );
   const employeeList = useSelector(
     (state) => getResourceCode(state, "getAllEmployees"),
     // state.resource.globalStore.getAllEmployees
   );
+
+  const resourceApplicantion = headOffice
+    ? "getAllApplications"
+    : `getAllApplications?branch=${branch}`;
+
   const applications = useSelector((state) =>
-    getResourceCode(state, "getAllApplications"),
+    getResourceCode(state, resourceApplicantion),
   );
 
   const winnerList = useSelector((state) =>
@@ -176,8 +185,12 @@ const Application = () => {
     (state) => getResourceCode(state, "getAllChits"),
     // state.resource.globalStore.getAllChits
   );
+  const transferedResource = headOffice
+    ? "getAllTransferedApplications"
+    : `getAllTransferedApplications?branch=${branch}`;
+
   const getTransferedApplications = useSelector((state) =>
-    getResourceCode(state, "getAllTransferedApplications"),
+    getResourceCode(state, transferedResource),
   );
 
   const [currentPage, setCurrentPage] = useState(1);
@@ -194,6 +207,7 @@ const Application = () => {
     filteredall: "",
     searchFilter: "",
     dropdownFilter: "",
+    branchFilter: "",
   });
   const [removalState, setRemovalState] = useState({
     filteredall: "",
@@ -214,7 +228,7 @@ const Application = () => {
 
   useEffect(() => {
     const resourceMapping = {
-      2: ["getAllTransferedApplications"],
+      2: [transferedResource],
       3: ["getAllRemovedApplication"],
     };
 
@@ -233,7 +247,11 @@ const Application = () => {
 
   useEffect(() => {
     if (!applications) {
-      dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
+      dispatch(
+        fetchDynamicResource({
+          resourceType: resourceApplicantion,
+        }),
+      );
     }
   }, [dispatch, applications]);
 
@@ -262,6 +280,11 @@ const Application = () => {
       );
     }
   }, [dispatch, winnerList]);
+
+  const branchList = getAllBranch?.branches?.map((item, index) => ({
+    id: index + 1,
+    name: item.branch,
+  }));
 
   const finalizedWinners = useMemo(() => {
     const winners =
@@ -377,6 +400,14 @@ const Application = () => {
     setFilterState((prevState) => ({
       ...prevState,
       dropdownFilter: status,
+    }));
+  };
+
+  const handleBranch = (e) => {
+    const branch = e.target.value;
+    setFilterState((prevState) => ({
+      ...prevState,
+      branchFilter: branch,
     }));
   };
 
@@ -504,7 +535,7 @@ const Application = () => {
       setModalType("");
       await dispatch(
         fetchDynamicResource({
-          resourceType: "getAllTransferedApplications",
+          resourceType: transferedResource,
         }),
       );
     } else {
@@ -525,11 +556,15 @@ const Application = () => {
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
       : true;
 
+    const branchMatch = filterState.branchFilter
+      ? e.branch?.toLowerCase().includes(filterState.branchFilter.toLowerCase())
+      : true;
+
     const filterdName = filterState.searchFilter
       ? e.lot_no?.toUpperCase().includes(filterState.searchFilter)
       : true;
 
-    return chitIdMatch && filterdName;
+    return chitIdMatch && filterdName && branchMatch;
   });
 
   const handleApprovalOpen = (data) => {
@@ -567,6 +602,7 @@ const Application = () => {
           ?.toLowerCase()
           .includes(removalState.filteredall.toLowerCase())
       : true;
+
     const filteredName = removalState.searchFilter
       ? e.full_name
           ?.toLowerCase()
@@ -945,7 +981,11 @@ const Application = () => {
       ? e.chit_id?.toLowerCase().includes(selectedQuery?.chit_id?.toLowerCase())
       : true;
 
-    return dateMatch && chitIdMatch;
+    const branchMatch = filterState.branchFilter
+      ? e.branch?.toLowerCase().includes(filterState.branchFilter.toLowerCase())
+      : true;
+
+    return dateMatch && chitIdMatch && branchMatch;
   });
 
   const singleApplication = async (e) => {
@@ -1099,6 +1139,18 @@ const Application = () => {
                           onChange={handleSearch}
                         />
                       </Grid>
+                      {headOffice && (
+                        <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                          <DropDown
+                            isLabel
+                            label="Branch"
+                            isSearch
+                            data={branchList}
+                            value={filterState.branchFilter}
+                            onChange={handleBranch}
+                          />
+                        </Grid>
+                      )}
                       <Box
                         sx={{
                           display: "flex",
@@ -1166,7 +1218,7 @@ const Application = () => {
                 <Box>
                   <>
                     <Grid container spacing={2} pt={2}>
-                      <Grid item xl={3.5} lg={3.5} md={3.5} sm={3.5} xs={12}>
+                      <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
                         <DropDown
                           isSearch
                           isLabel
@@ -1177,12 +1229,24 @@ const Application = () => {
                           onChange={handleselectedQuery}
                         />
                       </Grid>
+                      {headOffice && (
+                        <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                          <DropDown
+                            isLabel
+                            label="Branch"
+                            isSearch
+                            data={branchList}
+                            value={filterState.branchFilter}
+                            onChange={handleBranch}
+                          />
+                        </Grid>
+                      )}
                       <Grid
                         item
-                        xl={8.5}
-                        lg={8.5}
-                        md={8.5}
-                        sm={8.5}
+                        xl={5.5}
+                        lg={5.5}
+                        md={5.5}
+                        sm={6}
                         xs={12}
                         sx={{
                           display: "flex",

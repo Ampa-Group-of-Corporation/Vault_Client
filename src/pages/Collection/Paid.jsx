@@ -29,6 +29,8 @@ import {
   ledgerReceiptPDF,
 } from "../../utills/templates/ledgerReceipt";
 import { generateFutureClosedGroupSummaryPDF } from "../../utills/templates/GroupSummary";
+import Cookies from "universal-cookie";
+import InputComponent from "../../components/InputComponent";
 
 const tableHeading = [
   { id: 1, name: "All" },
@@ -69,13 +71,14 @@ export default function Paid() {
     return saved !== null ? Number(saved) : 0;
   });
 
-  const [getallPaids, setGetallUnpaids] = useState([]);
+  const [getallPaids, setGetAllpaids] = useState([]);
   const [totalPages, setTotalPages] = useState(1);
 
   const application = useSelector(
     (state) => state.resource.globalStore.getAllApplications,
   );
-
+  const cookies = new Cookies();
+  const branch = cookies.get("branch");
   const getGroup = useSelector((state) => getResourceCode(state, "getGroups"));
   const [rocNumber, getRocNumber] = useState({
     roc_no: "",
@@ -88,9 +91,11 @@ export default function Paid() {
   const individualCharge = useSelector((state) =>
     getResourceCode(state, "getAllIndividualCharges"),
   );
-
   const getAllCheques = useSelector((state) =>
     getResourceCode(state, "getAllChequePayments"),
+  );
+  const getBrancheList = useSelector((state) =>
+    getResourceCode(state, "getAllBranches"),
   );
 
   const dispatch = useDispatch();
@@ -99,6 +104,7 @@ export default function Paid() {
     filteredall: "",
     searchFilter: "",
     dropdownFilter: "",
+    branchFilter: "",
   });
   const [isGenerating, setIsGenerating] = useState(false);
 
@@ -111,6 +117,7 @@ export default function Paid() {
       filteredall: chitId,
       searchFilter: "",
       dropdownFilter: "",
+      branchFilter: "",
     }));
   };
   const handleSearch = (e) => {
@@ -129,11 +136,36 @@ export default function Paid() {
     }));
   };
 
+  const handleSelectBranch = (e) => {
+    const branch = e.target.value;
+    setFilterState((prevState) => ({
+      ...prevState,
+      branchFilter: branch,
+    }));
+  };
+
+  const headOffice = ["mayiladuturai", "head office"].includes(
+    branch?.toLowerCase(),
+  );
+
+  useEffect(() => {
+    setFilterState((prev) => ({
+      ...prev,
+      branchFilter: headOffice ? "" : branch,
+    }));
+  }, [branch, headOffice]);
+
   useEffect(() => {
     if (!application) {
       dispatch(fetchDynamicResource({ resourceType: "getAllApplications" }));
     }
   }, [dispatch, application]);
+
+  useEffect(() => {
+    if (!getBrancheList) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllBranches" }));
+    }
+  }, [dispatch, getBrancheList]);
 
   useEffect(() => {
     if (!paymentCharges) {
@@ -160,6 +192,11 @@ export default function Paid() {
       dispatch(fetchDynamicResource({ resourceType: "getGroups" }));
     }
   }, [dispatch, getGroup]);
+
+  const branchList = getBrancheList?.branches?.map((item, index) => ({
+    id: index + 1,
+    name: item.branch,
+  }));
 
   const getInstaments = async (applicant_id) => {
     if (!applicant_id) return;
@@ -340,6 +377,7 @@ export default function Paid() {
       const chitNo = filterState.filteredall;
       const lotNo = filterState.searchFilter;
       const status = filterState.dropdownFilter;
+      const branch = filterState.branchFilter;
 
       const query = new URLSearchParams();
 
@@ -348,6 +386,7 @@ export default function Paid() {
       if (chitNo) query.append("chit_id", chitNo);
       if (lotNo) query.append("lot_no", lotNo);
       if (status) query.append("status", status);
+      if (branch) query.append("branch", branch);
       if (selected === 1) query.append("feeType", "applicantFees");
       if (selected === 2) query.append("feeType", "subscriptionFees");
 
@@ -359,7 +398,7 @@ export default function Paid() {
       const data = response?.payload?.data;
       const installments = data?.collections ?? [];
 
-      setGetallUnpaids(installments);
+      setGetAllpaids(installments);
       setTotalPages(data?.pagination?.totalPages ?? 0);
     } catch (error) {
       console.error("Error fetching data:", error);
@@ -389,6 +428,7 @@ export default function Paid() {
       chitNo: filterState.filteredall,
       lotNo: filterState.searchFilter,
       status: filterState.dropdownFilter,
+      branch: filterState.branchFilter,
       tab: selected, // ✅ add selected to key
     });
 
@@ -401,6 +441,7 @@ export default function Paid() {
     filterState.filteredall,
     filterState.searchFilter,
     filterState.dropdownFilter,
+    filterState.branchFilter,
     selected,
   ]);
 
@@ -462,6 +503,7 @@ export default function Paid() {
       return rows;
     },
   );
+  console.log(getallPaids, "getallPaids");
   const collectedIndividualCharges = individualCharge?.data?.filter(
     (item) =>
       item.indiv_charge_status === "Individual Charges Collected" ||
@@ -562,6 +604,7 @@ export default function Paid() {
     (item) =>
       item?.installment_range?.min != 0 && item?.installment_range?.max != 0,
   );
+
   const isSubscription = (item) => item.amount_type === "monthly_subscription";
 
   const isChequeOrNEFT = (item) =>
@@ -579,13 +622,18 @@ export default function Paid() {
         ? e.lot_no?.toUpperCase().includes(filterState.searchFilter)
         : true;
 
+      const branchName = filterState.branchFilter
+        ? e.branch?.includes(filterState.branchFilter)
+        : true;
+
       const dropDownData = filterState.dropdownFilter
         ? e?.installments[0].ins_approval_status?.toLowerCase() ===
           filterState.dropdownFilter.toLowerCase()
         : true;
 
-      return chitMatch && filterdName && dropDownData;
+      return chitMatch && filterdName && dropDownData && branchName;
     });
+
   const filteredData = (() => {
     switch (selected) {
       case 0:
@@ -611,6 +659,8 @@ export default function Paid() {
         return [];
     }
   })();
+
+  console.log(filteredData, "filteredData-=-=-");
 
   const app_brs_head = [
     ...latestChargeHead,
@@ -821,8 +871,8 @@ export default function Paid() {
   // };
 
   const handlePreview = async (receiptData, options = {}) => {
-    console.log("receiptData..",receiptData);
-    
+    console.log("receiptData..", receiptData);
+
     setIsGenerating(true);
     try {
       const result = await collectionReceiptPDF(receiptData, {
@@ -931,7 +981,7 @@ export default function Paid() {
                     gap: "1rem",
                   }}
                 >
-                  <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                  <Grid item xl={3.5} lg={3.5} md={3.5} sm={5.5} xs={12}>
                     <DropDown
                       isLabel
                       label="Chit Id"
@@ -941,7 +991,7 @@ export default function Paid() {
                       onChange={handleAll}
                     />
                   </Grid>
-                  <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                  <Grid item xl={3.5} lg={3.5} md={3.5} sm={5.5} xs={12}>
                     <DropDown
                       isLabel
                       isSearch
@@ -953,7 +1003,7 @@ export default function Paid() {
                     />
                   </Grid>
                   {[0, 1, 2].includes(selected) && (
-                    <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                    <Grid item xl={3.5} lg={3.5} md={3.5} sm={5.5} xs={12}>
                       <DropDown
                         isLabel
                         label={"Status"}
@@ -965,16 +1015,21 @@ export default function Paid() {
                       />
                     </Grid>
                   )}
-                  <Box
-                    sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "2rem",
-                      marginTop: 5,
-                    }}
-                  >
+                  {headOffice && (
+                    <Grid item xl={3.5} lg={3.5} md={3.5} sm={5.5} xs={12}>
+                      <DropDown
+                        isLabel
+                        label="Branch"
+                        isSearch
+                        data={branchList}
+                        value={filterState.branchFilter}
+                        onChange={handleSelectBranch}
+                      />
+                    </Grid>
+                  )}
+                  <Grid item xl={3} lg={3} md={3} sm={6} xs={12} mt={3}>
                     <TouchButton error text={"Reset"} onClick={handleReset} />
-                  </Box>
+                  </Grid>
                 </Grid>
                 <TableComponent
                   heading={

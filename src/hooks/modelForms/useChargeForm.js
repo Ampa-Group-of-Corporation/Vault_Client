@@ -151,15 +151,9 @@ export function useChargeForm({ applications, onClose, selectedData }) {
       });
       return;
     }
-    const isIndividualCharge =
-      paymentValue.charge_type === "Notice Charge" ||
-      paymentValue.charge_type === "Suit Charge";
-
-    const basicCharges = [
-      "Notice Charge",
-      "Incidental Charges",
-      "Property Advocate Charges",
-    ];
+    const isIndividualCharge = ["Notice Charge", "Suit Charge"];
+    const paymentCharge = ["Incidental Charges", "Property Advocate Charges"];
+    const basicCharges = [isIndividualCharge[0], ...paymentCharge];
     const isBasicCharge = basicCharges.includes(paymentValue.charge_type);
     const payload = {
       chit_id: paymentValue.chit_id,
@@ -192,10 +186,12 @@ export function useChargeForm({ applications, onClose, selectedData }) {
             },
           },
     };
-    const resourceType = isIndividualCharge
+    const resourceType = isIndividualCharge.includes(paymentValue.charge_type)
       ? "createIndividualCharges"
       : "createPaymentCharges";
-    const getChargesResource = isIndividualCharge
+    const getChargesResource = isIndividualCharge.includes(
+      paymentValue.charge_type,
+    )
       ? "getAllIndividualCharges"
       : "getAllPaymentCharges";
 
@@ -209,13 +205,15 @@ export function useChargeForm({ applications, onClose, selectedData }) {
     const chargeFields = isBasicCharge
       ? {
           basic_amt: paymentValue.basic_amt,
-          gst_amt: paymentValue.gst_amt,
+          ...(paymentCharge.includes(paymentValue.charge_type) && {
+            gst_amt: paymentValue.gst_amt,
+          }),
         }
       : {
           arbitration_fee: paymentValue.arbitration_fee,
           advocate_fee: paymentValue.advocate_fee,
           basic_amt: paymentValue.basic_amt,
-          gst_amt: paymentValue.gst_amt,
+          // gst_amt: paymentValue.gst_amt,
         };
 
     const fieldsToValidate = { ...commonFields, ...chargeFields };

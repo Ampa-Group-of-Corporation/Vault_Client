@@ -5379,7 +5379,7 @@ const ApplicationForm = ({
     },
     {
       id: 8,
-      head: "ins_no",
+      head: "preview",
       change: () => "Preview",
       transform: (_, rowIndex) => {
         const row = formattedInstallments[rowIndex];
@@ -5427,7 +5427,7 @@ const ApplicationForm = ({
     },
     {
       id: 9,
-      head: "ins_no",
+      head: "print",
       change: () => "Print",
       transform: (_, rowIndex) => {
         const row = formattedInstallments[rowIndex];
@@ -5480,22 +5480,16 @@ const ApplicationForm = ({
 
   const formattedInstallments = (getInstallment || []).flatMap((item) => {
     if (item?.partial_payment?.length) {
-      let runningDue = Number(item.ins_due || 0);
-
       return item.partial_payment.map((payment, idx) => {
-        const currentDue = runningDue;
-        const balanceDue = currentDue - Number(payment.amount_paid || 0);
-
-        runningDue = balanceDue;
-
         return {
           ...item,
           rowId: `${item.id}-${idx}`,
           ins_no: payment.ins_no,
           ins_dividend: idx === 0 ? item.ins_dividend : 0,
-          ins_due: currentDue,
+          ins_due: payment.balance_due
+            ? payment.balance_due + payment.amount_paid
+            : payment.amount_paid,
           amount_paid_display: payment.amount_paid ?? "-",
-          balance_due_display: balanceDue,
           ins_status: payment.ins_status,
           ins_paid_date: payment.ins_paid_date,
           receipt_no: payment.receipt_no,
@@ -5510,12 +5504,9 @@ const ApplicationForm = ({
         rowId: item.id,
         amount_paid_display:
           item?.ins_paid === "paid" ? Number(item.ins_due || 0) : 0,
-        balance_due_display:
-          item?.ins_paid === "paid" ? 0 : Number(item.ins_due || 0),
       },
     ];
   });
-
   const clearErrorMessage = (fieldName) => {
     setErrorMessage((prev) => {
       const { [fieldName]: removed, ...rest } = prev;
@@ -8938,6 +8929,9 @@ const ApplicationForm = ({
                       )}
                       rows={formattedInstallments}
                       loading={loadingRedux}
+                      initialCurrentPage={1}
+                      initialRowsPerPage={100}
+                      selectedPagination
                     />
                   </Box>
                 </Grid>
@@ -9442,6 +9436,9 @@ const ApplicationForm = ({
                       )}
                       rows={formattedInstallments}
                       loading={loadingRedux}
+                      initialCurrentPage={1}
+                      initialRowsPerPage={100}
+                      selectedPagination
                     />
                   </Box>
                 </Grid>
