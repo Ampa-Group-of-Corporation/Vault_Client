@@ -6,7 +6,6 @@ import logoImg from "../../components/assets/Images/receipt-logo.png";
 import rupeeImg from "../../components/assets/Images/img1.png";
 
 export const collectionReceiptPDF = async (sampleData, option = {}) => {
-  console.log("sampleData..", sampleData);
   const {
     type,
     roc_no,
@@ -26,11 +25,9 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
     isSubInsNo,
   } = option;
 
-  console.log("bulk_amount_paid..", bulk_amount_paid);
-
   const uploadSampleData = is_partial
     ? sampleData
-    : (sampleData?.installments?.[0] ?? sampleData);
+    : sampleData?.installments?.[0];
 
   const isPartialPayment = is_partial
     ? uploadSampleData?.partial_payment?.length > 1
@@ -53,7 +50,31 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
       ? partialPayments[partialPayments.length - 2]
       : null;
 
+  const isBulkDues = sampleData?.installments?.reduce(
+    (acc, item) => acc + Number(item.ins_due),
+    0,
+  );
+
   const currentDues = (() => {
+    if (amount_type === "upload_installment") {
+      if (!is_partial) {
+        return Number(uploadSampleData?.ins_due || 0);
+      }
+      if (!currentPayment) {
+        return Number(uploadSampleData?.ins_due || 0);
+      }
+      if (!previousPayment) {
+        return (
+          Number(currentPayment.amount_paid || 0) +
+          Number(currentPayment.balance_due || 0)
+        );
+      }
+      return Number(previousPayment.balance_due || 0);
+    }
+    if (sampleData?.is_bulk) {
+      return Number(isBulkDues || 0);
+    }
+
     if (!currentPayment) {
       return Number(sampleData?.ins_due || 0);
     }
@@ -129,48 +150,6 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
     Number(sampleData?.excess_amount) ||
     Number(lastPayment?.excess_amount) ||
     0;
-
-  console.log("excess_amount", sampleData?.excess_amount);
-
-  // const currentDues = (() => {
-  //   if (hasPartial && lastPayment) {
-  //     return (
-  //       Number(lastPayment?.amount_paid || 0) +
-  //       Number(lastPayment?.balance_due || 0)
-  //     );
-  //   }
-  //   if (amount_type === "charges") {
-  //     return Number(sampleData?.ins_due || 0);
-  //   }
-  //   if (amount_type === "monthly_subscription") {
-  //     return Number(
-  //       sampleData?.ins_due || sampleData?.installments?.[0]?.ins_due || 0,
-  //     );
-  //   }
-  //   return 0;
-  // })();
-  // const totalDues =
-  //   amount_type === "charges" && type === "partcial_installment"
-  //     ? sampleData?.ins_due
-  //     : sampleData?.partial_payment?.at(-1)?.amount_type ===
-  //           "monthly_subscription" && type === "partcial_installment"
-  //       ? Number(sampleData?.ins_due)
-  //       : is_partial
-  //         ? Number(sampleData?.ins_due) === Number(sampleData?.ins_actual_due)
-  //           ? 0
-  //           : Number(sampleData?.ins_due)
-  //         : 0;
-
-  // const totalDues = (() => {
-  //   if (amount_type === "charges" || amount_type === "monthly_subscription") {
-  //     return null;
-  //   }
-  //   if (hasPartial) {
-  //     return Number(sampleData?.ins_due || 0);
-  //   }
-
-  //   return 0;
-  // })();
 
   const parseChargeValues = (val) => {
     if (!val) return {};
@@ -268,6 +247,8 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
           : safeNum(chargeAmt?.total_amt);
 
   const { min, max } = sampleData?.installment_range || {};
+  const bulkInsNum = min === max ? min : `${min} - ${max}`;
+
   const insNo = isSubstitute
     ? isSubInsNo
     : type === "upload_installment" && !is_bulk
@@ -297,7 +278,6 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
               : 0
       : 0,
   );
-  console.log("amount..", amount);
 
   const getcharges = safeNum(
     amount_type === "charges"
@@ -355,13 +335,16 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
   //                 ? Number(uploadSampleData?.ins_due || 0) +
   //                   Number(uploadSampleData?.excess_amount || 0)
   //                 : 0;
-
   const subAmountPaid = (() => {
     if (hasPartial && lastPayment) {
       return Number(lastPayment?.amount_paid || 0) + excessAmount;
     }
+
     if (amount_type === "monthly_subscription") {
-      return Number(sampleData.ins_due || 0) + excessAmount;
+      return (
+        Number(sampleData?.is_bulk ? isBulkDues : sampleData?.ins_due || 0) +
+        excessAmount
+      );
     }
 
     if (amount_type === "charges") {
@@ -384,15 +367,8 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
           return Number(sampleData?.charge_amount || sampleData?.ins_due || 0);
       }
     }
-
-    if (amount_type === "monthly_subscription") {
-      return Number(sampleData?.ins_due || 0);
-    }
-
     return 0;
   })();
-
-  console.log("subAmountPaid.", subAmountPaid);
 
   // const amountInWords =
   //   subAmountPaid > 0 ? Helpers.numberToWords(subAmountPaid) : "Zero";
@@ -407,9 +383,6 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
 
   const isPartialPaymentData = sampleData?.partial_payment?.length > 0;
 
-  const wordAmount = isPartialPaymentData
-    ? (lastPayment?.balance_due ?? subAmountPaid)
-    : subAmountPaid;
 
   const formatDate = (dateStr) => {
     if (!dateStr) return "-";
@@ -513,7 +486,9 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
       amount_type === "charges" &&
       (type === "upload_installment" || (min === 0 && max === 0))
         ? 0
-        : insNo || sampleData?.ins_no || "-",
+        : sampleData?.is_bulk
+          ? bulkInsNum
+          : insNo || sampleData?.ins_no || "-",
 
     "{{amount_in_words}}": amountInWords,
 

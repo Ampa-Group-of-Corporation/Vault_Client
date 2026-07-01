@@ -162,10 +162,11 @@ const Application = () => {
     getResourceCode(state, "getAllBranches"),
   );
   const gridRef = useRef(null);
+  const resourceRemovalApp = headOffice
+    ? "getAllRemovedApplication"
+    : `getAllRemovedApplication?branch=${branch}`;
   const getAllRemovedApplication =
-    useSelector((state) =>
-      getResourceCode(state, "getAllRemovedApplication"),
-    ) || [];
+    useSelector((state) => getResourceCode(state, resourceRemovalApp)) || [];
 
   const tabNames = [
     { id: 1, name: "All" },
@@ -229,7 +230,7 @@ const Application = () => {
   useEffect(() => {
     const resourceMapping = {
       2: [transferedResource],
-      3: ["getAllRemovedApplication"],
+      3: [resourceRemovalApp],
     };
 
     if (resourceMapping[selected]) {
@@ -603,6 +604,10 @@ const Application = () => {
           .includes(removalState.filteredall.toLowerCase())
       : true;
 
+    const branchMatch = filterState.branchFilter
+      ? e.branch?.toLowerCase().includes(filterState.branchFilter.toLowerCase())
+      : true;
+
     const filteredName = removalState.searchFilter
       ? e.full_name
           ?.toLowerCase()
@@ -615,7 +620,7 @@ const Application = () => {
       ? status.toLowerCase() === filterState.dropdownFilter.toLowerCase()
       : true;
 
-    return chitIdMatch && filteredName && fileredStatus;
+    return chitIdMatch && filteredName && fileredStatus && branchMatch;
   });
 
   const rejectedApp = applications?.filter((item) => item.reject_app === true);
@@ -629,7 +634,11 @@ const Application = () => {
       ? e.full_name?.toLowerCase().includes(rejectState.searchFilter)
       : true;
 
-    return chitIdMatch && filterdName;
+    const branchMatch = filterState.branchFilter
+      ? e.branch?.toLowerCase().includes(filterState.branchFilter.toLowerCase())
+      : true;
+
+    return chitIdMatch && filterdName && branchMatch;
   });
 
   const filteredIds = filteredData?.map((item) => item.id) || [];
@@ -1370,7 +1379,7 @@ const Application = () => {
                     p={1}
                     sx={{ display: "flex", alignItems: "center", gap: "1rem" }}
                   >
-                    <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                    <Grid item xl={3.5} lg={3.5} md={3.5} sm={5.5} xs={12}>
                       <DropDown
                         isLabel
                         label="Chit Id"
@@ -1380,14 +1389,7 @@ const Application = () => {
                         onChange={handleAll}
                       />
                     </Grid>
-                    <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                      {/* <SearchComponent
-                        isLabel
-                        labelSearch={"Member Name"}
-                        placeholder="Search User"
-                        value={removalState.searchFilter}
-                        onChange={handleSearch}
-                      /> */}
+                    <Grid item xl={3.5} lg={3.5} md={3.5} sm={5.5} xs={12}>
                       <DropDown
                         isLabel
                         label={"Member Name"}
@@ -1397,7 +1399,7 @@ const Application = () => {
                         onChange={handleSearch}
                       />
                     </Grid>
-                    <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                    <Grid item xl={3.5} lg={3.5} md={3.5} sm={5.5} xs={12}>
                       <DropDown
                         isLabel
                         label="Payment Status"
@@ -1407,6 +1409,18 @@ const Application = () => {
                         onChange={handleStatusfilter}
                       />
                     </Grid>
+                    {headOffice && (
+                      <Grid item xl={3.5} lg={3.5} md={3.5} sm={5.5} xs={12}>
+                        <DropDown
+                          isLabel
+                          label="Branch"
+                          isSearch
+                          data={branchList}
+                          value={filterState.branchFilter}
+                          onChange={handleBranch}
+                        />
+                      </Grid>
+                    )}
                     <Box
                       sx={{
                         display: "flex",
@@ -1461,7 +1475,7 @@ const Application = () => {
                     p={1}
                     sx={{ display: "flex", alignItems: "center", gap: "1rem" }}
                   >
-                    <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                    <Grid item xl={3.5} lg={3.5} md={3.5} sm={6} xs={12}>
                       <DropDown
                         isLabel
                         label="Chit Id"
@@ -1473,13 +1487,6 @@ const Application = () => {
                       />
                     </Grid>
                     <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                      {/* <SearchComponent
-                        isLabel
-                        labelSearch={"Member Name"}
-                        placeholder="Search User"
-                        value={rejectState.searchFilter}
-                        onChange={handleSearch}
-                      /> */}
                       <DropDown
                         isLabel
                         label={"Member Name"}
@@ -1489,6 +1496,18 @@ const Application = () => {
                         onChange={handleSearch}
                       />
                     </Grid>
+                    {headOffice && (
+                      <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                        <DropDown
+                          isLabel
+                          label="Branch"
+                          isSearch
+                          data={branchList}
+                          value={filterState.branchFilter}
+                          onChange={handleBranch}
+                        />
+                      </Grid>
+                    )}
                     <Box
                       sx={{
                         display: "flex",

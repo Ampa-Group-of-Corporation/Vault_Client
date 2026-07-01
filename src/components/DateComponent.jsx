@@ -48,7 +48,7 @@ const DateComponent = ({
     },
     ".MuiInputBase-input": {
       color: "#ffffff !important",
-      fontSize: "10px",
+      fontSize: "12px",
       fontWeight: "700",
       fontFamily: "Cambria",
       WebkitTextFillColor: "#ffffff !important",

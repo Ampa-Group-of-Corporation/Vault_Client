@@ -66,6 +66,9 @@ export default function Dues() {
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
   const branch = cookies.get("branch");
+  const headOffice = ["mayiladuturai", "head office"].includes(
+    branch?.toLowerCase(),
+  );
   const [filterState, setFilterState] = useState({
     filteredall: "",
     searchFilter: "",
@@ -94,6 +97,13 @@ export default function Dues() {
       searchFilter: searchValue.toLowerCase(),
     }));
   };
+
+  useEffect(() => {
+    setFilterState((prev) => ({
+      ...prev,
+      searchFilter: headOffice ? "" : branch,
+    }));
+  }, [branch, headOffice]);
 
   useEffect(() => {
     if (gridRef?.current) {
@@ -206,7 +216,7 @@ export default function Dues() {
         ? moment(auctionDate).add(30, "days").format("DD-MM-YYYY")
         : "",
       prize_amount: winnerData?.prize_amount || 0,
-      gst:gst,
+      gst: gst,
       total_amount_to_pay: totalPay,
       surety_status: Helpers.transformString(
         app?.surety_details?.final_surety_status ||
@@ -290,7 +300,7 @@ export default function Dues() {
   const handleReset = () => {
     setFilterState({
       filteredall: "",
-      searchFilter: "",
+      searchFilter: headOffice ? "" : branch,
       dropdownFilter: "",
     });
   };
@@ -375,15 +385,17 @@ export default function Dues() {
                       onChange={handleAll}
                     />
                   </Grid>
-                  <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                    <SearchComponent
-                      isLabel
-                      labelSearch={"Branch"}
-                      placeholder="Search Branches"
-                      value={filterState.searchFilter}
-                      onChange={handleSearch}
-                    />
-                  </Grid>
+                  {headOffice && (
+                    <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                      <SearchComponent
+                        isLabel
+                        labelSearch={"Branch"}
+                        placeholder="Search Branches"
+                        value={filterState.searchFilter}
+                        onChange={handleSearch}
+                      />
+                    </Grid>
+                  )}
                   <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
                     <DropDown
                       isLabel

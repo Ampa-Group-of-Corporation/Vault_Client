@@ -503,7 +503,7 @@ export default function Paid() {
       return rows;
     },
   );
-  console.log(getallPaids, "getallPaids");
+
   const collectedIndividualCharges = individualCharge?.data?.filter(
     (item) =>
       item.indiv_charge_status === "Individual Charges Collected" ||
@@ -623,11 +623,13 @@ export default function Paid() {
         : true;
 
       const branchName = filterState.branchFilter
-        ? e.branch?.includes(filterState.branchFilter)
+        ? e.branch
+            ?.toLowerCase()
+            .includes(filterState.branchFilter?.toLowerCase())
         : true;
 
       const dropDownData = filterState.dropdownFilter
-        ? e?.installments[0].ins_approval_status?.toLowerCase() ===
+        ? e?.installments?.[0]?.ins_approval_status?.toLowerCase() ===
           filterState.dropdownFilter.toLowerCase()
         : true;
 
@@ -659,8 +661,6 @@ export default function Paid() {
         return [];
     }
   })();
-
-  console.log(filteredData, "filteredData-=-=-");
 
   const app_brs_head = [
     ...latestChargeHead,
@@ -702,13 +702,10 @@ export default function Paid() {
     setFilterState({
       filteredall: "",
       searchFilter: "",
+      branchFilter: headOffice ? "" : branch,
       dropdownFilter: "",
     });
   };
-
-  // useEffect(() => {
-  //   handleReset();
-  // }, [selected]);
 
   const openPaymentCharge = (rowData) => {
     setSelectedRowData(rowData);
@@ -871,8 +868,6 @@ export default function Paid() {
   // };
 
   const handlePreview = async (receiptData, options = {}) => {
-    console.log("receiptData..", receiptData);
-
     setIsGenerating(true);
     try {
       const result = await collectionReceiptPDF(receiptData, {

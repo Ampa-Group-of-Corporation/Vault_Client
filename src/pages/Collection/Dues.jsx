@@ -823,7 +823,7 @@ export default function Dues() {
     setFilterState({
       filteredall: "",
       searchFilter: "",
-      branchFilter: "",
+      branchFilter: headOffice ? "" : branch,
     });
     setSelectedIds([]);
     setChitIds([]);
@@ -881,20 +881,6 @@ export default function Dues() {
         />
       ),
       name: "collection_details",
-    },
-    {
-      icon: (
-        <TooltipHover
-          title={"Records"}
-          icon={
-            <MdFollowTheSigns
-              size={hoverIndex === 4 ? 25 : 20}
-              color="rgb(228, 187, 109)"
-            />
-          }
-        />
-      ),
-      name: "records",
     },
   ];
 

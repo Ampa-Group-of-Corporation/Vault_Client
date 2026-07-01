@@ -36,6 +36,7 @@ const DropDown = ({
   borderError,
 }) => {
   const [search, setSearch] = useState("");
+  const [open, setOpen] = useState(false);
 
   const ITEM_HEIGHT = 48;
   const ITEM_PADDING_TOP = 8;
@@ -111,6 +112,23 @@ const DropDown = ({
     }));
   }
 
+  const handleSearchKeyDown = (e) => {
+    e.stopPropagation(); // ----- (dont remove this comment)----- Prevent Select from intercepting key events
+    if (e.key === "Enter" && chits?.length === 1) {
+      const autoSelected = chits[0].name;
+      if (multiple) {
+        const current = Array.isArray(value) ? value : [];
+        if (!current.includes(autoSelected)) {
+          onChange({ target: { name, value: [...current, autoSelected] } });
+        }
+      } else {
+        onChange({ target: { name, value: autoSelected } });
+      }
+      setSearch("");
+      setOpen(false);
+    }
+  };
+
   return (
     <Box sx={{ minWidth: 120 }}>
       {isLabel && (
@@ -148,7 +166,6 @@ const DropDown = ({
                 ? "2px solid red !important"
                 : "1px solid transparent",
             },
-
             "&.Mui-focused fieldset": {
               border: borderError
                 ? "2px solid red !important"
@@ -170,6 +187,12 @@ const DropDown = ({
           value={value || "Select an option"}
           name={name}
           label="Name"
+          open={open}
+          onOpen={() => setOpen(true)}
+          onClose={() => {
+            setOpen(false);
+            setSearch("");
+          }}
           onChange={handleChange}
           onKeyDown={(e) => {
             if (e.key === "ArrowDown") {
@@ -199,23 +222,6 @@ const DropDown = ({
               selected || "Select an option"
             )
           }
-          // sx={{
-          //   display: "block",
-          //   background: "rgba(255,255,255,0.07)",
-          //   borderRadius: "3px",
-          //   padding: "0 10px",
-          //   marginTop: "6px",
-          //   fontSize: "14px",
-          //   fontWeight: "600",
-          //   fontFamily: "garet",
-          //   color: "#ffff",
-          //   "& .MuiSelect-select": {
-          //     width: "auto !important",
-          //     minWidth: "0 !important",
-          //     display: "flex",
-          //     alignItems: "center",
-          //   },
-          // }}
           sx={{
             display: "block",
             background: "rgba(255,255,255,0.07)",
@@ -285,7 +291,7 @@ const DropDown = ({
                 placeholder="Search..."
                 fullWidth
                 autoFocus
-                onKeyDown={(e) => e.stopPropagation()} //----- (dont remove this commant)----- Prevent Select from intercepting key events
+                onKeyDown={handleSearchKeyDown}
               />
             </ListSubheader>
           )}
@@ -319,7 +325,6 @@ const DropDown = ({
                       sx={{ padding: 0, color: "white" }}
                     />
                   )}
-
                   {item?.change
                     ? item?.change(item?.change)
                     : Helpers.transformString(item?.name)}

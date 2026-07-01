@@ -5339,7 +5339,6 @@ const ApplicationForm = ({
       console.log(e);
     }
   };
-
   const installmentDuesHeading = (
     onPreview,
     onPrint,
@@ -5383,10 +5382,17 @@ const ApplicationForm = ({
       change: () => "Preview",
       transform: (_, rowIndex) => {
         const row = formattedInstallments[rowIndex];
+        const range = getReceiptRange(row);
+        if (
+          Number(row?.ins_no) >= Number(range?.min) &&
+          Number(row?.ins_no) <= Number(range?.max)
+        ) {
+          return "-";
+        }
         const hasPartialPayment =
           Array.isArray(row?.partial_payment) && row.partial_payment.length > 0;
         if (row?.ins_paid !== "paid" && !hasPartialPayment) {
-          return null;
+          return "-";
         }
         return (
           <TouchButton
@@ -5431,10 +5437,17 @@ const ApplicationForm = ({
       change: () => "Print",
       transform: (_, rowIndex) => {
         const row = formattedInstallments[rowIndex];
+        const range = getReceiptRange(row);
+        if (
+          Number(row?.ins_no) >= Number(range?.min) &&
+          Number(row?.ins_no) <= Number(range?.max)
+        ) {
+          return "-";
+        }
         const hasPartialPayment =
           Array.isArray(row?.partial_payment) && row.partial_payment.length > 0;
         if (row?.ins_paid !== "paid" && !hasPartialPayment) {
-          return null;
+          return "-";
         }
         return (
           <TouchButton
@@ -5476,55 +5489,84 @@ const ApplicationForm = ({
         );
       },
     },
+    {
+      id: 8,
+      head: "preview",
+      change: () => "Bulk Preview",
+      transform: (_, rowIndex) => {
+        const row = formattedInstallments[rowIndex];
+        const range = getReceiptRange(row);
+        if (!range) return;
+        if (Number(row.ins_no) !== range.max) {
+          return "-";
+        }
+        return (
+          <TouchButton
+            text="Bulk Preview"
+            onClick={(event) => {
+              event.stopPropagation();
+              onPreview(
+                {
+                  ...applicantInfo,
+                  ...row,
+                  is_bulk: true,
+                },
+                {
+                  amount_type: row?.amount_type,
+                  type: "installment",
+                  roc_no: rocNo?.roc_no,
+                  branch: rocNo?.branch,
+                },
+              );
+            }}
+          />
+        );
+      },
+    },
+    {
+      id: 9,
+      head: "print",
+      change: () => "Bulk Print",
+      transform: (_, rowIndex) => {
+        const row = formattedInstallments[rowIndex];
+        const range = getReceiptRange(row);
+        if (!range) return;
+        if (Number(row.ins_no) !== range.max) {
+          return "-";
+        }
+        return (
+          <TouchButton
+            text="Bulk Print"
+            touchStyle={{
+              background: "#135ba4e1",
+            }}
+            onClick={(event) => {
+              event.stopPropagation();
+              onPrint(
+                {
+                  ...applicantInfo,
+                  ...row,
+                  is_bulk: true,
+                },
+                {
+                  amount_type: row?.amount_type,
+                  type: "installment",
+                  roc_no: rocNo?.roc_no,
+                  branch: rocNo?.branch,
+                },
+              );
+            }}
+          />
+        );
+      },
+    },
   ];
-
-  // const formattedInstallments = (getInstallment || []).flatMap((item) => {
-  //   if (item?.partial_payment?.length) {
-  //     let runningDue = Number(item.ins_due || 0);
-
-  //     return item.partial_payment.map((payment, idx) => {
-  //       const currentDue = runningDue;
-  //       const balanceDue = currentDue - Number(payment.amount_paid || 0);
-
-  //       runningDue = balanceDue;
-
-  //       return {
-  //         ...item,
-  //         rowId: `${item.id}-${idx}`,
-  //         ins_no: payment.ins_no,
-  //         ins_dividend: idx === 0 ? item.ins_dividend : 0,
-  //         ins_due: currentDue,
-  //         amount_paid_display: payment.amount_paid ?? "-",
-  //         balance_due_display: balanceDue,
-  //         ins_status: payment.ins_status,
-  //         ins_paid_date: payment.ins_paid_date,
-  //         receipt_no: payment.receipt_no,
-  //         partial_payment: [payment],
-  //       };
-  //     });
-  //   }
-
-  //   return [
-  //     {
-  //       ...item,
-  //       rowId: item.id,
-
-  //       amount_paid_display:
-  //         item?.ins_paid === "paid" ? Number(item.ins_due || 0) : 0,
-
-  //       balance_due_display:
-  //         item?.ins_paid === "paid" ? 0 : Number(item.ins_due || 0),
-  //     },
-  //   ];
-  // });
-
+ 
   const formattedInstallments = (() => {
     const grouped = [];
 
-    (getInstallment || []).forEach((item) => {
+    (getInstallment || [])?.forEach((item) => {
       if (item?.partial_payment?.length) {
-        let runningDue = Number(item.ins_due || 0);
-
         item.partial_payment.forEach((payment, idx) => {
           grouped.push({
             ...item,
@@ -5534,66 +5576,85 @@ const ApplicationForm = ({
             ins_due: payment.balance_due
               ? payment.balance_due + payment.amount_paid
               : payment.amount_paid,
-            amount_paid_display:
-              Number(payment.amount_paid || 0) +
-              Number(payment.excess_amount || item.excess_amount || 0),
+            amount_paid_display: Number(payment.amount_paid || 0),
             ins_status: payment.ins_status,
             ins_paid_date: payment.ins_paid_date,
             receipt_no: payment.receipt_no,
+            excess_amount: payment.excess_amount || item.excess_amount || 0,
             partial_payment: [payment],
           });
         });
 
         return;
       }
-      const existing = grouped.find(
-        (x) =>
-          Number(x.excess_amount || 0) > 0 &&
-          Number(x.excess_amount) === Number(item.excess_amount) &&
-          JSON.stringify(x.receipt_no) === JSON.stringify(item.receipt_no),
-      );
 
-      if (existing) {
-        existing.ins_no = `${existing.ins_no} - ${item.ins_no}`;
-
-        existing.ins_due =
-          Number(existing.ins_due || 0) + Number(item.ins_due || 0);
-
-        existing.amount_paid_display =
-          Number(existing.amount_paid_display || 0) +
-          (item.ins_paid === "paid" ? Number(item.ins_due || 0) : 0) +
-          Number(item.excess_amount || 0);
-
-        existing.balance_due_display =
-          Number(existing.balance_due_display || 0) +
-          (item.ins_paid === "paid" ? 0 : Number(item.ins_due || 0));
-
-        existing.ins_dividend =
-          Number(existing.ins_dividend || 0) + Number(item.ins_dividend || 0);
-
-        // Range Dates
-        existing.ins_due_date =
-          existing.ins_due_date < item.ins_due_date
-            ? existing.ins_due_date
-            : item.ins_due_date;
-
-        return;
-      }
       grouped.push({
         ...item,
         rowId: item.id,
         amount_paid_display:
           item.ins_paid === "paid" ? Number(item.ins_due || 0) : 0,
+      });
+    });
+    const receiptGroups = {};
+    grouped.forEach((row) => {
+      const key = Array.isArray(row.receipt_no)
+        ? row.receipt_no.join(",")
+        : row.receipt_no;
 
-        balance_due_display:
-          item.ins_paid === "paid" ? 0 : Number(item.ins_due || 0),
+      if (!receiptGroups[key]) {
+        receiptGroups[key] = [];
+      }
+
+      receiptGroups[key].push(row);
+    });
+
+    Object.values(receiptGroups).forEach((rows) => {
+      rows.sort((a, b) => Number(a.ins_no) - Number(b.ins_no));
+
+      rows.forEach((row, index) => {
+        row.amount_paid_display =
+          Number(row.ins_due || 0) +
+          (index === rows.length - 1 ? Number(row.excess_amount || 0) : 0);
       });
     });
 
     return grouped;
   })();
 
-  console.log("formattedInstallments..", formattedInstallments);
+  const receiptGroups = formattedInstallments?.reduce((acc, item) => {
+    if (
+      item?.amount_type !== "monthly_subscription" ||
+      !Array.isArray(item?.receipt_no)
+    ) {
+      return acc;
+    }
+
+    const receiptKey = item.receipt_no.join(",");
+
+    if (!acc[receiptKey]) {
+      acc[receiptKey] = [];
+    }
+
+    acc[receiptKey].push(Number(item.ins_no));
+
+    return acc;
+  }, {});
+
+  Object.values(receiptGroups).forEach((group) => group.sort((a, b) => a - b));
+
+  const getReceiptRange = (row) => {
+    if (!Array.isArray(row?.receipt_no)) return null;
+
+    const receiptKey = row.receipt_no.join(",");
+    const group = receiptGroups[receiptKey];
+
+    if (!group || group.length <= 1) return null;
+
+    return {
+      min: group[0],
+      max: group[group.length - 1],
+    };
+  };
 
   const clearErrorMessage = (fieldName) => {
     setErrorMessage((prev) => {
@@ -9160,26 +9221,7 @@ const ApplicationForm = ({
                     <InputComponent
                       isLabel
                       label="No Of Ins Due"
-                      value={
-                        installmentDisplay
-                        // selectBulk
-                        //   ? Array.isArray(editApplication) &&
-                        //     editApplication.length > 0
-                        //     ? editApplication
-                        //         .map((item) =>
-                        //           item.ins_no !== undefined &&
-                        //           item.ins_no !== null
-                        //             ? item.ins_no
-                        //             : "",
-                        //         )
-                        //         .join(", ")
-                        //     : ""
-                        //   : editApplication &&
-                        //       editApplication.ins_no !== undefined &&
-                        //       editApplication.ins_no !== null
-                        //     ? String(editApplication.ins_no)
-                        //     : ""
-                      }
+                      value={installmentDisplay}
                       onChange={handleCollectionChange}
                       size="small"
                     />
@@ -9483,52 +9525,6 @@ const ApplicationForm = ({
                       onChange={handleCollectionChange}
                     />
                   </Grid>
-                </Grid>
-              )}
-
-              {selected === "records" && (
-                <Grid
-                  sx={{
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "1rem",
-                  }}
-                >
-                  <Box sx={{ padding: "1rem" }}>
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        padding: "0.5rem",
-                      }}
-                    >
-                      <h1
-                        style={{
-                          fontSize: "16px",
-                          fontWeight: 600,
-                          color: "rgb(177, 208, 224)",
-                          fontFamily: "Garet",
-                        }}
-                      >
-                        Installment Due Track
-                      </h1>
-                    </div>
-                    <TableComponent
-                      heading={installmentDuesHeading(
-                        onPreview,
-                        onPrint,
-                        rocNo,
-                        editApplication,
-                        getSingleApplicant,
-                      )}
-                      rows={formattedInstallments}
-                      loading={loadingRedux}
-                      initialCurrentPage={1}
-                      initialRowsPerPage={100}
-                      selectedPagination
-                    />
-                  </Box>
                 </Grid>
               )}
               {[...local.collection, ...local.individual].includes(role) && (

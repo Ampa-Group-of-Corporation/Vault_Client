@@ -524,13 +524,14 @@ const transferCreation = [
 
 const removalCreation = [
   {
-    id: 2,
+    id: 1,
     head: "createdAt",
     change: () => "S.No",
     transform: (e, i) => {
       return i + 1;
     },
   },
+  { id: 2, head: "branch", transform: (e) => e ?? "-" },
   { id: 3, head: "chit_id" },
   { id: 4, head: "full_name" },
   {
