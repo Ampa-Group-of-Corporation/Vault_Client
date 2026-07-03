@@ -14,6 +14,25 @@ import { GrDocumentCloud } from "react-icons/gr";
 const cookies = new Cookies();
 const role = cookies.get("emp_role");
 
+const adminRoutes = [
+  {
+    id: 4,
+    route: "/ceo",
+    name: "CEO Dashboard",
+    icon: <MdAccountTree />,
+    submenu: [
+      { id: 8, route: "/ceo/analytics", text: "Analytics" },
+      { id: 9, route: "/ceo/pendings", text: "Pending" },
+      { id: 10, route: "/ceo/canvasserperform", text: "Canvasser Peroform" },
+      { id: 11, route: "/ceo/payments", text: "Payment" },
+      { id: 12, route: "/ceo/collection", text: "Collection" },
+      { id: 13, route: "/ceo/defaultrate", text: "Default Rate" },
+      { id: 14, route: "/ceo/business", text: "Business" },
+      { id: 15, route: "/ceo/legalissue", text: "Legal Issue" },
+    ],
+  },
+];
+
 const developmentRoute = [
   {
     id: 26,
@@ -157,25 +176,6 @@ const filterRoutesByRole = (role, roleMap) => {
     .flatMap((key) => roleMap[key].routes);
 };
 
-// const filterRoutesByRole = (role, roleMap) => {
-//   const matchedRoutes = [];
-//   for (const key in roleMap) {
-//     const roles = roleMap[key].roles;
-//     for (let i = 0; i < roles.length; i++) {
-//       if (roles[i] === role) {
-//         matchedRoutes.push(...roleMap[key].routes);
-//         break;
-//       }
-//     }
-//   }
-//   return matchedRoutes;
-// };
-
-const collectionPaymentRoute = paymentRoute.map((menu) => ({
-  ...menu,
-  submenu: menu.submenu.filter((sub) => sub.route === "/payment/dues"),
-}));
-
 const roleToRouteMap = {
   development: {
     roles: local.development,
@@ -197,11 +197,14 @@ const roleToRouteMap = {
     routes: [
       ...developmentRoute,
       ...collectionRoute,
-      ...paymentRoute,
-      // ...collectionPaymentRoute,
-      ...suitRecoveryRoute,
-      // ...individualRoute,
-      ...auctionRoute,
+      ...paymentRoute?.map((route) => ({
+        ...route,
+        submenu: route.submenu?.filter((item) => item.id === 66),
+      })),
+      ...suitRecoveryRoute?.map((route) => ({
+        ...route,
+        submenu: route.submenu?.filter((item) => item.id === 52),
+      })),
     ],
   },
   individual: {
@@ -250,6 +253,7 @@ const roleToRouteMap = {
       ...bankingRoute,
       ...paymentRoute,
       ...hrRoute,
+      ...adminRoutes
     ],
   },
   // individualRoute: { roles: local.individual, routes: [...individualRoute] },
@@ -305,38 +309,4 @@ export const navItems = [
     name: "Reports",
     icon: <GrDocumentCloud />,
   },
-  {
-    id: 4,
-    route: "/ceo",
-    name: "CEO Dashboard",
-    icon: <MdAccountTree />,
-    submenu: [
-      { id: 8, route: "/ceo/analytics", text: "Analytics" },
-      { id: 9, route: "/ceo/pendings", text: "Pending" },
-      { id: 10, route: "/ceo/canvasserperform", text: "Canvasser Peroform" },
-      { id: 11, route: "/ceo/payments", text: "Payment" },
-      { id: 12, route: "/ceo/collection", text: "Collection" },
-      { id: 13, route: "/ceo/defaultrate", text: "Default Rate" },
-      { id: 14, route: "/ceo/business", text: "Business" },
-      { id: 15, route: "/ceo/legalissue", text: "Legal Issue" },
-    ],
-  },
-  // {
-  //   id: 5,
-  //   route: "/reports",
-  //   name: "Reports",
-  //   icon: <GrDocumentCloud />,
-  // },
-  // {
-  //   id: 5,
-  //   route: "/banking",
-  //   name: "Banking",
-  //   icon: <AccountBalanceIcon />,
-  // },
-  // {
-  //   id: 6,
-  //   route: "/technical",
-  //   name: "Technical Support",
-  //   icon: <Support />,
-  // },
 ];

@@ -2897,7 +2897,6 @@ const ApplicationForm = ({
           data: payload,
         }),
       ).unwrap();
-
       if (response?.data?.data?.receipt_no) {
         const data = response.data.data;
 
@@ -2944,7 +2943,6 @@ const ApplicationForm = ({
           isSubInsNo: installmentDisplay,
           receipt_no: data?.receipt_no,
           is_partial: Boolean(data?.partial_payment),
-
           // Your custom fields
           bulk_ins_no,
           bulk_amount_paid,
@@ -5409,8 +5407,8 @@ const ApplicationForm = ({
                   group_sgst_amt: getSingleApplicant?.group_sgst_amt,
                   group_igst_amt: getSingleApplicant?.group_igst_amt,
 
-                  substitute_application:
-                    getSingleApplicant?.substitute_application,
+                  replacement_for_transfer:
+                    getSingleApplicant?.replacement_for_transfer,
                   transfer_fee_amt: getSingleApplicant?.transfer_fee_amt,
                   transfer_gst_amt: getSingleApplicant?.transfer_gst_amt,
                   transfer_cgst_amt: getSingleApplicant?.transfer_cgst_amt,
@@ -5496,18 +5494,29 @@ const ApplicationForm = ({
       transform: (_, rowIndex) => {
         const row = formattedInstallments[rowIndex];
         const range = getReceiptRange(row);
-        if (!range) return;
-        if (Number(row.ins_no) !== range.max) {
+        if (Number(row.ins_no) !== range?.max) {
           return "-";
         }
         return (
           <TouchButton
             text="Bulk Preview"
-            onClick={(event) => {
+            onClick={async (event) => {
               event.stopPropagation();
+              const response = await dispatch(
+                fetchDynamicResource({
+                  resourceType: `getAllPaidInstallments?chit_id=${row.chit_id}&lot_no=${row.lot_no}&page=${1}&limit=${100}`,
+                }),
+              );
+              const paidInstallments = response?.payload.data.collections|| [];
+              const filteredData = paidInstallments?.filter((item) => {
+                return (
+                  Number(item.installment_range?.min) === Number(range?.min) &&
+                  Number(item.installment_range?.max) === Number(range?.max)
+                );
+              });
               onPreview(
                 {
-                  ...applicantInfo,
+                  ...filteredData?.[0],
                   ...row,
                   is_bulk: true,
                 },
@@ -5530,8 +5539,7 @@ const ApplicationForm = ({
       transform: (_, rowIndex) => {
         const row = formattedInstallments[rowIndex];
         const range = getReceiptRange(row);
-        if (!range) return;
-        if (Number(row.ins_no) !== range.max) {
+        if (Number(row.ins_no) !== range?.max) {
           return "-";
         }
         return (
@@ -5540,11 +5548,23 @@ const ApplicationForm = ({
             touchStyle={{
               background: "#135ba4e1",
             }}
-            onClick={(event) => {
+            onClick={async (event) => {
               event.stopPropagation();
+              const response = await dispatch(
+                fetchDynamicResource({
+                  resourceType: `getAllPaidInstallments?chit_id=${row.chit_id}&lot_no=${row.lot_no}&page=${1}&limit=${100}`,
+                }),
+              );
+              const paidInstallments = response?.payload.data.collections|| [];
+              const filteredData = paidInstallments?.filter((item) => {
+                return (
+                  Number(item.installment_range?.min) === Number(range?.min) &&
+                  Number(item.installment_range?.max) === Number(range?.max)
+                );
+              });
               onPrint(
                 {
-                  ...applicantInfo,
+                  ...filteredData?.[0],
                   ...row,
                   is_bulk: true,
                 },
@@ -5561,7 +5581,7 @@ const ApplicationForm = ({
       },
     },
   ];
- 
+
   const formattedInstallments = (() => {
     const grouped = [];
 

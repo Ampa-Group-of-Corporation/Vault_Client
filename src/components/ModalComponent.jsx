@@ -261,6 +261,9 @@ const ModalComponent = ({
         bankDetails={bankingList}
         setShowForm={setShowForm}
         update={update}
+        penalty={suitRemovalForm.penaltyDetails}
+        updatePenalty={suitRemovalForm.updatePenaltyCharges}
+        onChangePenalty = {suitRemovalForm.handleUpdateChanges}
       />
     );
   } else if (selectedProp === "DividendCreation") {

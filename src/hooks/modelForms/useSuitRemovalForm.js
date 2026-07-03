@@ -4,6 +4,7 @@ import {
   createDynamicResource,
   fetchDynamicResource,
   getResourceCode,
+  updateDynamicResource,
 } from "../../redux/resourceSlice";
 import { useDispatch, useSelector } from "react-redux";
 import LocalDatabase from "../../utills/LocalDatabase";
@@ -30,12 +31,22 @@ export function useSuitRemovalForm({
     lot_no: "",
     removal_reason: "",
     removal_doc: "",
+    branch: "",
+    penalty_percent: 1,
+    penalty_amount: "",
+    gst_penalty: "",
+    penalty_charges: "",
+    final_amount_to_pay: "",
+  };
+  const defaultPenalty = {
+    penalty_percent: 1,
     penalty_amount: "",
     gst_penalty: "",
     penalty_charges: "",
     final_amount_to_pay: "",
   };
   const [removalQuery, setRemovalQuery] = useState(initialSuitRemovalDetails);
+  const [penaltyDetails, setPenaltyDetails] = useState(defaultPenalty);
   const [removalData, setRemovalData] = useState([]);
   const [errorValidation, setErrorValidation] = useState({});
   const dispatch = useDispatch();
@@ -155,7 +166,7 @@ export function useSuitRemovalForm({
             })
             ?.sort((a, b) => b.ins_no - a.ins_no)
             ?.shift() || 0;
-            
+
         const installment_num =
           latestPaidIns == 0 ? latestPaidIns : latestPaidIns.ins_no;
 
@@ -185,6 +196,7 @@ export function useSuitRemovalForm({
           full_name: value,
           lot_no: filteredApplication.lot_no,
           amount: chitAmount,
+          branch: filteredApplication?.branch,
           received_amount: Number(receivedAmount),
           remaining_amount: remainingAmount,
           duration: originalDuration,
@@ -194,6 +206,7 @@ export function useSuitRemovalForm({
             installment_num <= filteredApplication?.last_ins
               ? filteredApplication?.last_ins
               : installment_num,
+          penalty_percent: removalQuery.penalty_percent,
           penalty_amount: penaltyAmount,
           gst_penalty: gstPenalty,
           penalty_charges: penaltyCharges,
@@ -201,6 +214,82 @@ export function useSuitRemovalForm({
           remaining_duration: remainingInstallments,
         }));
       }
+    }
+  };
+
+  useEffect(() => {
+    if (selectedData) {
+      setPenaltyDetails({
+        penalty_percent: Number(selectedData.penalty_percent || 1),
+        penalty_amount: Number(selectedData.penalty_amount || 0),
+        gst_penalty: Number(selectedData.gst_penalty || 0),
+        penalty_charges: Number(selectedData.penalty_charges || 0),
+        final_amount_to_pay: Number(selectedData.final_amount_to_pay || 0),
+      });
+    }
+  }, [selectedData]);
+
+  const handleUpdateChanges = (e) => {
+    const { name, value } = e.target;
+
+    if (name === "penalty_percent") {
+      if (value === 0) {
+        setPenaltyDetails((prev) => ({
+          ...prev,
+          penalty_percent: 0,
+          penalty_amount: 0,
+          gst_penalty: 0,
+          penalty_charges: 0,
+          final_amount_to_pay: Number(selectedData?.received_amount || 0),
+        }));
+        return;
+      }
+
+      const penaltyAmount = Math.round(
+        Number(selectedData?.amount || 0) * (value / 100),
+      );
+
+      const gstPenalty = Math.round(penaltyAmount * 0.18);
+      const penaltyCharges = penaltyAmount + gstPenalty;
+      const finalAmountToPay =
+        Number(selectedData?.received_amount || 0) - penaltyCharges;
+
+      setPenaltyDetails((prev) => ({
+        ...prev,
+        penalty_percent: value,
+        penalty_amount: penaltyAmount,
+        gst_penalty: gstPenalty,
+        penalty_charges: penaltyCharges,
+        final_amount_to_pay: finalAmountToPay,
+      }));
+    }
+  };
+
+  const updatePenaltyCharges = async () => {
+    const payload = {
+      ...penaltyDetails,
+      penalty_percent: Number(penaltyDetails.penalty_percent),
+      updated_by:role
+    };
+    try {
+      const response = await dispatch(
+        updateDynamicResource({
+          resourceType: "updatePenaltyAmount",
+          params: {
+            applicant_id: selectedData?.applicant_id,
+          },
+          data: payload,
+        }),
+      );
+      if (response.payload.data.status === 200) {
+        onClose();
+        await dispatch(
+          fetchDynamicResource({ resourceType: "getAllRemovedApplication" }),
+        );
+        setPenaltyDetails(defaultPenalty);
+      }
+    } catch (e) {
+      console.log(e, "Something went wrong");
     }
   };
 
@@ -270,10 +359,13 @@ export function useSuitRemovalForm({
   return {
     removalQuery,
     removalData,
+    penaltyDetails,
     handleRemovalChange,
     handleFormSubmission,
     handleRemovalFormCancel,
     handleFileChange,
+    handleUpdateChanges,
+    updatePenaltyCharges,
     errorValidation,
   };
 }

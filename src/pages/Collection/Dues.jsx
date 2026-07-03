@@ -315,42 +315,31 @@ export default function Dues() {
   }, [dispatch, application]);
 
   useEffect(() => {
-    if (!getAllCombineCheque) {
-      dispatch(fetchDynamicResource({ resourceType: "getAllCombinecheque" }));
-    }
-  }, [dispatch, getAllCombineCheque]);
-
-  useEffect(() => {
     if (!getBrancheList) {
       dispatch(fetchDynamicResource({ resourceType: "getAllBranches" }));
     }
   }, [dispatch, getBrancheList]);
 
   useEffect(() => {
-    if (!paymentCharges) {
-      dispatch(fetchDynamicResource({ resourceType: "getAllPaymentCharges" }));
-    }
-  }, [dispatch, paymentCharges]);
-
-  useEffect(() => {
-    if (!individualCharge) {
-      dispatch(
-        fetchDynamicResource({ resourceType: "getAllIndividualCharges" }),
-      );
-    }
-  }, [dispatch, individualCharge]);
-
-  useEffect(() => {
-    if (!getAllCheques) {
-      dispatch(fetchDynamicResource({ resourceType: "getAllChequePayments" }));
-    }
-  }, [dispatch, getAllCheques]);
-
-  useEffect(() => {
     if (!getAllBranch) {
       dispatch(fetchDynamicResource({ resourceType: "getAllBranches" }));
     }
   }, [dispatch, getAllBranch]);
+
+  useEffect(() => {
+    const resourceMapping = {
+      3: ["getAllPaymentCharges"],
+      4: ["getAllChequePayments"],
+      5: ["getAllIndividualCharges"],
+      6: ["getAllCombinecheque"],
+    };
+
+    if (resourceMapping[selected]) {
+      resourceMapping[selected].forEach((resourceType) => {
+        dispatch(fetchDynamicResource({ resourceType }));
+      });
+    }
+  }, [selected, dispatch]);
 
   const branchList = getBrancheList?.branches?.map((item, index) => ({
     id: index + 1,
@@ -485,6 +474,13 @@ export default function Dues() {
   const app_brs_head = [
     ...latestListHead,
     { id: 2, head: "receipt_no" },
+    {
+      id: 3,
+      head: "branch",
+      transform: (e) => {
+        return e ? e : "-";
+      },
+    },
     { id: 3, head: "chit_id" },
     { id: 4, head: "lot_no" },
     { id: 5, head: "full_name", change: () => "Member Name" },
