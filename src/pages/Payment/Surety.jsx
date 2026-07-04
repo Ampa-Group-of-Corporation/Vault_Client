@@ -23,6 +23,7 @@ import ModalComponent from "../../components/ModalComponent";
 import TooltipHover from "../../utills/Tooltip";
 import moment from "moment";
 import Helpers from "../../utills/Helpers";
+import Cookies from "universal-cookie";
 
 const suretyStatus = [
   { id: 1, name: "Payment Surety Approved" },
@@ -40,11 +41,17 @@ export default function Surety() {
   const [currentRowPage, setCurrentRowPage] = useState(10);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const gridRef = useRef();
-
+  const cookies = new Cookies();
+  const branch = cookies.get("branch");
+  const headOffice = ["mayiladuturai", "head office"].includes(
+    branch?.toLowerCase(),
+  );
   const getAllChits = useSelector((state) =>
     getResourceCode(state, "getAllChits"),
   );
-
+  const getAllBranch = useSelector((state) =>
+    getResourceCode(state, "getAllBranches"),
+  );
   const application = useSelector((state) =>
     getResourceCode(state, "getAllApplications"),
   );
@@ -60,6 +67,7 @@ export default function Surety() {
     filteredall: "",
     searchFilter: "",
     dropdownFilter: "",
+    branchFilter: "",
   });
 
   const handleAll = (e) => {
@@ -86,11 +94,37 @@ export default function Surety() {
     }));
   };
 
+  const handleSelectBranch = (e) => {
+    const searchValue = e.target.value;
+    setFilterState((prevState) => ({
+      ...prevState,
+      branchFilter: searchValue,
+    }));
+  };
+
+  useEffect(() => {
+    setFilterState((prev) => ({
+      ...prev,
+      branchFilter: headOffice ? "" : branch,
+    }));
+  }, [branch, headOffice]);
+
   useEffect(() => {
     if (gridRef?.current) {
       gridRef.current.scrollTo({ top: 0, behavior: "smooth" });
     }
   }, [rowsPerPage, currentPage]);
+
+  useEffect(() => {
+    if (!getAllBranch) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllBranches" }));
+    }
+  }, [dispatch, getAllBranch]);
+
+  const branchList = getAllBranch?.branches?.map((item) => ({
+    id: item?.id,
+    name: item?.branch,
+  }));
 
   const handleCurrentPage = (currentPage) => {
     setCurrentPage(currentPage);
@@ -176,49 +210,48 @@ export default function Surety() {
   ];
 
   const applicationHeading = [
-  ...latestListHead,
-  { id: 1, head: "branch" },
+    ...latestListHead,
+    { id: 1, head: "branch" },
 
-  {
-    id: 2,
-    head: "auction_no",
-    change: () => "Auction Number",
-  },
-  {
-    id: 3,
-    head: "auction_date",
-    transform: (e) =>
-      e ? moment(e).format("DD-MM-YYYY") : "-",
-    change: () => "Auction Date",
-  },
-
-  { id: 4, head: "chit_id" },
-  { id: 5, head: "lot_no" },
-
-  { id: 6, head: "full_name", change: () => "Member Name" },
-
-  {
-    id: 7,
-    head: "prize_amount",
-    change: () => "Prize Amount",
-  },
-  {
-    id: 8,
-    head: "winner_status",
-    transform: (e) => Helpers.transformString(e),
-    change: () => "Auction Status",
-  },
-
-  {
-    id: 9,
-    head: "surety_details",
-    transform: (e) => {
-      let status = e?.final_surety_status || "Surety Not Initiated";
-      return Helpers.transformString(status);
+    {
+      id: 2,
+      head: "auction_no",
+      change: () => "Auction Number",
     },
-    change: () => "Surety Status",
-  },
-];
+    {
+      id: 3,
+      head: "auction_date",
+      transform: (e) => (e ? moment(e).format("DD-MM-YYYY") : "-"),
+      change: () => "Auction Date",
+    },
+
+    { id: 4, head: "chit_id" },
+    { id: 5, head: "lot_no" },
+
+    { id: 6, head: "full_name", change: () => "Member Name" },
+
+    {
+      id: 7,
+      head: "prize_amount",
+      change: () => "Prize Amount",
+    },
+    {
+      id: 8,
+      head: "winner_status",
+      transform: (e) => Helpers.transformString(e),
+      change: () => "Auction Status",
+    },
+
+    {
+      id: 9,
+      head: "surety_details",
+      transform: (e) => {
+        let status = e?.final_surety_status || "Surety Not Initiated";
+        return Helpers.transformString(status);
+      },
+      change: () => "Surety Status",
+    },
+  ];
 
   const filteredWinner = application?.filter(
     (e) =>
@@ -232,20 +265,20 @@ export default function Surety() {
   );
 
   const winnerMap = Object.fromEntries(
-  (winnerList || []).map((item) => [item.applicant_id, item])
-);
+    (winnerList || []).map((item) => [item.applicant_id, item]),
+  );
 
-const updatedTableData = (filteredWinner || []).map((row) => {
-  const winner = winnerMap[row.applicant_id];
+  const updatedTableData = (filteredWinner || []).map((row) => {
+    const winner = winnerMap[row.applicant_id];
 
-  return {
-    ...row,
-    auction_no: winner?.auction_no || "",
-    auction_date: winner?.auction_date || "",
-    prize_amount: winner?.prize_amount || "",
-    winner_status: winner?.winner_status || "",
-  };
-});
+    return {
+      ...row,
+      auction_no: winner?.auction_no || "",
+      auction_date: winner?.auction_date || "",
+      prize_amount: winner?.prize_amount || "",
+      winner_status: winner?.winner_status || "",
+    };
+  });
 
   const applicationChitMatch = updatedTableData?.filter((e) => {
     const chitIdMatch = filterState?.filteredall
@@ -264,13 +297,19 @@ const updatedTableData = (filteredWinner || []).map((row) => {
       ? status === filterState.dropdownFilter.toLowerCase()
       : true;
 
-    return chitIdMatch && filterdName && fileredStatus;
+    const fileredBranch = filterState?.branchFilter
+      ? e.branch?.toLowerCase() === filterState?.branchFilter?.toLowerCase()
+      : true;
+
+    return chitIdMatch && filterdName && fileredStatus && fileredBranch;
   });
 
   const handleReset = () => {
     setFilterState({
       filteredall: "",
       searchFilter: "",
+      branchFilter: headOffice ? "" : branch,
+      dropdownFilter: "",
     });
   };
 
@@ -387,7 +426,20 @@ const updatedTableData = (filteredWinner || []).map((row) => {
                     gap: "1rem",
                   }}
                 >
-                  <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                  {headOffice && (
+                    <Grid item xl={3.5} lg={3.5} md={3.5} sm={5.5} xs={12}>
+                      <DropDown
+                        isLabel
+                        label={"Branch"}
+                        isSearch
+                        data={branchList}
+                        placeholder="Search Branches"
+                        value={filterState.branchFilter}
+                        onChange={handleSelectBranch}
+                      />
+                    </Grid>
+                  )}
+                  <Grid item xl={3.5} lg={3.5} md={3.5} sm={5.5} xs={12}>
                     <DropDown
                       isLabel
                       label="Chit Id"
@@ -397,7 +449,7 @@ const updatedTableData = (filteredWinner || []).map((row) => {
                       onChange={handleAll}
                     />
                   </Grid>
-                  <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                  <Grid item xl={3.5} lg={3.5} md={3.5} sm={5.5} xs={12}>
                     <SearchComponent
                       isLabel
                       labelSearch={"Branch"}
@@ -406,7 +458,7 @@ const updatedTableData = (filteredWinner || []).map((row) => {
                       onChange={handleSearch}
                     />
                   </Grid>
-                  <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                  <Grid item xl={3.5} lg={3.5} md={3.5} sm={5.5} xs={12}>
                     <DropDown
                       isLabel
                       label="Surety Status"

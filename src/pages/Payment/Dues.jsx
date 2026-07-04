@@ -94,7 +94,7 @@ export default function Dues() {
     const searchValue = e.target.value;
     setFilterState((prevState) => ({
       ...prevState,
-      searchFilter: searchValue.toLowerCase(),
+      searchFilter: searchValue,
     }));
   };
 
@@ -287,7 +287,7 @@ export default function Dues() {
       : true;
 
     const filterdName = filterState?.searchFilter
-      ? e.branch?.toLowerCase().includes(filterState.searchFilter)
+      ? e.branch?.toLowerCase() === filterState.searchFilter?.toLowerCase()
       : true;
 
     const fileredStatus = filterState?.dropdownFilter
@@ -335,17 +335,21 @@ export default function Dues() {
     },
   ];
 
-  const allBankDetails =
-    branch?.toLowerCase() === "mayiladuturai"
-      ? [
-          ...new Map(
-            BankDetails?.branches
-              ?.flatMap((b) => b.bank_details || [])
-              .map((item) => [item.bank_account, item]), // unique key
-          ).values(),
-        ]
-      : BankDetails?.branches?.find((b) => b.branch === branch)?.bank_details ||
-        [];
+  const branchList = BankDetails?.branches?.map((item) => ({
+    id: item?.id,
+    name: item?.branch,
+  }));
+
+  const allBankDetails = headOffice
+    ? [
+        ...new Map(
+          BankDetails?.branches
+            ?.flatMap((b) => b.bank_details || [])
+            .map((item) => [item.bank_account, item]), // unique key
+        ).values(),
+      ]
+    : BankDetails?.branches?.find((b) => b.branch === branch)?.bank_details ||
+      [];
 
   const bankList = allBankDetails?.map((item, i) => ({
     id: `${i + 1}`,
@@ -387,9 +391,11 @@ export default function Dues() {
                   </Grid>
                   {headOffice && (
                     <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                      <SearchComponent
+                      <DropDown
                         isLabel
-                        labelSearch={"Branch"}
+                        isSearch
+                        label={"Branch"}
+                        data={branchList}
                         placeholder="Search Branches"
                         value={filterState.searchFilter}
                         onChange={handleSearch}

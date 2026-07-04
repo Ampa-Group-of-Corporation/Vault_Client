@@ -203,6 +203,7 @@ const ApplicationForm = ({
   const [nextAuctionDate, setNextAuctionDate] = useState("");
   const [selectedSeries, setSelectedSeries] = useState(null);
   const [suretyApplicantOption, setSuretyApplicantOptions] = useState({});
+  const [pendingDues, setPendingDues] = useState({});
   const [filteredChitUndertake, setFilteredChitUndertake] = useState([]);
   const [filteredApps, setFilteredApps] = useState({});
   const [isOpen, setIsOpen] = useState(false);
@@ -843,6 +844,7 @@ const ApplicationForm = ({
             future_dues: "",
             termination_date: "",
             settlement_amt: "",
+            installments: [],
           };
 
         case "personal_surety":
@@ -1681,7 +1683,7 @@ const ApplicationForm = ({
               ...current,
               lot_no: value,
               full_name: removeId(value),
-              // future_dues: selectedItem?.future_dues ?? "0",
+              future_dues: selectedItem?.future_dues ?? "0",
               remaining_duration: selectedItem?.remaining_duration ?? "0",
             };
           } else {
@@ -2222,7 +2224,7 @@ const ApplicationForm = ({
       setFinalPaymentSurety((prev) => ({
         ...prev,
         full_name: removeId(value),
-        // future_dues: futureDues,
+        future_dues: futureDues,
         remaining_duration: remainingDuration,
         [name]: value,
       }));
@@ -2526,10 +2528,8 @@ const ApplicationForm = ({
           },
         }),
       }),
-
       created_by: cookies.get("emp_role"),
     };
-
     const { isValid, errorValidation } = Helpers.validateAllFields(postData);
     if (!isValid) {
       setErrorValidation(errorValidation);
@@ -2897,6 +2897,14 @@ const ApplicationForm = ({
           data: payload,
         }),
       ).unwrap();
+      if (response?.data?.data?.receipt_no) {
+        Swal.fire({
+          title: "Success",
+          text: `The amount collected has been recorded, and receipt no.${response?.data?.data?.receipt_no} has been generated`,
+          icon: "success",
+          confirmButtonText: "OK",
+        });
+      }
       if (response?.data?.data?.receipt_no) {
         const data = response.data.data;
 
@@ -3508,6 +3516,248 @@ const ApplicationForm = ({
   //     item?.name?.toLowerCase() !== editApplication?.chit_id?.toLowerCase(),
   // );
 
+  //   const handleSuretysetChange = (index, field, value) => {
+  //     const sections = [
+  //       "property_charges",
+  //       "guarantee_values",
+  //       "diminution_values",
+  //       "charges_datas",
+  //       "charges_value",
+  //       "policy_details",
+  //       "split_guarantee_details",
+  //     ];
+
+  //     setErrorValidation((prevErrors) => {
+  //       const updatedErrors = { ...prevErrors };
+
+  //       Object.keys(updatedErrors).forEach((key) => {
+  //         const parts = key.split(".");
+
+  //         const isMatchingSection = sections.some((section) =>
+  //           parts.includes(section),
+  //         );
+
+  //         if (
+  //           isMatchingSection &&
+  //           parts.includes(String(index)) &&
+  //           parts[parts.length - 1] === field
+  //         ) {
+  //           if (value && value.toString().trim() !== "") {
+  //             delete updatedErrors[key];
+  //           }
+  //         }
+  //       });
+
+  //       return updatedErrors;
+  //     });
+
+  //     if (field === "chit_id" || field === "pledged_chit_id") {
+  //       setSelectedLot((prev) => ({
+  //         ...prev,
+  //         [index]: value,
+  //       }));
+
+  //       const selectedChitId = value?.toLowerCase();
+
+  //       const filteredApplications = getAllApplications?.filter((application) => {
+  //         const appChitId = application.chit_id?.toLowerCase();
+  //         return (
+  //           appChitId === selectedChitId ||
+  //           appChitId === editApplication?.surety_chit_id?.toLowerCase() ||
+  //           appChitId === finalPaymentSurety?.other_chit_id?.toLowerCase() ||
+  //           appChitId === finalPaymentSurety?.chit_id?.toLowerCase() ||
+  //           pledgedChitIds.includes(appChitId) ||
+  //           chargesChitIds.includes(appChitId) ||
+  //           chargesFullsets.includes(appChitId) ||
+  //           appChitId === chargesFinalsets
+  //         );
+  //       });
+
+  //       const applicantOptions = filteredApplications
+  //         ?.filter(
+  //           (app) => !app.lot_no?.startsWith("MFC-00"),
+  //           //  &&
+  //           // !(
+  //           //   String(app.chit_id).toLowerCase() ===
+  //           //     String(editApplication?.chit_id).toLowerCase() &&
+  //           //   String(app.lot_no) === String(editApplication?.lot_no)
+  //           // ),
+  //         )
+  //         ?.map((application, i) => ({
+  //           id: i,
+  //           name: `${application.lot_no} (${application.full_name})`,
+  //         }));
+
+  //       const sortedData = applicantOptions?.sort((a, b) => {
+  //         const numA = Number(a.name.match(/MFC-(\d+)/)?.[1] || 0);
+  //         const numB = Number(b.name.match(/MFC-(\d+)/)?.[1] || 0);
+
+  //         return numA - numB;
+  //       });
+
+  //       // setSuretysetData((prev) =>
+  //       //   prev.map((policy, i) =>
+  //       //     i === index
+  //       //       ? {
+  //       //           ...policy,
+  //       //           [field]: value,
+  //       //           ...(field === "pledged_chit_id"
+  //       //             ? {
+  //       //                 pledged_name: "",
+  //       //                 pledged_future_due: "",
+  //       //                 termination_date: "",
+  //       //               }
+  //       //             : {
+  //       //                 full_name: "",
+  //       //                 future_dues: "",
+  //       //                 termination_date: "",
+  //       //                 lot_no: "",
+  //       //               }),
+  //       //         }
+  //       //       : policy,
+  //       //   ),
+  //       // );
+
+  //       setSuretysetData((prev) =>
+  //         prev.map((policy, i) => {
+  //           if (i !== index) return policy;
+
+  //           const filteredChitId = value;
+
+  //           const getTerminationDate = getGroups?.find(
+  //             (item) =>
+  //               item?.chit_id?.toLowerCase() === filteredChitId?.toLowerCase(),
+  //           );
+
+  //           const formattedTerminationDate =
+  //             getTerminationDate?.termination_date &&
+  //             moment(getTerminationDate.termination_date).isValid()
+  //               ? moment(getTerminationDate.termination_date).format("DD-MM-YYYY")
+  //               : "-";
+
+  //           return {
+  //             ...policy,
+  //             [field]: value,
+
+  //             ...(field === "pledged_chit_id"
+  //               ? {
+  //                   pledged_name: "",
+  //                   pledged_future_due: "",
+  //                   pledged_termination_date: formattedTerminationDate,
+  //                 }
+  //               : {
+  //                   full_name: "",
+  //                   future_dues: "",
+  //                   termination_date: formattedTerminationDate,
+  //                   // lot_no: "",
+  //                 }),
+  //           };
+  //         }),
+  //       );
+
+  //       setSuretyApplicantOptions((prev) => ({
+  //         ...prev,
+  //         [index]: sortedData || [],
+  //       }));
+
+  //       setFilteredApps((prev) => ({
+  //         ...prev,
+  //         [index]: filteredApplications || [],
+  //       }));
+
+  //       return;
+  //     }
+
+  //     setSuretysetData((prev) =>
+  //       prev.map((policy, i) => {
+  //         if (i !== index) return policy;
+
+  //         const lotNo = removeName(value);
+  //         const filteredList = filteredApps?.[index] || [];
+
+  //         const selectedItem = filteredList?.find(
+  //           (item) => item.lot_no === lotNo,
+  //         );
+
+  //         const filteredUnpaidIns = selectedItem?.installment_dues?.filter(
+  //           (item) => item.ins_paid === "unpaid",
+  //         );
+  //         const installmentList = pendingDues?.map((item) => ({
+  //           id: item.ins_no,
+  //           name: String(item.ins_no),
+  //           ins_due: Number(item.ins_due || 0),
+  //         }));
+  //         setPendingDues(installmentList);
+  //         const futureDues = selectedItem?.future_dues || 0;
+  //         const filteredChitId = selectedItem?.chit_id;
+
+  //         const getTerminationDate = getGroups?.filter(
+  //           (item) =>
+  //             item?.chit_id?.toLowerCase() === filteredChitId?.toLowerCase(),
+  //         );
+  //         const data = Array.isArray(getTerminationDate)
+  //           ? getTerminationDate[0]
+  //           : getTerminationDate;
+
+  //         const formattedTerminationDate =
+  //           data?.termination_date && moment(data.termination_date).isValid()
+  //             ? moment(data.termination_date).format("DD-MM-YYYY")
+  //             : "-";
+
+  //         if (field === "installments") {
+  //   // pendingDues is the original array
+  //   const selectedInstallments = pendingDues?.filter((item) =>
+  //     value?.map(String).includes(String(item.ins_no))
+  //   );
+
+  //   const settlementAmount = selectedInstallments.reduce(
+  //     (sum, item) => sum + Number(item.ins_due || 0),
+  //     0
+  //   );
+
+  //   return {
+  //     ...policy,
+  //     installments: value,
+  //     settlement_amount: settlementAmount,
+  //   };
+  // }
+
+  //         switch (field) {
+  //           case "pledged_name":
+  //             return {
+  //               ...policy,
+  //               pledged_name: value,
+  //               pledged_future_due: futureDues,
+  //               // termination_date: formattedTerminationDate,
+  //             };
+
+  //           case "full_name":
+  //             return {
+  //               ...policy,
+  //               full_name: value,
+  //               future_dues: futureDues,
+  //               // termination_date: formattedTerminationDate,
+  //             };
+
+  //           case "lot_no":
+  //             return {
+  //               ...policy,
+  //               lot_no: value,
+  //               future_dues: futureDues,
+  //               // termination_date: formattedTerminationDate,
+  //             };
+
+  //           default:
+  //             return { ...policy, [field]: value };
+  //         }
+  //       }),
+  //     );
+
+  //     // setSuretysetData((prev) =>
+  //     //   prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)),
+  //     // );
+  //   };
+
   const handleSuretysetChange = (index, field, value) => {
     const sections = [
       "property_charges",
@@ -3566,15 +3816,7 @@ const ApplicationForm = ({
       });
 
       const applicantOptions = filteredApplications
-        ?.filter(
-          (app) => !app.lot_no?.startsWith("MFC-00"),
-          //  &&
-          // !(
-          //   String(app.chit_id).toLowerCase() ===
-          //     String(editApplication?.chit_id).toLowerCase() &&
-          //   String(app.lot_no) === String(editApplication?.lot_no)
-          // ),
-        )
+        ?.filter((app) => !app.lot_no?.startsWith("MFC-00"))
         ?.map((application, i) => ({
           id: i,
           name: `${application.lot_no} (${application.full_name})`,
@@ -3586,29 +3828,6 @@ const ApplicationForm = ({
 
         return numA - numB;
       });
-
-      // setSuretysetData((prev) =>
-      //   prev.map((policy, i) =>
-      //     i === index
-      //       ? {
-      //           ...policy,
-      //           [field]: value,
-      //           ...(field === "pledged_chit_id"
-      //             ? {
-      //                 pledged_name: "",
-      //                 pledged_future_due: "",
-      //                 termination_date: "",
-      //               }
-      //             : {
-      //                 full_name: "",
-      //                 future_dues: "",
-      //                 termination_date: "",
-      //                 lot_no: "",
-      //               }),
-      //         }
-      //       : policy,
-      //   ),
-      // );
 
       setSuretysetData((prev) =>
         prev.map((policy, i) => {
@@ -3641,7 +3860,6 @@ const ApplicationForm = ({
                   full_name: "",
                   future_dues: "",
                   termination_date: formattedTerminationDate,
-                  // lot_no: "",
                 }),
           };
         }),
@@ -3660,6 +3878,95 @@ const ApplicationForm = ({
       return;
     }
 
+    setSuretysetData((prev) =>
+      prev.map((policy, i) => {
+        if (i !== index) return policy;
+        if (field === "installments") {
+          const selectedInstallments = Array.isArray(value) ? value : [value];
+          const currentIndexDues = pendingDues?.[index] || [];
+
+          const totalSettlementAmount = selectedInstallments.reduce(
+            (sum, insNo) => {
+              const matched = currentIndexDues.find(
+                (item) => String(item.name) === String(insNo),
+              );
+              return sum + Number(matched?.ins_due || 0);
+            },
+            0,
+          );
+          return {
+            ...policy,
+            installments: value,
+            settlement_amt: totalSettlementAmount,
+          };
+        }
+
+        const lotNo = removeName(value);
+        const filteredList = filteredApps?.[index] || [];
+
+        const selectedItem = filteredList?.find(
+          (item) => item.lot_no === lotNo,
+        );
+
+        const filteredUnpaidIns = selectedItem?.installment_dues?.filter(
+          (item) => item.ins_paid === "unpaid",
+        );
+
+        const installmentList = filteredUnpaidIns?.map((item) => ({
+          id: item.ins_no,
+          name: String(item.ins_no),
+          ins_due: Number(item.ins_due || 0),
+        }));
+
+        setPendingDues((prev) => ({
+          ...prev,
+          [index]: installmentList || [],
+        }));
+
+        const futureDues = selectedItem?.future_dues || 0;
+        const filteredChitId = selectedItem?.chit_id;
+
+        const getTerminationDate = getGroups?.filter(
+          (item) =>
+            item?.chit_id?.toLowerCase() === filteredChitId?.toLowerCase(),
+        );
+        const data = Array.isArray(getTerminationDate)
+          ? getTerminationDate[0]
+          : getTerminationDate;
+
+        const formattedTerminationDate =
+          data?.termination_date && moment(data.termination_date).isValid()
+            ? moment(data.termination_date).format("DD-MM-YYYY")
+            : "-";
+
+        switch (field) {
+          case "pledged_name":
+            return {
+              ...policy,
+              pledged_name: value,
+              pledged_future_due: futureDues,
+            };
+
+          case "full_name":
+            return {
+              ...policy,
+              full_name: value,
+              future_dues: futureDues,
+            };
+
+          case "lot_no":
+            return {
+              ...policy,
+              lot_no: value,
+              future_dues: futureDues,
+            };
+
+          default:
+            return { ...policy, [field]: value };
+        }
+      }),
+    );
+
     // setSuretysetData((prev) =>
     //   prev.map((policy, i) => {
     //     if (i !== index) return policy;
@@ -3670,6 +3977,21 @@ const ApplicationForm = ({
     //     const selectedItem = filteredList?.find(
     //       (item) => item.lot_no === lotNo,
     //     );
+    //    console.log(selectedItem, "selectedItem", lotNo);
+    //     const filteredUnpaidIns = selectedItem?.installment_dues?.filter(
+    //       (item) => item.ins_paid === "unpaid",
+    //     );
+
+    //     const installmentList = filteredUnpaidIns?.map((item) => ({
+    //       id: item.ins_no,
+    //       name: String(item.ins_no),
+    //       ins_due: Number(item.ins_due || 0),
+    //     }));
+
+    //     setPendingDues((prev) => ({
+    //       ...prev,
+    //       [index]: installmentList || [],
+    //     }));
 
     //     const futureDues = selectedItem?.future_dues || 0;
     //     const filteredChitId = selectedItem?.chit_id;
@@ -3693,7 +4015,6 @@ const ApplicationForm = ({
     //           ...policy,
     //           pledged_name: value,
     //           pledged_future_due: futureDues,
-    //           // termination_date: formattedTerminationDate,
     //         };
 
     //       case "full_name":
@@ -3701,7 +4022,6 @@ const ApplicationForm = ({
     //           ...policy,
     //           full_name: value,
     //           future_dues: futureDues,
-    //           // termination_date: formattedTerminationDate,
     //         };
 
     //       case "lot_no":
@@ -3709,43 +4029,62 @@ const ApplicationForm = ({
     //           ...policy,
     //           lot_no: value,
     //           future_dues: futureDues,
-    //           // termination_date: formattedTerminationDate,
     //         };
+
+    //       case "installments": {
+    //         const selectedInstallments = Array.isArray(value) ? value : [value];
+    //         const currentIndexDues = pendingDues?.[index] || [];
+
+    //         const totalSettlementAmount = selectedInstallments.reduce(
+    //           (sum, insNo) => {
+    //             const matched = currentIndexDues.find(
+    //               (item) => String(item.name) === String(insNo),
+    //             );
+    //             return sum + Number(matched?.ins_due || 0);
+    //           },
+    //           0,
+    //         );
+
+    //         return {
+    //           ...policy,
+    //           installments: value,
+    //           settlement_amount: totalSettlementAmount,
+    //         };
+    //       }
 
     //       default:
     //         return { ...policy, [field]: value };
     //     }
     //   }),
     // );
-
-    setSuretysetData((prev) =>
-      prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)),
-    );
   };
 
   const handleSuretyupdateChange = (index, field, value) => {
-    const removeName = (str) => str.split("(")[0].trim();
+    const removeName = (str) =>
+      typeof str === "string" ? str.split("(")[0]?.trim() : str;
     const lotNo = removeName(value);
     const filteredList = filteredApps?.[index] || [];
     const selectedItem = filteredList.find((item) => item.lot_no === lotNo);
-
     const futureDues = selectedItem?.future_dues || 0;
-    // console.log(index, field, value, "index, field, value",filteredList?.[0]);
-    // const filteredChitId = filteredList?.[0]?.chit_id;
-
-    // const getTerminationDate = getGroups?.filter(
-    //   (item) => item?.chit_id?.toLowerCase() === filteredChitId?.toLowerCase(),
-    // );
-    // const data = Array.isArray(getTerminationDate)
-    //   ? getTerminationDate[0]
-    //   : getTerminationDate;
-
-    // const formattedTerminationDate =
-    //   data?.termination_date && moment(data.termination_date).isValid()
-    //     ? moment(data.termination_date).format("DD-MM-YYYY")
-    //     : "-";
-
     setFuturedDues(futureDues || 0);
+
+    if (field !== "installments") {
+
+      const filteredUnpaidIns = selectedItem?.installment_dues?.filter(
+        (item) => item.ins_paid === "unpaid",
+      );
+
+      const installmentList = filteredUnpaidIns?.map((item) => ({
+        id: Number(item.ins_no),
+        name: String(item.ins_no),
+        ins_due: Number(item.ins_due || 0),
+      }));
+
+      setPendingDues((prev) => ({
+        ...prev,
+        [index]: installmentList || [],
+      }));
+    }
 
     setFinalSuretyDetails((prev) => {
       const updatedSuretyData = (
@@ -3778,16 +4117,34 @@ const ApplicationForm = ({
       )?.map((item, i) => {
         if (i !== index) return item;
 
+        if (field === "installments") {
+          const selectedInstallments = Array.isArray(value) ? value : [value];
+          const currentIndexDues = pendingDues?.[index] || [];
+
+          const totalSettlementAmount = selectedInstallments.reduce(
+            (sum, insNo) => {
+              const matched = currentIndexDues.find(
+                (dueItem) => String(dueItem.name) === String(insNo),
+              );
+              return sum + Number(matched?.ins_due || 0);
+            },
+            0,
+          );
+
+          return {
+            ...item, // ✅ spread the row item, not the outer prev
+            installments: value,
+            settlement_amt: totalSettlementAmount,
+          };
+        }
+
         if (field === "pledged_chit_id" || field === "chit_id") {
           const selectedChitId = value?.toLowerCase();
-
-          // Filter applications only for this chit_id
           const filtered =
             getAllApplications?.filter(
               (app) => app.chit_id?.toLowerCase() === selectedChitId,
             ) || [];
 
-          // Generate applicant options for dropdown
           const applicantOptions = filtered
             ?.filter((app) => !app.lot_no?.startsWith("MFC-00"))
             ?.map((app, i) => ({
@@ -3802,7 +4159,6 @@ const ApplicationForm = ({
             return numA - numB;
           });
 
-          // Update per-index filtered data
           setSelectedLot((prev) => ({ ...prev, [index]: value }));
           setFilteredApps((prev) => ({ ...prev, [index]: filtered }));
           setSuretyApplicantOptions((prev) => ({
@@ -3860,24 +4216,23 @@ const ApplicationForm = ({
           }
         }
 
-        // if (field === "pledged_name") {
-        //   return {
-        //     ...item,
-        //     pledged_name: value,
-        //     pledged_future_due: futureDues || 0,
-        //     termination_date: formattedTerminationDate,
-        //   };
-        // }
+        if (field === "pledged_name") {
+          return {
+            ...item,
+            pledged_name: value,
+            pledged_future_due: futureDues || 0,
+          };
+        }
 
-        // if (["lot_no", "full_name"].includes(field)) {
-        //   return {
-        //     ...item,
-        //     [field]: value,
-        //     future_dues: futureDues || 0,
-        //     termination_date: formattedTerminationDate,
-        //   };
-        // }
-
+        if (["lot_no", "full_name"].includes(field)) {
+          return {
+            ...item,
+            [field]: value,
+            future_dues: futureDues || 0,
+            installments: [],
+            settlement_amt: 0,
+          };
+        }
         return { ...item, [field]: value };
       });
 
@@ -5507,7 +5862,7 @@ const ApplicationForm = ({
                   resourceType: `getAllPaidInstallments?chit_id=${row.chit_id}&lot_no=${row.lot_no}&page=${1}&limit=${100}`,
                 }),
               );
-              const paidInstallments = response?.payload.data.collections|| [];
+              const paidInstallments = response?.payload.data.collections || [];
               const filteredData = paidInstallments?.filter((item) => {
                 return (
                   Number(item.installment_range?.min) === Number(range?.min) &&
@@ -5555,7 +5910,7 @@ const ApplicationForm = ({
                   resourceType: `getAllPaidInstallments?chit_id=${row.chit_id}&lot_no=${row.lot_no}&page=${1}&limit=${100}`,
                 }),
               );
-              const paidInstallments = response?.payload.data.collections|| [];
+              const paidInstallments = response?.payload.data.collections || [];
               const filteredData = paidInstallments?.filter((item) => {
                 return (
                   Number(item.installment_range?.min) === Number(range?.min) &&
@@ -5604,11 +5959,8 @@ const ApplicationForm = ({
             partial_payment: [payment],
           });
         });
-
         return;
       }
-      console.log("item..",item);
-      
       grouped.push({
         ...item,
         rowId: item.id,
@@ -11224,6 +11576,29 @@ const ApplicationForm = ({
                                 disabled
                               />
                             </Grid>
+                            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                              <DropDown
+                                isLabel
+                                label={"Installments"}
+                                data={pendingDues[index] || []}
+                                name={"installments"}
+                                value={guaranty?.installments}
+                                onChange={(e) =>
+                                  handleSuretysetChange(
+                                    index,
+                                    "installments",
+                                    e.target.value,
+                                  )
+                                }
+                                multiple
+                                showCheckbox
+                                error={
+                                  errorValidation[
+                                    `full_settlement_value.diminution_values.${index}.installments`
+                                  ] && "Installments is required*"
+                                }
+                              />
+                            </Grid>
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                               <InputComponent
                                 isLabel
@@ -11254,13 +11629,7 @@ const ApplicationForm = ({
                                 value={Number(
                                   SuretysetData[index]?.future_dues,
                                 )}
-                                onChange={(e) =>
-                                  handleSuretysetChange(
-                                    index,
-                                    "future_dues",
-                                    e.target.value,
-                                  )
-                                }
+                                disabled
                               />
                             </Grid>
                           </Grid>
@@ -11713,6 +12082,7 @@ const ApplicationForm = ({
                               `final_settlement_value.future_dues`
                             ]
                           }
+                          // disabled
                         />
                       </Grid>
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -13818,6 +14188,25 @@ const ApplicationForm = ({
                                 disabled
                               />
                             </Grid>
+                            <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+                              <DropDown
+                                isLabel
+                                label={"Installments"}
+                                data={pendingDues[index] || []}
+                                name={"installments"}
+                                value={guaranty?.installments}
+                                onChange={(e) =>
+                                  handleSuretyupdateChange(
+                                    index,
+                                    "installments",
+                                    e.target.value,
+                                  )
+                                }
+                                multiple
+                                showCheckbox
+                                // disabled
+                              />
+                            </Grid>
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                               <InputComponent
                                 isLabel
@@ -13833,6 +14222,7 @@ const ApplicationForm = ({
                                   );
                                 }}
                                 number
+                                disabled
                               />
                             </Grid>
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -13843,13 +14233,14 @@ const ApplicationForm = ({
                                 value={Number(
                                   finalSuretySetdata[index]?.future_dues,
                                 )}
-                                onChange={(e) =>
-                                  handleSuretyupdateChange(
-                                    index,
-                                    "future_dues",
-                                    e.target.value,
-                                  )
-                                }
+                                // onChange={(e) =>
+                                //   handleSuretyupdateChange(
+                                //     index,
+                                //     "future_dues",
+                                //     e.target.value,
+                                //   )
+                                // }
+                                disabled
                               />
                             </Grid>
                           </Grid>
