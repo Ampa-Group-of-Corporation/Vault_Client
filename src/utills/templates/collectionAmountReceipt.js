@@ -32,8 +32,6 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
   const partialList =
     sampleData?.partial_payment || uploadSampleData?.partial_payment || [];
 
-  console.log("partialList..", partialList);
-
   const lastPartial = partialList.at(-1);
 
   const isPartialPayment = is_partial
@@ -62,100 +60,46 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
     0,
   );
 
+  // ─────────────────────────────────────────────────────────────────
   const currentDues = (() => {
-  // ✅ Bulk Collection
-  if (
-    collect &&
-    Array.isArray(sampleData?.installments) &&
-    sampleData.installments.length > 0
-  ) {
-    const totalInsDue = sampleData.installments.reduce(
-      (sum, item) => sum + Number(item?.ins_due || 0),
-      0
-    );
+    if (
+      Array.isArray(sampleData?.installments) &&
+      sampleData.installments.length > 0
+    ) {
+      const totalInsDue = sampleData.installments.reduce(
+        (sum, item) => sum + Number(item?.ins_due || 0),
+        0,
+      );
+      return totalInsDue;
+    }
 
-    const lastExcess = Number(
-      sampleData.installments.at(-1)?.excess_amount || 0
-    );
+    // ✅ Partial Payment
+    if (!currentPayment) {
+      return Number(sampleData?.ins_due || 0);
+    }
 
-    return totalInsDue + lastExcess;
-  }
+    if (!previousPayment) {
+      return (
+        Number(currentPayment.amount_paid || 0) +
+        Number(currentPayment.balance_due || 0)
+      );
+    }
 
-  // ✅ Normal Collection
-  if (
-    collect &&
-    !sampleData?.partial_payment?.length &&
-    sampleData?.ins_due != null
-  ) {
-    return (
-      Number(sampleData.ins_due || 0) +
-      Number(sampleData.excess_amount || 0)
-    );
-  }
-
-  // ✅ Partial Payment
-  if (!currentPayment) {
-    return Number(sampleData?.ins_due || 0);
-  }
-
-  if (!previousPayment) {
-    return (
-      Number(currentPayment.amount_paid || 0) +
-      Number(currentPayment.balance_due || 0)
-    );
-  }
-
-  return Number(previousPayment.balance_due || 0);
-})();
-
+    return Number(previousPayment.balance_due || 0);
+  })();
+  
   const totalDues = (() => {
-    // Monthly Subscription + Partial Payment
     if (amount_type === "monthly_subscription" && currentPayment) {
       return Number(currentPayment.balance_due || 0);
     }
-
-    // Monthly Subscription + Fully Paid
     if (amount_type === "monthly_subscription") {
       return null;
     }
-
-    // Other Amount Types
     if (currentPayment) {
       return Number(currentPayment.balance_due || 0);
     }
-
     return Number(sampleData?.ins_due || 0);
   })();
-
-  // const subAmountPaid = currentPayment
-  //   ? Number(currentPayment.amount_paid || 0)
-  //   : 0;
-
-  // const currentDues =
-  //   amount_type === "monthly_subscription" && type === "installment"
-  //     ? Number(sampleData?.installments?.[0]?.ins_due || 0)
-  //     : sampleData?.partial_payment?.at(-1)?.amount_type ===
-  //           "monthly_subscription" && type === "partcial_installment"
-  //       ? (sampleData?.partial_payment || []).reduce(
-  //           (total, item) => total + Number(item?.amount_paid || 0),
-  //           0,
-  //         ) + Number(sampleData?.ins_due)
-  //       : amount_type === "charges" && type === "partcial_installment"
-  //         ? Number(sampleData?.ins_actual_due || 0)
-  //         : type === "upload_installment" && !is_partial
-  //           ? Number(uploadSampleData?.ins_due || 0)
-  //           : type === "upload_installment" && is_partial
-  //             ? (() => {
-  //                 const totalPaid = (
-  //                   uploadSampleData?.partial_payment || []
-  //                 ).reduce(
-  //                   (total, item) => total + safeNum(item?.amount_paid),
-  //                   0,
-  //                 );
-  //                 const insDue = safeNum(uploadSampleData?.ins_due);
-  //                 return totalPaid === insDue ? insDue : totalPaid + insDue;
-  //               })()
-  //             : 0;
 
   const hasPartial =
     Array.isArray(sampleData?.partial_payment) &&
@@ -190,8 +134,6 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
   const isChargeType = ["Notice Charge", "Suit Charge"].includes(
     sampleData?.charge_type,
   );
-
-  // const isAmountType = ["charges"].includes(sampleData?.amount_type);
 
   const chargeValues =
     typeof sampleData?.charge_values === "string"
@@ -329,101 +271,69 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
 
   const netAmount = safeNum(Math.abs(amount - subAmount));
 
-  // const subAmountPaid =
-  //   sampleData?.partial_payment?.at(-1)?.amount_type ===
-  //     "monthly_subscription" && type === "partcial_installment"
-  //     ? Number(sampleData?.partial_payment?.at(-1)?.amount_paid || 0) +
-  //       Number(sampleData?.partial_payment?.at(-1)?.excess_amount || 0)
-  //     : amount_type === "monthly_subscription" &&
-  //         type === "installment" &&
-  //         sampleData?.partial_payment
-  //       ? Number(sampleData?.partial_payment?.at(-1)?.amount_paid || 0) +
-  //         Number(sampleData?.partial_payment?.at(-1)?.excess_amount || 0)
-  //       : amount_type === "monthly_subscription" && type === "installment"
-  //         ? Number(sampleData?.total_ins_due || 0) +
-  //           Number(sampleData?.excess_amount || 0)
-  //         : amount_type === "charges"
-  //           ? Number(getcharges || 0)
-  //           : type === "upload_installment" && is_partial
-  //             ? Number(sampleData?.partial_payment?.at(-1)?.amount_paid || 0)
-  //             : type === "upload_installment" && is_bulk
-  //               ? Number(bulk_amount_paid || 0) + Number(bulk_excess || 0)
-  //               : type === "upload_installment"
-  //                 ? Number(uploadSampleData?.ins_due || 0) +
-  //                   Number(uploadSampleData?.excess_amount || 0)
-  //                 : 0;
+  // ─────────────────────────────────────────────────────────────────
   const subAmountPaid = (() => {
-  // ✅ Bulk Collection
-  if (
-    collect &&
-    Array.isArray(sampleData?.installments) &&
-    sampleData.installments.length > 0
-  ) {
-    const totalInsDue = sampleData.installments.reduce(
-      (sum, item) => sum + Number(item?.ins_due || 0),
-      0
-    );
-
-    const lastExcess = Number(
-      sampleData.installments.at(-1)?.excess_amount || 0
-    );
-
-    return totalInsDue + lastExcess;
-  }
-
-  // ✅ Collect + Partial Payment
-  if (collect && sampleData?.partial_payment?.length) {
-    const lastPartial = sampleData.partial_payment.at(-1);
-
-    return (
-      Number(lastPartial?.amount_paid || 0) +
-      Number(lastPartial?.excess_amount || 0)
-    );
-  }
-
-  // ✅ Existing Partial
-  if (hasPartial && lastPayment) {
-    return (
-      Number(lastPayment?.amount_paid || 0) +
-      Number(lastPayment?.excess_amount || 0)
-    );
-  }
-
-  // ✅ Normal Collection
-  if (amount_type === "monthly_subscription") {
-    return (
-      Number(sampleData?.ins_due || 0) +
-      Number(sampleData?.excess_amount || 0)
-    );
-  }
-
-  // Existing Charges Logic
-  if (amount_type === "charges") {
-    switch (sampleData?.charge_type) {
-      case "Notice Charge":
-        return Number(chargeValues?.total_amt || 0);
-
-      case "Suit Charge":
-        return Number(chargeValues?.paper_publication_fee?.total_amt || 0);
-
-      case "Incidental Charges":
-        return Number(sampleData?.incidental_charge_value?.total_amt || 0);
-
-      case "Property Advocate Charges":
-        return Number(
-          sampleData?.property_advocate_charge_value?.total_amt || 0
-        );
-
-      default:
-        return Number(sampleData?.charge_amount || sampleData?.ins_due || 0);
+    if (
+      Array.isArray(sampleData?.installments) &&
+      sampleData.installments.length > 0
+    ) {
+      const totalInsDue = sampleData.installments.reduce(
+        (sum, item) => sum + Number(item?.ins_due || 0),
+        0,
+      );
+      const lastExcess = Number(
+        sampleData.installments.at(-1)?.excess_amount ||
+          sampleData?.excess_amount ||
+          0,
+      );
+      return totalInsDue + lastExcess;
     }
-  }
 
-  return 0;
-})();
+    // ✅ Scenario 2: Collect + Partial Payment
+    if (collect && sampleData?.partial_payment?.length) {
+      const lastPartialItem = sampleData.partial_payment.at(-1);
+      return (
+        Number(lastPartialItem?.amount_paid || 0) +
+        Number(lastPartialItem?.excess_amount || 0)
+      );
+    }
 
-  // const amountInWords =
-  //   subAmountPaid > 0 ? Helpers.numberToWords(subAmountPaid) : "Zero";
+    // ✅ Scenario 3: Existing Partial (preview/print)
+    if (hasPartial && lastPayment) {
+      return (
+        Number(lastPayment?.amount_paid || 0) +
+        Number(lastPayment?.excess_amount || 0)
+      );
+    }
+
+    // ✅ Scenario 4: Normal Collection / Preview & Print
+    if (amount_type === "monthly_subscription") {
+      return (
+        Number(sampleData?.ins_due || 0) +
+        Number(sampleData?.excess_amount || 0)
+      );
+    }
+
+    // Charges
+    if (amount_type === "charges") {
+      switch (sampleData?.charge_type) {
+        case "Notice Charge":
+          return Number(chargeValues?.total_amt || 0);
+        case "Suit Charge":
+          return Number(chargeValues?.paper_publication_fee?.total_amt || 0);
+        case "Incidental Charges":
+          return Number(sampleData?.incidental_charge_value?.total_amt || 0);
+        case "Property Advocate Charges":
+          return Number(
+            sampleData?.property_advocate_charge_value?.total_amt || 0,
+          );
+        default:
+          return Number(sampleData?.charge_amount || sampleData?.ins_due || 0);
+      }
+    }
+
+    return 0;
+  })();
 
   const amountInWords = isChargeTypeView
     ? Helpers.numberToWords(Number(chargeData?.total_amt || 0))
@@ -433,16 +343,38 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
         ? Helpers.numberToWords(subAmountPaid)
         : "Zero";
 
-  const isPartialPaymentData = sampleData?.partial_payment?.length > 0;
+  //   const amountInWords = (() => {
+  //   // ✅ Collect + Application Fees
+  //   if (
+  //     collect &&
+  //     uploadSampleData?.charge_type === "Application Fees"
+  //   ) {
+  //     return Helpers.numberToWords(
+  //       Number(uploadSampleData?.ins_due || 0)
+  //     );
+  //   }
 
+  //   if (isChargeTypeView) {
+  //     return Helpers.numberToWords(Number(chargeData?.total_amt || 0));
+  //   }
+
+  //   if (isChargeType) {
+  //     return Helpers.numberToWords(Number(charges || 0));
+  //   }
+
+  //   if (subAmountPaid > 0) {
+  //     return Helpers.numberToWords(Number(subAmountPaid));
+  //   }
+
+  //   return "Zero";
+  // })();
+
+  const isPartialPaymentData = sampleData?.partial_payment?.length > 0;
 
   const formatDate = (dateStr) => {
     if (!dateStr) return "-";
-
     const m = moment.utc(dateStr).local();
-
     if (!m.isValid()) return "-";
-
     return m.format("DD-MMM-YYYY").toLowerCase();
   };
 
@@ -459,30 +391,18 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
       uploadSampleData?.full_name ||
       "-",
     "{{roc_no}}": roc_no || sampleData?.registrationNo || "-",
-    // "{{amount}}": totalDues,
     "{{amount}}": isNaN(totalDues) ? 0 : (totalDues ?? 0),
 
-    // "{{charge_amount}}": getcharges || "0",
-    // "{{charge_amount}}":
-    //   sampleData?.amount_type === "charges"
-    //     ? Number(sampleData?.ins_due || 0)
-    //     : getcharges || "0",
-
     "{{charge_amount}}": (() => {
-      // Charges payment
       if (sampleData?.amount_type === "charges") {
         return Number(sampleData?.ins_due || 0);
       }
-
-      // Incidental / Property Advocate / Notice / Suit Charges
       if (isChargeTypeView || isChargeType) {
         return Number(chargeData?.total_amt || 0);
       }
-
       if (isChargeType) {
         return Number(advocateFees || 0);
       }
-
       return getcharges || "0";
     })(),
 
@@ -544,13 +464,6 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
 
     "{{amount_in_words}}": amountInWords,
 
-    // "{{amount_recived}}": subAmountPaid,
-
-    // "{{amount_recived}}":
-    //   type === "partcial_installment" && lastPayment
-    //     ? Number(lastPayment?.amount_paid || 0)
-    //     : subAmountPaid,
-
     "{{amount_recived}}": isNaN(subAmountPaid) ? 0 : subAmountPaid,
 
     "{{remarks}}":
@@ -588,28 +501,9 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
       isPartialPayment?.payment_type?.deposit_bank ||
       "-",
 
-    // "{{currents_due}}":
-    //   amount_type === "monthly_subscription" && is_partial
-    //     ? currentDues
-    //     : amount_type === "monthly_subscription" && !is_partial
-    //       ? safeNum(sampleData?.installments?.[0]?.ins_due) ||
-    //         safeNum(sampleData?.ins_due || sampleData?.subscription)
-    //       : amount_type === "charges" && type === "partcial_installment"
-    //         ? sampleData?.ins_actual_due
-    //         : 0,
-
-    // "{{currents_due}}": currentDues,
-
     "{{currents_due}}": isNaN(currentDues) ? 0 : (currentDues ?? 0),
 
-    // "{{sub_amount_paid}}": amount_type === "charges" ? 0 : subAmountPaid,
-    "{{sub_amount_paid}}":
-      type === "upload_installment"
-        ? subAmountPaid
-        : type === "upload_installment" && is_bulk
-          ? Number(bulk_amount_paid || 0) + Number(bulk_excess || 0)
-          : 0,
-    //  isSubamount + (sampleData?.excess_amount || 0)
+    "{{sub_amount_paid}}": isNaN(subAmountPaid) ? 0 : subAmountPaid,
   };
 
   const getReceiptHTML = () => {
@@ -639,7 +533,6 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
       box-shadow: 0 4px 20px rgba(26,46,90,0.12);
     }
 
-    /* ── HEADER ── */
     .header {
       padding: 18px 28px 14px 28px;
       display: flex;
@@ -706,7 +599,6 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
       margin-top: 7px;
     }
 
-    /* ── RECEIPT BANNER ── */
     .receipt-banner {
       display: flex;
       align-items: center;
@@ -752,7 +644,6 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
       margin-left: 2px;
     }
 
-    /* ── FORM INFO — white bg with border boxes (exact image match) ── */
     .form-info {
       display: flex;
       align-items: center;
@@ -792,7 +683,6 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
       font-weight: 500;
     }
 
-    /* ── LEGAL TEXT ── */
     .legal-text {
       padding: 6px 6px;
       font-size: 12px;
@@ -803,7 +693,6 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
       letter-spacing: 0.5px;
     }
 
-    /* ── MAIN DATA SECTION ── */
     .data-section {
       display: flex;
       margin: 16px 24px 0 24px;
@@ -865,7 +754,6 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
       flex: 1;
     }
 
-    /* ── CHEQUE NOTE ── */
     .cheque-note {
       text-align: center;
       padding: 5px 5px;
@@ -899,7 +787,6 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
       margin-left: -8px;
     }
 
-    /* ── AMOUNT BAR ── */
     .amount-bar {
       display: flex;
       align-items: stretch;
@@ -948,7 +835,6 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
       min-width: 175px;
     }
 
-    /* Laurel wreath ₹ circle — matches image exactly */
     .rupee-wreath {
       width: 48px;
       height: 48px;
@@ -988,7 +874,6 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
       font-weight: 400;
     }
 
-    /* ── NOTES ── */
     .notes-section {
       margin: 0 24px 16px 24px;
       border: 1.5px solid #d0d4e4;
@@ -1041,7 +926,6 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
       line-height: 1.55;
     }
 
-    /* ── FOOTER ── */
     .footer {
       border-top: 2.5px solid #1a2e5a;
       padding: 10px 28px;
@@ -1092,13 +976,10 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
       <div class="address">13 - A1, Cutchery Road, MAYILADUTURAI - 609 001</div>
       <div class="header-divider">
       <svg width="320" height="16" viewBox="0 0 320 16" xmlns="http://www.w3.org/2000/svg">
-        <!-- left line -->
         <line x1="0" y1="8" x2="145" y2="8" stroke="#1a2e5a" stroke-width="0.8"/>
-        <!-- 3 dots -->
         <circle cx="152" cy="8" r="2.5" fill="#1a2e5a"/>
         <circle cx="160" cy="8" r="2.5" fill="#1a2e5a"/>
         <circle cx="168" cy="8" r="2.5" fill="#1a2e5a"/>
-        <!-- right line -->
         <line x1="175" y1="8" x2="320" y2="8" stroke="#1a2e5a" stroke-width="0.8"/>
       </svg>
       </div>
@@ -1115,7 +996,7 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     </div>
   </div>
 
-  <!-- FORM INFO — white bordered boxes (exact match to image) -->
+  <!-- FORM INFO -->
   <div class="form-info">
     <div class="form-info-box">
       <div class="form-info-row">
@@ -1163,7 +1044,6 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
       <span class="data-key">Received From</span>
       <span class="data-val">{{full_name}}</span>
     </div>
-    
     ${
       !(isChargeTypeView || isChargeType)
         ? `
@@ -1240,35 +1120,26 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
         <div class="data-row">
           <div class="data-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
           <span class="data-key">Basic Amount</span>
-          <span class="data-val">
-          ${chargeData?.basic_amt ?? "0"}
-          </span>
+          <span class="data-val">${chargeData?.basic_amt ?? "0"}</span>
         </div>
         <div class="data-row">
           <div class="data-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
           <span class="data-key">CGST Amount</span>
-          <span class="data-val">
-          ${chargeData?.cgst_amt ?? "0"}
-          </span>
+          <span class="data-val">${chargeData?.cgst_amt ?? "0"}</span>
         </div>
         <div class="data-row">
           <div class="data-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
           <span class="data-key">SGST Amount</span>
-          <span class="data-val">
-        ${chargeData?.sgst_amt ?? "0"}
-          </span>
+          <span class="data-val">${chargeData?.sgst_amt ?? "0"}</span>
         </div>
         <div class="data-row">
           <div class="data-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
           <span class="data-key">IGST Amount</span>
-          <span class="data-val">
-          ${chargeData?.igst_amt ?? "0"}
-          </span>
+          <span class="data-val">${chargeData?.igst_amt ?? "0"}</span>
         </div>
-         
       `
         : isChargeType
-          ? ` <div class="data-row">
+          ? `<div class="data-row">
           <div class="data-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
           <span class="data-key">Charges</span>
           <span class="data-val">${sampleData?.charge_type || "-"}</span>
@@ -1295,26 +1166,20 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
       isChargeTypeView
         ? `
     <div class="data-row">
-      <div class="data-icon">
-        <i class="fa-regular fa-credit-card"></i>
-      </div>
+      <div class="data-icon"><i class="fa-regular fa-credit-card"></i></div>
       <span class="data-key">Other Payments</span>
       <span class="data-val">${chargeData?.total_amt ?? "0"}</span>
     </div>
     `
         : isChargeType
           ? `<div class="data-row">
-      <div class="data-icon">
-        <i class="fa-regular fa-credit-card"></i>
-      </div>
+      <div class="data-icon"><i class="fa-regular fa-credit-card"></i></div>
       <span class="data-key">Other Payments</span>
       <span class="data-val">${charges ?? "0"}</span>
     </div>`
           : `
     <div class="data-row">
-      <div class="data-icon">
-        <i class="fa-regular fa-credit-card"></i>
-      </div>
+      <div class="data-icon"><i class="fa-regular fa-credit-card"></i></div>
       <span class="data-key">Other Payments</span>
       <span class="data-val">{{charge_amount}}</span>
     </div>
@@ -1333,8 +1198,9 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
   </div>
 
 </div>
+
   <!-- CHEQUE NOTE -->
-   <div class="cheque-note">
+  <div class="cheque-note">
     <div class="cheque-note-inner">
       <span class="cheque-note-icon">
         <i class="fa-solid fa-lock" style="color: #1a2e5a;font-size: 15px; margin-bottom: 5px;"></i>
@@ -1348,9 +1214,8 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     <div class="amount-label">AMOUNT RECEIVED</div>
     <div class="amount-value">₹ {{amount_recived}} /-</div>
     <div class="amount-thanks">
-      <!-- Laurel wreath SVG around rupee symbol — exact to image -->
       <div class="rupee-wreath">
-      <img style="width:50px;height:50px;" src="${rupeeImg}"/>
+        <img style="width:50px;height:50px;" src="${rupeeImg}"/>
       </div>
       <div>
         <div class="thanks-text">Thank You!</div>
@@ -1465,9 +1330,6 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     const pdf = new jsPDF("p", "mm", "a4");
     pdf.addImage(imgData, "JPEG", 0, 0, imgWidth, imgHeight);
 
-    // const filename = `Collection_Receipt.pdf`;
-    // pdf.save(filename);
-
     const filename = collect
       ? `${receipt_no}.pdf`
       : sampleData?.incidental_charge_value
@@ -1495,29 +1357,17 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
       const formData = new FormData();
       formData.append("receipt_file", pdfBlob, filename);
       const response = await instance.post("/uploadReceipt", formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
+        headers: { "Content-Type": "multipart/form-data" },
       });
-      return {
-        success: true,
-        uploaded: true,
-        response: response.data,
-      };
+      return { success: true, uploaded: true, response: response.data };
     } else {
       if (option?.returnBlob) {
         const blob = pdf.output("blob");
         return { success: true, blob, filename };
       }
-
       pdf.save(filename);
-      return {
-        success: true,
-        downloaded: true,
-        filename,
-      };
+      return { success: true, downloaded: true, filename };
     }
-    // return { success: true, filename };
   } catch (error) {
     console.error("Error generating PDF:", error);
     return { success: false, error: error.message };
