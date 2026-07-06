@@ -181,7 +181,6 @@ const ReportForm = ({ modules }) => {
     : Array.isArray(getAllRemovedApplication?.data)
       ? getAllRemovedApplication.data
       : [];
-  console.log(getAllRemovedApplication, "getAllRemovedApplication=-=");
   const transferredList = Array.isArray(getTransferedApplications)
     ? getTransferedApplications
     : Array.isArray(getTransferedApplications?.data)
@@ -1370,12 +1369,13 @@ const ReportForm = ({ modules }) => {
       if (reportValue !== "Group List") {
         fields.push(
           <Grid item xs={12} key={"chit_id"}>
-            <InputComponent
-              label={"Chit ID"}
+            <DropDown
               isLabel
-              name="chit_id"
-              size="small"
-              value={formData.chit_id || ""}
+              label={"Chit Id"}
+              isSearch
+              data={getallChits}
+              name={"chit_id"}
+              value={filteredChitIds || formData.chit_id}
               onChange={handleInputChange}
             />
           </Grid>,
@@ -1409,6 +1409,45 @@ const ReportForm = ({ modules }) => {
           </>,
         );
       }
+      // if (reportValue === "Groupwise subscribers payments summary") {
+      //   fields.push(
+      //     <>
+      //       <Grid item xs={12} key={"group_status"}>
+      //         <DropDown
+      //           isLabel
+      //           isSearch
+      //           label={"Group Status"}
+      //           name={"group_status"}
+      //           value={formData.group_status || ""}
+      //           data={groupStatusList}
+      //           onChange={handleInputChange}
+      //         />
+      //       </Grid>
+      //       <Grid item xs={12} key={"ticket_status"}>
+      //         <DropDown
+      //           isLabel
+      //           isSearch
+      //           label={"Ticket Status"}
+      //           name={"ticket_status"}
+      //           value={formData.ticket_status || ""}
+      //           data={ticketStatusList}
+      //           onChange={handleInputChange}
+      //         />
+      //       </Grid>
+      //       <Grid item xs={12} key={"branch"}>
+      //         <DropDown
+      //           isLabel
+      //           isSearch
+      //           label={"Branch"}
+      //           name={"branch"}
+      //           value={formData.branch || ""}
+      //           data={branchList}
+      //           onChange={handleInputChange}
+      //         />
+      //       </Grid>
+      //     </>,
+      //   );
+      // }
       if (reportValue === "Groupwise subscribers Receipts summary") {
         fields.push(
           <>
@@ -1581,22 +1620,24 @@ const ReportForm = ({ modules }) => {
         fields.push(
           <>
             <Grid item xs={12} key={"chit_id"}>
-              <InputComponent
-                label={"Chit ID"}
+              <DropDown
                 isLabel
-                name="chit_id"
-                size={"small"}
-                value={formData.chit_id || ""}
+                label={"Chit Id"}
+                isSearch
+                data={getallChits}
+                name={"chit_id"}
+                value={filteredChitIds || formData.chit_id}
                 onChange={handleInputChange}
               />
             </Grid>
-            <Grid item xs={12} key={"ticket_no"}>
-              <InputComponent
-                label={"Ticket Number"}
+            <Grid item xs={12} key="lot_no">
+              <DropDown
+                isSearch
                 isLabel
-                name="ticket_no"
-                size={"small"}
-                value={formData.ticket_no || ""}
+                label={"Lot No"}
+                data={sortedData}
+                name={"lot_no"}
+                value={formData.lot_no || ""}
                 onChange={handleInputChange}
               />
             </Grid>
@@ -1675,22 +1716,24 @@ const ReportForm = ({ modules }) => {
         fields.push(
           <>
             <Grid item xs={12} key={"chit_id"}>
-              <InputComponent
-                label={"Chit ID"}
+              <DropDown
                 isLabel
-                name="chit_id"
-                size={"small"}
-                value={formData.chit_id || ""}
+                label={"Chit Id"}
+                isSearch
+                data={getallChits}
+                name={"chit_id"}
+                value={filteredChitIds || formData.chit_id}
                 onChange={handleInputChange}
               />
             </Grid>
-            <Grid item xs={12} key={"ticket_no"}>
-              <InputComponent
-                label={"Ticket Number"}
+            <Grid item xs={12} key="lot_no">
+              <DropDown
+                isSearch
                 isLabel
-                name="ticket_no"
-                size={"small"}
-                value={formData.ticket_no || ""}
+                label={"Lot No"}
+                data={sortedData}
+                name={"lot_no"}
+                value={formData.lot_no || ""}
                 onChange={handleInputChange}
               />
             </Grid>
@@ -1752,20 +1795,20 @@ const ReportForm = ({ modules }) => {
       );
     }
 
-    if (REPORTS_DATA.unAdjustedFields.includes(reportValue)) {
-      fields.push(
-        <Grid item xs={12} key="un_adjusted">
-          <DropDown
-            isLabel
-            label="Show Unadjusted(Yes/No)"
-            name="un_adjusted"
-            data={local.dropdown}
-            value={formData.un_adjusted || ""}
-            onChange={handleInputChange}
-          />
-        </Grid>,
-      );
-    }
+    // if (REPORTS_DATA.unAdjustedFields.includes(reportValue)) {
+    //   fields.push(
+    //     <Grid item xs={12} key="un_adjusted">
+    //       <DropDown
+    //         isLabel
+    //         label="Show Unadjusted(Yes/No)"
+    //         name="un_adjusted"
+    //         data={local.dropdown}
+    //         value={formData.un_adjusted || ""}
+    //         onChange={handleInputChange}
+    //       />
+    //     </Grid>,
+    //   );
+    // }
     if (reportValue === "Daily report") {
       fields.push(
         <Grid item xs={12} key="mode_of_pay">
@@ -1880,9 +1923,10 @@ const ReportForm = ({ modules }) => {
               setPreviewHtml("");
               setShowPreview(false);
             }}
-            fullWidth
             maxWidth="xl"
-            PaperProps={{ sx: { overflow: "hidden", height: "95vh" } }}
+            PaperProps={{
+              sx: { overflow: "hidden", height: "90vh", width: "80vw" },
+            }}
           >
             <Box
               sx={{
@@ -1920,7 +1964,6 @@ const ReportForm = ({ modules }) => {
                 flexDirection: "column",
               }}
             >
-              {/* ✅ எல்லாமே src — PDF toolbar வரும் */}
               <iframe
                 src={previewBlobUrl}
                 width="100%"

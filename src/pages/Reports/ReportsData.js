@@ -104,6 +104,7 @@ export const REPORTS_DATA = {
         { id: 2, name: "Collection due details" },
         { id: 3, name: "Collection paid details" },
         { id: 4, name: "Daily report" },
+        { id: 5, name: "Daybook Report" },
       ],
     },
     {
@@ -280,6 +281,7 @@ export const API_CONFIG = {
       "Collection due details": "/reports/receipt/collection-due",
       "Collection paid details": "/reports/receipt/collection-paid",
       "Daily report": "/reports/receipt/daily",
+      "Daybook Report": "/reports/receipt/day-book",
     },
     Banking: {
       "Banking Dashboard": "/reports/banking/dashboard",
