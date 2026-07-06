@@ -538,6 +538,7 @@ const removalCreation = [
     id: 5,
     head: "removal_date",
     transform: (e) => {
+      if (!e) return "-"
       return moment(e).format("DD-MM-YYYY");
     },
   },

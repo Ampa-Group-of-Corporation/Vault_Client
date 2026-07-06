@@ -35,7 +35,6 @@ const TransforForm = ({
 
   const getButtonText = () => {
     const isDevRole = [
-      "emp_id",
       "Associates-Development",
       "Assistant Manager-Development",
       "General Manager-Development",
@@ -113,6 +112,16 @@ const TransforForm = ({
               onChange={onChange}
               error={errors.full_name}
               validationMessage={"Full Name is Required *"}
+            />
+          </Grid>
+           <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+            <InputComponent
+              label={"Branch"}
+              isLabel
+              size={"small"}
+              name={"branch"}
+              value={values?.branch || selectedData?.branch}
+              disabled
             />
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>

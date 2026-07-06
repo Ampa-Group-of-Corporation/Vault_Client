@@ -26,10 +26,20 @@ const SuitRemovalForm = ({
   onFinalApprove,
   bankDetails,
   update,
+  penalty,
+  updatePenalty,
+  onChangePenalty,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isPay, setIsPay] = useState(false);
   const containerRef = useRef();
+
+  const PaymentTeam = [
+    "Senior Manager-Payment",
+    "General Manager-Payment",
+    "Assistant Manager-Payment",
+    "Associates-Payment",
+  ].includes(role);
 
   const handlePreview = () => {
     setIsOpen(true);
@@ -38,8 +48,10 @@ const SuitRemovalForm = ({
     setIsPay(true);
   };
   const handleOnSubmit = () => {
-    if (role === "Senior Manager-Development") {
-      onFinalApprove(values?.removal_date);
+    if (PaymentTeam && selectedData?.removal_final_approval) {
+      updatePenalty();
+    } else if (role === "Senior Manager-Development") {
+      onFinalApprove();
     } else {
       onSubmit();
     }
@@ -54,7 +66,10 @@ const SuitRemovalForm = ({
   const closeModal = () => {
     setIsOpen(false);
   };
+  
   const getButtonText = () => {
+    if (PaymentTeam && selectedData?.chit_id && !selectedData?.trans_id)
+      return "Update";
     if (LocalDatabase.development.includes(role) && !selectedData?.chit_id)
       return "Submit";
     if (
@@ -76,14 +91,6 @@ const SuitRemovalForm = ({
   const filteredRemovalData = removalData?.filter(
     (item) => removeId(item.name) !== "MFC-00",
   );
-
-  const PaymentTeam = [
-    "Senior Manager-Payment",
-    "General Manager-Payment",
-    "Assistant Manager-Payment",
-    "Associates-Payment",
-  ].includes(role);
-
   return (
     <>
       <Box
@@ -166,6 +173,17 @@ const SuitRemovalForm = ({
           </Grid>
           <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
             <InputComponent
+              label={"Branch"}
+              isLabel
+              size={"small"}
+              name={"branch"}
+              value={values.branch || selectedData?.branch}
+              number
+              disabled
+            />
+          </Grid>
+          <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+            <InputComponent
               label={"Applicant Id"}
               isLabel
               size={"small"}
@@ -208,9 +226,9 @@ const SuitRemovalForm = ({
               disabled
             />
           </Grid>
-          <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+          <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
             <Grid container spacing={2}>
-              <Grid item xl={3.5} lg={3.5} md={3.5} sm={3.5} xs={3.5}>
+              <Grid item xl={4} lg={4} md={4} sm={4} xs={4}>
                 <InputComponent
                   size={"small"}
                   label={"Duration"}
@@ -219,7 +237,7 @@ const SuitRemovalForm = ({
                   value={values.duration || selectedData?.duration}
                 />
               </Grid>
-              <Grid item xl={3.5} lg={3.5} md={3.5} sm={3.5} xs={3.5}>
+              <Grid item xl={4} lg={4} md={4} sm={4} xs={4}>
                 <InputComponent
                   size={"small"}
                   label={"Ins No"}
@@ -233,7 +251,7 @@ const SuitRemovalForm = ({
                   disabled
                 />
               </Grid>
-              <Grid item xl={4.9} lg={4.9} md={4.9} sm={4.9} xs={4.9}>
+              <Grid item xl={4} lg={4} md={4} sm={4} xs={4}>
                 <InputComponent
                   size={"small"}
                   label={"Remaining Duration"}
@@ -254,12 +272,21 @@ const SuitRemovalForm = ({
               <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
                 <InputComponent
                   size={"small"}
+                  label={"Penalty Percent"}
+                  isLabel
+                  name={"penalty_percent"}
+                  value={penalty.penalty_percent}
+                  percent
+                  onChange={onChangePenalty}
+                />
+              </Grid>
+              <Grid item xl={6} lg={6} md={6} sm={6} xs={6}>
+                <InputComponent
+                  size={"small"}
                   label={"Penalty Amount"}
                   isLabel
                   name={"penalty_amount"}
-                  value={
-                    values.penalty_amount || selectedData?.penalty_amount || 0
-                  }
+                  value={penalty.penalty_amount}
                   disabled
                 />
               </Grid>
@@ -269,7 +296,7 @@ const SuitRemovalForm = ({
                   label={"GST Penalty Amount"}
                   isLabel
                   name={"gst_penalty"}
-                  value={values.gst_penalty || selectedData?.gst_penalty || 0}
+                  value={penalty.gst_penalty}
                   disabled
                 />
               </Grid>
@@ -279,9 +306,7 @@ const SuitRemovalForm = ({
                   label={"Penalty Charges"}
                   isLabel
                   name={"penalty_charges"}
-                  value={
-                    values.penalty_charges || selectedData?.penalty_charges || 0
-                  }
+                  value={penalty.penalty_charges}
                   disabled
                 />
               </Grid>
@@ -291,11 +316,7 @@ const SuitRemovalForm = ({
                   label={"Settlement Amount"}
                   isLabel
                   name={"final_amount_to_pay"}
-                  value={
-                    values.final_amount_to_pay ||
-                    selectedData?.final_amount_to_pay ||
-                    0
-                  }
+                  value={penalty.final_amount_to_pay}
                   disabled
                 />
               </Grid>

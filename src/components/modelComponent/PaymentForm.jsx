@@ -155,7 +155,6 @@ const PaymentForm = ({
                           isLabel
                           label={"Cheque/Trans Bank Name"}
                           data={defaultBankName}
-                          size={"small"}
                           name="cheque_bank_name"
                           value={entry.cheque_bank_name}
                           onChange={(e) =>

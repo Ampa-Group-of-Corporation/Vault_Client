@@ -235,7 +235,7 @@ const SuitRemoval = () => {
     }
   };
 
-  const handleFinalRemoval = async (data = "") => {
+  const handleFinalRemoval = async () => {
     if (role !== "Senior Manager-Development") {
       Swal.fire({
         title: "Warning",

@@ -148,12 +148,12 @@ export default function Paid() {
     branch?.toLowerCase(),
   );
 
-  useEffect(() => {
-    setFilterState((prev) => ({
-      ...prev,
-      branchFilter: headOffice ? "" : branch,
-    }));
-  }, [branch, headOffice]);
+  // useEffect(() => {
+  //   setFilterState((prev) => ({
+  //     ...prev,
+  //     branchFilter: headOffice ? "" : branch,
+  //   }));
+  // }, [branch, headOffice]);
 
   useEffect(() => {
     if (!application) {
@@ -173,20 +173,19 @@ export default function Paid() {
     }
   }, [dispatch, getGroup]);
 
-      useEffect(() => {
-      const resourceMapping = {
-        3: ["getAllPaymentCharges"],
-        4: ["getAllChequePayments"],
-        5: ["getAllIndividualCharges"],
-      };
-  
-      if (resourceMapping[selected]) {
-        resourceMapping[selected].forEach((resourceType) => {
-          dispatch(fetchDynamicResource({ resourceType }));
-        });
-      }
-    }, [selected, dispatch]);
+  useEffect(() => {
+    const resourceMapping = {
+      3: ["getAllPaymentCharges"],
+      4: ["getAllChequePayments"],
+      5: ["getAllIndividualCharges"],
+    };
 
+    if (resourceMapping[selected]) {
+      resourceMapping[selected].forEach((resourceType) => {
+        dispatch(fetchDynamicResource({ resourceType }));
+      });
+    }
+  }, [selected, dispatch]);
 
   const branchList = getBrancheList?.branches?.map((item, index) => ({
     id: index + 1,
@@ -667,6 +666,13 @@ export default function Paid() {
           return e.length > 0 ? e[e.length - 1] : "";
         }
         return e || "";
+      },
+    },
+    {
+      id: 3,
+      head: "branch",
+      transform: (e) => {
+        return e ? e : "-";
       },
     },
     { id: 3, head: "chit_id" },

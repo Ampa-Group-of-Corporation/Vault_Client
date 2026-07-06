@@ -17,6 +17,7 @@ export function useTransferForm({
   const initialtransferDetails = {
     chit_id: "",
     full_name: "",
+    branch:"",
     lot_no: "",
     applicant_id: "",
     amount: "",
@@ -188,6 +189,7 @@ export function useTransferForm({
           full_name: user_name,
           applicant_id: filteredApplication?.applicant_id,
           lot_no: filteredApplication?.lot_no,
+          branch:filteredApplication?.branch,
           amount: chitAmount,
           duration:originalDuration,
           received_amount: totalCollectedAmount,
@@ -204,6 +206,7 @@ export function useTransferForm({
           applicant_id: "",
           lot_no: "",
           amount: "",
+          branch:"",
           duration: "",
           received_amount: "",
           remaining_amount: "",

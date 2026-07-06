@@ -141,12 +141,12 @@ export default function Dues() {
     branch?.toLowerCase(),
   );
 
-  useEffect(() => {
-    setFilterState((prev) => ({
-      ...prev,
-      branchFilter: headOffice ? "" : branch,
-    }));
-  }, [branch, headOffice]);
+  // useEffect(() => {
+  //   setFilterState((prev) => ({
+  //     ...prev,
+  //     branchFilter: headOffice ? "" : branch,
+  //   }));
+  // }, [branch, headOffice]);
 
   const handleSearch = (e) => {
     const searchValue = e.target.value;
@@ -320,26 +320,26 @@ export default function Dues() {
     }
   }, [dispatch, getBrancheList]);
 
-    useEffect(() => {
-      const resourceMapping = {
-        3: ["getAllPaymentCharges"],
-        4: ["getAllChequePayments"],
-        5: ["getAllIndividualCharges"],
-        6: ["getAllCombinecheque"]
-      };
-  
-      if (resourceMapping[selected]) {
-        resourceMapping[selected].forEach((resourceType) => {
-          dispatch(fetchDynamicResource({ resourceType }));
-        });
-      }
-    }, [selected, dispatch]);
-
   useEffect(() => {
     if (!getAllBranch) {
       dispatch(fetchDynamicResource({ resourceType: "getAllBranches" }));
     }
   }, [dispatch, getAllBranch]);
+
+  useEffect(() => {
+    const resourceMapping = {
+      3: ["getAllPaymentCharges"],
+      4: ["getAllChequePayments"],
+      5: ["getAllIndividualCharges"],
+      6: ["getAllCombinecheque"],
+    };
+
+    if (resourceMapping[selected]) {
+      resourceMapping[selected].forEach((resourceType) => {
+        dispatch(fetchDynamicResource({ resourceType }));
+      });
+    }
+  }, [selected, dispatch]);
 
   const branchList = getBrancheList?.branches?.map((item, index) => ({
     id: index + 1,
@@ -474,6 +474,13 @@ export default function Dues() {
   const app_brs_head = [
     ...latestListHead,
     { id: 2, head: "receipt_no" },
+    {
+      id: 3,
+      head: "branch",
+      transform: (e) => {
+        return e ? e : "-";
+      },
+    },
     { id: 3, head: "chit_id" },
     { id: 4, head: "lot_no" },
     { id: 5, head: "full_name", change: () => "Member Name" },
