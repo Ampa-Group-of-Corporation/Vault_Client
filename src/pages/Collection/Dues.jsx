@@ -315,36 +315,25 @@ export default function Dues() {
   }, [dispatch, application]);
 
   useEffect(() => {
-    if (!getAllCombineCheque) {
-      dispatch(fetchDynamicResource({ resourceType: "getAllCombinecheque" }));
-    }
-  }, [dispatch, getAllCombineCheque]);
-
-  useEffect(() => {
     if (!getBrancheList) {
       dispatch(fetchDynamicResource({ resourceType: "getAllBranches" }));
     }
   }, [dispatch, getBrancheList]);
 
-  useEffect(() => {
-    if (!paymentCharges) {
-      dispatch(fetchDynamicResource({ resourceType: "getAllPaymentCharges" }));
-    }
-  }, [dispatch, paymentCharges]);
-
-  useEffect(() => {
-    if (!individualCharge) {
-      dispatch(
-        fetchDynamicResource({ resourceType: "getAllIndividualCharges" }),
-      );
-    }
-  }, [dispatch, individualCharge]);
-
-  useEffect(() => {
-    if (!getAllCheques) {
-      dispatch(fetchDynamicResource({ resourceType: "getAllChequePayments" }));
-    }
-  }, [dispatch, getAllCheques]);
+    useEffect(() => {
+      const resourceMapping = {
+        3: ["getAllPaymentCharges"],
+        4: ["getAllChequePayments"],
+        5: ["getAllIndividualCharges"],
+        6: ["getAllCombinecheque"]
+      };
+  
+      if (resourceMapping[selected]) {
+        resourceMapping[selected].forEach((resourceType) => {
+          dispatch(fetchDynamicResource({ resourceType }));
+        });
+      }
+    }, [selected, dispatch]);
 
   useEffect(() => {
     if (!getAllBranch) {

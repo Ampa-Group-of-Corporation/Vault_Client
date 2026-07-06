@@ -168,30 +168,25 @@ export default function Paid() {
   }, [dispatch, getBrancheList]);
 
   useEffect(() => {
-    if (!paymentCharges) {
-      dispatch(fetchDynamicResource({ resourceType: "getAllPaymentCharges" }));
-    }
-  }, [dispatch, paymentCharges]);
-
-  useEffect(() => {
-    if (!individualCharge) {
-      dispatch(
-        fetchDynamicResource({ resourceType: "getAllIndividualCharges" }),
-      );
-    }
-  }, [dispatch, individualCharge]);
-
-  useEffect(() => {
-    if (!getAllCheques) {
-      dispatch(fetchDynamicResource({ resourceType: "getAllChequePayments" }));
-    }
-  }, [dispatch, getAllCheques]);
-
-  useEffect(() => {
     if (!getGroup) {
       dispatch(fetchDynamicResource({ resourceType: "getGroups" }));
     }
   }, [dispatch, getGroup]);
+
+      useEffect(() => {
+      const resourceMapping = {
+        3: ["getAllPaymentCharges"],
+        4: ["getAllChequePayments"],
+        5: ["getAllIndividualCharges"],
+      };
+  
+      if (resourceMapping[selected]) {
+        resourceMapping[selected].forEach((resourceType) => {
+          dispatch(fetchDynamicResource({ resourceType }));
+        });
+      }
+    }, [selected, dispatch]);
+
 
   const branchList = getBrancheList?.branches?.map((item, index) => ({
     id: index + 1,
