@@ -169,27 +169,44 @@ export const generateCollectionPaidExcel = async (rows, formData) => {
         ),
         amount: amount,
         ins_status: formatText(row.ins_approval_status),
-        cheque_no:
-          !isPartial &&
-          (row.mode_of_payment === "Cheque" || row.mode_of_payment === "NEFT")
+        cheque_no: isPartial
+          ? payment.mode_of_payment === "Cheque" ||
+            payment.mode_of_payment === "NEFT"
+            ? payment.payment_type?.["cheque-trans_no"] || "-"
+            : "-"
+          : row.mode_of_payment === "Cheque" || row.mode_of_payment === "NEFT"
             ? row.payment_type?.["cheque-trans_no"] || "-"
             : "-",
-        cheque_date:
-          !isPartial &&
-          (row.mode_of_payment === "Cheque" || row.mode_of_payment === "NEFT")
+
+        cheque_date: isPartial
+          ? payment.mode_of_payment === "Cheque" ||
+            payment.mode_of_payment === "NEFT"
+            ? formatDate(payment.payment_type?.["cheque-trans_date"])
+            : "-"
+          : row.mode_of_payment === "Cheque" || row.mode_of_payment === "NEFT"
             ? formatDate(row.payment_type?.["cheque-trans_date"])
             : "-",
-        cheque_status:
-          !isPartial && row.mode_of_payment === "Cheque"
+
+        cheque_status: isPartial
+          ? payment.mode_of_payment === "Cheque" ||
+            payment.mode_of_payment === "NEFT"
+            ? payment.payment_type?.cheque_status || "-"
+            : "-"
+          : row.mode_of_payment === "Cheque" || row.mode_of_payment === "NEFT"
             ? row.payment_type?.cheque_status || "-"
             : "-",
-        cheque_bank: !isPartial
-          ? row.mode_of_payment === "Cheque"
+
+        cheque_bank: isPartial
+          ? payment.mode_of_payment === "Cheque"
+            ? payment.payment_type?.source_bank || "-"
+            : payment.mode_of_payment === "NEFT"
+              ? payment.payment_type?.deposit_bank || "-"
+              : "-"
+          : row.mode_of_payment === "Cheque"
             ? row.payment_type?.source_bank || "-"
             : row.mode_of_payment === "NEFT"
               ? row.payment_type?.deposit_bank || "-"
-              : "-"
-          : "-",
+              : "-",
         winner_status:
           row.applicantDetial?.is_auction_winner === true
             ? "Prized"

@@ -1,7 +1,7 @@
 import logoImage from "../../components/assets/Images/xlsLogo.png";
 
 export const generateCollectionPaidTemplate = (rows, formData) => {
-  const logoUrl = logoImage; 
+  const logoUrl = logoImage;
   const { fromDate = "-", toDate = "-" } = formData;
 
   const text = (value) =>
@@ -36,7 +36,7 @@ export const generateCollectionPaidTemplate = (rows, formData) => {
 
     return sum + Number(row.ins_due || 0) + Number(row.excess_amount || 0);
   }, 0);
-  
+
   const formatText = (value) =>
     value
       ? value.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
@@ -126,43 +126,64 @@ export const generateCollectionPaidTemplate = (rows, formData) => {
             ${text(formatText(row.ins_approval_status))}
           </td>
 
-          <td class="center">
+         <td class="center">
             ${
-              !payment &&
-              (row.mode_of_payment === "Cheque" ||
-                row.mode_of_payment === "NEFT")
-                ? text(row.payment_type?.["cheque-trans_no"])
-                : "-"
+              payment
+                ? payment.mode_of_payment === "Cheque" ||
+                  payment.mode_of_payment === "NEFT"
+                  ? text(payment.payment_type?.["cheque-trans_no"])
+                  : "-"
+                : row.mode_of_payment === "Cheque" ||
+                    row.mode_of_payment === "NEFT"
+                  ? text(row.payment_type?.["cheque-trans_no"])
+                  : "-"
             }
           </td>
 
           <td class="center">
             ${
-              !payment &&
-              (row.mode_of_payment === "Cheque" ||
-                row.mode_of_payment === "NEFT")
-                ? text(formatDate(row.payment_type?.["cheque-trans_date"]))
-                : "-"
+              payment
+                ? payment.mode_of_payment === "Cheque" ||
+                  payment.mode_of_payment === "NEFT"
+                  ? text(
+                      formatDate(payment.payment_type?.["cheque-trans_date"]),
+                    )
+                  : "-"
+                : row.mode_of_payment === "Cheque" ||
+                    row.mode_of_payment === "NEFT"
+                  ? text(formatDate(row.payment_type?.["cheque-trans_date"]))
+                  : "-"
             }
           </td>
 
           <td class="center">
             ${
-              !payment && row.mode_of_payment === "Cheque"
-                ? text(row.payment_type?.cheque_status)
-                : "-"
+              payment
+                ? payment.mode_of_payment === "Cheque"
+                  ? text(payment.payment_type?.cheque_status)
+                  : payment.mode_of_payment === "NEFT"
+                    ? text(payment.payment_type?.cheque_status)
+                    : "-"
+                : row.mode_of_payment === "Cheque"
+                  ? text(row.payment_type?.cheque_status)
+                  : row.mode_of_payment === "NEFT"
+                    ? text(row.payment_type?.cheque_status)
+                    : "-"
             }
           </td>
-
           <td class="left">
             ${
-              !payment
-                ? row.mode_of_payment === "Cheque"
+              payment
+                ? payment.mode_of_payment === "Cheque"
+                  ? text(payment.payment_type?.source_bank)
+                  : payment.mode_of_payment === "NEFT"
+                    ? text(payment.payment_type?.deposit_bank)
+                    : "-"
+                : row.mode_of_payment === "Cheque"
                   ? text(row.payment_type?.source_bank)
                   : row.mode_of_payment === "NEFT"
                     ? text(row.payment_type?.deposit_bank)
                     : "-"
-                : "-"
             }
           </td>
           
