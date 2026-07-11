@@ -1,21 +1,46 @@
 import logoImage from "../../components/assets/Images/xlsLogo.png";
 
-export const generateCollectionDueTemplate = (data = {}, formData = {}) => {
-  const { date = "-", branchName = "-", rows = [], logoUrl } = data;
+export const generateCollectionDueTemplate = (rows, formData) => {
   const { fromDate = "-", toDate = "-" } = formData;
 
-  const resolvedLogoUrl = logoUrl || logoImage;
+  const resolvedLogoUrl = logoImage;
 
   const fmt = (n) =>
     Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 0 });
 
-  const totalDue = rows.reduce((s, r) => s + Number(r.due || 0), 0);
-  const totalNetDue = rows.reduce((s, r) => s + Number(r.net_due || 0), 0);
-  const totalExcess = rows.reduce((s, r) => s + Number(r.excess || 0), 0);
+  const totalInsDue = rows.reduce((sum, r) => sum + Number(r.ins_due || 0), 0);
+
+  const totalExcess = rows.reduce((sum, r) => sum + Number(r.excess || 0), 0);
+
   const totalUnapproved = rows.reduce(
-    (s, r) => s + Number(r.unapproved || 0),
+    (sum, r) => sum + Number(r.unapproved || 0),
     0,
   );
+
+  const formatDate = (date) => {
+    if (!date) return "-";
+
+    const d = new Date(date);
+    if (isNaN(d.getTime())) return "-";
+
+    const day = String(d.getDate()).padStart(2, "0");
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const year = d.getFullYear();
+
+    return `${day}-${month}-${year}`;
+  };
+
+  const getRowAmount = (row) => {
+    if (Array.isArray(row.partial_payment) && row.partial_payment.length > 0) {
+      return row.partial_payment.reduce(
+        (sum, p) =>
+          sum + Number(p.amount_paid || 0) + Number(p.excess_amount || 0),
+        0,
+      );
+    }
+
+    return Number(row.ins_due || 0) + Number(row.excess_amount || 0);
+  };
 
   const tableRows = rows
     .map(
@@ -24,17 +49,23 @@ export const generateCollectionDueTemplate = (data = {}, formData = {}) => {
         <td class="center">${i + 1}</td>
         <td class="left">${row.branch || "-"}</td>
         <td class="left">${row.chit_id || "-"}</td>
-        <td class="center">${row.tkt_no || "-"}</td>
-        <td class="left">${row.member_name || "-"}</td>
-        <td class="center">${row.no_of_ins || "-"}</td>
-        <td class="right">${row.due ? "" + fmt(row.due) : "-"}</td>
-        <td class="right">${row.net_due ? "" + fmt(row.net_due) : "-"}</td>
-        <td class="right">${row.excess ? "" + fmt(row.excess) : "-"}</td>
-        <td class="right">${row.unapproved ? "" + fmt(row.unapproved) : "-"}</td>
-        <td class="center">${row.due_date || "-"}</td>
-        <td class="left">${row.executive || "-"}</td>
-        <td class="center">${row.winner || "-"}</td>
-        <td class="center">${row.status || "-"}</td>
+        <td class="center">${row.lot_no || "-"}</td>
+        <td class="left">${row.full_name || "-"}</td>
+        <td class="center">${row.ins_no || "0"}</td>
+        <td class="right">${getRowAmount(row) ? fmt(getRowAmount(row)) : "0"}</td>
+        <td class="right">${row.excess_amount ? "" + fmt(row.excess_amount) : "0"}</td>
+        <td class="center">${row.ins_approval_status || "-"}</td>
+        <td class="center">${formatDate(row.ins_due_date) || "-"}</td>
+        <td class="left">${row.applicantDetial?.employee_name || "-"}</td>
+        <td class="center">
+          ${
+            row.applicantDetial?.is_auction_winner === true
+              ? "Prized"
+              : row.applicantDetial?.is_auction_winner === false
+                ? "Non Prized"
+                : "-"
+          }
+        </td>
       </tr>`,
     )
     .join("");
@@ -54,9 +85,11 @@ export const generateCollectionDueTemplate = (data = {}, formData = {}) => {
       line-height: 1.4;
     }
 
+    /* FIX: no min-height here — page sizes to actual content for the
+       html2canvas capture path. Full A4 height only applies when the
+       browser's real print dialog is used (see @media print below). */
     .page {
       width: 297mm;
-      min-height: 210mm;
       margin: 0 auto;
       padding: 14mm 16mm;
       background: #ffffff;
@@ -159,7 +192,9 @@ export const generateCollectionDueTemplate = (data = {}, formData = {}) => {
 
     @media print {
       body { background: #ffffff; }
-      .page { padding: 10mm; }
+      .page {
+        padding: 10mm;
+      }
       @page { size: A4 landscape; margin: 8mm; }
       * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
@@ -186,31 +221,26 @@ export const generateCollectionDueTemplate = (data = {}, formData = {}) => {
   <table>
     <thead>
       <tr>
-        <th style="width:3%">#</th>
-        <th style="width:10%">Branch</th>
-        <th style="width:9%">Chit ID</th>
-        <th style="width:4%">Tkt</th>
-        <th style="width:12%">Member</th>
-        <th style="width:4%">Ins</th>
-        <th style="width:7%">Due</th>
-        <th style="width:7%">Net Due</th>
-        <th style="width:7%">Excess</th>
-        <th style="width:7%">Unappr</th>
-        <th style="width:7%">Due Date</th>
-        <th style="width:8%">Executive</th>
-        <th style="width:8%">Winner</th>
-        <th style="width:7%">Status</th>
+        <th style="width:6%">#</th>
+        <th style="width:13%">Branch</th>
+        <th style="width:15%">Chit ID</th>
+        <th style="width:10%">Lot No</th>
+        <th style="width:17%">Full Name</th>
+        <th style="width:10%">No of Ins.Due</th>
+        <th style="width:12%">Net Due</th>
+        <th style="width:8%">Excess</th>
+        <th style="width:10%">Approval Status</th>
+        <th style="width:10%">Due Date</th>
+        <th style="width:15%">Executive</th>
+        <th style="width:9%">Winner</th>
       </tr>
     </thead>
     <tbody>${tableRows}</tbody>
     <tfoot>
       <tr>
         <td colspan="6" class="right">Total</td>
-        <td class="right">${fmt(totalDue)}</td>
-        <td class="right">${fmt(totalNetDue)}</td>
-        <td class="right">${fmt(totalExcess)}</td>
-        <td class="right">${fmt(totalUnapproved)}</td>
-        <td colspan="4"></td>
+        <td class="right">${fmt(totalInsDue)}</td>
+        <td colspan="5"></td>
       </tr>
     </tfoot>
   </table>

@@ -1,8 +1,7 @@
 import logoImage from "../../components/assets/Images/xlsLogo.png";
 
-export const generateCollectionPaid = (data = {}, formData = {}) => {
-  const { rows = [] } = data;
-  const logoUrl = data.logoUrl || logoImage; // handles null AND undefined
+export const generateCollectionPaidTemplate = (rows, formData) => {
+  const logoUrl = logoImage; 
   const { fromDate = "-", toDate = "-" } = formData;
 
   const text = (value) =>
@@ -23,44 +22,170 @@ export const generateCollectionPaid = (data = {}, formData = {}) => {
 
   const money = (n) => (Number(n || 0) ? "" + fmt(n) : "-");
 
-  const totalAmount = rows.reduce(
-    (sum, row) => sum + Number(row.amount || 0),
-    0,
-  );
+  const totalAmount = rows.reduce((sum, row) => {
+    if (Array.isArray(row.partial_payment) && row.partial_payment.length > 0) {
+      return (
+        sum +
+        row.partial_payment.reduce(
+          (s, p) =>
+            s + Number(p.amount_paid || 0) + Number(p.excess_amount || 0),
+          0,
+        )
+      );
+    }
 
-  const tableRows = rows
-    .map((row, i) => {
-      const isRealized =
-        typeof row.ch_status === "string" &&
-        row.ch_status.toLowerCase() === "realized";
+    return sum + Number(row.ins_due || 0) + Number(row.excess_amount || 0);
+  }, 0);
+  
+  const formatText = (value) =>
+    value
+      ? value.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
+      : "-";
 
-      return [
-        "<tr>",
-        '<td class="center">' + (i + 1) + "</td>",
-        '<td class="center">' + text(row.rec_no) + "</td>",
-        '<td class="left">' + text(row.branch) + "</td>",
-        '<td class="center">' + text(row.transaction_date) + "</td>",
-        '<td class="center">' + text(row.performed_date) + "</td>",
-        '<td class="left">' + text(row.chit_id) + "</td>",
-        '<td class="center">' + text(row.tkt_no) + "</td>",
-        '<td class="left">' + text(row.member_name) + "</td>",
-        '<td class="center">' + text(row.mode_of_pay) + "</td>",
-        '<td class="left">' + text(row.amount_paid_for) + "</td>",
-        '<td class="right">' + money(row.amount) + "</td>",
-        '<td class="center">' + text(row.ins_paid_status) + "</td>",
-        '<td class="center">' + text(row.cheque_no) + "</td>",
-        '<td class="center">' + text(row.cheque_date) + "</td>",
-        '<td class="left">' + text(row.cheque_bank) + "</td>",
-        '<td class="center">' + text(row.winner_status) + "</td>",
-        '<td class="left">' + text(row.created_by) + "</td>",
-        '<td class="left">' + text(row.comments) + "</td>",
-        '<td class="center">' +
-          (isRealized
-            ? '<span class="realized-text">Realized</span>'
-            : text(row.ch_status)) +
-          "</td>",
-        "</tr>",
-      ].join("");
+  const formatDate = (date) => {
+    if (!date) return "-";
+
+    const d = new Date(date);
+    if (isNaN(d.getTime())) return "-";
+
+    const day = String(d.getDate()).padStart(2, "0");
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const year = d.getFullYear();
+
+    return `${day}-${month}-${year}`;
+  };
+
+  const sortedRows = [...rows].sort((a, b) => {
+    return new Date(a.ins_paid_date) - new Date(b.ins_paid_date);
+  });
+
+  const tableRows = sortedRows
+    .flatMap((row, i) => {
+      const paymentRows =
+        Array.isArray(row.partial_payment) && row.partial_payment.length > 0
+          ? [...row.partial_payment].sort(
+              (a, b) => new Date(a.ins_paid_date) - new Date(b.ins_paid_date),
+            )
+          : [null];
+
+      return paymentRows.map((payment, index) => {
+        const current = payment || row;
+
+        return `
+        <tr>
+          <td class="center">${i + 1}</td>
+
+          <td class="center">
+            ${text(payment ? payment.receipt_no : row.receipt_no)}
+          </td>
+
+          <td class="left">
+            ${text(row.branch)}
+          </td>
+
+          <td class="center">
+            ${text(
+              formatDate(payment ? payment.ins_paid_date : row.ins_paid_date),
+            )}
+          </td>
+
+          <td class="center">
+            ${text(row.performed_date)}
+          </td>
+
+          <td class="left">
+            ${text(row.chit_id)}
+          </td>
+
+          <td class="center">
+            ${text(row.lot_no)}
+          </td>
+
+          <td class="left">
+            ${text(row.full_name)}
+          </td>
+
+          <td class="center">
+            ${text(payment ? payment.mode_of_payment : row.mode_of_payment)}
+          </td>
+
+          <td class="left">
+            ${text(formatText(payment ? payment.amount_type : row.amount_type))}
+          </td>
+
+          <td class="right">
+            ${money(
+              payment
+                ? Number(payment.amount_paid || 0) +
+                    Number(payment.excess_amount || 0)
+                : Number(row.ins_due || 0) + Number(row.excess_amount || 0),
+            )}
+          </td>
+
+          <td class="center">
+            ${text(formatText(row.ins_approval_status))}
+          </td>
+
+          <td class="center">
+            ${
+              !payment &&
+              (row.mode_of_payment === "Cheque" ||
+                row.mode_of_payment === "NEFT")
+                ? text(row.payment_type?.["cheque-trans_no"])
+                : "-"
+            }
+          </td>
+
+          <td class="center">
+            ${
+              !payment &&
+              (row.mode_of_payment === "Cheque" ||
+                row.mode_of_payment === "NEFT")
+                ? text(formatDate(row.payment_type?.["cheque-trans_date"]))
+                : "-"
+            }
+          </td>
+
+          <td class="center">
+            ${
+              !payment && row.mode_of_payment === "Cheque"
+                ? text(row.payment_type?.cheque_status)
+                : "-"
+            }
+          </td>
+
+          <td class="left">
+            ${
+              !payment
+                ? row.mode_of_payment === "Cheque"
+                  ? text(row.payment_type?.source_bank)
+                  : row.mode_of_payment === "NEFT"
+                    ? text(row.payment_type?.deposit_bank)
+                    : "-"
+                : "-"
+            }
+          </td>
+          
+          <td class="center">
+            ${
+              row.applicantDetial?.is_auction_winner === true
+                ? "Prized"
+                : row.applicantDetial?.is_auction_winner === false
+                  ? "Non Prized"
+                  : "-"
+            }
+          </td>
+
+          <td class="left">
+            ${text(row.applicantDetial?.employee_name)}
+          </td>
+
+          <td class="left">
+            ${text(payment ? payment.cashier_comment : row.cashier_comment)}
+          </td>
+        </tr>
+      `;
+      });
     })
     .join("");
 
@@ -91,7 +216,6 @@ export const generateCollectionPaid = (data = {}, formData = {}) => {
     "thead th { background: #eef1f6; color: #000000; font-weight: 800; font-size: 10px; text-align: center; line-height: 1.2; }",
     "tbody td { color: #000000; font-size: 12px;}",
     ".left { text-align: center; } .center { text-align: center; } .right { text-align: center; }",
-    ".realized-text { font-weight: 700; color: #1a7d3a; }",
     "tfoot td { background: #f7f8fb; font-weight: 800; font-size: 9.5px; color: #000000; padding: 8px 4px; }",
 
     "@page { size: A3 landscape; margin: 6mm; }",
@@ -113,29 +237,29 @@ export const generateCollectionPaid = (data = {}, formData = {}) => {
     "<table>",
     "<thead><tr>" +
       '<th style="width:2.5%">#</th>' +
-      '<th style="width:5%">Rec.No</th>' +
-      '<th style="width:3%">Branch</th>' +
-      '<th style="width:5%">Transaction Date</th>' +
-      '<th style="width:6%">Performed Date</th>' +
-      '<th style="width:5%">Chit Id</th>' +
-      '<th style="width:3%">Tkt.No</th>' +
-      '<th style="width:6%">Member Name</th>' +
-      '<th style="width:4%">Mode of pay</th>' +
-      '<th style="width:4%">Amount Paid For</th>' +
-      '<th style="width:4%">Amount</th>' +
-      '<th style="width:5%">Ins.Paid Status</th>' +
-      '<th style="width:5%">Cheque No</th>' +
-      '<th style="width:5%">Cheque Date</th>' +
-      '<th style="width:4%">Cheque Bank</th>' +
-      '<th style="width:5%">Winner Status</th>' +
-      '<th style="width:5%">Created By</th>' +
-      '<th style="width:8%">Comments</th>' +
-      '<th style="width:4%">Ch.status</th>' +
+      '<th style="width:13%">Receipt.No</th>' +
+      '<th style="width:13%">Branch</th>' +
+      '<th style="width:15%">Transaction Date</th>' +
+      '<th style="width:15%">Performed Date</th>' +
+      '<th style="width:16%">Chit Id</th>' +
+      '<th style="width:10%">Lot No</th>' +
+      '<th style="width:10%">Full Name</th>' +
+      '<th style="width:8%">Mode of pay</th>' +
+      '<th style="width:15%">Amount Paid For</th>' +
+      '<th style="width:10%">Amount</th>' +
+      '<th style="width:15%">Ins.Paid Status</th>' +
+      '<th style="width:8%">Cheque No</th>' +
+      '<th style="width:10%">Cheque Date</th>' +
+      '<th style="width:10%">Cheque Status</th>' +
+      '<th style="width:15%">Cheque Bank</th>' +
+      '<th style="width:7%">Winner Status</th>' +
+      '<th style="width:12%">Created By</th>' +
+      '<th style="width:20%">Comments</th>' +
       "</tr></thead>",
     "<tbody>" + tableRows + "</tbody>",
     '<tfoot><tr><td colspan="10" class="right">Total</td><td class="right">' +
       fmt(totalAmount) +
-      '</td><td colspan="8"></td></tr></tfoot>',
+      '</td><td colspan="10"></td></tr></tfoot>',
     "</table>",
     "</div>",
     "</body>",
@@ -143,4 +267,4 @@ export const generateCollectionPaid = (data = {}, formData = {}) => {
   ].join("");
 };
 
-export default generateCollectionPaid;
+export default generateCollectionPaidTemplate;

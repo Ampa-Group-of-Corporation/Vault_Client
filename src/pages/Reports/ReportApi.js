@@ -2311,22 +2311,50 @@ class ReportAPI {
     exportType,
     returnBlob = false,
   ) {
-    try {
-      if (!formData?.from_date) throw new Error("From Date is required");
-      if (!formData?.to_date) throw new Error("To Date is required");
+     try {
+      // if (!formData.branch) {
+      //   throw new Error("Branch is required");
+      // } else if (!formData.from_date) {
+      //   throw new Error("From Date is required");
+      // } else if (!formData.to_date) {
+      //   throw new Error("To Date is required");
+      // }
+      const baseUrl = getApiBaseUrl();
 
-      // normalise dates — template reads fromDate/toDate (camelCase)
-      const normalisedFormData = {
-        ...formData,
-        fromDate: formData.from_date,
-        toDate: formData.to_date,
+       const lotNoOnly = formData.lot_no
+        ? formData.lot_no.split(" - (")[0].trim()
+        : formData.lot_no;
+
+        const formatDate = (d) => {
+        if (!d) return d;
+        const date = new Date(d);
+        if (isNaN(date.getTime())) return d;
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
       };
 
-      // ── Straight dummy data, no flag / no API call ──
-      const data = DUMMY_COLLECTION_DUE_DATA;
+      const params = new URLSearchParams({
+        branch: formData.branch,
+        chit_id: formData.chit_id,
+        lot_no: lotNoOnly,
+        // from_date: formatDate(formData.from_date),
+        // to_date: formatDate(formData.to_date),
+      });
+
+      const url = `${baseUrl}/collectionDueReport?${params.toString()}`;
+
+      const response = await fetch(url);
+      const json = await response.json();
+
+      if (!json?.data) {
+        alert("No data found");
+        return;
+      }
 
       if (exportType === "PDF") {
-        const html = generateCollectionDueTemplate(data, normalisedFormData);
+        const html = generateCollectionDueTemplate(json?.data, formData);
 
         // ── Load libraries ───────────────────────────────────────────
         await loadScript(
@@ -2346,7 +2374,7 @@ class ReportAPI {
         position: absolute;
         left: -9999px;
         top: -9999px;
-        width: ${PAGE_W * 2}px;
+        width: 1090px;
         height: auto;
         border: none;
         visibility: hidden;
@@ -2378,23 +2406,15 @@ class ReportAPI {
           scale: window.devicePixelRatio > 2 ? 2 : 3,
           useCORS: true,
           allowTaint: true,
-
           backgroundColor: "#ffffff",
-
           logging: false,
-
           letterRendering: true,
-
           imageTimeout: 0,
-
           removeContainer: true,
-
           scrollX: 0,
           scrollY: 0,
-
           width: iframeDoc.documentElement.scrollWidth,
           height: iframeDoc.documentElement.scrollHeight,
-
           windowWidth: iframeDoc.documentElement.scrollWidth,
           windowHeight: iframeDoc.documentElement.scrollHeight,
         });
@@ -2412,48 +2432,27 @@ class ReportAPI {
         const canvasWidth = canvas.width;
         const canvasHeight = canvas.height;
 
-        // How many canvas-px correspond to one PDF page height?
-        const scale = canvasWidth / PAGE_W; // canvas px per pdf px
-        const pageSliceH = Math.floor(PAGE_H * scale); // canvas rows per page
-        const totalPages = Math.ceil(canvasHeight / pageSliceH);
+        const widthRatio = PAGE_W / canvasWidth;
+        const heightRatio = PAGE_H / canvasHeight;
+        const fitRatio = Math.min(widthRatio, heightRatio, 1);
 
-        for (let page = 0; page < totalPages; page++) {
-          if (page > 0) pdf.addPage([PAGE_W, PAGE_H], "landscape");
+        const renderedW = canvasWidth * fitRatio;
+        const renderedH = canvasHeight * fitRatio;
 
-          const srcY = page * pageSliceH;
-          const sliceH = Math.min(pageSliceH, canvasHeight - srcY);
+        const offsetX = (PAGE_W - renderedW) / 2;
+        const offsetY = (PAGE_H - renderedH) / 2;
 
-          // Create a per-page slice canvas
-          const slice = document.createElement("canvas");
-          slice.width = canvasWidth;
-          slice.height = sliceH;
-          const ctx = slice.getContext("2d");
-          ctx.drawImage(
-            canvas,
-            0,
-            srcY,
-            canvasWidth,
-            sliceH,
-            0,
-            0,
-            canvasWidth,
-            sliceH,
-          );
-
-          const sliceImg = slice.toDataURL("image/jpeg");
-          const renderedH = sliceH / scale; // pdf px height of this slice
-
-          pdf.addImage(
-            sliceImg,
-            "PNG",
-            0,
-            0,
-            PAGE_W,
-            renderedH,
-            undefined,
-            "NONE",
-          );
-        }
+        const imgData = canvas.toDataURL("image/png");
+        pdf.addImage(
+          imgData,
+          "PNG",
+          offsetX,
+          offsetY,
+          renderedW,
+          renderedH,
+          undefined,
+          "FAST",
+        );
 
         // ✅ Preview — return blob
         if (returnBlob) {
@@ -2474,8 +2473,7 @@ class ReportAPI {
 
       if (exportType === "XLS") {
         return await this.generateGroupwisePaymentsSummaryExcel(
-          data,
-          normalisedFormData,
+        json.data, formData
         );
       }
     } catch (error) {
@@ -2487,22 +2485,53 @@ class ReportAPI {
     exportType,
     returnBlob = false,
   ) {
+    
     try {
-      if (!formData?.from_date) throw new Error("From Date is required");
-      if (!formData?.to_date) throw new Error("To Date is required");
+      // if (!formData.branch) {
+      //   throw new Error("Branch is required");
+      // } else if (!formData.from_date) {
+      //   throw new Error("From Date is required");
+      // } else if (!formData.to_date) {
+      //   throw new Error("To Date is required");
+      // }
+      const baseUrl = getApiBaseUrl();
 
-      // normalise dates — template reads fromDate/toDate (camelCase)
-      const normalisedFormData = {
-        ...formData,
-        fromDate: formData.from_date,
-        toDate: formData.to_date,
+      const lotNoOnly = formData.lot_no
+        ? formData.lot_no.split(" - (")[0].trim()
+        : formData.lot_no;
+
+        const formatDate = (d) => {
+        if (!d) return d;
+        const date = new Date(d);
+        if (isNaN(date.getTime())) return d;
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
       };
 
-      // ── Straight dummy data, no flag / no API call ──
-      const data = DUMMY_COLLECTION_PAID_DATA;
+
+      const params = new URLSearchParams({
+        branch: formData.branch,
+        chit_id: formData.chit_id,
+        lot_no: lotNoOnly,
+        // from_date: formData.from_date,
+        // to_date: formData.to_date,
+      });
+
+      const url = `${baseUrl}/collectionPaidReport?${params.toString()}`;
+
+      const response = await fetch(url);
+      const json = await response.json();      
+
+      // if (!json?.data) {
+      //   alert("No data found");
+      //   return;
+      // }
 
       if (exportType === "PDF") {
-        const html = generateCollectionPaidTemplate(data, normalisedFormData);
+        const html = generateCollectionPaidTemplate(json.data, formData);
+
 
         // ── Load libraries ───────────────────────────────────────────
         await loadScript(
@@ -2650,8 +2679,7 @@ class ReportAPI {
 
       if (exportType === "XLS") {
         return await this.generateGroupwisePaymentsSummaryExcel(
-          data,
-          normalisedFormData,
+          json.data, formData
         );
       }
     } catch (error) {
@@ -2866,7 +2894,7 @@ class ReportAPI {
         position: absolute;
         left: -9999px;
         top: -9999px;
-        width: ${PAGE_W * 2}px;
+        width: 1090px;
         height: auto;
         border: none;
         visibility: hidden;
@@ -2898,23 +2926,15 @@ class ReportAPI {
           scale: window.devicePixelRatio > 2 ? 2 : 3,
           useCORS: true,
           allowTaint: true,
-
           backgroundColor: "#ffffff",
-
           logging: false,
-
           letterRendering: true,
-
           imageTimeout: 0,
-
           removeContainer: true,
-
           scrollX: 0,
           scrollY: 0,
-
           width: iframeDoc.documentElement.scrollWidth,
           height: iframeDoc.documentElement.scrollHeight,
-
           windowWidth: iframeDoc.documentElement.scrollWidth,
           windowHeight: iframeDoc.documentElement.scrollHeight,
         });
@@ -2932,48 +2952,27 @@ class ReportAPI {
         const canvasWidth = canvas.width;
         const canvasHeight = canvas.height;
 
-        // How many canvas-px correspond to one PDF page height?
-        const scale = canvasWidth / PAGE_W; // canvas px per pdf px
-        const pageSliceH = Math.floor(PAGE_H * scale); // canvas rows per page
-        const totalPages = Math.ceil(canvasHeight / pageSliceH);
+        const widthRatio = PAGE_W / canvasWidth;
+        const heightRatio = PAGE_H / canvasHeight;
+        const fitRatio = Math.min(widthRatio, heightRatio, 1);
 
-        for (let page = 0; page < totalPages; page++) {
-          if (page > 0) pdf.addPage([PAGE_W, PAGE_H], "landscape");
+        const renderedW = canvasWidth * fitRatio;
+        const renderedH = canvasHeight * fitRatio;
 
-          const srcY = page * pageSliceH;
-          const sliceH = Math.min(pageSliceH, canvasHeight - srcY);
+        const offsetX = (PAGE_W - renderedW) / 2;
+        const offsetY = (PAGE_H - renderedH) / 2;
 
-          // Create a per-page slice canvas
-          const slice = document.createElement("canvas");
-          slice.width = canvasWidth;
-          slice.height = sliceH;
-          const ctx = slice.getContext("2d");
-          ctx.drawImage(
-            canvas,
-            0,
-            srcY,
-            canvasWidth,
-            sliceH,
-            0,
-            0,
-            canvasWidth,
-            sliceH,
-          );
-
-          const sliceImg = slice.toDataURL("image/jpeg");
-          const renderedH = sliceH / scale; // pdf px height of this slice
-
-          pdf.addImage(
-            sliceImg,
-            "PNG",
-            0,
-            0,
-            PAGE_W,
-            renderedH,
-            undefined,
-            "NONE",
-          );
-        }
+        const imgData = canvas.toDataURL("image/png");
+        pdf.addImage(
+          imgData,
+          "PNG",
+          offsetX,
+          offsetY,
+          renderedW,
+          renderedH,
+          undefined,
+          "FAST",
+        );
 
         // ✅ Preview — return blob
         if (returnBlob) {
@@ -2999,7 +2998,11 @@ class ReportAPI {
         );
       }
     } catch (error) {
-      console.error("Groupwise Payments Summary Report error:", error);
+      // FIX: log with the correct label (was copy-pasted from another
+      // report) AND actually return the error, so handlePreview shows the
+      // real message instead of a generic "Failed to generate preview".
+      console.error("Memo Report error:", error);
+      return { success: false, error: error.message };
     }
   }
   static async generatePassbookReport(

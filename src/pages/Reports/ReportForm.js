@@ -1731,7 +1731,7 @@ const ReportForm = ({ modules }) => {
                 isSearch
                 isLabel
                 label={"Lot No"}
-                data={sortedData}
+                data={getLotNo}
                 name={"lot_no"}
                 value={formData.lot_no || ""}
                 onChange={handleInputChange}
