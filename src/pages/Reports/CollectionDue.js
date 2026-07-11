@@ -8,10 +8,6 @@ export const generateCollectionDueTemplate = (rows, formData) => {
   const fmt = (n) =>
     Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 0 });
 
-  const totalInsDue = rows.reduce((sum, r) => sum + Number(r.ins_due || 0), 0);
-
-  const totalExcess = rows.reduce((sum, r) => sum + Number(r.excess || 0), 0);
-
   const totalUnapproved = rows.reduce(
     (sum, r) => sum + Number(r.unapproved || 0),
     0,
@@ -42,7 +38,54 @@ export const generateCollectionDueTemplate = (rows, formData) => {
     return Number(row.ins_due || 0) + Number(row.excess_amount || 0);
   };
 
-  const tableRows = rows
+  const groupedRows = Object.values(
+    rows.reduce((acc, row) => {
+      const key = row.applicant_id;
+
+      const lastIns = Number(rows[0]?.applicantDetial?.last_ins || 0);
+      const currentIns = Number(row.ins_no || 0);
+
+      const filteredRows = rows.filter((row) => Number(row.ins_no) > lastIns);
+
+      if (currentIns <= lastIns) return acc;
+
+      if (!acc[key]) {
+        acc[key] = {
+          ...row,
+          ins_no: currentIns,
+          ins_due: 0,
+          excess_amount: 0,
+          dueCount: 0,
+        };
+      }
+
+      acc[key].dueCount++;
+
+      acc[key].ins_due += getRowAmount(row);
+
+      acc[key].excess_amount += Number(row.excess_amount || 0);
+
+      acc[key].ins_no = Math.max(acc[key].ins_no, currentIns);
+
+      if (new Date(row.ins_due_date) > new Date(acc[key].ins_due_date)) {
+        acc[key].ins_due_date = row.ins_due_date;
+      }
+
+      return acc;
+    }, {}),
+  );
+
+  const totalInsDue = groupedRows.reduce(
+    (sum, r) => sum + Number(r.ins_due || 0),
+    0,
+  );
+
+  const totalExcess = groupedRows.reduce(
+    (sum, r) => sum + Number(r.excess_amount || 0),
+    0,
+  );
+
+  const tableRows = groupedRows
     .map(
       (row, i) => `
       <tr>
@@ -51,8 +94,8 @@ export const generateCollectionDueTemplate = (rows, formData) => {
         <td class="left">${row.chit_id || "-"}</td>
         <td class="center">${row.lot_no || "-"}</td>
         <td class="left">${row.full_name || "-"}</td>
-        <td class="center">${row.ins_no || "0"}</td>
-        <td class="right">${getRowAmount(row) ? fmt(getRowAmount(row)) : "0"}</td>
+        <td class="center">${row.dueCount || "0"}</td>
+        <td class="right">${row.ins_due ? fmt(row.ins_due) : "0"}</td>
         <td class="right">${row.excess_amount ? "" + fmt(row.excess_amount) : "0"}</td>
         <td class="center">${row.ins_approval_status || "-"}</td>
         <td class="center">${formatDate(row.ins_due_date) || "-"}</td>

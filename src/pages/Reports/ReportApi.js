@@ -17,23 +17,24 @@ import html2pdf from "html2pdf.js";
 import { generateAuctionSpinnerSameBid } from "./AuctionSpinnerSameBid.js";
 import { generateOrdinaryTenderAuction } from "./OrdinaryTenderAuction.js";
 import { generateIndividualLedgerExcel } from "./IndividualLedgerExcel.js";
-import { generateAuctionSpinnerByLot } from "./AuctionSpinnerByLot.js";
+import { generateAuctionSpinnerByLot } from "./AuctionSpinnerByLot.js"; 
 import { generateRetentionListExcel } from "./RetentionListExcel.js";
 import { generateOrdinaryTenderAuctionExcel } from "./OrdinaryTenderAuctionExcel.js";
 import { generateAuctionSpinnerSameBidExcel } from "./AuctionSameBidExcel.js";
 import { generatePassbookExcel } from "./PassbookExcel.js";
-import { generateGroupwiseAuctionSummaryTemplate } from "./GroupwiseAuctionSummary.js";
-import { DUMMY_GROUPWISE_PAYMENT_SUMMARY_DATA } from "./Dummygroupwisedata.js";
-import { generateGroupwisePaymentSummaryTemplate } from "./GroupwisePaymentSummary.js";
-import { generateGroupwiseReceiptSummaryTemplate } from "./GroupwiseReceiptSummary .js";
+// import { generateGroupwiseAuctionSummaryTemplate } from "./GroupwiseAuctionSummary.js";
+// import { DUMMY_GROUPWISE_PAYMENT_SUMMARY_DATA } from "./Dummygroupwisedata.js";
+// import { generateGroupwisePaymentSummaryTemplate } from "./GroupwisePaymentSummary.js";
+// import { generateGroupwiseReceiptSummaryTemplate } from "./GroupwiseReceiptSummary .js";
 import generateCollectionDueTemplate from "./CollectionDue.js";
-import DUMMY_COLLECTION_DUE_DATA from "./DummyCollectionDueData.js";
-import DUMMY_COLLECTION_PAID_DATA from "./DummyCollectionPaidData.js";
 import generateCollectionPaidTemplate from "./CollectionPaid.js";
-import generateDayBookTemplate from "./DayBook.js";
-import DUMMY_DAY_BOOK_DATA from "./DummyDayBookData.js";
-import generateMemoTemplate from "./MemoTemplate.js";
-import { DUMMY_MEMO_DATA } from "./DummyMemoData.js";
+// import generateDayBookTemplate from "./DayBook.js";
+// import DUMMY_DAY_BOOK_DATA from "./DummyDayBookData.js";
+// import generateMemoTemplate from "./MemoTemplate.js";
+// import { DUMMY_MEMO_DATA } from "./DummyMemoData.js";
+import { generateCollectionPaidExcel } from "./CollectionPaidExcel.js";
+import { generateCollectionDueExcel } from "./CollectionDueExcel.js";
+
 
 const USE_DUMMY_DATA = true;
 const PAGE_W = 1123;
@@ -1931,381 +1932,381 @@ class ReportAPI {
       return { success: false, error: error.message };
     }
   }
-  static async generateGroupwisePaymentsSummaryReport(
-    formData,
-    exportType,
-    returnBlob = false,
-  ) {
-    try {
-      if (!formData?.from_date) throw new Error("From Date is required");
-      if (!formData?.to_date) throw new Error("To Date is required");
+  // static async generateGroupwisePaymentsSummaryReport(
+  //   formData,
+  //   exportType,
+  //   returnBlob = false,
+  // ) {
+  //   try {
+  //     if (!formData?.from_date) throw new Error("From Date is required");
+  //     if (!formData?.to_date) throw new Error("To Date is required");
 
-      // normalise dates — template reads fromDate/toDate (camelCase)
-      const normalisedFormData = {
-        ...formData,
-        fromDate: formData.from_date,
-        toDate: formData.to_date,
-      };
+  //     // normalise dates — template reads fromDate/toDate (camelCase)
+  //     const normalisedFormData = {
+  //       ...formData,
+  //       fromDate: formData.from_date,
+  //       toDate: formData.to_date,
+  //     };
 
-      let data;
+  //     let data;
 
-      if (USE_DUMMY_DATA) {
-        data = DUMMY_GROUPWISE_PAYMENT_SUMMARY_DATA;
-      } else {
-        const baseUrl = getApiBaseUrl();
-        const params = new URLSearchParams({
-          from_date: formData.from_date,
-          to_date: formData.to_date,
-          export_type: exportType === "PDF" ? "pdf" : "excel",
-        });
-        const apiUrl = `${baseUrl}/groupwisePaymentsSummaryReport?${params.toString()}`;
-        const response = await fetch(apiUrl);
-        const json = await response.json();
-        data = json.data;
-      }
+  //     if (USE_DUMMY_DATA) {
+  //       data = DUMMY_GROUPWISE_PAYMENT_SUMMARY_DATA;
+  //     } else {
+  //       const baseUrl = getApiBaseUrl();
+  //       const params = new URLSearchParams({
+  //         from_date: formData.from_date,
+  //         to_date: formData.to_date,
+  //         export_type: exportType === "PDF" ? "pdf" : "excel",
+  //       });
+  //       const apiUrl = `${baseUrl}/groupwisePaymentsSummaryReport?${params.toString()}`;
+  //       const response = await fetch(apiUrl);
+  //       const json = await response.json();
+  //       data = json.data;
+  //     }
 
-      if (exportType === "PDF") {
-        const html = generateGroupwisePaymentSummaryTemplate(
-          data,
-          normalisedFormData,
-        );
+  //     if (exportType === "PDF") {
+  //       const html = generateGroupwisePaymentSummaryTemplate(
+  //         data,
+  //         normalisedFormData,
+  //       );
 
-        // ── Load libraries ───────────────────────────────────────────
-        await loadScript(
-          "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
-        );
-        await loadScript(
-          "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
-        );
-        await new Promise((resolve) => setTimeout(resolve, 200));
+  //       // ── Load libraries ───────────────────────────────────────────
+  //       await loadScript(
+  //         "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
+  //       );
+  //       await loadScript(
+  //         "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+  //       );
+  //       await new Promise((resolve) => setTimeout(resolve, 200));
 
-        if (!window.html2canvas || !window.jspdf)
-          throw new Error("Required libraries failed to load");
+  //       if (!window.html2canvas || !window.jspdf)
+  //         throw new Error("Required libraries failed to load");
 
-        // ── iframe: start with auto height to measure real content ──
-        const iframe = document.createElement("iframe");
-        iframe.style.cssText = `
-        position: absolute;
-        left: -9999px;
-        top: -9999px;
-        width: ${PAGE_W}px;
-        height: auto;
-        border: none;
-        visibility: hidden;
-      `;
-        document.body.appendChild(iframe);
+  //       // ── iframe: start with auto height to measure real content ──
+  //       const iframe = document.createElement("iframe");
+  //       iframe.style.cssText = `
+  //       position: absolute;
+  //       left: -9999px;
+  //       top: -9999px;
+  //       width: ${PAGE_W}px;
+  //       height: auto;
+  //       border: none;
+  //       visibility: hidden;
+  //     `;
+  //       document.body.appendChild(iframe);
 
-        const iframeDoc =
-          iframe.contentDocument || iframe.contentWindow.document;
-        iframeDoc.open();
-        iframeDoc.write(html);
-        iframeDoc.close();
+  //       const iframeDoc =
+  //         iframe.contentDocument || iframe.contentWindow.document;
+  //       iframeDoc.open();
+  //       iframeDoc.write(html);
+  //       iframeDoc.close();
 
-        // Wait for full render
-        await new Promise((resolve) => setTimeout(resolve, 1200));
+  //       // Wait for full render
+  //       await new Promise((resolve) => setTimeout(resolve, 1200));
 
-        // ── Measure actual content height ────────────────────────────
-        const contentHeight = Math.max(
-          iframeDoc.body.scrollHeight,
-          iframeDoc.documentElement.scrollHeight,
-          iframeDoc.body.offsetHeight,
-        );
+  //       // ── Measure actual content height ────────────────────────────
+  //       const contentHeight = Math.max(
+  //         iframeDoc.body.scrollHeight,
+  //         iframeDoc.documentElement.scrollHeight,
+  //         iframeDoc.body.offsetHeight,
+  //       );
 
-        // Set iframe to exact content height so nothing is clipped
-        iframe.style.height = `${contentHeight}px`;
-        await new Promise((resolve) => setTimeout(resolve, 300));
+  //       // Set iframe to exact content height so nothing is clipped
+  //       iframe.style.height = `${contentHeight}px`;
+  //       await new Promise((resolve) => setTimeout(resolve, 300));
 
-        // ── Capture FULL canvas at actual content height ─────────────
-        const canvas = await window.html2canvas(iframeDoc.body, {
-          scale: 1,
-          useCORS: true,
-          backgroundColor: "#fff",
-          logging: false,
-          windowWidth: iframeDoc.documentElement.scrollWidth,
-          windowHeight: iframeDoc.documentElement.scrollHeight,
-          width: iframeDoc.documentElement.scrollWidth,
-          height: iframeDoc.documentElement.scrollHeight,
-        });
+  //       // ── Capture FULL canvas at actual content height ─────────────
+  //       const canvas = await window.html2canvas(iframeDoc.body, {
+  //         scale: 1,
+  //         useCORS: true,
+  //         backgroundColor: "#fff",
+  //         logging: false,
+  //         windowWidth: iframeDoc.documentElement.scrollWidth,
+  //         windowHeight: iframeDoc.documentElement.scrollHeight,
+  //         width: iframeDoc.documentElement.scrollWidth,
+  //         height: iframeDoc.documentElement.scrollHeight,
+  //       });
 
-        document.body.removeChild(iframe);
+  //       document.body.removeChild(iframe);
 
-        // ── Split full canvas into A4 Landscape pages ────────────────
-        const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF({
-          orientation: "landscape",
-          unit: "px",
-          format: [PAGE_W, PAGE_H],
-        });
+  //       // ── Split full canvas into A4 Landscape pages ────────────────
+  //       const { jsPDF } = window.jspdf;
+  //       const pdf = new jsPDF({
+  //         orientation: "landscape",
+  //         unit: "px",
+  //         format: [PAGE_W, PAGE_H],
+  //       });
 
-        const canvasWidth = canvas.width;
-        const canvasHeight = canvas.height;
+  //       const canvasWidth = canvas.width;
+  //       const canvasHeight = canvas.height;
 
-        // How many canvas-px correspond to one PDF page height?
-        const scale = canvasWidth / PAGE_W; // canvas px per pdf px
-        const pageSliceH = Math.floor(PAGE_H * scale); // canvas rows per page
-        const totalPages = Math.ceil(canvasHeight / pageSliceH);
+  //       // How many canvas-px correspond to one PDF page height?
+  //       const scale = canvasWidth / PAGE_W; // canvas px per pdf px
+  //       const pageSliceH = Math.floor(PAGE_H * scale); // canvas rows per page
+  //       const totalPages = Math.ceil(canvasHeight / pageSliceH);
 
-        for (let page = 0; page < totalPages; page++) {
-          if (page > 0) pdf.addPage([PAGE_W, PAGE_H], "landscape");
+  //       for (let page = 0; page < totalPages; page++) {
+  //         if (page > 0) pdf.addPage([PAGE_W, PAGE_H], "landscape");
 
-          const srcY = page * pageSliceH;
-          const sliceH = Math.min(pageSliceH, canvasHeight - srcY);
+  //         const srcY = page * pageSliceH;
+  //         const sliceH = Math.min(pageSliceH, canvasHeight - srcY);
 
-          // Create a per-page slice canvas
-          const slice = document.createElement("canvas");
-          slice.width = canvasWidth;
-          slice.height = sliceH;
-          const ctx = slice.getContext("2d");
-          ctx.drawImage(
-            canvas,
-            0,
-            srcY,
-            canvasWidth,
-            sliceH,
-            0,
-            0,
-            canvasWidth,
-            sliceH,
-          );
+  //         // Create a per-page slice canvas
+  //         const slice = document.createElement("canvas");
+  //         slice.width = canvasWidth;
+  //         slice.height = sliceH;
+  //         const ctx = slice.getContext("2d");
+  //         ctx.drawImage(
+  //           canvas,
+  //           0,
+  //           srcY,
+  //           canvasWidth,
+  //           sliceH,
+  //           0,
+  //           0,
+  //           canvasWidth,
+  //           sliceH,
+  //         );
 
-          const sliceImg = slice.toDataURL("image/jpeg", 0.88);
-          const renderedH = sliceH / scale; // pdf px height of this slice
+  //         const sliceImg = slice.toDataURL("image/jpeg", 0.88);
+  //         const renderedH = sliceH / scale; // pdf px height of this slice
 
-          pdf.addImage(
-            sliceImg,
-            "JPEG",
-            0,
-            0,
-            PAGE_W,
-            renderedH,
-            undefined,
-            "FAST",
-          );
-        }
+  //         pdf.addImage(
+  //           sliceImg,
+  //           "JPEG",
+  //           0,
+  //           0,
+  //           PAGE_W,
+  //           renderedH,
+  //           undefined,
+  //           "FAST",
+  //         );
+  //       }
 
-        // ✅ Preview — return blob
-        if (returnBlob) {
-          const blob = pdf.output("blob");
-          return { success: true, data: { blob, type: "pdf" } };
-        }
+  //       // ✅ Preview — return blob
+  //       if (returnBlob) {
+  //         const blob = pdf.output("blob");
+  //         return { success: true, data: { blob, type: "pdf" } };
+  //       }
 
-        // ✅ Export — popup print
-        const popup = window.open("", "_blank");
-        popup.document.write(html);
-        popup.document.close();
-        popup.onload = () => {
-          popup.focus();
-          setTimeout(() => popup.print(), 300);
-        };
-        return { success: true };
-      }
+  //       // ✅ Export — popup print
+  //       const popup = window.open("", "_blank");
+  //       popup.document.write(html);
+  //       popup.document.close();
+  //       popup.onload = () => {
+  //         popup.focus();
+  //         setTimeout(() => popup.print(), 300);
+  //       };
+  //       return { success: true };
+  //     }
 
-      if (exportType === "XLS") {
-        return await this.generateGroupwisePaymentsSummaryExcel(
-          data,
-          normalisedFormData,
-        );
-      }
-    } catch (error) {
-      console.error("Groupwise Payments Summary Report error:", error);
-    }
-  }
-  static async generateGroupwiseReceiptsSummaryReport(
-    formData,
-    exportType,
-    returnBlob = false,
-  ) {
-    try {
-      if (!formData?.from_date) throw new Error("From Date is required");
-      if (!formData?.to_date) throw new Error("To Date is required");
+  //     if (exportType === "XLS") {
+  //       return await this.generateGroupwisePaymentsSummaryExcel(
+  //         data,
+  //         normalisedFormData,
+  //       );
+  //     }
+  //   } catch (error) {
+  //     console.error("Groupwise Payments Summary Report error:", error);
+  //   }
+  // }
+  // static async generateGroupwiseReceiptsSummaryReport(
+  //   formData,
+  //   exportType,
+  //   returnBlob = false,
+  // ) {
+  //   try {
+  //     if (!formData?.from_date) throw new Error("From Date is required");
+  //     if (!formData?.to_date) throw new Error("To Date is required");
 
-      // normalise dates — template reads fromDate/toDate (camelCase)
-      const normalisedFormData = {
-        ...formData,
-        fromDate: formData.from_date,
-        toDate: formData.to_date,
-      };
+  //     // normalise dates — template reads fromDate/toDate (camelCase)
+  //     const normalisedFormData = {
+  //       ...formData,
+  //       fromDate: formData.from_date,
+  //       toDate: formData.to_date,
+  //     };
 
-      let data;
+  //     let data;
 
-      if (USE_DUMMY_DATA) {
-        data = DUMMY_GROUPWISE_PAYMENT_SUMMARY_DATA;
-      } else {
-        const baseUrl = getApiBaseUrl();
-        const params = new URLSearchParams({
-          from_date: formData.from_date,
-          to_date: formData.to_date,
-          group_status: formData.group_status,
-          ticket_status: formData.ticket_status,
-          branch: formData.branch,
-          export_type: exportType === "PDF" ? "pdf" : "excel",
-        });
-        const apiUrl = `${baseUrl}/groupwisePaymentsSummaryReport?${params.toString()}`;
-        const response = await fetch(apiUrl);
-        const json = await response.json();
-        data = json.data;
-      }
+  //     if (USE_DUMMY_DATA) {
+  //       data = DUMMY_GROUPWISE_PAYMENT_SUMMARY_DATA;
+  //     } else {
+  //       const baseUrl = getApiBaseUrl();
+  //       const params = new URLSearchParams({
+  //         from_date: formData.from_date,
+  //         to_date: formData.to_date,
+  //         group_status: formData.group_status,
+  //         ticket_status: formData.ticket_status,
+  //         branch: formData.branch,
+  //         export_type: exportType === "PDF" ? "pdf" : "excel",
+  //       });
+  //       const apiUrl = `${baseUrl}/groupwisePaymentsSummaryReport?${params.toString()}`;
+  //       const response = await fetch(apiUrl);
+  //       const json = await response.json();
+  //       data = json.data;
+  //     }
 
-      if (exportType === "PDF") {
-        const html = generateGroupwiseReceiptSummaryTemplate(
-          data,
-          normalisedFormData,
-        );
+  //     if (exportType === "PDF") {
+  //       const html = generateGroupwiseReceiptSummaryTemplate(
+  //         data,
+  //         normalisedFormData,
+  //       );
 
-        // ── Load libraries ───────────────────────────────────────────
-        await loadScript(
-          "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
-        );
-        await loadScript(
-          "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
-        );
-        await new Promise((resolve) => setTimeout(resolve, 200));
+  //       // ── Load libraries ───────────────────────────────────────────
+  //       await loadScript(
+  //         "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
+  //       );
+  //       await loadScript(
+  //         "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+  //       );
+  //       await new Promise((resolve) => setTimeout(resolve, 200));
 
-        if (!window.html2canvas || !window.jspdf)
-          throw new Error("Required libraries failed to load");
+  //       if (!window.html2canvas || !window.jspdf)
+  //         throw new Error("Required libraries failed to load");
 
-        // ── iframe: start with auto height to measure real content ──
-        const iframe = document.createElement("iframe");
-        iframe.style.cssText = `
-        position: absolute;
-        left: -9999px;
-        top: -9999px;
-        width: ${PAGE_W * 2}px;
-        height: auto;
-        border: none;
-        visibility: hidden;
-      `;
-        document.body.appendChild(iframe);
+  //       // ── iframe: start with auto height to measure real content ──
+  //       const iframe = document.createElement("iframe");
+  //       iframe.style.cssText = `
+  //       position: absolute;
+  //       left: -9999px;
+  //       top: -9999px;
+  //       width: ${PAGE_W * 2}px;
+  //       height: auto;
+  //       border: none;
+  //       visibility: hidden;
+  //     `;
+  //       document.body.appendChild(iframe);
 
-        const iframeDoc =
-          iframe.contentDocument || iframe.contentWindow.document;
-        iframeDoc.open();
-        iframeDoc.write(html);
-        iframeDoc.close();
+  //       const iframeDoc =
+  //         iframe.contentDocument || iframe.contentWindow.document;
+  //       iframeDoc.open();
+  //       iframeDoc.write(html);
+  //       iframeDoc.close();
 
-        // Wait for full render
-        await new Promise((resolve) => setTimeout(resolve, 1200));
+  //       // Wait for full render
+  //       await new Promise((resolve) => setTimeout(resolve, 1200));
 
-        // ── Measure actual content height ────────────────────────────
-        const contentHeight = Math.max(
-          iframeDoc.body.scrollHeight,
-          iframeDoc.documentElement.scrollHeight,
-          iframeDoc.body.offsetHeight,
-        );
+  //       // ── Measure actual content height ────────────────────────────
+  //       const contentHeight = Math.max(
+  //         iframeDoc.body.scrollHeight,
+  //         iframeDoc.documentElement.scrollHeight,
+  //         iframeDoc.body.offsetHeight,
+  //       );
 
-        // Set iframe to exact content height so nothing is clipped
-        iframe.style.height = `${contentHeight}px`;
-        await new Promise((resolve) => setTimeout(resolve, 300));
+  //       // Set iframe to exact content height so nothing is clipped
+  //       iframe.style.height = `${contentHeight}px`;
+  //       await new Promise((resolve) => setTimeout(resolve, 300));
 
-        // ── Capture FULL canvas at actual content height ─────────────
-        const canvas = await window.html2canvas(iframeDoc.body, {
-          scale: window.devicePixelRatio > 2 ? 2 : 3,
-          useCORS: true,
-          allowTaint: true,
+  //       // ── Capture FULL canvas at actual content height ─────────────
+  //       const canvas = await window.html2canvas(iframeDoc.body, {
+  //         scale: window.devicePixelRatio > 2 ? 2 : 3,
+  //         useCORS: true,
+  //         allowTaint: true,
 
-          backgroundColor: "#ffffff",
+  //         backgroundColor: "#ffffff",
 
-          logging: false,
+  //         logging: false,
 
-          letterRendering: true,
+  //         letterRendering: true,
 
-          imageTimeout: 0,
+  //         imageTimeout: 0,
 
-          removeContainer: true,
+  //         removeContainer: true,
 
-          scrollX: 0,
-          scrollY: 0,
+  //         scrollX: 0,
+  //         scrollY: 0,
 
-          width: iframeDoc.documentElement.scrollWidth,
-          height: iframeDoc.documentElement.scrollHeight,
+  //         width: iframeDoc.documentElement.scrollWidth,
+  //         height: iframeDoc.documentElement.scrollHeight,
 
-          windowWidth: iframeDoc.documentElement.scrollWidth,
-          windowHeight: iframeDoc.documentElement.scrollHeight,
-        });
+  //         windowWidth: iframeDoc.documentElement.scrollWidth,
+  //         windowHeight: iframeDoc.documentElement.scrollHeight,
+  //       });
 
-        document.body.removeChild(iframe);
+  //       document.body.removeChild(iframe);
 
-        // ── Split full canvas into A4 Landscape pages ────────────────
-        const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF({
-          orientation: "landscape",
-          unit: "px",
-          format: [PAGE_W, PAGE_H],
-        });
+  //       // ── Split full canvas into A4 Landscape pages ────────────────
+  //       const { jsPDF } = window.jspdf;
+  //       const pdf = new jsPDF({
+  //         orientation: "landscape",
+  //         unit: "px",
+  //         format: [PAGE_W, PAGE_H],
+  //       });
 
-        const canvasWidth = canvas.width;
-        const canvasHeight = canvas.height;
+  //       const canvasWidth = canvas.width;
+  //       const canvasHeight = canvas.height;
 
-        // How many canvas-px correspond to one PDF page height?
-        const scale = canvasWidth / PAGE_W; // canvas px per pdf px
-        const pageSliceH = Math.floor(PAGE_H * scale); // canvas rows per page
-        const totalPages = Math.ceil(canvasHeight / pageSliceH);
+  //       // How many canvas-px correspond to one PDF page height?
+  //       const scale = canvasWidth / PAGE_W; // canvas px per pdf px
+  //       const pageSliceH = Math.floor(PAGE_H * scale); // canvas rows per page
+  //       const totalPages = Math.ceil(canvasHeight / pageSliceH);
 
-        for (let page = 0; page < totalPages; page++) {
-          if (page > 0) pdf.addPage([PAGE_W, PAGE_H], "landscape");
+  //       for (let page = 0; page < totalPages; page++) {
+  //         if (page > 0) pdf.addPage([PAGE_W, PAGE_H], "landscape");
 
-          const srcY = page * pageSliceH;
-          const sliceH = Math.min(pageSliceH, canvasHeight - srcY);
+  //         const srcY = page * pageSliceH;
+  //         const sliceH = Math.min(pageSliceH, canvasHeight - srcY);
 
-          // Create a per-page slice canvas
-          const slice = document.createElement("canvas");
-          slice.width = canvasWidth;
-          slice.height = sliceH;
-          const ctx = slice.getContext("2d");
-          ctx.drawImage(
-            canvas,
-            0,
-            srcY,
-            canvasWidth,
-            sliceH,
-            0,
-            0,
-            canvasWidth,
-            sliceH,
-          );
+  //         // Create a per-page slice canvas
+  //         const slice = document.createElement("canvas");
+  //         slice.width = canvasWidth;
+  //         slice.height = sliceH;
+  //         const ctx = slice.getContext("2d");
+  //         ctx.drawImage(
+  //           canvas,
+  //           0,
+  //           srcY,
+  //           canvasWidth,
+  //           sliceH,
+  //           0,
+  //           0,
+  //           canvasWidth,
+  //           sliceH,
+  //         );
 
-          const sliceImg = slice.toDataURL("image/jpeg");
-          const renderedH = sliceH / scale; // pdf px height of this slice
+  //         const sliceImg = slice.toDataURL("image/jpeg");
+  //         const renderedH = sliceH / scale; // pdf px height of this slice
 
-          pdf.addImage(
-            sliceImg,
-            "PNG",
-            0,
-            0,
-            PAGE_W,
-            renderedH,
-            undefined,
-            "NONE",
-          );
-        }
+  //         pdf.addImage(
+  //           sliceImg,
+  //           "PNG",
+  //           0,
+  //           0,
+  //           PAGE_W,
+  //           renderedH,
+  //           undefined,
+  //           "NONE",
+  //         );
+  //       }
 
-        // ✅ Preview — return blob
-        if (returnBlob) {
-          const blob = pdf.output("blob");
-          return { success: true, data: { blob, type: "pdf" } };
-        }
+  //       // ✅ Preview — return blob
+  //       if (returnBlob) {
+  //         const blob = pdf.output("blob");
+  //         return { success: true, data: { blob, type: "pdf" } };
+  //       }
 
-        // ✅ Export — popup print
-        const popup = window.open("", "_blank");
-        popup.document.write(html);
-        popup.document.close();
-        popup.onload = () => {
-          popup.focus();
-          setTimeout(() => popup.print(), 300);
-        };
-        return { success: true };
-      }
+  //       // ✅ Export — popup print
+  //       const popup = window.open("", "_blank");
+  //       popup.document.write(html);
+  //       popup.document.close();
+  //       popup.onload = () => {
+  //         popup.focus();
+  //         setTimeout(() => popup.print(), 300);
+  //       };
+  //       return { success: true };
+  //     }
 
-      if (exportType === "XLS") {
-        return await this.generateGroupwisePaymentsSummaryExcel(
-          data,
-          normalisedFormData,
-        );
-      }
-    } catch (error) {
-      console.error("Groupwise Payments Summary Report error:", error);
-    }
-  }
+  //     if (exportType === "XLS") {
+  //       return await this.generateGroupwisePaymentsSummaryExcel(
+  //         data,
+  //         normalisedFormData,
+  //       );
+  //     }
+  //   } catch (error) {
+  //     console.error("Groupwise Payments Summary Report error:", error);
+  //   }
+  // }
   static async generateCollectionDueDetailsReport(
     formData,
     exportType,
@@ -2472,14 +2473,16 @@ class ReportAPI {
       }
 
       if (exportType === "XLS") {
-        return await this.generateGroupwisePaymentsSummaryExcel(
+        return await generateCollectionDueExcel(
         json.data, formData
         );
       }
+       return { success: true };
     } catch (error) {
       console.error("Groupwise Payments Summary Report error:", error);
     }
   }
+  
   static async generateCollectionPaidDetailsReport(
     formData,
     exportType,
@@ -2678,333 +2681,333 @@ class ReportAPI {
       }
 
       if (exportType === "XLS") {
-        return await this.generateGroupwisePaymentsSummaryExcel(
+        return await generateCollectionPaidExcel(
           json.data, formData
         );
       }
     } catch (error) {
-      console.error("Groupwise Payments Summary Report error:", error);
+      console.error("Collection Paid Report error:", error);
     }
   }
-  static async generateDayBookReport(formData, exportType, returnBlob = false) {
-    try {
-      if (!formData?.from_date) throw new Error("From Date is required");
-      if (!formData?.to_date) throw new Error("To Date is required");
+  // static async generateDayBookReport(formData, exportType, returnBlob = false) {
+  //   try {
+  //     if (!formData?.from_date) throw new Error("From Date is required");
+  //     if (!formData?.to_date) throw new Error("To Date is required");
 
-      // normalise dates — template reads fromDate/toDate (camelCase)
-      const normalisedFormData = {
-        ...formData,
-        fromDate: formData.from_date,
-        toDate: formData.to_date,
-      };
+  //     // normalise dates — template reads fromDate/toDate (camelCase)
+  //     const normalisedFormData = {
+  //       ...formData,
+  //       fromDate: formData.from_date,
+  //       toDate: formData.to_date,
+  //     };
 
-      // ── Straight dummy data, no flag / no API call ──
-      const data = DUMMY_DAY_BOOK_DATA;
+  //     // ── Straight dummy data, no flag / no API call ──
+  //     const data = DUMMY_DAY_BOOK_DATA;
 
-      if (exportType === "PDF") {
-        const html = generateDayBookTemplate(data, normalisedFormData);
+  //     if (exportType === "PDF") {
+  //       const html = generateDayBookTemplate(data, normalisedFormData);
 
-        // ── Load libraries ───────────────────────────────────────────
-        await loadScript(
-          "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
-        );
-        await loadScript(
-          "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
-        );
-        await new Promise((resolve) => setTimeout(resolve, 200));
+  //       // ── Load libraries ───────────────────────────────────────────
+  //       await loadScript(
+  //         "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
+  //       );
+  //       await loadScript(
+  //         "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+  //       );
+  //       await new Promise((resolve) => setTimeout(resolve, 200));
 
-        if (!window.html2canvas || !window.jspdf)
-          throw new Error("Required libraries failed to load");
+  //       if (!window.html2canvas || !window.jspdf)
+  //         throw new Error("Required libraries failed to load");
 
-        // ── iframe: start with auto height to measure real content ──
-        const iframe = document.createElement("iframe");
-        iframe.style.cssText = `
-        position: absolute;
-        left: -9999px;
-        top: -9999px;
-        width: ${PAGE_W * 2}px;
-        height: auto;
-        border: none;
-        visibility: hidden;
-      `;
-        document.body.appendChild(iframe);
+  //       // ── iframe: start with auto height to measure real content ──
+  //       const iframe = document.createElement("iframe");
+  //       iframe.style.cssText = `
+  //       position: absolute;
+  //       left: -9999px;
+  //       top: -9999px;
+  //       width: ${PAGE_W * 2}px;
+  //       height: auto;
+  //       border: none;
+  //       visibility: hidden;
+  //     `;
+  //       document.body.appendChild(iframe);
 
-        const iframeDoc =
-          iframe.contentDocument || iframe.contentWindow.document;
-        iframeDoc.open();
-        iframeDoc.write(html);
-        iframeDoc.close();
+  //       const iframeDoc =
+  //         iframe.contentDocument || iframe.contentWindow.document;
+  //       iframeDoc.open();
+  //       iframeDoc.write(html);
+  //       iframeDoc.close();
 
-        // Wait for full render
-        await new Promise((resolve) => setTimeout(resolve, 1200));
+  //       // Wait for full render
+  //       await new Promise((resolve) => setTimeout(resolve, 1200));
 
-        // ── Measure actual content height ────────────────────────────
-        const contentHeight = Math.max(
-          iframeDoc.body.scrollHeight,
-          iframeDoc.documentElement.scrollHeight,
-          iframeDoc.body.offsetHeight,
-        );
+  //       // ── Measure actual content height ────────────────────────────
+  //       const contentHeight = Math.max(
+  //         iframeDoc.body.scrollHeight,
+  //         iframeDoc.documentElement.scrollHeight,
+  //         iframeDoc.body.offsetHeight,
+  //       );
 
-        // Set iframe to exact content height so nothing is clipped
-        iframe.style.height = `${contentHeight}px`;
-        await new Promise((resolve) => setTimeout(resolve, 300));
+  //       // Set iframe to exact content height so nothing is clipped
+  //       iframe.style.height = `${contentHeight}px`;
+  //       await new Promise((resolve) => setTimeout(resolve, 300));
 
-        // ── Capture FULL canvas at actual content height ─────────────
-        const canvas = await window.html2canvas(iframeDoc.body, {
-          scale: window.devicePixelRatio > 2 ? 2 : 3,
-          useCORS: true,
-          allowTaint: true,
+  //       // ── Capture FULL canvas at actual content height ─────────────
+  //       const canvas = await window.html2canvas(iframeDoc.body, {
+  //         scale: window.devicePixelRatio > 2 ? 2 : 3,
+  //         useCORS: true,
+  //         allowTaint: true,
 
-          backgroundColor: "#ffffff",
+  //         backgroundColor: "#ffffff",
 
-          logging: false,
+  //         logging: false,
 
-          letterRendering: true,
+  //         letterRendering: true,
 
-          imageTimeout: 0,
+  //         imageTimeout: 0,
 
-          removeContainer: true,
+  //         removeContainer: true,
 
-          scrollX: 0,
-          scrollY: 0,
+  //         scrollX: 0,
+  //         scrollY: 0,
 
-          width: iframeDoc.documentElement.scrollWidth,
-          height: iframeDoc.documentElement.scrollHeight,
+  //         width: iframeDoc.documentElement.scrollWidth,
+  //         height: iframeDoc.documentElement.scrollHeight,
 
-          windowWidth: iframeDoc.documentElement.scrollWidth,
-          windowHeight: iframeDoc.documentElement.scrollHeight,
-        });
+  //         windowWidth: iframeDoc.documentElement.scrollWidth,
+  //         windowHeight: iframeDoc.documentElement.scrollHeight,
+  //       });
 
-        document.body.removeChild(iframe);
+  //       document.body.removeChild(iframe);
 
-        // ── Split full canvas into A4 Landscape pages ────────────────
-        const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF({
-          orientation: "landscape",
-          unit: "px",
-          format: [PAGE_W, PAGE_H],
-        });
+  //       // ── Split full canvas into A4 Landscape pages ────────────────
+  //       const { jsPDF } = window.jspdf;
+  //       const pdf = new jsPDF({
+  //         orientation: "landscape",
+  //         unit: "px",
+  //         format: [PAGE_W, PAGE_H],
+  //       });
 
-        const canvasWidth = canvas.width;
-        const canvasHeight = canvas.height;
+  //       const canvasWidth = canvas.width;
+  //       const canvasHeight = canvas.height;
 
-        // How many canvas-px correspond to one PDF page height?
-        const scale = canvasWidth / PAGE_W; // canvas px per pdf px
-        const pageSliceH = Math.floor(PAGE_H * scale); // canvas rows per page
-        const totalPages = Math.ceil(canvasHeight / pageSliceH);
+  //       // How many canvas-px correspond to one PDF page height?
+  //       const scale = canvasWidth / PAGE_W; // canvas px per pdf px
+  //       const pageSliceH = Math.floor(PAGE_H * scale); // canvas rows per page
+  //       const totalPages = Math.ceil(canvasHeight / pageSliceH);
 
-        for (let page = 0; page < totalPages; page++) {
-          if (page > 0) pdf.addPage([PAGE_W, PAGE_H], "landscape");
+  //       for (let page = 0; page < totalPages; page++) {
+  //         if (page > 0) pdf.addPage([PAGE_W, PAGE_H], "landscape");
 
-          const srcY = page * pageSliceH;
-          const sliceH = Math.min(pageSliceH, canvasHeight - srcY);
+  //         const srcY = page * pageSliceH;
+  //         const sliceH = Math.min(pageSliceH, canvasHeight - srcY);
 
-          // Create a per-page slice canvas
-          const slice = document.createElement("canvas");
-          slice.width = canvasWidth;
-          slice.height = sliceH;
-          const ctx = slice.getContext("2d");
-          ctx.drawImage(
-            canvas,
-            0,
-            srcY,
-            canvasWidth,
-            sliceH,
-            0,
-            0,
-            canvasWidth,
-            sliceH,
-          );
+  //         // Create a per-page slice canvas
+  //         const slice = document.createElement("canvas");
+  //         slice.width = canvasWidth;
+  //         slice.height = sliceH;
+  //         const ctx = slice.getContext("2d");
+  //         ctx.drawImage(
+  //           canvas,
+  //           0,
+  //           srcY,
+  //           canvasWidth,
+  //           sliceH,
+  //           0,
+  //           0,
+  //           canvasWidth,
+  //           sliceH,
+  //         );
 
-          const sliceImg = slice.toDataURL("image/jpeg");
-          const renderedH = sliceH / scale; // pdf px height of this slice
+  //         const sliceImg = slice.toDataURL("image/jpeg");
+  //         const renderedH = sliceH / scale; // pdf px height of this slice
 
-          pdf.addImage(
-            sliceImg,
-            "PNG",
-            0,
-            0,
-            PAGE_W,
-            renderedH,
-            undefined,
-            "NONE",
-          );
-        }
+  //         pdf.addImage(
+  //           sliceImg,
+  //           "PNG",
+  //           0,
+  //           0,
+  //           PAGE_W,
+  //           renderedH,
+  //           undefined,
+  //           "NONE",
+  //         );
+  //       }
 
-        // ✅ Preview — return blob
-        if (returnBlob) {
-          const blob = pdf.output("blob");
-          return { success: true, data: { blob, type: "pdf" } };
-        }
+  //       // ✅ Preview — return blob
+  //       if (returnBlob) {
+  //         const blob = pdf.output("blob");
+  //         return { success: true, data: { blob, type: "pdf" } };
+  //       }
 
-        // ✅ Export — popup print
-        const popup = window.open("", "_blank");
-        popup.document.write(html);
-        popup.document.close();
-        popup.onload = () => {
-          popup.focus();
-          setTimeout(() => popup.print(), 300);
-        };
-        return { success: true };
-      }
+  //       // ✅ Export — popup print
+  //       const popup = window.open("", "_blank");
+  //       popup.document.write(html);
+  //       popup.document.close();
+  //       popup.onload = () => {
+  //         popup.focus();
+  //         setTimeout(() => popup.print(), 300);
+  //       };
+  //       return { success: true };
+  //     }
 
-      if (exportType === "XLS") {
-        return await this.generateGroupwisePaymentsSummaryExcel(
-          data,
-          normalisedFormData,
-        );
-      }
-    } catch (error) {
-      console.error("Groupwise Payments Summary Report error:", error);
-    }
-  }
-  static async generateMemoReport(formData, exportType, returnBlob = false) {
-    try {
-      if (!formData?.from_date) throw new Error("From Date is required");
-      if (!formData?.to_date) throw new Error("To Date is required");
+  //     if (exportType === "XLS") {
+  //       return await this.generateGroupwisePaymentsSummaryExcel(
+  //         data,
+  //         normalisedFormData,
+  //       );
+  //     }
+  //   } catch (error) {
+  //     console.error("Groupwise Payments Summary Report error:", error);
+  //   }
+  // }
+  // static async generateMemoReport(formData, exportType, returnBlob = false) {
+  //   try {
+  //     if (!formData?.from_date) throw new Error("From Date is required");
+  //     if (!formData?.to_date) throw new Error("To Date is required");
 
-      // normalise dates — template reads fromDate/toDate (camelCase)
-      const normalisedFormData = {
-        ...formData,
-        fromDate: formData.from_date,
-        toDate: formData.to_date,
-      };
+  //     // normalise dates — template reads fromDate/toDate (camelCase)
+  //     const normalisedFormData = {
+  //       ...formData,
+  //       fromDate: formData.from_date,
+  //       toDate: formData.to_date,
+  //     };
 
-      // ── Straight dummy data, no flag / no API call ──
-      const data = DUMMY_MEMO_DATA;
+  //     // ── Straight dummy data, no flag / no API call ──
+  //     const data = DUMMY_MEMO_DATA;
 
-      if (exportType === "PDF") {
-        const html = generateMemoTemplate(data, normalisedFormData);
+  //     if (exportType === "PDF") {
+  //       const html = generateMemoTemplate(data, normalisedFormData);
 
-        // ── Load libraries ───────────────────────────────────────────
-        await loadScript(
-          "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
-        );
-        await loadScript(
-          "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
-        );
-        await new Promise((resolve) => setTimeout(resolve, 200));
+  //       // ── Load libraries ───────────────────────────────────────────
+  //       await loadScript(
+  //         "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
+  //       );
+  //       await loadScript(
+  //         "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+  //       );
+  //       await new Promise((resolve) => setTimeout(resolve, 200));
 
-        if (!window.html2canvas || !window.jspdf)
-          throw new Error("Required libraries failed to load");
+  //       if (!window.html2canvas || !window.jspdf)
+  //         throw new Error("Required libraries failed to load");
 
-        // ── iframe: start with auto height to measure real content ──
-        const iframe = document.createElement("iframe");
-        iframe.style.cssText = `
-        position: absolute;
-        left: -9999px;
-        top: -9999px;
-        width: 1090px;
-        height: auto;
-        border: none;
-        visibility: hidden;
-      `;
-        document.body.appendChild(iframe);
+  //       // ── iframe: start with auto height to measure real content ──
+  //       const iframe = document.createElement("iframe");
+  //       iframe.style.cssText = `
+  //       position: absolute;
+  //       left: -9999px;
+  //       top: -9999px;
+  //       width: 1090px;
+  //       height: auto;
+  //       border: none;
+  //       visibility: hidden;
+  //     `;
+  //       document.body.appendChild(iframe);
 
-        const iframeDoc =
-          iframe.contentDocument || iframe.contentWindow.document;
-        iframeDoc.open();
-        iframeDoc.write(html);
-        iframeDoc.close();
+  //       const iframeDoc =
+  //         iframe.contentDocument || iframe.contentWindow.document;
+  //       iframeDoc.open();
+  //       iframeDoc.write(html);
+  //       iframeDoc.close();
 
-        // Wait for full render
-        await new Promise((resolve) => setTimeout(resolve, 1200));
+  //       // Wait for full render
+  //       await new Promise((resolve) => setTimeout(resolve, 1200));
 
-        // ── Measure actual content height ────────────────────────────
-        const contentHeight = Math.max(
-          iframeDoc.body.scrollHeight,
-          iframeDoc.documentElement.scrollHeight,
-          iframeDoc.body.offsetHeight,
-        );
+  //       // ── Measure actual content height ────────────────────────────
+  //       const contentHeight = Math.max(
+  //         iframeDoc.body.scrollHeight,
+  //         iframeDoc.documentElement.scrollHeight,
+  //         iframeDoc.body.offsetHeight,
+  //       );
 
-        // Set iframe to exact content height so nothing is clipped
-        iframe.style.height = `${contentHeight}px`;
-        await new Promise((resolve) => setTimeout(resolve, 300));
+  //       // Set iframe to exact content height so nothing is clipped
+  //       iframe.style.height = `${contentHeight}px`;
+  //       await new Promise((resolve) => setTimeout(resolve, 300));
 
-        // ── Capture FULL canvas at actual content height ─────────────
-        const canvas = await window.html2canvas(iframeDoc.body, {
-          scale: window.devicePixelRatio > 2 ? 2 : 3,
-          useCORS: true,
-          allowTaint: true,
-          backgroundColor: "#ffffff",
-          logging: false,
-          letterRendering: true,
-          imageTimeout: 0,
-          removeContainer: true,
-          scrollX: 0,
-          scrollY: 0,
-          width: iframeDoc.documentElement.scrollWidth,
-          height: iframeDoc.documentElement.scrollHeight,
-          windowWidth: iframeDoc.documentElement.scrollWidth,
-          windowHeight: iframeDoc.documentElement.scrollHeight,
-        });
+  //       // ── Capture FULL canvas at actual content height ─────────────
+  //       const canvas = await window.html2canvas(iframeDoc.body, {
+  //         scale: window.devicePixelRatio > 2 ? 2 : 3,
+  //         useCORS: true,
+  //         allowTaint: true,
+  //         backgroundColor: "#ffffff",
+  //         logging: false,
+  //         letterRendering: true,
+  //         imageTimeout: 0,
+  //         removeContainer: true,
+  //         scrollX: 0,
+  //         scrollY: 0,
+  //         width: iframeDoc.documentElement.scrollWidth,
+  //         height: iframeDoc.documentElement.scrollHeight,
+  //         windowWidth: iframeDoc.documentElement.scrollWidth,
+  //         windowHeight: iframeDoc.documentElement.scrollHeight,
+  //       });
 
-        document.body.removeChild(iframe);
+  //       document.body.removeChild(iframe);
 
-        // ── Split full canvas into A4 Landscape pages ────────────────
-        const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF({
-          orientation: "landscape",
-          unit: "px",
-          format: [PAGE_W, PAGE_H],
-        });
+  //       // ── Split full canvas into A4 Landscape pages ────────────────
+  //       const { jsPDF } = window.jspdf;
+  //       const pdf = new jsPDF({
+  //         orientation: "landscape",
+  //         unit: "px",
+  //         format: [PAGE_W, PAGE_H],
+  //       });
 
-        const canvasWidth = canvas.width;
-        const canvasHeight = canvas.height;
+  //       const canvasWidth = canvas.width;
+  //       const canvasHeight = canvas.height;
 
-        const widthRatio = PAGE_W / canvasWidth;
-        const heightRatio = PAGE_H / canvasHeight;
-        const fitRatio = Math.min(widthRatio, heightRatio, 1);
+  //       const widthRatio = PAGE_W / canvasWidth;
+  //       const heightRatio = PAGE_H / canvasHeight;
+  //       const fitRatio = Math.min(widthRatio, heightRatio, 1);
 
-        const renderedW = canvasWidth * fitRatio;
-        const renderedH = canvasHeight * fitRatio;
+  //       const renderedW = canvasWidth * fitRatio;
+  //       const renderedH = canvasHeight * fitRatio;
 
-        const offsetX = (PAGE_W - renderedW) / 2;
-        const offsetY = (PAGE_H - renderedH) / 2;
+  //       const offsetX = (PAGE_W - renderedW) / 2;
+  //       const offsetY = (PAGE_H - renderedH) / 2;
 
-        const imgData = canvas.toDataURL("image/png");
-        pdf.addImage(
-          imgData,
-          "PNG",
-          offsetX,
-          offsetY,
-          renderedW,
-          renderedH,
-          undefined,
-          "FAST",
-        );
+  //       const imgData = canvas.toDataURL("image/png");
+  //       pdf.addImage(
+  //         imgData,
+  //         "PNG",
+  //         offsetX,
+  //         offsetY,
+  //         renderedW,
+  //         renderedH,
+  //         undefined,
+  //         "FAST",
+  //       );
 
-        // ✅ Preview — return blob
-        if (returnBlob) {
-          const blob = pdf.output("blob");
-          return { success: true, data: { blob, type: "pdf" } };
-        }
+  //       // ✅ Preview — return blob
+  //       if (returnBlob) {
+  //         const blob = pdf.output("blob");
+  //         return { success: true, data: { blob, type: "pdf" } };
+  //       }
 
-        // ✅ Export — popup print
-        const popup = window.open("", "_blank");
-        popup.document.write(html);
-        popup.document.close();
-        popup.onload = () => {
-          popup.focus();
-          setTimeout(() => popup.print(), 300);
-        };
-        return { success: true };
-      }
+  //       // ✅ Export — popup print
+  //       const popup = window.open("", "_blank");
+  //       popup.document.write(html);
+  //       popup.document.close();
+  //       popup.onload = () => {
+  //         popup.focus();
+  //         setTimeout(() => popup.print(), 300);
+  //       };
+  //       return { success: true };
+  //     }
 
-      if (exportType === "XLS") {
-        return await this.generateGroupwisePaymentsSummaryExcel(
-          data,
-          normalisedFormData,
-        );
-      }
-    } catch (error) {
-      // FIX: log with the correct label (was copy-pasted from another
-      // report) AND actually return the error, so handlePreview shows the
-      // real message instead of a generic "Failed to generate preview".
-      console.error("Memo Report error:", error);
-      return { success: false, error: error.message };
-    }
-  }
+  //     if (exportType === "XLS") {
+  //       return await this.generateGroupwisePaymentsSummaryExcel(
+  //         data,
+  //         normalisedFormData,
+  //       );
+  //     }
+  //   } catch (error) {
+  //     // FIX: log with the correct label (was copy-pasted from another
+  //     // report) AND actually return the error, so handlePreview shows the
+  //     // real message instead of a generic "Failed to generate preview".
+  //     console.error("Memo Report error:", error);
+  //     return { success: false, error: error.message };
+  //   }
+  // }
   static async generatePassbookReport(
     formData,
     exportType,
@@ -3484,154 +3487,154 @@ class ReportAPI {
       console.error("Auction Performance Report error:", error);
     }
   }
-  static async generateGroupwiseAuctionSummaryReport(
-    formData,
-    exportType,
-    returnBlob = false,
-  ) {
-    try {
-      // chit_id is the selector for this report (dropdown / autocomplete value)
-      if (!formData?.chit_id || formData?.chit_id.trim() === "") {
-        throw new Error("Chit Id is required");
-      }
+  // static async generateGroupwiseAuctionSummaryReport(
+  //   formData,
+  //   exportType,
+  //   returnBlob = false,
+  // ) {
+  //   try {
+  //     // chit_id is the selector for this report (dropdown / autocomplete value)
+  //     if (!formData?.chit_id || formData?.chit_id.trim() === "") {
+  //       throw new Error("Chit Id is required");
+  //     }
 
-      let data;
+  //     let data;
 
-      if (USE_DUMMY_DATA) {
-        // ── Dummy data path (no network call) ──────────────────────
-        // Optionally filter by chit_id so the preview reacts to the selection,
-        // same as a real API would. Remove the filter if you want to always
-        // see the full dummy table regardless of chit_id.
-        data = DUMMY_GROUPWISE_PAYMENT_SUMMARY_DATA.filter(
-          (row) =>
-            !formData.chit_id ||
-            row.chit_id.toLowerCase() === formData.chit_id.toLowerCase(),
-        );
-        // fallback: if nothing matches the selected chit_id, just show all
-        // dummy rows so you can still see the design while testing
-        if (data.length === 0) data = DUMMY_GROUPWISE_PAYMENT_SUMMARY_DATA;
-      } else {
-        // ── Real API path ───────────────────────────────────────────
-        const baseUrl = getApiBaseUrl();
-        const params = new URLSearchParams({
-          chit_id: formData.chit_id,
-          export_type: exportType === "PDF" ? "pdf" : "excel",
-        });
-        const apiUrl = `${baseUrl}/groupwiseAuctionSummaryReport?${params.toString()}`;
-        const response = await fetch(apiUrl);
-        const json = await response.json();
-        data = json.data;
-      }
+  //     if (USE_DUMMY_DATA) {
+  //       // ── Dummy data path (no network call) ──────────────────────
+  //       // Optionally filter by chit_id so the preview reacts to the selection,
+  //       // same as a real API would. Remove the filter if you want to always
+  //       // see the full dummy table regardless of chit_id.
+  //       data = DUMMY_GROUPWISE_PAYMENT_SUMMARY_DATA.filter(
+  //         (row) =>
+  //           !formData.chit_id ||
+  //           row.chit_id.toLowerCase() === formData.chit_id.toLowerCase(),
+  //       );
+  //       // fallback: if nothing matches the selected chit_id, just show all
+  //       // dummy rows so you can still see the design while testing
+  //       if (data.length === 0) data = DUMMY_GROUPWISE_PAYMENT_SUMMARY_DATA;
+  //     } else {
+  //       // ── Real API path ───────────────────────────────────────────
+  //       const baseUrl = getApiBaseUrl();
+  //       const params = new URLSearchParams({
+  //         chit_id: formData.chit_id,
+  //         export_type: exportType === "PDF" ? "pdf" : "excel",
+  //       });
+  //       const apiUrl = `${baseUrl}/groupwiseAuctionSummaryReport?${params.toString()}`;
+  //       const response = await fetch(apiUrl);
+  //       const json = await response.json();
+  //       data = json.data;
+  //     }
 
-      if (exportType === "PDF") {
-        const html = generateGroupwiseAuctionSummaryTemplate(data, formData);
+  //     if (exportType === "PDF") {
+  //       const html = generateGroupwiseAuctionSummaryTemplate(data, formData);
 
-        const loadScript = (src) => {
-          return new Promise((resolve, reject) => {
-            if (document.querySelector(`script[src="${src.trim()}"]`)) {
-              resolve();
-              return;
-            }
-            const script = document.createElement("script");
-            script.src = src.trim();
-            script.onload = resolve;
-            script.onerror = reject;
-            document.head.appendChild(script);
-          });
-        };
-        // ── Load libraries ─────────────────────────────────────────
-        await loadScript(
-          "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
-        );
-        await loadScript(
-          "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
-        );
-        await new Promise((resolve) => setTimeout(resolve, 200));
+  //       const loadScript = (src) => {
+  //         return new Promise((resolve, reject) => {
+  //           if (document.querySelector(`script[src="${src.trim()}"]`)) {
+  //             resolve();
+  //             return;
+  //           }
+  //           const script = document.createElement("script");
+  //           script.src = src.trim();
+  //           script.onload = resolve;
+  //           script.onerror = reject;
+  //           document.head.appendChild(script);
+  //         });
+  //       };
+  //       // ── Load libraries ─────────────────────────────────────────
+  //       await loadScript(
+  //         "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
+  //       );
+  //       await loadScript(
+  //         "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+  //       );
+  //       await new Promise((resolve) => setTimeout(resolve, 200));
 
-        if (!window.html2canvas || !window.jspdf)
-          throw new Error("Required libraries failed to load");
+  //       if (!window.html2canvas || !window.jspdf)
+  //         throw new Error("Required libraries failed to load");
 
-        const iframe = document.createElement("iframe");
-        iframe.style.position = "absolute";
-        iframe.style.left = "-9999px";
-        iframe.style.top = "-9999px";
-        iframe.style.width = "794px";
-        iframe.style.height = "1123px";
-        document.body.appendChild(iframe);
+  //       const iframe = document.createElement("iframe");
+  //       iframe.style.position = "absolute";
+  //       iframe.style.left = "-9999px";
+  //       iframe.style.top = "-9999px";
+  //       iframe.style.width = "794px";
+  //       iframe.style.height = "1123px";
+  //       document.body.appendChild(iframe);
 
-        const iframeDoc =
-          iframe.contentDocument || iframe.contentWindow.document;
-        iframeDoc.open();
-        iframeDoc.write(html);
-        iframeDoc.close();
+  //       const iframeDoc =
+  //         iframe.contentDocument || iframe.contentWindow.document;
+  //       iframeDoc.open();
+  //       iframeDoc.write(html);
+  //       iframeDoc.close();
 
-        await new Promise((resolve) => setTimeout(resolve, 1000));
+  //       await new Promise((resolve) => setTimeout(resolve, 1000));
 
-        const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF({
-          orientation: "portrait",
-          unit: "px",
-          format: [794, 1123],
-        });
+  //       const { jsPDF } = window.jspdf;
+  //       const pdf = new jsPDF({
+  //         orientation: "portrait",
+  //         unit: "px",
+  //         format: [794, 1123],
+  //       });
 
-        const canvas = await window.html2canvas(iframeDoc.body, {
-          scale: window.devicePixelRatio > 2 ? window.devicePixelRatio : 3,
-          useCORS: true,
-          allowTaint: true,
-          backgroundColor: "#ffffff",
-          logging: false,
-          imageTimeout: 0,
+  //       const canvas = await window.html2canvas(iframeDoc.body, {
+  //         scale: window.devicePixelRatio > 2 ? window.devicePixelRatio : 3,
+  //         useCORS: true,
+  //         allowTaint: true,
+  //         backgroundColor: "#ffffff",
+  //         logging: false,
+  //         imageTimeout: 0,
 
-          width: iframeDoc.body.scrollWidth,
-          height: iframeDoc.body.scrollHeight,
+  //         width: iframeDoc.body.scrollWidth,
+  //         height: iframeDoc.body.scrollHeight,
 
-          windowWidth: iframeDoc.body.scrollWidth,
-          windowHeight: iframeDoc.body.scrollHeight,
-        });
+  //         windowWidth: iframeDoc.body.scrollWidth,
+  //         windowHeight: iframeDoc.body.scrollHeight,
+  //       });
 
-        const imgData = canvas.toDataURL("image/jpeg");
-        const pageWidth = pdf.internal.pageSize.getWidth();
-        const pageHeight = pdf.internal.pageSize.getHeight();
+  //       const imgData = canvas.toDataURL("image/jpeg");
+  //       const pageWidth = pdf.internal.pageSize.getWidth();
+  //       const pageHeight = pdf.internal.pageSize.getHeight();
 
-        pdf.addImage(
-          imgData,
-          "PNG",
-          0,
-          0,
-          pageWidth,
-          pageHeight,
-          undefined,
-          "NONE",
-        );
-        document.body.removeChild(iframe);
+  //       pdf.addImage(
+  //         imgData,
+  //         "PNG",
+  //         0,
+  //         0,
+  //         pageWidth,
+  //         pageHeight,
+  //         undefined,
+  //         "NONE",
+  //       );
+  //       document.body.removeChild(iframe);
 
-        const filename = `GroupwiseAuctionSummary_${formData?.chit_id || ""}_${new Date()
-          .toLocaleDateString("en-IN")
-          .replace(/\//g, "-")}.pdf`;
+  //       const filename = `GroupwiseAuctionSummary_${formData?.chit_id || ""}_${new Date()
+  //         .toLocaleDateString("en-IN")
+  //         .replace(/\//g, "-")}.pdf`;
 
-        if (returnBlob) {
-          const blob = pdf.output("blob");
-          return { success: true, data: { blob, type: "pdf" } };
-        }
+  //       if (returnBlob) {
+  //         const blob = pdf.output("blob");
+  //         return { success: true, data: { blob, type: "pdf" } };
+  //       }
 
-        // ✅ Export — popup print
-        const popup = window.open("", "_blank");
-        popup.document.write(html);
-        popup.document.close();
-        popup.onload = () => {
-          popup.focus();
-          setTimeout(() => popup.print(), 300);
-        };
-        return { success: true };
-      }
+  //       // ✅ Export — popup print
+  //       const popup = window.open("", "_blank");
+  //       popup.document.write(html);
+  //       popup.document.close();
+  //       popup.onload = () => {
+  //         popup.focus();
+  //         setTimeout(() => popup.print(), 300);
+  //       };
+  //       return { success: true };
+  //     }
 
-      if (exportType === "XLS") {
-        return await this.generateGroupwiseAuctionSummaryExcel(data, formData);
-      }
-    } catch (error) {
-      console.error("Groupwise Auction Summary Report error:", error);
-    }
-  }
+  //     if (exportType === "XLS") {
+  //       return await this.generateGroupwiseAuctionSummaryExcel(data, formData);
+  //     }
+  //   } catch (error) {
+  //     console.error("Groupwise Auction Summary Report error:", error);
+  //   }
+  // }
   static async generateAuctionPerformanceExcel(data, formData) {
     try {
       const fmtDate = (d) => {
