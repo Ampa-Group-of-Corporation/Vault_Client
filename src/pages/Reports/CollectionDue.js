@@ -42,10 +42,8 @@ export const generateCollectionDueTemplate = (rows, formData) => {
     rows.reduce((acc, row) => {
       const key = row.applicant_id;
 
-      const lastIns = Number(rows[0]?.applicantDetial?.last_ins || 0);
+      const lastIns = Number(row.applicantDetial?.last_ins || 0);
       const currentIns = Number(row.ins_no || 0);
-
-      const filteredRows = rows.filter((row) => Number(row.ins_no) > lastIns);
 
       if (currentIns <= lastIns) return acc;
 
@@ -62,18 +60,26 @@ export const generateCollectionDueTemplate = (rows, formData) => {
       acc[key].dueCount++;
 
       acc[key].ins_due += getRowAmount(row);
-
       acc[key].excess_amount += Number(row.excess_amount || 0);
 
       acc[key].ins_no = Math.max(acc[key].ins_no, currentIns);
 
-      if (new Date(row.ins_due_date) > new Date(acc[key].ins_due_date)) {
+      // Keep the latest due date for this applicant
+      if (
+        !acc[key].ins_due_date ||
+        new Date(row.ins_due_date) > new Date(acc[key].ins_due_date)
+      ) {
         acc[key].ins_due_date = row.ins_due_date;
       }
 
       return acc;
     }, {}),
-  );
+  ).sort((a, b) => {
+    const dateA = a.ins_due_date ? new Date(a.ins_due_date) : new Date(0);
+    const dateB = b.ins_due_date ? new Date(b.ins_due_date) : new Date(0);
+
+    return dateA - dateB; 
+  });
 
   const totalInsDue = groupedRows.reduce(
     (sum, r) => sum + Number(r.ins_due || 0),

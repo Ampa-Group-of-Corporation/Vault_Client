@@ -55,16 +55,45 @@ export const generateCollectionPaidTemplate = (rows, formData) => {
     return `${day}-${month}-${year}`;
   };
 
-  const sortedRows = [...rows].sort((a, b) => {
-    return new Date(a.ins_paid_date) - new Date(b.ins_paid_date);
-  });
+  // const sortedRows = [...rows].sort((a, b) => {
+  //   return new Date(a.ins_paid_date) - new Date(b.ins_paid_date);
+  // });
+
+  const getSortDate = (row) => {
+    // Normal payment date
+    if (row.ins_paid_date) {
+      return new Date(row.ins_paid_date).getTime();
+    }
+
+    // Partial payment date (take earliest if multiple)
+    if (Array.isArray(row.partial_payment) && row.partial_payment.length > 0) {
+      return Math.min(
+        ...row.partial_payment
+          .filter((p) => p.ins_paid_date)
+          .map((p) => new Date(p.ins_paid_date).getTime()),
+      );
+    }
+
+    return Number.MAX_SAFE_INTEGER;
+  };
+
+  const sortedRows = [...rows].sort((a, b) => getSortDate(a) - getSortDate(b));
 
   const tableRows = sortedRows
     .flatMap((row, i) => {
+      // const paymentRows =
+      //   Array.isArray(row.partial_payment) && row.partial_payment.length > 0
+      //     ? [...row.partial_payment].sort(
+      //         (a, b) => new Date(a.ins_paid_date) - new Date(b.ins_paid_date),
+      //       )
+      //     : [null];
+
       const paymentRows =
         Array.isArray(row.partial_payment) && row.partial_payment.length > 0
           ? [...row.partial_payment].sort(
-              (a, b) => new Date(a.ins_paid_date) - new Date(b.ins_paid_date),
+              (a, b) =>
+                new Date(a.ins_paid_date).getTime() -
+                new Date(b.ins_paid_date).getTime(),
             )
           : [null];
 

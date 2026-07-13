@@ -116,10 +116,6 @@ const fetchLogoBuffer = async (src) => {
 // ─────────────────────────────────────────────────────────────────────────────
 export const generateCollectionPaidExcel = async (rows, formData) => {
   if (!Array.isArray(rows)) {
-    console.error(
-      "[generateCollectionPaidExcel] 'rows' is not an array:",
-      rows,
-    );
     return { success: false, error: "No data returned to export" };
   }
 
@@ -130,19 +126,37 @@ export const generateCollectionPaidExcel = async (rows, formData) => {
   }
 
   // ── sort rows the same way as the PDF template ────────────────────────────
-  const sortedRows = [...rows].sort(
-    (a, b) => new Date(a.ins_paid_date) - new Date(b.ins_paid_date),
-  );
+ const getSortDate = (row) => {
+    // Normal payment date
+    if (row.ins_paid_date) {
+      return new Date(row.ins_paid_date).getTime();
+    }
+
+    // Partial payment date (take earliest if multiple)
+    if (Array.isArray(row.partial_payment) && row.partial_payment.length > 0) {
+      return Math.min(
+        ...row.partial_payment
+          .filter((p) => p.ins_paid_date)
+          .map((p) => new Date(p.ins_paid_date).getTime()),
+      );
+    }
+
+    return Number.MAX_SAFE_INTEGER;
+  };
+
+  const sortedRows = [...rows].sort((a, b) => getSortDate(a) - getSortDate(b));
 
   // ── build flat data rows (same flatMap logic as PDF template) ─────────────
   const dataRows = [];
   sortedRows.forEach((row, i) => {
     const paymentRows =
-      Array.isArray(row.partial_payment) && row.partial_payment.length > 0
-        ? [...row.partial_payment].sort(
-            (a, b) => new Date(a.ins_paid_date) - new Date(b.ins_paid_date),
-          )
-        : [null];
+        Array.isArray(row.partial_payment) && row.partial_payment.length > 0
+          ? [...row.partial_payment].sort(
+              (a, b) =>
+                new Date(a.ins_paid_date).getTime() -
+                new Date(b.ins_paid_date).getTime(),
+            )
+          : [null];
 
     paymentRows.forEach((payment) => {
       const isPartial = !!payment;
@@ -281,7 +295,6 @@ export const generateCollectionPaidExcel = async (rows, formData) => {
 
   // ── try to embed logo ──────────────────────────────────────────────────────
   const logoBuf = await fetchLogoBuffer(logoImage);
-  console.log("[generateCollectionPaidExcel] logo buffer loaded:", !!logoBuf);
   if (logoBuf) {
     const imgId = workbook.addImage({ buffer: logoBuf, extension: "png" });
     ws.addImage(imgId, {
@@ -435,34 +448,14 @@ export const generateCollectionPaidExcel = async (rows, formData) => {
   // OUTPUT — trigger browser download
   // ─────────────────────────────────────────────────────────────────────────
   try {
-    console.log("[generateCollectionPaidExcel] writing workbook buffer...");
     const buffer = await workbook.xlsx.writeBuffer();
-    console.log(
-      "[generateCollectionPaidExcel] buffer written, size:",
-      buffer.byteLength,
-    );
 
     const blob = new Blob([buffer], {
       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     });
-
-    // Build the filename ONCE and reuse it for both the download anchor
-    // and the returned metadata (this variable was previously missing,
-    // which threw a ReferenceError right after the file was created).
     const filename = `CollectionPaidList_${new Date()
       .toLocaleDateString("en-IN")
       .replace(/\//g, "-")}.xlsx`;
-
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = filename;
-    document.body.appendChild(anchor);
-    anchor.click();
-    document.body.removeChild(anchor);
-    URL.revokeObjectURL(url);
-
-    console.log("[generateCollectionPaidExcel] download triggered:", filename);
 
     return {
       success: true,
@@ -473,10 +466,6 @@ export const generateCollectionPaidExcel = async (rows, formData) => {
       },
     };
   } catch (err) {
-    console.error(
-      "[generateCollectionPaidExcel] failed to write/download workbook:",
-      err,
-    );
     return {
       success: false,
       error: err.message || "Failed to generate Excel file",

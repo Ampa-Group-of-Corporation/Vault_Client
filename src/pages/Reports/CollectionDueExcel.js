@@ -88,7 +88,8 @@ const buildGroupedRows = (rows) => {
   const grouped = rows.reduce((acc, row) => {
     const key = row.applicant_id;
 
-    const lastIns = Number(rows[0]?.applicantDetial?.last_ins || 0);
+    // Use the current row's last_ins (don't use rows[0])
+    const lastIns = Number(row.applicantDetial?.last_ins || 0);
     const currentIns = Number(row.ins_no || 0);
 
     if (currentIns <= lastIns) return acc;
@@ -108,14 +109,24 @@ const buildGroupedRows = (rows) => {
     acc[key].excess_amount += Number(row.excess_amount || 0);
     acc[key].ins_no = Math.max(acc[key].ins_no, currentIns);
 
-    if (new Date(row.ins_due_date) > new Date(acc[key].ins_due_date)) {
+    // Keep the latest due date for the applicant
+    if (
+      !acc[key].ins_due_date ||
+      new Date(row.ins_due_date) > new Date(acc[key].ins_due_date)
+    ) {
       acc[key].ins_due_date = row.ins_due_date;
     }
 
     return acc;
   }, {});
 
-  return Object.values(grouped);
+  // Sort by Due Date (Ascending)
+  return Object.values(grouped).sort((a, b) => {
+    const dateA = a.ins_due_date ? new Date(a.ins_due_date) : new Date(8640000000000000);
+    const dateB = b.ins_due_date ? new Date(b.ins_due_date) : new Date(8640000000000000);
+
+    return dateA - dateB;
+  });
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -129,11 +140,6 @@ export const generateCollectionDueExcel = async (rows, formData) => {
   try {
     // ── build grouped rows — identical to the PDF template ────────────────
     const groupedRows = buildGroupedRows(rows);
-    console.log(
-      "[generateCollectionDueExcel] built",
-      groupedRows.length,
-      "grouped rows",
-    );
 
     const dataRows = groupedRows.map((row, i) => ({
       sno: i + 1,
@@ -359,12 +365,7 @@ export const generateCollectionDueExcel = async (rows, formData) => {
     // ─────────────────────────────────────────────────────────────────────
     // OUTPUT — write workbook + trigger browser download
     // ─────────────────────────────────────────────────────────────────────
-    console.log("[generateCollectionDueExcel] writing workbook buffer...");
     const buffer = await workbook.xlsx.writeBuffer();
-    console.log(
-      "[generateCollectionDueExcel] buffer written, size:",
-      buffer.byteLength,
-    );
 
     const blob = new Blob([buffer], {
       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -382,8 +383,6 @@ export const generateCollectionDueExcel = async (rows, formData) => {
     anchor.click();
     document.body.removeChild(anchor);
     URL.revokeObjectURL(url);
-
-    console.log("[generateCollectionDueExcel] download triggered:", filename);
 
     return {
       success: true,
