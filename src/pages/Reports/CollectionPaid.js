@@ -1,7 +1,23 @@
 import logoImage from "../../components/assets/Images/xlsLogo.png";
 
-export const generateCollectionPaidTemplate = (rows, formData) => {
-  const logoUrl = logoImage;
+const getLogoDataUrl = async (imgSrc) => {
+  try {
+    const response = await fetch(imgSrc);
+    const blob = await response.blob();
+    return await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  } catch (err) {
+    console.error("Failed to convert logo to base64:", err);
+    return "";
+  }
+};
+
+export const generateCollectionPaidTemplate = async (rows, formData) => {
+  const logoUrl = await getLogoDataUrl(logoImage);
   const { fromDate = "-", toDate = "-" } = formData;
 
   const text = (value) =>
@@ -20,7 +36,7 @@ export const generateCollectionPaidTemplate = (rows, formData) => {
   const fmt = (n) =>
     Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 0 });
 
-  const money = (n) => (Number(n || 0) ? "" + fmt(n) : "-");
+  const money = (n) => (Number(n || 0) ? fmt(n) : "-");
 
   const totalAmount = rows.reduce((sum, row) => {
     if (Array.isArray(row.partial_payment) && row.partial_payment.length > 0) {
@@ -44,20 +60,19 @@ export const generateCollectionPaidTemplate = (rows, formData) => {
 
   const formatDate = (date) => {
     if (!date) return "-";
-
     const d = new Date(date);
     if (isNaN(d.getTime())) return "-";
-
     const day = String(d.getDate()).padStart(2, "0");
     const month = String(d.getMonth() + 1).padStart(2, "0");
     const year = d.getFullYear();
-
     return `${day}-${month}-${year}`;
   };
 
   // const sortedRows = [...rows].sort((a, b) => {
   //   return new Date(a.ins_paid_date) - new Date(b.ins_paid_date);
   // });
+
+  let rowCounter = 0;
 
   const getSortDate = (row) => {
     // Normal payment date
@@ -81,13 +96,6 @@ export const generateCollectionPaidTemplate = (rows, formData) => {
 
   const tableRows = sortedRows
     .flatMap((row, i) => {
-      // const paymentRows =
-      //   Array.isArray(row.partial_payment) && row.partial_payment.length > 0
-      //     ? [...row.partial_payment].sort(
-      //         (a, b) => new Date(a.ins_paid_date) - new Date(b.ins_paid_date),
-      //       )
-      //     : [null];
-
       const paymentRows =
         Array.isArray(row.partial_payment) && row.partial_payment.length > 0
           ? [...row.partial_payment].sort(
@@ -103,45 +111,45 @@ export const generateCollectionPaidTemplate = (rows, formData) => {
         return `
         <tr>
           <td class="center">${i + 1}</td>
-
+ 
           <td class="center">
             ${text(payment ? payment.receipt_no : row.receipt_no)}
           </td>
-
+ 
           <td class="left">
             ${text(row.branch)}
           </td>
-
+ 
           <td class="center">
             ${text(
               formatDate(payment ? payment.ins_paid_date : row.ins_paid_date),
             )}
           </td>
-
+ 
           <td class="center">
             ${text(row.performed_date)}
           </td>
-
+ 
           <td class="left">
             ${text(row.chit_id)}
           </td>
-
+ 
           <td class="center">
             ${text(row.lot_no)}
           </td>
-
+ 
           <td class="left">
             ${text(row.full_name)}
           </td>
-
+ 
           <td class="center">
             ${text(payment ? payment.mode_of_payment : row.mode_of_payment)}
           </td>
-
+ 
           <td class="left">
             ${text(formatText(payment ? payment.amount_type : row.amount_type))}
           </td>
-
+ 
           <td class="right">
             ${money(
               payment
@@ -150,11 +158,11 @@ export const generateCollectionPaidTemplate = (rows, formData) => {
                 : Number(row.ins_due || 0) + Number(row.excess_amount || 0),
             )}
           </td>
-
+ 
           <td class="center">
             ${text(formatText(row.ins_approval_status))}
           </td>
-
+ 
          <td class="center">
             ${
               payment
@@ -168,7 +176,7 @@ export const generateCollectionPaidTemplate = (rows, formData) => {
                   : "-"
             }
           </td>
-
+ 
           <td class="center">
             ${
               payment
@@ -184,7 +192,7 @@ export const generateCollectionPaidTemplate = (rows, formData) => {
                   : "-"
             }
           </td>
-
+ 
           <td class="center">
             ${
               payment
@@ -215,7 +223,7 @@ export const generateCollectionPaidTemplate = (rows, formData) => {
                     : "-"
             }
           </td>
-          
+         
           <td class="center">
             ${
               row.applicantDetial?.is_auction_winner === true
@@ -225,11 +233,11 @@ export const generateCollectionPaidTemplate = (rows, formData) => {
                   : "-"
             }
           </td>
-
+ 
           <td class="left">
             ${text(row.applicantDetial?.employee_name)}
           </td>
-
+ 
           <td class="left">
             ${text(payment ? payment.cashier_comment : row.cashier_comment)}
           </td>
@@ -239,82 +247,203 @@ export const generateCollectionPaidTemplate = (rows, formData) => {
     })
     .join("");
 
-  return [
-    "<!DOCTYPE html>",
-    "<html>",
-    "<head>",
-    '<meta charset="UTF-8"/>',
-    "<style>",
-    "* { margin: 0; padding: 0; box-sizing: border-box; }",
-    "body { font-family: Arial, Helvetica, sans-serif; background: #ffffff; color: #000000; font-size: 11px; line-height: 1.4; }",
-    ".page { width: 100%; min-height: 210mm; margin: 0 auto; padding: 8mm; background: #ffffff; }",
+  return `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8"/>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
 
-    ".header { display: flex; align-items: center; justify-content: center; gap: 18px; padding-bottom: 14px; }",
-    ".logo-wrap img { width: 64px; height: 64px; border: 1px solid #c9c9c9; object-fit: contain; }",
-    ".header-text { text-align: center; }",
-    ".corp-name { font-size: 20px; font-weight: 800; color: #000000; margin-bottom: 4px; }",
-    ".corp-detail { font-size: 12px; color: #000000; }",
+  body {
+    font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+    background: #ffffff;
+    color: #1a1a1a;
+    font-size: 11px;
+  }
 
-    ".report-title-row { text-align: center; background: #f0f2f5; padding: 12px 0; margin-bottom: 14px; }",
-    ".report-title { font-size: 18px; font-weight: 800; color: #000000; }",
+  .page {
+    width: 100%;
+    min-height: 210mm;
+    margin: 0 auto;
+    padding: 14mm 12mm;
+    background: #ffffff;
+  }
 
-    ".date-row { text-align: center; font-weight: 700; font-size: 12.5px; margin-bottom: 14px; }",
-    ".date-row span { margin: 0 20px; }",
+  /* ── Header: understated, left-aligned logo + right-aligned meta ── */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 18px;
+    border-bottom: 2px solid #1a1a1a;
+    margin-bottom: 18px;
+  }
 
-    "table { width: 100%; border-collapse: collapse; font-size: 7.3px; table-layout: fixed; }",
-    "th, td { border: 1px solid #b9c0cc; padding: 5px 3px; vertical-align: middle; word-wrap: break-word; word-break: break-word; overflow-wrap: anywhere; white-space: normal;}",
-    "thead th { background: #eef1f6; color: #000000; font-weight: 800; font-size: 10px; text-align: center; line-height: 1.2; }",
-    "tbody td { color: #000000; font-size: 12px;}",
-    ".left { text-align: center; } .center { text-align: center; } .right { text-align: center; }",
-    "tfoot td { background: #f7f8fb; font-weight: 800; font-size: 9.5px; color: #000000; padding: 8px 4px; }",
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
 
-    "@page { size: A3 landscape; margin: 6mm; }",
-    "@media print { body { background: #ffffff; } .page { padding: 0; } * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }",
-    "</style>",
-    "</head>",
-    "<body>",
-    '<div class="page">',
-    '<div class="header">',
-    '<div class="logo-wrap">',
-    '<img src="' + logoUrl + '" alt="MFC Logo" />',
-    "</div>",
-    '<div class="header-text">',
-    '<div class="corp-name">THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED</div>',
-    '<div class="corp-detail">13 - A1, Cutchery Road, MAYILADUTURAI - 609 001, Tamil Nadu Ph. 04364 - 223132, 223360</div>',
-    "</div>",
-    "</div>",
-    '<div class="report-title-row"><div class="report-title">Collection Paid List</div></div>',
-    "<table>",
-    "<thead><tr>" +
-      '<th style="width:2.5%">#</th>' +
-      '<th style="width:13%">Receipt.No</th>' +
-      '<th style="width:13%">Branch</th>' +
-      '<th style="width:15%">Transaction Date</th>' +
-      '<th style="width:15%">Performed Date</th>' +
-      '<th style="width:16%">Chit Id</th>' +
-      '<th style="width:10%">Lot No</th>' +
-      '<th style="width:10%">Full Name</th>' +
-      '<th style="width:8%">Mode of pay</th>' +
-      '<th style="width:15%">Amount Paid For</th>' +
-      '<th style="width:10%">Amount</th>' +
-      '<th style="width:15%">Ins.Paid Status</th>' +
-      '<th style="width:8%">Cheque No</th>' +
-      '<th style="width:10%">Cheque Date</th>' +
-      '<th style="width:10%">Cheque Status</th>' +
-      '<th style="width:15%">Cheque Bank</th>' +
-      '<th style="width:7%">Winner Status</th>' +
-      '<th style="width:12%">Created By</th>' +
-      '<th style="width:20%">Comments</th>' +
-      "</tr></thead>",
-    "<tbody>" + tableRows + "</tbody>",
-    '<tfoot><tr><td colspan="10" class="right">Total</td><td class="right">' +
-      fmt(totalAmount) +
-      '</td><td colspan="10"></td></tr></tfoot>',
-    "</table>",
-    "</div>",
-    "</body>",
-    "</html>",
-  ].join("");
+  .logo-wrap img {
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
+  }
+
+  .corp-name {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    color: #1a1a1a;
+    margin-bottom: 3px;
+  }
+
+  .corp-detail {
+    font-size: 9.5px;
+    color: #6b6b6b;
+  }
+
+  .header-right {
+    text-align: right;
+  }
+
+  .report-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-bottom: 4px;
+  }
+
+  .date-range {
+    font-size: 9.5px;
+    color: #6b6b6b;
+  }
+
+  .date-range b { color: #1a1a1a; font-weight: 600; }
+
+  /* ── Table: minimal borders, generous whitespace, horizontal rules only ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  thead th {
+    text-align: left;
+    font-size: 8.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    color: #6b6b6b;
+    padding: 7px 6px;
+    border-bottom: 1.5px solid #1a1a1a;
+    white-space: normal;
+  }
+
+  tbody td {
+    padding: 7px 6px;
+    font-size: 9.5px;
+    color: #1a1a1a;
+    border-bottom: 0.5px solid #e2e4e8;
+    word-wrap: break-word;
+    overflow-wrap: anywhere;
+    vertical-align: middle;
+  }
+
+  tbody tr.alt-row td {
+    background: #fafbfc;
+  }
+
+  .col-num { text-align: center; color: #9a9a9a; }
+  .col-text { text-align: left; }
+  .col-name { text-align: left; font-weight: 500; }
+  .col-amount { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  tfoot td {
+    padding: 10px 6px;
+    font-size: 10.5px;
+    font-weight: 700;
+    border-top: 1.5px solid #1a1a1a;
+    color: #1a1a1a;
+  }
+
+  tfoot .foot-label { text-align: right; }
+  tfoot .foot-amount { text-align: right; }
+
+  .footer-note {
+    margin-top: 16px;
+    font-size: 8.5px;
+    color: #9a9a9a;
+    text-align: right;
+  }
+
+  @page { size: A4 landscape; margin: 8mm; }
+  @media print {
+    body { background: #ffffff; }
+    .page { padding: 0; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="header-left">
+      <div class="logo-wrap">
+        ${logoUrl ? `<img src="${logoUrl}" alt="MFC Logo" />` : ""}
+      </div>
+      <div>
+        <div class="corp-name">THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED</div>
+        <div class="corp-detail">13 - A1, Cutchery Road, Mayiladuturai - 609 001, Tamil Nadu &nbsp;|&nbsp; Ph. 04364 - 223132, 223360</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="report-title">Collection Paid List</div>
+      <div class="date-range"><b>From</b> ${text(formatDate(fromDate))} &nbsp;&nbsp; <b>To</b> ${text(formatDate(toDate))}</div>
+    </div>
+  </div>
+
+  <table id="collectionTable">
+    <thead>
+      <tr>
+        <th style="width:2.5%">S.No</th>
+        <th style="width:6.5%">Receipt No</th>
+        <th style="width:6%">Branch</th>
+        <th style="width:6.5%">Txn Date</th>
+        <th style="width:6.5%">Performed Date</th>
+        <th style="width:7%">Chit ID</th>
+        <th style="width:5%">Lot No</th>
+        <th style="width:9%">Full Name</th>
+        <th style="width:6%">Mode</th>
+        <th style="width:8%">Paid For</th>
+        <th style="width:6%">Amount</th>
+        <th style="width:7%">Status</th>
+        <th style="width:6%">Cheque No</th>
+        <th style="width:6.5%">Cheque Date</th>
+        <th style="width:6%">Cheque Status</th>
+        <th style="width:7%">Cheque Bank</th>
+        <th style="width:5%">Winner</th>
+        <th style="width:7%">Created By</th>
+        <th style="width:9%">Comments</th>
+      </tr>
+    </thead>
+    <tbody>${tableRows}</tbody>
+    <tfoot>
+      <tr>
+        <td colspan="10" class="foot-label">Total</td>
+        <td class="foot-amount">${fmt(totalAmount)}</td>
+        <td colspan="8"></td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <div class="footer-note">Generated on ${text(formatDate(new Date()))}</div>
+
+</div>
+</body>
+</html>`;
 };
 
 export default generateCollectionPaidTemplate;

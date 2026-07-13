@@ -39,13 +39,6 @@ export function useGroupForm({ onClose, role, selectedData }) {
       return updatedErrors;
     });
 
-    if (name === "member") {
-      const memberCount = Number(newValue);
-      if (newValue && (memberCount <= 0 || memberCount > MAX_MEMBER_LIMIT)) {
-        return;
-      }
-    }
-
     if (name === "amount") {
       setConvertAmount(newValue);
       setSeriesCreation((prev) => ({
@@ -54,19 +47,6 @@ export function useGroupForm({ onClose, role, selectedData }) {
         monthly_due: "",
       }));
       return;
-    }
-
-    if (name === "monthly_due") {
-      const amount = Number(seriesCreation.amount || convertAmount || 0);
-      if (!amount || amount <= 0) {
-        toast.info("First fill the amount");
-        return;
-      }
-      const monthlyDue = Number(newValue);
-      if (newValue && monthlyDue > amount) {
-        toast.warning("Monthly due cannot be greater than amount");
-        return;
-      }
     }
 
     if (name === "chit_id") {
@@ -110,6 +90,18 @@ export function useGroupForm({ onClose, role, selectedData }) {
       return;
     }
 
+    if (name === "member") {
+      const memberCount = Number(newValue);
+      if (newValue && (memberCount <= 0 || memberCount > MAX_MEMBER_LIMIT)) {
+        return;
+      }
+      setSeriesCreation((prev) => ({
+        ...prev,
+        member: memberCount,
+        monthly_due: convertAmount ? convertAmount / Number(memberCount) : 0,
+      }));
+    }
+
     setSeriesCreation((prev) => ({ ...prev, [name]: newValue }));
   };
 
@@ -141,7 +133,6 @@ export function useGroupForm({ onClose, role, selectedData }) {
       is_group_fee: true,
       is_transferfee: true,
     };
-
     const { isValid, errorValidation } = Helpers.validateAllFields(updatedData);
     const combinedErrors = { ...errorValidation };
 

@@ -91,7 +91,12 @@ export const generateCollectionDueTemplate = (rows, formData) => {
     0,
   );
 
-  const tableRows = groupedRows
+    const soretedRows = groupedRows?.sort(
+    (a, b) => new Date(a.ins_due_date) - new Date(b.ins_due_date),
+  );
+
+
+  const tableRows = soretedRows
     .map(
       (row, i) => `
       <tr>
@@ -267,7 +272,7 @@ export const generateCollectionDueTemplate = (rows, formData) => {
     <div class="report-title">Collection Dues List</div>
   </div>
 
-  <table>
+  <table id = "collectionTable">
     <thead>
       <tr>
         <th style="width:6%">#</th>

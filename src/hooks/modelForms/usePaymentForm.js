@@ -97,12 +97,15 @@ export function usePaymentForm({
   };
 
   const handleChequeEntryChange = (index, field, value) => {
-    const maxAmount =
-      (Number(selectedData?.prize_amount) ?? 0) -
-        ((selectedData?.company_commission ?? 0) * 18) / 100 ||
-      selectedData?.final_amount_to_pay ||
-      selectedData?.paying_amount ||
-      0;
+    const maxAmount = selectedData?.prize_money_adjustment
+      ? (Number(selectedData?.prize_amount) ?? 0) -
+        ((selectedData?.company_commission * 18) / 100 ?? 0) -
+        selectedData?.prize_money_adjustment
+      : (Number(selectedData?.prize_amount) ?? 0) -
+          ((selectedData?.company_commission ?? 0) * 18) / 100 ||
+        selectedData?.final_amount_to_pay ||
+        selectedData?.paying_amount ||
+        0;
 
     if (field === "cheque_amount") {
       const updatedEntries = chequeEntries.map((entry, i) =>
@@ -189,10 +192,13 @@ export function usePaymentForm({
     const basePayload = {
       trans_date: paymentValue?.trans_date,
       mode_of_pay: paymentValue?.mode_of_pay,
-      paying_amount:
-        (selectedData?.prize_amount ?? 0) -
-          ((selectedData?.company_commission * 18) / 100 ?? 0) ||
-        selectedData?.final_amount_to_pay,
+      paying_amount: selectedData?.prize_money_adjustment
+        ? (Number(selectedData?.prize_amount) ?? 0) -
+          ((selectedData?.company_commission * 18) / 100 ?? 0) -
+          selectedData?.prize_money_adjustment
+        : (Number(selectedData?.prize_amount) ?? 0) -
+            ((selectedData?.company_commission ?? 0) * 18) / 100 ||
+          selectedData?.final_amount_to_pay,
     };
 
     const payload = {
@@ -256,7 +262,7 @@ export function usePaymentForm({
   };
 
   const handleUpdatePayment = async () => {
-        const {
+    const {
       withdrawan_date,
       settlement_status,
       cheque_issued_by,

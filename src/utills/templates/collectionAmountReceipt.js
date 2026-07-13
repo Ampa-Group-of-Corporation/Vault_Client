@@ -24,6 +24,34 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
     isSubstitute,
     isSubInsNo,
   } = option;
+  
+  const currentInsNo = sampleData?.ins_no;
+  const isPartial =
+    sampleData?.partial_payment?.reduce(
+      (acc, item) => acc + Number(item.amount_paid),
+      0,
+    ) || 0;
+  const dueAmount = Number(sampleData?.ins_actual_due);
+  const expectedAmount = Boolean(isPartial)
+    ? Number(sampleData?.ins_due) + isPartial
+    : Number(sampleData?.ins_due);
+  const isOverdue =
+    currentInsNo > 1 &&
+    (dueAmount < expectedAmount || sampleData?.installments?.[0]?.ins_dividend);
+
+  const getInstallmentDisplay = () => {
+    if (sampleData?.is_bulk) {
+      const { min, max } = sampleData?.installment_range;
+      return min === max ? String(min) : `${min} - ${max}`;
+    }
+
+    if (sampleData?.substitute_application && isOverdue) {
+      return `1 - ${currentInsNo}`;
+    }
+    return currentInsNo ?? "-";
+  };
+
+  const installmentDisplay = getInstallmentDisplay();
 
   const uploadSampleData = is_partial
     ? sampleData
@@ -87,7 +115,7 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
 
     return Number(previousPayment.balance_due || 0);
   })();
-  
+
   const totalDues = (() => {
     if (amount_type === "monthly_subscription" && currentPayment) {
       return Number(currentPayment.balance_due || 0);
@@ -140,48 +168,129 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
       ? JSON.parse(sampleData.charge_values)
       : sampleData?.charge_values || {};
 
+  const getHalfGST = (gstAmt, taxAmt) => {
+    if (
+      gstAmt !== null &&
+      gstAmt !== undefined &&
+      gstAmt !== "" &&
+      !isNaN(Number(gstAmt))
+    ) {
+      return Number(gstAmt) / 2;
+    }
+
+    return Number(taxAmt || 0);
+  };
+
   let chargeData = {};
 
-  if (
-    sampleData?.charge_type === "Application Fees" ||
-    !sampleData?.replacement_for_transfer
-  ) {
-    chargeData = {
-      basic_amt: sampleData?.group_fee_amt ?? "0",
-      cgst_amt:
-        Number(sampleData?.group_gst_amt / 2) ??
-        Number(sampleData?.group_cgst_amt) ??
-        "0",
-      sgst_amt:
-        Number(sampleData?.group_gst_amt / 2) ??
-        Number(sampleData?.group_sgst_amt) ??
-        "0",
-      igst_amt: sampleData?.group_igst_amt ?? "0",
-    };
-  } else if (
-    sampleData?.charge_type === "Transfer Fees" &&
-    sampleData?.replacement_for_transfer
-  ) {
-    chargeData = {
-      basic_amt: sampleData?.transfer_fee_amt ?? "0",
-      cgst_amt:
-        Number(sampleData?.group_gst_amt / 2) ??
-        Number(sampleData?.group_cgst_amt) ??
-        "0",
-      sgst_amt:
-        Number(sampleData?.group_gst_amt / 2) ??
-        Number(sampleData?.group_sgst_amt) ??
-        "0",
-      igst_amt: sampleData?.transfer_igst_amt ?? "0",
-    };
-  } else if (sampleData?.charge_type === "Notice Charge") {
-    chargeData = chargeValues;
-  } else if (sampleData?.charge_type === "Suit Charge") {
-    chargeData = chargeValues?.paper_publication_fee || {};
-  } else if (sampleData?.charge_type === "Incidental Charges") {
-    chargeData = sampleData?.incidental_charge_value || {};
-  } else if (sampleData?.charge_type === "Property Advocate Charges") {
-    chargeData = sampleData?.property_advocate_charge_value || {};
+  switch (sampleData?.charge_type) {
+    case "Application Fees":
+      chargeData = {
+        basic_amt: Number(sampleData?.group_fee_amt || 0),
+        cgst_amt: getHalfGST(
+          sampleData?.group_gst_amt,
+          sampleData?.group_cgst_amt,
+        ),
+        sgst_amt: getHalfGST(
+          sampleData?.group_gst_amt,
+          sampleData?.group_sgst_amt,
+        ),
+        igst_amt: Number(sampleData?.group_igst_amt || 0),
+        total_amt:
+          Number(sampleData?.group_fee_amt) + Number(sampleData?.group_gst_amt),
+      };
+      break;
+
+    case "Transfer Fees":
+      chargeData = {
+        basic_amt: Number(sampleData?.transfer_fee_amt || 0),
+        cgst_amt: getHalfGST(
+          sampleData?.transfer_gst_amt ?? sampleData?.group_gst_amt,
+          sampleData?.transfer_cgst_amt ?? sampleData?.group_cgst_amt,
+        ),
+        sgst_amt: getHalfGST(
+          sampleData?.transfer_gst_amt ?? sampleData?.group_gst_amt,
+          sampleData?.transfer_sgst_amt ?? sampleData?.group_sgst_amt,
+        ),
+        igst_amt: Number(sampleData?.transfer_igst_amt || 0),
+        total_amt: Number(sampleData?.transfer_fee_amt || 0),
+      };
+      break;
+
+    case "Notice Charge":
+      chargeData = {
+        basic_amt: Number(chargeValues?.basic_amt || 0),
+        // cgst_amt: Number(chargeValues?.cgst_amt || 0),
+        // sgst_amt: Number(chargeValues?.sgst_amt || 0),
+        // igst_amt: Number(chargeValues?.igst_amt || 0),
+        total_amt: Number(chargeValues?.basic_amt || 0),
+      };
+      break;
+
+    case "Suit Charge":
+      chargeData = {
+        basic_amt: Number(chargeValues?.paper_publication_fee?.basic_amt || 0),
+        // cgst_amt: Number(
+        //   chargeValues?.paper_publication_fee?.cgst_amt || 0
+        // ),
+        // sgst_amt: Number(
+        //   chargeValues?.paper_publication_fee?.sgst_amt || 0
+        // ),
+        // igst_amt: Number(
+        //   chargeValues?.paper_publication_fee?.igst_amt || 0
+        // ),
+        total_amt: Number(chargeValues?.basic_amt || 0),
+      };
+      break;
+
+    case "Incidental Charges":
+      chargeData = {
+        basic_amt: Number(sampleData?.incidental_charge_value?.basic_amt || 0),
+        cgst_amt: getHalfGST(
+          sampleData?.incidental_charge_value?.gst_amt,
+          sampleData?.incidental_charge_value?.cgst_amt,
+        ),
+        sgst_amt: getHalfGST(
+          sampleData?.incidental_charge_value?.gst_amt,
+          sampleData?.incidental_charge_value?.sgst_amt,
+        ),
+        igst_amt: Number(sampleData?.incidental_charge_value?.igst_amt || 0),
+        total_amt:
+          Number(sampleData?.incidental_charge_value?.basic_amt || 0) +
+          Number(sampleData?.incidental_charge_value?.gst_amt),
+      };
+      break;
+
+    case "Property Advocate Charges":
+      chargeData = {
+        basic_amt: Number(
+          sampleData?.property_advocate_charge_value?.basic_amt || 0,
+        ),
+        cgst_amt: getHalfGST(
+          sampleData?.property_advocate_charge_value?.gst_amt,
+          sampleData?.property_advocate_charge_value?.cgst_amt,
+        ),
+        sgst_amt: getHalfGST(
+          sampleData?.property_advocate_charge_value?.gst_amt,
+          sampleData?.property_advocate_charge_value?.sgst_amt,
+        ),
+        igst_amt: Number(
+          sampleData?.property_advocate_charge_value?.igst_amt || 0,
+        ),
+        total_amt:
+          Number(sampleData?.property_advocate_charge_value?.basic_amt || 0) +
+          Number(sampleData?.property_advocate_charge_value?.gst_amt),
+      };
+      break;
+
+    default:
+      chargeData = {
+        basic_amt: 0,
+        cgst_amt: 0,
+        sgst_amt: 0,
+        igst_amt: 0,
+        total_amt: 0,
+      };
   }
 
   const chargeAmt =
@@ -458,9 +567,7 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
       amount_type === "charges" &&
       (type === "upload_installment" || (min === 0 && max === 0))
         ? 0
-        : sampleData?.is_bulk
-          ? bulkInsNum
-          : insNo || sampleData?.ins_no || "-",
+        : installmentDisplay || "-",
 
     "{{amount_in_words}}": amountInWords,
 
@@ -1168,7 +1275,7 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     <div class="data-row">
       <div class="data-icon"><i class="fa-regular fa-credit-card"></i></div>
       <span class="data-key">Other Payments</span>
-      <span class="data-val">${chargeData?.total_amt ?? "0"}</span>
+      <span class="data-val">${Number(chargeData?.total_amt) ?? "0"}</span>
     </div>
     `
         : isChargeType

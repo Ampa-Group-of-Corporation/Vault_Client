@@ -124,7 +124,7 @@ export default function Dues() {
     setFilterState((prevState) => ({
       ...prevState,
       searchFilter: "",
-      branchFilter: "",
+      branchFilter: headOffice ? "" : branch,
       filteredall: chitId,
     }));
   };
@@ -141,12 +141,12 @@ export default function Dues() {
     branch?.toLowerCase(),
   );
 
-  // useEffect(() => {
-  //   setFilterState((prev) => ({
-  //     ...prev,
-  //     branchFilter: headOffice ? "" : branch,
-  //   }));
-  // }, [branch, headOffice]);
+  useEffect(() => {
+    setFilterState((prev) => ({
+      ...prev,
+      branchFilter: headOffice ? "" : branch,
+    }));
+  }, [branch, headOffice]);
 
   const handleSearch = (e) => {
     const searchValue = e.target.value;
@@ -259,21 +259,24 @@ export default function Dues() {
     if (rowData?.applicant_id) {
       getInstaments(rowData.applicant_id);
     }
-    const previousUnpaid = installment.installments?.find(
-      (item) => item.ins_no < rowData?.ins_no && item.ins_paid !== "paid",
+    const lastIns = Number(
+      application?.find((item) => item.applicant_id === rowData.applicant_id)
+        ?.last_ins || 0,
     );
 
-    // if (previousUnpaid) {
-    //   Helpers.notifyInfo(
-    //     `${rowData?.full_name}'s previous Installment ${previousUnpaid.ins_no} is pending. Please pay it first.`,
-    //     {
-    //       autoClose: 3000,
-    //       position: "top-right",
-    //     },
-    //   );
-    //   return;
-    // }
+    if (lastIns > 0 && rowData.ins_no === lastIns + 1) {
+    } else {
+      const previousInstallment = installment.installments?.find(
+        (item) => item.ins_no === rowData.ins_no - 1,
+      );
 
+      if (previousInstallment && previousInstallment.ins_paid !== "paid") {
+        toast.error(
+          `${previousInstallment?.member_name || previousInstallment?.full_name}'s Installment ${previousInstallment.ins_no} must be paid first.`,
+        );
+        return;
+      }
+    }
     setDueShowForm(true);
     getRocNumber((prev) => ({
       ...prev,
@@ -643,6 +646,9 @@ export default function Dues() {
   const filteredCheques = getAllCheques?.data?.brs?.filter(
     (item) => item.cheque_status === "Bounced",
   );
+  const filteredWithBranch = headOffice
+    ? filteredCheques
+    : filteredCheques?.filter((item) => item.branch === branch);
   const createPayments = (paymentCharges?.data ?? [])?.flatMap((item) => {
     const rows = [];
 
@@ -684,6 +690,10 @@ export default function Dues() {
       item.indiv_charge_status === "Suit Charge Created",
   );
 
+  const filteredIndividualCharge = headOffice
+    ? createIndividualCharges
+    : createIndividualCharges?.filter((item) => item.branch === branch);
+
   const incidentalData = createPayments
     ?.filter((item) => item?.incidental_charge_value)
     ?.map((item) => ({
@@ -700,6 +710,16 @@ export default function Dues() {
       branch: item.property_advocate_charge_value.branch,
     }));
 
+  const paymentChargeList = [...incidentalData, ...advocateData];
+
+  const filteredPaymentChargeList = headOffice
+    ? paymentChargeList
+    : paymentChargeList.filter((item) => item.branch === branch);
+
+  const filteredCombineCheque = headOffice
+    ? getAllCombineCheque?.data
+    : getAllCombineCheque?.data?.filter((item) => item.branch === branch);
+
   const filteredData = (() => {
     switch (selected) {
       case 0:
@@ -713,13 +733,13 @@ export default function Dues() {
           basePaidinstallments?.filter((item) => item.ins_no !== 0),
         ); // Subscription
       case 3:
-        return filterBySearch([...incidentalData, ...advocateData]);
+        return filterBySearch(filteredPaymentChargeList);
       case 4:
-        return filterBySearch(filteredCheques);
+        return filterBySearch(filteredWithBranch);
       case 5:
         return filterBySearch(createIndividualCharges);
       case 6:
-        return filterBySearch(getAllCombineCheque?.data);
+        return filterBySearch(filteredCombineCheque);
       default:
         return [];
     }
@@ -891,7 +911,8 @@ export default function Dues() {
           "Application Reconsider",
           "Application Created",
         ].includes(item.app_status) &&
-        item.lot_no !== "MFC-00"
+        item.lot_no !== "MFC-00" &&
+        (headOffice || item.branch === branch)
       );
     })
     ?.map((item, index) => ({
@@ -998,7 +1019,7 @@ export default function Dues() {
                     </Grid>
                   )}
                   {/* {[0, 1, 2, 6].includes(selected) && ( */}
-                  {headOffice && (
+                  {(headOffice || selected === 6) && (
                     <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
                       <DropDown
                         isLabel

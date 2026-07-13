@@ -117,7 +117,7 @@ export default function Paid() {
       filteredall: chitId,
       searchFilter: "",
       dropdownFilter: "",
-      branchFilter: "",
+      branchFilter: headOffice ? "" : branch,
     }));
   };
   const handleSearch = (e) => {
@@ -148,12 +148,12 @@ export default function Paid() {
     branch?.toLowerCase(),
   );
 
-  // useEffect(() => {
-  //   setFilterState((prev) => ({
-  //     ...prev,
-  //     branchFilter: headOffice ? "" : branch,
-  //   }));
-  // }, [branch, headOffice]);
+  useEffect(() => {
+    setFilterState((prev) => ({
+      ...prev,
+      branchFilter: headOffice ? "" : branch,
+    }));
+  }, [branch, headOffice]);
 
   useEffect(() => {
     if (!application) {
@@ -498,11 +498,19 @@ export default function Paid() {
     },
   );
 
+  const filteredPaymentCharge = headOffice
+    ? collectedPaymentCharges
+    : collectedPaymentCharges?.filter((item) => item.branch === branch);
+
   const collectedIndividualCharges = individualCharge?.data?.filter(
     (item) =>
       item.indiv_charge_status === "Individual Charges Collected" ||
       item.indiv_charge_status === "Individual Charges Approved",
   );
+
+  const filteredIndividualCharge = headOffice
+    ? collectedIndividualCharges
+    : collectedIndividualCharges?.filter((item) => item.branch === branch);
 
   const brsArray = getAllCheques?.data?.brs || [];
 
@@ -639,18 +647,30 @@ export default function Paid() {
       case 2:
         return filterBySearch(subScribtion); // Subscription
       case 3:
-        return filterBySearch(collectedPaymentCharges); // Payment Charges
+        return filterBySearch(filteredPaymentCharge); // Payment Charges
+      // case 4:
+      //   return filterBySearch(
+      //     allChequesList?.filter((item) => {
+      //       const status =
+      //         item?.payment_type?.cheque_status || item?.cheque_status;
+
+      //       return status && status !== "Bounced";
+      //     }),
+      //   ); // BRS
       case 4:
         return filterBySearch(
           allChequesList?.filter((item) => {
             const status =
               item?.payment_type?.cheque_status || item?.cheque_status;
-
-            return status && status !== "Bounced";
+            return (
+              status &&
+              status !== "Bounced" &&
+              (headOffice ? true : item.branch === branch)
+            );
           }),
-        ); // BRS
+        );
       case 5:
-        return filterBySearch(collectedIndividualCharges); // Individual Charges
+        return filterBySearch(filteredIndividualCharge); // Individual Charges
       default:
         return [];
     }
@@ -933,7 +953,9 @@ export default function Paid() {
           "Application Rejected",
           "Application Reconsider",
           "Application Created",
-        ].includes(item.app_status)
+        ].includes(item.app_status) &&
+        item.lot_no !== "MFC-00" &&
+        (headOffice || item.branch === branch)
       );
     })
     ?.map((item, index) => ({

@@ -65,7 +65,6 @@ export default function Surety() {
 
   const [filterState, setFilterState] = useState({
     filteredall: "",
-    searchFilter: "",
     dropdownFilter: "",
     branchFilter: "",
   });
@@ -75,14 +74,6 @@ export default function Surety() {
     setFilterState((prevState) => ({
       ...prevState,
       filteredall: chitId,
-    }));
-  };
-
-  const handleSearch = (e) => {
-    const searchValue = e.target.value;
-    setFilterState((prevState) => ({
-      ...prevState,
-      searchFilter: searchValue.toLowerCase(),
     }));
   };
 
@@ -285,10 +276,6 @@ export default function Surety() {
       ? e.chit_id?.toLowerCase().includes(filterState.filteredall.toLowerCase())
       : true;
 
-    const filterdName = filterState?.searchFilter
-      ? e.branch?.toLowerCase().includes(filterState.searchFilter)
-      : true;
-
     const status = Helpers.transformString(
       e?.surety_details?.final_surety_status || "surety_not_initiated",
     )?.toLowerCase();
@@ -301,13 +288,12 @@ export default function Surety() {
       ? e.branch?.toLowerCase() === filterState?.branchFilter?.toLowerCase()
       : true;
 
-    return chitIdMatch && filterdName && fileredStatus && fileredBranch;
+    return chitIdMatch && fileredStatus && fileredBranch;
   });
 
   const handleReset = () => {
     setFilterState({
       filteredall: "",
-      searchFilter: "",
       branchFilter: headOffice ? "" : branch,
       dropdownFilter: "",
     });
@@ -447,15 +433,6 @@ export default function Surety() {
                       data={getAllChits}
                       value={filterState.filteredall}
                       onChange={handleAll}
-                    />
-                  </Grid>
-                  <Grid item xl={3.5} lg={3.5} md={3.5} sm={5.5} xs={12}>
-                    <SearchComponent
-                      isLabel
-                      labelSearch={"Branch"}
-                      placeholder="Search Branches"
-                      value={filterState.searchFilter}
-                      onChange={handleSearch}
                     />
                   </Grid>
                   <Grid item xl={3.5} lg={3.5} md={3.5} sm={5.5} xs={12}>

@@ -550,19 +550,11 @@ const Dashboard = () => {
                               color: "#ffff",
                               fontSize: 18,
                               fontFamily: "Cambria",
+                              paddingBlock:"0.5rem"
                             }}
                           >
                             {empList?.full_name}
                           </h2>
-                          <h3
-                            style={{
-                              color: "#ffff",
-                              fontSize: 12,
-                              fontFamily: "Garet",
-                            }}
-                          >
-                            {role}
-                          </h3>
                         </div>
                       }
                     />

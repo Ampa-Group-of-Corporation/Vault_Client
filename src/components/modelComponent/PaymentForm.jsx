@@ -242,10 +242,14 @@ const PaymentForm = ({
               size={"small"}
               name="paying_amount"
               value={Helpers.priceFormate(
-                (selectedData?.prize_amount ?? 0) -
-                  ((selectedData?.company_commission * 18) / 100 ?? 0) ||
-                  selectedData?.paying_amount ||
-                  selectedData?.final_amount_to_pay,
+                selectedData?.prize_money_adjustment
+                  ? (selectedData?.prize_amount ?? 0) -
+                      ((selectedData?.company_commission * 18) / 100 ?? 0) -
+                      selectedData?.prize_money_adjustment
+                  : (selectedData?.prize_amount ?? 0) -
+                      ((selectedData?.company_commission * 18) / 100 ?? 0) ||
+                      selectedData?.paying_amount ||
+                      selectedData?.final_amount_to_pay,
               )}
               onChange={onChange}
               disabled

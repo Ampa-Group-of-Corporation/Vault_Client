@@ -106,7 +106,7 @@ const auctionRoute = [
     submenu: [
       { id: 59, route: "/auction/future", text: "Future" },
       { id: 60, route: "/auction/completed", text: "Completed" },
-      { id: 60, route: "/auction/migrate", text: "Migrate Auction" },
+      { id: 61, route: "/auction/migrate", text: "Migrate Auction" },
     ],
   },
 ];
@@ -204,6 +204,10 @@ const roleToRouteMap = {
         ...route,
         submenu: route.submenu?.filter((item) => item.id === 68),
       })),
+      ...auctionRoute.map((route) => ({
+        ...route,
+        submenu: route.submenu?.filter((item) => item.id === 60),
+      })),
     ],
   },
   collection: {
@@ -222,7 +226,10 @@ const roleToRouteMap = {
         submenu: route.submenu?.filter((item) => item.id == 52),
       })),
       // ...individualRoute,
-      // ...auctionRoute,
+      ...auctionRoute.map((route) => ({
+        ...route,
+        submenu: route.submenu?.filter((item) => item.id === 60),
+      })),
     ],
   },
   individual: {
@@ -271,7 +278,7 @@ const roleToRouteMap = {
       ...bankingRoute,
       ...paymentRoute,
       ...hrRoute,
-      ...adminRoutes
+      ...adminRoutes,
     ],
   },
   // individualRoute: { roles: local.individual, routes: [...individualRoute] },

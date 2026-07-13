@@ -206,7 +206,10 @@ export async function generateIndividualLedgerExcel(
 
     const mapTxn = (txn) => {
       const isSub = txn.amount_type === "SUB";
-      const isDiv = txn.amount_type === "DIV";
+      const isDiv =
+        txn.amount_type === "DIV" ||
+        txn.amount_type === "DIV.GRN" ||
+        txn.amount_type === "DIV.REV";
       const isPrize =
         typeof txn.amount_type === "string" &&
         txn.amount_type.toUpperCase().includes("PRIZE");

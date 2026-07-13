@@ -342,10 +342,10 @@ const EmployeeProfile = () => {
                         label: "Department",
                         value: empList?.department || "-",
                       },
-                      {
-                        label: "Designation",
-                        value: empList?.designation || "-",
-                      },
+                      // {
+                      //   label: "Designation",
+                      //   value: empList?.designation || "-",
+                      // },
                       {
                         label: "Email Id",
                         value: empList?.email || "-",

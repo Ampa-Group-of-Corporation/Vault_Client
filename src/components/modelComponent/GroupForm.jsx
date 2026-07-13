@@ -83,20 +83,6 @@ const GroupForm = ({
             />
           </Grid>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
-            <InputComponent
-              isLabel
-              label={"Monthly Due"}
-              value={selectedData?.monthly_due || values?.monthly_due || ""}
-              number
-              size={"small"}
-              onChange={onChange}
-              name={"monthly_due"}
-              errorMessage={
-                errors.monthly_due ? "Monthly Due is required *" : ""
-              }
-            />
-          </Grid>
-          <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
             <DropDown
               isLabel
               label={"Duration Type"}
@@ -118,6 +104,27 @@ const GroupForm = ({
               number
               value={selectedData?.member || values?.member || ""}
               errorMessage={errors.member ? "Member is required *" : ""}
+            />
+          </Grid>
+          <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+            <InputComponent
+              isLabel
+              label={"Monthly Due"}
+              value={
+                selectedData
+                  ? selectedData?.monthly_due
+                  : amount && values?.member
+                    ? amount / values?.member
+                    : "0" || ""
+              }
+              number
+              size={"small"}
+              // onChange={onChange}
+              name={"monthly_due"}
+              disabled
+              // errorMessage={
+              //   errors.monthly_due ? "Monthly Due is required *" : ""
+              // }
             />
           </Grid>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>

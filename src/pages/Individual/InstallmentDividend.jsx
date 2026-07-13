@@ -15,6 +15,7 @@ import { IoIosArrowBack } from "react-icons/io";
 
 const InstallmentDividend = () => {
   const [filteredChitIds, setFilteredChitIds] = useState("");
+  const [lotNo, setLotNo] = useState("");
   const [filteredStatus, setFilteredStatus] = useState("Revoked Dividend");
   const loadingRedux = useSelector((state) => state.resource.loading);
   const [modelCreation, setModelCreation] = useState(false);
@@ -22,8 +23,12 @@ const InstallmentDividend = () => {
   const gridRef = React.useRef();
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const [getLotList, setGetLotList] = useState([]);
   const getallChits = useSelector((state) =>
     getResourceCode(state, "getAllChits"),
+  );
+  const getAllApplications = useSelector((state) =>
+    getResourceCode(state, "getAllApplications"),
   );
   const getAllDividends = useSelector((state) =>
     getResourceCode(state, "getAllDividends"),
@@ -65,12 +70,35 @@ const InstallmentDividend = () => {
     };
   });
 
+  useEffect(() => {
+    const filteredApplications = getAllApplications?.filter(
+      (app) => app.chit_id === filteredChitIds && app.lot_no !== "MFC-00",
+    );
+    const applicationList = filteredApplications?.map((app, index) => ({
+      id: index + 1,
+      name: `${app.lot_no} (${app.full_name})`,
+    }));
+    const sortedData = applicationList?.sort((a, b) => {
+      const numA = Number(a.name.match(/MFC-(\d+)/)?.[1] || 0);
+      const numB = Number(b.name.match(/MFC-(\d+)/)?.[1] || 0);
+      return numA - numB;
+    });
+    setGetLotList(sortedData);
+  }, [filteredChitIds]);
+
+  const removeId = (str) => str?.split("(")[0]?.trim();
+
   const filteredRows = rowsWithStatus.filter((row) => {
     let chitMatch = true;
     let statusMatch = true;
+    let lotMatch = true;
 
     if (filteredChitIds) {
       chitMatch = row.chit_id === filteredChitIds;
+    }
+
+    if (lotNo) {
+      lotMatch = row.lot_no === removeId(lotNo);
     }
 
     if (filteredStatus) {
@@ -82,8 +110,9 @@ const InstallmentDividend = () => {
       }
     }
 
-    return chitMatch && statusMatch;
+    return chitMatch && statusMatch && lotMatch;
   });
+
   useEffect(() => {
     if (!getAllDividends) {
       dispatch(
@@ -93,6 +122,16 @@ const InstallmentDividend = () => {
       );
     }
   }, [dispatch, getAllDividends]);
+
+  useEffect(() => {
+    if (!getAllApplications) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllApplications",
+        }),
+      );
+    }
+  }, [dispatch, getAllApplications]);
 
   const handleModalOpen = (e) => {
     setModelCreation(true);
@@ -110,6 +149,8 @@ const InstallmentDividend = () => {
   const handleReset = () => {
     setFilteredStatus("Revoked Dividend");
     setFilteredChitIds("");
+    setGetLotList([]);
+    setLotNo("");
   };
 
   return (
@@ -142,6 +183,16 @@ const InstallmentDividend = () => {
                   data={getallChits}
                   value={filteredChitIds}
                   onChange={(e) => setFilteredChitIds(e.target.value)}
+                />
+              </Grid>
+              <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                <DropDown
+                  isLabel
+                  label={"Lot No"}
+                  name="lot_no"
+                  data={getLotList}
+                  value={lotNo}
+                  onChange={(e) => setLotNo(e.target.value)}
                 />
               </Grid>
               <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>

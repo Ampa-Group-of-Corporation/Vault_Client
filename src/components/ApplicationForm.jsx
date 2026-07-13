@@ -367,6 +367,7 @@ const ApplicationForm = ({
   const role = cookies.get("emp_role");
   const rights = cookies.get("emp_rights");
   const employeeName = cookies.get("emp_name");
+  const employeeID = cookies.get("emp_id");
   const gridRef = useRef(null);
   const navigate = useNavigate();
   const defaultQuery = {
@@ -837,16 +838,6 @@ const ApplicationForm = ({
 
     const createEmptyPolicy = () => {
       switch (finalPaymentSurety?.final_surety_type) {
-        case "full_settlement":
-          return {
-            chit_id: "",
-            full_name: "",
-            future_dues: "",
-            termination_date: "",
-            settlement_amt: "",
-            installments: [],
-          };
-
         case "personal_surety":
           return {
             ...(finalPaymentSurety?.personal_surety_type ===
@@ -909,6 +900,17 @@ const ApplicationForm = ({
               item_name: "",
               item_weight: "",
             }),
+          };
+
+        case "full_settlement":
+          return {
+            chit_id: "",
+            lot_no: "",
+            future_dues: "",
+            termination_date: "",
+            settlement_amt: "",
+            settlement_date: "",
+            installments: [],
           };
 
         default:
@@ -2766,13 +2768,10 @@ const ApplicationForm = ({
       (acc, item) => acc + Number(item.amount_paid),
       0,
     ) || 0;
-
   const dueAmount = Number(editApplication?.ins_actual_due);
-
   const expectedAmount = Boolean(isPartial)
     ? Number(editApplication?.ins_due) + isPartial
     : Number(editApplication?.ins_due);
-
   const isOverdue =
     currentInsNo > 1 &&
     (dueAmount < expectedAmount ||
@@ -2795,7 +2794,7 @@ const ApplicationForm = ({
     if (isSubstitute && isOverdue) {
       return `1 - ${currentInsNo}`;
     }
-    return String(editApplication?.ins_no) || String(insNo) || "";
+    return currentInsNo ?? "-";
   };
 
   const installmentDisplay = getInstallmentDisplay();
@@ -2818,18 +2817,28 @@ const ApplicationForm = ({
       : reduceAmount - excess;
 
     const selectedInsNums = selectBulk
-      ? editApplication.map((i) => i.ins_no).sort((a, b) => a - b)
+      ? editApplication?.map((i) => i.ins_no).sort((a, b) => a - b)
       : [editApplication?.ins_no];
 
     const minSelected = Math.min(...selectedInsNums);
-    const previousUnpaid = getInstallment?.find(
-      (item) => item.ins_no < minSelected && item.ins_paid !== "paid",
+    const lastIns = Number(
+      getAllApplications?.find(
+        (item) => item.applicant_id === editApplication?.applicant_id,
+      )?.last_ins || 0,
     );
+    if (lastIns > 0 && editApplication?.ins_no === lastIns + 1) {
+    } else {
+      const previousInstallment = getInstallment?.find(
+        (item) => item.ins_no === editApplication?.ins_no - 1,
+      );
 
-    // if (previousUnpaid) {
-    //   toast.error(`Installment ${previousUnpaid.ins_no} must be paid first`);
-    //   return;
-    // }
+      if (previousInstallment && previousInstallment.ins_paid !== "paid") {
+        toast.error(
+          `${previousInstallment.full_name}'s Installment ${previousInstallment.ins_no} must be paid first.`,
+        );
+        return;
+      }
+    }
 
     const formatPaidDate = (selectedDate) => {
       const now = moment();
@@ -2884,6 +2893,7 @@ const ApplicationForm = ({
         : finalAmountPaid,
       cashier_executive: employeeName,
       cashier_comment: collectionDetails.cashier_comment,
+      cashier_executive_id:employeeID
     };
     try {
       const response = await dispatch(
@@ -3843,7 +3853,7 @@ const ApplicationForm = ({
           const formattedTerminationDate =
             getTerminationDate?.termination_date &&
             moment(getTerminationDate.termination_date).isValid()
-              ? moment(getTerminationDate.termination_date).format("DD-MM-YYYY")
+              ? moment(getTerminationDate.termination_date).format("YYYY-MM-DD")
               : "-";
 
           return {
@@ -3857,14 +3867,13 @@ const ApplicationForm = ({
                   pledged_termination_date: formattedTerminationDate,
                 }
               : {
-                  full_name: "",
+                  // full_name: "",
                   future_dues: "",
                   termination_date: formattedTerminationDate,
                 }),
           };
         }),
       );
-
       setSuretyApplicantOptions((prev) => ({
         ...prev,
         [index]: sortedData || [],
@@ -3900,7 +3909,12 @@ const ApplicationForm = ({
             settlement_amt: totalSettlementAmount,
           };
         }
-
+        if (field === "settlement_date") {
+          return {
+            ...policy,
+            settlement_date: moment(value).format("YYYY-MM-DD"),
+          };
+        }
         const lotNo = removeName(value);
         const filteredList = filteredApps?.[index] || [];
 
@@ -3912,15 +3926,23 @@ const ApplicationForm = ({
           (item) => item.ins_paid === "unpaid",
         );
 
-        const installmentList = filteredUnpaidIns?.map((item) => ({
+        const installmentList = (filteredUnpaidIns || [])?.map((item) => ({
           id: item.ins_no,
           name: String(item.ins_no),
           ins_due: Number(item.ins_due || 0),
         }));
 
+        const soretedInstallment = installmentList?.sort((a, b) => a.id - b.id);
+
+        const filteredInstallmentList = selectedItem?.last_ins
+          ? soretedInstallment.filter(
+              (item) => item.id > Number(selectedItem?.last_ins),
+            )
+          : soretedInstallment;
+
         setPendingDues((prev) => ({
           ...prev,
-          [index]: installmentList || [],
+          [index]: filteredInstallmentList,
         }));
 
         const futureDues = selectedItem?.future_dues || 0;
@@ -3936,7 +3958,7 @@ const ApplicationForm = ({
 
         const formattedTerminationDate =
           data?.termination_date && moment(data.termination_date).isValid()
-            ? moment(data.termination_date).format("DD-MM-YYYY")
+            ? moment(data.termination_date).format("YYYY-MM-DD")
             : "-";
 
         switch (field) {
@@ -3957,7 +3979,11 @@ const ApplicationForm = ({
           case "lot_no":
             return {
               ...policy,
-              lot_no: value,
+              // lot_no: value,
+              lot_no:
+                finalSelectedSurity === "full_settlement"
+                  ? removeName(value)
+                  : value,
               future_dues: futureDues,
             };
 
@@ -4069,20 +4095,27 @@ const ApplicationForm = ({
     setFuturedDues(futureDues || 0);
 
     if (field !== "installments") {
-
       const filteredUnpaidIns = selectedItem?.installment_dues?.filter(
         (item) => item.ins_paid === "unpaid",
       );
 
-      const installmentList = filteredUnpaidIns?.map((item) => ({
-        id: Number(item.ins_no),
+      const installmentList = (filteredUnpaidIns || [])?.map((item) => ({
+        id: item.ins_no,
         name: String(item.ins_no),
         ins_due: Number(item.ins_due || 0),
       }));
 
+      const soretedInstallment = installmentList?.sort((a, b) => a.id - b.id);
+
+      const filteredInstallmentList = selectedItem?.last_ins
+        ? soretedInstallment.filter(
+            (item) => item.id > Number(selectedItem?.last_ins),
+          )
+        : soretedInstallment;
+
       setPendingDues((prev) => ({
         ...prev,
-        [index]: installmentList || [],
+        [index]: filteredInstallmentList,
       }));
     }
 
@@ -4178,7 +4211,7 @@ const ApplicationForm = ({
               getTerminationDate?.termination_date &&
               moment(getTerminationDate.termination_date).isValid()
                 ? moment(getTerminationDate.termination_date).format(
-                    "DD-MM-YYYY",
+                    "YYYY-MM-DD",
                   )
                 : "-";
             return {
@@ -4202,7 +4235,7 @@ const ApplicationForm = ({
               getTerminationDate?.termination_date &&
               moment(getTerminationDate.termination_date).isValid()
                 ? moment(getTerminationDate.termination_date).format(
-                    "DD-MM-YYYY",
+                    "YYYY-MM-DD",
                   )
                 : "-";
             return {
@@ -4223,14 +4256,27 @@ const ApplicationForm = ({
             pledged_future_due: futureDues || 0,
           };
         }
+        if (field === "settlement_date") {
+          return {
+            ...item,
+            settlement_date: moment(value).format("YYYY-MM-DD"),
+          };
+        }
 
         if (["lot_no", "full_name"].includes(field)) {
           return {
             ...item,
-            [field]: value,
+            [field]:
+              prev?.final_surety_type === "full_settlement"
+                ? removeName(value)
+                : value,
             future_dues: futureDues || 0,
-            installments: [],
-            settlement_amt: 0,
+            ...(prev?.final_surety_type === "full_settlement"
+              ? {
+                  installments: [],
+                  settlement_amt: 0,
+                }
+              : {}),
           };
         }
         return { ...item, [field]: value };
@@ -4363,7 +4409,10 @@ const ApplicationForm = ({
         if (["lot_no", "full_name"].includes(field)) {
           return {
             ...item,
-            [field]: value,
+            [field]:
+              prev?.final_surety_type === "full_settlement"
+                ? removeName(value)
+                : value,
           };
         }
 
@@ -4417,19 +4466,19 @@ const ApplicationForm = ({
   };
 
   const handleSaveSurety = async () => {
-    if (
-      role !== "General Manager-Development" &&
-      role !== "Associates-Development" &&
-      role !== "Senior Manager-Development"
-    ) {
-      Swal.fire({
-        title: "Warning",
-        text: "You are not authorized to create an application",
-        icon: "warning",
-        confirmButtonText: "Ok",
-      });
-      return;
-    }
+    // if (
+    //   role !== "General Manager-Development" &&
+    //   role !== "Associates-Development" &&
+    //   role !== "Senior Manager-Development"
+    // ) {
+    //   Swal.fire({
+    //     title: "Warning",
+    //     text: "You are not authorized to create an application",
+    //     icon: "warning",
+    //     confirmButtonText: "Ok",
+    //   });
+    //   return;
+    // }
     const postData = {
       updated_by: role,
       surety_type: Helpers.transform(editApplication.surety_type),
@@ -4774,50 +4823,51 @@ const ApplicationForm = ({
     }
   };
 
-  const handleCollectionApproval = async () => {
-    if (
-      role !== "Branch Manager-Collection" &&
-      role !== "Senior Manager-Individual" &&
-      role !== "General Manager-Individual" &&
-      role !== "Assistant Manager-Individual" &&
-      role !== "Associates-Individual"
-    ) {
-      Swal.fire({
-        title: "Warning",
-        text: "You are not authorized to create an application",
-        icon: "warning",
-        confirmButtonText: "Ok",
-      });
-      return;
-    }
-    const postData = {
-      ins_no: insNo,
-      receipt_no: editApplication?.receipt_no,
-      ins_approval: true,
-      updated_by: role,
-    };
-    try {
-      const response = await dispatch(
-        updateDynamicResource({
-          resourceType: "installmentApproval",
-          params: {
-            applicant_id: editApplication?.applicant_id,
-            receipt_no: editApplication?.receipt_no,
-          },
-          data: postData,
-        }),
-      );
-      if (response?.payload?.data?.status === 200) {
-        setShowForm(false);
-        await dispatch(
-          fetchDynamicResource({ resourceType: "getAllApplications" }),
-        );
-        await onSaveSuccess?.();
-      }
-    } catch (e) {
-      Helpers.notifyError(e);
-    }
-  };
+  // const handleCollectionApproval = async () => {
+  //   if (
+  //     role !== "Branch Manager-Collection" &&
+  //     role !== "Senior Manager-Individual" &&
+  //     role !== "General Manager-Individual" &&
+  //     role !== "Assistant Manager-Individual" &&
+  //     role !== "Associates-Individual"
+  //   ) {
+  //     Swal.fire({
+  //       title: "Warning",
+  //       text: "You are not authorized to create an application",
+  //       icon: "warning",
+  //       confirmButtonText: "Ok",
+  //     });
+  //     return;
+  //   }
+  //   const postData = {
+  //     ins_no: insNo,
+  //     receipt_no: editApplication?.receipt_no,
+  //     ins_approval: true,
+  //     updated_by: role,
+  //   };
+  //   try {
+  //     const response = await dispatch(
+  //       updateDynamicResource({
+  //         resourceType: "installmentApproval",
+  //         params: {
+  //           applicant_id: editApplication?.applicant_id,
+  //           receipt_no: editApplication?.receipt_no,
+  //         },
+  //         data: postData,
+  //       }),
+  //     );
+  //     if (response?.payload?.data?.status === 200) {
+  //       setShowForm(false);
+  //       await dispatch(
+  //         fetchDynamicResource({ resourceType: "getAllApplications" }),
+  //       );
+  //       await onSaveSuccess?.();
+  //     }
+  //   } catch (e) {
+  //     Helpers.notifyError(e);
+  //   }
+  // };
+
   const handlePaidFirstApproval = async () => {
     if (role !== "General Manager-Individual") {
       Swal.fire({
@@ -4862,6 +4912,7 @@ const ApplicationForm = ({
   const handlePaySubmit = () => {
     alert("CEO submitted successfully");
   };
+
   const handlePaidFinalApproval = async () => {
     if (role !== "Senior Manager-Individual") {
       Swal.fire({
@@ -5538,20 +5589,20 @@ const ApplicationForm = ({
   };
 
   const handleSaveApplication = async () => {
-    if (
-      role !== "Senior Manager-Development" &&
-      role !== "General Manager-Development" &&
-      role !== "Associates-Development" &&
-      role !== "Assistant Manager-Development"
-    ) {
-      Swal.fire({
-        title: "Warning",
-        text: "You are not authorized to create an application",
-        icon: "warning",
-        confirmButtonText: "Ok",
-      });
-      return;
-    }
+    // if (
+    //   role !== "Senior Manager-Development" &&
+    //   role !== "General Manager-Development" &&
+    //   role !== "Associates-Development" &&
+    //   role !== "Assistant Manager-Development"
+    // ) {
+    //   Swal.fire({
+    //     title: "Warning",
+    //     text: "You are not authorized to create an application",
+    //     icon: "warning",
+    //     confirmButtonText: "Ok",
+    //   });
+    //   return;
+    // }
 
     if (
       !validateFields("personal_details") ||
@@ -5703,10 +5754,10 @@ const ApplicationForm = ({
     { id: 2, head: "ins_dividend", change: () => "Dividend" },
     {
       id: 3,
-      head: "ins_due_date",
+      head: "ins_paid_date",
       change: () => "Paid Date",
       transform: (e) => {
-        return moment(e).format("DD-MM-YYYY");
+        return e ? moment(e).format("DD-MM-YYYY") : "-";
       },
     },
     { id: 4, head: "ins_due" },
@@ -5764,6 +5815,8 @@ const ApplicationForm = ({
 
                   replacement_for_transfer:
                     getSingleApplicant?.replacement_for_transfer,
+                  substitute_application:
+                    getSingleApplicant?.substitute_application,
                   transfer_fee_amt: getSingleApplicant?.transfer_fee_amt,
                   transfer_gst_amt: getSingleApplicant?.transfer_gst_amt,
                   transfer_cgst_amt: getSingleApplicant?.transfer_cgst_amt,
@@ -5819,7 +5872,8 @@ const ApplicationForm = ({
                   group_cgst_amt: getSingleApplicant?.group_cgst_amt,
                   group_sgst_amt: getSingleApplicant?.group_sgst_amt,
                   group_igst_amt: getSingleApplicant?.group_igst_amt,
-
+                  replacement_for_transfer:
+                    getSingleApplicant?.replacement_for_transfer,
                   substitute_application:
                     getSingleApplicant?.substitute_application,
                   transfer_fee_amt: getSingleApplicant?.transfer_fee_amt,
@@ -5951,7 +6005,8 @@ const ApplicationForm = ({
             ins_due: payment.balance_due
               ? payment.balance_due + payment.amount_paid
               : payment.amount_paid,
-            amount_paid_display: Number(payment.amount_paid) + Number(payment.excess_amount) || 0,
+            amount_paid_display:
+              Number(payment.amount_paid) + Number(payment.excess_amount) || 0,
             ins_status: payment.ins_status,
             ins_paid_date: payment.ins_paid_date,
             receipt_no: payment.receipt_no,
@@ -5965,7 +6020,9 @@ const ApplicationForm = ({
         ...item,
         rowId: item.id,
         amount_paid_display:
-          item.ins_paid === "paid" ? Number(item.ins_due || 0) + Number(item.excess_amount || 0) : 0,
+          item.ins_paid === "paid"
+            ? Number(item.ins_due || 0) + Number(item.excess_amount || 0)
+            : 0,
       });
     });
     return grouped;
@@ -6233,23 +6290,23 @@ const ApplicationForm = ({
   });
 
   const handleEditAppUpdate = async () => {
-    if (
-      role == "Senior Manager-Human Resource" &&
-      role == "General Manager-Human Resource" &&
-      role !== "General Manager-Development" &&
-      role !== "Senior Manager-Development" &&
-      role !== "Assistant Manager-Development" &&
-      role !== "Associates-Development" &&
-      role !== "Admin"
-    ) {
-      Swal.fire({
-        title: "Warning",
-        text: "You are not authorized to create an application",
-        icon: "warning",
-        confirmButtonText: "Ok",
-      });
-      return;
-    }
+    // if (
+    //   role == "Senior Manager-Human Resource" &&
+    //   role == "General Manager-Human Resource" &&
+    //   role !== "General Manager-Development" &&
+    //   role !== "Senior Manager-Development" &&
+    //   role !== "Assistant Manager-Development" &&
+    //   role !== "Associates-Development" &&
+    //   role !== "Admin"
+    // ) {
+    //   Swal.fire({
+    //     title: "Warning",
+    //     text: "You are not authorized to create an application",
+    //     icon: "warning",
+    //     confirmButtonText: "Ok",
+    //   });
+    //   return;
+    // }
 
     const fieldsToValidate = [
       ...(editApplication?.salutation !== "m/s" ? ["aadhar_no"] : []),
@@ -7170,11 +7227,12 @@ const ApplicationForm = ({
     "Senior Manager-Development",
     "Assistant Manager-Development",
     "Associates-Development",
-    "Admin",
     "Senior Manager-Human Resource",
     "General Manager-Human Resource",
     "Assistant Manager-Human Resource",
     "Associates-Human Resource",
+    "Cashier-Collection",
+    "Branch Manager-Collection",
   ].includes(role);
 
   const isEditMode = Object.keys(editApplication ?? {}).length > 0;
@@ -9348,7 +9406,7 @@ const ApplicationForm = ({
                       paddingInlineStart: "16px",
                     }}
                   >
-                    {/* <Box
+                    <Box
                       sx={{
                         display: "flex",
                         alignItems: "center",
@@ -9356,7 +9414,7 @@ const ApplicationForm = ({
                         gap: "0.5rem",
                       }}
                     >
-                      <TouchButton
+                      {/* <TouchButton
                         text={"Print Receipt"}
                         onClick={() =>
                           onPrint(editApplication, {
@@ -9368,8 +9426,8 @@ const ApplicationForm = ({
                             isSubInsNo: installmentDisplay,
                           })
                         }
-                      />
-                      <TouchButton
+                      /> */}
+                      {/* <TouchButton
                         text={"Preview"}
                         onClick={() =>
                           onPreview(editApplication, {
@@ -9381,31 +9439,24 @@ const ApplicationForm = ({
                             isSubInsNo: installmentDisplay,
                           })
                         }
-                      />
-                      {editApplication?.installments[0]?.ins_approval ===
-                        false && (
-                        <SubmitButton
-                          text={"Approve"}
-                          onClick={handleCollectionApproval}
-                        />
-                      )}
+                      /> */}
                       {role === "General Manager-Individual" &&
-                        editApplication?.installments[0]?.ins_first_approval ===
-                          false && (
+                        !editApplication?.installments[0]
+                          ?.ins_first_approval && (
                           <SubmitButton
                             text={"First Approve"}
                             onClick={handlePaidFirstApproval}
                           />
                         )}
                       {role === "Senior Manager-Individual" &&
-                        editApplication?.installments[0]?.ins_final_approval ===
-                          false && (
+                        !editApplication?.installments[0]
+                          ?.ins_final_approval && (
                           <SubmitButton
                             text={"Final Approve"}
                             onClick={handlePaidFinalApproval}
                           />
                         )}
-                    </Box> */}
+                    </Box>
                   </Box>
                 </Grid>
               )}
@@ -9877,7 +9928,9 @@ const ApplicationForm = ({
                   </Grid>
                 </Grid>
               )}
-              {[...local.collection, ...local.individual].includes(role) && (
+              {[...local.collection, ...local.individual].includes(
+                role,
+              ) && (
                 <Box
                   sx={{
                     width: "100%",
@@ -11544,19 +11597,19 @@ const ApplicationForm = ({
                                 isLabel
                                 label={"Lot No"}
                                 data={suretyApplicantOption[index] || []}
-                                name={"full_name"}
-                                value={guaranty?.full_name}
+                                name={"lot_no"}
+                                value={guaranty?.lot_no}
                                 onChange={(e) =>
                                   handleSuretysetChange(
                                     index,
-                                    "full_name",
+                                    "lot_no",
                                     e.target.value,
                                   )
                                 }
                                 isSearch
                                 error={
                                   errorValidation[
-                                    `full_settlement_value.diminution_values.${index}.full_name`
+                                    `full_settlement_value.diminution_values.${index}.lot_no`
                                   ] && "Lot No is required*"
                                 }
                               />
@@ -11614,9 +11667,29 @@ const ApplicationForm = ({
                                     e.target.value,
                                   );
                                 }}
-                                errorMessage={
+                                disabled
+                                // errorMessage={
+                                //   errorValidation[
+                                //     `full_settlement_value.diminution_values.${index}.settlement_amt`
+                                //   ]
+                                // }
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <DateComponent
+                                label={"Settlement Date"}
+                                name={"settlement_date"}
+                                value={SuretysetData[index]?.settlement_date}
+                                onChange={(e) => {
+                                  handleSuretysetChange(
+                                    index,
+                                    "settlement_date",
+                                    e.target.value,
+                                  );
+                                }}
+                                error={
                                   errorValidation[
-                                    `full_settlement_value.diminution_values.${index}.settlement_amt`
+                                    `full_settlement_value.diminution_values.${index}.settlement_date`
                                   ]
                                 }
                               />
@@ -11629,7 +11702,13 @@ const ApplicationForm = ({
                                 value={Number(
                                   SuretysetData[index]?.future_dues,
                                 )}
-                                disabled
+                                onChange={(e) => {
+                                  handleSuretysetChange(
+                                    index,
+                                    "future_dues",
+                                    e.target.value,
+                                  );
+                                }}
                               />
                             </Grid>
                           </Grid>
@@ -14161,12 +14240,12 @@ const ApplicationForm = ({
                                 isSearch
                                 label={"Lot No"}
                                 data={suretyApplicantOption[index] || []}
-                                name={"full_name"}
-                                value={guaranty?.full_name}
+                                name={"lot_no"}
+                                value={guaranty?.lot_no}
                                 onChange={(e) =>
                                   handleSuretyupdateChange(
                                     index,
-                                    "full_name",
+                                    "lot_no",
                                     e.target.value,
                                   )
                                 }
@@ -14178,12 +14257,12 @@ const ApplicationForm = ({
                                 name={"termination_date"}
                                 value={
                                   finalSuretySetdata[index]?.termination_date
-                                    ? moment(
-                                        finalSuretySetdata[index]
-                                          ?.termination_date,
-                                        "DD-MM-YYYY",
-                                      ).format("YYYY-MM-DD")
-                                    : ""
+                                  // ? moment(
+                                  //     finalSuretySetdata[index]
+                                  //       ?.termination_date,
+                                  //     "DD-MM-YYYY",
+                                  //   ).format("YYYY-MM-DD")
+                                  // : ""
                                 }
                                 disabled
                               />
@@ -14226,6 +14305,22 @@ const ApplicationForm = ({
                               />
                             </Grid>
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                              <DateComponent
+                                label={"Settlement Date"}
+                                name={"settlement_date"}
+                                value={
+                                  finalSuretySetdata[index]?.settlement_date
+                                }
+                                onChange={(e) => {
+                                  handleSuretyupdateChange(
+                                    index,
+                                    "settlement_date",
+                                    e.target.value,
+                                  );
+                                }}
+                              />
+                            </Grid>
+                            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                               <InputComponent
                                 isLabel
                                 label={"Future Dues"}
@@ -14233,14 +14328,14 @@ const ApplicationForm = ({
                                 value={Number(
                                   finalSuretySetdata[index]?.future_dues,
                                 )}
-                                // onChange={(e) =>
-                                //   handleSuretyupdateChange(
-                                //     index,
-                                //     "future_dues",
-                                //     e.target.value,
-                                //   )
-                                // }
-                                disabled
+                                onChange={(e) =>
+                                  handleSuretyupdateChange(
+                                    index,
+                                    "future_dues",
+                                    e.target.value,
+                                  )
+                                }
+                                // disabled
                               />
                             </Grid>
                           </Grid>
@@ -17294,7 +17389,12 @@ const ApplicationForm = ({
                             <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                               <DropDown
                                 isLabel
-                                label={"Application Fees"}
+                                label={
+                                  isTransfer?.[0] ||
+                                  editApplication?.replacement_for_transfer
+                                    ? "Transfer Fees"
+                                    : "Application Fees"
+                                }
                                 name="certain_app_fee"
                                 data={local.dropdown}
                                 value={Helpers.toCapitalize(
@@ -18877,8 +18977,7 @@ const ApplicationForm = ({
                                     </Box>
                                   )}
                                 </Box>
-                              ) : role === "General Manager-Development" &&
-                                selectedData?.surety_type !== null &&
+                              ) : selectedData?.surety_type !== null &&
                                 selectedData?.app_final_approval == false ? (
                                 <div
                                   style={{
