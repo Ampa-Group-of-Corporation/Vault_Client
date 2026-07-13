@@ -117,7 +117,7 @@ export const generateCollectionPaidTemplate = async (rows, formData) => {
           </td>
  
           <td class="left">
-            ${text(row.branch)}
+            ${text(row.branch || formData?.branch || "-")}
           </td>
  
           <td class="center">

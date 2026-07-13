@@ -169,7 +169,7 @@ export const generateCollectionPaidExcel = async (rows, formData) => {
         receipt_no: normalizeReceiptNo(
           isPartial ? payment.receipt_no : row.receipt_no,
         ),
-        branch: row.branch,
+        branch: formData?.branch || row.branch || "-",
         txn_date: formatDate(
           isPartial ? payment.ins_paid_date : row.ins_paid_date,
         ),

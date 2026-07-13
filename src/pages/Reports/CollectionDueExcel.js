@@ -143,7 +143,7 @@ export const generateCollectionDueExcel = async (rows, formData) => {
 
     const dataRows = groupedRows.map((row, i) => ({
       sno: i + 1,
-      branch: row.branch || "-",
+      branch: formData?.branch || row.branch || "-",
       chit_id: row.chit_id || "-",
       lot_no: row.lot_no || "-",
       full_name: row.full_name || "-",
