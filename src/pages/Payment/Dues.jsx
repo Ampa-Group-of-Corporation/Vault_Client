@@ -66,6 +66,9 @@ export default function Dues() {
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
   const branch = cookies.get("branch");
+  const headOffice = ["mayiladuturai", "head office"].includes(
+    branch?.toLowerCase(),
+  );
   const [filterState, setFilterState] = useState({
     filteredall: "",
     searchFilter: "",
@@ -91,9 +94,16 @@ export default function Dues() {
     const searchValue = e.target.value;
     setFilterState((prevState) => ({
       ...prevState,
-      searchFilter: searchValue.toLowerCase(),
+      searchFilter: searchValue,
     }));
   };
+
+  useEffect(() => {
+    setFilterState((prev) => ({
+      ...prev,
+      searchFilter: headOffice ? "" : branch,
+    }));
+  }, [branch, headOffice]);
 
   useEffect(() => {
     if (gridRef?.current) {
@@ -206,7 +216,7 @@ export default function Dues() {
         ? moment(auctionDate).add(30, "days").format("DD-MM-YYYY")
         : "",
       prize_amount: winnerData?.prize_amount || 0,
-      gst:gst,
+      gst: gst,
       total_amount_to_pay: totalPay,
       surety_status: Helpers.transformString(
         app?.surety_details?.final_surety_status ||
@@ -277,7 +287,7 @@ export default function Dues() {
       : true;
 
     const filterdName = filterState?.searchFilter
-      ? e.branch?.toLowerCase().includes(filterState.searchFilter)
+      ? e.branch?.toLowerCase() === filterState.searchFilter?.toLowerCase()
       : true;
 
     const fileredStatus = filterState?.dropdownFilter
@@ -290,7 +300,7 @@ export default function Dues() {
   const handleReset = () => {
     setFilterState({
       filteredall: "",
-      searchFilter: "",
+      searchFilter: headOffice ? "" : branch,
       dropdownFilter: "",
     });
   };
@@ -325,17 +335,21 @@ export default function Dues() {
     },
   ];
 
-  const allBankDetails =
-    branch?.toLowerCase() === "mayiladuturai"
-      ? [
-          ...new Map(
-            BankDetails?.branches
-              ?.flatMap((b) => b.bank_details || [])
-              .map((item) => [item.bank_account, item]), // unique key
-          ).values(),
-        ]
-      : BankDetails?.branches?.find((b) => b.branch === branch)?.bank_details ||
-        [];
+  const branchList = BankDetails?.branches?.map((item) => ({
+    id: item?.id,
+    name: item?.branch,
+  }));
+
+  const allBankDetails = headOffice
+    ? [
+        ...new Map(
+          BankDetails?.branches
+            ?.flatMap((b) => b.bank_details || [])
+            .map((item) => [item.bank_account, item]), // unique key
+        ).values(),
+      ]
+    : BankDetails?.branches?.find((b) => b.branch === branch)?.bank_details ||
+      [];
 
   const bankList = allBankDetails?.map((item, i) => ({
     id: `${i + 1}`,
@@ -375,15 +389,19 @@ export default function Dues() {
                       onChange={handleAll}
                     />
                   </Grid>
-                  <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
-                    <SearchComponent
-                      isLabel
-                      labelSearch={"Branch"}
-                      placeholder="Search Branches"
-                      value={filterState.searchFilter}
-                      onChange={handleSearch}
-                    />
-                  </Grid>
+                  {headOffice && (
+                    <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                      <DropDown
+                        isLabel
+                        isSearch
+                        label={"Branch"}
+                        data={branchList}
+                        placeholder="Search Branches"
+                        value={filterState.searchFilter}
+                        onChange={handleSearch}
+                      />
+                    </Grid>
+                  )}
                   <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
                     <DropDown
                       isLabel

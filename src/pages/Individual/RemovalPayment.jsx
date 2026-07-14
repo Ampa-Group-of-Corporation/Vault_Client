@@ -43,12 +43,15 @@ const RemovalPayment = () => {
   const [filterState, setFilterState] = useState({
     filteredall: "",
     searchFilter: "",
+    branchFilter: "",
   });
 
   const dispatch = useDispatch();
   const cookies = new Cookies();
   const branch = cookies.get("branch");
-
+  const headOffice = ["mayiladuturai", "head office"].includes(
+    branch?.toLowerCase(),
+  );
   const handleAll = (e) => {
     const chitId = e.target.value;
     setFilterState((prevState) => ({
@@ -64,6 +67,21 @@ const RemovalPayment = () => {
       searchFilter: searchValue.toLowerCase(),
     }));
   };
+
+  const handleBranch = (e) => {
+    const branch = e.target.value;
+    setFilterState((prevState) => ({
+      ...prevState,
+      branchFilter: branch,
+    }));
+  };
+
+  useEffect(() => {
+    setFilterState((prev) => ({
+      ...prev,
+      branchFilter: headOffice ? "" : branch,
+    }));
+  }, [branch, headOffice]);
 
   useEffect(() => {
     if (gridRef?.current) {
@@ -83,17 +101,16 @@ const RemovalPayment = () => {
     }
   }, [dispatch, getAllChits]);
 
-  const allBankDetails =
-    branch?.toLowerCase() === "mayiladuturai"
-      ? [
-          ...new Map(
-            BankDetails?.branches
-              ?.flatMap((b) => b.bank_details || [])
-              .map((item) => [item.bank_account, item]), // unique key
-          ).values(),
-        ]
-      : BankDetails?.branches?.find((b) => b.branch === branch)?.bank_details ||
-        [];
+  const allBankDetails = headOffice
+    ? [
+        ...new Map(
+          BankDetails?.branches
+            ?.flatMap((b) => b.bank_details || [])
+            .map((item) => [item.bank_account, item]), // unique key
+        ).values(),
+      ]
+    : BankDetails?.branches?.find((b) => b.branch === branch)?.bank_details ||
+      [];
 
   const bankList = allBankDetails?.map((item, i) => ({
     id: `${i + 1}`,
@@ -160,7 +177,11 @@ const RemovalPayment = () => {
           .includes(filterState.searchFilter.toLowerCase())
       : true;
 
-    return chitMatch && nameMatch;
+    const branchMatch = filterState.branchFilter
+      ? e.branch?.toLowerCase().includes(filterState.branchFilter.toLowerCase())
+      : true;
+
+    return chitMatch && nameMatch && branchMatch;
   });
 
   const handleApprovalOpen = (data) => {
@@ -171,6 +192,7 @@ const RemovalPayment = () => {
     setFilterState({
       filteredall: "",
       searchFilter: "",
+      branchFilter: headOffice ? "" : branch,
     });
   };
 

@@ -7,13 +7,16 @@ export function getApiBaseUrl() {
   if (savedUrl) {
     return savedUrl;
   }
-  return "http://192.168.88.7:8090";
+  return "http://192.168.1.5:8090";
+  // return "https://livetest.mayavaramchits.co.in/api";
+  // return "https://mayavaramchits.co.in/api";
 }
 
 /**
-* Set a custom API Base URL and save it to localStorage
-* @param {string} url - The API base URL
-*/
+ * Set a custom API Base URL and save it to localStorage
+ * @param {string} url - The API base URL
+ */
+
 export function setApiBaseUrl(url) {
   if (url) {
     localStorage.setItem("api_base_url", url);
@@ -29,4 +32,3 @@ export default {
   setApiBaseUrl,
   clearApiBaseUrl,
 };
- 

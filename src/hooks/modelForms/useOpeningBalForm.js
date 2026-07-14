@@ -6,6 +6,8 @@ import {
 } from "../../redux/resourceSlice";
 import { useState } from "react";
 import Helpers from "../../utills/Helpers";
+import Swal from "sweetalert2";
+import Cookies from "universal-cookie";
 
 export function useOpeningBalForm({
   onClose,
@@ -22,6 +24,8 @@ export function useOpeningBalForm({
   const [balanceValues, setBalanceValues] = useState(initialOpeningBalDetails);
   const [errorValidation, setErrorValidation] = useState({});
   const dispatch = useDispatch();
+  const cookies = new Cookies();
+  const role = cookies.get("emp_role");
 
   const handleFormChange = (e) => {
     const { name, value } = e.target;
@@ -41,6 +45,20 @@ export function useOpeningBalForm({
   };
 
   const handleCreateOpeningBal = async () => {
+    if (
+      role !== "Senior Manager-Accounts" &&
+      role !== "General Manager-Accounts" &&
+      role !== "Assistant Manager-Accounts" &&
+      role !== "Associates-Accounts"
+    ) {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to rejected the application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     const { isValid, errorValidation } =
       Helpers.validateAllFields(balanceValues);
     if (!isValid) {
@@ -68,7 +86,22 @@ export function useOpeningBalForm({
     // }
   };
   const handleUpdateOpeningBal = async (value) => {
-    const { isValid, errorValidation } = Helpers.validateAllFields(balanceValues);
+    if (
+      role !== "Senior Manager-Accounts" &&
+      role !== "General Manager-Accounts" &&
+      role !== "Assistant Manager-Accounts" &&
+      role !== "Associates-Accounts"
+    ) {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to rejected the application",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
+    const { isValid, errorValidation } =
+      Helpers.validateAllFields(balanceValues);
     if (!isValid) {
       setErrorValidation(errorValidation);
       return;
@@ -78,13 +111,13 @@ export function useOpeningBalForm({
         updateDynamicResource({
           resourceType: "updateopeningbalance",
           data: balanceValues,
-        })
+        }),
       );
       if (response.payload?.data?.status === 200) {
         await dispatch(
           fetchDynamicResource({
-            resourceType:"getAllOpeningBalance"
-          })
+            resourceType: "getAllOpeningBalance",
+          }),
         );
         onClose();
         setShowForm();

@@ -1,14 +1,7 @@
-import { Box, Button, Card, Dialog, Grid } from "@mui/material";
+import { Box, Card, Grid } from "@mui/material";
 import TableComponent from "../../components/TableComponent";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { background_color } from "../../utills/style";
-import Loader from "../../components/loader/Loader";
-import ApplicationForm from "../../components/ApplicationForm";
-import { FaAddressCard, FaUser } from "react-icons/fa";
-import { PiWalletFill } from "react-icons/pi";
-import { GiWallet } from "react-icons/gi";
-import { MdFamilyRestroom } from "react-icons/md";
-import { IoDocuments } from "react-icons/io5";
 import SearchComponent from "../../components/SearchComponent";
 import DropDown from "../../components/DropDown";
 import { useDispatch, useSelector } from "react-redux";
@@ -16,20 +9,13 @@ import {
   fetchDynamicResource,
   getResourceCode,
 } from "../../redux/resourceSlice";
-import { IoIosArrowBack } from "react-icons/io";
-import local from "../../utills/LocalDatabase";
 import TouchButton from "../../components/Buttons/TouchButton";
 import ModalComponent from "../../components/ModalComponent";
-import TooltipHover from "../../utills/Tooltip";
-import moment from "moment";
-import Helpers from "../../utills/Helpers";
 
 export default function PaymentCharge() {
   const [showForm, setShowForm] = useState(false);
   const [selectedRowData, setSelectedRowData] = useState(null);
-  const [installment, setIntallment] = useState([]);
   const loading = useSelector((state) => state.resource.loading);
-  const [hoverIndex, setHoverIndex] = useState(null);
   const [modelCreation, setModelCreation] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [currentRowPage, setCurrentRowPage] = useState(10);
@@ -155,20 +141,21 @@ export default function PaymentCharge() {
   ];
 
   const applicationHeading = [
-    // ...latestListHead,
     { id: 1, head: "chit_id" },
+    { id: 2, head: "branch", transform: (e) => e || "-" },
     {
-      id: 2,
+      id: 3,
       head: "receipt_no",
       transform: (e) => e || "-",
     },
-    { id: 3, head: "lot_no" },
-    { id: 4, head: "full_name" },
-    { id: 5, head: "charge_type" },
-    { id: 6, head: "payment_charge_status", change: () => "Status" },
+    { id: 4, head: "lot_no" },
+    { id: 5, head: "full_name" },
+    { id: 6, head: "charge_type" },
+    { id: 7, head: "payment_charge_status", change: () => "Status" },
     {
-      id: 7,
+      id: 8,
       head: "charge_created_date",
+      transform: (e) => e || "-",
     },
   ];
 
@@ -188,6 +175,7 @@ export default function PaymentCharge() {
           payment_charge_status:
             item.incidental_charge_value.payment_charge_status,
           type: "incidental",
+          branch: item.incidental_charge_value.branch,
           charge_created_date:
             item.incidental_charge_value.charge_created_date ?? null,
         });
@@ -205,6 +193,7 @@ export default function PaymentCharge() {
           payment_charge_status:
             item.property_advocate_charge_value.payment_charge_status,
           type: "advocate",
+          branch: item.property_advocate_charge_value.branch,
           charge_created_date:
             item.property_advocate_charge_value.charge_created_date ?? null,
         });

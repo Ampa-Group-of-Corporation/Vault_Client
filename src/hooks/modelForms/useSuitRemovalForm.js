@@ -4,6 +4,7 @@ import {
   createDynamicResource,
   fetchDynamicResource,
   getResourceCode,
+  updateDynamicResource,
 } from "../../redux/resourceSlice";
 import { useDispatch, useSelector } from "react-redux";
 import LocalDatabase from "../../utills/LocalDatabase";
@@ -30,12 +31,22 @@ export function useSuitRemovalForm({
     lot_no: "",
     removal_reason: "",
     removal_doc: "",
+    branch: "",
+    penalty_percent: 1,
+    penalty_amount: "",
+    gst_penalty: "",
+    penalty_charges: "",
+    final_amount_to_pay: "",
+  };
+  const defaultPenalty = {
+    penalty_percent: 1,
     penalty_amount: "",
     gst_penalty: "",
     penalty_charges: "",
     final_amount_to_pay: "",
   };
   const [removalQuery, setRemovalQuery] = useState(initialSuitRemovalDetails);
+  const [penaltyDetails, setPenaltyDetails] = useState(defaultPenalty);
   const [removalData, setRemovalData] = useState([]);
   const [errorValidation, setErrorValidation] = useState({});
   const dispatch = useDispatch();
@@ -70,7 +81,6 @@ export function useSuitRemovalForm({
           application.app_final_approval === true &&
           application.is_auction_winner === false,
       );
-
       const applicantOptions = filteredApplications?.map(
         (application, index) => ({
           id: index,
@@ -120,23 +130,27 @@ export function useSuitRemovalForm({
 
       if (filteredApplication) {
         const chitAmount = Helpers.convertValue(filteredApplication.chit_id);
-        const receivedAmount = filteredApplication?.installment_dues?.reduce(
-          (sum, item) =>
-            item.ins_paid === "paid" ? sum + (Number(item.ins_due) || 0) : sum,
-          0,
-        );
+        const receivedAmount = filteredApplication?.last_ins
+          ? Number(filteredApplication?.opening_balance)
+          : filteredApplication?.installment_dues?.reduce(
+              (sum, item) =>
+                item.ins_paid === "paid"
+                  ? sum + (Number(item.ins_due) || 0)
+                  : sum,
+              0,
+            );
 
-        const remainingAmount = filteredApplication?.installment_dues?.reduce(
-          (sum, item) =>
-            item.ins_paid === "unpaid"
-              ? sum + (Number(item.ins_due) || 0)
-              : sum,
-          0,
-        );
+        const duration = filteredApplication?.installment_dues?.length ?? 0;
 
-        const duration =
-          (filteredApplication?.installment_dues?.length || 0) -
-          (filteredApplication?.certain_app_fee === "yes" ? 1 : 0);
+        const originalDuration =
+          duration > 0
+            ? duration -
+              (filteredApplication?.certain_app_fee === "yes" ? 1 : 0)
+            : 0;
+
+        const singleActualDue = filteredApplication?.installment_dues?.find(
+          (item) => item.ins_no == 1,
+        )?.ins_actual_due;
 
         const latestPaidIns =
           filteredApplication?.installment_dues
@@ -156,6 +170,13 @@ export function useSuitRemovalForm({
         const installment_num =
           latestPaidIns == 0 ? latestPaidIns : latestPaidIns.ins_no;
 
+        const remainingInstallments =
+          filteredApplication?.last_ins &&
+          installment_num <= filteredApplication?.last_ins
+            ? originalDuration - filteredApplication.last_ins
+            : originalDuration - installment_num;
+
+        const remainingAmount = remainingInstallments * singleActualDue;
         // ========== PENALTY CALCULATIONS ==========
 
         // 1. Penalty Amount = 1% of Chit Amount
@@ -167,32 +188,108 @@ export function useSuitRemovalForm({
         // 3. Penalty Charges = Penalty Amount + GST Penalty
         const penaltyCharges = penaltyAmount + gstPenalty;
 
-        const isSubscribtionFees =
-          filteredApplication?.installment_dues?.find(
-            (item) => item.ins_no === 0,
-          )?.ins_due || 0;
-
         // 4. Settlement Amount = Received Amount - Penalty Charges
-        const settlementAmount =
-          receivedAmount - penaltyCharges - isSubscribtionFees;
+        const settlementAmount = receivedAmount - penaltyCharges;
 
         setRemovalQuery((prev) => ({
           ...prev,
           full_name: value,
           lot_no: filteredApplication.lot_no,
           amount: chitAmount,
-          received_amount: receivedAmount,
+          branch: filteredApplication?.branch,
+          received_amount: Number(receivedAmount),
           remaining_amount: remainingAmount,
-          duration: duration,
+          duration: originalDuration,
           applicant_id: filteredApplication.applicant_id,
-          latest_paid_insNo: installment_num,
+          latest_paid_insNo:
+            filteredApplication?.last_ins &&
+            installment_num <= filteredApplication?.last_ins
+              ? filteredApplication?.last_ins
+              : installment_num,
+          penalty_percent: removalQuery.penalty_percent,
           penalty_amount: penaltyAmount,
           gst_penalty: gstPenalty,
           penalty_charges: penaltyCharges,
           final_amount_to_pay: settlementAmount,
-          remaining_duration: filteredApplication?.remaining_duration,
+          remaining_duration: remainingInstallments,
         }));
       }
+    }
+  };
+
+  useEffect(() => {
+    if (selectedData) {
+      setPenaltyDetails({
+        penalty_percent: Number(selectedData.penalty_percent || 1),
+        penalty_amount: Number(selectedData.penalty_amount || 0),
+        gst_penalty: Number(selectedData.gst_penalty || 0),
+        penalty_charges: Number(selectedData.penalty_charges || 0),
+        final_amount_to_pay: Number(selectedData.final_amount_to_pay || 0),
+      });
+    }
+  }, [selectedData]);
+
+  const handleUpdateChanges = (e) => {
+    const { name, value } = e.target;
+
+    if (name === "penalty_percent") {
+      if (value === 0) {
+        setPenaltyDetails((prev) => ({
+          ...prev,
+          penalty_percent: 0,
+          penalty_amount: 0,
+          gst_penalty: 0,
+          penalty_charges: 0,
+          final_amount_to_pay: Number(selectedData?.received_amount || 0),
+        }));
+        return;
+      }
+
+      const penaltyAmount = Math.round(
+        Number(selectedData?.amount || 0) * (value / 100),
+      );
+
+      const gstPenalty = Math.round(penaltyAmount * 0.18);
+      const penaltyCharges = penaltyAmount + gstPenalty;
+      const finalAmountToPay =
+        Number(selectedData?.received_amount || 0) - penaltyCharges;
+
+      setPenaltyDetails((prev) => ({
+        ...prev,
+        penalty_percent: value,
+        penalty_amount: penaltyAmount,
+        gst_penalty: gstPenalty,
+        penalty_charges: penaltyCharges,
+        final_amount_to_pay: finalAmountToPay,
+      }));
+    }
+  };
+
+  const updatePenaltyCharges = async () => {
+    const payload = {
+      ...penaltyDetails,
+      penalty_percent: Number(penaltyDetails.penalty_percent),
+      updated_by:role
+    };
+    try {
+      const response = await dispatch(
+        updateDynamicResource({
+          resourceType: "updatePenaltyAmount",
+          params: {
+            applicant_id: selectedData?.applicant_id,
+          },
+          data: payload,
+        }),
+      );
+      if (response.payload.data.status === 200) {
+        onClose();
+        await dispatch(
+          fetchDynamicResource({ resourceType: "getAllRemovedApplication" }),
+        );
+        setPenaltyDetails(defaultPenalty);
+      }
+    } catch (e) {
+      console.log(e, "Something went wrong");
     }
   };
 
@@ -217,13 +314,12 @@ export function useSuitRemovalForm({
     }
   };
   const handleRemovalSubmit = async () => {
-    const { isValid, errorValidation } = Helpers.validateAllFields(removalQuery);
+    const { isValid, errorValidation } =
+      Helpers.validateAllFields(removalQuery);
     if (!isValid) {
       setErrorValidation(errorValidation);
-      console.log(errorValidation, "errovlidation");
       return;
     }
-
     const finalData = Helpers.createFormData(removalQuery);
     try {
       const response = await dispatch(
@@ -263,10 +359,13 @@ export function useSuitRemovalForm({
   return {
     removalQuery,
     removalData,
+    penaltyDetails,
     handleRemovalChange,
     handleFormSubmission,
     handleRemovalFormCancel,
     handleFileChange,
+    handleUpdateChanges,
+    updatePenaltyCharges,
     errorValidation,
   };
 }

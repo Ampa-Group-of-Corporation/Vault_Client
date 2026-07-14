@@ -42,7 +42,8 @@ const UploadField = ({
           height: "36px",
           lineHeight: "40px",
           textAlign: "left",
-          background: "#31396c",
+          // background: "#31396c",
+          background:'rgba(255,255,255,0.07)',
           overflow: "hidden",
           position: "relative",
           "&:hover": {
@@ -84,7 +85,7 @@ const UploadField = ({
             display: "inline-flex",
             padding: "0 10px",
             color: "#000a49",
-            background: "#31396c",
+            // background: "#31396c",
             whiteSpace: "nowrap",
             overflow: "hidden",
             textOverflow: "ellipsis",
@@ -153,7 +154,7 @@ const FileUpload = ({
     "Voter ID": "voter_id",
     "Smart Card": "smart_card",
     "Signature Img*": "signature",
-    Passport: "passport",
+    "Passport": "passport",
     "Registration Document": "registration_doc",
     "PSO Document": "pso_doc",
     "Others Document": "others_document",
@@ -166,6 +167,7 @@ const FileUpload = ({
     "Auction Attachments": "auction_attachments",
     "Dividend Document": "dividend_doc",
     "Winner Document": "winner_ss_url",
+    "Transfer Document" : "transfer_doc"
   };
   return (
     <Grid container spacing={3} justifyContent="center">

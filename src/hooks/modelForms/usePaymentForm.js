@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useDispatch } from "react-redux";
 import {
   createDynamicResource,
@@ -16,13 +16,11 @@ export function usePaymentForm({
   role,
   update,
   employee,
+  dropDownData,
 }) {
   const initialPaymentDetails = {
     trans_date: selectedData?.trans_date || "",
     mode_of_pay: selectedData?.mode_of_pay || "",
-    cheque_bank_name: selectedData?.cheque_bank_name || "",
-    cheque_no: selectedData?.cheque_no || "",
-    cheque_date: selectedData?.cheque_date || "",
     paying_amount:
       selectedData?.paying_amount || selectedData?.final_amount_to_pay || "",
     cheque_issued_date: selectedData?.cheque_issued_date || "",
@@ -32,17 +30,143 @@ export function usePaymentForm({
     withdrawan_date: selectedData?.withdrawan_date || "",
     cheque_issued_by: employee || "",
   };
+
+  const buildInitialChequeEntries = () => {
+    if (selectedData?.trans_details?.length) {
+      return selectedData?.trans_details?.map((d) => ({
+        cheque_bank_name: d?.cheque_bank_name || "",
+        cheque_no: d?.cheque_no || "",
+        cheque_date: d?.cheque_date || "",
+        cheque_amount: d?.cheque_amount || "",
+      }));
+    }
+    return [
+      {
+        cheque_bank_name: selectedData?.cheque_bank_name || "",
+        cheque_no: selectedData?.cheque_no || "",
+        cheque_date: selectedData?.cheque_date || "",
+        cheque_amount: selectedData?.cheque_amount || "",
+      },
+    ];
+  };
+
   const [paymentValue, setPaymentValue] = useState(initialPaymentDetails);
+  const [chequeEntries, setChequeEntries] = useState(buildInitialChequeEntries);
+  const [noOfCheques, setNoOfCheques] = useState(
+    selectedData?.trans_details?.length || 1,
+  );
   const [errorValidation, setErrorValidation] = useState({});
+  const [getLotList, setGetLotList] = useState([]);
   const dispatch = useDispatch();
   const { pathname } = useLocation();
 
+  useEffect(() => {
+    if (!["Cheque", "NEFT"].includes(paymentValue.mode_of_pay)) {
+      setChequeEntries([
+        {
+          cheque_bank_name: "",
+          cheque_no: "",
+          cheque_date: "",
+          cheque_amount: "",
+        },
+      ]);
+      setNoOfCheques(1);
+    }
+  }, [paymentValue.mode_of_pay]);
+
+  const handleNoOfChequesChange = (e) => {
+    const count = e.target.value;
+    if (count > 8) {
+      toast.info("The maximum number of cheques allowed is 8.");
+      return;
+    }
+    setNoOfCheques(count);
+    setChequeEntries((prev) => {
+      if (count > prev.length) {
+        const toAdd = Array.from({ length: count - prev.length }, () => ({
+          cheque_bank_name: "",
+          cheque_no: "",
+          cheque_date: "",
+          cheque_amount: "",
+        }));
+        return [...prev, ...toAdd];
+      } else {
+        return prev.slice(0, count);
+      }
+    });
+  };
+
+  const handleChequeEntryChange = (index, field, value) => {
+    const maxAmount = selectedData?.prize_money_adjustment
+      ? (Number(selectedData?.prize_amount) ?? 0) -
+        ((selectedData?.company_commission * 18) / 100 ?? 0) -
+        selectedData?.prize_money_adjustment
+      : (Number(selectedData?.prize_amount) ?? 0) -
+          ((selectedData?.company_commission ?? 0) * 18) / 100 ||
+        selectedData?.final_amount_to_pay ||
+        selectedData?.paying_amount ||
+        0;
+
+    if (field === "cheque_amount") {
+      const updatedEntries = chequeEntries.map((entry, i) =>
+        i === index ? { ...entry, [field]: Number(value) || 0 } : entry,
+      );
+
+      const totalChequeAmount = updatedEntries.reduce(
+        (sum, item) => sum + Number(item?.cheque_amount || 0),
+        0,
+      );
+
+      if (totalChequeAmount > maxAmount) {
+        toast.error(`Total cheque amount cannot exceed ₹${maxAmount}`);
+        return;
+      }
+    }
+
+    setChequeEntries((prev) =>
+      prev.map((entry, i) =>
+        i === index ? { ...entry, [field]: value } : entry,
+      ),
+    );
+
+    setErrorValidation((prev) => {
+      const updated = { ...prev };
+      delete updated[`${field}_${index}`];
+      delete updated[field];
+      return updated;
+    });
+  };
+
+  const buildChequePayload = () => {
+    return {
+      trans_details: chequeEntries.map((e) => ({
+        cheque_bank_name: e?.cheque_bank_name,
+        cheque_no: e?.cheque_no || null,
+        cheque_date: e?.cheque_date,
+        cheque_amount: Number(e?.cheque_amount) || 0,
+        withdrawan_date: null,
+      })),
+    };
+  };
+
+  const validateChequeEntries = () => {
+    const errors = {};
+    chequeEntries?.forEach((entry, i) => {
+      if (!entry?.cheque_bank_name)
+        errors[`cheque_bank_name_${i}`] = "Bank name is required";
+      if (!entry?.cheque_no)
+        errors[`cheque_no_${i}`] = "Cheque/Trans No is required";
+      if (!entry?.cheque_date)
+        errors[`cheque_date_${i}`] = "Cheque/Trans Date is required";
+      if (!entry?.cheque_amount)
+        errors[`cheque_amount_${i}`] = "Cheque Amount is required";
+    });
+    return errors;
+  };
+
   const handlePaymentChanges = (e) => {
     const { name, value } = e.target;
-    setPaymentValue((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    setPaymentValue((prev) => ({ ...prev, [name]: value }));
     setErrorValidation((prevErrors) => {
       const updatedErrors = { ...prevErrors };
       if (value && value.toString().trim() !== "") {
@@ -55,29 +179,49 @@ export function usePaymentForm({
   const isRemoval = pathname === "/suit/removal/payment";
 
   const handleSubmitPayment = async () => {
-    const payload = {
+    const isChequeMode = ["Cheque", "NEFT"].includes(paymentValue?.mode_of_pay);
+
+    if (isChequeMode) {
+      const chequeErrors = validateChequeEntries();
+      if (Object.keys(chequeErrors).length > 0) {
+        setErrorValidation((prev) => ({ ...prev, ...chequeErrors }));
+        return;
+      }
+    }
+
+    const basePayload = {
       trans_date: paymentValue?.trans_date,
       mode_of_pay: paymentValue?.mode_of_pay,
-      ...(["Cheque", "NEFT"].includes(paymentValue?.mode_of_pay) && {
-        cheque_no: Number(paymentValue?.cheque_no) || null,
-        cheque_bank_name: paymentValue?.cheque_bank_name,
-        cheque_date: paymentValue?.cheque_date,
-      }),
-      paying_amount:
-        (selectedData?.prize_amount ?? 0) -
-          ((selectedData?.company_commission * 18) / 100 ?? 0) ||
-        selectedData?.final_amount_to_pay,
+      paying_amount: selectedData?.prize_money_adjustment
+        ? (Number(selectedData?.prize_amount) ?? 0) -
+          ((selectedData?.company_commission * 18) / 100 ?? 0) -
+          selectedData?.prize_money_adjustment
+        : (Number(selectedData?.prize_amount) ?? 0) -
+            ((selectedData?.company_commission ?? 0) * 18) / 100 ||
+          selectedData?.final_amount_to_pay,
     };
-    const { isValid, errorValidation } = Helpers.validateAllFields(payload);
+
+    const payload = {
+      ...basePayload,
+      ...(isChequeMode && buildChequePayload()),
+    };
+
+    const { isValid, errorValidation: fieldErrors } = Helpers.validateAllFields(
+      {
+        trans_date: payload.trans_date,
+        mode_of_pay: payload.mode_of_pay,
+        paying_amount: payload.paying_amount,
+      },
+    );
+
     if (!isValid) {
-      setErrorValidation(errorValidation);
+      setErrorValidation(fieldErrors);
       return;
     }
 
     const createApiName = isRemoval
       ? "createRemovalSettlement"
       : "createPayment";
-
     const getApiName = isRemoval
       ? "getAllRemovedApplication"
       : "getAllPaymentCharges";
@@ -95,17 +239,20 @@ export function usePaymentForm({
       );
       if (response.payload.data.status === 200) {
         await dispatch(
-          fetchDynamicResource({
-            resourceType: "getAllApplications",
-          }),
+          fetchDynamicResource({ resourceType: "getAllApplications" }),
         );
-        await dispatch(
-          fetchDynamicResource({
-            resourceType: getApiName,
-          }),
-        );
+        await dispatch(fetchDynamicResource({ resourceType: getApiName }));
         onClose();
         setPaymentValue(initialPaymentDetails);
+        setChequeEntries([
+          {
+            cheque_bank_name: "",
+            cheque_no: "",
+            cheque_date: "",
+            cheque_amount: "",
+          },
+        ]);
+        setNoOfCheques(1);
         setShowForm(false);
         update();
       }
@@ -115,36 +262,57 @@ export function usePaymentForm({
   };
 
   const handleUpdatePayment = async () => {
+    const {
+      withdrawan_date,
+      settlement_status,
+      cheque_issued_by,
+      ...restData
+    } = paymentValue;
+    const isChequeMode = ["Cheque", "NEFT"].includes(paymentValue?.mode_of_pay);
 
-    const { withdrawan_date, settlement_status, cheque_issued_by, ...restData } = paymentValue;
+    if (isChequeMode) {
+      const chequeErrors = validateChequeEntries();
+      if (Object.keys(chequeErrors).length > 0) {
+        setErrorValidation((prev) => ({ ...prev, ...chequeErrors }));
+        return;
+      }
+    }
+
+    const chequePayload = buildChequePayload();
 
     const payload = {
       ...restData,
       cheque_issued_date: paymentValue?.cheque_issued_date,
-      is_cheque_handed: paymentValue?.is_cheque_handed === "yes" ? true : false,
+      is_cheque_handed: paymentValue?.is_cheque_handed === "yes",
       ...(selectedData?.cheque_issued_by == null && {
         cheque_issued_by: paymentValue?.cheque_issued_by,
       }),
+      ...(isChequeMode && chequePayload),
     };
 
     if (paymentValue?.is_cheque_handed === "no") {
       Helpers.notifyInfo("Please set Cheque Handover to Yes.");
       return;
     }
-    const { isValid, errorValidation } = Helpers.validateAllFields(payload);
+    const { isValid, errorValidation: fieldErrors } = Helpers.validateAllFields(
+      {
+        ...payload,
+        trans_details: payload?.trans_details?.map(
+          ({ withdrawan_date, ...rest }) => rest,
+        ),
+      },
+    );
+
     if (!isValid) {
-      setErrorValidation(errorValidation);
+      setErrorValidation(fieldErrors);
       return;
     }
-
     const updateApiName = isRemoval
       ? "updateRemovalSettlement"
       : "updatePayment";
-
     const getApiName = isRemoval
       ? "getAllRemovedApplication"
       : "getAllPaymentCharges";
-
     try {
       const response = await dispatch(
         updateDynamicResource({
@@ -157,11 +325,7 @@ export function usePaymentForm({
         }),
       );
       if (response?.payload.data.status === 200) {
-        await dispatch(
-          fetchDynamicResource({
-            resourceType: getApiName,
-          }),
-        );
+        await dispatch(fetchDynamicResource({ resourceType: getApiName }));
         onClose();
         setShowForm(false);
         update();
@@ -177,37 +341,32 @@ export function usePaymentForm({
 
   const approvePayment = async () => {
     if (
-      ["Assistant Manager-Payment", "Associates-Payment"].includes(role) &&
+      [
+        "Assistant Manager-Payment",
+        "Associates-Payment",
+        "General Manager-Payment",
+      ].includes(role) &&
       !selectedData?.is_cheque_handed
     ) {
       Helpers.notifyInfo("Cheque handover is not completed by Collection Team");
       return;
     }
-    if (
-      role === "General Manager-Payment" &&
-      !selectedData?.payment_first_approval &&
-      !isRemoval
-    ) {
-      Helpers.notifyInfo(
-        "First approval has not been initiated. Please contact the concerned member.",
-      );
-      return;
-    }
     try {
       let approveAPI;
       let approvePayload;
-
       if (isRemoval && role === "General Manager-Payment") {
         approveAPI = "approveSettlement";
         approvePayload = { settlement_approval: true };
-      } else if (role === "General Manager-Payment") {
+      } else if (
+        [
+          "Assistant Manager-Payment",
+          "Associates-Payment",
+          "General Manager-Payment",
+        ].includes(role)
+      ) {
         approveAPI = "finalApprovePayment";
         approvePayload = { payment_final_approval: true };
-      } else {
-        approveAPI = "firstApprovePayment";
-        approvePayload = { payment_first_approval: true };
       }
-
       const response = await dispatch(
         updateDynamicResource({
           resourceType: approveAPI,
@@ -218,34 +377,19 @@ export function usePaymentForm({
           data: approvePayload,
         }),
       );
-
       if (response?.payload?.data?.status === 200) {
-        if (isRemoval) {
-          await dispatch(
-            fetchDynamicResource({
-              resourceType: "getAllRemovedApplication",
-            }),
-          );
-        } else {
-          await dispatch(
-            fetchDynamicResource({
-              resourceType: "getAllPaymentCharges",
-            }),
-          );
-        }
+        await dispatch(
+          fetchDynamicResource({
+            resourceType: isRemoval
+              ? "getAllRemovedApplication"
+              : "getAllPaymentCharges",
+          }),
+        );
         onClose();
         setShowForm(false);
       }
     } catch (e) {
-      let approvalType;
-      if (isRemoval && role === "General Manager-Payment") {
-        approvalType = "settlement";
-      } else if (role === "General Manager-Payment") {
-        approvalType = "final";
-      } else {
-        approvalType = "first";
-      }
-      console.error(`${approvalType} approval failed:`, e);
+      console.error("Approval failed:", e);
     }
   };
 
@@ -260,9 +404,10 @@ export function usePaymentForm({
       withdrawan_date: paymentValue?.withdrawan_date,
       settlement_status: paymentValue?.settlement_status,
     };
-    const { isValid, errorValidation } = Helpers.validateAllFields(payload);
+    const { isValid, errorValidation: fieldErrors } =
+      Helpers.validateAllFields(payload);
     if (!isValid) {
-      setErrorValidation(errorValidation);
+      setErrorValidation(fieldErrors);
       return;
     }
     try {
@@ -278,9 +423,7 @@ export function usePaymentForm({
       );
       if (response?.payload.data.status === 200) {
         await dispatch(
-          fetchDynamicResource({
-            resourceType: "getAllRemovedApplication",
-          }),
+          fetchDynamicResource({ resourceType: "getAllRemovedApplication" }),
         );
         setShowForm(false);
         onClose();
@@ -292,10 +435,12 @@ export function usePaymentForm({
 
   const handlePaymentCancel = () => {
     onClose();
-    setShowForm(false);
     setPaymentValue(initialPaymentDetails);
+    setChequeEntries(buildInitialChequeEntries());
+    setNoOfCheques(selectedData?.trans_details?.length || 1);
     setErrorValidation({});
   };
+
   const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
   let handleSubmit;
@@ -307,7 +452,11 @@ export function usePaymentForm({
   } else if (
     selectedData?.trans_id &&
     selectedData?.is_cheque_handed &&
-    ["Assistant Manager-Payment", "Associates-Payment"].includes(role)
+    [
+      "Assistant Manager-Payment",
+      "Associates-Payment",
+      "General Manager-Payment",
+    ].includes(role)
   ) {
     handleSubmit = async () => {
       await handleUpdatePayment();
@@ -317,28 +466,18 @@ export function usePaymentForm({
       }
     };
   } else if (
-    selectedData?.trans_id &&
-    selectedData?.is_cheque_handed &&
-    ["General Manager-Payment"].includes(role)
-  ) {
-    handleSubmit = approvePayment;
-  } else if (
     !selectedData?.trans_id &&
-    [
-      "Assistant Manager-Payment",
-      "Associates-Payment",
-      "Assistant Manager-Development",
-      "Associates-Payment",
-    ].includes(role)
+    ["Assistant Manager-Payment", "Associates-Payment"].includes(role)
   ) {
     handleSubmit = handleSubmitPayment;
   } else if (
     selectedData?.trans_id &&
     selectedData?.is_cheque_handed &&
-    ["Senior Manager-Payment", "Senior Manager-Banking"].includes(role)
+    ["General Manager-Banking", "Senior Manager-Banking"].includes(role)
   ) {
     handleSubmit = handleCompletePayment;
   }
+
   let actionLabel;
   const isNotDev = pathname !== "/development/application";
   if (
@@ -354,10 +493,13 @@ export function usePaymentForm({
     selectedData?.is_cheque_handed &&
     needsFinalApproval &&
     isNotDev &&
-    ["Assistant Manager-Payment", "Associates-Payment"].includes(role) &&
-    !selectedData?.payment_first_approval
+    [
+      "Assistant Manager-Payment",
+      "Associates-Payment",
+      "General Manager-Payment",
+    ].includes(role)
   ) {
-    actionLabel = isRemoval ? "Update" : "First Approval";
+    actionLabel = isRemoval ? "Update" : "Approved";
   } else if (
     selectedData?.trans_id &&
     selectedData?.is_cheque_handed &&
@@ -365,7 +507,7 @@ export function usePaymentForm({
     isNotDev &&
     needsFinalApproval
   ) {
-    actionLabel = isRemoval ? "Settlement Approval" : "Final Approval";
+    actionLabel = isRemoval && "Settlement Approval";
   } else if (
     !selectedData?.trans_id &&
     ["Assistant Manager-Payment", "Associates-Payment"].includes(role) &&
@@ -391,5 +533,10 @@ export function usePaymentForm({
     handleSubmit,
     handlePaymentCancel,
     errorValidation,
+    getLotList,
+    chequeEntries,
+    noOfCheques,
+    handleNoOfChequesChange,
+    handleChequeEntryChange,
   };
 }

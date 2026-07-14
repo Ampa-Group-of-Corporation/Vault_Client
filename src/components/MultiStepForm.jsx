@@ -1,4 +1,4 @@
-import { Grid } from "@mui/material";
+import { Grid, Dialog, DialogContent } from "@mui/material";
 import React, { useState } from "react";
 import InputComponent from "./InputComponent";
 import { background_color } from "../utills/style";
@@ -87,7 +87,7 @@ const primaryButtonStyle = {
 
 const secondaryButtonStyle = {
   backgroundColor: "#2564eb00",
-   color: "#b1d0e0",
+  color: "#b1d0e0",
   border: "2px solid #b1d0e0",
   borderRadius: "50%",
   cursor: "pointer",
@@ -823,33 +823,24 @@ export default function MultiStepForm({ data, onCancel }) {
         )}
       </div>
       {open && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            width: "100%",
-            height: "100%",
-            background: "rgba(0,0,0,0.5)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 1000,
+        <Dialog
+          open={open}
+          onClose={handleClosePreview}
+          maxWidth="xl"
+          fullWidth
+          PaperProps={{
+            sx: {
+              height: "95vh",
+              width: "70vw",
+              maxHeight: "95vh",
+              overflow: "hidden",
+            },
           }}
-          onClick={handleClosePreview}
         >
-          <div
-            style={{
-              background: "#fff",
-              padding: "10px",
-              borderRadius: "2px",
-              position: "relative",
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <FilePreview fileUrl={selectedData} />
-          </div>
-        </div>
+          <DialogContent sx={{ p: 0, height: "100%" }}>
+            <FilePreview fileUrl={selectedData} onClose={handleClosePreview} />
+          </DialogContent>
+        </Dialog>
       )}
     </div>
   );

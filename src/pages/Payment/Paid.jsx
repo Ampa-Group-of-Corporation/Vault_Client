@@ -21,6 +21,7 @@ import TouchButton from "../../components/Buttons/TouchButton";
 import TooltipHover from "../../utills/Tooltip";
 import Helpers from "../../utills/Helpers";
 import moment from "moment";
+import Cookies from "universal-cookie";
 
 export default function Paid() {
   const [showForm, setShowForm] = useState(false);
@@ -45,13 +46,21 @@ export default function Paid() {
   const winnerList = useSelector((state) =>
     getResourceCode(state, "allAuctionWinnerDetails"),
   );
-
+  const getAllBranch = useSelector((state) =>
+    getResourceCode(state, "getAllBranches"),
+  );
   const dispatch = useDispatch();
+  const cookies = new Cookies();
+  const branch = cookies.get("branch");
+  const headOffice = ["mayiladuturai", "head office"].includes(
+    branch?.toLowerCase(),
+  );
 
   const [filterState, setFilterState] = useState({
     filteredall: "",
     searchFilter: "",
     dropdownFilter: "",
+    branchFilter: "",
   });
 
   useEffect(() => {
@@ -114,25 +123,20 @@ export default function Paid() {
       ...txn,
 
       branch: winner?.application_details?.branch || "",
-
       due_date: auctionDate
         ? moment(auctionDate).add(30, "days").format("DD-MM-YYYY")
         : "",
-
       trans_date: txn?.trans_date
         ? moment(txn.trans_date).format("DD-MM-YYYY")
         : "",
-
       chit_id: winner?.chit_id || "",
       lot_no: winner?.lot_no || "",
       full_name: winner?.full_name || "",
       auction_no: winner?.auction_no || "",
-
       prize_amount: winner?.prize_amount || "",
       gst: gst,
     };
   });
-
   const paymentPaidHeading = [
     ...latestListHead,
     { id: 1, head: "trans_id", change: () => "Transaction ID" },
@@ -171,11 +175,37 @@ export default function Paid() {
     }));
   };
 
+  const handleSelectBranch = (e) => {
+    const searchValue = e.target.value;
+    setFilterState((prevState) => ({
+      ...prevState,
+      branchFilter: searchValue,
+    }));
+  };
+
+  useEffect(() => {
+    setFilterState((prev) => ({
+      ...prev,
+      branchFilter: headOffice ? "" : branch,
+    }));
+  }, [branch, headOffice]);
+
   useEffect(() => {
     if (gridRef?.current) {
       gridRef.current.scrollTo({ top: 0, behavior: "smooth" });
     }
   }, [rowsPerPage, currentPage]);
+
+  useEffect(() => {
+    if (!getAllBranch) {
+      dispatch(fetchDynamicResource({ resourceType: "getAllBranches" }));
+    }
+  }, [dispatch, getAllBranch]);
+
+  const branchList = getAllBranch?.branches?.map((item) => ({
+    id: item?.id,
+    name: item?.branch,
+  }));
 
   const handleCurrentPage = (currentPage) => {
     setCurrentPage(currentPage);
@@ -200,7 +230,9 @@ export default function Paid() {
       : true;
 
     const filterdName = filterState.searchFilter
-      ? e.full_name?.toLowerCase().includes(filterState.searchFilter)
+      ? e.full_name
+          ?.toLowerCase()
+          .includes(filterState.searchFilter.toLowerCase())
       : true;
 
     const fileredStatus = filterState?.dropdownFilter
@@ -208,7 +240,11 @@ export default function Paid() {
         filterState?.dropdownFilter?.toLowerCase()
       : true;
 
-    return chitIdMatch && filterdName && fileredStatus;
+    const fileredBranch = filterState?.branchFilter
+      ? e.branch?.toLowerCase() === filterState?.branchFilter?.toLowerCase()
+      : true;
+
+    return chitIdMatch && filterdName && fileredStatus && fileredBranch;
   });
 
   const handleReset = () => {
@@ -216,6 +252,7 @@ export default function Paid() {
       filteredall: "",
       searchFilter: "",
       dropdownFilter: "",
+      branchFilter: headOffice ? "" : branch,
     });
   };
 
@@ -296,7 +333,20 @@ export default function Paid() {
                     gap: "1rem",
                   }}
                 >
-                  <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                  {headOffice && (
+                    <Grid item xl={3.5} lg={3.5} md={3.5} sm={5.5} xs={12}>
+                      <DropDown
+                        isLabel
+                        label={"Branch"}
+                        isSearch
+                        data={branchList}
+                        placeholder="Search Branches"
+                        value={filterState.branchFilter}
+                        onChange={handleSelectBranch}
+                      />
+                    </Grid>
+                  )} 
+                  <Grid item xl={3.5} lg={3.5} md={3.5} sm={5.5} xs={12}>
                     <DropDown
                       isLabel
                       label="Chit Id"
@@ -306,7 +356,7 @@ export default function Paid() {
                       onChange={handleAll}
                     />
                   </Grid>
-                  <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                  <Grid item xl={3.5} lg={3.5} md={3.5} sm={5.5} xs={12}>
                     <SearchComponent
                       isLabel
                       labelSearch={"User Name"}
@@ -315,7 +365,7 @@ export default function Paid() {
                       onChange={handleSearch}
                     />
                   </Grid>
-                  <Grid item xl={3} lg={3} md={3} sm={6} xs={12}>
+                  <Grid item xl={3.5} lg={3.5} md={3.5} sm={5.5} xs={12}>
                     <DropDown
                       isLabel
                       label="Payment Status"

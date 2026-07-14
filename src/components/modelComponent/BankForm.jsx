@@ -178,7 +178,7 @@ function BankForm({
               value={values.interest || selectedData?.interest}
               onChange={onChange}
               size={"small"}
-              errorMessage={errors.interest ? "Intrest Rate is Required *" : ""}
+              errorMessage={errors.interest ? "Interest Rate is Required *" : ""}
               percent
               minLength={3}
             />
@@ -191,7 +191,7 @@ function BankForm({
               data={dropDownData[2]}
               value={values.interest_mode || selectedData?.interest_mode}
               error={errors.interest_mode}
-              validationMessage={"Intrest Mode is Required *"}
+              validationMessage={"Interest Mode is Required *"}
               onChange={onChange}
             />
           </Grid>

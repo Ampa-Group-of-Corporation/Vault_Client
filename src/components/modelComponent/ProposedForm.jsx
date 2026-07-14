@@ -14,6 +14,10 @@ const ProposedForm = ({
   selectedData,
   errors,
 }) => {
+  let subscribtion;
+  if (values?.amount && values?.members) {
+    subscribtion = Number(values?.amount) / Number(values?.members);
+  }
   return (
     <>
       <Box
@@ -31,14 +35,10 @@ const ProposedForm = ({
         <Grid container spacing={2}>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
             <DateComponent
-              label="Target Year"
-              views={["year"]}
-              format="YYYY"
+              label="Target Date"
               name={"proposed_date"}
               value={values.proposed_date || selectedData?.proposed_date}
               onChange={onChange}
-              minDate={dayjs("1947-01-01")}
-              disablePreviousYears={true}
             />
             {errors?.proposed_date && (
               <span
@@ -81,6 +81,18 @@ const ProposedForm = ({
               errorMessage={
                 errors?.members ? "No of Members is Required *" : ""
               }
+            />
+          </Grid>
+          <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
+            <InputComponent
+              isLabel
+              label={"Monthly Subscibtion"}
+              name={"duration"}
+              value={subscribtion || selectedData?.subscribtion}
+              onChange={onChange}
+              size={"small"}
+              number
+              disabled
             />
           </Grid>
           <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>

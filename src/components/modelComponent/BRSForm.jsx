@@ -1,5 +1,5 @@
 import { Box, Grid } from "@mui/material";
-import React from "react";
+import React, { useEffect } from "react";
 import DropDown from "../DropDown";
 import InputComponent from "../InputComponent";
 import DateComponent from "../DateComponent";
@@ -25,7 +25,9 @@ function BRSForm({
   selectedBranch,
   errors,
   print,
+  preview,
   bankDetails,
+  rocNum
 }) {
   const branchName = selectedBranch?.find(
     (item) =>
@@ -36,12 +38,18 @@ function BRSForm({
   const receipts = selectedData?.receipt_no;
   const getLastReceipt = receipts?.at(-1);
 
-  const isPaymentRecipt = [
-    "Incidental Charges",
-    "Property Advocate Charges",
-  ].includes(selectedData?.charge_type)
-    ? receipts
-    : getLastReceipt;
+  const isPaymentRecipt =
+    ["Incidental Charges", "Property Advocate Charges"].includes(
+      selectedData?.charge_type,
+    ) || selectedData?.brs_id
+      ? receipts
+      : getLastReceipt;
+
+  const chequeStatus = (
+    selectedData?.cheque_status ||
+    selectedData?.payment_type?.cheque_status ||
+    ""
+  ).toLowerCase();
 
   return (
     <>
@@ -122,7 +130,8 @@ function BRSForm({
               value={
                 selectedData?.ins_due ||
                 selectedData?.amount_paid ||
-                selectedData?.total_amt
+                selectedData?.total_amt ||
+                selectedData?.charge_amount
               }
               disabled
             />
@@ -151,42 +160,30 @@ function BRSForm({
               disabled
             />
           </Grid>
-          {selectedData?.payment_type?.cheque_status?.toLowerCase() ===
-            "realized" && (
-            <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-              <DropDown
-                isLabel
-                label={"Cheque Status"}
-                size={"small"}
-                data={dropDownData[0]}
-                name={"chequeStatus"}
-                value={
-                  values?.chequeStatus ||
-                  selectedData?.payment_type?.cheque_status
-                }
-                onChange={onChange}
-              />
-            </Grid>
-          )}
-
+          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+            <DropDown
+              isLabel
+              label={"Cheque Status"}
+              size={"small"}
+              data={dropDownData[0]}
+              name={"chequeStatus"}
+              value={
+                values?.chequeStatus ||
+                selectedData?.payment_type?.cheque_status
+              }
+              onChange={onChange}
+              disabled={["Bounced", "Cleared"].includes(
+                values?.chequeStatus ||
+                  selectedData?.payment_type?.cheque_status,
+              )}
+            />
+          </Grid>
           {["Bounced", "Cleared"].includes(
             values?.chequeStatus ||
               selectedData?.payment_type?.cheque_status ||
               selectedData?.cheque_status,
           ) && (
             <>
-              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                <InputComponent
-                  isLabel
-                  label={"Cheque Status"}
-                  size={"small"}
-                  value={
-                    selectedData?.payment_type?.cheque_status ||
-                    selectedData?.cheque_status
-                  }
-                  disabled
-                />
-              </Grid>
               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                 <InputComponent
                   isLabel
@@ -201,6 +198,10 @@ function BRSForm({
                   onChange={onChange}
                   number
                   errorMessage={errors.brsCharge && "BRS Charge is Required *"}
+                  disabled={
+                    selectedData?.payment_type?.brs_charge ||
+                    selectedData?.brs_charge
+                  }
                 />
               </Grid>
               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -219,6 +220,10 @@ function BRSForm({
                   error={errors.bouncedReason}
                   validationMessage={
                     errors.bouncedReason ? "BRS Reason is Required *" : ""
+                  }
+                  disabled={
+                    selectedData?.payment_type?.bounced_reason ||
+                    selectedData?.bounced_reason
                   }
                 />
               </Grid>
@@ -239,6 +244,10 @@ function BRSForm({
                     errorMessage={
                       errors.otherReason && "Other Reason is Required *"
                     }
+                    disabled={
+                      selectedData?.payment_type?.other_reason ||
+                      selectedData?.other_reason
+                    }
                   />
                 </Grid>
               )}
@@ -253,6 +262,10 @@ function BRSForm({
                     selectedData?.cheque_return_date
                   }
                   onChange={onChange}
+                  disabled={
+                    selectedData?.payment_type?.cheque_return_date ||
+                    selectedData?.cheque_return_date
+                  }
                 />
                 {errors.chequeReturnDate && (
                   <span
@@ -270,26 +283,33 @@ function BRSForm({
                   </span>
                 )}
               </Grid>
-              {["Cleared"].includes(
-                selectedData?.payment_type?.cheque_status ||
-                  selectedData?.cheque_status,
-              ) && (
-                <>
-                  <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
-                    <InputComponent
-                      isLabel
-                      label={"Linked Receipt Number"}
-                      size={"small"}
-                      name={"linked_receipt_no"}
-                      value={
-                        selectedData?.payment_type?.linked_receipt_no ||
-                        selectedData?.linked_receipt_no
-                      }
-                      disabled
-                    />
-                  </Grid>
-                </>
-              )}
+            </>
+          )}
+          {["Cleared"].includes(
+            selectedData?.payment_type?.cheque_status ||
+              selectedData?.cheque_status,
+          ) && (
+            <>
+              <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+                <InputComponent
+                  isLabel
+                  label={"Linked Receipt Number"}
+                  size={"small"}
+                  name={"linked_receipt_no"}
+                  value={
+                    selectedData?.payment_type?.linked_receipt_no ||
+                    selectedData?.linked_receipt_no
+                  }
+                  disabled
+                />
+              </Grid>
+            </>
+          )}
+          {["Bounced", "Cleared"].includes(
+            selectedData?.payment_type?.cheque_status ||
+              selectedData?.cheque_status,
+          ) && (
+            <>
               <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                 <DropDown
                   label="Mode Of Type"
@@ -469,12 +489,18 @@ function BRSForm({
                 gap: "0.5rem",
               }}
             >
-              {(print && label === "Approve") && (
+              {print && label === "Approve" && (
                 <TouchButton
                   success
                   variant="contained"
                   text="Print"
-                  onClick={() => print(selectedData, { type: "brs charge" })}
+                  onClick={() =>
+                    print(selectedData, {
+                      type: "brs charge",
+                      roc_no: rocNum.roc_no,
+                      branch: rocNum.branch,
+                    })
+                  }
                   size="small"
                   touchStyle={{ padding: "6px 16px" }}
                 />
@@ -487,6 +513,22 @@ function BRSForm({
                 size="small"
                 touchStyle={{ padding: "6px 16px" }}
               />
+              {chequeStatus === "cleared" && (
+                <TouchButton
+                  success
+                  variant="contained"
+                  text="preview"
+                  onClick={() =>
+                    preview?.(selectedData, {
+                      type: "brs charge",
+                      roc_no: rocNum.roc_no,
+                      branch: rocNum.branch,
+                    })
+                  }
+                  size="small"
+                  touchStyle={{ padding: "6px 16px" }}
+                />
+              )}
             </div>
           </Box>
         </Grid>

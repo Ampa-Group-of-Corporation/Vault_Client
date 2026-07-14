@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Grid, Alert } from "@mui/material";
+import { Grid, Alert, Dialog, Box, Button } from "@mui/material";
 import { REPORTS_DATA } from "./ReportsData";
 import ReportAPI from "./ReportApi.js";
 import TouchButton from "../../components/Buttons/TouchButton.jsx";
@@ -9,11 +9,13 @@ import DropDown from "../../components/DropDown.jsx";
 import local from "../../utills/LocalDatabase.js";
 import Loader from "../../components/loader/Loader.jsx";
 import { useDispatch, useSelector } from "react-redux";
+import xlsLogoImg from "../../components/assets/Images/xlsLogo.png";
 import {
   fetchDynamicResource,
   getResourceCode,
 } from "../../redux/resourceSlice";
 import { toast } from "react-toastify";
+import * as XLSX from "xlsx";
 
 const OrderData = [
   { id: 1, name: "Business Value" },
@@ -50,7 +52,6 @@ const reportsWithChitId = [
 
 const ReportForm = ({ modules }) => {
   const { subModules, reportValue } = modules;
-
   const initialFormState = {
     from_date: "",
     to_date: "",
@@ -76,10 +77,14 @@ const ReportForm = ({ modules }) => {
 
   const [formData, setFormData] = useState(initialFormState);
   const [loading, setLoading] = useState(false);
+  const [previewLoading, setPreviewLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [filteredChitIds, setFilteredChitIds] = useState("");
   const [key, setKey] = useState(0);
+  const [showPreview, setShowPreview] = useState(false);
+  const [previewBlobUrl, setPreviewBlobUrl] = useState(null);
+  const [previewHtml, setPreviewHtml] = useState("");
   const dispatch = useDispatch();
 
   const getAllBranch = useSelector(
@@ -176,13 +181,12 @@ const ReportForm = ({ modules }) => {
     : Array.isArray(getAllRemovedApplication?.data)
       ? getAllRemovedApplication.data
       : [];
-
   const transferredList = Array.isArray(getTransferedApplications)
     ? getTransferedApplications
     : Array.isArray(getTransferedApplications?.data)
       ? getTransferedApplications.data
       : [];
-      
+
   const removedLotNos = removedList.filter(
     (item) => item.chit_id === formData.chit_id,
   );
@@ -191,34 +195,45 @@ const ReportForm = ({ modules }) => {
     (item) => item.chit_id === formData.chit_id,
   );
 
-  const allLotNos = [
-    ...(applications || []).map((item) => ({
-      lot_no: item.lot_no,
-      full_name: item.full_name,
-      chit_id: item.chit_id,
-    })),
-
-    ...removedLotNos.map((lot) => ({
-      lot_no: lot.lot_no,
-      full_name: lot.full_name,
-      chit_id: formData.chit_id,
-    })),
-
-    ...transferredLotNos.map((lot) => ({
-      lot_no: lot.lot_no,
-      full_name: lot.full_name,
-      chit_id: formData.chit_id,
-    })),
-  ];
-
- const getLotNo = allLotNos
+  const getLotNo = (applications || [])
     ?.filter(
-      (item) => item.chit_id === formData.chit_id && item.lot_no !== "MFC-00",
+      (item) =>
+        item?.chit_id === formData?.chit_id && item?.lot_no !== "MFC-00",
     )
-    .map((item) => ({
-      id: item.lot_no,
+    ?.map((item) => ({
+      id: item?.lot_no,
       name: `${item.lot_no} - (${item.full_name})`,
     }));
+
+  const sortedData = [
+    {
+      id: "FOREMAN",
+      name: `${`MFC-${getLotNo?.length + 1}`} - (${"The Foreman and Managing Director"})`,
+    },
+    ...(getLotNo || [])?.sort((a, b) => {
+      const numA = Number(a?.name?.match(/MFC-(\d+)/)?.[1] || 0);
+      const numB = Number(b?.name?.match(/MFC-(\d+)/)?.[1] || 0);
+      return numA - numB;
+    }),
+  ];
+
+  const removalLotNo = removedLotNos
+    ?.filter(
+      (item) =>
+        item?.chit_id === formData?.chit_id && item?.lot_no !== "MFC-00",
+    )
+    ?.map((item) => ({
+      id: item?.lot_no,
+      name: `${item.lot_no} - (${item.full_name})`,
+    }));
+
+  const removalSortedData = [
+    ...(removalLotNo || [])?.sort((a, b) => {
+      const numA = Number(a?.name?.match(/MFC-(\d+)/)?.[1] || 0);
+      const numB = Number(b?.name?.match(/MFC-(\d+)/)?.[1] || 0);
+      return numA - numB;
+    }),
+  ];
 
   const nameList = useMemo(() => {
     if (
@@ -319,13 +334,10 @@ const ReportForm = ({ modules }) => {
           position: "top-center",
         });
         setLoading(false);
-        setFormData(initialFormState);
+        // setFormData(initialFormState);
         setFilteredChitIds("");
         setError("");
         setSuccess("");
-        // setTimeout(() => {
-        //   window.location.reload();
-        // }, 500);
       } else {
         toast.error(result.error || "Failed to generate report", {
           position: "top-center",
@@ -334,6 +346,712 @@ const ReportForm = ({ modules }) => {
       }
     } catch (error) {
       setLoading(false);
+    }
+  };
+
+  const handlePreview = async () => {
+    setPreviewLoading(true);
+    try {
+      const validation = ReportAPI.validateFormData(
+        subModules,
+        reportValue,
+        formData,
+        true,
+      );
+      if (!validation.isValid) {
+        toast.error(validation.errors.join(", "), { position: "top-center" });
+        return;
+      }
+
+      const previewType = formData.export_type === "XLS" ? "XLS" : "PDF";
+
+      const result = await ReportAPI.generateReport(
+        subModules,
+        reportValue,
+        formData,
+        previewType,
+        true,
+      );
+
+      if (result?.success && result?.data) {
+        if (result.data.type === "pdf" && result.data.blob) {
+          if (previewBlobUrl) URL.revokeObjectURL(previewBlobUrl);
+
+          const url = URL.createObjectURL(result.data.blob);
+          setPreviewBlobUrl(url);
+          setPreviewHtml("");
+          setShowPreview(true);
+        } else if (result.data.type === "html" && result.data.html) {
+          const htmlBlob = new Blob([result.data.html], {
+            type: "text/html",
+          });
+
+          const htmlUrl = URL.createObjectURL(htmlBlob);
+
+          if (previewBlobUrl) URL.revokeObjectURL(previewBlobUrl);
+
+          setPreviewBlobUrl(htmlUrl);
+          setPreviewHtml("");
+          setShowPreview(true);
+        } else if (
+          (result.data.type === "xlsx" || result.data.type === "xls") &&
+          result.data.blob
+        ) {
+          const getLogoBase64 = async (src) => {
+            try {
+              const res = await fetch(src);
+              const blob = await res.blob();
+              return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onloadend = () => resolve(reader.result);
+                reader.readAsDataURL(blob);
+              });
+            } catch {
+              return null;
+            }
+          };
+          const logoBase64 = await getLogoBase64(xlsLogoImg);
+          const buffer = await result.data.blob.arrayBuffer();
+          const workbook = XLSX.read(buffer, {
+            type: "array",
+            cellStyles: true,
+            cellNF: true,
+            cellHTML: true,
+          });
+
+          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+
+          // ✅ Cell range get பண்ணு
+          const range = XLSX.utils.decode_range(firstSheet["!ref"] || "A1");
+          const merges = firstSheet["!merges"] || [];
+          const colWidths = firstSheet["!cols"] || [];
+          const rowHeights = firstSheet["!rows"] || [];
+
+          // ✅ Merge cells map build பண்ணு
+          const mergeMap = {};
+          merges.forEach((merge) => {
+            for (let r = merge.s.r; r <= merge.e.r; r++) {
+              for (let c = merge.s.c; c <= merge.e.c; c++) {
+                if (r === merge.s.r && c === merge.s.c) {
+                  mergeMap[`${r},${c}`] = {
+                    rowspan: merge.e.r - merge.s.r + 1,
+                    colspan: merge.e.c - merge.s.c + 1,
+                    isStart: true,
+                  };
+                } else {
+                  mergeMap[`${r},${c}`] = { skip: true };
+                }
+              }
+            }
+          });
+
+          // ✅ Column letter helper (A, B, ... Z, AA, AB ...)
+          const colLetter = (n) => {
+            let s = "";
+            n = n + 1;
+            while (n > 0) {
+              const rem = (n - 1) % 26;
+              s = String.fromCharCode(65 + rem) + s;
+              n = Math.floor((n - 1) / 26);
+            }
+            return s;
+          };
+
+          // ✅ Table build பண்ணு — with Excel-style row/col headers
+          let tableHtml = '<table id="xlsTable">';
+
+          // Colgroup — extra col for row-number header column
+          tableHtml += "<colgroup>";
+          tableHtml += `<col style="width:42px"/>`; // row header col
+          for (let c = range.s.c; c <= range.e.c; c++) {
+            const w = colWidths[c]?.wch ? `${colWidths[c].wch * 8}px` : "80px";
+            tableHtml += `<col style="width:${w}" data-col="${c}"/>`;
+          }
+          tableHtml += "</colgroup>";
+
+          // ── Column header row (A, B, C, ...) ──
+          tableHtml += `<tr class="header-row">`;
+          tableHtml += `<th class="corner-cell"></th>`;
+          for (let c = range.s.c; c <= range.e.c; c++) {
+            tableHtml += `<th class="col-header" data-col="${c}">${colLetter(c)}</th>`;
+          }
+          tableHtml += `</tr>`;
+
+          for (let r = range.s.r; r <= range.e.r; r++) {
+            const rowH = rowHeights[r]?.hpt
+              ? `${rowHeights[r].hpt * 1.33}px`
+              : "20px";
+            tableHtml += `<tr style="height:${rowH}" data-row="${r}">`;
+
+            // ── Row number header (1, 2, 3, ...) ──
+            tableHtml += `<th class="row-header" data-row="${r}">${r + 1}</th>`;
+
+            for (let c = range.s.c; c <= range.e.c; c++) {
+              const key = `${r},${c}`;
+
+              if (mergeMap[key]?.skip) continue;
+
+              const cellAddr = XLSX.utils.encode_cell({ r, c });
+              const cell = firstSheet[cellAddr];
+
+              const merge = mergeMap[key];
+              const rowspan = merge?.rowspan || 1;
+              const colspan = merge?.colspan || 1;
+
+              // Cell value
+              let val = "";
+              if (cell) {
+                if (cell.t === "d") {
+                  val = XLSX.SSF.format("dd/mm/yyyy", cell.v) || "";
+                } else {
+                  val = cell.w || cell.v || "";
+                }
+              }
+
+              // Cell styles
+              const s = cell?.s || {};
+              const fgColor = s?.fgColor?.rgb ? `#${s.fgColor.rgb}` : null;
+              const fontColor = s?.font?.color?.rgb
+                ? `#${s.font.color.rgb}`
+                : "#000000";
+              const bold = s?.font?.bold ? "font-weight:bold;" : "";
+              const italic = s?.font?.italic ? "font-style:italic;" : "";
+              const fontSize = s?.font?.sz
+                ? `font-size:${s.font.sz}pt;`
+                : "font-size:9pt;";
+              const bgColor =
+                fgColor && fgColor !== "#000000"
+                  ? `background:${fgColor};`
+                  : "";
+              const hAlign = s?.alignment?.horizontal || "center";
+              const vAlign = s?.alignment?.vertical || "middle";
+              const wrap = s?.alignment?.wrapText
+                ? "white-space:pre-wrap;"
+                : "white-space:nowrap;";
+
+              const border = "border:1px solid #d4d4d4;";
+
+              const style = `
+        ${bgColor}
+        color:${fontColor};
+        ${bold}${italic}${fontSize}
+        text-align:${hAlign};
+        vertical-align:${vAlign};
+        ${wrap}
+        ${border}
+        padding:3px 5px;
+        overflow:hidden;
+      `.replace(/\s+/g, " ");
+
+              tableHtml += `<td 
+        ${rowspan > 1 ? `rowspan="${rowspan}"` : ""} 
+        ${colspan > 1 ? `colspan="${colspan}"` : ""} 
+        contenteditable="true"
+        spellcheck="false"
+        data-row="${r}"
+        data-col="${c}"
+        style="${style}"
+      >${String(val).replace(/\n/g, "<br/>")}</td>`;
+            }
+            tableHtml += "</tr>";
+          }
+          tableHtml += "</table>";
+
+          const styledHtml = `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8"/>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html, body {
+      font-family: Arial, sans-serif;
+      font-size: 9pt;
+      background: #f5f5f5;
+      height: 100%;
+    }
+    /* ── TOOLBAR ── */
+    .toolbar {
+      background: #1a2e5a;
+      color: white;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .sheet-tab {
+      background: rgba(255,255,255,0.15);
+      border-radius: 4px;
+      padding: 3px 12px;
+      font-size: 11px;
+    }
+    .toolbar .divider {
+      width: 1px;
+      height: 18px;
+      background: rgba(255,255,255,0.25);
+      margin: 0 4px;
+    }
+
+    /* Edit toolbar buttons */
+    .edit-btn {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: white;
+      border-radius: 4px;
+      width: 28px;
+      height: 28px;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .edit-btn:hover { background: rgba(255,255,255,0.28); }
+    .edit-btn.active { background: #2e7d32; border-color: #2e7d32; }
+
+    /* Zoom controls */
+    .zoom-controls {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .zoom-btn {
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.4);
+      color: white;
+      border-radius: 4px;
+      width: 28px;
+      height: 28px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .zoom-btn:hover { background: rgba(255,255,255,0.35); }
+    .zoom-label {
+      font-size: 12px;
+      font-weight: 600;
+      min-width: 40px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .zoom-reset {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: white;
+      border-radius: 4px;
+      padding: 3px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .zoom-reset:hover { background: rgba(255,255,255,0.3); }
+
+    /* ── FORMULA BAR (Excel-style) ── */
+    .formula-bar {
+      display: flex;
+      align-items: center;
+      background: #ffffff;
+      border-bottom: 1px solid #c0c0c0;
+      padding: 4px 10px;
+      gap: 8px;
+      position: sticky;
+      top: 44px;
+      z-index: 19;
+    }
+    .cell-ref {
+      background: #f1f3f5;
+      border: 1px solid #c0c0c0;
+      border-radius: 3px;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #1a2e5a;
+      min-width: 55px;
+      text-align: center;
+    }
+    .formula-icon {
+      color: #1a7d3a;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .formula-input {
+      flex: 1;
+      border: 1px solid #c0c0c0;
+      border-radius: 3px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-family: Arial, sans-serif;
+      outline: none;
+    }
+    .formula-input:focus { border-color: #1a7d3a; }
+
+    /* ── SHEET AREA ── */
+    .excel-wrap {
+      overflow: auto;
+      background: #d7dde6;
+      padding: 24px;
+      min-height: calc(100vh - 90px);
+    }
+    .table-zoom-wrapper {
+      transform-origin: top left;
+      display: inline-block;
+      box-shadow: 0 2px 14px rgba(0,0,0,0.18);
+    }
+
+    table {
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-family: Arial, sans-serif;
+      background: #ffffff;
+    }
+    td, th {
+      border: 1px solid #d4d4d4;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ── EXCEL-STYLE HEADERS ── */
+    .corner-cell {
+      background: #e8eaed;
+      border: 1px solid #b9bdc4;
+      position: sticky;
+      left: 0;
+      top: 0;
+      z-index: 8;
+    }
+    .col-header {
+      background: linear-gradient(#f3f4f6, #e8eaed);
+      color: #444;
+      font-size: 8pt;
+      font-weight: 600;
+      text-align: center;
+      border: 1px solid #b9bdc4;
+      padding: 4px 2px;
+      position: sticky;
+      top: 0;
+      z-index: 6;
+      user-select: none;
+    }
+    .col-header:hover { background: #d6e4f5; }
+    .col-header.active { background: #bcd6f5; color: #1a2e5a; }
+
+    .row-header {
+      background: linear-gradient(to right, #f3f4f6, #e8eaed);
+      color: #444;
+      font-size: 8pt;
+      font-weight: 600;
+      text-align: center;
+      border: 1px solid #b9bdc4;
+      width: 42px;
+      position: sticky;
+      left: 0;
+      z-index: 5;
+      user-select: none;
+    }
+    .row-header:hover { background: #d6e4f5; }
+    .row-header.active { background: #bcd6f5; color: #1a2e5a; }
+
+    td[contenteditable="true"] {
+      cursor: cell;
+    }
+    td[contenteditable="true"]:focus {
+      outline: 2px solid #1a7d3a;
+      outline-offset: -1px;
+      background: #eaf6ec !important;
+      position: relative;
+      z-index: 3;
+    }
+    td.cell-selected {
+      outline: 2px solid #1a2e5a;
+      outline-offset: -1px;
+      z-index: 2;
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button class="edit-btn" id="boldBtn" title="Bold"><b>B</b></button>
+    <button class="edit-btn" id="italicBtn" title="Italic"><i>I</i></button>
+    <button class="edit-btn" id="addRowBtn" title="Add row below">+R</button>
+    <button class="edit-btn" id="addColBtn" title="Add column right">+C</button>
+    <button class="edit-btn" id="clearBtn" title="Clear cell">✕</button>
+
+    <div class="zoom-controls">
+      <button class="zoom-btn" id="zoomOutBtn">−</button>
+      <span class="zoom-label" id="zoomLabel" title="Reset zoom">100%</span>
+      <button class="zoom-btn" id="zoomInBtn">+</button>
+      <button class="zoom-reset" id="zoomResetBtn">Reset</button>
+    </div>
+  </div>
+
+  <div class="formula-bar">
+    <div class="cell-ref" id="cellRef">A1</div>
+    <span class="formula-icon">fx</span>
+    <input class="formula-input" id="formulaInput" placeholder="Cell content..." />
+  </div>
+
+  <div class="excel-wrap" id="excelWrap">
+    <div class="table-zoom-wrapper" id="tableWrapper">
+    ${
+      logoBase64
+        ? `
+        <img 
+          src="${logoBase64}" 
+          style="
+            position: absolute;
+            top: 25px;
+            left: 272px;
+            width: 85px;
+            height: 75px;
+            object-fit: contain;
+            z-index: 10;
+            pointer-events: none;
+          "
+          alt="MFC Logo"
+        />
+      `
+        : ""
+    }
+      ${tableHtml}
+    </div>
+  </div>
+
+  <script>
+    // ───────────────────────────────────────────────
+    // ZOOM
+    // ───────────────────────────────────────────────
+    let currentZoom = 1.0;
+    const MIN_ZOOM = 0.3;
+    const MAX_ZOOM = 3.0;
+    const STEP = 0.1;
+
+    const tableWrapper = document.getElementById('tableWrapper');
+    const zoomLabel = document.getElementById('zoomLabel');
+
+    function applyZoom() {
+      tableWrapper.style.transform = 'scale(' + currentZoom + ')';
+      zoomLabel.textContent = Math.round(currentZoom * 100) + '%';
+    }
+    function zoomIn() {
+      if (currentZoom < MAX_ZOOM) {
+        currentZoom = Math.min(MAX_ZOOM, +(currentZoom + STEP).toFixed(1));
+        applyZoom();
+      }
+    }
+    function zoomOut() {
+      if (currentZoom > MIN_ZOOM) {
+        currentZoom = Math.max(MIN_ZOOM, +(currentZoom - STEP).toFixed(1));
+        applyZoom();
+      }
+    }
+    function zoomReset() {
+      currentZoom = 1.0;
+      applyZoom();
+    }
+
+    document.getElementById('zoomInBtn').addEventListener('click', zoomIn);
+    document.getElementById('zoomOutBtn').addEventListener('click', zoomOut);
+    document.getElementById('zoomResetBtn').addEventListener('click', zoomReset);
+    zoomLabel.addEventListener('click', zoomReset);
+
+    document.getElementById('excelWrap').addEventListener('wheel', function (e) {
+      if (e.ctrlKey) {
+        e.preventDefault();
+        if (e.deltaY < 0) zoomIn(); else zoomOut();
+      }
+    }, { passive: false });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.ctrlKey) {
+        if (e.key === '=' || e.key === '+') { e.preventDefault(); zoomIn(); }
+        else if (e.key === '-') { e.preventDefault(); zoomOut(); }
+        else if (e.key === '0') { e.preventDefault(); zoomReset(); }
+      }
+    });
+
+    // ───────────────────────────────────────────────
+    // CELL SELECTION + FORMULA BAR + HEADER HIGHLIGHT
+    // ───────────────────────────────────────────────
+    const table = document.getElementById('xlsTable');
+    const cellRefEl = document.getElementById('cellRef');
+    const formulaInput = document.getElementById('formulaInput');
+    let selectedCell = null;
+
+    function colLetter(n) {
+      let s = '';
+      n = n + 1;
+      while (n > 0) {
+        const rem = (n - 1) % 26;
+        s = String.fromCharCode(65 + rem) + s;
+        n = Math.floor((n - 1) / 26);
+      }
+      return s;
+    }
+
+    function clearHeaderHighlights() {
+      document.querySelectorAll('.col-header.active, .row-header.active')
+        .forEach(function (el) { el.classList.remove('active'); });
+    }
+
+    function selectCell(td) {
+      if (selectedCell) selectedCell.classList.remove('cell-selected');
+      selectedCell = td;
+      td.classList.add('cell-selected');
+
+      const r = td.getAttribute('data-row');
+      const c = td.getAttribute('data-col');
+
+      clearHeaderHighlights();
+      var colHeader = table.querySelector('.col-header[data-col="' + c + '"]');
+      var rowHeader = table.querySelector('.row-header[data-row="' + r + '"]');
+      if (colHeader) colHeader.classList.add('active');
+      if (rowHeader) rowHeader.classList.add('active');
+
+      cellRefEl.textContent = colLetter(parseInt(c, 10)) + (parseInt(r, 10) + 1);
+      formulaInput.value = td.innerText;
+    }
+
+    table.addEventListener('click', function (e) {
+      const td = e.target.closest('td[data-row]');
+      if (td) selectCell(td);
+    });
+
+    table.addEventListener('focusin', function (e) {
+      const td = e.target.closest('td[data-row]');
+      if (td) selectCell(td);
+    });
+
+    table.addEventListener('input', function (e) {
+      const td = e.target.closest('td[data-row]');
+      if (td && td === selectedCell) {
+        formulaInput.value = td.innerText;
+      }
+    });
+
+    formulaInput.addEventListener('input', function () {
+      if (selectedCell) selectedCell.innerText = formulaInput.value;
+    });
+
+    formulaInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (selectedCell) selectedCell.blur();
+      }
+    });
+
+    // ───────────────────────────────────────────────
+    // FORMAT TOOLBAR: Bold / Italic / Clear
+    // ───────────────────────────────────────────────
+    document.getElementById('boldBtn').addEventListener('click', function () {
+      if (!selectedCell) return;
+      var cur = selectedCell.style.fontWeight === 'bold';
+      selectedCell.style.fontWeight = cur ? 'normal' : 'bold';
+    });
+    document.getElementById('italicBtn').addEventListener('click', function () {
+      if (!selectedCell) return;
+      var cur = selectedCell.style.fontStyle === 'italic';
+      selectedCell.style.fontStyle = cur ? 'normal' : 'italic';
+    });
+    document.getElementById('clearBtn').addEventListener('click', function () {
+      if (!selectedCell) return;
+      selectedCell.innerText = '';
+      formulaInput.value = '';
+    });
+
+    // ───────────────────────────────────────────────
+    // ADD ROW / COLUMN (simple append, Excel-style)
+    // ───────────────────────────────────────────────
+    document.getElementById('addRowBtn').addEventListener('click', function () {
+      var rows = table.querySelectorAll('tr[data-row]');
+      var lastRow = rows[rows.length - 1];
+      if (!lastRow) return;
+      var newRowIndex = parseInt(lastRow.getAttribute('data-row'), 10) + 1;
+
+      var newTr = document.createElement('tr');
+      newTr.setAttribute('data-row', newRowIndex);
+      newTr.style.height = '20px';
+
+      var rowTh = document.createElement('th');
+      rowTh.className = 'row-header';
+      rowTh.setAttribute('data-row', newRowIndex);
+      rowTh.textContent = newRowIndex + 1;
+      newTr.appendChild(rowTh);
+
+      var colCount = lastRow.querySelectorAll('td').length;
+      for (var c = 0; c < colCount; c++) {
+        var td = document.createElement('td');
+        td.setAttribute('contenteditable', 'true');
+        td.setAttribute('spellcheck', 'false');
+        td.setAttribute('data-row', newRowIndex);
+        td.setAttribute('data-col', c);
+        td.style.cssText = 'font-size:9pt;text-align:center;vertical-align:middle;white-space:nowrap;border:1px solid #d4d4d4;padding:3px 5px;overflow:hidden;';
+        newTr.appendChild(td);
+      }
+      table.appendChild(newTr);
+    });
+
+    document.getElementById('addColBtn').addEventListener('click', function () {
+      var headerRow = table.querySelector('.header-row');
+      var lastColHeader = headerRow.querySelectorAll('.col-header');
+      var newColIndex = lastColHeader.length;
+
+      var th = document.createElement('th');
+      th.className = 'col-header';
+      th.setAttribute('data-col', newColIndex);
+      th.textContent = colLetter(newColIndex);
+      headerRow.appendChild(th);
+
+      var colgroup = table.querySelector('colgroup');
+      var col = document.createElement('col');
+      col.style.width = '80px';
+      col.setAttribute('data-col', newColIndex);
+      colgroup.appendChild(col);
+
+      table.querySelectorAll('tr[data-row]').forEach(function (tr) {
+        var r = tr.getAttribute('data-row');
+        var td = document.createElement('td');
+        td.setAttribute('contenteditable', 'true');
+        td.setAttribute('spellcheck', 'false');
+        td.setAttribute('data-row', r);
+        td.setAttribute('data-col', newColIndex);
+        td.style.cssText = 'font-size:9pt;text-align:center;vertical-align:middle;white-space:nowrap;border:1px solid #d4d4d4;padding:3px 5px;overflow:hidden;';
+        tr.appendChild(td);
+      });
+    });
+  </script>
+</body>
+</html>
+`;
+          const htmlBlob = new Blob([styledHtml], { type: "text/html" });
+          const htmlUrl = URL.createObjectURL(htmlBlob);
+
+          if (previewBlobUrl) URL.revokeObjectURL(previewBlobUrl);
+          setPreviewBlobUrl(htmlUrl);
+          setPreviewHtml("");
+          setShowPreview(true);
+        } else {
+          toast.error("Preview failed: unknown data format");
+        }
+      } else {
+        toast.error(result?.error || "Failed to generate preview", {
+          position: "top-center",
+        });
+      }
+    } catch (err) {
+      console.error("Preview error:", err);
+      toast.error(`Preview failed: ${err.message}`, { position: "top-center" });
+    } finally {
+      setPreviewLoading(false);
     }
   };
 
@@ -651,12 +1369,13 @@ const ReportForm = ({ modules }) => {
       if (reportValue !== "Group List") {
         fields.push(
           <Grid item xs={12} key={"chit_id"}>
-            <InputComponent
-              label={"Chit ID"}
+            <DropDown
               isLabel
-              name="chit_id"
-              size="small"
-              value={formData.chit_id || ""}
+              label={"Chit Id"}
+              isSearch
+              data={getallChits}
+              name={"chit_id"}
+              value={filteredChitIds || formData.chit_id}
               onChange={handleInputChange}
             />
           </Grid>,
@@ -690,6 +1409,45 @@ const ReportForm = ({ modules }) => {
           </>,
         );
       }
+      // if (reportValue === "Groupwise subscribers payments summary") {
+      //   fields.push(
+      //     <>
+      //       <Grid item xs={12} key={"group_status"}>
+      //         <DropDown
+      //           isLabel
+      //           isSearch
+      //           label={"Group Status"}
+      //           name={"group_status"}
+      //           value={formData.group_status || ""}
+      //           data={groupStatusList}
+      //           onChange={handleInputChange}
+      //         />
+      //       </Grid>
+      //       <Grid item xs={12} key={"ticket_status"}>
+      //         <DropDown
+      //           isLabel
+      //           isSearch
+      //           label={"Ticket Status"}
+      //           name={"ticket_status"}
+      //           value={formData.ticket_status || ""}
+      //           data={ticketStatusList}
+      //           onChange={handleInputChange}
+      //         />
+      //       </Grid>
+      //       <Grid item xs={12} key={"branch"}>
+      //         <DropDown
+      //           isLabel
+      //           isSearch
+      //           label={"Branch"}
+      //           name={"branch"}
+      //           value={formData.branch || ""}
+      //           data={branchList}
+      //           onChange={handleInputChange}
+      //         />
+      //       </Grid>
+      //     </>,
+      //   );
+      // }
       if (reportValue === "Groupwise subscribers Receipts summary") {
         fields.push(
           <>
@@ -799,12 +1557,27 @@ const ReportForm = ({ modules }) => {
               isSearch
               isLabel
               label={"Lot No"}
-              data={getLotNo}
+              data={sortedData}
               name={"lot_no"}
               value={formData.lot_no || ""}
               onChange={handleInputChange}
             />
-          </Grid>
+          </Grid>,
+        );
+      }
+      if (reportValue === "Removal Individual ledger") {
+        fields.push(
+          <Grid item xs={12} key="lot_no">
+            <DropDown
+              isSearch
+              isLabel
+              label={"Lot No"}
+              data={removalSortedData}
+              name={"lot_no"}
+              value={formData.lot_no || ""}
+              onChange={handleInputChange}
+            />
+          </Grid>,
         );
       }
       if (reportValue === "Individual ledger") {
@@ -814,12 +1587,12 @@ const ReportForm = ({ modules }) => {
               isSearch
               isLabel
               label={"Lot No"}
-              data={getLotNo}
+              data={sortedData}
               name={"lot_no"}
               value={formData.lot_no || ""}
               onChange={handleInputChange}
             />
-          </Grid>
+          </Grid>,
         );
       }
     }
@@ -847,22 +1620,24 @@ const ReportForm = ({ modules }) => {
         fields.push(
           <>
             <Grid item xs={12} key={"chit_id"}>
-              <InputComponent
-                label={"Chit ID"}
+              <DropDown
                 isLabel
-                name="chit_id"
-                size={"small"}
-                value={formData.chit_id || ""}
+                label={"Chit Id"}
+                isSearch
+                data={getallChits}
+                name={"chit_id"}
+                value={filteredChitIds || formData.chit_id}
                 onChange={handleInputChange}
               />
             </Grid>
-            <Grid item xs={12} key={"ticket_no"}>
-              <InputComponent
-                label={"Ticket Number"}
+            <Grid item xs={12} key="lot_no">
+              <DropDown
+                isSearch
                 isLabel
-                name="ticket_no"
-                size={"small"}
-                value={formData.ticket_no || ""}
+                label={"Lot No"}
+                data={sortedData}
+                name={"lot_no"}
+                value={formData.lot_no || ""}
                 onChange={handleInputChange}
               />
             </Grid>
@@ -941,22 +1716,24 @@ const ReportForm = ({ modules }) => {
         fields.push(
           <>
             <Grid item xs={12} key={"chit_id"}>
-              <InputComponent
-                label={"Chit ID"}
+              <DropDown
                 isLabel
-                name="chit_id"
-                size={"small"}
-                value={formData.chit_id || ""}
+                label={"Chit Id"}
+                isSearch
+                data={getallChits}
+                name={"chit_id"}
+                value={filteredChitIds || formData.chit_id}
                 onChange={handleInputChange}
               />
             </Grid>
-            <Grid item xs={12} key={"ticket_no"}>
-              <InputComponent
-                label={"Ticket Number"}
+            <Grid item xs={12} key="lot_no">
+              <DropDown
+                isSearch
                 isLabel
-                name="ticket_no"
-                size={"small"}
-                value={formData.ticket_no || ""}
+                label={"Lot No"}
+                data={getLotNo}
+                name={"lot_no"}
+                value={formData.lot_no || ""}
                 onChange={handleInputChange}
               />
             </Grid>
@@ -1018,20 +1795,20 @@ const ReportForm = ({ modules }) => {
       );
     }
 
-    if (REPORTS_DATA.unAdjustedFields.includes(reportValue)) {
-      fields.push(
-        <Grid item xs={12} key="un_adjusted">
-          <DropDown
-            isLabel
-            label="Show Unadjusted(Yes/No)"
-            name="un_adjusted"
-            data={local.dropdown}
-            value={formData.un_adjusted || ""}
-            onChange={handleInputChange}
-          />
-        </Grid>,
-      );
-    }
+    // if (REPORTS_DATA.unAdjustedFields.includes(reportValue)) {
+    //   fields.push(
+    //     <Grid item xs={12} key="un_adjusted">
+    //       <DropDown
+    //         isLabel
+    //         label="Show Unadjusted(Yes/No)"
+    //         name="un_adjusted"
+    //         data={local.dropdown}
+    //         value={formData.un_adjusted || ""}
+    //         onChange={handleInputChange}
+    //       />
+    //     </Grid>,
+    //   );
+    // }
     if (reportValue === "Daily report") {
       fields.push(
         <Grid item xs={12} key="mode_of_pay">
@@ -1137,6 +1914,67 @@ const ReportForm = ({ modules }) => {
           {renderCommonFields()}
         </Grid>
 
+        {showPreview && previewBlobUrl && (
+          <Dialog
+            open={showPreview}
+            onClose={() => {
+              if (previewBlobUrl) URL.revokeObjectURL(previewBlobUrl);
+              setPreviewBlobUrl(null);
+              setPreviewHtml("");
+              setShowPreview(false);
+            }}
+            maxWidth="xl"
+            PaperProps={{
+              sx: { overflow: "hidden", height: "90vh", width: "80vw" },
+            }}
+          >
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                padding: "10px 16px",
+                background: "#1a2e5a",
+                flexShrink: 0,
+              }}
+            >
+              <span style={{ color: "white", fontWeight: 600, fontSize: 16 }}>
+                {reportValue} - Preview
+              </span>
+              <Button
+                variant="outlined"
+                size="small"
+                sx={{ color: "white", borderColor: "white" }}
+                onClick={() => {
+                  if (previewBlobUrl) URL.revokeObjectURL(previewBlobUrl);
+                  setPreviewBlobUrl(null);
+                  setPreviewHtml("");
+                  setShowPreview(false);
+                }}
+              >
+                Close
+              </Button>
+            </Box>
+
+            <Box
+              sx={{
+                flex: 1,
+                overflow: "hidden",
+                display: "flex",
+                flexDirection: "column",
+              }}
+            >
+              <iframe
+                src={previewBlobUrl}
+                width="100%"
+                height="100%"
+                title="Report Preview"
+                style={{ border: "none", display: "block", flex: 1 }}
+              />
+            </Box>
+          </Dialog>
+        )}
+
         <div
           style={{
             width: "100%",
@@ -1152,12 +1990,20 @@ const ReportForm = ({ modules }) => {
             onClick={handleReset}
             disabled={loading}
           />
-          <TouchButton
-            success
-            text={loading ? "Exporting..." : "Export"}
-            onClick={handleExport}
-            disabled={loading}
-          />
+          <div style={{ display: "flex", justifyContent: "end", gap: 5 }}>
+            <TouchButton
+              success
+              text={loading ? "Exporting..." : "Export"}
+              onClick={handleExport}
+              disabled={loading}
+            />
+            <TouchButton
+              success
+              text={previewLoading ? "Preview..." : "Preview"}
+              onClick={handlePreview}
+              disabled={previewLoading}
+            />
+          </div>
         </div>
       </div>
     </div>

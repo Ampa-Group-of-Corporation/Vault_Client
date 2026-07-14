@@ -1,5 +1,6 @@
 import moment from "moment";
 import Helpers from "./Helpers";
+import TouchButton from "../components/Buttons/TouchButton";
 
 const getAllSuretyMembers = [
   {
@@ -47,34 +48,6 @@ const getAllSuretyMembers = [
   {
     aadhar_no: "1298 7654 8976",
     member_name: "Deepa",
-  },
-];
-
-const installmentDues = [
-  { id: 1, head: "ins_no" },
-  { id: 2, head: "ins_dividend", change: () => "Dividend" },
-  {
-    id: 3,
-    head: "ins_due_date",
-    change: () => "Paid Date",
-    transform: (e) => {
-      return moment(e).format("DD-MM-YYYY");
-    },
-  },
-  { id: 4, head: "ins_due" },
-  {
-    id: 6,
-    head: "ins_status",
-    change: () => "Status",
-    transform: (e) => (e ? e : "-"),
-  },
-  {
-    id: 7,
-    head: "ins_approval_status",
-    change: () => "Approved Details",
-    transform: (e) => {
-      return e ? Helpers.transformString(e) : "-";
-    },
   },
 ];
 
@@ -333,7 +306,12 @@ const development = [
   "Associates-Development",
 ];
 
-const individual = ["Senior Manager-Individual", "General Manager-Individual"];
+const individual = [
+  "Senior Manager-Individual",
+  "General Manager-Individual",
+  "Assistant Manager-Individual",
+  "Associates-Individual",
+];
 const collection = ["Branch Manager-Collection", "Cashier-Collection"];
 
 const auction = [
@@ -395,7 +373,7 @@ const empheadings = [
   { id: 3, head: "email" },
   { id: 5, head: "mobile_no" },
   { id: 6, head: "department" },
-  { id: 8, head: "emp_role" },
+  { id: 7, head: "emp_role" },
   {
     id: 9,
     head: "date_of_joining",
@@ -491,11 +469,12 @@ const transferCreation = [
     },
     change: () => "S.No",
   },
-  { id: 2, head: "lot_no" },
-  { id: 3, head: "chit_id" },
-  { id: 4, head: "full_name" },
+  { id: 2, head: "branch", transform: (e) => e ?? "-" },
+  { id: 3, head: "lot_no" },
+  { id: 4, head: "chit_id" },
+  { id: 5, head: "full_name" },
   {
-    id: 5,
+    id: 6,
     head: "amount",
     change: (e) => {
       return (e.amount = "Total Amount");
@@ -505,29 +484,29 @@ const transferCreation = [
     },
   },
   {
-    id: 6,
+    id: 7,
     head: "received_amount",
     transform: (e) => {
       return Helpers.priceFormate(e);
     },
   },
   {
-    id: 7,
+    id: 8,
     head: "remaining_amount",
     transform: (e) => {
       return Helpers.priceFormate(e);
     },
   },
-  { id: 8, head: "duration" },
+  { id: 9, head: "duration" },
   {
-    id: 9,
+    id: 10,
     head: "latest_paid_insNo",
     transform: (e) => {
       return e;
     },
   },
   {
-    id: 1,
+    id: 11,
     head: "updatedAt",
     transform: (e) => {
       if (!e) return "-";
@@ -535,7 +514,7 @@ const transferCreation = [
     },
   },
   {
-    id: 11,
+    id: 12,
     head: "transfer_status",
     change: (e) => {
       return (e.amount = "Status");
@@ -545,19 +524,21 @@ const transferCreation = [
 
 const removalCreation = [
   {
-    id: 2,
+    id: 1,
     head: "createdAt",
     change: () => "S.No",
     transform: (e, i) => {
       return i + 1;
     },
   },
+  { id: 2, head: "branch", transform: (e) => e ?? "-" },
   { id: 3, head: "chit_id" },
   { id: 4, head: "full_name" },
   {
     id: 5,
     head: "removal_date",
     transform: (e) => {
+      if (!e) return "-"
       return moment(e).format("DD-MM-YYYY");
     },
   },
@@ -1481,7 +1462,6 @@ export default {
   trackDummyData,
   trackStatus,
   getAllSuretyMembers,
-  installmentDues,
   salutation,
   gender,
   marital_status,

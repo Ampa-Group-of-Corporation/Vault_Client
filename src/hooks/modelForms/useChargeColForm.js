@@ -6,6 +6,8 @@ import {
 import { useState } from "react";
 import Helpers from "../../utills/Helpers";
 import { useLocation } from "react-router-dom";
+import Swal from "sweetalert2";
+import moment from "moment";
 
 export function useChargeColForm({
   onClose,
@@ -91,7 +93,28 @@ export function useChargeColForm({
     Number(chargeAmt?.advocate_fee ?? 0) +
     Number(chargeAmt?.paper_publication_fee?.total_amt ?? 0);
 
+  const paymentCollection = [
+    "Assistant Manager-Payment",
+    "General Manager-Payment",
+    "Cashier-Collection",
+    "Branch Manager-Collection",
+  ].includes(role);
+
+  const Individual = [
+    "General Manager-Individual",
+    "Senior Manager-Individual",
+  ].includes(role);
+
   const handleChargeCollection = async () => {
+    if (!paymentCollection) {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to add charges",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     const payload = {
       chit_id: selectedData?.chit_id,
       lot_no: selectedData?.lot_no,
@@ -109,7 +132,7 @@ export function useChargeColForm({
           ? suitTotal || 0
           : normalTotal || 0,
       mode_of_payment: collectionValues?.mode_of_payment,
-      charge_paid_date: collectionValues?.charge_paid_date,
+      charge_paid_date: moment(collectionValues?.charge_paid_date).format("DD-MM-YYYY"),
       ...(["NEFT", "Client Transfer", "Cheque"].includes(
         collectionValues?.mode_of_payment,
       ) && {
@@ -117,7 +140,8 @@ export function useChargeColForm({
           deposit_bank: collectionValues.payment_type.deposit_bank,
           "cheque-trans_no": collectionValues.payment_type["cheque-trans_no"],
           "cheque-trans_date":
-            collectionValues.payment_type["cheque-trans_date"],
+            // collectionValues.payment_type["cheque-trans_date"],
+            moment(collectionValues.payment_type["cheque-trans_date"]).format("DD-MM-YYYY"),
           ...(collectionValues.mode_of_payment === "Cheque" && {
             source_bank: collectionValues.payment_type.source_bank,
           }),
@@ -185,8 +209,21 @@ export function useChargeColForm({
       console.log(e, "error from the collecting charges");
     }
   };
+  const isIncidental =
+    selectedData?.charge_type === "Incidental Charges"
+      ? selectedData?.incidental_charge_value
+      : selectedData?.property_advocate_charge_value;
 
   const onApproveChargeCol = async () => {
+    if (!paymentCollection && !Individual) {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to add charges",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
     const payload = isIndividual
       ? { indiv_charge_approval: true }
       : { payment_charge_approval: true };
@@ -198,12 +235,15 @@ export function useChargeColForm({
             : "approvePaymentCharge",
           params: {
             applicant_id: selectedData?.applicant_id,
-            receipt_no: selectedData?.receipt_no,
+            receipt_no: isIncidental
+              ? isIncidental?.receipt_no
+              : selectedData?.receipt_no,
           },
           data: payload,
         }),
       );
-      if (response.payload.data.status === 200) {
+      const status = response?.payload?.data?.status;
+      if (status === 200) {
         onClose();
         const resourceType = isIndividual
           ? "getAllIndividualCharges"
@@ -228,11 +268,6 @@ export function useChargeColForm({
     return e || "";
   };
 
-  const isIncidental =
-    selectedData?.charge_type === "Incidental Charges"
-      ? selectedData?.incidental_charge_value
-      : selectedData?.property_advocate_charge_value;
-
   const isEmpty = (val) =>
     !val ||
     (typeof val === "string" && val.trim() === "") ||
@@ -247,19 +282,17 @@ export function useChargeColForm({
   // ================= HANDLE SUBMIT =================
   let handleSubmit;
 
-  if (!hasReceipt && role === "Cashier-Collection") {
+  if (!hasReceipt && (paymentCollection || Individual)) {
     handleSubmit = handleChargeCollection;
   } else if (
     hasReceipt &&
     (isIndividual
       ? !selectedData?.indiv_charge_approval
       : !selectedData?.payment_charge_approval) &&
-    role === "Senior Manager-Individual"
+    (paymentCollection || Individual)
   ) {
     handleSubmit = onApproveChargeCol;
-  } else if (
-    hasReceipt
-  ) {
+  } else if (hasReceipt) {
     handleSubmit = () =>
       onPrint(selectedData, {
         type: "payment charge",
@@ -273,19 +306,22 @@ export function useChargeColForm({
   // ================= ACTION LABEL =================
   let actionLabel;
 
-  if (
-    !hasReceipt &&
-    role === "Cashier-Collection" &&
-    pathname === "/collection/dues"
-  ) {
+  if (!hasReceipt && paymentCollection && pathname === "/collection/dues") {
     actionLabel = "Collect";
   } else if (
     hasReceipt &&
     pathname === "/collection/paid" &&
-    (isIndividual
-      ? !selectedData?.indiv_charge_approval
-      : !selectedData?.payment_charge_approval) &&
-    role === "Senior Manager-Individual"
+    !selectedData?.indiv_charge_approval &&
+    isIndividual &&
+    Individual
+  ) {
+    actionLabel = "Approve";
+  } else if (
+    hasReceipt &&
+    pathname === "/collection/paid" &&
+    !selectedData?.payment_charge_approval &&
+    !isIndividual &&
+    paymentCollection
   ) {
     actionLabel = "Approve";
   } else if (hasReceipt) {

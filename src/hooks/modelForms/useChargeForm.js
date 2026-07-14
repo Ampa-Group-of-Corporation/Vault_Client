@@ -2,10 +2,13 @@ import { useDispatch } from "react-redux";
 import {
   createDynamicResource,
   fetchDynamicResource,
+  updateDynamicResource,
 } from "../../redux/resourceSlice";
 import { useState } from "react";
 import Helpers from "../../utills/Helpers";
 import moment from "moment";
+import Swal from "sweetalert2";
+import Cookies from "universal-cookie";
 
 export function useChargeForm({ applications, onClose, selectedData }) {
   const initialPaymentDetails = {
@@ -41,6 +44,8 @@ export function useChargeForm({ applications, onClose, selectedData }) {
   const [lotList, setLotList] = useState([]);
   const [errorValidation, setErrorValidation] = useState({});
   const dispatch = useDispatch();
+  const cookies = new Cookies();
+  const role = cookies.get("emp_role");
 
   const resetForm = () => {
     setpaymentValue(initialPaymentDetails);
@@ -92,7 +97,7 @@ export function useChargeForm({ applications, onClose, selectedData }) {
         }),
       );
       const winnerNamesSet = new Set(
-        selectedData?.[1]?.map((winner) => winner.full_name) || [],
+        selectedData?.[1]?.map((winner) => winner.full_name.trim()) || [],
       );
       const winningApplicants = applicantOptions?.filter((applicant) => {
         const applicantName = removeName(applicant.name);
@@ -117,7 +122,6 @@ export function useChargeForm({ applications, onClose, selectedData }) {
       [name]: value,
     }));
   };
-
   const selectedApplication = applications?.find(
     (app) =>
       app.chit_id?.toString().toLowerCase() ===
@@ -131,21 +135,31 @@ export function useChargeForm({ applications, onClose, selectedData }) {
   const applicantId = selectedApplication?.applicant_id;
 
   const handleChargeSubmit = async () => {
-    const isIndividualCharge =
-      paymentValue.charge_type === "Notice Charge" ||
-      paymentValue.charge_type === "Suit Charge";
-
-    const basicCharges = [
-      "Notice Charge",
-      "Incidental Charges",
-      "Property Advocate Charges",
-    ];
+    if (
+      role !== "Assistant Manager-Payment" &&
+      role !== "General Manager-Payment" &&
+      role !== "Cashier-Collection" &&
+      role !== "Branch Manager-Collection" &&
+      role !== "Senior Manager-Individual" &&
+      role !== "General Manager-Individual"
+    ) {
+      Swal.fire({
+        title: "Warning",
+        text: "You are not authorized to add charges",
+        icon: "warning",
+        confirmButtonText: "Ok",
+      });
+      return;
+    }
+    const isIndividualCharge = ["Notice Charge", "Suit Charge"];
+    const paymentCharge = ["Incidental Charges", "Property Advocate Charges"];
+    const basicCharges = [isIndividualCharge[0], ...paymentCharge];
     const isBasicCharge = basicCharges.includes(paymentValue.charge_type);
     const payload = {
       chit_id: paymentValue.chit_id,
       lot_no: removeId(paymentValue?.lot_no),
       full_name: removeName(paymentValue?.lot_no),
-      amount_type: "Charges",
+      amount_type: "charges",
       comments: paymentValue.comments,
       charge_type:
         paymentValue.incidental_charge_value.charge_type ||
@@ -172,10 +186,12 @@ export function useChargeForm({ applications, onClose, selectedData }) {
             },
           },
     };
-    const resourceType = isIndividualCharge
+    const resourceType = isIndividualCharge.includes(paymentValue.charge_type)
       ? "createIndividualCharges"
       : "createPaymentCharges";
-    const getChargesResource = isIndividualCharge
+    const getChargesResource = isIndividualCharge.includes(
+      paymentValue.charge_type,
+    )
       ? "getAllIndividualCharges"
       : "getAllPaymentCharges";
 
@@ -189,13 +205,15 @@ export function useChargeForm({ applications, onClose, selectedData }) {
     const chargeFields = isBasicCharge
       ? {
           basic_amt: paymentValue.basic_amt,
-          gst_amt: paymentValue.gst_amt,
+          ...(paymentCharge.includes(paymentValue.charge_type) && {
+            gst_amt: paymentValue.gst_amt,
+          }),
         }
       : {
           arbitration_fee: paymentValue.arbitration_fee,
           advocate_fee: paymentValue.advocate_fee,
           basic_amt: paymentValue.basic_amt,
-          gst_amt: paymentValue.gst_amt,
+          // gst_amt: paymentValue.gst_amt,
         };
 
     const fieldsToValidate = { ...commonFields, ...chargeFields };
@@ -229,6 +247,29 @@ export function useChargeForm({ applications, onClose, selectedData }) {
     }
   };
 
+  const handleRemoveCharge = async (id, type) => {
+    const payload = {
+      applicant_id: id,
+      charge_type: type === "Incidental Charges" ? "IC" : "PV",
+    };
+    try {
+      const response = await dispatch(
+        updateDynamicResource({
+          resourceType: "deletePaymentCharge",
+          data: payload,
+        }),
+      );
+      if (response.payload.data.status === 200) {
+        onClose();
+        await dispatch(
+          fetchDynamicResource({ resourceType: "getAllPaymentCharges" }),
+        );
+      }
+    } catch (e) {
+      console.log(e);
+    }
+  };
+
   const handleCancel = () => {
     resetForm();
     onClose();
@@ -242,5 +283,6 @@ export function useChargeForm({ applications, onClose, selectedData }) {
     handleCancel,
     errorValidation,
     resetForm,
+    handleRemoveCharge,
   };
 }

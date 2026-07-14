@@ -1,33 +1,35 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import {
   fetchDynamicResource,
+  getResourceCode,
   updateDynamicResource,
 } from "../../redux/resourceSlice";
 import Helpers from "../../utills/Helpers";
 import { toast } from "react-toastify";
-
-const getBrsType = (data) => {
-  if (data?.type === "incidental" || data?.type === "advocate") {
-    return "PAYMENT";
-  }
-  if (data?.ins_no !== undefined && data?.ins_no !== null) {
-    return "INSTALLMENT";
-  }
-  if (data?.individual_charge_value) {
-    return "INDIVIDUAL";
-  }
-  return "BRS";
-};
 
 export function useBRSForm({
   onClose,
   selectedData,
   role,
   onPrint,
+  onPreview,
   applications,
   rocNum,
 }) {
+  const getBrsType = (data) => {
+    if (data?.incidental_charge_value || data?.property_advocate_charge_value) {
+      return "PAYMENT";
+    }
+    if (data?.ins_no !== undefined && data?.ins_no !== null) {
+      return "INSTALLMENT";
+    }
+    if (data?.individual_charge_value) {
+      return "INDIVIDUAL";
+    }
+    return "BRS";
+  };
+
   const initialChequeDetails = {
     chequeStatus:
       selectedData?.cheque_status ||
@@ -41,6 +43,7 @@ export function useBRSForm({
       collected_date: "",
     }),
     mode_of_payment: "",
+    charge_type: "",
     deposit_bank: "",
     source_bank: "",
     "cheque-trans_no": "",
@@ -87,12 +90,12 @@ export function useBRSForm({
   const receipts = selectedData?.receipt_no;
   const getLastReceipt = receipts?.at(-1);
 
-  const isPaymentRecipt = [
-    "Incidental Charges",
-    "Property Advocate Charges",
-  ].includes(selectedData?.charge_type)
-    ? receipts
-    : getLastReceipt;
+  const isPaymentRecipt =
+    ["Incidental Charges", "Property Advocate Charges"].includes(
+      selectedData?.charge_type,
+    ) || selectedData?.brs_id
+      ? receipts
+      : getLastReceipt;
 
   const handleUpdateCheques = async () => {
     if (chequeValues.chequeStatus.toLowerCase() === "realized") {
@@ -110,6 +113,7 @@ export function useBRSForm({
       brsType: chequeValues?.brsType,
       charge_type: chargeType,
     };
+    console.log(payload, "paylaod....");
     const commonFields = {
       brsCharge: chequeValues?.brsCharge,
       bouncedReason: chequeValues?.bouncedReason,
@@ -274,6 +278,13 @@ export function useBRSForm({
         roc_no: rocNum.roc_no,
         branch: rocNum.branch,
       });
+  }else if (chequeStatus !== "realized") {
+    handleSubmit = () =>
+      onPreview(selectedData, {
+        type: "brs charge",
+        roc_no: rocNum.roc_no,
+        branch: rocNum.branch,
+      });
   }
 
   let actionLabel = null;
@@ -288,6 +299,8 @@ export function useBRSForm({
     actionLabel = "Collect";
   } else if (chequeStatus === "cleared") {
     actionLabel = "Print";
+  } else if (chequeStatus === "cleared") {
+    actionLabel = "Preview";
   } else if (
     isIndividual &&
     selectedData?.is_brs_collected &&

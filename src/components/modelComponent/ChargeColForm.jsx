@@ -15,8 +15,10 @@ const ChargeColForm = ({
   customHeight,
   role,
   print,
+  preview,
   errors,
   bankDetails,
+  rocNum,
 }) => {
   const chargeAmt = JSON.parse(selectedData?.charge_values || "{}");
   const isIncidental =
@@ -24,8 +26,17 @@ const ChargeColForm = ({
       ? selectedData?.incidental_charge_value
       : selectedData?.property_advocate_charge_value;
 
-  const normalTotal = Number(chargeAmt.total_amt ?? 0);
+  const isIndiviual = ["Suit Charge", "Notice Charge"].includes(
+    selectedData?.charge_type,
+  );
 
+  const selectedComment = isIncidental?.receipt_no
+    ? selectedData?.cashier_comment
+    : isIndiviual
+      ? selectedData?.cashier_comment
+      : "";
+
+  const normalTotal = Number(chargeAmt.total_amt ?? 0);
   const suitTotal =
     Number(chargeAmt?.arbitration_fee ?? 0) +
     Number(chargeAmt?.advocate_fee ?? 0) +
@@ -54,6 +65,16 @@ const ChargeColForm = ({
       >
         {" "}
         <Grid container spacing={2} padding={3}>
+          <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
+            <InputComponent
+              isLabel
+              label={"Branch"}
+              size={"small"}
+              name={"branch"}
+              value={isIncidental?.branch ?? selectedData?.branch ?? "-"}
+              disabled
+            />
+          </Grid>
           <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
             <InputComponent
               isLabel
@@ -285,10 +306,7 @@ const ChargeColForm = ({
               label={"Cashier Comment"}
               size={"small"}
               name={"cashier_comment"}
-              value={
-                values?.cashier_comment ||
-                selectedData?.cashier_comment
-              }
+              value={values?.cashier_comment || selectedComment}
               onChange={onChange}
               errorMessage={
                 errors.cashier_comment && "Cashier Comment is Required *"
@@ -358,6 +376,22 @@ const ChargeColForm = ({
                 size="small"
                 touchStyle={{ padding: "6px 16px" }}
               />
+              {(label === "Print" || label === "Approve") && (
+                <TouchButton
+                  success
+                  variant="contained"
+                  text="Preview"
+                  onClick={() =>
+                    preview?.(selectedData, {
+                      type: "payment charge",
+                      roc_no: rocNum?.roc_no,
+                      branch: rocNum?.branch,
+                    })
+                  }
+                  size="small"
+                  touchStyle={{ padding: "6px 16px" }}
+                />
+              )}
             </div>
           </Box>
         </Grid>

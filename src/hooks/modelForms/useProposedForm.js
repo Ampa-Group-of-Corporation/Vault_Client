@@ -10,6 +10,7 @@ export function useProposedForm({ onClose, update }) {
     amount: "",
     members: "",
     comments: "",
+    subscribtion: "",
   };
   const [proposedValue, setProposedValue] = useState(initialProposedDetails);
   const [errorValidation, setErrorValidation] = useState({});
@@ -26,22 +27,6 @@ export function useProposedForm({ onClose, update }) {
       return updatedErrors;
     });
 
-    if (name === "proposed_date") {
-      const dateValue = dayjs(value);
-      if (!dateValue.isValid()) return;
-
-      if (dateValue.year() < dayjs().year()) {
-        console.warn("Previous years are not allowed.");
-        return;
-      }
-
-      setProposedValue((prev) => ({
-        ...prev,
-        proposed_date: dateValue.format("YYYY"),
-      }));
-      return;
-    }
-
     const parsedValue =
       name === "amount" || name === "members"
         ? parseInt(value || "0", 10)
@@ -54,18 +39,25 @@ export function useProposedForm({ onClose, update }) {
   };
 
   const handleProposedGroup = async () => {
+    const payload = {
+      ...proposedValue,
+      subscribtion:
+        Number(proposedValue?.amount) / Number(proposedValue?.members),
+    };
+
     const { isValid, errorValidation } =
-      Helpers.validateAllFields(proposedValue);
+      Helpers.validateAllFields(payload);
     if (!isValid) {
       setErrorValidation(errorValidation);
       return;
     }
+
     try {
       const response = await dispatch(
         createDynamicResource({
           resourceType: "proposedGroups",
-          data: proposedValue,
-        })
+          data: payload,
+        }),
       ).unwrap();
       if (response?.data?.status === 201) {
         onClose();
@@ -88,6 +80,6 @@ export function useProposedForm({ onClose, update }) {
     handleProposedChanges,
     handleProposedGroup,
     handleCancelproposed,
-    errorValidation
+    errorValidation,
   };
 }

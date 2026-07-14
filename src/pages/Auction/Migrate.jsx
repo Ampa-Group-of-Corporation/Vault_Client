@@ -141,9 +141,9 @@ export default function MigrateBRS() {
           item.full_name === "The Foreman and Managing Director"
             ? "The Foreman and MD"
             : item.full_name || "",
-        bid_amount: Number(item.bid_amount) || "",
-        prize_amount: Number(item.prize_amount) || "",
-        dividend_per_person: Number(item.dividend_per_person) || "",
+        bid_amount: item.bid_amount || "",
+        prize_amount: item.prize_amount || "",
+        dividend_per_person: item.dividend_per_person || "",
         winner_ss_url: item.winner_ss_url || "",
       }));
 
@@ -179,15 +179,15 @@ export default function MigrateBRS() {
         );
       })
       .map((item) => ({
-        applicant_id: item.applicant_id || "",
-        branch: item.branch || "",
-        lot_no: item.lot_no || "",
-        full_name: item.full_name || "",
-        auction_no: item.auction_no || "",
-        bid_amount: Number(item.bid_amount) || "",
-        prize_amount: Number(item.prize_amount) || "",
-        dividend_per_person: Number(item.dividend_per_person) || "",
-        winner_ss_url: item.winner_ss_url || "",
+        applicant_id: item.applicant_id,
+        branch: item.branch,
+        lot_no: item.lot_no,
+        full_name: item.full_name,
+        auction_no: Number(item.auction_no),
+        bid_amount: Number(item.bid_amount),
+        prize_amount: Number(item.prize_amount),
+        dividend_per_person: Number(item.dividend_per_person),
+        winner_ss_url: item.winner_ss_url,
       }));
     const updatedPayload = {
       ...payload,

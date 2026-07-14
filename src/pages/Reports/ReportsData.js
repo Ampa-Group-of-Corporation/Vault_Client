@@ -92,8 +92,9 @@ export const REPORTS_DATA = {
       category: "Ledger",
       items: [
         { id: 1, name: "Individual ledger" },
-        { id: 2, name: "Passbook report" },
-        { id: 3, name: "Ticketwise vital summary" },
+        { id: 2, name: "Removal Individual ledger" },
+        { id: 3, name: "Passbook report" },
+        { id: 4, name: "Ticketwise vital summary" },
       ],
     },
     {
@@ -103,6 +104,7 @@ export const REPORTS_DATA = {
         { id: 2, name: "Collection due details" },
         { id: 3, name: "Collection paid details" },
         { id: 4, name: "Daily report" },
+        { id: 5, name: "Daybook Report" },
       ],
     },
     {
@@ -119,10 +121,9 @@ export const REPORTS_DATA = {
     {
       category: "Payments",
       items: [
-        { id: 1, name: "Dashboard" },
-        { id: 2, name: "Memo" },
-        { id: 3, name: "Payment Dashboard" },
-        { id: 4, name: "Pending Prize Amount Details" },
+        { id: 1, name: "Memo" },
+        { id: 2, name: "Payment Dashboard" },
+        { id: 3, name: "Pending Prize Amount Details" },
       ],
     },
     {
@@ -264,8 +265,14 @@ export const API_CONFIG = {
       "Subscription Statement": "/reports/group/subscription-statement",
       "Substitute and transfer": "/reports/group/substitute-transfer",
     },
+    Payments: {
+      "Memo": "/reports/payments/memo",
+      "Payment Dashboard": "/reports/payments/dashboard",
+      "Pending Prize Amount Details": "/reports/payments/pending-prize-amount",
+    },
     Ledger: {
       "Individual ledger": "/reports/ledger/individual",
+      "Removal Individual ledger": "/reports/ledger/individual",
       "Passbook report": "/reports/ledger/passbook",
       "Ticketwise vital summary report": "/reports/ledger/ticketwise-vital",
     },
@@ -274,6 +281,7 @@ export const API_CONFIG = {
       "Collection due details": "/reports/receipt/collection-due",
       "Collection paid details": "/reports/receipt/collection-paid",
       "Daily report": "/reports/receipt/daily",
+      "Daybook Report": "/reports/receipt/day-book",
     },
     Banking: {
       "Banking Dashboard": "/reports/banking/dashboard",

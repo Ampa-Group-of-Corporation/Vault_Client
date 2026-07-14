@@ -136,6 +136,34 @@ const Dashboard = () => {
         }
       },
     },
+    {
+      id: 9,
+      head: "is_employee_chit",
+      change: () => "Chit Type",
+      transform: (e) => {
+        return e ? (
+          <TouchButton
+            text={"Employee Chit"}
+            touchStyle={{
+              background: "#135ba4e1",
+              "&:hover": {
+                background: "#1976d2", // same color on hover
+              },
+            }}
+          />
+        ) : (
+          <TouchButton
+            text={"Normal Chit"}
+            touchStyle={{
+              background: "#b0b0b0cc",
+              "&:hover": {
+                background: "#b0b0b0",
+              },
+            }}
+          />
+        );
+      },
+    },
     { id: 6, head: "active_status" },
     {
       id: 7,
