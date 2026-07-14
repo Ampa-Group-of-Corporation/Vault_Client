@@ -54,8 +54,8 @@ const collectionRoute = [
     submenu: [
       { id: 47, route: "/collection/dues", text: "Dues" },
       { id: 48, route: "/collection/paid", text: "Paid" },
-      { id: 49, route: "/collection/migrate", text: "Migrate Collection" },
-      { id: 50, route: "/collection/migratebrs", text: "Migrate BRS" },
+      // { id: 49, route: "/collection/migrate", text: "Migrate Collection" },
+      // { id: 50, route: "/collection/migratebrs", text: "Migrate BRS" },
     ],
   },
 ];
@@ -106,7 +106,7 @@ const auctionRoute = [
     submenu: [
       { id: 59, route: "/auction/future", text: "Future" },
       { id: 60, route: "/auction/completed", text: "Completed" },
-      { id: 61, route: "/auction/migrate", text: "Migrate Auction" },
+      // { id: 61, route: "/auction/migrate", text: "Migrate Auction" },
     ],
   },
 ];
@@ -138,7 +138,7 @@ const paymentRoute = [
       { id: 67, route: "/payment/paid", text: "Paid" },
       { id: 68, route: "/payment/surety", text: "Surety" },
       { id: 69, route: "/payment/paymentcharge", text: "Payment Charge" },
-      { id: 70, route: "/payment/migrate", text: "Migrate Payment" },
+      // { id: 70, route: "/payment/migrate", text: "Migrate Payment" },
     ],
   },
 ];
