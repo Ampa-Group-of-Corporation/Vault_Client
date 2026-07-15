@@ -382,7 +382,16 @@ export default function Dues() {
       const previousInstallment = installment.installments.find(
         (item) => item.ins_no === selectedRowData.ins_no - 1,
       );
-
+      if (
+        previousInstallment &&
+        previousInstallment.ins_paid == "paid" &&
+        !previousInstallment?.ins_final_approval
+      ) {
+        toast.error(
+          `Approve Installment ${previousInstallment.ins_no} before collecting the next installment.`,
+        );
+        return;
+      }
       if (previousInstallment && previousInstallment.ins_paid !== "paid") {
         toast.error(
           `${previousInstallment.member_name || previousInstallment.full_name}'s Installment ${previousInstallment.ins_no} must be paid first.`,

@@ -155,7 +155,7 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
   ].includes(sampleData?.charge_type);
 
   const installmentAppFees =
-    installmentDisplay === 0
+    installmentDisplay === 0 || uploadSampleData?.ins_no == 0
       ? sampleData?.replacement_for_transfer
         ? "Transfer Fees"
         : "Application Fees"
@@ -163,7 +163,8 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
 
   const applicantFees =
     ["Transfer Fees", "Application Fees"].includes(sampleData?.charge_type) ||
-    installmentDisplay === 0;
+    installmentDisplay === 0 ||
+    uploadSampleData?.ins_no == 0;
 
   const isChargeType = ["Notice Charge", "Suit Charge"].includes(
     sampleData?.charge_type,
@@ -188,7 +189,10 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
   };
 
   let chargeData = {};
-  if (installmentDisplay === 0 && !sampleData?.replacement_for_transfer) {
+  if (
+    (installmentDisplay === 0 || uploadSampleData?.ins_no == 0) &&
+    !sampleData?.replacement_for_transfer
+  ) {
     chargeData = {
       basic_amt: Number(sampleData?.group_fee_amt || 0),
       cgst_amt: getHalfGST(
@@ -204,7 +208,10 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
         Number(sampleData?.group_fee_amt || 0) +
         Number(sampleData?.group_gst_amt || 0),
     };
-  } else if (installmentDisplay === 0 && sampleData?.replacement_for_transfer) {
+  } else if (
+    (installmentDisplay === 0 || uploadSampleData?.ins_no == 0) &&
+    sampleData?.replacement_for_transfer
+  ) {
     chargeData = {
       basic_amt: Number(sampleData?.transfer_fee_amt || 0),
       cgst_amt: getHalfGST(
@@ -1327,7 +1334,9 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
       `
     }
     ${
-      isChargeTypeView || installmentDisplay === 0
+      isChargeTypeView ||
+      installmentDisplay === 0 ||
+      uploadSampleData?.ins_no == 0
         ? `
     <div class="data-row">
       <div class="data-icon"><i class="fa-regular fa-credit-card"></i></div>

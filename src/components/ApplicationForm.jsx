@@ -2766,17 +2766,17 @@ const ApplicationForm = ({
 
   const currentInsNo = editApplication?.ins_no || insNo;
   const isSubstitute = getSingleApplicant?.substitute_application;
-  // const isPartial =
-  //   editApplication?.partial_payment?.reduce(
-  //     (acc, item) => acc + Number(item.amount_paid),
-  //     0,
-  //   ) || 0;
-  const isPartial = Array.isArray(editApplication?.partial_payment)
-  ? editApplication.partial_payment.reduce(
-      (acc, item) => acc + Number(item.amount_paid || 0),
-      0
-    )
-  : Number(editApplication?.partial_payment?.amount_paid || 0);
+  const isPartial =
+    editApplication?.partial_payment?.reduce(
+      (acc, item) => acc + Number(item.amount_paid),
+      0,
+    ) || 0;
+  // const isPartial = Array.isArray(editApplication?.partial_payment)
+  //   ? editApplication.partial_payment.reduce(
+  //       (acc, item) => acc + Number(item.amount_paid || 0),
+  //       0,
+  //     )
+  //   : Number(editApplication?.partial_payment?.amount_paid || 0);
   const dueAmount = Number(editApplication?.ins_actual_due);
   const expectedAmount = Boolean(isPartial)
     ? Number(editApplication?.ins_due) + isPartial
@@ -2829,6 +2829,21 @@ const ApplicationForm = ({
     }
   };
 
+  const receiptExtraDetails = {
+    group_fee_amt: getSingleApplicant?.group_fee_amt,
+    group_gst_amt: getSingleApplicant?.group_gst_amt,
+    group_cgst_amt: getSingleApplicant?.group_cgst_amt,
+    group_sgst_amt: getSingleApplicant?.group_sgst_amt,
+    group_igst_amt: getSingleApplicant?.group_igst_amt,
+    replacement_for_transfer: getSingleApplicant?.replacement_for_transfer,
+    substitute_application: getSingleApplicant?.substitute_application,
+    transfer_fee_amt: getSingleApplicant?.transfer_fee_amt,
+    transfer_gst_amt: getSingleApplicant?.transfer_gst_amt,
+    transfer_cgst_amt: getSingleApplicant?.transfer_cgst_amt,
+    transfer_sgst_amt: getSingleApplicant?.transfer_sgst_amt,
+    transfer_igst_amt: getSingleApplicant?.transfer_igst_amt,
+  };
+
   const handleSaveCollection = async () => {
     // if (role !== "Cashier-Collection") return;
 
@@ -2861,6 +2876,16 @@ const ApplicationForm = ({
       const previousInstallment = getInstallment?.find(
         (item) => item.ins_no === editApplication?.ins_no - 1,
       );
+      if (
+        previousInstallment &&
+        previousInstallment.ins_paid == "paid" &&
+        !previousInstallment?.ins_final_approval
+      ) {
+        toast.error(
+          `Approve Installment ${previousInstallment.ins_no} before collecting the next installment.`,
+        );
+        return;
+      }
 
       if (previousInstallment && previousInstallment.ins_paid !== "paid") {
         toast.error(
@@ -2887,7 +2912,7 @@ const ApplicationForm = ({
     }
 
     const payload = {
-      ins_no: collectionDetails.ins_no,
+      ins_no: JSON.stringify(collectionDetails.ins_no),
       ins_paid_date: formatPaidDate(collectionDetails.ins_paid_date),
       amount_type: collectionDetails.amount_type,
       mode_of_payment: collectionDetails.mode_of_payment,
@@ -2997,27 +3022,30 @@ const ApplicationForm = ({
         const bulk_receipt_no = lastInstallment?.receipt_no || data?.receipt_no;
         const bulk_cashier_comment = lastInstallment?.cashier_comment || "";
 
-        onPrint(data, {
-          amount_type:
-            data?.installments?.[0]?.amount_type ||
-            data?.partial_payment?.[0]?.amount_type,
+        onPrint(
+          { ...data, ...receiptExtraDetails },
+          {
+            amount_type:
+              data?.installments?.[0]?.amount_type ||
+              data?.partial_payment?.[0]?.amount_type,
 
-          type: "upload_installment",
-          collect: true,
-          roc_no: rocNo.roc_no,
-          branch: rocNo.branch,
-          isSubstitute: isSubstitute,
-          isSubInsNo: installmentDisplay,
-          receipt_no: data?.receipt_no,
-          is_partial: Boolean(data?.partial_payment),
-          // Your custom fields
-          bulk_ins_no,
-          bulk_amount_paid,
-          bulk_excess,
-          bulk_receipt_no,
-          bulk_cashier_comment,
-          is_bulk,
-        });
+            type: "upload_installment",
+            collect: true,
+            roc_no: rocNo.roc_no,
+            branch: rocNo.branch,
+            isSubstitute: isSubstitute,
+            isSubInsNo: installmentDisplay,
+            receipt_no: data?.receipt_no,
+            is_partial: Boolean(data?.partial_payment),
+            // Your custom fields
+            bulk_ins_no,
+            bulk_amount_paid,
+            bulk_excess,
+            bulk_receipt_no,
+            bulk_cashier_comment,
+            is_bulk,
+          },
+        );
       }
       if (response?.data?.status === 200) {
         setShowForm(false);
@@ -5794,20 +5822,6 @@ const ApplicationForm = ({
     }
   };
 
-  const receiptExtraDetails = {
-    group_fee_amt: getSingleApplicant?.group_fee_amt,
-    group_gst_amt: getSingleApplicant?.group_gst_amt,
-    group_cgst_amt: getSingleApplicant?.group_cgst_amt,
-    group_sgst_amt: getSingleApplicant?.group_sgst_amt,
-    group_igst_amt: getSingleApplicant?.group_igst_amt,
-    replacement_for_transfer: getSingleApplicant?.replacement_for_transfer,
-    substitute_application: getSingleApplicant?.substitute_application,
-    transfer_fee_amt: getSingleApplicant?.transfer_fee_amt,
-    transfer_gst_amt: getSingleApplicant?.transfer_gst_amt,
-    transfer_cgst_amt: getSingleApplicant?.transfer_cgst_amt,
-    transfer_sgst_amt: getSingleApplicant?.transfer_sgst_amt,
-    transfer_igst_amt: getSingleApplicant?.transfer_igst_amt,
-  };
   const installmentDuesHeading = (
     onPreview,
     onPrint,
@@ -6809,12 +6823,12 @@ const ApplicationForm = ({
     downloadIntimationPDF(selectedGroup);
   };
 
-  // const lastInsPaidDate =
-  //   editApplication?.partial_payment?.at(-1)?.ins_paid_date ?? null;
+  const lastInsPaidDate =
+    editApplication?.partial_payment?.at(-1)?.ins_paid_date ?? null;
 
-  const lastInsPaidDate = Array.isArray(editApplication?.partial_payment)
-  ? editApplication.partial_payment.at(-1)?.ins_paid_date
-  : editApplication?.partial_payment?.ins_paid_date ?? null;
+  // const lastInsPaidDate = Array.isArray(editApplication?.partial_payment)
+  //   ? editApplication.partial_payment.at(-1)?.ins_paid_date
+  //   : (editApplication?.partial_payment?.ins_paid_date ?? null);
 
   function handleConfiguration(configrationText, index) {
     if (
@@ -9776,13 +9790,13 @@ const ApplicationForm = ({
                               errorText={errorValidation.collection_doc}
                             />
                           </Grid>
-                            <Grid item xl={2} lg={2} md={2} sm={2} xs={2}>
-                              <TouchButton
-                                text="Preview"
-                                onClick={() => setChequePreview(true)}
-                                sx={{ width: { xs: "100%", sm: "auto" } }}
-                              />
-                            </Grid>
+                          <Grid item xl={2} lg={2} md={2} sm={2} xs={2}>
+                            <TouchButton
+                              text="Preview"
+                              onClick={() => setChequePreview(true)}
+                              sx={{ width: { xs: "100%", sm: "auto" } }}
+                            />
+                          </Grid>
                         </Grid>
                       )}
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>

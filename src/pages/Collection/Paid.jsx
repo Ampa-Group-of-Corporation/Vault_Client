@@ -774,7 +774,7 @@ export default function Paid() {
       // }
 
       return (
-        chitMatch && filterdName && branchName && dropDownData 
+        chitMatch && filterdName && branchName && dropDownData
         // && dateMatch
       );
     });
