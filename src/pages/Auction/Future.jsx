@@ -257,7 +257,7 @@ const Future = () => {
     ?.map((row) => {
       const isPaid = row.installment_dues?.some(
         (due) =>
-          due.ins_approval_status === "final_level_approved" && due.ins_due,
+          due.ins_paid === "paid" && due.ins_due,
       );
       return {
         ...row,
@@ -832,7 +832,7 @@ const Future = () => {
       change: (e) => "Due Status",
       transform: (e) => {
         const approvedInstallment = e?.find(
-          (item) => item.ins_approval_status === "final_level_approved",
+          (item) => item.ins_paid === "paid",
         );
         return approvedInstallment ? "Paid" : "Pending";
       },
@@ -897,7 +897,7 @@ const Future = () => {
       transform: (e) => {
         const approvedInstallment = e?.some(
           (item) =>
-            item.ins_approval_status === "final_level_approved" && item.ins_due,
+            item.ins_paid === "paid" && item.ins_due,
         );
         return approvedInstallment ? "Paid" : "Pending";
       },
@@ -1425,7 +1425,7 @@ const Future = () => {
 
     const hasApprovedDue = row.installment_dues?.some(
       (due) =>
-        due.ins_approval_status === "final_level_approved" && due.ins_due,
+        due.ins_paid === "paid" && due.ins_due,
     );
 
     const keepSelected = selectedApplicantId?.includes(row.applicant_id);
@@ -2192,7 +2192,7 @@ const Future = () => {
                   getCheckboxProps={(row) => {
                     const isPaid = row.installment_dues?.some(
                       (due) =>
-                        due.ins_approval_status === "final_level_approved" &&
+                        due.ins_paid === "paid" &&
                         due.ins_due,
                     );
                     return {
@@ -2244,7 +2244,7 @@ const Future = () => {
               getCheckboxProps={(row) => {
                 const isPaid = row.installment_dues?.some(
                   (due) =>
-                    due.ins_approval_status === "final_level_approved" &&
+                    due.ins_paid === "paid" &&
                     due.ins_due,
                 );
                 return {

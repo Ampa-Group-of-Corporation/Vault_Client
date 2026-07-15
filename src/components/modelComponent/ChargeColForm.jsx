@@ -4,6 +4,7 @@ import DateComponent from "../DateComponent";
 import DropDown from "../DropDown";
 import TouchButton from "../Buttons/TouchButton";
 import local from "../../utills/LocalDatabase";
+import moment from "moment";
 
 const ChargeColForm = ({
   values,
@@ -47,6 +48,12 @@ const ChargeColForm = ({
       return e.length > 0 ? e[e.length - 1] : "";
     }
     return e || "";
+  };
+
+  const convertToISOString = (date) => {
+    if (!date) return null;
+
+    return moment(date, "DD-MM-YYYY").toISOString();
   };
 
   return (
@@ -112,11 +119,11 @@ const ChargeColForm = ({
               name={"charge_paid_date"}
               value={
                 values?.charge_paid_date || isIncidental
-                  ? isIncidental?.charge_paid_date
+                  ? convertToISOString(isIncidental?.charge_paid_date)
                   : ["Suit Charge", "Notice Charge"].includes(
                         selectedData?.charge_type,
                       )
-                    ? selectedData?.charge_paid_date
+                    ? convertToISOString(selectedData?.charge_paid_date)
                     : null
               }
               onChange={onChange}
@@ -260,8 +267,12 @@ const ChargeColForm = ({
                   name="payment_type.cheque-trans_date"
                   value={
                     values?.payment_type?.["cheque-trans_date"] ||
-                    isIncidental?.payment_type?.["cheque-trans_date"] ||
-                    selectedData?.payment_type?.["cheque-trans_date"] ||
+                    convertToISOString(
+                      isIncidental?.payment_type?.["cheque-trans_date"],
+                    ) ||
+                    convertToISOString(
+                      selectedData?.payment_type?.["cheque-trans_date"],
+                    ) ||
                     ""
                   }
                   onChange={onChange}
@@ -362,6 +373,8 @@ const ChargeColForm = ({
                   onClick={() =>
                     print(selectedData, {
                       type: "payment charge",
+                      roc_no: rocNum?.roc_no,
+                      branch: rocNum?.branch,
                     })
                   }
                   size="small"

@@ -31,6 +31,8 @@ import {
 import { generateFutureClosedGroupSummaryPDF } from "../../utills/templates/GroupSummary";
 import Cookies from "universal-cookie";
 import InputComponent from "../../components/InputComponent";
+import moment from "moment";
+import DateComponent from "../../components/DateComponent";
 
 const tableHeading = [
   { id: 1, name: "All" },
@@ -65,6 +67,10 @@ export default function Paid() {
   const getAllChits = useSelector((state) =>
     getResourceCode(state, "getAllChits"),
   );
+  const [dateRange, setDateRange] = useState({
+    startDate: null,
+    endDate: null,
+  });
   const STORAGE_KEY = "tab-selected-value";
   const [selected, setSelected] = useState(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -141,6 +147,14 @@ export default function Paid() {
     setFilterState((prevState) => ({
       ...prevState,
       branchFilter: branch,
+    }));
+  };
+
+  const handleRangeChange = ({ startDate, endDate }) => {
+    setDateRange({ startDate, endDate });
+    setFilterState((prev) => ({
+      ...prev,
+      branchFilter: headOffice ? "" : branch,
     }));
   };
 
@@ -255,6 +269,15 @@ export default function Paid() {
         return e?.at(-1);
       },
     },
+    {
+      id: 2,
+      head: "installments",
+      change: () => "Transaction Date",
+      transform: (e) => {
+        if (!e) return "-";
+        return e ? moment(e[0]?.ins_paid_date).format("DD-MM-YYYY") : "-";
+      },
+    },
     { id: 2, head: "branch" },
     { id: 3, head: "chit_id" },
     { id: 4, head: "lot_no" },
@@ -269,7 +292,7 @@ export default function Paid() {
       transform: ({ min, max }) => (min === max ? min : `${min} - ${max}`),
       change: () => "Ins No",
     },
-    { id: 7, head: "total_ins_due", change: () => "Ins Due" },
+    { id: 7, head: "total_amount_paid", change: () => "Paid Amount" },
     { id: 7, head: "mode_of_payment" },
     {
       id: 8,
@@ -298,7 +321,7 @@ export default function Paid() {
       change: () => "Ins No",
     },
     { id: 7, head: "amount_type", change: () => "Charge Type" },
-    { id: 8, head: "total_ins_due", change: () => "Ins Due" },
+    { id: 8, head: "total_amount_paid", change: () => "Paid Amount" },
     {
       id: 9,
       head: "installments",
@@ -372,6 +395,13 @@ export default function Paid() {
       const lotNo = filterState.searchFilter;
       const status = filterState.dropdownFilter;
       const branch = filterState.branchFilter;
+      const fromDate = moment(dateRange.startDate).isValid()
+        ? moment(dateRange.startDate).format("YYYY-MM-DD")
+        : "";
+
+      const toDate = moment(dateRange.endDate).isValid()
+        ? moment(dateRange.endDate).format("YYYY-MM-DD")
+        : "";
 
       const query = new URLSearchParams();
 
@@ -381,6 +411,10 @@ export default function Paid() {
       if (lotNo) query.append("lot_no", lotNo);
       if (status) query.append("status", status);
       if (branch) query.append("branch", branch);
+      if (fromDate && toDate) {
+        query.append("from_date", fromDate);
+        query.append("to_date", toDate);
+      }
       if (selected === 1) query.append("feeType", "applicantFees");
       if (selected === 2) query.append("feeType", "subscriptionFees");
 
@@ -423,6 +457,8 @@ export default function Paid() {
       lotNo: filterState.searchFilter,
       status: filterState.dropdownFilter,
       branch: filterState.branchFilter,
+      fromDate: dateRange.startDate,
+      toDate: dateRange.endDate,
       tab: selected, // ✅ add selected to key
     });
 
@@ -436,6 +472,7 @@ export default function Paid() {
     filterState.searchFilter,
     filterState.dropdownFilter,
     filterState.branchFilter,
+    dateRange.startDate && dateRange.endDate,
     selected,
   ]);
 
@@ -595,6 +632,37 @@ export default function Paid() {
   const filteredZeroDues = result?.filter(
     (item) => item?.installments[0].ins_due != 0,
   );
+  const updatedZeroDuesPaidamount = filteredZeroDues?.map((item) => {
+    return {
+      ...item,
+      total_amount_paid:
+        Number(item.excess_amount) + Number(item.total_ins_due),
+    };
+  });
+
+  const splitPartial = updatedZeroDuesPaidamount?.flatMap((item) => {
+    if (
+      Array.isArray(item.partial_payment) &&
+      item.partial_payment.length > 0
+    ) {
+      return item.partial_payment.map((payment) => ({
+        ...item,
+        amount_paid: payment.amount_paid,
+        amount_type: payment.amount_type,
+        cashier_comment: payment.cashier_comment,
+        cashier_executive: payment.cashier_executive,
+        cheque_status: payment.cheque_status,
+        excess_amount: payment.excess_amount,
+        ins_paid_date: payment.ins_paid_date,
+        ins_status: payment.ins_status,
+        mode_of_payment: payment.mode_of_payment,
+        receipt_no: [payment.receipt_no],
+        partial_payment: payment, // optional: keep only this payment
+      }));
+    }
+
+    return [item];
+  });
 
   const appTransfer = result?.filter(
     (item) =>
@@ -602,15 +670,58 @@ export default function Paid() {
       item?.installment_range?.max == 0 &&
       item?.installments[0].ins_due != 0,
   );
+
+  const updatedAppTransPaidamount = appTransfer?.map((item) => {
+    return {
+      ...item,
+      total_amount_paid:
+        Number(item.excess_amount) + Number(item.total_ins_due),
+    };
+  });
+
   const subScribtion = result?.filter(
     (item) =>
       item?.installment_range?.min != 0 && item?.installment_range?.max != 0,
   );
 
+  const updatedsubScribtionPaidamount = subScribtion?.map((item) => {
+    return {
+      ...item,
+      total_amount_paid:
+        Number(item.excess_amount) + Number(item.total_ins_due),
+    };
+  });
+
   const isSubscription = (item) => item.amount_type === "monthly_subscription";
 
   const isChequeOrNEFT = (item) =>
     item.mode_of_payment === "Cheque" || item.mode_of_payment === "NEFT";
+
+  // const filterBySearch = (data) =>
+  //   data?.filter((e) => {
+  //     const chitMatch = filterState.filteredall
+  //       ? e.chit_id
+  //           ?.toLowerCase()
+  //           .includes(filterState.filteredall.toLowerCase())
+  //       : true;
+
+  //     const filterdName = filterState.searchFilter
+  //       ? e.lot_no?.toUpperCase().includes(filterState.searchFilter)
+  //       : true;
+
+  //     const branchName = filterState.branchFilter
+  //       ? e.branch
+  //           ?.toLowerCase()
+  //           .includes(filterState.branchFilter?.toLowerCase())
+  //       : true;
+
+  //     const dropDownData = filterState.dropdownFilter
+  //       ? e?.installments?.[0]?.ins_approval_status?.toLowerCase() ===
+  //         filterState.dropdownFilter.toLowerCase()
+  //       : true;
+
+  //     return chitMatch && filterdName && dropDownData && branchName;
+  //   });
 
   const filterBySearch = (data) =>
     data?.filter((e) => {
@@ -621,13 +732,15 @@ export default function Paid() {
         : true;
 
       const filterdName = filterState.searchFilter
-        ? e.lot_no?.toUpperCase().includes(filterState.searchFilter)
+        ? e.lot_no
+            ?.toUpperCase()
+            .includes(filterState.searchFilter.toUpperCase())
         : true;
 
       const branchName = filterState.branchFilter
         ? e.branch
             ?.toLowerCase()
-            .includes(filterState.branchFilter?.toLowerCase())
+            .includes(filterState.branchFilter.toLowerCase())
         : true;
 
       const dropDownData = filterState.dropdownFilter
@@ -635,17 +748,45 @@ export default function Paid() {
           filterState.dropdownFilter.toLowerCase()
         : true;
 
-      return chitMatch && filterdName && dropDownData && branchName;
+      // Date filter
+      // let dateMatch = true;
+
+      // if (dateRange.startDate || dateRange.endDate) {
+      //   if (!e?.installments?.[0]?.ins_paid) return false;
+
+      //   const entryDate = moment(
+      //     e?.installments?.[0]?.ins_paid,
+      //     "DD-MM-YYYY",
+      //     true,
+      //   );
+      //   const start = moment(dateRange.startDate).format("DD-MM-YYYY");
+      //   const end = moment(dateRange.endDate).format("DD-MM-YYYY");
+      //   // if (!entryDate.isValid()) return false;
+
+      //   // if (dateRange.startDate && !dateRange.endDate) {
+      //   //   dateMatch = entryDate.isSameOrAfter(start, "day");
+      //   // } else if (!dateRange.startDate && dateRange.endDate) {
+      //   //   dateMatch = entryDate.isSameOrBefore(end, "day");
+      //   // } else
+      //   if (dateRange.startDate && dateRange.endDate) {
+      //     dateMatch = entryDate.isBetween(start, end, "day", "[]");
+      //   }
+      // }
+
+      return (
+        chitMatch && filterdName && branchName && dropDownData
+        // && dateMatch
+      );
     });
 
   const filteredData = (() => {
     switch (selected) {
       case 0:
-        return filterBySearch(filteredZeroDues); // All
+        return filterBySearch(updatedZeroDuesPaidamount); // All
       case 1:
-        return filterBySearch(appTransfer); //Application Transfer
+        return filterBySearch(updatedAppTransPaidamount); //Application Transfer
       case 2:
-        return filterBySearch(subScribtion); // Subscription
+        return filterBySearch(updatedsubScribtionPaidamount); // Subscription
       case 3:
         return filterBySearch(filteredPaymentCharge); // Payment Charges
       // case 4:
@@ -726,6 +867,7 @@ export default function Paid() {
       branchFilter: headOffice ? "" : branch,
       dropdownFilter: "",
     });
+    setDateRange({ startDate: null, endDate: null });
   };
 
   const openPaymentCharge = (rowData) => {
@@ -1021,17 +1163,20 @@ export default function Paid() {
                     />
                   </Grid>
                   {[0, 1, 2].includes(selected) && (
-                    <Grid item xl={3.5} lg={3.5} md={3.5} sm={5.5} xs={12}>
-                      <DropDown
-                        isLabel
-                        label={"Status"}
-                        data={statusList}
-                        value={Helpers.transformString(
-                          filterState.dropdownFilter,
-                        )}
-                        onChange={handleDropdown}
-                      />
-                    </Grid>
+                    <>
+                      {" "}
+                      <Grid item xl={3.5} lg={3.5} md={3.5} sm={5.5} xs={12}>
+                        <DropDown
+                          isLabel
+                          label={"Status"}
+                          data={statusList}
+                          value={Helpers.transformString(
+                            filterState.dropdownFilter,
+                          )}
+                          onChange={handleDropdown}
+                        />
+                      </Grid>
+                    </>
                   )}
                   {headOffice && (
                     <Grid item xl={3.5} lg={3.5} md={3.5} sm={5.5} xs={12}>
@@ -1045,7 +1190,19 @@ export default function Paid() {
                       />
                     </Grid>
                   )}
-                  <Grid item xl={3} lg={3} md={3} sm={6} xs={12} mt={3}>
+                  {/* {[0, 1, 2].includes(selected) && (
+                    <Grid item xl={6} lg={6} md={6} sm={6} xs={12}>
+                      <DateComponent
+                        isRangeFilter={true}
+                        startDate={dateRange.startDate}
+                        endDate={dateRange.endDate}
+                        onRangeChange={handleRangeChange}
+                        startDateLabel="From Date"
+                        endDateLabel="To Date"
+                      />
+                    </Grid>
+                  )} */}
+                  <Grid item xl={2} lg={2} md={2} sm={4} xs={12} mt={3}>
                     <TouchButton error text={"Reset"} onClick={handleReset} />
                   </Grid>
                 </Grid>

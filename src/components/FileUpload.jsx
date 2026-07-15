@@ -167,7 +167,8 @@ const FileUpload = ({
     "Auction Attachments": "auction_attachments",
     "Dividend Document": "dividend_doc",
     "Winner Document": "winner_ss_url",
-    "Transfer Document" : "transfer_doc"
+    "Transfer Document": "transfer_doc",
+    "Collection Documents": "collection_doc",
   };
   return (
     <Grid container spacing={3} justifyContent="center">
@@ -188,6 +189,7 @@ const FileUpload = ({
           // "Surety Attachment",
           "Document Upload",
           "Other Application Documents",
+          "Collection Documents",
           // "Aadhar Card*",
         ].includes(label);
         return (

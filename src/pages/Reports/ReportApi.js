@@ -1721,7 +1721,7 @@ class ReportAPI {
           "S.No",
           "Chit ID",
           "Lot No",
-          "Priced",
+          "Prized",
           "Surety Type",
           "Status",
           "Arrear",
