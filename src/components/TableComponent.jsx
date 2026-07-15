@@ -473,7 +473,7 @@ const TableComponent = ({
                 paginatedRows?.map((row, rowIndex) => {
                   const isDisabled = row?.customer_type === "Management";
                   const isDisabledAuction =
-                    row?.installment_dues?.[0]?.ins_final_approval === false ||
+                    row?.installment_dues?.[0]?.ins_paid === "unpaid" ||
                     !row?.installment_dues?.length ||
                     getCheckboxProps?.(row)?.disabled;
                   const participantKey = row?.participant_id;
