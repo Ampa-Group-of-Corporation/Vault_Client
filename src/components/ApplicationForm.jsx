@@ -2248,8 +2248,14 @@ const ApplicationForm = ({
 
   const documentList = Array.isArray(finalSuretyDetails?.document_upload)
     ? finalSuretyDetails.document_upload
-        .map((item, index) => `${index + 1} : ${item}`)
-        .join("\n") + "\n"
+        ?.map((item, index) => `${index + 1} : ${item}`)
+        ?.join("\n") + "\n"
+    : "";
+
+  const collectionDocuments = Array.isArray(editApplication?.collection_doc)
+    ? editApplication?.collection_doc
+        ?.map((item, index) => `${index + 1} : ${item}`)
+        ?.join("\n") + "\n"
     : "";
 
   useEffect(() => {
@@ -2886,7 +2892,6 @@ const ApplicationForm = ({
         );
         return;
       }
-
       if (previousInstallment && previousInstallment.ins_paid !== "paid") {
         toast.error(
           `${previousInstallment.full_name}'s Installment ${previousInstallment.ins_no} must be paid first.`,
@@ -2981,6 +2986,7 @@ const ApplicationForm = ({
           headers: headers,
         }),
       ).unwrap();
+
       if (response?.data?.data?.receipt_no) {
         Swal.fire({
           title: "Success",
@@ -3000,13 +3006,9 @@ const ApplicationForm = ({
           data?.installments?.filter(
             (item) => item.ins_no >= start && item.ins_no <= end,
           ) || [];
-
-        const is_bulk = start !== end;
-
-        const bulk_ins_no = is_bulk
-          ? selectedInstallments?.map((item) => item.ins_no).join(",")
-          : start;
-
+        const is_bulk =
+          Number.isFinite(start) && Number.isFinite(end) && start !== end;
+        const bulk_ins_no = is_bulk ? `${start} - ${end}` : start;
         const bulk_amount_paid = is_bulk
           ? data?.installments?.reduce(
               (sum, item) => sum + Number(item.ins_due || 0),
@@ -4974,9 +4976,6 @@ const ApplicationForm = ({
       );
       if (response?.payload?.data?.status === 200) {
         setShowForm(false);
-        await dispatch(
-          fetchDynamicResource({ resourceType: "getAllApplications" }),
-        );
         await onSaveSuccess?.();
       }
     } catch (e) {
@@ -5028,9 +5027,6 @@ const ApplicationForm = ({
       );
       if (response?.payload?.data?.status === 200) {
         setShowForm(false);
-        await dispatch(
-          fetchDynamicResource({ resourceType: "getAllApplications" }),
-        );
         await onSaveSuccess?.();
       }
     } catch (e) {
@@ -7509,12 +7505,12 @@ const ApplicationForm = ({
                         )}
                       />
                     </Grid>
-                    {selectedData[1]?.auction_status === "Delayed Auction" && (
+                    {selectedData?.[1]?.auction_status === "Delayed Auction" && (
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <DateComponent
                           label={"Delayed Auction Date"}
                           size={"small"}
-                          value={selectedData[1]?.delayed_auction_date}
+                          value={selectedData?.[1]?.delayed_auction_date}
                           onChange={(e) => {
                             setEditGroupCreation({
                               ...editGroupCreation,
@@ -7525,8 +7521,8 @@ const ApplicationForm = ({
                       </Grid>
                     )}
                     <>
-                      {selectedData[1]?.auction_status === "Delayed Auction" &&
-                        selectedData[1]?.delayed_auction_date === null && (
+                      {selectedData?.[1]?.auction_status === "Delayed Auction" &&
+                        selectedData?.[1]?.delayed_auction_date === null && (
                           <Grid container py={2}>
                             <Grid
                               item
@@ -9460,6 +9456,42 @@ const ApplicationForm = ({
                       size={"small"}
                     />
                   </Grid>
+                  {editApplication?.collection_doc?.length > 0 && (
+                    <Grid
+                      item
+                      xl={12}
+                      lg={12}
+                      md={12}
+                      sm={12}
+                      xs={12}
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "2rem",
+                      }}
+                    >
+                      <Grid item xl={10} lg={10} md={10} sm={10} xs={10}>
+                        <TextAreaComponent
+                          isLabel
+                          textAreaLabel={"Collection Document Url's"}
+                          value={collectionDocuments}
+                          size={"small"}
+                          style={{
+                            minHeight: "100px",
+                            height: "auto",
+                          }}
+                          disabled
+                        />
+                      </Grid>
+                      <Grid item xl={2} lg={2} md={2} sm={2} xs={2}>
+                        <TouchButton
+                          text="Preview"
+                          onClick={() => setChequePreview(true)}
+                          sx={{ width: { xs: "100%", sm: "auto" } }}
+                        />
+                      </Grid>
+                    </Grid>
+                  )}
                   <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                     <TextAreaComponent
                       textAreaLabel={"Cashier Comments"}
@@ -19739,7 +19771,10 @@ const ApplicationForm = ({
         >
           <DialogContent sx={{ p: 0, height: "100%" }}>
             <FilePreview
-              fileUrl={collectionDetails?.collection_doc}
+              fileUrl={
+                editApplication?.collection_doc ||
+                collectionDetails?.collection_doc
+              }
               title="Preview"
               onClose={() => setChequePreview(false)}
             />

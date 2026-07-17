@@ -33,7 +33,9 @@ function buildQueryParams(params = {}, order = []) {
     })
     .forEach(([key, value]) => {
       if (Array.isArray(value)) {
-        value.filter(hasValue).forEach((item) => searchParams.append(key, item));
+        value
+          .filter(hasValue)
+          .forEach((item) => searchParams.append(key, item));
         return;
       }
 
@@ -87,7 +89,14 @@ const getRecordId = (...records) => {
   return undefined;
 };
 
-async function requestResource({ method, resourceType, data, params, headers, order }) {
+async function requestResource({
+  method,
+  resourceType,
+  data,
+  params,
+  headers,
+  order,
+}) {
   const url = buildResourceUrl({ resourceType, params, order });
   const config = { headers };
 
@@ -126,7 +135,9 @@ export const fetchDynamicResource = createAsyncThunk(
 
       return { resourceType, data };
     } catch (error) {
-      return rejectWithValue(getErrorMessage(error, "Failed to fetch resource"));
+      return rejectWithValue(
+        getErrorMessage(error, "Failed to fetch resource"),
+      );
     }
   },
 );
@@ -134,7 +145,15 @@ export const fetchDynamicResource = createAsyncThunk(
 export const createDynamicResource = createAsyncThunk(
   "resource/createDynamic",
   async (
-    { resourceType, data, params, headers, order, successMessage, errorMessage } = {},
+    {
+      resourceType,
+      data,
+      params,
+      headers,
+      order,
+      successMessage,
+      errorMessage,
+    } = {},
     { rejectWithValue },
   ) => {
     try {
@@ -150,10 +169,14 @@ export const createDynamicResource = createAsyncThunk(
       Helpers.notifySuccess(
         successMessage || response?.data?.message || response?.data,
       );
-
-      return { resourceType, data: response, requestData: data, params };
+      const requestData =
+        data instanceof FormData ? Object.fromEntries(data.entries()) : data;
+      return { resourceType, data: response, requestData, params };
     } catch (error) {
-      const message = getErrorMessage(error, errorMessage || "Failed to create resource");
+      const message = getErrorMessage(
+        error,
+        errorMessage || "Failed to create resource",
+      );
       Helpers.notifyError(errorMessage || message);
       return rejectWithValue(message);
     }
@@ -208,7 +231,9 @@ export const deleteDynamicResource = createAsyncThunk(
       });
 
       Helpers.notifySuccess(
-        successMessage || response?.data?.message || "Resource deleted successfully",
+        successMessage ||
+          response?.data?.message ||
+          "Resource deleted successfully",
       );
 
       return { resourceType, data: response, requestData: data, params };
@@ -280,7 +305,13 @@ const upsertResourceData = (state, resourceType, data, params) => {
   setResourceData(state, resourceType, currentList);
 };
 
-const removeResourceData = (state, resourceType, params, requestData, response) => {
+const removeResourceData = (
+  state,
+  resourceType,
+  params,
+  requestData,
+  response,
+) => {
   if (!resourceType || !Array.isArray(state.resources[resourceType])) return;
 
   const id = getRecordId(getResponsePayload(response), requestData, params);
@@ -331,7 +362,8 @@ const markPending = (state, action) => {
 };
 
 const markSettled = (state, action, error) => {
-  const resourceType = action.meta.arg?.resourceType || action.payload?.resourceType;
+  const resourceType =
+    action.meta.arg?.resourceType || action.payload?.resourceType;
 
   state.pendingCount = Math.max(0, state.pendingCount - 1);
   state.loading = state.pendingCount > 0;
@@ -443,7 +475,8 @@ export const getResourceError = (state, resourceType) =>
     ? state.resource.errorsByResource[resourceType] || null
     : state.resource.error;
 
-export const getGlobalStoreData = (state, key) => state.resource.globalStore[key];
+export const getGlobalStoreData = (state, key) =>
+  state.resource.globalStore[key];
 
 export const {
   setResource,
