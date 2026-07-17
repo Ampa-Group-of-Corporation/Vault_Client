@@ -390,6 +390,7 @@ export const generateCollectionDueExcel = async (rows, formData) => {
       data: {
         blob,
         filename,
+        type: "xlsx",
       },
     };
   } catch (error) {

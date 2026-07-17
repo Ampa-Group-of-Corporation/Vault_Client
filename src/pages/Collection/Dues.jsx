@@ -55,6 +55,7 @@ export default function Dues() {
   const [isDivident, setIsDivident] = useState(false);
   const loading = useSelector((state) => state.resource.loading);
   const [hoverIndex, setHoverIndex] = useState(null);
+  const [minimalSelect, setMinimalSelect] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [currentRowPage, setCurrentRowPage] = useState(10);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -254,85 +255,6 @@ export default function Dues() {
     name: item.bank_account,
   }));
 
-  // const openApplicationModel = async (rowData) => {
-  //   setSelectedRowData(rowData);
-  //   // if (rowData?.applicant_id) {
-  //   //   getInstaments(rowData.applicant_id);
-  //   // }
-  //   // const lastIns = Number(
-  //   //   application?.find((item) => item.applicant_id === rowData.applicant_id)
-  //   //     ?.last_ins || 0,
-  //   // );
-
-  //   // if (lastIns > 0 && rowData.ins_no === lastIns + 1) {
-  //   // } else {
-  //   //   const previousInstallment = installment.installments?.find(
-  //   //     (item) => item.ins_no === rowData.ins_no - 1,
-  //   //   );
-
-  //   //   if (previousInstallment && previousInstallment.ins_paid !== "paid") {
-  //   //     toast.error(
-  //   //       `${previousInstallment?.member_name || previousInstallment?.full_name}'s Installment ${previousInstallment.ins_no} must be paid first.`,
-  //   //     );
-  //   //     return;
-  //   //   }
-  //   // }
-
-  //   if (rowData?.applicant_id) {
-  //     getInstaments(rowData.applicant_id);
-  //   }
-
-  //   const lastIns = Number(
-  //     application?.find((item) => item.applicant_id === rowData.applicant_id)
-  //       ?.last_ins || 0,
-  //   );
-  //   console.log(installments, "installments-=-=-");
-  //   // if (!(lastIns > 0 && rowData.ins_no === lastIns + 1)) {
-  //   //   const previousInstallment = installments.find(
-  //   //     (item) => item.ins_no === rowData.ins_no - 1,
-  //   //   );
-
-  //   //   if (previousInstallment && previousInstallment.ins_paid !== "paid") {
-  //   //     toast.error(
-  //   //       `${previousInstallment.member_name || previousInstallment.full_name}'s Installment ${previousInstallment.ins_no} must be paid first.`,
-  //   //     );
-  //   //     return;
-  //   //   }
-  //   // }
-  // setDueShowForm(true);
-  // getRocNumber((prev) => ({
-  //   ...prev,
-  //   roc_no: getGroup?.find((item) => item.chit_id === rowData?.chit_id)
-  //     ?.rocDetails?.[0]?.registration_no,
-  //   branch: application?.find(
-  //     (item) =>
-  //       item.chit_id === rowData?.chit_id &&
-  //       item.applicant_id === rowData.applicant_id,
-  //   )?.branch,
-  // }));
-  // const isWinner = application?.find(
-  //   (app) => app.applicant_id === rowData?.applicant_id,
-  // )?.is_auction_winner;
-  // setIsWinner(isWinner);
-  // const filteredSubsuite = application.filter(
-  //   (item) =>
-  //     item.chit_id === rowData.chit_id &&
-  //     item.applicant_id === rowData.applicant_id &&
-  //     item.substitute_application,
-  // );
-  // const dues = filteredSubsuite?.[0]?.installment_dues || [];
-
-  // const selectedDue =
-  //   dues
-  //     .filter((d) => Number(d.ins_no) !== 0)
-  //     .sort((a, b) => Number(a.ins_no) - Number(b.ins_no))[0] || dues[0];
-
-  // const isMatched = Number(selectedDue?.ins_no) === Number(rowData?.ins_no);
-
-  // setIsDivident(isMatched);
-  // setSelectedBulk(false);
-  // };
-
   const openApplicationModel = (rowData) => {
     setSelectedRowData(rowData);
     getInstaments(rowData.applicant_id);
@@ -368,39 +290,39 @@ export default function Dues() {
     setIsDivident(isMatched);
     setSelectedBulk(false);
   };
-
   useEffect(() => {
-    if (!selectedRowData || !installment?.installments?.length) return;
+    if (!selectedRowData && !installment?.installments?.length) return;
 
     const lastIns = Number(
       application?.find(
-        (item) => item.applicant_id === selectedRowData.applicant_id,
+        (item) => item.applicant_id === selectedRowData?.applicant_id,
       )?.last_ins || 0,
     );
 
-    if (!(lastIns > 0 && selectedRowData.ins_no === lastIns + 1)) {
-      const previousInstallment = installment.installments.find(
-        (item) => item.ins_no === selectedRowData.ins_no - 1,
+    if (!(lastIns > 0 && selectedRowData?.ins_no === lastIns + 1)) {
+      const previousInstallment = installment?.installments?.find(
+        (item) =>
+          item.ins_no === (selectedRowData?.ins_no || minimalSelect) - 1,
       );
       if (
         previousInstallment &&
-        previousInstallment.ins_paid == "paid" &&
+        previousInstallment?.ins_paid == "paid" &&
         !previousInstallment?.ins_final_approval
       ) {
         toast.error(
-          `Approve Installment ${previousInstallment.ins_no} before collecting the next installment.`,
+          `Approve Installment ${previousInstallment?.ins_no} before collecting the next installment.`,
         );
         return;
       }
-      if (previousInstallment && previousInstallment.ins_paid !== "paid") {
+      if (previousInstallment && previousInstallment?.ins_paid !== "paid") {
         toast.error(
-          `${previousInstallment.member_name || previousInstallment.full_name}'s Installment ${previousInstallment.ins_no} must be paid first.`,
+          `${previousInstallment?.member_name || previousInstallment?.full_name}'s Installment ${previousInstallment?.ins_no} must be paid first.`,
         );
         return;
       }
     }
-
     setDueShowForm(true);
+    setMinimalSelect(null);
   }, [installment]);
 
   useEffect(() => {
@@ -881,12 +803,12 @@ export default function Dues() {
       Helpers.notifyError("Selected rows must have the same Applicant ID");
       return;
     }
-
     const selectedInsNums = getapplicantids
       .map((i) => i.ins_no)
       .sort((a, b) => a - b);
 
     const minSelected = Math.min(...selectedInsNums);
+    setMinimalSelect(minSelected);
     const previousUnpaid = getUnPaids?.find(
       (item) => item.ins_no < minSelected && item.ins_paid !== "paid",
     );
@@ -919,11 +841,7 @@ export default function Dues() {
       return;
     }
 
-    if (allSame) {
-      getInstaments(getapplicantids?.[0]?.applicant_id);
-    }
-
-    setDueShowForm(true);
+    getInstaments(getapplicantids?.[0]?.applicant_id);
     setSelectedBulk(true);
   };
 

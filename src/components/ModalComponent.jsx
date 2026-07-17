@@ -79,6 +79,7 @@ const ModalComponent = ({
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
   const employee = cookies.get("emp_name");
+  const employee_id = cookies.get("emp_id");
   const [currentPageIndex, setCurrentPageIndex] = useState(0);
   const dashboardForm = useGroupForm({ onClose, role, selectedData });
   const bankForm = useBankForm({ onClose, dropDownData, role });
@@ -133,6 +134,8 @@ const ModalComponent = ({
     onClose,
     selectedData,
     role,
+    employee,
+    employee_id,
     onPrint,
     onPreview,
     applications,
@@ -142,6 +145,8 @@ const ModalComponent = ({
     onClose,
     selectedData,
     role,
+    employee,
+    employee_id,
     onPrint,
     onPreview,
     rocNum,
@@ -263,7 +268,7 @@ const ModalComponent = ({
         update={update}
         penalty={suitRemovalForm.penaltyDetails}
         updatePenalty={suitRemovalForm.updatePenaltyCharges}
-        onChangePenalty = {suitRemovalForm.handleUpdateChanges}
+        onChangePenalty={suitRemovalForm.handleUpdateChanges}
       />
     );
   } else if (selectedProp === "DividendCreation") {

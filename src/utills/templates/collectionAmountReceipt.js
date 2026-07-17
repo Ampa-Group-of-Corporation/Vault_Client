@@ -25,7 +25,8 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
     isSubInsNo,
   } = option;
 
-  const currentInsNo = sampleData?.ins_no || sampleData?.installment_range?.min;
+  const currentInsNo =
+    sampleData?.ins_no ?? sampleData?.installment_range?.min ?? "-";
   const isPartial =
     sampleData?.partial_payment?.reduce(
       (acc, item) => acc + Number(item.amount_paid),
@@ -39,15 +40,22 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
     currentInsNo > 1 &&
     (dueAmount < expectedAmount || sampleData?.installments?.[0]?.ins_dividend);
   const getInstallmentDisplay = () => {
-    if (sampleData?.is_bulk || is_bulk) {
-      const { min, max } = sampleData?.installment_range;
-      return min === max ? String(min) : `${min} - ${max}`;
+    if (sampleData?.is_bulk) {
+      const { min, max } = sampleData?.installment_range || {};
+      return min != null && max != null
+        ? min === max
+          ? String(min)
+          : `${min} - ${max}`
+        : "-";
     }
-
+    if (is_bulk){
+      return String(bulk_ins_no)
+    }
     if (sampleData?.substitute_application && isOverdue) {
       return `1 - ${currentInsNo}`;
     }
-    return currentInsNo ?? "-";
+
+    return currentInsNo;
   };
 
   const installmentDisplay = getInstallmentDisplay();
@@ -243,7 +251,9 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
           igst_amt: Number(sampleData?.group_igst_amt || 0),
           total_amt:
             Number(sampleData?.group_fee_amt) +
-            Number(sampleData?.group_gst_amt),
+            (Number(sampleData?.group_gst_amt) > 0
+              ? Number(sampleData?.group_gst_amt)
+              : Number(sampleData?.group_igst_amt)),
         };
         break;
 
@@ -261,7 +271,9 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
           igst_amt: Number(sampleData?.transfer_igst_amt || 0),
           total_amt:
             Number(sampleData?.transfer_fee_amt || 0) +
-            Number(sampleData?.transfer_gst_amt || 0),
+            (Number(sampleData?.transfer_gst_amt) > 0
+              ? Number(sampleData?.transfer_gst_amt)
+              : Number(sampleData?.transfer_igst_amt || 0)),
         };
         break;
 
@@ -309,7 +321,9 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
           igst_amt: Number(sampleData?.incidental_charge_value?.igst_amt || 0),
           total_amt:
             Number(sampleData?.incidental_charge_value?.basic_amt || 0) +
-            Number(sampleData?.incidental_charge_value?.gst_amt),
+            (Number(sampleData?.incidental_charge_value?.gst_amt || 0) > 0
+              ? Number(sampleData?.incidental_charge_value?.gst_amt || 0)
+              : Number(sampleData?.incidental_charge_value?.igst_amt || 0)),
         };
         break;
 
@@ -331,7 +345,9 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
           ),
           total_amt:
             Number(sampleData?.property_advocate_charge_value?.basic_amt || 0) +
-            Number(sampleData?.property_advocate_charge_value?.gst_amt),
+            (Number(sampleData?.property_advocate_charge_value?.gst_amt) > 0
+              ? Number(sampleData?.property_advocate_charge_value?.gst_amt)
+              : Number(sampleData?.property_advocate_charge_value?.igst_amt)),
         };
         break;
 
@@ -368,7 +384,7 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
           : safeNum(chargeAmt?.total_amt);
 
   const { min, max } = sampleData?.installment_range || {};
-  const bulkInsNum = min === max ? min : `${min} - ${max}`;
+  const bulkInsNum = min === max ? min : `${min} - ${max}`;  
 
   const insNo = isSubstitute
     ? isSubInsNo
@@ -385,7 +401,6 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
               : min != null && max != null
                 ? `${min} - ${max}`
                 : "-";
-
   const amount = safeNum(
     amount_type === "monthly_subscription"
       ? type === "installment"
@@ -493,7 +508,6 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
           return Number(sampleData?.charge_amount || sampleData?.ins_due || 0);
       }
     }
-
     return 0;
   })();
 
@@ -556,7 +570,6 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
       ? sampleData?.receipt_no?.at(-1)
       : sampleData?.receipt_no) ||
     "-";
-
   const placeholders = {
     "{{reciver_name}}":
       lastPayment?.cashier_executive ||
@@ -631,7 +644,7 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
       amount_type === "charges" &&
       (type === "upload_installment" || (min === 0 && max === 0))
         ? 0
-        : installmentDisplay || "-",
+        : (installmentDisplay || "-"),
 
     "{{amount_in_words}}": amountInWords,
 
