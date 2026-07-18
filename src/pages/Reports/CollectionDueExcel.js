@@ -375,15 +375,6 @@ export const generateCollectionDueExcel = async (rows, formData) => {
       .toLocaleDateString("en-IN")
       .replace(/\//g, "-")}.xlsx`;
 
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = filename;
-    document.body.appendChild(anchor);
-    anchor.click();
-    document.body.removeChild(anchor);
-    URL.revokeObjectURL(url);
-
     return {
       success: true,
       type: "file",

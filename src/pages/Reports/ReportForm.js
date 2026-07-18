@@ -174,6 +174,7 @@ const ReportForm = ({ modules }) => {
   }, [dispatch]);
 
   const loggedInBranch = cookies.get("branch");
+  const loggedEmpID = cookies.get("emp_id")
 
   const branchList = getAllBranch?.branches?.map((item) => ({
     id: `${item.id}`,
@@ -211,13 +212,6 @@ const ReportForm = ({ modules }) => {
   );
 
   const effectiveBranch = formData.branch || loggedInBranch || "";
-
-  console.log(
-  "[ReportForm] getLotNo — filtering for chit_id:",
-  formData?.chit_id,
-  "effectiveBranch:",
-  effectiveBranch,
-);
 
   const getLotNo = (applications || [])
     ?.filter(
@@ -1303,21 +1297,35 @@ const ReportForm = ({ modules }) => {
         reportValue === "Canvasser Report" ||
         reportValue === "Future Closed Group Summery" ||
         reportValue === "Retention List"
-      ) {
-        fields.push(
-          <Grid item xs={12} key="branch">
+      ) fields.push(
+          <Grid item xs={12} key={"branch"}>
             <DropDown
               isLabel
               isSearch
               label={"Branch"}
               name={"branch"}
               value={formData.branch || ""}
-              data={branchList1}
+              data={filteredBranchList}
               onChange={handleInputChange}
             />
           </Grid>,
         );
-      }
+      
+      // if (canSelectBranch) {
+      //   fields.push(
+      //     <Grid item xs={12} key={"branch"}>
+      //       <DropDown
+      //         isLabel
+      //         isSearch
+      //         label={"Branch"}
+      //         name={"branch"}
+      //         value={formData.branch || ""}
+      //         data={filteredBranchList}
+      //         onChange={handleInputChange}
+      //       />
+      //     </Grid>,
+      //   );
+      // }
     }
 
     if (subModules === "Development") {
@@ -1736,7 +1744,21 @@ const ReportForm = ({ modules }) => {
     }
 
     if (subModules === "Receipt") {
-      if (canSelectBranch) {
+      //   if (canSelectBranch) {
+      //   fields.push(
+      //     <Grid item xs={12} key={"branch"}>
+      //       <DropDown
+      //         isLabel
+      //         isSearch
+      //         label={"Branch"}
+      //         name={"branch"}
+      //         value={formData.branch || ""}
+      //         data={filteredBranchList}
+      //         onChange={handleInputChange}
+      //       />
+      //     </Grid>,
+      //   );
+      // }
         fields.push(
           <Grid item xs={12} key={"branch"}>
             <DropDown
@@ -1783,7 +1805,7 @@ const ReportForm = ({ modules }) => {
           </>,
         );
       }
-    }
+    
 
     if (subModules === "Forms") {
       fields.push(
@@ -1837,21 +1859,6 @@ const ReportForm = ({ modules }) => {
         </Grid>,
       );
     }
-
-    // if (REPORTS_DATA.unAdjustedFields.includes(reportValue)) {
-    //   fields.push(
-    //     <Grid item xs={12} key="un_adjusted">
-    //       <DropDown
-    //         isLabel
-    //         label="Show Unadjusted(Yes/No)"
-    //         name="un_adjusted"
-    //         data={local.dropdown}
-    //         value={formData.un_adjusted || ""}
-    //         onChange={handleInputChange}
-    //       />
-    //     </Grid>,
-    //   );
-    // }
     if (reportValue === "Daily report") {
       fields.push(
         <Grid item xs={12} key="mode_of_pay">
@@ -1878,16 +1885,6 @@ const ReportForm = ({ modules }) => {
           onChange={handleInputChange}
         />
       </Grid>,
-      // <Grid item xs={12} key="receipt_nos">
-      //   <InputComponent
-      //     label="Receipt Nos To Change"
-      //     isLabel
-      //     name="receipt_nos"
-      //     size="small"
-      //     value={formData.receipt_nos || ""}
-      //     onChange={handleInputChange}
-      //   />
-      // </Grid>,
     );
     // if (REPORTS_DATA.canvasserFields.includes(reportValue)) {
     //   fields.push(

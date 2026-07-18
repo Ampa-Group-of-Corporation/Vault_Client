@@ -53,7 +53,7 @@ const ChargeColForm = ({
   const convertToISOString = (date) => {
     if (!date) return null;
 
-    return moment(date, "DD-MM-YYYY").toISOString();
+    return moment(date, "YYYY-MM-DD").toISOString();
   };
 
   return (
