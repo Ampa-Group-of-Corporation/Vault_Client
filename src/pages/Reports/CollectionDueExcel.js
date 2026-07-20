@@ -143,7 +143,7 @@ export const generateCollectionDueExcel = async (rows, formData) => {
 
     const dataRows = groupedRows.map((row, i) => ({
       sno: i + 1,
-      branch: row.branch || "-",
+      branch: formData?.branch || row.branch || "-",
       chit_id: row.chit_id || "-",
       lot_no: row.lot_no || "-",
       full_name: row.full_name || "-",
@@ -375,21 +375,13 @@ export const generateCollectionDueExcel = async (rows, formData) => {
       .toLocaleDateString("en-IN")
       .replace(/\//g, "-")}.xlsx`;
 
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = filename;
-    document.body.appendChild(anchor);
-    anchor.click();
-    document.body.removeChild(anchor);
-    URL.revokeObjectURL(url);
-
     return {
       success: true,
       type: "file",
       data: {
         blob,
         filename,
+        type: "xlsx",
       },
     };
   } catch (error) {

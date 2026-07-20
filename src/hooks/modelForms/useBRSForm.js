@@ -12,6 +12,8 @@ export function useBRSForm({
   onClose,
   selectedData,
   role,
+  employee,
+  employee_id,
   onPrint,
   onPreview,
   applications,
@@ -113,7 +115,6 @@ export function useBRSForm({
       brsType: chequeValues?.brsType,
       charge_type: chargeType,
     };
-    console.log(payload, "paylaod....");
     const commonFields = {
       brsCharge: chequeValues?.brsCharge,
       bouncedReason: chequeValues?.bouncedReason,
@@ -191,6 +192,8 @@ export function useBRSForm({
           },
         },
       }),
+      cashier_executive: employee,
+      cashier_executive_id: employee_id,
     };
     try {
       const response = await dispatch(
@@ -278,7 +281,7 @@ export function useBRSForm({
         roc_no: rocNum.roc_no,
         branch: rocNum.branch,
       });
-  }else if (chequeStatus !== "realized") {
+  } else if (chequeStatus !== "realized") {
     handleSubmit = () =>
       onPreview(selectedData, {
         type: "brs charge",

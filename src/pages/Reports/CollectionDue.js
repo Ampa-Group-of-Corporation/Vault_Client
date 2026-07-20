@@ -2,7 +2,7 @@ import logoImage from "../../components/assets/Images/xlsLogo.png";
 
 export const generateCollectionDueTemplate = (rows, formData) => {
   const { fromDate = "-", toDate = "-" } = formData;
-
+  
   const resolvedLogoUrl = logoImage;
 
   const fmt = (n) =>
@@ -78,7 +78,7 @@ export const generateCollectionDueTemplate = (rows, formData) => {
     const dateA = a.ins_due_date ? new Date(a.ins_due_date) : new Date(0);
     const dateB = b.ins_due_date ? new Date(b.ins_due_date) : new Date(0);
 
-    return dateA - dateB; 
+    return dateA - dateB;
   });
 
   const totalInsDue = groupedRows.reduce(
@@ -91,17 +91,16 @@ export const generateCollectionDueTemplate = (rows, formData) => {
     0,
   );
 
-    const soretedRows = groupedRows?.sort(
+  const soretedRows = groupedRows?.sort(
     (a, b) => new Date(a.ins_due_date) - new Date(b.ins_due_date),
   );
-
 
   const tableRows = soretedRows
     .map(
       (row, i) => `
       <tr>
         <td class="center">${i + 1}</td>
-        <td class="left">${row.branch || "-"}</td>
+        <td class="left">${ row.branch || formData?.branch || "-"}</td>
         <td class="left">${row.chit_id || "-"}</td>
         <td class="center">${row.lot_no || "-"}</td>
         <td class="left">${row.full_name || "-"}</td>
@@ -289,14 +288,16 @@ export const generateCollectionDueTemplate = (rows, formData) => {
         <th style="width:9%">Winner</th>
       </tr>
     </thead>
-    <tbody>${tableRows}</tbody>
-    <tfoot>
-      <tr>
-        <td colspan="6" class="right">Total</td>
-        <td class="right">${fmt(totalInsDue)}</td>
-        <td colspan="5"></td>
-      </tr>
-    </tfoot>
+   <tbody>
+${tableRows}
+
+<tr style="font-weight:bold;background:#f7f8fb;">
+  <td colspan="6" class="right" style="color:"#000;">Total</td>
+  <td class="right" style="color:"#000;">${fmt(totalInsDue)}</td>
+  <td colspan="5"></td>
+</tr>
+
+</tbody>
   </table>
 </div>
 </body>

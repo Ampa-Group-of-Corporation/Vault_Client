@@ -17,7 +17,7 @@ import html2pdf from "html2pdf.js";
 import { generateAuctionSpinnerSameBid } from "./AuctionSpinnerSameBid.js";
 import { generateOrdinaryTenderAuction } from "./OrdinaryTenderAuction.js";
 import { generateIndividualLedgerExcel } from "./IndividualLedgerExcel.js";
-import { generateAuctionSpinnerByLot } from "./AuctionSpinnerByLot.js"; 
+import { generateAuctionSpinnerByLot } from "./AuctionSpinnerByLot.js";
 import { generateRetentionListExcel } from "./RetentionListExcel.js";
 import { generateOrdinaryTenderAuctionExcel } from "./OrdinaryTenderAuctionExcel.js";
 import { generateAuctionSpinnerSameBidExcel } from "./AuctionSameBidExcel.js";
@@ -34,7 +34,9 @@ import generateCollectionPaidTemplate from "./CollectionPaid.js";
 // import { DUMMY_MEMO_DATA } from "./DummyMemoData.js";
 import { generateCollectionPaidExcel } from "./CollectionPaidExcel.js";
 import { generateCollectionDueExcel } from "./CollectionDueExcel.js";
+import Cookies from "universal-cookie";
 
+const cookies = new Cookies();
 
 const USE_DUMMY_DATA = true;
 const PAGE_W = 1123;
@@ -287,14 +289,28 @@ class ReportAPI {
       }
       const baseUrl = getApiBaseUrl();
 
+      const loggedInBranch = cookies.get("branch");
+      const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
+      const branch =
+        HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
+          ? ""
+          : loggedInBranch;
+      
       const params = new URLSearchParams({
+        branch: branch,
         chit_id: formData.chit_id,
         export_type: exportType === "PDF" ? "pdf" : "excel",
       });
 
       const apiUrl = `${baseUrl}/applicationReport?${params.toString()}`;
 
-      const response = await fetch(apiUrl);
+       const loggedEmpID = cookies.get("emp_id");
+      const response = await fetch(apiUrl, {
+        method: "GET",
+        headers: {
+          "Employee-ID": loggedEmpID,
+        },
+      });
 
       if (!response.ok) {
         throw new Error("Failed to fetch Application List Report");
@@ -337,7 +353,7 @@ class ReportAPI {
       return { success: false, error: err.message };
     }
   }
-  static async generateApplicationListExcel(data) {
+  static async generateApplicationListExcel(data, formData) {
     const workbook = new ExcelJS.Workbook();
     const sheet = workbook.addWorksheet("Application List");
 
@@ -413,7 +429,7 @@ class ReportAPI {
       const row = sheet.getRow(headerRowIndex + index + 1);
 
       row.values = [
-        item.branch,
+        formData?.branch || item.branch || "-",
         item.chit_id,
         item.lot_no,
         item.full_name,
@@ -495,17 +511,28 @@ class ReportAPI {
       }
 
       const baseUrl = getApiBaseUrl();
-
+       const loggedInBranch = cookies.get("branch");
+      const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
+      const branch =
+        HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
+          ? ""
+          : loggedInBranch;
       const params = new URLSearchParams({
         chit_id: formData.chit_id || "",
-        branch: formData.branch,
+        branch: branch,
         from_date: formData.from_date,
         to_date: formData.to_date,
       });
 
       const apiUrl = `${baseUrl}/arrearsMembersReport?${params.toString()}`;
 
-      const response = await fetch(apiUrl);
+       const loggedEmpID = cookies.get("emp_id");
+      const response = await fetch(apiUrl, {
+        method: "GET",
+        headers: {
+          "Employee-ID": loggedEmpID,
+        },
+      });
       if (!response.ok) throw new Error("Failed to fetch arrears members");
 
       const jsonData = await response.json();
@@ -618,7 +645,7 @@ class ReportAPI {
 
       row.values = [
         item.chit_id,
-        item.branch,
+        formData?.branch || item.branch || "-",
         item.applicant_id,
         item.full_name,
         item.lot_no,
@@ -678,17 +705,30 @@ class ReportAPI {
 
       const baseUrl = getApiBaseUrl();
 
+        const loggedInBranch = cookies.get("branch");
+      const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
+      const branch =
+        HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
+          ? ""
+          : loggedInBranch;
+
       const params = new URLSearchParams({
-        branch: formData.branch || "Head Office",
+        branch: branch,
         from_date: formData.from_date,
         to_date: formData.to_date,
-        canvasser_comment: formData.canvasser_comment || "",
-        export_type: exportType === "PDF" ? "pdf" : "excel",
+        // canvasser_comment: formData.canvasser_comment || "",
+        // export_type: exportType === "PDF" ? "pdf" : "excel",
       });
 
       const apiUrl = `${baseUrl}/canvasserReport?${params.toString()}`;
 
-      const dataResponse = await fetch(apiUrl);
+       const loggedEmpID = cookies.get("emp_id");
+      const dataResponse = await fetch(apiUrl, {
+        method: "GET",
+        headers: {
+          "Employee-ID": loggedEmpID,
+        },
+      });
 
       if (!dataResponse.ok) {
         throw new Error("Failed to fetch report data");
@@ -906,7 +946,7 @@ class ReportAPI {
         row.values = [
           ...Array(CONTENT_START_COL_OFFSET).fill(""), // Blank cells for padding
           item.canvasser_name || "-",
-          item.branch || "-",
+          formData?.branch || item.branch || "-",
           old,
           newVal,
           total,
@@ -1011,8 +1051,16 @@ class ReportAPI {
         if (!date) return "";
         return new Date(date).toISOString().split("T")[0];
       };
+
+       const loggedInBranch = cookies.get("branch");
+      const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
+      const branch =
+        HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
+          ? ""
+          : loggedInBranch;
+
       const params = new URLSearchParams({
-        branch: formData.branch || "Head Office",
+        branch: branch,
         from_date: formatDate(formData.from_date),
         to_date: formatDate(formData.to_date),
         export_type: exportType === "PDF" ? "pdf" : "excel",
@@ -1020,7 +1068,13 @@ class ReportAPI {
 
       const apiUrl = `${baseUrl}/groupReport?${params.toString()}`;
 
-      const response = await fetch(apiUrl);
+       const loggedEmpID = cookies.get("emp_id");
+      const response = await fetch(apiUrl, {
+        method: "GET",
+        headers: {
+          "Employee-ID": loggedEmpID,
+        },
+      });
       if (!response.ok) {
         throw new Error("Failed to fetch Budget Report data");
       }
@@ -1433,14 +1487,27 @@ class ReportAPI {
       const baseUrl = getApiBaseUrl();
       const fmt = (d) => (d ? new Date(d).toISOString().split("T")[0] : "");
 
+       const loggedInBranch = cookies.get("branch");
+      const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
+      const branch =
+        HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
+          ? ""
+          : loggedInBranch;
+
       const params = new URLSearchParams({
-        branch: formData.branch || "Mayiladuturai Head Office",
+        branch: branch,
         date: fmt(formData.date),
         export_type: exportType === "PDF" ? "pdf" : "excel",
       });
 
       const apiUrl = `${baseUrl}/futureCloseReport?${params.toString()}`;
-      const res = await fetch(apiUrl);
+       const loggedEmpID = cookies.get("emp_id");
+      const res = await fetch(apiUrl, {
+        method: "GET",
+        headers: {
+          "Employee-ID": loggedEmpID,
+        },
+      });
       if (!res.ok) throw new Error(`Network response ${res.status}`);
       const json = await res.json();
 
@@ -1602,9 +1669,16 @@ class ReportAPI {
       }
       const fmt = (d) => (d ? new Date(d).toISOString().split("T")[0] : "");
 
+       const loggedInBranch = cookies.get("branch");
+      const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
+      const branch =
+        HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
+          ? ""
+          : loggedInBranch;
+
       const params = new URLSearchParams({
         ref_code: formData.ref_code?.split(" ")[1] || "",
-        branch: formData.branch || "Head Office",
+        branch: branch,
         from_date: fmt(formData.from_date),
         to_date: fmt(formData.to_date),
         export_type: exportType === "PDF" ? "pdf" : "excel",
@@ -1612,7 +1686,13 @@ class ReportAPI {
 
       const apiUrl = `${baseUrl}/individualCanvasserReport?${params.toString()}`;
 
-      const res = await fetch(apiUrl);
+       const loggedEmpID = cookies.get("emp_id");
+      const res = await fetch(apiUrl, {
+        method: "GET",
+        headers: {
+          "Employee-ID": loggedEmpID,
+        },
+      });
 
       if (!res.ok) {
         throw new Error(`Network response ${res.status}`);
@@ -1773,15 +1853,29 @@ class ReportAPI {
       }
       const baseUrl = getApiBaseUrl();
 
+       const loggedInBranch = cookies.get("branch");
+      const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
+      const branch =
+        HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
+          ? ""
+          : loggedInBranch;
+
       const params = new URLSearchParams({
-        branch: formData.branch,
+        branch: branch,
         from_date: formData.from_date,
         to_date: formData.to_date,
       });
 
       const url = `${baseUrl}/retentionList?${params.toString()}`;
 
-      const response = await fetch(url);
+       const loggedEmpID = cookies.get("emp_id");
+      const response = await fetch(url, {
+        method: "GET",
+        headers: {
+          "Employee-ID": loggedEmpID,
+        },
+      });
+
       const json = await response.json();
 
       if (!json?.data) {
@@ -1830,13 +1924,27 @@ class ReportAPI {
       }
       const baseUrl = getApiBaseUrl();
 
+       const loggedInBranch = cookies.get("branch");
+      const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
+      const branch =
+        HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
+          ? ""
+          : loggedInBranch;
+
       const params = new URLSearchParams({
+        branch: branch,
         chit_id: formData.chit_id,
       });
 
       const url = `${baseUrl}/subscriberAddressList?${params.toString()}`;
 
-      const response = await fetch(url);
+       const loggedEmpID = cookies.get("emp_id");
+      const response = await fetch(url, {
+        method: "GET",
+        headers: {
+          "Employee-ID": loggedEmpID,
+        },
+      });
       const json = await response.json();
 
       if (!json?.data || !Array.isArray(json.data)) {
@@ -2307,7 +2415,6 @@ class ReportAPI {
   //     console.error("Groupwise Payments Summary Report error:", error);
   //   }
   // }
-
   static async generateCollectionDueDetailsReport(
     formData,
     exportType,
@@ -2330,15 +2437,30 @@ class ReportAPI {
         return `${y}-${m}-${day}`;
       };
 
+       const loggedInBranch = cookies.get("branch");
+      const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
+      const branch =
+        HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
+          ? ""
+          : loggedInBranch;
+
       const params = new URLSearchParams({
-        branch: formData.branch,
+        branch: branch,
         chit_id: formData.chit_id,
         lot_no: lotNoOnly,
+        from_date: formatDate(formData.from_date),
+        to_date: formatDate(formData.to_date),
       });
 
       const url = `${baseUrl}/collectionDueReport?${params.toString()}`;
+      const loggedEmpID = cookies.get("emp_id");
+      const response = await fetch(url, {
+        method: "GET",
+        headers: {
+          "Employee-ID": loggedEmpID,
+        },
+      });
 
-      const response = await fetch(url);
       const json = await response.json();
 
       // FIX: `json?.data == []` never works (array reference comparison is always
@@ -2347,8 +2469,6 @@ class ReportAPI {
         alert("No data found");
         return;
       }
-
-      console.log("Rows received:", json.data.length);
 
       if (exportType === "PDF") {
         try {
@@ -2422,9 +2542,6 @@ class ReportAPI {
             ),
           );
 
-          console.log("Rows found for PDF table:", tableBody.length);
-
-          // ── Capture only the header block (logo/title/date) as a small image ──
           let headerImgData = null;
           let headerImgRatio = 1;
           const headerContainer = iframeDoc.createElement("div");
@@ -2551,16 +2668,13 @@ class ReportAPI {
       }
 
       if (exportType === "XLS") {
-        return await generateCollectionDueExcel(
-        json.data, formData
-        );
+        return await generateCollectionDueExcel(json.data, formData);
       }
-       return { success: true };
+      return { success: true };
     } catch (error) {
       console.error("Groupwise Payments Summary Report error:", error);
     }
   }
-  
   static async generateCollectionPaidDetailsReport(
     formData,
     exportType,
@@ -2582,16 +2696,30 @@ class ReportAPI {
         const day = String(date.getDate()).padStart(2, "0");
         return `${y}-${m}-${day}`;
       };
-
+      const loggedInBranch = cookies.get("branch");
+      const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
+      const branch =
+        HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
+          ? ""
+          : loggedInBranch;
+      
       const params = new URLSearchParams({
-        branch: formData.branch,
+        branch: branch,
         chit_id: formData.chit_id,
         lot_no: lotNoOnly,
+        from_date: formatDate(formData.from_date),
+        to_date: formatDate(formData.to_date),
       });
 
       const url = `${baseUrl}/collectionPaidReport?${params.toString()}`;
 
-      const response = await fetch(url);
+       const loggedEmpID = cookies.get("emp_id");
+      const response = await fetch(url, {
+        method: "GET",
+        headers: {
+          "Employee-ID": loggedEmpID,
+        },
+      });
       const json = await response.json();
 
       if (!json?.data || json.data.length === 0) {
@@ -2671,9 +2799,6 @@ class ReportAPI {
             ),
           );
 
-          console.log("Rows found for PDF table:", tableBody.length);
-
-          // ── Capture only the header block (logo/title/date) as a small image ──
           let headerImgData = null;
           let headerImgRatio = 1;
           const headerContainer = iframeDoc.createElement("div");
@@ -2800,14 +2925,256 @@ class ReportAPI {
       }
 
       if (exportType === "XLS") {
-        return await generateCollectionPaidExcel(
-          json.data, formData
-        );
+        return await generateCollectionPaidExcel(json.data, formData);
       }
     } catch (error) {
       console.error("Collection Paid Report error:", error);
     }
   }
+  // static async generateDayBookReport(
+  //   formData,
+  //   exportType,
+  //   returnBlob = false,
+  // ) {
+  //   try {
+  //     const baseUrl = getApiBaseUrl();
+
+  //     const lotNoOnly = formData.lot_no
+  //       ? formData.lot_no.split(" - (")[0].trim()
+  //       : formData.lot_no;
+
+  //     const formatDate = (d) => {
+  //       if (!d) return d;
+  //       const date = new Date(d);
+  //       if (isNaN(date.getTime())) return d;
+  //       const y = date.getFullYear();
+  //       const m = String(date.getMonth() + 1).padStart(2, "0");
+  //       const day = String(date.getDate()).padStart(2, "0");
+  //       return `${y}-${m}-${day}`;
+  //     };
+
+  //     const params = new URLSearchParams({
+  //       branch: formData.branch,
+  //       chit_id: formData.chit_id,
+  //       lot_no: lotNoOnly,
+  //     });
+
+  //     const url = `${baseUrl}/collectionDayBookReport?${params.toString()}`;
+
+  //     const response = await fetch(url);
+  //     const json = await response.json();
+
+  //     if (!json?.data || json.data.length === 0) {
+  //       alert("No data found");
+  //       return;
+  //     }
+
+  //     if (exportType === "PDF") {
+  //       try {
+  //         // Template is async now (base64 logo conversion)
+  //         const html = await generateDayBookTemplate(
+  //           json.data,
+  //           formData,
+  //         );
+
+  //         // ── Load libraries ───────────────────────────────────────────
+  //         await loadScript(
+  //           "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
+  //         );
+  //         await loadScript(
+  //           "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+  //         );
+  //         await loadScript(
+  //           "https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js",
+  //         );
+  //         await new Promise((resolve) => setTimeout(resolve, 200));
+
+  //         if (!window.html2canvas || !window.jspdf)
+  //           throw new Error("Required libraries failed to load");
+
+  //         if (typeof window.jspdf.jsPDF.API.autoTable !== "function")
+  //           throw new Error("autoTable plugin failed to attach to jsPDF");
+
+  //         // ── iframe: render full HTML so we can read the real table rows ──
+  //         const iframe = document.createElement("iframe");
+  //         iframe.style.cssText = `
+  //         position: absolute;
+  //         left: -9999px;
+  //         top: -9999px;
+  //         width: 1400px;
+  //         height: auto;
+  //         border: none;
+  //         visibility: hidden;
+  //       `;
+  //         document.body.appendChild(iframe);
+
+  //         const iframeDoc =
+  //           iframe.contentDocument || iframe.contentWindow.document;
+  //         iframeDoc.open();
+  //         iframeDoc.write(html);
+  //         iframeDoc.close();
+
+  //         // Wait for render — larger dataset, give it more time
+  //         await new Promise((resolve) => setTimeout(resolve, 1500));
+
+  //         const tableEl = iframeDoc.getElementById("collectionTable");
+
+  //         if (!tableEl) {
+  //           document.body.removeChild(iframe);
+  //           throw new Error(
+  //             'Table with id "collectionTable" not found in template',
+  //           );
+  //         }
+
+  //         // ── Extract headers + rows directly from the DOM (no canvas involved) ──
+  //         const headerCells = Array.from(
+  //           tableEl.querySelectorAll(
+  //             "thead tr:last-child th, thead tr:last-child td",
+  //           ),
+  //         );
+  //         const tableHeaders = headerCells.map((th) => th.textContent.trim());
+
+  //         const bodyRows = Array.from(tableEl.querySelectorAll("tbody tr"));
+  //         const tableBody = bodyRows.map((tr) =>
+  //           Array.from(tr.querySelectorAll("td")).map((td) =>
+  //             td.textContent.trim(),
+  //           ),
+  //         );
+
+  //         let headerImgData = null;
+  //         let headerImgRatio = 1;
+  //         const headerContainer = iframeDoc.createElement("div");
+  //         Array.from(
+  //           iframeDoc.body.querySelector(".page")?.childNodes || [],
+  //         ).forEach((node) => {
+  //           if (node === tableEl || node.contains?.(tableEl)) return;
+  //           headerContainer.appendChild(node.cloneNode(true));
+  //         });
+
+  //         if (headerContainer.childNodes.length) {
+  //           const tempWrapper = iframeDoc.createElement("div");
+  //           tempWrapper.style.cssText =
+  //             "position:absolute; top:-99999px; left:0; width:1400px; background:#ffffff;";
+  //           tempWrapper.appendChild(headerContainer);
+  //           iframeDoc.body.appendChild(tempWrapper);
+
+  //           const headerCanvas = await window.html2canvas(tempWrapper, {
+  //             scale: window.devicePixelRatio > 2 ? 2 : 3,
+  //             useCORS: true,
+  //             allowTaint: true,
+  //             backgroundColor: "#ffffff",
+  //             logging: false,
+  //           });
+
+  //           headerImgData = headerCanvas.toDataURL("image/png");
+  //           headerImgRatio = headerCanvas.height / headerCanvas.width;
+
+  //           iframeDoc.body.removeChild(tempWrapper);
+  //         }
+
+  //         document.body.removeChild(iframe);
+
+  //         // ── Build PDF with autoTable, 50 rows per page ────────────
+  //         const { jsPDF } = window.jspdf;
+  //         const pdf = new jsPDF({
+  //           orientation: "landscape",
+  //           unit: "px",
+  //           format: [PAGE_W, PAGE_H],
+  //         });
+
+  //         const ROWS_PER_PAGE = 50;
+  //         const margin = { top: 24, left: 24, right: 24, bottom: 24 };
+
+  //         let startY = margin.top;
+
+  //         if (headerImgData) {
+  //           const headerImgWidth = PAGE_W - margin.left - margin.right;
+  //           const headerImgHeight = headerImgWidth * headerImgRatio;
+  //           pdf.addImage(
+  //             headerImgData,
+  //             "PNG",
+  //             margin.left,
+  //             startY,
+  //             headerImgWidth,
+  //             headerImgHeight,
+  //             undefined,
+  //             "FAST",
+  //           );
+  //           startY += headerImgHeight + 16;
+  //         }
+
+  //         const rowChunks = [];
+  //         for (let i = 0; i < tableBody.length; i += ROWS_PER_PAGE) {
+  //           rowChunks.push(tableBody.slice(i, i + ROWS_PER_PAGE));
+  //         }
+
+  //         if (rowChunks.length === 0) {
+  //           rowChunks.push([]);
+  //         }
+
+  //         rowChunks.forEach((chunk, chunkIndex) => {
+  //           pdf.autoTable({
+  //             head: [tableHeaders],
+  //             body: chunk,
+  //             startY: chunkIndex === 0 ? startY : margin.top,
+  //             margin: {
+  //               left: margin.left,
+  //               right: margin.right,
+  //               bottom: margin.bottom,
+  //             },
+  //             startNewPage: chunkIndex > 0,
+  //             styles: {
+  //               fontSize: 6.5,
+  //               cellPadding: 3,
+  //               overflow: "linebreak",
+  //             },
+  //             headStyles: {
+  //               fillColor: [240, 242, 245],
+  //               textColor: [0, 0, 0],
+  //               fontStyle: "bold",
+  //               fontSize: 6.5,
+  //             },
+  //             didDrawPage: () => {
+  //               const pageCount = pdf.internal.getNumberOfPages();
+  //               pdf.setFontSize(8);
+  //               pdf.text(
+  //                 `Page ${pageCount}`,
+  //                 PAGE_W - margin.right - 40,
+  //                 PAGE_H - 10,
+  //               );
+  //             },
+  //           });
+
+  //           if (chunkIndex < rowChunks.length - 1) {
+  //             pdf.addPage();
+  //           }
+  //         });
+
+  //         // ✅ Preview — return blob
+  //         if (returnBlob) {
+  //           const blob = pdf.output("blob");
+  //           return { success: true, data: { blob, type: "pdf" } };
+  //         }
+
+  //         // ✅ Export — direct save
+  //         pdf.save(`collection-paid-${Date.now()}.pdf`);
+  //         return { success: true };
+  //       } catch (err) {
+  //         console.error("PDF generation failed:", err.message);
+  //         console.error(err.stack);
+  //         return { success: false, error: err.message };
+  //       }
+  //     }
+
+  //     if (exportType === "XLS") {
+  //       return await generateCollectionPaidExcel(
+  //         json.data, formData
+  //       );
+  //     }
+  //   } catch (error) {
+  //     console.error("Collection Paid Report error:", error);
+  //   }
+  // }
   static async generatePassbookReport(
     formData,
     exportType,
@@ -2826,7 +3193,13 @@ class ReportAPI {
 
       const url = `${baseUrl}/chitStatementReport?${params.toString()}`;
 
-      const response = await fetch(url);
+       const loggedEmpID = cookies.get("emp_id");
+      const response = await fetch(url, {
+        method: "GET",
+        headers: {
+          "Employee-ID": loggedEmpID,
+        },
+      });
 
       if (!response.ok) {
         const errorData = await response.json();
@@ -2922,7 +3295,13 @@ class ReportAPI {
 
       const url = `${baseUrl}/individualLedger?${params.toString()}`;
 
-      const response = await fetch(url);
+       const loggedEmpID = cookies.get("emp_id");
+      const response = await fetch(url, {
+        method: "GET",
+        headers: {
+          "Employee-ID": loggedEmpID,
+        },
+      });
       if (!response.ok) {
         const errorData = await response.json();
         return {
@@ -3185,7 +3564,15 @@ class ReportAPI {
       }
       const baseUrl = getApiBaseUrl();
 
+       const loggedInBranch = cookies.get("branch");
+      const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
+      const branch =
+        HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
+          ? ""
+          : loggedInBranch;
+
       const params = new URLSearchParams({
+        branch: branch,
         chit_id: formData.chit_id,
         from_date: formData.from_date,
         to_date: formData.to_date,
@@ -3193,7 +3580,13 @@ class ReportAPI {
       });
 
       const apiUrl = `${baseUrl}/acutionPerformanceReport?${params.toString()}`;
-      const response = await fetch(apiUrl);
+       const loggedEmpID = cookies.get("emp_id");
+      const response = await fetch(apiUrl, {
+        method: "GET",
+        headers: {
+          "Employee-ID": loggedEmpID,
+        },
+      });
       const json = await response.json();
 
       if (exportType === "PDF") {
@@ -3285,6 +3678,58 @@ class ReportAPI {
       }
     } catch (error) {
       console.error("Auction Performance Report error:", error);
+    }
+  }
+  static async generateAuctionPerformanceExcel(data, formData) {
+    try {
+      const fmtDate = (d) => {
+        if (!d) return "-";
+        const dt = new Date(d);
+        return isNaN(dt.getTime()) ? d : dt.toLocaleDateString("en-GB");
+      };
+      const rows = Array.isArray(data)
+        ? data
+        : Array.isArray(data.data)
+          ? data.data
+          : [];
+
+      const wsData = [
+        [
+          "S.No",
+          "Group Name",
+          "Auction No",
+          "Auction Date",
+          "Dividend per Person",
+        ],
+        ...rows.map((r, index) => [
+          index + 1,
+          r.chit_id || "-",
+          r.auction_no ?? "-",
+          fmtDate(r.auction_date),
+          Number(r.dividend_per_person || 0),
+        ]),
+      ];
+
+      const totalDividend = rows.reduce(
+        (sum, r) => sum + Number(r.dividend_per_person || 0),
+        0,
+      );
+
+      wsData.push(["", "", "", "Total", totalDividend]);
+
+      const sheet = XLSX.utils.aoa_to_sheet(wsData);
+      const book = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(book, sheet, "AuctionPerformance");
+
+      XLSX.writeFile(
+        book,
+        `AuctionPerformance_${formData.chit_id || "report"}.xlsx`,
+      );
+
+      return { success: true };
+    } catch (err) {
+      console.error("Excel Error:", err);
+      return { success: false };
     }
   }
   // static async generateGroupwiseAuctionSummaryReport(
@@ -3435,58 +3880,6 @@ class ReportAPI {
   //     console.error("Groupwise Auction Summary Report error:", error);
   //   }
   // }
-  static async generateAuctionPerformanceExcel(data, formData) {
-    try {
-      const fmtDate = (d) => {
-        if (!d) return "-";
-        const dt = new Date(d);
-        return isNaN(dt.getTime()) ? d : dt.toLocaleDateString("en-GB");
-      };
-      const rows = Array.isArray(data)
-        ? data
-        : Array.isArray(data.data)
-          ? data.data
-          : [];
-
-      const wsData = [
-        [
-          "S.No",
-          "Group Name",
-          "Auction No",
-          "Auction Date",
-          "Dividend per Person",
-        ],
-        ...rows.map((r, index) => [
-          index + 1,
-          r.chit_id || "-",
-          r.auction_no ?? "-",
-          fmtDate(r.auction_date),
-          Number(r.dividend_per_person || 0),
-        ]),
-      ];
-
-      const totalDividend = rows.reduce(
-        (sum, r) => sum + Number(r.dividend_per_person || 0),
-        0,
-      );
-
-      wsData.push(["", "", "", "Total", totalDividend]);
-
-      const sheet = XLSX.utils.aoa_to_sheet(wsData);
-      const book = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(book, sheet, "AuctionPerformance");
-
-      XLSX.writeFile(
-        book,
-        `AuctionPerformance_${formData.chit_id || "report"}.xlsx`,
-      );
-
-      return { success: true };
-    } catch (err) {
-      console.error("Excel Error:", err);
-      return { success: false };
-    }
-  }
   static async generateAuctionSpinnerSameBidReport(
     formData,
     exportType,
@@ -3499,14 +3892,28 @@ class ReportAPI {
     }
     try {
       const baseUrl = getApiBaseUrl();
+      
+       const loggedInBranch = cookies.get("branch");
+      const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
+      const branch =
+        HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
+          ? ""
+          : loggedInBranch;
 
       const params = new URLSearchParams({
+        branch: branch,
         chit_id: formData.chit_id,
         auction_no: formData.auction_no,
       });
 
       const apiUrl = `${baseUrl}/regularAuctionReport?${params.toString()}`;
-      const response = await fetch(apiUrl);
+       const loggedEmpID = cookies.get("emp_id");
+      const response = await fetch(apiUrl, {
+        method: "GET",
+        headers: {
+          "Employee-ID": loggedEmpID,
+        },
+      });
       const json = await response.json();
 
       if (exportType === "PDF") {
@@ -3611,13 +4018,27 @@ class ReportAPI {
       }
       const baseUrl = getApiBaseUrl();
 
+       const loggedInBranch = cookies.get("branch");
+      const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
+      const branch =
+        HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
+          ? ""
+          : loggedInBranch;
+
       const params = new URLSearchParams({
+        branch: branch,
         chit_id: formData.chit_id,
         auction_no: formData.auction_no,
       });
 
       const apiUrl = `${baseUrl}/regularAuctionReport?${params.toString()}`;
-      const response = await fetch(apiUrl);
+      const loggedEmpID = cookies.get("emp_id");
+      const response = await fetch(apiUrl, {
+        method: "GET",
+        headers: {
+          "Employee-ID": loggedEmpID,
+        },
+      });
       if (!response.ok && response.status !== 304) {
         return { success: false, error: `Server error: ${response.status}` };
       }
@@ -3724,13 +4145,27 @@ class ReportAPI {
     try {
       const baseUrl = getApiBaseUrl();
 
+       const loggedInBranch = cookies.get("branch");
+      const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
+      const branch =
+        HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
+          ? ""
+          : loggedInBranch;
+
       const params = new URLSearchParams({
+        branch: branch,
         chit_id: formData.chit_id,
         auction_no: formData.auction_no,
       });
 
       const apiUrl = `${baseUrl}/regularAuctionReport?${params.toString()}`;
-      const response = await fetch(apiUrl);
+      const loggedEmpID = cookies.get("emp_id");
+      const response = await fetch(apiUrl, {
+        method: "GET",
+        headers: {
+          "Employee-ID": loggedEmpID,
+        },
+      });
       const json = await response.json();
 
       if (exportType === "PDF") {

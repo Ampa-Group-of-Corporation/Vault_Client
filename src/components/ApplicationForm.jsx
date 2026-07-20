@@ -239,6 +239,7 @@ const ApplicationForm = ({
     getResourceCode(state, "getChargeDetailsById"),
   );
   const { pathname } = useLocation();
+  const isoDate = new Date().toISOString();
   const currentIndex = data.findIndex((item) => item.name === selected);
 
   const getAllChits = useSelector((state) =>
@@ -451,7 +452,7 @@ const ApplicationForm = ({
     ins_no: selectBulk
       ? editApplication?.map((item) => item?.ins_no)
       : editApplication?.ins_no,
-    ins_paid_date: "",
+    ins_paid_date: isoDate,
     amount_type: Number(ins_number) === 0 ? "charges" : "monthly_subscription",
     charge_type: "",
     mode_of_payment: "",
@@ -2248,8 +2249,14 @@ const ApplicationForm = ({
 
   const documentList = Array.isArray(finalSuretyDetails?.document_upload)
     ? finalSuretyDetails.document_upload
-        .map((item, index) => `${index + 1} : ${item}`)
-        .join("\n") + "\n"
+        ?.map((item, index) => `${index + 1} : ${item}`)
+        ?.join("\n") + "\n"
+    : "";
+
+  const collectionDocuments = Array.isArray(editApplication?.collection_doc)
+    ? editApplication?.collection_doc
+        ?.map((item, index) => `${index + 1} : ${item}`)
+        ?.join("\n") + "\n"
     : "";
 
   useEffect(() => {
@@ -2766,17 +2773,17 @@ const ApplicationForm = ({
 
   const currentInsNo = editApplication?.ins_no || insNo;
   const isSubstitute = getSingleApplicant?.substitute_application;
-  // const isPartial =
-  //   editApplication?.partial_payment?.reduce(
-  //     (acc, item) => acc + Number(item.amount_paid),
-  //     0,
-  //   ) || 0;
-  const isPartial = Array.isArray(editApplication?.partial_payment)
-  ? editApplication.partial_payment.reduce(
-      (acc, item) => acc + Number(item.amount_paid || 0),
-      0
-    )
-  : Number(editApplication?.partial_payment?.amount_paid || 0);
+  const isPartial =
+    editApplication?.partial_payment?.reduce(
+      (acc, item) => acc + Number(item.amount_paid),
+      0,
+    ) || 0;
+  // const isPartial = Array.isArray(editApplication?.partial_payment)
+  //   ? editApplication.partial_payment.reduce(
+  //       (acc, item) => acc + Number(item.amount_paid || 0),
+  //       0,
+  //     )
+  //   : Number(editApplication?.partial_payment?.amount_paid || 0);
   const dueAmount = Number(editApplication?.ins_actual_due);
   const expectedAmount = Boolean(isPartial)
     ? Number(editApplication?.ins_due) + isPartial
@@ -2829,6 +2836,21 @@ const ApplicationForm = ({
     }
   };
 
+  const receiptExtraDetails = {
+    group_fee_amt: getSingleApplicant?.group_fee_amt,
+    group_gst_amt: getSingleApplicant?.group_gst_amt,
+    group_cgst_amt: getSingleApplicant?.group_cgst_amt,
+    group_sgst_amt: getSingleApplicant?.group_sgst_amt,
+    group_igst_amt: getSingleApplicant?.group_igst_amt,
+    replacement_for_transfer: getSingleApplicant?.replacement_for_transfer,
+    substitute_application: getSingleApplicant?.substitute_application,
+    transfer_fee_amt: getSingleApplicant?.transfer_fee_amt,
+    transfer_gst_amt: getSingleApplicant?.transfer_gst_amt,
+    transfer_cgst_amt: getSingleApplicant?.transfer_cgst_amt,
+    transfer_sgst_amt: getSingleApplicant?.transfer_sgst_amt,
+    transfer_igst_amt: getSingleApplicant?.transfer_igst_amt,
+  };
+
   const handleSaveCollection = async () => {
     // if (role !== "Cashier-Collection") return;
 
@@ -2861,7 +2883,16 @@ const ApplicationForm = ({
       const previousInstallment = getInstallment?.find(
         (item) => item.ins_no === editApplication?.ins_no - 1,
       );
-
+      if (
+        previousInstallment &&
+        previousInstallment.ins_paid == "paid" &&
+        !previousInstallment?.ins_final_approval
+      ) {
+        toast.error(
+          `Approve Installment ${previousInstallment.ins_no} before collecting the next installment.`,
+        );
+        return;
+      }
       if (previousInstallment && previousInstallment.ins_paid !== "paid") {
         toast.error(
           `${previousInstallment.full_name}'s Installment ${previousInstallment.ins_no} must be paid first.`,
@@ -2887,7 +2918,7 @@ const ApplicationForm = ({
     }
 
     const payload = {
-      ins_no: collectionDetails.ins_no,
+      ins_no: JSON.stringify(collectionDetails.ins_no),
       ins_paid_date: formatPaidDate(collectionDetails.ins_paid_date),
       amount_type: collectionDetails.amount_type,
       mode_of_payment: collectionDetails.mode_of_payment,
@@ -2903,17 +2934,6 @@ const ApplicationForm = ({
       ...(["NEFT", "Client Transfer", "Cheque"].includes(
         collectionDetails.mode_of_payment,
       ) && {
-        // payment_type: {
-        //   deposit_bank: collectionDetails.payment_type.deposit_bank,
-        //   "cheque-trans_no": collectionDetails.payment_type["cheque-trans_no"],
-        //   "cheque-trans_date": formatPaidDate(
-        //     collectionDetails.payment_type["cheque-trans_date"],
-        //   ),
-        // ...(collectionDetails.mode_of_payment === "Cheque" && {
-        //   source_bank: collectionDetails.payment_type.source_bank,
-        // }),
-        //   cheque_status: collectionDetails.payment_type.cheque_status,
-        // },
         payment_type: JSON.stringify({
           deposit_bank: collectionDetails.payment_type.deposit_bank,
           "cheque-trans_no": collectionDetails.payment_type["cheque-trans_no"],
@@ -2956,6 +2976,7 @@ const ApplicationForm = ({
           headers: headers,
         }),
       ).unwrap();
+
       if (response?.data?.data?.receipt_no) {
         Swal.fire({
           title: "Success",
@@ -2975,13 +2996,9 @@ const ApplicationForm = ({
           data?.installments?.filter(
             (item) => item.ins_no >= start && item.ins_no <= end,
           ) || [];
-
-        const is_bulk = start !== end;
-
-        const bulk_ins_no = is_bulk
-          ? selectedInstallments?.map((item) => item.ins_no).join(",")
-          : start;
-
+        const is_bulk =
+          Number.isFinite(start) && Number.isFinite(end) && start !== end;
+        const bulk_ins_no = is_bulk ? `${start} - ${end}` : start;
         const bulk_amount_paid = is_bulk
           ? data?.installments?.reduce(
               (sum, item) => sum + Number(item.ins_due || 0),
@@ -2997,27 +3014,30 @@ const ApplicationForm = ({
         const bulk_receipt_no = lastInstallment?.receipt_no || data?.receipt_no;
         const bulk_cashier_comment = lastInstallment?.cashier_comment || "";
 
-        onPrint(data, {
-          amount_type:
-            data?.installments?.[0]?.amount_type ||
-            data?.partial_payment?.[0]?.amount_type,
+        onPrint(
+          { ...data, ...receiptExtraDetails },
+          {
+            amount_type:
+              data?.installments?.[0]?.amount_type ||
+              data?.partial_payment?.[0]?.amount_type,
 
-          type: "upload_installment",
-          collect: true,
-          roc_no: rocNo.roc_no,
-          branch: rocNo.branch,
-          isSubstitute: isSubstitute,
-          isSubInsNo: installmentDisplay,
-          receipt_no: data?.receipt_no,
-          is_partial: Boolean(data?.partial_payment),
-          // Your custom fields
-          bulk_ins_no,
-          bulk_amount_paid,
-          bulk_excess,
-          bulk_receipt_no,
-          bulk_cashier_comment,
-          is_bulk,
-        });
+            type: "upload_installment",
+            collect: true,
+            roc_no: rocNo.roc_no,
+            branch: rocNo.branch,
+            isSubstitute: isSubstitute,
+            isSubInsNo: installmentDisplay,
+            receipt_no: data?.receipt_no,
+            is_partial: Boolean(data?.partial_payment),
+            // Your custom fields
+            bulk_ins_no,
+            bulk_amount_paid,
+            bulk_excess,
+            bulk_receipt_no,
+            bulk_cashier_comment,
+            is_bulk,
+          },
+        );
       }
       if (response?.data?.status === 200) {
         setShowForm(false);
@@ -4946,9 +4966,6 @@ const ApplicationForm = ({
       );
       if (response?.payload?.data?.status === 200) {
         setShowForm(false);
-        await dispatch(
-          fetchDynamicResource({ resourceType: "getAllApplications" }),
-        );
         await onSaveSuccess?.();
       }
     } catch (e) {
@@ -5000,9 +5017,6 @@ const ApplicationForm = ({
       );
       if (response?.payload?.data?.status === 200) {
         setShowForm(false);
-        await dispatch(
-          fetchDynamicResource({ resourceType: "getAllApplications" }),
-        );
         await onSaveSuccess?.();
       }
     } catch (e) {
@@ -5794,20 +5808,6 @@ const ApplicationForm = ({
     }
   };
 
-  const receiptExtraDetails = {
-    group_fee_amt: getSingleApplicant?.group_fee_amt,
-    group_gst_amt: getSingleApplicant?.group_gst_amt,
-    group_cgst_amt: getSingleApplicant?.group_cgst_amt,
-    group_sgst_amt: getSingleApplicant?.group_sgst_amt,
-    group_igst_amt: getSingleApplicant?.group_igst_amt,
-    replacement_for_transfer: getSingleApplicant?.replacement_for_transfer,
-    substitute_application: getSingleApplicant?.substitute_application,
-    transfer_fee_amt: getSingleApplicant?.transfer_fee_amt,
-    transfer_gst_amt: getSingleApplicant?.transfer_gst_amt,
-    transfer_cgst_amt: getSingleApplicant?.transfer_cgst_amt,
-    transfer_sgst_amt: getSingleApplicant?.transfer_sgst_amt,
-    transfer_igst_amt: getSingleApplicant?.transfer_igst_amt,
-  };
   const installmentDuesHeading = (
     onPreview,
     onPrint,
@@ -6624,6 +6624,10 @@ const ApplicationForm = ({
 
   const ref = useRef({ ...taxData });
 
+  const pricedMemberLocate = getAllApplications?.find(
+    (app) => app.applicant_id === isWinner?.[0]?.applicant_id,
+  )?.is_igst;
+
   const handleCloseTaxDetails = () => {
     setTaxData({ ...ref.current });
     setIsAddTaxDetailsOpen(false);
@@ -6809,12 +6813,12 @@ const ApplicationForm = ({
     downloadIntimationPDF(selectedGroup);
   };
 
-  // const lastInsPaidDate =
-  //   editApplication?.partial_payment?.at(-1)?.ins_paid_date ?? null;
+  const lastInsPaidDate =
+    editApplication?.partial_payment?.at(-1)?.ins_paid_date ?? null;
 
-  const lastInsPaidDate = Array.isArray(editApplication?.partial_payment)
-  ? editApplication.partial_payment.at(-1)?.ins_paid_date
-  : editApplication?.partial_payment?.ins_paid_date ?? null;
+  // const lastInsPaidDate = Array.isArray(editApplication?.partial_payment)
+  //   ? editApplication.partial_payment.at(-1)?.ins_paid_date
+  //   : (editApplication?.partial_payment?.ins_paid_date ?? null);
 
   function handleConfiguration(configrationText, index) {
     if (
@@ -7495,12 +7499,13 @@ const ApplicationForm = ({
                         )}
                       />
                     </Grid>
-                    {selectedData[1]?.auction_status === "Delayed Auction" && (
+                    {selectedData?.[1]?.auction_status ===
+                      "Delayed Auction" && (
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <DateComponent
                           label={"Delayed Auction Date"}
                           size={"small"}
-                          value={selectedData[1]?.delayed_auction_date}
+                          value={selectedData?.[1]?.delayed_auction_date}
                           onChange={(e) => {
                             setEditGroupCreation({
                               ...editGroupCreation,
@@ -7511,8 +7516,9 @@ const ApplicationForm = ({
                       </Grid>
                     )}
                     <>
-                      {selectedData[1]?.auction_status === "Delayed Auction" &&
-                        selectedData[1]?.delayed_auction_date === null && (
+                      {selectedData?.[1]?.auction_status ===
+                        "Delayed Auction" &&
+                        selectedData?.[1]?.delayed_auction_date === null && (
                           <Grid container py={2}>
                             <Grid
                               item
@@ -9196,7 +9202,7 @@ const ApplicationForm = ({
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
                       isLabel
-                      label={"GST(-)"}
+                      label={pricedMemberLocate ? "IGST(-)" : "GST(-)"}
                       value={Helpers.priceFormate(
                         (isWinner[0]?.company_commission * 18) / 100,
                       )}
@@ -9446,6 +9452,42 @@ const ApplicationForm = ({
                       size={"small"}
                     />
                   </Grid>
+                  {editApplication?.collection_doc?.length > 0 && (
+                    <Grid
+                      item
+                      xl={12}
+                      lg={12}
+                      md={12}
+                      sm={12}
+                      xs={12}
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "2rem",
+                      }}
+                    >
+                      <Grid item xl={10} lg={10} md={10} sm={10} xs={10}>
+                        <TextAreaComponent
+                          isLabel
+                          textAreaLabel={"Collection Document Url's"}
+                          value={collectionDocuments}
+                          size={"small"}
+                          style={{
+                            minHeight: "100px",
+                            height: "auto",
+                          }}
+                          disabled
+                        />
+                      </Grid>
+                      <Grid item xl={2} lg={2} md={2} sm={2} xs={2}>
+                        <TouchButton
+                          text="Preview"
+                          onClick={() => setChequePreview(true)}
+                          sx={{ width: { xs: "100%", sm: "auto" } }}
+                        />
+                      </Grid>
+                    </Grid>
+                  )}
                   <Grid item xl={12} lg={12} md={12} sm={12} xs={12}>
                     <TextAreaComponent
                       textAreaLabel={"Cashier Comments"}
@@ -9776,13 +9818,13 @@ const ApplicationForm = ({
                               errorText={errorValidation.collection_doc}
                             />
                           </Grid>
-                            <Grid item xl={2} lg={2} md={2} sm={2} xs={2}>
-                              <TouchButton
-                                text="Preview"
-                                onClick={() => setChequePreview(true)}
-                                sx={{ width: { xs: "100%", sm: "auto" } }}
-                              />
-                            </Grid>
+                          <Grid item xl={2} lg={2} md={2} sm={2} xs={2}>
+                            <TouchButton
+                              text="Preview"
+                              onClick={() => setChequePreview(true)}
+                              sx={{ width: { xs: "100%", sm: "auto" } }}
+                            />
+                          </Grid>
                         </Grid>
                       )}
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -10132,7 +10174,7 @@ const ApplicationForm = ({
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
                       isLabel
-                      label={"GST(-)"}
+                      label={pricedMemberLocate ? "IGST(-)" : "GST(-)"}
                       value={Helpers.priceFormate(
                         (Number(isWinner?.[0]?.company_commission) * 18) / 100,
                       )}
@@ -19725,7 +19767,10 @@ const ApplicationForm = ({
         >
           <DialogContent sx={{ p: 0, height: "100%" }}>
             <FilePreview
-              fileUrl={collectionDetails?.collection_doc}
+              fileUrl={
+                editApplication?.collection_doc ||
+                collectionDetails?.collection_doc
+              }
               title="Preview"
               onClose={() => setChequePreview(false)}
             />

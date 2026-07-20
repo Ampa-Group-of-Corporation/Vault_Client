@@ -16,6 +16,7 @@ import {
 } from "../../redux/resourceSlice";
 import { toast } from "react-toastify";
 import * as XLSX from "xlsx";
+import Cookies from "universal-cookie";
 
 const OrderData = [
   { id: 1, name: "Business Value" },
@@ -86,6 +87,7 @@ const ReportForm = ({ modules }) => {
   const [previewBlobUrl, setPreviewBlobUrl] = useState(null);
   const [previewHtml, setPreviewHtml] = useState("");
   const dispatch = useDispatch();
+  const cookies = new Cookies();
 
   const getAllBranch = useSelector(
     (state) => state.resource.globalStore.getAllBranches,
@@ -171,10 +173,24 @@ const ReportForm = ({ modules }) => {
     }
   }, [dispatch]);
 
+  const loggedInBranch = cookies.get("branch");
+  const loggedEmpID = cookies.get("emp_id")
+
   const branchList = getAllBranch?.branches?.map((item) => ({
     id: `${item.id}`,
     name: `${item.branch}`,
   }));
+
+  const defaultBranch = {
+    id: 0,
+    name: "All",
+  };
+
+  const filteredBranchList = [defaultBranch, ...(branchList || [])];
+
+  const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
+
+  const canSelectBranch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch);
 
   const removedList = Array.isArray(getAllRemovedApplication)
     ? getAllRemovedApplication
@@ -195,6 +211,8 @@ const ReportForm = ({ modules }) => {
     (item) => item.chit_id === formData.chit_id,
   );
 
+  const effectiveBranch = formData.branch || loggedInBranch || "";
+
   const getLotNo = (applications || [])
     ?.filter(
       (item) =>
@@ -204,6 +222,18 @@ const ReportForm = ({ modules }) => {
       id: item?.lot_no,
       name: `${item.lot_no} - (${item.full_name})`,
     }));
+
+    const getLotNoBranch = (applications || [])
+    ?.filter(
+      (item) =>
+        item?.chit_id === formData?.chit_id && item?.lot_no !== "MFC-00" &&
+      (!effectiveBranch || item?.branch === effectiveBranch),
+    )
+    ?.map((item) => ({
+      id: item?.lot_no,
+      name: `${item.lot_no} - (${item.full_name})`,
+    }));
+    
 
   const sortedData = [
     {
@@ -306,20 +336,26 @@ const ReportForm = ({ modules }) => {
         return;
       }
 
+      const loggedInBranch = cookies.get("branch");
+      const exportFormData = {
+        ...formData,
+        branch: formData.branch || loggedInBranch || "",
+      };
+
       let result;
 
       if (subModules === "Ledger" && reportValue === "Passbook report") {
         result = await ReportAPI.generatePassbookReport(
-          formData,
-          formData.export_type || "PDF",
+          exportFormData,
+          exportFormData.export_type || "PDF",
           applications,
         );
       } else {
         result = await ReportAPI.generateReport(
           subModules,
           reportValue,
-          formData,
-          formData.export_type || "PDF",
+          exportFormData,
+          exportFormData.export_type || "PDF",
         );
       }
 
@@ -365,10 +401,16 @@ const ReportForm = ({ modules }) => {
 
       const previewType = formData.export_type === "XLS" ? "XLS" : "PDF";
 
+      const loggedInBranch = cookies.get("branch");
+      const exportFormData = {
+        ...formData,
+        branch: formData.branch || loggedInBranch || "",
+      };
+
       const result = await ReportAPI.generateReport(
         subModules,
         reportValue,
-        formData,
+        exportFormData,
         previewType,
         true,
       );
@@ -421,13 +463,11 @@ const ReportForm = ({ modules }) => {
 
           const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
 
-          // ✅ Cell range get பண்ணு
           const range = XLSX.utils.decode_range(firstSheet["!ref"] || "A1");
           const merges = firstSheet["!merges"] || [];
           const colWidths = firstSheet["!cols"] || [];
           const rowHeights = firstSheet["!rows"] || [];
 
-          // ✅ Merge cells map build பண்ணு
           const mergeMap = {};
           merges.forEach((merge) => {
             for (let r = merge.s.r; r <= merge.e.r; r++) {
@@ -445,7 +485,6 @@ const ReportForm = ({ modules }) => {
             }
           });
 
-          // ✅ Column letter helper (A, B, ... Z, AA, AB ...)
           const colLetter = (n) => {
             let s = "";
             n = n + 1;
@@ -457,10 +496,8 @@ const ReportForm = ({ modules }) => {
             return s;
           };
 
-          // ✅ Table build பண்ணு — with Excel-style row/col headers
           let tableHtml = '<table id="xlsTable">';
 
-          // Colgroup — extra col for row-number header column
           tableHtml += "<colgroup>";
           tableHtml += `<col style="width:42px"/>`; // row header col
           for (let c = range.s.c; c <= range.e.c; c++) {
@@ -469,7 +506,6 @@ const ReportForm = ({ modules }) => {
           }
           tableHtml += "</colgroup>";
 
-          // ── Column header row (A, B, C, ...) ──
           tableHtml += `<tr class="header-row">`;
           tableHtml += `<th class="corner-cell"></th>`;
           for (let c = range.s.c; c <= range.e.c; c++) {
@@ -483,7 +519,6 @@ const ReportForm = ({ modules }) => {
               : "20px";
             tableHtml += `<tr style="height:${rowH}" data-row="${r}">`;
 
-            // ── Row number header (1, 2, 3, ...) ──
             tableHtml += `<th class="row-header" data-row="${r}">${r + 1}</th>`;
 
             for (let c = range.s.c; c <= range.e.c; c++) {
@@ -1262,21 +1297,35 @@ const ReportForm = ({ modules }) => {
         reportValue === "Canvasser Report" ||
         reportValue === "Future Closed Group Summery" ||
         reportValue === "Retention List"
-      ) {
-        fields.push(
-          <Grid item xs={12} key="branch">
+      ) fields.push(
+          <Grid item xs={12} key={"branch"}>
             <DropDown
               isLabel
               isSearch
               label={"Branch"}
               name={"branch"}
               value={formData.branch || ""}
-              data={branchList1}
+              data={filteredBranchList}
               onChange={handleInputChange}
             />
           </Grid>,
         );
-      }
+      
+      // if (canSelectBranch) {
+      //   fields.push(
+      //     <Grid item xs={12} key={"branch"}>
+      //       <DropDown
+      //         isLabel
+      //         isSearch
+      //         label={"Branch"}
+      //         name={"branch"}
+      //         value={formData.branch || ""}
+      //         data={filteredBranchList}
+      //         onChange={handleInputChange}
+      //       />
+      //     </Grid>,
+      //   );
+      // }
     }
 
     if (subModules === "Development") {
@@ -1695,19 +1744,35 @@ const ReportForm = ({ modules }) => {
     }
 
     if (subModules === "Receipt") {
-      fields.push(
-        <Grid item xs={12} key={"branch"}>
-          <DropDown
-            isLabel
-            isSearch
-            label={"Branch"}
-            name={"branch"}
-            value={formData.branch || ""}
-            data={branchList}
-            onChange={handleInputChange}
-          />
-        </Grid>,
-      );
+      //   if (canSelectBranch) {
+      //   fields.push(
+      //     <Grid item xs={12} key={"branch"}>
+      //       <DropDown
+      //         isLabel
+      //         isSearch
+      //         label={"Branch"}
+      //         name={"branch"}
+      //         value={formData.branch || ""}
+      //         data={filteredBranchList}
+      //         onChange={handleInputChange}
+      //       />
+      //     </Grid>,
+      //   );
+      // }
+        fields.push(
+          <Grid item xs={12} key={"branch"}>
+            <DropDown
+              isLabel
+              isSearch
+              label={"Branch"}
+              name={"branch"}
+              value={formData.branch || ""}
+              data={filteredBranchList}
+              onChange={handleInputChange}
+            />
+          </Grid>,
+        );
+      }
       if (
         ["Collection due details", "Collection paid details"].includes(
           reportValue,
@@ -1731,7 +1796,7 @@ const ReportForm = ({ modules }) => {
                 isSearch
                 isLabel
                 label={"Lot No"}
-                data={getLotNo}
+                data={getLotNoBranch}
                 name={"lot_no"}
                 value={formData.lot_no || ""}
                 onChange={handleInputChange}
@@ -1740,7 +1805,7 @@ const ReportForm = ({ modules }) => {
           </>,
         );
       }
-    }
+    
 
     if (subModules === "Forms") {
       fields.push(
@@ -1794,21 +1859,6 @@ const ReportForm = ({ modules }) => {
         </Grid>,
       );
     }
-
-    // if (REPORTS_DATA.unAdjustedFields.includes(reportValue)) {
-    //   fields.push(
-    //     <Grid item xs={12} key="un_adjusted">
-    //       <DropDown
-    //         isLabel
-    //         label="Show Unadjusted(Yes/No)"
-    //         name="un_adjusted"
-    //         data={local.dropdown}
-    //         value={formData.un_adjusted || ""}
-    //         onChange={handleInputChange}
-    //       />
-    //     </Grid>,
-    //   );
-    // }
     if (reportValue === "Daily report") {
       fields.push(
         <Grid item xs={12} key="mode_of_pay">
@@ -1835,16 +1885,6 @@ const ReportForm = ({ modules }) => {
           onChange={handleInputChange}
         />
       </Grid>,
-      // <Grid item xs={12} key="receipt_nos">
-      //   <InputComponent
-      //     label="Receipt Nos To Change"
-      //     isLabel
-      //     name="receipt_nos"
-      //     size="small"
-      //     value={formData.receipt_nos || ""}
-      //     onChange={handleInputChange}
-      //   />
-      // </Grid>,
     );
     // if (REPORTS_DATA.canvasserFields.includes(reportValue)) {
     //   fields.push(

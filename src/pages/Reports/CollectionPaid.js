@@ -18,7 +18,7 @@ const getLogoDataUrl = async (imgSrc) => {
 
 export const generateCollectionPaidTemplate = async (rows, formData) => {
   const logoUrl = await getLogoDataUrl(logoImage);
-  const { fromDate = "-", toDate = "-" } = formData;
+  const { from_date: fromDate = "-", to_date: toDate = "-" } = formData;
 
   const text = (value) =>
     String(value ?? "-").replace(
@@ -38,21 +38,6 @@ export const generateCollectionPaidTemplate = async (rows, formData) => {
 
   const money = (n) => (Number(n || 0) ? fmt(n) : "-");
 
-  const totalAmount = rows.reduce((sum, row) => {
-    if (Array.isArray(row.partial_payment) && row.partial_payment.length > 0) {
-      return (
-        sum +
-        row.partial_payment.reduce(
-          (s, p) =>
-            s + Number(p.amount_paid || 0) + Number(p.excess_amount || 0),
-          0,
-        )
-      );
-    }
-
-    return sum + Number(row.ins_due || 0) + Number(row.excess_amount || 0);
-  }, 0);
-
   const formatText = (value) =>
     value
       ? value.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
@@ -68,24 +53,24 @@ export const generateCollectionPaidTemplate = async (rows, formData) => {
     return `${day}-${month}-${year}`;
   };
 
-  // const sortedRows = [...rows].sort((a, b) => {
-  //   return new Date(a.ins_paid_date) - new Date(b.ins_paid_date);
-  // });
+  const fromDate1 = formatDate(formData?.from_date);
+  const toDate1 = formatDate(formData?.to_date);
+
 
   let rowCounter = 0;
 
   const getSortDate = (row) => {
     // Normal payment date
-    if (row.ins_paid_date) {
-      return new Date(row.ins_paid_date).getTime();
+    if (row.transaction_date) {
+      return new Date(row.transaction_date).getTime();
     }
 
     // Partial payment date (take earliest if multiple)
     if (Array.isArray(row.partial_payment) && row.partial_payment.length > 0) {
       return Math.min(
         ...row.partial_payment
-          .filter((p) => p.ins_paid_date)
-          .map((p) => new Date(p.ins_paid_date).getTime()),
+          .filter((p) => p.transaction_date)
+          .map((p) => new Date(p.transaction_date).getTime()),
       );
     }
 
@@ -100,8 +85,8 @@ export const generateCollectionPaidTemplate = async (rows, formData) => {
         Array.isArray(row.partial_payment) && row.partial_payment.length > 0
           ? [...row.partial_payment].sort(
               (a, b) =>
-                new Date(a.ins_paid_date).getTime() -
-                new Date(b.ins_paid_date).getTime(),
+                new Date(a.transaction_date).getTime() -
+                new Date(b.transaction_date).getTime(),
             )
           : [null];
 
@@ -117,17 +102,19 @@ export const generateCollectionPaidTemplate = async (rows, formData) => {
           </td>
  
           <td class="left">
-            ${text(row.branch)}
+            ${text(row.branch || formData?.branch || "-")}
           </td>
  
           <td class="center">
             ${text(
-              formatDate(payment ? payment.ins_paid_date : row.ins_paid_date),
+              formatDate(
+                payment ? payment.transaction_date : row.transaction_date,
+              ),
             )}
           </td>
  
           <td class="center">
-            ${text(row.performed_date)}
+            ${formatDate(text(row.performance_date))}
           </td>
  
           <td class="left">
@@ -155,7 +142,7 @@ export const generateCollectionPaidTemplate = async (rows, formData) => {
               payment
                 ? Number(payment.amount_paid || 0) +
                     Number(payment.excess_amount || 0)
-                : Number(row.ins_due || 0) + Number(row.excess_amount || 0),
+                : Number(row.amount || 0) + Number(row.excess_amount || 0),
             )}
           </td>
  
@@ -226,16 +213,16 @@ export const generateCollectionPaidTemplate = async (rows, formData) => {
          
           <td class="center">
             ${
-              row.applicantDetial?.is_auction_winner === true
+              row.winner_status === true
                 ? "Prized"
-                : row.applicantDetial?.is_auction_winner === false
+                : row.winner_status === false
                   ? "Non Prized"
                   : "-"
             }
           </td>
  
           <td class="left">
-            ${text(row.applicantDetial?.employee_name)}
+            ${text(row.cashier_executive)}
           </td>
  
           <td class="left">
@@ -246,6 +233,18 @@ export const generateCollectionPaidTemplate = async (rows, formData) => {
       });
     })
     .join("");
+
+  const totalAmount = rows.reduce((sum, row) => {
+    if (Array.isArray(row.partial_payment) && row.partial_payment.length > 0) {
+      const partialSum = row.partial_payment.reduce(
+        (s, p) => s + Number(p.amount_paid || 0) + Number(p.excess_amount || 0),
+        0,
+      );
+      return sum + partialSum;
+    }
+    return sum + Number(row.amount || 0) + Number(row.excess_amount || 0);
+  }, 0);
+
 
   return `<!DOCTYPE html>
 <html>
@@ -364,12 +363,14 @@ export const generateCollectionPaidTemplate = async (rows, formData) => {
     padding: 10px 6px;
     font-size: 10.5px;
     font-weight: 700;
-    border-top: 1.5px solid #1a1a1a;
+    border-top: 2px solid #1a1a1a;
+    border-bottom: 2px solid #1a1a1a;
     color: #1a1a1a;
+    background: #f0f0f0;
   }
 
   tfoot .foot-label { text-align: right; }
-  tfoot .foot-amount { text-align: right; }
+  tfoot .foot-amount { text-align: right; font-size: 11px; }
 
   .footer-note {
     margin-top: 16px;
@@ -401,7 +402,7 @@ export const generateCollectionPaidTemplate = async (rows, formData) => {
     </div>
     <div class="header-right">
       <div class="report-title">Collection Paid List</div>
-      <div class="date-range"><b>From</b> ${text(formatDate(fromDate))} &nbsp;&nbsp; <b>To</b> ${text(formatDate(toDate))}</div>
+      <div class="date-range"><b>From</b> ${fromDate1} &nbsp;&nbsp; <b>To</b> ${toDate1}</div>
     </div>
   </div>
 
@@ -411,7 +412,7 @@ export const generateCollectionPaidTemplate = async (rows, formData) => {
         <th style="width:2.5%">S.No</th>
         <th style="width:6.5%">Receipt No</th>
         <th style="width:6%">Branch</th>
-        <th style="width:6.5%">Txn Date</th>
+        <th style="width:6.5%">Transaction Date</th>
         <th style="width:6.5%">Performed Date</th>
         <th style="width:7%">Chit ID</th>
         <th style="width:5%">Lot No</th>
@@ -429,14 +430,13 @@ export const generateCollectionPaidTemplate = async (rows, formData) => {
         <th style="width:9%">Comments</th>
       </tr>
     </thead>
-    <tbody>${tableRows}</tbody>
-    <tfoot>
-      <tr>
-        <td colspan="10" class="foot-label">Total</td>
-        <td class="foot-amount">${fmt(totalAmount)}</td>
-        <td colspan="8"></td>
-      </tr>
-    </tfoot>
+    <tbody>
+  ${tableRows}
+  <tr>
+    <td colspan="10" style="...background:#f0f0f0;">Total Amount</td>
+    <td style="...background:#f0f0f0;">${fmt(totalAmount)}</td>
+  </tr>
+</tbody>
   </table>
 
   <div class="footer-note">Generated on ${text(formatDate(new Date()))}</div>

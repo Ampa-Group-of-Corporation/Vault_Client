@@ -25,7 +25,8 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
     isSubInsNo,
   } = option;
 
-  const currentInsNo = sampleData?.ins_no || sampleData?.installment_range?.min;
+  const currentInsNo =
+    sampleData?.ins_no ?? sampleData?.installment_range?.min ?? "-";
   const isPartial =
     sampleData?.partial_payment?.reduce(
       (acc, item) => acc + Number(item.amount_paid),
@@ -39,15 +40,22 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
     currentInsNo > 1 &&
     (dueAmount < expectedAmount || sampleData?.installments?.[0]?.ins_dividend);
   const getInstallmentDisplay = () => {
-    if (sampleData?.is_bulk || is_bulk) {
-      const { min, max } = sampleData?.installment_range;
-      return min === max ? String(min) : `${min} - ${max}`;
+    if (sampleData?.is_bulk) {
+      const { min, max } = sampleData?.installment_range || {};
+      return min != null && max != null
+        ? min === max
+          ? String(min)
+          : `${min} - ${max}`
+        : "-";
     }
-
+    if (is_bulk) {
+      return String(bulk_ins_no);
+    }
     if (sampleData?.substitute_application && isOverdue) {
       return `1 - ${currentInsNo}`;
     }
-    return currentInsNo ?? "-";
+
+    return currentInsNo;
   };
 
   const installmentDisplay = getInstallmentDisplay();
@@ -155,7 +163,7 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
   ].includes(sampleData?.charge_type);
 
   const installmentAppFees =
-    installmentDisplay === 0
+    installmentDisplay === 0 || uploadSampleData?.ins_no == 0
       ? sampleData?.replacement_for_transfer
         ? "Transfer Fees"
         : "Application Fees"
@@ -163,7 +171,8 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
 
   const applicantFees =
     ["Transfer Fees", "Application Fees"].includes(sampleData?.charge_type) ||
-    installmentDisplay === 0;
+    installmentDisplay === 0 ||
+    uploadSampleData?.ins_no == 0;
 
   const isChargeType = ["Notice Charge", "Suit Charge"].includes(
     sampleData?.charge_type,
@@ -188,7 +197,10 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
   };
 
   let chargeData = {};
-  if (installmentDisplay === 0 && !sampleData?.replacement_for_transfer) {
+  if (
+    (installmentDisplay === 0 || uploadSampleData?.ins_no == 0) &&
+    !sampleData?.replacement_for_transfer
+  ) {
     chargeData = {
       basic_amt: Number(sampleData?.group_fee_amt || 0),
       cgst_amt: getHalfGST(
@@ -204,7 +216,10 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
         Number(sampleData?.group_fee_amt || 0) +
         Number(sampleData?.group_gst_amt || 0),
     };
-  } else if (installmentDisplay === 0 && sampleData?.replacement_for_transfer) {
+  } else if (
+    (installmentDisplay === 0 || uploadSampleData?.ins_no == 0) &&
+    sampleData?.replacement_for_transfer
+  ) {
     chargeData = {
       basic_amt: Number(sampleData?.transfer_fee_amt || 0),
       cgst_amt: getHalfGST(
@@ -236,7 +251,9 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
           igst_amt: Number(sampleData?.group_igst_amt || 0),
           total_amt:
             Number(sampleData?.group_fee_amt) +
-            Number(sampleData?.group_gst_amt),
+            (Number(sampleData?.group_gst_amt) > 0
+              ? Number(sampleData?.group_gst_amt)
+              : Number(sampleData?.group_igst_amt)),
         };
         break;
 
@@ -254,7 +271,9 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
           igst_amt: Number(sampleData?.transfer_igst_amt || 0),
           total_amt:
             Number(sampleData?.transfer_fee_amt || 0) +
-            Number(sampleData?.transfer_gst_amt || 0),
+            (Number(sampleData?.transfer_gst_amt) > 0
+              ? Number(sampleData?.transfer_gst_amt)
+              : Number(sampleData?.transfer_igst_amt || 0)),
         };
         break;
 
@@ -302,7 +321,9 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
           igst_amt: Number(sampleData?.incidental_charge_value?.igst_amt || 0),
           total_amt:
             Number(sampleData?.incidental_charge_value?.basic_amt || 0) +
-            Number(sampleData?.incidental_charge_value?.gst_amt),
+            (Number(sampleData?.incidental_charge_value?.gst_amt || 0) > 0
+              ? Number(sampleData?.incidental_charge_value?.gst_amt || 0)
+              : Number(sampleData?.incidental_charge_value?.igst_amt || 0)),
         };
         break;
 
@@ -324,7 +345,9 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
           ),
           total_amt:
             Number(sampleData?.property_advocate_charge_value?.basic_amt || 0) +
-            Number(sampleData?.property_advocate_charge_value?.gst_amt),
+            (Number(sampleData?.property_advocate_charge_value?.gst_amt) > 0
+              ? Number(sampleData?.property_advocate_charge_value?.gst_amt)
+              : Number(sampleData?.property_advocate_charge_value?.igst_amt)),
         };
         break;
 
@@ -378,7 +401,6 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
               : min != null && max != null
                 ? `${min} - ${max}`
                 : "-";
-
   const amount = safeNum(
     amount_type === "monthly_subscription"
       ? type === "installment"
@@ -486,7 +508,6 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
           return Number(sampleData?.charge_amount || sampleData?.ins_due || 0);
       }
     }
-
     return 0;
   })();
 
@@ -549,7 +570,6 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
       ? sampleData?.receipt_no?.at(-1)
       : sampleData?.receipt_no) ||
     "-";
-
   const placeholders = {
     "{{reciver_name}}":
       lastPayment?.cashier_executive ||
@@ -655,14 +675,14 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
       isPartialPayment?.payment_type?.["cheque-trans_no"] ||
       "-",
 
-    "{{deposit_bank}}":
+    "{{source_bank}}":
       (type === "partcial_installment"
-        ? lastPayment?.payment_type?.deposit_bank
+        ? lastPayment?.payment_type?.source_bank
         : type === "brs charge"
-          ? sampleData?.payment_details?.deposit_bank
-          : chargeAmt?.payment_type?.deposit_bank ||
-            sampleData?.payment_type?.deposit_bank) ||
-      isPartialPayment?.payment_type?.deposit_bank ||
+          ? sampleData?.payment_details?.source_bank
+          : chargeAmt?.payment_type?.source_bank ||
+            sampleData?.payment_type?.source_bank) ||
+      isPartialPayment?.payment_type?.source_bank ||
       "-",
 
     "{{currents_due}}": isNaN(currentDues) ? 0 : (currentDues ?? 0),
@@ -775,8 +795,8 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     .banner-left { width: 130px; }
 
     .receipt-badge {
-      background: #1a2e5a;
-      color: #ffffff;
+      border:1px solid #1a2e5a;
+      color: #1a2e5a;
       font-size: 17px;
       font-weight: 600;
       letter-spacing: 4px;
@@ -813,13 +833,11 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
       align-items: center;
       gap: 16px;
       padding: 10px 28px;
-      background: #ffffff;
     }
 
     .form-info-box {
       border: 1px solid #c8ccd8;
       border-radius: 6px;
-      background: #edf1f8;
       padding: 8px 14px;
       display: inline-flex;
       flex-direction: column;
@@ -873,7 +891,7 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
 
     .data-col-divider {
       width: 1.5px;
-      background: #d0d4e4;
+      border: 1px solid #d0d4e4
     }
 
     .data-row {
@@ -892,15 +910,15 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
       width:40px;
       height:40px;
       border-radius:10px;
-      background:#1a2e5a;
       display:flex;
       align-items:center;
       justify-content:center;
-      color:#fff;
+      color:#1a2e5a;
       font-size:16px;
+      border:1px solid #1a2e5a;
     }
     .data-icon i{
-        color:#fff;
+        color:#1a2e5a;
     }
 
     .data-key {
@@ -957,17 +975,19 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
       margin: 4px 24px 12px 24px;
       border-radius: 10px;
       overflow: hidden;
-      border: 1.5px solid #d0d4e4;
+      border: 1.5px solid #1a2e5a;
       height: 50px;
     }
 
     .amount-label {
-      background: #1a2e5a;
-      color: #ffffff;
+      color: #1a2e5a;
+      border-right: 1.5px solid #1a2e5a;
       font-size: 13px;
       font-weight: 600;
+      border-radius: 10px 0 0 10px;
       letter-spacing: 2px;
       padding: 0 20px;
+      margin-left:-5px;
       min-width: 175px;
       text-align: center;
       display: flex;
@@ -978,7 +998,6 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
 
     .amount-value {
       flex: 1;
-      background: #f7f8fc;
       font-size: 30px;
       font-weight: 600;
       color: #1a2e5a;
@@ -990,7 +1009,6 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     }
 
     .amount-thanks {
-      background: #f7f8fc;
       border-left: 1.5px solid #d0d4e4;
       padding: 14px 20px;
       display: flex;
@@ -1070,18 +1088,18 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     .note-item:last-child { margin-bottom: 0; }
 
     .note-num {
-      background: #1a2e5a;
-      color: #fff;
+      color: #1a2e5a;
       border-radius: 50%;
       width: 20px;
       height: 20px;
       display: flex;
       align-items: center;
       justify-content: center;
+      border:1px solid #1a2e5a;
       font-size: 11px;
       font-weight: 700;
       flex-shrink: 0;
-      margin-top: 1px;
+      margin-top: 2px;
     }
 
     .note-text {
@@ -1248,8 +1266,8 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     </div>
     <div class="data-row">
       <div class="data-icon"><i class="fa-regular fa-credit-card"></i></div>
-      <span class="data-key">Bank Name</span>
-      <span class="data-val">{{deposit_bank}}</span>
+      <span class="data-key">Source Bank</span>
+      <span class="data-val">{{source_bank}}</span>
     </div>
     <div class="data-row">
       <div class="data-icon"><i class="fa-regular fa-user"></i></div>
@@ -1327,7 +1345,9 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
       `
     }
     ${
-      isChargeTypeView || installmentDisplay === 0
+      isChargeTypeView ||
+      installmentDisplay === 0 ||
+      uploadSampleData?.ins_no == 0
         ? `
     <div class="data-row">
       <div class="data-icon"><i class="fa-regular fa-credit-card"></i></div>

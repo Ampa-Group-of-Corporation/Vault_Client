@@ -41,6 +41,8 @@ import TextAreaComponent from "./TextAreaComponent.jsx";
 import UserListForm from "./modelComponent/UserListForm.jsx";
 import ForemanProfitForm from "./modelComponent/ForemanProfitForm.js";
 import DividendProvided from "./modelComponent/DividendProvided.jsx";
+import DividendRevokedForm from "./modelComponent/DividendRevokedForm.jsx";
+import { useDividendRevokedForm } from "../hooks/modelForms/useDividendRevokedForm.js";
 
 const ModalComponent = ({
   open,
@@ -79,6 +81,7 @@ const ModalComponent = ({
   const cookies = new Cookies();
   const role = cookies.get("emp_role");
   const employee = cookies.get("emp_name");
+  const employee_id = cookies.get("emp_id");
   const [currentPageIndex, setCurrentPageIndex] = useState(0);
   const dashboardForm = useGroupForm({ onClose, role, selectedData });
   const bankForm = useBankForm({ onClose, dropDownData, role });
@@ -107,6 +110,11 @@ const ModalComponent = ({
     onSubmit,
     dropDownData,
   });
+   const revokedDividendForm = useDividendRevokedForm({
+    onClose,
+    selectedData,
+    dropDownData,
+  });
   const chargeForm = useChargeForm({
     onClose,
     role,
@@ -133,6 +141,8 @@ const ModalComponent = ({
     onClose,
     selectedData,
     role,
+    employee,
+    employee_id,
     onPrint,
     onPreview,
     applications,
@@ -142,6 +152,8 @@ const ModalComponent = ({
     onClose,
     selectedData,
     role,
+    employee,
+    employee_id,
     onPrint,
     onPreview,
     rocNum,
@@ -263,7 +275,7 @@ const ModalComponent = ({
         update={update}
         penalty={suitRemovalForm.penaltyDetails}
         updatePenalty={suitRemovalForm.updatePenaltyCharges}
-        onChangePenalty = {suitRemovalForm.handleUpdateChanges}
+        onChangePenalty={suitRemovalForm.handleUpdateChanges}
       />
     );
   } else if (selectedProp === "DividendCreation") {
@@ -278,6 +290,20 @@ const ModalComponent = ({
         role={role}
         customHeight={customHeight}
         selectedData={selectedData}
+      />
+    );
+  } else if (selectedProp === "RevokedDividendCreation") {
+    content = (
+      <DividendRevokedForm
+        values={revokedDividendForm.revokedQuery}
+        onChange={revokedDividendForm.handleRevokedDividendChange}
+        onSubmit={revokedDividendForm.handleRevokedDividend}
+        onCancel={revokedDividendForm.handleResetRevokedDivident}
+        errors={revokedDividendForm.errorValidation}
+        role={role}
+        customHeight={customHeight}
+        selectedData={selectedData}
+        dropDownData={dropDownData}
       />
     );
   } else if (selectedProp === "auction_winner_details") {

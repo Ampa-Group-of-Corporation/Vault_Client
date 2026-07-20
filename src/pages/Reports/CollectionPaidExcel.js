@@ -114,7 +114,7 @@ const fetchLogoBuffer = async (src) => {
 // ─────────────────────────────────────────────────────────────────────────────
 // MAIN EXPORT
 // ─────────────────────────────────────────────────────────────────────────────
-export const generateCollectionPaidExcel = async (rows, formData) => {
+export const generateCollectionPaidExcel = async (rows, formData) => {  
   if (!Array.isArray(rows)) {
     return { success: false, error: "No data returned to export" };
   }
@@ -126,18 +126,18 @@ export const generateCollectionPaidExcel = async (rows, formData) => {
   }
 
   // ── sort rows the same way as the PDF template ────────────────────────────
- const getSortDate = (row) => {
+  const getSortDate = (row) => {
     // Normal payment date
-    if (row.ins_paid_date) {
-      return new Date(row.ins_paid_date).getTime();
+    if (row.transaction_date) {
+      return new Date(row.transaction_date).getTime();
     }
 
     // Partial payment date (take earliest if multiple)
     if (Array.isArray(row.partial_payment) && row.partial_payment.length > 0) {
       return Math.min(
         ...row.partial_payment
-          .filter((p) => p.ins_paid_date)
-          .map((p) => new Date(p.ins_paid_date).getTime()),
+          .filter((p) => p.transaction_date)
+          .map((p) => new Date(p.transaction_date).getTime()),
       );
     }
 
@@ -150,30 +150,32 @@ export const generateCollectionPaidExcel = async (rows, formData) => {
   const dataRows = [];
   sortedRows.forEach((row, i) => {
     const paymentRows =
-        Array.isArray(row.partial_payment) && row.partial_payment.length > 0
-          ? [...row.partial_payment].sort(
-              (a, b) =>
-                new Date(a.ins_paid_date).getTime() -
-                new Date(b.ins_paid_date).getTime(),
-            )
-          : [null];
+      Array.isArray(row.partial_payment) && row.partial_payment.length > 0
+        ? [...row.partial_payment].sort(
+            (a, b) =>
+              new Date(a.transaction_date).getTime() -
+              new Date(b.transaction_date).getTime(),
+          )
+        : [null];
 
     paymentRows.forEach((payment) => {
       const isPartial = !!payment;
       const amount = isPartial
         ? Number(payment.amount_paid || 0) + Number(payment.excess_amount || 0)
-        : Number(row.ins_due || 0) + Number(row.excess_amount || 0);
+        : Number(row.amount || 0) + Number(row.excess_amount || 0);
 
       dataRows.push({
         sno: i + 1,
         receipt_no: normalizeReceiptNo(
           isPartial ? payment.receipt_no : row.receipt_no,
         ),
-        branch: row.branch,
+        branch: formData?.branch || row.branch || "-",
         txn_date: formatDate(
-          isPartial ? payment.ins_paid_date : row.ins_paid_date,
+          isPartial ? payment.transaction_date : row.transaction_date,
         ),
-        performed_date: row.performed_date || "-",
+        performed_date: row.performance_date
+          ? formatDate(row.performance_date)
+          : "-",
         chit_id: row.chit_id,
         lot_no: row.lot_no,
         full_name: row.full_name,
@@ -182,7 +184,7 @@ export const generateCollectionPaidExcel = async (rows, formData) => {
           isPartial ? payment.amount_type : row.amount_type,
         ),
         amount: amount,
-        ins_status: formatText(row.ins_approval_status),
+        ins_status: formatText(row.ins_status),
         cheque_no: isPartial
           ? payment.mode_of_payment === "Cheque" ||
             payment.mode_of_payment === "NEFT"
@@ -222,12 +224,12 @@ export const generateCollectionPaidExcel = async (rows, formData) => {
               ? row.payment_type?.deposit_bank || "-"
               : "-",
         winner_status:
-          row.applicantDetial?.is_auction_winner === true
+          row.winner_status === true
             ? "Prized"
-            : row.applicantDetial?.is_auction_winner === false
+            : row.winner_status === false
               ? "Non Prized"
               : "-",
-        created_by: row.applicantDetial?.employee_name || "-",
+        created_by: row.cashier_executive || "-",
         comments: isPartial
           ? payment.cashier_comment || "-"
           : row.cashier_comment || "-",
@@ -463,6 +465,7 @@ export const generateCollectionPaidExcel = async (rows, formData) => {
       data: {
         blob,
         filename,
+        type: "xlsx",
       },
     };
   } catch (err) {

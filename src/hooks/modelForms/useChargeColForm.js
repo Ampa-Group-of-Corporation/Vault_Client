@@ -13,6 +13,8 @@ export function useChargeColForm({
   onClose,
   selectedData,
   role,
+  employee,
+  employee_id,
   onPrint,
   rocNum,
 }) {
@@ -33,7 +35,7 @@ export function useChargeColForm({
       "cheque-trans_date": "",
     },
     cashier_comment: "",
-    cashier_executive: role,
+    cashier_executive: employee,
     charge_amount: "",
   };
   const [collectionValues, setCollectionValues] = useState(
@@ -132,7 +134,9 @@ export function useChargeColForm({
           ? suitTotal || 0
           : normalTotal || 0,
       mode_of_payment: collectionValues?.mode_of_payment,
-      charge_paid_date: moment(collectionValues?.charge_paid_date).format("DD-MM-YYYY"),
+      charge_paid_date: moment(collectionValues?.charge_paid_date).format(
+        "YYYY-MM-DD",
+      ),
       ...(["NEFT", "Client Transfer", "Cheque"].includes(
         collectionValues?.mode_of_payment,
       ) && {
@@ -140,15 +144,18 @@ export function useChargeColForm({
           deposit_bank: collectionValues.payment_type.deposit_bank,
           "cheque-trans_no": collectionValues.payment_type["cheque-trans_no"],
           "cheque-trans_date":
-            // collectionValues.payment_type["cheque-trans_date"],
-            moment(collectionValues.payment_type["cheque-trans_date"]).format("DD-MM-YYYY"),
+            // collectionValues.payment_type["cheque-trans_date"],c
+            moment(collectionValues.payment_type["cheque-trans_date"]).format(
+              "YYYY-MM-DD",
+            ),
           ...(collectionValues.mode_of_payment === "Cheque" && {
             source_bank: collectionValues.payment_type.source_bank,
           }),
           cheque_status: "realized",
         },
       }),
-      cashier_executive: role,
+      cashier_executive: employee,
+      cashier_executive_id: employee_id,
       cashier_comment: collectionValues.cashier_comment,
     };
 
