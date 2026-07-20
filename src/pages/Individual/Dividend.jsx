@@ -29,6 +29,7 @@ const IndividualDividend = () => {
     getResourceCode(state, "getDividendById"),
   );
   const [dividentData, setDividentData] = useState([]);
+  const [selectedRowData, setSelectedRowData] = useState({});
   const getGroups = useSelector((state) => getResourceCode(state, "getGroups"));
   const gridRef = React.useRef();
   const navigate = useNavigate();
@@ -127,8 +128,9 @@ const IndividualDividend = () => {
     setDividentData([]);
   };
 
-  const handleModalOpen = () => {
+  const handleModalOpen = (e) => {
     setModelCreation(true);
+    setSelectedRowData(e);
   };
 
   const handleonCloseModal = () => {
@@ -188,18 +190,20 @@ const IndividualDividend = () => {
               heading={heading}
               rows={dividentData}
               loading={loadingRedux}
-              // selectedData={(e) => handleModalOpen(e)}
-              // openModal
+              selectedData={(e) => handleModalOpen(e)}
+              openModal
             />
           </Box>
           <ModalComponent
-            title={"Dividend Creation"}
+            title={"Revoked Dividend Creation"}
             key={modelCreation ? "open" : "closed"}
             open={modelCreation}
             onClose={handleonCloseModal}
-            selectedProp="DividendCreation"
+            selectedProp={"RevokedDividendCreation"}
             width={"600px"}
             height={"370px"}
+            selectedData={selectedRowData}
+            dropDownData={filteredData}
           />
         </Box>
       </Card>

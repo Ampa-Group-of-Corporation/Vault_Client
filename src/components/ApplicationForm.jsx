@@ -239,6 +239,7 @@ const ApplicationForm = ({
     getResourceCode(state, "getChargeDetailsById"),
   );
   const { pathname } = useLocation();
+  const isoDate = new Date().toISOString();
   const currentIndex = data.findIndex((item) => item.name === selected);
 
   const getAllChits = useSelector((state) =>
@@ -451,7 +452,7 @@ const ApplicationForm = ({
     ins_no: selectBulk
       ? editApplication?.map((item) => item?.ins_no)
       : editApplication?.ins_no,
-    ins_paid_date: "",
+    ins_paid_date: isoDate,
     amount_type: Number(ins_number) === 0 ? "charges" : "monthly_subscription",
     charge_type: "",
     mode_of_payment: "",
@@ -2933,17 +2934,6 @@ const ApplicationForm = ({
       ...(["NEFT", "Client Transfer", "Cheque"].includes(
         collectionDetails.mode_of_payment,
       ) && {
-        // payment_type: {
-        //   deposit_bank: collectionDetails.payment_type.deposit_bank,
-        //   "cheque-trans_no": collectionDetails.payment_type["cheque-trans_no"],
-        //   "cheque-trans_date": formatPaidDate(
-        //     collectionDetails.payment_type["cheque-trans_date"],
-        //   ),
-        // ...(collectionDetails.mode_of_payment === "Cheque" && {
-        //   source_bank: collectionDetails.payment_type.source_bank,
-        // }),
-        //   cheque_status: collectionDetails.payment_type.cheque_status,
-        // },
         payment_type: JSON.stringify({
           deposit_bank: collectionDetails.payment_type.deposit_bank,
           "cheque-trans_no": collectionDetails.payment_type["cheque-trans_no"],
@@ -6634,6 +6624,10 @@ const ApplicationForm = ({
 
   const ref = useRef({ ...taxData });
 
+  const pricedMemberLocate = getAllApplications?.find(
+    (app) => app.applicant_id === isWinner?.[0]?.applicant_id,
+  )?.is_igst;
+
   const handleCloseTaxDetails = () => {
     setTaxData({ ...ref.current });
     setIsAddTaxDetailsOpen(false);
@@ -7505,7 +7499,8 @@ const ApplicationForm = ({
                         )}
                       />
                     </Grid>
-                    {selectedData?.[1]?.auction_status === "Delayed Auction" && (
+                    {selectedData?.[1]?.auction_status ===
+                      "Delayed Auction" && (
                       <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                         <DateComponent
                           label={"Delayed Auction Date"}
@@ -7521,7 +7516,8 @@ const ApplicationForm = ({
                       </Grid>
                     )}
                     <>
-                      {selectedData?.[1]?.auction_status === "Delayed Auction" &&
+                      {selectedData?.[1]?.auction_status ===
+                        "Delayed Auction" &&
                         selectedData?.[1]?.delayed_auction_date === null && (
                           <Grid container py={2}>
                             <Grid
@@ -9206,7 +9202,7 @@ const ApplicationForm = ({
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
                       isLabel
-                      label={"GST(-)"}
+                      label={pricedMemberLocate ? "IGST(-)" : "GST(-)"}
                       value={Helpers.priceFormate(
                         (isWinner[0]?.company_commission * 18) / 100,
                       )}
@@ -10178,7 +10174,7 @@ const ApplicationForm = ({
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
                     <InputComponent
                       isLabel
-                      label={"GST(-)"}
+                      label={pricedMemberLocate ? "IGST(-)" : "GST(-)"}
                       value={Helpers.priceFormate(
                         (Number(isWinner?.[0]?.company_commission) * 18) / 100,
                       )}

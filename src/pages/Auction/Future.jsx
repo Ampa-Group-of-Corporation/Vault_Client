@@ -1091,7 +1091,6 @@ const Future = () => {
             ? "upwards"
             : "normal",
     };
-
     try {
       const response = await instance.post("createAuctionWinner", payload);
       const responseData = await response.config.data;
@@ -1105,7 +1104,6 @@ const Future = () => {
             toast.success(`${e?.full_name} winner details updated!`);
           }
         });
-
         const winnerDetails = await getAuctionWinnersDetail();
         const winner_id = winnerDetails?.find(
           (r) => r.applicant_id === activeWinner?.applicant_id,
@@ -1143,6 +1141,10 @@ const Future = () => {
               setTimeout(() => {
                 setOpenSpinnerModal(false);
               }, 500);
+              localStorage.removeItem("spin_completed");
+              localStorage.removeItem("spin_winner_idx");
+              localStorage.removeItem("spin_winner_ss");
+              localStorage.removeItem("spin_winner_data");
             }
           }
         } else {
@@ -1889,17 +1891,19 @@ const Future = () => {
       return;
     }
     setLoading(true);
-    const payload = [{
-      applicant_id: selectedData.applicant_id,
-      chit_id: selectedData.chit_id,
-      auction_no: selectedData.auction_no,
-      full_name: selectedData.full_name,
-      lot_no: selectedData.lot_no,
-      chit_amount:Number(selectedData.amount),
-      bid_amount: selectedData.bid_amount || 0,
-      comment: "Tender rejected",
-      reject_reason: reason,
-    }];
+    const payload = [
+      {
+        applicant_id: selectedData.applicant_id,
+        chit_id: selectedData.chit_id,
+        auction_no: selectedData.auction_no,
+        full_name: selectedData.full_name,
+        lot_no: selectedData.lot_no,
+        chit_amount: Number(selectedData.amount),
+        bid_amount: selectedData.bid_amount || 0,
+        comment: "Tender rejected",
+        reject_reason: reason,
+      },
+    ];
     try {
       const response = await instance.post(
         `rejectAuctionParticipant?auction_no=${selectedData?.auction_no}&chit_id=${selectedData?.chit_id}`,
@@ -1911,7 +1915,7 @@ const Future = () => {
         getSelectedAuctionValidation(todayParticipantPayload);
         toast.success("Special Member Rejected  successfully");
         setIsRejectDialogOpen(false);
-        getrejectedParticipants()
+        getrejectedParticipants();
       }
     } catch (error) {
       console.log("error while rejected member", error);

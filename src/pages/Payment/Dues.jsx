@@ -182,7 +182,7 @@ export default function Dues() {
     (winnerList || []).map((w) => [String(w.applicant_id), w]),
   );
 
-  const isWinner = (application || []).filter((e) => {
+  const isWinner = (application || [])?.filter((e) => {
     const status = paymentMap[String(e.applicant_id)]?.payment_status;
 
     return (

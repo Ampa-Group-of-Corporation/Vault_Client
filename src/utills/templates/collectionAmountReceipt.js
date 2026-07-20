@@ -48,8 +48,8 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
           : `${min} - ${max}`
         : "-";
     }
-    if (is_bulk){
-      return String(bulk_ins_no)
+    if (is_bulk) {
+      return String(bulk_ins_no);
     }
     if (sampleData?.substitute_application && isOverdue) {
       return `1 - ${currentInsNo}`;
@@ -384,7 +384,7 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
           : safeNum(chargeAmt?.total_amt);
 
   const { min, max } = sampleData?.installment_range || {};
-  const bulkInsNum = min === max ? min : `${min} - ${max}`;  
+  const bulkInsNum = min === max ? min : `${min} - ${max}`;
 
   const insNo = isSubstitute
     ? isSubInsNo
@@ -644,7 +644,7 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
       amount_type === "charges" &&
       (type === "upload_installment" || (min === 0 && max === 0))
         ? 0
-        : (installmentDisplay || "-"),
+        : installmentDisplay || "-",
 
     "{{amount_in_words}}": amountInWords,
 
@@ -675,14 +675,14 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
       isPartialPayment?.payment_type?.["cheque-trans_no"] ||
       "-",
 
-    "{{deposit_bank}}":
+    "{{source_bank}}":
       (type === "partcial_installment"
-        ? lastPayment?.payment_type?.deposit_bank
+        ? lastPayment?.payment_type?.source_bank
         : type === "brs charge"
-          ? sampleData?.payment_details?.deposit_bank
-          : chargeAmt?.payment_type?.deposit_bank ||
-            sampleData?.payment_type?.deposit_bank) ||
-      isPartialPayment?.payment_type?.deposit_bank ||
+          ? sampleData?.payment_details?.source_bank
+          : chargeAmt?.payment_type?.source_bank ||
+            sampleData?.payment_type?.source_bank) ||
+      isPartialPayment?.payment_type?.source_bank ||
       "-",
 
     "{{currents_due}}": isNaN(currentDues) ? 0 : (currentDues ?? 0),
@@ -795,8 +795,8 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     .banner-left { width: 130px; }
 
     .receipt-badge {
-      background: #1a2e5a;
-      color: #ffffff;
+      border:1px solid #1a2e5a;
+      color: #1a2e5a;
       font-size: 17px;
       font-weight: 600;
       letter-spacing: 4px;
@@ -833,13 +833,11 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
       align-items: center;
       gap: 16px;
       padding: 10px 28px;
-      background: #ffffff;
     }
 
     .form-info-box {
       border: 1px solid #c8ccd8;
       border-radius: 6px;
-      background: #edf1f8;
       padding: 8px 14px;
       display: inline-flex;
       flex-direction: column;
@@ -893,7 +891,7 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
 
     .data-col-divider {
       width: 1.5px;
-      background: #d0d4e4;
+      border: 1px solid #d0d4e4
     }
 
     .data-row {
@@ -912,15 +910,15 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
       width:40px;
       height:40px;
       border-radius:10px;
-      background:#1a2e5a;
       display:flex;
       align-items:center;
       justify-content:center;
-      color:#fff;
+      color:#1a2e5a;
       font-size:16px;
+      border:1px solid #1a2e5a;
     }
     .data-icon i{
-        color:#fff;
+        color:#1a2e5a;
     }
 
     .data-key {
@@ -977,17 +975,19 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
       margin: 4px 24px 12px 24px;
       border-radius: 10px;
       overflow: hidden;
-      border: 1.5px solid #d0d4e4;
+      border: 1.5px solid #1a2e5a;
       height: 50px;
     }
 
     .amount-label {
-      background: #1a2e5a;
-      color: #ffffff;
+      color: #1a2e5a;
+      border-right: 1.5px solid #1a2e5a;
       font-size: 13px;
       font-weight: 600;
+      border-radius: 10px 0 0 10px;
       letter-spacing: 2px;
       padding: 0 20px;
+      margin-left:-5px;
       min-width: 175px;
       text-align: center;
       display: flex;
@@ -998,7 +998,6 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
 
     .amount-value {
       flex: 1;
-      background: #f7f8fc;
       font-size: 30px;
       font-weight: 600;
       color: #1a2e5a;
@@ -1010,7 +1009,6 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     }
 
     .amount-thanks {
-      background: #f7f8fc;
       border-left: 1.5px solid #d0d4e4;
       padding: 14px 20px;
       display: flex;
@@ -1090,18 +1088,18 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     .note-item:last-child { margin-bottom: 0; }
 
     .note-num {
-      background: #1a2e5a;
-      color: #fff;
+      color: #1a2e5a;
       border-radius: 50%;
       width: 20px;
       height: 20px;
       display: flex;
       align-items: center;
       justify-content: center;
+      border:1px solid #1a2e5a;
       font-size: 11px;
       font-weight: 700;
       flex-shrink: 0;
-      margin-top: 1px;
+      margin-top: 2px;
     }
 
     .note-text {
@@ -1268,8 +1266,8 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     </div>
     <div class="data-row">
       <div class="data-icon"><i class="fa-regular fa-credit-card"></i></div>
-      <span class="data-key">Bank Name</span>
-      <span class="data-val">{{deposit_bank}}</span>
+      <span class="data-key">Source Bank</span>
+      <span class="data-val">{{source_bank}}</span>
     </div>
     <div class="data-row">
       <div class="data-icon"><i class="fa-regular fa-user"></i></div>

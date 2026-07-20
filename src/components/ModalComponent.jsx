@@ -41,6 +41,8 @@ import TextAreaComponent from "./TextAreaComponent.jsx";
 import UserListForm from "./modelComponent/UserListForm.jsx";
 import ForemanProfitForm from "./modelComponent/ForemanProfitForm.js";
 import DividendProvided from "./modelComponent/DividendProvided.jsx";
+import DividendRevokedForm from "./modelComponent/DividendRevokedForm.jsx";
+import { useDividendRevokedForm } from "../hooks/modelForms/useDividendRevokedForm.js";
 
 const ModalComponent = ({
   open,
@@ -106,6 +108,11 @@ const ModalComponent = ({
     selectedData,
     applications,
     onSubmit,
+    dropDownData,
+  });
+   const revokedDividendForm = useDividendRevokedForm({
+    onClose,
+    selectedData,
     dropDownData,
   });
   const chargeForm = useChargeForm({
@@ -283,6 +290,20 @@ const ModalComponent = ({
         role={role}
         customHeight={customHeight}
         selectedData={selectedData}
+      />
+    );
+  } else if (selectedProp === "RevokedDividendCreation") {
+    content = (
+      <DividendRevokedForm
+        values={revokedDividendForm.revokedQuery}
+        onChange={revokedDividendForm.handleRevokedDividendChange}
+        onSubmit={revokedDividendForm.handleRevokedDividend}
+        onCancel={revokedDividendForm.handleResetRevokedDivident}
+        errors={revokedDividendForm.errorValidation}
+        role={role}
+        customHeight={customHeight}
+        selectedData={selectedData}
+        dropDownData={dropDownData}
       />
     );
   } else if (selectedProp === "auction_winner_details") {

@@ -257,10 +257,27 @@ const Application = () => {
   }, [dispatch, applications]);
 
   useEffect(() => {
+    if (!applications) {
+      dispatch(
+        fetchDynamicResource({
+          resourceType: "getAllApplications",
+        }),
+      );
+    }
+  }, [dispatch, applications]);
+  
+
+  useEffect(() => {
     if (!getGroup) {
       dispatch(fetchDynamicResource({ resourceType: "getGroups" }));
     }
   }, [dispatch, getGroup]);
+
+  useEffect(() => {
+    if (!getMainApplication) {
+      dispatch(fetchDynamicResource({ resourceType: "getMainApplication" }));
+    }
+  }, [dispatch, getMainApplication]);
 
   useEffect(() => {
     if (!getAllBranch) {
