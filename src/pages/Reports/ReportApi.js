@@ -35,6 +35,7 @@ import generateCollectionPaidTemplate from "./CollectionPaid.js";
 import { generateCollectionPaidExcel } from "./CollectionPaidExcel.js";
 import { generateCollectionDueExcel } from "./CollectionDueExcel.js";
 import Cookies from "universal-cookie";
+import moment from "moment";
 
 const cookies = new Cookies();
 
@@ -515,13 +516,13 @@ class ReportAPI {
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
       const branch =
         HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
-          ? ""
+          ? "All"
           : loggedInBranch;
       const params = new URLSearchParams({
         chit_id: formData.chit_id || "",
-        branch: branch,
-        from_date: formData.from_date,
-        to_date: formData.to_date,
+        branch: formData?.branch ?? branch,
+        from_date: moment(formData.from_date).format("YYYY-MM-DD"),
+        to_date:  moment(formData.to_date).format("YYYY-MM-DD"),
       });
 
       const apiUrl = `${baseUrl}/arrearsMembersReport?${params.toString()}`;
@@ -2448,8 +2449,8 @@ class ReportAPI {
         branch: branch,
         chit_id: formData.chit_id,
         lot_no: lotNoOnly,
-        from_date: formatDate(formData.from_date),
-        to_date: formatDate(formData.to_date),
+        from_date: moment(formData.from_date).format("YYYY-MM-DD"),
+        to_date: moment(formData.to_date).format("YYYY-MM-DD"),
       });
 
       const url = `${baseUrl}/collectionDueReport?${params.toString()}`;

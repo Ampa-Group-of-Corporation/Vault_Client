@@ -519,32 +519,6 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
         ? Helpers.numberToWords(subAmountPaid)
         : "Zero";
 
-  //   const amountInWords = (() => {
-  //   // ✅ Collect + Application Fees
-  //   if (
-  //     collect &&
-  //     uploadSampleData?.charge_type === "Application Fees"
-  //   ) {
-  //     return Helpers.numberToWords(
-  //       Number(uploadSampleData?.ins_due || 0)
-  //     );
-  //   }
-
-  //   if (isChargeTypeView) {
-  //     return Helpers.numberToWords(Number(chargeData?.total_amt || 0));
-  //   }
-
-  //   if (isChargeType) {
-  //     return Helpers.numberToWords(Number(charges || 0));
-  //   }
-
-  //   if (subAmountPaid > 0) {
-  //     return Helpers.numberToWords(Number(subAmountPaid));
-  //   }
-
-  //   return "Zero";
-  // })();
-
   const isPartialPaymentData = sampleData?.partial_payment?.length > 0;
 
   const formatDate = (dateStr) => {
@@ -705,31 +679,30 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
 
     body {
       font-family: 'Segoe UI', Arial, sans-serif;
-      width: 1300px;
-      padding: 16px;
+      width: 900px;
+      padding: 6px;
     }
 
     .receipt-wrapper {
-      border: 1.5px solid #c8ccd8;
-      border-radius: 14px;
+      border: 1.25px solid #c8ccd8;
+      border-radius: 8px;
       overflow: hidden;
       background: #ffffff;
-      box-shadow: 0 4px 20px rgba(26,46,90,0.12);
+      box-shadow: 0 2px 10px rgba(26,46,90,0.10);
     }
 
     .header {
-      padding: 18px 28px 14px 28px;
+      padding: 8px 14px;
       display: flex;
       align-items: center;
-      gap: 18px;
+      justify-content: space-between;
+      gap: 10px;
       background: #ffffff;
     }
 
     .logo-wrap {
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 5px;
       flex-shrink: 0;
     }
 
@@ -737,169 +710,164 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #fff;
-      position: relative;
-      left: 1rem;
-      top: -0.5rem;
+      position:relative;
+      left:8rem
     }
 
     .logo-circle img {
-      width: 100px;
-      height: 90px;
+      width: 60px;
+      height: 56px;
       object-fit: contain;
       color: #1a2e5a;
-      margin-top: 18px;
     }
 
     .header-info {
       flex: 1;
       text-align: center;
-      position: relative;
-      right: 4rem;
+      min-width: 0;
+      position:relative;
+      left:3rem
     }
 
     .header-info h1 {
-      font-size: 21px;
-      font-weight: 600;
+      font-size: 16px;
+      font-weight: 700;
       color: #1a2e5a;
-      letter-spacing: 0.2px;
-      line-height: 1.2;
+      letter-spacing: 0.1px;
+      line-height: 1.15;
     }
 
     .header-info .address {
       display: flex;
       justify-content: center;
-      margin-top: 7px;
-      font-size: 12.5px;
+      margin-top: 3px;
+      font-size: 12px;
       color: #1a2e5a;
-      margin-top: 5px;
       font-weight: 500;
     }
 
     .header-divider {
-      font-size: 13px;
-      color: #1a2e5a;
-      letter-spacing: 5px;
-      margin-top: 7px;
-    }
-
-    .receipt-banner {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #ffffff;
-      margin-top: -35px;
-      margin-left: 4rem;
+      justify-content: center;
+      color: #1a2e5a;
+      margin-top: 3px;
     }
 
-    .banner-left { width: 130px; }
+    .header-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+      flex-shrink: 0;
+    }
 
     .receipt-badge {
       border:1px solid #1a2e5a;
       color: #1a2e5a;
-      font-size: 17px;
-      font-weight: 600;
-      letter-spacing: 4px;
-      padding: 6px 8px 10px 15px;
-      border-radius: 30px;
-      margin-left: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      padding: 3px 10px;
+      border-radius: 16px;
+      text-align: center;
     }
 
     .receipt-no-box {
       display: flex;
-      align-items: center;
-      position:relative;
-      left: -5rem;
+      align-items: baseline;
+      gap: 3px;
     }
 
     .receipt-no-box .label {
-      font-size: 13px;
-      font-weight: 700;
+      font-size: 11px;
+      font-weight: 500;
       color: #1a2e5a;
       text-transform: uppercase;
-      letter-spacing: 1px;
-      margin-top: 3px;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
     }
 
     .receipt-no-box .number {
-      font-size: 16px;
-      font-weight: 600;
+      font-size: 12px;
+      font-weight: 700;
       color: #1a2e5a;
-      margin-left: 2px;
     }
 
     .form-info {
       display: flex;
       align-items: center;
-      gap: 16px;
-      padding: 10px 28px;
+      gap: 10px;
+      padding: 6px 12px;
     }
 
     .form-info-box {
       border: 1px solid #c8ccd8;
-      border-radius: 6px;
-      padding: 8px 14px;
-      display: inline-flex;
+      border-radius: 4px;
+      padding: 3px 10px;
+      display: flex;
+      flex: 1;
       flex-direction: column;
-      gap: 5px;
-      width: 320px;
+      gap: 2px;
+      width: 250px;
     }
 
     .form-info-row {
       display: flex;
-      gap: 8px;
+      gap: 5px;
       align-items: center;
       white-space: nowrap;
     }
 
     .form-info-row .key {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       color: #1a2e5a;
-      min-width: 72px;
+      min-width: 46px;
     }
 
     .form-info-row .val {
-      font-size: 10.5px;
+      font-size: 11px;
       color: #1a2e5a;
       font-weight: 500;
     }
 
     .legal-text {
-      padding: 6px 6px;
-      font-size: 12px;
+      padding: 3px 12px;
+      font-size: 11px;
       color: #000;
-      line-height: 1.3;
+      line-height: 1.15;
       text-align: center;
       background: #fff;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.2px;
     }
 
     .data-section {
       display: flex;
-      margin: 16px 24px 0 24px;
-      border: 1.5px solid #d0d4e4;
-      border-radius: 10px;
+      margin: 6px 12px 0 12px;
+      border: 1.25px solid #d0d4e4;
+      border-radius: 6px;
       overflow: hidden;
       background: #fff;
     }
 
     .data-col {
       flex: 1;
-      padding: 2px 0;
+      padding: 0;
+      min-width: 0;
     }
 
     .data-col-divider {
-      width: 1.5px;
+      width: 1px;
       border: 1px solid #d0d4e4
     }
 
     .data-row {
       display: flex;
       align-items: center;
-      padding: 9px 16px;
+      padding: 4px 12px;
       border-bottom: 1px solid #eef0f8;
-      gap: 10px;
+      gap: 18px;
+      min-height: 15px;
     }
 
     .data-row:last-child {
@@ -907,15 +875,16 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     }
 
     .data-icon{
-      width:40px;
-      height:40px;
-      border-radius:10px;
+      width:24px;
+      height:24px;
+      border-radius:4px;
       display:flex;
       align-items:center;
       justify-content:center;
       color:#1a2e5a;
-      font-size:16px;
+      font-size:12px;
       border:1px solid #1a2e5a;
+      flex-shrink: 0;
     }
     .data-icon i{
         color:#1a2e5a;
@@ -925,7 +894,7 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
       font-size: 12px;
       font-weight: 700;
       color: #1a2e5a;
-      min-width: 150px;
+      min-width: 110px;
       flex-shrink: 0;
     }
 
@@ -938,57 +907,56 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
 
     .cheque-note {
       text-align: center;
-      padding: 5px 5px;
+      padding: 4px 4px;
     }
 
     .cheque-note-inner {
       border: 1px solid #c8ccd8;
-      border-radius: 15px;
-      padding: 2px 12px 2px 12px;
+      border-radius: 10px;
+      padding: 3px 9px 3px 9px;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      font-size: 12px;
+      gap: 4px;
+      font-size: 9px;
       color: #444;
       font-weight: 600;
     }
     .cheque-note-icon {
       background: #ffff;
-      width: 30px;
-      height: 30px;
+      width: 14px;
+      height: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
       border-radius: 50%;
       flex-shrink: 0;
-      margin-top: 4px;
     }
     .cheque-note-text {
       color: #1a2e5a;
-      font-size: 12px;
-      margin-left: -8px;
+      font-size: 9px;
+      margin-left: 5px;
+      margin-top: -2.5px;
     }
 
     .amount-bar {
       display: flex;
       align-items: stretch;
-      margin: 4px 24px 12px 24px;
-      border-radius: 10px;
+      margin: 3px 12px 5px 12px;
+      border-radius: 6px;
       overflow: hidden;
-      border: 1.5px solid #1a2e5a;
-      height: 50px;
+      border: 1.25px solid #1a2e5a;
+      height: 36px;
     }
 
     .amount-label {
       color: #1a2e5a;
-      border-right: 1.5px solid #1a2e5a;
-      font-size: 13px;
-      font-weight: 600;
-      border-radius: 10px 0 0 10px;
-      letter-spacing: 2px;
-      padding: 0 20px;
-      margin-left:-5px;
-      min-width: 175px;
+      border-right: 1.25px solid #1a2e5a;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 6px 0 0 6px;
+      letter-spacing: 1px;
+      padding: 0 14px;
+      min-width: 90px;
       text-align: center;
       display: flex;
       align-items: center;
@@ -998,28 +966,28 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
 
     .amount-value {
       flex: 1;
-      font-size: 30px;
-      font-weight: 600;
+      font-size: 18px;
+      font-weight: 700;
       color: #1a2e5a;
       text-align: center;
-      padding: 15px 20px;
+      padding: 6px 10px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
     .amount-thanks {
-      border-left: 1.5px solid #d0d4e4;
-      padding: 14px 20px;
+      border-left: 1.25px solid #d0d4e4;
+      padding: 6px 14px;
       display: flex;
       align-items: center;
-      gap: 12px;
-      min-width: 175px;
+      gap: 8px;
+      min-width: 130px;
     }
 
     .rupee-wreath {
-      width: 48px;
-      height: 48px;
+      width: 20px;
+      height: 20px;
       position: relative;
       display: flex;
       align-items: center;
@@ -1031,12 +999,12 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
       position: absolute;
       top: 0;
       left: 0;
-      width: 48px;
-      height: 48px;
+      width: 20px;
+      height: 20px;
     }
 
     .rupee-inner {
-      font-size: 18px;
+      font-size: 8px;
       font-weight: 900;
       color: #1a2e5a;
       z-index: 1;
@@ -1044,44 +1012,44 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     }
 
     .thanks-text {
-      font-size: 14px;
+      font-size: 10px;
       font-weight: 800;
       color: #1a2e5a;
-      line-height: 1.3;
+      line-height: 1.2;
     }
 
     .thanks-sub {
-      font-size: 11px;
+      font-size: 8px;
       color: #1a2e5a;
       font-weight: 400;
     }
 
     .notes-section {
-      margin: 0 24px 16px 24px;
-      border: 1.5px solid #d0d4e4;
-      border-radius: 10px;
-      padding: 14px 18px;
+      margin: 0 12px 6px 12px;
+      border: 1.25px solid #d0d4e4;
+      border-radius: 6px;
+      padding: 5px 12px;
       background: #fafbfd;
     }
 
     .notes-system {
-      font-size: 11.5px;
+      font-size: 10px;
       color: #000;
-      margin-bottom: 10px;
+      margin-bottom: 3px;
       font-style: italic;
     }
 
     .notes-title {
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 800;
       color: #1a2e5a;
-      margin-bottom: 9px;
+      margin-bottom: 3px;
     }
 
     .note-item {
       display: flex;
-      gap: 10px;
-      margin-bottom: 8px;
+      gap: 4px;
+      margin-bottom: 2px;
       align-items: flex-start;
     }
 
@@ -1089,57 +1057,14 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
 
     .note-num {
       color: #1a2e5a;
-      border-radius: 50%;
-      width: 20px;
-      height: 20px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border:1px solid #1a2e5a;
-      font-size: 11px;
-      font-weight: 700;
-      flex-shrink: 0;
-      margin-top: 2px;
+      font-size: 10px;
+      font-weight: 500;
     }
 
     .note-text {
-      font-size: 11.5px;
-      color: #000;
-      line-height: 1.55;
-    }
-
-    .footer {
-      border-top: 2.5px solid #1a2e5a;
-      padding: 10px 28px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      background: #fff;
-    }
-
-    .footer-line {
-      flex: 1;
-      height: 1px;
-      background: #1a2e5a;
-      opacity: 0.25;
-    }
-
-    .footer-text {
       font-size: 12px;
-      font-weight: 800;
-      color: #1a2e5a;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-    }
-
-    .footer-deco {
-      display: flex;
-      align-items: center;
-      gap: 2px;
-      color: #1a2e5a;
-      font-size: 10px;
-      margin-top: -4px;
+      color: #000;
+      line-height: 1.2;
     }
   </style>
 </head>
@@ -1157,24 +1082,20 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
       <h1>THE MAYAVARAM FINANCIAL CHIT CORPORATION LTD</h1>
       <div class="address">13 - A1, Cutchery Road, MAYILADUTURAI - 609 001</div>
       <div class="header-divider">
-      <svg width="320" height="16" viewBox="0 0 320 16" xmlns="http://www.w3.org/2000/svg">
-        <line x1="0" y1="8" x2="145" y2="8" stroke="#1a2e5a" stroke-width="0.8"/>
-        <circle cx="152" cy="8" r="2.5" fill="#1a2e5a"/>
-        <circle cx="160" cy="8" r="2.5" fill="#1a2e5a"/>
-        <circle cx="168" cy="8" r="2.5" fill="#1a2e5a"/>
-        <line x1="175" y1="8" x2="320" y2="8" stroke="#1a2e5a" stroke-width="0.8"/>
+      <svg width="200" height="10" viewBox="0 0 200 10" xmlns="http://www.w3.org/2000/svg">
+        <line x1="0" y1="5" x2="88" y2="5" stroke="#1a2e5a" stroke-width="0.6"/>
+        <circle cx="94" cy="5" r="1.6" fill="#1a2e5a"/>
+        <circle cx="100" cy="5" r="1.6" fill="#1a2e5a"/>
+        <circle cx="106" cy="5" r="1.6" fill="#1a2e5a"/>
+        <line x1="112" y1="5" x2="200" y2="5" stroke="#1a2e5a" stroke-width="0.6"/>
       </svg>
       </div>
     </div>
-  </div>
-
-  <!-- RECEIPT BANNER -->
-  <div class="receipt-banner">
-    <div class="banner-left"></div>
-    <div class="receipt-badge">RECEIPT</div>
-    <div class="receipt-no-box">
-      <div class="label">Receipt No:</div>
-      <div class="number">{{receipt_no}}</div>
+    <div class="header-right">
+      <div class="receipt-no-box">
+        <span class="label">Receipt No:</span>
+        <span class="number">{{receipt_no}}</span>
+      </div>
     </div>
   </div>
 
@@ -1190,7 +1111,6 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
         <span class="val">33AAACT2594F1ZH</span>
       </div>
     </div>
-    <div style="flex:1;"></div>
     <div class="form-info-box">
       <div class="form-info-row">
         <span class="key">CIN</span>
@@ -1399,7 +1319,7 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     <div class="amount-value">₹ {{amount_recived}} /-</div>
     <div class="amount-thanks">
       <div class="rupee-wreath">
-        <img style="width:50px;height:50px;" src="${rupeeImg}"/>
+        <img style="width:30px;height:30px;" src="${rupeeImg}"/>
       </div>
       <div>
         <div class="thanks-text">Thank You!</div>
@@ -1415,35 +1335,26 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     </div>
     <div class="notes-title">Note :</div>
     <div class="note-item">
-      <div class="note-num">1</div>
+      <div class="note-num">1. </div>
       <div class="note-text">
         This receipt is given without prejudice to the rights and claims of the Corporation.
       </div>
     </div>
     <div class="note-item">
-      <div class="note-num">2</div>
+      <div class="note-num">2. </div>
       <div class="note-text">
         If the amount is paid by the subscriber towards respective chit group after the auction date,
         the Corporation will not be liable to pay the dividend to such defaulted payment.
       </div>
     </div>
     <div class="note-item">
-      <div class="note-num">3</div>
+      <div class="note-num">3. </div>
       <div class="note-text">
         No dividend shall be credited to those whose instrument are realised after due date,
         since the date of realization of instruments is the date of payment, under the provision of Chit Agreement.
       </div>
     </div>
   </div>
-
-  <!-- FOOTER -->
-  <div class="footer">
-    <div class="footer-line"></div>
-    <div class="footer-text">THE MAYAVARAM FINANCIAL CHIT CORPORATION LIMITED</div>
-    <div class="footer-line"></div>
-  </div>
-
-  </div><!-- end receipt-wrapper -->
 </body>
 </html>
     `;
@@ -1488,7 +1399,7 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     container.style.position = "absolute";
     container.style.left = "-9999px";
     container.style.top = "-9999px";
-    container.style.width = "892px";
+    container.style.width = "900px";
     container.style.backgroundColor = "#ffffff";
     container.innerHTML = getReceiptHTML();
     document.body.appendChild(container);
@@ -1496,11 +1407,11 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     await new Promise((resolve) => setTimeout(resolve, 500));
 
     const canvas = await window.html2canvas(container, {
-      scale: 2,
+      scale: 3,
       useCORS: true,
       allowTaint: true,
       backgroundColor: "#ffffff",
-      width: 892,
+      width: 900,
       logging: false,
     });
 
@@ -1508,34 +1419,20 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
 
     const imgData = canvas.toDataURL("image/jpeg", 0.95);
 
-    const imgWidth = 210;
-    const imgHeight = (canvas.height * imgWidth) / canvas.width;
     const { jsPDF } = window.jspdf;
-    const pdf = new jsPDF("p", "mm", "a4");
-    pdf.addImage(imgData, "JPEG", 0, 0, imgWidth, imgHeight);
 
-    // const filename = collect
-    //   ? `${receipt_no}.pdf`
-    //   : sampleData?.incidental_charge_value
-    //     ? `${sampleData?.incidental_charge_value?.receipt_no}.pdf`
-    //     : sampleData?.property_advocate_charge_value
-    //       ? `${sampleData?.property_advocate_charge_value?.receipt_no}.pdf`
-    //       : amount_type === "charges" && sampleData?.indiv_charge_status
-    //         ? `${sampleData?.receipt_no?.at(-1)}.pdf`
-    //         : amount_type === "charges" && sampleData?.brs_id
-    //           ? `${sampleData?.receipt_no}.pdf`
-    //           : amount_type === "charges" && min == 0 && max == 0
-    //             ? `${sampleData?.receipt_no?.at(-1)}.pdf`
-    //             : is_bulk
-    //               ? bulk_receipt_no
-    //               : amount_type === "charges" ||
-    //                   (sampleData?.partial_payment?.at(-1)?.amount_type ===
-    //                     "monthly_subscription" &&
-    //                     type === "partcial_installment")
-    //                 ? `${lastPayment?.receipt_no}.pdf`
-    //                 : `${sampleData?.receipt_no}.pdf`;
+    const PAGE_WIDTH_MM = 210;
+    const PAGE_HEIGHT_MM = (canvas.height * PAGE_WIDTH_MM) / canvas.width;
+
+    const pdf = new jsPDF({
+      orientation: "l",
+      unit: "mm",
+      format: [PAGE_WIDTH_MM, PAGE_HEIGHT_MM],
+    });
+
+    pdf.addImage(imgData, "JPEG", 0, 0, PAGE_WIDTH_MM, PAGE_HEIGHT_MM);
+
     const filename = `${receipt_number}.pdf`;
-
     const pdfBlob = pdf.output("blob");
 
     if (collect) {

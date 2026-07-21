@@ -98,6 +98,7 @@ const ReportForm = ({ modules }) => {
   const applications = useSelector((state) =>
     getResourceCode(state, "getAllApplications"),
   );
+  const getGroup = useSelector((state) => getResourceCode(state, "getGroups"));
   const employeeList = useSelector(
     (state) => state.resource.globalStore.getAllEmployees,
   );
@@ -148,6 +149,12 @@ const ReportForm = ({ modules }) => {
   }, [dispatch, applications]);
 
   useEffect(() => {
+    if (!getGroup) {
+      dispatch(fetchDynamicResource({ resourceType: "getGroups" }));
+    }
+  }, [dispatch, getGroup]);
+
+  useEffect(() => {
     if (!employeeList) {
       dispatch(fetchDynamicResource({ resourceType: "getAllEmployees" }));
     }
@@ -174,7 +181,7 @@ const ReportForm = ({ modules }) => {
   }, [dispatch]);
 
   const loggedInBranch = cookies.get("branch");
-  const loggedEmpID = cookies.get("emp_id")
+  const loggedEmpID = cookies.get("emp_id");
 
   const branchList = getAllBranch?.branches?.map((item) => ({
     id: `${item.id}`,
@@ -223,17 +230,17 @@ const ReportForm = ({ modules }) => {
       name: `${item.lot_no} - (${item.full_name})`,
     }));
 
-    const getLotNoBranch = (applications || [])
+  const getLotNoBranch = (applications || [])
     ?.filter(
       (item) =>
-        item?.chit_id === formData?.chit_id && item?.lot_no !== "MFC-00" &&
-      (!effectiveBranch || item?.branch === effectiveBranch),
+        item?.chit_id === formData?.chit_id &&
+        item?.lot_no !== "MFC-00" &&
+        (!effectiveBranch || item?.branch === effectiveBranch),
     )
     ?.map((item) => ({
       id: item?.lot_no,
       name: `${item.lot_no} - (${item.full_name})`,
     }));
-    
 
   const sortedData = [
     {
@@ -294,6 +301,8 @@ const ReportForm = ({ modules }) => {
       let updated = { ...prev, [name]: value };
       if (name === "chit_id") {
         updated.applicant_id = "";
+        const selectedGroup = getGroup?.find((item) => item.chit_id === value);
+        updated.from_date = selectedGroup?.commencement_date || "";
       }
       return updated;
     });
@@ -1297,7 +1306,8 @@ const ReportForm = ({ modules }) => {
         reportValue === "Canvasser Report" ||
         reportValue === "Future Closed Group Summery" ||
         reportValue === "Retention List"
-      ) fields.push(
+      )
+        fields.push(
           <Grid item xs={12} key={"branch"}>
             <DropDown
               isLabel
@@ -1310,7 +1320,7 @@ const ReportForm = ({ modules }) => {
             />
           </Grid>,
         );
-      
+
       // if (canSelectBranch) {
       //   fields.push(
       //     <Grid item xs={12} key={"branch"}>
@@ -1759,53 +1769,52 @@ const ReportForm = ({ modules }) => {
       //     </Grid>,
       //   );
       // }
-        fields.push(
-          <Grid item xs={12} key={"branch"}>
+      fields.push(
+        <Grid item xs={12} key={"branch"}>
+          <DropDown
+            isLabel
+            isSearch
+            label={"Branch"}
+            name={"branch"}
+            value={formData.branch || ""}
+            data={filteredBranchList}
+            onChange={handleInputChange}
+          />
+        </Grid>,
+      );
+    }
+    if (
+      ["Collection due details", "Collection paid details"].includes(
+        reportValue,
+      )
+    ) {
+      fields.push(
+        <>
+          <Grid item xs={12} key={"chit_id"}>
             <DropDown
               isLabel
+              label={"Chit Id"}
               isSearch
-              label={"Branch"}
-              name={"branch"}
-              value={formData.branch || ""}
-              data={filteredBranchList}
+              data={getallChits}
+              name={"chit_id"}
+              value={filteredChitIds || formData.chit_id}
               onChange={handleInputChange}
             />
-          </Grid>,
-        );
-      }
-      if (
-        ["Collection due details", "Collection paid details"].includes(
-          reportValue,
-        )
-      ) {
-        fields.push(
-          <>
-            <Grid item xs={12} key={"chit_id"}>
-              <DropDown
-                isLabel
-                label={"Chit Id"}
-                isSearch
-                data={getallChits}
-                name={"chit_id"}
-                value={filteredChitIds || formData.chit_id}
-                onChange={handleInputChange}
-              />
-            </Grid>
-            <Grid item xs={12} key="lot_no">
-              <DropDown
-                isSearch
-                isLabel
-                label={"Lot No"}
-                data={getLotNoBranch}
-                name={"lot_no"}
-                value={formData.lot_no || ""}
-                onChange={handleInputChange}
-              />
-            </Grid>
-          </>,
-        );
-      }
-    
+          </Grid>
+          <Grid item xs={12} key="lot_no">
+            <DropDown
+              isSearch
+              isLabel
+              label={"Lot No"}
+              data={getLotNoBranch}
+              name={"lot_no"}
+              value={formData.lot_no || ""}
+              onChange={handleInputChange}
+            />
+          </Grid>
+        </>,
+      );
+    }
 
     if (subModules === "Forms") {
       fields.push(

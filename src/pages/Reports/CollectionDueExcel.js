@@ -122,8 +122,12 @@ const buildGroupedRows = (rows) => {
 
   // Sort by Due Date (Ascending)
   return Object.values(grouped).sort((a, b) => {
-    const dateA = a.ins_due_date ? new Date(a.ins_due_date) : new Date(8640000000000000);
-    const dateB = b.ins_due_date ? new Date(b.ins_due_date) : new Date(8640000000000000);
+    const dateA = a.ins_due_date
+      ? new Date(a.ins_due_date)
+      : new Date(8640000000000000);
+    const dateB = b.ins_due_date
+      ? new Date(b.ins_due_date)
+      : new Date(8640000000000000);
 
     return dateA - dateB;
   });
@@ -143,7 +147,7 @@ export const generateCollectionDueExcel = async (rows, formData) => {
 
     const dataRows = groupedRows.map((row, i) => ({
       sno: i + 1,
-      branch: formData?.branch || row.branch || "-",
+      branch: row.branch || formData?.branch || "-",
       chit_id: row.chit_id || "-",
       lot_no: row.lot_no || "-",
       full_name: row.full_name || "-",

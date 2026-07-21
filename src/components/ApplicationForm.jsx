@@ -10107,6 +10107,32 @@ const ApplicationForm = ({
                   </Box>
                 </Box>
               )}
+              {selected === "due_payment_track" && (
+                 <Grid
+                  sx={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "1rem",
+                  }}
+                >
+                  <Box>
+                    <TableComponent
+                      heading={installmentDuesHeading(
+                        onPreview,
+                        onPrint,
+                        rocNo,
+                        editApplication,
+                        getSingleApplicant,
+                      )}
+                      rows={formattedInstallments}
+                      loading={loadingRedux}
+                      initialCurrentPage={1}
+                      initialRowsPerPage={100}
+                      selectedPagination
+                    />
+                  </Box>
+                </Grid>
+              )}
               {selected === "payment_paid_detail" && (
                 <Grid container spacing={2} p={3}>
                   <Grid item xl={6} lg={6} md={6} sm={12} xs={12}>
@@ -19699,6 +19725,7 @@ const ApplicationForm = ({
               selected !== "payment & receipt_records" &&
               selected !== "payment_due_details" &&
               selected !== "payment_track" &&
+              selected !== "due_payment_track" &&
               selected !== "final_payment_surety" &&
               selected !== "guarantor_details" &&
               selected !== "suit_case_details" &&

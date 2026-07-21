@@ -908,6 +908,20 @@ export default function Dues() {
       ),
       name: "collection_details",
     },
+    {
+      icon: (
+        <TooltipHover
+          title={"Due Payment Track"}
+          icon={
+            <BsCollectionFill
+              size={hoverIndex === 1 ? 25 : 20}
+              color="rgb(228, 187, 109)"
+            />
+          }
+        />
+      ),
+      name: "due_payment_track",
+    },
   ];
 
   const lotList = (application || [])
