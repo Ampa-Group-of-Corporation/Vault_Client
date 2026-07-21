@@ -64,6 +64,14 @@ export const generateFutureClosedGroupReport = (
     .title-wrap h2 { font-size:16px; }
     th, td { padding:6px; font-size:11px; }
   }
+  @media print {
+      body { background: #ffffff; }
+      .page {
+        padding: 10mm;
+      }
+      @page { size: A5 landscape; margin: 6mm; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
 </style>
 </head>
 <body>

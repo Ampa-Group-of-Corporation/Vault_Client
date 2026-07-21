@@ -2,7 +2,7 @@ import logoImage from "../../components/assets/Images/xlsLogo.png";
 
 export const generateCollectionDueTemplate = (rows, formData) => {
   const { fromDate = "-", toDate = "-" } = formData;
-  
+
   const resolvedLogoUrl = logoImage;
 
   const fmt = (n) =>
@@ -38,6 +38,24 @@ export const generateCollectionDueTemplate = (rows, formData) => {
     return Number(row.ins_due || 0) + Number(row.excess_amount || 0);
   };
 
+  const text = (value) =>
+    String(value ?? "-").replace(
+      /[&<>"']/g,
+      (ch) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        })[ch],
+    );
+
+  const formatText = (value) =>
+    value
+      ? value.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
+      : "-";
+
   const groupedRows = Object.values(
     rows.reduce((acc, row) => {
       const key = row.applicant_id;
@@ -58,7 +76,6 @@ export const generateCollectionDueTemplate = (rows, formData) => {
       }
 
       acc[key].dueCount++;
-
       acc[key].ins_due += getRowAmount(row);
       acc[key].excess_amount += Number(row.excess_amount || 0);
 
@@ -100,14 +117,14 @@ export const generateCollectionDueTemplate = (rows, formData) => {
       (row, i) => `
       <tr>
         <td class="center">${i + 1}</td>
-        <td class="left">${ row.branch || formData?.branch || "-"}</td>
+        <td class="left">${row.branch || formData?.branch || "-"}</td>
         <td class="left">${row.chit_id || "-"}</td>
         <td class="center">${row.lot_no || "-"}</td>
         <td class="left">${row.full_name || "-"}</td>
-        <td class="center">${row.dueCount || "0"}</td>
+        <td class="center">${row.dueCount || "-"}</td>
         <td class="right">${row.ins_due ? fmt(row.ins_due) : "0"}</td>
         <td class="right">${row.excess_amount ? "" + fmt(row.excess_amount) : "0"}</td>
-        <td class="center">${row.ins_approval_status || "-"}</td>
+        <td class="center">${text(formatText(row.ins_approval_status) || "-")}</td>
         <td class="center">${formatDate(row.ins_due_date) || "-"}</td>
         <td class="left">${row.applicantDetial?.employee_name || "-"}</td>
         <td class="center">
@@ -138,13 +155,10 @@ export const generateCollectionDueTemplate = (rows, formData) => {
       line-height: 1.4;
     }
 
-    /* FIX: no min-height here — page sizes to actual content for the
-       html2canvas capture path. Full A4 height only applies when the
-       browser's real print dialog is used (see @media print below). */
     .page {
-      width: 297mm;
+      width: 210mm;
       margin: 0 auto;
-      padding: 14mm 16mm;
+      padding: 10mm 10mm;
       background: #ffffff;
     }
 
@@ -158,8 +172,8 @@ export const generateCollectionDueTemplate = (rows, formData) => {
     }
 
     .logo-wrap img {
-      width: 64px;
-      height: 64px;
+      width: 45px;
+      height: 45px;
       border: 1px solid #c9c9c9;
       object-fit: contain;
     }
@@ -248,7 +262,7 @@ export const generateCollectionDueTemplate = (rows, formData) => {
       .page {
         padding: 10mm;
       }
-      @page { size: A4 landscape; margin: 8mm; }
+      @page { size: A5 landscape; margin: 6mm; }
       * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
   </style>

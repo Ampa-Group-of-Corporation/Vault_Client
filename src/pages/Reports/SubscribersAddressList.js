@@ -39,6 +39,14 @@ function generateSubscriberAddressList(data, formData) {
     table { width: 100%; border-collapse: collapse; margin-top: 15px; }
     th, td { border: 1px solid #000; padding: 6px; text-align: left; }
     th { background: #cfd8dc; }
+    @media print {
+      body { background: #ffffff; }
+      .page {
+        padding: 10mm;
+      }
+      @page { size: A5 landscape; margin: 6mm; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
   </style>
 </head>
 

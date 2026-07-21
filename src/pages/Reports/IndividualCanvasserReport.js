@@ -20,6 +20,7 @@ export const generateIndividualCanvasserReport = async (
 ) => {
   const logoBase64 = await getBase64FromUrl(logoImage);
   const data = Array.isArray(dataObj.data) ? dataObj.data : [];
+
   const fmtDate = (d) => {
     if (!d) return "-";
     try {
@@ -61,6 +62,13 @@ export const generateIndividualCanvasserReport = async (
     0,
   );
 
+  const totalRow = `
+    <tr class="total-row">
+      <td colspan="6" style="text-align:right">Total Arrears:</td>
+      <td colspan="2">₹${totalArrears.toLocaleString()}</td>
+    </tr>
+  `;
+
   return `<!doctype html>
 <html>
 <head>
@@ -72,7 +80,7 @@ export const generateIndividualCanvasserReport = async (
   body { font-family: Arial, Helvetica, sans-serif; margin: 10px 20px; color:#000; background: #fff; width:100%; }
   .header-row { display:flex; align-items:center; justify-content:center; gap:16px; flex-wrap:wrap; margin-bottom:6px; }
   .logo {
-        width: 60px;5
+        width: 60px;
         height: 60px;
         object-fit: contain;
    }
@@ -84,9 +92,28 @@ export const generateIndividualCanvasserReport = async (
   table { width:100%; border-collapse:collapse; margin-top:8px; table-layout:fixed; }
   th, td { border: 1px solid #444; padding:8px; text-align:center; font-size:12px; word-break:break-word; }
   th { background:#cfd8dc; font-weight:700; }
-  tfoot td { background:#eef6ee; font-weight:700; }
+
+  /* thead repeats on every printed page — that's correct/desired */
+  thead { display: table-header-group; }
+
+  /* ✅ prevent a single row's content splitting across a page break —
+     this is what was making rows look visually "cut in half" */
+  tr { page-break-inside: avoid; break-inside: avoid; }
+
+  .total-row td { background:#eef6ee; font-weight:700; }
+
   .section-title { background:#eceff1; padding:8px; text-align:center; font-weight:bold; margin-top:12px; }
 
+  @media print {
+      body { background: #ffffff; }
+      .page {
+        padding: 10mm;
+      }
+      /* ✅ A5 was too small for 8 columns of data and forced pagination
+         very quickly. A4 landscape gives much more room per page. */
+      @page { size: A4 landscape; margin: 8mm; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
 </style>
 
 </head>
@@ -132,13 +159,8 @@ export const generateIndividualCanvasserReport = async (
     </thead>
     <tbody>
       ${rows}
+      ${totalRow}
     </tbody>
-    <tfoot>
-      <tr>
-        <td colspan="6" style="text-align:right">Total Arrears:</td>
-        <td colspan="2">₹${totalArrears.toLocaleString()}</td>
-      </tr>
-    </tfoot>
   </table>
 
 </body>

@@ -40,7 +40,7 @@ export const generateRetentionListReport = (dataObj = {}, formData = {}) => {
             <tr>
               <td>${index + 1}</td>
               <td>${item.full_name || "-"}</td>
-              <td>${item.branch || "-"}</td>
+              <td>${item.branch || formData?.branch || "-"}</td>
               <td>${groupDetails}</td>
               <td>${item.mobile || "-"}</td>
               <td>${fullAddress || "-"}</td>
@@ -80,6 +80,14 @@ export const generateRetentionListReport = (dataObj = {}, formData = {}) => {
     .logo-left { width:70px; }
     .title-wrap h2 { font-size:16px; }
     th, td { padding:6px; font-size:11px; }
+  }
+  @media print {
+      body { background: #ffffff; }
+      .page {
+        padding: 10mm;
+      }
+      @page { size: A5 landscape; margin: 6mm; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 </style>
 

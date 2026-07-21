@@ -140,7 +140,7 @@ export const generateOrdinaryTenderAuction = (data, formData) => {
             <td style="${fw}text-align:center;padding:3px 6px;">${i + 1}</td>
             <td style="${fw}text-align:center;padding:3px 6px;">${p.lot_no || "-"}</td>
             <td style="${fw}padding:3px 6px;">${p.full_name || "-"}</td>
-            <td style="${fw}padding:3px 6px;">${p.branch || "-"}</td>
+            <td style="${fw}padding:3px 6px;">${formData?.branch || p.branch || "-"}</td>
             <td style="${fw}text-align:right;padding:3px 6px;">${formatAmount(p.bid_amount)}</td>
           </tr>
         `;
@@ -259,7 +259,7 @@ export const generateOrdinaryTenderAuction = (data, formData) => {
 
     @media print {
       body        { padding: 12mm 14mm; width: 210mm; }
-      @page       { size: A4; margin: 0; }
+      @page       { size: A5; margin: 0; }
     }
   </style>
 </head>

@@ -2,7 +2,6 @@ import logoImage from "../../components/assets/Images/xlsLogo.png";
 
 
 export function generateApplicationTemplate(data, formData) {
-  // const MfcLogo = "../../assets/Images/logo-mfc.png";
   const formatDate = (dateStr) => {
     if (!dateStr) return "-";
     const date = new Date(dateStr);
@@ -16,7 +15,7 @@ export function generateApplicationTemplate(data, formData) {
       (item) => `
       <tr>
         <td>${item.chit_id}</td>
-        <td>${item.branch}</td>
+        <td>${item.branch || formData?.branch  || "-"}</td>
         <td>${item.lot_no}</td>
         <td>${item.full_name}</td>
         <td>${item.occupation}</td>
@@ -46,6 +45,7 @@ export function generateApplicationTemplate(data, formData) {
         margin: 0;
         padding: 10px 20px;
       }
+           
 
       /* HEADER */
       .header-container {
@@ -116,13 +116,23 @@ export function generateApplicationTemplate(data, formData) {
 
       th, td {
         border: 1px solid #888;
-        padding: 8px;
+        padding: 10px;
         text-align: center;
-        word-wrap: break-word;
       }
 
       th {
         background-color: #d0d7db;
+      }
+
+      /* Force these columns onto a single line no matter how long the
+         value is: Lot No (3), Full Name (4), Application ID (8),
+         Date of Joining (12). Occupation/Income are left to wrap since
+         those values are genuinely long paragraphs of text. */
+      th:nth-child(3), td:nth-child(3),
+      th:nth-child(4), td:nth-child(4),
+      th:nth-child(8), td:nth-child(8),
+      th:nth-child(12), td:nth-child(12) {
+        white-space: nowrap;
       }
 
       /* MOBILE RESPONSIVE */
@@ -155,6 +165,14 @@ export function generateApplicationTemplate(data, formData) {
           min-width: 500px;
         }
       }
+   @media print {
+      body { background: #ffffff; }
+      .page {
+        padding: 10mm;
+      }
+      @page { size: A5 landscape; margin: 6mm; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
     </style>
   </head>
 
@@ -177,7 +195,7 @@ export function generateApplicationTemplate(data, formData) {
           <tr>
             <th>Chit ID</th>
             <th>Branch</th>
-            <th>Lot No</th>
+            <th style="width:100%; background-color:"blue">Lot No</th>
             <th>Full Name</th>
             <th>Occupation</th>
             <th>Age</th>

@@ -1,6 +1,6 @@
 import logoImage from "../../components/assets/Images/xlsLogo.png";
 
-export const generateArrearsMembersTemplate = (data, formData) => {
+export const generateArrearsMembersTemplate = (data, formData, branch) => {
   const formatDate = (dateStr) => {
     if (!dateStr) return "-";
     const date = new Date(dateStr);
@@ -144,6 +144,14 @@ export const generateArrearsMembersTemplate = (data, formData) => {
           padding: 5px;
         }
       }
+      @media print {
+        body { background: #ffffff; }
+        .page {
+          padding: 10mm;
+        }
+        @page { size: A5 landscape; margin: 6mm; }
+        * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      }
     </style>
   </head>
 
@@ -167,7 +175,7 @@ export const generateArrearsMembersTemplate = (data, formData) => {
         <h2 class="section-title">Arrears Members List</h2>
 
         <div class="meta-info">
-          <p><strong>Branch:</strong> ${formData.branch}</p>
+          <p><strong>Branch:</strong> ${branch}</p>
           <p><strong>From Date:</strong> ${formatDate(formData.from_date)}</p>
           <p><strong>To Date:</strong> ${formatDate(formData.to_date)}</p>
         </div>
@@ -189,7 +197,7 @@ export const generateArrearsMembersTemplate = (data, formData) => {
                 (row) => `
                 <tr>
                   <td>${row.chit_id}</td>
-                  <td>${row.branch}</td>
+                  <td>${row.branch || formData?.branch || "-"}</td>
                   <td>${row.applicant_id}</td>
                   <td>${row.full_name}</td>
                   <td>${row.lot_no}</td>

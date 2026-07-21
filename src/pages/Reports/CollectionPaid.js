@@ -379,7 +379,7 @@ export const generateCollectionPaidTemplate = async (rows, formData) => {
     text-align: right;
   }
 
-  @page { size: A4 landscape; margin: 8mm; }
+  @page { size: A5 landscape; margin: 8mm; }
   @media print {
     body { background: #ffffff; }
     .page { padding: 0; }

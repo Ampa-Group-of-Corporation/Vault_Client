@@ -136,6 +136,14 @@ export const generateBudgetReport = (data, formData) => {
         background-color: #d1e7dd;
         font-weight: bold;
       }
+        @media print {
+      body { background: #ffffff; }
+      .page {
+        padding: 10mm;
+      }
+      @page { size: A5 landscape; margin: 6mm; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
     </style>
   </head>
 

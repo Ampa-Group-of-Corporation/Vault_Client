@@ -38,6 +38,14 @@ export function generateAuctionPerformance(apiData, formData) {
     th, td { border:1px solid #000; padding:8px; text-align:center; }
    th { background:#cfd8dc; }
     .footer-total { font-weight:bold; background:#d1e7dd; }
+    @media print {
+      body { background: #ffffff; }
+      .page {
+        padding: 10mm;
+      }
+      @page { size: A5 landscape; margin: 6mm; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
   `;
 
   return `

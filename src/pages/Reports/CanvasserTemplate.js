@@ -37,7 +37,7 @@ export const generateCanvasserTemplate = (data, formData) => {
       return `
       <tr>
         <td>${item.canvasser_name || "-"}</td>
-        <td>${item.branch || "-"}</td>
+        <td>${formData?.branch || item.branch || "-"}</td>
         <td>${old}</td>
         <td>${newVal}</td>
         <td>${total}</td>
@@ -164,6 +164,14 @@ export const generateCanvasserTemplate = (data, formData) => {
       .meta strong {
         width: 100px;
       }
+    @media print {
+      body { background: #ffffff; }
+      .page {
+        padding: 10mm;
+      }
+      @page { size: A5 landscape; margin: 6mm; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
     }
   </style>
 </head>

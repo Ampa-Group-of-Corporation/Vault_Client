@@ -139,6 +139,14 @@ export const generateIntimationHTML = (groupData) => {
       font-weight: bold;
       font-size: 13px;
     }
+  @media print {
+      body { background: #ffffff; }
+      .page {
+        padding: 10mm;
+      }
+      @page { size: A5 landscape; margin: 6mm; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
   </style>
 </head>
 <body>

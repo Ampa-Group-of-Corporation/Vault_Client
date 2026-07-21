@@ -49,8 +49,6 @@ export const REPORTS_DATA = {
         { id: 2, name: "Arrear Member List" },
         { id: 3, name: "Budget Report" },
         { id: 4, name: "Canvasser Report" },
-        { id: 5, name: "Closed Group Summery" },
-        { id: 6, name: "Commenced Groups Summery" },
         { id: 7, name: "Future Closed Group Summery" },
         { id: 8, name: "Retention List" },
         { id: 9, name: "Subscribers Address List" },

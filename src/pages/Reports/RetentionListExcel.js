@@ -21,7 +21,11 @@ async function getLogoBase64(src) {
   }
 }
 
-export async function generateRetentionListExcel(data, formData) {
+export async function generateRetentionListExcel(
+  data,
+  formData,
+  returnBlob = false,
+) {
   try {
     if (!Array.isArray(data) || data.length === 0) {
       alert("No data to export");
@@ -212,7 +216,7 @@ export async function generateRetentionListExcel(data, formData) {
       const rowData = [
         { v: index + 1, halign: "center" },
         { v: item.full_name || "-", halign: "left" },
-        { v: item.branch || "-", halign: "center" },
+        { v: formData?.branch || item.branch || "-", halign: "center" },
         { v: groupDetails, halign: "left", wrap: true },
         { v: item.mobile || "-", halign: "center" },
         { v: fullAddress || "-", halign: "left", wrap: true },
@@ -230,20 +234,38 @@ export async function generateRetentionListExcel(data, formData) {
       });
     });
 
-    // ── Export ────────────────────────────────────────────────────
     const buffer = await wb.xlsx.writeBuffer();
     const blob = new Blob([buffer], {
       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     });
 
-    const fmtFileName = (d) =>
-      d ? new Date(d).toISOString().split("T")[0] : "";
-    saveAs(
-      blob,
-      `Retention_List_${fmtFileName(formData?.from_date)}_to_${fmtFileName(formData?.to_date)}.xlsx`,
-    );
+    const filename = "Retention_List.xlsx";
 
-    return { success: true };
+    if (returnBlob) {
+      return {
+        success: true,
+        data: {
+          blob,
+          type: "xlsx",
+          filename,
+        },
+      };
+    }
+
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(link.href);
+
+    return {
+      success: true,
+      type: "file",
+      data: {
+        blob,
+        filename,
+      },
+    };
   } catch (error) {
     console.error("Retention List Excel error:", error);
     return { success: false, error: error.message };
