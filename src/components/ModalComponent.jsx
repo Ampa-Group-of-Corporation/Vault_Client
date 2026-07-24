@@ -120,6 +120,8 @@ const ModalComponent = ({
     role,
     selectedData,
     applications,
+    employee,
+    employee_id
   });
   const proposedForm = useProposedForm({ onClose, update });
   const paymentForm = usePaymentForm({

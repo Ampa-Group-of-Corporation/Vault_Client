@@ -10,7 +10,13 @@ import moment from "moment";
 import Swal from "sweetalert2";
 import Cookies from "universal-cookie";
 
-export function useChargeForm({ applications, onClose, selectedData }) {
+export function useChargeForm({
+  applications,
+  onClose,
+  selectedData,
+  employee,
+  employee_id,
+}) {
   const initialPaymentDetails = {
     chit_id: "",
     lot_no: "",
@@ -153,7 +159,7 @@ export function useChargeForm({ applications, onClose, selectedData }) {
     }
     const isIndividualCharge = ["Notice Charge", "Suit Charge"];
     const paymentCharge = ["Incidental Charges", "Property Advocate Charges"];
-    const basicCharges = [isIndividualCharge[0], ...paymentCharge];
+    const basicCharges = [isIndividualCharge?.[0], ...paymentCharge];
     const isBasicCharge = basicCharges.includes(paymentValue.charge_type);
     const payload = {
       chit_id: paymentValue.chit_id,
@@ -161,6 +167,8 @@ export function useChargeForm({ applications, onClose, selectedData }) {
       full_name: removeName(paymentValue?.lot_no),
       amount_type: "charges",
       comments: paymentValue.comments,
+      created_by: employee,
+      created_by_id: employee_id,
       charge_type:
         paymentValue.incidental_charge_value.charge_type ||
         paymentValue.property_advocate_charge_value.charge_type ||

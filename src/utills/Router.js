@@ -285,6 +285,7 @@ const Router = () => {
           ...local.individual,
           ...local.adminResource,
           ...local.payment,
+          ...local.bankings
         ]),
         buildPrivateRoute("/banking/banking", <Banking />, [
           // ...local.development,

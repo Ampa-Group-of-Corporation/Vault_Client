@@ -339,15 +339,14 @@ export function usePaymentForm({
     ? !selectedData?.settlement_approval
     : !selectedData?.payment_final_approval;
 
+  const paymentTeam = [
+    "Assistant Manager-Payment",
+    "Associates-Payment",
+    "General Manager-Payment",
+  ].includes(role);
+
   const approvePayment = async () => {
-    if (
-      [
-        "Assistant Manager-Payment",
-        "Associates-Payment",
-        "General Manager-Payment",
-      ].includes(role) &&
-      !selectedData?.is_cheque_handed
-    ) {
+    if (paymentTeam && !selectedData?.is_cheque_handed) {
       Helpers.notifyInfo("Cheque handover is not completed by Collection Team");
       return;
     }
@@ -357,13 +356,7 @@ export function usePaymentForm({
       if (isRemoval && role === "General Manager-Payment") {
         approveAPI = "approveSettlement";
         approvePayload = { settlement_approval: true };
-      } else if (
-        [
-          "Assistant Manager-Payment",
-          "Associates-Payment",
-          "General Manager-Payment",
-        ].includes(role)
-      ) {
+      } else if (paymentTeam) {
         approveAPI = "finalApprovePayment";
         approvePayload = { payment_final_approval: true };
       }
@@ -400,14 +393,23 @@ export function usePaymentForm({
       );
       return;
     }
-    const payload = {
+    const transactionDetails = chequeEntries?.map((e) => ({
+      cheque_bank_name: e?.cheque_bank_name,
+      cheque_no: e?.cheque_no || null,
+      cheque_date: e?.cheque_date,
+      cheque_amount: Number(e?.cheque_amount) || 0,
       withdrawan_date: paymentValue?.withdrawan_date,
+    }));
+
+    const payload = {
+      trans_details: transactionDetails, // Array
       settlement_status: paymentValue?.settlement_status,
     };
-    const { isValid, errorValidation: fieldErrors } =
-      Helpers.validateAllFields(payload);
-    if (!isValid) {
-      setErrorValidation(fieldErrors);
+    if (!paymentValue?.withdrawan_date) {
+      setErrorValidation((prev) => ({
+        ...prev,
+        withdrawan_date: "Withdrawn date is required",
+      }));
       return;
     }
     try {
@@ -442,7 +444,6 @@ export function usePaymentForm({
   };
 
   const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
   let handleSubmit;
   if (
     selectedData?.trans_id &&
@@ -452,23 +453,13 @@ export function usePaymentForm({
   } else if (
     selectedData?.trans_id &&
     selectedData?.is_cheque_handed &&
-    [
-      "Assistant Manager-Payment",
-      "Associates-Payment",
-      "General Manager-Payment",
-    ].includes(role)
+    paymentTeam
   ) {
     handleSubmit = async () => {
       await handleUpdatePayment();
-      if (!isRemoval) {
-        await delay(500);
-        await approvePayment();
-      }
+      await approvePayment();
     };
-  } else if (
-    !selectedData?.trans_id &&
-    ["Assistant Manager-Payment", "Associates-Payment"].includes(role)
-  ) {
+  } else if (!selectedData?.trans_id && paymentTeam) {
     handleSubmit = handleSubmitPayment;
   } else if (
     selectedData?.trans_id &&
@@ -493,31 +484,23 @@ export function usePaymentForm({
     selectedData?.is_cheque_handed &&
     needsFinalApproval &&
     isNotDev &&
-    [
-      "Assistant Manager-Payment",
-      "Associates-Payment",
-      "General Manager-Payment",
-    ].includes(role)
+    paymentTeam
   ) {
-    actionLabel = isRemoval ? "Update" : "Approved";
+    actionLabel = "Approved";
   } else if (
     selectedData?.trans_id &&
     selectedData?.is_cheque_handed &&
-    role === "General Manager-Payment" &&
+    paymentTeam &&
     isNotDev &&
     needsFinalApproval
   ) {
     actionLabel = isRemoval && "Settlement Approval";
-  } else if (
-    !selectedData?.trans_id &&
-    ["Assistant Manager-Payment", "Associates-Payment"].includes(role) &&
-    isNotDev
-  ) {
+  } else if (!selectedData?.trans_id && paymentTeam && isNotDev) {
     actionLabel = "Save";
   } else if (
     selectedData?.trans_id &&
     selectedData?.is_cheque_handed &&
-    role === "Senior Manager-Payment" &&
+    ["General Manager-Banking", "Senior Manager-Banking"].includes(role) &&
     selectedData?.settlement_status === "Settlement Approved" &&
     isRemoval
   ) {

@@ -492,6 +492,10 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
     }
 
     // Charges
+    if (amount_type === "charges" && type === "brs charge") {
+      return sampleData?.brs_charge || 0;
+    }
+
     if (amount_type === "charges") {
       switch (sampleData?.charge_type) {
         case "Notice Charge":
@@ -661,7 +665,8 @@ export const collectionReceiptPDF = async (sampleData, option = {}) => {
 
     "{{currents_due}}": isNaN(currentDues) ? 0 : (currentDues ?? 0),
 
-    "{{sub_amount_paid}}": isNaN(subAmountPaid) ? 0 : subAmountPaid,
+    "{{sub_amount_paid}}":
+      amount_type === "charges" ? 0 : isNaN(subAmountPaid) ? 0 : subAmountPaid,
   };
 
   const getReceiptHTML = () => {

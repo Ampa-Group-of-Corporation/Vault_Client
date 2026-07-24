@@ -325,7 +325,9 @@ const PaymentForm = ({
                     label={"Withdrawan Date"}
                     name={"withdrawan_date"}
                     value={
-                      values?.withdrawan_date || selectedData?.withdrawan_date
+                      values?.withdrawan_date ||
+                      selectedData?.trans_details?.[0]?.withdrawan_date ||
+                      selectedData?.withdrawan_date
                     }
                     onChange={onChange}
                   />
