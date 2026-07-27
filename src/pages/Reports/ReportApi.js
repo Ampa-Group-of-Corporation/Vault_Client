@@ -28,7 +28,7 @@ import { generateGroupwisePaymentSummaryTemplate } from "./GroupwisePaymentSumma
 import { generateGroupwiseReceiptSummaryTemplate } from "./GroupwiseReceiptSummary .js";
 import generateCollectionDueTemplate from "./CollectionDue.js";
 import generateCollectionPaidTemplate from "./CollectionPaid.js";
-// import generateDayBookTemplate from "./DayBook.js";
+import generateDayBookTemplate from "./DayBook.js";
 // import DUMMY_DAY_BOOK_DATA from "./DummyDayBookData.js";
 import generateMemoTemplate from "./MemoTemplate.js";
 import { generateCollectionPaidExcel } from "./CollectionPaidExcel.js";
@@ -2944,9 +2944,10 @@ class ReportAPI {
         lot_no: lotNoOnly,
         from_date: formatDate(formData.from_date),
         to_date: formatDate(formData.to_date),
+        report_type: "PAID_REPORT",
       });
 
-      const url = `${baseUrl}/collectionPaidReport?${params.toString()}`;
+      const url = `${baseUrl}/dailyCollectionReport?${params.toString()}`;
 
       const loggedEmpID = cookies.get("emp_id");
       const response = await fetch(url, {
@@ -3166,250 +3167,271 @@ class ReportAPI {
       console.error("Collection Paid Report error:", error);
     }
   }
-  // static async generateDayBookReport(
-  //   formData,
-  //   exportType,
-  //   returnBlob = false,
-  // ) {
-  //   try {
-  //     const baseUrl = getApiBaseUrl();
+   static async generateDayBookReport(
+    formData,
+    exportType,
+    returnBlob = false,
+  ) {
+    if (!formData?.branch) {
+      throw new Error("Branch is required");
+    } else if (!formData.from_date) {
+      throw new Error("From Date is required");
+    } else if (!formData.to_date) {
+      throw new Error("To Date is required");
+    }
+    try {
+      const baseUrl = getApiBaseUrl();
 
-  //     const lotNoOnly = formData.lot_no
-  //       ? formData.lot_no.split(" - (")[0].trim()
-  //       : formData.lot_no;
+      const lotNoOnly = formData.lot_no
+        ? formData.lot_no.split(" - (")[0].trim()
+        : formData.lot_no;
 
-  //     const formatDate = (d) => {
-  //       if (!d) return d;
-  //       const date = new Date(d);
-  //       if (isNaN(date.getTime())) return d;
-  //       const y = date.getFullYear();
-  //       const m = String(date.getMonth() + 1).padStart(2, "0");
-  //       const day = String(date.getDate()).padStart(2, "0");
-  //       return `${y}-${m}-${day}`;
-  //     };
+      const formatDate = (d) => {
+        if (!d) return d;
+        const date = new Date(d);
+        if (isNaN(date.getTime())) return d;
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      };
+      const loggedInBranch = cookies.get("branch");
+      const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
+      const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
+        ? formData?.branch === "Head Office"
+          ? "All"
+          : formData?.branch
+        : loggedInBranch;
 
-  //     const params = new URLSearchParams({
-  //       branch: formData.branch,
-  //       chit_id: formData.chit_id,
-  //       lot_no: lotNoOnly,
-  //     });
+      const params = new URLSearchParams({
+        branch: branch,
+        chit_id: formData.chit_id,
+        lot_no: lotNoOnly,
+        from_date: formatDate(formData.from_date),
+        to_date: formatDate(formData.to_date),
+        report_type: "DAY_BOOK",
+      });
 
-  //     const url = `${baseUrl}/collectionDayBookReport?${params.toString()}`;
+      const url = `${baseUrl}/dailyCollectionReport?${params.toString()}`;
 
-  //     const response = await fetch(url);
-  //     const json = await response.json();
+      const loggedEmpID = cookies.get("emp_id");
+      const response = await fetch(url, {
+        method: "GET",
+        headers: {
+          "Employee-ID": loggedEmpID,
+        },
+      });
+      const json = await response.json();
 
-  //     if (!json?.data || json.data.length === 0) {
-  //       alert("No data found");
-  //       return;
-  //     }
+      if (!json?.data || json.data.length === 0) {
+        alert("No data found");
+        return;
+      }
 
-  //     if (exportType === "PDF") {
-  //       try {
-  //         // Template is async now (base64 logo conversion)
-  //         const html = await generateDayBookTemplate(
-  //           json.data,
-  //           formData,
-  //         );
+      if (exportType === "PDF") {
+        try {
+          // Template is async now (base64 logo conversion)
+          const html = await generateDayBookTemplate(
+            json.data,
+            formData,
+          );
 
-  //         // ── Load libraries ───────────────────────────────────────────
-  //         await loadScript(
-  //           "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
-  //         );
-  //         await loadScript(
-  //           "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
-  //         );
-  //         await loadScript(
-  //           "https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js",
-  //         );
-  //         await new Promise((resolve) => setTimeout(resolve, 200));
+          // ── Load libraries ───────────────────────────────────────────
+          await loadScript(
+            "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
+          );
+          await loadScript(
+            "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+          );
+          await loadScript(
+            "https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js",
+          );
+          await new Promise((resolve) => setTimeout(resolve, 200));
 
-  //         if (!window.html2canvas || !window.jspdf)
-  //           throw new Error("Required libraries failed to load");
+          if (!window.html2canvas || !window.jspdf)
+            throw new Error("Required libraries failed to load");
 
-  //         if (typeof window.jspdf.jsPDF.API.autoTable !== "function")
-  //           throw new Error("autoTable plugin failed to attach to jsPDF");
+          if (typeof window.jspdf.jsPDF.API.autoTable !== "function")
+            throw new Error("autoTable plugin failed to attach to jsPDF");
 
-  //         // ── iframe: render full HTML so we can read the real table rows ──
-  //         const iframe = document.createElement("iframe");
-  //         iframe.style.cssText = `
-  //         position: absolute;
-  //         left: -9999px;
-  //         top: -9999px;
-  //         width: 1400px;
-  //         height: auto;
-  //         border: none;
-  //         visibility: hidden;
-  //       `;
-  //         document.body.appendChild(iframe);
+          // ── iframe: render full HTML so we can read the real table rows ──
+          const iframe = document.createElement("iframe");
+          iframe.style.cssText = `
+          position: absolute;
+          left: -9999px;
+          top: -9999px;
+          width: 1400px;
+          height: auto;
+          border: none;
+          visibility: hidden;
+        `;
+          document.body.appendChild(iframe);
 
-  //         const iframeDoc =
-  //           iframe.contentDocument || iframe.contentWindow.document;
-  //         iframeDoc.open();
-  //         iframeDoc.write(html);
-  //         iframeDoc.close();
+          const iframeDoc =
+            iframe.contentDocument || iframe.contentWindow.document;
+          iframeDoc.open();
+          iframeDoc.write(html);
+          iframeDoc.close();
 
-  //         // Wait for render — larger dataset, give it more time
-  //         await new Promise((resolve) => setTimeout(resolve, 1500));
+          // Wait for render — larger dataset, give it more time
+          await new Promise((resolve) => setTimeout(resolve, 1500));
 
-  //         const tableEl = iframeDoc.getElementById("collectionTable");
+          const tableEl = iframeDoc.getElementById("collectionTable");
 
-  //         if (!tableEl) {
-  //           document.body.removeChild(iframe);
-  //           throw new Error(
-  //             'Table with id "collectionTable" not found in template',
-  //           );
-  //         }
+          if (!tableEl) {
+            document.body.removeChild(iframe);
+            throw new Error(
+              'Table with id "collectionTable" not found in template',
+            );
+          }
 
-  //         // ── Extract headers + rows directly from the DOM (no canvas involved) ──
-  //         const headerCells = Array.from(
-  //           tableEl.querySelectorAll(
-  //             "thead tr:last-child th, thead tr:last-child td",
-  //           ),
-  //         );
-  //         const tableHeaders = headerCells.map((th) => th.textContent.trim());
+          // ── Extract headers + rows directly from the DOM (no canvas involved) ──
+          const headerCells = Array.from(
+            tableEl.querySelectorAll(
+              "thead tr:last-child th, thead tr:last-child td",
+            ),
+          );
+          const tableHeaders = headerCells.map((th) => th.textContent.trim());
 
-  //         const bodyRows = Array.from(tableEl.querySelectorAll("tbody tr"));
-  //         const tableBody = bodyRows.map((tr) =>
-  //           Array.from(tr.querySelectorAll("td")).map((td) =>
-  //             td.textContent.trim(),
-  //           ),
-  //         );
+          const bodyRows = Array.from(tableEl.querySelectorAll("tbody tr"));
+          const tableBody = bodyRows.map((tr) =>
+            Array.from(tr.querySelectorAll("td")).map((td) =>
+              td.textContent.trim(),
+            ),
+          );
 
-  //         let headerImgData = null;
-  //         let headerImgRatio = 1;
-  //         const headerContainer = iframeDoc.createElement("div");
-  //         Array.from(
-  //           iframeDoc.body.querySelector(".page")?.childNodes || [],
-  //         ).forEach((node) => {
-  //           if (node === tableEl || node.contains?.(tableEl)) return;
-  //           headerContainer.appendChild(node.cloneNode(true));
-  //         });
+          let headerImgData = null;
+          let headerImgRatio = 1;
+          const headerContainer = iframeDoc.createElement("div");
+          Array.from(
+            iframeDoc.body.querySelector(".page")?.childNodes || [],
+          ).forEach((node) => {
+            if (node === tableEl || node.contains?.(tableEl)) return;
+            headerContainer.appendChild(node.cloneNode(true));
+          });
 
-  //         if (headerContainer.childNodes.length) {
-  //           const tempWrapper = iframeDoc.createElement("div");
-  //           tempWrapper.style.cssText =
-  //             "position:absolute; top:-99999px; left:0; width:1400px; background:#ffffff;";
-  //           tempWrapper.appendChild(headerContainer);
-  //           iframeDoc.body.appendChild(tempWrapper);
+          if (headerContainer.childNodes.length) {
+            const tempWrapper = iframeDoc.createElement("div");
+            tempWrapper.style.cssText =
+              "position:absolute; top:-99999px; left:0; width:1400px; background:#ffffff;";
+            tempWrapper.appendChild(headerContainer);
+            iframeDoc.body.appendChild(tempWrapper);
 
-  //           const headerCanvas = await window.html2canvas(tempWrapper, {
-  //             scale: window.devicePixelRatio > 2 ? 2 : 3,
-  //             useCORS: true,
-  //             allowTaint: true,
-  //             backgroundColor: "#ffffff",
-  //             logging: false,
-  //           });
+            const headerCanvas = await window.html2canvas(tempWrapper, {
+              scale: window.devicePixelRatio > 2 ? 2 : 3,
+              useCORS: true,
+              allowTaint: true,
+              backgroundColor: "#ffffff",
+              logging: false,
+            });
 
-  //           headerImgData = headerCanvas.toDataURL("image/png");
-  //           headerImgRatio = headerCanvas.height / headerCanvas.width;
+            headerImgData = headerCanvas.toDataURL("image/png");
+            headerImgRatio = headerCanvas.height / headerCanvas.width;
 
-  //           iframeDoc.body.removeChild(tempWrapper);
-  //         }
+            iframeDoc.body.removeChild(tempWrapper);
+          }
 
-  //         document.body.removeChild(iframe);
+          document.body.removeChild(iframe);
 
-  //         // ── Build PDF with autoTable, 50 rows per page ────────────
-  //         const { jsPDF } = window.jspdf;
-  //         const pdf = new jsPDF({
-  //           orientation: "landscape",
-  //           unit: "px",
-  //           format: [PAGE_W, PAGE_H],
-  //         });
+          // ── Build PDF with autoTable, 50 rows per page ────────────
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF({
+            orientation: "landscape",
+            unit: "px",
+            format: [PAGE_W, PAGE_H],
+          });
 
-  //         const ROWS_PER_PAGE = 50;
-  //         const margin = { top: 24, left: 24, right: 24, bottom: 24 };
+          const ROWS_PER_PAGE = 50;
+          const margin = { top: 24, left: 24, right: 24, bottom: 24 };
 
-  //         let startY = margin.top;
+          let startY = margin.top;
 
-  //         if (headerImgData) {
-  //           const headerImgWidth = PAGE_W - margin.left - margin.right;
-  //           const headerImgHeight = headerImgWidth * headerImgRatio;
-  //           pdf.addImage(
-  //             headerImgData,
-  //             "PNG",
-  //             margin.left,
-  //             startY,
-  //             headerImgWidth,
-  //             headerImgHeight,
-  //             undefined,
-  //             "FAST",
-  //           );
-  //           startY += headerImgHeight + 16;
-  //         }
+          if (headerImgData) {
+            const headerImgWidth = PAGE_W - margin.left - margin.right;
+            const headerImgHeight = headerImgWidth * headerImgRatio;
+            pdf.addImage(
+              headerImgData,
+              "PNG",
+              margin.left,
+              startY,
+              headerImgWidth,
+              headerImgHeight,
+              undefined,
+              "FAST",
+            );
+            startY += headerImgHeight + 16;
+          }
 
-  //         const rowChunks = [];
-  //         for (let i = 0; i < tableBody.length; i += ROWS_PER_PAGE) {
-  //           rowChunks.push(tableBody.slice(i, i + ROWS_PER_PAGE));
-  //         }
+          const rowChunks = [];
+          for (let i = 0; i < tableBody.length; i += ROWS_PER_PAGE) {
+            rowChunks.push(tableBody.slice(i, i + ROWS_PER_PAGE));
+          }
 
-  //         if (rowChunks.length === 0) {
-  //           rowChunks.push([]);
-  //         }
+          if (rowChunks.length === 0) {
+            rowChunks.push([]);
+          }
 
-  //         rowChunks.forEach((chunk, chunkIndex) => {
-  //           pdf.autoTable({
-  //             head: [tableHeaders],
-  //             body: chunk,
-  //             startY: chunkIndex === 0 ? startY : margin.top,
-  //             margin: {
-  //               left: margin.left,
-  //               right: margin.right,
-  //               bottom: margin.bottom,
-  //             },
-  //             startNewPage: chunkIndex > 0,
-  //             styles: {
-  //               fontSize: 6.5,
-  //               cellPadding: 3,
-  //               overflow: "linebreak",
-  //             },
-  //             headStyles: {
-  //               fillColor: [240, 242, 245],
-  //               textColor: [0, 0, 0],
-  //               fontStyle: "bold",
-  //               fontSize: 6.5,
-  //             },
-  //             didDrawPage: () => {
-  //               const pageCount = pdf.internal.getNumberOfPages();
-  //               pdf.setFontSize(8);
-  //               pdf.text(
-  //                 `Page ${pageCount}`,
-  //                 PAGE_W - margin.right - 40,
-  //                 PAGE_H - 10,
-  //               );
-  //             },
-  //           });
+          rowChunks.forEach((chunk, chunkIndex) => {
+            pdf.autoTable({
+              head: [tableHeaders],
+              body: chunk,
+              startY: chunkIndex === 0 ? startY : margin.top,
+              margin: {
+                left: margin.left,
+                right: margin.right,
+                bottom: margin.bottom,
+              },
+              startNewPage: chunkIndex > 0,
+              styles: {
+                fontSize: 6.5,
+                cellPadding: 3,
+                overflow: "linebreak",
+              },
+              headStyles: {
+                fillColor: [240, 242, 245],
+                textColor: [0, 0, 0],
+                fontStyle: "bold",
+                fontSize: 6.5,
+              },
+              didDrawPage: () => {
+                const pageCount = pdf.internal.getNumberOfPages();
+                pdf.setFontSize(8);
+                pdf.text(
+                  `Page ${pageCount}`,
+                  PAGE_W - margin.right - 40,
+                  PAGE_H - 10,
+                );
+              },
+            });
 
-  //           if (chunkIndex < rowChunks.length - 1) {
-  //             pdf.addPage();
-  //           }
-  //         });
+            if (chunkIndex < rowChunks.length - 1) {
+              pdf.addPage();
+            }
+          });
 
-  //         // ✅ Preview — return blob
-  //         if (returnBlob) {
-  //           const blob = pdf.output("blob");
-  //           return { success: true, data: { blob, type: "pdf" } };
-  //         }
+          // ✅ Preview — return blob
+          if (returnBlob) {
+            const blob = pdf.output("blob");
+            return { success: true, data: { blob, type: "pdf" } };
+          }
 
-  //         // ✅ Export — direct save
-  //         pdf.save(`collection-paid-${Date.now()}.pdf`);
-  //         return { success: true };
-  //       } catch (err) {
-  //         console.error("PDF generation failed:", err.message);
-  //         console.error(err.stack);
-  //         return { success: false, error: err.message };
-  //       }
-  //     }
+          // ✅ Export — direct save
+          pdf.save(`collection-paid-${Date.now()}.pdf`);
+          return { success: true };
+        } catch (err) {
+          console.error("PDF generation failed:", err.message);
+          console.error(err.stack);
+          return { success: false, error: err.message };
+        }
+      }
 
-  //     if (exportType === "XLS") {
-  //       return await generateCollectionPaidExcel(
-  //         json.data, formData
-  //       );
-  //     }
-  //   } catch (error) {
-  //     console.error("Collection Paid Report error:", error);
-  //   }
-  // }
+      if (exportType === "XLS") {
+        return await generateCollectionPaidExcel(json.data, formData);
+      }
+    } catch (error) {
+      console.error("Collection Paid Report error:", error);
+    }
+  }
   static async generatePassbookReport(
     formData,
     exportType,

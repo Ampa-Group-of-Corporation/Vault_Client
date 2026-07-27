@@ -1,8 +1,41 @@
 import logoImage from "../../components/assets/Images/xlsLogo.png";
 
-export const generateDayBookTemplate = (data = {}) => {
-  const { date = "-", rows = []} = data;
-   const logoUrl = data.logoUrl || logoImage; 
+// ── Maps a raw record's amount_type to the day-book column it belongs in ───
+// Each transaction record carries ONE generic "amount" field plus an
+// "amount_type" that tells you which column that amount actually represents.
+// Add more mappings here as new amount_type values show up in your data.
+const AMOUNT_TYPE_COLUMN_MAP = {
+  monthly_subscription: "subscription_amount",
+  subscription: "subscription_amount",
+  dividend: "dividend",
+  charges: "charges",
+  net_dividend: "net_dividend",
+  prize_amount: "prize_amount",
+  prize_amount: "prize_amount",
+  company_commission: "company_commission",
+  others_dividend_from_auction: "others_dividend_from_auction",
+  cheque_bounce: "cheque_bounce",
+  dividend_withheld: "dividend_withheld",
+  others: "others",
+};
+
+export const generateDayBookTemplate = (data, formData = {}) => {
+  // ─────────────────────────────────────────────────────────────────────────
+  // STEP 1 — Resolve the raw rows.
+  // `data` is a flat array of transaction records (as returned by the API),
+  // possibly wrapped in { data: [...] } — NOT an object with a `.rows`
+  // property like the old code assumed.
+  // ─────────────────────────────────────────────────────────────────────────
+  const rawRows = Array.isArray(data)
+    ? data
+    : Array.isArray(data?.data)
+      ? data.data
+      : Array.isArray(data?.rows)
+        ? data.rows
+        : [];
+
+  const logoUrl = data?.logoUrl || logoImage;
+
   // Currency formatter for Indian numbering system (e.g., Rs. 1,99,996)
   const fmt = (n) => {
     if (n === null || n === undefined || n === "") return "0";
@@ -10,6 +43,46 @@ export const generateDayBookTemplate = (data = {}) => {
     if (isNaN(num) || num === 0) return "0";
     return "Rs. " + num.toLocaleString("en-IN", { minimumFractionDigits: 0 });
   };
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // STEP 2 — Map each raw transaction record into the columnar shape the
+  // table needs, routing the single "amount" field into the correct column
+  // based on "amount_type".
+  // ─────────────────────────────────────────────────────────────────────────
+  const rows = rawRows.map((r) => {
+    const columnKey = AMOUNT_TYPE_COLUMN_MAP[r.amount_type] || "others";
+    const amountValue = Number(r.amount) || 0;
+
+    const row = {
+      transaction_date: r.transaction_date || "-",
+      branch: r.branch || formData?.branch || "-",
+      chit_id: r.chit_id || "-",
+      tkt_no: r.lot_no || "-",
+      member_name: r.full_name || "-",
+      rec_jv_no: r.receipt_no || "-",
+      account_type: r.account_type || "-",
+      trans_type: r.transaction_type || "-",
+      dividend: 0,
+      subscription_amount: 0,
+      charges: 0,
+      net_dividend: r.net_dividend,
+      prize_amount: r.prize_amount,
+      company_commission: r.company_commission,
+      others_dividend_from_auction: 0,
+      cheque_bounce: 0,
+      dividend_withheld: 0,
+      others: 0,
+      // "total" is a genuine real field on the raw record — use it
+      // directly rather than re-deriving it.
+      total: r.total ?? amountValue,
+    };
+
+    // Route the single "amount" into whichever column this record's
+    // amount_type actually represents.
+    row[columnKey] = amountValue;
+
+    return row;
+  });
 
   // ── Totals (Grand Total row) ────────────────────────────────────
   const totalDividend = rows.reduce((s, r) => s + Number(r.dividend || 0), 0);
@@ -19,15 +92,15 @@ export const generateDayBookTemplate = (data = {}) => {
   );
   const totalCharges = rows.reduce((s, r) => s + Number(r.charges || 0), 0);
   const totalAuctionDividend = rows.reduce(
-    (s, r) => s + Number(r.auction_dividend || 0),
+    (s, r) => s + Number(r.net_dividend || 0),
     0,
   );
   const totalPrizeAmountPaid = rows.reduce(
-    (s, r) => s + Number(r.prize_amount_paid || 0),
+    (s, r) => s + Number(r.prize_amount || 0),
     0,
   );
   const totalForemansCommission = rows.reduce(
-    (s, r) => s + Number(r.foremans_commission || 0),
+    (s, r) => s + Number(r.company_commission || 0),
     0,
   );
   const totalOthersDividendFromAuction = rows.reduce(
@@ -42,7 +115,7 @@ export const generateDayBookTemplate = (data = {}) => {
     (s, r) => s + Number(r.dividend_withheld || 0),
     0,
   );
-  const totalOthers = rows.reduce((s, r) => s + Number(r.others || 0), 0);
+  // const totalOthers = rows.reduce((s, r) => s + Number(r.others || 0), 0);
   const grandTotal = rows.reduce((s, r) => s + Number(r.total || 0), 0);
 
   // ── Table rows ───────────────────────────────────────────────────
@@ -61,16 +134,14 @@ export const generateDayBookTemplate = (data = {}) => {
         <td class="center">${row.tkt_no || "-"}</td>
         <td class="center">${row.member_name || "-"}</td>
         <td class="center">${row.rec_jv_no || "-"}</td>
-        <td>
-          <div style="font-weight: 700;">${row.account_type || "-"}</div>
-          <div style="font-size: 8.5px; color: #444;">${row.trans_type || "-"}</div>
-        </td>
+        <td class="center">${row.account_type || "-"}</td>
+        <td class="center">${row.trans_type || "-"}</td>
         <td class="right">${fmt(row.dividend)}</td>
         <td class="right">${fmt(row.subscription_amount)}</td>
         <td class="right">${fmt(row.charges)}</td>
-        <td class="right">${fmt(row.auction_dividend)}</td>
-        <td class="right">${fmt(row.prize_amount_paid)}</td>
-        <td class="right">${fmt(row.foremans_commission)}</td>
+        <td class="right">${fmt(row.net_dividend)}</td>
+        <td class="right">${fmt(row.prize_amount)}</td>
+        <td class="right">${fmt(row.company_commission)}</td>
         <td class="center">
           ${
             isRealizedText
@@ -265,17 +336,21 @@ export const generateDayBookTemplate = (data = {}) => {
       <div class="report-title">DAY BOOK</div>
     </div>
 
-    <table>
+    <!-- ✅ FIX: added id="collectionTable" — the report generator's
+         iframeDoc.getElementById("collectionTable") was always failing
+         since this table had no id at all. -->
+    <table id="collectionTable">
       <thead>
         <tr>
           <th class="center" style="width:2.5%;">#</th>
           <th class="center" style="width:6%;">Transaction Date</th>
           <th style="width:7%;">Branch</th>
           <th style="width:8%;">Chit Id</th>
-          <th class="center" style="width:3.5%;">Tkt.No</th>
+          <th class="center" style="width:3.5%;">Lot No</th>
           <th style="width:10%;">Member Name</th>
-          <th class="center" style="width:6%;">Rec.No/ JV No</th>
+          <th class="center" style="width:6%;">Receipt No</th>
           <th style="width:6%;">Account Type</th>
+          <th style="width:6%;">Trans Type</th>
           <th class="right" style="width:5%;">Dividend</th>
           <th class="right" style="width:8%;">Subscription Amount</th>
           <th class="right" style="width:5%;">Charges</th>
@@ -304,7 +379,6 @@ export const generateDayBookTemplate = (data = {}) => {
           <td class="center">${fmt(totalOthersDividendFromAuction)}</td>
           <td class="right">${fmt(totalChequeBounce)}</td>
           <td class="right">${fmt(totalDividendWithheld)}</td>
-          <td class="right">${fmt(totalOthers)}</td>
           <td class="right">${fmt(grandTotal)}</td>
         </tr>
       </tfoot>
