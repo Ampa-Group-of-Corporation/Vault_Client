@@ -25,7 +25,7 @@ import { generatePassbookExcel } from "./PassbookExcel.js";
 // import { generateGroupwiseAuctionSummaryTemplate } from "./GroupwiseAuctionSummary.js";
 // import { DUMMY_GROUPWISE_PAYMENT_SUMMARY_DATA } from "./Dummygroupwisedata.js";
 import { generateGroupwisePaymentSummaryTemplate } from "./GroupwisePaymentSummary.js";
-import { generateGroupwiseReceiptSummaryTemplate } from "./GroupwiseReceiptSummary .js";
+// import { generateGroupwiseReceiptSummaryTemplate } from "./GroupwiseReceiptSummary .js";
 import generateCollectionDueTemplate from "./CollectionDue.js";
 import generateCollectionPaidTemplate from "./CollectionPaid.js";
 // import generateDayBookTemplate from "./DayBook.js";
@@ -44,8 +44,17 @@ import generateMemoTemplateExcel from "./MemoTemplateExcel.js";
 import generateConfirmationSIPTemplate from "./ConfirmationSIPTemplate.js";
 import generatePendingPrizedDetailsTemplate from "./PendingPrizedDetails.js";
 import generatePendingPrizedDetailsExcel from "./PendingPrizedDetailsExcel.js";
+import Helpers from "../../utills/Helpers.js";
 
 const cookies = new Cookies();
+
+const formatIncome = (income) => {
+  if (income === null || income === undefined || income === "") return income;
+  const numMatch = String(income).match(/\d+(\.\d+)?/);
+  if (!numMatch) return income;
+  const formattedNum = Number(numMatch[0]).toLocaleString("en-IN");
+  return String(income).replace(numMatch[0], formattedNum);
+};
 
 const USE_DUMMY_DATA = true;
 const PAGE_W = 1123;
@@ -457,9 +466,10 @@ class ReportAPI {
     headerRow.values = [
       "BRANCH",
       "CHIT ID",
-      "TKT",
+      "LOT NO",
       "FIRST NAME",
       "AGE",
+      "MOBILE NUMBER",
       "OCCUPATION",
       "INCOME",
       "Introducer Name",
@@ -485,42 +495,49 @@ class ReportAPI {
       };
     });
 
-    data.forEach((item, index) => {
-      const row = sheet.getRow(headerRowIndex + index + 1);
+    data
+      ?.sort((a, b) => {
+        const lotA = parseInt(a.lot_no.match(/\d+/)?.[0] || 0, 10);
+        const lotB = parseInt(b.lot_no.match(/\d+/)?.[0] || 0, 10);
+        return lotA - lotB;
+      })
+      ?.forEach((item, index) => {
+        const row = sheet.getRow(headerRowIndex + index + 1);
 
-      row.values = [
-        item.branch || formData?.branch || "-",
-        item.chit_id,
-        item.lot_no,
-        item.full_name,
-        item.age,
-        item.occupation,
-        item.income,
-        item.introducer_name,
-        item.status,
-        item.operativeStatus,
-        item.doj ? new Date(item.doj) : "",
-      ];
+        row.values = [
+          item.branch || "-",
+          item.chit_id,
+          item.lot_no,
+          item.full_name,
+          item.age,
+          item.mobile_no,
+          item.occupation,
+          formatIncome(item.income),
+          item.introducer_name,
+          item.status,
+          item.operativeStatus,
+          item.doj ? moment(item.doj).format("DD-MM-YYYY") : "",
+        ];
 
-      row.eachCell((cell, colNumber) => {
-        cell.alignment = {
-          vertical: "middle",
-          horizontal: "center",
-          wrapText: true,
-        };
+        row.eachCell((cell, colNumber) => {
+          cell.alignment = {
+            vertical: "middle",
+            horizontal: "center",
+            wrapText: true,
+          };
 
-        if (colNumber === 11) {
-          cell.numFmt = "dd.mm.yyyy";
-        }
+          if (colNumber === 11) {
+            cell.numFmt = "dd.mm.yyyy";
+          }
 
-        cell.border = {
-          top: { style: "thin" },
-          left: { style: "thin" },
-          bottom: { style: "thin" },
-          right: { style: "thin" },
-        };
+          cell.border = {
+            top: { style: "thin" },
+            left: { style: "thin" },
+            bottom: { style: "thin" },
+            right: { style: "thin" },
+          };
+        });
       });
-    });
 
     sheet.columns = [
       { width: 20 },
@@ -530,6 +547,7 @@ class ReportAPI {
       { width: 10 },
       { width: 20 },
       { width: 14 },
+      { width: 32 },
       { width: 32 },
       { width: 20 },
       { width: 22 },
@@ -561,9 +579,12 @@ class ReportAPI {
     exportType,
     returnBlob = false,
   ) {
-    // if (!formData?.branch || formData?.branch.trim() === "") {
-    //   throw new Error("Branch is required");
-    // }
+    if (
+      !(formData?.from_date && formData?.to_date) ||
+      (formData?.from_date && formData?.to_date).trim() === ""
+    ) {
+      throw new Error("From Date & To Date is required");
+    }
     try {
       const baseUrl = getApiBaseUrl();
       const loggedInBranch = cookies.get("branch");
@@ -648,6 +669,10 @@ class ReportAPI {
   static async generateArrearsMembersExcel(data, formData, returnBlob = false) {
     const workbook = new ExcelJS.Workbook();
     const sheet = workbook.addWorksheet("Arrears Members");
+    const totalPendingDue = data.reduce(
+      (sum, item) => sum + Number(item.total_pending_due || 0),
+      0,
+    );
 
     const imageResponse = await fetch(
       "https://image2url.com/r2/default/images/1770786421577-89a26e99-dc5a-4a92-8321-73687c84461e.png",
@@ -717,11 +742,11 @@ class ReportAPI {
 
       row.values = [
         item.chit_id,
-        formData?.branch || item.branch || "-",
+        item.branch || "-",
         item.applicant_id,
         item.full_name,
         item.lot_no,
-        item.total_pending_due,
+        Helpers.priceFormate(item.total_pending_due),
       ];
 
       row.eachCell((cell) => {
@@ -738,6 +763,42 @@ class ReportAPI {
           right: { style: "thin" },
         };
       });
+    });
+    const totalRow = sheet.getRow(headerRowIndex + data.length + 1);
+
+    totalRow.values = [
+      "",
+      "",
+      "",
+      "",
+      "Total",
+      Helpers.priceFormate(totalPendingDue),
+    ];
+
+    totalRow.height = 25;
+
+    totalRow.eachCell((cell) => {
+      cell.font = {
+        bold: true,
+      };
+
+      cell.alignment = {
+        vertical: "middle",
+        horizontal: "center",
+      };
+
+      cell.border = {
+        top: { style: "thin" },
+        left: { style: "thin" },
+        bottom: { style: "thin" },
+        right: { style: "thin" },
+      };
+
+      cell.fill = {
+        type: "pattern",
+        pattern: "solid",
+        fgColor: { argb: "D9EAD3" }, // Light green
+      };
     });
 
     sheet.columns = [
@@ -768,7 +829,7 @@ class ReportAPI {
       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     });
 
-    const filename = "Application_List.xlsx";
+    const filename = "ArrearsMembers_List.xlsx";
 
     if (returnBlob) {
       return {
@@ -1271,13 +1332,11 @@ class ReportAPI {
       return { success: false, error: error.message };
     }
   }
-  static async generateBudgetExcel(data, formData, returnBlob) {
-    // 'data' here is the direct API response object
+  static async generateBudgetExcel(data, formData, returnBlob = false) {
     try {
       const workbook = new ExcelJS.Workbook();
       const sheet = workbook.addWorksheet("Budget Report");
 
-      // Define standard styles for reuse
       const headerFont = { bold: true, size: 14, color: { argb: "FF000000" } };
       const centerAlignment = {
         horizontal: "center",
@@ -1412,7 +1471,7 @@ class ReportAPI {
               ? new Date(item.termination_date).toLocaleDateString("en-GB")
               : "",
             item.chit_id || "", // Corrected field name
-            item.monthly_due || "", // Corrected field name
+            Helpers.priceFormate(item.monthly_due) || "", // Corrected field name
             item.member || "", // Corrected field name
             item.active_status || "", // Corrected field name
             { formula: `="₹"&TEXT(${item.amount || 0}, "#,##0")` }, // Corrected field name
@@ -1459,10 +1518,9 @@ class ReportAPI {
         // Headers for Proposed Groups (similar to Closed Groups, adjust if different)
         const proposedHeaders = [
           "PROPOSED DATE",
-          "Groups/Chit ID",
           "Monthly Subscription",
           "Members",
-          "Status",
+          "Comments",
           "Chit Value",
         ];
         const proposedHeaderRow = sheet.getRow(currentRow);
@@ -1485,11 +1543,11 @@ class ReportAPI {
             item.proposed_date
               ? new Date(item.proposed_date).toLocaleDateString("en-GB")
               : "", // Assuming a proposed_date field
-            item.chit_id || "",
-            item.monthly_due || "",
-            item.member || "",
-            item.active_status || "",
-            { formula: `="₹"&TEXT(${item.amount || 0}, "#,##0")` },
+            // item.chit_id || "",
+            Helpers.priceFormate(Number(item.amount) / Number(item.members)) || "",
+            item.members || "",
+             item.comments || "",
+            `₹${Helpers.priceFormate(Number(item.amount))}` || 0
           ];
           row.eachCell((cell) => {
             cell.alignment = centerAlignment;
@@ -1559,7 +1617,7 @@ class ReportAPI {
               ? new Date(item.commencement_date).toLocaleDateString("en-GB")
               : "",
             item.chit_id || "",
-            item.monthly_due || "",
+            Helpers.priceFormate(item.monthly_due) || "",
             item.member || "",
             item.active_status || "",
             { formula: `="₹"&TEXT(${item.amount || 0}, "#,##0")` },
@@ -1607,20 +1665,6 @@ class ReportAPI {
         { width: 10 }, // Extra space
       ];
 
-      /* ---------- DOWNLOAD ---------- */
-      // const buffer = await workbook.xlsx.writeBuffer();
-      // const blob = new Blob([buffer], {
-      //   type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      // });
-
-      // const filename = `Budget_Report_${formData.from_date}_to_${formData.to_date}.xlsx`;
-
-      // const link = document.createElement("a");
-      // link.href = URL.createObjectURL(blob);
-      // link.download = filename;
-      // link.click();
-
-      // return { success: true };
       const buffer = await workbook.xlsx.writeBuffer();
       const blob = new Blob([buffer], {
         type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -1638,12 +1682,6 @@ class ReportAPI {
           },
         };
       }
-
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = filename;
-      link.click();
-      URL.revokeObjectURL(link.href);
 
       return {
         success: true,

@@ -58,16 +58,11 @@ const generateHTMLContent = (chitData) => {
       const auctionInfo = auctionList.find(a => a.lot_no == applicationInfo.lot_no) || {};
 
       // ── Shared layout constants ─────────────────────────────────────
-      // Pulled to module scope so both createDataPage() and the
-      // page-1-only footer (appendFooterToPage) can share the same
-      // row spacing / table geometry instead of duplicating magic numbers.
       const START_TOP   = 161;   // top offset of first data row on a "createDataPage"
       const ROW_SPACING = 72;    // vertical gap between rows
       const MAX_ROWS     = 10;
       const TABLE_BOTTOM = START_TOP + MAX_ROWS * ROW_SPACING;
 
-      // top offset of the single-transaction row values printed on page 1
-      // (see createPage1(): \`top:790px\` for ins_no / ins_due / ins_dividend / etc.)
       const PAGE1_SINGLE_ROW_TOP = 790;
 
       // ── Helpers ───────────────────────────────────────────────────
@@ -87,6 +82,13 @@ const generateHTMLContent = (chitData) => {
         try { return val ? JSON.parse(val) : null; }
         catch { return null; }
       };
+
+
+      const normalizeAmountType = (amountType) =>
+        typeof amountType === "string" ? amountType.trim().toUpperCase() : "";
+
+      const isPrizeType = (amountType) => normalizeAmountType(amountType).startsWith("PRIZE");
+      const isSubType    = (amountType) => normalizeAmountType(amountType).includes("SUB");
 
       // ── formatDate ────────────────────────────────────────────────
       const formatDate = (dateStr) => {
@@ -168,7 +170,9 @@ const generateHTMLContent = (chitData) => {
 
       const singleDue      = Number(singleTransactions.ins_due)     || 0;
       const singleDividend = Number(singleTransactions.ins_dividend) || 0;
-      const singlePaid     = singleTransactions.amount_type === "SUB" ? Number(singleTransactions.pay_amount) : 0 ?? 0;
+      const singlePaid = isSubType(singleTransactions.amount_type)
+        ? Number(singleTransactions.pay_amount) || 0
+        : 0;
 
       grandDueTotal      = singleDue;
       grandDividendTotal = singleDividend;
@@ -179,8 +183,7 @@ const generateHTMLContent = (chitData) => {
       );
 
       const visibleFiltered = visibleAll.filter(t => {
-        const isPrize = typeof t.amount_type === "string" &&
-                        t.amount_type.toUpperCase().includes("PRIZE");
+        const isPrize = isPrizeType(t.amount_type);
         if (isPrize && !isPaymentCompleted) return false;
         return true;
       });
@@ -403,14 +406,13 @@ const generateHTMLContent = (chitData) => {
         let visibleIndex  = 0;
 
         transactions.forEach((txn) => {
-          const isPrize = typeof txn.amount_type === "string" &&
-                          txn.amount_type.toUpperCase().includes("PRIZE");
+          const isPrize = isPrizeType(txn.amount_type);
           if (isPrize && !isPaymentCompleted) return;
 
           const top      = START_TOP + visibleIndex * ROW_SPACING;
           const ftClass  = "ft20";
           const due      = Number(txn.ins_due) || 0;
-          const paid     = txn.amount_type === "SUB" ? Number(txn.pay_amount) : 0 ?? 0;
+          const paid     = isSubType(txn.amount_type) ? Number(txn.pay_amount) || 0 : 0;
           const dividend = Number(txn.ins_dividend) || 0;
 
           grandDueTotal      += due;
@@ -428,7 +430,7 @@ const generateHTMLContent = (chitData) => {
       <div style="position:absolute;top:\${top}px;left:221px;width:150px;white-space:normal;word-break:break-word;line-height:1.3rem;margin-top:-1.5rem" class="\${ftClass}">\${txn.amount_type || "-"}</div>      <p style="position:absolute;top:\${top}px;left:390px;white-space:nowrap"  class="\${ftClass}">\${txn.ins_due || '0'}</p>
       <p style="position:absolute;top:\${top}px;left:540px;white-space:nowrap"  class="\${ftClass}">\${txn.ins_dividend || '0'}</p>
       <p style="position:absolute;top:\${top}px;left:680px;white-space:nowrap"  class="\${ftClass}">\${receiptDisplay}</p>
-      <p style="position:absolute;top:\${top}px;left:980px;white-space:nowrap" class="\${ftClass}">\${(txn.amount_type || "").toUpperCase() === "SUB" ? txn.pay_amount : '0'}</p>
+      <p style="position:absolute;top:\${top}px;left:980px;white-space:nowrap" class="\${ftClass}">\${isSubType(txn.amount_type) ? txn.pay_amount : '0'}</p>
       <p style="position:absolute;top:\${top}px;left:1200px;white-space:nowrap" class="\${ftClass}">\${txn.prize_amount || '0'}</p>
       <p style="position:absolute;top:\${top}px;left:1100px;white-space:nowrap" class="\${ftClass}">0</p>
       <p style="position:absolute;top:\${top}px;left:1317px;white-space:nowrap" class="\${ftClass}">\${txnTotal}</p>

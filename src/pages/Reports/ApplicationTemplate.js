@@ -1,5 +1,5 @@
 import logoImage from "../../components/assets/Images/xlsLogo.png";
-
+import Helpers from "../../utills/Helpers";
 
 export function generateApplicationTemplate(data, formData) {
   const formatDate = (dateStr) => {
@@ -7,27 +7,40 @@ export function generateApplicationTemplate(data, formData) {
     const date = new Date(dateStr);
     if (isNaN(date)) return dateStr;
     return `${String(date.getDate()).padStart(2, "0")}-${String(
-      date.getMonth() + 1
+      date.getMonth() + 1,
     ).padStart(2, "0")}-${date.getFullYear()}`;
   };
+  const formatIncome = (income) => {
+    if (income === null || income === undefined || income === "") return income;
+    const numMatch = String(income).match(/\d+(\.\d+)?/);
+    if (!numMatch) return income;
+    const formattedNum = Number(numMatch[0]).toLocaleString("en-IN");
+    return String(income).replace(numMatch[0], formattedNum);
+  };
   const rows = data
-    .map(
+    ?.sort((a, b) => {
+      const lotA = parseInt(a.lot_no.match(/\d+/)?.[0] || 0, 10);
+      const lotB = parseInt(b.lot_no.match(/\d+/)?.[0] || 0, 10);
+      return lotA - lotB;
+    })
+    ?.map(
       (item) => `
       <tr>
         <td>${item.chit_id}</td>
-        <td>${item.branch || formData?.branch  || "-"}</td>
+        <td>${item.branch}</td>
         <td>${item.lot_no}</td>
         <td>${item.full_name}</td>
         <td>${item.occupation}</td>
         <td>${item.age}</td>
-        <td>${item.status}</td>
+        <td>${item.mobile_no}</td>
+        <td>${Helpers.transform(item.status)}</td>
         <td>${item.application_id}</td>
-        <td>${item.income}</td>
+        <td>${formatIncome(item.income)}</td>
         <td>${item.operativeStatus}</td>
         <td>${item.introducer_name}</td>
         <td>${formatDate(item.doj)}</td>
       </tr>
-    `
+    `,
     )
     .join("");
 
@@ -195,10 +208,11 @@ export function generateApplicationTemplate(data, formData) {
           <tr>
             <th>Chit ID</th>
             <th>Branch</th>
-            <th style="width:100%; background-color:"blue">Lot No</th>
+            <th>Lot No</th>
             <th>Full Name</th>
             <th>Occupation</th>
             <th>Age</th>
+            <th>Mobile Number</th>
             <th>Status</th>
             <th>Application ID</th>
             <th>Income</th>
