@@ -298,8 +298,12 @@ export default function Dues() {
         (item) => item.applicant_id === selectedRowData?.applicant_id,
       )?.last_ins || 0,
     );
-
-    if (!(lastIns > 0 && selectedRowData?.ins_no === lastIns + 1)) {
+    if (
+      !(
+        lastIns > 0 &&
+        (selectedRowData?.ins_no || minimalSelect) === lastIns + 1
+      )
+    ) {
       const previousInstallment = installment?.installments?.find(
         (item) =>
           item.ins_no === (selectedRowData?.ins_no || minimalSelect) - 1,
@@ -314,7 +318,11 @@ export default function Dues() {
         );
         return;
       }
-      if (previousInstallment && previousInstallment?.ins_paid !== "paid") {
+      if (
+        !selectBulk &&
+        previousInstallment &&
+        previousInstallment?.ins_paid !== "paid"
+      ) {
         toast.error(
           `${previousInstallment?.member_name || previousInstallment?.full_name}'s Installment ${previousInstallment?.ins_no} must be paid first.`,
         );
@@ -797,7 +805,7 @@ export default function Dues() {
   const handleConvert = () => {
     setSelectedRowData(getapplicantids);
     const allSame = getapplicantids?.every(
-      (item) => item.applicant_id === getapplicantids[0]?.applicant_id,
+      (item) => item.applicant_id === getapplicantids?.[0]?.applicant_id,
     );
     if (!allSame) {
       Helpers.notifyError("Selected rows must have the same Applicant ID");
@@ -808,6 +816,7 @@ export default function Dues() {
       .sort((a, b) => a - b);
 
     const minSelected = Math.min(...selectedInsNums);
+
     setMinimalSelect(minSelected);
     const previousUnpaid = getUnPaids?.find(
       (item) => item.ins_no < minSelected && item.ins_paid !== "paid",

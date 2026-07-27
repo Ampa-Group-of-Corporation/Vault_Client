@@ -17,6 +17,7 @@ import {
 import { toast } from "react-toastify";
 import * as XLSX from "xlsx";
 import Cookies from "universal-cookie";
+import instance from "../../utills/instance.js";
 
 const OrderData = [
   { id: 1, name: "Business Value" },
@@ -325,16 +326,81 @@ const ReportForm = ({ modules }) => {
     setSuccess("");
   };
 
+  // const handleExport = async () => {
+  //   setLoading(true);
+
+  //   try {
+  //     const validation = ReportAPI.validateFormData(
+  //       subModules,
+  //       reportValue,
+  //       formData,
+  //     );
+
+  //     if (!validation.isValid) {
+  //       toast.error(validation.errors.join(", "), {
+  //         position: "top-center",
+  //       });
+  //       setLoading(false);
+  //       return;
+  //     }
+
+  //     const loggedInBranch = cookies.get("branch");
+  //     const exportFormData = {
+  //       ...formData,
+  //       branch: formData.branch || loggedInBranch || "",
+  //     };
+
+  //     let result;
+
+  //     if (subModules === "Ledger" && reportValue === "Passbook report") {
+  //       result = await ReportAPI.generatePassbookReport(
+  //         exportFormData,
+  //         exportFormData.export_type || "PDF",
+  //         applications,
+  //       );
+  //     } else {
+  //       result = await ReportAPI.generateReport(
+  //         subModules,
+  //         reportValue,
+  //         exportFormData,
+  //         exportFormData.export_type || "PDF",
+  //       );
+  //     }
+
+  //     if (result.success) {
+  //       if (result.type === "file" && result.data?.blob) {
+  //         ReportAPI.downloadFile(
+  //           result.data.blob,
+  //           result.data.filename || "Report.pdf",
+  //         );
+  //       }
+  //       toast.success("Report generated and downloaded successfully!", {
+  //         position: "top-center",
+  //       });
+  //       setLoading(false);
+  //       // setFormData(initialFormState);
+  //       setFilteredChitIds("");
+  //       setError("");
+  //       setSuccess("");
+  //     } else {
+  //       toast.error(result.error || "Failed to generate report", {
+  //         position: "top-center",
+  //       });
+  //       setLoading(false);
+  //     }
+  //   } catch (error) {
+  //     setLoading(false);
+  //   }
+  // };
+
   const handleExport = async () => {
     setLoading(true);
-
     try {
       const validation = ReportAPI.validateFormData(
         subModules,
         reportValue,
         formData,
       );
-
       if (!validation.isValid) {
         toast.error(validation.errors.join(", "), {
           position: "top-center",
@@ -348,6 +414,84 @@ const ReportForm = ({ modules }) => {
         ...formData,
         branch: formData.branch || loggedInBranch || "",
       };
+
+      if (
+        reportValue === "Ordinary Tender Auction" ||
+        reportValue === "Tender Receive ByLot Auction" ||
+        reportValue === "Tender Receive Invalid Bylot Auction"
+      ) {
+        try {
+          const AuctionParticipants = await instance.get(
+            `getAllParticipants?chit_id=${formData?.chit_id}&auction_no=${formData?.auction_no}`,
+          );
+
+          const participants = AuctionParticipants.data || [];
+
+          if (!participants.length) {
+            toast.error("No auction participants found.", {
+              position: "top-center",
+            });
+            setLoading(false);
+            return;
+          }
+
+          // Auction Type
+          const isByLot = participants[0]?.is_by_lot ?? false;
+
+          // Same Bid Amount
+          const bidAmounts = participants.map((item) =>
+            Number(item.bid_amount || 0),
+          );
+          const uniqueBidAmounts = [...new Set(bidAmounts)];
+          const bidAmount = uniqueBidAmounts.length !== bidAmounts.length;
+
+          // ---------------- Ordinary Tender Auction ----------------
+          if (reportValue === "Ordinary Tender Auction") {
+            if (isByLot || bidAmount) {
+              toast.error("This auction is not an Ordinary Tender Auction.", {
+                position: "top-center",
+              });
+              setLoading(false);
+              return;
+            }
+          }
+          // ---------------- Tender Receive ByLot Auction ----------------
+          if (reportValue === "Tender Receive ByLot Auction") {
+            if (isByLot || !bidAmount) {
+              toast.error(
+                "This auction is not a Tender Receive ByLot Auction.",
+                {
+                  position: "top-center",
+                },
+              );
+              setLoading(false);
+              return;
+            }
+          }
+          // ---------------- Tender Receive Invalid Bylot Auction ----------------
+          if (reportValue === "Tender Receive Invalid Bylot Auction") {
+            if (!isByLot || !bidAmount) {
+              toast.error(
+                "This auction is not a Tender Receive Invalid Bylot Auction.",
+                {
+                  position: "top-center",
+                },
+              );
+              setLoading(false);
+              return;
+            }
+          }
+        } catch (auctionCheckError) {
+          console.error("Auction validation failed:", auctionCheckError);
+
+          toast.error("Failed to verify auction details. Please try again.", {
+            position: "top-center",
+          });
+
+          setLoading(false);
+          return;
+        }
+      }
 
       let result;
 
@@ -388,6 +532,10 @@ const ReportForm = ({ modules }) => {
         setLoading(false);
       }
     } catch (error) {
+      console.error("handleExport error:", error);
+      toast.error(error?.message || "Something went wrong while exporting", {
+        position: "top-center",
+      });
       setLoading(false);
     }
   };
@@ -1304,36 +1452,36 @@ const ReportForm = ({ modules }) => {
         reportValue === "Canvasser Report" ||
         reportValue === "Future Closed Group Summery" ||
         reportValue === "Retention List"
-      ) 
-      // fields.push(
-      //     <Grid item xs={12} key={"branch"}>
-      //       <DropDown
-      //         isLabel
-      //         isSearch
-      //         label={"Branch"}
-      //         name={"branch"}
-      //         value={formData.branch || ""}
-      //         data={filteredBranchList}
-      //         onChange={handleInputChange}
-      //       />
-      //     </Grid>,
-      //   );
-      
-      if (canSelectBranch) {
-        fields.push(
-          <Grid item xs={12} key={"branch"}>
-            <DropDown
-              isLabel
-              isSearch
-              label={"Branch"}
-              name={"branch"}
-              value={formData.branch || loggedInBranch || ""}
-              data={filteredBranchList}
-              onChange={handleInputChange}
-            />
-          </Grid>,
-        );
-      }
+      )
+        if (canSelectBranch) {
+          // fields.push(
+          //     <Grid item xs={12} key={"branch"}>
+          //       <DropDown
+          //         isLabel
+          //         isSearch
+          //         label={"Branch"}
+          //         name={"branch"}
+          //         value={formData.branch || ""}
+          //         data={filteredBranchList}
+          //         onChange={handleInputChange}
+          //       />
+          //     </Grid>,
+          //   );
+
+          fields.push(
+            <Grid item xs={12} key={"branch"}>
+              <DropDown
+                isLabel
+                isSearch
+                label={"Branch"}
+                name={"branch"}
+                value={formData.branch || loggedInBranch || ""}
+                data={filteredBranchList}
+                onChange={handleInputChange}
+              />
+            </Grid>,
+          );
+        }
     }
 
     if (subModules === "Development") {
@@ -1717,22 +1865,24 @@ const ReportForm = ({ modules }) => {
       fields.push(
         <>
           <Grid item xs={12} key={"chit_id"}>
-            <InputComponent
-              label={"Chit ID"}
+            <DropDown
               isLabel
-              name="chit_id"
-              size={"small"}
-              value={formData.chit_id || ""}
+              label={"Chit Id"}
+              isSearch
+              data={getallChits}
+              name={"chit_id"}
+              value={filteredChitIds || formData.chit_id}
               onChange={handleInputChange}
             />
           </Grid>
-          <Grid item xs={12} key={"ticket_no"}>
-            <InputComponent
-              label={"Ticket Number"}
+          <Grid item xs={12} key="lot_no">
+            <DropDown
+              isSearch
               isLabel
-              name="ticket_no"
-              size={"small"}
-              value={formData.ticket_no || ""}
+              label={"Lot No"}
+              data={sortedData}
+              name={"lot_no"}
+              value={formData.lot_no || ""}
               onChange={handleInputChange}
             />
           </Grid>
@@ -1752,7 +1902,7 @@ const ReportForm = ({ modules }) => {
     }
 
     if (subModules === "Receipt") {
-        if (canSelectBranch) {
+      if (canSelectBranch) {
         fields.push(
           <Grid item xs={12} key={"branch"}>
             <DropDown

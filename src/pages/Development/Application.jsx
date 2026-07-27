@@ -265,7 +265,6 @@ const Application = () => {
       );
     }
   }, [dispatch, applications]);
-  
 
   useEffect(() => {
     if (!getGroup) {
@@ -524,6 +523,13 @@ const Application = () => {
       id: index + 1,
       name: `${item.lot_no} (${item.full_name})`,
     }));
+
+  const sortedData = lotList?.sort((a, b) => {
+    const numA = Number(a.name.match(/MFC-(\d+)/)?.[1] || 0);
+    const numB = Number(b.name.match(/MFC-(\d+)/)?.[1] || 0);
+
+    return numA - numB;
+  });
 
   const handleTransferApproved = async (id) => {
     const PostData = {
@@ -1159,7 +1165,7 @@ const Application = () => {
                           isLabel
                           isSearch
                           label={"Member Name"}
-                          data={lotList}
+                          data={sortedData}
                           placeholder="Search Lot No"
                           value={filterState.searchFilter}
                           onChange={handleSearch}
@@ -1410,7 +1416,7 @@ const Application = () => {
                       <DropDown
                         isLabel
                         label={"Member Name"}
-                        data={lotList}
+                        data={sortedData}
                         placeholder="Search Lot No"
                         value={removalState.searchFilter}
                         onChange={handleSearch}
@@ -1507,7 +1513,7 @@ const Application = () => {
                       <DropDown
                         isLabel
                         label={"Member Name"}
-                        data={lotList}
+                        data={sortedData}
                         placeholder="Search Lot No"
                         value={removalState.searchFilter}
                         onChange={handleSearch}
@@ -1586,7 +1592,7 @@ const Application = () => {
                         <DropDown
                           isLabel
                           label={"Member Name"}
-                          data={lotList}
+                          data={sortedData}
                           placeholder="Search Lot No"
                           value={removalState.searchFilter}
                           onChange={handleSearch}

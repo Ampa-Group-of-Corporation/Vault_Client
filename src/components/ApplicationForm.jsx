@@ -4939,7 +4939,7 @@ const ApplicationForm = ({
   // };
 
   const handlePaidFirstApproval = async () => {
-    if (role !== "General Manager-Individual") {
+    if (!local.individual.includes(role)) {
       Swal.fire({
         title: "Warning",
         text: "You are not authorized to create an application",
@@ -4981,7 +4981,7 @@ const ApplicationForm = ({
   };
 
   const handlePaidFinalApproval = async () => {
-    if (role !== "Senior Manager-Individual") {
+    if (!local.individual.includes(role)) {
       Swal.fire({
         title: "Warning",
         text: "You are not authorized to create an application",
@@ -6180,6 +6180,7 @@ const ApplicationForm = ({
 
   const [timeError, setTimeError] = useState("");
 
+
   const handleTimeChange = (formatted) => {
     setEditGroupCreation({
       ...editGroupCreation,
@@ -6223,7 +6224,7 @@ const ApplicationForm = ({
       }));
     }
 
-    if (name === "chit_id") {
+    if (name === "chit_id" && isTransfer?.[0]) {
       const employeeShare = convertToValue(value);
       setEditApplication((prev) => {
         return {
@@ -9559,20 +9560,29 @@ const ApplicationForm = ({
                           onPreview(applicantData, options);
                         }}
                       />
-                      {role === "General Manager-Individual" &&
+                      {local.individual.includes(role) &&
                         !editApplication?.installments[0]
                           ?.ins_first_approval && (
-                          <SubmitButton
+                          <TouchButton
                             text={"First Approve"}
                             onClick={handlePaidFirstApproval}
+                            touchStyle={{
+                              background:
+                                "linear-gradient(180deg, rgb(57 243 53) 0%, #2c8b48 50%)",
+                            }}
                           />
                         )}
-                      {role === "Senior Manager-Individual" &&
+                      {local.individual.includes(role) &&
+                        editApplication?.installments[0]?.ins_first_approval &&
                         !editApplication?.installments[0]
                           ?.ins_final_approval && (
-                          <SubmitButton
+                          <TouchButton
                             text={"Final Approve"}
                             onClick={handlePaidFinalApproval}
+                            touchStyle={{
+                              background:
+                                "linear-gradient(180deg, rgb(57 243 53) 0%, #2c8b48 50%)",
+                            }}
                           />
                         )}
                     </Box>
@@ -10108,7 +10118,7 @@ const ApplicationForm = ({
                 </Box>
               )}
               {selected === "due_payment_track" && (
-                 <Grid
+                <Grid
                   sx={{
                     display: "flex",
                     flexDirection: "column",
@@ -17378,6 +17388,21 @@ const ApplicationForm = ({
                               loading={loading}
                               itemsToShow={itemsToShow}
                               error={ErrorMessage.chit_id}
+                            />
+                          ) : !editApplication?.app_final_approval ? (
+                            <DropDown
+                              isLabel
+                              label={"Chit ID"}
+                              data={uncompletedGroups}
+                              // data={chitList}
+                              name={"chit_id"}
+                              value={editApplication?.chit_id}
+                              onChange={handleApplicationEdit}
+                              error={ErrorMessage.chit_id}
+                              isSearch
+                              onScroll={handleScroll}
+                              loading={loading}
+                              itemsToShow={itemsToShow}
                             />
                           ) : (
                             <InputComponent

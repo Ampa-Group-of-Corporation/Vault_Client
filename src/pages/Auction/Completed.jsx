@@ -21,6 +21,7 @@ import {
   fetchDynamicResource,
   getResourceCode,
 } from "../../redux/resourceSlice";
+import DateComponent from "../../components/DateComponent";
 
 const Completed = () => {
   const [allAuctions, setAllAuctions] = useState([]);
@@ -48,6 +49,7 @@ const Completed = () => {
     auction_no: "",
   });
   const [dropDownValue, setDropDownValue] = useState("");
+  const [dateFilter, setDateFilter] = useState("");
   const [hoverIndex, setHoverIndex] = useState(null);
 
   useEffect(() => {
@@ -150,11 +152,15 @@ const Completed = () => {
   const fetchData = async (page, limit) => {
     try {
       const chitNo = dropDownValue;
+      const date = moment(dateFilter)
+        .add(5, "hours")
+        .add(30, "minutes")
+        .toISOString();
       const query = new URLSearchParams();
       query.append("page", page);
       query.append("limit", limit);
       if (chitNo) query.append("chit_id", chitNo);
-
+      if (date) query.append("auction_date", date);
       const response = await dispatch(
         fetchDynamicResource({
           resourceType: `getAllAuctions?is_completed=true&${query.toString()}`,
@@ -189,22 +195,16 @@ const Completed = () => {
       page: currentPage,
       limit: rowsPerPage,
       chitNo: dropDownValue,
+      date: dateFilter,
     });
 
     if (fetchKey === prevFetchKey.current) return;
     prevFetchKey.current = fetchKey;
     fetchData(currentPage, rowsPerPage);
-  }, [currentPage, rowsPerPage, dropDownValue]);
-
-  const filteredData = allAuctions?.filter((e) => {
-    const test = dropDownValue
-      ? e.chit_id?.toLowerCase().includes(dropDownValue?.toLowerCase())
-      : true;
-    return test;
-  });
+  }, [currentPage, rowsPerPage, dropDownValue, dateFilter]);
 
   const getAuctionItem = (row) =>
-    filteredData?.find((item) => row === item.auction_id);
+    allAuctions?.find((item) => row === item.auction_id);
 
   const latestListHead = [
     {
@@ -426,6 +426,11 @@ const Completed = () => {
     special_members: [...specialMember],
   };
 
+  const handleReset = () => {
+    setDropDownValue("");
+    setDateFilter("");
+  };
+
   return (
     <div className="scroll-to-top" ref={gridRef}>
       <Card sx={{ background: background_color, padding: "12px" }}>
@@ -450,11 +455,24 @@ const Completed = () => {
                     }}
                   />
                 </Grid>
+                <Grid item xl={4} lg={4} md={4} sm={12} xs={12}>
+                  <DateComponent
+                    label={"Auction Date"}
+                    value={dateFilter}
+                    onChange={(e) => {
+                      if (e.target.value) {
+                        setTimeout(() => {
+                          setDateFilter(e.target.value);
+                        }, 300);
+                      }
+                    }}
+                  />
+                </Grid>
                 <Grid
                   item
-                  xl={8}
-                  lg={8}
-                  md={8}
+                  xl={4}
+                  lg={4}
+                  md={4}
                   sm={12}
                   xs={12}
                   sx={{
@@ -467,7 +485,7 @@ const Completed = () => {
                     <TouchButton
                       error
                       variant="contained"
-                      onClick={() => setDropDownValue("")}
+                      onClick={handleReset}
                       text={"Reset"}
                     />
                   </div>
@@ -476,7 +494,7 @@ const Completed = () => {
               <Box sx={{ paddingTop: "8px" }}>
                 <TableComponent
                   heading={heading}
-                  rows={filteredData}
+                  rows={allAuctions}
                   openModal
                   selectedData={getSelectedAuctionDetails}
                   isPagination={true}
