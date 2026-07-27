@@ -60,10 +60,11 @@ export const REPORTS_DATA = {
       items: [
         { id: 1, name: "Auction Performance Report" },
         { id: 2, name: "Auction Statement" },
-        { id: 3, name: "Spinner(Same-Bid)" },
+        // { id: 3, name: "Spinner(Same-Bid)" },
         { id: 4, name: "Groupwise Auction Summary" },
         { id: 5, name: "Ordinary Tender Auction" },
-        { id: 6, name: "Spinner(By-Lot)" },
+        // { id: 6, name: "Spinner(By-Lot)" },
+        { id: 6, name: "Tender Receive ByLot Auction" },
         { id: 7, name: "Tender Not Receive Bylot (Percentage based auction)" },
         { id: 8, name: "Tender Receive Invalid Bylot Auction" },
         {
@@ -101,8 +102,7 @@ export const REPORTS_DATA = {
         { id: 1, name: "Collection dashboard" },
         { id: 2, name: "Collection due details" },
         { id: 3, name: "Collection paid details" },
-        { id: 4, name: "Daily report" },
-        { id: 5, name: "Daybook Report" },
+        { id: 4, name: "Daybook Report" },
       ],
     },
     {
@@ -229,6 +229,7 @@ export const API_CONFIG = {
       "Groupwise Auction Summary": "/reports/auction/groupwise-summary",
       "Ordinary Tender Auction": "/reports/auction/ordinary-tender",
       "Spinner(By-Lot)": "/reports/auction/tender-not-receive-bylot",
+      "Tender Receive ByLot Auction": "/reports/auction/tender-receive-bylot",
       "Tender Not Receive Bylot (Percentage based auction)":
         "/reports/auction/tender-not-receive-bylot-percentage",
       "Tender Receive Invalid Bylot Auction":
@@ -278,7 +279,7 @@ export const API_CONFIG = {
       "Collection dashboard": "/reports/receipt/collection-dashboard",
       "Collection due details": "/reports/receipt/collection-due",
       "Collection paid details": "/reports/receipt/collection-paid",
-      "Daily report": "/reports/receipt/daily",
+      // "Daily report": "/reports/receipt/daily",
       "Daybook Report": "/reports/receipt/day-book",
     },
     Banking: {
