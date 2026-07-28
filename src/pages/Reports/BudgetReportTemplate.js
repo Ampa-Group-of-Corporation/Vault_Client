@@ -1,3 +1,4 @@
+import moment from "moment";
 import logoImage from "../../components/assets/Images/xlsLogo.png";
 
 export const generateBudgetReport = (data, formData) => {
@@ -6,9 +7,16 @@ export const generateBudgetReport = (data, formData) => {
     const date = new Date(dateStr);
     if (isNaN(date)) return dateStr;
     return `${String(date.getDate()).padStart(2, "0")}-${String(
-      date.getMonth() + 1
+      date.getMonth() + 1,
     ).padStart(2, "0")}-${date.getFullYear()}`;
   };
+
+  const terminationGroup = data?.terminationGroup.map((item) => ({
+    ...item,
+    termination_date: moment(item.termination_date)
+      .subtract(30, "days")
+      .format("YYYY-MM-DD"),
+  }));
 
   return `
 <!DOCTYPE html>
@@ -170,7 +178,7 @@ export const generateBudgetReport = (data, formData) => {
 
     <!-- CLOSED GROUPS -->
     <h4 class="section-title">Closed Groups FY Report</h4>
-    ${generateTable(data.terminationGroup, "termination_date", "Closed")}
+    ${generateTable(terminationGroup, "termination_date", "Closed")}
 
     <!-- PROPOSED GROUPS -->
     <h4 class="section-title">Proposed Groups Report</h4>
@@ -221,11 +229,10 @@ export const generateTable = (records = [], dateField, statusLabel) => {
       return `
         <tr>
           <td>${formatDate(item[dateField])}</td>
-          <td>${item.chit_id || "-"}</td>
           <td>${currency(monthly)}</td>
           <td>${members}</td>
           <td>${item.active_status || statusLabel}</td>
-          <td>₹${currency(chitValue)}</td>
+          <td>${currency(chitValue)}</td>
         </tr>
       `;
     })
@@ -236,7 +243,6 @@ export const generateTable = (records = [], dateField, statusLabel) => {
     <thead>
       <tr>
         <th>${dateField.replace("_", " ").toUpperCase()}</th>
-        <th>Groups/Chit ID</th>
         <th>Monthly Subscription</th>
         <th>Members</th>
         <th>Status</th>
