@@ -127,7 +127,7 @@ export const REPORTS_DATA = {
     {
       category: "Payments(Confirmation)",
       items: [
-        { id: 1, name: "Assessee Surety" },
+        { id: 1, name: "IT Assessee Surety" },
         { id: 2, name: "House Property Surety" },
         { id: 3, name: "Husband Wife and Son Surety" },
         { id: 4, name: "LIC Policy Surety" },
@@ -185,7 +185,7 @@ export const REPORTS_DATA = {
     "Memo",
     "Payment Dashboard",
     "Pending Prize Amount Details",
-    "Assessee Surety",
+    "IT Assessee Surety",
     "House Property Surety",
     "Husband Wife and Son Surety",
     "LIC Policy Surety",

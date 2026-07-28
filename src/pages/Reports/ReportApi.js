@@ -22,6 +22,12 @@ import { generateRetentionListExcel } from "./RetentionListExcel.js";
 import { generateOrdinaryTenderAuctionExcel } from "./OrdinaryTenderAuctionExcel.js";
 import { generateAuctionSpinnerSameBidExcel } from "./AuctionSameBidExcel.js";
 import { generatePassbookExcel } from "./PassbookExcel.js";
+import {
+  generateConfirmationSIPPDF,
+  previewConfirmationSIP,
+  printConfirmationSIP,
+} from "./ConfirmationPaymentTemplate.js"; // adjust path to wherever the file lives
+
 // import { generateGroupwiseAuctionSummaryTemplate } from "./GroupwiseAuctionSummary.js";
 // import { DUMMY_GROUPWISE_PAYMENT_SUMMARY_DATA } from "./Dummygroupwisedata.js";
 import { generateGroupwisePaymentSummaryTemplate } from "./GroupwisePaymentSummary.js";
@@ -41,7 +47,6 @@ import generateGroupwisePaymentSummaryExcel from "./GroupwisePaymentSummaryExcel
 import generateAuctionMinutesMemo from "./AuctionMinutesMemo.js";
 import instance from "../../utills/instance.js";
 import generateMemoTemplateExcel from "./MemoTemplateExcel.js";
-import generateConfirmationSIPTemplate from "./ConfirmationSIPTemplate.js";
 import generatePendingPrizedDetailsTemplate from "./PendingPrizedDetails.js";
 import generatePendingPrizedDetailsExcel from "./PendingPrizedDetailsExcel.js";
 import Helpers from "../../utills/Helpers.js";
@@ -224,7 +229,7 @@ class ReportAPI {
         const confirmationReports = [
           "SIP Guarantee Surety",
           "Personal Surety",
-          "Assessee Surety",
+          "IT Assessee Surety",
           "House Property Surety",
           "Husband Wife and Son Surety",
           "LIC Policy Surety",
@@ -865,6 +870,10 @@ class ReportAPI {
     try {
       if (!formData?.branch || formData?.branch.trim() === "") {
         throw new Error("Branch is required");
+      } else if (!formData.financial_year) {
+        throw new Error("Financial Year is required");
+      } else if (!formData.order_by_topper) {
+        throw new Error("Order By Topper is required");
       } else if (!formData.from_date) {
         throw new Error("From Date is required");
       } else if (!formData.to_date) {
@@ -895,8 +904,8 @@ class ReportAPI {
         branch: branch,
         from_date: formatDate(formData.from_date),
         to_date: formatDate(formData.to_date),
-        // canvasser_comment: formData.canvasser_comment || "",
-        // export_type: exportType === "PDF" ? "pdf" : "excel",
+        financial_year: formData.financial_year,
+        orderby_topper: formData.order_by_topper,
       });
 
       const apiUrl = `${baseUrl}/canvasserReport?${params.toString()}`;
@@ -4215,29 +4224,28 @@ class ReportAPI {
       console.error("Groupwise Payments Summary Report error:", error);
     }
   }
+
   static async generateConfirmationReport(
     formData,
     exportType,
     returnBlob = false,
     reportValue,
   ) {
-    const customSurety =
-      reportValue === "House Property Surety" ? "property_security" : "";
+    const suretyTypeMap = {
+      "House Property Surety": "property_security",
+      "SIP Guarantee Surety": "others",
+      "Own Signature Surety": "others",
+      "LIC Policy Surety": "others",
+      "Personal Surety": "personal_surety",
+      "IT Assessee Surety": "personal_surety",
+      "Husband Wife and Son Surety": "personal_surety"
+    };
+
+    const surety_type = suretyTypeMap[reportValue] || "";
+
     try {
       const baseUrl = getApiBaseUrl();
-      const lotNoOnly = formData.lot_no
-        ? formData.lot_no.split(" - (")[0].trim()
-        : formData.lot_no;
 
-      const formatDate = (d) => {
-        if (!d) return d;
-        const date = new Date(d);
-        if (isNaN(date.getTime())) return d;
-        const y = date.getFullYear();
-        const m = String(date.getMonth() + 1).padStart(2, "0");
-        const day = String(date.getDate()).padStart(2, "0");
-        return `${y}-${m}-${day}`;
-      };
       const loggedInBranch = cookies.get("branch");
       const HEAD_OFFICE_BRANCHES = ["Head Office", "Mayiladuturai"];
       const branch = HEAD_OFFICE_BRANCHES.includes(loggedInBranch)
@@ -4245,169 +4253,156 @@ class ReportAPI {
           ? "All"
           : formData?.branch
         : loggedInBranch;
+
       const fromDate = moment(formData.from_date).format("YYYY-MM-DD");
       const toDate = moment(formData.to_date).format("YYYY-MM-DD");
 
-      // const suretyType = reportValue ? house_property
       const params = new URLSearchParams({
         chit_id: formData.chit_id,
         auction_no: formData.auction_no,
         from_date: fromDate ?? "",
         to_date: toDate ?? "",
-        surety_type: customSurety ?? "",
+        surety_type: surety_type ?? "",
       });
 
       const url = `${baseUrl}/generatePaymentConfirmationReport?${params.toString()}`;
-
       const loggedEmpID = cookies.get("emp_id");
+
       const response = await fetch(url, {
         method: "GET",
         headers: {
           "Employee-ID": loggedEmpID,
         },
       });
+
+      if (!response.ok) {
+        const errorText = await response.text().catch(() => "");
+        throw new Error(
+          `Server responded with ${response.status}${errorText ? `: ${errorText}` : ""}`,
+        );
+      }
+
       const json = await response.json();
 
-      if (!json?.data || json.data.length === 0) {
-        alert("No data found");
-        return;
-      }
-      if (exportType === "PDF") {
-        const html = await generateConfirmationSIPTemplate(json.data, formData);
+      const is_sip =
+        json?.data?.filter(
+          (item) =>
+            item.surety_type === "others" &&
+            item.other_surety_type === "sip_guarantee",
+        ) || [];
 
-        // ── Load libraries ───────────────────────────────────────────
-        await loadScript(
-          "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
-        );
-        await loadScript(
-          "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
-        );
-        await new Promise((resolve) => setTimeout(resolve, 200));
+      const is_housing_property =
+        json?.data?.filter(
+          (item) => item.surety_type === "property_security",
+        ) || [];
 
-        if (!window.html2canvas || !window.jspdf)
-          throw new Error("Required libraries failed to load");
+      const is_lic_policy =
+        json?.data?.filter(
+          (item) =>
+            item.surety_type === "others" &&
+            item.other_surety_type === "lic_policy",
+        ) || [];
 
-        // ── iframe: start with auto height to measure real content ──
-        const iframe = document.createElement("iframe");
-        iframe.style.cssText = `
-        position: absolute;
-        left: -9999px;
-        top: -9999px;
-        width: ${PAGE_W * 2}px;
-        height: auto;
-        border: none;
-        visibility: hidden;
-      `;
-        document.body.appendChild(iframe);
+      const is_own_sign =
+        json?.data?.filter(
+          (item) =>
+            item.surety_type === "others" &&
+            item.other_surety_type === "own_signature",
+        ) || [];
 
-        const iframeDoc =
-          iframe.contentDocument || iframe.contentWindow.document;
-        iframeDoc.open();
-        iframeDoc.write(html);
-        iframeDoc.close();
+      const is_employee_surety =
+        json?.data?.filter(
+          (item) =>
+            item.surety_type === "personal_surety" &&
+            item.personal_surety_type === "employee_surety",
+        ) || [];
 
-        // Wait for full render
-        await new Promise((resolve) => setTimeout(resolve, 1200));
+      const is_business_surety =
+        json?.data?.filter(
+          (item) =>
+            item.surety_type === "personal_surety" &&
+            item.personal_surety_type === "business_surety",
+        ) || [];
 
-        // ── Measure actual content height ────────────────────────────
-        const contentHeight = Math.max(
-          iframeDoc.body.scrollHeight,
-          iframeDoc.documentElement.scrollHeight,
-          iframeDoc.body.offsetHeight,
-        );
+      const is_spouse_surety =
+         json?.data?.filter(
+          (item) =>
+            item.surety_type === "personal_surety" &&
+            item.personal_surety_type === "spouse_surety",
+        ) || [];
 
-        // Set iframe to exact content height so nothing is clipped
-        iframe.style.height = `${contentHeight}px`;
-        await new Promise((resolve) => setTimeout(resolve, 300));
-
-        // ── Capture FULL canvas at actual content height ─────────────
-        const canvas = await window.html2canvas(iframeDoc.body, {
-          scale: window.devicePixelRatio > 2 ? 2 : 3,
-          useCORS: true,
-          allowTaint: true,
-          backgroundColor: "#ffffff",
-          logging: false,
-          letterRendering: true,
-          imageTimeout: 0,
-          removeContainer: true,
-          scrollX: 0,
-          scrollY: 0,
-          width: iframeDoc.documentElement.scrollWidth,
-          height: iframeDoc.documentElement.scrollHeight,
-          windowWidth: iframeDoc.documentElement.scrollWidth,
-          windowHeight: iframeDoc.documentElement.scrollHeight,
-        });
-
-        document.body.removeChild(iframe);
-
-        // ── Split full canvas into A4 Landscape pages ────────────────
-        const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF({
-          orientation: "landscape",
-          unit: "px",
-          format: [PAGE_W, PAGE_H],
-        });
-
-        const canvasWidth = canvas.width;
-        const canvasHeight = canvas.height;
-
-        // How many canvas-px correspond to one PDF page height?
-        const scale = canvasWidth / PAGE_W; // canvas px per pdf px
-        const pageSliceH = Math.floor(PAGE_H * scale); // canvas rows per page
-        const totalPages = Math.ceil(canvasHeight / pageSliceH);
-
-        for (let page = 0; page < totalPages; page++) {
-          if (page > 0) pdf.addPage([PAGE_W, PAGE_H], "landscape");
-
-          const srcY = page * pageSliceH;
-          const sliceH = Math.min(pageSliceH, canvasHeight - srcY);
-
-          // Create a per-page slice canvas
-          const slice = document.createElement("canvas");
-          slice.width = canvasWidth;
-          slice.height = sliceH;
-          const ctx = slice.getContext("2d");
-          ctx.drawImage(
-            canvas,
-            0,
-            srcY,
-            canvasWidth,
-            sliceH,
-            0,
-            0,
-            canvasWidth,
-            sliceH,
-          );
-
-          const sliceImg = slice.toDataURL("image/jpeg");
-          const renderedH = sliceH / scale; // pdf px height of this slice
-
-          pdf.addImage(
-            sliceImg,
-            "PNG",
-            0,
-            0,
-            PAGE_W,
-            renderedH,
-            undefined,
-            "NONE",
-          );
-        }
-        if (returnBlob) {
-          const blob = pdf.output("blob");
-          return { success: true, data: { blob, type: "pdf" } };
+      switch (exportType) {
+        case "PDF": {
+          if (reportValue === "SIP Guarantee Surety") {
+            return await generateConfirmationSIPPDF(is_sip, formData);
+          }
+          if (reportValue === "House Property Surety") {
+            return await generateConfirmationSIPPDF(
+              is_housing_property,
+              formData,
+            );
+          }
+          if (reportValue === "Own Signature Surety") {
+            return await generateConfirmationSIPPDF(is_own_sign, formData);
+          }
+          if (reportValue === "LIC Policy Surety") {
+            return await generateConfirmationSIPPDF(is_lic_policy, formData);
+          }
+          if (reportValue === "Personal Surety") {
+            return await generateConfirmationSIPPDF(
+              is_employee_surety,
+              formData,
+            );
+          }
+          if (reportValue === "IT Assessee Surety") {
+            return await generateConfirmationSIPPDF(
+              is_business_surety,
+              formData,
+            );
+          }if (reportValue === "Husband Wife and Son Surety") {
+            return await generateConfirmationSIPPDF(
+              is_spouse_surety,
+              formData,
+            );
+          }
+          throw new Error("Invalid report type");
         }
 
-        // ✅ Export — direct save
-        pdf.save(`Payment_Memo_-${Date.now()}.pdf`);
-        return { success: true };
-      }
+        case "PREVIEW": {
+          if (reportValue === "SIP Guarantee Surety") {
+            return previewConfirmationSIP(is_sip, formData);
+          }
+          if (reportValue === "House Property Surety") {
+            throw new Error(
+              "Preview is not yet implemented for House Property Surety",
+            );
+          }
+          throw new Error("Invalid report type");
+        }
 
-      if (exportType === "XLS") {
-        return await generateMemoTemplateExcel(json.data, formData);
+        case "PRINT": {
+          if (reportValue === "SIP Guarantee Surety") {
+            return printConfirmationSIP(is_sip, formData);
+          }
+          if (reportValue === "House Property Surety") {
+            throw new Error(
+              "Print is not yet implemented for House Property Surety",
+            );
+          }
+          throw new Error("Invalid report type");
+        }
+
+        case "XLS": {
+          return await generateMemoTemplateExcel(json.data, formData);
+        }
+
+        default:
+          throw new Error(`Unsupported export type: ${exportType}`);
       }
     } catch (error) {
       console.error("Groupwise Payments Summary Report error:", error);
+      alert(`Failed to generate report: ${error.message}`);
+      return { success: false, error: error.message };
     }
   }
   static async generateAuctionPerformanceReport(

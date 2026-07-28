@@ -18877,10 +18877,10 @@ const ApplicationForm = ({
                                     isLabel
                                     label="Monthly Income"
                                     size="small"
-                                    name="annual_salary"
-                                    value={editApplication?.annual_salary}
+                                    name="monthly_income"
+                                    value={editApplication?.monthly_income}
                                     errorMessage={
-                                      errorValidation.annual_salary
+                                      errorValidation.monthly_income
                                         ? "Monthly Income is Required *"
                                         : ""
                                     }
@@ -18891,7 +18891,6 @@ const ApplicationForm = ({
                                 </Grid>
                               </>
                             ) : null}
-
                             {["business_surety"].includes(
                               selectedPersonalSurety,
                             ) ||

@@ -1,6 +1,6 @@
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-
+import LocalDatabase from "./LocalDatabase";
 class Helpers {
   transform = (head) => {
     return head
@@ -243,70 +243,30 @@ class Helpers {
     });
     return formData;
   }
-  // validationMiddleware.js
-  // validateAllFields = (data) => {
-  //   let errorValidation = {};
-  //   let isValid = true;
+  
+  getIncidentalCharges = (chitValue) => {
+  const value = Number(chitValue);
 
-  //   Object.keys(data).forEach((field) => {
-  //     if (
-  //       data[field] === undefined ||
-  //       data[field] === null ||
-  //       data[field].toString().trim() === ""
-  //     ) {
-  //       errorValidation[field] = `${this.toCapitalize(field.replace(/_/g, " "))} is required*`;
-  //       isValid = false;
-  //     }
-  //   });
-  //   return { isValid, errorValidation };
-  // };
+  const charge = LocalDatabase?.INCIDENTAL_CHARGES?.find(
+    (item) => item.chit_value === value
+  );
 
-  // validateAllFields = (data) => {
-  //   let errorValidation = {};
-  //   let isValid = true;
+  if (!charge) {
+    return {
+      icCharges: 0,
+      sgst: 0,
+      cgst: 0,
+      total: 0,
+    };
+  }
 
-  //   const validate = (obj, parentKey = "") => {
-  //     Object.keys(obj).forEach((key) => {
-  //       const value = obj[key];
-
-  //       // ✅ build full key (for nested fields)
-  //       const fieldName = parentKey ? `${parentKey}.${key}` : key;
-
-  //       // ✅ If object → recursive
-  //       if (
-  //         typeof value === "object" &&
-  //         value !== null &&
-  //         !Array.isArray(value)
-  //       ) {
-  //         validate(value, fieldName);
-  //       }
-  //       // ✅ If array
-  //       else if (Array.isArray(value)) {
-  //         if (value.length === 0) {
-  //           errorValidation[fieldName] =
-  //             `${this.toCapitalize(key.replace(/_/g, " "))} is required*`;
-  //           isValid = false;
-  //         }
-  //       }
-  //       // ✅ Normal field
-  //       else {
-  //         if (
-  //           value === undefined ||
-  //           value === null ||
-  //           value.toString().trim() === ""
-  //         ) {
-  //           errorValidation[fieldName] =
-  //             `${this.toCapitalize(key.replace(/_/g, " "))} is required*`;
-  //           isValid = false;
-  //         }
-  //       }
-  //     });
-  //   };
-
-  //   validate(data); // ✅ start recursion
-
-  //   return { isValid, errorValidation };
-  // };
+  return {
+    icCharges: charge.ic,
+    sgst: charge.sgst,
+    cgst: charge.cgst,
+    total: charge.total,
+  };
+};
 
   validateAllFields = (data) => {
     let errorValidation = {};

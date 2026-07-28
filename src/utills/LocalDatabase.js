@@ -314,6 +314,28 @@ const individual = [
 ];
 const collection = ["Branch Manager-Collection", "Cashier-Collection"];
 
+const INCIDENTAL_CHARGES = [
+  { chit_value: 50000, ic: 296, sgst: 27, cgst: 27, total: 350 },
+  { chit_value: 60000, ic: 296, sgst: 27, cgst: 27, total: 350 },
+  { chit_value: 100000, ic: 296, sgst: 27, cgst: 27, total: 350 },
+  { chit_value: 120000, ic: 296, sgst: 27, cgst: 27, total: 350 },
+  { chit_value: 150000, ic: 317, sgst: 29, cgst: 29, total: 375 },
+  { chit_value: 200000, ic: 338, sgst: 31, cgst: 31, total: 400 },
+  { chit_value: 240000, ic: 338, sgst: 31, cgst: 31, total: 400 },
+  { chit_value: 250000, ic: 338, sgst: 31, cgst: 31, total: 400 },
+  { chit_value: 300000, ic: 424, sgst: 38, cgst: 38, total: 500 },
+  { chit_value: 400000, ic: 550, sgst: 50, cgst: 50, total: 650 },
+  { chit_value: 500000, ic: 594, sgst: 53, cgst: 53, total: 700 },
+  { chit_value: 600000, ic: 636, sgst: 57, cgst: 57, total: 750 },
+  { chit_value: 1000000, ic: 678, sgst: 61, cgst: 61, total: 800 },
+  { chit_value: 1500000, ic: 720, sgst: 65, cgst: 65, total: 850 },
+  { chit_value: 2000000, ic: 762, sgst: 69, cgst: 69, total: 900 },
+  { chit_value: 2500000, ic: 848, sgst: 76, cgst: 76, total: 1000 },
+  { chit_value: 3000000, ic: 848, sgst: 76, cgst: 76, total: 1000 },
+  { chit_value: 4000000, ic: 848, sgst: 76, cgst: 76, total: 1000 },
+  { chit_value: 5000000, ic: 848, sgst: 76, cgst: 76, total: 1000 },
+];
+
 const auction = [
   "Senior Manager-Auction",
   "General Manager-Auction",
@@ -1492,6 +1514,7 @@ export default {
   propertyTypes,
   designationList,
   development,
+  INCIDENTAL_CHARGES,
   individual,
   collection,
   auction,
