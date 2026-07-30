@@ -40,6 +40,7 @@ export const generateRetentionListReport = (dataObj = {}, formData = {}) => {
             <tr>
               <td>${index + 1}</td>
               <td>${item.full_name || "-"}</td>
+              <td>${item.employee_name || "-"}</td>
               <td>${item.branch || formData?.branch || "-"}</td>
               <td>${groupDetails}</td>
               <td>${item.mobile || "-"}</td>
@@ -122,6 +123,7 @@ export const generateRetentionListReport = (dataObj = {}, formData = {}) => {
       <tr>
         <th>S.No</th>
         <th>Full Name</th>
+        <th>Introducer Name</th>
         <th>Branch</th>
         <th>Last Group Details</th>
         <th>Mobile</th>

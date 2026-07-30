@@ -5,10 +5,6 @@ const AMOUNT_TYPE_COLUMN_MAP = {
   subscription: "subscription_amount",
   dividend: "dividend",
   charges: "charges",
-  net_dividend: "net_dividend",
-  prize_amount: "prize_amount",
-  prize_amount: "prize_amount",
-  company_commission: "company_commission",
   others_dividend_from_auction: "others_dividend_from_auction",
   cheque_bounce: "cheque_bounce",
   dividend_withheld: "dividend_withheld",
@@ -26,16 +22,39 @@ export const generateDayBookTemplate = (data, formData = {}) => {
 
   const logoUrl = data?.logoUrl || logoImage;
 
-  // Currency formatter for Indian numbering system (e.g., Rs. 1,99,996)
   const fmt = (n) => {
     if (n === null || n === undefined || n === "") return "0";
     const num = Number(n);
     if (isNaN(num) || num === 0) return "0";
-    return "Rs. " + num.toLocaleString("en-IN", { minimumFractionDigits: 0 });
+    return "" + num.toLocaleString("en-IN", { minimumFractionDigits: 0 });
+  };
+
+  const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+  const formatDate = (dateStr) => {
+    if (!dateStr) return "-";
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return "-";
+    const ist = new Date(d.getTime() + IST_OFFSET_MS);
+    const day = String(ist.getUTCDate()).padStart(2, "0");
+    const month = String(ist.getUTCMonth() + 1).padStart(2, "0");
+    const year = ist.getUTCFullYear();
+    return `${day}-${month}-${year}`;
+  };
+
+  const getSortableTime = (v) => {
+    const t = new Date(v).getTime();
+    return isNaN(t) ? Number.MAX_SAFE_INTEGER : t;
   };
 
   const rows = rawRows.map((r) => {
-    const columnKey = AMOUNT_TYPE_COLUMN_MAP[r.amount_type] || "others";
+    const hasAmountType =
+      r.amount_type !== null &&
+      r.amount_type !== undefined &&
+      r.amount_type !== "" &&
+      r.amount_type !== "-";
+    const columnKey = hasAmountType
+      ? AMOUNT_TYPE_COLUMN_MAP[r.amount_type] || "others"
+      : "charges";
     const amountValue = Number(r.amount) || 0;
 
     const row = {
@@ -50,9 +69,9 @@ export const generateDayBookTemplate = (data, formData = {}) => {
       dividend: 0,
       subscription_amount: 0,
       charges: 0,
-      net_dividend: r.net_dividend,
-      prize_amount: r.prize_amount,
-      company_commission: r.company_commission,
+      net_dividend: Number(r.net_dividend) || 0,
+      prize_amount: Number(r.prize_amount) || 0,
+      company_commission: Number(r.company_commission) || 0,
       others_dividend_from_auction: 0,
       cheque_bounce: 0,
       dividend_withheld: 0,
@@ -60,10 +79,17 @@ export const generateDayBookTemplate = (data, formData = {}) => {
       total: r.total ?? amountValue,
     };
 
-    row[columnKey] = amountValue;
+    if (r.amount !== undefined && r.amount !== null) {
+      row[columnKey] = amountValue;
+    }
 
     return row;
   });
+
+  rows.sort(
+    (a, b) =>
+      getSortableTime(a.transaction_date) - getSortableTime(b.transaction_date),
+  );
 
   const totalDividend = rows.reduce((s, r) => s + Number(r.dividend || 0), 0);
   const totalSubscription = rows.reduce(
@@ -95,6 +121,7 @@ export const generateDayBookTemplate = (data, formData = {}) => {
     (s, r) => s + Number(r.dividend_withheld || 0),
     0,
   );
+  // const totalOthers = rows.reduce((s, r) => s + Number(r.others || 0), 0);
   const grandTotal = rows.reduce((s, r) => s + Number(r.total || 0), 0);
 
   const tableRows = rows
@@ -106,7 +133,7 @@ export const generateDayBookTemplate = (data, formData = {}) => {
       return `
       <tr>
         <td class="center">${i + 1}</td>
-        <td class="center">${row.transaction_date || "-"}</td>
+        <td class="center">${formatDate(row.transaction_date)}</td>
         <td class="center">${row.branch || "-"}</td>
         <td class="center">${row.chit_id || "-"}</td>
         <td class="center">${row.tkt_no || "-"}</td>
@@ -129,7 +156,7 @@ export const generateDayBookTemplate = (data, formData = {}) => {
         </td>
         <td class="right">${fmt(row.cheque_bounce)}</td>
         <td class="right">${fmt(row.dividend_withheld)}</td>
-        <td class="right">${fmt(row.others)}</td>
+        <td class="right">-</td>
         <td class="right total-cell">${fmt(row.total)}</td>
       </tr>`;
     })
@@ -160,7 +187,6 @@ export const generateDayBookTemplate = (data, formData = {}) => {
       padding: 10mm;
     }
 
-    /* ── HEADER — centered logo + company block ── */
     .header {
       display: flex;
       align-items: center;
@@ -202,7 +228,6 @@ export const generateDayBookTemplate = (data, formData = {}) => {
       color: #000000;
     }
 
-    /* ── REPORT TITLE — grey band ── */
     .report-title-row {
       text-align: center;
       background: #f0f2f5;
@@ -216,7 +241,6 @@ export const generateDayBookTemplate = (data, formData = {}) => {
       color: #000000;
     }
 
-    /* ── TABLE — bordered cells + light grey header ── */
     table {
       width: 100%;
       table-layout: fixed;
@@ -261,7 +285,6 @@ export const generateDayBookTemplate = (data, formData = {}) => {
       color: #000;
     }
 
-    /* ── GRAND TOTAL ROW ── */
     tfoot td {
       background: #f7f8fb;
       color: #000000;
@@ -273,7 +296,6 @@ export const generateDayBookTemplate = (data, formData = {}) => {
     tfoot td.right { text-align: center; }
     tfoot td.center { text-align: center; }
 
-    /* ── BASE PAGE FOOTER ── */
     .footer {
       margin-top: 12px;
       display: flex;
@@ -284,7 +306,6 @@ export const generateDayBookTemplate = (data, formData = {}) => {
       padding-top: 8px;
     }
 
-    /* ── NATIVE PRINT CONFIGURATIONS ── */
     @page { size: A3 landscape; margin: 6mm; }
     @media print {
       body { background: #ffffff; }
@@ -314,13 +335,10 @@ export const generateDayBookTemplate = (data, formData = {}) => {
       <div class="report-title">DAY BOOK</div>
     </div>
 
-    <!-- ✅ FIX: added id="collectionTable" — the report generator's
-         iframeDoc.getElementById("collectionTable") was always failing
-         since this table had no id at all. -->
     <table id="collectionTable">
       <thead>
         <tr>
-          <th class="center" style="width:2.5%;">#</th>
+          <th class="center" style="width:2.5%;">S No</th>
           <th class="center" style="width:6%;">Transaction Date</th>
           <th style="width:7%;">Branch</th>
           <th style="width:8%;">Chit Id</th>
@@ -347,7 +365,7 @@ export const generateDayBookTemplate = (data, formData = {}) => {
       </tbody>
       <tfoot>
         <tr>
-          <td colspan="8" class="center"></td>
+          <td colspan="9" class="center"></td>
           <td class="right">${fmt(totalDividend)}</td>
           <td class="right">${fmt(totalSubscription)}</td>
           <td class="right">${fmt(totalCharges)}</td>

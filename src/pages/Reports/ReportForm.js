@@ -50,6 +50,11 @@ const reportsWithChitId = [
   "Subscribers Address List",
   "Application List",
   "Budget Report",
+  "Substitute and Transfer",
+  "Commenced Groups",
+  "Closed Groups",
+  "Transfer",
+  "Substitute",
 ];
 
 const ReportForm = ({ modules }) => {
@@ -326,72 +331,6 @@ const ReportForm = ({ modules }) => {
     setSuccess("");
   };
 
-  // const handleExport = async () => {
-  //   setLoading(true);
-
-  //   try {
-  //     const validation = ReportAPI.validateFormData(
-  //       subModules,
-  //       reportValue,
-  //       formData,
-  //     );
-
-  //     if (!validation.isValid) {
-  //       toast.error(validation.errors.join(", "), {
-  //         position: "top-center",
-  //       });
-  //       setLoading(false);
-  //       return;
-  //     }
-
-  //     const loggedInBranch = cookies.get("branch");
-  //     const exportFormData = {
-  //       ...formData,
-  //       branch: formData.branch || loggedInBranch || "",
-  //     };
-
-  //     let result;
-
-  //     if (subModules === "Ledger" && reportValue === "Passbook report") {
-  //       result = await ReportAPI.generatePassbookReport(
-  //         exportFormData,
-  //         exportFormData.export_type || "PDF",
-  //         applications,
-  //       );
-  //     } else {
-  //       result = await ReportAPI.generateReport(
-  //         subModules,
-  //         reportValue,
-  //         exportFormData,
-  //         exportFormData.export_type || "PDF",
-  //       );
-  //     }
-
-  //     if (result.success) {
-  //       if (result.type === "file" && result.data?.blob) {
-  //         ReportAPI.downloadFile(
-  //           result.data.blob,
-  //           result.data.filename || "Report.pdf",
-  //         );
-  //       }
-  //       toast.success("Report generated and downloaded successfully!", {
-  //         position: "top-center",
-  //       });
-  //       setLoading(false);
-  //       // setFormData(initialFormState);
-  //       setFilteredChitIds("");
-  //       setError("");
-  //       setSuccess("");
-  //     } else {
-  //       toast.error(result.error || "Failed to generate report", {
-  //         position: "top-center",
-  //       });
-  //       setLoading(false);
-  //     }
-  //   } catch (error) {
-  //     setLoading(false);
-  //   }
-  // };
 
   const handleExport = async () => {
     setLoading(true);
@@ -1264,23 +1203,25 @@ const ReportForm = ({ modules }) => {
 
       if (reportValue === "Daybook Report") {
         fields.push(
-          <Grid item xs={12} key="chit_id">
-            <InputComponent
-              label="Chit ID"
+          <Grid item xs={12} key={"chit_id"}>
+            <DropDown
               isLabel
-              name="chit_id"
-              size="small"
-              value={formData.chit_id || ""}
+              label={"Chit Id"}
+              isSearch
+              data={getallChits}
+              name={"chit_id"}
+              value={filteredChitIds || formData.chit_id}
               onChange={handleInputChange}
             />
           </Grid>,
-          <Grid item xs={12} key="ticket_no">
-            <InputComponent
-              label="Ticket No"
+          <Grid item xs={12} key="lot_no">
+            <DropDown
+              isSearch
               isLabel
-              name="ticket_no"
-              size="small"
-              value={formData.ticket_no || ""}
+              label={"Lot No"}
+              data={sortedData}
+              name={"lot_no"}
+              value={formData.lot_no || ""}
               onChange={handleInputChange}
             />
           </Grid>,
@@ -1451,7 +1392,12 @@ const ReportForm = ({ modules }) => {
         reportValue === "Budget Report" ||
         reportValue === "Canvasser Report" ||
         reportValue === "Future Closed Group Summery" ||
-        reportValue === "Retention List"
+        reportValue === "Retention List" ||
+        reportValue === "Individual Canvasser List" ||
+        reportValue === "Commenced Groups" ||
+        reportValue === "Closed Groups" ||
+        reportValue === "Substitute" ||
+        reportValue === "Transfer" 
       )
         if (canSelectBranch) {
           // fields.push(
@@ -1498,6 +1444,17 @@ const ReportForm = ({ modules }) => {
               onChange={handleInputChange}
             />
           </Grid>,
+          //  <Grid item xs={12} key={"branch"}>
+          //     <DropDown
+          //       isLabel
+          //       isSearch
+          //       label={"Branch"}
+          //       name={"branch"}
+          //       value={formData.branch || ""}
+          //       data={filteredBranchList}
+          //       onChange={handleInputChange}
+          //     />
+          //   </Grid>
         );
       }
 

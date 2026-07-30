@@ -43,10 +43,11 @@ export const generateIndividualCanvasserReport = async (
               <td>${index + 1}</td>
               <td>${item.chit_id || "-"}</td>
               <td>${item.lot_no || "-"}</td>
+              <td>${item.branch || "-"}</td>
               <td>${item.is_auction_winner ? "Winner" : "Non-Winner"}</td>
               <td>${item.surety_type || "-"}</td>
               <td>${item.group_status || "-"}</td>
-              <td>₹${Number(item.arrears || 0).toLocaleString()}</td>
+              <td>${item.arrears || 0}</td>
               <td>${item.full_name || "-"}</td>
             </tr>
           `;
@@ -65,7 +66,7 @@ export const generateIndividualCanvasserReport = async (
   const totalRow = `
     <tr class="total-row">
       <td colspan="6" style="text-align:right">Total Arrears:</td>
-      <td colspan="2">₹${totalArrears.toLocaleString()}</td>
+      <td colspan="2">${totalArrears}</td>
     </tr>
   `;
 
@@ -144,12 +145,13 @@ export const generateIndividualCanvasserReport = async (
 
   <h4 class="section-title">INDIVIDUAL CANVASSER REPORT</h4>
 
-  <table>
+  <table id = "collectionTable">
     <thead>
       <tr>
         <th>S.No</th>
         <th>Chit ID</th>
         <th>Lot No</th>
+        <th>Branch</th>
         <th>Prized</th>
         <th>Surety Type</th>
         <th>Status</th>
